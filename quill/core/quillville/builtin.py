@@ -275,12 +275,19 @@ def _external_rows(
 
 
 def builtin_catalogue_json(
-    *, generated_at: str = "", signs: Mapping[str, Mapping[str, Any]] | None = None
+    *,
+    generated_at: str = "",
+    signs: Mapping[str, Mapping[str, Any]] | None = None,
+    release_notes: Mapping[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     """The built-in catalogue in its published JSON shape (unsigned).
 
     *signs* is what :func:`quill.core.quillville.signs.signs_payload` holds
     under ``apps``; None reads the generated file that ships with this build.
+    *release_notes* is :func:`quill.core.quillville.update_notes.feed_release_notes`:
+    the published catalogue carries every app's signed notes, and the list
+    built into QuillVille carries none (it would be out of date the day after
+    it shipped; a signed remote catalogue brings them).
     """
     from quill.core.release_catalog import PRODUCTS
 
@@ -310,6 +317,9 @@ def builtin_catalogue_json(
         identity = {**_QUILLVILLE_IDENTITY, **_lights("quillville", signs)}
         rows.append(_row(identity, descriptions["quillville"]))
     rows.sort(key=lambda row: (int(row["order"]), str(row["name"]).lower()))
+    if release_notes is not None:
+        for row in rows:
+            row["release_notes"] = list(release_notes.get(str(row["key"]), []))
     return {
         "schema": SCHEMA_VERSION,
         "generated_at": generated_at,

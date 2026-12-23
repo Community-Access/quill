@@ -96,10 +96,19 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "What one cell of the status bar shows, and what Enter does on it. F6 "
         "reaches the status bar; Left and Right move between its cells.",
     ),
+    # Apps > Update Notes for This App (quillville-hub.md 4.2a).
     (
-        "What's New in ",
-        "The release notes of this app for every version newer than the one on this "
-        "computer, newest first, to read with the arrow keys. Copy puts them on the "
+        "Update Notes for ",
+        "What changed in this app in every version newer than the one on this "
+        "computer, newest first, each under a line naming the version and when it "
+        "was released, to read with the arrow keys. Copy puts them on the clipboard.",
+    ),
+    # The question Update asks first, with the same notes ("Update Quill Radio").
+    (
+        "Update ",
+        "Whether to update this app, with what the update changes: every version "
+        "newer than the one on this computer, newest first. Update downloads and "
+        "installs it; Cancel, or Escape, changes nothing. Copy puts the notes on the "
         "clipboard.",
     ),
     (

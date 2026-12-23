@@ -90,10 +90,14 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         from quill.core.quillville.builtin import current_quillville_version
         from quill.core.quillville.messages import Audience, audience_for_app
 
+        # Only an app on the street: in a release build a dark app (not on the
+        # owner's roster, or missing a sign) is in no list, so no message for it
+        # may arrive here either, even when it is installed (quillville-hub.md 4.2b).
+        listed = {row.key for row in getattr(self, "_rows", [])}
         installed = {
             key: local.version
             for key, local in getattr(self, "_locals", {}).items()
-            if getattr(local, "installed", False)
+            if getattr(local, "installed", False) and key in listed
         }
         installed.setdefault("quillville", current_quillville_version())
         base = audience_for_app("quillville", installed=installed)

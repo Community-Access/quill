@@ -63,7 +63,24 @@ def _app(key: str, name: str, prefix: str, **extra: Any) -> dict[str, Any]:
 # Studio has none, so none of its releases is news; Weather's 3.0.1 is older than
 # its 3.1.0, and Radio's 3.0.4 older than its 3.1.0.
 _ROWS = [
-    _app("radio", "Quill Radio", "Quill-Radio", order=10, whats_new_from="3.1.0"),
+    _app(
+        "radio",
+        "Quill Radio",
+        "Quill-Radio",
+        order=10,
+        whats_new_from="3.1.0",
+        # The signed notes the catalogue carries (update_notes.py); the listing's
+        # "Notes for quill-radio-v3.1.0" body is never shown.
+        release_notes=[
+            {
+                "version": "3.1.0",
+                "published_at": "2026-12-05T00:00:00Z",
+                "channels": ["stable"],
+                "notes": "Signed notes for Radio 3.1.0.",
+            },
+            {"version": "3.0.4", "channels": ["stable"], "notes": "Signed notes for 3.0.4."},
+        ],
+    ),
     _app("cast", "QUILL Cast", "QUILL-Cast", order=20, whats_new_from="1.1.0"),
     _app(
         "studio",
@@ -281,6 +298,8 @@ class Harness:
         self.answers: list[int] = []
         self.later: list[_Later] = []
         self.modals: list[str] = []
+        #: What each modal answers, in turn; Cancel once they run out.
+        self.modal_answers: list[int] = []
 
 
 @pytest.fixture
@@ -318,7 +337,7 @@ def harness(monkeypatch: pytest.MonkeyPatch) -> Harness:
 
     def modal(_self: Any, dialog: Any, label: str, **_k: Any) -> int:
         record.modals.append(label)
-        return wx.ID_CANCEL
+        return record.modal_answers.pop(0) if record.modal_answers else wx.ID_CANCEL
 
     monkeypatch.setattr(frame_cls, "_show_modal_dialog", modal)
     return record
@@ -494,6 +513,7 @@ def test_install_downloads_checks_and_runs_the_installer(make_frame, world, harn
 
 def test_updating_an_open_app_asks_first_and_no_does_nothing(make_frame, world, harness) -> None:
     frame = make_frame(world)
+    harness.modal_answers = [wx.ID_OK]  # Update, after the notes
     _select(frame, "cast")
     frame.cmd_update_app()
     assert harness.asked == [("Update QUILL Cast", "QUILL Cast is open. Close it and update?")]
@@ -519,8 +539,10 @@ def test_yes_updates_the_open_app_with_its_close_confirmed(
     assert quillville_actions  # the module imports update_app from actions at call time
     frame = make_frame(world)
     harness.answers = [wx.YES]
+    harness.modal_answers = [wx.ID_OK]  # the notes are asked once, not again after Yes
     _select(frame, "cast")
     frame.cmd_update_app()
+    assert harness.modals == ["Update QUILL Cast"]
     assert seen == [False, True]
     assert world.downloads == ["QUILL-Cast-Setup-Shared-1.1.0.exe"]
     assert harness.said[-1] == "QUILL Cast 1.1.0 is updated."
@@ -562,6 +584,7 @@ def test_a_failed_installer_is_said_and_the_row_is_not_left_working(
 ) -> None:
     world.installer_code = 1
     frame = make_frame(world)
+    harness.modal_answers = [wx.ID_OK]
     _select(frame, "radio")
     frame.cmd_update_app()
     assert harness.said[-1] == "The Quill Radio installer stopped before it finished (code 1)."
@@ -968,14 +991,113 @@ def test_the_pages_are_apps_whats_new_and_notifications(make_frame, world) -> No
     ]
 
 
-def test_whats_new_for_this_app_shows_only_newer_releases(make_frame, world, harness) -> None:
+def test_update_notes_show_only_newer_versions_in_signed_words(make_frame, world, harness) -> None:
     frame = make_frame(world)
-    shown: list[tuple[str, str]] = []
-    frame.show_text_report = lambda title, _intro, text, **_k: shown.append((title, text))
+    shown: list[tuple[str, str, str]] = []
+    frame.show_text_report = lambda title, intro, text, **_k: shown.append((title, intro, text))
     _select(frame, "radio")
-    frame.cmd_app_whats_new()
-    assert shown[0][0] == "What's New in Quill Radio"
-    assert "3.1.0" in shown[0][1] and "3.0.4" not in shown[0][1]
+    frame.cmd_app_update_notes()
+    title, intro, text = shown[0]
+    assert title == "Update Notes for Quill Radio"
+    assert intro.startswith("Quill Radio 3.0.4 is on this computer.")
+    assert text == "Version 3.1.0, released 5 December 2026\n\nSigned notes for Radio 3.1.0."
+    assert "Notes for quill-radio" not in text  # the open listing's body is never shown
+
+
+def test_a_version_without_signed_notes_says_so(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    shown: list[str] = []
+    frame.show_text_report = lambda _title, _intro, text, **_k: shown.append(text)
+    _select(frame, "cast")
+    frame.cmd_app_update_notes()
+    assert shown == [
+        "Version 1.1.0, released 6 December 2026\n\nNo notes were published for this version."
+    ]
+
+
+def test_update_notes_with_nothing_newer_says_so_and_opens_nothing(
+    make_frame, world, harness
+) -> None:
+    frame = make_frame(world)
+    shown: list[str] = []
+    frame.show_text_report = lambda *_a, **_k: shown.append("shown")
+    _select(frame, "weather")
+    harness.said.clear()
+    frame.cmd_app_update_notes()
+    assert shown == []
+    assert harness.said == ["Nothing is newer than Quill Weather 3.0.1."]
+
+
+def test_the_apps_page_shows_the_selected_apps_update_notes(make_frame, world) -> None:
+    frame = make_frame(world)
+    assert frame._update_notes.GetName() == "Update notes"
+    assert frame._update_notes.GetHelpText()
+    _select(frame, "radio")
+    assert frame._update_notes.GetValue().startswith("Version 3.1.0, released 5 December 2026")
+    _select(frame, "weather")
+    assert frame._update_notes.GetValue() == "No update is waiting for Quill Weather."
+
+
+def test_update_asks_first_with_the_notes_and_cancel_downloads_nothing(
+    make_frame, world, harness
+) -> None:
+    frame = make_frame(world)
+    asked: list[dict[str, Any]] = []
+    real = frame.show_text_report
+
+    def spy(title: str, intro: str, text: str, **kwargs: Any) -> bool:
+        asked.append({"title": title, "intro": intro, "text": text, **kwargs})
+        return bool(real(title, intro, text, **kwargs))
+
+    frame.show_text_report = spy
+    _select(frame, "radio")
+    frame.cmd_update_app()
+    assert harness.modals == ["Update Quill Radio"]
+    assert asked[0]["confirm_label"] == "&Update"
+    assert asked[0]["intro"].startswith("Update Quill Radio from 3.0.4 to 3.1.0?")
+    assert "Signed notes for Radio 3.1.0." in asked[0]["text"]
+    assert world.downloads == []
+    assert harness.said[-1] == "Quill Radio was not updated."
+
+
+def test_update_after_the_notes_downloads_and_installs(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    harness.modal_answers = [wx.ID_OK]
+    _select(frame, "radio")
+    frame.cmd_update_app()
+    assert world.downloads == ["Quill-Radio-Setup-Shared-3.1.0.exe"]
+    assert harness.said[-1] == "Quill Radio 3.1.0 is updated."
+
+
+def test_the_update_question_is_update_and_cancel_with_focus_in_the_notes() -> None:
+    from quill.apps.quillville_tools import TextReportDialog
+    from quill.ui.app_context_help import ensure_help_provider
+
+    shared_wx_app()
+    ensure_help_provider(wx)
+    frame = wx.Frame(None)
+    try:
+        dialog = TextReportDialog(
+            frame,
+            title="Update Quill Radio",
+            intro="Update Quill Radio from 3.0.4 to 3.1.0?",
+            text="Version 3.1.0, released 5 December 2026\n\nNotes.",
+            box_name="Update notes",
+            copy=lambda _t: None,
+            box_help="What changed.",
+            confirm_label="&Update",
+        )
+        try:
+            update = dialog.FindWindowById(wx.ID_OK)
+            cancel = dialog.FindWindowById(wx.ID_CANCEL)
+            assert update.GetLabel() == "&Update" and update.GetHelpText()
+            assert cancel.GetLabel() == "Cancel"  # no access key on Cancel (GATE-14)
+            assert dialog.box.GetHelpText() == "What changed."
+            assert dialog.box.GetName() == "Update notes"
+        finally:
+            dialog.Destroy()
+    finally:
+        frame.Destroy()
 
 
 def test_the_user_guide_opens_in_the_browser(make_frame, world) -> None:
@@ -1058,7 +1180,7 @@ def test_every_menu_row_has_a_key_and_its_own_letter(make_frame, world) -> None:
         "Update All",
         "Repair",
         "Uninstall...",
-        "What's New for This App...",
+        "Update Notes for This App...",
         "User Guide for This App",
         "Refresh",
         "Apps Page",
@@ -1209,3 +1331,71 @@ def test_a_release_without_a_digest_is_a_lost_sign() -> None:
     assert lost_sign(app, release, releases_checked=True) == "its download could not be verified"
     assert lost_sign(app, None, releases_checked=False) == ""  # an unread listing proves nothing
     assert lost_sign(app, None, releases_checked=True) == "its download is not available"
+
+
+# -- the owner's roster, in a release build (quillville-hub.md 4.2b) --------------------- #
+
+
+def _release_build(world: World) -> None:
+    world_services = world.services
+
+    def public(data_dir: Path) -> QuillVilleServices:
+        services = world_services(data_dir)
+        services.dev_build = lambda: False
+        return services
+
+    world.services = public  # type: ignore[method-assign]
+
+
+def _with_a_dark_app_everywhere(world: World) -> None:
+    """Quill Lantern is dark (not on the roster, so its signs say lit: false), yet it
+    is installed here, has a release, is new to this catalogue and has a message."""
+    world.install("lantern", "Quill Lantern", "1.0.0")
+    world.payload = [
+        *_PAYLOAD,
+        _release("quill-lantern-v1.1.0", "Quill-Lantern-Setup-Shared-1.1.0.exe", "07"),
+    ]
+    rows = [{**row, "whats_new_from": "1.0.0"} if row["key"] == "lantern" else row for row in _ROWS]
+    message = {
+        "id": "2026-12-23-lantern",
+        "kind": "news",
+        "date": "2026-12-23",
+        "title": "Quill Lantern is here",
+        "summary": "A dark app's news.",
+        "show_in": ["quillville"],
+        "target": {"apps": ["lantern"]},
+    }
+    world.catalogue = parse_catalogue({"schema": 1, "apps": rows, "news": [message]})
+
+
+def test_a_release_build_shows_a_dark_app_nowhere(make_frame, world, harness) -> None:
+    from quill.apps.quillville_model import recent_releases, search_rows
+
+    _release_build(world)
+    _with_a_dark_app_everywhere(world)
+    frame = make_frame(world)
+    names = [cells[0] for cells in _cells(frame)]
+    assert "Quill Lantern" not in names  # the list, in every view
+    for which in ("all", "installed", "updates", "not_installed"):
+        frame.set_filter(which)
+        assert "Quill Lantern" not in [cells[0] for cells in _cells(frame)], which
+    assert not frame.select_app("lantern")
+    assert all(row.key != "lantern" for row in frame._rows)
+    shown, best = search_rows(frame._rows, "lantern")  # Find the Right App
+    assert all(row.key != "lantern" for row in shown)
+    assert best is None or best.app_key != "lantern"
+    assert all(item.app_name != "Quill Lantern" for item in recent_releases(frame._rows))
+    assert frame.installed_cell() == "3 apps installed"  # Radio, Cast, Weather: not Lantern
+    assert frame.updates_cell() == "2 updates ready"
+    assert all("Lantern" not in item.title for item in frame._news_for_window())
+    assert all("Lantern" not in sentence for sentence in harness.said)
+
+
+def test_the_same_dark_app_is_listed_with_its_missing_signs_in_a_development_build(
+    make_frame, world
+) -> None:
+    _with_a_dark_app_everywhere(world)
+    frame = make_frame(world)
+    row = _select(frame, "lantern")
+    assert row.dark == "not released"
+    assert "Missing: a download on a signed update feed." in row.status.status

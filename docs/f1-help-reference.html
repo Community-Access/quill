@@ -5493,7 +5493,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 22 audited sites (22 helped).</p>
+<p>Control coverage: 24 audited sites (24 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5574,10 +5574,14 @@ reaches the status bar.</p>
 <p><strong>Windows titled “Status bar help: …”.</strong> What one cell
 of the status bar shows, and what Enter does on it. F6 reaches the
 status bar; Left and Right move between its cells.</p>
-<p><strong>Windows titled “What’s New in …”.</strong> The release notes
-of this app for every version newer than the one on this computer,
-newest first, to read with the arrow keys. Copy puts them on the
-clipboard.</p>
+<p><strong>Windows titled “Update …”.</strong> Whether to update this
+app, with what the update changes: every version newer than the one on
+this computer, newest first. Update downloads and installs it; Cancel,
+or Escape, changes nothing. Copy puts the notes on the clipboard.</p>
+<p><strong>Windows titled “Update Notes for …”.</strong> What changed in
+this app in every version newer than the one on this computer, newest
+first, each under a line naming the version and when it was released, to
+read with the arrow keys. Copy puts them on the clipboard.</p>
 <h3 id="every-authored-control-help-sentence-6">Every authored control
 help sentence</h3>
 <h4
@@ -5601,12 +5605,8 @@ with such a page has this button.</li>
 <h4 id="textreportdialog-quillappsquillville_toolspy">TextReportDialog
 (<code>quill/apps/quillville_tools.py</code>)</h4>
 <ul>
-<li><code>self.box</code>: The whole report, to read with the arrow
-keys. Copy puts all of it on the clipboard.</li>
 <li><code>copy_button</code>: Copy the whole report to the
 clipboard.</li>
-<li><code>close_button</code>: Close this window. Escape does the
-same.</li>
 </ul>
 <h4
 id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin
@@ -5624,6 +5624,10 @@ Applications key lists everything you can do with it.</li>
 <li><code>self._details</code>: The selected app’s status in one
 sentence, what it is for, and, after a search, why it was chosen. Read
 it with the arrow keys.</li>
+<li><code>self._update_notes</code>: When the selected app has an
+update, what changed in every version newer than the one on this
+computer, newest first, each under a line naming the version and when it
+was released. Read it with the arrow keys.</li>
 <li><code>self._primary</code>: Does what the selected app needs most,
 and is named for it: Open starts it, Install gets it, Update installs
 the newer version, and Update QuillVille is for an app this QuillVille

@@ -43,13 +43,19 @@ def test_the_f1_wiring_is_in_place() -> None:
 
 
 def test_the_report_window_titles_its_callers_give_resolve() -> None:
-    """The exempt TextReportDialog takes its title from these two callers."""
+    """The exempt TextReportDialog takes its title from these three callers."""
     tools = (REPO / "quill" / "apps" / "quillville_tools.py").read_text(encoding="utf-8")
     actions = (REPO / "quill" / "apps" / "quillville_actions.py").read_text(encoding="utf-8")
     assert '_FAMILY_TITLE = "Check the Family"' in tools
-    assert 'f"What\'s New in {row.app.name}"' in actions
+    assert 'f"Update Notes for {row.app.name}"' in actions
+    assert 'f"Update {row.app.name}"' in actions
     assert surface_help.is_known_title("Check the Family")
-    assert surface_help.is_known_title("What's New in Quill Radio")
+    notes = surface_help.purpose_for_title("Update Notes for Quill Radio")
+    question = surface_help.purpose_for_title("Update Quill Radio")
+    assert notes != question != surface_help.GENERIC_PURPOSE
+    assert "Cancel" in question
+    # An exact title still wins over the "Update " prefix.
+    assert surface_help.purpose_for_title("Update downloaded") != question
 
 
 def test_the_windows_quillville_opens_are_answered_by_the_catalogue() -> None:
