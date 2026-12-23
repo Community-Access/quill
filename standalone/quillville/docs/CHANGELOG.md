@@ -9,6 +9,22 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Every message in full, in the app and online (2026-12-23)
+
+- **The whole message, not just its summary.** The box below the Notifications
+  list, Family News in every app, and the window a notice opens in show a
+  message's title, its date and then all of its text, to read with the arrow
+  keys.
+- **Every message has its own page** on the QUILL website, with the same text.
+  Open in Browser on the Notifications page, Open Details in Family News, and
+  the new **Read Online** in a notice's window all open it, and are always
+  there.
+- **More Information**, when a message points somewhere else as well, such as
+  an app's page or a download. A message without such a link has no button.
+- **Tips**: a new kind of message, marked "Tip". It is listed like news, but
+  never counted as new and never shown to you unasked.
+- A notice's **Close** button now closes its window, as Escape always did.
+
 ### Notifications, a status bar, and focus where you expect it (2026-12-23)
 
 - **Focus lands on the app list** every time the window opens: at start, when
