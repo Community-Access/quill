@@ -400,9 +400,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.next_misspelling": "Ctrl+F7",
     "tools.previous_misspelling": "Ctrl+Shift+F7",
     "tools.misspelling_list": "Alt+Shift+L",
-    # QUILL Scan took this whole spelling row on 2026-12-22 (wv.md Q1, rules 1 and 2); its own
-    # proofreading moved off F7 to Ctrl+F8, Ctrl+Shift+F8 and Alt+F8, because F8 is Scan's
-    # "next book page" -- Scan's keys (rule 7), and scan_proofread.py says the rest.
+    # QUILL Scan took this spelling row on 2026-12-22 and the F8 row's meaning on 2026-12-23
+    # (rules 1 and 2): Ctrl+F8 is its Copy page text; its proofreading went to Ctrl+Alt+. / , / ;
+    # and its next book page to Ctrl+Shift+F5 (rule 7). scan_proofread.py says the rest.
     # --- Commands QUILL had and left keyless, on QUILL Lite's chords ----------
     #
     # Rule 8 of bad.md: every registered editor command has a key or a written

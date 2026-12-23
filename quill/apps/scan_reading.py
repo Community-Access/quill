@@ -492,7 +492,7 @@ class ScanReading:
             self.finish(f"Page {number} ready to read. {said}".strip())
             if (profile is not None and profile.read) or options.read_while_scanning:
                 # The page itself, after the sentence about it; the next F5 or
-                # F8 starts its own sentence, which cuts this one short.
+                # Ctrl+Shift+F5 starts its own sentence, which cuts this one short.
                 self.read_aloud(record.corrected)
 
         self.worker(task, recognized)
