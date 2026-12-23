@@ -7,7 +7,7 @@
 #
 # The user guide is a contents page (docs\userguide.md) plus its chapters in
 # docs\guide\ (quill/core/user_guide_files.py), so the chapters are rendered
-# too, as are the developer guides and GitHub Guide in their own folders; and
+# too, as are the developer guides in their own folder; and
 # userguide.epub is the whole book: every chapter joined, in order, by Python
 # (the contents page on its own would be a book of links).
 #
@@ -48,8 +48,6 @@ Invoke-WithSourceDateEpoch {
     if (Test-Path $guideDir) { $sources += @(Get-ChildItem $guideDir -Filter "*.md") }
     $developerDir = Join-Path $docsDir "developer"
     if (Test-Path $developerDir) { $sources += @(Get-ChildItem $developerDir -Filter "*.md") }
-    $githubGuideDir = Join-Path $docsDir "github-guide"
-    if (Test-Path $githubGuideDir) { $sources += @(Get-ChildItem $githubGuideDir -Filter "*.md") }
     $sources | ForEach-Object {
         $htmlOut = [System.IO.Path]::ChangeExtension($_.FullName, "html")
         $epubOut = [System.IO.Path]::ChangeExtension($_.FullName, "epub")

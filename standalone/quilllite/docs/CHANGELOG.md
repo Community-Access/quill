@@ -7,6 +7,14 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### The GitHub Guide is no longer included (2026-12-23)
+
+- QUILL Lite has no GitHub features, so it no longer ships the GitHub Guide.
+  The guide's pages, its one-book copy and the **QUILL Lite GitHub Guide**
+  shortcut in the Start menu are gone, and the user guide's contents page no
+  longer lists its chapters. Installing over an earlier version removes the
+  old shortcut and pages. The GitHub Guide is part of QUILL, and ships with it.
+
 ### Find speakers: a more accurate model, and who talked how long (2026-12-16)
 
 - **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3

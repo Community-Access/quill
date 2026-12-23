@@ -283,7 +283,7 @@ class GitHubWorkbenchHelpMixin(GitHubWorkbenchWhyMixin):
 
 def _chapter_page(contents: Path, number: str) -> Path | None:
     """The chapter file numbered *number* beside the guide's contents page."""
-    stem = contents.stem  # github-guide or lite-github-guide
+    stem = contents.stem  # github-guide
     found = sorted(contents.parent.glob(f"{stem}-{number}-*{contents.suffix}"))
     return found[0] if found else None
 
