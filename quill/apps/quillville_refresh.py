@@ -237,6 +237,15 @@ class QuillVilleRefreshMixin:
             source_mode=env is not None and not env.frozen,
             prereleases_for=services.prereleases_for,
         )
+        from quill.apps.quillville_model import lost_sign_sentences
+
+        self._lost_sentences = lost_sign_sentences(
+            self._catalogue,
+            self._locals,
+            releases,
+            releases_checked=self._releases_checked,
+            prereleases_for=services.prereleases_for,
+        )
         self._populate_list(select_key=select_key)  # type: ignore[attr-defined]
         self._populate_releases()  # type: ignore[attr-defined]
         self._update_tray_name()
@@ -262,7 +271,12 @@ class QuillVilleRefreshMixin:
     def _refresh_sentence(self, problem: str) -> str:
         if problem:
             return problem
-        return f"The app list is up to date. {self._updates_sentence()}"
+        # A house that lost a sign is said here, at the end of the Refresh the
+        # listener asked for, and never by a background check (GATE-13).
+        lost = " ".join(getattr(self, "_lost_sentences", []))
+        return " ".join(
+            part for part in ("The app list is up to date.", self._updates_sentence(), lost) if part
+        )
 
     # -- the background check ------------------------------------------------------- #
 

@@ -102,9 +102,23 @@ def app_name(app_key: str) -> str:
 #: answers it, so ``dictate_here_ui`` hid it until now), and lists it in the
 #: companion-install offer. (The QuillVille menu and the trays' "Open <app>"
 #: rows, which listed every released app, were removed on 2026-12-01.)
-RELEASED_APPS: frozenset[str] = frozenset(
-    item.key for item in PRODUCTS if item.released and item.key in _APPS and item.key != "quilllite"
-)
+#:
+#: This is the *editor's* gate on family features, not QuillVille's list. It
+#: used to be read off a hand-set ``released`` flag in
+#: :data:`quill.core.release_catalog.PRODUCTS`; that flag is gone (owner
+#: decision 2026-12-23, ``qv.md``): whether an app is offered in QuillVille is
+#: now read from its signs (:mod:`quill.core.quillville.signs`), and this set
+#: keeps exactly the public features the owner released, by name. Changing it
+#: is a decision about what QUILL shows, made here and in
+#: ``tests/unit/core/test_app_gating.py``.
+RELEASED_APPS: frozenset[str] = frozenset({
+    "converter",
+    "inkwell",
+    "quill",
+    "radio",
+    "transcribe",
+    "weather",
+})
 
 
 def is_dev_build() -> bool:

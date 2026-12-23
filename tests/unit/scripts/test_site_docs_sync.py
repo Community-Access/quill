@@ -67,15 +67,16 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
     # app nobody can download yet. Take it out of this set when it ships.
     # Capture has repo-local guide editions but no published release yet; it is
     # listed in QuillVille only for development builds until it ships.
+    from quill.core.quillville.signs import is_lit
     from quill.core.release_catalog import BY_KEY
 
     capture = BY_KEY["capture"]
     exempt = {"radio-mac", "social", "quillville"}
-    if capture.wave == "held" and not capture.released:
+    if capture.wave == "held" and not is_lit("capture"):
         exempt.add("capture")
     # QuillBeacon has a user guide (2026-12-14) but no public release yet, so no
     # site page either; the day it is released this fails until it gets a row.
-    if not BY_KEY["beacon"].released:
+    if not is_lit("beacon"):
         exempt.add("beacon")
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)

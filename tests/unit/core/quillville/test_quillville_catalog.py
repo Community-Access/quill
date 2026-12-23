@@ -75,7 +75,9 @@ def test_aliases_are_held_to_the_same_rule() -> None:
         ("module", "quill.apps.radio; rm"),
         ("order", "10"),
         ("order", True),
-        ("released", "yes"),
+        ("lit", "yes"),
+        ("missing_signs", "not a list"),
+        ("missing_signs", ["x" * 201]),
         ("min_quillville", "soon"),
         ("name", ""),
         ("name", "x" * 81),
@@ -217,15 +219,13 @@ def test_the_catalogue_floor_applies_to_every_app() -> None:
 
 
 def test_unreleased_apps_show_only_in_a_dev_build() -> None:
-    catalogue = parse_catalogue(
-        catalogue_payload(app_row("radio"), app_row("beacon", released=False))
-    )
+    catalogue = parse_catalogue(catalogue_payload(app_row("radio"), app_row("beacon", lit=False)))
     assert [a.key for a in visible_apps(catalogue.apps, dev_build=False)] == ["radio"]
     assert [a.key for a in visible_apps(catalogue.apps, dev_build=True)] == ["radio", "beacon"]
 
 
 def test_visible_apps_reads_the_family_release_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    catalogue = parse_catalogue(catalogue_payload(app_row("beacon", released=False)))
+    catalogue = parse_catalogue(catalogue_payload(app_row("beacon", lit=False)))
     monkeypatch.setenv("QUILL_DEV_BUILD", "0")
     assert visible_apps(catalogue.apps) == []
     monkeypatch.setenv("QUILL_DEV_BUILD", "1")

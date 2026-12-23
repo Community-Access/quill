@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from quill.core.quillville.signs import is_lit
 from quill.core.release_catalog import BY_KEY, PRODUCTS
 from quill.tools.release_catalog_audit import problems
 
@@ -12,10 +13,10 @@ def test_every_product_has_one_maintained_release_identity() -> None:
     assert len(PRODUCTS) == 17
     capture = BY_KEY["capture"]
     assert not capture.buildable and capture.wave == "held"
-    assert all(product.in_quillville for product in PRODUCTS if product.released)
+    assert all(product.in_quillville for product in PRODUCTS if is_lit(product.key))
     # In QuillVille since 2026-12-22, but held: only development builds list it.
     assert capture.in_quillville
-    assert not (capture.shared_runtime or capture.released)
+    assert not (capture.shared_runtime or is_lit("capture"))
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime

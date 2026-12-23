@@ -317,7 +317,8 @@ class CaptureFrame(
 
     def _check_updates(self) -> None:
         from quill.core.capture_updates import APP_KEY, REPOSITORY, load_capture_releases
-        from quill.core.release_catalog import installed_version, product
+        from quill.core.quillville.signs import is_lit
+        from quill.core.release_catalog import installed_version
 
         if self._session is not None or self._busy:
             self._announce("Finish and save the recording before checking for updates.")
@@ -330,7 +331,7 @@ class CaptureFrame(
                 wx.OK | wx.ICON_INFORMATION,
             )
             return
-        if not product(APP_KEY).released:
+        if not is_lit(APP_KEY):  # its signs: a signed, published release
             self._show_message_box(
                 "No signed QUILL Capture release has been published. Nothing was downloaded.",
                 "Check for Updates",
