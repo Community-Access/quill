@@ -294,3 +294,19 @@ def test_quill_transcribe_keeps_file_first_and_help_last() -> None:
     shared = [title for title in titles if title in _EXPECTED_ORDER]
     assert shared == ["File", "Help"], titles
     assert titles[0] == "File" and titles[-1] == "Help", titles
+
+
+def test_quill_player_puts_view_right_after_file_and_help_last() -> None:
+    """QUILL Player's bar runs by how often a listener reaches for each menu
+    (owner, 2026-12-23): File, then View (what the minimal window shows), then
+    Play, Bookmarks, Playlist and Sound. View after File is also Microsoft's
+    order (rule 1). Its AI menu (``_append_app_ai_menu``) comes before Help and
+    the shared Window list after it, neither of them Microsoft menus."""
+    source = (_ROOT / "quill" / "apps" / "player_menus.py").read_text(encoding="utf-8")
+    titles = [
+        match.replace("&", "")
+        for match in re.findall(r'menu_bar\.Append\(\s*\w+,\s*"([^"]+)"', source)
+    ]
+    assert titles == ["File", "View", "Play", "Bookmarks", "Playlist", "Sound", "Help"], titles
+    shared = [title for title in titles if title in _EXPECTED_ORDER]
+    assert shared == ["File", "View", "Help"], titles

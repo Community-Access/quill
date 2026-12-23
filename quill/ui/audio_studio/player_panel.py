@@ -186,7 +186,11 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
             "line below speaks the position in human time."
         )
         self._position.Bind(wx.EVT_SLIDER, self._on_slider)
-        bind_up_means_more(self._position)  # Up is forward, family rule (2026-09-28)
+        # The tick leaves a focused slider alone, so arriving on it catches up.
+        self._position.Bind(wx.EVT_SET_FOCUS, self._on_position_focus)
+        # Up is forward (family rule, 2026-09-28); Home is the start and End the
+        # end of the track, because a position is a timeline, not a level.
+        bind_up_means_more(self._position, timeline=True)
         slider_row.Add(self._position, 3, wx.EXPAND | wx.RIGHT, 8)
         self._volume = wx.Slider(self, value=100, minValue=0, maxValue=100)
         set_accessible_name(self._volume, _("Volume"))
@@ -418,9 +422,13 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
     def _sync_play_label(self) -> None:
         playing = self._engine is not None and self._engine.is_playing()
         if playing:
-            self._play_btn.SetLabel(self._labels.get("player.pause", _("&Pause")))
+            label = self._labels.get("player.pause", _("&Pause"))
         else:
-            self._play_btn.SetLabel(self._labels.get("player.play", _("&Play")))
+            label = self._labels.get("player.play", _("&Play"))
+        # Only on a change: this runs on every tick, and relabelling a focused
+        # button twice a second is a name change the screen reader may speak.
+        if self._play_btn.GetLabel() != label:
+            self._play_btn.SetLabel(label)
 
     def _mute_label(self, muted: bool) -> str:
         if muted:
@@ -435,13 +443,13 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
             if idx >= 0
             else _("No chapters")
         )
-        self._status.SetLabel(
-            _("{chapter} — {pos} of {total}").format(
-                chapter=chapter,
-                pos=format_timestamp(pos),
-                total=format_timestamp(self._length_ms),
-            )
+        text = _("{chapter} — {pos} of {total}").format(
+            chapter=chapter,
+            pos=format_timestamp(pos),
+            total=format_timestamp(self._length_ms),
         )
+        if self._status.GetLabel() != text:  # twice a second; most ticks change nothing
+            self._status.SetLabel(text)
 
     # -- engine callbacks ---------------------------------------------------------
 
@@ -596,6 +604,11 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         self._announce(format_timestamp(target))
         self._update_status()
 
+    def _on_position_focus(self, event: wx.FocusEvent) -> None:
+        if self._loaded:
+            self._position.SetValue(min(self.playhead_ms(), self._position.GetMax()))
+        event.Skip()
+
     def _on_slider(self, _evt: wx.Event) -> None:
         if self._engine is not None and self._loaded:
             self._engine.seek(self._position.GetValue())
@@ -616,9 +629,12 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         if not self._loaded:
             return
         pos = self.playhead_ms()
-        # Don't fight the user mid-drag; only follow during playback.
+        # Don't fight the user mid-drag; only follow during playback -- and not
+        # while the slider has focus, where every move is a value change the
+        # screen reader speaks, twice a second (owner report, 2026-12-23).
         if self._engine is not None and self._engine.is_playing():
-            self._position.SetValue(min(pos, self._position.GetMax()))
+            if not self._position.HasFocus():
+                self._position.SetValue(min(pos, self._position.GetMax()))
             self._announce_chapter(self._chapter_at(pos))
         self._update_status()
         self._sync_play_label()

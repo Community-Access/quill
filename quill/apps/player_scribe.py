@@ -11,12 +11,12 @@ ready, and this Player started it and is in front, the book opens here:
   Scribe's end, and is ignored: only the files decide. The MP3 opens only when
   there is no DAISY.
 * **Loaded, not playing,** so the result sentence is not talked over, and the
-  sentence says how to start: "The DAISY 3 book is open in Media Player, 12
+  sentence says how to start: "The DAISY 3 book is open in QUILL Player, 12
   headings, at the start. Press Alt+A to play." The Player's own "DAISY book
   opened" is not said on this path (one sentence, FUX-04), and focus does not
   move.
 
-Next Steps: Play in Media Player for each audio result, then Open in QUILL for
+Next Steps: Play in QUILL Player for each audio result, then Open in QUILL for
 a document made with it. The Scribe for Documents submenu in File holds the
 shared rows (:mod:`quill.ui.scribe_app_host`).
 
@@ -126,12 +126,12 @@ class PlayerScribeHost(AppScribeHost):
             if format_id in ready:
 
                 def play(f: str = format_id, path: Path = ready[format_id]) -> None:
-                    said = self._owner._scribe_load(f, path, where="In the Media Player window, ")
+                    said = self._owner._scribe_load(f, path, where="In the QUILL Player window, ")
                     self.scribe_announce(
                         f"{said}." if said else f"{path.name} could not be opened."
                     )
 
-                steps.append((f"Play in Media Player ({format_label(format_id)})", play))
+                steps.append((f"Play in QUILL Player ({format_label(format_id)})", play))
         return steps + elsewhere_steps(job, ready, self.scribe_announce, player=False)
 
 
@@ -168,7 +168,7 @@ class PlayerScribeMixin(AppScribeMixin):
                 return ""
             headings = len(getattr(self, "_chapter_nodes", []))
             noun = "heading" if headings == 1 else "headings"
-            opened = f"The DAISY 3 book is open in Media Player, {headings} {noun}, at the start."
+            opened = f"The DAISY 3 book is open in QUILL Player, {headings} {noun}, at the start."
             return f"{opened} {press}"
         # A Scribe result starts at the beginning: a position left by an earlier
         # conversion of the same name is not this audio's, and Magical mode's
@@ -184,7 +184,7 @@ class PlayerScribeMixin(AppScribeMixin):
             return ""
         if getattr(self, "_book_key", "") != str(path):
             return ""
-        return f"The MP3 audio is open in Media Player, at the start. {press}"
+        return f"The MP3 audio is open in QUILL Player, at the start. {press}"
 
     def _scribe_quietly(self, load: Any) -> bool:
         """Run one of the Player's own loads with its message boxes caught."""

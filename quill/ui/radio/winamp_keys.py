@@ -23,7 +23,7 @@ by the standalone Media Player and Cast without a second implementation.
   a list, so nothing is taken from anyone (player.md 3.4). That lives in the
   Deck layer below, which no other surface resolves.
 
-Shuffle (``R``), repeat (``S``) and stop-after-current (``Ctrl+V``) were
+Repeat (``R``), shuffle (``S``) and stop-after-current (``Ctrl+V``) were
 deliberately absent at first, because all three describe a play queue and the
 recordings player did not have one -- binding them to something that only
 pretended to work would have been worse than leaving them unbound. The queue
@@ -80,8 +80,11 @@ _MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("RIGHT", False, False, False): ACTION_FORWARD_5,
     ("LEFT", False, True, False): ACTION_BACK_30,
     ("RIGHT", False, True, False): ACTION_FORWARD_30,
-    ("R", False, False, False): ACTION_SHUFFLE,
-    ("S", False, False, False): ACTION_REPEAT,
+    # R is Repeat and S is Shuffle, as Winamp's classic skin documents them.
+    # They were the other way round until 2026-12-23 (owner report); the
+    # Player's table in quill/ui/media/winamp_classic_table.py pins them now.
+    ("R", False, False, False): ACTION_REPEAT,
+    ("S", False, False, False): ACTION_SHUFFLE,
     ("V", True, False, False): ACTION_STOP_AFTER_CURRENT,
     ("T", False, False, False): ACTION_TOGGLE_TIME,
     ("J", False, False, False): ACTION_JUMP_TO_FILE,
@@ -332,6 +335,17 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Numpad 5", ACTION_LABELS[ACTION_PLAY]),
         ("Numpad 7 / Numpad 9", "Back / forward 5 seconds"),
         ("Numpad 8 / Numpad 2", "Volume up / down"),
+        ("Numpad decimal", "Jump to file"),
+        ("Ctrl+Numpad 0", "Open location"),
+        ("Insert", "Open folder; in the Playlist, add a folder"),
+        ("L / Shift+L (in the Playlist)", "Add files / add a folder"),
+        ("Ctrl+A / Ctrl+I (in the Playlist)", "Select all / invert the selection"),
+        ("Ctrl+N", "Clear the Playlist (Ctrl+Z brings it back)"),
+        ("Ctrl+T", "Elapsed or remaining time, as T"),
+        ("Ctrl+P", "Preferences, as Ctrl+,"),
+        ("Ctrl+F4", "Hide the Playlist or the tabs, from inside them"),
+        ("1 to 0 / Q to P (on the Audio page)", "Raise / lower equalizer bands 1 to 10"),
+        ("S (on the Audio page)", "Go to the equalizer preset"),
         # The shared rows name Radio's recordings; in the Player they are tracks.
         *((key, label.replace("recording", "track")) for key, label in keymap_rows()),
     ]
@@ -376,8 +390,8 @@ def keymap_rows() -> list[tuple[str, str]]:
         ("Right", ACTION_LABELS[ACTION_FORWARD_5]),
         ("Shift+Left", ACTION_LABELS[ACTION_BACK_30]),
         ("Shift+Right", ACTION_LABELS[ACTION_FORWARD_30]),
-        ("R", ACTION_LABELS[ACTION_SHUFFLE]),
-        ("S", ACTION_LABELS[ACTION_REPEAT]),
+        ("R", ACTION_LABELS[ACTION_REPEAT]),
+        ("S", ACTION_LABELS[ACTION_SHUFFLE]),
         ("Ctrl+V", ACTION_LABELS[ACTION_STOP_AFTER_CURRENT]),
         ("T", ACTION_LABELS[ACTION_TOGGLE_TIME]),
         ("J", ACTION_LABELS[ACTION_JUMP_TO_FILE]),

@@ -138,8 +138,14 @@ def test_the_ai_menu_sits_before_help_on_the_fallback_keys(player) -> None:
 
 
 def test_the_recaps_stay_in_playback_on_their_keys_with_ids(player) -> None:
-    # The Playback menu is the Play menu since QUILL Player 2.0 (player.md 5).
-    labels = [i.GetItemLabel() for i in _menu(player, "Play").GetMenuItems()]
+    # The Playback menu is the Play menu since QUILL Player 2.0 (player.md 5),
+    # and the recaps are in its last submenu since 2026-12-23 (rule 9).
+    extras = next(
+        item.GetSubMenu()
+        for item in _menu(player, "Play").GetMenuItems()
+        if item.GetSubMenu() is not None and item.GetItemLabelText() == "Voice Commands and More"
+    )
+    labels = [i.GetItemLabel() for i in extras.GetMenuItems()]
     assert "Summarize This &Chapter (AI)\tCtrl+Alt+C" in labels
     assert "AI &Recap of Where I Am\tCtrl+Alt+R" in labels
     ai_labels = [i.GetItemLabel() for i in _menu(player, "AI").GetMenuItems()]

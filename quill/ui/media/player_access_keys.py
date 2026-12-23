@@ -13,15 +13,16 @@ moves (GATE-14: to a free letter, and to none when no letter is free).
 Every letter in the window, after the move (``tests/unit/ui/
 test_menu_bar_versus_controls.py`` builds the real window and checks it):
 
-* menus: F P S Y N V I H W -- File, Play, Sound, Playlist, Navigation, View,
-  A&I, Help and Window (QUILL Player 2.0, player.md 5) -- and the Winamp chords
-  Alt+E (Playlist), Alt+G (equalizer and effects), Alt+L (Book Library) and
+* menus: F V P B Y S I H W -- File, View, Play, Bookmarks, Playlist, Sound,
+  A&I, Help and Window (QUILL Player 2.0's bar, reordered 2026-12-23) -- and the
+  Winamp chords Alt+E (Playlist), Alt+G (equalizer and effects), Alt+L (Book Library) and
   Alt+3 (File Info), which no control may take either;
 * the transport row: Play and Pause A, Stop T, Previous chapter C, Next
   chapter X, Rewind R, Forward O, Speed D, Mute and Unmute U;
 * the Bookmarks page: Add Bookmark M, Remove Bookmark K;
-* the Audio page: Equalizer preset Q, Volume boost B, Normalize loudness Z,
-  and Skip silence none (every letter in it is taken, GATE-14).
+* the Audio page: Equalizer preset Q and Normalize loudness Z; Volume boost
+  and Skip silence have none (Volume boost gave B to the Bookmarks menu, and
+  every other letter in either is taken, GATE-14).
 
 Where am I? has no letter at all since the AI menu arrived (2026-11-01): it
 held I, the AI menu's, and every letter in its name was already taken, so by

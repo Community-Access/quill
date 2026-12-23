@@ -337,6 +337,15 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "standalone/player/scripts/build_release.ps1",
         wave="held",
         wrapper="standalone/player",
+        # No snapshot files, on purpose. A channel snapshot keeps what a
+        # rollback needs to put back. Player's own file, media-player-app.json,
+        # holds only this computer's sound card and a few switches; the data a
+        # listener would miss lives in shared QUILL files --
+        # listening_positions.json (QUILL's Workbench player keeps its places
+        # there too) and media_bookmarks.json (Cast's and Radio's bookmarks
+        # too). A Player rollback that restored those would wind back the
+        # other apps' places, so they stay with the apps that share them.
+        release_menu_file="quill/apps/player_menus.py",
     ),
     ReleaseProduct(
         "inkwell",

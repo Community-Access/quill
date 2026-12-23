@@ -88,10 +88,6 @@ _DEVELOPER_PROFILE = (
     "The Developer profile guide teaches QUILL's coding features, so it names "
     "the commands an agent runs in the reader's own project"
 )
-_PLAYER_BRANCH = (
-    "Player's guide is being rewritten on feat/player-2.0.0-ship, which removes "
-    "its From source bullet; drop this entry when that branch lands"
-)
 
 #: (file glob, marker) -> why that marker is right in that file.
 ALLOWED: dict[tuple[str, str], str] = {
@@ -128,10 +124,6 @@ ALLOWED: dict[tuple[str, str], str] = {
     ("standalone/quilllite/docs/guide/lite-guide-10-ai-help.md", "pytest"): (
         "Commands Allowed in This Project quotes the reader's own test command"
     ),
-    ("standalone/player/docs/userguide.md", "for developers"): _PLAYER_BRANCH,
-    ("standalone/player/docs/userguide.md", "python -m"): _PLAYER_BRANCH,
-    ("standalone/player/docs/userguide.md", "pip install"): _PLAYER_BRANCH,
-    ("standalone/player/docs/userguide.md", "repository root"): _PLAYER_BRANCH,
 }
 
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)

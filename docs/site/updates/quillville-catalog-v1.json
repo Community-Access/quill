@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T17:42:19Z",
+  "generated_at": "2026-12-23T18:53:28Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -222,7 +222,6 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a What's New page for 2.0.0",
         "a screen-reader sign-off for 2.0.0"
       ],
       "module": "quill.apps.player",

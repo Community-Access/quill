@@ -1401,7 +1401,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
-- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
+- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.
@@ -1413,7 +1413,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `self._now_playing`: The title of the open book or file, as read-only text you can arrow through and copy. It fills in when you open something; nothing is typed here.
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
-- `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Navigation menu) adds words to it.
+- `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
 
 ## QUILL Studio

@@ -948,7 +948,7 @@ The Recordings window works like a music player, and it uses the classic Winamp 
    - You should hear: The time, or the recording you jumped to.
    - Worth knowing: Ctrl+T is still What's Playing here, as it is everywhere in Quill Radio. That is why Winamp's time key is plain T instead.
 
-6. **Shuffle, repeat, and stop after this one.** R turns shuffle on and off. S steps through repeat: off, all recordings, this recording. Ctrl+V stops after the current recording. Shuffle picks one order and keeps it, so everything plays once before anything repeats, and Z always takes you back the way you came.
+6. **Shuffle, repeat, and stop after this one.** R steps through repeat: off, all recordings, this recording. S turns shuffle on and off, as in Winamp. Ctrl+V stops after the current recording. Shuffle picks one order and keeps it, so everything plays once before anything repeats, and Z always takes you back the way you came.
    - Keys: R, S, Ctrl+V
    - You should hear: The new setting, spoken.
    - Worth knowing: Stop after this one only happens once. It switches itself off as soon as it stops the player, it wins over repeat, and it is not remembered next time you open Quill Radio.

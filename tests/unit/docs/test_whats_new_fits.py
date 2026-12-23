@@ -45,7 +45,19 @@ def test_the_notes_show_in_full(path: Path) -> None:
 def test_the_notes_name_a_released_app_and_its_version(path: Path) -> None:
     match = _NAME.match(path.name)
     assert match, path.name
-    release = rf.app(match["app"])
+    release = rf.FEED_APPS.get(match["app"])
+    if release is None:
+        # Held in the release catalogue (wave="held"): the feed tool lists it
+        # only once its owner opens its wave, but its notes are written first
+        # and are held to the same two checks, from the catalogue itself.
+        from quill.core.release_catalog import PRODUCTS
+        from quill.core.release_notes import extract_version_section
+
+        product = next(p for p in PRODUCTS if p.key == match["app"])
+        assert product.name in path.read_text(encoding="utf-8").splitlines()[0], path.name
+        changelog = (_ROOT / product.changelog).read_text(encoding="utf-8")
+        assert extract_version_section(changelog, match["version"]).strip(), path.name
+        return
     assert release.name in path.read_text(encoding="utf-8").splitlines()[0], path.name
     assert rf.changelog_has(match["app"], match["version"], _ROOT), path.name
 

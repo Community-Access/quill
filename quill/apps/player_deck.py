@@ -307,8 +307,11 @@ class PlayerDeckMixin:
         view.SetFocus()
 
     def _set_playlist_shown(self, shown: bool) -> None:
+        from quill.apps.player_layout import PLAYLIST_SHOWN_KEY, remember_pane
+
         view = self._playlist_view
         view.Show(shown)
+        remember_pane(PLAYLIST_SHOWN_KEY, shown)  # stays as you leave it
         item_id = getattr(self, "_playlist_toggle_id", None)
         bar = self.frame.GetMenuBar()
         if item_id is not None and bar is not None:
@@ -326,17 +329,9 @@ class PlayerDeckMixin:
         if focused is not None and (focused is panel or panel.IsDescendant(focused)):
             self._focus_deck()
             return
-        if getattr(self, "_compact", False):
-            from quill.apps.player_preferences import _toggle
-
-            _toggle(self, "compact", "_on_toggle_compact", False)
-        notebook = self._notebook
-        for index in range(notebook.GetPageCount()):
-            if notebook.GetPage(index) is panel:
-                # ChangeSelection: the page-changed handler would say "Audio",
-                # and focus landing on the preset already says where we are.
-                notebook.ChangeSelection(index)
-                break
+        # Shows the tabs when they are hidden (and ends Compact mode), then the
+        # Audio page; focus landing on the preset says where we are.
+        self._show_tabs_for(panel)  # type: ignore[attr-defined]
         panel._preset.SetFocus()
 
 

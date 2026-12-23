@@ -253,8 +253,84 @@ href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <code>quill</code> package, so a fix lands in both at once;
 <code>standalone/player</code> carries only the wrapper, launcher and
 docs.</p>
-<h2 id="200">2.0.0</h2>
-<p>Not yet released. Everything since 1.0.0 is here, newest first.</p>
+<h2 id="200---2026-12-23">2.0.0 - 2026-12-23</h2>
+<p>The first public release of QUILL Player. Everything since 1.0.0 is
+here, newest first.</p>
+<h3 id="every-winamp-classic-key-checked-one-by-one-2026-12-23">Every
+Winamp classic key, checked one by one (2026-12-23)</h3>
+<ul>
+<li><strong>R is Repeat and S is Shuffle</strong>, as in Winamp. They
+were the other way round. Quill Radio’s Recordings list and QUILL Cast
+change with it.</li>
+<li><strong>The rest of Winamp’s classic list, where the Player has the
+feature.</strong> <strong>Ctrl+T</strong> flips the time as T does,
+<strong>Ctrl+P</strong> opens Preferences, and <strong>Ctrl+N</strong>
+clears the Playlist (Ctrl+Z brings it back). <strong>Insert</strong>
+opens a folder as a book. In the Playlist, <strong>L</strong> and
+<strong>Shift+L</strong> add files and a folder, <strong>Insert</strong>
+now adds a folder and <strong>Shift+Insert</strong> files,
+<strong>Ctrl+I</strong> inverts the selection, and
+<strong>Ctrl+F4</strong> hides it. <strong>Numpad decimal</strong> is
+Jump to File and <strong>Ctrl+Numpad 0</strong> Open Location.</li>
+<li><strong>The equalizer keys.</strong> On the Audio page, the top-row
+<strong>1</strong> to <strong>0</strong> raise bands 1 to 10,
+<strong>Q</strong> to <strong>P</strong> lower them, and
+<strong>S</strong> goes to the preset.</li>
+<li><strong>The user guide lists every classic key</strong>, with what
+the Player does and why where it differs, and a test keeps the Player to
+that table.</li>
+</ul>
+<h3 id="keyboard-polish-before-release-2026-12-23">Keyboard polish
+before release (2026-12-23)</h3>
+<ul>
+<li><strong>Every announcement spoke again.</strong> Rewind, Forward,
+the arrows and most other keys stopped with an error instead of saying
+where you were: an unfinished stand-in for the announcement had taken
+the real one’s place. Every key now speaks, and is brailled.</li>
+<li><strong>The Winamp letters work from read-only lines.</strong> On
+Now Playing and the other lines you can read but not type in,
+<strong>L</strong> opens a file and the other letters do what they do on
+the Deck. The arrows still move through the text there.</li>
+<li><strong>Holding an arrow no longer hangs the window.</strong> Hold
+<strong>Right</strong> to go a long way: the player moves as you hold
+and says where you are once, when you let go. At the end of an item it
+stops at the end instead of piling up seeks.</li>
+<li><strong>Home is the start and End is the end</strong> on the
+position slider, as on the Deck. Before, the position slider followed
+the volume rule and Home went to the end.</li>
+<li><strong>Every seek says where it landed</strong>, once: Rewind,
+Forward, the arrows, Home and End, and Go to Position.</li>
+<li><strong>Playing no longer gets in the way of the keyboard.</strong>
+The play button is relabelled only when it changes, the position slider
+does not move under you while you are on it, and the Playlist is not
+rewritten twice a second.</li>
+<li><strong>The window opens small.</strong> Only the Deck, the playback
+controls and Now Playing are shown. <strong>View &gt; Playlist</strong>
+(Alt+E) and the new <strong>View &gt; Tabs (Chapters, Bookmarks and
+Audio)</strong> (Ctrl+Alt+T) bring the rest, and the player remembers
+what you left showing. Alt+G and Ctrl+Alt+M show the tabs when they need
+them.</li>
+<li><strong>The menus are in the order you need them.</strong> File,
+View, Play, Bookmarks, Playlist, Sound, AI, Help and Window. The
+Navigation menu is gone: its chapter and position rows are in Play, its
+bookmark rows in the new Bookmarks menu, and Go to the Deck and the
+status bar keys in View. Voice commands, Lyrics and the AI recaps are in
+<strong>Play &gt; Voice Commands and More</strong>. No key changed;
+<strong>Ctrl+J</strong> now opens Go to Position, the same window Jump
+to Time opened.</li>
+<li><strong>The keyboard’s media keys work.</strong> Play/Pause, Stop,
+Next and Previous control QUILL Player from any program. <strong>Use the
+keyboard’s media keys</strong>, in Preferences, leaves them to other
+programs. <strong>Show what is playing in Windows</strong> decides
+whether the title appears in the Windows media panel and on the lock
+screen.</li>
+<li><strong>Help &gt; Release Channel…</strong> chooses Stable, Beta or
+Dev updates.</li>
+<li><strong>“QUILL Player”, everywhere you hear it.</strong> Scribe for
+Documents’ results and Find the Part Where said “Media Player”.</li>
+<li><strong>Volume boost has no Alt letter.</strong> Alt+B now opens the
+Bookmarks menu; Tab to Volume boost on the Audio page.</li>
+</ul>
 <h3
 id="check-for-updates-reads-quill-players-own-releases-2026-12-22">Check
 for Updates reads QUILL Player’s own releases (2026-12-22)</h3>
@@ -315,10 +391,10 @@ saves it as M3U8 and <strong>File &gt; Open Playlist…</strong>
 (Ctrl+Alt+O) reads M3U, M3U8, PLS and XSPF. <strong>Alt+E</strong> goes
 there, or hides it from inside it; <strong>Escape</strong> goes back to
 the Deck.</li>
-<li><strong>Shuffle, Repeat and Stop After Current</strong> (R, S,
-Ctrl+V), on the same play order rules as Quill Radio. When a track ends
-the next one plays and you hear its title; shuffle and repeat are kept
-for next time.</li>
+<li><strong>Repeat, Shuffle and Stop After Current</strong> (R, S,
+Ctrl+V, as in Winamp), on the same play order rules as Quill Radio. When
+a track ends the next one plays and you hear its title; shuffle and
+repeat are kept for next time.</li>
 <li><strong>The Winamp keys, completed.</strong> <strong>Ctrl+L</strong>
 is <strong>Open Location</strong>: play an https address, already filled
 in when one is on the clipboard. The <strong>Book Library</strong> moved

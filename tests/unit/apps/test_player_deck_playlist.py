@@ -221,7 +221,8 @@ def _labels(player) -> dict[str, list[str]]:
 
 def test_the_menu_bar_is_the_2_0_bar(player) -> None:
     labels = _labels(player)
-    assert list(labels)[:5] == ["File", "Play", "Sound", "Playlist", "Navigation"]
+    # By how often a listener reaches for each (owner, 2026-12-23).
+    assert list(labels)[:6] == ["File", "View", "Play", "Bookmarks", "Playlist", "Sound"]
     joined = "\n".join(label for rows in labels.values() for label in rows)
     for row in (
         "Open &Location...\tCtrl+L",
@@ -269,6 +270,7 @@ def test_the_main_window_has_no_editable_text_field(player) -> None:
 
 def test_alt_e_hides_the_playlist_from_inside_it_and_goes_to_the_deck(player, monkeypatch) -> None:
     view = player._playlist_view
+    player._set_playlist_shown(True)  # the window opens without it (minimal)
     monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: view))
     focused: list[str] = []
     monkeypatch.setattr(player._deck, "SetFocus", lambda: focused.append("deck"))

@@ -206,6 +206,19 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         description="X leaves a playing book alone and restarts a shorter song.",
         aliases=("book", "audiobook", "restart", "x key", "minutes", "song"),
     ),
+    SettingEntry(
+        "player.media_keys",
+        "Use the keyboard's media keys",
+        description="Play/Pause, Stop, Next and Previous control the Player from "
+        "any window, the tray included.",
+        aliases=("media keys", "play pause key", "keyboard", "global", "hotkeys", "tray"),
+    ),
+    SettingEntry(
+        "player.now_playing_card",
+        "Show what is playing in Windows",
+        description="The title on the volume flyout and the lock screen.",
+        aliases=("smtc", "now playing", "lock screen", "volume flyout", "media controls"),
+    ),
     # --- the main window ---------------------------------------------------------
     SettingEntry(
         "player.speed",

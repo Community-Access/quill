@@ -61,6 +61,7 @@ KIND_LABELS: tuple[tuple[str, str], ...] = (
     ("Open in Your Ebook Reader", "ebook_reader"),
     ("Send to Media Player", "player"),
     ("Play in Media Player", "player"),
+    ("Play in QUILL Player", "player"),
     ("Add to the Converter Queue", "converter_queue"),
     ("Open in the Chapter Workbench", "workbench"),
 )
@@ -129,7 +130,7 @@ WITH_QUILL: dict[str, _Row] = {
         "brf": ("open_lite", "quill_braille_view"),
         "offline_html": ("browser_offline",),
     },
-    # The Player plays in itself ("Play in Media Player") and hands the rest on.
+    # The Player plays in itself ("Play in QUILL Player") and hands the rest on.
     "player": _HAND_OFF,
     "converter": {
         **_HAND_OFF,

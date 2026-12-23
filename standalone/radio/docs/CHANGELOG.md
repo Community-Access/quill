@@ -8,6 +8,11 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### R is Repeat and S is Shuffle, as in Winamp (2026-12-23)
+
+In the Recordings list, **R** now steps through repeat and **S** turns
+shuffle on and off. They were the other way round from Winamp's own keys.
+
 ### Move to Position (2026-12-22)
 
 The Favorites tree offers Move to Position: top, bottom or a number. Cancel leaves it in place.
