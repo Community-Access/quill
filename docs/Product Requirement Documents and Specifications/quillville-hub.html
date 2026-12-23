@@ -667,6 +667,38 @@ app be offered without a new QuillVille, and it means only a catalogue
 signed with the family’s feed key (the protected signing job) could
 light an app the roster does not name. A message not targeted at any app
 is authored text and is shown whatever it names.</p>
+<p>The roster itself is data: the sorted <code>offered</code> list in
+<code>quill/core/quillville/offered.json</code>, which ships with every
+QuillVille. <code>roster.py</code> loads it and refuses a key the
+release catalogue does not know, a duplicate or a list out of order; so
+does the catalogue builder, which will not write from such a roster.</p>
+<h4 id="how-to-offer-an-app">How to offer an app</h4>
+<p>The owner offers an app, or withdraws one, without building a new
+QuillVille:</p>
+<ol type="1">
+<li>On GitHub, open <strong>Actions</strong>, then <strong>QuillVille:
+offer an app</strong>, then <strong>Run workflow</strong>.</li>
+<li>Choose the app, choose <strong>offer</strong> (or
+<strong>withdraw</strong>), optionally type a reason, and run it.</li>
+<li>The workflow changes <code>offered.json</code>, rebuilds the
+catalogue (<code>scripts/build_quillville_catalog.py</code>, via
+<code>scripts/quillville_offer.py</code>) and opens a pull request
+titled “QuillVille: offer <em>App</em>”. Its description says whether
+the app will be lit or lists the signs it still lacks, so a house that
+will stay dark is visible before anything ships.</li>
+<li>Merge the pull request. It is an admin merge: a pull request opened
+with the workflow’s token does not run the required checks, and
+<code>main</code> needs a code owner’s review, so the workflow does not
+ask for auto-merge.</li>
+<li>The Pages deploy starts by itself. Approve its one
+<code>release-feed-signing</code> run, which signs the catalogue. Every
+running QuillVille reads it at its next check.</li>
+</ol>
+<p>Withdraw is the reverse and, like offering, changes only the roster:
+never an app’s own update feed, release channels or Check for Updates.
+By hand, the same change is the key added to (or removed from)
+<code>offered.json</code>, then
+<code>python scripts/build_quillville_catalog.py</code>.</p>
 <h3 id="43-how-a-copy-of-quillville-decides-what-to-show">4.3 How a copy
 of QuillVille decides what to show</h3>
 <ol type="1">

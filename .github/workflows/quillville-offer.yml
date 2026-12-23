@@ -1,0 +1,117 @@
+name: "QuillVille: offer an app"
+
+# The owner offers an app in QuillVille, or withdraws it, without building a
+# new QuillVille (quillville-hub.md section 4.2b, "How to offer an app").
+#
+# This changes only the roster, quill/core/quillville/offered.json, and the
+# catalogue built from it -- never an app's own update feed, release channels
+# or Check for Updates. It opens a pull request that says whether the app will
+# be lit or which signs it still lacks. That pull request is left for an admin
+# merge: one opened with the workflow token does not trigger the required
+# checks, and main needs a code-owner review, so auto-merge could never land
+# it. Once merged, the Pages deploy rebuilds and asks for its one
+# release-feed-signing approval, which signs the catalogue every running
+# QuillVille reads. No signing key is read here.
+#
+# The app list below must equal quill.core.quillville.roster.offerable_keys();
+# tests/unit/scripts/test_quillville_offer.py holds the two equal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "The app to offer or withdraw"
+        type: choice
+        required: true
+        options:
+          - beacon
+          - capture
+          - cast
+          - converter
+          - inkwell
+          - perspectivemeetings
+          - player
+          - quill
+          - quillgithub
+          - quilllite
+          - quillpress
+          - quillscan
+          - radio
+          - social
+          - studio
+          - transcribe
+          - weather
+      action:
+        description: "Offer it in QuillVille, or withdraw it"
+        type: choice
+        required: true
+        default: offer
+        options:
+          - offer
+          - withdraw
+      reason:
+        description: "Optional: why, for the pull request"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: quillville-offer
+  cancel-in-progress: false
+
+jobs:
+  offer:
+    if: github.repository == 'Community-Access/quill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP: ${{ inputs.app }}
+      ACTION: ${{ inputs.action }}
+      REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the catalogue builder
+        run: python -m pip install -e . pynacl
+      - name: Change the roster
+        run: python scripts/quillville_offer.py edit "$APP" --action "$ACTION"
+      - name: Rebuild the catalogue from the roster and the signs
+        # The builder refuses a roster with an unknown key, a duplicate or a
+        # list out of order (roster.roster_problems) before it writes anything.
+        run: |
+          python scripts/build_quillville_catalog.py
+          python scripts/build_quillville_catalog.py --check
+      - name: Say which signs the app still lacks
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python scripts/quillville_offer.py report "$APP" --action "$ACTION" \
+            --reason "$REASON" --run-url "$RUN_URL" \
+            --title-file "$RUNNER_TEMP/title.txt" --body-file "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ -z "$(git status --porcelain -- quill/core/quillville docs/site)" ]; then
+            echo "The roster already says this; no pull request opened." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          TITLE="$(cat "$RUNNER_TEMP/title.txt")"
+          BRANCH="quillville/$ACTION-$APP-$RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add quill/core/quillville/offered.json quill/core/quillville/signs.json \
+            docs/site/updates/quillville-catalog-v1.json docs/site/news
+          git commit -m "$TITLE"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"

@@ -59,3 +59,8 @@ tests/unit/core/transcription/golden/** -text
 # quote is of those bytes, so no checkout may convert its line endings.
 docs/site/tools/QuillRemovalTool.ps1 -text
 docs/site/tools/QuillRemovalTool.ps1.sha256 -text
+
+# The owner's QuillVille roster is written by the offer workflow as LF
+# (scripts/quillville_offer.py), and test_quillville_roster_data checks the
+# committed bytes; a Windows runner's autocrlf checkout made it CRLF.
+quill/core/quillville/offered.json text eol=lf
