@@ -75,14 +75,14 @@ class RecordingsQueueMixin:
         return self._queue
 
     def _winamp_toggle_shuffle(self) -> None:
-        """R: shuffle on or off, rebuilding the play order either way."""
+        """S: shuffle on or off (Winamp's key), rebuilding the play order either way."""
         on = self._play_queue().toggle_shuffle(self._playable_rows())
         self._history.recordings_shuffle = on
         self._save_history()
         self._announce("Shuffle on." if on else "Shuffle off.")
 
     def _winamp_cycle_repeat(self) -> None:
-        """S: off, then all recordings, then this recording."""
+        """R: repeat off, then all recordings, then this recording (Winamp's key)."""
         from quill.core.radio.play_queue import REPEAT_LABELS
 
         mode = self._play_queue().cycle_repeat()

@@ -6,9 +6,70 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 2.0.0
+## 2.0.0 - 2026-12-23
 
-Not yet released. Everything since 1.0.0 is here, newest first.
+The first public release of QUILL Player. Everything since 1.0.0 is here,
+newest first.
+
+### Every Winamp classic key, checked one by one (2026-12-23)
+
+- **R is Repeat and S is Shuffle**, as in Winamp. They were the other way
+  round. Quill Radio's Recordings list and QUILL Cast change with it.
+- **The rest of Winamp's classic list, where the Player has the feature.**
+  **Ctrl+T** flips the time as T does, **Ctrl+P** opens Preferences, and
+  **Ctrl+N** clears the Playlist (Ctrl+Z brings it back). **Insert** opens a
+  folder as a book. In the Playlist, **L** and **Shift+L** add files and a
+  folder, **Insert** now adds a folder and **Shift+Insert** files, **Ctrl+I**
+  inverts the selection, and **Ctrl+F4** hides it. **Numpad decimal** is Jump
+  to File and **Ctrl+Numpad 0** Open Location.
+- **The equalizer keys.** On the Audio page, the top-row **1** to **0** raise
+  bands 1 to 10, **Q** to **P** lower them, and **S** goes to the preset.
+- **The user guide lists every classic key**, with what the Player does and
+  why where it differs, and a test keeps the Player to that table.
+
+### Keyboard polish before release (2026-12-23)
+
+- **Every announcement spoke again.** Rewind, Forward, the arrows and most
+  other keys stopped with an error instead of saying where you were: an
+  unfinished stand-in for the announcement had taken the real one's place.
+  Every key now speaks, and is brailled.
+- **The Winamp letters work from read-only lines.** On Now Playing and the
+  other lines you can read but not type in, **L** opens a file and the other
+  letters do what they do on the Deck. The arrows still move through the
+  text there.
+- **Holding an arrow no longer hangs the window.** Hold **Right** to go a long
+  way: the player moves as you hold and says where you are once, when you let
+  go. At the end of an item it stops at the end instead of piling up seeks.
+- **Home is the start and End is the end** on the position slider, as on the
+  Deck. Before, the position slider followed the volume rule and Home went to
+  the end.
+- **Every seek says where it landed**, once: Rewind, Forward, the arrows, Home
+  and End, and Go to Position.
+- **Playing no longer gets in the way of the keyboard.** The play button is
+  relabelled only when it changes, the position slider does not move under
+  you while you are on it, and the Playlist is not rewritten twice a second.
+- **The window opens small.** Only the Deck, the playback controls and Now
+  Playing are shown. **View > Playlist** (Alt+E) and the new **View > Tabs
+  (Chapters, Bookmarks and Audio)** (Ctrl+Alt+T) bring the rest, and the player
+  remembers what you left showing. Alt+G and Ctrl+Alt+M show the tabs when
+  they need them.
+- **The menus are in the order you need them.** File, View, Play, Bookmarks,
+  Playlist, Sound, AI, Help and Window. The Navigation menu is gone: its
+  chapter and position rows are in Play, its bookmark rows in the new
+  Bookmarks menu, and Go to the Deck and the status bar keys in View. Voice
+  commands, Lyrics and the AI recaps are in **Play > Voice Commands and
+  More**. No key changed; **Ctrl+J** now opens Go to Position, the same
+  window Jump to Time opened.
+- **The keyboard's media keys work.** Play/Pause, Stop, Next and Previous
+  control QUILL Player from any program. **Use the keyboard's media keys**, in
+  Preferences, leaves them to other programs. **Show what is playing in
+  Windows** decides whether the title appears in the Windows media panel and
+  on the lock screen.
+- **Help > Release Channel...** chooses Stable, Beta or Dev updates.
+- **"QUILL Player", everywhere you hear it.** Scribe for Documents' results
+  and Find the Part Where said "Media Player".
+- **Volume boost has no Alt letter.** Alt+B now opens the Bookmarks menu; Tab
+  to Volume boost on the Audio page.
 
 ### Check for Updates reads QUILL Player's own releases (2026-12-22)
 
@@ -53,7 +114,7 @@ books, bookmarks, places and settings carry over; only the name changed.
   **Ctrl+S** saves it as M3U8 and **File > Open Playlist...** (Ctrl+Alt+O)
   reads M3U, M3U8, PLS and XSPF. **Alt+E** goes there, or hides it from
   inside it; **Escape** goes back to the Deck.
-- **Shuffle, Repeat and Stop After Current** (R, S, Ctrl+V), on the same play
+- **Repeat, Shuffle and Stop After Current** (R, S, Ctrl+V, as in Winamp), on the same play
   order rules as Quill Radio. When a track ends the next one plays and you
   hear its title; shuffle and repeat are kept for next time.
 - **The Winamp keys, completed.** **Ctrl+L** is **Open Location**: play an

@@ -3,13 +3,14 @@
 The rows are ``self._playlist`` -- the ``(title, payload)`` list the player has
 always kept for a multi-file book -- shown in :class:`~quill.ui.media.playlist_view.PlaylistView`.
 What each edit does and says is decided in :mod:`quill.core.media.player_playlist`;
-the play order (R shuffle, S repeat, Ctrl+V stop after current) is the shared
+the play order (R repeat, S shuffle, Ctrl+V stop after current) is the shared
 :class:`~quill.core.radio.play_queue.PlayQueue`, driven from
 :mod:`quill.ui.media.winamp_mixin`.
 
 Keys (player.md 4.3), on the Playlist menu so the menu teaches them: Insert
-adds files, Shift+Insert a folder, Delete removes (never the file), Alt+Up and
-Alt+Down move, Ctrl+Shift+1, 2 and 3 sort, Ctrl+Shift+R randomises the list,
+adds a folder and Shift+Insert files (L and Shift+L too, Winamp's keys),
+Delete removes (never the file), Alt+Up and Alt+Down move, Ctrl+Shift+1, 2 and 3
+sort, Ctrl+Shift+R randomises the list,
 Ctrl+Z undoes. Enter plays the highlighted row, Escape goes back to the Deck,
 Ctrl+A selects every row, and the Applications key opens the row menu.
 
@@ -236,7 +237,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         )
 
     def _on_playlist_add_files(self, _event: Any = None) -> None:
-        """Insert: add files after the highlighted row."""
+        """L or Shift+Insert in the Playlist: add files after the highlighted row."""
         import wx
 
         from quill.apps.player import _OPEN_WILDCARD
@@ -253,7 +254,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         self._add_paths(paths, "add files")
 
     def _on_playlist_add_folder(self, _event: Any = None) -> None:
-        """Shift+Insert: add a folder's playable files, in reading order."""
+        """Insert or Shift+L in the Playlist: add a folder's playable files, in reading order."""
         import wx
 
         with wx.DirDialog(self.frame, "Add a folder to the playlist") as picker:
@@ -369,7 +370,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         self._reorder(items, "sort", said)
 
     def _on_playlist_randomise(self, _event: Any = None) -> None:
-        """Ctrl+Shift+R: the list itself in a new order (shuffle play is R)."""
+        """Ctrl+Shift+R: the list itself in a new order (shuffle play is S)."""
         if len(self._playlist) < 2:
             self._announce("There is nothing to randomise.")
             return

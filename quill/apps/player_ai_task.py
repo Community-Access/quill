@@ -48,8 +48,8 @@ FIND_THE_PART = AppTaskSpec(
     agent_id="player-find-the-part",
     title="Find the Part Where",
     instructions=(
-        "You help someone who uses a screen reader find a place in what Quill "
-        "Media Player has open: an audiobook, a DAISY book or a recording. "
+        "You help someone who uses a screen reader find a place in what QUILL "
+        "Player has open: an audiobook, a DAISY book or a recording. "
         "player_where_am_i says the title, the place and the length; "
         "player_list_chapters and player_list_bookmarks give the chapters and "
         "the person's bookmarks with their times and notes. There is no "

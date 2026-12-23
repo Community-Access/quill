@@ -286,6 +286,24 @@ python scripts/promote_release.py --app weather --version 3.2.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.0.md
 ```
 
+## QUILL Player 2.0.0
+
+QUILL Player's first public release, straight to Stable after its Beta step
+(owner, 2026-12-23). It is `wave="held"` in `quill/core/release_catalog.py`
+until its owner opens the wave, and `publish_release.py` does not know the app
+until then. Its build is 2.0.0 build 1 (`_BUILD = 1` in `quill/apps/player.py`).
+Promotion needs a sign-off sheet, `docs/qa/signoffs/player-2.0.0.md`, not
+written yet.
+
+```powershell
+python scripts/publish_release.py --app player --version 2.0.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-2.0.0.md --dry-run
+python scripts/publish_release.py --app player --version 2.0.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-2.0.0.md
+python scripts/promote_release.py --app player --version 2.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-player-2.0.0.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is

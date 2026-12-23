@@ -43,13 +43,22 @@ class PlaylistView(wx.ListCtrl):
             "What plays, in order. Up and Down move through it and Enter plays "
             "the highlighted item. Delete takes it off the playlist (the file "
             "is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down "
-            "move it; Insert adds files and Shift+Insert a folder. The Winamp "
-            "letters work here too, X to play and B for the next track. Escape "
+            "move it; L or Shift+Insert adds files, and Shift+L or Insert a "
+            "folder, as in Winamp. The Winamp letters work here too: X to play, "
+            "B for the next track, R for repeat and S for shuffle. Escape "
             "goes back to the Deck, and Alt+E hides or shows the playlist."
         )
 
     def show_rows(self, rows: Sequence[tuple[str, str, str]]) -> None:
-        """Show (title, length, status) rows, keeping focus where it was."""
+        """Show (title, length, status) rows, keeping focus where it was.
+
+        Called every second by the status tick: unchanged rows return at once
+        rather than reading every cell of a long list back from the control.
+        """
+        rows = [tuple(row) for row in rows]
+        if rows == getattr(self, "_shown_rows", None) and self.GetItemCount() == len(rows):
+            return
+        self._shown_rows = rows
         if self.GetItemCount() != len(rows):
             self.DeleteAllItems()
             for index in range(len(rows)):

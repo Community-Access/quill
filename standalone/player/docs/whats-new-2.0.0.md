@@ -1,0 +1,37 @@
+# What's new in QUILL Player 2.0
+
+You open an audiobook and focus lands on the Deck, which says the title and where you are. Press X to play, hold Right to go forward, and when you let go you hear where you landed, once. Press Ctrl+B to mark the place. This is the first public release of QUILL Player, the family's player for music, audiobooks and DAISY books, built for screen readers and played on the keys Winamp taught.
+
+## The Deck and the Winamp keys
+
+The Deck is one control that is the player: its name is what is playing and its value is where you are. It never chatters while it plays. X plays, C pauses, V stops, Z and B change track, J jumps to a file, and Ctrl+G (or Ctrl+J) goes to a time you type. On the Deck, Up and Down are the volume, Space plays or pauses, Enter says where you are, Home goes to the start and End to the last ten seconds. The letters work from anywhere in the window, including Now Playing, where nothing can be typed. **Help > Winamp Keys...** (Ctrl+F1) lists every key.
+
+## A window that starts small
+
+The window opens with only what you need to listen: the Deck, the playback controls and the title. **View > Playlist** (Alt+E) shows the list of what will play, and **View > Tabs (Chapters, Bookmarks and Audio)** (Ctrl+Alt+T) shows the chapters, your bookmarks and the equalizer. The player remembers what you left showing.
+
+## Menus in the order you need them
+
+File, View, Play, Bookmarks, Playlist, Sound, AI and Help. The things you do most come first in each menu, and every row says its key.
+
+## Books, bookmarks and your place
+
+Open a file (Ctrl+O), a folder as one book (Shift+L), an address (Ctrl+L) or a DAISY book (Ctrl+Alt+D), or find a free LibriVox book in the **Book Library** (Alt+L). The player picks up where you left off. Ctrl+Alt+Left and Ctrl+Alt+Right change chapter, Ctrl+B adds a bookmark, F2 and Shift+F2 move between them, and Alt+Left takes you back to where you were before a jump.
+
+## The media keys, and the tray
+
+The keyboard's Play/Pause, Stop, Next and Previous keys control QUILL Player from any program, and Ctrl+W tucks it into the tray while it plays. If you would rather another program had the media keys, turn them off in **File > Preferences...** (Ctrl+,).
+
+## Sound
+
+Ctrl+Up and Ctrl+Down change the volume, and Ctrl+Shift+Up and Ctrl+Shift+Down the speed. **Equalizer and Effects** (Alt+G) has a 10-band equalizer, a volume boost, loudness normalizing and skip silence.
+
+## AI, only if you want it
+
+The AI menu (Alt+I) does nothing until you use it. **Find the Part Where** finds a place in a book from its chapters and your notes, and asks before it moves. **Summarize This Chapter** and **AI Recap of Where I Am** are in **Play > Voice Commands and More**.
+
+## Updates
+
+**Help > Check for Updates...** (Ctrl+Alt+U) reads QUILL Player's own releases, and **Help > Release Channel...** chooses Stable, Beta or Dev.
+
+See everything that changed in Help > What's New (Ctrl+Shift+F1), and learn every feature in the [QUILL Player user guide](https://www.quillforall.org/docs/player-userguide.html).

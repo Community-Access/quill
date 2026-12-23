@@ -9,9 +9,10 @@ It is honest about what lasts. Compact mode, Magical mode, Always on top and
 the sleep timer have always reset when the player closes, so they sit in a
 box labelled **This session only** rather than beside the output device,
 which is saved. Each row drives the same handler its menu row does, and the
-check marks are kept true. The one setting that lives only here is how long an
-item must be to count as a book (player.md 16.4): X leaves a playing book alone
-and restarts a playing song.
+check marks are kept true. Three settings live only here: how long an item
+must be to count as a book (player.md 16.4) -- X leaves a playing book alone
+and restarts a playing song -- and, since 2.0.0, the keyboard's media keys and
+Windows' now-playing card (:mod:`quill.apps.player_media_keys`).
 
 Settings that live in the main window -- speed, volume and the Audio tab --
 stay there. The search reaches them through
@@ -27,6 +28,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+from quill.apps.player_media_keys import MEDIA_KEYS_KEY, NOW_PLAYING_CARD_KEY, pref_on
 from quill.core.app_settings_index import PLAYER_SETTINGS
 from quill.core.settings_finder import SettingEntry, moved_to
 
@@ -44,6 +46,12 @@ _TOGGLES = (
     ("compact", lambda host: bool(host._compact), "_on_toggle_compact"),
     ("magical", lambda host: bool(host._magical), "_on_toggle_magical"),
     ("on_top", lambda host: _on_top(host), "_on_toggle_ontop"),
+)
+
+#: (setting, handler name) per saved switch -- player_media_keys.py.
+_SAVED_SWITCHES = (
+    (MEDIA_KEYS_KEY, "_set_media_keys_enabled"),
+    (NOW_PLAYING_CARD_KEY, "_set_now_playing_card_enabled"),
 )
 
 
@@ -74,6 +82,7 @@ def open_preferences(host: Any) -> None:
     )
 
     before = [read(host) for _key, read, _handler in _TOGGLES]
+    saved_before = [pref_on(key) for key, _setter in _SAVED_SWITCHES]
     minutes = _sleep_minutes(host)
     book_minutes = host._book_minutes()
     book_values = list(BOOK_MINUTES_CHOICES)
@@ -117,6 +126,22 @@ def open_preferences(host: Any) -> None:
                 group=SESSION_GROUP,
                 key="player.on_top",
             ),
+            PreferenceCheckbox(
+                "Use the keyboard's media &keys",
+                "Use the keyboard's media keys: Play/Pause, Stop, Next and "
+                "Previous control the Player from any window, the tray included. "
+                "A key another app already holds stays with it. Saved for next time.",
+                saved_before[0],
+                key="player.media_keys",
+            ),
+            PreferenceCheckbox(
+                "Show what is playing in &Windows",
+                "Show what is playing in Windows: the title on the volume flyout "
+                "and the lock screen, which the screen reader reads when the "
+                "flyout opens. Saved for next time.",
+                saved_before[1],
+                key="player.now_playing_card",
+            ),
         ],
         choices=[
             PreferenceChoice(
@@ -150,9 +175,13 @@ def open_preferences(host: Any) -> None:
         return
     checks, (sleep_index, book_index), _texts = result
     # Each handler says what changed, exactly as its menu row does.
-    for (key, _read, handler), old, new in zip(_TOGGLES, before, checks, strict=True):
+    session_checks, saved_checks = checks[: len(_TOGGLES)], checks[len(_TOGGLES) :]
+    for (key, _read, handler), old, new in zip(_TOGGLES, before, session_checks, strict=True):
         if new != old:
             _toggle(host, key, handler, new)
+    for (_key, setter), old, new in zip(_SAVED_SWITCHES, saved_before, saved_checks, strict=True):
+        if new != old:
+            getattr(host, setter)(new)
     chosen = sleep_values[max(0, sleep_index)]
     if chosen != minutes:
         _set_sleep(host, chosen)
@@ -204,13 +233,10 @@ def _control(host: Any, key: str) -> Any:
     }.get(key)
     if control is None:
         return None
-    if host._compact:  # Compact mode hides the tabs; the setting must be seen
-        _toggle(host, "compact", "_on_toggle_compact", False)
-    notebook = host._notebook
-    for index in range(notebook.GetPageCount()):
-        if notebook.GetPage(index) is panel:
-            # ChangeSelection, not SetSelection: the page-changed handler would
-            # say "Audio" and then this would say where -- the same fact twice.
-            notebook.ChangeSelection(index)
-            break
+    # Compact mode and the minimal window hide the tabs; the setting must be
+    # seen, so they are shown and the Audio page comes forward -- without the
+    # page-changed handler saying "Audio" before this says where.
+    show = getattr(host, "_show_tabs_for", None)
+    if callable(show):
+        show(panel)
     return control

@@ -15,13 +15,13 @@ with each release.
 
 **Product:** QUILL Player (in-QUILL feature **and** the standalone
 `QUILL Player` app — see Section 9.11)
-**Status:** Current authority. Phases 1 to 5 of section 16 are built and in the
-1.0.0 testing build (build 2), which is not published yet; see the
-changelog (`CHANGELOG.md`, beside this document). Phase 6 is in part: the Book Library (LibriVox) and
-folders opened as books are built; the cross-source shelves are not in the
-changelog. Phase 7 (protected BARD playback) waits on the BARD 2.0 contract,
-and protected BARD content is refused until then. Updated
-2026-11-20
+**Status:** Current authority. Phases 1 to 5 of section 16 are built and ship
+in QUILL Player 2.0.0 (build 1), its first public release, on 2026-12-23; see
+the changelog (`CHANGELOG.md`, beside this document). Phase 6 is in part: the
+Book Library (LibriVox) and folders opened as books are built; the
+cross-source shelves are not. Phase 7 (protected BARD playback) waits on the
+BARD 2.0 contract, and protected BARD content is refused until then. Updated
+2026-12-23
 **Owners:** Community Access
 **Date:** 2026-08-04
 **Related:** `bard.md` (BARD 2.0 integration + Secrets/Token Manager); the user
@@ -279,7 +279,7 @@ time-point model. Auto-bookmark on sleep-timer stop so you never lose your place
 ### 7.9a Note cues: hearing a note when you reach it (shipped)
 A note anchored to 14:32 is only half a feature if the only way to meet it again
 is to open a list. When playback crosses a bookmark that **has a note**, the note
-is spoken. On by default under **Playback > Read My Notes Aloud as I Reach Them**;
+is spoken. On by default under **Bookmarks > Read My Notes Aloud as I Reach Them**;
 writing the note is the opt-in.
 
 The rule lives in `quill/core/media/note_cues.py` (wx-free) and the wiring in
@@ -362,9 +362,12 @@ hotkeys work even when the player window isn't focused.
 
 ### 7.14 Playlists and queue
 **Shipped in 2.0.0 (section 9.0):** the Playlist, with add, remove, move, sort,
-randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Shuffle,
-Repeat and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
-is a sequential playlist. **Still to come:** Up Next (a queue that plays before the
+randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Repeat (R),
+Shuffle (S) and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
+is a sequential playlist. Every key on Winamp's documented classic-skin list is
+held to `quill/ui/media/winamp_classic_table.py` (`CLASSIC_KEYS`: same, alias,
+different with its reason, or no Player equivalent), which the user guide prints
+and `tests/unit/apps/test_player_winamp_classic.py` pins against the window. **Still to come:** Up Next (a queue that plays before the
 Playlist carries on), a Playlist kept across restarts, and `.zip` expanded to a
 playlist.
 
@@ -466,10 +469,22 @@ will follow it. Columns: number, title, length, status. Every edit says one shor
 thing and leaves an undo step; a move says only the new place and the neighbour
 above, because the reader already reads the focused row (GATE-13).
 
-**The menu bar** is File, Play, Sound, Playlist, Navigation, View, AI, Help and
-Window. Every row shows its key. The bare Winamp letters are menu accelerators,
-which is safe only because the main window has no editable text field; a test
-holds that. Arrows, Home, End, digits, Space, Enter and the numpad cannot be menu
+**The menu bar** is File, View, Play, Bookmarks, Playlist, Sound, AI, Help and
+Window (2026-12-23, by how often a listener reaches for each; it was File, Play,
+Sound, Playlist, Navigation, View). Navigation's rows moved without changing a
+key: chapters, Go to Position and Back to Where I Was to Play, the bookmark
+rows to Bookmarks, Go to the Deck and the status bar to View. Every row shows
+its key. The bare Winamp letters are menu accelerators, which is safe only
+because the main window has no editable text field; a test holds that. The
+read-only lines (Now Playing) pass the letters on too.
+
+**The window opens minimal** (2026-12-23): the Deck, the transport row and Now
+Playing. The Playlist (View > Playlist, Alt+E) and the tabs (View > Tabs
+(Chapters, Bookmarks and Audio), Ctrl+Alt+T) are off until shown, and the choice
+is remembered (`quill/apps/player_layout.py`). A held seek key is coalesced into
+a few seeks and one announcement (`quill/ui/media/seek_coalescer.py`), and the
+position slider is a timeline: Home is the start and End the end under either
+slider layout. Arrows, Home, End, digits, Space, Enter and the numpad cannot be menu
 accelerators without taking keys from lists and trees, so they stay in the key hook
 and **Help > Winamp Keys...** (Ctrl+F1) lists them, built from the map itself.
 

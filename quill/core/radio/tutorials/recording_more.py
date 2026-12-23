@@ -197,8 +197,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Shuffle, repeat, and stop after this one",
                 body=(
-                    "R turns shuffle on and off. S steps through repeat: off, "
-                    "all recordings, this recording. Ctrl+V stops after the "
+                    "R steps through repeat: off, all recordings, this "
+                    "recording. S turns shuffle on and off, as in Winamp. "
+                    "Ctrl+V stops after the "
                     "current recording. Shuffle picks one order and keeps it, so "
                     "everything plays once before anything repeats, and Z always "
                     "takes you back the way you came."

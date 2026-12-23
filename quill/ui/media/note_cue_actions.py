@@ -21,6 +21,7 @@ stretch of audio they never actually listened through.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from quill.core.media.bookmarks import BookmarkStore
@@ -64,8 +65,13 @@ class NoteCuesMixin:
     behaviour should put the thirty somewhere else.
     """
 
-    # Provided by the host.
+    # Provided by the host -- annotations only, never a method body. A raising
+    # ``_announce`` stub here sat ahead of AppShellFrame in QUILL Player's MRO
+    # and made every announcement the Player made raise NotImplementedError
+    # (Rewind, 2026-12-23); tests/unit/apps/test_host_stub_shadowing.py keeps
+    # any mixin from doing that again.
     frame: Any
+    _announce: Callable[..., None]
     _bookmarks: BookmarkStore
     _book_key: str
     _player: Any
@@ -78,7 +84,7 @@ class NoteCuesMixin:
     def _add_note_cue_menu_item(self, menu: Any, wx: Any) -> Any:
         """Append the toggle to *menu* and bind it. Returns the new id."""
         cue_id = wx.NewIdRef()
-        item = menu.AppendCheckItem(cue_id, "Read My &Notes Aloud as I Reach Them")
+        item = menu.AppendCheckItem(cue_id, "Read My Notes &Aloud as I Reach Them")
         item.Check(self._note_cues_on)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_note_cues, id=cue_id)
         return cue_id
@@ -105,6 +111,3 @@ class NoteCuesMixin:
             self._last_cue_position_ms,
             self._player.playhead_ms(),
         )
-
-    def _announce(self, message: str) -> None:  # pragma: no cover - host provides
-        raise NotImplementedError

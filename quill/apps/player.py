@@ -32,6 +32,8 @@ from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
+from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_shown
+from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
@@ -51,6 +53,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.media.listen_mixin import MediaListenMixin
 from quill.ui.media.note_cue_actions import NoteCuesMixin
 from quill.ui.media.now_playing_apps import refresh_player_card
+from quill.ui.media.winamp_classic import WinampClassicMixin
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
@@ -75,6 +78,9 @@ class QuillMediaPlayerFrame(
     PlayerAddressMixin,
     PlayerBookmarksMixin,
     PlayerJumpsMixin,
+    PlayerMediaKeysMixin,
+    WinampClassicMixin,
+    PlayerLayoutMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
     PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
@@ -131,7 +137,9 @@ class QuillMediaPlayerFrame(
         self._apply_app_keymap("player")
         self._build_menu_bar()
         self._build_main_panel()
+        self._apply_saved_layout()  # minimal until you show more (player_layout)
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
+        self._start_media_keys()  # Play/Pause, Stop, Next, Previous (player_media_keys)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
         # Persist the listening position periodically so resume works next launch.
         self._resume_timer = wx.Timer(self.frame)
@@ -254,7 +262,8 @@ class QuillMediaPlayerFrame(
         bm_row = wx.BoxSizer(wx.HORIZONTAL)
         self._add_bm_btn = wx.Button(bm_page, label="Add Book&mark")
         self._add_bm_btn.SetHelpText(
-            "Drop a bookmark here. Add Bookmark with Note (Navigation menu) adds words to it."
+            "Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, "
+            "Ctrl+Shift+B) adds words to it."
         )
         self._remove_bm_btn = wx.Button(bm_page, label="Remove Boo&kmark")
         self._remove_bm_btn.SetHelpText(
@@ -685,8 +694,8 @@ class QuillMediaPlayerFrame(
 
     def _on_toggle_compact(self, event: Any) -> None:
         self._compact = event.IsChecked()
-        for widget in (self._now_playing, self._notebook):
-            widget.Show(not self._compact)
+        self._now_playing.Show(not self._compact)
+        self._notebook.Show(not self._compact and pane_shown(TABS_SHOWN_KEY))
         self._main_panel.Layout()
         self._announce("Compact mode on." if self._compact else "Compact mode off.")
 
