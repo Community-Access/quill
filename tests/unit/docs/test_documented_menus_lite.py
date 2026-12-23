@@ -39,6 +39,8 @@ DOCUMENTS: tuple[Path, ...] = (
     _DOCS / "CHANGELOG.md",
     _DOCS / "userguide.md",
     _DOCS / "whats-new-2.0.0.md",
+    #: The release notes for the coming release name menus too.
+    _DOCS / "release-notes-2.0.md",
 )
 
 _GITHUB_GUIDE_QUILL_MENU = (
@@ -72,7 +74,6 @@ ALLOW: dict[str, str] = {
     # File > GitHub Workbench.
     "path:file > open from remote > github": _GITHUB_GUIDE_QUILL_MENU,
     "path:file > open from remote > github workbench": _GITHUB_GUIDE_QUILL_MENU,
-    "path:file > open from remote > manage github accounts": _GITHUB_GUIDE_QUILL_MENU,
     "path:file > open from remote > open github reference": _GITHUB_GUIDE_QUILL_MENU,
     "path:file > open from remote > clone repository": _GITHUB_GUIDE_QUILL_MENU,
     "path:tools > git and github > github": _GITHUB_GUIDE_QUILL_MENU,

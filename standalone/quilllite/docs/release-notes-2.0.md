@@ -431,7 +431,8 @@ ChatGPT plan, GitHub Copilot, Codex or your own key. Arrow to one and press
 Enter to use it or sign in. Each row says whether it is in use, signed in or
 not set up, with one line on what it can do, who receives your text and what it
 costs. When you choose, QUILL Lite says only what happened, such as "Now using
-My ChatGPT plan."
+My ChatGPT plan." In a copy that cannot offer GitHub Copilot or Codex
+yet, that row says Not available yet, and you can choose another.
 
 There is also an **Auto** row, which picks a ready AI for each action and
 tells you who will receive your request before it is sent. It is a choice, not

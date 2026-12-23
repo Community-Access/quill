@@ -67,7 +67,8 @@ Community Access. It is the same AI you find at the top of the AI menu in
 ## Your first answer, in about a minute
 
 1. **Open the agreement.** Press **Ctrl+Alt+Shift+K**, or choose **Tools > AI >
-   Privacy Agreement**. It is there from the moment you install.
+   Accounts and Usage > Privacy Agreement**. It is there from the moment you
+   install, even though AI help itself starts switched off.
 2. **Read it, and choose I Agree.** It says in plain words what is sent, what is
    kept, what is not kept, and how to change your mind. Saying yes also turns
    AI help on, so there is no second switch to look for.
@@ -371,8 +372,9 @@ reader uses it.
 
 ### Going back to yesterday's version
 
-Turn on **Timestamped backups**, and **File > Earlier Versions...**
-(**Ctrl+Alt+Shift+E**) lists every save of the document you are in, newest
+Turn on **Timestamped backups** in Customize Features (it starts switched
+off), and **File > Earlier Versions...** (**Ctrl+Alt+Shift+E**) appears. It
+lists every save of the document you are in, newest
 first, with twenty kept. Each one reads like "Today at 4:12 PM, 2,341 words".
 The word count helps you tell them apart: two saves a minute apart sound alike,
 but the one that suddenly lost two thousand words is usually the one you want.
@@ -537,7 +539,8 @@ with the requests it cannot settle by itself. **What Can I Say Here?**
 The free AI is still here, with no account needed. Beside it, in one window
 called **Choose Your AI** (**Ctrl+4**), you can use your ChatGPT plan, GitHub
 Copilot, Codex or your own key, and each row says what it can do, who receives
-your text and what it costs. Copilot signs in with a short code that your
+your text and what it costs. (In a copy that cannot offer Copilot or Codex
+yet, that row says Not available yet.) Copilot signs in with a short code that your
 screen reader spells out and that is already on the clipboard. **Which AI Am I
 Using** (**Ctrl+8**) tells you where your words are going, and **Do a Document
 Task** (**Ctrl+3**) lets an AI take on a job with several steps, asking you
