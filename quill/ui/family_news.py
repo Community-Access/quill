@@ -13,9 +13,10 @@ opens one small window over :mod:`quill.core.quillville.messages`:
   QuillVille last verified (or the built-in copy); opening this goes online for
   nothing. Open Details hands the message's https link to the browser, and only
   when somebody chooses it.
-* **Read here is read everywhere.** Selecting a notice or an urgent message
-  marks it seen in the family's shared file, so QuillVille does not show it
-  again when its window next opens.
+* **Read here is read everywhere.** Selecting a message marks it seen in the
+  family's shared file, so QuillVille does not show a notice or an urgent
+  message again when its window next opens, and its title and Notifications
+  row stop counting it as new (:func:`quill.core.quillville.messages.unseen`).
 
 The one-time notice dialog (:func:`show_message_dialog`) lives here too, because
 it is the same message in a smaller window. It is QuillVille's: the spec keeps
@@ -207,11 +208,10 @@ def _show_modal_dialog(host: Any, dialog: Any, title: str) -> int:
 
 
 def _mark_seen(item: Any) -> None:
+    """Every kind: a notice is then not shown again, and nothing read is counted new."""
     from quill.core.quillville.messages import mark
-    from quill.core.quillville.news_schema import INTERRUPTING_KINDS
 
-    if getattr(item, "kind", "news") in INTERRUPTING_KINDS:
-        mark(seen=[item.id])
+    mark(seen=[item.id])
 
 
 def open_family_news(

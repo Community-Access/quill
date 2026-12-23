@@ -2299,6 +2299,8 @@ Control coverage: 21 audited sites (21 helped).
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
+**Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the family's recent releases, and the News page its announcements.
+
 **Windows titled "What's New in ...".** The release notes of this app for every version newer than the one on this computer, newest first, to read with the arrow keys. Copy puts them on the clipboard.
 
 ### Every authored control help sentence

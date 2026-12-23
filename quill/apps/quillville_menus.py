@@ -261,12 +261,24 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=item_id)
     host._keep_menu_ids(item_id)
     # The family's messages (qv.md, Q-N1 and Q-N2): the Notifications list
-    # they are recorded in, and Family News, as in every app.
+    # they are recorded in, and Family News, as in every app. The row carries
+    # how many messages are new -- the title's count, from the one shared
+    # seen list -- and its letter is chosen once, on the bare name, so the
+    # count never moves it (quillville_messages._refresh_unseen relabels it).
+    from quill.apps.quillville_messages import access_index, keep_access_index
     from quill.ui.family_news import free_access_label
     from quill.ui.support_menu import notifications_label
 
     item_id = wx.NewIdRef()
-    help_menu.Append(item_id, free_access_label(help_menu, notifications_label(host)))
+    host._unseen_menu_access = access_index(
+        free_access_label(help_menu, notifications_label(host, 0))
+    )
+    count_now = getattr(host, "_unseen_count", lambda: 0)()
+    help_menu.Append(
+        item_id, keep_access_index(notifications_label(host, count_now), host._unseen_menu_access)
+    )
+    host._unseen_menu_id = item_id
+    host._unseen_shown = None  # a new row: the next refresh labels it
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_notifications(), id=item_id)
     host._keep_menu_ids(item_id)
     append_get_help_item(
