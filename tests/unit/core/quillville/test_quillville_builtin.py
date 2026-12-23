@@ -17,6 +17,7 @@ from quill.core.quillville.builtin import (
     load_descriptions,
 )
 from quill.core.quillville.catalog import app_by_key, parse_catalogue
+from quill.core.quillville.signs import is_lit
 from quill.core.release_catalog import PRODUCTS
 
 VISIBLE_PRODUCTS = tuple(product for product in PRODUCTS if product.in_quillville)
@@ -57,7 +58,7 @@ def test_every_product_is_in_the_builtin_catalogue_with_its_identity() -> None:
         assert app.name == product.name
         assert app.asset_prefix == product.lookup_asset_prefix
         assert app.tag_key == product.tag_key
-        assert app.released is product.released
+        assert app.lit is is_lit(product.key)
 
 
 def test_capture_is_listed_but_held_until_it_ships() -> None:
@@ -69,7 +70,8 @@ def test_capture_is_listed_but_held_until_it_ships() -> None:
     assert app.launcher_exe == "QuillCapture.exe"
     assert app.portable_dir == "QuillCapture"
     assert app.module == "quill.apps.capture"
-    assert not app.released
+    assert not app.lit
+    assert "held by its owner" in app.missing_signs
     assert app not in visible_apps(builtin_catalogue().apps, dev_build=False)
     assert app in visible_apps(builtin_catalogue().apps, dev_build=True)
 

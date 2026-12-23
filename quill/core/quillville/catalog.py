@@ -21,8 +21,9 @@ mark it **New** until it has been seen.
 
 **The gates:** an app whose ``min_quillville`` (or the catalogue's own) is
 newer than this QuillVille is listed but cannot be installed
-(:func:`needs_newer_quillville`); an unreleased app is shown only in a
-development build (:func:`visible_apps`).
+(:func:`needs_newer_quillville`); an app whose house is dark -- one of its
+signs (:mod:`.signs`) is missing, or it is held -- is shown only in a
+development build, with the signs it still lacks (:func:`visible_apps`).
 
 wx-free and strict-typed.
 """
@@ -92,7 +93,11 @@ class AppEntry:
     tasks: tuple[str, ...] = ()
     category: str = ""
     order: int = 1000
-    released: bool = False
+    #: Every sign present and not held (:mod:`quill.core.quillville.signs`);
+    #: computed by the catalogue builder, never typed by hand.
+    lit: bool = False
+    #: Why a dark house is dark, one short phrase each, for a development build.
+    missing_signs: tuple[str, ...] = ()
     tag_key: str = ""
     launcher_aliases: tuple[str, ...] = ()
     ipc_slot: str = ""
@@ -204,6 +209,8 @@ _TEXT_LIMITS: dict[str, int] = {
 _MAX_TASKS = 40
 _MAX_TASK_LENGTH = 120
 _MAX_ALIASES = 8
+_MAX_MISSING_SIGNS = 12
+_MAX_SIGN_LENGTH = 200
 _MAX_APPS = 200
 _MAX_NEWS = 100
 
@@ -310,8 +317,18 @@ def validate_app_field(name: str, value: object) -> object:
         if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100000:
             raise CatalogueError("order must be a whole number.")
         return value
-    if name in ("released", "supports_start_with_windows"):
+    if name in ("lit", "supports_start_with_windows"):
         return _boolean(name, value)
+    if name == "missing_signs":
+        if not isinstance(value, list | tuple) or len(value) > _MAX_MISSING_SIGNS:
+            raise CatalogueError("missing_signs must be a short list of phrases.")
+        signs: list[str] = []
+        for item in value:
+            phrase = _text("missing_signs", item, allow_empty=False)
+            if len(phrase) > _MAX_SIGN_LENGTH:
+                raise CatalogueError("a missing sign is too long.")
+            signs.append(phrase)
+        return tuple(signs)
     if name == "user_guide_url":
         return https_url(name, value)
     if name == "min_quillville":
@@ -443,7 +460,7 @@ def merge_catalogues(builtin: Catalogue, remote: RemoteCatalogue | None) -> Merg
     * An app only the remote knows: used when the row is complete, and listed
       in ``remote_only``; an incomplete one is dropped with its reason.
     * An app only the built-in knows: kept. (A row is retired by publishing
-      it with ``released: false``, not by leaving it out, so a stale cache can
+      it with ``lit: false``, not by leaving it out, so a stale cache can
       never make an installed app vanish.)
     * News: the remote's list when it carries one, else the built-in's.
 
@@ -492,7 +509,7 @@ def needs_newer_quillville(
 
 
 def visible_apps(apps: Iterable[AppEntry], *, dev_build: bool | None = None) -> list[AppEntry]:
-    """The apps to list: released ones always, every one in a development build.
+    """The apps to list: lit ones always, every one in a development build.
 
     ``dev_build`` defaults to :func:`quill.core.app_launcher.is_dev_build`, the
     family's one release gate.
@@ -501,7 +518,7 @@ def visible_apps(apps: Iterable[AppEntry], *, dev_build: bool | None = None) -> 
         from quill.core.app_launcher import is_dev_build
 
         dev_build = is_dev_build()
-    return [app for app in apps if app.released or dev_build]
+    return [app for app in apps if app.lit or dev_build]
 
 
 def app_by_key(catalogue: Catalogue, key: str) -> AppEntry | None:

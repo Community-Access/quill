@@ -19,7 +19,7 @@ def app_row(key: str = "radio", **overrides: Any) -> dict[str, Any]:
         "tasks": [f"use {key}"],
         "category": "Listen",
         "order": 20,
-        "released": True,
+        "lit": True,
         "asset_prefix": f"Quill-{key.title()}",
         "tag_key": key,
         "launcher_exe": f"Quill{key.title()}.exe",

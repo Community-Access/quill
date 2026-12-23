@@ -415,7 +415,69 @@ release catalogue (<code>quill/core/release_catalog.py</code>) and the
 authored app descriptions in
 <code>quill/core/quillville/app_descriptions.json</code>, and published
 with the site. It carries an Ed25519 signature made with the same key as
-the update feed (<code>quill/core/feed-pub.key</code>).</p>
+the update feed (<code>quill/core/feed-pub.key</code>). The site deploy
+(<code>.github/workflows/github-pages.yml</code>) signs it in the
+protected <code>release-feed-signing</code> job whenever the committed
+copy is not already signed, and refuses to publish a copy that does not
+verify; every feed pull request (release-feeds, promote-release,
+release-feed-batch) rebuilds and signs it, because a feed change can
+light or darken a house.</p>
+<h3 id="41a-the-signs-which-apps-are-offered">4.1a The signs (which apps
+are offered)</h3>
+<p>Nobody switches an app on by hand (owner decision, 2026-12-23). An
+app is <strong>lit</strong> – offered to everyone – only when every sign
+is present, read from the tree by
+<code>quill/core/quillville/signs.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Read from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A door</td>
+<td>its v2 feed verifies and offers a release (Stable, else Beta) with a
+Setup <code>.exe</code> or portable <code>.zip</code>, each with an
+<code>https</code> address and a SHA-256</td>
+</tr>
+<tr>
+<td>A signed door</td>
+<td>that release is on Stable (promotion P5: Stable is never unsigned),
+or every file names its Authenticode subject</td>
+</tr>
+<tr>
+<td>A house number</td>
+<td>the release’s tag is the app’s own for that version, not ahead of
+its version constant</td>
+</tr>
+<tr>
+<td>A welcome mat</td>
+<td><code>docs/release/whats-new/whats-new-&lt;app&gt;-&lt;ver&gt;.md</code>,
+a user guide and a key card</td>
+</tr>
+<tr>
+<td>The guest book</td>
+<td><code>docs/qa/signoffs/&lt;app&gt;-&lt;ver&gt;.md</code> saying
+<code>Result: pass</code>, with tester, screen readers and date</td>
+</tr>
+<tr>
+<td>A front gate</td>
+<td>an installer script with its own <code>AppId</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>wave="held"</code> in <code>release_catalog.py</code> is a veto
+only: it keeps a ready app dark and can never light one.
+<code>scripts/build_quillville_catalog.py</code> writes what it read to
+<code>quill/core/quillville/signs.json</code> (shipped, so the built-in
+list agrees) and gives each row <code>lit</code> and, when dark,
+<code>missing_signs</code>; <code>--check</code> fails the build when
+either file disagrees with the tree. Three Stable releases published
+before the paperwork signs existed (Radio 3.0.4, QUILL Lite 1.1.2,
+Weather 3.1.1) are excused that paperwork for that exact version only,
+in a table that may only shrink.</p>
 <h3 id="42-shape">4.2 Shape</h3>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
@@ -431,24 +493,25 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tasks&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;listen to the radio&quot;</span><span class="ot">,</span> <span class="st">&quot;record a station&quot;</span><span class="ot">,</span> <span class="st">&quot;...&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;category&quot;</span><span class="fu">:</span> <span class="st">&quot;Listen&quot;</span><span class="fu">,</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;order&quot;</span><span class="fu">:</span> <span class="dv">20</span><span class="fu">,</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;released&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;asset_prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;Quill-Radio&quot;</span><span class="fu">,</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag_key&quot;</span><span class="fu">:</span> <span class="st">&quot;radio&quot;</span><span class="fu">,</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;launcher_exe&quot;</span><span class="fu">:</span> <span class="st">&quot;QuillRadio.exe&quot;</span><span class="fu">,</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;launcher_aliases&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Quill Radio.exe&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;portable_dir&quot;</span><span class="fu">:</span> <span class="st">&quot;QuillRadio&quot;</span><span class="fu">,</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;uninstall_display_name&quot;</span><span class="fu">:</span> <span class="st">&quot;Quill Radio&quot;</span><span class="fu">,</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ipc_slot&quot;</span><span class="fu">:</span> <span class="st">&quot;radio&quot;</span><span class="fu">,</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;user_guide_url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://community-access.github.io/quill/docs/radio-userguide.html&quot;</span><span class="fu">,</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;min_quillville&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0.0&quot;</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;news&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08-quillmas&quot;</span><span class="fu">,</span> <span class="dt">&quot;date&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">}</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;signature_ed25519&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;base64 over the canonical JSON without this field&gt;&quot;</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;lit&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;missing_signs&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;asset_prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;Quill-Radio&quot;</span><span class="fu">,</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;tag_key&quot;</span><span class="fu">:</span> <span class="st">&quot;radio&quot;</span><span class="fu">,</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;launcher_exe&quot;</span><span class="fu">:</span> <span class="st">&quot;QuillRadio.exe&quot;</span><span class="fu">,</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;launcher_aliases&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;Quill Radio.exe&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;portable_dir&quot;</span><span class="fu">:</span> <span class="st">&quot;QuillRadio&quot;</span><span class="fu">,</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;uninstall_display_name&quot;</span><span class="fu">:</span> <span class="st">&quot;Quill Radio&quot;</span><span class="fu">,</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;ipc_slot&quot;</span><span class="fu">:</span> <span class="st">&quot;radio&quot;</span><span class="fu">,</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;user_guide_url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://community-access.github.io/quill/docs/radio-userguide.html&quot;</span><span class="fu">,</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;min_quillville&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0.0&quot;</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;news&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08-quillmas&quot;</span><span class="fu">,</span> <span class="dt">&quot;date&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-12-08&quot;</span><span class="fu">,</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span><span class="fu">,</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://...&quot;</span><span class="fu">}</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;signature_ed25519&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;base64 over the canonical JSON without this field&gt;&quot;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <h3 id="43-how-a-copy-of-quillville-decides-what-to-show">4.3 How a copy
 of QuillVille decides what to show</h3>
 <ol type="1">
@@ -465,8 +528,15 @@ marked <strong>New</strong> until it has been seen once.</li>
 <li>An app whose <code>min_quillville</code> is newer than this
 QuillVille is listed, but its actions say “Update QuillVille to install
 this app” – never a broken button.</li>
-<li>Unreleased apps (<code>released: false</code>) are shown only in a
-development build.</li>
+<li>Dark apps (<code>lit: false</code>) are shown only in a development
+build, with their <code>missing_signs</code> in the status sentence
+(“Not released. Missing: a screen-reader sign-off for 2.0.0.”). On each
+check QuillVille also looks at the signs it can see from here: a lit app
+whose release is gone from the listing, or carries no digest, goes dark.
+Not installed, it leaves the list; installed, it stays and says “Updates
+for Quill Radio are not offered right now: its download is not
+available. Nothing on your computer was changed.” An explicit Refresh
+says that sentence once; a background check says nothing.</li>
 <li>Cache the verified catalogue in the data folder.</li>
 </ol>
 <h3 id="44-what-a-catalogue-can-never-do">4.4 What a catalogue can never

@@ -38,6 +38,8 @@ __all__ = [
     "count_updates",
     "filter_rows",
     "last_checked_text",
+    "lost_sign",
+    "lost_sign_sentences",
     "recent_releases",
     "search_rows",
 ]
@@ -150,6 +152,10 @@ class AppRow:
     is_new: bool = False
     #: Whether this person's release channel for the app offers pre-releases.
     prereleases: bool = False
+    #: Why this house is dark: "" when lit; "not released" (a development build
+    #: listing a house the signs have not lit) or "not offered" (a lit house
+    #: that lost a sign on this computer's last check).
+    dark: str = ""
 
     @property
     def key(self) -> str:
@@ -161,6 +167,8 @@ class AppRow:
         text = self.status.state.label
         if self.status.state is AppState.RUNNING and self.status.update_available:
             text = "Running, update available"
+        if self.dark:
+            text = f"{text}, {self.dark}"
         return f"New, {text[:1].lower()}{text[1:]}" if self.is_new else text
 
     @property
@@ -179,6 +187,41 @@ class AppRow:
         return (self.app.name, self.status_cell, self.installed_cell)
 
 
+def lost_sign(app: AppEntry, latest: AppRelease | None, *, releases_checked: bool) -> str:
+    """The sign a lit house lost on this computer's check; "" when it lost none.
+
+    ``qv.md`` section 3: QuillVille checks the signs it can see from here --
+    the release is still in the listing for this edition, and it carries a
+    published digest -- and a house that lost one goes dark until it is back.
+    Nothing is concluded from a listing that could not be read.
+    """
+    from quill.core.quillville.signs import LOST_DOWNLOAD, LOST_VERIFICATION
+
+    if not app.lit or not releases_checked:
+        return ""
+    if latest is None:
+        return LOST_DOWNLOAD
+    if not latest.digest.strip():
+        return LOST_VERIFICATION
+    return ""
+
+
+def _darken(status: AppStatus, sentence: str) -> AppStatus:
+    """*status* with nothing offered to download: what is installed stays usable."""
+    from dataclasses import replace
+
+    action = status.primary_action if status.primary_action == "open" else "none"
+    return replace(
+        status,
+        status=sentence,
+        primary_action=action,
+        can_install=False,
+        can_update=False,
+        can_repair=False,
+        update_available=False,
+    )
+
+
 def build_rows(
     catalogue: Catalogue,
     locals_by_key: dict[str, LocalInstall],
@@ -192,8 +235,16 @@ def build_rows(
     source_mode: bool,
     prereleases_for: Callable[[str], bool],
 ) -> list[AppRow]:
-    """Every visible app as a row, in catalogue order. Pure."""
+    """Every visible app as a row, in catalogue order. Pure.
+
+    A house is on the street when its signs lit it (``AppEntry.lit``). One that
+    lost a sign on this check (:func:`lost_sign`) goes dark: it leaves the list
+    unless it is installed, which keeps working and says in one sentence why
+    nothing is offered. A development build lists every house, and a dark one
+    says which signs it still lacks -- the family's release checklist.
+    """
     from quill.core.quillville.catalog import needs_newer_quillville, visible_apps
+    from quill.core.quillville.signs import lost_sign_sentence
 
     rows: list[AppRow] = []
     for app in visible_apps(catalogue.apps, dev_build=dev_build):
@@ -212,8 +263,58 @@ def build_rows(
             working=working.get(app.key, ""),
             source_mode=source_mode,
         )
-        rows.append(AppRow(app, status, local, latest, releases, app.key in new_keys, prereleases))
+        dark = ""
+        lost = lost_sign(app, latest, releases_checked=releases_checked)
+        if lost:
+            if not (local.installed or dev_build):
+                continue
+            status = _darken(status, lost_sign_sentence(app.name, lost, installed=local.installed))
+            dark = "not offered"
+        elif not app.lit:
+            missing = "; ".join(app.missing_signs) or "its signs could not be read"
+            status = _with_sentence(status, f"{status.status} Not released. Missing: {missing}.")
+            dark = "not released"
+        rows.append(
+            AppRow(app, status, local, latest, releases, app.key in new_keys, prereleases, dark)
+        )
     return rows
+
+
+def lost_sign_sentences(
+    catalogue: Catalogue,
+    locals_by_key: dict[str, LocalInstall],
+    releases_by_key: dict[str, tuple[AppRelease, ...]],
+    *,
+    releases_checked: bool,
+    prereleases_for: Callable[[str], bool],
+) -> list[str]:
+    """One sentence for each lit house that lost a sign on this check, listed or not.
+
+    What an explicit Refresh says at its end: a house that left the list is
+    otherwise silent about leaving (``qv.md`` section 3).
+    """
+    from quill.core.quillville.signs import lost_sign_sentence
+
+    sentences: list[str] = []
+    for app in catalogue.apps:
+        if app.key == SELF_KEY:
+            continue
+        latest = latest_release(
+            releases_by_key.get(app.key, ()), include_prereleases=prereleases_for(app.key)
+        )
+        lost = lost_sign(app, latest, releases_checked=releases_checked)
+        if lost:
+            local = locals_by_key.get(app.key)
+            installed = bool(local is not None and local.installed)
+            sentences.append(lost_sign_sentence(app.name, lost, installed=installed))
+    return sentences
+
+
+def _with_sentence(status: AppStatus, sentence: str) -> AppStatus:
+    """*status* saying *sentence* instead."""
+    from dataclasses import replace
+
+    return replace(status, status=sentence)
 
 
 def _wanted(row: AppRow, which: Filter) -> bool:

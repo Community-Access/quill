@@ -124,6 +124,12 @@ jobs:
             --to beta --skip-soak "$SKIP_SOAK"
       - name: Verify the signed feeds
         run: python scripts/feed_tool.py verify
+      - name: Relight QuillVille from the signed feeds and sign its catalogue
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          python scripts/build_quillville_catalog.py
+          python scripts/build_quillville_catalog.py --check --require-signed
       - name: Open the signed feed pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -132,7 +138,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add docs/site/updates/v2
+          git add docs/site/updates/v2 docs/site/updates/quillville-catalog-v1.json quill/core/quillville/signs.json
           git add -f docs/release/promotions.log
           git commit -m "release: $APP $VERSION to Beta"
           git push origin "$BRANCH"
@@ -165,6 +171,12 @@ jobs:
             --to stable --skip-soak "$SKIP_SOAK"
       - name: Verify the signed feeds
         run: python scripts/feed_tool.py verify
+      - name: Relight QuillVille from the signed feeds and sign its catalogue
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          python scripts/build_quillville_catalog.py
+          python scripts/build_quillville_catalog.py --check --require-signed
       - name: Open the signed feed pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -173,7 +185,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add docs/site/updates/v2
+          git add docs/site/updates/v2 docs/site/updates/quillville-catalog-v1.json quill/core/quillville/signs.json
           git add -f docs/release/promotions.log
           git commit -m "release: $APP $VERSION to Stable"
           git push origin "$BRANCH"

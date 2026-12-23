@@ -18,7 +18,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # QuillVille reads its app list from updates/quillville-catalog-v1.json and
+  # refuses one that is not signed with the family's feed key (owner decision
+  # Q12, 2026-12-23). The catalogue job checks the committed copy says what
+  # the signs in the tree say; when it is not signed already (the feed
+  # workflows sign it whenever a feed changes), the protected signing job
+  # signs it, and the deploy refuses to publish a copy that does not verify
+  # against the public key every QuillVille carries (quill/core/feed-pub.key).
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      signed: ${{ steps.signature.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the catalogue builder
+        run: python -m pip install -e . pynacl
+      - name: The catalogue says what the signs say
+        run: python scripts/build_quillville_catalog.py --check
+      - id: signature
+        name: Is the committed catalogue already signed
+        run: |
+          if python scripts/build_quillville_catalog.py --verify; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  sign-catalogue:
+    needs: catalogue
+    if: needs.catalogue.outputs.signed != 'true' && github.repository == 'Community-Access/quill' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release-feed-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the catalogue builder
+        run: python -m pip install -e . pynacl
+      - name: Sign the QuillVille catalogue
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p signed-catalogue
+          cp docs/site/updates/quillville-catalog-v1.json signed-catalogue/
+          python scripts/build_quillville_catalog.py             --output signed-catalogue/quillville-catalog-v1.json             --signs-output signed-catalogue/signs.json
+      - name: Verify it against the public key QuillVille carries
+        run: |
+          python scripts/build_quillville_catalog.py --check --require-signed             --output signed-catalogue/quillville-catalog-v1.json             --signs-output signed-catalogue/signs.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: quillville-catalogue
+          path: signed-catalogue/quillville-catalog-v1.json
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
+    needs: [catalogue, sign-catalogue]
+    if: ${{ always() && needs.catalogue.result == 'success' && (needs.sign-catalogue.result == 'success' || needs.sign-catalogue.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -102,6 +169,25 @@ jobs:
         shell: bash
         run: |
           echo "GitHub Pages is not enabled or accessible for this repository/token. Skipping deploy without failing CI."
+      - uses: actions/download-artifact@v8
+        if: steps.pages.outcome == 'success' && needs.sign-catalogue.result == 'success'
+        with:
+          name: quillville-catalogue
+          path: signed-catalogue
+      - uses: actions/setup-python@v7
+        if: steps.pages.outcome == 'success'
+        with:
+          python-version: "3.14"
+      - name: Publish only a signed QuillVille catalogue
+        if: steps.pages.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f signed-catalogue/quillville-catalog-v1.json ]; then
+            cp signed-catalogue/quillville-catalog-v1.json site-root/updates/quillville-catalog-v1.json
+          fi
+          python -m pip install -e . pynacl
+          python scripts/build_quillville_catalog.py --check --require-signed             --output site-root/updates/quillville-catalog-v1.json
       - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outcome == 'success'
         with:

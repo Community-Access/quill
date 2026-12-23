@@ -556,21 +556,14 @@ def rolled_up_notes(
 
 
 def signoff_problems(app_key: str, version: str, root: Path = REPO_ROOT) -> list[str]:
-    """What a Stable promotion's screen-reader sign-off sheet is missing (P9)."""
-    path = root / "docs" / "qa" / "signoffs" / f"{app_key}-{version}.md"
-    if not path.is_file():
-        return [f"no sign-off sheet at {path.relative_to(root).as_posix()}"]
-    text = path.read_text(encoding="utf-8")
-    problems = []
-    # [ \t]* rather than \s*: \s matches the line break, so an empty "Tester:"
-    # line used to pass by reading the first letter of the line after it -- a
-    # blank sheet's three labels all passed (found 2026-10-24).
-    if not re.search(r"^Result:[ \t]*pass\b", text, re.M | re.I):
-        problems.append("the sheet does not say 'Result: pass'")
-    for label in ("Tester", "Screen readers", "Date"):
-        if not re.search(rf"^{label}:[ \t]*\S", text, re.M | re.I):
-            problems.append(f"the sheet has no '{label}:' line")
-    return problems
+    """What a Stable promotion's screen-reader sign-off sheet is missing (P9).
+
+    The same reading QuillVille's guest-book sign uses
+    (:func:`quill.core.quillville.signs.signoff_problems`), so the two never differ.
+    """
+    from quill.core.quillville.signs import signoff_problems as read_sheet
+
+    return read_sheet(app_key, version, root)
 
 
 def append_promotion_log(

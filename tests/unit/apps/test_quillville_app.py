@@ -44,7 +44,7 @@ def _app(key: str, name: str, prefix: str, **extra: Any) -> dict[str, Any]:
         "summary": f"The {key} app.",
         "tasks": [f"use {key}"],
         "category": "Listen",
-        "released": True,
+        "lit": True,
         "asset_prefix": prefix,
         "tag_key": key,
         "launcher_exe": f"{prefix.replace('-', '')}.exe",
@@ -70,7 +70,15 @@ _ROWS = [
         tasks=["record a podcast", "edit audio"],
     ),
     _app("weather", "Quill Weather", "Quill-Weather", order=40),
-    _app("lantern", "Quill Lantern", "Quill-Lantern", order=50),
+    # A house the signs have not lit: a development build (this world) lists it.
+    _app(
+        "lantern",
+        "Quill Lantern",
+        "Quill-Lantern",
+        order=50,
+        lit=False,
+        missing_signs=["a download on a signed update feed"],
+    ),
     _app("future", "Quill Future", "Quill-Future", order=60, min_quillville="9.0.0"),
 ]
 
@@ -351,7 +359,7 @@ def test_every_app_is_a_row_with_its_state_and_versions(make_frame, world) -> No
         ("QUILL Cast", "Running, update available", "1.0.0", "1.1.0"),
         ("QUILL Studio", "Not installed", "No", "2.0.0"),
         ("Quill Weather", "Installed", "3.0.1", "3.0.1"),
-        ("Quill Lantern", "New, not installed", "No", "None published"),
+        ("Quill Lantern", "New, not installed, not released", "No", "None published"),
         ("Quill Future", "Needs a newer QuillVille", "No", "1.0.0"),
     ]
 
@@ -654,11 +662,11 @@ def test_new_is_shown_until_the_app_has_been_seen(make_frame, world, quill_data_
 
     frame = make_frame(world)
     _select(frame, "lantern")
-    assert frame.selected_row().status_cell == "New, not installed"
+    assert frame.selected_row().status_cell == "New, not installed, not released"
     frame._on_app_selected(_Skippable())  # the person arrowed to it
     assert "lantern" in load_settings(quill_data_dir).seen_app_keys
     frame._rebuild()
-    assert _cells(frame)[4][1] == "Not installed"
+    assert _cells(frame)[4][1] == "Not installed, not released"
 
 
 class _Skippable:
@@ -838,3 +846,93 @@ def test_the_startup_entry_starts_in_the_tray() -> None:
     command = quillville_startup.launch_command()
     assert command.endswith("--tray")
     assert "quillville" in command.lower()
+
+
+# -- the signs ---------------------------------------------------------------------------- #
+
+
+def test_a_dark_house_lists_its_missing_signs_in_a_development_build(make_frame, world) -> None:
+    frame = make_frame(world)
+    row = _select(frame, "lantern")
+    assert row.dark == "not released"
+    assert row.status.status.endswith("Not released. Missing: a download on a signed update feed.")
+    assert "Missing: a download on a signed update feed." in frame._details.GetValue()
+
+
+def test_a_dark_house_is_not_on_a_public_street(make_frame, world) -> None:
+    world_services = world.services
+
+    def public(data_dir: Path) -> QuillVilleServices:
+        services = world_services(data_dir)
+        services.dev_build = lambda: False
+        return services
+
+    world.services = public  # type: ignore[method-assign]
+    frame = make_frame(world)
+    assert "Quill Lantern" not in [cells[0] for cells in _cells(frame)]
+
+
+def _lose_weathers_download(world: Any) -> None:
+    world.payload = [
+        item
+        for item in _PAYLOAD
+        if "weather" not in str(item.get("tag_name"))  # type: ignore[union-attr]
+    ]
+
+
+def test_an_installed_app_that_lost_its_download_says_why_and_keeps_working(
+    make_frame, world
+) -> None:
+    _lose_weathers_download(world)
+    frame = make_frame(world)
+    row = _select(frame, "weather")
+    assert row.dark == "not offered"
+    assert row.status.status == (
+        "Updates for Quill Weather are not offered right now: its download is not "
+        "available. Nothing on your computer was changed."
+    )
+    assert row.status.can_open and not (row.status.can_update or row.status.can_repair)
+    assert _cells(frame)[3][1] == "Installed, not offered"
+
+
+def test_a_lost_download_without_an_install_leaves_the_public_street(make_frame, world) -> None:
+    world_services = world.services
+
+    def public(data_dir: Path) -> QuillVilleServices:
+        services = world_services(data_dir)
+        services.dev_build = lambda: False
+        return services
+
+    world.services = public  # type: ignore[method-assign]
+    world.payload = [
+        item
+        for item in _PAYLOAD
+        if "studio" not in str(item.get("tag_name"))  # type: ignore[union-attr]
+    ]
+    frame = make_frame(world)
+    assert "QUILL Studio" not in [cells[0] for cells in _cells(frame)]
+
+
+def test_refresh_says_which_house_went_dark(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _lose_weathers_download(world)
+    harness.said.clear()
+    frame.cmd_refresh()
+    assert len(harness.said) == 1
+    assert harness.said[0].endswith(
+        "Updates for Quill Weather are not offered right now: its download is not "
+        "available. Nothing on your computer was changed."
+    )
+
+
+def test_a_release_without_a_digest_is_a_lost_sign() -> None:
+    from quill.apps.quillville_model import lost_sign
+    from quill.core.quillville.fetch import AppRelease
+
+    app = parse_catalogue({"schema": 1, "apps": [_ROWS[0]], "news": []}).apps[0]
+    release = AppRelease(
+        "radio", "3.1.0", "t", "", "", False, "installer", "a.exe", "https://x", ""
+    )
+    assert lost_sign(app, release, releases_checked=True) == "its download could not be verified"
+    assert lost_sign(app, None, releases_checked=False) == ""  # an unread listing proves nothing
+    assert lost_sign(app, None, releases_checked=True) == "its download is not available"

@@ -5,6 +5,7 @@ import pytest
 
 from quill.core.capture_documents import DOCUMENTS, document_candidates
 from quill.core.capture_updates import APP_KEY, capture_offer, load_capture_releases
+from quill.core.quillville.signs import is_lit
 from quill.core.release_catalog import product, version_parts
 from quill.core.updater.feed import FeedAsset, FeedRelease, ReleaseFeed
 from quill.core.updater.feed_fetch import FeedCheckFailed, FeedOffer, FeedResult
@@ -32,7 +33,8 @@ def test_capture_has_own_held_catalogue_identity_and_real_version():
     assert capture.tag_prefix == "quill-capture-v"
     assert capture.asset_prefix == "QuillCapture"
     assert not capture.shared_runtime
-    assert not capture.released
+    assert capture.wave == "held"
+    assert not is_lit(APP_KEY)  # no signed release yet: its house is dark
     assert version_parts(APP_KEY) == ("0.1.0", 1)
 
 

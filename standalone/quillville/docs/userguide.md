@@ -72,6 +72,25 @@ View > News Page (**Alt+3**).
 QuillVille lists every app in the family except itself: it keeps itself up to
 date from Help > Check for Updates, as every QUILL app does.
 
+### Which apps are listed
+
+QuillVille lists an app only when it is really ready for you: it has a signed
+download you can get, its version is on the family's signed update list, it
+has a What's New page, a user guide and a key card, and someone has checked
+every part of it with a screen reader. Nobody switches an app on by hand; the
+family's list is rebuilt from those facts and signed every time the website
+is published, so a new app appears in your list the next time QuillVille
+checks, without a new QuillVille. An app still being built is not listed at
+all, so there are no "coming soon" rows and no downloads that fail.
+
+If an app stops being ready -- for example its download is taken down --
+QuillVille notices on its next check. An app you do not have leaves the list
+until it is back. An app you have stays installed and keeps working, and its
+description says why no update is offered, for example "Updates for Quill
+Radio are not offered right now: its download is not available. Nothing on
+your computer was changed." When you press Refresh, QuillVille says that
+sentence once at the end; a background check says nothing.
+
 ### The Apps page
 
 The Apps page is where QuillVille opens, with the app list focused. From top

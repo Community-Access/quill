@@ -4,8 +4,11 @@ A fresh install must work with no network (``quillville-hub.md`` section 4.3),
 and the published catalogue is built from the same sources
 (``scripts/build_quillville_catalog.py``), so the two agree by construction:
 
-* **identity** -- name, asset prefix, tag, released -- from
+* **identity** -- name, asset prefix, tag -- from
   :data:`quill.core.release_catalog.PRODUCTS`;
+* **whether the house is lit**, and which signs a dark one lacks, from the
+  signs the last build read (:mod:`quill.core.quillville.signs`, its
+  generated ``signs.json``) -- never from a flag somebody typed;
 * **launchers and modules** from :data:`quill.core.runtime_apps.RUNTIME_APPS`
   and :mod:`quill.core.app_launcher`'s tables;
 * **what a person reads** -- summary, description, task phrases, category,
@@ -23,6 +26,7 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -104,7 +108,6 @@ _QUILLVILLE_IDENTITY: dict[str, Any] = {
     "name": "QuillVille",
     "asset_prefix": "Quill-QuillVille",
     "tag_key": "quillville",
-    "released": False,
 }
 
 
@@ -211,10 +214,30 @@ def _row(identity: dict[str, Any], authored: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def builtin_catalogue_json(*, generated_at: str = "") -> dict[str, Any]:
-    """The built-in catalogue in its published JSON shape (unsigned)."""
+def _lights(key: str, signs: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """``lit`` and ``missing_signs`` for *key*: dark, with a reason, when unknown."""
+    entry = signs.get(key)
+    if entry is None:
+        return {"lit": False, "missing_signs": ["no signs were read for it"]}
+    lit = bool(entry.get("lit", False))
+    missing = [str(item) for item in entry.get("missing_signs", []) or []]
+    return {"lit": lit, "missing_signs": [] if lit else missing}
+
+
+def builtin_catalogue_json(
+    *, generated_at: str = "", signs: Mapping[str, Mapping[str, Any]] | None = None
+) -> dict[str, Any]:
+    """The built-in catalogue in its published JSON shape (unsigned).
+
+    *signs* is what :func:`quill.core.quillville.signs.signs_payload` holds
+    under ``apps``; None reads the generated file that ships with this build.
+    """
     from quill.core.release_catalog import PRODUCTS
 
+    if signs is None:
+        from quill.core.quillville.signs import load_signs
+
+        signs = load_signs()
     descriptions = load_descriptions()
     rows: list[dict[str, Any]] = []
     for product in PRODUCTS:
@@ -228,12 +251,13 @@ def builtin_catalogue_json(*, generated_at: str = "") -> dict[str, Any]:
             "name": product.name,
             "asset_prefix": product.lookup_asset_prefix,
             "tag_key": product.tag_key,
-            "released": product.released,
+            **_lights(product.key, signs),
             "module": product.version_module,
         }
         rows.append(_row(identity, authored))
     if not any(row["key"] == "quillville" for row in rows):
-        rows.append(_row(dict(_QUILLVILLE_IDENTITY), descriptions["quillville"]))
+        identity = {**_QUILLVILLE_IDENTITY, **_lights("quillville", signs)}
+        rows.append(_row(identity, descriptions["quillville"]))
     rows.sort(key=lambda row: (int(row["order"]), str(row["name"]).lower()))
     return {
         "schema": SCHEMA_VERSION,

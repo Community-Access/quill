@@ -1,0 +1,196 @@
+{
+  "_generated": "Written by scripts/build_quillville_catalog.py from the signs in quill/core/quillville/signs.py. Do not edit: change the tree and rebuild.",
+  "apps": {
+    "beacon": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a What's New page for 0.1.0",
+        "a key card",
+        "a screen-reader sign-off for 0.1.0"
+      ],
+      "published": "",
+      "version": "0.1.0",
+      "waived": []
+    },
+    "capture": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 0.1.0",
+        "a key card",
+        "a screen-reader sign-off for 0.1.0"
+      ],
+      "published": "",
+      "version": "0.1.0",
+      "waived": []
+    },
+    "cast": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a screen-reader sign-off for 2.0.0"
+      ],
+      "published": "",
+      "version": "2.0.0",
+      "waived": []
+    },
+    "converter": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "inkwell": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a What's New page for 1.0.0",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "player": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 2.0.0",
+        "a screen-reader sign-off for 2.0.0"
+      ],
+      "published": "",
+      "version": "2.0.0",
+      "waived": []
+    },
+    "quill": {
+      "lit": false,
+      "missing_signs": [
+        "a Stable release (only 0.9.0-beta.2 on Beta)",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "0.9.0-beta.2",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "quillgithub": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 1.0.0",
+        "a key card",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "quilllite": {
+      "lit": true,
+      "missing_signs": [],
+      "published": "1.1.2",
+      "version": "1.1.2",
+      "waived": [
+        "whats_new",
+        "guest_book"
+      ]
+    },
+    "quillpress": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 1.0.0",
+        "a key card",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "quillscan": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 1.3.0",
+        "a screen-reader sign-off for 1.3.0"
+      ],
+      "published": "",
+      "version": "1.3.0",
+      "waived": []
+    },
+    "quillville": {
+      "lit": false,
+      "missing_signs": [
+        "held by its owner",
+        "a download on a signed update feed",
+        "a What's New page for 1.0.0",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "radio": {
+      "lit": true,
+      "missing_signs": [],
+      "published": "3.0.4",
+      "version": "3.0.4",
+      "waived": [
+        "whats_new",
+        "guest_book"
+      ]
+    },
+    "social": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a What's New page for 0.3.0",
+        "a user guide",
+        "a key card",
+        "a screen-reader sign-off for 0.3.0"
+      ],
+      "published": "",
+      "version": "0.3.0",
+      "waived": []
+    },
+    "studio": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a What's New page for 2.0.0",
+        "a screen-reader sign-off for 2.0.0"
+      ],
+      "published": "",
+      "version": "2.0.0",
+      "waived": []
+    },
+    "transcribe": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed",
+        "a screen-reader sign-off for 1.0.0"
+      ],
+      "published": "",
+      "version": "1.0.0",
+      "waived": []
+    },
+    "weather": {
+      "lit": true,
+      "missing_signs": [],
+      "published": "3.1.1+1",
+      "version": "3.1.1",
+      "waived": [
+        "whats_new"
+      ]
+    }
+  }
+}

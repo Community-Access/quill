@@ -67,7 +67,13 @@ def _steps(workflow: dict):
 
 @pytest.mark.parametrize(
     "name",
-    ["dev-builds.yml", "promote-release.yml", "release-feeds.yml", "release-feed-batch.yml"],
+    [
+        "dev-builds.yml",
+        "promote-release.yml",
+        "release-feeds.yml",
+        "release-feed-batch.yml",
+        "github-pages.yml",
+    ],
 )
 def test_only_the_expected_secrets_are_named(name: str) -> None:
     text = (WORKFLOWS / name).read_text(encoding="utf-8")
@@ -78,7 +84,13 @@ def test_only_the_expected_secrets_are_named(name: str) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["dev-builds.yml", "promote-release.yml", "release-feeds.yml", "release-feed-batch.yml"],
+    [
+        "dev-builds.yml",
+        "promote-release.yml",
+        "release-feeds.yml",
+        "release-feed-batch.yml",
+        "github-pages.yml",
+    ],
 )
 def test_no_expression_is_pasted_into_a_script(name: str) -> None:
     for job_name, step in _steps(_load(name)):
@@ -105,6 +117,7 @@ def test_every_feed_signing_job_waits_for_owner_approval() -> None:
         },
         "release-feed-batch.yml": {("promote", "release-feed-signing")},
         "windows-release.yml": {("release", "release-feed-signing")},
+        "github-pages.yml": {("sign-catalogue", "release-feed-signing")},
     }
     found: dict[str, set[tuple[str, str]]] = {}
     for name, jobs in expected.items():
@@ -127,6 +140,7 @@ def test_no_other_workflow_can_receive_the_feed_seed() -> None:
         "release-feed-batch.yml",
         "promote-release.yml",
         "windows-release.yml",
+        "github-pages.yml",
     }
     named = {
         path.name
@@ -301,3 +315,65 @@ def test_batch_promotion_has_one_unprotected_preflight_and_one_signed_pr() -> No
 def test_the_promotion_log_path_is_the_one_the_script_writes() -> None:
     source = (REPO / "quill" / "tools" / "release_feed.py").read_text(encoding="utf-8")
     assert 'root / "docs" / "release" / "promotions.log"' in source
+
+
+def test_the_site_deploy_publishes_only_a_signed_quillville_catalogue() -> None:
+    """Owner decision Q12 (2026-12-23): sign the catalogue on every site deploy.
+
+    The unprotected job checks that the committed catalogue says what the signs
+    say and whether it is signed; only the protected job, on main in this
+    repository, receives the seed, and only to sign; the deploy refuses a
+    catalogue that does not verify against the key every QuillVille carries.
+    """
+    jobs = _load("github-pages.yml")["jobs"]
+    check, sign, deploy = jobs["catalogue"], jobs["sign-catalogue"], jobs["deploy"]
+    assert "environment" not in check
+    assert "QUILL_FEED_SIGNING_KEY" not in str(check) + str(deploy)
+    check_runs = " ".join(step.get("run", "") for step in check["steps"])
+    assert "build_quillville_catalog.py --check" in check_runs
+    assert "build_quillville_catalog.py --verify" in check_runs
+    assert sign["environment"] == "release-feed-signing"
+    assert sign["needs"] == "catalogue"
+    assert "needs.catalogue.outputs.signed != 'true'" in sign["if"]
+    assert "github.repository == 'Community-Access/quill'" in sign["if"]
+    assert "github.ref == 'refs/heads/main'" in sign["if"]
+    assert sign["permissions"] == {"contents": "read"}
+    keyed = [s for s in sign["steps"] if "QUILL_FEED_SIGNING_KEY" in str(s.get("env", {}))]
+    assert len(keyed) == 1
+    assert keyed[0]["env"]["QUILL_FEED_SIGNING_KEY"] == "${{ secrets.QUILL_FEED_SIGNING_KEY }}"
+    names = [step.get("name", "") for step in sign["steps"]]
+    assert names.index("Sign the QuillVille catalogue") < names.index(
+        "Verify it against the public key QuillVille carries"
+    )
+    assert set(deploy["needs"]) == {"catalogue", "sign-catalogue"}
+    deploy_runs = [step.get("run", "") for step in deploy["steps"]]
+    publish = next(i for i, run in enumerate(deploy_runs) if "--require-signed" in run)
+    uses = [step.get("uses", "") for step in deploy["steps"]]
+    upload = next(i for i, action in enumerate(uses) if "upload-pages-artifact" in action)
+    assert publish < upload
+    assert "site-root/updates/quillville-catalog-v1.json" in deploy_runs[publish]
+
+
+@pytest.mark.parametrize(
+    ("name", "job"),
+    [
+        ("release-feeds.yml", "sign"),
+        ("promote-release.yml", "promote-beta"),
+        ("promote-release.yml", "promote-stable"),
+        ("release-feed-batch.yml", "promote"),
+    ],
+)
+def test_every_feed_pull_request_relights_and_signs_the_catalogue(name: str, job: str) -> None:
+    """A feed change can light or darken a house, so the PR carries the new signs."""
+    steps = _load(name)["jobs"][job]["steps"]
+    names = [step.get("name", "") for step in steps]
+    relight = names.index("Relight QuillVille from the signed feeds and sign its catalogue")
+    pull_request = next(i for i, step in enumerate(steps) if "gh pr create" in step.get("run", ""))
+    assert relight < pull_request
+    assert "--require-signed" in steps[relight]["run"]
+    assert "QUILL_FEED_SIGNING_KEY" in str(steps[relight].get("env", {}))
+    for path in (
+        "docs/site/updates/quillville-catalog-v1.json",
+        "quill/core/quillville/signs.json",
+    ):
+        assert path in steps[pull_request]["run"]
