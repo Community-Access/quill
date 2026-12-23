@@ -110,12 +110,16 @@ def load_connection_fields(data: Mapping[str, Any]) -> dict[str, Any]:
 
     The one validator both editors' loaders use, so a hand-edited value means
     the same thing in each: an unknown connection is "not yet decided", and is
-    migrated, rather than a guess.
+    migrated, rather than a guess. A Codex model OpenAI has shut down loads as
+    its named replacement (``model_fallback.RETIRED``, #2566).
     """
+    from quill.core.ai.model_fallback import saved_model
+
+    codex = str(data.get("ai_codex_model", "") or "").strip()
     return {
         "ai_connection": normalize_choice(data.get("ai_connection", "")),
         "ai_copilot_model": str(data.get("ai_copilot_model", "") or "").strip(),
-        "ai_codex_model": str(data.get("ai_codex_model", "") or "").strip(),
+        "ai_codex_model": saved_model("openai", codex),
     }
 
 

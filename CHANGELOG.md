@@ -2,6 +2,24 @@
 
 ## 1.0.0
 
+### AI prices and models match the providers' pages (2026-12-22)
+
+- ElevenLabs cost estimates now use each model's own API price: $0.08 per
+  1,000 characters for Multilingual v2 and $0.04 for Flash v2.5. Before, both
+  were estimated at $0.30, so the estimate said about four to eight times what
+  ElevenLabs lists.
+- OpenAI shut down GPT-5, GPT-5 mini and GPT-5 nano on 2026-12-11. A saved
+  choice of one now loads as the replacement OpenAI names for it: GPT-5 (and
+  GPT-5 pro) become GPT-6.2 Sol, GPT-5 mini becomes GPT-6.1 Terra, and GPT-5
+  nano becomes GPT-6 Luna. This covers the own-key model, the Codex model and
+  the default chat model, in QUILL, QUILL Lite and the other apps. The model
+  lists no longer offer the retired three.
+- Picture cost estimates know three newer models: GPT-6.3 Astra, Claude Opus
+  5.6 and Claude Sonnet 5.6. The price list is dated 2026-12-22.
+- The weekly model and price check now opens its issue with a Notes section
+  that says, provider by provider and in whole sentences, which prices changed
+  from what to what and which models were added or removed.
+
 ### QuillVille apps: update offers for portable copies (2026-12-22)
 
 - **Help > Check for Updates** in QUILL Studio, Quill Converter, Quill

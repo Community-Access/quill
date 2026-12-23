@@ -27,6 +27,10 @@ What counts, and what the workflow does with it:
 * **Notes** are worth a look but are not drift: models a provider lists that
   QUILL does not ship, and the rough text tiers (approximate by design) that
   differ from a published rate.
+* **Provider notes** are the issue's Notes section: one line per provider in
+  whole sentences -- each rate that changed from its old price to its new one,
+  models no longer listed or marked retired, and models listed that QUILL does
+  not ship -- so the issue reads well with a screen reader (#2566).
 
 Standard output carries the JSON only when there is something for the issue
 writer to do: differences to report, or a complete clean check that may close
@@ -397,13 +401,63 @@ def shipped():
     for model, price in cloud_tts._GEMINI_INPUT_PER_MILLION_TOKENS.items():
         result["gemini"][model] = (price, cloud_tts._GEMINI_OUTPUT_PER_MILLION_TOKENS[model])
     result["elevenlabs"] = {
-        m: (elevenlabs_tts.PRICE_PER_1000_CHARS_USD,) for m, _ in elevenlabs_tts.MODELS
+        m: (elevenlabs_tts.price_per_1000_chars(m),) for m, _ in elevenlabs_tts.MODELS
     }
     return result
 
 
+#: How the Notes section names each provider, as a person would say it.
+PROVIDER_NAMES = {
+    "openai": "OpenAI",
+    "gemini": "Google Gemini",
+    "claude": "Claude",
+    "elevenlabs": "ElevenLabs",
+}
+
+
+def dollars(value):
+    """``$0.08``, ``$10.00``, ``$0.125``: cents always, more digits only when needed."""
+    text = f"{value:.4f}".rstrip("0")
+    whole, _, cents = text.partition(".")
+    return f"${whole}.{cents.ljust(2, '0')}"
+
+
+def rates(price):
+    """A shipped or published rate as a phrase a screen reader says well."""
+    if len(price) == 1:
+        return f"{dollars(price[0])} per 1,000 characters"
+    return f"{dollars(price[0])} input and {dollars(price[1])} output per million tokens"
+
+
+def names(items):
+    """``a``, ``a and b``, ``a, b and c``."""
+    items = list(items)
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def plain_note(provider, *, moved=(), gone=(), retired=(), added=(), unread=""):
+    """One provider's line for the issue's Notes section, in whole sentences.
+
+    *moved* is ``(model, shipped, published)`` for each rate that changed; the
+    others are model names. The sentences say old price, then new, and name
+    models plainly, because the issue is read with a screen reader as often as
+    it is looked at.
+    """
+    who = PROVIDER_NAMES.get(provider, provider)
+    if unread:
+        return f"{who}: could not be read this week ({unread}), so nothing is known about it."
+    said = [f"{model} went from {rates(old)} to {rates(new)}." for model, old, new in moved]
+    if gone:
+        said.append(f"No longer listed: {names(gone)}.")
+    if retired:
+        said.append(f"Marked retired: {names(retired)}.")
+    if added:
+        said.append(f"Listed but not shipped by QUILL: {names(added)}.")
+    return f"{who}: {' '.join(said) if said else 'no changes.'}"
+
+
 def check(read):
-    changes, unchecked, notes = [], [], []
+    changes, unchecked, notes, provider_notes = [], [], [], []
     checked = 0
     read_ok = []
     for provider, expected in shipped().items():
@@ -411,6 +465,7 @@ def check(read):
             live = READERS[provider](read(READ_FROM[provider]))
         except Exception as exc:
             unchecked.append(f"{provider} could not be read: {reason(exc)}.")
+            provider_notes.append(plain_note(provider, unread=reason(exc)))
             continue
         known = expected.keys() & (live.listed() | live.retired)
         if len(known) * 2 < len(expected):
@@ -418,8 +473,10 @@ def check(read):
                 f"{provider} could not be read: only {len(known)} of the {len(expected)} "
                 "shipped models were found, so the page layout has probably changed."
             )
+            provider_notes.append(plain_note(provider, unread="the page layout has changed"))
             continue
         read_ok.append(provider)
+        moved, gone, retired = [], [], []
         for name in sorted(expected):
             if name in live.prices:
                 checked += 1
@@ -429,18 +486,24 @@ def check(read):
                         f"{provider} {name} {table} rates {expected[name]} "
                         f"vs published {live.prices[name]}."
                     )
+                    moved.append((name, expected[name], live.prices[name]))
             elif name in live.unclear:
                 unchecked.append(f"{provider} {name} not compared: {live.unclear[name]}.")
             elif name in live.retired:
                 changes.append(f"{provider} {name} is marked retired on the price page.")
+                retired.append(name)
             else:
                 changes.append(
                     f"{provider} {name} is no longer on the price page. "
                     "Check whether it was renamed or retired."
                 )
+                gone.append(name)
         extra = sorted(live.listed() - expected.keys()) + live.extra
         if extra:
             notes.append(f"{provider} lists models QUILL does not ship: {', '.join(extra)}.")
+        provider_notes.append(
+            plain_note(provider, moved=moved, gone=gone, retired=retired, added=extra)
+        )
         for name, price in sorted(live.prices.items()):
             if provider in ("openai", "gemini") and name in own_key_models.usable([name], provider):
                 tier = pair(own_key_models.estimate_for(name, provider))
@@ -451,6 +514,7 @@ def check(read):
         "changes": changes,
         "unchecked": unchecked,
         "notes": notes,
+        "provider_notes": provider_notes,
         "read": read_ok,
     }
 
@@ -474,11 +538,12 @@ def summary(report):
         "",
     ]
     for title, key in (
+        ("Notes, by provider", "provider_notes"),
         ("Could not read or compare", "unchecked"),
         ("Differences", "changes"),
         ("Notes (not drift)", "notes"),
     ):
-        if report[key]:
+        if report.get(key):
             lines += [f"### {title}", "", *(f"- {x}" for x in report[key]), ""]
     if report["changes"]:
         lines.append("Differences found, so the review issue is written.")

@@ -325,7 +325,9 @@ def load_history(data_dir: Path) -> PodcastHistory:
             )
         except (TypeError, ValueError):
             history.ai_privacy_accepted_version = 0
-        history.ai_own_key_model = str(raw.get("ai_own_key_model", "") or "")
+        from quill.core.ai.own_key import load_settings_fields
+
+        history.ai_own_key_model = load_settings_fields(raw)["ai_own_key_model"]
         consent = raw.get("ai_picture_consent", [])
         if isinstance(consent, list):
             history.ai_picture_consent = [str(item) for item in consent if str(item).strip()]

@@ -52,8 +52,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.ai import model_fallback, word_tools
 from quill.core.ai import own_key_providers as _providers
-from quill.core.ai import word_tools
 from quill.core.ai.gateway_client import GatewayLimits
 from quill.core.error_codes import CodedError
 
@@ -388,11 +388,10 @@ def own_key_active(settings: Any = None) -> bool:
 
 
 def load_settings_fields(data: Any) -> dict[str, Any]:
-    """The own-key settings from saved JSON, for QUILL's settings loader."""
-    return {
-        "ai_own_key_model": str(data.get("ai_own_key_model", "") or ""),
-        "ai_own_key_provider": normalize_provider(data.get("ai_own_key_provider", "")),
-    }
+    """The own-key settings from saved JSON; a shut-down model loads as its successor."""
+    provider = normalize_provider(data.get("ai_own_key_provider", ""))
+    model = model_fallback.saved_model(provider, data.get("ai_own_key_model", ""))
+    return {"ai_own_key_model": model, "ai_own_key_provider": provider}
 
 
 def scrub(text: str, key: str) -> str:

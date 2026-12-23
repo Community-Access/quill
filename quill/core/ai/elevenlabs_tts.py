@@ -73,10 +73,22 @@ _OUTPUT_FORMAT = "mp3_44100_128"
 _PCM_SAMPLE_RATE = 22050
 _PCM_OUTPUT_FORMAT = f"pcm_{_PCM_SAMPLE_RATE}"
 
-# Conservative per-1,000-character price for the cost estimate. ElevenLabs bills by
-# character and the rate is subscription-tier dependent, so this is intentionally a
-# rough upper-ish guide shown with a "~" — never a quote.
-PRICE_PER_1000_CHARS_USD = 0.30
+#: When :data:`PRICES_PER_1000_CHARS_USD` was last checked against ElevenLabs'
+#: API price page (elevenlabs.io/pricing/api).
+PRICES_AS_OF = "2026-12-22"
+
+#: The API list price per 1,000 characters for each model, from ElevenLabs' API
+#: price page on :data:`PRICES_AS_OF` (Multilingual v2 is $0.08, Flash v2.5
+#: $0.04; until then QUILL shipped one $0.30 figure for both). The estimate is
+#: shown with a "~" and is never a quote: a subscription plan's credits can make
+#: the real charge lower.
+PRICES_PER_1000_CHARS_USD: dict[str, float] = {
+    DEFAULT_MODEL: 0.08,
+    FLASH_MODEL: 0.04,
+}
+
+#: The default model's price, for callers that do not name a model.
+PRICE_PER_1000_CHARS_USD = PRICES_PER_1000_CHARS_USD[DEFAULT_MODEL]
 
 _INSTALL_HINT = (
     "ElevenLabs support needs the optional SDK. Install it with: pip install quill[elevenlabs]"
@@ -92,9 +104,15 @@ def available() -> bool:
     return True
 
 
-def estimate_cost_usd(char_count: int) -> float:
+def price_per_1000_chars(model: str = DEFAULT_MODEL) -> float:
+    """The list price per 1,000 characters for *model* (a retired one prices as its
+    replacement; an unknown one as the default model)."""
+    return PRICES_PER_1000_CHARS_USD.get(current_model(model), PRICE_PER_1000_CHARS_USD)
+
+
+def estimate_cost_usd(char_count: int, model: str = DEFAULT_MODEL) -> float:
     """Rough USD estimate to synthesize *char_count* characters (approximate)."""
-    return (max(0, int(char_count)) / 1000.0) * PRICE_PER_1000_CHARS_USD
+    return (max(0, int(char_count)) / 1000.0) * price_per_1000_chars(model)
 
 
 def _client(api_key: str) -> object:

@@ -110,9 +110,11 @@ def test_elevenlabs_catalog_and_cost() -> None:
     assert cloud_tts.default_voice("elevenlabs") == elevenlabs_tts.DEFAULT_VOICE
     assert cloud_tts.default_model("elevenlabs") == elevenlabs_tts.DEFAULT_MODEL
     assert cloud_tts.voices_for("elevenlabs"), "fallback voices should be non-empty"
-    # Cost estimate is the conservative per-1000-char figure (approximate, not None).
+    # Cost estimate is the chosen model's per-1000-char price (approximate, not None).
     cost = cloud_tts.estimate_cost_usd("elevenlabs", elevenlabs_tts.DEFAULT_MODEL, 1000)
     assert cost == pytest.approx(elevenlabs_tts.PRICE_PER_1000_CHARS_USD)
+    flash = cloud_tts.estimate_cost_usd("elevenlabs", elevenlabs_tts.FLASH_MODEL, 1000)
+    assert flash == pytest.approx(0.04)  # not the default model's $0.08
 
 
 def test_elevenlabs_speak_text_is_export_only() -> None:

@@ -40,11 +40,11 @@ def test_cast_keeps_its_own_ai_choice(tmp_path: Path) -> None:
 
     history = PodcastHistory()
     history.ai_connection = "chatgpt"
-    history.ai_codex_model = "gpt-5"
+    history.ai_codex_model = "gpt-6.2-sol"
     save_history(tmp_path, history)
     loaded = load_history(tmp_path)
     assert loaded.ai_connection == "chatgpt"
-    assert loaded.ai_codex_model == "gpt-5"
+    assert loaded.ai_codex_model == "gpt-6.2-sol"
 
 
 def test_studio_keeps_its_own_ai_choice_and_picture_consent(tmp_path: Path) -> None:

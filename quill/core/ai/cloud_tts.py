@@ -40,8 +40,9 @@ _PROVIDER_LABELS = {"openai": "OpenAI", "gemini": "Google Gemini", "elevenlabs":
 
 # Pricing for the live cost estimate. Gemini bills by tokens, approximated from
 # characters. Google's pricing page (aistudio.google.com/docs/pricing, read
-# 2026-12-15) doubles both 3.8 TTS models from 2027-01-01; these are the 2027
-# prices, so the estimate is never low -- it is guidance, not a quote.
+# 2026-12-15 and checked again 2026-12-22) doubles both 3.8 TTS models from
+# 2027-01-01; these are the 2027 prices, so the estimate is never low -- it is
+# guidance, not a quote.
 _GEMINI_INPUT_PER_MILLION_TOKENS = {
     gemini_tts.DEFAULT_MODEL: 1.00,
     gemini_tts.LITE_MODEL: 1.00,
@@ -151,7 +152,7 @@ def estimate_cost_usd(provider: str, model: str, char_count: int) -> float | Non
         output_tokens = chars * _AUDIO_TOKENS_PER_CHAR
         return (input_tokens / 1_000_000.0) * in_rate + (output_tokens / 1_000_000.0) * out_rate
     if provider == "elevenlabs":
-        return elevenlabs_tts.estimate_cost_usd(chars)
+        return elevenlabs_tts.estimate_cost_usd(chars, model or elevenlabs_tts.DEFAULT_MODEL)
     return None
 
 
