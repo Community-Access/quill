@@ -34,7 +34,12 @@ from quill.core.lite.keymap import DEFAULT_ALIASES
 from tests.unit.docs.menu_claims import ROOT, MenuItem, OptIn, check_documents
 
 _DOCS = ROOT / "standalone" / "quilllite" / "docs"
-DOCUMENTS: tuple[Path, ...] = (_DOCS / "CHANGELOG.md", _DOCS / "userguide.md")
+#: The What's new page is a copy of docs/release/whats-new (sync_whats_new_copies.py).
+DOCUMENTS: tuple[Path, ...] = (
+    _DOCS / "CHANGELOG.md",
+    _DOCS / "userguide.md",
+    _DOCS / "whats-new-2.0.0.md",
+)
 
 _GITHUB_GUIDE_QUILL_MENU = (
     "QUILL's menu, in the GitHub guide both editors ship; the chapter names it as QUILL's"

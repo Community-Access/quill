@@ -46,6 +46,8 @@ from tests.unit.docs.menu_claims import (  # noqa: E402
 )
 
 GUIDE = ROOT / "docs" / "user guide" / "userguide.md"
+#: The What's new page the update window shows (docs/release/whats-new).
+WHATS_NEW = ROOT / "docs" / "release" / "whats-new" / "whats-new-quill-1.0.0.md"
 
 #: Claims that are right although a new install's menu does not keep them.
 ALLOW: dict[str, str] = {
@@ -148,7 +150,7 @@ def test_every_guide_path_and_command_is_on_a_new_install_menu(
             f"{title} is not a row of Edit for a new install"
         )
     findings, used = check_documents(
-        [GUIDE], new_install, ALLOW, opt_in=[OptIn(everything, _SWITCH_PHRASES)]
+        [GUIDE, WHATS_NEW], new_install, ALLOW, opt_in=[OptIn(everything, _SWITCH_PHRASES)]
     )
     assert not findings, (
         "QUILL's user guide promises menu paths or commands a new install does "

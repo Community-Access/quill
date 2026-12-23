@@ -1,40 +1,37 @@
 # What's new in QUILL 1.0
 
+Picture an hour-long interview waiting in a folder. You press Shift+F5, choose the file, and QUILL writes it out on your own computer while you get on with your day. When it is done, you can read it speaker by speaker, open it as a new document, or drop it in at the cursor. That is the heart of QUILL 1.0.
+
+## Before you update a portable copy
+
+If you unzipped QUILL 0.9 instead of installing it, do not choose Install and restart now this time: the updater inside 0.9 can delete your data folder, with your settings, keys and recovered work. Close QUILL, copy the data folder next to quill.exe somewhere safe, unzip the new copy into a new folder, and copy your saved data into its data folder. Installed copies are not affected.
+
 ## Turn a recording into a document
 
-Press **Shift+F5** for Transcribe a Recording. A local model is the default. **Alt+I** tries the first minute on your computer. **Alt+U** chooses the format, sections, speaker labels and timestamps. Open the result in a new document or insert it at the cursor without replacing a selection.
+In **Transcribe a Recording** (Shift+F5), start with **Try the First Minute** (Alt+I). It gives you a sample and an estimate of how long the whole job will take. **Output and Sections** (Alt+U) then chooses the format, sections, speaker labels and timestamps.
 
-**Find speakers** (Alt+F) starts off. Download the optional speaker model in Speech Models (about 121 MB); it finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. In the reader, **Ctrl+Shift+F** lists everyone with how long they talk, and **Enter** goes to their next turn. When you transcribe, choose **Not sure** or give a count from 2 to 8. Review the labels before sharing.
+Check **Find speakers** (Alt+F) and QUILL offers the optional speaker model, about 121 MB. It notices who is talking, so a new speaker starts in the right place, even mid-sentence. Review the labels before you share.
 
-To use Google Gemini, OpenAI or Microsoft Azure instead, press **Alt+V**. Review the cost and privacy details and decide separately for each file. Test asks before sending generated silence. Safe Mode blocks cloud transcription. Watch Folders have their own consent settings: check what audio or transcript words a watch action would send before saving it.
+Prefer Google Gemini, OpenAI or Microsoft Azure? **Add a Cloud Service** (Alt+V) sets one up with your own key, and you approve each recording before any audio is sent. Safe Mode blocks cloud transcription.
 
-Press **Ctrl+Shift+PageUp** for Progress, select a completed recording, then choose **Read Transcript** under Actions (Alt+A). This leaves your document alone. In the reader, **Alt+N** lists navigation commands, **S** skips to a change of speaker and **Alt+S** follows one person. **Alt+A** saves a copy.
+## Read a transcript your way
+
+**Progress** (Ctrl+Shift+PageUp) holds every long job, and **Say Progress** (Ctrl+Shift+PageDown) says where things stand without moving you. Select a finished recording and press Alt+A for **Read Transcript**, which leaves your document alone. In the reader, S jumps to the next change of speaker, Alt+S follows one person, and Ctrl+Shift+F lists everyone with how long they talked. **Navigate** (Alt+N) lists the rest.
 
 ## Listen to your writing
 
-In Speech and Dictation, open **Speech (Offline)** and choose **Phonon**. Press Enter in Voices to try an installed voice or review the one-time English download (about 75 MB). No keeps your current voice. QUILL can use an older installed copy. Once installed, the voices work offline. **Ctrl+Shift+PageDown** reports progress without moving you.
+Choose Tools > Speech > Speech and Dictation, open the Speech (Offline) tab and pick Phonon. A one-time download of about 75 MB brings 37 English voices, and after that they work offline.
 
 ## Publish a site or a form
 
-Connect a WordPress site through your browser. **Ctrl+S** saves on your computer only. Save Draft to Site and Publish or Update are separate; publishing checks the page first. The WordPress Workbench previews changes, supports undo and includes a Practice Site.
+WordPress and Forms are on in every feature profile except Essential; if you do not see them, switch them on in Profiles and Features. Connect your WordPress site through your browser. Ctrl+S keeps your work on this computer. Save Draft to Site and Publish or Update are separate steps, and publishing checks the page first. The WordPress Workbench previews each change, lets you undo one, and includes a Practice Site to learn on.
 
-When an image upload finishes, QUILL keeps it with the document that started
-the upload. If you have moved to another document, QUILL does not insert the
-picture or change the featured image there and explains how to reopen and
-insert the completed upload safely.
+For forms, choose File > New Form, then try it as a visitor with Tools > Forms > Fill It In Yourself. Payments start in test mode with Stripe or PayPal, so you can rehearse first.
 
-For several people in the WordPress Workbench, **Change Role** Undo restores
-the exact original role set for every person who changed. It does not replace
-roles that changed elsewhere after the original action.
+## Write, command and ask
 
-**File > New Form** starts an accessible form. Try it as a visitor with **Tools > Forms > Fill It In Yourself** before publishing. Test Stripe or PayPal payments before accepting real ones.
+Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you can read cell by cell. The **Command Palette** (Ctrl+Shift+P) finds commands, recent files and open documents. F11 lets you type a command in your own words.
 
-## Writing, commands and AI
+**Choose Your AI** (Ctrl+4) picks who answers: QUILL's free AI, your ChatGPT plan, Copilot, Codex or your own key. **Which AI Am I Using** (Ctrl+8) says which in one line, and **Do a Document Task** (Ctrl+3) hands Copilot, Codex or your own key a job with several steps, asking before every change. Scribe for Documents, from Pneuma Solutions, turns an inaccessible file into Word, tagged PDF, audio or braille once you sign in.
 
-**Ctrl+Enter** inserts a page break. **Ctrl+Alt+T** inserts a table you can read cell by cell. **Ctrl+Shift+P** searches the Command Palette, including recent files and open documents. **F11** lets you say or type a command in your own words.
-
-**Ctrl+4** chooses your AI; **Ctrl+8** says where your words go. **Ctrl+3** starts a document task with your approval before changes. In the Developer profile you can also review proposed changes to a project. The GitHub menu can copy a link to the current line or open its pull request.
-
-Scribe for Documents can send an inaccessible file to Pneuma Solutions with your permission and return Word, tagged PDF, audio or braille.
-
-For more, open **Help > What's New** or read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html).
+Help > What's New opens the full changelog. For every key and detail, read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html) or the [QUILL user guide](https://www.quillforall.org/docs/userguide.html), also at Help > Open User Guide (Ctrl+Shift+F1).
