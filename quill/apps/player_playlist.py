@@ -291,7 +291,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         self._edit_playlist(items, current, f"remove of {names}")
         if items:
             self._select_playlist_rows([min(rows[0], len(items) - 1)])
-        self._announce(f"Removed {names}. Ctrl+Z puts it back.")
+        self._announce(f"Removed {names}. {self._undo_key()} puts it back.")
 
     def _move_selection(self, delta: int) -> None:
         rows = self._selected_rows()
@@ -360,7 +360,7 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
         rows = [row for row, item in enumerate(items) if any(item is c for c in chosen)]
         if rows:
             self._select_playlist_rows(rows)
-        self._announce(f"{said}. Ctrl+Z puts the order back.")
+        self._announce(f"{said}. {self._undo_key()} puts the order back.")
 
     def _on_playlist_sort(self, key: str) -> None:
         if len(self._playlist) < 2:
@@ -381,7 +381,12 @@ class PlayerPlaylistMixin(PlayerPlaylistArrangementMixin):
             self._announce("The playlist is already empty.")
             return
         self._edit_playlist([], -1, "clear")
-        self._announce("Playlist cleared. Ctrl+Z brings it back.")
+        self._announce(f"Playlist cleared. {self._undo_key()} brings it back.")
+
+    def _undo_key(self) -> str:
+        """Undo's key now: Preferences > Winamp Keys can give Ctrl+Z to Winamp."""
+        chord = getattr(self, "_undo_chord", None)
+        return str(chord()) if callable(chord) else "Ctrl+Z"
 
     def _on_playlist_undo(self, _event: Any = None) -> None:
         """Ctrl+Z: put back the last change, and say which it was."""

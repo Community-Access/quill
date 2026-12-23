@@ -491,6 +491,9 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             keys_id,
         )
         self._sync_order_menu()
+        # Preferences > Winamp Keys can move Undo and Add Bookmark to other keys.
+        self._switch_menu_ids = {"undo": undo_id, "add_bookmark": add_bm_id}
+        getattr(self, "_apply_winamp_switch_menus", lambda: None)()
 
     # -- the play order's rows show their state -----------------------------
 
