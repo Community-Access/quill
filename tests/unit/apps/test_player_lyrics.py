@@ -18,7 +18,7 @@ _SYNCED = "[00:01.00] First line\n[00:05.00] Second line\n[00:09.00]\n[00:12.00]
 
 
 @pytest.fixture
-def window(wx_app):
+def window(wx_session_app):
     import wx
 
     parent = wx.Frame(None)
@@ -85,7 +85,7 @@ def test_say_current_line_speaks_only_when_asked(window) -> None:
     assert window.said == ["Second line"]
 
 
-def test_words_without_timings_disable_follow_and_say_why(wx_app) -> None:
+def test_words_without_timings_disable_follow_and_say_why(wx_session_app) -> None:
     import wx
 
     parent = wx.Frame(None)
@@ -119,7 +119,7 @@ class _Tasks:
         on_success(name, result)
 
 
-def _frame(wx_app: Any, path: Path | None) -> Any:
+def _frame(wx_session_app: Any, path: Path | None) -> Any:
     import wx
 
     said: list[str] = []
@@ -137,8 +137,8 @@ def _frame(wx_app: Any, path: Path | None) -> Any:
     )
 
 
-def test_open_lyrics_with_nothing_open(wx_app) -> None:
-    frame = _frame(wx_app, None)
+def test_open_lyrics_with_nothing_open(wx_session_app) -> None:
+    frame = _frame(wx_session_app, None)
     try:
         player_lyrics.open_lyrics(frame)
         assert frame.said == [player_lyrics.NOTHING_OPEN]
@@ -146,13 +146,13 @@ def test_open_lyrics_with_nothing_open(wx_app) -> None:
         frame.frame.Destroy()
 
 
-def test_open_lyrics_uses_the_file_name_when_there_are_no_tags(wx_app, monkeypatch) -> None:
+def test_open_lyrics_uses_the_file_name_when_there_are_no_tags(wx_session_app, monkeypatch) -> None:
     lrclib.clear_cache()
     monkeypatch.setattr(lrclib, "MIN_INTERVAL_SECONDS", 0.0)
     urls: list[str] = []
     record = {"trackName": "Your Song", "artistName": "Elton John", "syncedLyrics": _SYNCED}
     monkeypatch.setattr(lrclib, "_fetch", lambda url: urls.append(url) or json.dumps([record]))
-    frame = _frame(wx_app, Path("C:/music/Elton John - Your Song.mp3"))
+    frame = _frame(wx_session_app, Path("C:/music/Elton John - Your Song.mp3"))
     try:
         player_lyrics.open_lyrics(frame)
 
@@ -168,9 +168,11 @@ def test_open_lyrics_uses_the_file_name_when_there_are_no_tags(wx_app, monkeypat
         frame.frame.Destroy()
 
 
-def test_a_file_name_that_is_not_artist_dash_title_is_not_guessed(wx_app, monkeypatch) -> None:
+def test_a_file_name_that_is_not_artist_dash_title_is_not_guessed(
+    wx_session_app, monkeypatch
+) -> None:
     monkeypatch.setattr(lrclib, "_fetch", lambda url: pytest.fail("no request expected"))
-    frame = _frame(wx_app, Path("C:/music/track07.mp3"))
+    frame = _frame(wx_session_app, Path("C:/music/track07.mp3"))
     try:
         player_lyrics.open_lyrics(frame)
         assert frame.said == [player_lyrics.NO_TAGS]

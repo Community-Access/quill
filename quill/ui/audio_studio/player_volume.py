@@ -143,6 +143,37 @@ class PlayerVolumeMixin:
         timer.Start(fade_interval_ms(seconds))
         return True
 
+    def _bind_clocks(self, on_tick: Callable[[], None]) -> None:
+        """Bind the position tick, and stop it and any fade when the panel dies.
+
+        wx does not stop a timer whose owner is deleted: the next tick lands on
+        freed memory. Closing the window stops them too, but a panel can be
+        destroyed without its frame's close path (a test, a host that drops it).
+        """
+        self.Bind(wx.EVT_TIMER, lambda _e: on_tick(), self._timer)  # type: ignore[attr-defined]
+        own_id = self.GetId()  # type: ignore[attr-defined]
+
+        def on_destroy(event: Any) -> None:
+            event.Skip()
+            if event.GetId() == own_id:  # a child's destroy is not ours
+                self.stop_clocks()
+
+        self.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)  # type: ignore[attr-defined]
+
+    def stop_clocks(self) -> None:
+        """Stop the position tick and drop any fade, touching no engine.
+
+        For a panel going away: the engine is the host's to close, and the
+        slider -- the saved level -- was never lowered by a fade.
+        """
+        self._timer.Stop()  # type: ignore[attr-defined]
+        fade = getattr(self, "_fade", None)
+        if fade is None:
+            return
+        self._fade = None
+        fade.timer.Stop()
+        self._engine = fade.engine
+
     def fade_step(self) -> None:
         """One step down; after the last, stop and restore the level."""
         fade = getattr(self, "_fade", None)

@@ -127,6 +127,18 @@ class SeekCoalescer:
         if self._settle_handle is None:
             self.settle()  # no clock to wait on
 
+    def cancel(self) -> None:
+        """Drop the burst unsaid and stop both clocks (the window is going away)."""
+        for handle in (self._apply_handle, self._settle_handle):
+            if handle is not None:
+                try:
+                    handle.Stop()
+                except Exception:  # noqa: BLE001 - a timer already gone needs no stopping
+                    pass
+        self._apply_handle = self._settle_handle = None
+        self._target = self._applied = None
+        self._at_wall = False
+
     def settle(self) -> None:
         """The burst is over: make sure the engine is at the target, then say it."""
         self._settle_handle = None
