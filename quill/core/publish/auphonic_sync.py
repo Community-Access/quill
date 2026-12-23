@@ -55,9 +55,20 @@ _STATUS_WORDS = {
     "too_short": TOO_SHORT,
     "short": TOO_SHORT,
 }
-_NAME_KEYS = ("id", "track_id", "name", "input_id", "track")
+#: "identifier" is the key a live multitrack production used (2026-12-22, #2200).
+_NAME_KEYS = ("identifier", "id", "track_id", "name", "input_id", "track")
 _STATUS_KEYS = ("sync_tracks", "sync", "sync_status", "status", "result", "state")
-_SHIFT_KEYS = ("offset", "sync_offset", "shift", "delay", "offset_seconds", "time_offset")
+#: "shift_s" is what a live production reported, inside its ``sync_tracks`` object
+#: beside ``status`` and ``reason`` (2026-12-22, #2200).
+_SHIFT_KEYS = (
+    "shift_s",
+    "offset",
+    "sync_offset",
+    "shift",
+    "delay",
+    "offset_seconds",
+    "time_offset",
+)
 
 
 def _seconds_words(value: float) -> str:

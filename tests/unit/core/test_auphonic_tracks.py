@@ -207,6 +207,7 @@ def test_the_existing_multitrack_bodies_are_unchanged_without_a_plan() -> None:
     assert production_body(plain, title="Panel", tracks=ids) == {
         "metadata": {"title": "Panel"},
         "is_multitrack": True,
+        "output_basename": "Panel",
         "multi_input_files": [
             {"type": "multitrack", "id": "Host"},
             {"type": "multitrack", "id": "Guest"},

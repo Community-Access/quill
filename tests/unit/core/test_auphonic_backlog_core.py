@@ -181,7 +181,7 @@ def test_more_results_need_a_format_and_edited_chapters_one_production() -> None
         {"format": "flac"},
         {"format": "mp3"},
         {"format": "subtitle", "ending": "srt"},
-        {"format": "transcript", "ending": "txt"},
+        {"format": "transcript", "ending": "html"},
     ]
 
 

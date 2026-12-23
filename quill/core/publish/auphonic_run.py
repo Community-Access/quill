@@ -449,7 +449,8 @@ class Runner:
                 continue
             if status.failed:
                 self._forget(record)
-                reason = status.status_string or "it reported an error"
+                why = getattr(status, "error_message", "")  # status_string says only "Error"
+                reason = (why or status.status_string or "it reported an error").rstrip(".!")
                 return Outcome(name, FAILED, f"Auphonic could not process {name}: {reason}.")
             if status.done:
                 break

@@ -39,12 +39,19 @@ class AccountDetails:
     recurring_credits: float | None = None
     recharge_hours: float | None = None
     recharge_date: str = ""
+    #: ``is_paying_user``; ``None`` when Auphonic did not say.
+    paying: bool | None = None
 
     def plan(self) -> str:
         """The plan in plain words, from the recurring hours Auphonic reports."""
         if self.recharge_hours:
             when = f", next added on {self.recharge_date}" if self.recharge_date else ""
             return f"A recurring plan: {self.recharge_hours:g} hours each month{when}."
+        # Seen live (2026-12-22, #2200): a free account reports
+        # recharge_recurring_credits 0 and is_paying_user false, yet holds
+        # recurring credits Auphonic renews each month -- not "one-time only".
+        if self.paying is False and (self.recurring_credits or 0) > 0:
+            return "Auphonic's free plan: free recurring credits, renewed each month."
         if self.recharge_hours is None:
             return "Auphonic did not say which plan this account has."
         return "No recurring plan: one-time credits only."
@@ -86,6 +93,7 @@ def parse_account(data: dict[str, object]) -> AccountDetails:
     user = data.get("data")
     if not isinstance(user, dict):
         raise AuphonicError("Auphonic returned an unexpected response.")
+    paying = user.get("is_paying_user")
     return AccountDetails(
         username=str(user.get("username", "") or ""),
         email=str(user.get("email", "") or ""),
@@ -94,6 +102,7 @@ def parse_account(data: dict[str, object]) -> AccountDetails:
         recurring_credits=_number(user.get("recurring_credits")),
         recharge_hours=_number(user.get("recharge_recurring_credits")),
         recharge_date=str(user.get("recharge_date", "") or "")[:10],
+        paying=paying if isinstance(paying, bool) else None,
     )
 
 

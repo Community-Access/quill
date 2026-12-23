@@ -1,0 +1,2232 @@
+{
+ "_about": "Shapes Auphonic returned to QUILL's own client on the owner's free-tier account, 2026-12-22 (#2200). No token, username or email is kept (user.username is a placeholder). Catalogues keep option values only. 'matrix' holds, per settings production, what QUILL sent and what Auphonic echoed back.",
+ "algorithms": {
+  "backforeground": [
+   "auto",
+   "foreground",
+   "background",
+   "ducking",
+   "unchanged"
+  ],
+  "backgroundgain": [
+   -3,
+   -6,
+   -8,
+   -10,
+   -12,
+   -14,
+   -16,
+   -18,
+   -20,
+   -22,
+   -24,
+   -26
+  ],
+  "compressor": [
+   "auto",
+   "off",
+   "soft",
+   "medium",
+   "hard"
+  ],
+  "compressor_m": [
+   "Same",
+   "auto",
+   "off",
+   "soft",
+   "medium",
+   "hard"
+  ],
+  "cough_cutter": [],
+  "crossgate": [],
+  "cut_mode": [
+   "apply_cuts",
+   "export_uncut_audio",
+   "set_cuts_to_silence"
+  ],
+  "cutter": [],
+  "debreathamount": [
+   -1,
+   3,
+   6,
+   9,
+   12,
+   15,
+   18,
+   24,
+   30,
+   36,
+   42,
+   48,
+   100
+  ],
+  "dehum": [
+   0,
+   50,
+   60
+  ],
+  "dehumamount": [
+   0,
+   -1,
+   3,
+   6,
+   9,
+   12,
+   15,
+   18,
+   24,
+   30,
+   100
+  ],
+  "denoise": [],
+  "denoiseamount": [
+   0,
+   -1,
+   3,
+   6,
+   9,
+   12,
+   15,
+   18,
+   24,
+   30,
+   36,
+   100
+  ],
+  "denoisemethod": [
+   "classic",
+   "dynamic",
+   "speech_isolation",
+   "static"
+  ],
+  "dualmono": [],
+  "ducking_fadetime": [
+   125,
+   250,
+   375,
+   500,
+   750,
+   1000,
+   1500,
+   2000
+  ],
+  "filler_cutter": [],
+  "filtering": [],
+  "filtermethod": [
+   "hipfilter",
+   "autoeq",
+   "bwe",
+   "studiovoice"
+  ],
+  "gain": [
+   6,
+   5,
+   4,
+   3,
+   2,
+   0,
+   -2,
+   -3,
+   -4,
+   -5,
+   -6,
+   -8,
+   -12,
+   -15,
+   -18,
+   -23,
+   -30
+  ],
+  "gate": [],
+  "leveler": [],
+  "levelerstrength": [
+   120,
+   110,
+   100,
+   90,
+   80,
+   70,
+   60,
+   50,
+   40,
+   30,
+   20,
+   10,
+   0
+  ],
+  "levelerstrength_m": [
+   -1,
+   120,
+   110,
+   100,
+   90,
+   80,
+   70,
+   60,
+   50,
+   40,
+   30,
+   20,
+   10,
+   0
+  ],
+  "loudnessmethod": [
+   "program",
+   "dialog",
+   "rms"
+  ],
+  "loudnesstarget": [
+   -13,
+   -14,
+   -15,
+   -16,
+   -18,
+   -19,
+   -20,
+   -23,
+   -24,
+   -26,
+   -27,
+   -31
+  ],
+  "maxlra": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12,
+   15,
+   18,
+   20,
+   25,
+   30
+  ],
+  "maxm": [
+   0,
+   8,
+   9,
+   10,
+   11,
+   12,
+   15,
+   18,
+   20
+  ],
+  "maxpeak": [
+   99.0,
+   0.0,
+   -0.5,
+   -1.0,
+   -1.5,
+   -2.0,
+   -3.0,
+   -4.0,
+   -5.0,
+   -6.0,
+   -9.0
+  ],
+  "maxs": [
+   0,
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10,
+   12
+  ],
+  "msclassifier": [
+   "on",
+   "speech",
+   "music"
+  ],
+  "music_cutter": [],
+  "musicgain": [
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   0,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "normloudness": [],
+  "pan": [
+   "L100",
+   "L75",
+   "L50",
+   "L25",
+   "L20",
+   "L15",
+   "L10",
+   "L05",
+   "C",
+   "R05",
+   "R10",
+   "R15",
+   "R20",
+   "R25",
+   "R50",
+   "R75",
+   "R100"
+  ],
+  "segments": [],
+  "silence_cutter": [],
+  "sync_tracks": []
+ },
+ "bad_token": {
+  "body": {
+   "error_code": null,
+   "error_message": "Token doesn't exist",
+   "form_errors": {},
+   "status_code": 403
+  },
+  "http": 403
+ },
+ "matrix": {
+  "classic-dehum50-autoeq": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "soft",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": -1,
+    "dehum": 50,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 12,
+    "denoisemethod": "classic",
+    "deverbamount": 0,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "autoeq",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 70,
+    "loudnessmethod": "dialog",
+    "loudnesstarget": -16,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -1.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 19.453605442176872,
+   "noise_hum_reduction": [
+    {
+     "dehum": 50,
+     "denoise": -12,
+     "start": "00:00:07.453",
+     "start_sec": 7.454,
+     "stop": "00:00:19.453",
+     "stop_sec": 19.454
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     27.51,
+     "dB"
+    ],
+    "gain_mean": [
+     27.51,
+     "dB"
+    ],
+    "gain_min": [
+     27.51,
+     "dB"
+    ],
+    "loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "lra": [
+     4.63,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -11.18,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -15.53,
+     "LUFS"
+    ],
+    "peak": [
+     -1.0,
+     "dBTP"
+    ],
+    "plr": [
+     15.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     4.63,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "compressor": "soft",
+    "dehum": 50,
+    "denoise": true,
+    "denoiseamount": 12,
+    "filtering": true,
+    "filtermethod": "autoeq",
+    "leveler": true,
+    "levelerstrength": 70,
+    "loudnessmethod": "dialog",
+    "loudnesstarget": -16,
+    "maxpeak": -1.0,
+    "normloudness": true
+   },
+   "sent_tracks": [],
+   "uuid": "Rx8YkWqiyKThvRX5FEqaec"
+  },
+  "dehum60-bwe-hardcomp": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "hard",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": -1,
+    "dehum": 60,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 0,
+    "denoisemethod": "classic",
+    "deverbamount": 0,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "bwe",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 120,
+    "loudnessmethod": "rms",
+    "loudnesstarget": -14,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -1.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 18.26938775510204,
+   "noise_hum_reduction": [
+    {
+     "dehum": 60,
+     "denoise": -6,
+     "start": "00:00:00.000",
+     "start_sec": 0.0,
+     "stop": "00:00:12.000",
+     "stop_sec": 12.0
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     31.459999084472656,
+     "dB"
+    ],
+    "gain_mean": [
+     30.899999618530273,
+     "dB"
+    ],
+    "gain_min": [
+     30.450000762939453,
+     "dB"
+    ],
+    "loudness": [
+     -14.0,
+     "dB RMS"
+    ],
+    "lra": [
+     4.23,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -8.59000015258789,
+     "dB RMS"
+    ],
+    "max_shortterm": [
+     -11.369999885559082,
+     "dB RMS"
+    ],
+    "peak": [
+     -1.0,
+     "dBTP"
+    ],
+    "plr": [
+     13.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -14.0,
+     "dB RMS"
+    ],
+    "speech_lra": [
+     4.23,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "compressor": "hard",
+    "dehum": 60,
+    "denoise": true,
+    "denoiseamount": 0,
+    "filtering": true,
+    "filtermethod": "bwe",
+    "leveler": true,
+    "levelerstrength": 120,
+    "loudnessmethod": "rms",
+    "loudnesstarget": -14,
+    "maxpeak": -1.0,
+    "normloudness": true
+   },
+   "sent_tracks": [],
+   "uuid": "DwDrMQiDz599nNxGEzWjBD"
+  },
+  "denoise-dynamic-debreath-19lufs": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "auto",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": 12,
+    "dehum": 0,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 18,
+    "denoisemethod": "dynamic",
+    "deverbamount": 6,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "hipfilter",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 100,
+    "loudnessmethod": "program",
+    "loudnesstarget": -19,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -2.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 20.080544217687077,
+   "noise_hum_reduction": [
+    {
+     "dehum": false,
+     "denoise": "Speech Model",
+     "start": "00:00:00.000",
+     "start_sec": 0.0,
+     "stop": "00:00:12.000",
+     "stop_sec": 12.0
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     17.850000381469727,
+     "dB"
+    ],
+    "gain_mean": [
+     17.809999465942383,
+     "dB"
+    ],
+    "gain_min": [
+     17.729999542236328,
+     "dB"
+    ],
+    "loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "lra": [
+     5.03,
+     "LU"
+    ],
+    "lsr": [
+     0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -13.0,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -17.389999389648438,
+     "LUFS"
+    ],
+    "peak": [
+     -2.0,
+     "dBTP"
+    ],
+    "plr": [
+     17.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     5.03,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "debreathamount": 12,
+    "denoise": true,
+    "denoiseamount": 18,
+    "denoisemethod": "dynamic",
+    "deverbamount": 6,
+    "filtering": true,
+    "leveler": true,
+    "loudnesstarget": -19,
+    "maxpeak": -2.0,
+    "normloudness": true
+   },
+   "sent_tracks": [],
+   "uuid": "o8KgeiFcJG3EimiiU7Hf8A"
+  },
+  "denoise-static-deverb": {
+   "chapters": [
+    {
+     "image": null,
+     "start": "00:00:00",
+     "start_output": "00:00:04.852",
+     "start_output_sec": 4.852971,
+     "start_sec": 0.0,
+     "title": "Start",
+     "url": ""
+    },
+    {
+     "image": null,
+     "start": "00:00:04.500",
+     "start_output": "00:00:09.352",
+     "start_output_sec": 9.352971,
+     "start_sec": 4.5,
+     "title": "Middle",
+     "url": ""
+    },
+    {
+     "image": null,
+     "start": "00:00:09",
+     "start_output": "00:00:13.852",
+     "start_output_sec": 13.852971,
+     "start_sec": 9.0,
+     "title": "End",
+     "url": ""
+    }
+   ],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "auto",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": -1,
+    "dehum": 0,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 12,
+    "denoisemethod": "static",
+    "deverbamount": 12,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "hipfilter",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 100,
+    "loudnessmethod": "program",
+    "loudnesstarget": -16,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -1.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 16.85297052154195,
+   "noise_hum_reduction": [
+    {
+     "dehum": false,
+     "denoise": "Music Model",
+     "start": "00:00:04.852",
+     "start_sec": 4.853,
+     "stop": "00:00:16.852",
+     "stop_sec": 16.853
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     21.270000457763672,
+     "dB"
+    ],
+    "gain_mean": [
+     21.270000457763672,
+     "dB"
+    ],
+    "gain_min": [
+     21.25,
+     "dB"
+    ],
+    "loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "lra": [
+     3.39,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -11.420000076293945,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -15.239999771118164,
+     "LUFS"
+    ],
+    "peak": [
+     -1.0,
+     "dBTP"
+    ],
+    "plr": [
+     15.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     3.39,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "denoise": true,
+    "denoiseamount": 12,
+    "denoisemethod": "static",
+    "deverbamount": 12,
+    "filtering": true,
+    "leveler": true,
+    "loudnesstarget": -16,
+    "maxpeak": -1.0,
+    "normloudness": true
+   },
+   "sent_tracks": [],
+   "uuid": "7SL6SRh2dxYf935fKPcrm5"
+  },
+  "multitrack-ducking-sync": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "cough_cutter": false,
+    "crossgate": true,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "dualmono": false,
+    "filler_cutter": false,
+    "gate": true,
+    "leveler": true,
+    "levelermode": "default",
+    "loudnessmethod": "dialog",
+    "loudnesstarget": -19,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -2.0,
+    "maxs": 0,
+    "music_cutter": false,
+    "silence_cutter": false,
+    "sync_tracks": true
+   },
+   "echoed_tracks": [
+    {
+     "algorithms": {
+      "backforeground": "foreground",
+      "backgroundgain": -18,
+      "compressor": "auto",
+      "debreathamount": -1,
+      "dehum": 0,
+      "dehumamount": 0,
+      "denoise": true,
+      "denoiseamount": 12,
+      "denoisemethod": "dynamic",
+      "deverbamount": 0,
+      "ducking_fadetime": 500,
+      "filtering": true,
+      "filtermethod": "hipfilter",
+      "gain": 2,
+      "levelerstrength": 100,
+      "loop_trim": false,
+      "msclassifier": "speech",
+      "pan": "C",
+      "segments": []
+     },
+     "id": "host"
+    },
+    {
+     "algorithms": {
+      "backforeground": "ducking",
+      "backgroundgain": -12,
+      "compressor": "auto",
+      "debreathamount": -1,
+      "dehum": 0,
+      "dehumamount": 12,
+      "denoise": true,
+      "denoiseamount": 0,
+      "denoisemethod": "classic",
+      "deverbamount": 0,
+      "ducking_fadetime": 250,
+      "filtering": true,
+      "filtermethod": "hipfilter",
+      "gain": 0,
+      "levelerstrength": 100,
+      "loop_trim": false,
+      "msclassifier": "music",
+      "pan": "C",
+      "segments": []
+     },
+     "id": "guest"
+    }
+   ],
+   "length": 17.453605442176872,
+   "noise_hum_reduction": null,
+   "output_basename": "QUILL ducking test",
+   "output_levels": {
+    "loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "lra": [
+     5.39,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -15.35,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -19.28,
+     "LUFS"
+    ],
+    "peak": [
+     -2.0,
+     "dBTP"
+    ],
+    "plr": [
+     17.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     5.39,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "dualmono": false,
+    "leveler": true,
+    "loudnessmethod": "dialog",
+    "loudnesstarget": -19,
+    "maxpeak": -2.0,
+    "normloudness": true,
+    "sync_tracks": true
+   },
+   "sent_tracks": [
+    {
+     "algorithms": {
+      "backforeground": "foreground",
+      "denoise": true,
+      "denoiseamount": 12,
+      "denoisemethod": "dynamic",
+      "gain": 2,
+      "msclassifier": "speech",
+      "pan": "C"
+     },
+     "id": "host"
+    },
+    {
+     "algorithms": {
+      "backforeground": "ducking",
+      "backgroundgain": -12,
+      "dehum": 0,
+      "dehumamount": 12,
+      "denoise": true,
+      "ducking_fadetime": 250,
+      "msclassifier": "music"
+     },
+     "id": "guest"
+    }
+   ],
+   "uuid": "qL6qbhdXDuZJz368Nzmk5k"
+  },
+  "multitrack-pan": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "cough_cutter": false,
+    "crossgate": true,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "dualmono": false,
+    "filler_cutter": false,
+    "gate": true,
+    "leveler": true,
+    "levelermode": "default",
+    "loudnessmethod": "program",
+    "loudnesstarget": -16,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -1.0,
+    "maxs": 0,
+    "music_cutter": false,
+    "silence_cutter": false,
+    "sync_tracks": false
+   },
+   "echoed_tracks": [
+    {
+     "algorithms": {
+      "backforeground": "auto",
+      "backgroundgain": -18,
+      "compressor": "auto",
+      "debreathamount": -1,
+      "dehum": 0,
+      "dehumamount": 0,
+      "denoise": false,
+      "denoiseamount": 0,
+      "denoisemethod": "classic",
+      "deverbamount": 0,
+      "ducking_fadetime": 500,
+      "filtering": true,
+      "filtermethod": "hipfilter",
+      "gain": 0,
+      "levelerstrength": 100,
+      "loop_trim": false,
+      "msclassifier": "on",
+      "pan": "L100",
+      "segments": []
+     },
+     "id": "host"
+    },
+    {
+     "algorithms": {
+      "backforeground": "auto",
+      "backgroundgain": -18,
+      "compressor": "auto",
+      "debreathamount": -1,
+      "dehum": 0,
+      "dehumamount": 0,
+      "denoise": false,
+      "denoiseamount": 0,
+      "denoisemethod": "classic",
+      "deverbamount": 0,
+      "ducking_fadetime": 500,
+      "filtering": true,
+      "filtermethod": "hipfilter",
+      "gain": 0,
+      "levelerstrength": 100,
+      "loop_trim": false,
+      "msclassifier": "on",
+      "pan": "R100",
+      "segments": []
+     },
+     "id": "guest"
+    }
+   ],
+   "length": 16.408707482993197,
+   "noise_hum_reduction": null,
+   "output_basename": "QUILL pan test",
+   "output_levels": {
+    "loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "lra": [
+     6.88,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -10.869999885559082,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -12.510000228881836,
+     "LUFS"
+    ],
+    "peak": [
+     -1.0,
+     "dBTP"
+    ],
+    "plr": [
+     15.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -16.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     6.88,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "leveler": true,
+    "loudnesstarget": -16,
+    "maxpeak": -1.0,
+    "normloudness": true
+   },
+   "sent_tracks": [
+    {
+     "algorithms": {
+      "pan": "L100"
+     },
+     "id": "host"
+    },
+    {
+     "algorithms": {
+      "pan": "R100"
+     },
+     "id": "guest"
+    }
+   ],
+   "uuid": "t3dbz27UMpuqWt5whmNZnV"
+  },
+  "preset": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "auto",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": -1,
+    "dehum": 0,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 0,
+    "denoisemethod": "classic",
+    "deverbamount": 0,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "hipfilter",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 100,
+    "loudnessmethod": "program",
+    "loudnesstarget": -19,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": 99.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 19.453605442176872,
+   "noise_hum_reduction": [
+    {
+     "dehum": 50,
+     "denoise": -6,
+     "start": "00:00:00.000",
+     "start_sec": 0.0,
+     "stop": "00:00:12.000",
+     "stop_sec": 12.0
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     22.65999984741211,
+     "dB"
+    ],
+    "gain_mean": [
+     22.649999618530273,
+     "dB"
+    ],
+    "gain_min": [
+     22.639999389648438,
+     "dB"
+    ],
+    "loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "lra": [
+     2.25,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -14.210000038146973,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -18.3700008392334,
+     "LUFS"
+    ],
+    "peak": [
+     -1,
+     "dBTP"
+    ],
+    "plr": [
+     18.0,
+     "LU"
+    ],
+    "speech_loudness": [
+     -19.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     2.25,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {},
+   "sent_tracks": [],
+   "uuid": "k2gR9f3Zo4ZhSF3ZGQrPqZ"
+  },
+  "speech-isolation-23lufs": {
+   "chapters": [],
+   "echoed_algorithms": {
+    "compressor_music": "same",
+    "compressor_speech": "auto",
+    "cough_cutter": false,
+    "cut_mode": "apply_cuts",
+    "cutter": false,
+    "debreathamount": 24,
+    "dehum": 0,
+    "dehumamount": 0,
+    "denoise": true,
+    "denoiseamount": 100,
+    "denoisemethod": "speech_isolation",
+    "deverbamount": 100,
+    "dualmono": false,
+    "filler_cutter": false,
+    "filtering": true,
+    "filtermethod": "hipfilter",
+    "leveler": true,
+    "levelermode": "default",
+    "levelerstrength_music": -1,
+    "levelerstrength_speech": 100,
+    "loudnessmethod": "program",
+    "loudnesstarget": -23,
+    "maxlra": 0,
+    "maxm": 0,
+    "maxpeak": -3.0,
+    "maxs": 0,
+    "msclassifier": "on",
+    "music_cutter": false,
+    "musicgain": 0,
+    "normloudness": true,
+    "segments": [],
+    "silence_cutter": false
+   },
+   "echoed_tracks": [],
+   "length": 15.436553287981859,
+   "noise_hum_reduction": [
+    {
+     "dehum": false,
+     "denoise": "Speech Model",
+     "start": "00:00:03.436",
+     "start_sec": 3.437,
+     "stop": "00:00:15.436",
+     "stop_sec": 15.437
+    }
+   ],
+   "output_basename": "dirty",
+   "output_levels": {
+    "gain_max": [
+     14.020000457763672,
+     "dB"
+    ],
+    "gain_mean": [
+     14.0,
+     "dB"
+    ],
+    "gain_min": [
+     13.960000038146973,
+     "dB"
+    ],
+    "loudness": [
+     -23.0,
+     "LUFS"
+    ],
+    "lra": [
+     1.58,
+     "LU"
+    ],
+    "lsr": [
+     -0.0,
+     "LU"
+    ],
+    "max_momentary": [
+     -17.549999237060547,
+     "LUFS"
+    ],
+    "max_shortterm": [
+     -23.389999389648438,
+     "LUFS"
+    ],
+    "peak": [
+     -3.49,
+     "dBTP"
+    ],
+    "plr": [
+     19.510000228881836,
+     "LU"
+    ],
+    "speech_loudness": [
+     -23.0,
+     "LUFS"
+    ],
+    "speech_lra": [
+     1.58,
+     "LU"
+    ],
+    "speech_percentage": [
+     100,
+     "%"
+    ]
+   },
+   "sent_algorithms": {
+    "debreathamount": 24,
+    "denoise": true,
+    "denoiseamount": 100,
+    "denoisemethod": "speech_isolation",
+    "deverbamount": 100,
+    "filtering": true,
+    "leveler": true,
+    "loudnesstarget": -23,
+    "maxpeak": -3.0,
+    "normloudness": true
+   },
+   "sent_tracks": [],
+   "uuid": "VKRMk9pYjtqbfgUZRbyeLU"
+  }
+ },
+ "multitrack_detail": {
+  "algorithms": {
+   "cough_cutter": false,
+   "crossgate": true,
+   "cut_mode": "apply_cuts",
+   "cutter": false,
+   "dualmono": false,
+   "filler_cutter": false,
+   "gate": true,
+   "leveler": true,
+   "levelermode": "default",
+   "loudnessmethod": "program",
+   "loudnesstarget": -16,
+   "maxlra": 0,
+   "maxm": 0,
+   "maxpeak": 99.0,
+   "maxs": 0,
+   "music_cutter": false,
+   "silence_cutter": false,
+   "sync_tracks": false
+  },
+  "chapters": [],
+  "error_message": "",
+  "error_status": null,
+  "is_multitrack": true,
+  "length": 18.080544217687077,
+  "metadata": {
+   "location": {
+    "latitude": null,
+    "longitude": null
+   },
+   "tags": [
+    ""
+   ],
+   "title": "QUILL live multitrack test"
+  },
+  "multi_input_files": [
+   {
+    "algorithms": {
+     "backforeground": "auto",
+     "backgroundgain": -18,
+     "compressor": "auto",
+     "debreathamount": -1,
+     "dehum": 0,
+     "dehumamount": 0,
+     "denoise": false,
+     "denoiseamount": 0,
+     "denoisemethod": "classic",
+     "deverbamount": 0,
+     "ducking_fadetime": 500,
+     "filtering": true,
+     "filtermethod": "hipfilter",
+     "gain": 0,
+     "levelerstrength": 100,
+     "loop_trim": false,
+     "msclassifier": "on",
+     "pan": "C",
+     "segments": []
+    },
+    "id": "host",
+    "input_bitrate": 705.6,
+    "input_channels": 1,
+    "input_file": "host.wav",
+    "input_filetype": "pcm_s16le",
+    "input_length": 10.0,
+    "input_samplerate": 44100,
+    "keep_offset": false,
+    "offset": 0.0,
+    "service": null,
+    "type": "multitrack"
+   },
+   {
+    "algorithms": {
+     "backforeground": "auto",
+     "backgroundgain": -18,
+     "compressor": "auto",
+     "debreathamount": -1,
+     "dehum": 0,
+     "dehumamount": 0,
+     "denoise": false,
+     "denoiseamount": 0,
+     "denoisemethod": "classic",
+     "deverbamount": 0,
+     "ducking_fadetime": 500,
+     "filtering": true,
+     "filtermethod": "hipfilter",
+     "gain": 0,
+     "levelerstrength": 100,
+     "loop_trim": false,
+     "msclassifier": "on",
+     "pan": "C",
+     "segments": []
+    },
+    "id": "guest",
+    "input_bitrate": 705.6,
+    "input_channels": 1,
+    "input_file": "guest.wav",
+    "input_filetype": "pcm_s16le",
+    "input_length": 10.0,
+    "input_samplerate": 44100,
+    "keep_offset": false,
+    "offset": 0.0,
+    "service": null,
+    "type": "multitrack"
+   }
+  ],
+  "output_basename": "host",
+  "output_files": [
+   {
+    "bitrate": 112,
+    "download_url": "https://auphonic.com/api/download/audio-result/YHzmJZVJrKEmPFvk8JPphe/host.mp3",
+    "ending": "mp3",
+    "filename": "host.mp3",
+    "format": "mp3",
+    "mono_mixdown": false,
+    "size": 254538,
+    "size_string": "248.6 KB",
+    "split_on_chapters": false,
+    "suffix": ""
+   },
+   {
+    "bitrate": 0,
+    "download_url": "https://auphonic.com/api/download/audio-result/YHzmJZVJrKEmPFvk8JPphe/host.flac.zip",
+    "ending": "flac.zip",
+    "filename": "host.flac.zip",
+    "format": "tracks",
+    "mono_mixdown": false,
+    "size": 690033,
+    "size_string": "673.9 KB",
+    "split_on_chapters": false,
+    "suffix": ""
+   }
+  ],
+  "shownotes": null,
+  "statistics": {
+   "master": {
+    "cuts": [],
+    "levels": {
+     "loudness": [
+      -16.0,
+      "LUFS"
+     ],
+     "lra": [
+      4.92,
+      "LU"
+     ],
+     "lsr": [
+      -0.0,
+      "LU"
+     ],
+     "max_momentary": [
+      -10.819999694824219,
+      "LUFS"
+     ],
+     "max_shortterm": [
+      -15.199999809265137,
+      "LUFS"
+     ],
+     "peak": [
+      -1,
+      "dBTP"
+     ],
+     "plr": [
+      15.0,
+      "LU"
+     ],
+     "speech_loudness": [
+      -16.0,
+      "LUFS"
+     ],
+     "speech_lra": [
+      4.92,
+      "LU"
+     ],
+     "speech_percentage": [
+      100,
+      "%"
+     ]
+    }
+   },
+   "tracks": [
+    {
+     "activity": [
+      [
+       8.239999771118164,
+       15.010000228881836
+      ]
+     ],
+     "activity_percentage": 37.400001525878906,
+     "format": {
+      "bitrate": 705.6,
+      "channels": 1,
+      "format": "pcm_s16le",
+      "length_sec": 10.0,
+      "samplerate": 44100
+     },
+     "identifier": "host",
+     "levels": {
+      "gain_max": [
+       7.670000076293945,
+       "dB"
+      ],
+      "gain_mean": [
+       1.8300000429153442,
+       "dB"
+      ],
+      "gain_min": [
+       -10.420000076293945,
+       "dB"
+      ],
+      "loudness": [
+       -24.66,
+       "LUFS"
+      ],
+      "lra": [
+       4.79,
+       "LU"
+      ],
+      "max_momentary": [
+       -21.57,
+       "LUFS"
+      ],
+      "max_shortterm": [
+       -24.83,
+       "LUFS"
+      ],
+      "noise_level": [
+       -55.96,
+       "dB"
+      ],
+      "signal_level": [
+       -22.33,
+       "dB"
+      ],
+      "snr": [
+       33.63,
+       "dB"
+      ]
+     },
+     "music_speech": "speech"
+    },
+    {
+     "activity": [
+      [
+       8.239999771118164,
+       15.109999656677246
+      ]
+     ],
+     "activity_percentage": 38.0,
+     "format": {
+      "bitrate": 705.6,
+      "channels": 1,
+      "format": "pcm_s16le",
+      "length_sec": 10.0,
+      "samplerate": 44100
+     },
+     "identifier": "guest",
+     "levels": {
+      "gain_max": [
+       20.25,
+       "dB"
+      ],
+      "gain_mean": [
+       18.8700008392334,
+       "dB"
+      ],
+      "gain_min": [
+       3.950000047683716,
+       "dB"
+      ],
+      "loudness": [
+       -36.93,
+       "LUFS"
+      ],
+      "lra": [
+       6.86,
+       "LU"
+      ],
+      "max_momentary": [
+       -33.28,
+       "LUFS"
+      ],
+      "max_shortterm": [
+       -36.15,
+       "LUFS"
+      ],
+      "noise_level": [
+       -55.93,
+       "dB"
+      ],
+      "signal_level": [
+       -35.27,
+       "dB"
+      ],
+      "snr": [
+       20.66,
+       "dB"
+      ]
+     },
+     "music_speech": "speech"
+    }
+   ]
+  },
+  "status": 3,
+  "status_string": "Done",
+  "used_credits": {
+   "combined": 0.05,
+   "onetime": 0.0,
+   "recurring": 0.05
+  },
+  "uuid": "YHzmJZVJrKEmPFvk8JPphe",
+  "warning_message": "",
+  "warning_status": null
+ },
+ "multitrack_master_echoed": {
+  "cough_cutter": false,
+  "crossgate": true,
+  "cut_mode": "apply_cuts",
+  "cutter": false,
+  "dualmono": false,
+  "filler_cutter": false,
+  "gate": true,
+  "leveler": true,
+  "levelermode": "default",
+  "loudnessmethod": "dialog",
+  "loudnesstarget": -19,
+  "maxlra": 0,
+  "maxm": 0,
+  "maxpeak": -2.0,
+  "maxs": 0,
+  "music_cutter": false,
+  "silence_cutter": false,
+  "sync_tracks": true
+ },
+ "output_formats": {
+  "aac": {
+   "bitrates": [
+    "24",
+    "32",
+    "40",
+    "48",
+    "56",
+    "64",
+    "80",
+    "96",
+    "112",
+    "128",
+    "160",
+    "192",
+    "256",
+    "320"
+   ],
+   "endings": [
+    "m4a",
+    "mp4",
+    "m4b"
+   ]
+  },
+  "alac": {
+   "bitrates": [],
+   "endings": [
+    "m4a",
+    "mp4"
+   ]
+  },
+  "audiogram": {
+   "bitrates": [],
+   "endings": []
+  },
+  "chaps": {
+   "bitrates": [],
+   "endings": [
+    "chapters.txt"
+   ]
+  },
+  "cut-list": {
+   "bitrates": [],
+   "endings": [
+    "AudacityRegions.txt",
+    "AuditionRegions.csv",
+    "ReaperRegions.csv",
+    "SamplitudeReaper.edl",
+    "DaVinciResolve.edl",
+    "FinalCutProX.fcpxml",
+    "FinalCutProLegacy.xml"
+   ]
+  },
+  "descr": {
+   "bitrates": [],
+   "endings": [
+    "json",
+    "xml",
+    "yaml"
+   ]
+  },
+  "flac": {
+   "bitrates": [],
+   "endings": [
+    "flac"
+   ]
+  },
+  "image": {
+   "bitrates": [],
+   "endings": []
+  },
+  "input": {
+   "bitrates": [],
+   "endings": []
+  },
+  "mp3": {
+   "bitrates": [
+    "32",
+    "40",
+    "48",
+    "56",
+    "64",
+    "80",
+    "96",
+    "112",
+    "128",
+    "160",
+    "192",
+    "224",
+    "256",
+    "320"
+   ],
+   "endings": [
+    "mp3"
+   ]
+  },
+  "mp3-vbr": {
+   "bitrates": [
+    "32",
+    "40",
+    "48",
+    "56",
+    "64",
+    "80",
+    "96",
+    "112",
+    "128",
+    "160",
+    "192",
+    "224",
+    "256",
+    "320"
+   ],
+   "endings": [
+    "mp3"
+   ]
+  },
+  "opus": {
+   "bitrates": [
+    "6",
+    "12",
+    "16",
+    "20",
+    "24",
+    "32",
+    "40",
+    "48",
+    "56",
+    "64",
+    "80",
+    "96",
+    "112",
+    "128",
+    "160",
+    "192",
+    "256"
+   ],
+   "endings": [
+    "opus"
+   ]
+  },
+  "pod2chaps": {
+   "bitrates": [],
+   "endings": [
+    "chapters.json"
+   ]
+  },
+  "psc": {
+   "bitrates": [],
+   "endings": [
+    "psc",
+    "xml",
+    "psc.json"
+   ]
+  },
+  "speech": {
+   "bitrates": [],
+   "endings": [
+    "json",
+    "xml"
+   ]
+  },
+  "stats": {
+   "bitrates": [],
+   "endings": [
+    "txt",
+    "json",
+    "yaml"
+   ]
+  },
+  "subtitle": {
+   "bitrates": [],
+   "endings": [
+    "vtt",
+    "srt"
+   ]
+  },
+  "tracks": {
+   "bitrates": [],
+   "endings": [
+    "flac.zip",
+    "wav.zip"
+   ]
+  },
+  "transcript": {
+   "bitrates": [],
+   "endings": [
+    "html"
+   ]
+  },
+  "video": {
+   "bitrates": [],
+   "endings": []
+  },
+  "vorbis": {
+   "bitrates": [
+    "32",
+    "40",
+    "48",
+    "56",
+    "64",
+    "80",
+    "96",
+    "112",
+    "128",
+    "160",
+    "192",
+    "224",
+    "256",
+    "320"
+   ],
+   "endings": [
+    "ogg",
+    "oga"
+   ]
+  },
+  "wav": {
+   "bitrates": [],
+   "endings": [
+    "wav"
+   ]
+  },
+  "wav-24bit": {
+   "bitrates": [],
+   "endings": [
+    "wav"
+   ]
+  }
+ },
+ "production_status": {
+  "0": "File Upload",
+  "1": "Waiting",
+  "10": "Production Not Started Yet",
+  "11": "Production Outdated",
+  "12": "Incoming File Transfer",
+  "13": "Stopping the Production",
+  "14": "Speech Recognition",
+  "15": "Production Changed",
+  "2": "Error",
+  "3": "Done",
+  "4": "Audio Processing",
+  "5": "Audio Encoding",
+  "6": "Outgoing File Transfer",
+  "7": "Audio Mono Mixdown",
+  "8": "Split Audio On Chapter Marks",
+  "9": "Incomplete",
+  "98": "Empty Production"
+ },
+ "single_detail": {
+  "algorithms": {
+   "compressor_music": "same",
+   "compressor_speech": "auto",
+   "cough_cutter": false,
+   "cut_mode": "apply_cuts",
+   "cutter": false,
+   "debreathamount": -1,
+   "dehum": 0,
+   "dehumamount": 0,
+   "denoise": true,
+   "denoiseamount": 0,
+   "denoisemethod": "classic",
+   "deverbamount": 0,
+   "dualmono": false,
+   "filler_cutter": false,
+   "filtering": true,
+   "filtermethod": "hipfilter",
+   "leveler": true,
+   "levelermode": "default",
+   "levelerstrength_music": -1,
+   "levelerstrength_speech": 100,
+   "loudnessmethod": "program",
+   "loudnesstarget": -16,
+   "maxlra": 0,
+   "maxm": 0,
+   "maxpeak": 99.0,
+   "maxs": 0,
+   "msclassifier": "on",
+   "music_cutter": false,
+   "musicgain": 0,
+   "normloudness": true,
+   "segments": [],
+   "silence_cutter": false
+  },
+  "chapters": [
+   {
+    "image": null,
+    "start": "00:00:00",
+    "start_output": "00:00:00",
+    "start_output_sec": 0.0,
+    "start_sec": 0.0,
+    "title": "Opening",
+    "url": ""
+   },
+   {
+    "image": null,
+    "start": "00:00:06",
+    "start_output": "00:00:06",
+    "start_output_sec": 6.0,
+    "start_sec": 6.0,
+    "title": "Second half",
+    "url": ""
+   }
+  ],
+  "error_message": "",
+  "error_status": null,
+  "input_file": "single.wav",
+  "is_multitrack": false,
+  "length": 18.26938775510204,
+  "metadata": {
+   "album": "QUILL tests",
+   "artist": "QUILL live test",
+   "location": {
+    "latitude": null,
+    "longitude": null
+   },
+   "tags": [
+    ""
+   ],
+   "title": "single"
+  },
+  "multi_input_files": [],
+  "output_basename": "single",
+  "output_files": [
+   {
+    "bitrate": 112,
+    "download_url": "https://auphonic.com/api/download/audio-result/KUK27De8c4HNan7PuXCFUM/single.mp3",
+    "ending": "mp3",
+    "filename": "single.mp3",
+    "format": "mp3",
+    "mono_mixdown": false,
+    "size": 257323,
+    "size_string": "251.3 KB",
+    "split_on_chapters": false,
+    "suffix": ""
+   }
+  ],
+  "shownotes": null,
+  "statistics": {
+   "cuts": [],
+   "format": {
+    "bitrate": 705.6,
+    "channels": 1,
+    "format": "pcm_s16le",
+    "length_sec": 12.0,
+    "samplerate": 44100
+   },
+   "levels": {
+    "input": {
+     "loudness": [
+      -30.45,
+      "LUFS"
+     ],
+     "lra": [
+      1.4,
+      "LU"
+     ],
+     "lsr": [
+      -0.0,
+      "LU"
+     ],
+     "max_momentary": [
+      -26.97,
+      "LUFS"
+     ],
+     "max_shortterm": [
+      -30.87,
+      "LUFS"
+     ],
+     "noise_level": [
+      -55.8,
+      "dB"
+     ],
+     "signal_level": [
+      -28.04,
+      "dB"
+     ],
+     "snr": [
+      27.77,
+      "dB"
+     ],
+     "speech_loudness": [
+      -30.45,
+      "LUFS"
+     ],
+     "speech_lra": [
+      1.4,
+      "LU"
+     ],
+     "speech_percentage": [
+      100,
+      "%"
+     ]
+    },
+    "output": {
+     "gain_max": [
+      17.93000030517578,
+      "dB"
+     ],
+     "gain_mean": [
+      17.93000030517578,
+      "dB"
+     ],
+     "gain_min": [
+      17.93000030517578,
+      "dB"
+     ],
+     "loudness": [
+      -16.0,
+      "LUFS"
+     ],
+     "lra": [
+      3.88,
+      "LU"
+     ],
+     "lsr": [
+      -0.0,
+      "LU"
+     ],
+     "max_momentary": [
+      -12.550000190734863,
+      "LUFS"
+     ],
+     "max_shortterm": [
+      -15.989999771118164,
+      "LUFS"
+     ],
+     "peak": [
+      -1,
+      "dBTP"
+     ],
+     "plr": [
+      15.0,
+      "LU"
+     ],
+     "speech_loudness": [
+      -16.0,
+      "LUFS"
+     ],
+     "speech_lra": [
+      3.88,
+      "LU"
+     ],
+     "speech_percentage": [
+      100,
+      "%"
+     ]
+    }
+   },
+   "music_speech": [
+    {
+     "label": "speech",
+     "start": "00:00:00.000",
+     "start_sec": 0.0,
+     "stop": "00:00:12.000",
+     "stop_sec": 12.0
+    }
+   ],
+   "noise_hum_reduction": [
+    {
+     "dehum": false,
+     "denoise": -100,
+     "start": "00:00:00.000",
+     "start_sec": 0.0,
+     "stop": "00:00:12.000",
+     "stop_sec": 12.0
+    }
+   ]
+  },
+  "status": 3,
+  "status_string": "Done",
+  "used_credits": {
+   "combined": 0.05,
+   "onetime": 0.0,
+   "recurring": 0.05
+  },
+  "uuid": "KUK27De8c4HNan7PuXCFUM",
+  "warning_message": "",
+  "warning_status": null
+ },
+ "single_fields_echoed": {
+  "compressor_music": "same",
+  "compressor_speech": "hard",
+  "cough_cutter": false,
+  "cut_mode": "apply_cuts",
+  "cutter": false,
+  "debreathamount": -1,
+  "dehum": 60,
+  "dehumamount": 0,
+  "denoise": true,
+  "denoiseamount": 0,
+  "denoisemethod": "classic",
+  "deverbamount": 0,
+  "dualmono": false,
+  "filler_cutter": false,
+  "filtering": true,
+  "filtermethod": "bwe",
+  "leveler": true,
+  "levelermode": "default",
+  "levelerstrength_music": -1,
+  "levelerstrength_speech": 120,
+  "loudnessmethod": "rms",
+  "loudnesstarget": -14,
+  "maxlra": 0,
+  "maxm": 0,
+  "maxpeak": -1.0,
+  "maxs": 0,
+  "msclassifier": "on",
+  "music_cutter": false,
+  "musicgain": 0,
+  "normloudness": true,
+  "segments": [],
+  "silence_cutter": false
+ },
+ "single_fields_sent": {
+  "compressor": "hard",
+  "dehum": 60,
+  "denoise": true,
+  "denoiseamount": 0,
+  "filtering": true,
+  "filtermethod": "bwe",
+  "leveler": true,
+  "levelerstrength": 120,
+  "loudnessmethod": "rms",
+  "loudnesstarget": -14,
+  "maxpeak": -1.0,
+  "normloudness": true
+ },
+ "sync_statistics_tracks": [
+  {
+   "identifier": "host",
+   "music_speech": "speech",
+   "sync_tracks": {
+    "drift_ppm": 0.0,
+    "drift_s": 0.0,
+    "method": null,
+    "reason": null,
+    "shift_s": 0.0,
+    "status": "reference"
+   }
+  },
+  {
+   "identifier": "guest",
+   "music_speech": "speech",
+   "sync_tracks": {
+    "drift_ppm": 0.0,
+    "drift_s": 0.0,
+    "method": null,
+    "reason": "music_or_background",
+    "shift_s": 0.0,
+    "status": "not_synced"
+   }
+  }
+ ],
+ "transcript_refusal_free_plan": {
+  "form_errors": {
+   "speech_recognition": [
+    "speech recognition is only available for paying users, see https://auphonic.com/pricing"
+   ]
+  }
+ },
+ "transcript_refusal_txt_ending": {
+  "form_errors": {
+   "ending": [
+    "Select a valid ending choice. txt is not one of the available choices."
+   ]
+  }
+ },
+ "unknown_production_message": "Error: Resource with uuid aaaaaaaaaaaaaaaaaaaaaa not found",
+ "user": {
+  "data": {
+   "credits": 1.95,
+   "is_paying_user": false,
+   "low_credits_threshold": 10,
+   "onetime_credits": 0.0,
+   "recharge_date": "2026-11-27T05:40:16.359Z",
+   "recharge_recurring_credits": 0.0,
+   "recurring_credits": 1.95,
+   "username": "listener"
+  }
+ }
+}

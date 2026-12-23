@@ -1,6 +1,7 @@
 {
   "metadata": {"title": "Interview"},
   "is_multitrack": true,
+  "output_basename": "Interview",
   "multi_input_files": [
     {
       "type": "multitrack",

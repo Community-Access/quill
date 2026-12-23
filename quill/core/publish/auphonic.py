@@ -17,6 +17,7 @@ TLS, bounded timeouts) — see ``quill/tools/network_egress_audit.py``. wx-free,
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import ssl
@@ -33,8 +34,10 @@ from quill.core.error_codes import CodedError
 from quill.core.net_read import read_capped
 from quill.core.publish.auphonic_preset_filter import supplied_flag
 from quill.core.publish.auphonic_response import credit_number as credit_number
+from quill.core.publish.auphonic_response import form_errors as _form_errors
 from quill.core.publish.auphonic_response import is_result_url as is_result_url
 from quill.core.publish.auphonic_response import status_number as status_number
+from quill.core.publish.auphonic_response import wire_url as _wire_url
 from quill.core.publish.auphonic_sync import production_notices
 from quill.core.safe_redirect import keep_credentials_here
 
@@ -57,6 +60,12 @@ class AuphonicCreditError(AuphonicError):
     """Auphonic refused because the account is out of credits (unverified status, see _request)."""
 
     code = "QUILL-PUBLISH-AUPHONIC-CREDITS"
+
+
+class AuphonicAuthError(AuphonicError):
+    """Auphonic did not accept the API key (403 "Token doesn't exist", seen live 2026-12-22)."""
+
+    code = "QUILL-PUBLISH-AUPHONIC-AUTH"
 
 
 class AuphonicCancelled(AuphonicError):
@@ -153,9 +162,12 @@ class ProductionStatus:
     #: Generated show notes and chapters, when asked for (speech recognition).
     shownotes: dict[str, object] = field(default_factory=dict)
     chapters: list[dict[str, object]] = field(default_factory=list)
-    #: Kept as sent; auphonic_sync.parse_sync reads multitrack timing (UNVERIFIED).
+    #: Kept as sent; auphonic_sync.parse_sync reads multitrack timing.
     statistics: dict[str, object] = field(default_factory=dict)
     warnings: list[object] = field(default_factory=list)
+    #: Why a failed production failed, in Auphonic's words: ``status_string`` only
+    #: says "Error" (seen live, 2026-12-22, #2200).
+    error_message: str = ""
 
     @property
     def done(self) -> bool:
@@ -185,6 +197,7 @@ def _request(
     """
     if not is_result_url(url):
         raise AuphonicError("Refusing a request outside Auphonic’s HTTPS host.")
+    url = _wire_url(url)
     headers = {"User-Agent": http_client.user_agent(), "Authorization": f"Bearer {token}"}
     if content_type:
         headers["Content-Type"] = content_type
@@ -237,6 +250,8 @@ def _request(
         try:
             body = json.loads(error.read().decode("utf-8"))
             detail = str(body.get("error_message", "")) if isinstance(body, dict) else ""
+            if not detail and isinstance(body, dict):
+                detail = _form_errors(body.get("form_errors"))
         except Exception:  # noqa: BLE001
             pass
         message = detail or f"Auphonic said {error.code}: {error.reason}"
@@ -246,9 +261,19 @@ def _request(
         # ordinary failure, so a wrong guess only costs the queue-stop wording.
         if error.code == 402 or "credit" in detail.lower():
             raise AuphonicCreditError(message) from error
+        # Seen live (2026-12-22, #2200): a wrong key is 403 with "Token doesn't
+        # exist". 401 is the usual word for it too. A 403 that does not mention
+        # the token is some other refusal and keeps Auphonic's own words.
+        if error.code == 401 or (error.code == 403 and "token" in detail.lower()):
+            raise AuphonicAuthError(
+                f"Auphonic did not accept your API key ({message.rstrip('.')}). Sign in "
+                "again with your Auphonic API key from your Auphonic account page."
+            ) from error
         raise AuphonicError(message) from error
     except (urllib.error.URLError, TimeoutError, ssl.SSLError) as error:
         raise AuphonicError(f"Could not reach Auphonic: {error}") from error
+    except http.client.InvalidURL as error:  # never a crash on the worker thread
+        raise AuphonicError(f"Auphonic gave an address QUILL could not use: {error}") from error
 
 
 def _json(
@@ -401,6 +426,7 @@ def production_status(token: str, production_uuid: str) -> ProductionStatus:
         chapters=[c for c in marks if isinstance(c, dict)] if isinstance(marks, list) else [],
         statistics=stats if isinstance(stats, dict) else {},
         warnings=production_notices(production),
+        error_message=str(production.get("error_message") or "").strip(),
     )
 
 
@@ -490,7 +516,7 @@ _AUDIO_RESULT_FORMATS = frozenset({
     "wav-24bit",
 })
 _AUDIO_RESULT_ENDINGS = frozenset({"mp3", "ogg", "oga", "opus", "m4a", "aac", "flac", "wav"})
-#: Captions and a transcript (post-MVP): plain-text results kept beside the
+#: Captions and a transcript (post-MVP): text results kept beside the
 #: sound, by format and ending; speech data, statistics and images are not.
 _TEXT_RESULT_FORMATS = frozenset({"subtitle", "transcript", "chaps"})
 
@@ -553,7 +579,7 @@ def start_created(token: str, production_uuid: str) -> None:
 def audio_results(status: ProductionStatus) -> tuple[ProductionStatus, int]:
     """*status* keeping only sound files on Auphonic's host, and how many were left out.
 
-    Captions and a plain-text transcript are kept too (``subtitle`` and
+    Captions and a transcript are kept too (``subtitle`` and
     ``transcript`` results ending in .srt, .vtt, .txt or .html).
     """
     kept: list[dict[str, object]] = []
