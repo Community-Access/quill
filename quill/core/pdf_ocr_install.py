@@ -54,7 +54,7 @@ _PDF_OCR_MODULES: tuple[str, ...] = ("markitdown", "pdfplumber", "pypdf")
 _PDF_OCR_REQUIREMENTS: tuple[str, ...] = (
     "markitdown[docx,pptx,xlsx,xls,pdf]>=0.1.6",
     "pdfplumber>=0.11.9",
-    "pypdf>=6.11.0",
+    "pypdf>=7.2.0",
 )
 
 _INSTALL_TIMEOUT_S = 1800.0
