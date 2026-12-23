@@ -54,7 +54,8 @@ APP_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ("Update &All", "quillville.update_all", "cmd_update_all", ""),
     ("&Repair", "quillville.app_repair", "cmd_repair_app", "can_repair"),
     ("Uni&nstall...", "quillville.app_uninstall", "cmd_uninstall_app", "can_uninstall"),
-    ("&What's New for This App...", "quillville.app_whats_new", "cmd_app_whats_new", ""),
+    # The id predates the name: a key someone rebound stays theirs.
+    ("Update Not&es for This App...", "quillville.app_whats_new", "cmd_app_update_notes", ""),
     ("User &Guide for This App", "quillville.app_user_guide", "cmd_app_user_guide", ""),
     (
         "Release &Channel for This App...",

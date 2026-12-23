@@ -32,6 +32,12 @@ __all__ = ["QuillVilleActionsMixin"]
 
 _SAFE_MODE_DOWNLOADS = "Safe Mode: QuillVille does not download apps."
 
+_NOTES_HELP = (
+    "What changed in every version newer than the one on this computer, newest first. "
+    "Each version starts with a line naming it and when it was released. Read it with "
+    "the arrow keys; Copy puts all of it on the clipboard."
+)
+
 _PAST = {
     "install": "installed",
     "update": "updated",
@@ -249,6 +255,9 @@ class QuillVilleActionsMixin:
         if release is None:
             self._announce(row.status.status)  # type: ignore[attr-defined]
             return
+        if not confirmed_close and not self._update_question(row):
+            self._announce(f"{row.app.name} was not updated.")  # type: ignore[attr-defined]
+            return
         from quill.core.quillville.actions import update_app
 
         services = self._services  # type: ignore[attr-defined]
@@ -439,8 +448,12 @@ class QuillVilleActionsMixin:
 
     # -- what's new, the guide ---------------------------------------------------------------- #
 
-    def cmd_app_whats_new(self) -> None:
-        """Apps > What's New for This App: notes for every version newer than this one."""
+    def cmd_app_update_notes(self) -> None:
+        """Apps > Update Notes for This App: what changed in every newer version.
+
+        The words are the signed ones the catalogue carries
+        (:mod:`quill.core.quillville.update_notes`), never the open listing's.
+        """
         row = self._row_or_say()
         if row is None:
             return
@@ -450,10 +463,10 @@ class QuillVilleActionsMixin:
                 "Refresh, on the View menu, tries again."
             )
             return
-        from quill.core.quillville.fetch import release_notes_since
+        from quill.core.quillville.update_notes import format_update_notes
 
         installed = row.status.installed_version if row.local.installed else ""
-        notes = release_notes_since(row.releases, installed, include_prereleases=row.prereleases)
+        notes = row.update_notes()
         if not notes:
             self._announce(  # type: ignore[attr-defined]
                 f"Nothing is newer than {row.app.name} {installed}."
@@ -461,21 +474,39 @@ class QuillVilleActionsMixin:
                 else f"No release of {row.app.name} is published for this edition yet."
             )
             return
-        blocks = [
-            f"{row.app.name} {item.version}, published {item.published_at[:10] or 'date not given'}"
-            f"\n\n{item.notes or 'No notes were published with this release.'}"
-            for item in notes
-        ]
         intro = (
-            f"What changed after version {installed}, newest first."
+            f"{row.app.name} {installed} is on this computer. What changed in each newer "
+            "version, newest first."
             if installed
-            else "Every release, newest first."
+            else f"Every version of {row.app.name}, newest first."
         )
         self.show_text_report(  # type: ignore[attr-defined]
-            f"What's New in {row.app.name}",
+            f"Update Notes for {row.app.name}",
             intro,
-            "\n\n".join(blocks),
-            box_name="Release notes",
+            format_update_notes(notes),
+            box_name="Update notes",
+            box_help=_NOTES_HELP,
+        )
+
+    def _update_question(self, row: AppRow) -> bool:
+        """Before an update: what it changes, and Update or Cancel. True for Update."""
+        from quill.core.quillville.update_notes import format_update_notes
+
+        installed = row.status.installed_version or "the version on this computer"
+        newest = row.status.available_version
+        intro = (
+            f"Update {row.app.name} from {installed} to {newest}? "
+            "What changed in each newer version, newest first:"
+        )
+        return bool(
+            self.show_text_report(  # type: ignore[attr-defined]
+                f"Update {row.app.name}",
+                intro,
+                format_update_notes(row.update_notes()),
+                box_name="Update notes",
+                box_help=_NOTES_HELP,
+                confirm_label="&Update",
+            )
         )
 
     def cmd_app_user_guide(self) -> None:

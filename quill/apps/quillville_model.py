@@ -26,6 +26,7 @@ from quill.core.quillville.fetch import AppRelease, CatalogueCheck, latest_relea
 from quill.core.quillville.finder import FinderMatch, filter_by_name, find_apps
 from quill.core.quillville.local import LocalEnvironment, LocalInstall
 from quill.core.quillville.state import AppState, AppStatus, resolve_state
+from quill.core.quillville.update_notes import UpdateNote
 
 __all__ = [
     "FILTERS",
@@ -42,6 +43,7 @@ __all__ = [
     "lost_sign_sentences",
     "recent_releases",
     "search_rows",
+    "update_notes_text",
 ]
 
 #: The View menu's four lists.
@@ -187,6 +189,19 @@ class AppRow:
         if self.dark:
             text = f"{text}, {self.dark}"
         return f"New, {text[:1].lower()}{text[1:]}" if self.is_new else text
+
+    @property
+    def has_update(self) -> bool:
+        return self.status.update_available or self.status.state is AppState.UPDATE_AVAILABLE
+
+    def update_notes(self) -> list[UpdateNote]:
+        """Each version newer than the installed one on this channel, with its signed notes."""
+        from quill.core.quillville.update_notes import update_notes
+
+        installed = self.status.installed_version if self.local.installed else ""
+        return update_notes(
+            self.releases, self.app.release_notes, installed, include_prereleases=self.prereleases
+        )
 
     @property
     def installed_cell(self) -> str:
@@ -344,7 +359,7 @@ def _wanted(row: AppRow, which: Filter) -> bool:
     if which == "installed":
         return row.local.installed
     if which == "updates":
-        return row.status.update_available or row.status.state is AppState.UPDATE_AVAILABLE
+        return row.has_update
     if which == "not_installed":
         return not row.local.installed
     return True
@@ -450,6 +465,21 @@ def recent_releases(rows: Sequence[AppRow], *, limit: int = 60) -> list[ReleaseR
             found.append(ReleaseRow(row.app.name, release))
     found.sort(key=lambda item: (item.release.published_at, item.app_name), reverse=True)
     return found[:limit]
+
+
+def update_notes_text(row: AppRow, *, releases_checked: bool) -> str:
+    """The Apps page's Update notes box for *row* (``quillville-hub.md`` 4.2a)."""
+    from quill.core.quillville.update_notes import format_update_notes
+
+    if not releases_checked:
+        return (
+            "QuillVille has not been able to read the releases yet, so what an update "
+            "changes is not known. Refresh, on the View menu, tries again."
+        )
+    notes = row.update_notes() if row.has_update and row.local.installed else []
+    if not notes:
+        return f"No update is waiting for {row.app.name}."
+    return format_update_notes(notes)
 
 
 def app_cell(row: AppRow | None) -> str:

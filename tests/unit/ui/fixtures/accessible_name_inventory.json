@@ -133,6 +133,7 @@
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.ListCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl#2": "named",
+  "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl#3": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_releases_page::wx.ListCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_releases_page::wx.TextCtrl": "named",
   "quill/apps/quillville_welcome.py::WelcomeDialog._build_about::wx.TextCtrl": "named",

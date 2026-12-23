@@ -27,6 +27,11 @@ copy of QuillVille refuses, falling back to its built-in list. The site deploy
 ``release-feed-signing`` job whenever the committed copy does not verify, and
 refuses to publish one that does not.
 
+**Every app's signed release notes** (:mod:`quill.core.quillville.update_notes`):
+each row's ``release_notes`` is copied from the app's v2 feed when that feed
+verifies against the bundled key, so the release-feeds workflow, which runs
+this script after every feed change, keeps them current.
+
 **Every message's page** (:mod:`quill.core.quillville.news_pages`): this
 script also writes ``docs/site/news/<id>.html`` for every message in
 ``news.json``, and ``docs/site/news/index.html``, from the same title, date and
@@ -64,6 +69,7 @@ from quill.core.quillville.signature import (  # noqa: E402
     verify_catalogue,
 )
 from quill.core.quillville.signs import SIGNS_PATH, read_all_signs, signs_payload  # noqa: E402
+from quill.core.quillville.update_notes import feed_release_notes  # noqa: E402
 
 DEFAULT_OUTPUT = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
 DEFAULT_PAGES = ROOT / "docs" / "site" / "news"
@@ -93,8 +99,15 @@ def fresh_signs() -> dict[str, Any]:
 
 
 def fresh_catalogue(signs: dict[str, Any] | None = None) -> dict[str, Any]:
-    """The catalogue the sources and the signs make now (unsigned, unstamped)."""
-    return builtin_catalogue_json(signs=(signs or fresh_signs())["apps"])
+    """The catalogue the sources and the signs make now (unsigned, unstamped).
+
+    Each row also carries its app's signed release notes, read from the v2
+    feeds that verify against the bundled key
+    (:func:`quill.core.quillville.update_notes.feed_release_notes`).
+    """
+    apps = (signs or fresh_signs())["apps"]
+    keys = [str(row["key"]) for row in builtin_catalogue_json(signs=apps)["apps"]]
+    return builtin_catalogue_json(signs=apps, release_notes=feed_release_notes(keys, ROOT))
 
 
 def build(

@@ -41,6 +41,7 @@ from dataclasses import dataclass, fields, replace
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.quillville import update_notes as _notes
 from quill.core.quillville.news_schema import (
     LEGACY_SHOW_IN,
     MAX_SUMMARY_LENGTH,
@@ -128,6 +129,8 @@ class AppEntry:
     #: The first version whose releases are QuillVille news (What's New); ""
     #: lists none, so nothing from before QuillVille offered the app appears.
     whats_new_from: str = ""
+    #: Each build's signed notes, newest first (:mod:`.update_notes`).
+    release_notes: tuple[_notes.ReleaseNote, ...] = ()
 
     @property
     def launcher_names(self) -> tuple[str, ...]:
@@ -380,6 +383,8 @@ def validate_app_field(name: str, value: object) -> object:
         ):
             raise CatalogueError(f"{name} is not one QuillVille can use: {value!r}.")
         return value
+    if name == "release_notes":
+        return _notes.parse_release_notes(value, CatalogueError)
     if name == "module":
         if not isinstance(value, str):
             raise CatalogueError("module must be text.")
@@ -581,6 +586,8 @@ def _app_to_json(app: AppEntry) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for item in fields(AppEntry):
         value = getattr(app, item.name)
+        if item.name == "release_notes":
+            value = _notes.release_notes_to_json(value)
         out[item.name] = list(value) if isinstance(value, tuple) else value
     return out
 

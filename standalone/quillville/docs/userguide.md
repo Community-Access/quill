@@ -89,12 +89,15 @@ checks, without a new QuillVille. An app still being built is not listed at
 all, so there are no "coming soon" rows and no downloads that fail.
 
 For now QuillVille offers only three apps, **Perspective Meetings**, **Quill
-Weather** and **QUILL Player**, each as soon as it is ready. Being ready is not quite enough: the
-family's owner also tests each app in QuillVille before it is offered there,
-and adds the others back one at a time: QUILL Scan next, then Quill Cast and
-Quill Radio, then Quill Converter and Quill Transcribe. An app that is not offered yet is still released and still
-updates itself from its own Help > Check for Updates; it is just not on
-QuillVille's list, and QuillVille says it is "held by its owner".
+Weather** and **QUILL Player**, each as soon as it is ready. Being ready is not
+quite enough: each app is also tested in QuillVille before it is offered
+there, and the others come back one at a time: QUILL Scan next, then Quill
+Cast and Quill Radio, then Quill Converter and Quill Transcribe.
+
+An app that is not offered yet does not appear anywhere in QuillVille: not in
+the list, in a search, in the status bar, on the What's New page or on the
+Notifications page, even when it is installed on your computer. It is still
+released, and it still updates itself from its own Help > Check for Updates.
 
 If an app stops being ready -- for example its download is taken down --
 QuillVille notices on its next check. An app you do not have leaves the list
@@ -142,7 +145,13 @@ to bottom:
 3. **The description** of the selected app: its status in one sentence, what
    it is for, and, after a search, why it was chosen. Read it with the arrow
    keys.
-4. **Two buttons.** The first does whatever the selected app needs most and is
+4. **The update notes** of the selected app, when it has an update: what
+   changed in every version newer than the one on this computer, newest first.
+   Each version starts with a line such as "Version 3.2.0, released 23
+   December 2026"; a version whose notes were never published says "No notes
+   were published for this version." Alt+E moves here. An app with no update
+   says so in one line.
+5. **Two buttons.** The first does whatever the selected app needs most and is
    named for it: Open, Install, Update, or Update QuillVille when this
    QuillVille is too old to install the app. The second, User Guide, opens the
    app's user guide in your browser.
@@ -156,8 +165,8 @@ Installed (**Ctrl+Shift+4**).
 The new releases of the apps QuillVille offers, newest first: which app,
 which version, and when. The notes of the selected release are below the
 list. An app's releases are listed from the version QuillVille first offered
-it at, so older releases never appear here; the What's New for This App
-command shows an app's whole history.
+it at, so older releases never appear here. To see what an update to an app
+you have would change, use Update Notes for This App, below.
 
 ### The Notifications page
 
@@ -250,9 +259,12 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   installer and a portable QuillVille gets the portable copy, beside its own
   folder, so the whole family can live together on one stick. Progress is shown in the status bar's Download cell, the row says
   Working, and you hear one sentence when it is done.
-- **Update** (**Ctrl+U**) does the same for a newer version. If the app is
-  open, QuillVille asks first, for example "Quill Radio is open. Close it and
-  update?"; No leaves it as it is.
+- **Update** (**Ctrl+U**) does the same for a newer version. First it shows
+  what the update changes -- the same notes as the Apps page, in a box you
+  read with the arrow keys -- with **Update** and **Cancel**: Enter or Alt+U
+  updates, Escape changes nothing. If the app is open, QuillVille then asks,
+  for example "Quill Radio is open. Close it and update?"; No leaves it as it
+  is. Update All does not stop to show notes.
 - **Update All** (**Ctrl+Shift+U**) updates every app that has an update, one
   after another, and ends with one summary, such as "Updated 3 apps." An app
   that is open is left for later, and the summary says so.
@@ -261,9 +273,9 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
 - **Uninstall** (**Ctrl+Shift+Delete**, or Delete in the list) asks first,
   naming the app, then runs the app's own uninstaller. For a portable app it
   deletes the app's folder, after a second question that names the folder.
-- **What's New for This App** (**Ctrl+Shift+N**) shows the selected app's
-  release notes for every version newer than the one you have, in a window
-  with Copy.
+- **Update Notes for This App** (**Ctrl+Shift+N**) shows what changed in
+  every version of the selected app newer than the one you have, newest first,
+  in a window with Copy. For an app you do not have, it shows every version.
 - **User Guide for This App** (**Ctrl+Shift+G**) opens the app's guide in your
   browser.
 - **Install as Installed** (**Ctrl+Shift+E**) and **Install as Portable**
@@ -362,7 +374,7 @@ The Tools menu has tools for the whole family.
 | **Ctrl+Shift+U** | Update All |
 | **Ctrl+R** | Repair |
 | **Ctrl+Shift+Delete** | Uninstall... |
-| **Ctrl+Shift+N** | What's New for This App... |
+| **Ctrl+Shift+N** | Update Notes for This App... |
 | **Ctrl+Shift+G** | User Guide for This App |
 | **Ctrl+Shift+E** | Install as Installed |
 | **Ctrl+Shift+T** | Install as Portable |
