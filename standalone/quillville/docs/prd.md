@@ -62,6 +62,16 @@ later version.
 - **Closing keeps it in the tray** while Check for Updates Automatically is on
   and Windows has a notification area, so the background check can run;
   File > Exit closes it.
+- **It offers two apps at first (owner decision, 2026-12-23).** "QuillVille
+  should only offer Perspective Meetings and Weather initially." The others are
+  added back one at a time, after the owner has tested each in QuillVille. The
+  lever is the `OFFERED` roster in `quill/core/quillville/roster.py`: an app not
+  on it is dark and says "held by its owner", like `wave="held"`, but unlike
+  held it changes nothing outside QuillVille -- the app's own update feed,
+  Check for Updates, Release Channel window and `publish_release` are
+  untouched. Being on the roster lights nothing by itself; every sign is still
+  needed. Adding an app back is one line, its key (for example `"radio",`),
+  then `python scripts/build_quillville_catalog.py`.
 
 ## Waiting for a later version
 

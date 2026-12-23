@@ -436,7 +436,9 @@ class Tree:
         path.with_name("demomeet.json.sig").write_text(f"untrusted comment: t\nsig: {signature}\n")
 
     def read(self, product: ExternalProduct | None = None):  # noqa: ANN201 - AppSigns
-        return read_external_signs(product or _external(), root=self.root, feed_keys=self.keys)
+        return read_external_signs(
+            product or _external(), root=self.root, feed_keys=self.keys, roster={"demomeet"}
+        )
 
 
 @pytest.fixture
