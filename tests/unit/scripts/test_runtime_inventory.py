@@ -160,7 +160,7 @@ def test_missing_manifest_says_how_to_create_one(tmp_path: Path, capsys) -> None
     assert "--write" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("app", ["radio", "quilllite", "converter"])
+@pytest.mark.parametrize("app", ["radio", "quilllite", "converter", "player"])
 def test_portable_inventories_require_declared_base_dependencies(app: str) -> None:
     root = _SCRIPT.parents[1]
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
