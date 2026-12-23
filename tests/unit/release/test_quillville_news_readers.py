@@ -86,3 +86,16 @@ def test_todays_reader_reads_the_same_catalogue_whole() -> None:
     assert tip.kind == "tip"
     assert long.body == "The first paragraph.\n\nThe second paragraph."
     assert long.more_label == "the Quill Weather page"
+
+
+def test_the_shipped_reader_ignores_each_apps_release_notes() -> None:
+    """``release_notes`` (update_notes.py) is a field the 2026-12-09 reader never
+    knew: it reads every row as before, so no shipped QuillVille refuses the list."""
+    old = _frozen()
+    published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
+    assert any(row.get("release_notes") for row in published["apps"])
+    remote = old.parse_remote_catalogue(published)
+    assert [patch["key"] for patch in remote.apps] == [row["key"] for row in published["apps"]]
+    assert all("release_notes" not in patch for patch in remote.apps)
+    whole = old.parse_catalogue(published)
+    assert {app.key for app in whole.apps} == {row["key"] for row in published["apps"]}

@@ -9,6 +9,21 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### What an update changes, before you update (2026-12-23)
+
+- **Update notes on the Apps page.** When the selected app has an update, the
+  new Update notes box (Alt+E) shows what changed in every version newer than
+  yours, newest first, each under a line such as "Version 3.2.0, released 23
+  December 2026". A version whose notes were never published says so.
+- **Update shows the notes first**, with Update and Cancel, so you can read
+  what changes before anything is downloaded.
+- **Update Notes for This App** (Ctrl+Shift+N, on the Apps menu) replaces What's
+  New for This App and shows the same notes in a window with Copy.
+- The notes are the ones published with each app's signed list of versions,
+  so what you read is what the family published.
+- An app QuillVille does not offer yet no longer reaches the Notifications
+  page through a message meant for it, even when it is installed.
+
 ### Every message in full, in the app and online (2026-12-23)
 
 - **The whole message, not just its summary.** The box below the Notifications

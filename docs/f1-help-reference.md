@@ -2259,7 +2259,7 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 22 audited sites (22 helped).
+Control coverage: 24 audited sites (24 helped).
 
 ### Every window, and what it is for
 
@@ -2303,7 +2303,9 @@ Control coverage: 22 audited sites (22 helped).
 
 **Windows titled "Status bar help: ...".** What one cell of the status bar shows, and what Enter does on it. F6 reaches the status bar; Left and Right move between its cells.
 
-**Windows titled "What's New in ...".** The release notes of this app for every version newer than the one on this computer, newest first, to read with the arrow keys. Copy puts them on the clipboard.
+**Windows titled "Update ...".** Whether to update this app, with what the update changes: every version newer than the one on this computer, newest first. Update downloads and installs it; Cancel, or Escape, changes nothing. Copy puts the notes on the clipboard.
+
+**Windows titled "Update Notes for ...".** What changed in this app in every version newer than the one on this computer, newest first, each under a line naming the version and when it was released, to read with the arrow keys. Copy puts them on the clipboard.
 
 ### Every authored control help sentence
 
@@ -2315,14 +2317,13 @@ Control coverage: 22 audited sites (22 helped).
 - `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
-- `self.box`: The whole report, to read with the arrow keys. Copy puts all of it on the clipboard.
 - `copy_button`: Copy the whole report to the clipboard.
-- `close_button`: Close this window. Escape does the same.
 #### QuillVilleViewMixin (`quill/apps/quillville_view.py`)
 
 - `self._search`: Type what you want to do, such as record a podcast or read a scanned letter, or part of an app's name. The list keeps the apps that do it, best match first and selected, and QuillVille says why once you stop typing. Enter moves to the list; Escape clears the box.
 - `self._list`: Every QUILL app, with its status, the version on this computer and the newest version published. Enter opens the selected app, Delete uninstalls it after asking, and the Applications key lists everything you can do with it.
 - `self._details`: The selected app's status in one sentence, what it is for, and, after a search, why it was chosen. Read it with the arrow keys.
+- `self._update_notes`: When the selected app has an update, what changed in every version newer than the one on this computer, newest first, each under a line naming the version and when it was released. Read it with the arrow keys.
 - `self._primary`: Does what the selected app needs most, and is named for it: Open starts it, Install gets it, Update installs the newer version, and Update QuillVille is for an app this QuillVille is too old to install.
 - `self._guide_button`: Opens the selected app's user guide in your browser.
 - `self._releases_list`: Recent releases across the whole family, newest first: which app, which version, and when. The notes for the selected release are below.

@@ -48,6 +48,7 @@ from quill.apps.quillville_model import (
     last_checked_text,
     recent_releases,
     search_rows,
+    update_notes_text,
 )
 from quill.ui.dpi import dip
 
@@ -167,6 +168,17 @@ class QuillVilleViewMixin:
         )
         root.Add(details_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self._details, 1, wx.EXPAND | wx.ALL, _PAD)
+
+        update_label = wx.StaticText(page, label="Update not&es:")
+        self._update_notes = wx.TextCtrl(page, style=_READ_STYLE)
+        self._update_notes.SetName("Update notes")
+        self._update_notes.SetHelpText(
+            "When the selected app has an update, what changed in every version newer "
+            "than the one on this computer, newest first, each under a line naming the "
+            "version and when it was released. Read it with the arrow keys."
+        )
+        root.Add(update_label, 0, wx.LEFT | wx.RIGHT, _PAD)
+        root.Add(self._update_notes, 1, wx.EXPAND | wx.ALL, _PAD)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self._primary = wx.Button(page, label=PRIMARY_LABELS["open"])
@@ -360,6 +372,7 @@ class QuillVilleViewMixin:
                 else "No apps are in this list."
             )
             self._set_box(self._details, text)
+            self._set_box(self._update_notes, "")
             self._primary.SetLabel(PRIMARY_LABELS["none"])
             self._primary.Enable(False)
             self._guide_button.Enable(False)
@@ -373,6 +386,8 @@ class QuillVilleViewMixin:
         if row.app.description:
             lines.append(row.app.description)
         self._set_box(self._details, "\n\n".join(lines))
+        checked = bool(getattr(self, "_releases_checked", False))
+        self._set_box(self._update_notes, update_notes_text(row, releases_checked=checked))
         action = row.status.primary_action
         label = PRIMARY_LABELS.get(action, PRIMARY_LABELS["none"])
         if self._primary.GetLabel() != label:

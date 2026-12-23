@@ -154,13 +154,25 @@ def test_the_data_files_ship_as_package_data() -> None:
 
 
 def test_the_published_file_is_current() -> None:
-    """``python scripts/build_quillville_catalog.py`` after changing a source."""
+    """``python scripts/build_quillville_catalog.py`` after changing a source.
+
+    The published rows are the built-in ones plus each app's signed
+    ``release_notes`` (update_notes.py), which the built-in list leaves out.
+    """
     published = json.loads(PUBLISHED.read_text(encoding="utf-8"))
     fresh = builtin_catalogue_json()
     volatile = ("generated_at", "signature_ed25519")
-    assert {k: v for k, v in published.items() if k not in volatile} == {
+    without_notes = {
+        **published,
+        "apps": [
+            {k: v for k, v in row.items() if k != "release_notes"} for row in published["apps"]
+        ],
+    }
+    assert {k: v for k, v in without_notes.items() if k not in volatile} == {
         k: v for k, v in fresh.items() if k not in volatile
     }, "Run: python scripts/build_quillville_catalog.py"
+    assert all("release_notes" in row for row in published["apps"])
+    assert all("release_notes" not in row for row in fresh["apps"])
     parse_catalogue(published)
 
 

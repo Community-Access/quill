@@ -171,6 +171,86 @@ prepared for, its installer `AppId`, and where QUILL hosts its documents
 }
 ```
 
+### 4.2a Update notes
+
+When an installed app has an update, QuillVille shows what changed in every
+version newer than the installed one, up to the newest on the person's
+channel for that app (Stable, or Beta when they chose it), newest first, in
+one read-only box: each version is a heading line, `Version 3.2.0, released
+23 December 2026`, then its notes. A version with no notes says `No notes
+were published for this version.` It is shown in three places:
+
+* the Apps page's **Update notes** box (Alt+E), for the selected app;
+* **Apps > Update Notes for This App** (Ctrl+Shift+N; command id
+  `quillville.app_whats_new`, kept from the old What's New for This App so a
+  rebinding survives), a report window with Copy; with nothing installed it
+  lists every version;
+* **Update** (the button, Ctrl+U, Enter on the primary action): the same text
+  in a question window with **Update** (the default) and **Cancel** before
+  anything is downloaded. Cancel says "<app> was not updated." The
+  close-the-running-app question comes after it, and Update All asks neither.
+
+**The source is the signed feed, through the signed catalogue.** Each app's
+v2 feed carries every build's `notes_summary` (4000 characters at most,
+written by `publish_release.py` from the release notes or the changelog
+roll-up). `scripts/build_quillville_catalog.py` reads each feed that verifies
+against the bundled key and copies, per app, up to 30 listed, unrevoked
+builds -- one per version, the build number dropped -- into the row's
+`release_notes`:
+
+```json
+"release_notes": [
+  {"version": "3.1.1", "published_at": "2026-12-15T14:35:14Z",
+   "channels": ["beta", "stable"], "notes": "What's new since 3.1.0 ..."}
+]
+```
+
+The catalogue is signed, so QuillVille makes no call of its own for notes,
+and the release-feeds workflow, which rebuilds the catalogue after every feed
+change, keeps them current. The built-in list carries none (they would be
+stale the day it shipped). The versions themselves are still the ones
+QuillVille can install for this edition (`fetch.release_notes_since` over the
+releases listing); only the words come from the catalogue. The GitHub release
+`body` in that listing is never shown: nothing signs it.
+
+An app released from a repository of its own (Perspective Meetings) has the
+same source: when the release-feeds workflow lists one of its releases,
+`publish_release.py` downloads its files, checks them against the release's
+`SHA256SUMS.txt`, GitHub's digests and the Authenticode signature, and writes
+the release's text as that build's `notes_summary` in QUILL's signed feed.
+Until `perspectivemeetings.json` is published there are no signed notes for
+it -- and it is not lit either, since a signed feed is one of its signs.
+
+`release_notes` is a new field in schema 1, not a new schema: every reader
+ignores fields it does not know, and `tests/unit/release` proves the
+2026-12-09 reader that Weather 3.0.2-3.1.1 and Scan 1.0.0-1.2.0 carry reads the
+published catalogue unchanged. The What's New page keeps its own
+`whats_new_from` floor (section 8); update notes are separate from it.
+
+### 4.2b The roster in a release build
+
+In a release build (`QUILL_DEV_BUILD` unset) an app is listed only when it is
+on `roster.OFFERED` and its signs lit it, and it appears nowhere else either:
+not in the list in any view, Find the Right App, the status bar counts and App
+cell, What's New, or Notifications -- a message targeted at an installed dark
+app does not reach QuillVille, because its audience speaks only for listed
+apps. A development build lists every app with the signs it still lacks.
+`test_a_release_build_shows_a_dark_app_nowhere` and
+`tests/unit/core/quillville/test_quillville_roster_pins.py` pin this.
+
+The roster is enforced when the catalogue is built, not by the client:
+`signs.read_signs` makes an app off the roster dark, the builder writes that
+`lit` into `signs.json` and the published catalogue, and `--check` (the
+pre-commit hook, the Pages deploy and the release-feeds workflow) fails on any
+disagreement with the tree. A running QuillVille takes `lit` from the verified
+catalogue -- a remote row that says `lit: true` wins over the built-in `false`
+in the field-by-field merge, and a remote-only row that says it is listed --
+without consulting `OFFERED` again. That is what lets a new app be offered
+without a new QuillVille, and it means only a catalogue signed with the
+family's feed key (the protected signing job) could light an app the roster
+does not name. A message not targeted at any app is authored text and is
+shown whatever it names.
+
 ### 4.3 How a copy of QuillVille decides what to show
 
 1. Fetch the published catalogue (an explicit Refresh, or the background check).
@@ -288,11 +368,11 @@ available*, *Running*, *Working* (an install or update in progress), or
 |---|---|
 | Open | Starts the app's launcher; a running app comes to the front (its own single-instance handling). |
 | Install | Resolves the asset (installer for an installed QuillVille, portable zip for a portable one), downloads it with progress over the verified path the self-updater uses, checks its digest, then runs the installer or extracts the zip beside QuillVille. Before an installer runs, Windows is asked (`WinVerifyTrust`, `quill/platform/windows/authenticode.py`) whether its Authenticode signature is valid and signed by `signs.publisher_for` the app; anything else deletes the download and says "QUILL Scan was not installed: the download could not be verified. Nothing on your computer was changed." A Beta or Dev build with no signature at all runs on its digest, because those builds are never signed (`code_signing.signing_refused`); a signature one does carry must still be valid and the family's (`quill/core/quillville/install_trust.py`). A portable zip's programs are unpacked to a staging folder beside the download and every one is asked the same question before the zip is put in place: each `.exe` and `.dll` must be the publisher's (a Microsoft-signed runtime `.dll`, and a vendor tool under `tools/copilot`, `tools/codex` or `tools/nodejs`, keep their makers' signatures), and any other program file may be unsigned but never broken (`quill/core/updater/signature_policy.py`, the same rule QuillVille's own Check for Updates uses). |
-| Update | The same, for a newer version. If the app is running, QuillVille asks first: "Quill Radio is open. Close it and update?" |
+| Update | The same, for a newer version. First the update notes (section 4.2a) with Update and Cancel; then, if the app is running, "Quill Radio is open. Close it and update?" |
 | Update All | Every row with an update, one after another, with one summary at the end: "Updated 3 apps. Quill Cast could not be updated: ...". |
 | Repair | Reinstalls the version that is installed. |
 | Uninstall | Confirms, then runs the registered uninstaller -- only an `unins*.exe` inside the registered install folder. A portable app is removed by deleting its folder after a second confirmation that names it. |
-| What's New | The selected app's release notes for every version newer than the one installed. |
+| Update Notes | The selected app's signed notes for every version newer than the one installed (section 4.2a). |
 | User Guide | Opens the app's guide in the browser. |
 | Start with Windows | QuillVille itself only (Options > Start QuillVille with Windows). Each app's own startup helper registers the process that calls it, so QuillVille cannot register another app's launcher; each app keeps its own setting. |
 
@@ -313,8 +393,8 @@ list by name, so it doubles as an ordinary search.
   key (rule 8), from `APP_KEYMAPS["quillville"]`.
 * **Main area:** a notebook with three pages.
   * **Apps** -- the search field, the app list (columns: Name, Status,
-    Installed, Available) and, below it, the selected app's description, with
-    buttons for the primary action (Open, Install or Update, whichever the
+    Installed, Available) and, below it, the selected app's description and
+    its update notes (section 4.2a), with buttons for the primary action (Open, Install or Update, whichever the
     state calls for) and User Guide. Enter opens, Delete uninstalls (after
     confirmation), Applications key / Shift+F10 gives every action.
   * **What's New** -- the releases QuillVille offers, newest first.

@@ -7,10 +7,11 @@
 * **Check the Family** is a plain read-only report with Copy, for support.
 * **Open the Data Folder** opens it in File Explorer.
 
-The report window (:class:`TextReportDialog`) is shared with What's New for
-This App: a multi-line plain EDIT box filled after it is made (a long text
-given to the constructor makes wx build RichEdit, which JAWS shows blank in
-braille), with Copy and Close, run through the shell's modal path.
+The report window (:class:`TextReportDialog`) is shared with Update Notes
+for This App and the Update question: a multi-line plain EDIT box filled
+after it is made (a long text given to the constructor makes wx build
+RichEdit, which JAWS shows blank in braille), with Copy and Close, run
+through the shell's modal path.
 """
 
 from __future__ import annotations
@@ -32,7 +33,12 @@ _FAMILY_TITLE = "Check the Family"
 
 
 class TextReportDialog(wx.Dialog):
-    """A report to read with the arrow keys, with Copy and Close."""
+    """A report to read with the arrow keys, with Copy and Close.
+
+    With *confirm_label* it is a question instead (Update Quill Weather, with
+    what the update changes): that button is the default, and Cancel replaces
+    Close. Neither Close nor Cancel carries an access key (GATE-14).
+    """
 
     def __init__(
         self,
@@ -43,6 +49,8 @@ class TextReportDialog(wx.Dialog):
         text: str,
         box_name: str,
         copy: Any,
+        box_help: str = "",
+        confirm_label: str = "",
     ) -> None:
         super().__init__(
             parent,
@@ -58,7 +66,9 @@ class TextReportDialog(wx.Dialog):
         self.box = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
         self.box.SetName(box_name)
         self.box.SetHelpText(
-            "The whole report, to read with the arrow keys. Copy puts all of it on the clipboard."
+            box_help
+            or "The whole report, to read with the arrow keys. Copy puts all of it on "
+            "the clipboard."
         )
         self.box.ChangeValue(text)
         self.box.SetInsertionPoint(0)
@@ -68,19 +78,29 @@ class TextReportDialog(wx.Dialog):
         copy_button = wx.Button(self, wx.ID_ANY, "&Copy")
         copy_button.SetHelpText("Copy the whole report to the clipboard.")
         copy_button.Bind(wx.EVT_BUTTON, lambda _e: self._copy(self.text))
-        close_button = wx.Button(self, wx.ID_CANCEL, "Close")
-        close_button.SetHelpText("Close this window. Escape does the same.")
-        bind_close_button(self, close_button, modeless=False)
         row.Add(copy_button, 0, wx.RIGHT, dip(self, 6))
+        close_label = "Cancel" if confirm_label else "Close"
+        if confirm_label:
+            confirm = wx.Button(self, wx.ID_OK, confirm_label)
+            confirm.SetHelpText(f"{confirm_label.replace('&', '')} now. Enter does the same.")
+            confirm.SetDefault()
+            row.Add(confirm, 0, wx.RIGHT, dip(self, 6))
+        close_button = wx.Button(self, wx.ID_CANCEL, close_label)
+        close_button.SetHelpText(
+            "Close this window and change nothing. Escape does the same."
+            if confirm_label
+            else "Close this window. Escape does the same."
+        )
+        bind_close_button(self, close_button, modeless=False)
         row.Add(close_button, 0)
         root.Add(row, 0, wx.EXPAND | wx.ALL, gap)
         self.SetSizer(root)
         apply_modal_ids(
             self,
-            affirmative_id=wx.ID_CANCEL,
-            affirmative_label="Close",
+            affirmative_id=wx.ID_OK if confirm_label else wx.ID_CANCEL,
+            affirmative_label=confirm_label or "Close",
             cancel_id=wx.ID_CANCEL,
-            cancel_label="Close",
+            cancel_label=close_label,
         )
         self.box.SetFocus()
 
@@ -90,7 +110,18 @@ class QuillVilleToolsMixin:
 
     # -- the report window --------------------------------------------------------- #
 
-    def show_text_report(self, title: str, intro: str, text: str, *, box_name: str) -> None:
+    def show_text_report(
+        self,
+        title: str,
+        intro: str,
+        text: str,
+        *,
+        box_name: str,
+        box_help: str = "",
+        confirm_label: str = "",
+    ) -> bool:
+        """Show a report (or, with *confirm_label*, a question); True only for its answer."""
+
         def copy(value: str) -> None:
             if self._copy_to_clipboard(value):  # type: ignore[attr-defined]
                 self._announce("Copied.")  # type: ignore[attr-defined]
@@ -104,9 +135,12 @@ class QuillVilleToolsMixin:
             text=text,
             box_name=box_name,
             copy=copy,
+            box_help=box_help,
+            confirm_label=confirm_label,
         )
         try:
-            self._show_modal_dialog(dialog, title)  # type: ignore[attr-defined]
+            answer = self._show_modal_dialog(dialog, title)  # type: ignore[attr-defined]
+            return bool(confirm_label) and answer == wx.ID_OK
         finally:
             dialog.Destroy()
 

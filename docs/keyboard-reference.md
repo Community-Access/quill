@@ -791,7 +791,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+I | Install Updates Automatically | `quillville.install_automatically` |
 | Ctrl+Shift+K | Install New Apps as Portable | `quillville.default_portable` |
 | Ctrl+Shift+L | Copy Its Download Link | `quillville.app_copy_link` |
-| Ctrl+Shift+N | What's New for This App... | `quillville.app_whats_new` |
+| Ctrl+Shift+N | Update Notes for This App... | `quillville.app_whats_new` |
 | Ctrl+Shift+O | Open the Data Folder | `quillville.data_folder` |
 | Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
 | Ctrl+Shift+T | Install as Portable | `quillville.app_install_portable` |
