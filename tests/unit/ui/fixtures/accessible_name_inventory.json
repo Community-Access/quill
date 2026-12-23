@@ -129,6 +129,7 @@
   "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.TextCtrl": "named",
   "quill/apps/quillville_messages.py::QuillVilleMessagesMixin._build_news_page::wx.ListCtrl": "named",
   "quill/apps/quillville_messages.py::QuillVilleMessagesMixin._build_news_page::wx.TextCtrl": "named",
+  "quill/apps/quillville_removal.py::EmergencyRemovalDialog.__init__::wx.TextCtrl": "named",
   "quill/apps/quillville_tools.py::TextReportDialog.__init__::wx.TextCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.ListCtrl": "named",
   "quill/apps/quillville_view.py::QuillVilleViewMixin._build_apps_page::wx.TextCtrl": "named",
