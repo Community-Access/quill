@@ -63,6 +63,68 @@ FORBIDDEN: dict[str, str] = {
 }
 
 
+#: The caldav -> niquests -> urllib3-future chain: nothing under quill/ imports
+#: it and pyproject declares none of it, yet it reached Quill Weather's signed
+#: build (jh2 and qh3 failed the runtime inventory gate, 2026-12-23).
+#: ``quillville-runtime.spec`` excludes these names; this list is what the
+#: test of that spec holds it to.
+URLLIB3_FORK_CHAIN: tuple[str, ...] = (
+    "caldav",
+    "niquests",
+    "wassima",
+    "urllib3_future",
+    "jh2",
+    "qh3",
+)
+
+
+def is_urllib3_fork(package_dir: Path) -> bool:
+    """Whether the ``urllib3`` package in *package_dir* is really urllib3-future.
+
+    urllib3-future ships a ``.pth`` that copies itself over the real urllib3 in
+    site-packages at every interpreter start, leaving ``.u3f_sync`` behind; its
+    HTTP/2 and HTTP/3 layer lives in ``contrib/hface``, which urllib3 has never
+    had. pip still reports the real urllib3, so only the files can tell.
+    """
+    return (package_dir / ".u3f_sync").is_file() or (package_dir / "contrib" / "hface").is_dir()
+
+
+def urllib3_fork_problem(python: str | None = None) -> str | None:
+    """Why the interpreter's ``urllib3`` must not be frozen, or None when it is the real one.
+
+    Excluding jh2 and qh3 is not enough while ``urllib3`` is the fork: the
+    frozen fork then cannot open an HTTPS connection to any HTTP/2 server
+    (NotImplementedError from its protocol factory, checked against
+    api.weather.gov), so every app's weather, feed and update fetches break.
+    Shipping jh2 and qh3 instead is undeclared payload. The build stops either
+    way, saying how to restore urllib3 without uninstalling anything.
+    """
+    code = (
+        "import importlib.util,os;s=importlib.util.find_spec('urllib3');"
+        "print(os.path.dirname(s.origin) if s and s.origin else '')"
+    )
+    if python is None or Path(python) == Path(sys.executable):
+        import importlib.util
+
+        spec = importlib.util.find_spec("urllib3")
+        location = str(Path(spec.origin).parent) if spec and spec.origin else ""
+    else:
+        result = subprocess.run([python, "-c", code], capture_output=True, text=True, check=False)
+        location = result.stdout.strip()
+    if not location or not is_urllib3_fork(Path(location)):
+        return None
+    target = python or sys.executable
+    return (
+        f"urllib3: {location} holds urllib3-future, not urllib3 (its .pth overwrites "
+        "urllib3 at every interpreter start). A frozen build would ship the fork, "
+        "which needs jh2 and qh3 for HTTP/2 and HTTP/3. Restore the real urllib3 "
+        "and keep caldav/niquests working with: "
+        f'set URLLIB3_NO_OVERRIDE=1 && "{target}" -m pip install --force-reinstall '
+        f'--no-binary urllib3-future urllib3-future && "{target}" -m pip install '
+        "--force-reinstall urllib3"
+    )
+
+
 def _expand(group: str, optional: dict[str, list[str]], seen: set[str]) -> list[Requirement]:
     """Every requirement in ``group``, following ``quill[other]`` references.
 
@@ -148,6 +210,9 @@ def check(groups: list[str], python: str | None) -> list[str]:
     for name, why in FORBIDDEN.items():
         if name in installed:
             problems.append(f"{name}: installed {installed[name]}, must be removed ({why})")
+    fork = urllib3_fork_problem(python)
+    if fork:
+        problems.append(fork)
     return problems
 
 
