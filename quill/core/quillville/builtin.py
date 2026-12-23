@@ -58,6 +58,7 @@ FALLBACK_QUILLVILLE_VERSION = "1.0.0"
 _EXTRA_LAUNCHERS: dict[str, tuple[str, ...]] = {
     "quill": ("QUILL.exe", "Quill.exe", "quill.exe"),
     "quillscan": ("QuillScan.exe",),
+    "capture": ("QuillCapture.exe",),
     "quillville": ("QuillVille.exe",),
 }
 
@@ -68,6 +69,7 @@ _EXTRA_PORTABLE_DIRS: dict[str, str] = {
     "quillpress": "QuillPress",
     "quillgithub": "QuillGitHub",
     "quillscan": "QuillScan",
+    "capture": "QuillCapture",
     "beacon": "QuillBeacon",
     "social": "QuillSocial",
     "quillville": "QuillVille",
@@ -77,6 +79,7 @@ _EXTRA_PORTABLE_DIRS: dict[str, str] = {
 _EXTRA_MODULES: dict[str, str] = {
     "quill": "quill",
     "quillscan": "quill.apps.scan",
+    "capture": "quill.apps.capture",
     "quillville": "quill.apps.quillville",
 }
 

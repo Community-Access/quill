@@ -13,7 +13,9 @@ def test_every_product_has_one_maintained_release_identity() -> None:
     capture = BY_KEY["capture"]
     assert not capture.buildable and capture.wave == "held"
     assert all(product.in_quillville for product in PRODUCTS if product.released)
-    assert not (capture.shared_runtime or capture.released or capture.in_quillville)
+    # In QuillVille since 2026-12-22, but held: only development builds list it.
+    assert capture.in_quillville
+    assert not (capture.shared_runtime or capture.released)
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime
