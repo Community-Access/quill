@@ -60,9 +60,18 @@ def test_every_product_is_in_the_builtin_catalogue_with_its_identity() -> None:
         assert app.released is product.released
 
 
-def test_capture_preview_does_not_appear_in_quillville() -> None:
-    assert app_by_key(builtin_catalogue(), "capture") is None
-    assert all(row["key"] != "capture" for row in builtin_catalogue_json()["apps"])
+def test_capture_is_listed_but_held_until_it_ships() -> None:
+    """Owner decision 2026-12-22: Capture is a QuillVille app, held until released."""
+    from quill.core.quillville.catalog import visible_apps
+
+    app = app_by_key(builtin_catalogue(), "capture")
+    assert app is not None
+    assert app.launcher_exe == "QuillCapture.exe"
+    assert app.portable_dir == "QuillCapture"
+    assert app.module == "quill.apps.capture"
+    assert not app.released
+    assert app not in visible_apps(builtin_catalogue().apps, dev_build=False)
+    assert app in visible_apps(builtin_catalogue().apps, dev_build=True)
 
 
 def test_quillvilles_own_row() -> None:

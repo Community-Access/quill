@@ -19,9 +19,9 @@ from quill.core.quillville.local import LocalInstall
 
 __all__ = ["AppHealth", "app_health", "health_report"]
 
-#: Apps that run on the shared QuillVille Runtime (everything but QUILL itself
-#: and QUILL Scan, which carry their own Python).
-_OWN_RUNTIME = frozenset({"quill", "quillscan"})
+#: Apps that run on the shared QuillVille Runtime (everything but QUILL itself,
+#: QUILL Scan and QUILL Capture, which carry their own Python).
+_OWN_RUNTIME = frozenset({"quill", "quillscan", "capture"})
 
 
 @dataclass(frozen=True, slots=True)
