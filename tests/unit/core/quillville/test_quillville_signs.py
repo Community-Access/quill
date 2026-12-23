@@ -88,9 +88,10 @@ def test_held_apps_are_dark_and_say_so() -> None:
 
 def test_quillville_offers_only_its_owners_roster() -> None:
     """Owner decision, Jeff, 2026-12-23: "QuillVille should only offer Perspective
-    Meetings and Weather initially." The rest are added one by one, after he has
-    tested each, by adding a key to OFFERED; every other app says it is held."""
-    assert OFFERED == {"perspectivemeetings", "weather"}
+    Meetings and Weather initially", and QUILL Player the same day. The rest are
+    added one by one, after he has tested each, by adding a key to OFFERED;
+    every other app says it is held."""
+    assert OFFERED == {"perspectivemeetings", "player", "weather"}
     for item in read_all_signs():
         if item.key not in OFFERED:
             assert not item.lit, item.key

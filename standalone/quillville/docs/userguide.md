@@ -84,10 +84,11 @@ is published, so a new app appears in your list the next time QuillVille
 checks, without a new QuillVille. An app still being built is not listed at
 all, so there are no "coming soon" rows and no downloads that fail.
 
-For now QuillVille offers only two apps, **Perspective Meetings** and **Quill
-Weather**, each as soon as it is ready. Being ready is not quite enough: the
+For now QuillVille offers only three apps, **Perspective Meetings**, **Quill
+Weather** and **QUILL Player**, each as soon as it is ready. Being ready is not quite enough: the
 family's owner also tests each app in QuillVille before it is offered there,
-and adds the others back one at a time. An app that is not offered yet is still released and still
+and adds the others back one at a time: QUILL Scan next, then Quill Cast and
+Quill Radio, then Quill Converter and Quill Transcribe. An app that is not offered yet is still released and still
 updates itself from its own Help > Check for Updates; it is just not on
 QuillVille's list, and a development build of QuillVille says it is "held by
 its owner". (For the family's maintainers: the list is `OFFERED` in

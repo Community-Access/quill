@@ -62,9 +62,13 @@ later version.
 - **Closing keeps it in the tray** while Check for Updates Automatically is on
   and Windows has a notification area, so the background check can run;
   File > Exit closes it.
-- **It offers two apps at first (owner decision, 2026-12-23).** "QuillVille
-  should only offer Perspective Meetings and Weather initially." The others are
-  added back one at a time, after the owner has tested each in QuillVille. The
+- **It offers three apps at first (owner decision, 2026-12-23).** "QuillVille
+  should only offer Perspective Meetings and Weather initially", and QUILL
+  Player joined them the same day. The others are added back one at a time,
+  after the owner has tested each in QuillVille: QUILL Scan (`quillscan`);
+  then Quill Cast (`cast`) and Quill Radio (`radio`); then Quill Converter
+  (`converter`) and Quill Transcribe (`transcribe`). Quill Social, Quill
+  Beacon, QUILL Press and the QUILL Workbench for GitHub are delayed. The
   lever is the `OFFERED` roster in `quill/core/quillville/roster.py`: an app not
   on it is dark and says "held by its owner", like `wave="held"`, but unlike
   held it changes nothing outside QuillVille -- the app's own update feed,
