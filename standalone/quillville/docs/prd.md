@@ -69,13 +69,16 @@ later version.
   then Quill Cast (`cast`) and Quill Radio (`radio`); then Quill Converter
   (`converter`) and Quill Transcribe (`transcribe`). Quill Social, Quill
   Beacon, QUILL Press and the QUILL Workbench for GitHub are delayed. The
-  lever is the `OFFERED` roster in `quill/core/quillville/roster.py`: an app not
-  on it is dark and says "held by its owner", like `wave="held"`, but unlike
+  lever is the owner's roster, `quill/core/quillville/offered.json` (read by
+  `roster.py` as `OFFERED`): an app not on it is dark and says "held by its owner", like `wave="held"`, but unlike
   held it changes nothing outside QuillVille -- the app's own update feed,
   Check for Updates, Release Channel window and `publish_release` are
   untouched. Being on the roster lights nothing by itself; every sign is still
-  needed. Adding an app back is one line, its key (for example `"radio",`),
-  then `python scripts/build_quillville_catalog.py`.
+  needed. To offer an app, the owner runs the **QuillVille: offer an app**
+  workflow on GitHub (Actions, choose the app, then offer or withdraw), merges
+  the pull request it opens, which says which signs the app still lacks, and
+  approves the Pages deploy's one `release-feed-signing` run. No new
+  QuillVille is built (the hub PRD, section 4.2b, "How to offer an app").
 
 ## Waiting for a later version
 

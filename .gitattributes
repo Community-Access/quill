@@ -53,3 +53,8 @@ quill/data/third_party/licenses/** -text
 # Transcript golden files are compared byte for byte; the plain-text ones are
 # CRLF by design (plan appendix C.5.5), so no EOL conversion.
 tests/unit/core/transcription/golden/** -text
+
+# The owner's QuillVille roster is written by the offer workflow as LF
+# (scripts/quillville_offer.py), and test_quillville_roster_data checks the
+# committed bytes; a Windows runner's autocrlf checkout made it CRLF.
+quill/core/quillville/offered.json text eol=lf
