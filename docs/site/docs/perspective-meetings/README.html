@@ -246,62 +246,8 @@
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
@@ -316,7 +262,7 @@ local calendar supports day, week, month and agenda views, event editing
 and in-app reminders while the app is running. The native menu bar and
 command palette share the same actions.</p>
 <p>Developed in partnership with Techopolis, this Windows companion
-would not be possible without the team’s original work and innovation.
+would not be possible without the team's original work and innovation.
 Read the <a
 href="USER-GUIDE.html#partnership-and-techopolis">partnership and
 Techopolis attribution</a>, including Apple source and related project
@@ -333,11 +279,10 @@ draft, not an external meeting invitation.</p>
 <p>File &gt; Import Meetings and Export Meetings use the Perspective
 Meetings version 1 JSON transfer format. Import preserves local records,
 including meetings in Trash; export includes active meetings and
-folders. JSON transfers contain full links and are not encrypted. iPhone
-interoperability is not yet confirmed. The <a
+folders. JSON transfers contain full links and are not encrypted. The <a
 href="https://github.com/Community-Access/perspective-meetings-windows/blob/main/examples/iphone-test-export.json">synthetic
-test export</a> shows the format and contains no real meeting links or
-passcodes.</p>
+transfer export</a> shows the format and contains no real meeting links
+or passcodes.</p>
 <h2 id="run-from-source">Run from source</h2>
 <p>On Windows, install Python 3.10 or later, then open a PowerShell
 terminal in the root folder of your checkout. Install the project and
@@ -352,28 +297,43 @@ For a complete beginner walkthrough, see <a
 href="USER-GUIDE.html#run-the-application">Run the application</a>.</p>
 <p>For iCloud calendar and contacts access, install optional
 dependencies with <code>python -m pip install -e ".[icloud]"</code>.
-These features have not been verified fully with a live iCloud account;
-back up important calendar and contact data before trying them. See <a
-href="USER-GUIDE.html#icloud-calendar">iCloud instructions</a>.
-Preferences lets you choose a default iCloud calendar (or choose one
-each time) and an IANA time zone for new events. In the iCloud calendar
-window, refresh the calendar list and event list on demand. New timed
-events offer 15-, 30-, 45-, 60-, 90- and 120-minute durations, or a
-Custom end time.</p>
+Back up important calendar and contact data before making changes. See
+<a href="USER-GUIDE.html#icloud-calendar">iCloud instructions</a>.
+Preferences Accounts lets you choose a default iCloud calendar (or
+choose one each time) and an IANA time zone for new events. In the
+iCloud calendar window, refresh the calendar list and event list on
+demand. New timed events offer 15-, 30-, 45-, 60-, 90- and 120-minute
+durations, or a Custom end time. The 2.1.0 update adds supported all-day
+calendar events, contact creation, confirmed contact deletion and
+prepared JPEG/PNG photo changes. An optional setting opens an unsaved
+iCloud calendar draft after adding a meeting if a verified session is
+already connected. Windows meeting-folder sync is available through
+Preferences for users who choose a shared local or synchronized
+folder.</p>
+<p>In New Meeting, choose <strong>Paste invitation</strong> to preview a
+full Zoom or Microsoft Teams invitation. Parsing is local; review the
+link and choose at most one occurrence. A repeat the invitation states
+plainly is offered for you to confirm; unclear repeats and end times are
+not imported. Standalone meeting links still work.</p>
+<p>In iCloud Contacts, arrowing through the list never loads a contact.
+Enter shows a read-only list of the contact's details; F2 edits it on
+one page of named sections, with Ctrl+S to review and save. In the
+calendar, view and source choices apply when you press Enter, and less
+frequent commands are in one Event actions menu.</p>
 <p>After installing dependencies, double-click <a
 href="https://github.com/Community-Access/perspective-meetings-windows/blob/main/run.bat">run.bat</a>
 to start the app from source. The launcher reports missing Python or
 wxPython; it does not install dependencies.</p>
 <p>The database is stored in
 <code>%LOCALAPPDATA%\Perspective Meetings</code>. <strong>File &gt; Back
-Up…</strong> creates an unencrypted ZIP; choose any combination of the
+Up...</strong> creates an unencrypted ZIP; choose any combination of the
 meeting library (including folders and Trash), local calendar events and
 reminders, iCloud calendar events, and iCloud contacts. Event dates are
 an inclusive range; local events use local dates and iCloud events use
 the saved default iCloud time zone. Recurring local series are complete,
 and some complex iCloud resources may include data outside the selected
 range.</p>
-<p><strong>File &gt; Restore Combined Backup…</strong> can replace the
+<p><strong>File &gt; Restore Combined Backup...</strong> can replace the
 entire meeting library and/or local calendar from a ZIP, with a separate
 confirmation. It does not restore iCloud events or contacts. A
 date-limited local-calendar backup does not include events outside its
@@ -382,15 +342,12 @@ SQLite library restore, calendar-only backup and restore, and contact
 export remain available. ZIP, database backup and export files are not
 encrypted and can contain meeting links, event details or contacts; keep
 them private. File &gt; Preferences enables optional tray, startup and
-notification features. Google and Outlook calendar integrations are
-hidden in this build. Existing account and synchronization data is
-retained, but is not used to refresh calendars. See <a
-href="USER-GUIDE.html#use-the-local-calendar">calendar instructions</a>
-and <a href="USER-GUIDE.html#google-and-outlook-calendars">Google and
-Outlook calendars</a>. Eligible non-destructive confirmation prompts can
-be remembered individually; use <strong>Preferences &gt; Restore
-confirmation prompts</strong> to show them again. Deletion, data
-replacement and invitation confirmations remain explicit.</p>
+notification features. See <a
+href="USER-GUIDE.html#use-the-local-calendar">calendar instructions</a>.
+Eligible non-destructive confirmation prompts can be remembered
+individually; use <strong>Preferences &gt; Restore confirmation
+prompts</strong> to show them again. Deletion, data replacement and
+invitation confirmations remain explicit.</p>
 <h2 id="keyboard">Keyboard</h2>
 <ul>
 <li><code>Ctrl+N</code>: New meeting; <code>Ctrl+Shift+E</code> or
@@ -427,8 +384,7 @@ a folder promotes its contents to its parent. Restored meetings return
 to the top level. Subfolder counts include active meetings directly in
 each folder, not meetings in nested folders or Trash. Each location
 remembers its selected meeting while the app is running.</p>
-<h2 id="development-and-current-limitations">Development and current
-limitations</h2>
+<h2 id="development">Development</h2>
 <p>Run <code>python -m pytest</code> from this directory. If pytest is
 not installed in the chosen Python environment, install it with
 <code>python -m pip install pytest</code> (or use <code>py -3</code> for
@@ -438,26 +394,21 @@ In each screen reader, navigate into and out of a folder and check that
 its location and counts are announced; also check Ctrl+1, Ctrl+2, and
 single-click tray restore. Native Windows file dialogs and message boxes
 do not guarantee app-specific F1 help.</p>
-<p><strong>Help &gt; Get Help from Support…</strong> prepares an email
+<p><strong>Help &gt; Get Help from Support...</strong> prepares an email
 to <a
 href="mailto:support@community-access.org">support@community-access.org</a>;
 review and send it in your mail program, or copy the message for
-webmail. The app does not send it directly. <strong>Help &gt; Report a
-Problem</strong> opens the public GitHub issue page after
-confirmation.</p>
-<p>Reminders require the app to run and the device to be awake. Google
-and Outlook integrations are hidden and have not been tested with real
-accounts. Calendar events use local date and time; finite daily and
-weekly recurrence and overnight events are supported, but time-zone
-conversion is not. No automatic synchronization or configured verified
-updater exists. Google sign-in has not been tested with a live account.
-See the <a href="docs/behavior.html">shared behavior</a> and <a
+webmail. The app does not send it directly.</p>
+<p>Reminders require the app to run and the device to be awake. Calendar
+events use local date and time; finite daily and weekly recurrence and
+overnight events are supported, but time-zone conversion is not. See the
+<a href="docs/behavior.html">shared behavior</a> and <a
 href="docs/testing.html">testing guidance</a>.</p>
 <p>For detailed instructions, see the <a href="USER-GUIDE.html">user
-guide</a>, <a href="WHATS-NEW.html">what’s new</a>, <a
+guide</a>, <a href="WHATS-NEW.html">what's new</a>, <a
 href="RELEASE-NOTES.html">release notes</a> and <a
 href="CHANGELOG.html">changelog</a>.</p>
-<p>Read the <a href="ANNOUNCEMENT.html">Perspective Meetings 2.0
+<p>Read the <a href="ANNOUNCEMENT.html">Perspective Meetings 2.1
 announcement</a>.</p>
 <h2 id="accessibility-and-license">Accessibility and license</h2>
 <p>Read our <a href="ACCESSIBILITY.html">accessibility commitments and

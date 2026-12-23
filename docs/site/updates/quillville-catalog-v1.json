@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T13:04:02Z",
+  "generated_at": "2026-12-23T13:33:54Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -486,7 +486,6 @@
       "lit": false,
       "missing_signs": [
         "a download on a signed update feed (its Community-Access/perspective-meetings-windows release, listed by the release-feeds workflow)",
-        "a What's New page for 2.1.0 at docs/site/docs/perspective-meetings/WHATS-NEW.html",
         "a screen-reader sign-off for 2.1.0"
       ],
       "summary": "Keep your meeting links, calendar and reminders in one keyboard-friendly place, and join when you choose.",

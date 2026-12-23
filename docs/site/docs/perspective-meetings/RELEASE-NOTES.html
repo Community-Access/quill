@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Perspective Meetings for Windows 2.0.0</title>
+  <title>Perspective Meetings for Windows release notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -181,69 +181,119 @@
     }
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="perspective-meetings-for-windows-200">Perspective Meetings for
-Windows 2.0.0</h1>
+<h1 id="perspective-meetings-for-windows-release-notes">Perspective
+Meetings for Windows release notes</h1>
+<h2 id="perspective-meetings-for-windows-210">Perspective Meetings for
+Windows 2.1.0</h2>
+<p><strong>Read first. Act when you are ready.</strong></p>
+<p>Many of the messages we heard after 2.0 came down to the same moment:
+you pressed Down Arrow to look at something, and the app went and
+<em>did</em> something. It loaded a contact, reloaded the calendar or
+moved your focus somewhere else. Version 2.1.0 changes that. Moving
+around is now always safe, and the app acts when you press Enter, Space,
+F2 or a shortcut.</p>
+<h3 id="what-you-will-notice-first">What you will notice first</h3>
+<ul>
+<li><strong>Invitations, all at once.</strong> Paste a complete Zoom or
+Microsoft Teams invitation into a new meeting with <strong>Paste
+invitation...</strong>. Review the title, choose a link and up to one
+date, and accept a clearly stated repeat if you want it. After saving,
+you can open a matching local calendar event to review.</li>
+<li><strong>Contacts you can read.</strong> Enter opens a contact as a
+read-only list of details, one per line. F2 edits it on one page of
+clearly named sections, where every email, phone and address says which
+one it is. Reorder entries, choose the default, replace an iPhone photo
+or save it to a file, and edit birthdays without a year and social
+profiles.</li>
+<li><strong>A calendar with room to breathe.</strong> About a dozen Tab
+stops, an event editor in its own window, read-only event details that
+keep meeting links and passcodes private, and one <strong>Event
+actions</strong> menu for everything else.</li>
+<li><strong>Meeting folder sync.</strong> Share your meeting library
+between Windows PCs through a folder you choose. When two PCs disagree,
+nothing disappears: the review explains the difference and recommends a
+choice for you to confirm.</li>
+<li><strong>Speech that does not steal focus.</strong> Results are
+spoken and brailled through NVDA and JAWS, and sent to Narrator as
+notifications. Try <strong>Help &gt; Test Screen Reader
+Speech</strong>.</li>
+</ul>
+<h3 id="fixed-in-this-release">Fixed in this release</h3>
+<ul>
+<li>Opening iCloud Contacts no longer freezes the window, and the list,
+search and address book stay usable while contacts load.</li>
+<li>Arrowing through contacts, calendar views, calendar sources and
+address books no longer loads, reloads or prompts.</li>
+<li>The sync conflict review no longer shows each version's full
+content, which could include a meeting link and passcode.</li>
+<li>Folder changes from another PC that could not apply cleanly (two
+folders with the same name, a folder deleted while a meeting was added
+to it, or folders moved into each other) no longer wait forever as
+"pending". They are shown in a predictable place and listed for review.
+The first sync of a large library is also much faster.</li>
+<li>Reordering or choosing the default address works for addresses
+created on Apple devices, and the editor names the entry iCloud actually
+treats as the default.</li>
+<li>A contact whose name contains "&amp;" is shown and read
+correctly.</li>
+<li>Access keys no longer clash within a window, so every Alt+letter
+reaches its control.</li>
+<li>An unexpected error during a background sync check no longer stops
+sync until the app is restarted.</li>
+</ul>
+<h3 id="good-to-know">Good to know</h3>
+<ul>
+<li>Reminders work while the app is running and the computer is
+awake.</li>
+<li>Meeting folder sync is not a backup. The app cannot confirm that
+your cloud provider uploaded a change or that another PC received it.
+The shared folder contains private meeting links.</li>
+<li>iCloud events and contacts are changed directly on iCloud. If the
+outcome of an operation is uncertain, check Apple Calendar or Apple
+Contacts before trying again.</li>
+<li>Google and Outlook integrations remain hidden in this release.</li>
+<li>Narrator support is new in this release. If you miss a message with
+any screen reader, press F6 to read the latest status.</li>
+<li>The app does not install updates automatically.</li>
+</ul>
+<h3 id="get-perspective-meetings-210">Get Perspective Meetings
+2.1.0</h3>
+<p>Choose the <a
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.0/Perspective-Meetings-2.1.0-setup.exe">Windows
+installer</a> or the <a
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.0/Perspective-Meetings-2.1.0-portable.zip">portable
+ZIP</a>. The installer, the app and its libraries are digitally signed.
+Check the downloads against <code>SHA256SUMS.txt</code> on the releases
+page if you like.</p>
+<p><strong>Upgrading from 2.0.</strong> Close Perspective Meetings and
+run the 2.1.0 installer; it installs over 2.0 and keeps your meetings,
+calendar and settings. For the portable edition, extract the new ZIP to
+a new folder and copy your existing <code>data</code> folder into it, as
+described in <a
+href="USER-GUIDE.html#upgrade-from-an-earlier-version">Upgrade from an
+earlier version</a>. Keep the old folder until you have checked the new
+one.</p>
+<p>Read the <a href="USER-GUIDE.html">user guide</a>, see <a
+href="WHATS-NEW.html">what's new</a>, or browse the <a
+href="CHANGELOG.html">changelog</a> for every change.</p>
+<h2 id="made-together">Made together</h2>
+<p>Perspective Meetings for Windows is a partnership with <a
+href="https://techopolis.app/">Techopolis</a>, building on the original
+Apple app by Michael Doise. Thank you to Michael Doise, Taylor Arndt and
+the Techopolis team for their work and innovation, and to Michael
+Babcock for his tremendous and valued feedback. Thank you to everyone in
+the community whose ideas and experience help make software more
+welcoming.</p>
+<p>From all of us: may your next meeting link be exactly where you left
+it.</p>
+<h2 id="windows-200-reference">Windows 2.0.0 reference</h2>
 <p><strong>A little less searching. A lot more getting
 together.</strong></p>
 <p>The book club starts in five minutes. The link is in an email
@@ -254,8 +304,8 @@ free Windows app made with blind and low-vision people in mind: a place
 to find your meeting links, keep a local calendar, and work with
 supported iCloud calendars and contacts using your keyboard and screen
 reader.</p>
-<h2 id="find-the-meeting-not-the-scavenger-hunt">Find the meeting, not
-the scavenger hunt</h2>
+<h3 id="find-the-meeting-not-the-scavenger-hunt">Find the meeting, not
+the scavenger hunt</h3>
 <p>Save a meeting link once and put it somewhere that makes sense to
 you: a folder for work, one for friends, another for your choir. Make
 folders inside folders, move or rename them, and find a meeting or
@@ -268,7 +318,7 @@ gives you a way to bring it back.</p>
 <strong>Ctrl+Shift+N</strong> makes a folder, <strong>Alt+Left</strong>
 takes you up a level, and <strong>Ctrl+E</strong> takes you to Search.
 Less hunting for buttons; more getting on with your day.</p>
-<h2 id="make-room-on-your-calendar">Make room on your calendar</h2>
+<h3 id="make-room-on-your-calendar">Make room on your calendar</h3>
 <p>Your local calendar lives on your computer, with no Outlook account
 or sign-in required. Browse by day, week, month or agenda, save a
 meeting link with an event, and set reminders. You can make overnight
@@ -277,7 +327,7 @@ events and finite daily or weekly repeats, too.</p>
 Snooze or dismiss a reminder, or choose <strong>Join</strong> when it is
 time. Reminders work while Perspective Meetings is running and your
 computer is awake.</p>
-<h2 id="bring-icloud-along">Bring iCloud along</h2>
+<h3 id="bring-icloud-along">Bring iCloud along</h3>
 <p>If you use iCloud, connect your Apple Account with an app-specific
 password to browse supported calendar events and contacts on Windows.
 Set a default calendar and time zone, or choose a calendar when you need
@@ -293,8 +343,8 @@ supported fields on existing contacts. Some event, recurrence and
 contact formats cannot be edited here; the <a
 href="USER-GUIDE.html#icloud-calendar">user guide</a> explains which
 ones.</p>
-<h2 id="keep-what-matters">Keep what matters</h2>
-<p><strong>File &gt; Back Up…</strong> gathers your choices into one
+<h3 id="keep-what-matters">Keep what matters</h3>
+<p><strong>File &gt; Back Up...</strong> gathers your choices into one
 ZIP: your meeting library, local calendar events, iCloud events and
 iCloud contacts. You can choose an event date range. Import and export
 are also available when you want to move or share meeting entries.</p>
@@ -306,7 +356,7 @@ calendar backup omits other events, and restoring it replaces the whole
 local calendar. Read the <a
 href="USER-GUIDE.html#back-up-your-data">backup guidance</a> before
 restoring.</p>
-<h2 id="make-it-feel-like-yours">Make it feel like yours</h2>
+<h3 id="make-it-feel-like-yours">Make it feel like yours</h3>
 <p>Choose and arrange the calendar and contact columns you want. Pick a
 date format, reminder settings and whether the app starts with Windows
 or uses the system tray. Let the app offer a copied meeting link when
@@ -317,39 +367,13 @@ invitations or replacing data still ask.</p>
 Need a hand with the control you are using? Press <strong>F1</strong> in
 an app window. The <a href="USER-GUIDE.html#keyboard-reference">keyboard
 reference</a> has more ways to get around.</p>
-<h2 id="when-you-need-a-person">When you need a person</h2>
-<p>Choose <strong>Help &gt; Get Help from Support…</strong>, or press
+<h3 id="when-you-need-a-person">When you need a person</h3>
+<p>Choose <strong>Help &gt; Get Help from Support...</strong>, or press
 <strong>Ctrl+Alt+F2</strong>, to prepare an email to <a
 href="mailto:support@community-access.org">support@community-access.org</a>.
 Your email program opens the message for you to review and send. Use
 webmail? You can copy the message instead. The app does not send it for
 you.</p>
-<p>There is a separate <strong>Report a Problem</strong> command if you
-prefer to open a public GitHub issue.</p>
-<h2 id="get-perspective-meetings">Get Perspective Meetings</h2>
-<p>Choose the <a
-href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-setup.exe">Windows
-installer</a> or the <a
-href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-portable.zip">portable
-ZIP</a>. The installer and the app inside the portable ZIP are digitally
-signed. The portable edition keeps its data beside the app in a writable
-folder.</p>
-<p>Read the <a href="USER-GUIDE.html">user guide</a> for a friendly
-starting point and the details, or explore <a
-href="WHATS-NEW.html">what’s new</a>. This release does not install
-updates automatically; visit the <a
-href="https://github.com/Community-Access/perspective-meetings-windows/releases">releases
-page</a> when you want to check for a new version.</p>
-<h2 id="made-together">Made together</h2>
-<p>Perspective Meetings for Windows is a partnership with <a
-href="https://techopolis.app/">Techopolis</a>, building on the original
-Apple app by Michael Doise. Thank you to Michael Doise, Taylor Arndt and
-the Techopolis team for their work and innovation, and to Michael
-Babcock for his tremendous and valued feedback. Thank you to everyone in
-the community whose ideas and experience help make software more
-welcoming.</p>
-<p>From all of us: may your next meeting link be exactly where you left
-it.</p>
 </main>
 </body>
 </html>

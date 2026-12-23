@@ -181,62 +181,8 @@
     }
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
@@ -244,6 +190,10 @@
 <main id="main-content" tabindex="-1">
 <h1 id="keyboard-reference-for-perspective-meetings">Keyboard reference
 for Perspective Meetings</h1>
+<p>This is the quick list for Perspective Meetings for Windows 2.1.0.
+The <a href="USER-GUIDE.html#keyboard-reference">user guide</a> explains
+each one in context.</p>
+<h2 id="everywhere">Everywhere</h2>
 <table>
 <thead>
 <tr>
@@ -293,6 +243,14 @@ for Perspective Meetings</h1>
 <td>Focus Meetings</td>
 </tr>
 <tr>
+<td>Ctrl+R</td>
+<td>Request a meeting-folder sync check</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+R</td>
+<td>Review sync conflicts</td>
+</tr>
+<tr>
 <td>Ctrl+Alt+1</td>
 <td>Show Meetings view</td>
 </tr>
@@ -309,8 +267,12 @@ for Perspective Meetings</h1>
 <td>Show Events view</td>
 </tr>
 <tr>
-<td>Ctrl+F</td>
-<td>Find events while the calendar is open</td>
+<td>Ctrl+Shift+L</td>
+<td>Start a local calendar event from the selected meeting</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+I</td>
+<td>Start an iCloud event from the selected meeting</td>
 </tr>
 <tr>
 <td>Ctrl+Shift+P</td>
@@ -322,11 +284,11 @@ for Perspective Meetings</h1>
 </tr>
 <tr>
 <td>F5</td>
-<td>Refresh the current view</td>
+<td>Refresh the current view; also request meeting sync when active</td>
 </tr>
 <tr>
 <td>F6</td>
-<td>Display status</td>
+<td>Read status</td>
 </tr>
 <tr>
 <td>F1</td>
@@ -334,11 +296,130 @@ for Perspective Meetings</h1>
 </tr>
 <tr>
 <td>Ctrl+Alt+U</td>
-<td>Ask to open the project’s releases page in a browser</td>
+<td>Ask to open the project's releases page in a browser</td>
 </tr>
 <tr>
 <td>Ctrl+Q</td>
 <td>Exit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="calendar">Calendar</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+G</td>
+<td>Go to the agenda date field</td>
+</tr>
+<tr>
+<td>Alt+Left or Alt+Right</td>
+<td>Previous or next period</td>
+</tr>
+<tr>
+<td>Alt+Shift+Left or Alt+Shift+Right</td>
+<td>Previous or next event</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find events</td>
+</tr>
+<tr>
+<td>Enter on a calendar choice</td>
+<td>Apply the previewed view, source, calendar or sort</td>
+</tr>
+<tr>
+<td>Escape on a calendar choice</td>
+<td>Keep the current value</td>
+</tr>
+<tr>
+<td>Enter in Events</td>
+<td>Show the event's details</td>
+</tr>
+<tr>
+<td>F2 in Events</td>
+<td>Edit the selected event</td>
+</tr>
+<tr>
+<td>Delete in Events</td>
+<td>Delete the selected event (asks first)</td>
+</tr>
+<tr>
+<td>Applications key or Shift+F10</td>
+<td>Open Event actions</td>
+</tr>
+<tr>
+<td>Ctrl+C in Details</td>
+<td>Copy the selected line</td>
+</tr>
+<tr>
+<td>Escape in Details</td>
+<td>Close the details and return to the event</td>
+</tr>
+<tr>
+<td>Enter or Ctrl+S in the event editor</td>
+<td>Save the event</td>
+</tr>
+<tr>
+<td>Escape in the event editor</td>
+<td>Close (asks first if you changed something)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="icloud-contacts">iCloud Contacts</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enter in the contact list</td>
+<td>Open the selected contact and show its details</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Edit the selected contact or detail</td>
+</tr>
+<tr>
+<td>Ctrl+C in Details</td>
+<td>Copy the selected detail's value</td>
+</tr>
+<tr>
+<td>Applications key or Shift+F10</td>
+<td>Open Contact actions</td>
+</tr>
+<tr>
+<td>Alt+Down in an entry</td>
+<td>Choose the entry's label</td>
+</tr>
+<tr>
+<td>Alt+Shift+Up or Alt+Shift+Down in an entry</td>
+<td>Move the entry up or down</td>
+</tr>
+<tr>
+<td>Alt+Shift+Home in an entry</td>
+<td>Move to the top; for emails, phones and addresses, make it the
+default</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Delete in an entry</td>
+<td>Remove the entry (staged until saved)</td>
+</tr>
+<tr>
+<td>Ctrl+S while editing</td>
+<td>Review and save changes</td>
+</tr>
+<tr>
+<td>Escape while editing</td>
+<td>Cancel editing (asks if there are changes)</td>
 </tr>
 </tbody>
 </table>

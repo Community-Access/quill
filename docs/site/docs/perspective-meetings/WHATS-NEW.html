@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>What's new in Perspective Meetings for Windows 2.0.0</title>
+  <title>What's new in Perspective Meetings for Windows</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -181,69 +181,88 @@
     }
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="whats-new-in-perspective-meetings-for-windows-200">What’s new in
-Perspective Meetings for Windows 2.0.0</h1>
+<h1 id="whats-new-in-perspective-meetings-for-windows">What's new in
+Perspective Meetings for Windows</h1>
+<h2 id="windows-210">Windows 2.1.0</h2>
+<p><strong>Arrow to look. Press Enter to act.</strong></p>
+<p>Version 2.1.0 is about calm. Moving through a list, a contact or a
+calendar choice never sets anything off on its own any more: you read
+first, and things happen when you decide. Along the way, invitations got
+smarter, contacts got a proper reading view, and your meeting library
+can now travel between your PCs.</p>
+<h3 id="paste-the-whole-invitation">Paste the whole invitation</h3>
+<p>Copy an entire Zoom or Microsoft Teams invitation, open a new meeting
+and choose <strong>Paste invitation...</strong>. The app reads it on
+your computer and shows you the title, the meeting links and the dates
+it found, so you can choose the link you want and at most one date
+before applying anything. When the invitation states its repeat plainly,
+such as "Every day, 365 occurrences" or an Outlook "Occurs every Monday"
+line with an end, <strong>Use the invitation's repeat</strong> is
+offered for you to confirm. Dates that could be read two ways, such as
+1/6/2027, are left for you to enter, and the preview says why.</p>
+<p>After you save a meeting from an invitation with a chosen date, the
+app asks whether to create a local calendar event for it (No is the
+default). The event opens filled in for you to review; nothing is saved
+until you choose Save.</p>
+<h3 id="contacts-you-can-read-before-you-edit">Contacts you can read
+before you edit</h3>
+<p>In iCloud Contacts, arrowing through the list no longer loads
+anything. Press Enter on a contact and its <strong>Details</strong>
+appear one fact per line, such as "Work email: <a
+href="mailto:ada@example.org">ada@example.org</a>" or "Birthday: March
+15 (no year)". Ctrl+C copies a line. When you want to change something,
+press F2, or Enter on the line itself.</p>
+<p>The editor is now a single page of sections instead of eleven tabs.
+Every email, phone and address says which one it is, such as "Work email
+1 of 2, default", with its own Label and Remove buttons. Alt+Shift+Up
+and Alt+Shift+Down reorder entries, and Alt+Shift+Home makes one the
+default. Ctrl+S reviews the complete change before anything goes to
+iCloud; Escape cancels and asks first if you changed something. Photos
+added on an iPhone can now be replaced, removed or saved to a file,
+birthdays without a year are editable, and social profiles have their
+own section.</p>
+<p>Contacts also opens without freezing the window. You can search and
+browse while iCloud is still loading, and the second time you open it in
+a session it is much faster.</p>
+<h3 id="a-quieter-calendar">A quieter calendar</h3>
+<p>The calendar now has about a dozen Tab stops instead of forty. The
+event form moved into its own window: choose <strong>New
+event...</strong> or press F2 on an event, then Enter or Ctrl+S to save.
+Press Enter on an event for a read-only details list that names the
+meeting link without reading it out and hides passcodes and meeting IDs
+in the notes. Everything else, from Find events to backups, is in one
+<strong>Event actions</strong> menu, also on the Applications key.
+Calendar view, source and sort choices preview while you arrow and apply
+when you press Enter, so arrowing no longer reloads your agenda.</p>
+<h3 id="your-meeting-library-on-more-than-one-pc">Your meeting library
+on more than one PC</h3>
+<p>Meeting folder sync shares your meetings and folders between Windows
+PCs through a folder you choose, such as one in OneDrive or Dropbox.
+Setup shows a preview and merges rather than replaces. If two PCs
+disagree, for example both already had a folder called "Work", nothing
+goes missing: everything stays visible, and <strong>Review Sync
+Conflicts</strong> (Ctrl+Shift+R) shows the differences one line at a
+time, with a recommendation you confirm. Meeting links and passcodes are
+never shown in the review.</p>
+<h3 id="heard-not-just-shown">Heard, not just shown</h3>
+<p>Messages such as "Copied." or "Event saved" are now spoken, and
+brailled, through NVDA and JAWS without moving your focus, and sent to
+Narrator as notifications. <strong>Help &gt; Test Screen Reader
+Speech</strong> checks the route on your computer. F6 still reads the
+latest status whenever you want it again.</p>
+<p>Access keys were tidied too: within each window, no two controls
+share an Alt+letter, and Close buttons rely on Escape.</p>
+<p>See the <a href="RELEASE-NOTES.html">release notes</a> for
+limitations and the <a href="CHANGELOG.html">changelog</a> for the full
+list of changes.</p>
+<h2 id="windows-200-reference">Windows 2.0.0 reference</h2>
 <p><strong>Your meetings, your calendar, your contacts—where you need
 them.</strong></p>
 <p>Perspective Meetings is a Windows companion designed with blind and
@@ -277,7 +296,7 @@ the clipboard, you can choose whether to paste it.</p>
 <h2 id="keyboard-friendly-navigation">Keyboard-friendly navigation</h2>
 <p>Explore the native menus or press Ctrl+Shift+P to search commands. F6
 displays status and F1 opens help for the focused control in app
-windows. Help &gt; What’s New also presents an offline summary. The <a
+windows. Help &gt; What's New also presents an offline summary. The <a
 href="USER-GUIDE.html#keyboard-reference">keyboard reference</a> lists
 the shortcuts. Ctrl+E focuses Search and Escape clears it. Ctrl+1 and
 Ctrl+2 focus the subfolder and meeting lists; Alt+Left returns to the
@@ -285,13 +304,11 @@ parent folder. New folders remain selected without being opened, and
 direct active-meeting counts appear beside folder names. App-specific F1
 help is not guaranteed inside system-owned file dialogs and message
 boxes.</p>
-<p>For private help, <strong>Help &gt; Get Help from Support…</strong>
+<p>For private help, <strong>Help &gt; Get Help from Support...</strong>
 (Ctrl+Alt+F2) prepares an email to <a
 href="mailto:support@community-access.org">support@community-access.org</a>
 in your own mail program. You review and send it there; the app sends
-nothing itself. You can also copy the message for webmail. <strong>Help
-&gt; Report a Problem</strong> opens the public GitHub issue page after
-confirmation.</p>
+nothing itself. You can also copy the message for webmail.</p>
 <h2 id="local-calendar-and-manual-transfer">Local calendar and manual
 transfer</h2>
 <p>Open the local calendar with Ctrl+Shift+C to browse day, week, month
@@ -299,9 +316,7 @@ or agenda views, schedule a saved meeting, paste links, create overnight
 or finite daily/weekly events, and set reminders. The app must be
 running and the device awake. The calendar works without Outlook or
 sign-in. Use Ctrl+G to focus the date, choose day/week/month/year jumps,
-and open event details without changing the event. Google and Outlook
-integrations are hidden in this build; no background refresh occurs and
-previously saved connection data is retained. Use File &gt; Import
+and open event details without changing the event. Use File &gt; Import
 Meetings or Export Meetings to exchange the agreed version 1 JSON
 format. Files can contain passwords, so keep them private. Preview
 imports before applying them, or export one selected meeting instead of
@@ -312,14 +327,14 @@ Test Notification requests a Windows notification after confirmation.
 The Windows window and tray use the official Perspective Meetings
 artwork.</p>
 <h2 id="combined-zip-backups">Combined ZIP backups</h2>
-<p>Use <strong>File &gt; Back Up…</strong> to create an unencrypted ZIP
-containing any selected combination of the full meeting library (folders
-and Trash included), local calendar events and reminders, iCloud
-calendar events, and iCloud contacts. Choose an inclusive date range for
-event data. Local events use local dates; iCloud events use the saved
-default iCloud time zone. Full local recurring series and some complex
-iCloud resources may include data outside that range.</p>
-<p><strong>File &gt; Restore Combined Backup…</strong> validates the
+<p>Use <strong>File &gt; Back Up...</strong> to create an unencrypted
+ZIP containing any selected combination of the full meeting library
+(folders and Trash included), local calendar events and reminders,
+iCloud calendar events, and iCloud contacts. Choose an inclusive date
+range for event data. Local events use local dates; iCloud events use
+the saved default iCloud time zone. Full local recurring series and some
+complex iCloud resources may include data outside that range.</p>
+<p><strong>File &gt; Restore Combined Backup...</strong> validates the
 archive and lets you choose whether to replace the entire meeting
 library and/or local calendar. Restore does not write to iCloud: iCloud
 events and contacts in the ZIP are export-only. A date-limited local
@@ -342,7 +357,7 @@ browse recurring series and occurrences, or press Ctrl+F in the calendar
 to search. Create and change supported timed events directly on iCloud.
 New events start with <strong>Custom</strong> duration; choose a 15-,
 30-, 45-, 60-, 90- or 120-minute preset to calculate the end from the
-start, or enter a custom end. The Contacts menu opens contacts
+start, or enter a custom end. The View menu opens iCloud Contacts
 independently; browse and edit supported fields on existing contacts, or
 search by name or email when choosing contacts for a new event. Start an
 iCloud event with a saved meeting link, choose people from your iCloud
@@ -382,12 +397,11 @@ start the module as described in the <a
 href="USER-GUIDE.html#run-the-application">user guide</a>. See <a
 href="RELEASE-NOTES.html">release notes</a> for current features and
 limitations.</p>
-<h2 id="planned-not-yet-available">Planned, not yet available</h2>
-<p>Richer settings, configurable reminder sounds, quiet mode and quiet
-hours, and verified Windows Do Not Disturb handling are specified but
-not implemented. See the <a
-href="USER-GUIDE.html#planned-settings-and-quiet-controls">planned
-settings overview</a>.</p>
+<h2 id="future-enhancements">Future enhancements</h2>
+<p>Notification sounds, quiet mode and Windows Do Not Disturb
+integration may become available in a later release. See the <a
+href="USER-GUIDE.html#planned-settings-and-quiet-controls">settings
+roadmap</a>.</p>
 </main>
 </body>
 </html>
