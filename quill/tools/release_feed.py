@@ -45,12 +45,17 @@ from quill.core.updater.feed_publish import (
 )
 from quill.core.updater.notes_rollup import Rollup
 from quill.core.versioning import ReleaseVersion
+from quill.tools.release_pages import (  # noqa: F401 - re-exported for the scripts
+    MAX_LISTED_RELEASES,
+    ReleaseListingTooLong,
+    release_pages,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MAIN_REPO = "Community-Access/quill"
 #: Dev builds are files in ONE rolling prerelease of the main repository, so
 #: they take a single slot on the first page of releases that installed
-#: Radio 3.0.4 and Lite 1.1.2 read (``quill.tools.dev_release``).
+#: Radio 3.0.x and Lite 1.0-1.1 read (``quill.tools.dev_release``).
 DEV_TAG = "dev-builds"
 KEY_FILE_ENV = "QUILL_FEED_KEY_FILE"
 SIGNING_KEY_ENV = "QUILL_FEED_SIGNING_KEY"
@@ -142,12 +147,14 @@ def gh_cli(args: Sequence[str]) -> str:
 
 
 def release_listing(gh: Gh, repo: str = MAIN_REPO) -> list[ListedRelease]:
-    """The first 100 releases on *repo*'s default listing, as installed copies see it."""
-    raw = json.loads(gh(["api", f"repos/{repo}/releases?per_page=100"]) or "[]")
+    """Every published release on *repo*'s listing, newest first (:func:`release_pages`).
+
+    The whole list, not its first page: :func:`page_budget_problems` works out
+    from it what installed copies can see, and a new build number is chosen
+    past every tag on it.
+    """
     listing = []
-    for item in raw if isinstance(raw, list) else []:
-        if not isinstance(item, dict) or item.get("draft"):
-            continue
+    for item in release_pages(gh, repo):
         tag = str(item.get("tag_name") or "")
         found = app_for_tag(tag)
         listing.append(

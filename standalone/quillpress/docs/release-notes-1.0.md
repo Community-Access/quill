@@ -1,9 +1,10 @@
 # QuillPress 1.0
 
-**Status:** Initial standalone implementation
+QuillPress 1.0 is being prepared and is not published yet.
 
-QuillPress exposes the shared WordPress publishing, form, editor and Workbench
-code as a standalone Windows app.
+QuillPress brings QUILL's WordPress publishing and forms into a window of
+their own. You can write and edit posts and pages, work with forms, and look
+after your site from the keyboard, without opening the full QUILL editor.
 
 ## Bug fixes
 

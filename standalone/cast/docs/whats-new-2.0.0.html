@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>What's new in QUILL Cast 2.0</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="whats-new-in-quill-cast-20">What’s new in QUILL Cast 2.0</h1>
+<p>Picture a long interview you loved, and one line in it you want to
+hear again. In Cast 2.0 you select the episode, choose <strong>Make a
+Transcript of This Episode</strong> (Alt+Shift+T), and a model on your
+own computer can write it out. Then you read it like a book, jump from
+speaker to speaker, and while it plays, press Enter to hear it from the
+line you are on. Your podcasts, folders, places in episodes and settings
+all carry over.</p>
+<h2 id="turn-an-episode-into-words">Turn an episode into words</h2>
+<p>Select a downloaded episode and press <strong>Alt+Shift+T</strong>
+for the whole thing, or <strong>Alt+Shift+H</strong> for one chapter.
+Not sure a model suits your computer? <strong>Try the First
+Minute</strong> (Alt+I) shows the words it finds in the first minute and
+how long the whole episode should take, and it never sends the audio to
+a cloud service. <strong>Output and Sections</strong> (Alt+U) chooses
+the format, Word included. While it works, <strong>Progress</strong>
+(Ctrl+Shift+PageUp) keeps you posted, and a notification takes you
+straight to the finished transcript.</p>
+<p>If you want to know who said what, turn on <strong>Find
+speakers</strong>. It uses a new, more accurate model, an optional
+download of about 121 MB, that notices who is talking before the words
+are written, so a new speaker starts at the right word, even in the
+middle of a sentence.</p>
+<h2 id="read-and-follow-a-conversation">Read and follow a
+conversation</h2>
+<p>Choose <strong>Read Transcript</strong> (Alt+Shift+R) and the reader
+opens. Press <strong>S</strong> for the next change of speaker, or
+<strong>Alt+S</strong> to stay with one person.
+<strong>Ctrl+Shift+F</strong> lists everyone with how long they talk,
+and <strong>F2</strong> gives a speaker a real name. While the episode
+plays, <strong>Ctrl+.</strong> takes you to the words being spoken, and
+otherwise your place stays put. Forgotten a key? <strong>Alt+N</strong>
+lists the reader’s commands, and <strong>Alt+A</strong> saves a
+copy.</p>
+<p>Would you like a hand? <strong>Preview Speakers, Sections and
+Summary</strong> (Ctrl+Shift+F3) asks AI to suggest names, sections and
+a summary, and nothing changes until you choose. It answers on the AI
+you pick in <strong>Choose Your AI</strong> (Ctrl+Shift+F8), and one of
+the choices is the free AI the project hosts.</p>
+<h2 id="find-something-new-to-hear">Find something new to hear</h2>
+<p><strong>Browse Podcasts</strong> (Ctrl+Alt+Shift+F9) lays out Apple’s
+charts for the country you choose, its categories and Podcast Index
+Trending as one tree to arrow through. You can play an episode, or add
+it to your Play Queue, before you follow anything. When a friend sends
+you an episode link, <strong>Open Episode Link</strong>
+(Ctrl+Alt+Shift+F8) opens exactly that episode.</p>
+<h2 id="make-cast-your-own">Make Cast your own</h2>
+<p>Your lists now have an <strong>Arrange</strong> menu, in View or on a
+row’s context menu. Pin a row with <strong>Pin to Top</strong>
+(Alt+Shift+End), press Alt+Shift+Home to send a row to a numbered spot,
+or hide a row without deleting anything. Save a layout you like, switch
+between layouts, and if something looks odd, <strong>What Have I
+Changed?</strong> puts things back one change at a time.</p>
+<p>The Play Queue is easier to steer too. In the queue, an episode’s
+context menu moves it to the top or the bottom, and from other lists it
+can take the episode out of the queue. And <strong>Set Speed</strong>
+(Ctrl+Alt+Shift+Up) understands a plain number like 2.5, or something
+like “+20%”.</p>
+<p>For everything else, open <strong>Help &gt; Release Notes</strong>
+(Ctrl+Alt+R), <strong>Help &gt; User Guide</strong> (Ctrl+Alt+D),
+<strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) or <strong>Help
+&gt; Tutorials</strong> (Ctrl+Alt+F1), or read the <a
+href="https://www.quillforall.org/docs/cast-release-notes.html">QUILL
+Cast 2.0 release notes</a> and the <a
+href="https://www.quillforall.org/docs/cast-userguide.html">QUILL Cast
+user guide</a> on the web.</p>
+</main>
+</body>
+</html>

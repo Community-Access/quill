@@ -74,7 +74,15 @@ def test_converter_documents_promise_only_what_the_menus_show(
         frame.frame.Destroy()
         app.Destroy()
     findings, used = check_documents(
-        [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"],  # key card: #2217
+        # key card: #2217; the What's new page is a copy of docs/release/whats-new.
+        [
+            DOCS / "CHANGELOG.md",
+            DOCS / "userguide.md",
+            DOCS / "key-card.md",
+            DOCS / "whats-new-1.0.0.md",
+            DOCS / "release-notes-1.0.md",
+            DOCS / "announcement.md",
+        ],
         items,
         ALLOW,
         extra_keys=EXTRA_KEYS,

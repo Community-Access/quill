@@ -96,6 +96,6 @@ GitHub secret.
    `releases/download/quill-radio-v3.0.4/...`). For a beta, testers can use the
    GitHub prerelease page directly; when a build is promoted to Stable, update
    those links  and merge, and the site updates itself.
-7. Watch the page budget: installed Radio 3.0.4 and Lite 1.1.2 read only the
-   first 30 releases; `publish_release.py` refuses unsafe publishes and removes
+7. Watch the page budget: installed Radio 3.0.x and Lite 1.0-1.1 read only the
+   first 30 releases (other apps read every page); `publish_release.py` refuses unsafe publishes and removes
    older Beta release objects unless you pass `--keep-superseded`.

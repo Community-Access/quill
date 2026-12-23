@@ -534,6 +534,6 @@ QUILL's guide explains each one in full.
 
 ---
 
-- Previous: [Chapter 16: Taking payments with your forms](lite-guide-16-taking-payments.html)
+- Previous: [Chapter 13: When you need a hand](lite-guide-13-when-you-need-a-hand.html)
 - Next: [Licences and notices](lite-guide-licences-and-notices.html)
 - [Contents](../userguide.html)

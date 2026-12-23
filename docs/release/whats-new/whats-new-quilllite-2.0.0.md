@@ -1,33 +1,33 @@
 # What's new in QUILL Lite 2.0
 
+Press Ctrl+F11 to turn **Dictation On**, and just talk. Your words land in the document each time you pause, and if you stop mid-sentence, you keep the sentence. That is the heart of QUILL Lite 2.0: it is still the small, quick editor you know, but now it listens, does what you ask in your own words, and lets you choose which AI helps you, or none at all. Your settings, recent files and recovered work come with you.
+
 ## Before you update
 
-**Using portable QUILL Lite 1.1.2? Update by hand this once.** Its Install and restart can delete your data folder. Close QUILL Lite, copy the data folder next to QuillLite.exe somewhere safe, unzip the update into a new folder, then copy your data folder into it.
+If you use the portable QUILL Lite 1.1.2, update by hand this one time, because its **Install and restart now** can delete your data folder. Close QUILL Lite, copy the data folder next to QuillLite.exe somewhere safe, unzip the new copy into a new folder, then copy your data folder into it. Installed copies are not affected.
 
-Keys that moved: Keyboard Manager is **Ctrl+Alt+Shift+Space**, Snippets is **Ctrl+Alt+Shift+Home**, Remove Quote Marks is **Alt+Shift+.**, Collect Selection is **Alt+Shift+C**, and Trim Trailing Spaces is **Ctrl+Alt+R**.
+A few keys have moved, so your fingers know where to go:
 
-## Read a recording
+- **Keyboard Manager** is now Ctrl+Alt+Shift+Space.
+- **Snippets** is now Ctrl+Alt+Shift+Home.
+- **Remove Quote Marks** is now Alt+Shift+. (the period).
+- **Collect Selection** is now Alt+Shift+C.
+- **Trim Trailing Spaces** is now Ctrl+Alt+R, which frees Ctrl+Alt+T for Insert Table.
 
-Press **Shift+F5** to choose a recording. **Alt+I** tries the first minute on your computer. **Alt+U** chooses the format, sections, speaker labels and timestamps. Insert the result at the cursor without replacing a selection, or open a new document.
+## Turn a recording into text
 
-**Find speakers** (Alt+F) starts off. In Speech Models you can download the optional speaker model (about 121 MB). It finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. In the reader, **Ctrl+Shift+F** lists everyone with how long they talk; **Enter** goes to their next turn. **Alt+H** lets you give a count from 2 to 8 or choose **Not sure**. Review the labels before sharing.
+Got an interview or a lecture? **Transcribe a Recording** (Shift+F5) writes it out while you get on with something else. Check **Find speakers** (Alt+F) and QUILL Lite works out who is talking, so each new voice starts a new paragraph, even mid-sentence. **Progress** (Ctrl+Shift+PageUp) shows every job, and **Read Transcript** (Alt+A) opens a finished one without touching your document. In the transcript, press S to jump to the next change of speaker, or Ctrl+Shift+F to hear everyone and how long they talked.
 
-A local model is the default. **Alt+V** sets up Google Gemini, OpenAI or Microsoft Azure. Test asks before sending generated silence. Review the cost and privacy details and decide separately for each recording. Safe Mode blocks cloud transcription.
+## Say what you want, with the AI you choose
 
-**Ctrl+Shift+PageUp** opens Progress. Select a finished recording and choose **Read Transcript** under Actions (Alt+A) without changing your document. In the reader, **Alt+N** lists commands, **S** finds the next change of speaker, **Alt+S** follows one person, and **Alt+A** saves a copy.
+You know what you want, even when you do not know where it lives. Press F11 for **Say or Type a Command** and type it the way you would say it, such as "go to line 120". AI help starts off, and none of your text goes to an AI until you turn it on in **Customize Features** (Ctrl+Alt+F10). Then **Choose Your AI** (Ctrl+4) lines up the free AI QUILL hosts, your ChatGPT plan, your own key and more, each saying where your text goes. **Which AI Am I Using** (Ctrl+8) answers in one line, and **Do a Document Task** (Ctrl+3) hands an AI a whole job and shows you each change before it is made.
 
-## Write and publish
+## Write, check and publish
 
-Open Preferences with **Ctrl+,** and press **Alt+L** for Spelling and document language. A new Word file tells Word and your screen reader which language you chose. An existing file keeps its language. You can decline the spelling dictionary and still set the document language.
+Word documents open and save as Word, and PDFs open as text you can search, with text recognition on your own computer when a page is only a picture. **Page Break** (Ctrl+Enter) works as it does in Word, **Table** (Ctrl+Alt+T) works in every kind of document, and **Thesaurus** (Shift+F7) finds the word you are on. Look after a WordPress site? Write and publish its pages from here; Ctrl+S only ever saves on this computer, and publishing is a separate step. **File > New Form** lets you build an accessible form and try it yourself first.
 
-**Ctrl+Enter** inserts a page break in Word. **Ctrl+Alt+T** inserts a table you can read cell by cell. **Shift+F7** opens the thesaurus. PDFs open as text with OCR on your computer. Scribe for Documents can convert inaccessible files with your permission.
+## Never miss a thing
 
-Connect a WordPress site through your browser. **Ctrl+S** saves locally; publishing is a separate choice. Preview changes and undo them in the WordPress Workbench. **File > New Form** lets you write an accessible form, try it as a visitor and test payments before publishing.
+QUILL Lite now remembers what it has told you. **Repeat Last Result** (F9) says the last thing again, and **Activity** (Shift+F9) lists everything, newest first.
 
-## Find commands and review activity
-
-**F11** lets you say or type a command in your own words. **Ctrl+Shift+P** searches the Command Palette. **Ctrl+4** chooses your AI, **Ctrl+8** names it, and **Ctrl+3** starts a document task. In the Developer profile, review changes and commands before an AI works on your project. The GitHub Workbench offers a Dry Run and undo.
-
-**F9** repeats the last announcement. **Shift+F9** opens Activity, including recent model downloads after a restart. **Alt+H, N** opens Notifications.
-
-For more, open **Help > What's New** or read the [QUILL Lite release notes](https://www.quillforall.org/docs/quilllite-release-notes.html).
+To read more, choose **Help > What's New**, read the [QUILL Lite 2.0 release notes](https://www.quillforall.org/docs/quilllite-release-notes.html), or open **Help > Open User Guide** (Ctrl+Shift+F1) and the [QUILL Lite user guide](https://www.quillforall.org/docs/quilllite-userguide.html).

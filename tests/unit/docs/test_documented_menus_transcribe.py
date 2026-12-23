@@ -27,6 +27,8 @@ DOCS = [
     # The key card (#2217) names each command beside its key: the claim this gate reads.
     ROOT / "standalone" / "transcribe" / "docs" / "key-card.md",
     ROOT / "standalone" / "transcribe" / "docs" / "release-notes-1.0.md",
+    # Its What's new page, a copy of docs/release/whats-new (sync_whats_new_copies.py).
+    ROOT / "standalone" / "transcribe" / "docs" / "whats-new-1.0.0.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.

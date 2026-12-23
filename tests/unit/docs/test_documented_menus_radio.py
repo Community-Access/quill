@@ -43,7 +43,16 @@ from tests.unit.docs.menu_claims import (  # noqa: E402
 
 DOCS = ROOT / "standalone" / "radio" / "docs"
 # The key card (#2217) names each command beside its key: the claim this gate reads.
-DOCUMENTS = [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"]
+# The What's new page is a copy of docs/release/whats-new (sync_whats_new_copies.py).
+DOCUMENTS = [
+    DOCS / "CHANGELOG.md",
+    DOCS / "userguide.md",
+    DOCS / "key-card.md",
+    DOCS / "whats-new-4.0.0.md",
+    # The release notes and announcement for the coming release name menus too.
+    DOCS / "release-notes-4.0.md",
+    DOCS / "announcement-4.0.md",
+]
 
 #: A finding allowed, and why. Each must still match something (asserted below).
 ALLOW: dict[str, str] = {

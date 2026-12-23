@@ -244,33 +244,34 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-inkwell-10-release-notes">Quill Inkwell 1.0 Release
 Notes</h1>
-<p>Version 1.0.0 (build 2). This first public release is not yet
-published.</p>
-<h2 id="a-note-on-the-shared-runtimes-licence">A note on the shared
-runtime’s licence</h2>
-<p>Installed Inkwell uses the shared QuillVille Runtime, which includes
-PyMuPDF 1.28.2 under AGPL-3.0 through GLOW. Inkwell does not itself
-expose GLOW. The exact source of PyMuPDF, and of every other GPL part,
-is published with each release, and the portable package leaves it
-out.</p>
-<p>Quill Inkwell expands abbreviations in every Windows program. Type a
-short word, press space, and Inkwell types what you saved in its place:
-a phrase, an email address, a signature, a paragraph, or a template with
-the cursor already where you need it.</p>
+<p>Version 1.0.0 (build 2). Quill Inkwell’s first public release is
+being prepared, and it has not been published yet.</p>
+<p>You are filling in your fourth web form of the morning. Name,
+address, phone, the same polite sentence about your access needs. Your
+screen reader reads back every character, and every character is one
+more chance to mistype your postcode. Now picture typing
+<code>addr</code> and a space, and hearing your whole address arrive,
+correct, in the field where you are.</p>
+<p>That is Quill Inkwell. It expands abbreviations in every Windows
+program. Type a short word, press space, and Inkwell types what you
+saved in its place: a phrase, an email address, a signature, a
+paragraph, or a template that leaves the cursor exactly where you need
+it.</p>
 <p>It is for anyone who types the same things again and again, and it
 was built for screen reader users from the start. It is part of the
-QUILL family, and it is free. Its abbreviations are the same ones
-QUILL’s editor expands: there is one list, shared by both.</p>
-<h2 id="the-short-version">The short version</h2>
+QUILL family, and it is free. Best of all, its abbreviations are the
+same ones QUILL’s editor expands: there is one list, shared by both.</p>
+<h2 id="start-here">Start here</h2>
 <p>Inkwell runs quietly in the notification area. Type an abbreviation
 in your browser, your email or a form, then a space or a punctuation
-mark, and it expands. Press <strong>Backspace</strong> straight away if
-you did not want it. Nothing you type is kept, and nothing is sent
-anywhere.</p>
-<h2 id="sharp-at-any-display-scaling">Sharp at any display scaling</h2>
-<p>Quill Inkwell handles each monitor’s scaling itself, so text stays
-sharp at 125, 150 and 200 percent and on monitors with different
-scaling, and windows and list columns keep their proportions.</p>
+mark, and it expands. If you did not want it, press
+<strong>Backspace</strong> straight away and your abbreviation comes
+back. Nothing you type is kept, and nothing is sent anywhere.</p>
+<p>The rest of these notes follow the way you will meet Inkwell:
+expanding your first abbreviations, building your list, the shortcuts
+that make it quicker, talking instead of typing, and the optional AI
+help. Then come the downloads, the keys, the privacy promises and the
+honest list of what is not finished.</p>
 <h2 id="what-you-can-do-with-it">What you can do with it</h2>
 <h3 id="expand-abbreviations-anywhere-you-type">Expand abbreviations
 anywhere you type</h3>
@@ -278,10 +279,9 @@ anywhere you type</h3>
 editors, terminals and dialog boxes. An abbreviation can be anything you
 can type without a space, such as <code>addr</code>, <code>sig</code> or
 <code>;;date</code>. The space or punctuation you typed stays where it
-is, so <code>btw.</code> keeps its full stop.</p>
-<p>A few common ones, such as <code>btw</code>, <code>imo</code> and
-<code>asap</code>, are built in, so there is something to try straight
-away.</p>
+is, so <code>btw.</code> keeps its full stop. A few common ones, such as
+<code>btw</code>, <code>imo</code> and <code>asap</code>, are built in,
+so there is something to try the moment Inkwell starts.</p>
 <h3 id="one-list-with-quill">One list with QUILL</h3>
 <p>Inkwell and QUILL read and write the same abbreviations. Add one in
 QUILL’s Abbreviation Manager and it works everywhere in Windows within
@@ -293,14 +293,14 @@ twice.</p>
 <p><strong>Abbreviations &gt; Manage Abbreviations…</strong>
 (<strong>Ctrl+M</strong>) lists everything. Search it, filter it by
 category, and add, edit, turn on, turn off or delete entries. The search
-finds words in any order. A list of ten thousand abbreviations opens and
-searches as quickly as a list of ten.</p>
-<p><strong>Abbreviations &gt; New from Clipboard…</strong>
-(<strong>Ctrl+Shift+N</strong>) is the fast way to add one. Copy some
-text anywhere, press Ctrl+Shift+N, and the text is already filled in.
-You only choose the abbreviation.</p>
-<p><strong>Import…</strong> and <strong>Export…</strong> in the manager
-save and load your whole list, with every setting.</p>
+finds words in any order, and a list of ten thousand abbreviations opens
+and searches as quickly as a list of ten.</p>
+<p>The fastest way to add one is <strong>Abbreviations &gt; New from
+Clipboard…</strong> (<strong>Ctrl+Shift+N</strong>). Copy some text
+anywhere, press Ctrl+Shift+N, and the text is already filled in; you
+only choose the abbreviation. When you want to move your list or keep a
+copy, <strong>Import…</strong> and <strong>Export…</strong> in the
+manager save and load the whole thing, with every setting.</p>
 <h3 id="settings-for-each-abbreviation">Settings for each
 abbreviation</h3>
 <p>Each abbreviation decides for itself:</p>
@@ -321,24 +321,26 @@ capitalises each word, and <code>BTW</code> puts it all in capitals.</p>
 <h3 id="dates-the-clipboard-and-the-cursor">Dates, the clipboard, and
 the cursor</h3>
 <p>An expansion can hold the date, the time, the day, the month, the
-year, your Windows user name, or what is on the clipboard right now.
-<code>${cursor}</code> puts the cursor at that spot after the text is
+year, your Windows user name, or whatever is on the clipboard right now.
+<code>${cursor}</code> puts the cursor at that spot once the text is
 typed. The user guide lists every one.</p>
 <h3 id="expansions-that-ask-you-something">Expansions that ask you
 something</h3>
 <p>Put a field in an expansion, such as <code>${field:Name}</code>, and
 Inkwell asks for it before typing. A small form has one labelled box per
-field. A name used twice is asked once and filled in both places. Escape
-cancels, and cancelling leaves your abbreviation exactly as you typed
-it.</p>
+field, and a name used twice is asked once and filled in both places.
+Escape cancels, and cancelling leaves your abbreviation exactly as you
+typed it.</p>
 <h3 id="quick-insert">Quick Insert</h3>
-<p><strong>Abbreviations &gt; Quick Insert…</strong>
+<p>Sometimes you remember what you want but not what you called it.
+<strong>Abbreviations &gt; Quick Insert…</strong>
 (<strong>Ctrl+K</strong>) opens a list of every abbreviation you have
 turned on, with the ones you use most at the top. Type a few letters,
-arrow to the one you want, and press Enter. The text is typed into the
-program you were working in. Quick Insert is the only way to reach an
-abbreviation set never to expand on its own. In Inkwell’s window, the
-<strong>Quick Insert…</strong> button is <strong>Alt+I</strong>.</p>
+arrow to the one you want, and press Enter, and the text is typed into
+the program you were working in. Quick Insert is also the way to reach
+an abbreviation you have set never to expand on its own. In Inkwell’s
+window, the <strong>Quick Insert…</strong> button is
+<strong>Alt+I</strong>.</p>
 <h3 id="expand-on-demand-and-take-one-back">Expand on demand, and take
 one back</h3>
 <p><strong>Abbreviations &gt; Expand the Word I Just Typed</strong>
@@ -346,16 +348,16 @@ one back</h3>
 waiting for a space. It works in the middle of a word, at the end of a
 line, and for abbreviations set never to expand by themselves.</p>
 <p>If an abbreviation expands when you did not want it, press
-<strong>Backspace</strong> straight away. Inkwell puts your abbreviation
-back. This works for a few seconds, and only in the window where it
-expanded.</p>
+<strong>Backspace</strong> straight away and Inkwell puts your
+abbreviation back. This works for a few seconds, and only in the window
+where it expanded.</p>
 <h3 id="keys-that-work-from-any-program">Keys that work from any
 program</h3>
 <p>You can choose up to four keys that work in every program: one to
 show or hide Inkwell’s window, one for Quick Insert, one to expand the
 word you just typed, and one to start and stop Dictate Anywhere. None of
 them exists until you choose it, because a key like that is taken away
-from every other program. In the File menu:</p>
+from every other program. You will find them on the File menu:</p>
 <ul>
 <li><strong>Show and Hide Key…</strong>
 (<strong>Ctrl+Alt+Shift+H</strong>)</li>
@@ -366,50 +368,73 @@ from every other program. In the File menu:</p>
 <li><strong>Dictate Anywhere Key…</strong>
 (<strong>Ctrl+Alt+Shift+D</strong>)</li>
 </ul>
-<p>Type the key you want and press Enter. Inkwell says the key back. If
-another QuillVille app or another program already uses it, Inkwell says
-so and your old choice stays.</p>
+<p>Type the key you want and press Enter, and Inkwell says the key back.
+If another QuillVille app or another program already uses it, Inkwell
+tells you, and your old choice stays.</p>
 <h3 id="dictate-anywhere">Dictate Anywhere</h3>
-<p>Dictate Anywhere lets you talk instead of type, in any program.
-Choose its key first, then put the cursor where the words should go,
-press your key and speak. Each phrase is typed when you pause. Press the
-key again, or say “stop dictation”, to stop. In Inkwell’s window,
-<strong>Dictation &gt; Dictate Anywhere</strong>
+<p>Some days talking is easier than typing. Dictate Anywhere lets you
+speak into any program. Choose its key first, then put the cursor where
+the words should go, press your key and speak. Each phrase is typed when
+you pause. Press the key again, or say “stop dictation”, to stop. In
+Inkwell’s window, <strong>Dictation &gt; Dictate Anywhere</strong>
 (<strong>Ctrl+D</strong>) does the same.</p>
-<p>It uses the same words you taught QUILL in My Words and Phrases, and
-the same voice commands as QUILL and QUILL Lite. Say “scratch that” to
-erase the phrase just typed. Say QUILL before a command, as in “QUILL
-scratch that”, and it is never typed. You can spell an address across
-pauses, insert snippets, abbreviations and clips by voice, and correct
-the words dictation typed, with commands such as “correct that” and
+<p>It knows the words you taught QUILL in My Words and Phrases, and it
+uses the same voice commands as QUILL and QUILL Lite. Say “scratch that”
+to erase the phrase just typed. Say QUILL before a command, as in “QUILL
+scratch that”, and the command is never typed. You can spell an address
+across pauses, insert snippets, abbreviations and clips by voice, and
+correct what dictation typed, with commands such as “correct that” and
 “replace Tuesday with Wednesday”.</p>
 <p>If the focus moves while you dictate, Inkwell pauses and holds your
-words instead of typing them in the wrong place. Then choose
+words rather than typing them in the wrong place. Then choose
 <strong>Dictation &gt; Resume</strong> (<strong>Ctrl+R</strong>),
 <strong>Resume in This Field</strong> (<strong>Ctrl+Shift+R</strong>) or
 <strong>Discard Held Words</strong> (<strong>Ctrl+Shift+D</strong>).</p>
 <p>Change engines and other choices in <strong>Dictation &gt; Dictation
 Settings…</strong> (<strong>Ctrl+Alt+D</strong>), the same window QUILL
-uses. Your dictation settings can be shared with QUILL, QUILL Lite and
-QUILL Transcribe.</p>
-<p>When QUILL Transcribe is running, pressing your Dictate Anywhere key
-passes the work to it. Only one of the two dictates at a time.</p>
+uses, and share your dictation settings with QUILL, QUILL Lite and QUILL
+Transcribe if you like. When QUILL Transcribe is running, your Dictate
+Anywhere key hands the work to it, so only one of the two dictates at a
+time.</p>
+<h3 id="a-little-help-from-ai-if-you-want-it">A little help from AI, if
+you want it</h3>
+<p>Inkwell never needs AI, and the AI never sees what you type in other
+programs. If you would like help building your list, the
+<strong>AI</strong> menu is there. <strong>Ask…</strong>
+(<strong>Ctrl+Shift+8</strong>) answers questions about your
+abbreviations on the AI you choose in <strong>Choose Your AI…</strong>
+(<strong>Ctrl+Shift+F8</strong>). One of the choices is the free AI the
+QUILL project hosts; others are your own ChatGPT plan or your own API
+key. <strong>Which AI Am I Using</strong> (<strong>Ctrl+F8</strong>)
+tells you which one is answering.</p>
+<p><strong>Suggest Abbreviations from a Document…</strong>
+(<strong>Ctrl+Shift+A</strong>) reads a plain text, Markdown, Word or
+rich text document you choose, asks before any of its text is sent, and
+shows the suggestions in a list where every check box starts cleared.
+Only the ones you check are added, and a suggestion can never overwrite
+an abbreviation you already have. <strong>Add Abbreviations from a
+Document…</strong> (<strong>Ctrl+F3</strong>) goes a step further: it
+talks the list over with you before adding anything, and needs an AI
+that can carry out a task, as the menu says beside it. Either way, only
+the document’s text goes, never its name or folder, and only after you
+say yes.</p>
 <h3 id="everything-else">Everything else</h3>
 <ul>
 <li><strong>Options &gt; Preferences…</strong> (<strong>Ctrl+,</strong>)
 has <strong>App Sounds Play On…</strong>, to choose where Inkwell’s own
 sounds play. <strong>Alt+Shift+M</strong> turns those sounds off and
 on.</li>
-<li><strong>Help &gt; Find a Setting or Command</strong>
+<li><strong>Help &gt; Find a Setting or Command…</strong>
 (<strong>Ctrl+Shift+P</strong>) searches every menu at once. Type part
 of a name and press Enter on the row you want.</li>
 <li><strong>Help &gt; What’s New</strong>
 (<strong>Ctrl+Shift+F1</strong>) opens Inkwell’s changelog in your
 browser, on the same key as every other QuillVille app.</li>
-<li>The <strong>QuillVille</strong> menu opens the other apps in the
-family. For example, press <strong>Alt+Q</strong>, then R, to open Quill
-Radio. If an app is not installed, Inkwell offers to download it, and
-nothing downloads until you say yes.</li>
+<li><strong>Help &gt; Key Card</strong> (<strong>Alt+Shift+/</strong>)
+is one page of the keys you will use most.</li>
+<li>Inkwell keeps text sharp at 125, 150 and 200 percent display scaling
+and on monitors with different scaling, and its windows and list columns
+keep their proportions.</li>
 </ul>
 <h2 id="getting-it">Getting it</h2>
 <p>There are two downloads. Choose one.</p>
@@ -424,18 +449,19 @@ abbreviations and settings in its own <code>data</code> folder beside
 the program. A portable QUILL in the same place shares them, and nothing
 is left on the computer when you take the stick away.</li>
 </ul>
-<p>Inkwell runs on 64-bit Windows 10 and Windows 11. Nothing downloads
-the first time you use it.</p>
-<p><strong>Options &gt; Start Quill Inkwell with Windows</strong> starts
-it hidden in the notification area when you sign in, which is how most
-people run it. Closing the window keeps expansion running. Turn off
-<strong>Options &gt; Close button keeps expanding</strong> if you want
-the close button to exit.</p>
-<p><strong>For Dictate Anywhere, there is one thing to know.</strong> To
-keep Inkwell small, its downloads do not include the built-in speech
-models, Moonshine and Whisper, or the speech part that runs them.
-Downloaded models, OpenAI and the speech providers need that part too.
-On a computer with only Inkwell, you have two choices:</p>
+<p>Inkwell runs on 64-bit Windows 10 and Windows 11, and nothing
+downloads the first time you use it.</p>
+<p>Most people let it start by itself: <strong>Options &gt; Start Quill
+Inkwell with Windows</strong> (<strong>Ctrl+Alt+W</strong>) starts it
+hidden in the notification area when you sign in. Closing the window
+keeps expansion running; turn off <strong>Options &gt; Close button
+keeps expanding</strong> (<strong>Ctrl+Alt+C</strong>) if you want the
+close button to exit instead.</p>
+<p><strong>One thing to know about Dictate Anywhere.</strong> To keep
+Inkwell small, its downloads leave out the built-in speech models,
+Moonshine and Whisper, and the speech part that runs them. Downloaded
+models, OpenAI and the speech providers need that part too. On a
+computer with only Inkwell, you have two choices:</p>
 <ol type="1">
 <li>Choose <strong>Windows speech recognition</strong> in Dictation
 Settings. It needs nothing extra, but you say the punctuation
@@ -524,7 +550,7 @@ Press <strong>F1</strong> on any window or control to hear what it is
 for.</p>
 <h2 id="privacy">Privacy</h2>
 <p>Inkwell has to notice what you type to recognise an abbreviation.
-This is exactly what that means.</p>
+Here is exactly what that means.</p>
 <ul>
 <li>It holds at most 64 characters at a time, in memory only.</li>
 <li>Nothing you type is saved, logged or sent anywhere. Expansion has no
@@ -537,17 +563,20 @@ decided only from which window is in front.</li>
 <li>It never expands in password managers, the Windows sign-in and lock
 screens, the Windows credential prompt, or the administrator permission
 prompt. You can add programs of your own with <strong>Options &gt;
-Excluded Applications…</strong>.</li>
+Excluded Applications…</strong> (<strong>Ctrl+Alt+X</strong>).</li>
 <li>An ordinary expansion never touches your clipboard. The clipboard is
 read only for an expansion that asks for it, and is never stored.</li>
 <li><strong>Ctrl+Shift+E</strong> stops it. Safe Mode never starts
 it.</li>
 </ul>
-<p>Dictate Anywhere treats your speech as the editors do. It stays on
-your computer with Windows speech recognition and the built-in or
+<p>Dictate Anywhere treats your speech the way the editors do. It stays
+on your computer with Windows speech recognition and the built-in or
 downloaded models. It goes to a company only if you choose OpenAI or a
 speech provider yourself and say yes when asked, and No is the default.
 Nothing you say is recorded or kept.</p>
+<p>The AI features send only what you choose to send: your question and
+your abbreviation list for Ask, or a document’s text after you say yes
+for the two document commands.</p>
 <h2 id="known-limits">Known limits</h2>
 <ul>
 <li><strong>Programs running as administrator.</strong> Windows does not
@@ -556,9 +585,10 @@ dictation will not type there. Inkwell tells you the first time. To use
 it there, start Inkwell as administrator too.</li>
 <li><strong>Some programs drop fast typing.</strong> If text arrives
 scrambled or cut short in one program, turn on <strong>Options &gt;
-Offer to copy for pasting</strong>. Inkwell offers Copy Replacement or
-Cancel without changing the text you typed. The user guide explains how
-to do this for one program only.</li>
+Offer to copy for pasting</strong> (<strong>Ctrl+Alt+P</strong>).
+Inkwell then offers Copy Replacement or Cancel without changing the text
+you typed. The user guide explains how to do this for one program
+only.</li>
 <li><strong>Plain text only.</strong> An expansion is typed as plain
 text. Formatted text is not supported yet.</li>
 <li><strong>One list for every program.</strong> You cannot yet make an
@@ -576,10 +606,10 @@ that” and the delete commands still work there.</li>
 <p>We would rather tell you what is unfinished than have you find
 out.</p>
 <ul>
-<li><strong>Testing in named programs is not finished.</strong> Inkwell
-is meant to work wherever you can type. A recorded round of testing in
+<li><strong>Trying it program by program is not finished.</strong>
+Inkwell is meant to work wherever you can type, but a careful round in
 particular programs, such as Notepad, Edge, Chrome, Firefox, Word and
-Outlook, with NVDA, JAWS and Narrator, is still to be done. If something
+Outlook, with NVDA, JAWS and Narrator, is still to come. If something
 does not expand where you expect, please tell us where.</li>
 <li><strong>More commands for other programs are planned.</strong>
 Snippets, spelling, grammar review and changing text you have selected
@@ -592,10 +622,19 @@ manager</strong> is planned. It will never be required.</li>
 <p>Inkwell keeps no clipboard history and has no macros or scripting.
 That is on purpose, not unfinished.</p>
 <h2 id="your-version-and-updates">Your version, and updates</h2>
-<p><strong>Help &gt; About Quill Inkwell</strong> says <strong>1.0.0
-(build 2)</strong>. A fix that comes out without a new version number is
-a newer build. <strong>Help &gt; Check for Updates…</strong> offers it,
-and only looks when you ask.</p>
+<p><strong>Help &gt; About Quill Inkwell</strong>
+(<strong>Ctrl+Alt+I</strong>) says <strong>1.0.0 (build 2)</strong>. A
+fix that comes out without a new version number is a newer build.
+<strong>Help &gt; Check for Updates…</strong>
+(<strong>Ctrl+Alt+U</strong>) offers it, and only looks when you
+ask.</p>
+<h2 id="about-the-shared-runtimes-licence">About the shared runtime’s
+licence</h2>
+<p>Installed Inkwell uses the shared QuillVille Runtime, which includes
+PyMuPDF 1.28.2 under the AGPL-3.0 licence through GLOW. Inkwell does not
+itself offer GLOW. The exact source of PyMuPDF, and of every other GPL
+part, is published with each release, and the portable package leaves it
+out.</p>
 <h2 id="getting-help">Getting help</h2>
 <p>The Quill Inkwell User Guide explains everything here in full,
 including a troubleshooting section for when nothing expands.</p>

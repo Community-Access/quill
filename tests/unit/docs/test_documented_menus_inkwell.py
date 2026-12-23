@@ -51,7 +51,12 @@ def test_inkwell_documents_promise_only_what_the_menus_show(
         frame.frame.Destroy()
         app.Destroy()
     findings, used = check_documents(
-        [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"],
+        [
+            DOCS / "CHANGELOG.md",
+            DOCS / "userguide.md",
+            DOCS / "key-card.md",
+            DOCS / "release-notes-1.0.md",
+        ],
         items,
         ALLOW,
         extra_keys=EXTRA_KEYS,

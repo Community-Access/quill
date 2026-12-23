@@ -94,6 +94,10 @@ _TITLE = "QUILL Studio"
 #: and it must match standalone/studio (pyproject, installers) -- GATE-APPVER.
 _VERSION = "2.0.0"
 _BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+#: Help > Release Notes opens the notes for the running major.minor
+#: (standalone/studio/docs/release-notes-2.0.md for 2.0.0). Derived, because
+#: a hard-coded "release-notes-1.0" kept opening 1.0's notes in 2.0.
+_RELEASE_NOTES = "release-notes-" + ".".join(_VERSION.split(".")[:2])
 #: Shared components this app requires, for the component-refcount registry
 #: (ffmpeg for audio processing/export; mpv for the player preview).
 #: mpv was declared "opt-in" while the build has always bundled it and
@@ -1094,7 +1098,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             (ffmpeg_id, self.download_ffmpeg_component),
             (guide_id, lambda: self._open_studio_doc("userguide")),
             (prd_id, lambda: self._open_studio_doc("prd")),
-            (notes_id, lambda: self._open_studio_doc("release-notes-1.0")),
+            (notes_id, lambda: self._open_studio_doc(_RELEASE_NOTES)),
             (whats_new_id, lambda: open_whats_new("studio", _TITLE, self._announce)),
             (palette_id, self.open_command_palette),
             *result_items,
@@ -2499,7 +2503,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
     def _open_studio_doc(self, stem: str) -> None:
         titles = {
             "userguide": f"{_TITLE} User Guide",
-            "release-notes-1.0": f"{_TITLE} Release Notes",
+            _RELEASE_NOTES: f"{_TITLE} {_VERSION} Release Notes",
             "prd": f"{_TITLE} Product Requirements",
         }
         self.open_app_document(

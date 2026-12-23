@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Weather 3.2.0</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -33,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -51,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +91,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +118,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +162,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -230,26 +243,39 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-320">Quill Weather 3.2.0</h1>
-<p>What’s the weather doing where you’re headed? What about where your
-family is? One trip through the Weather menu can answer both.</p>
-<p>In Quill Weather 3.2.0, open <strong>Weather &gt; Browse Weather
-Alerts…</strong> to see what local weather services have issued across
-the United States, Canada, Norway, and participating MeteoAlarm
-countries. Search for a city, address, or postal code and check the
-alerts there without adding it to your saved places. Narrow the results
-to the hazards you care about, or open <strong>Hazard Summary</strong>
-for a quick read. Press Enter on an alert to hear the issuer’s wording
-and instructions, with the source and check time available in the
-browser.</p>
-<p>You can also browse bundled cities by country and put your saved
-places in the order you want. If you use Compact Report, more of the app
-follows that choice. The highs, lows, and precipitation chances in a
-daily outlook each get their own line, and your past-date report keeps
-its compact layout when you copy it.</p>
-<p>Quill Weather is free for Windows. Read the <a
-href="userguide.html">user guide</a> and <a
-href="release-notes-3.2.html">3.2.0 release notes</a> for keyboard
-walkthroughs and the full list of changes.</p>
+<p>It is Friday evening and you are packing for a weekend at your
+sister’s place, three states away. Your own sky is clear, but what about
+hers? Is there a flood watch where she lives? Until now, finding out
+meant adding her town to your saved places, checking it, and remembering
+to tidy it away afterwards. In Quill Weather 3.2.0 you simply ask.</p>
+<p>Open <strong>Weather &gt; Browse Weather Alerts…</strong>, choose
+<strong>Search for a place</strong>, type her town, and press
+<strong>Load Alerts</strong>. Quill Weather checks the official sources
+and tells you, in plain words, what it found and when it looked. Nothing
+is added to your saved places. The same window reaches every National
+Weather Service area in the United States, all of Canada, Norway, and
+the countries that publish through MeteoAlarm, so it works just as well
+for a cousin in Toronto or a holiday in Oslo.</p>
+<p>When the list is long, narrow it down. Choose a severity, pick a
+hazard, or type a word such as a county name, and only the alerts that
+match remain. <strong>Hazard Summary</strong> gives you the short
+version: how many alerts there are for each hazard, and the earliest
+time any of them is due to end. When one alert matters, press Enter on
+it to read the issuer’s own wording and instructions, line by line,
+ready to copy.</p>
+<p>The rest of 3.2.0 makes the places you keep feel more like yours.
+When you add a place you can browse each country’s bundled cities, and
+you can move your saved places into the order you actually use them, so
+Next Place and Previous Place walk the list the way you think about it.
+And if you like your weather short, Compact Report now reaches the
+hourly and daily forecasts, Weather Center, Weather on a Past Date and
+Weather Around Me, with the high, the low and the chance of rain each on
+a line of its own.</p>
+<p>Quill Weather is free for Windows, and version 3.2.0 is being
+prepared now. The <a href="userguide.html">Quill Weather user guide</a>
+walks through each task with the keyboard, and the <a
+href="release-notes-3.2.html">Quill Weather 3.2.0 release notes</a> have
+every detail.</p>
 </main>
 </body>
 </html>

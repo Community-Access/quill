@@ -1,49 +1,95 @@
 # Quill Weather 3.2.0 Release Notes
 
-## Browse alerts wherever you're headed
+Quill Weather 3.2.0 is being prepared now. These notes cover everything that
+is new since 3.1.
 
-Open **Weather > Browse Weather Alerts...**, or find **Browse Weather Alerts** in
-the Command Palette. Check every National Weather Service area, a U.S. state or
-territory by its two-letter code, all of Canada, Norway, or a participating
-MeteoAlarm country. Choose **Search for a place** to look up a city, postal code,
-address, named place, forecast zone, or coordinates. QUILL asks which match you
-want when a search finds several. You can check a place without saving it.
+## Start here
 
-Press **Load Alerts** and listen for the check status. You can filter by severity,
-hazard category, specific event, or words in the area, headline, hazard, or
-issuer. For example, load Arizona, type *Pima* in the filter, and choose a flood
-category to see what matches. **Hazard Summary** groups the matching alerts
-and gives their earliest known end times. Arrow to an alert and press Enter or
-choose **Open Full Alert** to read and copy the issuer's original wording and
-instructions. Norway and MeteoAlarm load the full warning when you open it. If
-only a summary is available, QUILL labels it. **Save Filters as Default** keeps
-your browser filters for next time. Use **Alert Choices** to manage what your
-background watch announces.
+Three things change in this release, and each has its own part below.
 
-The check status names the source and time, and distinguishes a clear result
-from missing coverage or a feed failure. If a refresh fails and the browser has
-earlier results for that scope, it keeps them with their earlier check time.
+- **You can check alerts anywhere, without saving the place.** Weather > Browse
+  Weather Alerts looks up official alerts for a region or for any place you
+  search for.
+- **Your saved places are easier to find and to arrange.** Browse a country's
+  bundled cities when you add a place, and move saved places into the order
+  you want.
+- **Compact Report reaches further.** More of the app follows your choice of a
+  short report, and a daily outlook is easier to read line by line.
 
-## Find and arrange saved places
+A small repair to the tray menu closes the list.
 
-Open **Weather > Add Location... > Browse Countries** to pick a country and
-browse its bundled cities. Use the search field for places beyond the bundled
-list. QUILL tells you when a place is already saved. From **Places**, choose
-**Move This Place Earlier** or **Move This Place Later** to change your saved
-order. The current place stays selected, and Next and Previous follow the new
-order.
+## Check the alerts wherever you are headed
 
-## Read more reports in Compact style
+Open **Weather > Browse Weather Alerts...**, or find **Browse Weather Alerts**
+in the Command Palette. First choose where to look. You can check every
+National Weather Service area at once, one U.S. state or territory by its
+two-letter code (such as AZ), all of Canada, or Norway or one of the countries
+that publish through MeteoAlarm. To check one particular place, choose
+**Search for a place** and type a city, postal code, address, named place,
+forecast zone or coordinates. If the search finds more than one match, Quill
+Weather asks which you mean. The place is checked, not saved, so your list of
+places stays exactly as it was.
+
+Press **Load Alerts** and listen to the **Check status** line. It names the
+source and the time of the check, and it tells three outcomes apart: a clear
+result with no alerts, an area the source does not cover, and a feed that
+could not be reached. If a later refresh fails, the browser keeps the results
+it already had and says they are earlier results, with the time they were
+checked.
+
+### Narrow the list to what matters
+
+Three filters work together. **Severity** keeps one level, from Extreme down to
+Minor. **Hazard type** keeps one category or one official event. **Filter by
+hazard, area or issuer** keeps the alerts whose words match what you type. For
+example, load Arizona, type Pima in the filter, and choose a flood category to
+see only the flood alerts for Pima County. When you have filters you like,
+**Save Filters as Default** keeps them for the next time the browser opens.
+
+For a quick overview, press **Hazard Summary**. It groups the matching alerts
+by hazard, and for each one says how many alerts and areas there are and the
+earliest known end time.
+
+### Read the whole alert
+
+Arrow to an alert in **Results** and press Enter, or choose **Open Full
+Alert**. The issuer's original wording and instructions open in a window you
+can read with the arrow keys and copy. For Norway and the MeteoAlarm
+countries, the full warning is fetched when you open it. If only the feed's
+summary is available, the window says so at the top.
+
+The browser is for looking. Which alerts your background watch announces is
+still decided in **Alert Choices** (Ctrl+Alt+Shift+C).
+
+## Find and arrange your saved places
+
+When you add a place with **Weather > Add Location...**
+(Ctrl+Alt+Shift+L), you can now choose **Browse Countries**, pick a country,
+and browse the cities that come with Quill Weather. For anywhere that is not
+on that list, the search field works as before. If a place you choose is
+already saved, Quill Weather tells you rather than adding it twice.
+
+To change the order of your saved places, open the **Places** menu and choose
+**Move This Place Earlier** or **Move This Place Later**. The place you are on
+stays selected while it moves, and Next Place (Ctrl+Page Down) and Previous
+Place (Ctrl+Page Up) follow the new order.
+
+## Read more of the app in Compact style
 
 Choose **View > Compact Report** (Ctrl+Shift+K), or change **Report style** in
-Settings. Compact formatting now carries through to hourly and daily forecasts,
-Weather Center details, Weather on a Past Date and its copied text, and Weather
-Around Me. A daily outlook puts the high, low, and chance of precipitation on
-separate lines. Missing wind speed is reported as unavailable. A partial nearby
-precipitation check says that coverage is incomplete.
+Settings (Ctrl+Comma). In 3.2.0 your choice carries through to the hourly and
+daily forecasts, the details in Weather Center, Weather on a Past Date
+(including the text you copy from it), and Weather Around Me.
 
-## A steadier Weather tray menu
+A daily outlook now gives the high, the low and the chance of precipitation a
+line each, so you can arrow straight to the one you want. When a wind speed is
+missing, the report says it is unavailable instead of leaving a gap. And when
+Weather Around Me can only check part of the area for nearby precipitation, it
+tells you the coverage is incomplete.
 
-Repeatedly opening **Watched Places** now releases the temporary menu commands
-when it closes, preventing the tray menu from running out of command IDs during
-a long session.
+## A steadier tray menu
+
+The **Watched Places** submenu on the tray icon could, after being opened many
+times in a long session, run the menu out of room and stop responding. It now
+tidies up after itself each time it closes, so it keeps working however often
+you use it.

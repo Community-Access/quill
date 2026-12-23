@@ -244,60 +244,68 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-transcribe-10">What’s new in QUILL Transcribe
 1.0</h1>
-<h2 id="dictate-into-the-field-you-are-using">Dictate into the field you
-are using</h2>
-<p>Press <strong>Alt+Shift+Backslash</strong> and speak. Each phrase is
-typed when you pause. Move to a different field and typing stops; you
-can resume or discard the held words. Transcribe won’t type into
-password fields or programs running as administrator.</p>
-<p>Change the key in <strong>File &gt; Start and Stop Key…</strong>. You
-can also turn on hold-to-talk or the phrase “Quill dictate”. To give a
-command without typing it, say “QUILL scratch that”, or press
-<strong>F11</strong> and say the command. <strong>Shift+F4</strong>
-reviews dictation; <strong>Shift+F11</strong> lists recent phrases that
-could not be typed.</p>
-<p>Local speech stays on your computer. The built-in Moonshine and
-Whisper models work offline. <strong>Ctrl+L</strong> opens the Model
-Library for more choices. If your model cannot run, Transcribe tells you
-rather than silently switching.</p>
+<p>You are writing an email. You press Alt+Shift+Backslash, say what you
+mean, and pause. The words appear in the message, and a moment later you
+are speaking the next sentence. That is QUILL Transcribe: dictation into
+the program you are already using, and a careful listener for your
+recordings. If you used Dictate Anywhere in Quill Inkwell, Transcribe
+copies your model, microphone and key the first time it starts.</p>
+<h2 id="dictate-into-any-field">Dictate into any field</h2>
+<p>Each phrase is typed when you pause. If you move to another field,
+dictation pauses and holds your words until you choose
+<strong>Resume</strong> (Ctrl+R) or <strong>Discard Held Words</strong>
+(Ctrl+Shift+D). Transcribe never types into a password field or a
+program running as administrator.</p>
+<p>To change the key, open <strong>File &gt; Start and Stop Key</strong>
+(Ctrl+Alt+Shift+D). <strong>Dictation Settings</strong> (Ctrl+,) can
+also let you hold the key to talk, or wait for a wake phrase. Spoken
+commands start with the word QUILL: “QUILL scratch that” takes back your
+last phrase, while a plain “scratch that” is typed as words.
+<strong>Review Dictation</strong> (Shift+F4) and <strong>Recent
+Phrases</strong> (Shift+F11) help when something went wrong.</p>
+<h2 id="choose-where-the-listening-happens">Choose where the listening
+happens</h2>
+<p>The built-in Moonshine and Whisper models run on your computer, and
+<strong>Model Library</strong> (Ctrl+L) offers more. If the model you
+chose cannot run, Transcribe tells you and waits, rather than quietly
+switching. <strong>Use the Built-in Model This Time</strong> (Ctrl+B) is
+there when you want it.</p>
 <h2 id="transcribe-a-recording">Transcribe a recording</h2>
-<p>Press <strong>Shift+F5</strong> to choose an audio or video file.
-<strong>Alt+I</strong> tries the first minute using a local model.
-<strong>Alt+U</strong> chooses the save format (initially Word), finds
-sections locally, and sets speaker labels and timestamps.</p>
-<p><strong>Find speakers</strong> (Alt+F) starts checked if its speaker
-model is installed. Speech Models offers the optional download (about
-121 MB). It finds who is talking before the words, so a change of
-speaker lands at the right word, even mid-sentence. Clear the box to
-turn it off; the app remembers your choice. <strong>Alt+H</strong> lets
-you give a speaker count from 2 to 8, or choose <strong>Not
-sure</strong>.</p>
-<p>A local model is the default. To use Google Gemini, OpenAI or
-Microsoft Azure with your own key, press <strong>Alt+V</strong>. Test
-asks before sending three seconds of generated silence. Check the
-estimated cost and privacy details, then decide separately for each
-recording. Safe Mode blocks cloud transcription.</p>
+<p>Choose <strong>Transcribe a Recording</strong> (Shift+F5) and pick an
+audio or video file. <strong>Try the First Minute</strong> (Alt+I) gives
+you a quick sample using a local model, so you know the result before
+you spend an hour. <strong>Output and Sections</strong> (Alt+U) sets the
+format, Word to begin with, plus speaker labels and timestamps.</p>
+<p>Check <strong>Find speakers</strong> (Alt+F) and Transcribe works out
+who is talking before it writes the words, so a new speaker starts at
+the right word, even mid-sentence. It needs an optional speaker model of
+about 121 MB from Speech Models. If you know how many people are
+talking, tell it in <strong>How many speakers</strong> (Alt+H).</p>
+<p>A local model is always the default. You can add Google Gemini,
+OpenAI or Microsoft Azure with your own key through <strong>Add a Cloud
+Service</strong> (Alt+V). Those services receive your audio, so
+Transcribe shows the cost and privacy details and asks before each
+recording is sent. Safe Mode blocks cloud transcription.</p>
 <h2 id="read-by-speaker-or-section">Read by speaker or section</h2>
-<p>Press <strong>Ctrl+Shift+PageUp</strong> for Progress. Select a
-finished recording and choose <strong>Read Transcript</strong> under
-Actions (Alt+A). Opening the reader does not change your current
-document. A notification can take you straight to the transcript or to a
-job that needs attention.</p>
-<p>In the reader, press <strong>Alt+N</strong> for navigation.
-<strong>S</strong> skips to the next change of speaker,
-<strong>Alt+S</strong> follows one person, <strong>Ctrl+Shift+F</strong>
-lists everyone with how long they talk, <strong>W</strong> reports where
-you are and how long the turn runs, and <strong>F2</strong> renames a
-speaker. <strong>T</strong> chooses timestamps. <strong>Alt+A</strong>
-saves a copy; timed captions keep their times.</p>
-<p>With a timed recording and Review Dictation closed,
-<strong>Ctrl+F3</strong> offers an optional AI review of speaker names,
-sections and a summary. Review changes before applying them. The review
-uses transcript words, not audio.</p>
-<p>For more, open <strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1)
-or read the <a
+<p><strong>Progress</strong> (Ctrl+Shift+PageUp) shows every job in the
+background. Select a finished one and choose <strong>Read
+Transcript</strong> (Alt+A). In the reader, S jumps to the next change
+of speaker, Alt+S follows one person, H moves by section, and W tells
+you where you are. F2 renames a speaker everywhere, Ctrl+Shift+F lists
+who talked and for how long, and <strong>Navigate</strong> (Alt+N) lists
+every key.</p>
+<p><strong>Speakers, Sections and Summary</strong> (Ctrl+F3) asks the AI
+you pick in <strong>Choose Your AI</strong> (Ctrl+Shift+F8) to suggest
+speaker names, headings and a summary. One choice is QUILL’s free hosted
+AI. It reads the transcript’s words, never the audio, and you see
+everything before you choose Apply.</p>
+<p>For the full story, open <strong>Help &gt; What’s New</strong>
+(Ctrl+Shift+F1) or <strong>Help &gt; User Guide</strong> (Ctrl+F1), or
+read the <a
 href="https://www.quillforall.org/docs/transcribe-release-notes.html">QUILL
-Transcribe release notes</a>.</p>
+Transcribe release notes</a> and the <a
+href="https://www.quillforall.org/docs/transcribe-userguide.html">QUILL
+Transcribe user guide</a>.</p>
 </main>
 </body>
 </html>

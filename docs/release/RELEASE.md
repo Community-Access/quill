@@ -354,10 +354,14 @@ and its signed installer and portable zip are uploaded over the CI files
 (`gh release upload v1.0.0 <files> --clobber`) before you list it; the
 release candidate stays unsigned.
 
-**The page budget.** Installed Quill Radio 3.0.4 and QUILL Lite 1.1.2 read only
-the first 30 releases of `Community-Access/quill`. `publish_release.py`
-refuses to publish when any app's newest Stable release would be more than 20
-releases down, and when a newer Beta is published it deletes the older Beta
+**The page budget.** Installed Quill Radio 3.0.x and QUILL Lite 1.0-1.1 read
+only the first 30 releases of `Community-Access/quill`; every later build of
+every app reads pages of 100, up to 300. `publish_release.py` reads the whole
+listing, every page, and refuses to publish when Radio's or Lite's newest
+Stable release would be more than 20 releases down, or any other app's more
+than 290. `promote_release.py` refuses (P14) to make a Radio or Lite Beta
+Stable while its release object sits more than 20 down, because promotion
+keeps the Beta's place on the list. When a newer Beta is published it deletes the older Beta
 release objects (the tags stay) and drops them from the list. Pass
 `--keep-superseded` to keep them. `--dry-run` shows everything without
 creating or writing anything.

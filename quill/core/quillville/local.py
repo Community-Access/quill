@@ -27,8 +27,8 @@ no registry, no processes and no real folders. wx-free and strict-typed.
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -43,6 +43,8 @@ __all__ = [
     "default_environment",
     "display_name_matches",
     "find_launcher",
+    "portable_home",
+    "portable_homes",
     "probe_running",
     "read_uninstall_entries",
     "resolve_all",
@@ -136,6 +138,14 @@ class LocalEnvironment:
     frozen: bool = False
     #: Whether QuillVille itself is the portable edition.
     portable: bool = False
+    #: Where portable apps go when that is not beside QuillVille's own folder
+    #: (the welcome's folder, for an installed QuillVille); None is beside it.
+    portable_parent: Path | None = None
+    #: The welcome's answer to "installed or portable?": True portable, False
+    #: installed, None for "match QuillVille's own edition".
+    default_portable: bool | None = None
+    #: One app's own choice, made with Install as Installed or as Portable.
+    edition_choices: Mapping[str, bool] = field(default_factory=dict)
     probe_slot: Callable[[str], bool | None] = _unknown
     probe_mutex: Callable[[str], bool | None] = _unknown
     is_file: Callable[[Path], bool] = _false
@@ -296,6 +306,25 @@ def default_environment(data_dir: Path | None = None) -> LocalEnvironment:
     )
 
 
+def portable_home(env: LocalEnvironment) -> Path | None:
+    """Where a new portable copy goes: the chosen folder, else beside QuillVille."""
+    if env.portable_parent is not None:
+        return env.portable_parent
+    return env.quillville_dir.parent if env.quillville_dir is not None else None
+
+
+def portable_homes(env: LocalEnvironment) -> tuple[Path, ...]:
+    """Every folder a portable copy is looked for in: the chosen one, then beside QuillVille."""
+    homes: list[Path] = []
+    for home in (
+        env.portable_parent,
+        env.quillville_dir.parent if env.quillville_dir is not None else None,
+    ):
+        if home is not None and home not in homes:
+            homes.append(home)
+    return tuple(homes)
+
+
 # -- resolution -------------------------------------------------------------------
 
 
@@ -410,8 +439,8 @@ def _resolve(
                     running=running,
                 )
 
-    if env.quillville_dir is not None:
-        sibling = env.quillville_dir.parent / app.portable_dir
+    for home in portable_homes(env):
+        sibling = home / app.portable_dir
         if env.is_dir(sibling):
             launcher = find_launcher(app, sibling, env)
             if launcher is not None:

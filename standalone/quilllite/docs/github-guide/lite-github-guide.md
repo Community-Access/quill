@@ -8,9 +8,10 @@ each editor's user guide, because there is a lot to say and you may only need
 part of it.
 
 You write in the editor, and you do GitHub work in the GitHub Workbench, one
-window for everything GitHub. The same Workbench ships in both editors, and so
-does this book. Where the two differ, a short paragraph starting **In QUILL
-Lite** says how, and Chapter 14 lists every difference.
+window for everything GitHub. The Workbench is in QUILL. QUILL Lite no longer
+has it, and this book ships with QUILL Lite so you can read it before you open
+QUILL. A few paragraphs still start **In QUILL Lite** and describe earlier
+versions; Chapter 14 explains where to go instead.
 
 ## How to read this book
 
@@ -38,9 +39,8 @@ either side and back to these contents.
 ## Keys at a glance
 
 - **Opening the Workbench.** In QUILL, **File > Open from Remote > GitHub
-  Items...**. In QUILL Lite, **File > GitHub Workbench...**: `Alt+F`, then
-  `G`. In either, **View > GitHub Workbench Mode** adds a GitHub menu
-  (`Alt+G`) with the doors in.
+  Items...**. **View > GitHub Workbench Mode** adds a GitHub menu (`Alt+G`)
+  with the doors in.
 - **`F6`** moves between the tree, the filter, the list, the details and the
   status bar.
 - **Enter** does the obvious thing, **Backspace** comes back out, and
@@ -335,15 +335,10 @@ Workbench levels, and who else has access.
 
 ### [Chapter 14: GitHub in QUILL Lite](lite-github-guide-14-quill-lite.html)
 
-What is the same in QUILL Lite, and the few things that differ.
+Where GitHub work happens now that QUILL Lite no longer has the Workbench.
 
-- [One Workbench, two editors](lite-github-guide-14-quill-lite.html#one-workbench-two-editors)
-- [Opening it](lite-github-guide-14-quill-lite.html#opening-it)
-- [The GitHub menu](lite-github-guide-14-quill-lite.html#the-github-menu)
-- [Rows that need something only QUILL has](lite-github-guide-14-quill-lite.html#rows-that-need-something-only-quill-has)
-- [Files from GitHub](lite-github-guide-14-quill-lite.html#files-from-github)
-- [The guide and the lessons](lite-github-guide-14-quill-lite.html#the-guide-and-the-lessons)
-- [A walk-through: the same job in both editors](lite-github-guide-14-quill-lite.html#a-walk-through-the-same-job-in-both-editors)
+- [Where to do GitHub work now](lite-github-guide-14-quill-lite.html#where-to-do-github-work-now)
+- [If the book mentions QUILL Lite](lite-github-guide-14-quill-lite.html#if-the-book-mentions-quill-lite)
 
 ### [Appendix A: What GitHub needs for each part of the Workbench](lite-github-guide-appendix-a-features.html)
 

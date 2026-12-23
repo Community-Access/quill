@@ -45,6 +45,7 @@ DOCS = [
     SOCIAL / "CHANGELOG.md",
     SOCIAL / "docs" / "USER_GUIDE.md",
     SOCIAL / "docs" / "KEYMAP_SPEC.md",
+    SOCIAL / "docs" / "release-notes-0.3.md",
 ]
 
 #: Finding key -> why it is allowed. Empty: every finding so far was a document

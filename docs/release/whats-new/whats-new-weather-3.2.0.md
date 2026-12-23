@@ -1,36 +1,31 @@
 # What's new in Quill Weather 3.2.0
 
-Quill Weather 3.2.0 follows 3.1.1. You can check the alerts wherever you are headed without saving the place, put your saved places in the order you want, and read more reports in Compact style. Your places, alert choices and settings come with you.
+Your sister is driving to the coast tomorrow and the sky looks unsettled. In Quill Weather 3.2.0 you open Weather > Browse Weather Alerts, search for the town she is heading to, and hear what the local weather service has issued there, all without adding it to your saved places. Your places, alert choices and settings carry over when you update.
 
-## Browse alerts anywhere
+## Check alerts anywhere
 
-- **Browse Weather Alerts** (Weather > Browse Weather Alerts..., or the Command Palette) shows what local weather services have issued across the United States, Canada, Norway and participating MeteoAlarm countries.
-- Choose a whole area, a US state by its two-letter code, or **Search for a place**: a city, postal code, address, forecast zone or coordinates. You can check a place without adding it.
-- Filter by severity, hazard, event, or words in the area, headline or issuer. **Save Filters as Default** keeps them for next time.
-- **Hazard Summary** groups the matching alerts with their earliest end times.
-- Press Enter on an alert to read and copy the issuer's own wording and instructions. If only a summary is available, Quill Weather says so.
-- The check status names the source and the time it checked, and tells a clear result apart from missing coverage or a feed failure. If a refresh fails, the earlier results stay, marked with their earlier time.
-- What your background watch announces is still up to Alert Choices (Ctrl+Alt+Shift+C).
+The alert browser covers the United States, Canada, Norway and the countries that take part in MeteoAlarm. You can look at a whole area, a US state by its two-letter code, or choose **Search for a place** and type a city, postal code, address or coordinates. If the list is long, narrow it by severity, hazard, event or words in the alert, and choose **Save Filters as Default** so the browser opens that way next time.
+
+For the quick version, **Hazard Summary** groups the matching alerts by hazard and gives the earliest time each one is due to end. When one alert matters, press Enter on it to read the issuer's own wording and instructions, which you can copy. If the full text is not available, Quill Weather tells you it is reading the feed summary instead.
+
+The status line always says where the alerts came from and when they were checked, so a quiet result never hides a feed problem. If a refresh fails, the earlier results stay on screen and are marked as earlier. None of this changes your background watch: what it announces is still up to **Alert Choices** (Ctrl+Alt+Shift+C).
 
 ## Find and arrange your places
 
-- **Browse Countries** in Add Location (Ctrl+Alt+Shift+L) lists bundled cities by country. Search still finds places beyond the list.
-- Quill Weather tells you when a place is already saved.
-- **Move This Place Earlier** and **Move This Place Later** in the Places menu change your saved order. Your current place stays selected, and Next and Previous follow the new order.
+Add Location (Ctrl+Alt+Shift+L) now has a **Browse Countries** button that lists the cities Quill Weather knows by country, and search still finds places beyond that list. If you try to add a place you already have, Quill Weather tells you it is already saved.
 
-## More reports in Compact style
+Your saved places can finally be in the order you want. Choose **Move This Place Earlier** or **Move This Place Later** from the Places menu, and Quill Weather tells you the new position. Your current place stays selected, and Next Place and Previous Place follow the new order.
 
-- **Compact Report** (Ctrl+Shift+K, or Report style in Settings) now reaches hourly and daily outlooks, Weather Center details, Weather on a Past Date and its copied text, and Weather Around Me.
-- A daily outlook puts the high, the low and the chance of precipitation on lines of their own.
+## More of the app in Compact style
+
+If you like **Compact Report** (Ctrl+Shift+K, or Report style in Settings), more of Quill Weather follows it now: hourly and daily outlooks, Weather Center details, Weather Around Me, and Weather on a Past Date, including the text you copy from it. In a daily outlook, the high, the low and the chance of rain or snow each get a line of their own.
 
 ## Clearer when something is missing
 
-- Missing wind speed is reported as unavailable.
-- A nearby precipitation check that covers only part of the area says the coverage is incomplete.
-- Alert data that could not be reached has its own message, so it never sounds like no alerts.
+A missing wind speed is now reported as unavailable. When the nearby precipitation check could only see part of the area, it says the coverage is incomplete. And alert data that could not be reached gets its own message, so it never sounds like an all clear.
 
 ## Fixed
 
-- You can open the tray menu and check **Watched Places** as often as you like. A long session could run out of menu commands before; your watched places and their alerts are unchanged.
+You can open the tray menu and check **Watched Places** as often as you like. Before, a long session could run out of menu commands. The places you watch and their alerts are unchanged.
 
-The full release notes: Help > Release Notes (Ctrl+Alt+R). Stuck? Help > Get Help from Support, or support@community-access.org.
+For every change, open Help > Release Notes (Ctrl+Alt+R) or read the [Quill Weather 3.2.0 release notes](https://www.quillforall.org/docs/weather-release-notes-3.2.html). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the [Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.

@@ -14,7 +14,6 @@ never printed, and never accepted from a command-line argument value.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -34,8 +33,9 @@ from quill.tools import release_feed as rf  # noqa: E402
 
 
 def _release_rows(gh: rf.Gh, repo: str) -> list[dict[str, Any]]:
-    raw = json.loads(gh(["api", f"repos/{repo}/releases?per_page=100"]) or "[]")
-    return [item for item in raw if isinstance(item, dict) and not item.get("draft")]
+    # Every page, not the first 100: a feed bootstrapped from part of the
+    # listing would leave its oldest releases out without saying so.
+    return [dict(item) for item in rf.release_pages(gh, repo)]
 
 
 def _channel(version: str, *, prerelease: bool) -> str:

@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Quill Weather 3.2.0 Release Notes</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -33,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -51,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +91,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +118,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +162,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -231,54 +244,95 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-320-release-notes">Quill Weather 3.2.0 Release
 Notes</h1>
-<h2 id="browse-alerts-wherever-youre-headed">Browse alerts wherever
-you’re headed</h2>
+<p>Quill Weather 3.2.0 is being prepared now. These notes cover
+everything that is new since 3.1.</p>
+<h2 id="start-here">Start here</h2>
+<p>Three things change in this release, and each has its own part
+below.</p>
+<ul>
+<li><strong>You can check alerts anywhere, without saving the
+place.</strong> Weather &gt; Browse Weather Alerts looks up official
+alerts for a region or for any place you search for.</li>
+<li><strong>Your saved places are easier to find and to
+arrange.</strong> Browse a country’s bundled cities when you add a
+place, and move saved places into the order you want.</li>
+<li><strong>Compact Report reaches further.</strong> More of the app
+follows your choice of a short report, and a daily outlook is easier to
+read line by line.</li>
+</ul>
+<p>A small repair to the tray menu closes the list.</p>
+<h2 id="check-the-alerts-wherever-you-are-headed">Check the alerts
+wherever you are headed</h2>
 <p>Open <strong>Weather &gt; Browse Weather Alerts…</strong>, or find
-<strong>Browse Weather Alerts</strong> in the Command Palette. Check
-every National Weather Service area, a U.S. state or territory by its
-two-letter code, all of Canada, Norway, or a participating MeteoAlarm
-country. Choose <strong>Search for a place</strong> to look up a city,
-postal code, address, named place, forecast zone, or coordinates. QUILL
-asks which match you want when a search finds several. You can check a
-place without saving it.</p>
-<p>Press <strong>Load Alerts</strong> and listen for the check status.
-You can filter by severity, hazard category, specific event, or words in
-the area, headline, hazard, or issuer. For example, load Arizona, type
-<em>Pima</em> in the filter, and choose a flood category to see what
-matches. <strong>Hazard Summary</strong> groups the matching alerts and
-gives their earliest known end times. Arrow to an alert and press Enter
-or choose <strong>Open Full Alert</strong> to read and copy the issuer’s
-original wording and instructions. Norway and MeteoAlarm load the full
-warning when you open it. If only a summary is available, QUILL labels
-it. <strong>Save Filters as Default</strong> keeps your browser filters
-for next time. Use <strong>Alert Choices</strong> to manage what your
-background watch announces.</p>
-<p>The check status names the source and time, and distinguishes a clear
-result from missing coverage or a feed failure. If a refresh fails and
-the browser has earlier results for that scope, it keeps them with their
-earlier check time.</p>
-<h2 id="find-and-arrange-saved-places">Find and arrange saved
+<strong>Browse Weather Alerts</strong> in the Command Palette. First
+choose where to look. You can check every National Weather Service area
+at once, one U.S. state or territory by its two-letter code (such as
+AZ), all of Canada, or Norway or one of the countries that publish
+through MeteoAlarm. To check one particular place, choose <strong>Search
+for a place</strong> and type a city, postal code, address, named place,
+forecast zone or coordinates. If the search finds more than one match,
+Quill Weather asks which you mean. The place is checked, not saved, so
+your list of places stays exactly as it was.</p>
+<p>Press <strong>Load Alerts</strong> and listen to the <strong>Check
+status</strong> line. It names the source and the time of the check, and
+it tells three outcomes apart: a clear result with no alerts, an area
+the source does not cover, and a feed that could not be reached. If a
+later refresh fails, the browser keeps the results it already had and
+says they are earlier results, with the time they were checked.</p>
+<h3 id="narrow-the-list-to-what-matters">Narrow the list to what
+matters</h3>
+<p>Three filters work together. <strong>Severity</strong> keeps one
+level, from Extreme down to Minor. <strong>Hazard type</strong> keeps
+one category or one official event. <strong>Filter by hazard, area or
+issuer</strong> keeps the alerts whose words match what you type. For
+example, load Arizona, type Pima in the filter, and choose a flood
+category to see only the flood alerts for Pima County. When you have
+filters you like, <strong>Save Filters as Default</strong> keeps them
+for the next time the browser opens.</p>
+<p>For a quick overview, press <strong>Hazard Summary</strong>. It
+groups the matching alerts by hazard, and for each one says how many
+alerts and areas there are and the earliest known end time.</p>
+<h3 id="read-the-whole-alert">Read the whole alert</h3>
+<p>Arrow to an alert in <strong>Results</strong> and press Enter, or
+choose <strong>Open Full Alert</strong>. The issuer’s original wording
+and instructions open in a window you can read with the arrow keys and
+copy. For Norway and the MeteoAlarm countries, the full warning is
+fetched when you open it. If only the feed’s summary is available, the
+window says so at the top.</p>
+<p>The browser is for looking. Which alerts your background watch
+announces is still decided in <strong>Alert Choices</strong>
+(Ctrl+Alt+Shift+C).</p>
+<h2 id="find-and-arrange-your-saved-places">Find and arrange your saved
 places</h2>
-<p>Open <strong>Weather &gt; Add Location… &gt; Browse
-Countries</strong> to pick a country and browse its bundled cities. Use
-the search field for places beyond the bundled list. QUILL tells you
-when a place is already saved. From <strong>Places</strong>, choose
-<strong>Move This Place Earlier</strong> or <strong>Move This Place
-Later</strong> to change your saved order. The current place stays
-selected, and Next and Previous follow the new order.</p>
-<h2 id="read-more-reports-in-compact-style">Read more reports in Compact
-style</h2>
+<p>When you add a place with <strong>Weather &gt; Add Location…</strong>
+(Ctrl+Alt+Shift+L), you can now choose <strong>Browse
+Countries</strong>, pick a country, and browse the cities that come with
+Quill Weather. For anywhere that is not on that list, the search field
+works as before. If a place you choose is already saved, Quill Weather
+tells you rather than adding it twice.</p>
+<p>To change the order of your saved places, open the
+<strong>Places</strong> menu and choose <strong>Move This Place
+Earlier</strong> or <strong>Move This Place Later</strong>. The place
+you are on stays selected while it moves, and Next Place (Ctrl+Page
+Down) and Previous Place (Ctrl+Page Up) follow the new order.</p>
+<h2 id="read-more-of-the-app-in-compact-style">Read more of the app in
+Compact style</h2>
 <p>Choose <strong>View &gt; Compact Report</strong> (Ctrl+Shift+K), or
-change <strong>Report style</strong> in Settings. Compact formatting now
-carries through to hourly and daily forecasts, Weather Center details,
-Weather on a Past Date and its copied text, and Weather Around Me. A
-daily outlook puts the high, low, and chance of precipitation on
-separate lines. Missing wind speed is reported as unavailable. A partial
-nearby precipitation check says that coverage is incomplete.</p>
-<h2 id="a-steadier-weather-tray-menu">A steadier Weather tray menu</h2>
-<p>Repeatedly opening <strong>Watched Places</strong> now releases the
-temporary menu commands when it closes, preventing the tray menu from
-running out of command IDs during a long session.</p>
+change <strong>Report style</strong> in Settings (Ctrl+Comma). In 3.2.0
+your choice carries through to the hourly and daily forecasts, the
+details in Weather Center, Weather on a Past Date (including the text
+you copy from it), and Weather Around Me.</p>
+<p>A daily outlook now gives the high, the low and the chance of
+precipitation a line each, so you can arrow straight to the one you
+want. When a wind speed is missing, the report says it is unavailable
+instead of leaving a gap. And when Weather Around Me can only check part
+of the area for nearby precipitation, it tells you the coverage is
+incomplete.</p>
+<h2 id="a-steadier-tray-menu">A steadier tray menu</h2>
+<p>The <strong>Watched Places</strong> submenu on the tray icon could,
+after being opened many times in a long session, run the menu out of
+room and stop responding. It now tidies up after itself each time it
+closes, so it keeps working however often you use it.</p>
 </main>
 </body>
 </html>
