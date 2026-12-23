@@ -271,11 +271,12 @@ not implemented, and this app does not currently require QUILL or share
 its data.</p>
 <p>Commands that require a selected meeting are disabled until one is
 selected; the palette shows why an unavailable command cannot run. Help
-&gt; Check for Updates opens a manual metadata checker (no production
-update configuration is provided); Help &gt; Open Project Releases Page
-asks to open the website and is not the checker. Meeting &gt; Create
-Local Calendar Event from Selected Meeting opens an unsaved local-event
-draft, not an external meeting invitation.</p>
+&gt; Check for Updates checks, only when you ask, whether a newer
+version is listed in the signed release list on the QUILL website, and
+can download and verify it; Help &gt; Open Project Releases Page asks to
+open the website instead. Meeting &gt; Create Local Calendar Event from
+Selected Meeting opens an unsaved local-event draft, not an external
+meeting invitation.</p>
 <p>File &gt; Import Meetings and Export Meetings use the Perspective
 Meetings version 1 JSON transfer format. Import preserves local records,
 including meetings in Trash; export includes active meetings and
@@ -371,8 +372,8 @@ offline context help in app windows.</li>
 program.</li>
 <li><code>F5</code>: Refresh; <code>F6</code>: read status;
 <code>Ctrl+Q</code>: exit.</li>
-<li><code>Ctrl+Alt+U</code>: open the releases page with confirmation.
-This does not verify or install updates.</li>
+<li><code>Ctrl+Alt+U</code>: open the releases page with
+confirmation.</li>
 </ul>
 <p>Use the Location list to select a folder, the top level, all
 meetings, or Trash. New folders are created inside the selected folder;
@@ -420,8 +421,12 @@ href="https://github.com/open-source-accessibility/Open-Source-Accessibility-Fra
 progress tracker</a> records the work publicly.</p>
 <p>Perspective Meetings is open source under the <a
 href="https://github.com/Community-Access/perspective-meetings-windows/blob/main/LICENSE">MIT
-License</a>. Third-party components have their own licenses; review
-their notices when redistributing a build.</p>
+License</a>. Third-party components keep their own licenses; the <a
+href="THIRD-PARTY-NOTICES.html">third-party notices</a> list what a
+build ships, and every build carries their full texts in its
+<code>licenses</code> folder.</p>
+<p>Read the <a href="PRIVACY.html">privacy statement</a> for what the
+app stores, what it sends, and when.</p>
 </main>
 </body>
 </html>

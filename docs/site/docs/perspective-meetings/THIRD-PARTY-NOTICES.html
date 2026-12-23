@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Third-party notices</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="third-party-notices">Third-party notices</h1>
+<p>Perspective Meetings is licensed under the MIT License; its text is
+in licenses/Perspective-Meetings-MIT.txt.</p>
+<p>It is distributed together with the third-party components listed
+below. Each component remains under its own licence, which neither
+changes nor is changed by the MIT License of Perspective Meetings. The
+full licence texts are in the licenses folder beside the
+application.</p>
+<p>Source code for the LGPL libraries (the NVDA Controller Client,
+libheif and libde265) is in Perspective-Meetings-2.1.0-lgpl-sources.zip,
+published with this release at <a
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/tag/v2.1.0">https://github.com/Community-Access/perspective-meetings-windows/releases/tag/v2.1.0</a>
+. If it is ever unavailable, write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>
+and the same source will be sent to you, for at least three years after
+this release. The LGPL Python modules recurring-ical-events and
+x_wr_timezone are shipped as their own .py source files in
+_internal.</p>
+<p>This file was generated from a release build by
+<code>packaging/third_party_notices.py</code>.</p>
+<h2 id="native-components">Native components</h2>
+<ul>
+<li><strong>Python runtime</strong> 3.14.8: PSF-2.0. Files:
+<code>_internal/_asyncio.pyd</code>, <code>_internal/_ctypes.pyd</code>,
+<code>_internal/_decimal.pyd</code>,
+<code>_internal/_elementtree.pyd</code>,
+<code>_internal/_hashlib.pyd</code>, <code>_internal/_lzma.pyd</code>,
+<code>and 14 more</code>. Licence text:
+<code>licenses/Python-LICENSE.txt</code>. Includes bzip2, liblzma (xz),
+zstd, Expat, mpdecimal, zlib and HACL*; the full list of their licences
+is at <a
+href="https://docs.python.org/3/license.html">https://docs.python.org/3/license.html</a>
+Source: <a
+href="https://www.python.org/downloads/source/">https://www.python.org/downloads/source/</a></li>
+<li><strong>Microsoft Visual C++ runtime</strong> 14.51.36247.0:
+LicenseRef-Microsoft-VC-Redistributable. Files:
+<code>_internal/MSVCP140.dll</code>,
+<code>_internal/VCRUNTIME140.dll</code>,
+<code>_internal/VCRUNTIME140_1.dll</code>. Licence text:
+<code>licenses/Python-LICENSE.txt</code>. Microsoft Distributable Code,
+redistributed unmodified; see the "Additional Conditions for this
+Windows binary build" section of the Python licence file.</li>
+<li><strong>OpenSSL (Python ssl/hashlib)</strong> 3.5.9: Apache-2.0.
+Files: <code>_internal/libcrypto-3.dll</code>,
+<code>_internal/libssl-3.dll</code>. Licence text:
+<code>licenses/Python-LICENSE.txt</code>. Source: <a
+href="https://github.com/openssl/openssl">https://github.com/openssl/openssl</a></li>
+<li><strong>OpenSSL (statically linked in cryptography)</strong>:
+Apache-2.0. Files:
+<code>_internal/cryptography/hazmat/bindings/_rust.pyd</code>. Licence
+text:
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE</code>,
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE</code>,
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE.BSD</code>.
+Source: <a
+href="https://github.com/openssl/openssl">https://github.com/openssl/openssl</a></li>
+<li><strong>libffi</strong>: MIT. Files:
+<code>_internal/libffi-8.dll</code>. Licence text:
+<code>licenses/Python-LICENSE.txt</code>. Source: <a
+href="https://github.com/libffi/libffi">https://github.com/libffi/libffi</a></li>
+<li><strong>SQLite</strong> 3.50.4.0: blessing. Files:
+<code>_internal/sqlite3.dll</code>. Licence text: none included. Public
+domain; no licence text is required. Source: <a
+href="https://sqlite.org/copyright.html">https://sqlite.org/copyright.html</a></li>
+<li><strong>NVDA Controller Client</strong>: LGPL-2.1-only. Files:
+<code>_internal/accessible_output2/lib/nvdaControllerClient64.dll</code>.
+Licence text:
+<code>licenses/accessible-output2-0.17/nvdaControllerClient-LGPL-2.1.txt</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/nvdaController/lgpl-2.1.txt</code>.
+Shipped by accessible_output2 as a separate, replaceable DLL (64-bit
+only). Its source is in the LGPL sources ZIP (see the start of this
+file). Source: <a
+href="https://github.com/nvaccess/nvda">https://github.com/nvaccess/nvda</a></li>
+<li><strong>libheif</strong> 1.23.0: LGPL-3.0-or-later. Files:
+<code>_internal/libheif-75127e764628a95f6db9f5070bfc87cb.dll</code>.
+Licence text:
+<code>licenses/pi_heif-1.4.0/pi_heif-1.4.0.dist-info/licenses/LICENSES_bundled.txt</code>,
+<code>licenses/recurring-ical-events-3.10.3/recurring_ical_events-3.10.3.dist-info/licenses/LICENSE</code>.
+Bundled by the pi-heif wheel as a separate, replaceable DLL. Its source
+and build recipe are in the LGPL sources ZIP (see the start of this
+file). Source: <a
+href="https://github.com/strukturag/libheif">https://github.com/strukturag/libheif</a></li>
+<li><strong>libde265</strong> 1.1.1: LGPL-3.0-or-later. Files:
+<code>_internal/libde265-0-aa0625e0aec56a9d4310a2447674dd8a.dll</code>.
+Licence text:
+<code>licenses/pi_heif-1.4.0/pi_heif-1.4.0.dist-info/licenses/LICENSES_bundled.txt</code>,
+<code>licenses/recurring-ical-events-3.10.3/recurring_ical_events-3.10.3.dist-info/licenses/LICENSE</code>.
+Bundled by the pi-heif wheel as a separate, replaceable DLL. Its source
+and build recipe are in the LGPL sources ZIP (see the start of this
+file). Source: <a
+href="https://github.com/strukturag/libde265">https://github.com/strukturag/libde265</a></li>
+<li><strong>MinGW-w64 runtime (libgcc, libstdc++,
+libwinpthread)</strong> 1.0.0.0: GPL-3.0-or-later WITH GCC-exception-3.1
+AND MIT. Files:
+<code>_internal/libgcc_s_seh-1-70f48b1fbf7790872df2fde4b79a7c3b.dll</code>,
+<code>_internal/libstdc++-6-110c9d51f08f0d1d0f38fa2f49cf7128.dll</code>,
+<code>_internal/libwinpthread-1-1be1ab2940d5d04137beed0ce27c7f8a.dll</code>.
+Licence text: <code>licenses/MinGW-w64-gcc-runtime-exception.txt</code>,
+<code>licenses/MinGW-w64-winpthreads.txt</code>. Bundled by the pi-heif
+wheel. Source: <a
+href="https://sourceforge.net/p/mingw-w64/mingw-w64/">https://sourceforge.net/p/mingw-w64/mingw-w64/</a></li>
+<li><strong>libxml2, libxslt, libiconv and zlib (statically linked in
+lxml)</strong>: MIT AND LGPL-2.1-or-later AND Zlib. Files:
+<code>_internal/lxml/etree.cp314-win_amd64.pyd</code>. Licence text:
+<code>licenses/lxml-6.1.3/lxml-6.1.3.dist-info/licenses/LICENSES.txt</code>.
+libiconv (LGPL-2.1) is statically linked into lxml's etree extension,
+itself a separate file built from public sources (<a
+href="https://github.com/lxml/lxml">https://github.com/lxml/lxml</a>)
+that can be replaced. Source: <a
+href="https://lxml.de/">https://lxml.de/</a></li>
+<li><strong>wxWidgets</strong> 3.3.4: LGPL-2.0-or-later WITH
+WxWindows-exception-3.1. Files:
+<code>_internal/wx/wxbase334u_net_vc140_x64.dll</code>,
+<code>_internal/wx/wxbase334u_vc140_x64.dll</code>,
+<code>_internal/wx/wxmsw334u_core_vc140_x64.dll</code>,
+<code>_internal/wx/wxmsw334u_html_vc140_x64.dll</code>. Licence text:
+<code>licenses/wxPython-4.3.2/wxpython-4.3.2.dist-info/licenses/LICENSE.txt</code>.
+Source: <a
+href="https://github.com/wxWidgets/wxWidgets">https://github.com/wxWidgets/wxWidgets</a></li>
+<li><strong>PyInstaller bootloader</strong> 6.22.3: GPL-2.0-or-later
+WITH Bootloader-exception. Files: <code>Perspective Meetings.exe</code>.
+Licence text:
+<code>licenses/pyinstaller-6.22.3/pyinstaller-6.22.3.dist-info/licenses/COPYING.txt</code>.
+The launcher executable; the bootloader exception allows the bundled
+application to be distributed under its own licence. Source: <a
+href="https://github.com/pyinstaller/pyinstaller">https://github.com/pyinstaller/pyinstaller</a></li>
+</ul>
+<h2 id="python-distributions">Python distributions</h2>
+<ul>
+<li><strong>accessible-output2</strong> 0.17: MIT License. Licence text:
+<code>licenses/accessible-output2-0.17/accessible_output2-0.17.dist-info/LICENSE</code>,
+<code>licenses/accessible-output2-0.17/nvdaControllerClient-LGPL-2.1.txt</code>.</li>
+<li><strong>anyio</strong> 4.15.1: MIT. Licence text:
+<code>licenses/anyio-4.15.1/anyio-4.15.1.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>bcrypt</strong> 5.0.0: Apache-2.0. Licence text:
+<code>licenses/bcrypt-5.0.0/bcrypt-5.0.0.dist-info/LICENSE</code>.</li>
+<li><strong>beautifulsoup4</strong> 4.15.0: MIT License. Licence text:
+<code>licenses/beautifulsoup4-4.15.0/beautifulsoup4-4.15.0.dist-info/licenses/AUTHORS</code>,
+<code>licenses/beautifulsoup4-4.15.0/beautifulsoup4-4.15.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>brotli</strong> 1.2.0: MIT. Licence text:
+<code>licenses/brotli-1.2.0/brotli-1.2.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>caldav</strong> 3.7.0: GPL-3.0-or-later OR Apache-2.0.
+Licence text:
+<code>licenses/caldav-3.7.0/caldav-3.7.0.dist-info/licenses/COPYING.APACHE</code>,
+<code>licenses/caldav-3.7.0/caldav-3.7.0.dist-info/licenses/COPYING.GPL</code>.
+Dual licensed; distributed here under Apache-2.0.</li>
+<li><strong>calendaring-config</strong> 0.5.0: GPL-3.0-or-later OR
+Apache-2.0. Licence text:
+<code>licenses/calendaring-config-0.5.0/calendaring_config-0.5.0.dist-info/licenses/COPYING.APACHE</code>,
+<code>licenses/calendaring-config-0.5.0/calendaring_config-0.5.0.dist-info/licenses/COPYING.GPL</code>.
+Dual licensed; distributed here under Apache-2.0.</li>
+<li><strong>certifi</strong> 2026.10.23: MPL-2.0. Licence text:
+<code>licenses/certifi-2026.10.23/certifi-2026.10.23.dist-info/licenses/LICENSE</code>.
+MPL-2.0 source: <a
+href="https://github.com/certifi/python-certifi">https://github.com/certifi/python-certifi</a></li>
+<li><strong>cffi</strong> 2.1.1: MIT-0. Licence text:
+<code>licenses/cffi-2.1.1/cffi-2.1.1.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>chardet</strong> 7.6.0: 0BSD. Licence text:
+<code>licenses/chardet-7.6.0/chardet-7.6.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>charset-normalizer</strong> 3.5.2: MIT. Licence text:
+<code>licenses/charset-normalizer-3.5.2/charset_normalizer-3.5.2.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>comtypes</strong> 1.4.17: MIT. Licence text:
+<code>licenses/comtypes-1.4.17/comtypes-1.4.17.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>cryptography</strong> 50.0.2: Apache-2.0 OR BSD-3-Clause.
+Licence text:
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE</code>,
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE</code>,
+<code>licenses/cryptography-50.0.2/cryptography-50.0.2.dist-info/licenses/LICENSE.BSD</code>.</li>
+<li><strong>defusedxml</strong> 0.7.1: PSFL. Licence text:
+<code>licenses/defusedxml-0.7.1/defusedxml-0.7.1.dist-info/LICENSE</code>.</li>
+<li><strong>dnspython</strong> 2.9.0: ISC. Licence text:
+<code>licenses/dnspython-2.9.0/LICENSE-SPDX.txt</code>.</li>
+<li><strong>google-auth</strong> 2.61.0: Apache 2.0. Licence text:
+<code>licenses/google-auth-2.61.0/google_auth-2.61.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>h11</strong> 0.16.0: MIT. Licence text:
+<code>licenses/h11-0.16.0/h11-0.16.0.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>h2</strong> 4.4.1: MIT. Licence text:
+<code>licenses/h2-4.4.1/h2-4.4.1.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>hpack</strong> 4.2.0: MIT. Licence text:
+<code>licenses/hpack-4.2.0/hpack-4.2.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>httpcore2</strong> 2.13.1: BSD-3-Clause. Licence text:
+<code>licenses/httpcore2-2.13.1/httpcore2-2.13.1.dist-info/licenses/LICENSE.md</code>.</li>
+<li><strong>httpx2</strong> 2.13.1: BSD-3-Clause. Licence text:
+<code>licenses/httpx2-2.13.1/httpx2-2.13.1.dist-info/licenses/LICENSE.md</code>.</li>
+<li><strong>hyperframe</strong> 6.1.0: MIT License. Licence text:
+<code>licenses/hyperframe-6.1.0/hyperframe-6.1.0.dist-info/LICENSE</code>.</li>
+<li><strong>icalendar</strong> 6.3.2: BSD-2-Clause. Licence text:
+<code>licenses/icalendar-6.3.2/icalendar-6.3.2.dist-info/licenses/LICENSE.rst</code>.</li>
+<li><strong>icalendar-searcher</strong> 1.4.0: GPL-3.0-or-later OR
+Apache-2.0. Licence text:
+<code>licenses/icalendar-searcher-1.4.0/icalendar_searcher-1.4.0.dist-info/licenses/COPYING.APACHE</code>,
+<code>licenses/icalendar-searcher-1.4.0/icalendar_searcher-1.4.0.dist-info/licenses/COPYING.GPL</code>.
+Dual licensed; distributed here under Apache-2.0.</li>
+<li><strong>idna</strong> 3.20: BSD-3-Clause. Licence text:
+<code>licenses/idna-3.20/idna-3.20.dist-info/licenses/LICENSE.md</code>.</li>
+<li><strong>jaraco.classes</strong> 3.4.0: MIT License. Licence text:
+<code>licenses/jaraco.classes-3.4.0/jaraco.classes-3.4.0.dist-info/LICENSE</code>.</li>
+<li><strong>jaraco.context</strong> 6.1.2: MIT. Licence text:
+<code>licenses/jaraco.context-6.1.2/jaraco_context-6.1.2.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>jaraco.functools</strong> 4.6.0: MIT. Licence text:
+<code>licenses/jaraco.functools-4.6.0/jaraco_functools-4.6.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>jh2</strong> 5.0.15: MIT. Licence text:
+<code>licenses/jh2-5.0.15/jh2-5.0.15.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>keyring</strong> 25.7.0: MIT. Licence text:
+<code>licenses/keyring-25.7.0/keyring-25.7.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>libloader</strong> 1.4.3: MIT License. Licence text:
+<code>licenses/libloader-1.4.3/libloader-1.4.3.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>lxml</strong> 6.1.3: BSD-3-Clause. Licence text:
+<code>licenses/lxml-6.1.3/lxml-6.1.3.dist-info/licenses/LICENSE.txt</code>,
+<code>licenses/lxml-6.1.3/lxml-6.1.3.dist-info/licenses/LICENSES.txt</code>.</li>
+<li><strong>lxml_html_clean</strong> 0.4.5: BSD-3-Clause. Licence text:
+<code>licenses/lxml_html_clean-0.4.5/lxml_html_clean-0.4.5.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>more-itertools</strong> 11.1.0: MIT. Licence text:
+<code>licenses/more-itertools-11.1.0/more_itertools-11.1.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>msal</strong> 1.39.0: MIT. Licence text:
+<code>licenses/msal-1.39.0/msal-1.39.0.dist-info/LICENSE</code>.</li>
+<li><strong>msal-extensions</strong> 1.3.1: MIT License. Licence text:
+<code>licenses/msal-extensions-1.3.1/msal_extensions-1.3.1.dist-info/LICENSE</code>.</li>
+<li><strong>niquests</strong> 3.21.5: Apache-2.0. Licence text:
+<code>licenses/niquests-3.21.5/niquests-3.21.5.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>olefile</strong> 0.47: BSD. Licence text:
+<code>licenses/olefile-0.47/olefile-0.47.dist-info/LICENSE.txt</code>.</li>
+<li><strong>pi_heif</strong> 1.4.0: BSD-3-Clause. Licence text:
+<code>licenses/pi_heif-1.4.0/pi_heif-1.4.0.dist-info/licenses/LICENSE.txt</code>,
+<code>licenses/pi_heif-1.4.0/pi_heif-1.4.0.dist-info/licenses/LICENSES_bundled.txt</code>.
+Its own code is BSD-3-Clause; its binary wheel bundles libheif and
+libde265 (LGPL-3.0), listed under native components. It decodes only: it
+carries no HEVC encoder.</li>
+<li><strong>pillow</strong> 13.0.0: MIT-CMU. Licence text:
+<code>licenses/pillow-13.0.0/pillow-13.0.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>platform_utils</strong> 1.6.3: MIT License. Licence text:
+<code>licenses/platform_utils-1.6.3/platform_utils-1.6.3.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>platformdirs</strong> 4.13.0: MIT. Licence text:
+<code>licenses/platformdirs-4.13.0/platformdirs-4.13.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>prismatoid</strong> 0.18.3: MPL-2.0. Licence text:
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/concurrentqueue/LICENSE.md</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/djinni/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/dr_wav/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/fmt/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/highway/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/moderncom/AUTHORS.md</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/moderncom/LICENSE</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/nvdaController/lgpl-2.1.txt</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/nvgt/LICENSE.md</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/prism/mpl-2.0.txt</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/LICENSES/simdutf/apache-2.0.txt</code>,
+<code>licenses/prismatoid-0.18.3/prismatoid-0.18.3.dist-info/licenses/NOTICE</code>.
+Includes prism.dll; MPL-2.0 source: <a
+href="https://github.com/ethindp/prism">https://github.com/ethindp/prism</a></li>
+<li><strong>pyasn1</strong> 0.6.4: BSD-2-Clause. Licence text:
+<code>licenses/pyasn1-0.6.4/pyasn1-0.6.4.dist-info/licenses/LICENSE.rst</code>.</li>
+<li><strong>pyasn1_modules</strong> 0.4.2: BSD. Licence text:
+<code>licenses/pyasn1_modules-0.4.2/pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>pycparser</strong> 3.11: BSD-3-Clause. Licence text:
+<code>licenses/pycparser-3.11/pycparser-3.11.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>pyinstaller</strong> 6.22.3: GNU General Public License v2
+(GPLv2). Licence text:
+<code>licenses/pyinstaller-6.22.3/pyinstaller-6.22.3.dist-info/licenses/COPYING.txt</code>.
+Only the bootloader ships (see native components).</li>
+<li><strong>PyJWT</strong> 2.15.1: MIT. Licence text:
+<code>licenses/PyJWT-2.15.1/pyjwt-2.15.1.dist-info/licenses/AUTHORS.rst</code>,
+<code>licenses/PyJWT-2.15.1/pyjwt-2.15.1.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>python-dateutil</strong> 2.9.0.post0: Dual License. Licence
+text:
+<code>licenses/python-dateutil-2.9.0.post0/python_dateutil-2.9.0.post0.dist-info/LICENSE</code>.</li>
+<li><strong>pytz</strong> 2026.5: MIT. Licence text:
+<code>licenses/pytz-2026.5/pytz-2026.5.dist-info/LICENSE.txt</code>.</li>
+<li><strong>pywin32</strong> 312: PSF. Licence text:
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/adodbapi/license.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/com/License.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/com/win32comext/mapi/src/MAPIStubLibrary/LICENSE</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/isapi/README.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/pythonwin/License.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/pythonwin/pywin/idle/LICENSE.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/pythonwin/Scintilla/License.txt</code>,
+<code>licenses/pywin32-312/pywin32-312.dist-info/licenses/win32/License.txt</code>.</li>
+<li><strong>pywin32-ctypes</strong> 0.2.3: BSD-3-Clause. Licence text:
+<code>licenses/pywin32-ctypes-0.2.3/pywin32_ctypes-0.2.3.dist-info/LICENSE.txt</code>.</li>
+<li><strong>PyYAML</strong> 6.0.3: MIT. Licence text:
+<code>licenses/PyYAML-6.0.3/pyyaml-6.0.3.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>qh3</strong> 2.1.2: BSD License. Licence text:
+<code>licenses/qh3-2.1.2/qh3-2.1.2.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>recurring-ical-events</strong> 3.10.3: LGPL-3.0-or-later.
+Licence text:
+<code>licenses/recurring-ical-events-3.10.3/recurring_ical_events-3.10.3.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>requests</strong> 2.34.2: Apache-2.0. Licence text:
+<code>licenses/requests-2.34.2/requests-2.34.2.dist-info/licenses/LICENSE</code>,
+<code>licenses/requests-2.34.2/requests-2.34.2.dist-info/licenses/NOTICE</code>.</li>
+<li><strong>six</strong> 1.17.0: MIT. Licence text:
+<code>licenses/six-1.17.0/six-1.17.0.dist-info/LICENSE</code>.</li>
+<li><strong>sniffio</strong> 1.3.1: MIT OR Apache-2.0. Licence text:
+<code>licenses/sniffio-1.3.1/sniffio-1.3.1.dist-info/LICENSE</code>,
+<code>licenses/sniffio-1.3.1/sniffio-1.3.1.dist-info/LICENSE.APACHE2</code>,
+<code>licenses/sniffio-1.3.1/sniffio-1.3.1.dist-info/LICENSE.MIT</code>.</li>
+<li><strong>soupsieve</strong> 3.0.3: MIT. Licence text:
+<code>licenses/soupsieve-3.0.3/soupsieve-3.0.3.dist-info/licenses/LICENSE.md</code>.</li>
+<li><strong>truststore</strong> 0.10.4: MIT. Licence text:
+<code>licenses/truststore-0.10.4/truststore-0.10.4.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>typing_extensions</strong> 4.16.0: PSF-2.0. Licence text:
+<code>licenses/typing_extensions-4.16.0/typing_extensions-4.16.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>tzdata</strong> 2026.5: Apache-2.0. Licence text:
+<code>licenses/tzdata-2026.5/tzdata-2026.5.dist-info/licenses/LICENSE</code>,
+<code>licenses/tzdata-2026.5/tzdata-2026.5.dist-info/licenses/licenses/LICENSE_APACHE</code>.</li>
+<li><strong>tzlocal</strong> 5.4.4: MIT. Licence text:
+<code>licenses/tzlocal-5.4.4/tzlocal-5.4.4.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>urllib3</strong> 2.8.0: MIT. Licence text:
+<code>licenses/urllib3-2.8.0/urllib3-2.8.0.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>urllib3-future</strong> 2.25.911: MIT. Licence text:
+<code>licenses/urllib3-future-2.25.911/urllib3_future-2.25.911.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>vobject</strong> 0.9.12: Apache. Licence text:
+<code>licenses/vobject-0.9.12/vobject-0.9.12.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>wassima</strong> 2.1.5: MIT. Licence text:
+<code>licenses/wassima-2.1.5/wassima-2.1.5.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>websockets</strong> 17.2: BSD-3-Clause. Licence text:
+<code>licenses/websockets-17.2/websockets-17.2.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>wxPython</strong> 4.3.2: LGPL-2.0-or-later WITH
+WxWindows-exception-3.1. Licence text:
+<code>licenses/wxPython-4.3.2/wx/lib/pubsub/LICENSE_BSD_Simple.txt</code>,
+<code>licenses/wxPython-4.3.2/wxpython-4.3.2.dist-info/licenses/LICENSE.txt</code>.</li>
+<li><strong>x_wr_timezone</strong> 3.0.0: LGPL-3.0-or-later. Licence
+text:
+<code>licenses/x_wr_timezone-3.0.0/x_wr_timezone-3.0.0.dist-info/licenses/LICENSE</code>.</li>
+<li><strong>zstandard</strong> 0.25.0: BSD-3-Clause. Licence text:
+<code>licenses/zstandard-0.25.0/zstandard-0.25.0.dist-info/licenses/LICENSE</code>.</li>
+</ul>
+</main>
+</body>
+</html>
