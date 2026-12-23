@@ -8,6 +8,8 @@ promise 3, "It is safe to trust"):
   (HTTPS, the trusted-host list, every redirect re-checked) with the SHA-256
   GitHub published beside the asset. A release with no digest is refused
   outright: QuillVille never runs, or unpacks, what it could not check (#2649).
+* **And an installer signed by the family.** Before it runs, Windows says who
+  signed it, and anything but the family is refused (:mod:`.install_trust`).
 * **Only launchers inside the app's own folder** (:mod:`.local` found them
   there, and they are checked again here).
 * **Only an** ``unins*.exe`` **inside the registered install folder** is run
@@ -33,12 +35,20 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.app_version import write_marker
 from quill.core.quillville.catalog import AppEntry
 from quill.core.quillville.fetch import (
     AppRelease,
     app_releases,
     find_release_for_version,
     latest_release,
+)
+from quill.core.quillville.install_trust import (
+    Verifier,
+    default_publisher_for,
+    default_verify,
+    installer_problem,
+    not_verified_sentence,
 )
 from quill.core.quillville.local import (
     LocalEnvironment,
@@ -138,13 +148,6 @@ def _spawn(argv: Sequence[str], cwd: Path | None) -> None:
     )
 
 
-def _write_version_marker(folder: Path, version: str) -> None:
-    """Record *version* in a portable folder the way the family's builds do."""
-    from quill.core.app_version import MARKER_NAME
-
-    (folder / MARKER_NAME).write_text(f"[app]\nversion = {version}\n", encoding="utf-8")
-
-
 def _remove_tree(path: Path) -> None:
     import shutil
 
@@ -160,13 +163,15 @@ class ActionEnvironment:
     run_installer: Callable[[Path], int | None] = _run_installer
     spawn: Callable[[Sequence[str], Path | None], None] = _spawn
     remove_tree: Callable[[Path], None] = _remove_tree
-    #: The family's version marker, for a portable app whose own zip has none.
-    write_version_marker: Callable[[Path, str], None] = _write_version_marker
+    write_version_marker: Callable[[Path, str], None] = write_marker  # its own zip has none
     unlink: Callable[[Path], None] = lambda path: path.unlink(missing_ok=True)
     #: The portable folder the welcome chose may not exist yet.
     make_dir: Callable[[Path], None] = lambda path: path.mkdir(parents=True, exist_ok=True)
     download_dir: Path = field(default_factory=lambda: Path(tempfile.gettempdir()) / "QuillVille")
     python: str = sys.executable
+    #: Windows' answer about an installer's signature, and who must have signed it.
+    verify_signature: Verifier = default_verify
+    publisher_for: Callable[[str], str] = default_publisher_for
 
 
 def default_action_environment() -> ActionEnvironment:
@@ -230,7 +235,7 @@ def install_app(
     progress: Progress | None = None,
     action: str = "install",
 ) -> ActionResult:
-    """Download *release* for *app*, check its digest, then run or unpack it. Never raises."""
+    """Download *release*, check its digest and signer, then run or unpack it. Never raises."""
     env = env or default_action_environment()
     verb = {"install": "installed", "update": "updated", "repair": "repaired"}.get(action, action)
     try:
@@ -256,6 +261,11 @@ def install_app(
         env.download_dir.mkdir(parents=True, exist_ok=True)
         local_file = env.download_dir / name
         env.download(release.url, local_file, progress, release.digest)
+        verifier = None if portable else env.verify_signature  # a zip has its digest only
+        problem = installer_problem(verifier, env.publisher_for, app.key, local_file, release)
+        if problem:
+            _quietly(env.unlink, local_file)
+            return _fail(action, app, not_verified_sentence(app.name, verb), problem)
         if portable:
             assert target_parent is not None
             env.make_dir(target_parent)

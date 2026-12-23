@@ -265,7 +265,8 @@ published release. When QuillVille cannot tell, it says so.</li>
 <li><strong>It only runs what the family published.</strong> QuillVille
 ignores an app list that is not signed by the family. It downloads only
 release files from the family’s own repository, checks each one before
-running it, and opens only programs it found inside the folder the app’s
+running it, runs an installer only when Windows confirms the family
+signed it, and opens only programs it found inside the folder the app’s
 own installer chose.</li>
 <li><strong>It works offline.</strong> Without a connection it still
 lists every app, still opens the ones you have, and says plainly that it
@@ -511,6 +512,14 @@ Your settings, documents and recordings are never touched by Install,
 Update, Repair or Uninstall. Versions are offered on the release channel
 you chose for each app, so an app on Beta is offered its Beta
 releases.</p>
+<p>Before it runs an installer, QuillVille checks the download against
+the checksum the family published and then asks Windows who signed it.
+If the download is not signed by the family, nothing is run, the
+download is deleted, and QuillVille says so in one sentence, for example
+“QUILL Scan was not installed: the download could not be verified.
+Nothing on your computer was changed.” Beta versions are not signed, so
+for them the published checksum is the check; a Beta that does carry a
+signature must still be the family’s.</p>
 <h2 id="keeping-up-to-date">Keeping up to date</h2>
 <p>QuillVille can check for updates in the background, every twelve
 hours. Two settings on the Options menu decide what it does:</p>
@@ -549,7 +558,9 @@ not offer it, because it must not leave anything behind on a computer it
 visits.</p>
 <p>To check now, use View &gt; Refresh (<strong>F5</strong>). QuillVille
 updates itself the same way every QUILL app does: Help &gt; Check for
-Updates (<strong>Ctrl+Alt+U</strong>).</p>
+Updates (<strong>Ctrl+Alt+U</strong>), from its own signed list of
+versions on the family’s website. Help &gt; Release Channel chooses
+Stable or Beta for QuillVille itself.</p>
 <h2 id="family-tools">Family tools</h2>
 <p>The Tools menu has tools for the whole family.</p>
 <ul>
@@ -712,8 +723,9 @@ does not check for updates or download apps.</p>
 <h2 id="privacy-and-the-network">Privacy and the network</h2>
 <p>QuillVille makes three kinds of connection, and only these:</p>
 <ol type="1">
-<li>It fetches the family’s signed list of apps from the family’s
-website.</li>
+<li>It fetches the family’s signed lists from the family’s website: the
+list of apps, and, when it checks for its own updates, the list of
+QuillVille’s versions.</li>
 <li>It asks the family’s GitHub repository which versions are published,
 and asks the GitHub repository of each app released from its own
 repository (today only Perspective Meetings) the same question.</li>

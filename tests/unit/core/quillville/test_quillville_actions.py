@@ -25,12 +25,18 @@ from quill.core.quillville.actions import (
 from quill.core.quillville.catalog import AppEntry
 from quill.core.quillville.fetch import AppRelease
 from quill.core.quillville.local import LocalInstall, UninstallEntry
+from quill.platform.windows.authenticode import INVALID, UNSIGNED, VALID, SignatureCheck
 
 DIGEST = "b" * 64
 
 
 def release(
-    version: str = "3.1.0", *, kind: str = "installer", digest: str = DIGEST, key: str = "radio"
+    version: str = "3.1.0",
+    *,
+    kind: str = "installer",
+    digest: str = DIGEST,
+    key: str = "radio",
+    prerelease: bool = False,
 ) -> AppRelease:
     name = (
         f"Quill-Radio-Setup-{version}.exe"
@@ -38,7 +44,7 @@ def release(
         else f"Quill-Radio-Portable-{version}.zip"
     )
     return AppRelease(
-        key, version, f"quill-radio-v{version}", "", "", False, kind, name,
+        key, version, f"quill-radio-v{version}", "", "", prerelease, kind, name,
         f"https://github.com/Community-Access/quill/releases/download/t/{name}", digest,
     )  # fmt: skip
 
@@ -54,6 +60,12 @@ class Recorder:
     removed: list[Path] = field(default_factory=list)
     exit_code: int | None = 0
     fail_download: bool = False
+    #: What Windows says about every downloaded installer.
+    signature: SignatureCheck = field(
+        default_factory=lambda: SignatureCheck(VALID, signer="Jeffrey Bishop")
+    )
+    checked: list[Path] = field(default_factory=list)
+    unlinked: list[Path] = field(default_factory=list)
 
     def env(self, tmp_path: Path) -> ActionEnvironment:
         def download(url: str, dest: Path, progress: object, sha: str) -> None:
@@ -68,15 +80,21 @@ class Recorder:
         def spawn(argv: Sequence[str], cwd: Path | None) -> None:
             self.spawned.append((list(argv), cwd))
 
+        def verify(path: Path) -> SignatureCheck:
+            self.checked.append(path)
+            return self.signature
+
         return ActionEnvironment(
             download=download,
             extract=lambda archive, dest: self.extracted.append((archive, dest)),
             run_installer=run,
             spawn=spawn,
             remove_tree=self.removed.append,
-            unlink=lambda _path: None,
+            unlink=self.unlinked.append,
             download_dir=tmp_path / "downloads",
             python="python.exe",
+            verify_signature=verify,
+            publisher_for=lambda _key: "Jeffrey Bishop",
         )
 
 
@@ -133,6 +151,112 @@ def test_an_asset_name_with_a_path_is_refused(
     hostile = replace(release(), asset_name="..\\..\\evil.exe")
     result = install_app(radio, hostile, local_env=computer.env(), env=rec.env(tmp_path))
     assert not result.ok and rec.downloads == []
+
+
+# -- the installer's Authenticode signature (qv.md section 3) -------------------------
+
+_NOT_VERIFIED = (
+    "Quill Radio was not installed: the download could not be verified. "
+    "Nothing on your computer was changed."
+)
+
+
+def test_the_signature_is_checked_after_the_download_and_before_the_installer(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    result = install_app(radio, release(), local_env=computer.env(), env=rec.env(tmp_path))
+    assert result.ok, result.message
+    setup = tmp_path / "downloads" / "Quill-Radio-Setup-3.1.0.exe"
+    assert rec.checked == [setup] and rec.installers == [setup]
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        SignatureCheck(UNSIGNED, detail="WinVerifyTrust 0x800B0100"),
+        SignatureCheck(INVALID, detail="WinVerifyTrust 0x80096010"),
+        SignatureCheck(VALID, signer="Somebody Else"),
+        SignatureCheck("unavailable", detail="wintrust.dll could not be loaded"),
+    ],
+)
+def test_an_installer_that_is_not_the_familys_is_refused_and_deleted(
+    check: SignatureCheck, radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    rec.signature = check
+    result = install_app(radio, release(), local_env=computer.env(), env=rec.env(tmp_path))
+    assert not result.ok
+    assert result.message == _NOT_VERIFIED
+    assert result.detail  # the technical reason, for the log
+    assert rec.installers == []
+    assert rec.unlinked == [tmp_path / "downloads" / "Quill-Radio-Setup-3.1.0.exe"]
+
+
+def test_the_refusal_names_what_was_being_done(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    rec.signature = SignatureCheck(UNSIGNED)
+    local = LocalInstall("radio", "installed", tmp_path, None, "3.0.4")
+    result = update_app(radio, release(), local, local_env=computer.env(), env=rec.env(tmp_path))
+    assert result.message == (
+        "Quill Radio was not updated: the download could not be verified. "
+        "Nothing on your computer was changed."
+    )
+
+
+def test_the_signer_is_compared_without_regard_to_case(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    rec.signature = SignatureCheck(VALID, signer="JEFFREY BISHOP")
+    assert install_app(radio, release(), local_env=computer.env(), env=rec.env(tmp_path)).ok
+
+
+def test_an_unsigned_beta_runs_on_its_digest_but_a_bad_signature_never_does(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    beta = release("3.2.0-beta.1", prerelease=True)
+    rec.signature = SignatureCheck(UNSIGNED)
+    assert install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path)).ok
+    rec.signature = SignatureCheck(VALID, signer="Somebody Else")
+    refused = install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path))
+    assert not refused.ok and "could not be verified" in refused.message
+    rec.signature = SignatureCheck(INVALID)
+    assert not install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path)).ok
+
+
+def test_a_portable_zip_is_not_asked_for_an_installer_signature(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    rec.signature = SignatureCheck(UNSIGNED)
+    result = install_app(
+        radio, release(kind="portable"), local_env=computer.env(), env=rec.env(tmp_path)
+    )
+    assert result.ok and rec.checked == []
+
+
+def test_the_expected_signer_comes_from_the_signs(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    from dataclasses import replace
+
+    from quill.core.quillville.signs import FAMILY_PUBLISHER, publisher_for
+
+    assert publisher_for("radio", {}) == FAMILY_PUBLISHER == "Jeffrey Bishop"
+    assert publisher_for("radio", {"radio": {"publisher": "Community Access"}}) == (
+        "Community Access"
+    )
+    env = replace(rec.env(tmp_path), publisher_for=lambda _key: "Community Access")
+    assert not install_app(radio, release(), local_env=computer.env(), env=env).ok
+    rec.signature = SignatureCheck(VALID, signer="Community Access")
+    assert install_app(radio, release(), local_env=computer.env(), env=env).ok
+
+
+def test_the_real_check_is_windows_own() -> None:
+    from quill.core.quillville.actions import default_action_environment
+    from quill.core.quillville.signs import FAMILY_PUBLISHER
+
+    env = default_action_environment()
+    assert env.publisher_for("radio") == FAMILY_PUBLISHER
+    assert env.verify_signature(Path("no-such-installer.exe")).status == "unavailable"
 
 
 def test_a_portable_install_unpacks_beside_quillville(

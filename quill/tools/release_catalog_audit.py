@@ -51,6 +51,9 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
             found.append(f"{product.key}: missing build entry {product.build_entry}")
         if product.wave != "held" and not product.build_entry:
             found.append(f"{product.key}: wave {product.wave} requires a build entry")
+        # own_feed is for a held product's own copies; un-holding makes it redundant.
+        if product.own_feed and (product.wave != "held" or not product.build_entry):
+            found.append(f"{product.key}: own_feed is only for a held, buildable product")
         # These installers bundle their own Python rather than installing the shared runtime.
         independent_runtime = product.key in {"quill", "quillscan", "capture"}
         if product.shared_runtime == independent_runtime:
@@ -112,30 +115,34 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
             found.append(f"{product.key}: release-feed identity differs from the catalogue")
 
     active = {product.key for product in PRODUCTS if product.channels_enabled}
+    # Channel-enabled products, and a held one whose own copies read its feed.
+    profiled = {product.key for product in PRODUCTS if product.has_updater_profile}
     from quill.core.companion_install import ASSET_PREFIX
     from quill.core.data_formats import formats_for
     from quill.core.runtime_apps import RUNTIME_APPS
     from quill.core.updater import snapshots
     from quill.core.updater.profiles import PROFILES
 
-    if set(PROFILES) != active:
+    if set(PROFILES) != profiled:
         found.append("updater profiles disagree with channel-enabled catalogue products")
     if set(ASSET_PREFIX) != active:
         found.append("release-asset lookup table disagrees with channel-enabled products")
-    if set(snapshots._ADAPTERS) != active:
+    if set(snapshots._ADAPTERS) != profiled:
         found.append("channel snapshots disagree with channel-enabled products")
     # Every released shared-runtime product must be registered; an app that has
     # a shared-runtime installer but no update channel yet (Quill GitHub, Quill
     # Press) may be registered too, so its installer's AppRefId resolves.
     runtime_keys = {app.ref_id for app in RUNTIME_APPS}
     required_runtime_keys = {
-        product.key for product in PRODUCTS if product.channels_enabled and product.shared_runtime
+        product.key
+        for product in PRODUCTS
+        if product.has_updater_profile and product.shared_runtime
     }
     allowed_runtime_keys = {product.key for product in PRODUCTS if product.shared_runtime}
     if not required_runtime_keys <= runtime_keys <= allowed_runtime_keys:
         found.append("shared-runtime app registry disagrees with channel-enabled products")
     for product in PRODUCTS:
-        if not product.channels_enabled:
+        if not product.has_updater_profile:
             continue
         owned = {name for fmt in formats_for(product.key) for name in fmt.files}
         missing = set(product.snapshot_files) - owned
@@ -166,7 +173,7 @@ def problems(root: Path = REPO_ROOT) -> list[str]:
         found.append("a channel-enabled product is absent from the signed-feed registry")
 
     for item in PRODUCTS:
-        if not item.channels_enabled:
+        if not item.has_updater_profile:
             continue
         if not item.release_menu_file:
             found.append(f"{item.key}: no Release Channel menu owner is catalogued")

@@ -17,9 +17,7 @@ def _quill_install(root: Path) -> Path:
 
 def _lite_install(root: Path) -> Path:
     (root / "docs" / "guide").mkdir(parents=True)
-    (root / "docs" / "github-guide").mkdir(parents=True)
     (root / "docs" / "userguide.md").write_text("# Lite\n", encoding="utf-8")
-    (root / "docs" / "github-guide" / "lite-github-guide.html").write_text("<p>", encoding="utf-8")
     return root
 
 
@@ -34,9 +32,11 @@ def test_an_installed_quill_finds_its_guides_in_the_app_folder(tmp_path) -> None
 def test_an_installed_quill_lite_finds_its_guides_in_the_app_folder(tmp_path) -> None:
     app = _lite_install(tmp_path / "app")
     assert gl.find_guide("quilllite", "user", roots=[app]) == app / "docs" / "userguide.md"
-    assert gl.find_guide("quilllite", "github", roots=[app]) == (
-        app / "docs" / "github-guide" / "lite-github-guide.html"
-    )
+    # QUILL Lite has no GitHub features and ships no GitHub Guide, even where an
+    # old install left the folder behind.
+    (app / "docs" / "github-guide").mkdir()
+    (app / "docs" / "github-guide" / "lite-github-guide.html").write_text("<p>", encoding="utf-8")
+    assert gl.find_guide("quilllite", "github", roots=[app]) is None
 
 
 def test_one_editors_guide_is_never_taken_for_the_others(tmp_path) -> None:
@@ -53,9 +53,9 @@ def test_a_development_run_falls_back_to_this_checkout() -> None:
     assert gl.find_guide("quill", "user", roots=[]) == gl._REPO_ROOT.joinpath(
         "docs", "user guide", "userguide.md"
     )
-    for product in ("quill", "quilllite"):
-        found = gl.find_guide(product, "github", roots=[])
-        assert found is not None and found.is_file() and found.suffix == ".html"
+    found = gl.find_guide("quill", "github", roots=[])
+    assert found is not None and found.is_file() and found.suffix == ".html"
+    assert gl.find_guide("quilllite", "github", roots=[]) is None
 
 
 def test_the_search_starts_beside_the_program_whatever_the_working_directory(tmp_path) -> None:

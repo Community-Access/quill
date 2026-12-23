@@ -49,6 +49,14 @@ the installer script is in its own repository.
 is one, otherwise the version the source is being prepared as -- so the dark
 street lists the paperwork the next release still needs.
 
+**Who signed it.** The signed door names who signs the family's files: each
+file's ``authenticode_subject`` in the feed when the feed names one, and
+otherwise :data:`FAMILY_PUBLISHER`, the identity-validated subject every
+Stable file is signed with (``docs/code-signing.md``). The build records a
+named subject in :data:`SIGNS_PATH`, and :func:`publisher_for` is what
+QuillVille compares a downloaded installer's signer with before running it
+(:mod:`quill.core.quillville.actions`).
+
 **Held** is a veto only: ``wave="held"`` in :mod:`quill.core.release_catalog`
 keeps a ready house dark, and nothing else ever lights one.
 
@@ -82,6 +90,7 @@ if TYPE_CHECKING:
     from quill.core.updater.feed import FeedRelease, ReleaseFeed
 
 __all__ = [
+    "FAMILY_PUBLISHER",
     "GRANDFATHERED",
     "LOST_DOWNLOAD",
     "LOST_VERIFICATION",
@@ -93,6 +102,7 @@ __all__ = [
     "page_names_version",
     "read_external_signs",
     "lost_sign_sentence",
+    "publisher_for",
     "read_all_signs",
     "read_signs",
     "signoff_problems",
@@ -137,6 +147,12 @@ GRANDFATHERED: Mapping[tuple[str, str], tuple[frozenset[str], str]] = {
     ),
 }
 
+#: The Authenticode signer of every Stable file the family publishes: the
+#: signing certificate's subject common name (``CN=Jeffrey Bishop``,
+#: ``docs/code-signing.md``). A feed that names an ``authenticode_subject``
+#: for a release's files overrides it for that app (:func:`publisher_for`).
+FAMILY_PUBLISHER = "Jeffrey Bishop"
+
 #: Why a house went dark on this computer (:func:`lost_sign_sentence`).
 LOST_DOWNLOAD = "its download is not available"
 LOST_VERIFICATION = "its download could not be verified"
@@ -175,6 +191,9 @@ class AppSigns:
     missing: tuple[str, ...] = ()
     #: Signs excused by :data:`GRANDFATHERED`.
     waived: tuple[str, ...] = ()
+    #: The Authenticode subject the feed names for the offered files; "" when
+    #: it names none (then :data:`FAMILY_PUBLISHER`).
+    publisher: str = ""
 
     @property
     def lit(self) -> bool:
@@ -267,6 +286,16 @@ def _is_signed(release: FeedRelease) -> bool:
     if release.listed_on("stable"):
         return True
     return bool(files) and all(asset.authenticode_subject for asset in files)
+
+
+def _named_publisher(release: FeedRelease) -> str:
+    """The one subject the feed names for every installer and portable file, else ""."""
+    named = {
+        asset.authenticode_subject.strip()
+        for asset in release.assets
+        if asset.kind in ("installer", "portable")
+    }
+    return named.pop() if len(named) == 1 and "" not in named else ""
 
 
 def _docs_dir(product: ReleaseProduct) -> str:
@@ -367,6 +396,7 @@ def read_signs(
         held=product.wave == "held",
         missing=missing,
         waived=waived,
+        publisher=_named_publisher(offered) if offered is not None else "",
     )
 
 
@@ -464,6 +494,9 @@ def read_external_signs(
         held=product.wave == "held",
         missing=missing,
         waived=waived,
+        # Built with the family's signing (scripts/code_signing.py), so the
+        # family's subject is implied unless its feed names another.
+        publisher=_named_publisher(offered) if offered is not None else "",
     )
 
 
@@ -512,6 +545,8 @@ def signs_payload(signs: Iterable[AppSigns]) -> dict[str, Any]:
                 "published": item.published,
                 "missing_signs": list(item.reasons),
                 "waived": list(item.waived),
+                # Only when the feed names one: the family's own is implied.
+                **({"publisher": item.publisher} if item.publisher else {}),
             }
             for item in sorted(signs, key=lambda entry: entry.key)
         },
@@ -534,6 +569,17 @@ def load_signs(path: Path = SIGNS_PATH) -> dict[str, dict[str, Any]]:
 def is_lit(app_key: str) -> bool:
     """Whether *app_key*'s house was lit when this build was made."""
     return bool(load_signs().get(app_key, {}).get("lit", False))
+
+
+def publisher_for(app_key: str, signs: Mapping[str, Mapping[str, Any]] | None = None) -> str:
+    """Who *app_key*'s installer must be Authenticode-signed by.
+
+    The subject its feed named when this build was made, else
+    :data:`FAMILY_PUBLISHER`. *signs* defaults to :func:`load_signs`.
+    """
+    record = (load_signs() if signs is None else signs).get(app_key, {})
+    named = record.get("publisher") if isinstance(record, Mapping) else None
+    return named.strip() if isinstance(named, str) and named.strip() else FAMILY_PUBLISHER
 
 
 # -- on this computer -------------------------------------------------------------

@@ -343,7 +343,7 @@ def test_a_portable_copy_gets_the_family_version_marker(tmp_path: Path) -> None:
 
 def test_the_marker_it_writes_is_one_the_family_reads(tmp_path: Path) -> None:
     from quill.core.app_version import read_marker
-    from quill.core.quillville.actions import _write_version_marker
+    from quill.core.app_version import write_marker as _write_version_marker
 
     _write_version_marker(tmp_path, "2.1.0")
     assert read_marker(tmp_path) == "2.1.0"
@@ -645,3 +645,11 @@ def test_its_changelog_is_the_copy_quill_hosts() -> None:
 
     assert rf.app(KEY).changelog == "docs/site/docs/perspective-meetings/CHANGELOG.html"
     assert rf.changelog_has(KEY, "2.0.0")
+
+
+def test_its_installer_must_be_signed_by_the_family_unless_its_feed_names_another() -> None:
+    """#5144's install trust covers it: QuillVille checks the signer before running Setup."""
+    from quill.core.quillville.signs import FAMILY_PUBLISHER, publisher_for
+
+    assert publisher_for(KEY, {}) == FAMILY_PUBLISHER
+    assert publisher_for(KEY, {KEY: {"publisher": "Someone Else"}}) == "Someone Else"

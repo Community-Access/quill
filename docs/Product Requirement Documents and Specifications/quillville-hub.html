@@ -468,6 +468,12 @@ a user guide and a key card</td>
 </tr>
 </tbody>
 </table>
+<p>The signed door also says who signs the files: each file’s
+<code>authenticode_subject</code> when the feed names one, otherwise the
+family’s own subject, <code>FAMILY_PUBLISHER</code>
+(<code>CN=Jeffrey Bishop</code>, <code>docs/code-signing.md</code>).
+<code>signs.publisher_for</code> is what an install compares the
+downloaded installer’s signer with (section 6).</p>
 <p><code>wave="held"</code> in <code>release_catalog.py</code> is a veto
 only: it keeps a ready app dark and can never light one.
 <code>scripts/build_quillville_catalog.py</code> writes what it read to
@@ -671,7 +677,17 @@ single-instance handling).</td>
 <td>Resolves the asset (installer for an installed QuillVille, portable
 zip for a portable one), downloads it with progress over the verified
 path the self-updater uses, checks its digest, then runs the installer
-or extracts the zip beside QuillVille.</td>
+or extracts the zip beside QuillVille. Before an installer runs, Windows
+is asked (<code>WinVerifyTrust</code>,
+<code>quill/platform/windows/authenticode.py</code>) whether its
+Authenticode signature is valid and signed by
+<code>signs.publisher_for</code> the app; anything else deletes the
+download and says “QUILL Scan was not installed: the download could not
+be verified. Nothing on your computer was changed.” A Beta or Dev build
+with no signature at all runs on its digest, because those builds are
+never signed (<code>code_signing.signing_refused</code>); a signature
+one does carry must still be valid and the family’s
+(<code>quill/core/quillville/install_trust.py</code>).</td>
 </tr>
 <tr>
 <td>Update</td>
@@ -757,7 +773,13 @@ QuillVille menu was removed on 2026-12-01 (#3956) and
 <code>tests/unit/apps/test_no_quillville_launcher.py</code> keeps it
 removed; this spec does not bring it back.</li>
 <li>QuillVille manages its own updates like every app (Help &gt; Check
-for Updates), and does not list itself among the apps.</li>
+for Updates), and does not list itself among the apps. It has its own
+updater profile (<code>own_feed=True</code> in
+<code>release_catalog.py</code>, while it is still held), so its check
+reads its own signed <code>updates/v2/quillville.json</code> and falls
+back to the GitHub listing only while that feed is not published.
+Un-holding it is what lets the feed tools, Dev builds and sibling offers
+see it.</li>
 <li>Release Channel is in the Help menu, through the family’s shared
 helper.</li>
 </ul>

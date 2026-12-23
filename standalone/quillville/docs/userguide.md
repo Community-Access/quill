@@ -21,7 +21,8 @@ exact build you have.
   QuillVille cannot tell, it says so.
 - **It only runs what the family published.** QuillVille ignores an app list
   that is not signed by the family. It downloads only release files from the
-  family's own repository, checks each one before running it, and opens only
+  family's own repository, checks each one before running it, runs an
+  installer only when Windows confirms the family signed it, and opens only
   programs it found inside the folder the app's own installer chose.
 - **It works offline.** Without a connection it still lists every app, still
   opens the ones you have, and says plainly that it could not check for
@@ -233,6 +234,15 @@ settings, documents and recordings are never touched by Install, Update,
 Repair or Uninstall. Versions are offered on the release channel you chose for
 each app, so an app on Beta is offered its Beta releases.
 
+Before it runs an installer, QuillVille checks the download against the
+checksum the family published and then asks Windows who signed it. If the
+download is not signed by the family, nothing is run, the download is
+deleted, and QuillVille says so in one sentence, for example "QUILL Scan was
+not installed: the download could not be verified. Nothing on your computer
+was changed." Beta versions are not signed, so for them the published
+checksum is the check; a Beta that does carry a signature must still be the
+family's.
+
 ## Keeping up to date
 
 QuillVille can check for updates in the background, every twelve hours. Two
@@ -267,7 +277,9 @@ QuillVille does not offer it, because it must not leave anything behind on a
 computer it visits.
 
 To check now, use View > Refresh (**F5**). QuillVille updates itself the same
-way every QUILL app does: Help > Check for Updates (**Ctrl+Alt+U**).
+way every QUILL app does: Help > Check for Updates (**Ctrl+Alt+U**), from its
+own signed list of versions on the family's website. Help > Release Channel
+chooses Stable or Beta for QuillVille itself.
 
 ## Family tools
 
@@ -334,7 +346,9 @@ updates or download apps.
 
 QuillVille makes three kinds of connection, and only these:
 
-1. It fetches the family's signed list of apps from the family's website.
+1. It fetches the family's signed lists from the family's website: the list
+   of apps, and, when it checks for its own updates, the list of QuillVille's
+   versions.
 2. It asks the family's GitHub repository which versions are published, and
    asks the GitHub repository of each app released from its own repository
    (today only Perspective Meetings) the same question.

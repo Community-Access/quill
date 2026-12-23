@@ -270,6 +270,26 @@ def test_a_beta_whose_files_name_their_signer_is_a_signed_door(tree: Tree) -> No
     assert not any("Stable" in item for item in tree.read().missing)
 
 
+def test_a_signer_the_feed_names_is_recorded_for_the_installer_check(tree: Tree) -> None:
+    from quill.core.quillville.signs import FAMILY_PUBLISHER, publisher_for
+
+    tree.feed(_release())
+    plain = tree.read()
+    assert plain.publisher == ""
+    assert "publisher" not in signs_payload([plain])["apps"]["demo"]
+    assert publisher_for("demo", signs_payload([plain])["apps"]) == FAMILY_PUBLISHER
+    release = _release()
+    release["assets"] = [
+        _asset("installer", "Quill-Demo-Setup-1.2.0.exe", authenticode_subject="Community Access"),
+    ]
+    tree.feed(release)
+    named = tree.read()
+    assert named.publisher == "Community Access"
+    payload = signs_payload([named])["apps"]
+    assert payload["demo"]["publisher"] == "Community Access"
+    assert publisher_for("demo", payload) == "Community Access"
+
+
 def test_the_house_number_must_be_its_own(tree: Tree) -> None:
     wrong_tag = _release()
     wrong_tag["tag"] = "quill-other-v1.2.0"

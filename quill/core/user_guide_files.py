@@ -44,9 +44,8 @@ WORDPRESS_FORMS_MANUAL = (
     _REPO_ROOT / "docs" / "user guide" / "wordpress-and-forms" / "wordpress-forms-guide.md"
 )
 
-#: The GitHub guide both editors ship (QUILL's copy; QUILL Lite's is a chapter
-#: run of its own guide, ``github-guide/lite-github-guide*.md``). Its pages sit beside
-#: its contents page, so :func:`manual_files` reads it the same way.
+#: QUILL's GitHub guide (QUILL Lite has no GitHub features and ships none). Its
+#: pages sit beside its contents page, so :func:`manual_files` reads it the same way.
 GITHUB_GUIDE = _REPO_ROOT / "docs" / "user guide" / "github-guide" / "github-guide.md"
 
 #: Where the website publishes every document under ``docs/``: flattened into
@@ -121,15 +120,15 @@ def read_guide_text(path: Path) -> str:
     For a split guide (QUILL's or QUILL Lite's) this also includes the shared
     WordPress and Forms manual, which their WordPress and Forms chapters hand
     over to, and the GitHub Guide, which QUILL's contents page lists chapter by
-    chapter (QUILL Lite's guide holds its own copy as chapters already): a gate
-    asking whether "the guide" names a command is asking about everything a
-    reader is sent to. A document that is not a split guide reads as itself, so
-    a gate can call this for every file in its corpus.
+    chapter -- except in QUILL Lite's, which has no GitHub features and sends
+    nobody there: a gate asking whether "the guide" names a command is
+    asking about everything a reader is sent to. A document that is not a split
+    guide reads as itself, so a gate can call this for every file in its corpus.
     """
     parts = guide_files(path)
     if len(parts) > 1:
         parts += manual_files()
-        if not any("github-guide" in part.name for part in parts):
+        if path.resolve() != LITE_GUIDE.resolve():
             parts += manual_files(GITHUB_GUIDE)
     return "\n\n".join(part.read_text(encoding="utf-8") for part in parts)
 

@@ -19,8 +19,9 @@ A guide is looked for, in order:
 
 The installed layout is the one the packagers write: ``docs\\userguide.md``
 beside the chapter folder (``quill-guide`` for QUILL, ``guide`` for QUILL Lite)
-and the GitHub Guide at ``docs\\github-guide\\github-guide.html`` (QUILL) or
-``docs\\github-guide\\lite-github-guide.html`` (QUILL Lite). A user guide only counts
+and, for QUILL only, the GitHub Guide at ``docs\\github-guide\\github-guide.html``.
+QUILL Lite has no GitHub features and ships no GitHub Guide, so it has no
+GitHub layout and :func:`find_guide` answers None for it. A user guide only counts
 when its chapter folder is beside it, so a folder holding the other editor's
 guide is never mistaken for this one's.
 
@@ -51,19 +52,18 @@ GUIDE_TITLES: dict[Guide, str] = {"user": "User guide", "github": "GitHub Guide"
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
-#: (file under the root, folder that must sit beside it or "") per layout.
+#: (file under the root, folder that must sit beside it or "") per layout. QUILL
+#: Lite has no GitHub row: it has no GitHub features and ships no GitHub Guide.
 _INSTALLED: dict[tuple[Product, Guide], tuple[tuple[str, str], ...]] = {
     ("quill", "user"): (("docs/userguide.md", "docs/quill-guide"),),
     ("quill", "github"): (("docs/github-guide/github-guide.html", ""),),
     ("quilllite", "user"): (("docs/userguide.md", "docs/guide"),),
-    ("quilllite", "github"): (("docs/github-guide/lite-github-guide.html", ""),),
 }
 
 _SOURCE: dict[tuple[Product, Guide], str] = {
     ("quill", "user"): "docs/user guide/userguide.md",
     ("quill", "github"): "docs/user guide/github-guide/github-guide.html",
     ("quilllite", "user"): "standalone/quilllite/docs/userguide.md",
-    ("quilllite", "github"): "standalone/quilllite/docs/github-guide/lite-github-guide.html",
 }
 
 
@@ -90,8 +90,13 @@ def search_roots(
 def guide_candidates(
     product: Product, guide: Guide, *, roots: list[Path] | None = None
 ) -> list[tuple[Path, Path | None]]:
-    """(file, folder that must exist beside it) for every place *guide* may be."""
+    """(file, folder that must exist beside it) for every place *guide* may be.
+
+    Empty for a guide *product* does not ship (QUILL Lite's GitHub Guide).
+    """
     found: list[tuple[Path, Path | None]] = []
+    if (product, guide) not in _SOURCE:
+        return found
     for root in search_roots() if roots is None else roots:
         for file, folder in _INSTALLED[(product, guide)]:
             found.append((root / file, root / folder if folder else None))

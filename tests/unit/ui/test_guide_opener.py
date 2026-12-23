@@ -24,21 +24,17 @@ def _no_routes(monkeypatch) -> None:
 
 def test_the_github_guide_opens_its_shipped_html(opened) -> None:
     said: list[str] = []
-    for product in ("quill", "quilllite"):
-        assert guide_opener.open_guide(product, "github", report=said.append)
+    assert guide_opener.open_guide("quill", "github", report=said.append)
     assert opened[0].endswith("github-guide/github-guide.html")
-    assert opened[1].endswith("github-guide/lite-github-guide.html")
-    assert said == ["Opened GitHub Guide in browser"] * 2
+    assert said == ["Opened GitHub Guide in browser"]
 
 
 def test_a_missing_github_guide_says_so(monkeypatch, opened) -> None:
     monkeypatch.setattr(guide_opener, "find_guide", lambda *_a, **_k: None)
     said: list[str] = []
-    assert not guide_opener.open_guide("quilllite", "github", report=said.append)
+    assert not guide_opener.open_guide("quill", "github", report=said.append)
     assert opened == []
-    assert said == [
-        "The GitHub Guide is not in this copy of QUILL Lite. Reinstalling puts it back."
-    ]
+    assert said == ["The GitHub Guide is not in this copy of QUILL. Reinstalling puts it back."]
 
 
 def test_the_user_guide_is_rendered_into_the_data_folder(monkeypatch, tmp_path, opened) -> None:

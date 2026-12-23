@@ -29,6 +29,7 @@ from quill.core.quillville.actions import ActionEnvironment  # noqa: E402
 from quill.core.quillville.catalog import Catalogue, MergeResult, parse_catalogue  # noqa: E402
 from quill.core.quillville.fetch import CatalogueCheck  # noqa: E402
 from quill.core.quillville.local import LocalEnvironment, UninstallEntry  # noqa: E402
+from quill.platform.windows.authenticode import VALID, SignatureCheck  # noqa: E402
 
 _DIGEST = "a" * 64
 _NOW = datetime(2026, 12, 9, 15, 0, tzinfo=UTC)
@@ -201,6 +202,9 @@ class World:
             spawn=spawn,
             unlink=lambda _p: None,
             download_dir=self.root / "downloads",
+            # Every fake installer is the family's, signed (no real file to ask Windows about).
+            verify_signature=lambda _p: SignatureCheck(VALID, signer="Jeffrey Bishop"),
+            publisher_for=lambda _key: "Jeffrey Bishop",
         )
 
     def services(self, data_dir: Path) -> QuillVilleServices:

@@ -61,6 +61,12 @@ class ReleaseProduct:
     release_menu_file: str = ""
     # Source-only apps may have a build without appearing in QuillVille.
     in_quillville: bool = True
+    #: Its own copies read its own signed v2 feed (an updater profile, a
+    #: Release Channel window) while it is still held. Held still keeps the
+    #: publishing side shut -- the feed tools, Dev builds and sibling offers --
+    #: until the owner un-holds it; until a feed is published the check falls
+    #: back to the GitHub listing, as every app's does (``feed_fetch``).
+    own_feed: bool = False
 
     @property
     def buildable(self) -> bool:
@@ -69,6 +75,11 @@ class ReleaseProduct:
     @property
     def channels_enabled(self) -> bool:
         return self.buildable and self.wave != "held"
+
+    @property
+    def has_updater_profile(self) -> bool:
+        """Whether its own update check and channel window use the signed v2 feed."""
+        return self.channels_enabled or (self.buildable and self.own_feed)
 
     @property
     def tag_key(self) -> str:
@@ -141,10 +152,14 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "_BUILD",
         "standalone/quillville/docs/CHANGELOG.md",
         "standalone/quillville/scripts/build_release.ps1",
-        "held",  # until it ships: no update feed is published or expected yet
+        "held",  # until it ships: its feed is not published yet (qv.md section 4)
         True,
         "standalone/quillville",
+        ("quillville.json",),
         release_menu_file="quill/apps/quillville_menus.py",
+        # Its own profile now, so its first public release updates from a
+        # signed feed (qv.md section 4, item 2); un-holding it is item 3.
+        own_feed=True,
     ),
     ReleaseProduct(
         "quillpress",
