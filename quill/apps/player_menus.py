@@ -436,7 +436,12 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         from quill.ui.support_menu import append_get_help_item
 
         append_get_help_item(
-            self, help_menu, wx, source_app=_TITLE, app_version=_VERSION, app_key="player"
+            self,
+            help_menu,
+            wx,
+            source_app=_TITLE,
+            app_version=installed_version(_VERSION, build=_BUILD),
+            app_key="player",
         )
         from quill.ui.whats_new import append_whats_new_item
 

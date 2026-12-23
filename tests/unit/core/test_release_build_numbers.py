@@ -332,9 +332,9 @@ def test_sibver_compares_builds_only_where_both_sides_carry_one() -> None:
     gate = _script("check_sibling_versions")
     # A release tagged before build numbers says nothing about builds.
     assert gate.disagreements({"radio": "3.0.4+1"}, {"radio": "3.0.4"}, set()) == []
-    # A sibling carrying a build nobody can download.
-    ahead = gate.disagreements({"radio": "3.2.0+2"}, {"radio": "3.2.0-build.1"}, set())
-    assert ahead and "nobody can download" in ahead[0]
+    # A sibling carrying a build nobody can download yet: fine since 2026-12-23,
+    # because the installed copy reports its own ini, not the runtime's constant.
+    assert gate.disagreements({"radio": "3.2.0+2"}, {"radio": "3.2.0-build.1"}, set()) == []
     # Releasing a rebuild without bumping the build.
     same = gate.disagreements({"radio": "3.2.0+1"}, {"radio": "3.2.0-build.1"}, {"radio"})
     assert same and "its build number" in same[0]

@@ -1,6 +1,9 @@
 #ifndef CaptureVersion
 #define CaptureVersion "0.1.0"
 #endif
+#ifndef CaptureBuild
+#define CaptureBuild "1"
+#endif
 #ifndef CaptureFileVersion
 #define CaptureFileVersion "0.1.0.1"
 #endif
@@ -25,6 +28,11 @@ SolidCompression=yes
 SignTool=quilltrusted
 SignedUninstaller=yes
 #endif
+
+[INI]
+; The app's installed version (quill.core.app_version reads it beside the exe).
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#CaptureVersion}"
+Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version_build"; String: "{#CaptureVersion}+{#CaptureBuild}"
 
 [Files]
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion

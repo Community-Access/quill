@@ -738,9 +738,6 @@ The AI Hub's **Math Tutor** agent explains a selected equation in plain
 language: what it means, what each symbol is, and its common name if it is a
 well-known formula. It does not solve anything or change your document.
 
-Ten worked examples, including the quadratic formula, the binomial theorem,
-integration by parts and Euler's identity, are in `docs/math/latex_testing.md`.
-
 ## Citations and bibliographies
 
 For research writing, **Insert > Insert Citation...** builds a correctly

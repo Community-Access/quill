@@ -57,8 +57,8 @@ named subject in :data:`SIGNS_PATH`, and :func:`publisher_for` is what
 QuillVille compares a downloaded installer's signer with before running it
 (:mod:`quill.core.quillville.actions`).
 
-**Held** is a veto only: ``wave="held"`` in :mod:`quill.core.release_catalog`
-keeps a ready house dark, and nothing else ever lights one.
+**Held** is a veto only: ``wave="held"`` in :mod:`quill.core.release_catalog`, or an app
+off the owner's roster (:mod:`.roster`), keeps a ready house dark; nothing else lights one.
 
 **Grandfathered** (:data:`GRANDFATHERED`): three Stable releases were published
 before the welcome mat and the guest book were asked for. Each is excused only
@@ -79,11 +79,13 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from quill.core.quillville.roster import is_held
 
 if TYPE_CHECKING:
     from quill.core.release_catalog import ExternalProduct, ReleaseProduct
@@ -186,7 +188,7 @@ class AppSigns:
     version: str
     #: The release the feed offers ("" when none).
     published: str = ""
-    held: bool = False
+    held: bool = False  # wave="held", or not on the roster (roster.is_held)
     #: One short phrase per missing sign, in :data:`SIGNS` order.
     missing: tuple[str, ...] = ()
     #: Signs excused by :data:`GRANDFATHERED`.
@@ -329,6 +331,7 @@ def read_signs(
     feed_reader: FeedReader | None = None,
     feed_keys: Sequence[bytes] | None = None,
     grandfathered: Mapping[tuple[str, str], tuple[frozenset[str], str]] | None = None,
+    roster: Collection[str] | None = None,
 ) -> AppSigns:
     """Every sign of *product*, read from the tree at *root*."""
     from quill.core.versioning import sort_key
@@ -393,7 +396,7 @@ def read_signs(
         name=product.name,
         version=version,
         published=offered.version if offered is not None else "",
-        held=product.wave == "held",
+        held=is_held(product.key, product.wave, roster),
         missing=missing,
         waived=waived,
         publisher=_named_publisher(offered) if offered is not None else "",
@@ -420,6 +423,7 @@ def read_external_signs(
     feed_reader: FeedReader | None = None,
     feed_keys: Sequence[bytes] | None = None,
     grandfathered: Mapping[tuple[str, str], tuple[frozenset[str], str]] | None = None,
+    roster: Collection[str] | None = None,
 ) -> AppSigns:
     """Every sign of an app released from its own repository, read from this tree."""
     from quill.core.release_catalog import EXTERNAL_ASSET_KINDS
@@ -491,7 +495,7 @@ def read_external_signs(
         name=product.name,
         version=version,
         published=offered.version if offered is not None else "",
-        held=product.wave == "held",
+        held=is_held(product.key, product.wave, roster),
         missing=missing,
         waived=waived,
         # Built with the family's signing (scripts/code_signing.py), so the

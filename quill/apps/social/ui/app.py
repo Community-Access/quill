@@ -17,7 +17,7 @@ import threading
 
 import wx
 
-from quill.apps.social import __title__, __version__, paths
+from quill.apps.social import __build__, __title__, __version__, paths
 from quill.apps.social import a11y as a11y_mod
 from quill.apps.social import keymap as keymap_mod
 from quill.apps.social.adapters.registry import adapter_for
@@ -294,6 +294,7 @@ class SocialFrame(
     def _on_about(self, _e) -> None:
         # The family's About: the same text, plus Licences and Notices, which
         # opens the THIRD-PARTY-NOTICES.txt the installer puts beside the app.
+        from quill.core.app_version import describe_version
         from quill.ui.about_notices import show_about_dialog
         from quill.ui.dialog_contract import show_modal_dialog
 
@@ -301,7 +302,7 @@ class SocialFrame(
             self,
             app="social",
             app_name="QUILL Social",
-            body=f"{__title__} {__version__}\n\n"
+            body=f"{__title__} {describe_version(__version__, build=__build__)}\n\n"
             "Accessibility-first social workspace for Mastodon and Bluesky.\n"
             "Every conversation within reach.",
             announce=self.announcer.say,

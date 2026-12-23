@@ -18,8 +18,14 @@ those are never Authenticode-signed (``scripts/code_signing.py``,
 ``signing_refused``), so their published digest is their check. A signature
 such a build does carry must still be valid and the family's.
 
-A portable ``.zip`` has no Authenticode signature of its own; its digest is its
-check, as before.
+A portable ``.zip`` has no Authenticode signature of its own, so it is unpacked
+into a staging folder beside the download and every program in it is asked
+the same question before anything is put in place
+(:func:`quill.core.updater.signature_policy.programs_problem`, which has the
+rule file by file).
+
+The policy itself is :mod:`quill.core.updater.signature_policy`, shared with
+every app's own Check for Updates; this module is QuillVille's door to it.
 
 wx-free and strict-typed.
 """
@@ -28,22 +34,25 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import Protocol
 
-if TYPE_CHECKING:
-    from quill.platform.windows.authenticode import SignatureCheck
+from quill.core.updater import signature_policy
+from quill.core.updater.signature_policy import (
+    Verifier,
+    default_verify,
+    not_verified_sentence,
+    signature_problem,
+)
 
 __all__ = [
     "Verifier",
     "default_publisher_for",
     "default_verify",
+    "download_problem",
     "installer_problem",
     "not_verified_sentence",
     "signature_problem",
 ]
-
-#: ``(path) -> SignatureCheck``: Windows' answer, injectable so tests sign nothing.
-Verifier = Callable[[Path], "SignatureCheck"]
 
 
 class _Release(Protocol):
@@ -51,11 +60,11 @@ class _Release(Protocol):
     def prerelease(self) -> bool: ...
 
 
-def default_verify(path: Path) -> SignatureCheck:
-    """Windows' own answer about *path* (never raises)."""
-    from quill.platform.windows.authenticode import check_signature
-
-    return check_signature(path)
+class _Environment(Protocol):
+    @property
+    def verify_signature(self) -> Verifier: ...
+    @property
+    def publisher_for(self) -> Callable[[str], str]: ...
 
 
 def default_publisher_for(app_key: str) -> str:
@@ -65,36 +74,27 @@ def default_publisher_for(app_key: str) -> str:
     return publisher_for(app_key)
 
 
-def signature_problem(check: SignatureCheck, publisher: str, *, prerelease: bool) -> str:
-    """Why an installer with this signature may not run; "" when it may."""
-    if check.signed_by(publisher):
-        return ""
-    if check.status == "unsigned" and prerelease:
-        return ""  # a Beta or Dev build is never signed; its digest was checked
-    if check.status == "valid":
-        return f"signed by {check.signer or 'an unnamed signer'}, not {publisher}"
-    return f"Authenticode {check.status}" + (f": {check.detail}" if check.detail else "")
-
-
 def installer_problem(
-    verify: Verifier | None,
+    verify: Verifier,
     publisher_for: Callable[[str], str],
     app_key: str,
     path: Path,
     release: _Release,
 ) -> str:
-    """Why the downloaded installer at *path* may not run; "" when it may.
+    """Why the download at *path* may not run or be unpacked; "" when it may.
 
-    *verify* is None for a portable zip, which is not asked (its digest is its check).
+    An installer is asked for its signature; a portable ``.zip``'s programs are
+    unpacked into a staging folder beside it and each is asked, and the staging
+    folder is removed again either way.
     """
-    if verify is None:
-        return ""
-    return signature_problem(verify(path), publisher_for(app_key), prerelease=release.prerelease)
-
-
-def not_verified_sentence(name: str, verb: str) -> str:
-    """The one sentence a refused installer says (``qv.md``)."""
-    return (
-        f"{name} was not {verb}: the download could not be verified. "
-        "Nothing on your computer was changed."
+    return signature_policy.download_problem(
+        path,
+        publisher_for(app_key),
+        prerelease=release.prerelease,
+        verify=verify,
     )
+
+
+def download_problem(env: _Environment, app_key: str, path: Path, release: _Release) -> str:
+    """:func:`installer_problem` with the action environment's own verifier."""
+    return installer_problem(env.verify_signature, env.publisher_for, app_key, path, release)

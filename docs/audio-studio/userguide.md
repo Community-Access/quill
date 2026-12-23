@@ -47,15 +47,6 @@ The installer and the portable zip both carry everything the Studio needs, so yo
 
 The Studio's launcher is now a genuine, tiny native program, and the bundled Python is the official unmodified build. Earlier versions used a renamed and modified copy of Python's `pythonw.exe` as the launcher, which some antivirus tools flagged as a false positive. That pattern is completely gone, so the Quill apps are far less likely to be flagged. If an antivirus tool ever does flag a Quill app, it is a false positive; the downloads come from the project's official releases.
 
-### Running from source
-
-From a checkout of the repository:
-
-- `pip install -e ".[ui]"` then `python -m quill.apps.studio`, or
-- run `run-quill-audio-studio.bat`, which finds a Python environment for you (this repo's `.venv`, then a sibling QUILL checkout's `.venv`, then whatever `python` is on PATH).
-
-`run-quill-audio-studio-safe-mode.bat` launches with Safe Mode on (see "Safe Mode" below).
-
 ## The home window
 
 The window opens with keyboard focus on your books list. From top to bottom:
@@ -483,7 +474,7 @@ Every button and field in the wizard, the Workbench, and the dialogs also has an
 
 ## Safe Mode
 
-Set the environment variable `QUILL_SAFE_MODE=1` or pass `--safe-mode` (or use `run-quill-audio-studio-safe-mode.bat`). Safe Mode disables AI features, publishing, and component downloads; everything local - narration with installed engines, the Workbench, saving - keeps working. Use it to isolate a problem or to run on a machine where network features are unwelcome.
+To start in Safe Mode, add `--safe-mode` to the end of the command that starts the Studio (for example, in the shortcut's Target box), or set the environment variable `QUILL_SAFE_MODE=1` before you start it. Safe Mode disables AI features, publishing, and component downloads; everything local - narration with installed engines, the Workbench, saving - keeps working. Use it to isolate a problem or to run on a machine where network features are unwelcome.
 
 ## Sharing data with QUILL
 
@@ -523,7 +514,7 @@ using and what happened.
 
 Two Help items are worth knowing before anything else goes wrong. **Help > View Log...** opens the Studio's own log, so you can read what happened during a run instead of guessing. **Help > Save Diagnostics...** writes a small, redacted zip - the log plus what the Studio can tell about your machine and settings, with anything private scrubbed - which is exactly what to attach to a bug report. **Help > Get Help from Support...** (Ctrl+Alt+F2) writes to a person for you, already tagged with this app's name and version.
 
-- **"The ACX check measures loudness with FFmpeg, which looks missing."** Choose **Voices > Get FFmpeg...** The same applies if compressed output formats fall back to WAV, audiobook assembly fails, or silence detection cannot run - all of those are ffmpeg's jobs. The packaged installer and portable zip bundle ffmpeg; this mostly affects source checkouts.
+- **"The ACX check measures loudness with FFmpeg, which looks missing."** Choose **Voices > Get FFmpeg...** The same applies if compressed output formats fall back to WAV, audiobook assembly fails, or silence detection cannot run - all of those are ffmpeg's jobs. The installer and the portable zip bundle ffmpeg, so this is rare.
 - **An engine shows "(not installed)" in the wizard.** Open **Voices > Speech Hub** and use the download button on that engine's tab, or **Voices > Download Optional Components...** DECtalk, Piper, eSpeak-NG, and the Kokoro models all install on demand.
 - **The Preview voice button says "Download this voice to hear a preview."** No bundled sample ships for that voice and its engine is not installed yet; download the engine or voice first.
 - **A Piper voice is selected but will not speak.** The voice model has not been downloaded; the Speech Hub's Download Voice button fetches it.

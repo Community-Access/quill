@@ -4,6 +4,7 @@
     "beacon": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 0.1.0",
         "a key card",
@@ -29,6 +30,7 @@
     "cast": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 2.0.0"
       ],
@@ -39,6 +41,7 @@
     "converter": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -49,6 +52,7 @@
     "inkwell": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 1.0.0",
         "a screen-reader sign-off for 1.0.0"
@@ -81,6 +85,7 @@
     "quill": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a Stable release (only 0.9.0-beta.2 on Beta)",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -102,8 +107,10 @@
       "waived": []
     },
     "quilllite": {
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "published": "1.1.2",
       "version": "1.1.2",
       "waived": [
@@ -149,8 +156,10 @@
       "waived": []
     },
     "radio": {
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "published": "3.0.4",
       "version": "3.0.4",
       "waived": [
@@ -161,6 +170,7 @@
     "social": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 0.3.0",
         "a user guide",
@@ -174,6 +184,7 @@
     "studio": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 2.0.0",
         "a screen-reader sign-off for 2.0.0"
@@ -185,6 +196,7 @@
     "transcribe": {
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 1.0.0"
       ],

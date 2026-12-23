@@ -4216,6 +4216,27 @@ background and says once when it is done. A file already there with the same
 size is left alone, so copying a podcast again next week copies only the new
 episodes.
 
+**On a Victor Reader Stream.** The Stream plays only what is inside its
+bookshelf folders, the ones whose names begin with `$VR`, so open the right
+one before you paste or choose it as the folder:
+
+- **One book per episode:** make a folder for the podcast inside
+  `$VRPodcasts` and put the episodes there. On a Stream 3, use the
+  `podcasts` folder inside it, where the Stream keeps the podcasts it
+  downloads itself: for example `$VRPodcasts\podcasts\The Daily`. Each
+  episode keeps its own place, and playback stops at the end of each one.
+- **One after another:** make a folder of your own inside `$VROtherBooks`,
+  such as `$VROtherBooks\Podcasts\The Daily`. Everything in it plays in
+  order as one book, with one place for the whole folder.
+
+The Stream lists files alphabetically by name, and Cast keeps each
+episode's file name as it was downloaded, so the order on the Stream can
+differ from the order in Cast. Copy Files to a Drive or Folder needs a drive
+letter: put the card in a card reader, or connect a Stream 2nd generation or
+Trek by USB while it is switched off and then switch it on. A Stream 3 on
+its USB-C cable shows in File Explorer as a device with an SD card folder
+rather than a drive; open that folder and paste with Copy Files.
+
 #### Keeping disk use in check
 
 **Preview only.** Cast keeps the audio for local shows, including Personal

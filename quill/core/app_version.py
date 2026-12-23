@@ -44,13 +44,40 @@ installer does not write: reinstalling 3.1.1 over 3.2.0 build 12 leaves
 numbers) is build 0, never the code's build: the code is the runtime's, not the
 installer's.
 
+**Each app reports its own copy (2026-12-23).** Until then GATE-SIBVER kept
+the constant safe to fall back on, by refusing any build whose runtime carried
+a sibling ahead of its release; that blocked every app's release on every
+other app's version number. It no longer does, so the constant a runtime
+carries for *another* app may now be ahead of anything published, and every
+site that reports or compares an app's own version must come through here
+(``tests/unit/core/test_app_version_sites.py`` fails on a site that reads the
+constant directly). The resolution order:
+
+1. the marker in the app's own folder (above), when present and valid;
+2. for an installed copy the launcher started (``QUILL_LAUNCHER_DIR``) that
+   has no marker -- an install made before its installer wrote one -- the
+   ``DisplayVersion`` its Inno Setup Uninstall key records for that folder;
+3. else the ``ProductVersion`` and ``FileVersion`` compiled into that
+   launcher (``scripts/build_native_launcher.py`` stamps the app's own
+   version and build into it when the app's own release is built);
+4. only then the code's constant -- a dev run, a test, or a copy with none
+   of the three.
+
+Steps 2 and 3 can never be ahead of what was published for the app: both
+were written by the build that released the copy on disk, and both say no
+build number, so a release of the same version with a build is still offered
+(build 0 is below build 1). Each is read once per folder.
+
 wx-free and side-effect free: it only reads.
 """
 
 from __future__ import annotations
 
 import configparser
+import os
 import re
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 from quill.core.app_folders import app_folders
@@ -59,11 +86,14 @@ from quill.core.install_edition import app_root
 __all__ = [
     "MARKER_NAME",
     "describe_version",
+    "folder_version",
     "full_version",
     "installed_version",
+    "launcher_file_version",
     "marker_roots",
     "read_marker",
     "read_marker_value",
+    "registry_version",
     "runtime_slot",
     "write_marker",
 ]
@@ -150,13 +180,185 @@ def marker_roots() -> list[Path]:
     return roots
 
 
+def _valid(version: str) -> str:
+    version = version.strip()
+    return version if _VERSION_RE.match(version) else ""
+
+
+def _same_folder(a: str | Path, b: Path) -> bool:
+    try:
+        return os.path.normcase(os.path.abspath(str(a).rstrip("\\/"))) == os.path.normcase(
+            os.path.abspath(str(b).rstrip("\\/"))
+        )
+    except (OSError, ValueError):
+        return False
+
+
+@lru_cache(maxsize=32)
+def registry_version(folder: Path) -> str:
+    """The ``DisplayVersion`` of the Uninstall entry installed into *folder*, or "".
+
+    Every family installer is Inno Setup, which records the folder as
+    ``Inno Setup: App Path`` (and ``InstallLocation``) and the version it
+    installed as ``DisplayVersion``. Read-only; "" off Windows.
+    """
+    if sys.platform != "win32":
+        return ""
+    try:
+        import winreg
+    except ImportError:
+        return ""
+    subkey = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            try:
+                root = winreg.OpenKey(hive, subkey, 0, winreg.KEY_READ | view)
+            except OSError:
+                continue
+            with root:
+                index = 0
+                while True:
+                    try:
+                        name = winreg.EnumKey(root, index)
+                    except OSError:
+                        break
+                    index += 1
+                    try:
+                        with winreg.OpenKey(root, name) as key:
+                            where = [
+                                _registry_text(winreg, key, field)
+                                for field in ("Inno Setup: App Path", "InstallLocation")
+                            ]
+                            if not any(w and _same_folder(w, folder) for w in where):
+                                continue
+                            version = _valid(_registry_text(winreg, key, "DisplayVersion"))
+                    except OSError:
+                        continue
+                    if version:
+                        return version
+    return ""
+
+
+def _registry_text(winreg: object, key: object, name: str) -> str:
+    try:
+        value = winreg.QueryValueEx(key, name)[0]  # type: ignore[attr-defined]
+    except OSError:
+        return ""
+    return str(value).strip() if value is not None else ""
+
+
+@lru_cache(maxsize=32)
+def launcher_file_version(exe: Path) -> str:
+    """The app version compiled into the native launcher *exe*, with its build, or "".
+
+    ``ProductVersion`` is the app's version (``3.2.0``) and ``FileVersion``
+    its four-part file version (``3.2.0.12``, whose last part is the build).
+    """
+    if sys.platform != "win32":
+        return ""
+    try:
+        product, file_version = _version_strings(exe)
+    except Exception:  # noqa: BLE001 - an unreadable resource is no version
+        return ""
+    version = _valid(product)
+    if not version:
+        return ""
+    parts = file_version.strip().split(".")
+    if len(parts) == 4 and all(p.isdigit() for p in parts):
+        if ".".join(parts[:3]) == version.partition("+")[0] and int(parts[3]):
+            return full_version(version, parts[3])
+    return version
+
+
+def _version_strings(exe: Path) -> tuple[str, str]:
+    """(ProductVersion, FileVersion) from *exe*'s VERSIONINFO, through version.dll."""
+    import ctypes
+    from ctypes import wintypes
+
+    dll = ctypes.WinDLL("version")
+    size = dll.GetFileVersionInfoSizeW(str(exe), None)
+    if not size:
+        return "", ""
+    buffer = ctypes.create_string_buffer(size)
+    if not dll.GetFileVersionInfoW(str(exe), 0, size, buffer):
+        return "", ""
+    pointer = ctypes.c_void_p()
+    length = wintypes.UINT()
+    dll.VerQueryValueW.argtypes = [
+        ctypes.c_void_p,
+        wintypes.LPCWSTR,
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(wintypes.UINT),
+    ]
+    translations = ["040904E4", "040904B0"]
+    if (
+        dll.VerQueryValueW(
+            buffer, "\\VarFileInfo\\Translation", ctypes.byref(pointer), ctypes.byref(length)
+        )
+        and length.value >= 4
+    ):
+        words = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_ushort))
+        translations.insert(0, f"{words[0]:04X}{words[1]:04X}")
+
+    def text(block: str, name: str) -> str:
+        if (
+            dll.VerQueryValueW(
+                buffer,
+                f"\\StringFileInfo\\{block}\\{name}",
+                ctypes.byref(pointer),
+                ctypes.byref(length),
+            )
+            and length.value
+        ):
+            return ctypes.wstring_at(pointer, length.value).rstrip("\x00")
+        return ""
+
+    for block in translations:
+        product = text(block, "ProductVersion")
+        if product:
+            return product, text(block, "FileVersion")
+    return "", ""
+
+
+def folder_version(folder: Path | None, launcher: Path | None = None) -> str:
+    """What an installed or unpacked copy in *folder* says it is, or "".
+
+    The marker; else the Uninstall entry for that folder; else *launcher*'s
+    compiled version. Never the running code's constant: that is the caller's
+    last resort, and :func:`installed_version`'s.
+    """
+    if folder is None:
+        return ""
+    return (
+        read_marker(folder)
+        or registry_version(folder)
+        or (launcher_file_version(launcher) if launcher is not None else "")
+    )
+
+
+def _launcher() -> tuple[Path | None, Path | None]:
+    """The folder and exe of the native launcher that started this app, if any."""
+    folder = (os.environ.get("QUILL_LAUNCHER_DIR") or "").strip()
+    if not folder:
+        return None, None
+    try:
+        from quill.core.self_update import launcher_exe
+
+        exe = launcher_exe()
+    except Exception:  # noqa: BLE001 - no launcher is an answer
+        exe = None
+    return Path(folder), exe
+
+
 def installed_version(code_version: str, root: Path | None = None, *, build: int = 0) -> str:
     """The installed app's version: the installer's marker, else *code_version*
     (as build *build*, the app's build constant).
 
     *root* searches that one folder and nothing else (tests, and any caller that
     already knows where to look). Left out, every folder
-    :func:`marker_roots` names is tried in order.
+    :func:`marker_roots` names is tried in order, and then, for a copy the
+    native launcher started, its Uninstall entry and the launcher's own
+    version (the module docstring's steps 2 and 3).
     """
     code = full_version(code_version, build)
     if root is not None:
@@ -165,6 +367,11 @@ def installed_version(code_version: str, root: Path | None = None, *, build: int
         marker = read_marker(candidate)
         if marker:
             return marker
+    folder, exe = _launcher()
+    if folder is not None:
+        older = registry_version(folder) or (launcher_file_version(exe) if exe is not None else "")
+        if older:
+            return older
     return code
 
 

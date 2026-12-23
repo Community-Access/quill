@@ -53,6 +53,27 @@ def _display_version() -> str:
         return __version__
 
 
+def _running_app() -> tuple[str, str]:
+    """The app this process runs (``weather``) and its own installed copy's version.
+
+    ``quill_version`` is the shared runtime's code, the same for every app on
+    the machine; this is the copy the listener installed
+    (:mod:`quill.core.app_version`). ("", "") for QUILL itself and dev runs.
+    """
+    try:
+        from quill.core.release_catalog import BY_KEY, installed_version
+        from quill.core.runtime_apps import app_for_module
+        from quill.core.self_update import main_module
+
+        app = app_for_module(main_module())
+        key = app.ref_id if app is not None else ""
+        if key not in BY_KEY:
+            return "", ""
+        return key, installed_version(key)
+    except Exception:  # noqa: BLE001 - version lookup must never break a report
+        return "", ""
+
+
 def _collect_macos_diagnostic_reports(
     *, max_files: int = 5, max_age_days: int = 7, max_file_chars: int = 200_000
 ) -> dict[str, str]:
@@ -130,12 +151,15 @@ def build_diagnostic_bundle(
     # metadata.json so the user can see *what* was redacted.
     redaction_stats: dict[str, BundleRedactionStats] = {}
 
+    running_app, running_app_version = _running_app()
     payload: dict[str, Any] = {
         # #967/#968 triage lesson: bare __version__ says "0.9.0" for every
         # beta, so a crash from Beta 1 was indistinguishable from Beta 2 and a
         # fixed bug looked like a regression. Use the channel-annotated
         # display version ("0.9.0 Beta 2") everywhere reports carry a version.
         "quill_version": _display_version(),
+        "app": running_app,
+        "app_version": running_app_version,
         "python_version": sys.version.splitlines()[0],
         "platform": platform.platform(),
         "system": platform.system(),

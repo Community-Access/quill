@@ -461,7 +461,7 @@ Send it to support@community-access.org, or open an issue on the QUILL project o
 - **One of several servers keeps dropping:** only its listeners are affected. Test it, give it a lower quality of its own, or turn it off for this show.
 - **"... is the same server and mount as ...":** two servers point at one mount. Change one, or turn one off.
 - **Titles do not change:** that server streams Ogg; Icecast takes titles for MP3 and AAC only.
-- **You are looking for an update:** check Help or search the palette for **Check for updates**. Only the Capture release channel applies to Capture. A source checkout does not update itself.
+- **You are looking for an update:** check Help or search the palette for **Check for updates**. Only the Capture release channel applies to Capture.
 
 ## Installed and portable editions
 

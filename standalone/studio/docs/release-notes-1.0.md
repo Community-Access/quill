@@ -34,7 +34,7 @@ The Studio runs the exact same Audio Studio code that ships inside the QUILL edi
 
 ## Editions
 
-Two downloads shipped with this release: an installer that puts the Studio in its own folder with a Start Menu group and an uninstaller, and a portable zip you extract anywhere - a USB stick included - where a `data` folder next to the program keeps every setting, voice, and book position inside the app folder so the whole studio travels with you. Both bundle ffmpeg and the mpv player engine. You can also run it from a source checkout.
+Two downloads shipped with this release: an installer that puts the Studio in its own folder with a Start Menu group and an uninstaller, and a portable zip you extract anywhere - a USB stick included - where a `data` folder next to the program keeps every setting, voice, and book position inside the app folder so the whole studio travels with you. Both bundle ffmpeg and the mpv player engine.
 
 The lighter, shared-runtime editions arrived after this release; see the 2.0.0 notes.
 
@@ -43,6 +43,5 @@ The lighter, shared-runtime editions arrived after this release; see the 2.0.0 n
 - **Windows-first; macOS supported.** The macOS build narrates with the system voice (plus Piper, Kokoro, and eSpeak-NG) and plays previews through `afplay`. Windows-only pieces degrade gracefully elsewhere: SAPI 5 and DECtalk are Windows engines, and stored secrets (SFTP passwords, the Auphonic token, the ElevenLabs key) use the Windows Credential Manager - on other platforms those fields work per-session but are not persisted.
 - **Releases are not code-signed.** Windows SmartScreen warns on first run; choose "More info" then "Run anyway".
 - **M4B books save as a new file.** Chapter atoms cannot be rewritten in place; the Workbench's Save As performs a lossless re-mux instead. MP3 books do save in place (tags only).
-- **Dev runs show a generic tray/window icon.** The proper app icon is embedded in the packaged exe; running from source falls back to a stock system icon.
 - **Cloud features need your own keys.** Cloud translation voices without a configured key are skipped with a note rather than stopping the run; Auphonic and ElevenLabs require your own accounts.
-- **ffmpeg does the heavy lifting.** Compressed formats, book assembly, the ACX check, and silence detection all need it. Both packaged flavors bundle it; source checkouts can fetch it with Voices > Get FFmpeg.
+- **ffmpeg does the heavy lifting.** Compressed formats, book assembly, the ACX check, and silence detection all need it. Both packaged flavors bundle it; if it ever goes missing, Voices > Get FFmpeg fetches it again.

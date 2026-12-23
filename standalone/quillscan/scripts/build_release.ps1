@@ -83,6 +83,9 @@ try {
     $signer = Join-Path $root "scripts\code_signing.py"
     & $Python $signer sign-build "$app\dist\QuillScan" --label "QUILL Scan payload"
     if ($LASTEXITCODE) { throw "Payload signing failed." }
+    # Its own version, beside the exe, for both the ZIP and the installer made
+    # from this folder (quill.core.app_version reads it before any constant).
+    Set-Content -LiteralPath (Join-Path "$app\dist\QuillScan" "quill-app-version.ini") -Value "[app]`r`nversion=$version`r`nversion_build=$version+$build" -Encoding ascii
     # The folder itself goes in the ZIP, as in every other QuillVille portable:
     # it extracts to QuillScan\ instead of spilling files into the chosen folder.
     # A data folder beside QuillScan.exe is what makes a copy portable: it keeps
@@ -106,7 +109,7 @@ try {
     if ($env:QUILL_SIGN -eq "1") {
         $innoSign = @("/DSign", "/Squilltrusted=`$q$Python`$q `$q$signer`$q sign `$f")
     }
-    & $Iscc @innoSign "/DTargetArch=$target" "/DScanVersion=$version" "$app\installer\quill-scan.iss"
+    & $Iscc @innoSign "/DTargetArch=$target" "/DScanVersion=$version" "/DScanBuild=$build" "$app\installer\quill-scan.iss"
     if ($LASTEXITCODE) { throw "Installer compilation failed." }
 } finally {
     Pop-Location

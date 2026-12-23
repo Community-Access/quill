@@ -153,7 +153,9 @@ class QuillVilleFrame(
     # -- menus ---------------------------------------------------------------------- #
 
     def _build_menu_bar(self) -> None:
-        build_menu_bar(self, title=_TITLE, version=_VERSION)
+        from quill.core.app_version import installed_version
+
+        build_menu_bar(self, title=_TITLE, version=installed_version(_VERSION, build=_BUILD))
 
     def _build_tray_menu(self, menu: wx.Menu) -> None:
         build_tray_menu(self, menu)

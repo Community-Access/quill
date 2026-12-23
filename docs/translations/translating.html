@@ -425,6 +425,77 @@ username, set that in your PR description.</p>
 <p>Open a GitHub issue with the label <code>translation</code>. Aim to
 respond within three business days.</p>
 <hr />
+<h2 id="tools-roles-and-the-string-freeze">Tools, roles and the string
+freeze</h2>
+<p>This material moved here from the QUILL user guide (2026-12-23),
+which no longer carries contributor workflow.</p>
+<p><strong>Tools that help:</strong></p>
+<ul>
+<li><a href="https://poedit.net/">Poedit</a>: a free, accessible PO file
+editor with spell check.</li>
+<li><a href="https://virtaal.translatehouse.org/">Virtaal</a>: a lighter
+alternative.</li>
+<li>Crowdin (once QUILL’s project is live): translation in the browser,
+with a review queue.</li>
+</ul>
+<h3 id="translation-roles-and-responsibilities">Translation roles and
+responsibilities</h3>
+<p>QUILL uses four roles, following NV Access community practice:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibilities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Translator</strong></td>
+<td>Translate strings from English into the target language.</td>
+</tr>
+<tr>
+<td><strong>Proofreader</strong></td>
+<td>Review translations for accuracy, tone, and natural language
+flow.</td>
+</tr>
+<tr>
+<td><strong>Language Coordinator</strong></td>
+<td>Own quality for one language; approve or request changes from
+translators and proofreaders.</td>
+</tr>
+<tr>
+<td><strong>Translation Coordinator</strong></td>
+<td>Oversee the whole translation project, manage Crowdin, coordinate
+string freeze, credit contributors.</td>
+</tr>
+</tbody>
+</table>
+<p>To become a translator or proofreader, open a GitHub issue with the
+label <code>translation</code> and say which language you would like to
+work on.</p>
+<h3 id="speech-string-guidelines-more">Speech string guidelines
+(more)</h3>
+<p>Strings meant for a screen reader are marked <code># SPEECH:</code>
+in the source code. When you translate them:</p>
+<ul>
+<li><strong>Put spoken clarity before literal accuracy.</strong> A
+string that sounds right read aloud matters more than one that is
+grammatically perfect but awkward to hear.</li>
+<li><strong>Match the rhythm.</strong> Keep short speech strings short.
+People hear these dozens of times a session, so every extra word costs
+them time.</li>
+<li><strong>Keep the emphasis.</strong> Where the English uses word
+order to show what matters most (for example, the key word comes first),
+try to do the same.</li>
+<li><strong>Test with a screen reader.</strong> If you can, listen to
+your strings with NVDA or JAWS before you send them.</li>
+<li><strong>Ask if you are unsure.</strong> Open a GitHub issue tagged
+<code>translation</code> and <code>speech</code> if you are not sure how
+a speech string should be adapted.</li>
+</ul>
+<p>Strings are frozen before each release candidate. No new strings are
+added after the freeze, and translators have a two-week window to finish
+their language before the release is built.</p>
 <h1 id="style-guide">Style guide</h1>
 <h2 id="tone-and-register">Tone and register</h2>
 <p>QUILL speaks to the user in the second person, directly. Use “your

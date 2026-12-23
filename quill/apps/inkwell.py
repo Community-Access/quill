@@ -246,7 +246,12 @@ class QuillInkwellFrame(
         from quill.ui.support_menu import append_get_help_item
 
         append_get_help_item(
-            self, help_menu, wx, source_app=_TITLE, app_version=_VERSION, app_key="inkwell"
+            self,
+            help_menu,
+            wx,
+            source_app=_TITLE,
+            app_version=installed_version(_VERSION, build=_BUILD),
+            app_key="inkwell",
         )
         append_whats_new_item(self, help_menu, "inkwell", _TITLE)  # the changelog
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)

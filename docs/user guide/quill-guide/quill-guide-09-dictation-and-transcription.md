@@ -1773,9 +1773,6 @@ phrase in pieces of 8 seconds or less, cut at the quietest moment, and joins
 them. The pieces overlap by half a second, so a word that falls on a cut is
 not lost.
 
-The full record is in QUILL's source, in
-`docs/qa/dictation-real-speech-benchmark-2026-10-22.md`.
-
 **When the built-in model is still the better choice:** on a 4 GB or older
 computer, on battery, when little memory is free, or when your screen reader
 must never slow down. Moonshine tiny uses about a twentieth of a second of
@@ -3649,8 +3646,6 @@ Cloud providers are **opt-in and never silent**:
 - An extension that adds a provider contains no code and asks for no network
   permission. QUILL does the upload itself, through its own checked network
   path, so the extension never sees your audio or your key.
-
-Developers can read more in the Quillin guide, "Transcription providers".
 
 ### The Transcription page in Settings
 

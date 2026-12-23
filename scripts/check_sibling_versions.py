@@ -1,9 +1,10 @@
-"""GATE-SIBVER: no app may ship a sibling's unreleased version number.
+"""GATE-SIBVER: a build never ships older code than users have, and releases a new version.
 
 Every QuillVille installer ships the shared QuillVille Runtime, and the runtime
 carries one frozen copy of the whole ``quill`` package -- every app's code and
-every app's version constant. So the version an app *reports* is whatever the
-newest runtime on the machine says, whichever installer put it there.
+every app's version constant. Until 2026-12-23 the version an app *reported*
+was that constant, so it was whatever the newest runtime on the machine said,
+whichever installer put it there.
 
 That is how QUILL Lite 1.1.0 failed on 2026-09-29. Lite's version was bumped to
 1.1.0 in source on September 25 while the release that day was 1.0.1; Quill
@@ -13,34 +14,44 @@ machine with that runtime, Help > About in QUILL Lite read 1.1.0 and Check for
 Updates compared 1.1.0 with the real 1.1.0 release, said "you are up to date",
 and never offered it. Users were stuck on a version number.
 
-The rule this gate enforces: **an app's version constant may be ahead of its
-newest published release only in a build that is releasing that app.** A build
-of Quill Radio must not freeze a QUILL Lite that claims a version nobody can
-download yet, and the other way round. A checkout *behind* the published
-release fails too: that build would ship older code than users already have.
+This gate used to prevent that by refusing any build whose runtime carried a
+sibling ahead of its newest published release -- which meant no app could ship
+while any other app's version had been bumped for its next release (Weather
+3.2.0 was held on 2026-12-23 by Scan 1.3.0+1 and Radio 4.0.0+1).
+
+**That cause is gone (2026-12-23, owner-approved).** Every app now reports the
+version of its own installed copy (:mod:`quill.core.app_version`): the
+``quill-app-version.ini`` its own installer and portable zip write beside its
+launcher, and for a copy installed before that file existed, its Uninstall
+entry's ``DisplayVersion`` or its launcher's compiled version -- never the
+runtime's constant while any of the three exists.
+``tests/unit/core/test_app_version_sites.py`` fails on any site that reports or
+compares the constant directly. So a sibling being ahead no longer fails here.
+What still matters, and is all this gate checks:
+
+1. **No app's code may be older than its published release.** The runtime
+   carries every app's code, and a checkout behind the release would hand the
+   users of that app older code than they already have.
+2. **The app being released must be newer than its newest published release**
+   (its version, or for the same version again, its build number).
 
 Run from a build script (``scripts/BuildEnv.ps1`` wraps it) with the app or apps
 the build is releasing::
 
     python scripts/check_sibling_versions.py --releasing quilllite
 
-**Channel-aware since release channels (GATE-SIBVER-CH, plan 6.5).** A build
-for the Stable runtime slot (``--channel stable``, the default) keeps the strict
-rule, measured against each sibling's newest *Stable* release. A build for the
-Beta or Dev slot (``--channel beta`` / ``dev``) may carry a sibling that is
-ahead -- that slot is code the listener chose to test, and About already says
-"running shared runtime code X" -- and is only refused for being *behind*. The
-moment a build enters Stable, ``promote_release.py`` (check P7) applies the
-strict rule again.
+``--channel`` (GATE-SIBVER-CH, plan 6.5) says which releases count as
+published: a Stable build (the default) is measured against each app's newest
+*Stable* release, a Beta or Dev build against every listed release. Both rules
+apply on every channel.
 
 **Build numbers (2026-10).** A source version is its constant plus its build
 constant (``_VERSION = "3.2.0"`` and ``_BUILD = 2`` is ``3.2.0+2``), and a tag
 carries its build as ``-build.2``. Builds are compared only when *both* sides
 carry one: a release tagged before build numbers (``quill-radio-v3.0.4``) says
 nothing about builds, so a source at ``3.0.4`` build 1 agrees with it. Where
-both do, a rebuild is held to the same rule as a release: a sibling may not
-carry a build nobody can download, and a build that releases an app must bump
-its build constant.
+both do, a build that releases an app must bump its build constant to ship the
+same version again, and a source build below the published one is behind.
 
 Exit 0 when every app agrees, 1 with a sentence per disagreement, 2 when the
 published releases could not be read (a release build must not guess; a dev
@@ -82,7 +93,7 @@ class AppVersionSite:
 #: with a Windows installer except QUILL itself (``quill``), whose tags carry
 #: no prefix and whose installer does not ship the runtime. An app with no
 #: published release under its prefix yet is skipped: there is nothing to be
-#: ahead of, and the first release is the one that sets the mark.
+#: behind, and the first release is the one that sets the mark.
 #:
 #: An app missing here is not skipped quietly: naming it in ``--releasing``
 #: exits 2 with a sentence saying so, and a build of every app
@@ -165,27 +176,18 @@ def disagreements(
     """One sentence per app whose source version disagrees with what is published.
 
     *sources* and *published* are keyed by app id; a published ``None`` means
-    the app has never been released and is skipped. *channel* is the runtime
-    slot this build is for: only ``stable`` refuses a sibling that is ahead.
+    the app has never been released and is skipped. A sibling ahead of its
+    release is not a disagreement (the module docstring says why). *channel*
+    chose which releases *published* holds; the rules are the same on all three.
     """
+    del channel  # the caller already measured against the channel's releases
     problems: list[str] = []
     for app, source in sorted(sources.items()):
         latest = published.get(app)
         if latest is None:
             continue
         src, pub = _comparable(source, latest)
-        if src > pub and app not in releasing and channel != "stable":
-            continue  # a Beta or Dev slot carries siblings ahead by design
-        if src > pub and app not in releasing:
-            problems.append(
-                f"{app}: source says {source} but the newest published release is {latest}, "
-                f"and this build is not releasing {app}. A runtime built now would carry a "
-                f"{app} that claims a version nobody can download, and every machine that "
-                f"installs it would stop being offered the real one. Release {app} in this "
-                f"build (--releasing {app}), or keep its version at {latest} until its "
-                "release commit."
-            )
-        elif src < pub:
+        if src < pub:
             problems.append(
                 f"{app}: source says {source} but {latest} is already published. This "
                 f"checkout is behind the release; a runtime built from it would carry older "
@@ -291,12 +293,15 @@ def main(argv: list[str] | None = None) -> int:
     published = {site.app: newest_published(tags, site.tag_prefix) for site in SITES}
     problems = disagreements(sources, published, set(args.releasing), channel=args.channel)
     if problems:
-        print("GATE-SIBVER: an app's version is out of step with what is published:")
+        print("GATE-SIBVER: a version is behind, or not ahead of, what is published:")
         for problem in problems:
             print(f"  - {problem}")
         return 1
     summary = ", ".join(f"{app} {sources[app]}" for app in sorted(sources) if published[app])
-    print(f"GATE-SIBVER: every published app's version agrees ({summary}).")
+    print(
+        f"GATE-SIBVER: no app is behind its release, and every app this build releases "
+        f"is new ({summary})."
+    )
     return 0
 
 

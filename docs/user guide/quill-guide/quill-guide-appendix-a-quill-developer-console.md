@@ -415,14 +415,12 @@ get today:
 
 Some examples in this appendix were written for a fuller API than the console
 has today. If a call shown here does not work, the list above is the one to
-trust. The full scripting contract, with its own map of what is implemented,
-is in `docs/quillins.md`.
+trust.
 
 ## Where to go next
 
-The thinking behind the console, and the plans for it, are in Appendix E,
-Developer Console design document. If you build Quillins, `docs/quillins.md`
-is your reference.
+If you build Quillins, *Authoring Quillins* in the chapter on making QUILL
+yours says where to find the complete authoring reference.
 
 ---
 

@@ -44,13 +44,9 @@ def open_doc(host: Any, stem: str) -> None:
 def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -> Any:
     """Build, bind and return the menu bar. Every id is pinned on *host*.
 
-    *version* is the app's version; with the app's build it is ``1.0.0+1``, and
-    the installer's marker, when there is one, says which is installed.
+    *version* is the installed copy's version (``1.0.0+1``), already resolved by
+    the caller through :func:`quill.core.app_version.installed_version`.
     """
-    from quill.apps.converter import _BUILD
-    from quill.core.app_version import installed_version
-
-    version = installed_version(version, build=_BUILD)
     # The family's AI rows read their keys from APP_KEYMAPS (codex.md Phase 3).
     host._apply_app_keymap("converter")
     bar = wx.MenuBar()

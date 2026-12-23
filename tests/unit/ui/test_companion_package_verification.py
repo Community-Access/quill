@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,13 +10,24 @@ import pytest
 
 from quill.core import app_launcher
 from quill.core import companion_install as ci
+from quill.core.updater import signature_policy
+from quill.platform.windows.authenticode import VALID, SignatureCheck
 from quill.ui.companion_offer import try_open_or_offer
+
+
+def _portable_zip() -> bytes:
+    """A real (tiny) portable zip: one program and a page that is not one."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("QuillRadio/QuillRadio.exe", b"MZ" + b"\0" * 62)
+        archive.writestr("QuillRadio/readme.txt", "not a program")
+    return buffer.getvalue()
 
 
 @pytest.mark.parametrize("portable", [False, True])
 @pytest.mark.parametrize("checksum", ["missing", "malformed", "mismatch", "matching"])
 def test_companion_command_checks_the_selected_download(tmp_path, monkeypatch, portable, checksum):
-    data = b"synthetic Radio package"
+    data = _portable_zip() if portable else b"MZ synthetic Radio installer"
     digest = "sha256:" + hashlib.sha256(data).hexdigest()
     filename = "Quill-Radio-" + ("Portable-3.0.4.zip" if portable else "Setup-3.0.4.exe")
     url = "https://github.com/Community-Access/quill/releases/download/fixture/" + filename
@@ -48,6 +60,15 @@ def test_companion_command_checks_the_selected_download(tmp_path, monkeypatch, p
         on_success(name, work())
 
     monkeypatch.setattr(ci.updates, "_open_validating_redirects", response)
+    # Windows says the download is the family's, so only the checksum decides here
+    # (the refusals are tests/unit/core/test_update_signature_policy.py).
+    checked = []
+
+    def family_signed(path):
+        checked.append(Path(path).name)
+        return SignatureCheck(VALID, signer="Jeffrey Bishop")
+
+    monkeypatch.setattr(signature_policy, "default_verify", family_signed)
 
     def record(action, package):
         assert Path(package).read_bytes() == data
@@ -67,7 +88,12 @@ def test_companion_command_checks_the_selected_download(tmp_path, monkeypatch, p
     assert target.read_bytes() == b"previous copy"
     if checksum == "matching":
         assert events == ["download", "extract" if portable else "run"]
+        # The installer is checked under the unique name it was downloaded to.
+        assert [Path(n).suffix for n in checked] == [".exe"]
+        expected = "QuillRadio.exe" if portable else checked[0]
+        assert checked[0] == expected and (portable or checked[0].startswith("quill-companion-"))
     else:
         assert events == (["download"] if checksum == "mismatch" else [])
         assert list(tmp_path.iterdir()) == [target]
         assert "checksum" in messages[-1].lower()
+        assert checked == []  # never asked about a download that failed its checksum

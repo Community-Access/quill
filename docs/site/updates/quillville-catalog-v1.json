@@ -43,6 +43,7 @@
       "tag_key": "",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a Stable release (only 0.9.0-beta.2 on Beta)",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -79,8 +80,10 @@
       "name": "QUILL Lite",
       "asset_prefix": "QuillLite",
       "tag_key": "lite",
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "module": "quill.apps.lite",
       "summary": "A plain editor, like Notepad or WordPad, with QUILL's accessibility and nothing else.",
       "description": "QUILL Lite is QUILL with everything removed except the editor: numbered documents in one window, in plain text, Markdown, HTML or rich text. It is for people who want a simple, quick editor that speaks clearly and stays out of the way. It installs beside QUILL and never touches QUILL's settings.",
@@ -108,8 +111,10 @@
       "name": "Quill Radio",
       "asset_prefix": "Quill-Radio",
       "tag_key": "radio",
-      "lit": true,
-      "missing_signs": [],
+      "lit": false,
+      "missing_signs": [
+        "held by its owner"
+      ],
       "module": "quill.apps.radio",
       "summary": "Listen to radio stations, podcasts and NOAA Weather Radio, and record what you hear.",
       "description": "Quill Radio opens on your favorite stations: arrow to one and press Enter. Browse thousands of stations by country, language and genre, NOAA Weather Radio, radio reading services, podcasts and audiobooks, with no account. You can rewind live radio, record what is playing, record several stations at once, and schedule recordings for later. It lives in the system tray and answers the keyboard's media keys.",
@@ -174,6 +179,7 @@
       "tag_key": "cast",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 2.0.0"
       ],
@@ -244,6 +250,7 @@
       "tag_key": "transcribe",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -277,6 +284,7 @@
       "tag_key": "inkwell",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 1.0.0",
         "a screen-reader sign-off for 1.0.0"
@@ -311,6 +319,7 @@
       "tag_key": "studio",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 2.0.0",
         "a screen-reader sign-off for 2.0.0"
@@ -383,6 +392,7 @@
       "tag_key": "converter",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -553,6 +563,7 @@
       "tag_key": "social",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 0.3.0",
         "a user guide",
@@ -587,6 +598,7 @@
       "tag_key": "beacon",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a download on a signed update feed",
         "a What's New page for 0.1.0",
         "a key card",

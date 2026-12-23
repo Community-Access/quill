@@ -499,6 +499,7 @@ def begin_self_update(
     channel: str | None = None,
     version: str = "",
     current_version: str = "",
+    prerelease: bool | None = None,
 ) -> None:
     """Apply the already-downloaded update at ``download_path`` and relaunch.
 
@@ -507,12 +508,14 @@ def begin_self_update(
 
     Stages a portable zip (or targets the setup exe), builds the helper script,
     and launches it detached. Raises :class:`SelfUpdateError` if this is not a
-    packaged build or the asset can't be staged -- the caller then leaves the
-    app running. On success the caller closes the window; the helper waits for
-    this process to exit before applying anything.
+    packaged build, or the asset can't be staged or is not signed by the family
+    (``updater.update_trust``) -- the caller then leaves the app running. On
+    success the caller closes the window; the helper waits for this process to
+    exit before applying anything.
     """
     try:
         _begin_self_update(
+            prerelease=prerelease,
             download_path=download_path,
             portable=portable,
             app_data_dir=app_data_dir,
@@ -541,6 +544,7 @@ def _begin_self_update(
     channel: str | None,
     version: str,
     current_version: str,
+    prerelease: bool | None,
 ) -> None:
     import tempfile
 
@@ -567,6 +571,9 @@ def _begin_self_update(
     # missing folder meant a failed update left no trace at all (2026-09-30).
     updates_dir.mkdir(parents=True, exist_ok=True)
     log_path = updates_dir / "apply-update.log"
+    from quill.core.updater.update_trust import verified_update  # the family's, or nothing
+
+    staged = verified_update(download_path, updates_dir, portable, exe_path, version, prerelease)
     resolved_pid = os.getpid() if pid is None else pid
     relaunch_args = relaunch_command(exe_path)
     on_close = when == "on_close"
@@ -617,15 +624,13 @@ def _begin_self_update(
         )
 
     if portable:
-        staging = updates_dir / "staging"
-        source = stage_portable_update(download_path, staging, exe_name=exe_path.name)
         script = build_apply_update_script(
             pid=resolved_pid,
             mode="portable",
             install_dir=install_dir,
             exe_path=exe_path,
             log_path=log_path,
-            source_dir=source,
+            source_dir=staged,
             relaunch_args=relaunch_args,
             swap=True,
             **health,  # type: ignore[arg-type]

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import wx
 
-from quill.apps.social import __title__, __version__
+from quill.apps.social import __build__, __title__, __version__
 from quill.apps.social.ui.navigation_tree import NAV_TREE
 from quill.apps.social.ui.scribe import ITEM_ROW, TOOLS_ROWS
+from quill.core.app_version import installed_version
 from quill.ui.dpi import dip
 from quill.ui.spoken_name import set_spoken_name
 
@@ -135,7 +136,7 @@ class SocialMenuMixin:
                     menu,
                     wx,
                     source_app=__title__,
-                    app_version=__version__,
+                    app_version=installed_version(__version__, build=__build__),
                     app_key="social",
                 )
                 append_release_channel_item(self, menu, "social", self._release_check_menu_id)

@@ -7,7 +7,8 @@ import wx
 import wx.adv
 
 from quill import get_short_version
-from quill.apps.scan_version import VERSION
+from quill.apps.scan_version import BUILD, VERSION
+from quill.core.app_version import describe_version
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
 
@@ -19,7 +20,8 @@ def show_about(frame):
             wx.StaticText(
                 dialog,
                 label=(
-                    f"QUILL Scan {VERSION}\nQUILL {get_short_version()}"
+                    f"QUILL Scan {describe_version(VERSION, build=BUILD)}"
+                    f"\nQUILL {get_short_version()}"
                     "\nCopyright 2026 Jeff Bishop\n"
                     "Scanning by Pneuma Solutions PageScan.\n"
                     "Special thanks to Stephen (Steve) Clower and the Dotted Page project "

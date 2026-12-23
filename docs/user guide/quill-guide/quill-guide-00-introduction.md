@@ -83,8 +83,8 @@ of you.
     checking them, and filling them in yourself first.
 
 After the chapters come the appendices: the Developer Console, writing your
-own AI skills, the full list of emoji QUILL can insert, notes from earlier
-versions, and the Developer Console's design document. Last of all are the
+own AI skills, the full list of emoji QUILL can insert, and notes from earlier
+versions. Last of all are the
 [Glossary of QUILL Terms](quill-guide-glossary.html#glossary-of-quill-terms) and
 [Getting help](quill-guide-getting-help.html#getting-help).
 

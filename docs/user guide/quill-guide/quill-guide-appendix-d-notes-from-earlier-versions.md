@@ -255,5 +255,5 @@ Labels are persisted alongside slot text and survive restarts.
 ---
 
 - Previous: [Appendix C: Every emoji QUILL can insert](quill-guide-appendix-c-every-emoji-quill-can-insert.html)
-- Next: [Appendix E: Design notes for developers](quill-guide-appendix-e-design-notes-for-developers.html)
+- Next: [Glossary of QUILL Terms](quill-guide-glossary.html)
 - [Contents](../userguide.html)

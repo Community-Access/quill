@@ -997,11 +997,10 @@ open for reading only, and everything Import / Convert Document reads. A
 instead, described in <em>Word (.docx and .doc)</em> above.</p>
 <p><strong>Why it matters: speed.</strong> MarkItDown takes a long time
 to start: on a test computer, the first Word file after starting QUILL
-from source took 12 to 17 seconds to open when MarkItDown read it,
-almost all of that spent loading MarkItDown itself. QUILL’s own Word
-reader opens the same file in about a second, and later opens in about
-half a second. A spreadsheet or a slide show opens in a fraction of a
-second.</p>
+took 12 to 17 seconds to open when MarkItDown read it, almost all of
+that spent loading MarkItDown itself. QUILL’s own Word reader opens the
+same file in about a second, and later opens in about half a second. A
+spreadsheet or a slide show opens in a fraction of a second.</p>
 <p><strong>What you get is the same or better.</strong> On QUILL’s own
 test files, QUILL’s readers keep everything MarkItDown kept and add some
 things it did not: the document’s title as a heading, a pipe character
@@ -1736,11 +1735,10 @@ with a note that OCR won’t help (repair it or export it again from where
 it came from). A PDF on a computer with no text extractor points you to
 <strong>Help &gt; Download Optional Components…</strong> (the “PDF and
 Office text extraction” item in its list) instead of claiming it is
-scanned. The installed apps come with a PDF reader, so this only happens
-with a pip or source install. A <em>password-protected</em> PDF is
-handled separately, as described next: Import / Convert Document tells
-you to open it with <strong>File &gt; Open</strong>, which asks for the
-password.</p>
+scanned. The installed apps come with a PDF reader, so this is rare. A
+<em>password-protected</em> PDF is handled separately, as described
+next: Import / Convert Document tells you to open it with <strong>File
+&gt; Open</strong>, which asks for the password.</p>
 <p>Office files get the same kind of plain message. A password-protected
 Word, Excel or PowerPoint file is named as password-protected, with the
 fix. An Office 97-2003 file (.doc, .xls or .ppt) is read through
@@ -2497,8 +2495,7 @@ offers an “Add Quill to PATH” option. Turn it on and <code>quill</code>
 works from any Command Prompt or PowerShell window without the full
 path. If you skipped that option, use the full path instead (usually
 <code>"%LOCALAPPDATA%\Programs\Quill for All\quill.exe"</code> for an
-install just for you). From a source checkout, the command is
-<code>python -m quill</code>.</p>
+install just for you).</p>
 <p>These are the options:</p>
 <ul>
 <li><code>--help</code>: show the command help and exit.</li>

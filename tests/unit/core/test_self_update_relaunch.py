@@ -19,7 +19,24 @@ import sys
 import types
 from pathlib import Path
 
+import pytest
+
 import quill.core.self_update as su
+
+
+@pytest.fixture(autouse=True)
+def _family_signed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Windows says every download here is the family's (see test_update_signature_policy)."""
+    from quill.core.updater import signature_policy, update_trust
+    from quill.platform.windows.authenticode import VALID, SignatureCheck
+
+    monkeypatch.setattr(update_trust, "_publisher", lambda: "Jeffrey Bishop")
+    monkeypatch.setattr(
+        signature_policy,
+        "default_verify",
+        lambda _p: SignatureCheck(VALID, signer="Jeffrey Bishop"),
+    )
+
 
 RUNTIME_EXE = Path("C:/Users/me/AppData/Local/QuillVille/Runtime/3/QuillVilleRuntime.exe")
 PORTABLE_PYTHONW = Path("C:/QuillLite/pythonw.exe")

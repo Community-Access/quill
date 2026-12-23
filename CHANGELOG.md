@@ -2,6 +2,27 @@
 
 ## 1.0.0
 
+### Every QuillVille app reports its own version (2026-12-23)
+
+- Help > About, Check for Updates, Get Help from Support, the diagnostic
+  bundle and the User-Agent of every QuillVille app now report the version of
+  the copy you installed, read from the `quill-app-version.ini` its own
+  installer or portable zip put beside it. Before, some of them reported the
+  version carried by the shared runtime, which another app's installer may
+  have brought.
+- A copy installed before its installer wrote that file reports the version
+  its Windows Uninstall entry records, or else the version built into its
+  launcher, so it is still offered every newer release.
+- Every installer and portable zip writes the file, including QUILL Scan,
+  QUILL Capture, Quill Beacon, QUILL Social and QUILL itself.
+- For the people who build the apps: an app's release no longer waits on
+  every other app's version number. The sibling version check
+  (`scripts/check_sibling_versions.py`) still refuses a checkout behind a
+  published release and a release that is not newer than the last one, and
+  no longer refuses a sibling whose version is ahead of its release. A new
+  test, `tests/unit/core/test_app_version_sites.py`, fails if any place that
+  reports an app's version reads the runtime's constant directly.
+
 ### AI prices and models match the providers' pages (2026-12-22)
 
 - ElevenLabs cost estimates now use each model's own API price: $0.08 per

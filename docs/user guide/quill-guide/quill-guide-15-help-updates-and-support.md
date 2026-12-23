@@ -686,13 +686,6 @@ apply to it, and which part of this guide covers it in depth.
 
 The full list is in the [Control Reference](CONTROL_REFERENCE.md).
 
-If you build QUILL yourself, you can regenerate it after adding new help
-topics:
-
-```powershell
-python -m quill.tools.build_docs
-```
-
 ## What you learned, and where to go next
 
 You now know your way around the Help menu, including Activity (`Shift+F9`)

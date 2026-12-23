@@ -26,7 +26,8 @@ mark it **New** until it has been seen.
 **The gates:** an app whose ``min_quillville`` (or the catalogue's own) is
 newer than this QuillVille is listed but cannot be installed
 (:func:`needs_newer_quillville`); an app whose house is dark -- one of its
-signs (:mod:`.signs`) is missing, or it is held -- is shown only in a
+signs (:mod:`.signs`) is missing, or it is held (``wave="held"``, or not on
+the owner's :data:`~quill.core.quillville.roster.OFFERED` roster) -- is shown only in a
 development build, with the signs it still lacks (:func:`visible_apps`).
 
 wx-free and strict-typed.

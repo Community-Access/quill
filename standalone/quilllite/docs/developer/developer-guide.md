@@ -293,6 +293,5 @@ says, in Tab order.
 ## About this manual
 
 This manual describes the Developer profile as it ships in the current QUILL
-and QUILL Lite. The plan of record for the coding features is
-`docs/design/code.md` in QUILL's source. If something here does not match what
+and QUILL Lite. If something here does not match what
 you hear, tell us through **Help > Get Help from Support**.

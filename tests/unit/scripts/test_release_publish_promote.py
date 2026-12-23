@@ -132,7 +132,7 @@ def test_the_format_warning_names_what_moved() -> None:
     assert blocking(checks) == []
 
 
-def test_a_sibling_ahead_of_its_own_channel_blocks_stable() -> None:
+def test_a_sibling_ahead_of_its_own_channel_is_reported_not_blocking() -> None:
     feed = _listed(new_feed("radio", "Quill Radio"), "3.3.0")
     release = feed.release("3.3.0")
     from dataclasses import replace
@@ -142,7 +142,9 @@ def test_a_sibling_ahead_of_its_own_channel_blocks_stable() -> None:
     checks = promotion_checks(
         feed, "3.3.0", "stable", now=T0 + timedelta(days=9), sibling_feeds={"quilllite": lite}
     )
-    assert "P7" in {c.id for c in blocking(checks)}
+    assert "P7" not in {c.id for c in blocking(checks)}
+    p7 = next(c for c in checks if c.id == "P7")
+    assert p7.passed and "carries quilllite 1.3.0" in p7.detail
 
 
 def test_withdrawing_keeps_the_entry_but_offers_it_nowhere() -> None:

@@ -400,8 +400,7 @@ is something to ask about; ordinary prose converts without a question.
 On a system where the bundled macOS bridge or the Windows COM bridge cannot
 load, .rtf and .docx documents open converted to editable text, the classic
 way, and save back through the same converters. Nothing is lost, and QUILL
-says so in the status bar. The Mac app includes everything rich mode needs;
-only source installs add it themselves (`pip install "quill[mac]"`). If you
+says so in the status bar. The Mac app includes everything rich mode needs. If you
 ever see the converted fallback on a normal install, please tell us through
 **Help > Get Help from Support**.
 
