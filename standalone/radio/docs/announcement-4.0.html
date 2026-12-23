@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Quill Radio 4.0</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-radio-40">Quill Radio 4.0</h1>
+<p><strong>A radio you can ask, and a radio that keeps up for
+you.</strong></p>
+<p>Version 4.0.0, the release that follows 3.0.4.</p>
+<p>Community Access is preparing <strong>Quill Radio 4.0</strong> for
+Windows. It is free, it is part of the QuillVille family, and it is made
+for people who listen to their computer rather than look at it.</p>
+<p>Quill Radio plays internet radio, podcasts, audiobooks, YouTube and
+the music on your own computer. It records what is on, and it can record
+what is coming later. You do everything from the keyboard, and it tells
+you how each thing turned out.</p>
+<h2 id="what-40-is-about">What 4.0 is about</h2>
+<p>Version 3.0 answered the first question people have when they open a
+radio app: what can I hear? Version 4.0 answers the next ones. Who is
+this? What was that song? Did anything happen while I was busy? And can
+I play my own music here too?</p>
+<p>There was never a public 3.1 or 3.2. The work planned for them is in
+4.0.</p>
+<h3 id="ask-about-what-is-playing">Ask about what is playing</h3>
+<p>Press <strong>Ctrl+Shift+8</strong> for <strong>Community &gt;
+Ask…</strong> and ask about the station or the song: who sings it, what
+the album is, where the station is. Each press of <strong>Ask About
+What’s Playing</strong> asks the next natural question, and it is a real
+conversation, so a follow-up question carries on from the last
+answer.</p>
+<p>You choose which AI answers with <strong>Choose Your AI…</strong>
+(Ctrl+Shift+F8). One choice is the ChatGPT plan you may already pay for,
+signed in once with <strong>Use My ChatGPT Subscription…</strong>
+(Alt+F5), with no key to find.</p>
+<p>Ask only knows what Quill Radio knows in words: the station’s name,
+and the song title the station sends. It never listens to the station
+and never records anything. Your favorites and the songs you have heard
+go with a question only when that question is about them. Ask is turned
+off in Safe Mode.</p>
+<h3 id="your-own-music-and-audiobooks">Your own music and
+audiobooks</h3>
+<p>The album you ripped years ago, the audiobook you bought, a folder of
+old radio shows: <strong>Local Media</strong> (Ctrl+O) plays them all,
+in playlists you arrange the way you like, with the keys you already
+know. Nothing is copied or moved. <strong>Lineups</strong> (Ctrl+U) mix
+stations, podcast episodes, videos and your own files in one list,
+shared with QUILL Cast.</p>
+<h3 id="youtube-properly">YouTube, properly</h3>
+<p><strong>Search YouTube</strong> (Ctrl+Shift+6) finds videos,
+playlists and channels. You can read a video’s comments, follow a
+channel and hear when it posts something new, and join a live chat.
+Sponsor segments can be skipped, using a volunteer list. That is off
+until you turn it on, and to look a video up it sends only a short piece
+of a scrambled form of the video’s id, never its address.</p>
+<h3 id="more-radio-than-ever">More radio than ever</h3>
+<p>Twenty broadcasters’ own networks now play straight from the
+broadcaster, and IPRD, an open directory of public radio, sits beside
+them in Browse Stations (Ctrl+B). <strong>By Place</strong> in Browse
+walks the world the way a map does: a country, then a city, then the
+stations around it. You choose the city, so nothing reads where you
+are.</p>
+<p><strong>What the Station Played</strong> (Alt+Shift+H) lists the
+songs a station aired and when. <strong>Lyrics</strong> (Ctrl+Alt+B)
+reads the words of the song, and <strong>Identify This Song</strong>
+(Ctrl+K) names a song the station does not. <strong>Play Random
+Station</strong> (Alt+Shift+O) puts something on without choosing, and
+<strong>Play Random Favorite</strong> (Alt+Shift+R) always picks one of
+your favorites.</p>
+<h3 id="live-radio-you-can-rewind-further">Live radio you can rewind
+further</h3>
+<p>The time-shift buffer can hold an hour of live radio, or up to five.
+<strong>Rewind</strong> (Ctrl+Shift+Left) goes further the more you tap
+it, and <strong>Previous Song</strong> (Alt+Shift+Left) jumps back
+through the songs in the buffer, so you can find the one you missed and
+save it.</p>
+<h3 id="podcasts-that-keep-up-on-their-own">Podcasts that keep up on
+their own</h3>
+<p>Quill Radio can now check your podcasts for new episodes by itself,
+as often as you choose, from manually only to once a day. QUILL Cast
+shares the same setting, so the two never check the same feeds twice.
+New episodes are noted quietly. If you want to hear about one podcast,
+you can ask to be told about that one.</p>
+<h3 id="never-miss-a-thing">Never miss a thing</h3>
+<p><strong>Notifications</strong> (Ctrl+Alt+Shift+F3) lists everything
+Quill Radio has told you, so nothing slips past while your screen reader
+is busy. <strong>Activity</strong> (Shift+F9) keeps results with what
+you can do next, and <strong>Repeat Last Result</strong> (F9) says the
+last one again. Every recording ends with one clear message: the
+station, when it started, how long it is and which folder it is in.</p>
+<h3 id="just-say-what-you-want">Just say what you want</h3>
+<p>Press <strong>Alt+F11</strong> for <strong>Say or Type a
+Command</strong> and type it the way you would say it: “a lot louder”,
+“play favourite 3”, “what song is this”. Quill Radio does it on your own
+computer, and anything that would start a recording asks first.</p>
+<h3 id="little-things-that-feel-big">Little things that feel big</h3>
+<ul>
+<li><strong>Preferences</strong> (Ctrl+,) has a box that finds a setting
+as you type.</li>
+<li><strong>Where Is the Sound?</strong> (Alt+Shift+A) tells you what is
+playing and on which device.</li>
+<li><strong>Set Speed…</strong> (Ctrl+Alt+Shift+Up) takes a speed you
+type, up to 5 times, on recordings, videos and podcast episodes.</li>
+<li>A recording is never replaced by crash recovery. Both files are
+kept.</li>
+</ul>
+<h2 id="made-for-screen-reader-users-from-the-start">Made for screen
+reader users from the start</h2>
+<p>Quill Radio is built by and for people who use screen readers. In 4.0
+that means:</p>
+<ul>
+<li><strong>Every control has a spoken name</strong>, and text stays
+sharp when Windows is set to 150 or 200 percent.</li>
+<li><strong>It only says what your screen reader does not.</strong>
+Quill Radio tells you the things only it knows: a result that arrived in
+the background, a new episode, and how something you did turned out. The
+Notifications list keeps them, so you can read them again later.</li>
+<li><strong>F1 answers everywhere.</strong> Press it in any window to
+hear what the window is for, then what the control you are on does.</li>
+</ul>
+<h2 id="before-you-update">Before you update</h2>
+<p>On 3.0.4, choosing Install and restart can close Quill Radio without
+installing the update. Update by hand this one time: run the 4.0.0
+installer, or unzip the portable copy into a new folder. Later updates
+install themselves.</p>
+<p>Before you start, finish any recording and close Quill Radio,
+including its icon in the notification area. Your favorites, settings
+and recordings come with you.</p>
+<h2 id="getting-it">Getting it</h2>
+<p>Quill Radio 4.0 is a free download for Windows 10 and 11. When it is
+published, both downloads will be on the QUILL Releases page at
+github.com/Community-Access/quill, under Quill Radio 4.0.0. Until then,
+3.0.4 is the current version.</p>
+<ul>
+<li><strong>Quill-Radio-Setup-Shared-4.0.0.exe</strong> is the
+installer, and the one most people want. It sets up the shared
+QuillVille Runtime if you do not already have it, then Quill Radio, with
+a Start Menu entry and an uninstaller.</li>
+<li><strong>Quill-Radio-Portable-4.0.0.zip</strong> is the portable
+copy. Unpack it anywhere, even a USB stick. Your settings, favorites and
+history are kept in a data folder next to the app.</li>
+</ul>
+<p>One thing is gone: SomaFM is no longer built in, because its terms no
+longer allow new apps to play it. And the QuillVille menu is gone from
+Quill Radio; open the other apps from the Start menu.</p>
+<p>Quill Radio shares its engine with <strong>QUILL</strong>, the full
+accessible word processor. It sits alongside <strong>Quill Cast</strong>
+(podcasts), <strong>Quill Weather</strong>, <strong>Audio
+Studio</strong>, <strong>Quill Media Player</strong>, <strong>Quill
+Inkwell</strong>, <strong>Quill Converter</strong>, <strong>Quill
+Beacon</strong> and <strong>QUILL Lite</strong>: one family, with the
+same keys and the same way of talking to you.</p>
+<h2 id="about-community-access">About Community Access</h2>
+<p>Community Access makes software for blind and low-vision people that
+does not make them work around it. Everything in the QuillVille family
+is free, works from the keyboard, and is designed with a screen reader
+running.</p>
+<h2 id="where-to-learn-more">Where to learn more</h2>
+<ul>
+<li><strong>Help &gt; User Guide</strong> (Ctrl+F1) walks you through
+every feature, one chapter at a time.</li>
+<li><strong>Help &gt; Tutorials</strong> (Ctrl+Alt+F1) opens the guided
+lessons.</li>
+<li><strong>Help &gt; Release Notes</strong> (Shift+F1) has the full
+story of 4.0, section by section.</li>
+<li>For help, choose <strong>Help &gt; Get Help from Support</strong>
+(Ctrl+Alt+F2), or write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.
+A person reads every message.</li>
+</ul>
+</main>
+</body>
+</html>
