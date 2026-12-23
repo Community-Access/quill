@@ -21,6 +21,10 @@
         "criterion": "Show every command, to search them. For example: \"show me every command\".",
         "stepped": false
       },
+      "lite.cmd_family_news": {
+        "criterion": "Read the QUILL family's news and notices for this app. For example: \"show the family news\".",
+        "stepped": false
+      },
       "lite.cmd_find": {
         "criterion": "Find words in the document. For example: \"find a word\".",
         "stepped": false
@@ -329,6 +333,10 @@
       },
       "github.open_reference_at_cursor": {
         "criterion": "Open the issue, pull request, person or commit written where the cursor is. For example: \"open the issue the cursor is on\".",
+        "stepped": false
+      },
+      "help.family_news": {
+        "criterion": "Read the QUILL family's news and notices for this app. For example: \"show the family news\".",
         "stepped": false
       },
       "help.what_can_i_do_here": {
