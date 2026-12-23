@@ -777,16 +777,24 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+4 | Not Installed | `quillville.view_not_installed` |
 | Ctrl+Shift+A | Check for Updates Automatically | `quillville.check_automatically` |
 | Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
+| Ctrl+Shift+C | Release Channel for This App... | `quillville.app_channel` |
 | Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
+| Ctrl+Shift+E | Install as Installed | `quillville.app_install_installed` |
+| Ctrl+Shift+F | Open Its Folder | `quillville.app_folder` |
 | Ctrl+Shift+F1 | What's New in QuillVille | `quillville.changelog` |
+| Ctrl+Shift+F3 | Welcome Again... | `quillville.welcome` |
 | Ctrl+Shift+G | User Guide for This App | `quillville.app_user_guide` |
 | Ctrl+Shift+H | Check the Family... | `quillville.check_family` |
 | Ctrl+Shift+I | Install Updates Automatically | `quillville.install_automatically` |
+| Ctrl+Shift+K | Install New Apps as Portable | `quillville.default_portable` |
+| Ctrl+Shift+L | Copy Its Download Link | `quillville.app_copy_link` |
 | Ctrl+Shift+N | What's New for This App... | `quillville.app_whats_new` |
 | Ctrl+Shift+O | Open the Data Folder | `quillville.data_folder` |
 | Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
+| Ctrl+Shift+T | Install as Portable | `quillville.app_install_portable` |
 | Ctrl+Shift+U | Update All | `quillville.update_all` |
 | Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
+| Ctrl+Shift+Y | Put New Apps on Beta | `quillville.default_beta` |
 | Ctrl+U | Update | `quillville.app_update` |
 | Ctrl+W | Minimize to Tray | `quillville.to_tray` |
 | F5 | Refresh | `quillville.refresh` |

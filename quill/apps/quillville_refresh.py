@@ -64,8 +64,10 @@ class QuillVilleRefreshMixin:
 
     def _read_computer(self, merge: MergeResult) -> dict[str, LocalInstall]:
         from quill.core.quillville.local import resolve_all
+        from quill.core.quillville.welcome import environment_for
 
-        env = self._services.local_env()  # type: ignore[attr-defined]
+        # The welcome's edition and each app's own choice ride on the environment.
+        env = environment_for(self._settings, self._services.local_env())  # type: ignore[attr-defined]
         self._local_env = env
         return resolve_all(merge.catalogue.apps, env)
 
@@ -182,6 +184,8 @@ class QuillVilleRefreshMixin:
         self._populate_news()  # type: ignore[attr-defined]
         if not outcome.networked:
             return
+        if outcome.payload is not None:
+            self.run_pending_installs()  # type: ignore[attr-defined]  # the welcome's first apps
         fresh = self._update_markers() - before - self._announced_updates
         self._announced_updates |= fresh
         if not outcome.quiet:
@@ -198,7 +202,9 @@ class QuillVilleRefreshMixin:
         from quill.core.quillville.fetch import index_releases
 
         env = getattr(self, "_local_env", None)
-        portable = bool(env.portable) if env is not None else False
+        portable = False
+        if env is not None:
+            portable = env.portable if env.default_portable is None else env.default_portable
         releases = (
             index_releases(self._catalogue.apps, self._payload, portable=portable)
             if self._payload is not None

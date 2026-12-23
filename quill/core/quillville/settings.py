@@ -14,6 +14,16 @@ Small on purpose (``quillville-hub.md`` section 8):
   only a newer catalogue knows is marked **New** until it has been seen once.
 * ``last_checked`` -- when the list was last checked (ISO-8601, UTC), for the
   status bar; "" when never.
+* ``welcome_shown`` -- the welcome (``qv.md`` 1a) has run once, finished or
+  skipped; Help > Welcome Again runs it again whatever this says.
+* ``default_edition`` -- the welcome's "installed or portable?": ``installed``,
+  ``portable``, or "" for "the same as QuillVille's own edition".
+* ``portable_folder`` -- where portable apps go; "" is beside QuillVille's own
+  folder (the only place a portable QuillVille ever puts them).
+* ``app_editions`` -- one app's own edition, set by Install as Installed or
+  Install as Portable, over ``default_edition``.
+* ``default_channel`` -- the welcome's Stable or Beta: ``beta`` puts each app
+  QuillVille installs on Beta, unless that app already has a channel of its own.
 
 Persisted with the atomic write, stamped with a schema version; a file from a
 newer build is read and never written back (the template is
@@ -27,6 +37,7 @@ from pathlib import Path
 
 __all__ = [
     "DEFAULT_INTERVAL_HOURS",
+    "EDITIONS",
     "SCHEMA_VERSION",
     "SETTINGS_FILE",
     "QuillVilleSettings",
@@ -43,6 +54,9 @@ SCHEMA_VERSION = 1
 DEFAULT_INTERVAL_HOURS = 12
 _MIN_INTERVAL_HOURS = 1
 _MAX_INTERVAL_HOURS = 168
+#: The two editions an app can be installed as.
+EDITIONS = ("installed", "portable")
+_CHANNELS = ("stable", "beta")
 
 
 @dataclass(slots=True)
@@ -52,6 +66,11 @@ class QuillVilleSettings:
     install_automatically: bool = False
     seen_app_keys: list[str] = field(default_factory=list)
     last_checked: str = ""
+    welcome_shown: bool = False
+    default_edition: str = ""
+    portable_folder: str = ""
+    app_editions: dict[str, str] = field(default_factory=dict)
+    default_channel: str = "stable"
     #: Set when the file came from a newer build: read, never written back.
     read_only: bool = False
 
@@ -90,6 +109,21 @@ def load_settings(data_dir: Path) -> QuillVilleSettings:
         })
     last = raw.get("last_checked", "")
     settings.last_checked = last.strip() if isinstance(last, str) else ""
+    shown = raw.get("welcome_shown", False)
+    settings.welcome_shown = shown if isinstance(shown, bool) else False
+    edition = raw.get("default_edition", "")
+    settings.default_edition = edition if edition in EDITIONS else ""
+    folder = raw.get("portable_folder", "")
+    settings.portable_folder = folder.strip() if isinstance(folder, str) else ""
+    editions = raw.get("app_editions", {})
+    if isinstance(editions, dict):
+        settings.app_editions = {
+            str(key): value
+            for key, value in editions.items()
+            if isinstance(key, str) and key.isalnum() and value in EDITIONS
+        }
+    channel = raw.get("default_channel", "stable")
+    settings.default_channel = channel if channel in _CHANNELS else "stable"
     try:
         version = int(raw.get("schema_version", SCHEMA_VERSION) or SCHEMA_VERSION)
     except (TypeError, ValueError):
@@ -118,6 +152,11 @@ def save_settings(data_dir: Path, settings: QuillVilleSettings) -> None:
                 "install_automatically": settings.install_automatically,
                 "seen_app_keys": sorted(set(settings.seen_app_keys)),
                 "last_checked": settings.last_checked,
+                "welcome_shown": settings.welcome_shown,
+                "default_edition": settings.default_edition,
+                "portable_folder": settings.portable_folder,
+                "app_editions": dict(sorted(settings.app_editions.items())),
+                "default_channel": settings.default_channel,
             },
         ),
     )

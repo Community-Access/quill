@@ -2259,7 +2259,7 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 13 audited sites (13 helped).
+Control coverage: 21 audited sites (21 helped).
 
 ### Every window, and what it is for
 
@@ -2269,9 +2269,13 @@ Control coverage: 13 audited sites (13 helped).
 
 **Find a Setting or Command.** Every menu command in QuillVille, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one.
 
+**Folder for Portable Apps.** Choose the folder portable apps go in, for example one on a USB stick. Each app gets its own folder inside it.
+
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
 **Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Installed or Portable? (2 of 4).** Choose what every app QuillVille downloads will be. Installed apps go in Program Files, appear in Start and update themselves. Portable apps go in a folder you choose and write nothing to Windows. One app can still differ later, with Install as Installed or Install as Portable on the Apps menu.
 
 **Move QuillVille to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
@@ -2286,6 +2290,12 @@ Control coverage: 13 audited sites (13 helped).
 **Update History: QuillVille.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Update downloaded.** A new QuillVille is on disk and ready. Install and restart applies it and relaunches -- your settings are kept -- or Open folder shows the installer.
+
+**Updates (3 of 4).** Choose whether QuillVille installs updates for apps that are closed, or asks you first, and whether new apps follow Stable releases or Beta test builds.
+
+**Welcome to QuillVille (1 of 4).** The welcome QuillVille shows the first time it opens: four short pages. Next moves on, Back goes back, and Skip or Escape closes it at any point. Help, Welcome Again brings it back.
+
+**Your First Apps (4 of 4).** Check any app you would like now; Finish installs the checked ones with the choices you made. Finish with nothing checked just opens the list.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
@@ -2310,6 +2320,19 @@ Control coverage: 13 audited sites (13 helped).
 - `self._news_list`: The QUILL family's announcements, newest first, such as a new app or a change that affects every app.
 - `self._news_summary`: The selected announcement, to read with the arrow keys.
 - `self._news_button`: Opens the whole announcement on the QUILL website, in your browser.
+#### WelcomeDialog (`quill/apps/quillville_welcome.py`)
+
+- `self.back`: Go back to the previous page. Your answers there are kept.
+- `self.next`: Go on to the next page.
+- `self.finish`: Save these choices and install any app you checked. Every choice can be changed later.
+- `self.skip`: Close the welcome without changing anything. Help, Welcome Again brings it back.
+- `self.about`: What QuillVille does, to read with the arrow keys.
+- `self.edition`: Installed apps go in Program Files, appear in Start and in Add or Remove Programs, and update themselves. Portable apps go in a folder you choose, for example on a USB stick, and can be carried to another computer. One app can still be installed the other way later, from the Apps menu.
+- `self.folder`: Where portable apps go. Each app gets its own folder inside this one.
+- `self.browse`: Choose the folder for portable apps.
+- `self.updates`: Yes installs each update QuillVille finds, for apps that are not open. Ask me first only tells you an update is ready.
+- `self.channel`: Stable is the finished releases. Beta adds test builds, a little earlier and a little rougher. Each app can have its own channel later.
+- `self.none_left`: Why no app is offered here.
 
 ## Quill Weather
 
