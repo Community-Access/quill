@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T18:59:43Z",
+  "generated_at": "2026-12-23T03:04:49Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -303,6 +303,33 @@
       "uninstall_display_name": "QUILL Studio",
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/studio-userguide.html",
+      "min_quillville": "1.0.0",
+      "supports_start_with_windows": false
+    },
+    {
+      "key": "capture",
+      "name": "QUILL Capture",
+      "asset_prefix": "QuillCapture",
+      "tag_key": "capture",
+      "released": false,
+      "module": "quill.apps.capture",
+      "summary": "Record your screen, your microphone or an app's sound to a file on your computer.",
+      "description": "QUILL Capture is a small recorder for audio, video, or both. Choose a display, a microphone, one app's sound or your screen reader's speech, check the setup with a five-second rehearsal, then record. Everything stays on your computer, and nothing starts recording on its own.",
+      "tasks": [
+        "record my screen",
+        "record my microphone",
+        "record an app's sound",
+        "make a screen recording with audio",
+        "record what my screen reader says"
+      ],
+      "category": "Create",
+      "order": 58,
+      "launcher_exe": "QuillCapture.exe",
+      "launcher_aliases": [],
+      "portable_dir": "QuillCapture",
+      "uninstall_display_name": "QUILL Capture",
+      "ipc_slot": "",
+      "user_guide_url": "",
       "min_quillville": "1.0.0",
       "supports_start_with_windows": false
     },
