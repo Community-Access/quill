@@ -18,16 +18,6 @@ from typing import Any
 
 __all__ = ["bind", "on_player_close", "stop_player_clocks"]
 
-#: Every clock the frame owns. The panel's tick and fade, and the seek
-#: coalescer's two CallLaters, are stopped through their owners below.
-_FRAME_TIMERS = (
-    "_resume_timer",
-    "_sleep_timer",
-    "_status_timer",
-    "_listen_timer",
-    "_handover_timer",
-)
-
 
 def bind(app: Any) -> None:
     """Closing saves the place and stops the clocks; destroying stops them too."""
@@ -48,8 +38,19 @@ def bind(app: Any) -> None:
 
 
 def stop_player_clocks(app: Any) -> None:
-    """Stop every timer the Player started. Safe to call twice."""
-    for name in _FRAME_TIMERS:
+    """Stop every timer the Player started. Safe to call twice.
+
+    The frame's five are named here, in a literal tuple, which is what the
+    timer-ownership gate (test_timer_ownership.py) can see. The panel's tick
+    and fade, and the seek coalescer's two CallLaters, stop through their owners.
+    """
+    for name in (
+        "_resume_timer",
+        "_sleep_timer",
+        "_status_timer",
+        "_listen_timer",
+        "_handover_timer",
+    ):
         timer = getattr(app, name, None)
         if timer is None:
             continue
