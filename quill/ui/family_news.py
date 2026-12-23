@@ -140,8 +140,9 @@ def free_access_label(menu: Any, label: str) -> str:
 
 #: Apps whose Help menu changes shape with a mode, so the free letter would too.
 #: QUILL Cast's Advanced menus add Media Tools (&M); a row whose letter moved
-#: with the mode would be a different row to learn, so Cast's is always I.
-_LABEL_FOR_APP = {"cast": "Fam&ily News...\t" + FAMILY_NEWS_KEY}
+#: with the mode would be a different row to learn, so Cast's is always F:
+#: Qu&ick Key Card holds I, and F is the one letter of the name left free.
+_LABEL_FOR_APP = {"cast": "&Family News...\t" + FAMILY_NEWS_KEY}
 
 
 def family_news_label(menu: Any = None, *, app_key: str = "") -> str:
