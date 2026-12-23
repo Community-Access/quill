@@ -396,7 +396,7 @@ end;
   It matches QUILL Lite's command wherever it points -- this folder's
   QuillLite.exe, an older install somewhere else, a portable copy, or the
   shared runtime's "-m quill.apps.lite" form -- by the same rule the app uses
-  (quill/platform/windows/windows_editor.py: --notepad, and a QuillLite
+  (quill/platform/windows/windows_editor.py: --notepad, and a QUILL Lite
   launcher or the quill.apps.lite module). Another program's value, QUILL's
   own, and Microsoft's values are left alone (#5101). }
 const
@@ -424,7 +424,7 @@ begin
   Result := Lowercase(ChangeFileExt(ExtractFileName(Text), ''));
 end;
 
-function IsQuillLiteDebugger(Value: string): Boolean;
+function IsLiteNotepadDebugger(Value: string): Boolean;
 var
   Text: string;
 begin
@@ -437,7 +437,7 @@ function DebuggerPointsHere(Key: string): Boolean;
 var
   Value: string;
 begin
-  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and IsQuillLiteDebugger(Value);
+  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and IsLiteNotepadDebugger(Value);
 end;
 
 function NotepadKeysPointingHere(var Keys: TArrayOfString): Integer;
