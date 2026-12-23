@@ -11,6 +11,22 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Every Winamp classic key, checked one by one (2026-12-23)
+
+- **R is Repeat and S is Shuffle**, as in Winamp. They were the other way
+  round. Quill Radio's Recordings list and QUILL Cast change with it.
+- **The rest of Winamp's classic list, where the Player has the feature.**
+  **Ctrl+T** flips the time as T does, **Ctrl+P** opens Preferences, and
+  **Ctrl+N** clears the Playlist (Ctrl+Z brings it back). **Insert** opens a
+  folder as a book. In the Playlist, **L** and **Shift+L** add files and a
+  folder, **Insert** now adds a folder and **Shift+Insert** files, **Ctrl+I**
+  inverts the selection, and **Ctrl+F4** hides it. **Numpad decimal** is Jump
+  to File and **Ctrl+Numpad 0** Open Location.
+- **The equalizer keys.** On the Audio page, the top-row **1** to **0** raise
+  bands 1 to 10, **Q** to **P** lower them, and **S** goes to the preset.
+- **The user guide lists every classic key**, with what the Player does and
+  why where it differs, and a test keeps the Player to that table.
+
 ### Keyboard polish before release (2026-12-23)
 
 - **Every announcement spoke again.** Rewind, Forward, the arrows and most
@@ -98,7 +114,7 @@ books, bookmarks, places and settings carry over; only the name changed.
   **Ctrl+S** saves it as M3U8 and **File > Open Playlist...** (Ctrl+Alt+O)
   reads M3U, M3U8, PLS and XSPF. **Alt+E** goes there, or hides it from
   inside it; **Escape** goes back to the Deck.
-- **Shuffle, Repeat and Stop After Current** (R, S, Ctrl+V), on the same play
+- **Repeat, Shuffle and Stop After Current** (R, S, Ctrl+V, as in Winamp), on the same play
   order rules as Quill Radio. When a track ends the next one plays and you
   hear its title; shuffle and repeat are kept for next time.
 - **The Winamp keys, completed.** **Ctrl+L** is **Open Location**: play an

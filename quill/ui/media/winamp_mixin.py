@@ -169,8 +169,10 @@ class MediaWinampKeysMixin:
         if in_playlist and not (ctrl or shift or alt) and code == getattr(wx, "WXK_ESCAPE", 27):
             self._focus_deck_from_list()  # Escape in the Playlist: back to the Deck
             return
-        if in_playlist and ctrl and not (shift or alt) and code in (ord("A"), ord("a")):
-            self._on_playlist_select_all()  # Ctrl+A, Microsoft's key (rule 1)
+        # Winamp's classic keys beyond the shared map (winamp_classic.py): Insert
+        # opens a folder outside the Playlist, so this runs before its guard.
+        classic = getattr(self, "_winamp_classic_key", None)
+        if callable(classic) and classic(code, ctrl=ctrl, shift=shift, alt=alt):
             return
         if (
             not in_playlist
@@ -294,7 +296,7 @@ class MediaWinampKeysMixin:
         if callable(method):
             method(*args)
 
-    # -- the play order (R, S, Ctrl+V), over the Playlist ------------------
+    # -- the play order (R repeat, S shuffle, Ctrl+V), over the Playlist ----
 
     #: The shared play order, built on first use (:meth:`_play_queue`).
     _queue: Any = None
@@ -318,7 +320,7 @@ class MediaWinampKeysMixin:
         return self._queue
 
     def _winamp_toggle_shuffle(self) -> None:
-        """R: shuffle on or off. Shuffle is a permutation, so Z goes back."""
+        """S: shuffle on or off, as in Winamp. Shuffle is a permutation, so Z goes back."""
         queue = self._play_queue()
         on = queue.toggle_shuffle(range(len(self._playlist)))
         self._save_order_prefs()
@@ -326,7 +328,7 @@ class MediaWinampKeysMixin:
         self._announce("Shuffle on" if on else "Shuffle off")
 
     def _winamp_cycle_repeat(self) -> None:
-        """S: repeat off, all, then this track."""
+        """R: repeat off, all, then this track, as in Winamp."""
         words = {"off": "Repeat off", "all": "Repeat all", "one": "Repeat this track"}
         mode = self._play_queue().cycle_repeat()
         self._save_order_prefs()

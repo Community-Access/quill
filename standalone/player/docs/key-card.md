@@ -30,7 +30,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Z** | Previous Track |
 | **B** | Next Track |
 | **J** | Jump to File |
-| **R** | Shuffle |
+| **S** | Shuffle |
 
 ## Sound and speed
 
@@ -59,7 +59,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 
 | Key | Action |
 | --- | --- |
-| **Insert** | Add Files |
+| **Shift+Insert** | Add Files |
 | **Delete** | Remove from Playlist |
 | **Ctrl+S** | Save Playlist |
 

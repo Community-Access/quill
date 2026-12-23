@@ -2782,24 +2782,25 @@ live stream.</li>
 <li><p><strong>A play queue for the Recordings list (2.2.0; upstream
 <code>core/radio/play_queue.py</code>,
 <code>ui/radio/recordings_queue.py</code>).</strong>
-<code>winamp_keys.py</code> deliberately left <code>R</code> (shuffle),
-<code>S</code> (repeat) and <code>Ctrl+V</code> (stop after current)
-unbound, because all three describe a play queue the recordings list did
-not have and a key that only appears to work is worse than one that is
-not offered. <code>PlayQueue</code> is that queue: wx-free,
-strict-typed, and normative on three points. <strong>Shuffle is a fixed
-permutation, regenerated only when the set of rows changes</strong> –
-“random next” would replay items before others had played at all and,
-decisively for this audience, would leave <code>Z</code> unable to
-return to what was just heard; the list also refreshes on a two-second
-timer, so <code>set_rows_if_changed</code> compares as a <em>set</em> to
-stop the order being reshuffled underneath the listener.
-<strong>Repeat-one applies to a natural end, not to Next</strong>, or
-Next reads as broken. <strong>Stop-after-current outranks repeat, clears
-itself when it fires, and is not persisted</strong> – a one-shot
-surviving a restart would halt playback for a reason nobody could
-remember requesting. Shuffle and repeat persist on
-<code>RadioHistory</code> (<code>recordings_shuffle</code>,
+<code>winamp_keys.py</code> deliberately left <code>R</code> (repeat),
+<code>S</code> (shuffle) and <code>Ctrl+V</code> (stop after current)
+unbound (they were bound the other way round until 2026-12-23, when they
+were swapped to Winamp’s own keys), because all three describe a play
+queue the recordings list did not have and a key that only appears to
+work is worse than one that is not offered. <code>PlayQueue</code> is
+that queue: wx-free, strict-typed, and normative on three points.
+<strong>Shuffle is a fixed permutation, regenerated only when the set of
+rows changes</strong> – “random next” would replay items before others
+had played at all and, decisively for this audience, would leave
+<code>Z</code> unable to return to what was just heard; the list also
+refreshes on a two-second timer, so <code>set_rows_if_changed</code>
+compares as a <em>set</em> to stop the order being reshuffled underneath
+the listener. <strong>Repeat-one applies to a natural end, not to
+Next</strong>, or Next reads as broken. <strong>Stop-after-current
+outranks repeat, clears itself when it fires, and is not
+persisted</strong> – a one-shot surviving a restart would halt playback
+for a reason nobody could remember requesting. Shuffle and repeat
+persist on <code>RadioHistory</code> (<code>recordings_shuffle</code>,
 <code>recordings_repeat</code>, normalized on load so a mode from a
 later build cannot strand the queue). Auto-advance is driven from the
 dialog’s existing refresh timer rather than the controller’s single

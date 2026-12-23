@@ -43,8 +43,9 @@ class PlaylistView(wx.ListCtrl):
             "What plays, in order. Up and Down move through it and Enter plays "
             "the highlighted item. Delete takes it off the playlist (the file "
             "is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down "
-            "move it; Insert adds files and Shift+Insert a folder. The Winamp "
-            "letters work here too, X to play and B for the next track. Escape "
+            "move it; L or Shift+Insert adds files, and Shift+L or Insert a "
+            "folder, as in Winamp. The Winamp letters work here too: X to play, "
+            "B for the next track, R for repeat and S for shuffle. Escape "
             "goes back to the Deck, and Alt+E hides or shows the playlist."
         )
 

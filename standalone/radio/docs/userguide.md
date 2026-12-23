@@ -4631,8 +4631,8 @@ Recordings list, with no Ctrl or Alt needed:
 | Z | Previous recording |
 | Left / Right | Back or forward 5 seconds |
 | Shift+Left / Shift+Right | Back or forward 30 seconds |
-| R | Shuffle on or off |
-| S | Repeat: off, then all recordings, then this recording |
+| R | Repeat: off, then all recordings, then this recording |
+| S | Shuffle on or off |
 | Ctrl+V | Stop after the current recording, once |
 | T | Say the time so far, or the time left; press again to swap |
 | J | Jump to a recording: type part of its name |

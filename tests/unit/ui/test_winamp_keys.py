@@ -64,8 +64,9 @@ def test_the_three_queue_keys_are_bound_now_that_a_queue_exists() -> None:
     """R, S and Ctrl+V were deliberately unbound while the recordings player
     had no queue -- binding them to something that only pretended to work
     would have been worse. quill.core.radio.play_queue is that queue."""
-    assert wk.resolve_winamp_action("R") == wk.ACTION_SHUFFLE
-    assert wk.resolve_winamp_action("S") == wk.ACTION_REPEAT
+    # Winamp's own keys: R is Repeat and S is Shuffle (swapped 2026-12-23).
+    assert wk.resolve_winamp_action("R") == wk.ACTION_REPEAT
+    assert wk.resolve_winamp_action("S") == wk.ACTION_SHUFFLE
     assert wk.resolve_winamp_action("V", ctrl=True) == wk.ACTION_STOP_AFTER_CURRENT
 
 

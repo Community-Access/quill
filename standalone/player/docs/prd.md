@@ -362,9 +362,12 @@ hotkeys work even when the player window isn't focused.
 
 ### 7.14 Playlists and queue
 **Shipped in 2.0.0 (section 9.0):** the Playlist, with add, remove, move, sort,
-randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Shuffle,
-Repeat and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
-is a sequential playlist. **Still to come:** Up Next (a queue that plays before the
+randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Repeat (R),
+Shuffle (S) and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
+is a sequential playlist. Every key on Winamp's documented classic-skin list is
+held to `quill/ui/media/winamp_classic_table.py` (`CLASSIC_KEYS`: same, alias,
+different with its reason, or no Player equivalent), which the user guide prints
+and `tests/unit/apps/test_player_winamp_classic.py` pins against the window. **Still to come:** Up Next (a queue that plays before the
 Playlist carries on), a Playlist kept across restarts, and `.zip` expanded to a
 playlist.
 

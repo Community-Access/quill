@@ -794,11 +794,16 @@ media hotkeys work even when the player window isn’t focused.</p>
 <h3 id="714-playlists-and-queue">7.14 Playlists and queue</h3>
 <p><strong>Shipped in 2.0.0 (section 9.0):</strong> the Playlist, with
 add, remove, move, sort, randomise and multi-step undo; open
-M3U/M3U8/PLS/XSPF and save M3U8; Shuffle, Repeat and Stop After Current
-on Quill Radio’s <code>PlayQueue</code> order rules; a folder is a
-sequential playlist. <strong>Still to come:</strong> Up Next (a queue
-that plays before the Playlist carries on), a Playlist kept across
-restarts, and <code>.zip</code> expanded to a playlist.</p>
+M3U/M3U8/PLS/XSPF and save M3U8; Repeat (R), Shuffle (S) and Stop After
+Current on Quill Radio’s <code>PlayQueue</code> order rules; a folder is
+a sequential playlist. Every key on Winamp’s documented classic-skin
+list is held to <code>quill/ui/media/winamp_classic_table.py</code>
+(<code>CLASSIC_KEYS</code>: same, alias, different with its reason, or
+no Player equivalent), which the user guide prints and
+<code>tests/unit/apps/test_player_winamp_classic.py</code> pins against
+the window. <strong>Still to come:</strong> Up Next (a queue that plays
+before the Playlist carries on), a Playlist kept across restarts, and
+<code>.zip</code> expanded to a playlist.</p>
 <h3 id="714a-winamp-classic-skin-transport-keys-shipped">7.14a Winamp
 classic-skin transport keys (shipped)</h3>
 <p>The classic main-window letters — <code>Z X C V B</code> for

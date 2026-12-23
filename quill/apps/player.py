@@ -53,6 +53,7 @@ from quill.ui.dpi import dip_size
 from quill.ui.media.listen_mixin import MediaListenMixin
 from quill.ui.media.note_cue_actions import NoteCuesMixin
 from quill.ui.media.now_playing_apps import refresh_player_card
+from quill.ui.media.winamp_classic import WinampClassicMixin
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
@@ -78,6 +79,7 @@ class QuillMediaPlayerFrame(
     PlayerBookmarksMixin,
     PlayerJumpsMixin,
     PlayerMediaKeysMixin,
+    WinampClassicMixin,
     PlayerLayoutMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,

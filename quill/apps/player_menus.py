@@ -113,8 +113,9 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             ("&Back to Where I Was", "Alt+Left", "", ""),
             ("&Jump to File...", "J", "jump_to_file", ""),
             ("", "", "", ""),
-            ("Shu&ffle", "R", "shuffle", "shuffle"),
-            (self._repeat_label(), "S", "repeat", ""),
+            # Winamp's keys: R is Repeat and S is Shuffle (winamp_classic_table.py).
+            (self._repeat_label(), "R", "repeat", ""),
+            ("Shu&ffle", "S", "shuffle", "shuffle"),
         ):
             if not label:
                 play_menu.AppendSeparator()
@@ -243,8 +244,10 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         up_id, down_id, shuffle_list_id, undo_id, clear_id = (wx.NewIdRef() for _ in range(5))
         position_id = wx.NewIdRef()
         hidden_id = wx.NewIdRef()
-        list_menu.Append(add_files_id, "&Add Files...\tInsert")
-        list_menu.Append(add_folder_id, "Add &Folder...\tShift+Insert")
+        # Insert adds a directory in Winamp's playlist editor (and opens one
+        # in its main window); there L adds files, and here Shift+Insert too.
+        list_menu.Append(add_files_id, "&Add Files...\tShift+Insert")
+        list_menu.Append(add_folder_id, "Add &Folder...\tInsert")
         list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
@@ -501,7 +504,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         queue = self._play_queue()
         bar.Check(int(ids["shuffle"]), bool(queue.shuffle))
         bar.Check(int(ids["stop_after"]), bool(queue.stop_after_current))
-        bar.SetLabel(int(ids["repeat"]), f"{self._repeat_label()}\tS")
+        bar.SetLabel(int(ids["repeat"]), f"{self._repeat_label()}\tR")
 
     # -- About ------------------------------------------------------------
     #
