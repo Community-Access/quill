@@ -1,6 +1,7 @@
 # Quill GitHub 1.0
 
-**Status:** Initial standalone implementation
+Quill GitHub 1.0 is being prepared and is not published yet.
 
-Quill GitHub exposes the shared GitHub Workbench, account flow, provider,
-editor, command palette and status bar as a standalone Windows app.
+Quill GitHub brings QUILL's GitHub Workbench into a window of its own, with
+the same sign-in, editor, command palette and status bar you know from QUILL,
+so you can work with GitHub from the keyboard without opening the full editor.

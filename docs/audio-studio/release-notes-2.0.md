@@ -1,90 +1,502 @@
 # QUILL Studio 2.0.0 - Release Notes
 
-Built, not yet released.
+QUILL Studio 2.0 is being prepared for release. It has not been published yet,
+and there is no download page for it. These notes describe what is in the
+build that is waiting for that day.
 
-## QUILL Studio 2.0.0 follows Audio Studio 1.0.0
+Picture a teacher who cannot see her screen, about to record a lesson for her
+students. She wants them to see the browser and hear it, and to hear her
+explain each step. She does not want them to hear her screen reader chattering
+underneath, and she has no way to glance at a preview to check that her face is
+in the camera's corner. Until now that recording meant a second person, or a
+lot of hoping.
 
-QUILL Studio 2.0.0 follows Audio Studio 1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 with the QUILL Studio rename. Studio continues to use the shared QuillVille Runtime; each app has its own release version.
+QUILL Studio 2.0 is built for her. She sets the recording up from lists and
+check boxes, hears one spoken summary of exactly what will be captured, and
+after she presses Stop, Studio opens the file again and tells her what is
+really in it. Her screen reader stays out of the recording unless she invites
+it in. That one idea, that you should never have to guess what you made, runs
+through the whole release.
 
-This build has not been published. Audio Studio is not yet offered in the cross-app menu and there is no 2.0.0 download page. What follows is what is in the build, waiting on the release.
+## Start here
 
-## Install Python once, and every Quill app starts instantly
+If you only read one part of these notes, read this one. QUILL Studio 2.0
+brings:
 
-The single biggest change is how the Studio is delivered. Every Quill app - QUILL, Quill Radio, Quill Weather, and QUILL Audio Studio - now shares one Python engine, the **QuillVille Runtime**, installed once per user and reused by all of them. Install it a single time with any Quill app, and every app you add afterward launches immediately instead of downloading its own copy of everything. The runtime is reference-counted: it is removed only when the last app that needs it is uninstalled, so removing one app never leaves another unable to start.
+- **A new name.** QUILL Audio Studio is now QUILL Studio, and an installed copy
+  upgrades in place.
+- **Recording what you show.** Record the screen, your camera, the sound of the
+  program you are demonstrating, and your microphone, each one your choice,
+  checked before you start and again when you finish.
+- **Broadcasting live** to your own Icecast or SHOUTcast server, with an
+  emergency mute that silences listeners at once.
+- **A mixer for the sound you hear**, so a browser can play on the speakers
+  while your screen reader stays in your headset.
+- **Screenshots and AI help with pictures**, every request approved by you
+  before anything is sent.
+- **Captions, transcripts and chapters** made on your computer, including a
+  speech engine that never invents words out of silence.
+- **New English voices** to narrate with, downloaded only when you ask.
+- **Quicker installs and one-click updates**, through the runtime every
+  QuillVille app shares.
 
-The Studio comes as two downloads. The **portable** zip (about 675 MB) runs from a USB stick with no installation and no internet, carrying a genuine, unmodified copy of Python plus the offline speech and text-to-speech engines. The **installer** installs the shared runtime, if it is not already present, plus the app. The installer now also offers a choice of setup: Full, Compact (the program without the bundled documentation), or Custom.
+Each of these has its own chapter below, in that order, followed by the fixes
+and the things worth knowing before you begin.
 
-Earlier test builds also came as a small "Lite" installer and a "Companion" zip. Those are gone. Take the installer in place of the Lite installer, or the portable zip in place of the Companion zip.
+## A new name: QUILL Studio
 
-The Studio's launcher is now a genuine, tiny native program, and the bundled Python is the official unmodified build. Earlier versions used a renamed and modified copy of Python's own launcher, a pattern some antivirus tools flagged as a false positive. That pattern is gone, so the Quill apps are far less likely to be flagged. Releases are still not code-signed, so SmartScreen may caution on first run.
+QUILL Audio Studio is now **QUILL Studio**. The window, the tray, the wizard,
+the installer and the shortcuts all use the new name. Nothing else moves: an
+installed copy upgrades in place, your books, voices and settings stay where
+they are, and the old command-line name still works.
 
-## Update in one click
+Studio 2.0 follows Audio Studio 1.0. A build that was once numbered 2.2 was
+never published, and it became 2.0 with the new name. Studio shares its runtime
+with the other QuillVille apps, but each app keeps its own version number.
 
-When an update is available, choose **Download**, then **Install and restart now**. The Studio applies the update itself - extracting the new portable files over your folder, or running the installer quietly - and relaunches, keeping every setting, voice, and book position. No closing the app, unzipping, and swapping folders by hand.
+## Record a demonstration
 
-**Help > Check for Updates...** now looks at the shared Quill project releases and picks out Audio Studio's own download for the flavor you run. Each app updates on its own schedule from that one place, so an update to Quill Radio is never mistaken for an update to the Studio.
+**Capture > Record a demonstration...** (Ctrl+Alt+Shift+V) records what you
+are showing, and lets people hear only what you choose. You build the recording
+from two check boxes, Include the screen picture and Include the camera picture,
+and a list of sound sources. That covers the screen alone, the screen with your
+camera in a corner, the camera alone, or sound only. A sound-only recording is
+saved as M4A, MP3, WAV, FLAC or Opus. A video with no sound gets a silent
+soundtrack by default, because some websites refuse a video without one.
 
-## A status bar you can actually read
+You choose a named window, one display or the whole desktop, at 15, 24, 30 or
+60 frames a second, optionally scaled to 1080p or 720p, with or without the
+mouse pointer, and Studio counts you in aloud before it starts.
 
-The Studio's status bar used to be a strip of text a screen reader could not review. It is now arrow-navigable, exactly like the one in QUILL and Quill Radio: press **F6** to move focus into it, Left and Right to move between cells, Enter to act on the one you are on, and Escape or a second F6 to leave. The cells are Activity, Progress, Sleep timer, Your books, and Time, so "what is going on right now" is always one key away.
+### Your screen reader stays private
 
-The Progress cell carries a live narration or build run - the percentage, how many files are done, and the current step - and the Studio writes the same text into its system-tray tooltip. An overnight narration therefore stays reviewable with the window tucked into the tray, instead of going quiet the moment you minimize it. **View > Show Status Bar** turns the bar on or off and remembers your choice.
+Each program's sound is recorded straight from that program, so the browser
+you are demonstrating is recorded without your screen reader. System sound can
+be recorded with the screen reader left out, too. Screen reader speech is a
+separate source of its own: it starts left out, and Studio asks before it goes
+in.
 
-## Converting audio, without leaving the Studio
+Every sound is your choice: the program you are demonstrating, system sound,
+any other program, everything on one sound card, your microphone and your
+screen reader. Each is in or out, with its own level from minus 60 to plus 12
+decibels, and each can also be kept as its own WAV file for editing later. The
+microphone starts left out every time, so you never broadcast a cough by
+accident. The **Microphone sound** button, just after Microphone channels,
+offers gain, a rumble filter, a gate, a compressor and a limiter; the rumble
+filter and limiter start switched on. It is the same window QUILL Capture uses,
+and it shapes your voice in recordings and broadcasts alike.
 
-**Voices > Convert Audio...** changes audio files between formats - MP3, M4A/M4B, Opus, Ogg, FLAC, WAV, AAC and more - and pulls the audio track out of video files (MP4, MKV, MOV, WebM and the rest) along the way. It converts through the ffmpeg the Studio already bundles, so there is nothing new to install, nothing is uploaded, and it works in Safe Mode.
+### The camera, framed for you
 
-Build a queue of files and whole folders, pick a destination, and choose one of ten presets: Just convert (no processing), MP3 at 320, 192 or 128 kbps, Podcast, Audiobook M4B, Voice memo, Web voice (Opus), Archival (FLAC), and Hearing-aid mono. The format list only ever offers what your ffmpeg can genuinely encode, so a long batch cannot die half way for a missing encoder. Conversion runs in the background with several files at once, a real Cancel, and a spoken summary at the end that **names the files that failed** rather than quietly reporting success. Progress appears in the status bar's Progress cell and the tray tooltip, the same as a narration run.
+Put your camera in any corner, at the size you choose. **Check camera
+framing** (Ctrl+Alt+Shift+C) tells you as you move whether your face is in
+view and which way to move, using the face detection built into Windows, on
+your own computer. During a recording Studio can tell you when your face leaves
+the picture. If the face detector stops answering, Studio replaces it, and if
+it has to give up, it says so out loud rather than going quiet.
 
-An Advanced panel is there when you want it, and neutral when you do not: loudness normalization to audiobook (ACX) or podcast level, gain, a high-pass filter, silence trimming, pitch-preserving tempo, a compressor, a night-mode leveler, fade in and fade out, and a safety limiter.
+### One spoken check before you start
 
-**Voices > Convert from URL...** takes a link - YouTube and the many other sites the downloader supports - fetches the audio, and drops it straight into the converter. The downloader is never bundled: it installs on demand after a one-time consent and rights notice, and the whole feature is unavailable in Safe Mode.
+While you record, Studio keeps the computer awake and turns on Do Not Disturb,
+so nothing sleeps and no notification slides into the picture or the sound.
+Both are put back exactly as they were afterwards, even after a crash.
 
-## Announcements reach your braille display
+Before you begin, **Check** takes a trial picture, records three seconds to see
+whether the computer keeps up, opens each sound source, and looks at the
+camera, the folder, free space, the battery and any Windows Update restart that
+is waiting. Then it tells you, in one summary, what will be recorded, which
+sounds are in, which are left out, and every problem it found, each marked
+Stop or Warn. It even catches a microphone that Windows privacy settings have
+silenced. If you want to be sure, **Record a quick test** makes a rehearsal of
+5 seconds to 10 minutes with exactly these settings, checks it, plays it to
+you, and then deletes it.
 
-A braille user reported that messages the app speaks never appeared in braille. The diagnosis was blunter than the report: nothing had ever been sent to a braille display at all - not by this app, not by any of them. A whole output channel was missing.
+### While you record
 
-Braille is now written at the same point as speech, so every message the Studio makes is covered at once. Three rules govern it:
+Pause, add a marker, mute the microphone, hear a spoken status, or stop in an
+emergency and discard, from the Capture menu, the tray icon's menu, or
+system-wide keys you assign. The Recording status window never takes focus, and
+it can stay visible to magnifiers and screen sharing. If something goes wrong
+(a window closes, a program or your screen reader quits, a microphone is
+unplugged, a display changes, the camera stops, or the disk runs low), you hear
+about it once, and the moment is marked in the recording. Studio never swaps in
+a different microphone behind your back.
 
-- **Braille never costs speech.** An unplugged display, a screen reader that rejects the call, a bridge without the capability - all of them degrade to "spoke but did not braille", never to silence.
-- **Nothing is truncated.** Clipping a message to the display width would drop the end of the very thing you asked for, and both readers let you pan a flash message anyway.
-- **The display is not stolen twice.** An identical message inside two seconds is skipped, because a flash message physically replaces whatever is under your fingers. A burst of different messages no longer flickers past faster than cell one can be read: the first message of a quiet period writes instantly, and anything landing in the next fraction of a second settles to the newest instead of each shoving the last aside. Errors are exempt and always write through at once.
+Studio records in short pieces, so nothing is lost if Studio or the computer
+stops. **Recover unfinished recordings** (Ctrl+Alt+Shift+N) finishes and checks
+whatever was recorded.
 
-Behind that, speech, braille, sound, and the status line are now delivered by one shared announcement service - the same one QUILL uses - so a channel added anywhere appears in every app. Announcements are recorded as they go, so a message that passed while you were reading something else is not simply gone.
+### When you press Stop
 
-New shared accessibility settings control the braille style (the full spoken string, or a compact position-first form), how long an identical braille message is held back, whether an error sticks on the display instead of flashing past, whether the companion apps play sound cues, whether a cue stands in for speech while Quiet Mode is on, and which severities interrupt speech. The Studio's own Preferences dialog stays the short list it has always been; these live in the settings store the Studio shares with QUILL, so setting them in QUILL applies here too.
+The finished file is opened again and checked on its own: its streams, its
+length, its frame count, clean playback at the start, middle and end, any black
+stretches, and whether each sound source is really there. You hear one
+sentence, and the result is Verified, Needs review or Failed. A readable report
+and a JSON report are saved beside the video, and your markers are saved as a
+CUE sheet too, which the Chapter Workbench offers as chapters.
 
-## Built from QUILL's own source
+From the result window you can make SRT and VTT captions and a plain
+transcript on your computer, with the speech recognition you already use.
+Nothing is sent anywhere.
 
-The Studio used to be assembled from a copy of QUILL's audio code kept in a separate repository and re-synced by hand. It is now built directly from QUILL itself. Nothing changes in what you see, but the standalone Studio and QUILL's built-in Audio Studio can no longer drift apart, and a fix made upstream is in the next Studio build with nothing to copy across.
+## Broadcast live to Icecast or SHOUTcast
 
-Two smaller results of the same work: Piper voices now download from the project's own signed mirror rather than a third-party model host, so a voice download no longer depends on an outside service being reachable from your network; and the shared components each app needs (ffmpeg, for the Studio) are counted, so uninstalling one Quill app can never take away something another app still needs. The build also leaves out the large libraries the Studio never loads, making both the installer and the portable zip meaningfully lighter.
+**Capture > Broadcast live...** (Ctrl+Alt+Shift+G) streams a show to your own
+Icecast or SHOUTcast server. Quality is chosen in plain words, Speech, Talk and
+music, or Music, with Custom there when you want to pick the format (MP3, AAC,
+Ogg Vorbis, Ogg Opus or FLAC), the bit rate, stereo or mono, and the sample
+rate. Loudness can hold the stream steady at talk, music or broadcast level.
 
-## An icon of its own
+What listeners hear is up to you, separately from any recording. Choose the
+**Microphone for the stream** (remembered by name, and never swapped for
+another), system sound without the screen reader, the screen reader's speech,
+and any program, each with its own level. Everything starts left out, and
+Studio's own sounds never reach listeners. If a second screen reader starts
+during the show, system sound is silenced for listeners until it closes, and
+the check names which reader is being kept out.
 
-Until now QUILL Audio Studio shipped a **byte-identical copy** of Quill Radio's blue broadcast-wave icon -- not a similar drawing, the same file. So did Quill Inkwell and Quill Weather. On a desktop with more than one Quill app installed, four different products wore one face in the taskbar, in Alt+Tab, in the Start menu and in the notification area, which for a tray-resident app is where it lives its whole life. Nobody chose that; each new app was built from the last one's template, and an icon is easy not to notice.
+Fill in the show's title, description, genre, website and public listing, and
+change the Now playing title while you are live, or let Studio pick up titles
+from a now-playing file your music player writes. Before you go on air,
+**Check** says where the stream goes, what is in it, and every problem,
+including an upload speed too slow for the quality you chose, and **Test the
+connection** tries your address and password privately with two seconds of
+silence.
 
-Every app in the family now has its own. They are still recognisably a set -- one rounded tile shape, one gold accent -- but each has its own colour and its own picture. The Studio's is a three-bar waveform on a dark slate tile: editing audio rather than broadcasting it, and the only glyph in the family built from repetition.
+Once you are live, **Mute everything public** (Ctrl+Alt+Shift+Z) gives
+listeners silence at once without disconnecting, and **Stop the live
+broadcast** (Ctrl+Alt+Shift+E) ends the show. Both can also be system-wide keys.
+**Hear the broadcast** (Alt+Shift+H) plays exactly what listeners hear into
+your headphones, and **Who is listening** (Ctrl+Alt+Shift+A) reads each
+server's public listener count. If the connection drops, you hear about it once
+and Studio retries by itself.
 
-The drawing was made for the size that actually matters. At 16 by 16 pixels -- the notification area, and the small icons in a file list -- a first attempt with five bars merged into a solid slab. There are three, with real gaps between them, because gaps are what make a waveform read as bars rather than as a block.
+You can send the same show to several servers at once under **Other servers**,
+each with its own spoken name, password, secure connection and, if you like,
+its own quality, such as a small stream for phones beside the main one. A
+server that drops or refuses its password costs only its own listeners. If you
+want a copy of the show, Studio saves one on your computer as FLAC, WAV or MP3,
+in one file or a new file every 15 to 120 minutes, with a list of every title
+and when it played. Muting the public no longer silences that copy, and with
+Loudness on the copy matches the stream. Your password is kept in Windows
+Credential Manager, never in settings or logs.
 
-## Copy Sections: keep the good parts
+QUILL Capture has the same Broadcast live, on the same keys, with the same
+saved passwords.
 
-**Voices > Copy Sections...** (Ctrl+Shift+S) lets you pull the pieces you want out of a recording while you listen. Mark where a piece starts and where it ends, hear exactly what you marked, add it to the list, and go and find the next one. Four quotes from a long interview, or six songs from a four-hour broadcast, become one new file in the order you choose, or go on the end of a file you already have. The original is never changed.
+## The Studio Mixer, and sound where you want it
 
-## The Studio's own sounds, where you want them
+**Capture > Studio Mixer...** (Ctrl+Alt+Shift+M) is one window for the sound
+you hear. The Programs tab lists every program playing sound: mute one with
+Space, set its volume from 0 to 100 percent, or move it to another sound card
+the way Windows Settings does. Send a browser to the speakers while your screen
+reader stays in your headset. The Devices tab sets the default and
+communications devices, and a microphone's recording level and mute.
 
-The **App Sounds Play On...** button in **Studio > Preferences...** (Ctrl+,) sends the Studio's own sounds to the system default, to any sound card or headset by name, or nowhere. **Alt+Shift+M** turns them off and back on where they were, and **Studio > App Sounds** shows a check mark while they are on. Your screen reader is never moved.
+Studio's own sounds have a place of their own, too. The **App Sounds Play
+On...** button in **Studio > Preferences...** (Ctrl+,) sends them to the system
+default, to any sound card or headset by name, or nowhere. **Alt+Shift+M**
+turns them off and back on where they were, and **Studio > App Sounds** shows a
+check mark while they are on. Your screen reader is never moved.
+
+If you use a professional audio interface with an ASIO driver, Studio can now
+use it as a microphone with the lowest delay. Turn on **Use ASIO sound cards**
+in Preferences and restart Studio. It is off until you choose it.
+
+## Screenshots and the Screenshot Inspector
+
+The new **Capture** menu brings screenshots into Studio, and none of it needs
+AI. **Capture screen** (Ctrl+Alt+Shift+S) lists the windows you would see in
+Alt+Tab, by title, so the list stays short enough to read. In its advanced
+options, **Show all windows** adds tool and helper windows, and **Window
+properties...** gives you the details behind each one. You can also take the active window
+(Ctrl+Alt+Shift+F5) or the whole desktop (Ctrl+Alt+Shift+F6) straight away,
+and **Capture global hotkeys...** (Ctrl+Alt+Shift+H) lets you choose keys that
+work from any program. The Studio Wizard (Ctrl+N) has a Capture journey too.
+
+The **Screenshot Inspector** (Ctrl+Alt+Shift+I) reads the text in a picture on
+your computer, with no key and nothing sent. When you want more, **Ask AI** and
+**Suggest alt text** send the picture to a picture-capable service under **My
+own key**, which needs a billing-enabled API key; those charges are separate
+from any chat subscription. Before anything goes, you review the picture, where
+it is going and what you asked, and **No** is the default answer. Whatever is
+in the picture is visible to the service that receives it. Automatic inspection
+of future screenshots is off until you approve it separately, and Studio says
+once, not with every screenshot, when it is paused. Turn it off before you
+capture anything private.
+
+## Ask, describe and make pictures with AI
+
+Studio now has the family's **AI** menu. **Ask...** (Ctrl+6) answers on the AI
+you choose in **Choose Your AI...** (Ctrl+4). One of the choices is the free AI
+the QUILL project hosts; others are your own ChatGPT plan or your own API key.
+**Which AI Am I Using** (Ctrl+8) tells you which one is answering. **Describe a
+Picture** (Ctrl+F5) and its neighbours need a connection that can see pictures,
+and **Recording Pre-flight Check** (Ctrl+3) needs an AI that can carry out a
+task; the menu says so beside each one.
+
+**Capture > Ask AI questions about a video...** (Ctrl+Alt+Shift+K) asks about
+the whole video or a stretch you choose. Studio lays out 4 to 16 frames as one
+picture with each frame's time written on it, adds the transcript of that
+stretch when there are captions, and opens the same conversation window as the
+Screenshot Inspector, under the same approval. Answers cite the frame times
+they rely on. Studio draws fewer, bigger frames, labels their times clearly,
+and asks the AI to say when text is too small to read rather than guess.
+
+**Capture > New picture with AI...** (Ctrl+Alt+Shift+J) makes a picture from
+your words with a supported image service and a billing-enabled API key.
+Choose **Inspect selected version** to review a result on your computer, or
+**Revise this copy** to ask for changes; each revision becomes a new version,
+and each one asks for your approval before it is sent.
+
+**Capture > Make a YouTube video from a picture and sound...**
+(Ctrl+Alt+Shift+Y) turns a recording or any audio file into a video YouTube
+accepts, with your picture for the whole length. Choose YouTube, square,
+vertical or the picture's own size, a slow zoom, and a sound wave along the
+bottom. A recording's markers become YouTube chapters, and a text file beside
+the video holds the title and a description with chapter times, ready to
+paste.
+
+Several of these ideas came from Kelly Ford's Quick Describe, a free,
+open-source app that describes the screen with Windows' own AI, and from the
+lessons Kelly has shared so openly. Thank you, Kelly, for the ideas and for all
+you give to the community.
+
+## Captions, transcripts and chapters
+
+**Voices > Generate Captions (Offline)...** (Ctrl+Shift+C) uses the same local
+speech models as QUILL, and respects the model you chose. Review your models
+with **Voices > Manage Speech Models...** (Ctrl+Shift+M). WebVTT captions keep
+the times and speaker names you supplied, and when you save beside a recording,
+existing files stay where they are and Studio tells you each new file's name.
+
+Whisper, the engine much offline transcription runs on, has one famous flaw:
+fed silence, it sometimes invents text, so a pause can come back as a phantom
+"thank you" that nobody said. Studio now offers **Parakeet 3**, an NVIDIA model
+that only writes down words it actually heard, so silence produces nothing.
+That matters for exactly what a studio transcribes: long recordings full of
+pauses. It covers 25 languages, detects which one is being spoken, runs on any
+ordinary processor with no graphics card, and is about a 650 MB download from
+the same model manager as every other engine. Every engine and model there now
+states what it can do in plain words before you download, such as "detects the
+spoken language; never invents text from silence".
+
+Two quieter helpers go with it. Studio trims the silent lead-in and tail from
+captured audio before any engine hears it, and your custom vocabulary of names,
+product words and jargon is matched into finished transcripts, so a name the
+engine mangles still comes back spelled your way.
+
+When a recording needs chapters, **Studio > Find Chapters in a Recording...**
+(Ctrl+Shift+R) opens any MP3, M4A or M4B, a lecture or a meeting as much as a
+book, in the Chapter Workbench and starts proposing chapters from its
+silences. Proposals are titled "Proposed chapter 1", "Proposed chapter 2" and
+so on, so a guess is never mistaken for a real title. If the recording already
+has chapters, Studio asks whether to keep them and add only new boundaries
+(the default) or replace them; nothing is replaced silently. Press the button
+again, now called **Stop proposing chapters**, to stop.
+
+## New English voices for narration
+
+Studio keeps its local speech engine, and now offers **Phonon** English voices
+as well: a one-time download of about 75 MB for the model and 37 English
+voices. Open **Voices > Speech Hub (Voices and Engines)...** (Ctrl+Shift+H),
+choose **Phonon** on **Speech (Offline)**, and press **Enter** in Voices.
+**No** keeps your current voice; **Yes** fetches the files from Gradium on
+huggingface.co. No account is needed, and your text and recordings stay on
+your computer. If you already have a copy, it works as before.
+
+While the voices download, you can keep using the system voice.
+**Help > Progress...** (Ctrl+Shift+PageUp) lets you stop or retry the download,
+and **Say Progress** (Ctrl+Shift+PageDown) reads its status. Once downloaded,
+the voices work offline. If you are in another program when a download
+finishes, Windows can show the result as a notification; choose it to go
+straight to that download in Progress. Quiet Hours can hold back a success, but
+a failure always reaches you.
+
+The default chapter transition is now an original page-turn-like sound made
+for QUILL. You can still choose your own.
+
+## Editing and converting audio
+
+**Voices > Copy Sections...** (Ctrl+Shift+S) lets you keep the good parts of a
+recording while you listen. Mark where a piece starts and ends, hear exactly
+what you marked, add it to the list, and go and find the next one. Four quotes
+from a long interview, or six songs from a four-hour broadcast, become one new
+file in the order you choose, or go on the end of a file you already have. The
+original is never changed.
+
+**Voices > Convert Audio...** (Ctrl+Shift+V) changes audio between formats
+(MP3, M4A and M4B, Opus, Ogg, FLAC, WAV, AAC and more) and pulls the sound out
+of video files along the way. It uses the FFmpeg Studio already has, so
+nothing new is installed, nothing is uploaded, and it works in Safe Mode. Build
+a queue of files and whole folders, pick a destination, and choose one of ten
+presets: Just convert, MP3 at 320, 192 or 128 kbps, Podcast, Audiobook M4B,
+Voice memo, Web voice (Opus), Archival (FLAC), and Hearing-aid mono. The
+format list only offers what your copy of FFmpeg can really make, so a long
+batch never fails halfway for a missing piece. Several files convert at once
+in the background, Cancel really cancels, and the spoken summary at the end
+names any file that failed rather than quietly reporting success.
+
+When you want more control, the Advanced panel offers loudness normalization
+to audiobook (ACX) or podcast level, gain, a high-pass filter, silence
+trimming, tempo that keeps the pitch, a compressor, a night-mode leveler,
+fades in and out, and a safety limiter. It changes nothing until you ask.
+
+**Voices > Convert from URL...** (Ctrl+Shift+L) takes a link from YouTube or
+one of the many other sites the downloader supports, fetches the audio, and
+drops it straight into the converter. The downloader is not included with
+Studio: it installs when you first need it, after a one-time consent and rights
+notice, and the whole feature is unavailable in Safe Mode.
+
+If you polish your sound with Auphonic, **Book Tools > Process with Auphonic in
+Quill Converter...** (Alt+Shift+Q) hands the file over. A result whose name is
+already in the folder is saved beside it rather than over it, a cancelled
+download leaves nothing half written, and long recordings travel a piece at a
+time. Studio and Quill Converter share one Auphonic token, so you enter it
+once.
+
+## Listening comfortably
+
+The player's sliders now move the way most people expect, in every Quill app.
+Up and Page Up raise Position and Volume, Down and Page Down lower them, Home
+is the top of a volume slider and End the bottom. If you prefer the keys a
+standard Windows slider uses, choose **Slider Keys...** in Preferences and pick
+**As Windows sliders**. Right is always more and Left less, each press tells
+your screen reader the new value, and Ctrl+Up and Ctrl+Down, the volume keys
+that work from anywhere in the apps that have them, are unchanged.
+
+The **Speed** choice now runs from a quarter of normal speed to five times, a
+quarter step at a time, with the voice kept at its own pitch. To go further,
+**Fastest Speed...** in Preferences allows anything up to 100 times, and
+**Speed Steps...** beside it chooses how far the speed keys move. Both of
+these, like Slider Keys, are one choice for every Quill app at once.
+
+## Staying oriented
+
+Studio's status bar is now something you can read. Press **F6** to move into
+it, Left and Right to move between its cells (Activity, Progress, Sleep timer,
+Your books and Time), Enter to act on the one you are on, and Escape or F6
+again to leave. The Progress cell follows a narration or build as it runs,
+with the percentage, how many files are done and the current step, and Studio
+writes the same words into its tray tooltip, so an overnight narration stays
+easy to check with the window tucked away. **View > Show Status Bar**
+(Ctrl+Alt+B) turns the bar on or off and remembers your choice.
+
+**Help > Activity...** (Shift+F9) keeps recent results, including speech model
+downloads, even after a restart. To forget a saved download record, select it
+in Progress and choose **Forget**; the installed files stay.
+
+Everything Studio says now reaches your braille display too. Braille is
+written at the same moment as speech, so no message is left out, and a braille
+problem never costs you the speech. Messages are never cut short to fit the
+display, an identical message within two seconds is not written twice, and a
+quick burst of messages settles on the newest rather than flickering past;
+errors always come straight through. Studio shares these settings with QUILL,
+so the braille style, how long a repeated message is held back, whether errors
+stay on the display, and which messages interrupt speech can be set once, in
+QUILL, for both.
+
+A few more comforts round it out. Text stays sharp at 125, 150 and 200
+percent display scaling and across monitors with different scaling. Controls
+that had no spoken name, in Convert Audio, the wizard's summary and the
+translated speech export, now have one. **View > Library Window...**
+(Ctrl+Alt+Y) is where you browse and manage your books, so the main window can
+stay quiet, and **Studio > Minimize to Tray** (Ctrl+Alt+T) tucks Studio away
+without closing it. Leaving Preferences updates the status line without
+speaking over you. **Help > What's New** (Ctrl+Shift+F1) opens Studio's
+changelog in your browser, on the same key as every other Quill app, and the
+user guide now explains the speech recognition engines and how to download
+them, with a keyboard reference that matches the menus: Alt+V is View and
+Alt+I is Voices.
+
+## Installing and updating
+
+Every Quill app now shares one engine, the **QuillVille Runtime**, installed
+once for your Windows account and used by all of them. Install it with any
+Quill app, and every app you add afterwards starts straight away instead of
+bringing its own copy of everything. The runtime stays as long as any app
+still needs it, so removing one app never leaves another unable to start. The
+same care applies to FFmpeg and the other parts the apps share.
+
+Studio comes as two downloads. The **portable** zip runs from a USB stick with
+no installation and no internet, and carries the offline speech and
+text-to-speech engines with it. The **installer** adds the shared runtime if
+it is not already there, then Studio, and lets you choose Full, Compact (the
+program without the bundled documentation), or Custom. The small "Lite"
+installer and "Companion" zip from earlier test builds are gone: take the
+installer or the portable zip instead.
+
+Studio now starts through a small program of its own, alongside an official,
+unmodified copy of Python. Earlier versions used a renamed copy of Python's
+own launcher, which some antivirus tools mistook for a threat, so warnings like
+that should now be much rarer. Studio is also built straight from QUILL's own
+source, so a fix made in QUILL reaches the next Studio build with nothing to
+copy across, and the downloads leave out large libraries Studio never uses.
+Piper voices now come from the project's own mirror rather than an outside
+model host.
+
+When an update is ready, choose **Download**, then **Install and restart
+now**. Studio applies it itself and starts again with every setting, voice and
+book position kept. **Help > Check for Updates...** (Ctrl+Alt+U) finds Studio's
+own download among the family's releases, so an update to Quill Radio is never
+mistaken for one to Studio.
+
+And Studio finally has a face of its own. It used to share Quill Radio's
+icon, file for file, so several different apps looked identical in the
+taskbar and the notification area. Every app in the family now has its own
+picture on the family's rounded tile. Studio's is three waveform bars on a dark
+slate tile, drawn with real gaps between them so it still reads as a waveform
+at the tiny size the notification area uses.
 
 ## Fixed
 
-**Auphonic never overwrites a file.** A result whose name is already in the folder is saved beside it, a cancelled download leaves nothing half written, and long recordings upload and download a piece at a time. The Auphonic token you store here is the one Quill Converter uses too, so you enter it once.
+**Alt+B opens the Book Tools menu again.** A button on the main window had
+claimed the same key, so Alt+B started a new book instead.
 
-**Kokoro narration no longer stops mid-run on a portable copy.** A long, dense passage could overrun the neural model's input window; the Studio then fell back to a heavyweight code path a portable copy does not carry, and announced "Kokoro voices need one more component" - for a component you had already installed, 29 chapters into a run. The Studio now re-splits that one passage at safe boundaries and carries on, so a portable narration completes. The per-passage size limit is capped below the model's window everywhere it is used, translated editions included, and when a passage genuinely cannot be synthesized the message names the real cause and where the report is, instead of pointing at a download you do not need.
+**Edit a Book opens again.** It had stopped with an error before its window
+appeared. It opens now, and **Sleep Timer** (Ctrl+Shift+T) and **Play Queue**
+(Ctrl+Shift+Q) work inside it.
 
-## Known limitations
+**Resume Last Book on Launch is now Ctrl+Alt+F10.** Its old key was also Quill
+Radio's system-wide show and hide key, so with Radio running it never fired.
 
-- **Not released yet.** This version is built but unpublished, and Audio Studio is not offered in the cross-app menu.
-- **Releases are not code-signed.** Windows SmartScreen warns on first run; choose "More info" then "Run anyway".
-- **Windows-first; macOS supported.** SAPI 5 and DECtalk are Windows engines, and stored secrets use the Windows Credential Manager; elsewhere those fields work per-session but are not persisted.
-- **Add-ons are not available here yet.** Quillins - QUILL's small, sandboxed add-ons - run in QUILL, Quill Radio, and QUILL Cast. Audio Studio does not yet offer them.
+**Kokoro narration no longer stops partway through on a portable copy.** A
+long, dense passage could overflow what the voice can take at once, and the
+portable copy then said "Kokoro voices need one more component", for a
+component you already had, 29 chapters into a run. Studio now splits that
+passage safely and carries on, translated editions included. If a passage
+truly cannot be spoken, the message names the real cause and where the report
+is.
+
+## Good to know before you start
+
+**Some things have not been tried with real equipment yet.** Recording with a
+real microphone and camera, face detection with a person in front of the
+camera, a live Icecast or SHOUTcast server, a real AI picture request, a
+ChatGPT plan answering about a picture, and full passes with JAWS, NVDA,
+Narrator and braille displays are all still to come. If something does not
+behave as these notes say, please tell us.
+
+**A window recording records that part of the screen.** A window that covers
+it is recorded too, and if you move the window, the recording does not follow
+it.
+
+**Studio is not code-signed yet.** Windows SmartScreen may warn the first time
+you run it; choose "More info", then "Run anyway".
+
+**Windows first, with macOS support.** SAPI 5 and DECtalk are Windows engines,
+and saved secrets use Windows Credential Manager. On other systems those fields
+work for the session but are not kept.
+
+**DECtalk is no longer included.** QUILL does not download or pass on DECtalk
+while its terms for sharing are unclear. A copy you installed yourself still
+works.
+
+**Quillins are not here yet.** QUILL's small add-ons run in QUILL, Quill Radio
+and QUILL Cast, but not in Studio so far.
+
+**About the shared runtime's licence.** Installed Studio uses the shared
+QuillVille Runtime, which includes PyMuPDF 1.28.2 under the AGPL-3.0 licence
+through GLOW. Studio does not itself offer GLOW. The exact source of PyMuPDF,
+and of every other GPL part, is published with each release, and the portable
+package leaves it out.

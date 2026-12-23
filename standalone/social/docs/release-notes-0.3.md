@@ -1,32 +1,62 @@
 # QUILL Social 0.3 Release Notes
 
-Version 0.3.0 (build 2).
+Version 0.3.0 (build 2). This first release is being prepared and is not
+published yet.
 
-QUILL Social is new. It is a social reader and writer built for people who
-use a screen reader and a keyboard. It brings your Mastodon and Bluesky
-accounts, Lemmy servers and news feeds into one window, with one set of keys.
+It is Saturday morning. A friend has posted on Mastodon, your cousin is on
+Bluesky, the community you follow lives on a Lemmy server, and three news
+sites you like publish feeds. On a typical day that means four websites, four
+layouts and four different ideas of what the arrow keys should do, before you
+have read a single word.
+
+QUILL Social puts all of that in one window, with one set of keys. It is a
+social reader and writer built for people who use a screen reader and a
+keyboard, and it brings your Mastodon and Bluesky accounts, Lemmy servers and
+news feeds together so you can simply read.
+
+## Start here
 
 This is QUILL Social's first public release. The number is 0.3, not 1.0, on
 purpose. The reading side is ready for daily use. The writing side works for
-plain text posts, and some of what you will see in the menus is still early.
-This page says which is which.
+plain text posts, and some of what you will find in the menus is still early.
+These notes say plainly which is which.
 
-## The short version
+The short version: add an account, press **F5**, and read. Up and Down move
+between posts. Left and Right read one part of a post at a time: who wrote
+it, the text, the time, and the rest. Enter opens the whole post, and Ctrl+N
+writes a new one. Every command is on a menu, and every menu row says its
+key.
 
-Add an account, press F5, and read. Up and Down move between posts. Left and
-Right read one part of a post at a time: who wrote it, the text, the time,
-and the rest. Enter opens the whole post. Ctrl+N writes a new post. Every
-command is on a menu, and every menu row says its key.
+The chapters below follow a typical visit: getting it, connecting your
+accounts, reading your feeds, listening, finding your way around, writing, and
+then what happens to your information along the way.
 
-## Sharp at any display scaling
+## Getting QUILL Social
 
-QUILL Social handles each monitor's scaling itself, so text stays sharp at 125, 150
-and 200 percent and on monitors with different scaling, and windows and list
-columns keep their proportions.
+There are two downloads, and you only need one. Both run on 64-bit Windows 10
+and Windows 11.
 
-## What you can connect
+- **QUILL-Social-Setup-Shared-0.3.0.exe** is the installer. It installs for
+  your Windows account by default, so it does not need administrator rights.
+  It installs the shared QuillVille runtime if this computer does not already
+  have it, then QUILL Social, with a Start menu entry and an uninstaller.
+  Uninstalling never deletes your data.
+- **QUILL-Social-Portable-0.3.0.zip** is the portable copy. Unpack it
+  anywhere. It keeps your accounts list, posts, drafts and settings in its
+  own data folder next to the app.
 
-Choose **File > Add Account...** (Ctrl+Shift+A). The Network list offers:
+QUILL Social handles each monitor's display scaling itself, so text stays
+sharp at 125, 150 and 200 percent and on a desk with monitors scaled
+differently, and windows and list columns keep their proportions.
+
+## Connect your accounts
+
+The first time QUILL Social opens, it adds a demo account called "Demo
+timeline", so the window is never empty while you find your feet. Its posts
+are samples, not real ones.
+
+When you are ready for the real thing, choose **File > Add Account...**
+(Ctrl+Shift+A). The Network list offers:
 
 - **Mastodon.** Pick or type your server, choose **Sign in with browser**,
   approve access in your browser, paste the code it shows, and choose
@@ -35,134 +65,153 @@ Choose **File > Add Account...** (Ctrl+Shift+A). The Network list offers:
   language, so they sign in the same way.
 - **Bluesky.** Choose **Open app password page**, make an app password on
   Bluesky, and paste it with your full handle, such as name.bsky.social.
-  Use an app password, never your main password.
+  Always use an app password, never your main password.
 - **Lemmy.** Type the server, such as lemmy.world. QUILL Social reads that
   server's newest posts. No sign-in is needed, and none is used.
-- **mock.** A practice network on your own computer, for trying the app with
-  no account at all.
+- **mock.** A practice network on your own computer, for trying the app
+  without any account at all.
 
-**Verify connection** in the same window tests your sign-in before you add
-the account, and says what went wrong if it fails.
+Before you add an account, **Verify connection** in the same window tests your
+sign-in, and if it fails, it tells you what went wrong.
 
-The first time QUILL Social opens, it adds a demo account called "Demo
-timeline", so the window is not empty. Its posts are samples, not real ones.
+## Read your news feeds
 
-## News feeds
+QUILL Social is a feed reader too, and it reads RSS, Atom and JSON Feed. Start
+with **Feeds > Add Feed...** (Ctrl+Shift+N) and give it a feed address. If you
+only know the website, paste the site's address instead, and QUILL Social
+finds its feeds and lets you pick one.
 
-QUILL Social is a feed reader too. It reads RSS, Atom and JSON Feed.
+As the list grows, put feeds in folders with **Feeds > New Folder...**
+(Ctrl+Alt+F). Each folder says its unread count in its own name, such as
+"News (12 unread)", so you hear what is waiting before you open it. **Feeds >
+Feed settings...** (Ctrl+Shift+C) sets how often a feed is checked, how long
+its articles are kept, and keyword rules that hide an article, mark it read,
+or star it. A feed that sends only a summary can fetch the full article
+instead.
 
-- **Feeds > Add Feed...** (Ctrl+Shift+N) takes a feed address. Paste a web
-  site's address instead and it finds the site's feeds and lets you pick one.
-- Put feeds in folders with **Feeds > New Folder...** (Ctrl+Alt+F). Each
-  folder says its unread count in its own name, such as "News (12 unread)".
-- **Feeds > Feed settings...** (Ctrl+Shift+C) sets how often a feed is
-  checked, how long its articles are kept, and keyword rules that hide an
-  article, mark it read, or star it.
-- A feed that sends only a summary can fetch the full article instead.
-- Articles are read as plain text, never as a web page. Links read as their
-  text and address, and pictures read as their description.
-- **Feeds > Import OPML...** (Ctrl+I) and **Feeds > Export OPML...** (Ctrl+E)
-  move your feeds in from, or out to, another reader, folders included.
-- Smart folders gather articles by a rule, such as one keyword or unread
-  only: **Feeds > New smart folder...** (Ctrl+Shift+M).
-- **Feeds > Mark all read** (Ctrl+Shift+K) says how many it marked.
-  **Feeds > Undo mark all read** (Ctrl+Z) puts back exactly those.
+Articles are always read as plain text, never as a web page. Links read as
+their text and address, and pictures read as their description.
+
+Two more kinds of folder help with a busy morning. Smart folders gather
+articles by a rule, such as one keyword or unread only: **Feeds > New smart
+folder...** (Ctrl+Shift+M) makes one, and **Edit smart folder...**
+(Ctrl+Alt+M) and **Delete smart folder** (Ctrl+Shift+Delete) look after it.
+And when you have read enough, **Feeds > Mark all read** (Ctrl+Shift+K) says
+how many it marked, while **Feeds > Undo mark all read** (Ctrl+Z) puts back
+exactly those.
+
+Moving from another reader is easy in both directions. **Feeds > Import
+OPML...** (Ctrl+I) and **Feeds > Export OPML...** (Ctrl+E) bring your feeds in
+or take them out, folders included, and **Feeds > Unsubscribe from feed**
+(Ctrl+Alt+Shift+U) removes one you no longer want, after asking first.
 
 Feeds are checked in the background while QUILL Social is open. New articles
-are announced, and focus stays where it is.
+are announced, and focus stays exactly where it is.
 
 ## Listen to your reading list
 
-**Listen > Listen to this view** (Ctrl+Shift+L) reads the unread articles in
-the current view aloud, one after another, with a Windows voice. Before each
-one you hear its title and where it is from.
+Sometimes you would rather hear the news than read it. **Listen > Listen to
+this view** (Ctrl+Shift+L) reads the unread articles in the current view
+aloud, one after another, with a Windows voice. Before each one you hear its
+title and where it is from.
 
-- **Listen > Play / Pause** (Ctrl+Shift+Space)
-- **Listen > Next article** (Ctrl+Shift+Period)
-- **Listen > Previous article** (Ctrl+Shift+Comma)
-- **Listen > Stop listening** (Ctrl+Shift+S)
+| Key | Command |
+|---|---|
+| Ctrl+Shift+L | Listen > Listen to this view |
+| Ctrl+Shift+Space | Listen > Play / Pause |
+| Ctrl+Shift+Period | Listen > Next article |
+| Ctrl+Shift+Comma | Listen > Previous article |
+| Ctrl+Shift+S | Listen > Stop listening |
 
-Words like "Paused" and "Stopped" come from your screen reader, not the
+Words like "Paused" and "Stopped" come from your screen reader, not from the
 reading voice, so the two never talk at once.
 
-## Getting it
+## Find your way around
 
-Two downloads. Choose one. Both run on Windows 10 and Windows 11, 64-bit.
+These keys work in the main window. The composer and the other windows have
+their own buttons and access keys.
 
-- **QUILL-Social-Setup-Shared-0.3.0.exe**, the installer. It installs for
-  your Windows account only, so it does not ask for administrator rights. It
-  installs the shared QuillVille runtime if this computer does not already
-  have it, then QUILL Social, with a Start menu entry and an uninstaller.
-  Uninstalling never deletes your data.
-- **QUILL-Social-Portable-0.3.0.zip**, the portable copy. Unpack it anywhere.
-  It keeps your accounts list, posts, drafts and settings in its own data
-  folder next to the app.
+**Knowing where you are.** **Ctrl+Shift+I** is Where Am I: your account, your
+network, and which post of how many you are on. **Tab** and **Shift+Tab** move
+between the navigation tree, the search box, the list and the details.
 
-## The keys you will use most
+**Getting somewhere.** **Ctrl+Shift+P** opens the Command Center: type part of
+a command's name, then press Enter. **Ctrl+L** searches, and the results
+appear under Discover. **Ctrl+Shift+F** is Find Text, which finds words in the
+list you are in; **F3** finds the next one and **Shift+F3** the previous one.
 
-These work in the main window. The composer and other windows have their own
-buttons and access keys.
+**Keeping up.** **F5** refreshes, and **Ctrl+Shift+H** is Catch Up.
+**Alt+Period** and **Alt+Comma** move to the next and previous unread post.
 
-**Finding your place**
+**Acting on the post you are on.**
 
-- Where Am I: Ctrl+Shift+I. Your account, network, and which post of how many
-  you are on.
-- Command Center: Ctrl+Shift+P. Type part of a command's name, then Enter.
-- Search: Ctrl+L. Results appear under Discover.
-- Find Text: Ctrl+Shift+F. Finds words in the list you are in. F3 finds the
-  next one and Shift+F3 the previous one.
-- Refresh: F5.
-- Catch Up: Ctrl+Shift+H.
-- Tab and Shift+Tab move between the navigation tree, the search box, the
-  list and the details.
+| Key | Command |
+|---|---|
+| Ctrl+R | Reply |
+| Ctrl+Q | Quote |
+| Ctrl+F | Favourite (press again to undo) |
+| Ctrl+Shift+R | Boost / Repost (press again to undo) |
+| Alt+B | Bookmark (press again to undo) |
+| Ctrl+G | Open conversation |
+| Ctrl+O | Open links |
+| Ctrl+K | Mark read |
+| Ctrl+Shift+G | Flag for follow-up |
+| F7 | Accessibility check |
+| Ctrl+Shift+Q | Send to QUILL |
 
-**Acting on the focused post**
+The accessibility check looks for missing picture descriptions and similar
+problems, and runs on your computer. Send to QUILL saves the post and its
+conversation as a document you can open in QUILL, and tells you where it put
+it.
 
-- Reply: Ctrl+R. Quote: Ctrl+Q.
-- Favourite: Ctrl+F. Boost / Repost: Ctrl+Shift+R. Bookmark: Alt+B.
-  Press the key again to undo.
-- Open conversation: Ctrl+G. Open links: Ctrl+O.
-- Mark read: Ctrl+K. Flag for follow-up: Ctrl+Shift+G.
-- Accessibility check: F7. It looks for missing picture descriptions and
-  similar problems.
-- Send to QUILL: Ctrl+Shift+Q. It saves the post and its conversation as a
-  document you can open in QUILL, and says where.
+You can also reach every command without a chord. Press Alt, then the menu's
+letter, then the command's letter. For example, Alt+S and then D opens
+**Studio > Drafts...**.
 
-**Writing**
+## Write a post
 
-- New Post: Ctrl+N.
-- In the composer: Alt+P publishes now, Alt+S schedules, Alt+D saves a
-  draft, Alt+A adds media and Alt+T edits its description. Escape closes the
-  composer.
-- Studio > Drafts... (Ctrl+Shift+D) opens a saved draft again.
+Press **Ctrl+N** for a new post. In the composer, **Alt+P** publishes now,
+**Alt+S** schedules, **Alt+D** saves a draft, **Alt+A** adds media and
+**Alt+T** edits the selected attachment's description. Escape closes the
+composer. Later, **Studio > Drafts...** (Ctrl+Shift+D) opens a saved draft
+again.
 
-**Help**
+Writing is the younger half of QUILL Social, so please read the "Writing" part
+of "Known limitations" before you rely on it. In short: plain text posts with
+a content warning and visibility go out well today, and media, polls and some
+kinds of reply are not sent yet.
 
-- F1: the keys in effect now, including any you changed.
-- Help > User Guide: Ctrl+F1.
-- Help > Keyboard Reference: Ctrl+Shift+F1. Every key, grouped by task, and
-  how to change one.
+## AI, only if you want it
 
-You can also reach every command without a chord. Press Alt, the menu's
-letter, then the command's letter. For example, Alt+S, then D opens Studio >
-Drafts....
+The AI menu is there for when you want it and stays out of the way when you
+do not. It uses the AI you pick with **Choose Your AI...** (Ctrl+Shift+F8),
+and **Which AI Am I Using** (Ctrl+F8) tells you which one that is.
+
+- **Ask...** (Ctrl+Shift+8) answers a question about the selected post or its
+  conversation. Only that post or conversation is sent.
+- **Describe a Picture...** (Ctrl+F5) asks before it downloads each picture
+  in the selected post, then asks your AI to describe it.
+
+Nothing on this menu runs on its own. Separately, **Tools > Summarize this
+feed (AI)** (Ctrl+Alt+R) works entirely on your computer: it lists who posted
+and the first sentence of each post, and sends nothing anywhere.
 
 ## Privacy and accounts
 
-**What it signs in to.** Only the accounts you add. Mastodon and servers
-like it are reached with the browser sign-in you approve. QUILL Social asks
-for permission to read, to post, and to follow. Bluesky is reached with the
-app password you make. Lemmy and news feeds need no sign-in.
+**What it signs in to.** Only the accounts you add. Mastodon and servers like
+it are reached with the browser sign-in you approve, and QUILL Social asks for
+permission to read, to post, and to follow. Bluesky is reached with the app
+password you make. Lemmy and news feeds need no sign-in.
 
 **Where your sign-in is kept.** Your access token or app password goes to
-Windows Credential Manager, under your Windows account. It is never written
-to QUILL Social's own files. The portable copy does the same, so on another
+Windows Credential Manager, under your Windows account. It is never written to
+QUILL Social's own files. The portable copy does the same, so on another
 computer you sign in again.
 
-**What is stored on your computer.** Posts and articles you have loaded,
-your read places, bookmarks, flags, folders, drafts, schedules, settings and
-keys. An installed copy keeps them in `%APPDATA%\QuillSocial`. The portable
-copy keeps them in its own data folder.
+**What is stored on your computer.** Posts and articles you have loaded, your
+read places, bookmarks, flags, folders, drafts, schedules, settings and keys.
+An installed copy keeps them in `%APPDATA%\QuillSocial`. The portable copy
+keeps them in its own data folder.
 
 **What is sent where.**
 
@@ -170,14 +219,11 @@ copy keeps them in its own data folder.
   notifications, the posts you publish, and your favourites, boosts and
   bookmarks.
 - To a Lemmy server: a request for its newest posts.
-- To a feed's web site: a request for the feed, and for the full article if
+- To a feed's website: a request for the feed, and for the full article if
   you turned that on. Feeds must use a secure (https) address.
+- To the AI you chose: only what you ask about, and only when you use a
+  command on the AI menu.
 - Open links opens your web browser. Nothing else is sent anywhere.
-
-**No AI service.** **Tools > Summarize this feed (AI)** (Ctrl+Alt+R) works on
-your computer: it lists who posted and the first sentence of each post.
-Nothing is sent to an AI company. The accessibility check also runs on your
-computer.
 
 ## Known limitations
 
@@ -191,8 +237,8 @@ QUILL Social is 0.3. These are the gaps we know about.
 - A reply sent with **Publish now** goes out as a new post, not as a reply.
   A scheduled reply to a Mastodon post does go out as a reply.
 - On Bluesky, replies and split threads go out as separate posts.
-- Scheduled posts go out only while QUILL Social is open. The schedule time
-  is typed in UTC.
+- Scheduled posts go out only while QUILL Social is open, and the schedule
+  time is typed in UTC.
 - Lemmy is read only: no posting, voting or notifications.
 
 **Accounts**
@@ -218,19 +264,22 @@ QUILL Social is 0.3. These are the gaps we know about.
 **Keys and help**
 
 - Changing a key means editing a file while QUILL Social is closed. There is
-  no window for it yet. **Help > Keyboard Reference** explains how.
+  no window for it yet, and **Help > Keyboard Reference** explains how.
 - The Command Center does not list the Feeds, Listen and Find commands yet.
   Use their menus or keys.
 - Moving between panes with one key, and jumping to a timeline by number,
   are planned. Use Tab and Shift+Tab today.
-- There is no Check for Updates command in QUILL Social yet.
 
 ## Getting help
 
-Press **F1** for the keys in effect now. **Help > User Guide** (Ctrl+F1)
-and **Help > Keyboard Reference** (Ctrl+Shift+F1) open in your browser and
-need no internet connection. **Help > About** (Alt+F1) says your version.
+Press **F1** for the keys in effect now, including any you changed. **Help >
+User Guide** (Ctrl+F1) and **Help > Keyboard Reference** (Ctrl+Shift+F1) open
+in your browser and need no internet connection; the Keyboard Reference lists
+every key, grouped by task, and explains how to change one. **Help > Check for
+Updates...** (Ctrl+Alt+U) looks for a newer version, and **Help > About**
+(Alt+F1) says which version you have.
 
-Questions and problems: write to **support@community-access.org**. Community
-Access reads every message. If something in this list matters to you, tell
-us, because that is how we choose what comes next.
+Questions and problems: choose **Help > Get Help from Support...**
+(Ctrl+Alt+F2), or write to **support@community-access.org**. Community Access
+reads every message. If something in this list matters to you, tell us,
+because that is how we choose what comes next.

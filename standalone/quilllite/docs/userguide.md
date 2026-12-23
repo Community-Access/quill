@@ -269,7 +269,7 @@ Its contents page, with what each chapter covers and how to read it.
 
 ### [Chapter 1: Getting started](github-guide/lite-github-guide-01-getting-started.html)
 
-What the Workbench is, opening it, the one question QUILL Lite asks before it
+What the Workbench is, opening it, the one question QUILL asks before it
 connects, signing in, more than one account, how much the Workbench may
 change, and Safe Mode, with a two-minute tour.
 
@@ -316,7 +316,7 @@ Your codespaces in the Workbench, and the GitHub CLI.
 
 ### [Chapter 10: Troubleshooting, privacy and help](github-guide/lite-github-guide-10-troubleshooting.html)
 
-What QUILL Lite says when something fails and what to do, what goes over the
+What QUILL says when something fails and what to do, what goes over the
 network, and how to reach a person.
 
 ### [Chapter 11: Keyboard reference](github-guide/lite-github-guide-11-keyboard-reference.html)
@@ -334,7 +334,7 @@ undoing a change, filtering a list on anything, and who has access.
 
 ### [Chapter 14: GitHub in QUILL Lite](github-guide/lite-github-guide-14-quill-lite.html)
 
-What is the same in QUILL Lite, and the few things that differ.
+Where GitHub work happens now that QUILL Lite no longer has the Workbench.
 
 ### [Appendix A: What GitHub needs for each part of the Workbench](github-guide/lite-github-guide-appendix-a-features.html)
 

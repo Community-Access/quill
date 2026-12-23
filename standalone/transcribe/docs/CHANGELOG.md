@@ -382,8 +382,8 @@ Quill Inkwell.
 - **Command Key and Speak a Command.** An optional system-wide key, empty until
   you choose it in setup or in **File > Command Key...** (Ctrl+Alt+Shift+K):
   press it in the field and the next thing you say is a command; twice,
-  command mode. **Dictation > Next Phrase Is a Dictation Command** (then
-  Speak a Command, on F11) does the same from the window. Two new sounds play when QUILL hears the
+  command mode. **Dictation > Next Phrase Is a Dictation Command** does the
+  same from the window. Two new sounds play when QUILL hears the
   command word and when command mode ends.
 - **Spell an address with pauses.** While spelling, each phrase joins the
   letters you spelled just before it, with no space: "QUILL start spelling",

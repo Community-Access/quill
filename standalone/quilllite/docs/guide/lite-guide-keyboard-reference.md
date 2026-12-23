@@ -42,29 +42,6 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+F4** | Close Window (MDI) |
 | **Ctrl+Q** | Exit QUILL Lite |
 
-### WordPress (in File)
-
-| Key | Command |
-|---|---|
-| **Ctrl+Alt+Shift+Grave, G** | New Page... |
-| **Ctrl+Alt+Shift+Grave, N** | New Post... |
-| **Ctrl+Alt+Shift+Grave, O** | Open Page or Post... |
-| **Ctrl+Alt+Shift+Grave, W** | Open by Web Address... |
-| **Ctrl+Alt+Shift+Grave, L** | Open Local Draft... |
-| **Ctrl+Alt+Shift+Grave, D** | Save Draft to Site |
-| **Ctrl+Alt+Shift+Grave, P** | Publish or Update... |
-| **Ctrl+Alt+Shift+Grave, E** | Schedule Publish... |
-| **Ctrl+Alt+Shift+Grave, I** | Open on Site |
-| **Ctrl+Alt+Shift+Grave, Y** | Copy Address |
-| **Ctrl+Alt+Shift+Grave, Shift+H** | This Post in the Workbench |
-| **Ctrl+Alt+Shift+Grave, R** | Properties... |
-| **Ctrl+Alt+Shift+Grave, V** | Previous Versions... |
-| **Ctrl+Alt+Shift+Grave, C** | Compare with Site |
-| **Ctrl+Alt+Shift+Grave, T** | Move to Trash... |
-| **Ctrl+Alt+Shift+Grave, S** | Switch Site... |
-| **Ctrl+Alt+Shift+Grave, Shift+S** | Sites... |
-| **Ctrl+Alt+Shift+Grave, A** | Connect a Site... |
-
 ## Edit
 
 | Key | Command |
@@ -183,7 +160,6 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+0** | Reset Text Size |
 | **Ctrl+Shift+G** | Document Statistics |
 | **Ctrl+Alt+W** | Line Statistics |
-| **Ctrl+Alt+Shift+Grave, B** | WordPress Blocks... |
 
 ## Insert
 
@@ -449,27 +425,6 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+Alt+Shift+V** | Describe Indent Depth |
 | **Alt+F11** | Convert to Spaces |
 | **Alt+F12** | Convert to Tabs |
-
-### WordPress (in Tools)
-
-| Key | Command |
-|---|---|
-| **Ctrl+Alt+Shift+Grave, H** | Open WordPress Workbench... |
-| **Ctrl+Alt+Shift+Grave, K** | Check Before Publishing... |
-| **Ctrl+Alt+Shift+Grave, M** | Media Library... |
-| **Ctrl+Alt+Shift+Grave, X** | Alt Text Review... |
-
-### WordPress|More Media (in Tools)
-
-| Key | Command |
-|---|---|
-| **Ctrl+Alt+Shift+Grave, U** | Upload Files... |
-
-### Forms (in Tools)
-
-| Key | Command |
-|---|---|
-| **Ctrl+Alt+Shift+Grave, F** | Responses... |
 
 ## Window
 

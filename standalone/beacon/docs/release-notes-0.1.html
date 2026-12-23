@@ -244,204 +244,237 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-beacon-01-release-notes">Quill Beacon 0.1 Release
 Notes</h1>
-<p>Version 0.1.0 (build 2).</p>
-<p>Quill Beacon is new. It keeps your bookmarks, and it keeps your
-place.</p>
-<p>A normal bookmark remembers an address. Quill Beacon also remembers
-where you were inside it: a heading on a web page, a passage you
-selected, a moment in a podcast, a radio station, a file or a folder. It
-keeps the reason you saved it, in your own words, and gets you back
-there in seconds.</p>
+<p>Version 0.1.0 (build 2). This first release is being prepared and is
+not published yet.</p>
+<p>You were halfway down a long article last Tuesday, at the heading
+about winter tyres, when the kettle boiled. You saved the page. Today
+the bookmark takes you to the top of the article, and the heading you
+wanted is somewhere in a wall of text you now have to search through all
+over again.</p>
+<p>Quill Beacon exists for that moment. A normal bookmark remembers an
+address. Quill Beacon also remembers where you were inside it: a heading
+on a web page, a passage you selected, a moment in a podcast, a radio
+station, a file or a folder. It keeps the reason you saved it, in your
+own words, and gets you back there in seconds.</p>
 <p>It is for anyone who saves more than they can find again, and it was
 built for screen readers and the keyboard from the start. Nothing needs
-a mouse or drag and drop.</p>
-<p>This is the first public release, and the number says so. Quill
-Beacon 0.1 is early. The parts that are here work, and the parts that
-are not are listed plainly under “Known limitations” below.</p>
-<h2 id="sharp-at-any-display-scaling">Sharp at any display scaling</h2>
-<p>QuillBeacon handles each monitor’s scaling itself, so text stays
-sharp at 125, 150 and 200 percent and on monitors with different
-scaling, and windows and list columns keep their proportions.</p>
-<h2 id="downloads">Downloads</h2>
-<p>Two downloads. Choose one. Both run on Windows 10 and Windows 11.</p>
-<ul>
-<li><strong>Quill-Beacon-Setup-Shared-0.1.0.exe</strong> – the
-installer, recommended. It installs the shared QuillVille runtime if the
-computer does not already have it, then the app, with a Start Menu entry
-and an uninstaller. The Documentation component adds the user guide and
-these notes.</li>
-<li><strong>Quill-Beacon-Portable-0.1.0.zip</strong> – unpack it
-anywhere. It keeps your library, captures and settings in its own
-<code>data</code> folder next to the app.</li>
-</ul>
-<h2 id="try-this-first">Try this first</h2>
+a mouse, and nothing needs drag and drop.</p>
+<h2 id="start-here">Start here</h2>
+<p>This is the first public release, and the number says so honestly:
+Quill Beacon 0.1 is early. The parts that are here work, and the parts
+that are not are listed plainly under “Known limitations” near the
+end.</p>
+<p>If you read nothing else, these five steps will get you going.</p>
 <ol type="1">
 <li>Open Quill Beacon. The window has three panes: Destinations, the
 bookmarks list, and Details. <strong>F6</strong> moves between them.
-While you have no bookmarks, it opens on a line called <strong>Getting
-started</strong>: “No bookmarks yet. New Bookmark (Ctrl+N) saves one, or
-Import (Ctrl+I) brings bookmarks or subscriptions in.”</li>
+While your library is empty, it opens on a line called <strong>Getting
+started</strong>, which reads: “No bookmarks yet. New Bookmark (Ctrl+N)
+saves one, or Import (Ctrl+I) brings bookmarks or subscriptions
+in.”</li>
 <li>Press <strong>Ctrl+N</strong> for <strong>New Bookmark</strong>, and
 save a page or a file.</li>
 <li>Press <strong>Ctrl+F</strong> to search. Type a word, then press
 Down to reach the results. <strong>Enter</strong> opens the one you are
 on.</li>
-<li>Press <strong>Ctrl+F1</strong> for <strong>Where Am I?</strong> at
-any time.</li>
+<li>Press <strong>Ctrl+F1</strong> for <strong>Where Am I?</strong>
+whenever you want to know where you are.</li>
 <li>Press <strong>F1</strong> on anything you are unsure of. It tells
 you what the window is for and what that control does.</li>
 </ol>
-<h2 id="what-you-can-do-with-it">What you can do with it</h2>
-<h3 id="save-the-exact-place">Save the exact place</h3>
+<p>The rest of these notes follow the life of a bookmark: saving it,
+finding it, organizing it, listening to it, keeping it healthy, and
+taking it with you.</p>
+<h2 id="getting-quill-beacon">Getting Quill Beacon</h2>
+<p>There are two downloads, and you only need one. Both run on Windows
+10 and Windows 11.</p>
+<ul>
+<li><strong>Quill-Beacon-Setup-Shared-0.1.0.exe</strong> is the
+installer, and the one we recommend. It installs the shared QuillVille
+runtime if the computer does not already have it, then Quill Beacon,
+with a Start menu entry and an uninstaller. Its Documentation component
+adds the user guide and these notes.</li>
+<li><strong>Quill-Beacon-Portable-0.1.0.zip</strong> can be unpacked
+anywhere. It keeps your library, captures and settings in its own
+<code>data</code> folder next to the app.</li>
+</ul>
+<p>Quill Beacon handles each monitor’s display scaling itself, so text
+stays sharp at 125, 150 and 200 percent and on a desk with monitors
+scaled differently, and windows and list columns keep their
+proportions.</p>
+<h2 id="save-the-exact-place">Save the exact place</h2>
 <p>Save a web page, a file, a folder, a podcast episode or a radio
-station. Add a note, tags and collections. When a saved place moves or
-breaks, Quill Beacon never quietly swaps it for a guess. <strong>Tools
-&gt; Review Location Repair…</strong> shows the old place beside a
-proposed fix, and you choose.</p>
-<h3 id="capture-from-your-browser">Capture from your browser</h3>
-<p>Quill Beacon has browser extensions for Chrome, Edge and Firefox.
-They can save the whole page, the text you selected, a link, the nearest
-heading, or the moment in a video or audio you are playing. To connect
-one, choose <strong>Tools &gt; Capture Bridge…</strong> (Ctrl+Shift+B)
-and copy the token into the extension’s Options. If Quill Beacon is not
-running, the extension says so and saves nothing.</p>
-<h3 id="find-it-again">Find it again</h3>
-<p>Search covers titles, notes, tags and the text you saved. You can
-narrow it by typing filters such as <code>tag:research</code>,
-<code>type:episode</code>, <code>collection:</code>,
-<code>domain:</code>, <code>has:note</code> or
-<code>not:archived</code>. <strong>View &gt; Build Search…</strong>
-(Ctrl+Shift+F) builds the same kind of search from fields instead.</p>
-<p>You can search by when, too: <code>added:thisweek</code>,
+station, and add a note, tags and collections as you go. The note is
+where the “why” lives, and it is searchable later, so a line like “the
+bit about winter tyres” is often all you need to find your way back.</p>
+<p>Places move and break over time. When one does, Quill Beacon never
+quietly swaps it for a guess. <strong>Tools &gt; Review Location
+Repair…</strong> (Ctrl+Alt+Shift+H) shows the old place beside a
+proposed fix, and you decide whether to accept it, keep the old one, or
+mark it broken for later.</p>
+<h3 id="save-from-your-browser">Save from your browser</h3>
+<p>Most places start in a browser, so Quill Beacon has browser
+extensions for Chrome, Edge and Firefox. They can save the whole page,
+the text you selected, a link, the nearest heading, or the moment in a
+video or audio you are playing. To connect one, choose <strong>Tools
+&gt; Capture Bridge…</strong> (Ctrl+Shift+B) and copy the token it shows
+into the extension’s Options. If Quill Beacon is not running, the
+extension says so and saves nothing, so a capture is never silently
+lost.</p>
+<h2 id="find-it-again">Find it again</h2>
+<p>Saving is only half the job, and search is where Quill Beacon earns
+its keep. Search covers titles, notes, tags and the text you saved. Type
+plain words, or narrow things down with filters such as
+<code>tag:research</code>, <code>type:episode</code>,
+<code>collection:</code>, <code>domain:</code>, <code>has:note</code> or
+<code>not:archived</code>. If you would rather not remember the filter
+words, <strong>View &gt; Build Search…</strong> (Ctrl+Shift+F) builds
+the same kind of search from fields instead.</p>
+<p>You can search by time, too, which is often how memory works:
+“something I saved this week”. Try <code>added:thisweek</code>,
 <code>opened:yesterday</code>, <code>added:before:2026</code>, or
-<code>opened:never</code> for what you have not opened yet.
-<code>heading:</code> looks only at the heading a place was saved under,
-<code>show:</code> finds a podcast and its episodes, and
+<code>opened:never</code> for everything you saved and have not opened
+yet. <code>heading:</code> looks only at the heading a place was saved
+under, <code>show:</code> finds a podcast and its episodes, and
 <code>has:transcript</code> finds what has a transcript.</p>
-<p><strong>View &gt; Save Search as Smart Collection…</strong>
-(Ctrl+Shift+G) keeps a search as a live collection in the sidebar. It
-always shows your library as it is now. <strong>Tools &gt; Smart
-Collections Manager…</strong> renames or deletes them. Deleting one
-never deletes the bookmarks it found.</p>
-<p><strong>Edit &gt; Find Duplicates</strong> (Ctrl+Alt+D) lists saved
-items that point at the same place.</p>
-<h3 id="organize">Organize</h3>
-<ul>
-<li>Collections, edited with <strong>Tools &gt; Collection
-Editor…</strong> (Ctrl+Shift+C).</li>
-<li>Trails: ordered paths through saved items, each step with its own
-note. Create one with <strong>Tools &gt; Trail Editor…</strong>
-(Ctrl+Alt+T). In the sidebar, a trail shows its progress, and you can
-step through it and mark steps done. A trail holds as many steps as you
-like, from anywhere in your library, and <strong>Tools &gt; Rename
-Trail</strong> (Alt+Shift+F2) and <strong>Tools &gt; Delete
-Trail</strong> (Alt+Shift+Delete) look after it later.</li>
-<li><strong>Tools &gt; Delete Collection</strong> (Alt+Delete) removes
-only the grouping. Every bookmark in it stays in your library, and
-Ctrl+Z brings the collection back.</li>
-<li>Favorites, Archive and Trash, in the sidebar with Inbox, Recent,
-Listen Later, Podcasts, Radio and Needs Attention.</li>
-<li><strong>Edit &gt; Attachments…</strong> (Ctrl+Shift+E) pins a file,
-a link or a note to a saved item.</li>
-<li>Bulk commands on the Edit menu act on everything you selected:
-trash, archive, restore, favorite, add or remove a tag, add to a
-collection, or delete.</li>
-<li><strong>Edit &gt; Undo</strong> (Ctrl+Z) reverses the last change. A
-bulk command comes back as one step, even a permanent delete.</li>
-</ul>
-<h3 id="podcasts-and-radio">Podcasts and radio</h3>
-<ul>
-<li><strong>Media &gt; Subscribe to Podcast…</strong> (Ctrl+Shift+S) and
-<strong>Media &gt; Refresh Feeds</strong> (Ctrl+Shift+R).</li>
-<li><strong>Media &gt; Play in Player</strong> (Ctrl+Shift+L) plays an
-episode in the built-in player, where you can save the exact second you
-want to come back to.</li>
-<li><strong>Media &gt; Play in External Player</strong> (Ctrl+Alt+P)
-hands the item to VLC, mpv or your system player, with the time to
-resume from. Choose the player with <strong>Tools &gt; External
-Player…</strong>.</li>
-<li><strong>Media &gt; Add Radio Station…</strong> saves a station with
-backup stream addresses. <strong>Media &gt; Add Radio Program…</strong>
-saves one show, with its host and air time.</li>
-</ul>
-<h3 id="keep-links-healthy">Keep links healthy</h3>
-<p><strong>Tools &gt; Revalidate Health…</strong> (Ctrl+Alt+H) checks
-whether saved places are still there. Files are checked on your own
-disk. Web links are checked over the internet only after you confirm.
-Broken ones go to Needs Attention.</p>
-<h3 id="bring-your-bookmarks-in-take-them-out">Bring your bookmarks in,
-take them out</h3>
-<p><strong>File &gt; Import…</strong> (Ctrl+I) reads browser bookmark
-files (HTML), OPML, M3U and PLS playlists, CSV, JSON and plain text.
-<strong>File &gt; Export…</strong> (Ctrl+E) writes JSON, HTML, Markdown,
-CSV, OPML, M3U or plain text. Your library is never locked in.</p>
-<h3 id="publish-a-collection">Publish a collection</h3>
-<p>Select a collection, then <strong>Tools &gt; Publish
-Collection…</strong> (Ctrl+Shift+W). Quill Beacon makes a read-only,
-accessible web page from it: an HTML file you can copy or host anywhere,
-plus a preview on this computer. Nothing on the page can change your
-library.</p>
-<h3 id="help-when-you-ask-for-it">Help when you ask for it</h3>
-<p>The Assist menu can <strong>Suggest Tags</strong>, <strong>Suggest
-Relationships</strong> with other saved items, and <strong>Summarize
-Note</strong>. These work on your computer, with no AI service and no
-internet. They only run when you ask, and never change your library on
-their own.</p>
-<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens the
-changelog in your browser, on the same key as every other QuillVille
-app. <strong>Help &gt; User Guide</strong> (Shift+F1) opens Quill
-Beacon’s own guide, from your first bookmark to every menu command and
-its key.</p>
+<p>A search you run often can become a place of its own. <strong>View
+&gt; Save Search as Smart Collection…</strong> (Ctrl+Shift+G) keeps it
+as a live collection in the sidebar that always shows your library as it
+is now. <strong>Tools &gt; Smart Collections Manager…</strong>
+(Ctrl+Alt+Shift+G) renames or deletes them, and deleting one never
+deletes the bookmarks it found.</p>
+<p>When the same place has been saved twice, <strong>Edit &gt; Find
+Duplicates</strong> (Ctrl+Alt+D) lists the saved items that point at
+it.</p>
+<h2 id="organize-your-library">Organize your library</h2>
+<p>The sidebar already holds Inbox, Recent, Favorites, Listen Later,
+Podcasts, Radio, Needs Attention, Archive and Trash. On top of those,
+you can build your own structure in two ways.</p>
+<p><strong>Collections</strong> are groups of bookmarks, such as
+“Recipes” or “Tax year”. Edit one with <strong>Tools &gt; Collection
+Editor…</strong> (Ctrl+Shift+C). <strong>Tools &gt; Delete
+Collection…</strong> (Alt+Delete) removes only the grouping: every
+bookmark in it stays in your library, and Ctrl+Z brings the collection
+back.</p>
+<p><strong>Trails</strong> are ordered paths through saved items, each
+step with its own note, for when the order matters: a course, a research
+path, or the five pages you want a friend to read in sequence. Create
+one with <strong>Tools &gt; Trail Editor…</strong> (Ctrl+Alt+T). In the
+sidebar a trail shows its progress, and you can step through it and mark
+steps done. A trail holds as many steps as you like, from anywhere in
+your library. <strong>Tools &gt; Rename Trail…</strong> (Alt+Shift+F2)
+and <strong>Tools &gt; Delete Trail…</strong> (Alt+Shift+Delete) look
+after it later, and deleting a trail keeps every bookmark on it.</p>
+<p>A few more tools round this out. <strong>Edit &gt;
+Attachments…</strong> (Ctrl+Shift+E) pins a file, a link or a note to a
+saved item. When you select several bookmarks, with Shift and the arrow
+keys or with Ctrl+Space, the bulk commands on the Edit menu act on all
+of them at once: trash, archive, restore, favorite, add or remove a tag,
+add to a collection, or delete. And <strong>Edit &gt; Undo</strong>
+(Ctrl+Z) reverses the last change. A bulk command comes back as one
+step, even a permanent delete.</p>
+<h2 id="podcasts-and-radio">Podcasts and radio</h2>
+<p>Some of the places worth saving are things you listen to.
+<strong>Media &gt; Subscribe to Podcast…</strong> (Ctrl+Shift+S) follows
+a show, and <strong>Media &gt; Refresh Feeds</strong> (Ctrl+Shift+R)
+brings in its newest episodes.</p>
+<p>To listen, <strong>Media &gt; Play in Player</strong> (Ctrl+Shift+L)
+plays an episode in the built-in player, where you can save the exact
+second you want to come back to. If you prefer your own player,
+<strong>Media &gt; Play in External Player</strong> (Ctrl+Alt+P) hands
+the item to VLC, mpv or your system player, together with the time to
+resume from. <strong>Tools &gt; External Player…</strong>
+(Ctrl+Alt+Shift+X) chooses which one.</p>
+<p>For radio, <strong>Media &gt; Add Radio Station…</strong>
+(Ctrl+Alt+R) saves a station along with backup stream addresses, and
+<strong>Media &gt; Add Radio Program…</strong> (Ctrl+Alt+G) saves a
+single show, with its host and air time.</p>
+<h2 id="keep-links-healthy">Keep links healthy</h2>
+<p>The web changes underneath your bookmarks. <strong>Tools &gt;
+Revalidate Health…</strong> (Ctrl+Alt+H) checks whether saved places are
+still there. Files are checked on your own disk. Web links are checked
+over the internet, and only after you confirm. Anything broken goes to
+Needs Attention, where Review Location Repair can help you put it
+right.</p>
+<h2 id="bring-your-bookmarks-in-and-take-them-out">Bring your bookmarks
+in, and take them out</h2>
+<p>Your library is never locked in. <strong>File &gt; Import…</strong>
+(Ctrl+I) reads browser bookmark files (HTML), OPML, M3U and PLS
+playlists, CSV, JSON and plain text. <strong>File &gt; Export…</strong>
+(Ctrl+E) writes JSON, HTML, Markdown, CSV, OPML, M3U or plain text.</p>
+<h2 id="share-a-collection-as-a-web-page">Share a collection as a web
+page</h2>
+<p>Sometimes a collection is worth showing to someone else. Select it in
+the sidebar, then choose <strong>Tools &gt; Publish Collection…</strong>
+(Ctrl+Shift+W). Quill Beacon makes a read-only, accessible web page from
+it: an HTML file you can copy or host anywhere, plus a preview on this
+computer. Nothing on the page can change your library.</p>
+<h2 id="help-when-you-ask-for-it">Help when you ask for it</h2>
+<p>The Assist menu starts with three small helpers that work entirely on
+your computer, with no AI service and no internet. <strong>Suggest
+Tags</strong> (Ctrl+Shift+T) proposes tags from a bookmark’s text,
+<strong>Suggest Relationships</strong> (Ctrl+Shift+K) points out other
+saved items that share its tags, collections or website, and
+<strong>Summarize Note</strong> (Ctrl+Shift+M) gives you the gist of a
+long note. They only run when you ask, and they never change your
+library on their own.</p>
 <h3 id="ai-only-if-you-want-it">AI, only if you want it</h3>
 <p>Below those helpers, the Assist menu has AI commands you can use or
-ignore. <strong>Ask…</strong> (Ctrl+6) answers a question about the
-selected bookmark or your search. <strong>Describe a Saved
-Picture</strong> (Ctrl+F5) reads the words in a picture on your computer
-first, then asks your AI to describe it. <strong>Describe from
-Camera</strong> (Ctrl+Alt+C) reads a letter or a label you hold up, and
-asks every time before the camera turns on. <strong>Organize What I
-Saved</strong> (Ctrl+3) suggests tags and collections, and changes
-nothing until you press Apply. Nothing runs on its own, and Safe Mode
-turns all of it off.</p>
-<h3 id="sync-between-your-own-computers">Sync between your own
-computers</h3>
+ignore. They use the AI you pick with <strong>Choose Your AI…</strong>
+(Ctrl+4), and <strong>Which AI Am I Using</strong> (Ctrl+8) tells you
+which one that is.</p>
+<ul>
+<li><strong>Ask…</strong> (Ctrl+6) answers a question about the selected
+bookmark or about your current search.</li>
+<li><strong>Describe a Saved Picture…</strong> (Ctrl+F5) first reads the
+words in a saved picture on your computer, then asks your AI to describe
+it.</li>
+<li><strong>Describe from Camera…</strong> (Ctrl+Alt+C) reads a letter,
+a label or a packet you hold up to the camera. It asks you every time
+before the camera turns on, and keeps nothing unless you save it.</li>
+<li><strong>Organize What I Saved…</strong> (Ctrl+3) takes a request in
+your own words, such as “tag everything about knitting and put it in a
+Crafts collection”, and shows each change it proposes. Nothing changes
+until you press Apply, and each change can be undone with Ctrl+Z.</li>
+</ul>
+<p>None of these runs on its own, and Safe Mode turns all of them
+off.</p>
+<h2 id="sync-between-your-own-computers">Sync between your own
+computers</h2>
 <p>Sync is off until you turn it on. Open <strong>Sync &gt; Sync
-Settings…</strong> to choose a folder you already trust, such as
-OneDrive, Dropbox or a shared drive. Your library is encrypted with a
-passphrase only you know before it is written there.</p>
-<ul>
-<li><strong>Sync &gt; Sync Now</strong> (F9) sends and fetches
-changes.</li>
-<li><strong>Sync &gt; Sync History…</strong> shows what synced and lets
-you roll back. If the same note changed on two computers, you choose
-which version to keep.</li>
-<li><strong>Sync &gt; Auto Sync…</strong> syncs on a timer. It is off by
-default.</li>
-<li>To add a second computer, use <strong>Pair Device</strong> in Sync
-Settings, then unlock there with the same passphrase.</li>
-<li>Something you trash on one computer goes to the Trash on the others,
-where you can restore it.</li>
-</ul>
-<h3 id="settings-and-sounds">Settings and sounds</h3>
-<ul>
-<li><strong>View &gt; Preferences…</strong> (Ctrl+Comma) brings
+Settings…</strong> (Ctrl+F9) and choose a folder you already trust, such
+as OneDrive, Dropbox or a shared drive. Before anything is written
+there, your library is encrypted with a passphrase only you know.</p>
+<p>From then on, <strong>Sync &gt; Sync Now</strong> (F9) sends and
+fetches changes, and <strong>Sync &gt; Auto Sync…</strong>
+(Ctrl+Shift+F9) can do it on a timer, which is off by default.
+<strong>Sync &gt; Sync History…</strong> (Shift+F9) shows what synced
+and lets you roll back, and if the same note changed on two computers,
+you choose which version to keep. To add a second computer, use
+<strong>Pair Device</strong> in Sync Settings, then unlock it there with
+the same passphrase. Something you trash on one computer goes to the
+Trash on the others, where you can still restore it.</p>
+<h2 id="make-it-yours">Make it yours</h2>
+<p><strong>View &gt; Preferences…</strong> (Ctrl+Comma) brings
 accessibility, sync, the capture bridge and published pages together in
-one window.</li>
-<li><strong>View &gt; Accessibility Settings…</strong> sets how much
-Quill Beacon says, high contrast, text size and reduced motion.</li>
-<li>Quill Beacon speaks through your screen reader and writes to a
-braille display.</li>
-<li>Two sound schemes: Ink, the default, and VS Code Signals. Choose in
-the Sound Scheme window of QUILL or QUILL Lite.</li>
-<li><strong>Tools &gt; App Sounds Play On…</strong> (Ctrl+Alt+S) chooses
-where its sounds play. <strong>Alt+Shift+M</strong> turns them off and
-on.</li>
-<li>Minimizing the window sends Quill Beacon to the system tray. The
-tray icon can show the window, capture, sync, open the Status Center,
-and exit.</li>
-<li><strong>Tools &gt; Status Center…</strong> (Ctrl+Alt+I) shows the
-capture bridge, sync and library health at a glance.</li>
-</ul>
+one window. <strong>View &gt; Accessibility Settings…</strong>
+(Ctrl+Shift+Comma) sets how much Quill Beacon says, high contrast, text
+size and reduced motion. Quill Beacon speaks through your screen reader
+and writes the same words to a braille display.</p>
+<p>For sounds, <strong>Tools &gt; App Sounds Play On…</strong>
+(Ctrl+Alt+S) chooses where Quill Beacon’s sounds play, and
+<strong>Alt+Shift+M</strong> turns them off and back on.</p>
+<p>Minimizing the window sends Quill Beacon to the system tray, where
+its icon can show the window, start a quick capture, sync, open the
+Status Center, and exit. <strong>Tools &gt; Status Center…</strong>
+(Ctrl+Alt+I) shows the capture bridge, sync and library health at a
+glance.</p>
+<p><strong>Help &gt; User Guide</strong> (Shift+F1) opens Quill Beacon’s
+own guide, from your first bookmark to every menu command and its key.
+<strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens the
+changelog in your browser, on the same key as the other QuillVille apps.
+<strong>Help &gt; Check for Updates…</strong> (Ctrl+Alt+U) looks for a
+newer version.</p>
 <h2 id="essential-keys">Essential keys</h2>
 <p>Every command is on a menu, and every menu command shows its key.
 These keys work in the main window.</p>
@@ -546,7 +579,7 @@ your library is encrypted with your passphrase before it leaves your
 computer.</li>
 <li><strong>The capture bridge</strong> starts with the app so your
 browser extension can reach it. It listens only on this computer and
-needs a token.</li>
+needs the token.</li>
 <li><strong>Published pages</strong> are previewed on this computer
 only. The HTML file goes wherever you choose to put it.</li>
 <li><strong>The internet is used only when you ask</strong>: subscribing
@@ -554,17 +587,18 @@ to or refreshing a podcast, playing something online, checking web links
 in Revalidate Health after you confirm, or syncing to a server.</li>
 <li><strong>Attachments</strong> stay on your computer. They are not
 synced.</li>
-<li><strong>Assist</strong>’s Suggest Tags, Suggest Relationships and
+<li><strong>Assist’s</strong> Suggest Tags, Suggest Relationships and
 Summarize Note run on your computer and call no AI service. Its AI
-commands send only what you ask about, only when you choose one, to the
-AI you chose.</li>
+commands run only when you choose one, and send only what you asked
+about to the AI you picked in Choose Your AI.</li>
 </ul>
 <h2 id="known-limitations">Known limitations</h2>
-<p>This is a 0.1 release. Please be patient with the edges.</p>
+<p>This is a 0.1 release, so please be patient with the edges. Here is
+what we know about.</p>
 <ul>
-<li><strong>The browser extensions are not in these downloads</strong>
-and are not in any browser’s store yet. They are loaded by hand in the
-browser’s developer mode.</li>
+<li><strong>The browser extensions are not in these downloads</strong>,
+and they are not in any browser’s store yet. For now they are loaded by
+hand in the browser’s developer mode.</li>
 <li><strong>There is no hosted sync service yet.</strong> Sync through a
 folder works today. Sync Settings can also sign in to a QuillSync server
 by email link, but no public server is offered in this release.</li>
@@ -579,7 +613,7 @@ layouts where the right Alt key types accented letters, a Ctrl+Alt key
 may run its command instead of typing the letter while the search box
 has focus. The menus always work.</li>
 <li><strong>The built-in player needs a media engine.</strong> If none
-is available, it says “media backend unavailable”; Play in External
+is available, it says “media backend unavailable”, and Play in External
 Player still works.</li>
 <li><strong>Search matches words, not meaning.</strong> Smarter search
 is not included.</li>

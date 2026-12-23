@@ -55,6 +55,8 @@ def test_weather_documents_promise_only_what_the_menus_show(
             DOCS / "userguide.md",
             DOCS / "key-card.md",
             DOCS / "whats-new-3.2.0.md",
+            DOCS / "release-notes-3.2.md",
+            DOCS / "announcement-3.2.md",
         ],
         items,
         ALLOW,

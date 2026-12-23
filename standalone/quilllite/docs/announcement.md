@@ -1,22 +1,8 @@
 # QUILL Lite: free AI help, in an editor that talks to you
 
-**GitHub Workbench update (November 2026):** **File > GitHub Workbench...**
-(**Alt+F**, then **G**) opens the GitHub Workbench, the one window for
-everything GitHub, shared with QUILL: your Inbox, every repository's issues,
-pull requests, Actions and settings, and **Alt+Enter** on anything to change
-it, with **Ctrl+Z** to take it back. The
-[GitHub Guide](github-guide/lite-github-guide.html) explains every step for a
-screen reader.
-
-## November 2026 update: payment form authoring
-
-The 2.0 testing line adds Stripe and PayPal payment setup through the same
-Forms commands as QUILL. Insert a payment or donation field, keep test mode
-on, verify the site's readiness and publish. Responses include payment status
-and exports. A separate QAF WordPress plugin implementing payment contract
-version 1 is required to collect money; provider credentials and checkout stay
-on the site. This desktop update does not deploy or certify that plugin.
-The September announcement below remains the history of the earlier AI release.
+*QUILL Lite 2.0 is being prepared. What it brings is in "What's new in QUILL
+Lite 2.0.0", at the end of this page. The announcement below tells the story
+of the release that first brought AI help to QUILL Lite.*
 
 **September 25, 2026, from Community Access**
 
@@ -81,7 +67,8 @@ Community Access. It is the same AI you find at the top of the AI menu in
 ## Your first answer, in about a minute
 
 1. **Open the agreement.** Press **Ctrl+Alt+Shift+K**, or choose **Tools > AI >
-   Privacy Agreement**. It is there from the moment you install.
+   Accounts and Usage > Privacy Agreement**. It is there from the moment you
+   install, even though AI help itself starts switched off.
 2. **Read it, and choose I Agree.** It says in plain words what is sent, what is
    kept, what is not kept, and how to change your mind. Saying yes also turns
    AI help on, so there is no second switch to look for.
@@ -301,15 +288,14 @@ lets you change it on purpose.
 
 ### Make it as big or as small as you want
 
-QUILL Lite has 24 parts you can switch on or off, and five profiles that set
+QUILL Lite has parts you can switch on or off, and five profiles that set
 them all in one go:
 
 - **Notepad**: three areas. No formatting, no bookmarks, no line tools. Ctrl+N
   makes a plain text file. If you are replacing Notepad, choose this one.
 - **WordPad**: bold, italic, headings, alignment, bullets, printing, and a spell
   checker WordPad never had.
-- **Recommended**: what you get on a fresh install, WordPress and Forms
-  included.
+- **Recommended**: what you get on a fresh install.
 - **Everything**: every writing area.
 - **Developer**: Recommended, plus project tasks with an AI for people who
   write code.
@@ -386,8 +372,9 @@ reader uses it.
 
 ### Going back to yesterday's version
 
-Turn on **Timestamped backups**, and **File > Earlier Versions...**
-(**Ctrl+Alt+Shift+E**) lists every save of the document you are in, newest
+Turn on **Timestamped backups** in Customize Features (it starts switched
+off), and **File > Earlier Versions...** (**Ctrl+Alt+Shift+E**) appears. It
+lists every save of the document you are in, newest
 first, with twenty kept. Each one reads like "Today at 4:12 PM, 2,341 words".
 The word count helps you tell them apart: two saves a minute apart sound alike,
 but the one that suddenly lost two thousand words is usually the one you want.
@@ -456,7 +443,8 @@ puts it in a new window and leaves your current work alone.
 ## Getting it
 
 Download QUILL Lite from **https://www.quillforall.org/quilllite.html**. The
-current version is 2.0.0. There are two files. Take the first one, unless you want to run QUILL Lite from a USB
+version you can download today is 1.1.2, and 2.0.0 is being prepared. There
+are two files. Take the first one, unless you want to run QUILL Lite from a USB
 stick.
 
 | Download | Take this if |
@@ -464,11 +452,8 @@ stick.
 | QuillLite-Setup-Shared | You want to install it. |
 | QuillLite-Portable | You want it on a USB stick. |
 
-Both are digitally signed, so Windows can check that nobody has changed them.
-
-While installing, you can choose *Open .txt and .rtf files with QUILL Lite*. It
-is optional. It adds QUILL Lite to the Open With list and never makes itself
-the default, so Notepad, WordPad and QUILL stay just as they were.
+QUILL Lite never makes itself the default editor behind your back, so Notepad,
+WordPad and QUILL stay just as they were until you choose otherwise.
 
 ---
 
@@ -507,166 +492,107 @@ this release is here because somebody asked for it.
 
 ## What's new in QUILL Lite 2.0.0
 
-QUILL Lite 2.0.0 is the first release since 1.1.2, and the biggest one yet.
-The QUILL Lite 2.0 release notes have every detail; here is the short tour.
+Picture a Monday morning with a full inbox and a report to finish. You press
+**Ctrl+F11** and talk, and the words land in your document each time you
+pause. You say "replace Tuesday with Wednesday", and it is done. A voice memo
+from Friday's meeting turns into text in the background while you work. When
+you are not sure where a command lives, you press **F11** and simply say what
+you want. That is QUILL Lite 2.0, which is being prepared now. It is the first
+release since 1.1.2, and the biggest one yet. The QUILL Lite 2.0 release notes
+have every detail; here is the short tour.
 
-### You choose your AI
+### Talk, and it writes
 
-The free AI is still here, no account needed. Beside it, in one window called
-Choose Your AI (Ctrl+4), you can use your ChatGPT plan, your GitHub Copilot,
-Codex, or your own key. Copilot signs in with a short code that your screen
-reader spells out and that is already on the clipboard. Which AI Am I Using
-(Ctrl+8) tells you where your words are going, Usage (Ctrl+Alt+Shift+F9)
-tells you how much you have used in plain sentences, and Do a Document Task
-(Ctrl+3) lets Copilot, Codex or a supported provider you chose in My own key
-take on a job with several steps, asking you before it changes anything. Your
-own key can now be a Google Gemini,
-Anthropic Claude or OpenRouter key, or Ollama on your own computer.
+Dictation keeps up with you, shows the words heard so far on the status bar
+and your braille display, and never cuts off the sentence you were finishing.
+Fix what you said by voice: "QUILL scratch that", "replace Tuesday with
+Wednesday", or "QUILL review that" to hold a phrase in a window before it goes
+in. Switch between English and Spanish with **Ctrl+Shift+F11**. Everything runs
+on your own computer, free, and nothing you say is ever lost.
 
-OpenAI-compatible and Gemini keys can use the Copilot SDK task harness without
-GitHub sign-in; your selected provider's key and billing apply. In AI Hub >
-Sessions, you can separately opt into keeping sessions on this computer,
-resuming or deleting them, sharing enabled AI Library skills, or summarizing
-older context for a longer Copilot task. These choices start off. A
-specifically selected provider never switches automatically; Auto is a
-separate choice in Choose Your AI. Auto selects a ready AI that can do each action and
-says who receives your request before sending it. One connectivity retry for
-an ordinary request requires your confirmation and tells you where the same
-request will go and whether it may count toward limits or billing. Agent tasks
-are never automatically retried; with a specific provider selected, QUILL Lite
-never changes providers for you.
+If you want more accuracy, larger speech models are one download away, and
+QUILL Lite recommends one for your computer. That advice comes from testing
+every model on recordings of real people, including audiobooks no model had
+been trained on. A handful of older models are no longer offered, because
+newer ones beat them; if you used one, dictation moves to a better model you
+already have, or to the built-in one, and tells you once. Nothing is
+downloaded without your say, and nothing is deleted behind your back.
+
+### A recording becomes text
+
+**Transcribe a Recording** (**Shift+F5**) turns a voice note, an interview or
+a lecture into a transcript in the background, and can work out who was
+speaking, all on your computer. You can then read the transcript one person at
+a time.
 
 ### Say what you want, in your own words
 
-Press F11 and type what you want: "turn it down a bit", "go to line 120",
+Press **F11** and type what you want: "turn it down a bit", "go to line 120",
 "make this bold". Say or Type a Command does only what the window can do right
 now, asks before anything that closes, clears or stops, and is free and
 offline. If you say yes, Jev, TypeSafe's decision model, or your own AI helps
-with the requests it cannot settle by itself; in our live test that took the
-right answers from 154 of 232 everyday requests to 211. What Can I Say Here?
-(Ctrl+Alt+Shift+F1) lists everything you can ask for.
+with the requests it cannot settle by itself. **What Can I Say Here?**
+(**Ctrl+Alt+Shift+F1**) lists everything you can ask for.
 
-### Your website, from your editor
+### You choose your AI
 
-If you look after a WordPress site, QUILL Lite now writes, opens, checks and
-publishes its pages and posts, and looks after the site too. Connect as many
-sites as you like by approving QUILL in your browser, or by pasting an
-application password. A page opens as plain writing: its blocks become short
-lines you can read, and anything QUILL Lite cannot show as plain text is kept
-safe and sent back unchanged. Next Block and Where Am I tell you where you
-are. Ctrl+S only ever saves on your computer; Save Draft to Site and Publish
-or Update are separate, and Publish checks for missing alternative text,
-vague links and skipped headings first. Check This Page tests the published
-page the way a visitor meets it, and Tools > WordPress looks after the Media
-Library, comments, categories and tags, menus, users and the rest. Press
-Ctrl+Alt+Shift+Grave (Grave is the key below Escape), then a letter, such as
-P to publish. Seven lessons in Help > Tutorials walk you through it.
-
-### Forms you can build by ear
-
-Write a contact form, a sign-up or a survey as plain text, one question at a
-time, starting from a template. Form Rules reads every rule as a sentence.
-Check This Form tells you what to fix, and Fill It In Yourself lets you try
-the form as a visitor would, in each of its languages. Publish it to your
-site with the QUILL Accessible Forms plugin, formerly BITS Accessible Forms,
-and read the responses in a list; or save it as a web page, a Word document,
-large print or braille-ready text.
-
-The WordPress and Forms guide covers both, step by step:
-https://www.quillforall.org/docs/wordpress-forms-guide.html
-
-### For people who write code
-
-Choose the new Developer profile, open a folder with File > Open Project
-Folder, and Ctrl+3 asks an AI to work on the whole project. You read every
-change before it is written, allow every command before it runs, hear the
-test results in one sentence, and Undo Last Agent Turn puts every file back.
-
-GitHub comes along too, in the GitHub Workbench. Expand a pull request into
-its changed files, its conversations and its checks; arrow to a thread, Tab
-into it, and press **Ctrl+R** to reply or **Ctrl+Shift+R** to resolve it. Your
-Inbox, notifications, searches, repositories and workflow logs are places in
-one tree. The [GitHub Guide](github-guide/lite-github-guide.html) walks
-through every key.
+The free AI is still here, with no account needed. Beside it, in one window
+called **Choose Your AI** (**Ctrl+4**), you can use your ChatGPT plan, GitHub
+Copilot, Codex or your own key, and each row says what it can do, who receives
+your text and what it costs. (In a copy that cannot offer Copilot or Codex
+yet, that row says Not available yet.) Copilot signs in with a short code that your
+screen reader spells out and that is already on the clipboard. **Which AI Am I
+Using** (**Ctrl+8**) tells you where your words are going, and **Do a Document
+Task** (**Ctrl+3**) lets an AI take on a job with several steps, asking you
+before it changes anything. Your own key can now be an OpenAI, Google Gemini,
+Anthropic Claude or OpenRouter key, or Ollama on your own computer. An AI you
+chose never changes behind your back.
 
 ### Finding the right word
 
-The Thesaurus (Shift+F7) finds the word you are really on. Look Up (Alt+F10)
-is a dictionary that works without AI, and the AI dictionary reads your word
-in its own sentence and tells you whether it is the right one.
+The **Thesaurus** (**Shift+F7**) finds the word you are really on and puts your
+choice back in the right form. **Look Up Word** (**Alt+F10**) is a dictionary
+that works without AI, and the AI dictionary reads your word in its own
+sentence and tells you whether it is the right one.
 
 ### Tables, in every kind of document
 
-QUILL Lite can now make a table and read it to you one cell at a time, the
-same way as QUILL. Press **Ctrl+Alt+T** for **Insert > Table**, say how many
-columns and rows you want and whether the first row is a header, and you are
-in the first cell. In a rich text document it is a real table, which your
-screen reader, Word and WordPad all see as a table; in Markdown and plain
-text it is rows of cells divided by bars; in a web page it is a proper HTML
-table.
+Press **Ctrl+Alt+T** for **Insert > Table**, say how many columns and rows you
+want, and you are in the first cell. In a rich text document it is a real
+table, which your screen reader, Word and WordPad all see as a table. Inside a
+table the arrow keys move by cell and say what is there, so you no longer hear
+the whole row at once. Trim Trailing Spaces, which used to be on Ctrl+Alt+T,
+is now on **Ctrl+Alt+R**, as in QUILL.
 
-Inside a table the arrow keys move by cell: Up and Down go to the cell above
-and below and say what is there, so you no longer hear the whole row at once.
-Tab and Shift+Tab move cell to cell as in Word, Tab in the last cell adds a
-row, and **Navigate > Table** adds and deletes rows and columns. It works the
-same with JAWS, NVDA and Narrator, with nothing to install. Trim Trailing
-Spaces, which used to be on Ctrl+Alt+T, is now on **Ctrl+Alt+R**, as in QUILL.
+### For people who write code
 
-### Dictation, tested on real voices
-
-When QUILL Lite suggests a speech model for your computer, that advice now
-comes from real people talking, not a computer voice. We tested every
-dictation model on hundreds of recordings, including public-domain audiobooks
-that were catalogued after every model was trained, so none of them could have
-learned the answers. The best English model, NVIDIA Parakeet Unified, got 3.2
-percent of words wrong, about half as many as the built-in Moonshine. In
-Spanish the difference is bigger still: NVIDIA Parakeet TDT v3 got 4.4 percent
-wrong where the built-in Whisper got 30.5, about three words in ten.
-
-What changes for you: on a computer with 8 GB of memory, Speech Models now
-suggests one of the two Parakeet models, both free downloads that keep your
-voice on your computer. On 4 GB, or when memory is tight, it still suggests
-the built-in engines, because they leave your screen reader room to breathe.
-Five older English-only models are removed in this release, because Parakeet
-Unified made fewer mistakes than every one of them, and was faster. If you
-used one, dictation moves to Parakeet Unified if you already have it, or to
-the built-in model if not, and QUILL Lite tells you once. Nothing is
-downloaded, and your downloaded files stay where they are until you delete
-them. And Moonshine base, which used to drop any phrase longer than about
-eight and a half seconds, now hears every word. The user guide's "How we
-chose: tested on real speech" has the whole table.
-
-Dictation also works in Spanish, keeps up with you as you speak, lets you
-correct and edit by voice, and turns a recording into text.
+QUILL Lite now carries the same code completion VS Code uses, a Problems pane
+that stays open while you fix things, and a new Developer profile. Open a
+folder with File > Open Project Folder, and an AI can work on the whole
+project while you read every change before it is written and allow every
+command before it runs.
 
 ### Knowing what happened
 
-QUILL Lite keeps a list of everything it has told you, and Repeat Last Result
-(F9) says the last important thing again. If something goes wrong while you
-are busy elsewhere, it waits for you rather than slipping past. If it cannot
-save your preferences, because the disk is full or the settings folder is
-read-only, it tells you, keeps your choices working until you close it, and
-tries again when you next open Preferences.
+QUILL Lite keeps a list of everything it has told you, and **Repeat Last
+Result** (**F9**) says the last important thing again. If something finishes
+while you are busy elsewhere, it waits for you rather than slipping past. If it
+cannot save your preferences, it tells you, keeps your choices working, and
+tries again.
 
 ### And a lot more
 
+- **Word documents** open and save as Word, and PDFs open as text.
+  **Ctrl+Enter** starts a new page, as in Word.
 - **Spell check reads only what you wrote**, skipping web addresses, file
   names and code.
-- **Word documents** open and save as Word, and PDFs open as text.
-  **Ctrl+Enter** starts a new page, as in Word, and Word's page breaks are
-  kept when you save.
-- **The Command Palette** (Ctrl+Shift+P) is in Tools and in every profile,
-  and reaches every command and menu item.
-- **Find in Open Documents** (Ctrl+Alt+Shift+F8) searches every document you
-  have open, and folder search reaches every file in a folder.
-- **Recent Documents** (Alt+Shift+0) shows the whole list at once.
-- **Help > What's New** (Alt+H, then W) opens the full list of changes in
-  your browser, and closing your last document still leaves you a full menu
-  bar.
-- **Coming back with Alt+Tab** puts you back in your document, without
-  pulling you out of Find or a menu.
-- **Release channels**: stay on Stable, or try Beta or Dev, with a safe way
-  back.
+- **The Command Palette** (**Ctrl+Shift+P**) is in every profile and reaches
+  every command.
+- **Find in Open Documents** (**Ctrl+Alt+Shift+F8**) searches every document
+  you have open, and folder search reaches every file in a folder.
+- **Recent Documents** (**Alt+Shift+0**) shows the whole list at once.
+- **Release channels** let you stay on Stable, or try Beta or Dev, with a safe
+  way back.
 
 ---
 
@@ -675,10 +601,8 @@ tries again when you next open Preferences.
 - **The QUILL Lite User Guide**, in the Start menu beside QUILL Lite, covers
   everything, one chapter at a time. AI help has a chapter of its own.
 - **Help > Tutorials** (**Ctrl+Alt+F1**) opens guided lessons. Start with
-  Open a file, and give it back unchanged. For AI help, try Asking a question
-  about a document. WordPress and Forms have seven lessons each.
-- **The WordPress and Forms guide**, shared with QUILL:
-  https://www.quillforall.org/docs/wordpress-forms-guide.html
+  "Open a file, and give it back unchanged". For AI help, try "Asking a
+  question about a document", and for dictation, "Write by talking".
 - **Help > Get Help from Support** (**Ctrl+Alt+F2**) writes to
   support@community-access.org for you. A person at Community Access reads
   every message.

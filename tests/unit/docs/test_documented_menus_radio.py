@@ -49,6 +49,9 @@ DOCUMENTS = [
     DOCS / "userguide.md",
     DOCS / "key-card.md",
     DOCS / "whats-new-4.0.0.md",
+    # The release notes and announcement for the coming release name menus too.
+    DOCS / "release-notes-4.0.md",
+    DOCS / "announcement-4.0.md",
 ]
 
 #: A finding allowed, and why. Each must still match something (asserted below).
