@@ -75,7 +75,7 @@ class WeatherMixin(
         # QUILL) offer this at the very top; the Quill Weather app itself does not.
         if getattr(self, "_weather_offers_app_launch", False):
             open_app_id = wx.NewIdRef()
-            menu.Append(open_app_id, "Op&en the Quill Weather App\tCtrl+Alt+Shift+W")
+            menu.Append(open_app_id, "Ope&n the Quill Weather App\tCtrl+Alt+Shift+W")
             self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_weather_app(), id=open_app_id)
             menu.AppendSeparator()
         now_id, quick_id, alerts_id, add_id, settings_id = (wx.NewIdRef() for _ in range(5))
@@ -88,7 +88,7 @@ class WeatherMixin(
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         browse_alerts_id = wx.NewIdRef()
-        # E is free on this menu (B is Weather Brief's); the key is
+        # E on this menu (B is Weather Brief's; Open the App took N); the key is
         # APP_KEYMAPS["weather"]'s, so the label follows a rebind. It had
         # neither until 2026-12-22.
         menu.Append(
