@@ -276,9 +276,10 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "_BUILD",
         "standalone/capture/CHANGELOG.md",
         # Like Scan, Capture builds from its own script, outside family publishing.
+        # In QuillVille since 2026-12-22 (owner decision); held and unreleased,
+        # so only a development build lists it until it ships.
         wave="held",
         shared_runtime=False,
-        in_quillville=False,
     ),
     ReleaseProduct(
         "quillscan",

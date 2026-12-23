@@ -193,6 +193,22 @@
       "uninstall_display_name": "QUILL Scan",
       "supports_start_with_windows": false
     },
+    "capture": {
+      "summary": "Record your screen, your microphone or an app's sound to a file on your computer.",
+      "description": "QUILL Capture is a small recorder for audio, video, or both. Choose a display, a microphone, one app's sound or your screen reader's speech, check the setup with a five-second rehearsal, then record. Everything stays on your computer, and nothing starts recording on its own.",
+      "tasks": [
+        "record my screen",
+        "record my microphone",
+        "record an app's sound",
+        "make a screen recording with audio",
+        "record what my screen reader says"
+      ],
+      "category": "Create",
+      "order": 58,
+      "user_guide_url": "",
+      "uninstall_display_name": "QUILL Capture",
+      "supports_start_with_windows": false
+    },
     "player": {
       "summary": "Play music and audiobooks on the Winamp keys, with a playlist, chapters, bookmarks and resume.",
       "description": "QUILL Player plays music, audiobooks and audio files on the Winamp keys, with a playlist, chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
