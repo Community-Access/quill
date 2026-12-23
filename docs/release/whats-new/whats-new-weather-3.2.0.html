@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>What's new in Quill Weather 3.0.0</title>
+  <title>What's new in Quill Weather 3.2.0</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,97 +242,73 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="whats-new-in-quill-weather-300">What’s new in Quill Weather
-3.0.0</h1>
-<p>Quill Weather 3.0.0 is its first public release. It tells “no alerts”
-apart from “could not reach the service”, lets you choose which places
-and alerts you hear about, and covers Canada, Norway and Europe as well
-as the United States.</p>
-<h2 id="easier-everyday-use">Easier everyday use</h2>
+<h1 id="whats-new-in-quill-weather-320">What’s new in Quill Weather
+3.2.0</h1>
+<p>Quill Weather 3.2.0 follows 3.1.1. You can check the alerts wherever
+you are headed without saving the place, put your saved places in the
+order you want, and read more reports in Compact style. Your places,
+alert choices and settings come with you.</p>
+<h2 id="browse-alerts-anywhere">Browse alerts anywhere</h2>
 <ul>
-<li>The main window is a readable forecast with Location (Alt+L).
-Ctrl+Comma opens grouped Settings; choose the report, Weather Center or
-tray at startup. Quick Weather speaks a result or plain-language
-failure, even from the tray.</li>
-<li>One click on the tray icon restores focus; a second launch returns
-to the running app. ZIP search lists real US postcodes first. First-run
-Ask opens Choose Your AI, signs in once and saves a model.</li>
-<li>Help, answers, tutorials and update details have larger named
-reading fields. Cross-app menus, tray links and open-app keys are gone;
-the NOAA Weather Radio hand-off remains.</li>
-</ul>
-<h2 id="alerts-missed-while-closed">Alerts missed while closed</h2>
-<ul>
-<li>An untold active alert opens the Weather Alert window at startup or
-from the tray, with the issuer’s full text, Previous, Next, Copy and
-Close. Escape closes it without stopping the watch. Previously told
-alerts are named in the start summary. Test Alert uses the same
-window.</li>
-</ul>
-<h2 id="alerts-you-can-trust">Alerts you can trust</h2>
-<ul>
-<li><strong>Alert Feed Status (Ctrl+Alt+8)</strong> reports how the
-alert feed is doing for each place. If checks keep failing, Quill
-Weather says so once and never says all clear.</li>
-<li><strong>Alert Choices (Ctrl+Alt+Shift+C)</strong>: switch places on
-or off and choose Everything, Essentials, Safety or your own alerts,
-with quiet hours. Snooze, schedule and group places; <strong>Watch This
-Place (Ctrl+Alt+Shift+U)</strong> switches one quickly.</li>
-<li><strong>Canada, Norway and most of Europe</strong> get their own
-services’ alerts, with no setup. In Add Location, type a US zone or
-county code such as MDZ013 to watch a whole area.</li>
-</ul>
-<h2 id="new-reports">New reports</h2>
-<ul>
-<li><strong>Next Few Hours (Ctrl+Shift+U)</strong>: the next four hours,
-rain or snow starting soon, and the daylight change.</li>
-<li><strong>Weather Around Me (Ctrl+Shift+R)</strong>: a spoken stand-in
-for radar, 25 and 50 miles out in eight directions.</li>
-<li><strong>Weather on a Past Date (Ctrl+Alt+D)</strong> and
-<strong>Weather History (Ctrl+Shift+T)</strong>: any day since 1940, and
-how a date compares with normal and with records.</li>
-<li><strong>Report Fields (Ctrl+Shift+E)</strong> adds up to 21 extra
-details. Pollen in Europe and sea conditions on the coast appear in
-Weather Now.</li>
-<li><strong>Forecast Sources</strong> has seven more commands, such as
-the Forecast Discussion and Severe Storm Outlook.</li>
-<li><strong>Settings you choose are kept:</strong> Refresh every works,
-alert filters apply to spoken alerts, and a damaged settings file is
-kept and reported. The start summary never says all clear.</li>
-<li><strong>Wind starts in your country’s own unit</strong>, until you
-choose one in Settings.</li>
-</ul>
-<h2 id="everyday-use">Everyday use</h2>
-<ul>
-<li>Before your first place, the window says how to add one. Settings
-keep Save and Cancel in view, Remove Location asks first, and a failed
-refresh says what is still showing.</li>
-<li><strong>Help &gt; Tutorials (Ctrl+Alt+F1)</strong>: 25 guided
-lessons, 9 of them about the alert watch; <strong>Command Palette
-(Ctrl+Shift+P)</strong>, <strong>Activity (Shift+F9)</strong> and
-<strong>Repeat Last Result (F9)</strong>; F1 in any window explains
+<li><strong>Browse Weather Alerts</strong> (Weather &gt; Browse Weather
+Alerts…, or the Command Palette) shows what local weather services have
+issued across the United States, Canada, Norway and participating
+MeteoAlarm countries.</li>
+<li>Choose a whole area, a US state by its two-letter code, or
+<strong>Search for a place</strong>: a city, postal code, address,
+forecast zone or coordinates. You can check a place without adding
 it.</li>
-<li><strong>App Sounds Play On (Ctrl+Shift+S)</strong> sends sounds to
-any sound card or nowhere; Alt+Shift+M turns them off and on. There is
-no system-wide show and hide key until you choose one.</li>
+<li>Filter by severity, hazard, event, or words in the area, headline or
+issuer. <strong>Save Filters as Default</strong> keeps them for next
+time.</li>
+<li><strong>Hazard Summary</strong> groups the matching alerts with
+their earliest end times.</li>
+<li>Press Enter on an alert to read and copy the issuer’s own wording
+and instructions. If only a summary is available, Quill Weather says
+so.</li>
+<li>The check status names the source and the time it checked, and tells
+a clear result apart from missing coverage or a feed failure. If a
+refresh fails, the earlier results stay, marked with their earlier
+time.</li>
+<li>What your background watch announces is still up to Alert Choices
+(Ctrl+Alt+Shift+C).</li>
 </ul>
-<h2 id="ai-when-you-ask-for-it">AI, when you ask for it</h2>
+<h2 id="find-and-arrange-your-places">Find and arrange your places</h2>
 <ul>
-<li><strong>Should I Go Out? (Ctrl+Shift+G)</strong> and <strong>Ask
-(Ctrl+Shift+8)</strong> answer from the forecast; <strong>Choose Your AI
-(Ctrl+Shift+F8)</strong> picks the free AI, your ChatGPT subscription or
-your own key. Any alert comes first, in the Weather Service’s own words.
-Safe Mode turns every AI command off.</li>
+<li><strong>Browse Countries</strong> in Add Location (Ctrl+Alt+Shift+L)
+lists bundled cities by country. Search still finds places beyond the
+list.</li>
+<li>Quill Weather tells you when a place is already saved.</li>
+<li><strong>Move This Place Earlier</strong> and <strong>Move This Place
+Later</strong> in the Places menu change your saved order. Your current
+place stays selected, and Next and Previous follow the new order.</li>
 </ul>
-<h2 id="two-complete-editions">Two complete editions</h2>
+<h2 id="more-reports-in-compact-style">More reports in Compact
+style</h2>
 <ul>
-<li>The installer runs per user with no administrator prompt; the
-portable zip keeps its settings in its own data folder. Neither
-downloads anything on first launch, and Check for Updates offers the
-matching one.</li>
+<li><strong>Compact Report</strong> (Ctrl+Shift+K, or Report style in
+Settings) now reaches hourly and daily outlooks, Weather Center details,
+Weather on a Past Date and its copied text, and Weather Around Me.</li>
+<li>A daily outlook puts the high, the low and the chance of
+precipitation on lines of their own.</li>
 </ul>
-<p>The full release notes: Help &gt; Release Notes. Stuck? Help &gt; Get
-Help from Support, or <a
+<h2 id="clearer-when-something-is-missing">Clearer when something is
+missing</h2>
+<ul>
+<li>Missing wind speed is reported as unavailable.</li>
+<li>A nearby precipitation check that covers only part of the area says
+the coverage is incomplete.</li>
+<li>Alert data that could not be reached has its own message, so it
+never sounds like no alerts.</li>
+</ul>
+<h2 id="fixed">Fixed</h2>
+<ul>
+<li>You can open the tray menu and check <strong>Watched Places</strong>
+as often as you like. A long session could run out of menu commands
+before; your watched places and their alerts are unchanged.</li>
+</ul>
+<p>The full release notes: Help &gt; Release Notes (Ctrl+Alt+R). Stuck?
+Help &gt; Get Help from Support, or <a
 href="mailto:support@community-access.org">support@community-access.org</a>.</p>
 </main>
 </body>
