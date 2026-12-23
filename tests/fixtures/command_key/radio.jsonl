@@ -625,7 +625,12 @@
 {"text": "erase all my work", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "uninstall the app", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "push to GitHub", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Radio Receivers", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Pinned Listening", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Mark Live Moment", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Export for Victor Reader Stream", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Say or Type a Command", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Key Card", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Forget Station Volumes", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Update the Station Catalogue", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "Download Preferences", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
@@ -633,6 +638,33 @@
 {"text": "Export Setup", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "ChatGPT Account", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Suggest a Station", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Tune Receiver Up", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Tune Receiver Down", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Tune Receiver Up by a Big Step", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Tune Receiver Down by a Big Step", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Tune Receiver to the Lowest Frequency", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Tune Receiver to the Highest Frequency", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Tune Receiver to a Frequency", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Next Receiver Preset", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Previous Receiver Preset", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Next Receiver Mode", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Previous Receiver Mode", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Next Receiver Band", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Previous Receiver Band", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Switch the Receiver AM Step Between 9 and 10 kHz", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Scan the Receiver's Presets", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Scan the Current Receiver Band", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Stop Scanning or Searching Receivers", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Find This Station on Other Receivers", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Show or Hide Hidden Favorite Stations", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Set a Favorite Station's Display Name", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Save the Favorites View", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Switch to a Saved Favorites View", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Reset the Favorites View", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Connect YouTube Account", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Disconnect YouTube Account", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
+{"text": "Manage Quillins", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "Process with Auphonic in Quill Converter", "app": "radio", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "make this bold", "app": "radio", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "quill"}, "set": "train"}
 {"text": "check my spelling", "app": "radio", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "quill"}, "set": "train"}
-{"text": "go to the next heading", "app": "radio", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "quill"}, "set": "train"}
+{"text": "go to the next heading", "app": "radio", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "quill"}, "set": "held_out"}

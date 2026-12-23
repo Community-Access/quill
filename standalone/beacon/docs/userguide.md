@@ -735,6 +735,8 @@ in its own `data` folder instead.
 
 - **F1** anywhere tells you what the window is for and what the control you
   are on does.
+- **Help > Family News...** (**Ctrl+Alt+PageDown**) lists the QUILL family's
+  news and notices for QuillBeacon. Every QUILL app has it on the same key.
 - **Help > User Guide** (**Shift+F1**) opens this guide.
 - **Help > What's New** (**Ctrl+Shift+F1**) opens the list of changes in your
   browser.
@@ -869,6 +871,7 @@ window. Keys cannot be changed in this version.
 
 | Command | Key |
 |---|---|
+| Help > Family News... | Ctrl+Alt+PageDown |
 | Help > User Guide | Shift+F1 |
 | Help > Get Help from Support... | Ctrl+Alt+F2 |
 | Help > What's New | Ctrl+Shift+F1 |

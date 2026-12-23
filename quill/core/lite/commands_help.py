@@ -42,6 +42,9 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     # editors, and it is opened to catch up, not in the editing loop (rule 9).
     # Alt+H, N. See KEYLESS_WITH_REASON.
     ("&Help", "&Notifications...", "", "cmd_notifications", ""),
+    # The family's messages for QUILL Lite (qv.md, Q-N2), on the family key every
+    # app gives Family News, QUILL's included (rule 2). M: N is Notifications here.
+    ("&Help", "Fa&mily News...", "Ctrl+Alt+PageDown", "cmd_family_news", ""),
     # The family item and key: Lite's users least know where else to write.
     ("&Help", "&Get Help from Support...", "Ctrl+Alt+F2", "cmd_get_help_from_support", ""),
     # This session's log on the clipboard, as a file and as its path, for a

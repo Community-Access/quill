@@ -130,7 +130,14 @@ class SocialMenuMixin:
                 from quill.ui.support_menu import append_get_help_item
                 from quill.ui.updates.shell import append_release_channel_item
 
-                append_get_help_item(self, menu, wx, source_app=__title__, app_version=__version__)
+                append_get_help_item(
+                    self,
+                    menu,
+                    wx,
+                    source_app=__title__,
+                    app_version=__version__,
+                    app_key="social",
+                )
                 append_release_channel_item(self, menu, "social", self._release_check_menu_id)
             bar.Append(menu, title)
 

@@ -30,3 +30,9 @@
 /docs/CONTRIBUTING.md      @Community-Access
 /docs/SECURITY.md          @accesswatch @Community-Access
 /docs/GOVERNANCE.md        @accesswatch @Community-Access
+
+# Family messages (qv.md "Talking to the town", Q-N3, 2026-12-22): only the
+# repository owner may send a notice or an urgent message, so every change to
+# the message list needs the owner's review. Last, so it wins over /quill/core/.
+# tests/unit/core/quillville/test_quillville_news_authoring.py checks this line.
+/quill/core/quillville/news.json @accesswatch

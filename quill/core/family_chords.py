@@ -432,10 +432,12 @@ def show_hide_key_problem(
 #: character. tests/unit/core/test_show_hide_keys.py checks each is still free.
 _SUGGESTIONS = (
     "Ctrl+Alt+PageUp",
-    "Ctrl+Alt+PageDown",
-    # Inkwell has three keys to choose, so the picker needs more than two to offer.
-    # Not Alt+Shift+PageUp/PageDown: Next and Previous Indent Change took both
-    # in 2026-11. Ctrl+Alt+F4 is the one plain chord still free family-wide.
+    # Not Ctrl+Alt+PageDown since 2026-12: Help > Family News took it in every
+    # app (quill/ui/family_news.py), as the only free key fit for a menu.
+    # Inkwell has three keys to choose, so its third is typed or recorded
+    # rather than suggested until another plain chord comes free. Not
+    # Alt+Shift+PageUp/PageDown: Next and Previous Indent Change took both in
+    # 2026-11. Ctrl+Alt+F4 is the one plain chord still free family-wide.
     "Ctrl+Alt+F4",
 )
 

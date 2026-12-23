@@ -1,5 +1,5 @@
 {
-  "_about": "The family's announcements, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py. Each id is unique and never reused; date is YYYY-MM-DD; url, when present, is https.",
+  "_about": "The family's messages, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py and shown in QuillVille's News page and every app's Help > Family News. Each id is unique and never reused; date is YYYY-MM-DD; url, when present, is https. kind is news (the default), notice or urgent; a notice or urgent item must have an end date (ends) and only the repository owner may add one (.github/CODEOWNERS). Optional: starts and ends (YYYY-MM-DD, inclusive) and target {apps: [app keys], version_from (inclusive), version_below (exclusive), channels: [stable|beta|dev], editions: [installed|portable]}. The schema is quill/core/quillville/news_schema.py; tests/unit/core/quillville/test_quillville_news_authoring.py is its gate.",
   "news": [
     {
       "id": "2026-12-09-describe-the-screen",

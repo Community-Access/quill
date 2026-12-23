@@ -32,6 +32,7 @@ from quill.core.quillville.catalog import (
     Catalogue,
     CatalogueError,
     NewsItem,
+    news_item_to_json,
     parse_catalogue,
 )
 
@@ -239,16 +240,7 @@ def builtin_catalogue_json(*, generated_at: str = "") -> dict[str, Any]:
         "generated_at": generated_at,
         "min_quillville": FALLBACK_QUILLVILLE_VERSION,
         "apps": rows,
-        "news": [
-            {
-                "id": item.id,
-                "date": item.date,
-                "title": item.title,
-                "summary": item.summary,
-                "url": item.url,
-            }
-            for item in load_news()
-        ],
+        "news": [news_item_to_json(item) for item in load_news()],
     }
 
 

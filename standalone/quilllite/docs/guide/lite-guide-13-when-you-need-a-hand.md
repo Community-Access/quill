@@ -241,6 +241,18 @@ You never have to use the window. Writing to **support@community-access.org**
 yourself, from any email account, works just as well. Just say which app you
 were using and what happened.
 
+### Family News
+
+**Help > Family News...** (**Ctrl+Alt+PageDown**) lists the QUILL family's
+news for QUILL Lite: new releases, and the rare notice that asks you to do
+something, such as updating before an old version stops working. Each message
+is in the Messages list, with its text below it. **Open Details** opens its web
+page, when it has one. Every QUILL app has the same item on the same key.
+
+If you also use QuillVille, a notice is shown to you once when you open
+QuillVille, and an urgent message also raises one Windows notification. A
+message you have read in one app counts as read in all of them.
+
 ### The one thing worth attaching
 
 Sometimes QUILL Lite starts but behaves oddly. Maybe there is no formatting,

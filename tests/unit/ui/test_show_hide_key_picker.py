@@ -109,20 +109,20 @@ def test_an_empty_box_means_no_key() -> None:
 def test_a_chosen_key_is_registered_kept_and_said() -> None:
     host = _Host()
     kept: list[str] = []
-    _answers((_WX.ID_OK, "Ctrl+Alt+PageDown"))
+    _answers((_WX.ID_OK, "Ctrl+Alt+F4"))
     run_show_hide_key_command(host, _WX, app_id="inkwell", save=kept.append)
-    assert kept == ["Ctrl+Alt+PageDown"]
-    assert host.said == ["Ctrl+Alt+PageDown now shows and hides Quill Inkwell."]
+    assert kept == ["Ctrl+Alt+F4"]
+    assert host.said == ["Ctrl+Alt+F4 now shows and hides Quill Inkwell."]
 
 
 def test_a_key_windows_will_not_give_is_not_kept() -> None:
     host = _Host(registers=False)
     kept: list[str] = []
-    _answers((_WX.ID_OK, "Ctrl+Alt+PageDown"))
+    _answers((_WX.ID_OK, "Ctrl+Alt+F4"))
     run_show_hide_key_command(host, _WX, app_id="weather", save=kept.append)
     assert kept == []
     assert host.said == [
-        "Another program already uses Ctrl+Alt+PageDown, so Quill Weather kept its old key."
+        "Another program already uses Ctrl+Alt+F4, so Quill Weather kept its old key."
     ]
 
 

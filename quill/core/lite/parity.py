@@ -339,6 +339,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_editor_font": "format.editor_font",
     "cmd_exchange_point_mark": "edit.exchange_point_mark",
     "cmd_exit": "app.exit",
+    "cmd_family_news": "help.family_news",
     "cmd_expand_selection": "edit.expand_selection",
     "cmd_file_format": "file.file_format",
     "cmd_find": "edit.find",

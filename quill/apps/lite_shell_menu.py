@@ -59,6 +59,7 @@ NO_DOCUMENT_COMMANDS: tuple[str, ...] = (
     "cmd_tutorials",
     "cmd_shortcuts",
     "cmd_user_guide",
+    "cmd_family_news",
     "cmd_get_help_from_support",
     "cmd_check_updates",
     "cmd_release_channel",

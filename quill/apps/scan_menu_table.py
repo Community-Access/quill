@@ -481,6 +481,9 @@ class ScanMenus:
                     row("face_model", "Get the &face model for Face in View..."),
                     None,
                     ("updates", "Check for up&dates...\tCtrl+Alt+U", self.check_for_updates),
+                    # The family's messages for QUILL Scan (qv.md, Q-N2). L: the
+                    # palette row prepended after this table takes M.
+                    ("family_news", "Fami&ly news...\tCtrl+Alt+PageDown", self.open_family_news),
                     ("report_issue", "Report an &issue...\tCtrl+Alt+F2", self.report_issue),
                     ("email_support", "&Email support...", self.email_support),
                     None,

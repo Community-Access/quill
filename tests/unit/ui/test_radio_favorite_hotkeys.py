@@ -224,7 +224,7 @@ def test_changing_and_removing_a_key_drops_only_its_own_handlers(monkeypatch):
 
     choose(first, "Ctrl+Alt+PageUp")
     previous_handler = frame.handlers[-1][1]
-    choose(first, "Ctrl+Alt+PageDown")
+    choose(first, "Ctrl+Alt+F4")
     assert len(frame.handlers) == 2
     choose(first, "")
     assert frame.handlers == [unrelated]
