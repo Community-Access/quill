@@ -205,6 +205,11 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     help_menu = wx.Menu()
     _add(host, help_menu, "User &Guide\tCtrl+F1", host.open_user_guide)
+    # The one-page card of the keys used most, beside the guide (#2217).
+    from quill.ui.key_card import open_shell_key_card
+
+    card = lambda: open_shell_key_card(host, "transcribe", title)  # noqa: E731
+    _add(host, help_menu, "&Key Card\tAlt+Shift+/", card)
     _add(host, help_menu, "&Tutorials...\tCtrl+Alt+F1", host.open_transcribe_tutorials)  # D-25
     setup = title.replace("Transcribe", "T&ranscribe")
     _add(host, help_menu, f"Set Up {setup}...\tCtrl+Alt+S", host.open_setup)

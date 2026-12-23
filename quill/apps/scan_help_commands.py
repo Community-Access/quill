@@ -21,7 +21,9 @@ address in the About box. Nothing here is Scan's own implementation:
 
 from __future__ import annotations
 
+import sys
 import webbrowser
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
@@ -154,6 +156,24 @@ class ScanHelpCommands:
             show_modal_dialog=show_modal_dialog,
             submit=thread_submit,
             close_app=self.Close,
+        )
+
+    @staticmethod
+    def _docs_folder() -> Path:
+        """``docs`` beside the frozen exe, or in this checkout's QUILL Scan."""
+        if getattr(sys, "frozen", False):
+            return Path(sys.executable).parent / "docs"
+        return Path(__file__).resolve().parents[2] / "standalone" / "quillscan" / "docs"
+
+    def open_key_card(self) -> None:
+        """Help > Key card (#2217): silent when the browser opens, a sentence when not."""
+        from quill.ui.key_card import KEY_CARD_STEM, open_key_card
+
+        open_key_card(
+            [self._docs_folder() / f"{KEY_CARD_STEM}.html"],
+            app_name=TITLE,
+            announce=self.say,  # type: ignore[attr-defined]
+            open_url=wx.LaunchDefaultBrowser,
         )
 
     def report_issue(self) -> None:

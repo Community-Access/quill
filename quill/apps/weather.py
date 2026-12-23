@@ -209,10 +209,7 @@ class WeatherAppFrame(
         self._append_app_ai_menu(menu_bar, "A&I")
 
         help_menu = wx.Menu()
-        # The build ships docs\ next to the exe, but until now nothing opened
-        # them: Quill Weather's Help menu offered only Check for Updates and
-        # About, so its user guide and release notes were installed and
-        # unreachable.
+        # docs\ ships beside the exe; Help once offered only Updates and About.
         guide_id, notes_id = wx.NewIdRef(), wx.NewIdRef()
         # Tutorials first: it is the door somebody new reaches for, and the two
         # documents below it are what you open once you know what to look up.
@@ -222,6 +219,9 @@ class WeatherAppFrame(
         help_menu.Append(guide_id, "&User Guide...\tCtrl+Alt+G")
         help_menu.Append(notes_id, "&Release Notes...\tCtrl+Alt+R")
         append_whats_new_item(self, help_menu, "weather", "Quill Weather")  # the changelog
+        from quill.apps.weather_help import append_key_card
+
+        append_key_card(self, help_menu)  # Help > Key Card, Alt+Shift+/ (#2217)
         # The roadmap the guide's "What's coming later" points to, on the PRD key
         # of Quill Radio's and Quill Converter's Help menus (Alt+Shift+F1).
         prd_id = wx.NewIdRef()

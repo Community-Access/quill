@@ -57,6 +57,8 @@ _SITE_DOCS = _REPO_ROOT / "docs" / "site" / "docs"
 SYNC_MAP: dict[str, dict[str, str]] = {
     "radio": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         # The 4.0 notes, for Quill Radio 4.0.0 (prepared as 3.1.1, then 3.2.0,
         # never published under either number); the 3.0 notes stay rendered and
@@ -74,6 +76,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
     "cast": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-2.0.html",
         # The changelog moved into docs/ beside the other Cast documents and
@@ -84,6 +88,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
     "weather": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         # 3.1, the version Help > Release Notes opens (quill/apps/weather.py);
         # the 3.0 notes stay rendered and shipped, as Radio's do.
@@ -101,17 +107,23 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
     "studio": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-2.0.html",
     },
     "inkwell": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         # The 1.0.0 notes, written for its first public release (2026-10-23).
         "release-notes": "release-notes-1.0.html",
     },
     "converter": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-1.0.html",
         # The changelog joined the site with the 1.0.0 release (2026-09-27).
@@ -124,10 +136,14 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
     "player": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
     },
     "transcribe": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
@@ -166,6 +182,8 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     },
     "quillscan": {
         "userguide": "userguide.html",
+        # The one-page key card Help > Key Card opens (#2217).
+        "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",

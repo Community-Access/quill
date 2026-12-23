@@ -51,6 +51,8 @@ wx = pytest.importorskip("wx")
 DOCS = [
     ROOT / "standalone" / "cast" / "docs" / "CHANGELOG.md",
     ROOT / "standalone" / "cast" / "docs" / "userguide.md",
+    # The key card (#2217) names each command beside its key: the claim this gate reads.
+    ROOT / "standalone" / "cast" / "docs" / "key-card.md",
 ]
 
 #: Finding key -> why it is allowed. Keep it short and honest; fix the document

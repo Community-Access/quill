@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.key_card import KEY_CARD_HELP, open_shell_key_card
+
 #: Which document each Help-menu item opens, by its file stem.
 DOC_TITLES: dict[str, str] = {
     "userguide": "Quill Radio User Guide",
@@ -27,6 +29,11 @@ def open_doc(host: Any, stem: str) -> None:
         title=DOC_TITLES.get(stem, stem),
         cache_name="app-docs",
     )
+
+
+def open_key_card(host: Any) -> None:
+    """Help > Key Card: Quill Radio's one-page key card in the browser."""
+    open_shell_key_card(host, "radio", "Quill Radio")
 
 
 def open_whats_new(host: Any) -> None:
@@ -69,11 +76,16 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     """
     ids = {
         name: wx.NewIdRef()
-        for name in ("what_is_this", "tutorials", "guide", "notes", "whats_new", "prd")
+        for name in ("what_is_this", "tutorials", "guide", "card", "notes", "whats_new", "prd")
     }
     help_menu.Append(ids["what_is_this"], "&What Is This?\tF1")
     help_menu.Append(ids["tutorials"], host._menu_label("&Tutorials...", "radio.tutorials"))
     help_menu.Append(ids["guide"], "&User Guide\tCtrl+F1")
+    # Help > Key Card (#2217): the one-page card beside the guide. Every letter
+    # of "Key Card" is already a row's on this menu, so K is shared: pressing it
+    # again moves on, which this menu allows (test_menu_accelerators), while a
+    # row with no letter at all is unreachable one key at a time.
+    help_menu.Append(ids["card"], host._menu_label("&Key Card", "app.key_card"), KEY_CARD_HELP)
     help_menu.Append(ids["notes"], "&Release Notes\tShift+F1")
     help_menu.Append(ids["whats_new"], "What's &New\tCtrl+Shift+F1")
     help_menu.Append(ids["prd"], "Produ&ct Requirements...\tAlt+Shift+F1")
@@ -82,6 +94,7 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     frame.Bind(wx.EVT_MENU, lambda _e: host._radio_show_context_help(), id=ids["what_is_this"])
     frame.Bind(wx.EVT_MENU, lambda _e: host.open_radio_tutorials(), id=ids["tutorials"])
     frame.Bind(wx.EVT_MENU, lambda _e: open_whats_new(host), id=ids["whats_new"])
+    frame.Bind(wx.EVT_MENU, lambda _e: open_key_card(host), id=ids["card"])
     for name, stem in (
         ("guide", "userguide"),
         ("notes", "release-notes-4.0"),

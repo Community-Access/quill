@@ -297,6 +297,9 @@ RADIO_KEYMAPS: dict[str, str] = {
     # reaches for them, and a new listener reaches for a tutorial far more
     # often than anybody reaches for the PRD.
     "radio.tutorials": "Ctrl+Alt+F1",
+    # Help > Key Card (#2217): the editors' Key Cheat Sheet alias, the same key
+    # in every app of the family.
+    "app.key_card": "Alt+Shift+/",
     # Ask QUILL Radio and Use My ChatGPT Subscription (2026-09-29): the
     # assistant on the listener's own ChatGPT plan, with what is playing
     # attached to every question. Ctrl+Shift+8 is one of the three gaps

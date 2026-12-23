@@ -252,6 +252,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.build_keymap_reference", "--check"),
     ),
     Gate(
+        "key-cards",
+        "GATE-KEYCARD: every app's key card matches its keys (#2217)",
+        (sys.executable, "-m", "quill.tools.build_key_cards", "--check"),
+    ),
+    Gate(
         "f1-help-reference",
         "GATE-HELPREF: docs/f1-help-reference.md matches the authored help",
         (sys.executable, "-m", "quill.tools.build_help_reference", "--check"),

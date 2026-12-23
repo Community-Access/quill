@@ -52,4 +52,6 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # Episode > Process with Auphonic in Quill Converter... (#2189): Q for
     # Queue, the chord QUILL Studio and Quill Radio give the same command (rule 2).
     CAST_COMMAND: CHORD,
+    # Help > Key Card (#2217): the key it has in every app of the family.
+    "app.key_card": "Alt+Shift+/",
 }

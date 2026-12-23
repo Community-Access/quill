@@ -21,6 +21,8 @@ from tests.unit.docs.menu_claims import ROOT, check_documents
 DOCS = [
     ROOT / "standalone" / "quillville" / "docs" / "CHANGELOG.md",
     ROOT / "standalone" / "quillville" / "docs" / "userguide.md",
+    # The key card (#2217) names each command beside its key: the claim this gate reads.
+    ROOT / "standalone" / "quillville" / "docs" / "key-card.md",
     ROOT / "standalone" / "quillville" / "docs" / "release-notes-1.0.md",
 ]
 

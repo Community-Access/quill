@@ -25,6 +25,7 @@ from quill.apps.podcasts_menu_tools import (
 from quill.apps.podcasts_menu_transcript import CastTranscriptMenuMixin
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
+from quill.ui.key_card import open_shell_key_card
 from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.whats_new import append_whats_new_item
 
@@ -347,6 +348,15 @@ class CastMenuBarMixin(
         help_menu.Append(tutorials_id, self._menu_label("&Tutorials...", "podcasts.tutorials"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_tutorials(), id=tutorials_id)
         help_menu.Append(guide_id, "User Gui&de\tCtrl+Alt+D")
+        # Help > Key Card (#2217). No access letter: every letter of "Key Card"
+        # is already a row's on this menu (GATE-14), so Alt+Shift+/ reaches it.
+        card_id = wx.NewIdRef()
+        help_menu.Append(card_id, self._menu_label("Key Card", "app.key_card"))
+        self.frame.Bind(
+            wx.EVT_MENU,
+            lambda _e: open_shell_key_card(self, "cast", "QUILL Cast"),
+            id=card_id,
+        )
         help_menu.Append(notes_id, "&Release Notes\tCtrl+Alt+R")
         # The changelog, on the key every standalone QuillVille app gives it.
         self._cast_whats_new_id = append_whats_new_item(self, help_menu, "cast", "QUILL Cast")
@@ -404,6 +414,7 @@ class CastMenuBarMixin(
             ffmpeg_id,
             tutorials_id,
             guide_id,
+            card_id,
             notes_id,
             prd_id,
             redeem_id,

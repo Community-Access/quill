@@ -51,6 +51,7 @@ from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip, dip_size
 from quill.ui.inkwell_destination import InkwellDestinationMixin
 from quill.ui.inkwell_expansion import InkwellExpansionMixin
+from quill.ui.key_card import append_key_card_row
 from quill.ui.menu_lifetime import pin_menu
 from quill.ui.menu_palette import append_palette_row
 from quill.ui.spoken_name import set_spoken_name
@@ -247,6 +248,8 @@ class QuillInkwellFrame(
 
         append_get_help_item(self, help_menu, wx, source_app=_TITLE, app_version=_VERSION)
         append_whats_new_item(self, help_menu, "inkwell", _TITLE)  # the changelog
+        card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
+        append_key_card_row(self, help_menu, card, standalone_folder="inkwell", app_name=_TITLE)
         append_activity_rows(self, help_menu)  # F9, Shift+F9: kept results (FUX-04)
         help_menu.Append(about_id, "&About Quill Inkwell\tCtrl+Alt+I")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)

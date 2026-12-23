@@ -482,6 +482,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Find This Station on Other Receivers: the Station menu, Receiver Dial.
 - Forget Station Volumes: the Volume menu.
 - Import Setup: the File menu.
+- Key Card: the Help menu, Alt+Shift+/.
 - Manage Quillins: the Quillins menu.
 - Mark Live Moment: the Station menu.
 - Next Receiver Band: the Station menu, Receiver Dial.

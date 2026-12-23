@@ -14,9 +14,7 @@ the menu's words and its access keys. Every row has an access key that is unique
 in its menu (``tests/unit/apps/test_scan_menus.py``).
 """
 
-import sys
 from dataclasses import replace
-from pathlib import Path
 from typing import NamedTuple
 
 import wx
@@ -477,6 +475,8 @@ class ScanMenus:
                         lambda: app_context_help.show_help(wx.Window.FindFocus() or self),
                     ),
                     ("guide", "Open &user guide...\tCtrl+F1", lambda: self.open_doc("userguide")),
+                    # The one-page card of the keys used most (#2217); C, not K.
+                    ("key_card", "Key &card...\tAlt+Shift+/", lambda: self.open_key_card()),
                     ("keys", "&Keyboard reference...", lambda: self.open_doc("keyboard-reference")),
                     ("changes", "What’s &new...", lambda: self.open_doc("CHANGELOG")),
                     row("check_pc", "Check this &PC..."),
@@ -581,11 +581,6 @@ class ScanMenus:
         self.say(message)
 
     def open_doc(self, stem):
-        base = (
-            Path(sys.executable).parent
-            if getattr(sys, "frozen", False)
-            else Path(__file__).resolve().parents[2] / "standalone" / "quillscan"
-        )
-        path = base / "docs" / (stem + ".html")
+        path = self._docs_folder() / (stem + ".html")
         if not path.is_file() or not wx.LaunchDefaultBrowser(path.as_uri()):
             self.say("Could not open the local guide. Check the docs folder.")

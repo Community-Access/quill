@@ -1,0 +1,597 @@
+{
+  "_comment": [
+    "The rows on each app's one-page key card (#2217), read by quill/tools/build_key_cards.py.",
+    "A row is a command id (its key from APP_KEYMAPS), a menu label (its key from the",
+    "app's own '&Label<TAB>Key' strings in 'modules'), 'Label=Key' where two rows share a",
+    "label, or {'row': ..., 'as': ...} where the menu words a command differently.",
+    "The rule for choosing: what a first session needs, then each task's everyday keys in",
+    "menu order, then Help. At most 40 keys; everything else is in the keyboard reference."
+  ],
+  "radio": {
+    "name": "Quill Radio",
+    "folder": "radio",
+    "modules": [
+      "quill/apps/radio*.py"
+    ],
+    "intro": "Quill Radio plays internet radio, podcasts and your own recordings.",
+    "groups": [
+      {
+        "title": "Find a station",
+        "rows": [
+          "radio.browse",
+          "Search Stations",
+          "radio.go_to",
+          "radio.manage_favorites",
+          "radio.play_last",
+          "radio.add_custom_station"
+        ]
+      },
+      {
+        "title": "Listen",
+        "rows": [
+          {
+            "row": "radio.play_pause",
+            "as": "Play"
+          },
+          "radio.pause",
+          "radio.mute_toggle",
+          "radio.volume_up",
+          "radio.volume_down",
+          "radio.rewind",
+          "radio.forward",
+          "radio.jump_to_live",
+          {
+            "row": "radio.whats_playing_details",
+            "as": "What's Playing?"
+          },
+          {
+            "row": "radio.identify_song",
+            "as": "Identify This Song"
+          },
+          "radio.song_history"
+        ]
+      },
+      {
+        "title": "Favorites",
+        "rows": [
+          "radio.toggle_playing_favorite",
+          "radio.play_random_favorite"
+        ]
+      },
+      {
+        "title": "Record",
+        "rows": [
+          "radio.record_toggle",
+          "radio.record_station",
+          "radio.schedule_recording",
+          "radio.recordings"
+        ]
+      },
+      {
+        "title": "Timers",
+        "rows": [
+          {
+            "row": "media.sleep_timer",
+            "as": "Sleep Timer"
+          },
+          "radio.wake_timer"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          {
+            "row": "app.repeat_last_result",
+            "as": "Repeat Last Result"
+          },
+          "User Guide",
+          "app.key_card"
+        ]
+      }
+    ]
+  },
+  "cast": {
+    "name": "QUILL Cast",
+    "folder": "cast",
+    "modules": [
+      "quill/apps/podcasts*.py"
+    ],
+    "intro": "QUILL Cast finds, downloads and plays podcasts.",
+    "groups": [
+      {
+        "title": "Find podcasts",
+        "rows": [
+          "Add Podcast",
+          "podcasts.browse",
+          "Find",
+          "podcasts.refresh_feed",
+          {
+            "row": "media.refresh_podcasts",
+            "as": "Refresh All Now"
+          },
+          "app.go_to"
+        ]
+      },
+      {
+        "title": "Listen",
+        "rows": [
+          "Play/Pause",
+          "Stop",
+          "Volume Up",
+          "Volume Down",
+          "Skip Forward",
+          "Skip Back",
+          "Speed Up",
+          "Speed Down",
+          "Next Chapter",
+          "Previous Chapter",
+          "podcasts.where_am_i",
+          "podcasts.time_remaining"
+        ]
+      },
+      {
+        "title": "Episodes",
+        "rows": [
+          "app.bookmark_moment",
+          "podcasts.mark_played_and_next",
+          "Sleep Timer"
+        ]
+      },
+      {
+        "title": "Transcripts",
+        "rows": [
+          "podcasts.make_transcript",
+          "podcasts.read_transcript"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          {
+            "row": "app.repeat_last_result",
+            "as": "Repeat Last Result"
+          },
+          "User Guide",
+          "app.key_card"
+        ]
+      }
+    ]
+  },
+  "studio": {
+    "name": "QUILL Studio",
+    "folder": "studio",
+    "modules": [
+      "quill/apps/studio*.py"
+    ],
+    "intro": "QUILL Studio narrates, builds and publishes audiobooks, and captures and records your screen.",
+    "groups": [
+      {
+        "title": "Make a book",
+        "rows": [
+          "Open Studio Wizard",
+          "Narrate Documents",
+          "Build From Recordings",
+          "Edit a Book",
+          "Open Book File",
+          "Find Chapters in a Recording"
+        ]
+      },
+      {
+        "title": "Finish and publish",
+        "rows": [
+          "Publish a Finished Book",
+          "ACX Compliance Check",
+          "Play Queue",
+          "Mute Playback"
+        ]
+      },
+      {
+        "title": "Voices",
+        "rows": [
+          "Speech Hub (Voices and Engines)",
+          "Pronunciation Dictionaries",
+          "Convert Audio"
+        ]
+      },
+      {
+        "title": "Capture and record",
+        "rows": [
+          "studio.capture",
+          "studio.capture_active",
+          "studio.record_demo",
+          "studio.record_pause",
+          "studio.record_marker",
+          "studio.record_status",
+          "studio.record_emergency_stop",
+          "studio.mixer"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          "Command Palette",
+          "User Guide",
+          "Key Card"
+        ]
+      }
+    ]
+  },
+  "player": {
+    "name": "QUILL Player",
+    "folder": "player",
+    "modules": [
+      "quill/apps/player*.py"
+    ],
+    "intro": "QUILL Player plays music, audiobooks and DAISY books, on the keys Winamp taught.",
+    "groups": [
+      {
+        "title": "Open",
+        "rows": [
+          "Open File",
+          "Open Folder as Book",
+          "Open DAISY Book",
+          "Book Library",
+          "Open Location"
+        ]
+      },
+      {
+        "title": "Play",
+        "rows": [
+          "Play=X",
+          "Pause",
+          "Stop",
+          "Previous Track",
+          "Next Track",
+          "Jump to File",
+          "Jump to Time",
+          "Shuffle"
+        ]
+      },
+      {
+        "title": "Sound and speed",
+        "rows": [
+          "Volume Up",
+          "Volume Down",
+          "Mute or Unmute",
+          "Faster",
+          "Slower"
+        ]
+      },
+      {
+        "title": "Move through a book",
+        "rows": [
+          "Go to Position",
+          "Back to Where I Was",
+          "Next Chapter",
+          "Previous Chapter",
+          "Add Bookmark",
+          "Next Bookmark",
+          "Previous Bookmark",
+          "Go to Bookmarks List"
+        ]
+      },
+      {
+        "title": "Playlist",
+        "rows": [
+          "Add Files",
+          "Remove from Playlist",
+          "Save Playlist"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          "Winamp Keys",
+          "Key Card"
+        ]
+      }
+    ]
+  },
+  "weather": {
+    "name": "Quill Weather",
+    "folder": "weather",
+    "modules": [
+      "quill/apps/weather*.py"
+    ],
+    "intro": "Quill Weather reports the weather for your places and watches for alerts.",
+    "groups": [
+      {
+        "title": "The weather now",
+        "rows": [
+          "weather.now",
+          "weather.quick",
+          "weather.next_hours",
+          "weather.right_now",
+          "weather.around"
+        ]
+      },
+      {
+        "title": "Alerts",
+        "rows": [
+          "weather.alerts",
+          "weather.alert_choices",
+          "weather.monitor_toggle",
+          "weather.monitor_pause"
+        ]
+      },
+      {
+        "title": "Places",
+        "rows": [
+          "Next Place",
+          "Previous Place",
+          "Refresh",
+          "weather.add_location"
+        ]
+      },
+      {
+        "title": "Look further",
+        "rows": [
+          "weather.history",
+          "weather.past_date",
+          "weather.forecast_discussion"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "weather.settings",
+          "Tutorials",
+          "User Guide",
+          "Key Card"
+        ]
+      }
+    ]
+  },
+  "inkwell": {
+    "name": "Quill Inkwell",
+    "folder": "inkwell",
+    "modules": [
+      "quill/apps/inkwell*.py"
+    ],
+    "intro": "Quill Inkwell expands abbreviations as you type, in any program, and dictates into any field.",
+    "groups": [
+      {
+        "title": "Abbreviations",
+        "rows": [
+          "Manage Abbreviations",
+          "Quick Insert",
+          "New from Clipboard",
+          "Expand the Word I Just Typed"
+        ]
+      },
+      {
+        "title": "Dictation",
+        "rows": [
+          "Dictate Anywhere",
+          "Resume",
+          "Resume in This Field",
+          "Discard Held Words"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          "Excluded Applications",
+          "Minimize to Tray",
+          "Key Card"
+        ]
+      }
+    ]
+  },
+  "converter": {
+    "name": "Quill Converter",
+    "folder": "converter",
+    "modules": [
+      "quill/apps/converter*.py"
+    ],
+    "intro": "Quill Converter converts audio and video files, one or a whole folder at a time.",
+    "reference": "keyboard-reference.html",
+    "reference_label": "the Quill Converter keyboard reference",
+    "groups": [
+      {
+        "title": "Add files",
+        "rows": [
+          "Add Files",
+          "Add Folder",
+          "Paste Files",
+          "Convert from URL"
+        ]
+      },
+      {
+        "title": "The queue",
+        "rows": [
+          "File Properties",
+          "Edit Tags",
+          "Remove from Queue=Ctrl+Delete",
+          "Move Up",
+          "Move Down"
+        ]
+      },
+      {
+        "title": "Convert",
+        "rows": [
+          "Convert Now",
+          "Preview with Your Settings",
+          "Join into One File",
+          "Split by Chapters",
+          "Conversion Report",
+          "Open Output Folder"
+        ]
+      },
+      {
+        "title": "Help and settings",
+        "rows": [
+          "Preferences",
+          "Help for This Window",
+          "User Guide",
+          "Keyboard Shortcuts",
+          "Key Card"
+        ]
+      }
+    ]
+  },
+  "transcribe": {
+    "name": "QUILL Transcribe",
+    "folder": "transcribe",
+    "modules": [
+      "quill/apps/transcribe*.py"
+    ],
+    "intro": "QUILL Transcribe turns speech into text: dictation into any program, and recordings into transcripts.",
+    "groups": [
+      {
+        "title": "Dictate",
+        "rows": [
+          {
+            "row": "tools.windows_dictation_toggle",
+            "as": "Start Dictation"
+          },
+          "Resume",
+          "Resume in This Field",
+          "Discard Held Words",
+          "tools.dictation_status",
+          "tools.windows_dictation_review",
+          "tools.windows_dictation_recent"
+        ]
+      },
+      {
+        "title": "Recordings",
+        "rows": [
+          "tools.windows_dictation_transcribe_file"
+        ]
+      },
+      {
+        "title": "Model and microphone",
+        "rows": [
+          "Choose Model",
+          "Choose Microphone",
+          "tools.windows_dictation_settings"
+        ]
+      },
+      {
+        "title": "Help",
+        "rows": [
+          "Practice Dictation",
+          "User Guide",
+          "Tutorials",
+          "Key Card"
+        ]
+      }
+    ],
+    "key_source": "quill.core.transcribe.parity:menu_key"
+  },
+  "scan": {
+    "name": "QUILL Scan",
+    "folder": "quillscan",
+    "modules": [
+      "quill/apps/scan*.py"
+    ],
+    "intro": "QUILL Scan scans and photographs pages and reads them aloud.",
+    "reference": "keyboard-reference.html",
+    "reference_label": "the QUILL Scan keyboard reference",
+    "groups": [
+      {
+        "title": "Scan",
+        "rows": [
+          "Scan",
+          "Scan without reading",
+          "Scan next book page",
+          "Capture from camera",
+          "Add files",
+          "Paste a picture as a page"
+        ]
+      },
+      {
+        "title": "Read and check",
+        "rows": [
+          "Focus page text",
+          "Next line to check",
+          "Previous line to check",
+          "Next heading",
+          "Previous heading",
+          "Find in all pages",
+          "Find next"
+        ]
+      },
+      {
+        "title": "Pages",
+        "rows": [
+          "Page information",
+          "Describe this page",
+          "Next area",
+          "Previous area"
+        ]
+      },
+      {
+        "title": "Sessions",
+        "rows": [
+          "New session",
+          "Open session",
+          "Save session",
+          "Save page text"
+        ]
+      },
+      {
+        "title": "Help",
+        "rows": [
+          "Context help",
+          "Open user guide",
+          "Key card"
+        ]
+      }
+    ]
+  },
+  "quillville": {
+    "name": "QuillVille",
+    "folder": "quillville",
+    "modules": [
+      "quill/apps/quillville*.py"
+    ],
+    "intro": "QuillVille installs, opens and updates the apps of the QUILL family.",
+    "groups": [
+      {
+        "title": "Get around",
+        "rows": [
+          "quillville.page_apps",
+          "quillville.page_whats_new",
+          "quillville.page_news",
+          "quillville.view_all",
+          "quillville.view_installed",
+          "quillville.view_updates",
+          "quillville.find_app",
+          "quillville.refresh"
+        ]
+      },
+      {
+        "title": "Apps",
+        "rows": [
+          "quillville.app_launch",
+          "quillville.app_install",
+          "quillville.app_update",
+          "quillville.update_all",
+          "quillville.app_repair",
+          "quillville.app_user_guide"
+        ]
+      },
+      {
+        "title": "Family settings",
+        "rows": [
+          "quillville.backup",
+          "quillville.restore",
+          "quillville.check_family"
+        ]
+      },
+      {
+        "title": "Help",
+        "rows": [
+          "quillville.user_guide",
+          "quillville.key_card"
+        ]
+      }
+    ]
+  }
+}

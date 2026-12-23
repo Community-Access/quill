@@ -51,7 +51,10 @@ def test_inkwell_documents_promise_only_what_the_menus_show(
         frame.frame.Destroy()
         app.Destroy()
     findings, used = check_documents(
-        [DOCS / "CHANGELOG.md", DOCS / "userguide.md"], items, ALLOW, extra_keys=EXTRA_KEYS
+        [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"],
+        items,
+        ALLOW,
+        extra_keys=EXTRA_KEYS,
     )
     assert findings == [], "\n".join(findings)
     assert used == set(ALLOW), f"stale allowlist entries: {sorted(set(ALLOW) - used)}"
