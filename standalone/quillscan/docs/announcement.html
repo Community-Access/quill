@@ -245,50 +245,60 @@
 <h1 id="quill-scan-announcements">QUILL Scan announcements</h1>
 <h2 id="quill-scan-130-the-scanner-can-sleep">QUILL Scan 1.3.0: The
 scanner can sleep</h2>
-<p>A listener wrote to us with a simple request: she wanted to open a
-PDF in QUILL Scan without first connecting a scanner. In 1.3.0, that
-wish becomes a new rule. If the page is already on the computer, Scan
-reads the file instead of waiting for hardware. PDFs, protected PDFs,
-pictures, multipage TIFF, text, Markdown, QUILL Scan sessions and
-Kurzweil documents all arrive through the same calm inbox. Your scanner
-still matters when paper reaches the glass; it no longer gets a vote
-when the paper is already gone.</p>
-<p>Then comes the work people repeat. A “book” is not the same job as a
-stack of mail, and a mail sorter is not the same job as an archive.
-Named scanner profiles now remember the whole job: source, resolution,
-colour, duplex, countdown, book split, language, denoising, deferred
-reading and category. Manual duplex tells you when to turn the stack and
-refuses to invent an order when the two passes do not match.</p>
-<p>Reading no longer ends at a page edge. Sentences continue across
-pages. Bookmarks remember both the page and the words. Picture-to-text
-and text-to- picture routes keep a person in the same place. A simple
-table can be reviewed cell by cell, with headers, merges, edits and the
-source region still available. A utility bill can be read as mail, with
-sender, recipient, dates, amount, minimum payment and category beside
-the exact words that suggested them.</p>
-<p>The result no longer has to live in one unnamed session. QUILL Scan
-1.3.0 adds a local, searchable library with notes, tags, favorites,
-bookmarks, backups, reversible trash and complete-library restore.
-Export follows the person: TXT, Markdown, HTML, Word, EPUB,
-Braille-ready BRF, PNG, JPEG, PDF or a complete page-and-text
-archive.</p>
-<p>AI is present as a careful second reader, never as an automatic
-replacement. It can point out OCR ambiguities with page, model and line
-citations; suggest a table’s structure; explain handwriting, a chart or
-a diagram from a reviewed picture; verify mail fields against the page;
-or answer from the saved sessions the person explicitly selects. Every
-request says exactly what would leave the computer. Send is always a
-separate choice. Sensitive card sides stay local. Corrected words, table
-structure, mail fields and library files do not change because an answer
-arrived.</p>
-<p>This release gives special thanks to <strong>Stephen (Steve)
-Clower</strong> and the Dotted Page project. Their work supplied an
-important behavioral and design comparison for QUILL Scan. The new
-features are independent QUILL implementations, including the Kurzweil
-reader over the BSD-licensed <code>olefile</code> parser. The <a
-href="release-notes-1.0.html">release notes</a>, <a
-href="userguide.html">user guide</a> and <a href="CHANGELOG.html">What’s
-new</a> tell the complete story.</p>
+<p>A listener wrote to us with a simple request. She had a PDF saved on
+her computer, and she wanted to read it in QUILL Scan without first
+switching on a scanner. It sounds small. It turned out to be the
+question that shaped this whole release: if the page is already here,
+why wait for the hardware?</p>
+<p>So in QUILL Scan 1.3.0, the scanner can sleep. A PDF, a
+password-protected PDF, a picture, a multipage TIFF, a text or Markdown
+file, a saved QUILL Scan session or a Kurzweil 1000 document all open
+straight away, with nothing plugged in. Your scanner still matters the
+moment paper reaches the glass. It just no longer gets a vote when the
+paper is already on your computer.</p>
+<p>Once the files were flowing, the next question was the work people do
+over and over. Scanning a book is not the same job as opening the post,
+and opening the post is not the same job as filing an archive. Scanner
+profiles now remember the whole job: where the pages come from, the
+resolution and colour, both sides or one, the countdown, how a book
+spread is split, the reading language and more. Pick Book, Mail Sorter,
+Timed Flatbed or one of the other built-in profiles, or make your own,
+and Scan sets itself up the way that job needs. When a feeder can only
+scan one side, Scan tells you when to turn the stack over, and if the
+two passes do not match up, it says so rather than guessing at the
+order.</p>
+<p>Reading flows more naturally too. Sentences carry on across the end
+of a page, and a bookmark remembers the very words you marked, not just
+the page. You can jump from words in the text to where they sit on the
+page picture. A simple table can be checked cell by cell, with its
+headers and merged cells kept. And a letter can be read as mail: the
+sender, the recipient, the dates, the amount due and the minimum payment
+are gathered beside the exact words they came from, for you to review.
+Scan never pays, files or forwards anything.</p>
+<p>Then there is somewhere to keep it all. The new session library is a
+searchable shelf on your own computer, with notes, tags, favourites and
+bookmarks, a trash you can restore from, and a backup of the whole
+library that you can restore in one go. When you want the words
+somewhere else, export them as plain text, Markdown, HTML, Word, EPUB,
+braille-ready BRF, PDF, page pictures, or a complete set of every page
+and its text.</p>
+<p>AI joins as a careful second reader, never as a replacement for your
+own judgement. Ask it to point out the words the reading models
+disagreed on, suggest a table’s structure, explain handwriting, a chart
+or a diagram, check mail fields against the page, or answer a question
+from the saved sessions you choose. Before anything leaves your
+computer, Scan names what it would send and asks first, unless you have
+told it to stop asking. Sensitive card sides stay on your computer. And
+an answer never changes your corrected words, your tables, your mail
+fields or your library on its own.</p>
+<p>This release owes special thanks to <strong>Stephen (Steve)
+Clower</strong> and the Dotted Page project, whose work gave us an
+important comparison for how QUILL Scan should behave and feel. The new
+features are QUILL’s own work. The <a
+href="release-notes-1.0.html">QUILL Scan release notes</a>, the <a
+href="userguide.html">QUILL Scan user guide</a> and <a
+href="CHANGELOG.html">What’s new in QUILL Scan</a> tell the complete
+story.</p>
 <h2 id="11-the-letter-that-was-almost-lost">1.1: the letter that was
 almost lost</h2>
 <p><em>An announcement of QUILL Scan 1.1 from QUILLbert, QUILLBee and
