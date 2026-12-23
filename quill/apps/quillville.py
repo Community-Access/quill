@@ -15,7 +15,11 @@ strict-typed). The window is this frame and its mixins:
 * :mod:`quill.apps.quillville_actions` -- open, install, update, repair,
   uninstall and Update All, on the task manager;
 * :mod:`quill.apps.quillville_tools` -- the family tools and the options;
-* :mod:`quill.apps.quillville_menus` -- the menu bar, context menu and tray menu.
+* :mod:`quill.apps.quillville_menus` -- the menu bar, context menu and tray menu;
+* :mod:`quill.apps.quillville_app_commands` -- Install as..., one app's release
+  channel, its folder and its download link;
+* :mod:`quill.apps.quillville_welcome` -- the welcome shown once, and again
+  from Help.
 
 Bootstrap mirrors the other family apps: single-instance through
 :mod:`quill.core.ipc` on the ``quillville`` slot, an
@@ -33,12 +37,14 @@ import wx
 import wx.adv
 
 from quill.apps.quillville_actions import QuillVilleActionsMixin
+from quill.apps.quillville_app_commands import QuillVilleAppCommandsMixin
 from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
 from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
 from quill.apps.quillville_refresh import QuillVilleRefreshMixin
 from quill.apps.quillville_tools import QuillVilleToolsMixin
 from quill.apps.quillville_view import QuillVilleViewMixin
+from quill.apps.quillville_welcome import QuillVilleWelcomeMixin
 from quill.core.support_message import SUPPORT_EMAIL
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
@@ -62,8 +68,10 @@ class QuillVilleFrame(
     QuillVilleViewMixin,
     QuillVilleRefreshMixin,
     QuillVilleActionsMixin,
+    QuillVilleAppCommandsMixin,
     QuillVilleToolsMixin,
     QuillVilleMessagesMixin,
+    QuillVilleWelcomeMixin,
 ):
     """The family's own app: every QUILL app, its state, and what to do with it."""
 
@@ -92,6 +100,8 @@ class QuillVilleFrame(
         self._said_for_query = ""
         self._best_match = None
         self._search_timer = None
+        self._pending_installs: list[str] = []
+        self._option_item_ids: dict[str, Any] = {}
         self._apply_app_keymap("quillville")
         # F1: QuillVille's authored purposes lead every answer
         # (GATE-QUILLVILLE-HELP); the shell activated the generic resolver.
@@ -104,6 +114,7 @@ class QuillVilleFrame(
         self._build_main_panel()
         self._init_messages()
         self._load_initial()
+        self.sync_option_checks()  # Portable follows the edition just read
         if self._tray_available:
             self._ensure_tray_icon(self._build_tray_menu, tooltip=f"{_TITLE} - Ready")
             self._update_tray_name()
@@ -281,6 +292,8 @@ def main() -> int:
         frame.frame.Show()
         frame.frame.Raise()
         wx.CallAfter(frame._focus_initial_control)
+        # The welcome, the first time only (qv.md 1a), over the list it leads to.
+        wx.CallAfter(frame.maybe_show_welcome)
     try:
         app.MainLoop()
     finally:

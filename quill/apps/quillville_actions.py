@@ -200,6 +200,9 @@ class QuillVilleActionsMixin:
             return
         from quill.core.quillville.actions import install_app
 
+        if self._join_beta_if_unset(row.key):  # type: ignore[attr-defined]  # the welcome's Beta
+            self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
+            row = self.selected_row() or row  # type: ignore[attr-defined]
         release = self._release_for(row)
         if release is None:
             self._announce(row.status.status)  # type: ignore[attr-defined]

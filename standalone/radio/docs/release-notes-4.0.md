@@ -38,7 +38,8 @@ every turn in your chosen format. Timed captions keep their times.
 Every radio listener has asked the air a question. Now the radio answers.
 Press **Ctrl+Shift+8** for **Ask QUILL Radio**, and ask about the station or the
 song that's playing: who sings it, what the album is, where the station is.
-It runs on the ChatGPT plan you already pay for, with no key to find. See
+You choose which AI answers with **Choose Your AI** (Ctrl+Shift+F8); one choice
+is the ChatGPT plan you may already pay for, with no key to find. See
 "Asking the radio about what you hear".
 
 ### Your own music and audiobooks
@@ -206,8 +207,9 @@ to answer you.
 
 ### Signing in with your ChatGPT plan
 
-Ask QUILL Radio runs on the ChatGPT plan you already pay for. There is no key
-to paste and no bill per question, and nothing goes through our servers.
+One of the choices in **Choose Your AI** (Ctrl+Shift+F8) is the ChatGPT plan
+you may already pay for. With it there is no key to paste and no bill per
+question, and your questions go to OpenAI under your own plan.
 
 1. Press **Alt+F5**, or choose **Community > Use My ChatGPT Subscription**.
 2. Press **Continue with ChatGPT**. Your browser opens on OpenAI's own sign-in

@@ -40,7 +40,13 @@ from quill.core.quillville.fetch import (
     find_release_for_version,
     latest_release,
 )
-from quill.core.quillville.local import LocalEnvironment, LocalInstall, find_launcher
+from quill.core.quillville.local import (
+    LocalEnvironment,
+    LocalInstall,
+    find_launcher,
+    portable_home,
+    portable_homes,
+)
 
 __all__ = [
     "ActionEnvironment",
@@ -148,6 +154,8 @@ class ActionEnvironment:
     spawn: Callable[[Sequence[str], Path | None], None] = _spawn
     remove_tree: Callable[[Path], None] = _remove_tree
     unlink: Callable[[Path], None] = lambda path: path.unlink(missing_ok=True)
+    #: The portable folder the welcome chose may not exist yet.
+    make_dir: Callable[[Path], None] = lambda path: path.mkdir(parents=True, exist_ok=True)
     download_dir: Path = field(default_factory=lambda: Path(tempfile.gettempdir()) / "QuillVille")
     python: str = sys.executable
 
@@ -161,11 +169,21 @@ def default_action_environment() -> ActionEnvironment:
 
 
 def release_edition_portable(local: LocalInstall, local_env: LocalEnvironment) -> bool:
-    """Which download an app takes: its own edition, else QuillVille's (section 6)."""
+    """Which download an app takes (section 6), in this order.
+
+    The edition already on this computer; else this app's own choice (Install
+    as Installed or as Portable); else the welcome's answer to "installed or
+    portable?"; else QuillVille's own edition.
+    """
     if local.kind == "portable":
         return True
     if local.kind in ("installed", "registered"):
         return False
+    choice = local_env.edition_choices.get(local.app_key)
+    if choice is not None:
+        return bool(choice)
+    if local_env.default_portable is not None:
+        return local_env.default_portable
     return local_env.portable
 
 
@@ -223,7 +241,7 @@ def install_app(
         if not _BARE_NAME_RE.fullmatch(name) or ".." in name:
             return _fail(action, app, f"{app.name}'s download has an unusable file name.")
         portable = release.kind == "portable"
-        target_parent = local_env.quillville_dir.parent if local_env.quillville_dir else None
+        target_parent = portable_home(local_env)
         if portable and target_parent is None:
             return _fail(action, app, f"QuillVille cannot tell where to put {app.name}.")
         env.download_dir.mkdir(parents=True, exist_ok=True)
@@ -231,6 +249,7 @@ def install_app(
         env.download(release.url, local_file, progress, release.digest)
         if portable:
             assert target_parent is not None
+            env.make_dir(target_parent)
             env.extract(local_file, target_parent)
             _quietly(env.unlink, local_file)
             folder = target_parent / app.portable_dir
@@ -424,7 +443,8 @@ def _remove_portable(
             app,
             f"{app.name}'s folder was not confirmed, so nothing was deleted.",
         )
-    if folder.parent != own.parent or folder.name != app.portable_dir or folder == own:
+    homes = portable_homes(local_env)
+    if folder.parent not in homes or folder.name != app.portable_dir or folder == own:
         return _fail("uninstall", app, f"{folder} is not {app.name}'s portable folder.")
     if find_launcher(app, folder, local_env) is None:
         return _fail("uninstall", app, f"{folder} does not hold {app.name}, so it was kept.")

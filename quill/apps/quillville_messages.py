@@ -150,10 +150,22 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
             self._messages_put_off.clear()
 
     def _queue_message_dialogs(self) -> None:
-        if self._messages_showing or not self._pending_messages():
+        if self._messages_showing or self._welcome_still_due() or not self._pending_messages():
             return
         self._messages_showing = True
         wx.CallAfter(self._show_pending_messages)
+
+    def _welcome_still_due(self) -> bool:
+        """The first start's welcome comes first; the messages follow when it closes.
+
+        Closing it activates the window again, which is what brings them.
+        """
+        settings = getattr(self, "_settings", None)
+        return bool(
+            settings is not None
+            and not getattr(settings, "welcome_shown", True)
+            and not getattr(settings, "read_only", False)
+        )
 
     def _pending_messages(self) -> list[Any]:
         from quill.core.quillville.messages import load_state, plan_arrivals

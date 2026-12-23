@@ -43,6 +43,14 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.app_uninstall": "Ctrl+Shift+Delete",
     "quillville.app_whats_new": "Ctrl+Shift+N",
     "quillville.app_user_guide": "Ctrl+Shift+G",
+    # qv.md 2, the rest of one app's commands: occasional, so Ctrl+Shift letters
+    # named for the verb where one was free (rule 9) -- installEd, porTable (P is
+    # the shell's Find a Setting or Command), Channel, Folder, Link.
+    "quillville.app_install_installed": "Ctrl+Shift+E",
+    "quillville.app_install_portable": "Ctrl+Shift+T",
+    "quillville.app_channel": "Ctrl+Shift+C",
+    "quillville.app_folder": "Ctrl+Shift+F",
+    "quillville.app_copy_link": "Ctrl+Shift+L",
     "quillville.find_app": "Ctrl+F",
     # Once-a-year commands get a key, not a short one (rule 9).
     "quillville.backup": "Ctrl+Shift+B",
@@ -52,12 +60,18 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.check_automatically": "Ctrl+Shift+A",
     "quillville.install_automatically": "Ctrl+Shift+I",
     "quillville.start_with_windows": "Ctrl+Shift+W",
+    # The welcome's two defaults (qv.md 1a), on Options: K and Y, letters still
+    # free (rule 9: a key, not a short one).
+    "quillville.default_portable": "Ctrl+Shift+K",
+    "quillville.default_beta": "Ctrl+Shift+Y",
     "quillville.user_guide": "Ctrl+F1",
     # Help > Key Card (#2217): the key it has in every app of the family.
     "quillville.key_card": "Alt+Shift+/",
     # Help > Notifications: the family's key for it (Radio's and Cast's), where
     # every message QuillVille records is found again (qv.md, Q-N1).
     "app.notifications": "Ctrl+Alt+Shift+F3",
+    # Help > Welcome Again (qv.md 1a): once in a while, so an F-key (rule 9).
+    "quillville.welcome": "Ctrl+Shift+F3",
     "quillville.changelog": "Ctrl+Shift+F1",
     "quillville.check_updates": "Ctrl+Alt+U",
     "quillville.about": "Ctrl+Alt+I",

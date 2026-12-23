@@ -274,6 +274,40 @@ could not check for updates.</li>
 cannot know – an install finished, two updates are ready – and nothing
 your screen reader already says.</li>
 </ul>
+<h2 id="the-welcome">The welcome</h2>
+<p>The first time QuillVille opens, a short welcome comes up before the
+list. It has four pages, and the window’s title names the page you are
+on, for example “Installed or Portable? (2 of 4)”. Each page starts on
+its first control. <strong>Next</strong> (Alt+N) moves on,
+<strong>Back</strong> (Alt+B) goes back, and on the last page
+<strong>Finish</strong> (Alt+F) takes your answers.
+<strong>Skip</strong>, or Escape, closes the welcome at any point and
+changes nothing; it is not shown again by itself. Help &gt; Welcome
+Again (<strong>Ctrl+Shift+F3</strong>) brings it back whenever you
+like.</p>
+<ol type="1">
+<li><strong>What QuillVille is</strong>, in one paragraph.</li>
+<li><strong>Installed or Portable?</strong> Installed (recommended) puts
+apps in Program Files, in Start and in Add or Remove Programs, and lets
+them update themselves. Portable puts apps in a folder you choose, for
+example on a USB stick, and writes nothing to Windows. The answer
+already chosen matches how QuillVille itself was started, so a portable
+QuillVille starts on Portable. With Portable, <strong>Folder for
+portable apps</strong> (Alt+D) says where they go, and
+<strong>Browse</strong> (Alt+O) chooses it.</li>
+<li><strong>Updates.</strong> Whether to install updates automatically
+or ask you first, and the release channel new apps start on: Stable, or
+Beta for people who want to test.</li>
+<li><strong>Your First Apps.</strong> Up to four things you might want
+to do first, such as “Listen to the radio: Quill Radio”, each a checkbox
+naming the app that does it. Apps already on this computer are left out.
+Finish installs every app you checked, with the choices you made; Finish
+with nothing checked just opens the list.</li>
+</ol>
+<p>Every answer can be changed later on the Options menu: Install
+Updates Automatically, Install New Apps as Portable and Put New Apps on
+Beta. One app can still be installed the other way, with Install as
+Installed or Install as Portable.</p>
 <h2 id="the-window">The window</h2>
 <p>The window has a menu bar (File, View, Apps, Tools, Options and
 Help), three pages, and a status bar. Control+Tab moves between the
@@ -377,11 +411,13 @@ opens it.</p>
 list) starts the app. If it is already running, it comes to the front
 instead of opening a second copy.</li>
 <li><strong>Install</strong> (<strong>Ctrl+I</strong>) downloads the app
-and installs it. An installed QuillVille gets the installer; a portable
-QuillVille gets the portable copy and unpacks it in a folder beside its
-own, so the whole family can live together on one stick. Progress is
-shown in the status bar, the row says Working, and you hear one sentence
-when it is done.</li>
+and installs it the way you chose in the welcome: the installer, or the
+portable copy unpacked in the folder for portable apps. Until you
+choose, an installed QuillVille gets the installer and a portable
+QuillVille gets the portable copy, beside its own folder, so the whole
+family can live together on one stick. Progress is shown in the status
+bar, the row says Working, and you hear one sentence when it is
+done.</li>
 <li><strong>Update</strong> (<strong>Ctrl+U</strong>) does the same for
 a newer version. If the app is open, QuillVille asks first, for example
 “Quill Radio is open. Close it and update?”; No leaves it as it is.</li>
@@ -403,7 +439,24 @@ Copy.</li>
 <li><strong>User Guide for This App</strong>
 (<strong>Ctrl+Shift+G</strong>) opens the app’s guide in your
 browser.</li>
+<li><strong>Install as Installed</strong>
+(<strong>Ctrl+Shift+E</strong>) and <strong>Install as Portable</strong>
+(<strong>Ctrl+Shift+T</strong>) install the selected app the way you
+name, whatever the default is, and remember it for that app. If the app
+has no download of that kind yet, QuillVille says so and changes
+nothing; it never quietly offers the other kind instead.</li>
+<li><strong>Release Channel for This App</strong>
+(<strong>Ctrl+Shift+C</strong>) chooses Stable or Beta for the selected
+app alone.</li>
+<li><strong>Open Its Folder</strong> (<strong>Ctrl+Shift+F</strong>)
+opens the folder an installed app is in, in File Explorer.</li>
+<li><strong>Copy Its Download Link</strong>
+(<strong>Ctrl+Shift+L</strong>) copies the address of the download
+QuillVille would use for the app, to share or to download yourself.</li>
 </ul>
+<p>The context menu of a row (the Applications key or Shift+F10) has
+every one of these commands, each with its key in the label, and each is
+available only when the app can take it.</p>
 <p>Every question QuillVille asks answers No if you just press Enter.
 Your settings, documents and recordings are never touched by Install,
 Update, Repair or Uninstall. Versions are offered on the release channel
@@ -427,6 +480,19 @@ QuillVille running in the notification area, so the checks go on; click
 its icon to bring the window back, and use File &gt; Exit
 (<strong>Ctrl+Q</strong>) to close it for good. File &gt; Minimize to
 Tray (<strong>Ctrl+W</strong>) hides the window there too.</p>
+<p>Two more settings hold the welcome’s answers:</p>
+<ul>
+<li><strong>Install New Apps as Portable</strong>
+(<strong>Ctrl+Shift+K</strong>). When it is on, an app that is not
+installed yet is downloaded as a portable copy, into the folder you
+chose in the welcome; when it is off, it is installed in Program Files.
+An app you chose Install as Installed or Install as Portable for keeps
+its own choice.</li>
+<li><strong>Put New Apps on Beta</strong>
+(<strong>Ctrl+Shift+Y</strong>). When it is on, each app QuillVille
+installs from now on starts on the Beta channel, unless you already
+chose a channel for it. Apps already installed keep their channel.</li>
+</ul>
 <p><strong>Start QuillVille with Windows</strong>
 (<strong>Ctrl+Shift+W</strong>), also on the Options menu, starts it in
 the notification area each time you sign in. A portable QuillVille does
@@ -499,6 +565,26 @@ Explorer.</li>
 <td>User Guide for This App</td>
 </tr>
 <tr>
+<td><strong>Ctrl+Shift+E</strong></td>
+<td>Install as Installed</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+T</strong></td>
+<td>Install as Portable</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+C</strong></td>
+<td>Release Channel for This App…</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+F</strong></td>
+<td>Open Its Folder</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+L</strong></td>
+<td>Copy Its Download Link</td>
+</tr>
+<tr>
 <td><strong>F5</strong></td>
 <td>Refresh</td>
 </tr>
@@ -535,8 +621,20 @@ Explorer.</li>
 <td>Open the Data Folder</td>
 </tr>
 <tr>
+<td><strong>Ctrl+Shift+K</strong></td>
+<td>Install New Apps as Portable</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+Y</strong></td>
+<td>Put New Apps on Beta</td>
+</tr>
+<tr>
 <td><strong>Ctrl+F1</strong></td>
 <td>QuillVille User Guide</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+F3</strong></td>
+<td>Welcome Again…</td>
 </tr>
 <tr>
 <td><strong>Ctrl+Shift+F1</strong></td>

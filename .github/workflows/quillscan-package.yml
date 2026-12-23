@@ -49,11 +49,11 @@ jobs:
           # built here: nothing is signed, published or uploaded to a feed.
           ./standalone/quillscan/scripts/build_release.ps1 -Wheel (Get-ChildItem wheels/*.whl).FullName -Iscc $compiler.FullName -Channel dev
       - name: Exercise native workspace context menus
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.context_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.context_smoke
       - name: Exercise native Scribe consent and simulated conversion
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.scribe_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.scribe_smoke
       - name: Verify no-replace share copy with hard links unavailable
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.share_copy_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.share_copy_smoke
       - name: Render Windows Scan icon for reproducibility checks
         run: |
           python -m pip install --only-binary=:all: pillow==13.0.0
@@ -67,7 +67,7 @@ jobs:
           if-no-files-found: error
       - name: Verify optional CPU OCR on a generated page
         run: |
-          $python = "./standalone/quillscan/build/env/Scripts/python.exe"
+          $python = { python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site @args }
           & $python -m standalone.quillscan.tests.get_tesseract_smoke
           if ($LASTEXITCODE) { throw 'Optional setup smoke failed' }
           $installer = & $python -c "from quill.core.tesseract_install import download_tesseract_installer; print(download_tesseract_installer())"
@@ -125,7 +125,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'CPU recognition failed' }
       - name: Exercise native page order and undo
         run: |
-          ./standalone/quillscan/build/env/Scripts/python.exe -X faulthandler -m standalone.quillscan.tests.assembly_smoke
+          python -X faulthandler -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.assembly_smoke
           $code = $LASTEXITCODE
           if ($code) {
             # The app's own log holds what a silent exit does not print.
@@ -134,13 +134,13 @@ jobs:
             exit $code
           }
       - name: Exercise native feeder choice and simulated duplex scan
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.feeder_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.feeder_smoke
       - name: Exercise native book capture and document Find
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.book_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.book_smoke
       - name: Exercise batch inbox using synthetic pages and local simulated OCR
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.inbox_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.inbox_smoke
       - name: Exercise Scan tray activation and failure recovery
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
+        run: python -I -S scripts/isolated_build_python.py standalone/quillscan/build/site -m standalone.quillscan.tests.tray_smoke
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Setup-*.exe).FullName

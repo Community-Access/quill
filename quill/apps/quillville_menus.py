@@ -32,17 +32,42 @@ __all__ = [
 ]
 
 #: The Apps menu, and the context menu: (label, command id, host method, the
-#: AppStatus flag that enables it in the context menu, "" for always).
+#: AppStatus flag that enables it in the context menu, "" for always; a dotted
+#: flag is read from the row itself, so ``local.folder`` is "has a folder").
 APP_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ("&Open", "quillville.app_launch", "cmd_open_app", "can_open"),
     ("&Install", "quillville.app_install", "cmd_install_app", "can_install"),
+    # qv.md 2: one app can differ from the welcome's edition (quillville_app_commands.py).
+    (
+        "Install as Installe&d",
+        "quillville.app_install_installed",
+        "cmd_install_as_installed",
+        "can_install",
+    ),
+    (
+        "Install as &Portable",
+        "quillville.app_install_portable",
+        "cmd_install_as_portable",
+        "can_install",
+    ),
     ("&Update", "quillville.app_update", "cmd_update_app", "can_update"),
     ("Update &All", "quillville.update_all", "cmd_update_all", ""),
     ("&Repair", "quillville.app_repair", "cmd_repair_app", "can_repair"),
     ("Uni&nstall...", "quillville.app_uninstall", "cmd_uninstall_app", "can_uninstall"),
     ("&What's New for This App...", "quillville.app_whats_new", "cmd_app_whats_new", ""),
     ("User &Guide for This App", "quillville.app_user_guide", "cmd_app_user_guide", ""),
+    (
+        "Release &Channel for This App...",
+        "quillville.app_channel",
+        "cmd_app_release_channel",
+        "",
+    ),
+    ("Open Its &Folder", "quillville.app_folder", "cmd_open_app_folder", "local.folder"),
+    ("Cop&y Its Download Link", "quillville.app_copy_link", "cmd_copy_download_link", "latest"),
 )
+
+#: The rows a separator goes before, in the Apps menu and the context menu.
+_APP_GROUPS = frozenset({"quillville.app_whats_new", "quillville.app_channel"})
 
 #: View > the four lists: (label, command id, filter).
 FILTER_ROWS: tuple[tuple[str, str, str], ...] = (
@@ -67,8 +92,12 @@ _ROW_LABELS: tuple[tuple[str, str], ...] = (
     ("Check for Updates &Automatically", "quillville.check_automatically"),
     ("&Install Updates Automatically", "quillville.install_automatically"),
     ("Start QuillVille with &Windows", "quillville.start_with_windows"),
+    # The welcome's two defaults (qv.md 1a), changeable here later.
+    ("Install New Apps as &Portable", "quillville.default_portable"),
+    ("Put New Apps on &Beta", "quillville.default_beta"),
     ("QuillVille User &Guide", "quillville.user_guide"),
     ("&Key Card", "quillville.key_card"),
+    ("Wel&come Again...", "quillville.welcome"),
     ("&What's New in QuillVille", "quillville.changelog"),
     ("Check for &Updates...", "quillville.check_updates"),
     ("&About QuillVille", "quillville.about"),
@@ -141,7 +170,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     apps = wx.Menu()
     for label, command_id, method, _flag in APP_ROWS:
-        if command_id == "quillville.app_whats_new":
+        if command_id in _APP_GROUPS:
             apps.AppendSeparator()
         _add(host, apps, label, command_id, getattr(host, method))
     menu_bar.Append(apps, "&Apps")
@@ -154,6 +183,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     menu_bar.Append(tools, "&Tools")
 
     options = wx.Menu()
+    host._option_item_ids = {}
     for command_id, checked, handler in (
         (
             "quillville.check_automatically",
@@ -165,8 +195,21 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
             host._settings.install_automatically,
             host.set_install_automatically,
         ),
+        (
+            "quillville.default_portable",
+            host.new_apps_portable(),
+            host.set_new_apps_portable,
+        ),
+        (
+            "quillville.default_beta",
+            host._settings.default_channel == "beta",
+            host.set_new_apps_beta,
+        ),
     ):
-        _check(host, options, _LABEL[command_id], command_id, checked, handler)
+        # Kept, so the welcome's answers can tick them (sync_option_checks).
+        host._option_item_ids[command_id] = _check(
+            host, options, _LABEL[command_id], command_id, checked, handler
+        )
     options.AppendSeparator()
     host._startup_item_id = _check(
         host,
@@ -190,6 +233,8 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         "quillville.key_card",
         lambda: open_shell_key_card(host, "quillville", title),
     )
+    # The welcome QuillVille showed once (qv.md 1a), again on request.
+    _row(host, help_menu, "quillville.welcome", host.cmd_welcome_again)
     from quill.ui.whats_new import open_whats_new
 
     _row(
@@ -237,13 +282,13 @@ def build_context_menu(host: Any, row: Any) -> Any:
     """Every action for *row*'s app, each enabled when the app can take it."""
     menu = wx.Menu()
     for label, command_id, method, flag in APP_ROWS:
-        if command_id == "quillville.app_whats_new":
+        if command_id in _APP_GROUPS:
             menu.AppendSeparator()
         item_id = wx.NewIdRef()
         menu.Append(item_id, host._menu_label(label, command_id))
         enabled = True
         if flag and row is not None:
-            enabled = bool(getattr(row.status, flag, False))
+            enabled = _flag(row, flag)
         elif command_id == "quillville.update_all":
             enabled = host.updates_ready() > 0
         elif row is None:
@@ -253,6 +298,16 @@ def build_context_menu(host: Any, row: Any) -> Any:
         menu.Bind(wx.EVT_MENU, lambda _e, h=handler: wx.CallAfter(h), id=item_id)
         host._keep_menu_ids(item_id)
     return menu
+
+
+def _flag(row: Any, flag: str) -> bool:
+    """Whether *row* can take a row whose enabling flag is *flag*."""
+    if "." not in flag and flag != "latest":
+        return bool(getattr(row.status, flag, False))
+    value: Any = row
+    for part in flag.split("."):
+        value = getattr(value, part, None)
+    return value is not None and value is not False
 
 
 def build_tray_menu(host: Any, menu: Any) -> None:

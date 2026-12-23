@@ -5492,7 +5492,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 13 audited sites (13 helped).</p>
+<p>Control coverage: 21 audited sites (21 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5505,6 +5505,9 @@ whole report on the clipboard, ready to send to support.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 QuillVille, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one.</p>
+<p><strong>Folder for Portable Apps.</strong> Choose the folder portable
+apps go in, for example one on a USB stick. Each app gets its own folder
+inside it.</p>
 <p><strong>Go back to Stable?.</strong> How to come back to Stable from
 a newer version. When Stable can read everything you have saved, you can
 go back now. When it can’t, you can wait for Stable to catch up, or go
@@ -5514,6 +5517,11 @@ to Stable from a newer version. When Stable can read everything you have
 saved, you can go back now. When it can’t, you can wait for Stable to
 catch up, or go back to the copy saved when you joined. Close changes
 nothing.</p>
+<p><strong>Installed or Portable? (2 of 4).</strong> Choose what every
+app QuillVille downloads will be. Installed apps go in Program Files,
+appear in Start and update themselves. Portable apps go in a folder you
+choose and write nothing to Windows. One app can still differ later,
+with Install as Installed or Install as Portable on the Apps menu.</p>
 <p><strong>Move QuillVille to Beta?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
@@ -5541,6 +5549,16 @@ anything.</p>
 <p><strong>Update downloaded.</strong> A new QuillVille is on disk and
 ready. Install and restart applies it and relaunches – your settings are
 kept – or Open folder shows the installer.</p>
+<p><strong>Updates (3 of 4).</strong> Choose whether QuillVille installs
+updates for apps that are closed, or asks you first, and whether new
+apps follow Stable releases or Beta test builds.</p>
+<p><strong>Welcome to QuillVille (1 of 4).</strong> The welcome
+QuillVille shows the first time it opens: four short pages. Next moves
+on, Back goes back, and Skip or Escape closes it at any point. Help,
+Welcome Again brings it back.</p>
+<p><strong>Your First Apps (4 of 4).</strong> Check any app you would
+like now; Finish installs the checked ones with the choices you made.
+Finish with nothing checked just opens the list.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
@@ -5593,6 +5611,34 @@ newest first, such as a new app or a change that affects every app.</li>
 with the arrow keys.</li>
 <li><code>self._news_button</code>: Opens the whole announcement on the
 QUILL website, in your browser.</li>
+</ul>
+<h4 id="welcomedialog-quillappsquillville_welcomepy">WelcomeDialog
+(<code>quill/apps/quillville_welcome.py</code>)</h4>
+<ul>
+<li><code>self.back</code>: Go back to the previous page. Your answers
+there are kept.</li>
+<li><code>self.next</code>: Go on to the next page.</li>
+<li><code>self.finish</code>: Save these choices and install any app you
+checked. Every choice can be changed later.</li>
+<li><code>self.skip</code>: Close the welcome without changing anything.
+Help, Welcome Again brings it back.</li>
+<li><code>self.about</code>: What QuillVille does, to read with the
+arrow keys.</li>
+<li><code>self.edition</code>: Installed apps go in Program Files,
+appear in Start and in Add or Remove Programs, and update themselves.
+Portable apps go in a folder you choose, for example on a USB stick, and
+can be carried to another computer. One app can still be installed the
+other way later, from the Apps menu.</li>
+<li><code>self.folder</code>: Where portable apps go. Each app gets its
+own folder inside this one.</li>
+<li><code>self.browse</code>: Choose the folder for portable apps.</li>
+<li><code>self.updates</code>: Yes installs each update QuillVille
+finds, for apps that are not open. Ask me first only tells you an update
+is ready.</li>
+<li><code>self.channel</code>: Stable is the finished releases. Beta
+adds test builds, a little earlier and a little rougher. Each app can
+have its own channel later.</li>
+<li><code>self.none_left</code>: Why no app is offered here.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
 <p>Control coverage: 134 audited sites (134 helped).</p>

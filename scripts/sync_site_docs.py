@@ -69,6 +69,9 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # deliberately left as a historical page) this one is generated from the
         # repo, so it cannot drift from the release it announces.
         "announcement": "announcement-3.0.html",
+        # The 4.0 announcement, beside the 3.0 one as Weather's 3.2 sits beside
+        # its 3.1: the existing page keeps its name and its links.
+        "announcement-4.0": "announcement-4.0.html",
         # The 41 tutorials and the changelog (2026-09-26): the site carries
         # every 3.0 document, not only the guide and the notes.
         "tutorials": "tutorials.html",

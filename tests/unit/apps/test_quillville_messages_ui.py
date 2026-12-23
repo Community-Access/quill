@@ -161,3 +161,18 @@ def test_help_family_news_opens_this_computers_messages(
     frame.open_family_news(select_id=_NOTICE["id"])
     assert [item.id for item in calls[0]["items"]] == [_NOTICE["id"]]
     assert calls[0]["select_id"] == _NOTICE["id"]
+
+
+def test_the_first_start_welcome_comes_before_any_message(
+    make_frame, world: World, toasts, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.catalogue = _news(_NOTICE)
+    frame = make_frame(world)
+    queued: list[Any] = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a: queued.append(fn))
+    frame._settings.welcome_shown = False
+    frame._queue_message_dialogs()
+    assert queued == []
+    frame._settings.welcome_shown = True
+    frame._queue_message_dialogs()
+    assert queued == [frame._show_pending_messages]

@@ -113,7 +113,8 @@ def test_no_portable_build_in_the_family_zips_with_compress_archive():
 def test_pinned_ffmpeg_fetch_uses_the_environment_with_truststore():
     # The host Python on a clean Windows runner lacks the TLS dependency.
     pins = next(line for line in BUILD.splitlines() if "-m pip install" in line)
-    assert "$builder" in pins
+    # Installed into the folder the isolated build steps see ($site), never a venv.
+    assert "--target $site" in pins
     assert "truststore==" in pins
     assert "olefile==0.47" in pins
     package_source = next(

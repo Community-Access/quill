@@ -50,6 +50,30 @@ PURPOSES: dict[str, str] = {
         "apps it will change and asks you to close them first; nothing is written "
         "until you agree."
     ),
+    # -- the welcome, shown once (qv.md 1a); titles from core.quillville.welcome --
+    "Welcome to QuillVille (1 of 4)": (
+        "The welcome QuillVille shows the first time it opens: four short pages. "
+        "Next moves on, Back goes back, and Skip or Escape closes it at any point. "
+        "Help, Welcome Again brings it back."
+    ),
+    "Installed or Portable? (2 of 4)": (
+        "Choose what every app QuillVille downloads will be. Installed apps go in "
+        "Program Files, appear in Start and update themselves. Portable apps go in a "
+        "folder you choose and write nothing to Windows. One app can still differ "
+        "later, with Install as Installed or Install as Portable on the Apps menu."
+    ),
+    "Updates (3 of 4)": (
+        "Choose whether QuillVille installs updates for apps that are closed, or asks "
+        "you first, and whether new apps follow Stable releases or Beta test builds."
+    ),
+    "Your First Apps (4 of 4)": (
+        "Check any app you would like now; Finish installs the checked ones with the "
+        "choices you made. Finish with nothing checked just opens the list."
+    ),
+    "Folder for Portable Apps": (
+        "Choose the folder portable apps go in, for example one on a USB stick. "
+        "Each app gets its own folder inside it."
+    ),
     "Find a Setting or Command": (
         "Every menu command in QuillVille, searchable by name. Type part of a name; "
         "Down moves into the matches; Enter does the highlighted one."

@@ -1,0 +1,174 @@
+# Quill Radio 4.0
+
+**A radio you can ask, and a radio that keeps up for you.**
+
+Version 4.0.0, the release that follows 3.0.4.
+
+Community Access is preparing **Quill Radio 4.0** for Windows. It is free, it
+is part of the QuillVille family, and it is made for people who listen to
+their computer rather than look at it.
+
+Quill Radio plays internet radio, podcasts, audiobooks, YouTube and the music
+on your own computer. It records what is on, and it can record what is coming
+later. You do everything from the keyboard, and it tells you how each thing
+turned out.
+
+## What 4.0 is about
+
+Version 3.0 answered the first question people have when they open a radio
+app: what can I hear? Version 4.0 answers the next ones. Who is this? What was
+that song? Did anything happen while I was busy? And can I play my own music
+here too?
+
+There was never a public 3.1 or 3.2. The work planned for them is in 4.0.
+
+### Ask about what is playing
+
+Press **Ctrl+Shift+8** for **Community > Ask...** and ask about the station or
+the song: who sings it, what the album is, where the station is. Each press of
+**Ask About What's Playing** asks the next natural question, and it is a real
+conversation, so a follow-up question carries on from the last answer.
+
+You choose which AI answers with **Choose Your AI...** (Ctrl+Shift+F8). One
+choice is the ChatGPT plan you may already pay for, signed in once with **Use
+My ChatGPT Subscription...** (Alt+F5), with no key to find.
+
+Ask only knows what Quill Radio knows in words: the station's name, and the
+song title the station sends. It never listens to the station and never
+records anything. Your favorites and the songs you have heard go with a
+question only when that question is about them. Ask is turned off in Safe
+Mode.
+
+### Your own music and audiobooks
+
+The album you ripped years ago, the audiobook you bought, a folder of old
+radio shows: **Local Media** (Ctrl+O) plays them all, in playlists you arrange
+the way you like, with the keys you already know. Nothing is copied or moved.
+**Lineups** (Ctrl+U) mix stations, podcast episodes, videos and your own files
+in one list, shared with QUILL Cast.
+
+### YouTube, properly
+
+**Search YouTube** (Ctrl+Shift+6) finds videos, playlists and channels. You can
+read a video's comments, follow a channel and hear when it posts something
+new, and join a live chat. Sponsor segments can be skipped, using a volunteer
+list. That is off until you turn it on, and to look a video up it sends only a
+short piece of a scrambled form of the video's id, never its address.
+
+### More radio than ever
+
+Twenty broadcasters' own networks now play straight from the broadcaster, and
+IPRD, an open directory of public radio, sits beside them in Browse Stations
+(Ctrl+B). **By Place** in Browse walks the world the way a map does: a country,
+then a city, then the stations around it. You choose the city, so nothing reads
+where you are.
+
+**What the Station Played** (Alt+Shift+H) lists the songs a station aired and
+when. **Lyrics** (Ctrl+Alt+B) reads the words of the song, and **Identify This
+Song** (Ctrl+K) names a song the station does not. **Play Random Station** (Alt+Shift+O) puts something on without
+choosing, and **Play Random Favorite** (Alt+Shift+R) always picks one of your
+favorites.
+
+### Live radio you can rewind further
+
+The time-shift buffer can hold an hour of live radio, or up to five. **Rewind**
+(Ctrl+Shift+Left) goes further the more you tap it, and **Previous Song**
+(Alt+Shift+Left) jumps back through the songs in the buffer, so you can find
+the one you missed and save it.
+
+### Podcasts that keep up on their own
+
+Quill Radio can now check your podcasts for new episodes by itself, as often as
+you choose, from manually only to once a day. QUILL Cast shares the same
+setting, so the two never check the same feeds twice. New episodes are noted
+quietly. If you want to hear about one podcast, you can ask to be told about
+that one.
+
+### Never miss a thing
+
+**Notifications** (Ctrl+Alt+Shift+F3) lists everything Quill Radio has told you,
+so nothing slips past while your screen reader is busy. **Activity** (Shift+F9)
+keeps results with what you can do next, and **Repeat Last Result** (F9) says
+the last one again. Every recording ends with one clear message: the station,
+when it started, how long it is and which folder it is in.
+
+### Just say what you want
+
+Press **Alt+F11** for **Say or Type a Command** and type it the way you would
+say it: "a lot louder", "play favourite 3", "what song is this". Quill Radio
+does it on your own computer, and anything that would start a recording asks
+first.
+
+### Little things that feel big
+
+- **Preferences** (Ctrl+,) has a box that finds a setting as you type.
+- **Where Is the Sound?** (Alt+Shift+A) tells you what is playing and on which
+  device.
+- **Set Speed...** (Ctrl+Alt+Shift+Up) takes a speed you type, up to 5 times,
+  on recordings, videos and podcast episodes.
+- A recording is never replaced by crash recovery. Both files are kept.
+
+## Made for screen reader users from the start
+
+Quill Radio is built by and for people who use screen readers. In 4.0 that
+means:
+
+- **Every control has a spoken name**, and text stays sharp when Windows is set
+  to 150 or 200 percent.
+- **It only says what your screen reader does not.** Quill Radio tells you the
+  things only it knows: a result that arrived in the background, a new episode,
+  and how something you did turned out. The Notifications list keeps them, so
+  you can read them again later.
+- **F1 answers everywhere.** Press it in any window to hear what the window is
+  for, then what the control you are on does.
+
+## Before you update
+
+On 3.0.4, choosing Install and restart can close Quill Radio without
+installing the update. Update by hand this one time: run the 4.0.0 installer,
+or unzip the portable copy into a new folder. Later updates install
+themselves.
+
+Before you start, finish any recording and close Quill Radio, including its
+icon in the notification area. Your favorites, settings and recordings come
+with you.
+
+## Getting it
+
+Quill Radio 4.0 is a free download for Windows 10 and 11. When it is
+published, both downloads will be on the QUILL Releases page at
+github.com/Community-Access/quill, under Quill Radio 4.0.0. Until then, 3.0.4
+is the current version.
+
+- **Quill-Radio-Setup-Shared-4.0.0.exe** is the installer, and the one most
+  people want. It sets up the shared QuillVille Runtime if you do not already
+  have it, then Quill Radio, with a Start Menu entry and an uninstaller.
+- **Quill-Radio-Portable-4.0.0.zip** is the portable copy. Unpack it anywhere,
+  even a USB stick. Your settings, favorites and history are kept in a data
+  folder next to the app.
+
+One thing is gone: SomaFM is no longer built in, because its terms no longer
+allow new apps to play it. And the QuillVille menu is gone from Quill Radio;
+open the other apps from the Start menu.
+
+Quill Radio shares its engine with **QUILL**, the full accessible word
+processor. It sits alongside **Quill Cast** (podcasts), **Quill Weather**,
+**Audio Studio**, **Quill Media Player**, **Quill Inkwell**, **Quill
+Converter**, **Quill Beacon** and **QUILL Lite**: one family, with the same
+keys and the same way of talking to you.
+
+## About Community Access
+
+Community Access makes software for blind and low-vision people that does not
+make them work around it. Everything in the QuillVille family is free, works
+from the keyboard, and is designed with a screen reader running.
+
+## Where to learn more
+
+- **Help > User Guide** (Ctrl+F1) walks you through every feature, one
+  chapter at a time.
+- **Help > Tutorials** (Ctrl+Alt+F1) opens the guided lessons.
+- **Help > Release Notes** (Shift+F1) has the full story of 4.0, section by
+  section.
+- For help, choose **Help > Get Help from Support** (Ctrl+Alt+F2), or write
+  to support@community-access.org. A person reads every message.
