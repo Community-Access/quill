@@ -9,6 +9,23 @@ from typing import Any
 from quill.core.quillville.catalog import AppEntry
 from quill.core.quillville.local import LocalEnvironment, UninstallEntry
 
+#: A stand-in program: enough of a PE header for "is this a program?".
+PROGRAM = b"MZ" + b"\0" * 62
+
+
+def write_portable_zip(
+    dest: Path, programs: tuple[str, ...] = ("QuillRadio/QuillRadio.exe",)
+) -> Path:
+    """A real (tiny) portable zip at *dest*: *programs*, plus a page that is not one."""
+    import zipfile
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(dest, "w") as archive:
+        for name in programs:
+            archive.writestr(name, PROGRAM)
+        archive.writestr("QuillRadio/docs/readme.txt", "not a program")
+    return dest
+
 
 def app_row(key: str = "radio", **overrides: Any) -> dict[str, Any]:
     row: dict[str, Any] = {

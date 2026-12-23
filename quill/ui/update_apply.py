@@ -31,6 +31,7 @@ def apply_update_and_restart(
     show_error: Callable[[str], None],
     when: str = "now",
     busy: Callable[[], str] | None = None,
+    prerelease: bool | None = None,
 ) -> bool:
     """Stage + launch the update helper for the downloaded ``target``.
 
@@ -46,20 +47,19 @@ def apply_update_and_restart(
     reason). When something is and *when* is ``"now"``, the restart is refused:
     the update is arranged for when the app closes instead (Later), the reason
     is said in one sentence, and ``False`` keeps the window open.
+
+    *prerelease* says whether the download is a Beta or Dev build, whose
+    unsigned files run on their digest (None: read it from *version*). A
+    download whose signature is not the family's is refused in one sentence,
+    already deleted (:class:`~quill.core.updater.update_trust.UpdateNotVerifiedError`).
     """
     from quill.core import self_update
+    from quill.core.updater.update_trust import UpdateNotVerifiedError
     from quill.core.work_in_progress import why_not_now
 
     reason = (busy or why_not_now)() if when == "now" else ""
     if reason:
         when = "on_close"
-        announce(
-            f"{reason}, so update {version} will be installed when you close the app, not now."
-        )
-    elif when == "on_close":
-        announce(f"Update {version} will be installed when you close the app.")
-    else:
-        announce(f"Installing update {version} and restarting")
     try:
         self_update.begin_self_update(
             download_path=target,
@@ -67,11 +67,27 @@ def apply_update_and_restart(
             app_data_dir=app_data_dir,
             when=when,
             version=version,
+            prerelease=prerelease,
         )
+    except UpdateNotVerifiedError as exc:
+        # Its signature was not the family's: the download is already deleted,
+        # so there is no folder to open. The box is the one thing said, and its
+        # one sentence is plain (the code is in the log, beside the reason).
+        show_error(str(exc.args[0]) if exc.args else str(exc))
+        return False
     except self_update.SelfUpdateError as exc:
         show_error(
             f"Could not install the update automatically: {exc}\n\n"
             "You can still choose Open folder to update manually."
         )
         return False
+    # Said once the helper is staged, so a refusal is never preceded by "Installing".
+    if reason:
+        announce(
+            f"{reason}, so update {version} will be installed when you close the app, not now."
+        )
+    elif when == "on_close":
+        announce(f"Update {version} will be installed when you close the app.")
+    else:
+        announce(f"Installing update {version} and restarting")
     return not reason

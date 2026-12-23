@@ -341,5 +341,6 @@ def apply_and_restart(
         announce=announce,
         show_error=lambda msg: show_message_box(msg, "Update", wx.ICON_ERROR | wx.OK),
         when=when,
+        prerelease=getattr(release, "prerelease", None),
     ):
         close_app()
