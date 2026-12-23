@@ -469,7 +469,7 @@ trigger.
 ## Z. QUILL Radio station websites
 
 - [ ] Export for Victor Reader Stream review and save dialogs: Station >
-  Export for Victor Reader Stream... (`Ctrl+Alt+Shift+F11`)
+  Export for Victor Reader Stream... (`Ctrl+Alt+Shift+F10`)
 - [ ] Add Station Website confirmation: main Website button when the playing
   station (or selected favorite) has no valid website
 - [ ] Edit Station Website (native text-entry dialog): Browse/Search Stations

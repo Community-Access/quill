@@ -2585,4 +2585,26 @@ and every listener-facing string is held to the Cast vocabulary audit.
   Inbox as a tree, and **Filter episodes** narrows it by episode title or
   podcast name, keeping matching branches (`core/podcasts/inbox_browse.py`).
 
+## 25. Planned: Send to Victor Reader Stream
+
+Planned; not implemented. Deferred until after the QuillVille rollout.
+Design: [`docs/design/victor-reader-stream.md`](https://github.com/Community-Access/quill/blob/main/docs/design/victor-reader-stream.md); program:
+[#5149](https://github.com/Community-Access/quill/issues/5149).
+
+Cast is the first app in the program (phase 1). **Send to Victor Reader
+Stream...** would work on selected episodes, a whole podcast, or the Play
+Queue, and file them on a Victor Reader card in a card reader or a tested
+Stream 3: in the Saved Podcasts bookshelf (`$VRPodcasts\podcasts\<Show>` on a
+Stream 3), each episode its own book, or in Other Books when the listener
+wants one place for a straight run. It names files with date prefixes so the
+player's alphabetical order is oldest to newest, converts only what the model
+cannot play, checks space, copies safely without overwriting or renaming
+anything on the card, ejects, and gives one spoken summary. Later phases add
+"Keep on my Stream" (the newest N episodes of a podcast) and Stream 3 over the
+USB cable.
+
+Until then, Copy Files, Copy All Files and Copy Files to a Drive or Folder
+(user guide, "Copying episodes to a player, a stick or a folder") remain the way to put episodes on a player; they do
+not choose a bookshelf, rename or convert.
+
 See `CHANGELOG.md` for the full, versioned history.
