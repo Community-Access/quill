@@ -137,7 +137,7 @@ UI_MENU_FILES = (
 
 #: Keyless rows the widened scan found and that are not fixed yet, as
 #: (module, label). Shrink this, never grow it. It is empty: the last one,
-#: Quill Radio's Browse > Arrange Stations..., got Ctrl+Alt+Shift+R.
+#: Quill Radio's Browse > Arrange Stations..., got Ctrl+Shift+O.
 _KNOWN_KEYLESS: frozenset[tuple[str, str]] = frozenset()
 
 _APPEND_KINDS = ("Append", "AppendCheckItem", "AppendRadioItem")

@@ -3042,7 +3042,7 @@ address with no stream on it gets "Nothing found on that website."
 
 ### Arrange station directory results
 
-From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** (Ctrl+Alt+Shift+R) or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
+From a folder of already loaded stations in Browse Stations, use **Browse > Arrange Stations** (Ctrl+Shift+O) or the context menu. This shares station-result preferences with Search Stations, whose **Arrange Stations** button is also reachable when every result is hidden. Pin or unpin, hide or restore, reveal hidden stations, choose a display name, save or switch named views, or reset the current view. Directory station IDs are used privately; names and stream addresses do not change.
 
 Only loaded station-only folders with unique, playable identities are arranged. Folders containing subfolders, menu actions or unresolved station identities retain their directory order so navigation and lazy loading cannot be disrupted. The Favorites tree uses its own presentation state. Existing Source filters, column chooser, and sorting remain independent from named station views.
 
