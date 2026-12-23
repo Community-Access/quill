@@ -136,11 +136,9 @@ UI_MENU_FILES = (
 )
 
 #: Keyless rows the widened scan found and that are not fixed yet, as
-#: (module, label). Shrink this, never grow it. Quill Radio's Browse window
-#: offers Arrange Stations... from its own small bar; every short chord near it
-#: is taken in Radio, so it is reached by Alt, B, A and from the tree's
-#: context menu until it is given a key.
-_KNOWN_KEYLESS = frozenset({("radio/browse_tree_dialog.py", "&Arrange Stations...")})
+#: (module, label). Shrink this, never grow it. It is empty: the last one,
+#: Quill Radio's Browse > Arrange Stations..., got Ctrl+Shift+O.
+_KNOWN_KEYLESS: frozenset[tuple[str, str]] = frozenset()
 
 _APPEND_KINDS = ("Append", "AppendCheckItem", "AppendRadioItem")
 

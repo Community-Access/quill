@@ -188,6 +188,7 @@ class QuillVilleViewMixin:
         for index, (title, width) in enumerate((("Date", 120), ("Title", 400))):
             self._news_list.InsertColumn(index, title, width=dip(page, width))
         self._news_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_news_selected)
+        self._news_list.Bind(wx.EVT_SET_FOCUS, self._on_news_focus)
         self._news_list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.cmd_open_news())
         summary_label = wx.StaticText(page, label="&Summary:")
         self._news_summary = wx.TextCtrl(page, style=_READ_STYLE)
@@ -508,8 +509,19 @@ class QuillVilleViewMixin:
             self._news_button.Enable(False)
 
     def _on_news_selected(self, event: Any) -> None:
-        self._show_news(self._news_list.GetFirstSelected())
+        index = self._news_list.GetFirstSelected()
+        self._show_news(index)
+        # Read only when the person moved to it: filling the list selects the
+        # first row too, and that is not reading it.
+        if wx.Window.FindFocus() is self._news_list:
+            self.mark_news_read(index)  # type: ignore[attr-defined]
         event.Skip()
+
+    def _on_news_focus(self, event: Any) -> None:
+        # Arriving in the list reads its selected row: that row is read. Marks
+        # only; says nothing (GATE-13 -- the reader reads the row itself).
+        event.Skip()
+        self.mark_news_read(self._news_list.GetFirstSelected())  # type: ignore[attr-defined]
 
     def cmd_open_news(self) -> None:
         news = getattr(self, "_news_items", [])

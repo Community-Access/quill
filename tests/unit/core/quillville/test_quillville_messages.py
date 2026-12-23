@@ -20,6 +20,7 @@ from quill.core.quillville.messages import (
     plan_arrivals,
     record_arrivals,
     target_for,
+    unseen,
 )
 from quill.core.quillville.news_schema import MessageTarget
 
@@ -98,6 +99,20 @@ def test_old_news_is_not_recorded_on_a_first_run() -> None:
     old = _item("old", date="2026-10-01")
     plan = plan_arrivals([old], _weather(), MessageState(), on=_DAY)
     assert plan.to_record == ()
+
+
+def test_unseen_counts_every_kind_for_this_audience_until_it_is_seen() -> None:
+    news = _item("news", date="2026-12-21")
+    notice = _item("notice", kind="notice", ends="2027-01-31", date="2026-12-21")
+    old_news = _item("old", date="2026-10-01")  # older than a month: never new
+    old_urgent = _item("urgent", kind="urgent", ends="2027-01-31", date="2026-10-01")
+    radio_only = _item("radio", target=MessageTarget(apps=("radio",)))
+    items = [news, notice, old_news, old_urgent, radio_only]
+    fresh = unseen(items, _weather(), MessageState(), on=_DAY)
+    assert [m.id for m in fresh] == ["news", "notice", "urgent"]
+    # Shown, read or toasted elsewhere: only *seen* takes a message off the count.
+    done = MessageState(seen=["news", "urgent"], toasted=["notice"], recorded=["notice"])
+    assert [m.id for m in unseen(items, _weather(), done, on=_DAY)] == ["notice"]
 
 
 def test_seen_in_one_place_is_seen_everywhere(tmp_path: Path) -> None:

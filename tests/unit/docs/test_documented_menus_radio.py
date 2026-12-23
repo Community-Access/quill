@@ -117,6 +117,22 @@ def radio_menus(quill_data_dir, monkeypatch) -> Iterator[tuple[list[MenuItem], O
         recordings._timer.Stop()
         windows.append(recordings._win)
         items += items_from_wx_menu_bar(recordings._win.GetMenuBar())
+        # Browse Stations, opened as its own window, has a small bar of its
+        # own (Browse > Arrange Stations... lives there).
+        from quill.ui.radio.browse_tree_dialog import BrowseTreeDialog
+
+        browse = BrowseTreeDialog(
+            frame.frame,
+            controller=frame._radio_controller,
+            favorites_store=frame._radio_favorites,
+            task_manager=frame._task_manager,
+            safe_mode=True,  # no live source fetches during construction
+            announce_cb=lambda _m: None,
+            windows=frame._windows,
+            download_host=frame,
+        )
+        windows.append(browse._win)
+        items += items_from_wx_menu_bar(browse._win.GetMenuBar())
         from quill.core.radio.models import RadioStation
 
         station = RadioStation(name="Gate Station", stream_url="http://example.invalid/1")

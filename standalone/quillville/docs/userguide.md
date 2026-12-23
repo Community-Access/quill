@@ -132,6 +132,20 @@ Announcements from the QUILL family, such as a new app or a change that
 affects every app. The summary of the selected one is below the list, and
 Open in Browser shows the whole announcement on the QUILL website.
 
+### How many announcements are new
+
+While there are announcements you have not read yet, the window's title says
+how many: "QuillVille, 1 new announcement" or "QuillVille, 3 new
+announcements". With none left it is plain "QuillVille" again. The same count
+is on the Help menu, as Notifications (2 new) (**Ctrl+Alt+Shift+F3**), which
+lists every message the family has recorded.
+
+An announcement stops being new once you have read it anywhere: on the News
+page, in Help > Family News in any QUILL app, or in the window a notice opens
+in. The title and the menu follow straight away, and QuillVille does not read
+the new title out: your screen reader says it when you come back to the
+window. News more than a month old is never counted as new.
+
 ### The status bar
 
 How many apps are installed, how many updates are ready, and when the list was
