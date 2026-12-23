@@ -828,12 +828,9 @@ key), <code>abbreviation_expanded</code>,
 <code>sound_on</code>, <code>sound_off</code>, and the five compare
 events. Every sound in the pack is different, so two events never sound
 the same.</p>
-<p>If you make sound packs, you can map any event to any WAV file. The
-full QSP format and list of events are in the product requirements
-document, under “Sound notifications and QSP sound packs.” If you run
-QUILL from a source checkout, the <code>audition_ink_sounds</code>
-script in its scripts folder plays the pack family by family, and adding
-<code>--all</code> plays every sound in it.</p>
+<p>If you make sound packs, you can map any event to any WAV file, and
+<strong>Tools &gt; Quillins &gt; Submit to Quillin Hub…</strong> checks
+a finished pack before you share it.</p>
 <h2 id="braille-mode">Braille mode</h2>
 <p>QUILL opens and edits formatted braille files (<code>.brf</code>,
 <code>.brl</code>, <code>.pef</code> and <code>.ueb</code>) as plain
@@ -1043,11 +1040,11 @@ Review against the BRF.”</p>
 never take QUILL down. If it fails, QUILL tells you why and does not
 open an empty document. The Translation submenu is also hidden in Safe
 Mode.</p>
-<p>Translation works the same whether you use the installed version, the
-portable version or a source checkout. The pack carries its own
-translation tool (<code>lou_translate</code>, next to the tables), so
-you do not need to install liblouis for Python separately. If you do
-have it, QUILL uses it, because it is a little faster.</p>
+<p>Translation works the same whether you use the installed version or
+the portable version. The pack carries its own translation tool
+(<code>lou_translate</code>, next to the tables), so you do not need to
+install liblouis for Python separately. If you do have it, QUILL uses
+it, because it is a little faster.</p>
 <h3 id="the-braille-mode-page-in-settings">The Braille Mode page in
 Settings</h3>
 <p>Most of the <strong>Braille Mode</strong> page is covered above. The

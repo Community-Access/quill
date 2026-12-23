@@ -254,8 +254,17 @@ def test_site_copies_point_repo_only_files_at_github_and_chapters_at_their_own_g
     )
     data = sync.site_copy(*chapter).decode("utf-8")
     assert 'href="../quilltasks-userguide.html' in data  # not QUILL's /docs/userguide.html
-    assert "../../private-sync/README.md" not in data
-    assert "blob/main/standalone/quilltasks/private-sync/README.md" in data
+    assert "README.md" not in data
     guide = sync.synced_copy("quilltasks", sync._source("quilltasks", "userguide.html")).decode()
-    assert 'href="../README.md"' not in guide and "quilltasks/README.md" in guide
+    assert 'href="../README.md"' not in guide
     assert 'href="quilltasks-release-notes.html' in guide  # the page's own sibling, renamed
+    # The guides stopped linking the developer READMEs on 2026-12-23 (user
+    # guides carry no developer material), so the repo-link rewrite is proven
+    # on a synthetic page: a link that only resolves in the repository must
+    # still reach GitHub rather than 404 on the site.
+    rewritten = sync._repo_links(
+        "quilltasks", b'<a href="../README.md">x</a><a href="../../private-sync/README.md">y</a>'
+    ).decode()
+    assert "../README.md" not in rewritten and "../../private-sync/README.md" not in rewritten
+    assert "blob/main/standalone/quilltasks/README.md" in rewritten
+    assert "blob/main/standalone/quilltasks/private-sync/README.md" in rewritten

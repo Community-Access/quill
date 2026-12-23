@@ -67,8 +67,3 @@ The WinGet package will target the signed, installed Setup edition. Portable
 ZIPs, beta builds and the shared runtime are not WinGet packages. The package
 manifest will prevent an automatic WinGet upgrade from racing with an app's
 own updater; a named upgrade remains available.
-
-For maintainers adding a new app or preparing its next Stable release, follow
-the [WinGet deployment guide](../planning/winget.md). It covers package ID
-approval, the app catalogue, release tags, manifest generation, validation,
-Sandbox testing and the guarded public submission process.

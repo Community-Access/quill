@@ -90,10 +90,7 @@ family's owner also tests each app in QuillVille before it is offered there,
 and adds the others back one at a time: QUILL Scan next, then Quill Cast and
 Quill Radio, then Quill Converter and Quill Transcribe. An app that is not offered yet is still released and still
 updates itself from its own Help > Check for Updates; it is just not on
-QuillVille's list, and a development build of QuillVille says it is "held by
-its owner". (For the family's maintainers: the list is `OFFERED` in
-`quill/core/quillville/roster.py`, and adding an app back is one line there,
-its key, followed by `python scripts/build_quillville_catalog.py`.)
+QuillVille's list, and QuillVille says it is "held by its owner".
 
 If an app stops being ready -- for example its download is taken down --
 QuillVille notices on its next check. An app you do not have leaves the list

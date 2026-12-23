@@ -207,6 +207,54 @@ business days.
 
 ---
 
+## Tools, roles and the string freeze
+
+This material moved here from the QUILL user guide (2026-12-23), which no
+longer carries contributor workflow.
+
+**Tools that help:**
+
+- [Poedit](https://poedit.net/): a free, accessible PO file editor with spell
+  check.
+- [Virtaal](https://virtaal.translatehouse.org/): a lighter alternative.
+- Crowdin (once QUILL's project is live): translation in the browser, with a
+  review queue.
+
+### Translation roles and responsibilities
+
+QUILL uses four roles, following NV Access community practice:
+
+| Role | Responsibilities |
+|------|----------------|
+| **Translator** | Translate strings from English into the target language. |
+| **Proofreader** | Review translations for accuracy, tone, and natural language flow. |
+| **Language Coordinator** | Own quality for one language; approve or request changes from translators and proofreaders. |
+| **Translation Coordinator** | Oversee the whole translation project, manage Crowdin, coordinate string freeze, credit contributors. |
+
+To become a translator or proofreader, open a GitHub issue with the label
+`translation` and say which language you would like to work on.
+
+### Speech string guidelines (more)
+
+Strings meant for a screen reader are marked `# SPEECH:` in the source code.
+When you translate them:
+
+- **Put spoken clarity before literal accuracy.** A string that sounds right
+  read aloud matters more than one that is grammatically perfect but awkward
+  to hear.
+- **Match the rhythm.** Keep short speech strings short. People hear these
+  dozens of times a session, so every extra word costs them time.
+- **Keep the emphasis.** Where the English uses word order to show what
+  matters most (for example, the key word comes first), try to do the same.
+- **Test with a screen reader.** If you can, listen to your strings with NVDA
+  or JAWS before you send them.
+- **Ask if you are unsure.** Open a GitHub issue tagged `translation` and
+  `speech` if you are not sure how a speech string should be adapted.
+
+Strings are frozen before each release candidate. No new strings are added
+after the freeze, and translators have a two-week window to finish their
+language before the release is built.
+
 # Style guide
 
 ## Tone and register
