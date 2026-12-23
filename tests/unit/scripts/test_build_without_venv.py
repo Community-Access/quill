@@ -81,3 +81,18 @@ def test_the_runner_refuses_to_run_without_isolation(tmp_path):
     )
     assert result.returncode == 2
     assert "-I -S" in result.stderr
+
+
+def test_the_runner_reads_a_script_from_standard_input(tmp_path):
+    (tmp_path / "pinned_probe.py").write_text("VALUE = 9\n", encoding="utf-8")
+    result = _run(tmp_path, "-", input="import pinned_probe\nprint(pinned_probe.VALUE)\n")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "9"
+
+
+def test_the_package_workflow_runs_its_smokes_against_the_pinned_folder():
+    workflow = (ROOT / ".github" / "workflows" / "quillscan-package.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "build/env" not in workflow
+    assert "scripts/isolated_build_python.py standalone/quillscan/build/site" in workflow

@@ -36,7 +36,7 @@ import sys
 _RUNNER = os.path.abspath(__file__)
 _USAGE = (
     "usage: python -I -S isolated_build_python.py [--child] <folder> "
-    "(-m module | -c code | script) [args...]"
+    "(-m module | -c code | - | script) [args...]"
 )
 
 
@@ -84,13 +84,16 @@ def main(argv: list[str]) -> int:
             del os.environ[name]
     site.addsitedir(folder)
     mode, rest = argv[1], argv[2:]
-    if mode == "-c":
-        if not rest:
+    if mode in ("-c", "-"):
+        if mode == "-c" and not rest:
             print(_USAGE, file=sys.stderr)
             return 2
-        sys.argv = ["-c", *rest[1:]]
+        if mode == "-c":
+            source, name, sys.argv = rest[0], "<string>", ["-c", *rest[1:]]
+        else:
+            source, name, sys.argv = sys.stdin.read(), "<stdin>", ["-", *rest]
         sys.path.insert(0, "")
-        code = compile(rest[0], "<string>", "exec")
+        code = compile(source, name, "exec")
         exec(code, {"__name__": "__main__", "__builtins__": __builtins__})
         return 0
     if mode == "-m":
