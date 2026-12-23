@@ -166,6 +166,16 @@ def open_notification_center(host: Any, *, on_open: Any = None, path: Path | Non
         index = listbox.GetSelection()
         target = str(getattr(notice, "target", "") or "")
         _refresh(index)
+        from quill.core.quillville.messages import is_message_target
+
+        # A family message QuillVille recorded opens in Family News, from any
+        # app's list, so no app needs to know the target's shape.
+        if is_message_target(target):
+            from quill.ui.family_news import open_message_target
+
+            dialog.EndModal(wx.ID_OK)
+            wx.CallAfter(open_message_target, host, target)
+            return
         if not target or on_open is None:
             say("There is nothing to open for this one.")
             return

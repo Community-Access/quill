@@ -37,7 +37,16 @@ def open_changelog(frame: Any) -> bool:
 
 
 def append_items(frame: Any, menu: Any) -> None:
-    """The Help menu's two document rows, bound on *frame*."""
+    """Family News, then the Help menu's two document rows, bound on *frame*."""
+    # The family's messages for QuillBeacon (qv.md, Q-N2), beside Get Help.
+    from quill.ui.family_news import family_news_label, open_family_news
+
+    frame._add(
+        menu,
+        family_news_label(menu),
+        lambda _e: open_family_news(frame, app_key="beacon"),
+        "Read the QUILL family's news and notices for QuillBeacon",
+    )
     frame._add(
         menu,
         USER_GUIDE_LABEL,

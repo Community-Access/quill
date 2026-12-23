@@ -3079,12 +3079,12 @@ class MenuBuilderMixin:
             self._menu_label(_("Reset to &Essential Profile"), "help.reset_feature_profile"),
         )
         help_menu.AppendSubMenu(profiles_menu, _("&Feature Profiles"))
+        self._append_family_news_row(help_menu)  # main_frame_diagnostics.py (qv.md Q-N2)
         help_menu.Append(  # L, not Lite's G: Open User &Guide owns G here (GATE-14)
             self._id_report_bug,
             self._menu_label(_("Get He&lp from Support..."), "help.report_bug"),
         )
-        # "Check for Updates on Startup" lives in Settings now (removed the
-        # duplicate Help-menu toggle).
+        # "Check for Updates on Startup" lives in Settings now (no Help toggle).
         help_menu.Append(self._id_check_updates, _("Check for &Updates..."))
         self._install_release_channel_item(help_menu)  # main_frame_updates.py
         self._install_whats_new_item(help_menu)  # main_frame_updates.py

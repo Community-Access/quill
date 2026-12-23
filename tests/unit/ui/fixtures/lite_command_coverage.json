@@ -88,6 +88,7 @@
   "cmd_expand_selection": "covered",
   "cmd_explain_agent_turn": "covered",
   "cmd_export_html": "covered",
+  "cmd_family_news": "covered",
   "cmd_file_format": "covered",
   "cmd_find": "covered",
   "cmd_find_all": "covered",

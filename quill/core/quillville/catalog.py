@@ -35,6 +35,13 @@ from dataclasses import dataclass, fields, replace
 from typing import Any
 
 from quill.core.error_codes import CodedError
+from quill.core.quillville.news_schema import (
+    MAX_SUMMARY_LENGTH,
+    MAX_TITLE_LENGTH,
+    MessageTarget,
+    parse_message_fields,
+    target_to_json,
+)
 from quill.core.versioning import sort_key
 
 __all__ = [
@@ -53,6 +60,7 @@ __all__ = [
     "https_url",
     "merge_catalogues",
     "needs_newer_quillville",
+    "news_item_to_json",
     "parse_catalogue",
     "parse_remote_catalogue",
     "validate_app_field",
@@ -105,13 +113,21 @@ class AppEntry:
 
 @dataclass(frozen=True, slots=True)
 class NewsItem:
-    """One family announcement."""
+    """One family announcement: news, a notice or an urgent message.
+
+    ``kind``, ``target``, ``starts`` and ``ends`` are :mod:`.news_schema`'s;
+    an item written before they existed is news, for everyone, for ever.
+    """
 
     id: str
     date: str
     title: str
     summary: str = ""
     url: str = ""
+    kind: str = "news"
+    target: MessageTarget = MessageTarget()
+    starts: str = ""
+    ends: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,7 +195,8 @@ _SEPARATORS = ("/", "\\", ":")
 #: Longest text each field may carry. Generous for prose, tight for names.
 _TEXT_LIMITS: dict[str, int] = {
     "name": 80,
-    "summary": 300,
+    "summary": MAX_SUMMARY_LENGTH,
+    "title": MAX_TITLE_LENGTH,
     "description": 4000,
     "category": 40,
     "uninstall_display_name": 120,
@@ -340,6 +357,10 @@ def _parse_news(raw: object) -> tuple[NewsItem, ...]:
         date = entry.get("date")
         if not isinstance(date, str) or not _DATE_RE.fullmatch(date):
             raise CatalogueError(f"news {news_id}: date must be YYYY-MM-DD.")
+        try:
+            extra = parse_message_fields(entry)
+        except ValueError as exc:
+            raise CatalogueError(f"news {news_id}: {exc}") from exc
         items.append(
             NewsItem(
                 id=news_id,
@@ -347,6 +368,10 @@ def _parse_news(raw: object) -> tuple[NewsItem, ...]:
                 title=_text("title", entry.get("title", ""), allow_empty=False),
                 summary=_text("summary", entry.get("summary", ""), allow_empty=True),
                 url=https_url("url", entry.get("url", "")),
+                kind=extra.kind,
+                target=extra.target,
+                starts=extra.starts,
+                ends=extra.ends,
             )
         )
     return tuple(items)
@@ -499,14 +524,25 @@ def catalogue_to_json(catalogue: Catalogue) -> dict[str, Any]:
         "generated_at": catalogue.generated_at,
         "min_quillville": catalogue.min_quillville,
         "apps": [_app_to_json(app) for app in catalogue.apps],
-        "news": [
-            {
-                "id": item.id,
-                "date": item.date,
-                "title": item.title,
-                "summary": item.summary,
-                "url": item.url,
-            }
-            for item in catalogue.news
-        ],
+        "news": [news_item_to_json(item) for item in catalogue.news],
     }
+
+
+def news_item_to_json(item: NewsItem) -> dict[str, Any]:
+    """One news item as published. ``kind`` always; the rest only when set."""
+    out: dict[str, Any] = {
+        "id": item.id,
+        "kind": item.kind,
+        "date": item.date,
+        "title": item.title,
+        "summary": item.summary,
+        "url": item.url,
+    }
+    if item.starts:
+        out["starts"] = item.starts
+    if item.ends:
+        out["ends"] = item.ends
+    target = target_to_json(item.target)
+    if target:
+        out["target"] = target
+    return out

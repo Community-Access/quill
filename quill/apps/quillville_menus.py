@@ -260,7 +260,18 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     help_menu.Append(item_id, host._menu_label("Re&peat Last Result", "app.repeat_last_result"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=item_id)
     host._keep_menu_ids(item_id)
-    append_get_help_item(host, help_menu, wx, source_app=title, app_version=version)
+    # The family's messages (qv.md, Q-N1 and Q-N2): the Notifications list
+    # they are recorded in, and Family News, as in every app.
+    from quill.ui.family_news import free_access_label
+    from quill.ui.support_menu import notifications_label
+
+    item_id = wx.NewIdRef()
+    help_menu.Append(item_id, free_access_label(help_menu, notifications_label(host)))
+    host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_notifications(), id=item_id)
+    host._keep_menu_ids(item_id)
+    append_get_help_item(
+        host, help_menu, wx, source_app=title, app_version=version, app_key="quillville"
+    )
     _row(host, help_menu, "quillville.about", host._show_about)
     menu_bar.Append(help_menu, "&Help")
 

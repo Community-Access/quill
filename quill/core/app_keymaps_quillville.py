@@ -67,6 +67,9 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.user_guide": "Ctrl+F1",
     # Help > Key Card (#2217): the key it has in every app of the family.
     "quillville.key_card": "Alt+Shift+/",
+    # Help > Notifications: the family's key for it (Radio's and Cast's), where
+    # every message QuillVille records is found again (qv.md, Q-N1).
+    "app.notifications": "Ctrl+Alt+Shift+F3",
     # Help > Welcome Again (qv.md 1a): once in a while, so an F-key (rule 9).
     "quillville.welcome": "Ctrl+Shift+F3",
     "quillville.changelog": "Ctrl+Shift+F1",

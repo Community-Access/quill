@@ -12,6 +12,7 @@ from copy import deepcopy
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from quill import __version__
 from quill.core.diagnostics import build_diagnostics_review_text, write_diagnostics_bundle
@@ -85,6 +86,44 @@ class DiagnosticsMixin:
             notification_category="diagnostics",
             protect_on_close=True,
         )
+
+    def _family_news_menu_id(self) -> Any:
+        """Help > Family News's menu id, made the first time anything asks for it."""
+        ident = getattr(self, "_id_family_news", None)
+        if ident is None:
+            import wx
+
+            ident = self._id_family_news = wx.NewIdRef()
+        return ident
+
+    def _register_family_news_command(self) -> None:
+        self.commands.register(  # type: ignore[attr-defined]
+            "help.family_news",
+            "Family News...",
+            self.open_family_news,
+            self._binding_for("help.family_news"),  # type: ignore[attr-defined]
+        )
+
+    def _append_family_news_row(self, help_menu: Any) -> None:
+        """Help > Family News, QUILL Lite's row and key (rule 2), above Get Help."""
+        import wx
+
+        from quill.core.i18n import _
+
+        ident = self._family_news_menu_id()
+        label = self._menu_label(_("Fa&mily News..."), "help.family_news")  # type: ignore[attr-defined]
+        help_menu.Append(ident, label)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_family_news(), id=ident)  # type: ignore[attr-defined]
+
+    def open_family_news(self, *, select_id: str = "") -> None:
+        """Help > Family News: the QuillVille family's messages for QUILL (qv.md, Q-N2).
+
+        The same window and rows as every family app (:mod:`quill.ui.family_news`),
+        aimed at QUILL's own version and channel.
+        """
+        from quill.ui.family_news import open_family_news
+
+        open_family_news(self, app_key="quill", select_id=select_id)
 
     def report_bug(self) -> None:
         """Help > Get Help from Support... -- QUILL's door to a human.

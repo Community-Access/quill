@@ -265,6 +265,7 @@ COMMAND_FEATURE_MAP: dict[str, str] = {
     "help.enable_braille_mode": "core.help",
     "help.save_diagnostics": "core.trust",
     "help.report_bug": "core.help",
+    "help.family_news": "core.help",
     "help.open_logs_folder": "core.help",
     "help.open_diagnostics_folder": "core.help",
     "help.what_can_i_do_here": "core.help",

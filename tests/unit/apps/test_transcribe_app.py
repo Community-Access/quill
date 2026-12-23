@@ -570,15 +570,15 @@ def test_an_emptied_key_registers_nothing(host: Host) -> None:
 
 
 def test_a_saved_key_is_registered_at_launch(host: Host) -> None:
-    host._settings.dictation_hotkey = "Ctrl+Alt+PageDown"
+    host._settings.dictation_hotkey = "Ctrl+Alt+F4"
     assert host._start_transcribe_keys() == ""
-    assert host.dictation_key() == "Ctrl+Alt+PageDown"
+    assert host.dictation_key() == "Ctrl+Alt+F4"
     host._release_transcribe_keys()
     assert host.frame.hotkeys == {}
 
 
 def test_a_key_windows_refuses_is_explained_without_guessing_who(host: Host) -> None:
-    host._settings.dictation_hotkey = "Ctrl+Alt+PageDown"
+    host._settings.dictation_hotkey = "Ctrl+Alt+F4"
     host.frame.refused = True
     notice = host._start_transcribe_keys()
     assert "another program is using it" in notice and host.dictation_key() == ""
@@ -586,7 +586,7 @@ def test_a_key_windows_refuses_is_explained_without_guessing_who(host: Host) -> 
 
 def test_safe_mode_registers_no_key(host: Host) -> None:
     host._safe_mode = True
-    host._settings.dictation_hotkey = "Ctrl+Alt+PageDown"
+    host._settings.dictation_hotkey = "Ctrl+Alt+F4"
     host._start_transcribe_keys()
     assert host.frame.hotkeys == {}
 
@@ -600,14 +600,14 @@ def test_choosing_the_key_goes_through_the_family_picker(
 
     def fake(_host: Any, _wx: Any, **kwargs: Any) -> None:
         seen.update(kwargs)
-        assert kwargs["replace"]("Ctrl+Alt+PageDown")
-        kwargs["save"]("Ctrl+Alt+PageDown")
+        assert kwargs["replace"]("Ctrl+Alt+F4")
+        kwargs["save"]("Ctrl+Alt+F4")
 
     monkeypatch.setattr(picker, "run_system_key_command", fake)
     host.choose_dictation_key()
     assert seen["app_id"] == "transcribe"
-    assert load_settings(host._data_dir).dictation_hotkey == "Ctrl+Alt+PageDown"
-    assert host.dictation_key() == "Ctrl+Alt+PageDown"
+    assert load_settings(host._data_dir).dictation_hotkey == "Ctrl+Alt+F4"
+    assert host.dictation_key() == "Ctrl+Alt+F4"
 
 
 # -- requests passed on by Inkwell --------------------------------------------------- #
@@ -651,7 +651,7 @@ def test_setup_skip_changes_nothing_but_is_remembered(
             return "whisper"
 
         def chosen_key(self) -> str:
-            return "Ctrl+Alt+PageDown"
+            return "Ctrl+Alt+F4"
 
         def chosen_command_key(self) -> str:
             return self.command
@@ -689,7 +689,7 @@ def test_setup_finish_keeps_every_choice(host: Host, monkeypatch: pytest.MonkeyP
             return "whisper"
 
         def chosen_key(self) -> str:
-            return "Ctrl+Alt+PageDown"
+            return "Ctrl+Alt+F4"
 
         def chosen_command_key(self) -> str:
             return self.command
@@ -704,12 +704,12 @@ def test_setup_finish_keeps_every_choice(host: Host, monkeypatch: pytest.MonkeyP
     host.modal = lambda _d, _l: wx.ID_OK
     host.open_setup()
     saved = load_settings(host._data_dir)
-    assert saved.setup_done and saved.dictation_hotkey == "Ctrl+Alt+PageDown"
+    assert saved.setup_done and saved.dictation_hotkey == "Ctrl+Alt+F4"
     assert saved.dictation["windows_dictation_microphone"] == "Headset"
     assert saved.dictation["windows_dictation_engine"] == "whisper"
-    assert host.dictation_key() == "Ctrl+Alt+PageDown" and startup == [True]
+    assert host.dictation_key() == "Ctrl+Alt+F4" and startup == [True]
     assert host.said[-1] == (
-        "Ready. Model: Whisper. To dictate, press Ctrl+Alt+PageDown in the field you want. "
+        "Ready. Model: Whisper. To dictate, press Ctrl+Alt+F4 in the field you want. "
         "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
     )
 
@@ -734,7 +734,7 @@ def test_setup_offers_the_command_key_beside_the_start_key(
             return "windows"
 
         def chosen_key(self) -> str:
-            return "Ctrl+Alt+PageDown"
+            return "Ctrl+Alt+F4"
 
         def chosen_command_key(self) -> str:
             return self.command
@@ -1284,7 +1284,7 @@ def test_the_full_list_is_what_works_there_with_your_own_phrases(
 class _RejectedCommandSetup:
     """Set Up answers: a new start key with a Command Key equal to it (refused)."""
 
-    keys = ["Ctrl+Alt+PageDown"]
+    keys = ["Ctrl+Alt+F4"]
 
     def __init__(self, *_a: Any, **_k: Any) -> None:
         self.at_login = type("C", (), {"GetValue": lambda _s: False})()
@@ -1300,7 +1300,7 @@ class _RejectedCommandSetup:
         return self.key
 
     def chosen_command_key(self) -> str:
-        return "Ctrl+Alt+PageDown"  # the same as the new start key: refused
+        return "Ctrl+Alt+F4"  # the same as the new start key: refused
 
     def Destroy(self) -> None:  # noqa: N802
         pass
@@ -1315,7 +1315,7 @@ def test_skip_after_a_refused_command_key_restores_the_saved_start_key(
     host._settings.dictation_hotkey = "Ctrl+Alt+PageUp"
     host._start_transcribe_keys()
     assert host.dictation_key() == "Ctrl+Alt+PageUp"
-    _RejectedCommandSetup.keys = ["Ctrl+Alt+PageDown"]
+    _RejectedCommandSetup.keys = ["Ctrl+Alt+F4"]
     monkeypatch.setattr(transcribe_dialogs, "SetupDialog", _RejectedCommandSetup)
     monkeypatch.setattr(host, "launch_at_startup_enabled", lambda: False)
     answers = iter([wx.ID_OK, wx.ID_CANCEL])
@@ -1335,11 +1335,11 @@ def test_returning_to_the_saved_key_after_a_refusal_leaves_it_registered(
     host._settings.dictation_hotkey = "Ctrl+Alt+PageUp"
     host._settings.command_hotkey = ""
     host._start_transcribe_keys()
-    _RejectedCommandSetup.keys = ["Ctrl+Alt+PageDown", "Ctrl+Alt+PageUp"]
+    _RejectedCommandSetup.keys = ["Ctrl+Alt+F4", "Ctrl+Alt+PageUp"]
 
     class Second(_RejectedCommandSetup):
         def chosen_command_key(self) -> str:
-            return "Ctrl+Alt+PageDown" if self.key == "Ctrl+Alt+PageDown" else ""
+            return "Ctrl+Alt+F4" if self.key == "Ctrl+Alt+F4" else ""
 
     monkeypatch.setattr(transcribe_dialogs, "SetupDialog", Second)
     monkeypatch.setattr(host, "launch_at_startup_enabled", lambda: False)

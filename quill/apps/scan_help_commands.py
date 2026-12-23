@@ -182,6 +182,12 @@ class ScanHelpCommands:
 
         open_support_message(self, source_app=TITLE, app_version=installed())
 
+    def open_family_news(self) -> None:
+        """Help > Family News (Ctrl+Alt+PageDown): the family's messages for QUILL Scan."""
+        from quill.ui.family_news import open_family_news
+
+        open_family_news(self, app_key="quillscan")
+
     def email_support(self) -> None:
         """Help > Email Support...: a blank message to the help desk."""
         from quill.core.support_message import SUPPORT_EMAIL
