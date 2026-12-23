@@ -10,6 +10,20 @@ from quill.core import self_update
 from quill.core.updater import apply
 
 
+@pytest.fixture(autouse=True)
+def _family_signed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Windows says every download here is the family's (see test_update_signature_policy)."""
+    from quill.core.updater import signature_policy, update_trust
+    from quill.platform.windows.authenticode import VALID, SignatureCheck
+
+    monkeypatch.setattr(update_trust, "_publisher", lambda: "Jeffrey Bishop")
+    monkeypatch.setattr(
+        signature_policy,
+        "default_verify",
+        lambda _p: SignatureCheck(VALID, signer="Jeffrey Bishop"),
+    )
+
+
 @pytest.mark.parametrize("suffix", [".previous", ".failed", ".new"])
 @pytest.mark.parametrize("when", ["now", "on_close"])
 def test_selected_update_keeps_an_interrupted_profile(tmp_path, monkeypatch, suffix, when):

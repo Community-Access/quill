@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
-from quillville_fakes import FakeComputer, entry
+from quillville_fakes import FakeComputer, entry, write_portable_zip
 
 from quill.core.quillville.actions import (
     ActionEnvironment,
@@ -60,10 +60,14 @@ class Recorder:
     removed: list[Path] = field(default_factory=list)
     exit_code: int | None = 0
     fail_download: bool = False
-    #: What Windows says about every downloaded installer.
+    #: What Windows says about every downloaded installer (and program in a zip).
     signature: SignatureCheck = field(
         default_factory=lambda: SignatureCheck(VALID, signer="Jeffrey Bishop")
     )
+    #: Per file name, when one program in a zip answers differently.
+    signatures: dict[str, SignatureCheck] = field(default_factory=dict)
+    #: The programs a downloaded portable zip holds.
+    programs: tuple[str, ...] = ("QuillRadio/QuillRadio.exe",)
     checked: list[Path] = field(default_factory=list)
     unlinked: list[Path] = field(default_factory=list)
 
@@ -72,6 +76,8 @@ class Recorder:
             if self.fail_download:
                 raise ValueError("The downloaded update did not match its published checksum")
             self.downloads.append((url, dest, sha))
+            if dest.suffix == ".zip":
+                write_portable_zip(dest, self.programs)
 
         def run(path: Path) -> int | None:
             self.installers.append(path)
@@ -82,7 +88,7 @@ class Recorder:
 
         def verify(path: Path) -> SignatureCheck:
             self.checked.append(path)
-            return self.signature
+            return self.signatures.get(path.name, self.signature)
 
         return ActionEnvironment(
             download=download,
@@ -223,14 +229,72 @@ def test_an_unsigned_beta_runs_on_its_digest_but_a_bad_signature_never_does(
     assert not install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path)).ok
 
 
-def test_a_portable_zip_is_not_asked_for_an_installer_signature(
+def test_every_program_in_a_portable_zip_is_asked_before_it_is_unpacked(
     radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
 ) -> None:
-    rec.signature = SignatureCheck(UNSIGNED)
+    rec.programs = ("QuillRadio/QuillRadio.exe", "QuillRadio/_internal/python313.dll")
     result = install_app(
         radio, release(kind="portable"), local_env=computer.env(), env=rec.env(tmp_path)
     )
-    assert result.ok and rec.checked == []
+    assert result.ok, result.message
+    # Only the programs, unpacked to one side; the page beside them is not asked.
+    assert sorted(p.name for p in rec.checked) == ["QuillRadio.exe", "python313.dll"]
+    assert all("Quill-Radio-Portable-3.1.0-check" in str(p) for p in rec.checked)
+    assert not (tmp_path / "downloads" / "Quill-Radio-Portable-3.1.0-check").exists()
+
+
+@pytest.mark.parametrize(
+    "check",
+    [
+        SignatureCheck(UNSIGNED),
+        SignatureCheck(INVALID, detail="WinVerifyTrust 0x80096010"),
+        SignatureCheck(VALID, signer="Somebody Else"),
+    ],
+)
+def test_a_stable_zip_with_one_program_not_the_familys_is_refused_and_deleted(
+    check: SignatureCheck, radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    rec.programs = ("QuillRadio/QuillRadio.exe", "QuillRadio/_internal/evil.dll")
+    rec.signatures["evil.dll"] = check
+    local = LocalInstall("radio", "portable", tmp_path, None, "3.0.4")
+    result = update_app(
+        radio, release(kind="portable"), local, local_env=computer.env(), env=rec.env(tmp_path)
+    )
+    assert not result.ok
+    assert result.message == (
+        "Quill Radio was not updated: the download could not be verified. "
+        "Nothing on your computer was changed."
+    )
+    assert "evil.dll" in result.detail
+    assert rec.extracted == []  # nothing was put in place
+    assert rec.unlinked == [tmp_path / "downloads" / "Quill-Radio-Portable-3.1.0.zip"]
+    assert not (tmp_path / "downloads" / "Quill-Radio-Portable-3.1.0-check").exists()
+
+
+def test_an_unsigned_beta_zip_runs_on_its_digest_but_a_broken_signature_never_does(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    beta = release("3.2.0-beta.1", kind="portable", prerelease=True)
+    rec.signature = SignatureCheck(UNSIGNED)
+    assert install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path)).ok
+    rec.signatures["QuillRadio.exe"] = SignatureCheck(INVALID)
+    refused = install_app(radio, beta, local_env=computer.env(), env=rec.env(tmp_path))
+    assert not refused.ok and "could not be verified" in refused.message
+
+
+def test_a_zip_that_will_not_open_is_not_verified(
+    radio: AppEntry, computer: FakeComputer, rec: Recorder, tmp_path: Path
+) -> None:
+    def broken(url: str, dest: Path, progress: object, sha: str) -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b"not a zip")
+
+    from dataclasses import replace
+
+    env = replace(rec.env(tmp_path), download=broken)
+    result = install_app(radio, release(kind="portable"), local_env=computer.env(), env=env)
+    assert not result.ok and "could not be verified" in result.message
+    assert rec.extracted == []
 
 
 def test_the_expected_signer_comes_from_the_signs(

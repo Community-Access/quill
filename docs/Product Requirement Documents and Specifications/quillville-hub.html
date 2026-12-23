@@ -687,7 +687,16 @@ be verified. Nothing on your computer was changed.” A Beta or Dev build
 with no signature at all runs on its digest, because those builds are
 never signed (<code>code_signing.signing_refused</code>); a signature
 one does carry must still be valid and the family’s
-(<code>quill/core/quillville/install_trust.py</code>).</td>
+(<code>quill/core/quillville/install_trust.py</code>). A portable zip’s
+programs are unpacked to a staging folder beside the download and every
+one is asked the same question before the zip is put in place: each
+<code>.exe</code> and <code>.dll</code> must be the publisher’s (a
+Microsoft-signed runtime <code>.dll</code>, and a vendor tool under
+<code>tools/copilot</code>, <code>tools/codex</code> or
+<code>tools/nodejs</code>, keep their makers’ signatures), and any other
+program file may be unsigned but never broken
+(<code>quill/core/updater/signature_policy.py</code>, the same rule
+QuillVille’s own Check for Updates uses).</td>
 </tr>
 <tr>
 <td>Update</td>

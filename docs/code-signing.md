@@ -234,6 +234,38 @@ that `Get-AuthenticodeSignature` can report a *catalog* signer (e.g.
 the Windows security-catalog match, independent of the embedded Authenticode
 signature `signtool` reports.
 
+## What the family checks before it runs a download
+
+Signing is half of it; the other half is the apps refusing what is not signed.
+Every downloaded family build that is about to run is first checked against its
+published SHA-256 and then asked of Windows itself (`WinVerifyTrust`, through
+`quill/platform/windows/authenticode.py`) -- in QuillVille's installs and
+updates of an app, in every app's own Help > Check for Updates (QuillVille's
+included), and when one app fetches a sibling. The rule is one module,
+`quill/core/updater/signature_policy.py`, and it matches what this tool signs:
+
+- **An installer** must carry a valid signature by the app's publisher
+  (`signs.publisher_for`: the feed's `authenticode_subject`, else `Jeffrey
+  Bishop`).
+- **A portable zip** has no signature of its own, so every program in it is
+  unpacked to a staging folder and asked before anything is put in place or
+  launched. Every `.exe` and `.dll` (`DEFAULT_SIGN_PATTERNS`) must be the
+  publisher's -- the signer re-signs a vendor's DLL too -- except that a `.dll`
+  still carrying Microsoft's own signature (a Visual C++ runtime) is accepted,
+  and a program under `tools/copilot`, `tools/codex` or `tools/nodejs`
+  (`VENDOR_SIGNED_TOOL_DIRS`) keeps its maker's valid signature. Any other PE
+  file (a CPython `.pyd`, a `.node`) is not signed by this tool, so unsigned is
+  expected there and the zip's digest covers it; a signature one does carry
+  must still be valid. At least one `.exe` must be the publisher's.
+- **Beta and Dev** builds are never signed, so their unsigned files run on the
+  digest alone; any signature they carry must still be valid.
+
+Widening `QUILL_SIGN_PATTERNS` to `*.pyd` needs no change there: a signed
+`.pyd` already passes. Narrowing it below `*.exe, *.dll` would fail every
+Stable portable, which is the point. A refused download is deleted, nothing
+runs, and the person hears one sentence: "Quill Radio was not installed: the
+download could not be verified. Nothing on your computer was changed."
+
 ## Rotation / account changes
 
 The signing identity is entirely in `metadata.json` plus the Azure account's

@@ -6,8 +6,11 @@ offer to *get* it. This resolves the sibling app's own release asset from the
 Community-Access/quill GitHub releases -- the installer ``.exe`` for an installed
 build, the portable ``.zip`` for a portable build -- and downloads it over the
 same HTTPS + trusted-host verified path the self-updater uses
-(:mod:`quill.core.updates`). Every app is treated as its own product with its own
-release assets, so each updates and installs independently.
+(:mod:`quill.core.updates`), and then -- before it runs or is unpacked beside
+us -- Windows is asked whether the installer, or every program in the zip, is
+signed by the family (:mod:`quill.core.updater.signature_policy`). Every app
+is treated as its own product with its own release assets, so each updates
+and installs independently.
 
 No ``wx`` here: the UI layer runs the warn/ask/progress flow and, after a portable
 extract, retries the launch.
@@ -21,6 +24,7 @@ explicit user action ("yes, get it").
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 import tempfile
@@ -35,6 +39,9 @@ from quill.core.net import verified_ssl_context
 from quill.core.net_read import read_capped
 from quill.core.release_catalog import PRODUCTS
 from quill.core.update_digest import asset_digest_for_url, has_verified_digest
+from quill.core.updater.signature_policy import not_verified_sentence
+
+_log = logging.getLogger(__name__)
 
 #: app key -> the release-asset basename prefix each app publishes. Kept beside
 #: the launcher's app table on purpose: a new app is added in both places.
@@ -53,6 +60,8 @@ class CompanionAsset:
     url: str
     version: str
     download_digest: str = ""
+    #: A Beta or Dev release: its unsigned files run on their digest alone.
+    prerelease: bool = False
 
 
 def can_offer_download(app_key: str) -> bool:
@@ -120,7 +129,8 @@ def resolve_companion_asset(
                 version = str(release.get("tag_name") or release.get("name") or "").lstrip("vV")
                 kind = "portable" if portable else "installer"
                 digest = asset_digest_for_url([asset], url)
-                return CompanionAsset(app_key, kind, name, url, version, digest)
+                prerelease = bool(release.get("prerelease"))
+                return CompanionAsset(app_key, kind, name, url, version, digest, prerelease)
     return None
 
 
@@ -148,6 +158,18 @@ def fetch_companion_asset(
         return resolve_companion_asset(app_key, json.loads(payload), portable=bool(portable))
     except Exception:  # noqa: BLE001 - discovery failure is non-fatal; caller offers the web page
         return None
+
+
+def _signature_problem(asset: CompanionAsset, local: Path) -> str:
+    from quill.core.quillville.signs import publisher_for
+    from quill.core.updater.signature_policy import download_problem
+
+    return download_problem(
+        local,
+        publisher_for(asset.app_key),
+        prerelease=asset.prerelease,
+        staging=local.with_name(f"{local.stem}-check"),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,6 +228,12 @@ def obtain_companion(
             progress=cb,
             expected_sha256=asset.download_digest,
         )
+        # Then Windows: the installer, or every program in the zip, is the family's.
+        if problem := _signature_problem(asset, local):
+            _log.warning("%s refused: %s", asset.filename, problem)
+            return ObtainResult(
+                False, "", message=not_verified_sentence(app_name(asset.app_key), "installed")
+            )
 
         if asset.kind == "portable":
             sibling = portable_sibling_dirname(asset.app_key) or asset.app_key

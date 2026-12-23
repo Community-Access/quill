@@ -644,6 +644,46 @@ report a <em>catalog</em> signer (e.g.
 catalog-signed by the OS; that is the Windows security-catalog match,
 independent of the embedded Authenticode signature <code>signtool</code>
 reports.</p>
+<h2 id="what-the-family-checks-before-it-runs-a-download">What the
+family checks before it runs a download</h2>
+<p>Signing is half of it; the other half is the apps refusing what is
+not signed. Every downloaded family build that is about to run is first
+checked against its published SHA-256 and then asked of Windows itself
+(<code>WinVerifyTrust</code>, through
+<code>quill/platform/windows/authenticode.py</code>) – in QuillVille’s
+installs and updates of an app, in every app’s own Help &gt; Check for
+Updates (QuillVille’s included), and when one app fetches a sibling. The
+rule is one module, <code>quill/core/updater/signature_policy.py</code>,
+and it matches what this tool signs:</p>
+<ul>
+<li><strong>An installer</strong> must carry a valid signature by the
+app’s publisher (<code>signs.publisher_for</code>: the feed’s
+<code>authenticode_subject</code>, else
+<code>Jeffrey Bishop</code>).</li>
+<li><strong>A portable zip</strong> has no signature of its own, so
+every program in it is unpacked to a staging folder and asked before
+anything is put in place or launched. Every <code>.exe</code> and
+<code>.dll</code> (<code>DEFAULT_SIGN_PATTERNS</code>) must be the
+publisher’s – the signer re-signs a vendor’s DLL too – except that a
+<code>.dll</code> still carrying Microsoft’s own signature (a Visual C++
+runtime) is accepted, and a program under <code>tools/copilot</code>,
+<code>tools/codex</code> or <code>tools/nodejs</code>
+(<code>VENDOR_SIGNED_TOOL_DIRS</code>) keeps its maker’s valid
+signature. Any other PE file (a CPython <code>.pyd</code>, a
+<code>.node</code>) is not signed by this tool, so unsigned is expected
+there and the zip’s digest covers it; a signature one does carry must
+still be valid. At least one <code>.exe</code> must be the
+publisher’s.</li>
+<li><strong>Beta and Dev</strong> builds are never signed, so their
+unsigned files run on the digest alone; any signature they carry must
+still be valid.</li>
+</ul>
+<p>Widening <code>QUILL_SIGN_PATTERNS</code> to <code>*.pyd</code> needs
+no change there: a signed <code>.pyd</code> already passes. Narrowing it
+below <code>*.exe, *.dll</code> would fail every Stable portable, which
+is the point. A refused download is deleted, nothing runs, and the
+person hears one sentence: “Quill Radio was not installed: the download
+could not be verified. Nothing on your computer was changed.”</p>
 <h2 id="rotation--account-changes">Rotation / account changes</h2>
 <p>The signing identity is entirely in <code>metadata.json</code> plus
 the Azure account’s certificate profile. To move accounts or profiles,

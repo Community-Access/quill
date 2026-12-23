@@ -8,8 +8,8 @@ promise 3, "It is safe to trust"):
   (HTTPS, the trusted-host list, every redirect re-checked) with the SHA-256
   GitHub published beside the asset. A release with no digest is refused
   outright: QuillVille never runs, or unpacks, what it could not check (#2649).
-* **And an installer signed by the family.** Before it runs, Windows says who
-  signed it, and anything but the family is refused (:mod:`.install_trust`).
+* **And signed by the family.** Windows says who signed an installer, or every
+  program in a portable zip, before it runs; anything else is refused (:mod:`.install_trust`).
 * **Only launchers inside the app's own folder** (:mod:`.local` found them
   there, and they are checked again here).
 * **Only an** ``unins*.exe`` **inside the registered install folder** is run
@@ -47,7 +47,7 @@ from quill.core.quillville.install_trust import (
     Verifier,
     default_publisher_for,
     default_verify,
-    installer_problem,
+    download_problem,
     not_verified_sentence,
 )
 from quill.core.quillville.local import (
@@ -169,7 +169,7 @@ class ActionEnvironment:
     make_dir: Callable[[Path], None] = lambda path: path.mkdir(parents=True, exist_ok=True)
     download_dir: Path = field(default_factory=lambda: Path(tempfile.gettempdir()) / "QuillVille")
     python: str = sys.executable
-    #: Windows' answer about an installer's signature, and who must have signed it.
+    #: Windows' answer about a program's signature, and who must have signed it.
     verify_signature: Verifier = default_verify
     publisher_for: Callable[[str], str] = default_publisher_for
 
@@ -261,8 +261,7 @@ def install_app(
         env.download_dir.mkdir(parents=True, exist_ok=True)
         local_file = env.download_dir / name
         env.download(release.url, local_file, progress, release.digest)
-        verifier = None if portable else env.verify_signature  # a zip has its digest only
-        problem = installer_problem(verifier, env.publisher_for, app.key, local_file, release)
+        problem = download_problem(env, app.key, local_file, release)  # a zip: every program
         if problem:
             _quietly(env.unlink, local_file)
             return _fail(action, app, not_verified_sentence(app.name, verb), problem)

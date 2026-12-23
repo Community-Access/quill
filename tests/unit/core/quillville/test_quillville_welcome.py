@@ -6,7 +6,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from quillville_fakes import FakeComputer, app_row, catalogue_payload, entry
+from quillville_fakes import FakeComputer, app_row, catalogue_payload, entry, write_portable_zip
 
 from quill.core.quillville.actions import (
     ActionEnvironment,
@@ -33,6 +33,7 @@ from quill.core.quillville.welcome import (
     initial_choices,
     suggest_first_apps,
 )
+from quill.platform.windows.authenticode import VALID, SignatureCheck
 
 # -- the pages ------------------------------------------------------------------------ #
 
@@ -214,11 +215,13 @@ def test_a_portable_install_goes_in_the_chosen_folder_made_first(
     made: list[Path] = []
     extracted: list[Path] = []
     env = ActionEnvironment(
-        download=lambda *_a: None,
+        download=lambda _url, dest, *_a: write_portable_zip(dest),
         extract=lambda _archive, dest: extracted.append(dest),
         make_dir=made.append,
         unlink=lambda _p: None,
         download_dir=tmp_path / "downloads",
+        verify_signature=lambda _p: SignatureCheck(VALID, signer="Jeffrey Bishop"),
+        publisher_for=lambda _key: "Jeffrey Bishop",
     )
     stick = tmp_path / "stick"
     local_env = environment_for(QuillVilleSettings(portable_folder=str(stick)), computer.env())

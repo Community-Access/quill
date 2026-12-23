@@ -314,9 +314,19 @@ def test_a_portable_copy_gets_the_family_version_marker(tmp_path: Path) -> None:
 
     app = app_by_key(builtin_catalogue(), KEY)
     assert app is not None
+    from quillville_fakes import write_portable_zip
+
+    from quill.platform.windows.authenticode import VALID, SignatureCheck
+
     marked: list[tuple[Path, str]] = []
+    signed = SignatureCheck(VALID, signer="Jeffrey Bishop")
     env = ActionEnvironment(
-        download=lambda *_args: None,
+        # Its own zip, signed by its own publisher: every program is asked first.
+        download=lambda _url, dest, *_a: write_portable_zip(
+            dest, ("Perspective Meetings/Perspective Meetings.exe",)
+        ),
+        verify_signature=lambda _path: signed,
+        publisher_for=lambda _key: "Jeffrey Bishop",
         extract=lambda *_args: None,
         unlink=lambda _path: None,
         make_dir=lambda _path: None,
