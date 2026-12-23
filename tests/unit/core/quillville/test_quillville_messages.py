@@ -145,3 +145,13 @@ def test_unsigned_cache_is_ignored(tmp_path: Path) -> None:
     ids = {item.id for item in load_messages(tmp_path)}
     assert "forged" not in ids
     assert ids == {item.id for item in load_news()}
+
+
+def test_remind_me_later_shows_a_message_at_most_twice(tmp_path: Path) -> None:
+    from quill.core.quillville.messages import remind_later
+
+    state = tmp_path / "state.json"
+    assert remind_later("m", path=state) is True  # once more, next time
+    assert load_state(state).deferred == ["m"] and load_state(state).seen == []
+    assert remind_later("m", path=state) is False  # that was its last showing
+    assert load_state(state).seen == ["m"]

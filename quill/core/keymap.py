@@ -1289,9 +1289,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # §8.2 — explain why the focused item is unavailable ("Why don't I see…?").
     "help.why_unavailable": "Alt+F1",
     "help.tutorials": "Ctrl+Alt+F1",  # the family key: Radio, Cast, Weather too
-    # One key along from Tutorials, and the family key for the same reason:
-    # every app answers it with the same door to a person who can reply.
+    # One key along from Tutorials, the family key: the same door in every app.
     "help.report_bug": "Ctrl+Alt+F2",
+    "help.family_news": "Ctrl+Alt+PageDown",  # every app's Family News (qv.md, Q-N2)
     # Long said to "move to QUILL key, V"; it never did (leader V is Browser
     # Preview), so it stayed menu-only. Leader Shift+V now (bad.md C9).
     "edit.magic_paste": "Ctrl+Shift+Grave, Shift+V",

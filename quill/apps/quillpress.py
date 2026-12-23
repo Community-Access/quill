@@ -359,6 +359,11 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         about = help_menu.Append(wx.ID_ABOUT, "&About...\tAlt+F1")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_guide(), guide)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.show_about(), about)
+        # The family's messages for this app (qv.md, Q-N2).
+        from quill.ui.family_news import FAMILY_NEWS_LABEL, open_family_news
+
+        news = help_menu.Insert(1, wx.ID_ANY, FAMILY_NEWS_LABEL)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: open_family_news(self, app_key="quillpress"), news)
         menu_bar.Append(help_menu, "&Help")
 
         self.frame.SetMenuBar(menu_bar)

@@ -478,22 +478,30 @@ class QuillVilleViewMixin:
         event.Skip()
 
     def _populate_news(self) -> None:
-        news = list(self._catalogue.news)
+        # Only the messages aimed at this computer (quillville_messages.py).
+        news = self._news_for_window()  # type: ignore[attr-defined]
         self._news_items = news
         lst = self._news_list
         lst.DeleteAllItems()
+        from quill.core.quillville.messages import KIND_LABELS
+
         for index, item in enumerate(news):
             lst.InsertItem(index, item.date)
-            lst.SetItem(index, 1, item.title)
+            # The kind leads, so "Urgent" is heard before the title.
+            kind = KIND_LABELS.get(item.kind, "")
+            lst.SetItem(index, 1, f"{kind}: {item.title}" if kind else item.title)
         if news:
             lst.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
         self._show_news(0 if news else -1)
+        self._deliver_messages()  # type: ignore[attr-defined]
 
     def _show_news(self, index: int) -> None:
         news = getattr(self, "_news_items", [])
         if 0 <= index < len(news):
+            from quill.ui.family_news import message_text
+
             item = news[index]
-            self._set_box(self._news_summary, f"{item.title}\n\n{item.summary}".strip())
+            self._set_box(self._news_summary, message_text(item))
             self._news_button.Enable(bool(item.url))
         else:
             self._set_box(self._news_summary, "There is no news yet.")

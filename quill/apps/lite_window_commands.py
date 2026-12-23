@@ -456,6 +456,12 @@ class DocumentCommandsMixin(
     def cmd_shortcuts(self) -> None:
         show_text_window(self, "Keyboard shortcuts", shortcut_text(self.app.keymap))
 
+    def cmd_family_news(self) -> None:
+        """Help > Family News: the QUILL family's messages for QUILL Lite (qv.md, Q-N2)."""
+        from quill.ui.family_news import open_family_news
+
+        open_family_news(self, app_key="quilllite")
+
     def cmd_get_help_from_support(self) -> None:
         """Write to support, with QUILL Lite's own name on the message."""
         from quill.ui.support_dialog import open_support_message

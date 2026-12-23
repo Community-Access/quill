@@ -242,11 +242,12 @@ class QuillInkwellFrame(
             id=updates_id,
         )
         channel_id = release_channel_menu.append(self, help_menu, "inkwell", updates_id)
-        # Every app in the family answers the same question the same way:
-        # one item, one key, one form that reaches a person who can reply.
+        # The family's one way to a person, and its news (qv.md, Q-N2), as everywhere.
         from quill.ui.support_menu import append_get_help_item
 
-        append_get_help_item(self, help_menu, wx, source_app=_TITLE, app_version=_VERSION)
+        append_get_help_item(
+            self, help_menu, wx, source_app=_TITLE, app_version=_VERSION, app_key="inkwell"
+        )
         append_whats_new_item(self, help_menu, "inkwell", _TITLE)  # the changelog
         card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
         append_key_card_row(self, help_menu, card, standalone_folder="inkwell", app_name=_TITLE)

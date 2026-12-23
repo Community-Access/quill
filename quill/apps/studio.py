@@ -1052,6 +1052,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         from quill.ui.updates.shell import append_release_channel_item
 
         channel_id = append_release_channel_item(self, help_menu, "studio", updates_id)
+        # The family's messages for this app (qv.md, Q-N2), above Get Help.
+        from quill.ui.family_news import append_family_news_item
+
+        append_family_news_item(self, help_menu, wx, app_key="studio")
         help_menu.Append(bug_id, "Get Help from &Support...\tCtrl+Alt+F2")
         help_menu.Append(log_id, "View &Log...\tCtrl+Alt+L")
         help_menu.Append(diag_id, "Save &Diagnostics...\tCtrl+Alt+D")

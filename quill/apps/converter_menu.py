@@ -218,7 +218,9 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     help_menu.AppendSeparator()
     from quill.ui.support_menu import append_get_help_item
 
-    append_get_help_item(host, help_menu, wx, source_app=title, app_version=version)
+    append_get_help_item(
+        host, help_menu, wx, source_app=title, app_version=version, app_key="converter"
+    )
     add(help_menu, "Get &FFmpeg...\tCtrl+Alt+F", host.download_ffmpeg_component)
     updates_id = add(
         help_menu,

@@ -1554,6 +1554,7 @@ class CommandRegistryMixin:
             self.report_bug,
             self._binding_for("help.report_bug"),
         )
+        self._register_family_news_command()  # main_frame_diagnostics.py
         self.commands.register(
             "help.open_logs_folder",
             "Open Logs Folder",
@@ -2733,6 +2734,7 @@ class CommandRegistryMixin:
             "tools.glow_fix_selection": self._id_glow_fix_selection,
             "help.save_diagnostics": self._id_save_diagnostics,
             "help.report_bug": self._id_report_bug,
+            "help.family_news": self._family_news_menu_id(),
             "help.view_startup_logs": self._id_view_startup_logs,
             "help.open_logs_folder": self._id_open_logs_folder,
             "help.open_diagnostics_folder": self._id_open_diagnostics_folder,

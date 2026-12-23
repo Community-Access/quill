@@ -334,7 +334,9 @@ class CastMenuBarMixin(
         # podcasts_menu_episode.py), so they are not appended twice.
         from quill.ui.support_menu import wire_support_surfaces
 
-        wire_support_surfaces(self, menu_bar, help_menu, wx, setup=False, bookmarks=False)
+        wire_support_surfaces(
+            self, menu_bar, help_menu, wx, setup=False, bookmarks=False, app_key="cast"
+        )
         ffmpeg_id = wx.NewIdRef()
         self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "&Get FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)

@@ -236,7 +236,9 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     repeat = host._menu_label("Re&peat Last Result", "app.repeat_last_result")
     _add(host, help_menu, repeat, host.repeat_last_result)
     _shared(help_menu, "Say Pr&ogress", "app.say_progress")  # transcription plan 6
-    append_get_help_item(host, help_menu, wx, source_app=title, app_version=version)
+    append_get_help_item(
+        host, help_menu, wx, source_app=title, app_version=version, app_key="transcribe"
+    )
     _add(host, help_menu, f"&About {title}\tCtrl+Alt+I", host._show_about)
     bar.Append(help_menu, "&Help")
 

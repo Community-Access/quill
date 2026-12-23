@@ -38,8 +38,13 @@ def append_get_help_item(
     *,
     source_app: str,
     app_version: str = "",
+    app_key: str = "",
 ) -> Any:
     """Append **Get Help from Support...** and bind it. Returns its id ref.
+
+    With *app_key*, **Family News** (:mod:`quill.ui.family_news`) goes just
+    above it: the family's messages for that app, in every app's Help menu
+    (qv.md, Jeff's answer to Q-N2), written once like the support row.
 
     Every app in the family calls this, including the ones with no shell of
     their own (QuillBeacon, QUILL Lite): the label, the key and the flow are
@@ -54,6 +59,10 @@ def append_get_help_item(
     from quill.core.support_message import SUPPORT_MENU_KEY
     from quill.ui.support_dialog import open_support_message
 
+    if app_key:
+        from quill.ui.family_news import append_family_news_item
+
+        append_family_news_item(host, help_menu, wx, app_key=app_key)
     item_id = wx.NewIdRef()
     help_menu.Append(item_id, f"Get Help from &Support...\t{SUPPORT_MENU_KEY}")
     frame = getattr(host, "frame", host)
@@ -100,9 +109,18 @@ def _on_menu_open(host: Any, help_menu: Any, event: Any) -> None:
 
 
 def append_support_items(
-    host: Any, help_menu: Any, wx: Any, *, setup: bool = True, bookmarks: bool = True
+    host: Any,
+    help_menu: Any,
+    wx: Any,
+    *,
+    setup: bool = True,
+    bookmarks: bool = True,
+    app_key: str = "",
 ) -> tuple[Any, ...]:
     """Append the shared items to *help_menu*, bound to *host*.
+
+    With *app_key*, Family News (the family's messages for that app, qv.md
+    Q-N2) follows Notifications, the list QuillVille records them in.
 
     *setup* and *bookmarks* say whether Quiet Hours, Export / Import My Setup
     and Bookmarks go here too. Quill Radio keeps all of them on Help; QUILL
@@ -148,6 +166,10 @@ def append_support_items(
         host._notices_open_bound = True
 
     ids = [problems_id, activity_id, repeat_id, notices_id, *host._progress_menu_ids]
+    if app_key:
+        from quill.ui.family_news import append_family_news_item
+
+        ids.append(append_family_news_item(host, help_menu, wx, app_key=app_key))
     if setup:
         ids += append_setup_items(host, help_menu, wx, quiet=True)
     if bookmarks:
@@ -254,7 +276,14 @@ def _edit_label(menu_bar: Any) -> str:
 
 
 def wire_support_surfaces(
-    host: Any, menu_bar: Any, help_menu: Any, wx: Any, *, setup: bool = True, bookmarks: bool = True
+    host: Any,
+    menu_bar: Any,
+    help_menu: Any,
+    wx: Any,
+    *,
+    setup: bool = True,
+    bookmarks: bool = True,
+    app_key: str = "",
 ) -> None:
     """Both halves at once: the &Edit menu, and the shared Help items.
 
@@ -273,4 +302,4 @@ def wire_support_surfaces(
     Subscriptions in Cast), which is where File/Edit sits everywhere else.
     """
     insert_edit_menu(host, menu_bar, wx)
-    append_support_items(host, help_menu, wx, setup=setup, bookmarks=bookmarks)
+    append_support_items(host, help_menu, wx, setup=setup, bookmarks=bookmarks, app_key=app_key)

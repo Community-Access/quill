@@ -1,0 +1,388 @@
+"""Family News: the messages QuillVille publishes, read from inside any family app.
+
+``qv.md`` "Talking to the town", Jeff's answer to Q-N2 (2026-12-22): messages
+appear in each app as well as in QuillVille. So every app's Help menu has
+**Family News** (:data:`FAMILY_NEWS_LABEL`, the same key everywhere), and it
+opens one small window over :mod:`quill.core.quillville.messages`:
+
+* **Only what is for this app.** The list is the messages aimed at the app
+  that is running -- its version, its channel, this copy's edition -- whose
+  dates are current, newest first, with an urgent message or a notice leading
+  with the word that says so. A message for Radio users never reaches Weather.
+* **Signed or silent, and offline.** The messages come from the catalogue
+  QuillVille last verified (or the built-in copy); opening this goes online for
+  nothing. Open Details hands the message's https link to the browser, and only
+  when somebody chooses it.
+* **Read here is read everywhere.** Selecting a notice or an urgent message
+  marks it seen in the family's shared file, so QuillVille does not show it
+  again when its window next opens.
+
+The one-time notice dialog (:func:`show_message_dialog`) lives here too, because
+it is the same message in a smaller window. It is QuillVille's: the spec keeps
+notices out of other apps' way ("never while you're in another app").
+
+GATE-13: nothing here announces what the reader already says. Arriving in the
+window, the list and the focused text are the reader's; the only sentence of its
+own is the outcome of Open Details when the browser cannot be reached.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from quill.ui.dpi import dip_size
+
+__all__ = [
+    "FAMILY_NEWS_KEY",
+    "FAMILY_NEWS_LABEL",
+    "TITLE",
+    "append_family_news_item",
+    "family_news_label",
+    "free_access_label",
+    "message_text",
+    "open_family_news",
+    "open_message_target",
+    "row_label",
+    "show_message_dialog",
+]
+
+TITLE = "Family News"
+#: The family's key for Help > Family News, in every app. Ctrl+Alt+PageDown was
+#: the one key free in every app of the family (``family_chords.every_default_chord``,
+#: 2026-12-22) that an AltGr keyboard does not type as a character and that a
+#: slipped modifier cannot turn into a close: Ctrl+Alt+F4 was free too, and is
+#: one missed Control from Alt+F4.
+FAMILY_NEWS_KEY = "Ctrl+Alt+PageDown"
+#: The row as written, so the family key scan (``family_chords``) sees its key.
+#: M, not N: Release Channel, appended after it in most Help menus, takes N
+#: where it can, and the user guides teach "Alt+H, N" for it.
+FAMILY_NEWS_LABEL = "Fa&mily News...\tCtrl+Alt+PageDown"
+
+#: Kind words for the dialog's title: what the reader hears first.
+_DIALOG_TITLES = {"notice": "QuillVille notice", "urgent": "QuillVille urgent message"}
+
+_EMPTY = "There is no family news for this app right now."
+
+
+def row_label(item: Any) -> str:
+    """One message as the single line the list reads: kind, title, date.
+
+    The kind first, because it is the reason to care; news says no kind at
+    all, because it is the ordinary case and a word on every row is noise.
+    """
+    from quill.core.quillville.messages import KIND_LABELS
+
+    parts = [KIND_LABELS.get(str(getattr(item, "kind", "news")), "")]
+    parts.append(str(getattr(item, "title", "") or "").strip())
+    parts.append(str(getattr(item, "date", "") or "").strip())
+    return " -- ".join(part for part in parts if part)
+
+
+def message_text(item: Any) -> str:
+    """The whole message, as the read-only box shows it."""
+    title = str(getattr(item, "title", "") or "").strip()
+    summary = str(getattr(item, "summary", "") or "").strip()
+    lines = [title, "", summary] if summary else [title]
+    ends = str(getattr(item, "ends", "") or "").strip()
+    date = str(getattr(item, "date", "") or "").strip()
+    if date:
+        lines += ["", f"Published {date}."]
+    if ends and getattr(item, "kind", "news") != "news":
+        lines.append(f"Applies until {ends}.")
+    if not getattr(item, "url", ""):
+        lines.append("There are no further details online.")
+    return "\n".join(lines).strip()
+
+
+def _taken_letters(menu: Any) -> set[str]:
+    taken: set[str] = set()
+    try:
+        for item in menu.GetMenuItems() if menu is not None else ():
+            text = str(item.GetItemLabel())
+            if "&" in text:
+                taken.add(text.split("&", 1)[1][:1].lower())
+    except Exception:  # noqa: BLE001 - a menu that cannot be read keeps the usual letter
+        return set()
+    return taken
+
+
+def free_access_label(menu: Any, label: str) -> str:
+    """*label* (a menu label and its key), its access letter moved if *menu* already uses it.
+
+    Two rows on one letter in one menu means the letter cycles between them
+    instead of choosing either (GATE-14), and the Help menus of the family
+    differ: Quill Radio's has What's &New, QuillVille's Release Channel. The
+    first letter of the name that is free wins; with none free the row has no
+    letter, which is merely silent, rather than a duplicate, which is wrong.
+    """
+    text, tab, key = label.partition("\t")
+    if "&" not in text:
+        return label
+    taken = _taken_letters(menu)
+    if text.split("&", 1)[1][:1].lower() not in taken:
+        return label
+    name = text.replace("&", "")
+    for index, char in enumerate(name):
+        if char.isalpha() and char.lower() not in taken:
+            return f"{name[:index]}&{name[index:]}{tab}{key}"
+    return f"{name}{tab}{key}"
+
+
+def family_news_label(menu: Any = None) -> str:
+    """:data:`FAMILY_NEWS_LABEL`, with a letter *menu* does not already use."""
+    return free_access_label(menu, FAMILY_NEWS_LABEL)
+
+
+def append_family_news_item(host: Any, help_menu: Any, wx: Any, *, app_key: str) -> Any:
+    """Append Help > **Family News** for *app_key*, bound to *host*. Returns the id ref.
+
+    *host* supplies ``frame`` (or is the frame) and ``_announce``; the id is
+    pinned with ``_keep_menu_ids`` where the host has one, because a menu id
+    ref that is collected can be reissued to another row.
+    """
+    item_id = wx.NewIdRef()
+    help_menu.Append(item_id, family_news_label(help_menu))
+    frame = getattr(host, "frame", host)
+    # A host with a view of its own (QuillVille hears every installed app's
+    # messages, not one app's) opens that; every other app opens its own.
+    own = getattr(host, "open_family_news", None)
+    if callable(own):
+        frame.Bind(wx.EVT_MENU, lambda _e: own(), id=item_id)
+    else:
+        frame.Bind(wx.EVT_MENU, lambda _e: open_family_news(host, app_key=app_key), id=item_id)
+    keep = getattr(host, "_keep_menu_ids", None)
+    if callable(keep):
+        keep(item_id)
+    return item_id
+
+
+def _say(host: Any) -> Callable[[str], None]:
+    for name in ("_announce", "say"):  # QUILL Scan's voice is say()
+        voice = getattr(host, name, None)
+        if callable(voice):
+            return voice  # type: ignore[no-any-return]
+    return lambda _m: None
+
+
+def _open_url(host: Any, url: str) -> bool:
+    from quill.core.safe_url import open_external_url
+
+    opener = getattr(getattr(host, "_services", None), "open_url", None)
+    return open_external_url(url, opener=opener if callable(opener) else None)
+
+
+def _parent(host: Any) -> Any:
+    """The window to parent a dialog to: the host's frame, the host, or none."""
+    import wx
+
+    for candidate in (getattr(host, "frame", None), host):
+        if isinstance(candidate, wx.Window):
+            return candidate
+    return None
+
+
+def _run_modal(host: Any, dialog: Any, title: str) -> int:
+    shower = getattr(host, "_show_modal_dialog", None)
+    if callable(shower):
+        result = shower(dialog, title)
+        return int(result) if isinstance(result, int) else 0
+    return int(dialog.ShowModal())
+
+
+def _mark_seen(item: Any) -> None:
+    from quill.core.quillville.messages import mark
+    from quill.core.quillville.news_schema import INTERRUPTING_KINDS
+
+    if getattr(item, "kind", "news") in INTERRUPTING_KINDS:
+        mark(seen=[item.id])
+
+
+def open_family_news(
+    host: Any,
+    *,
+    app_key: str,
+    select_id: str = "",
+    items: Sequence[Any] | None = None,
+) -> None:
+    """Show the messages for *app_key*. *items* replaces the real ones (tests).
+
+    *select_id* starts on that message, which is how a Notifications row or a
+    toast for a message lands on the message itself.
+    """
+    import wx
+
+    from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
+
+    if items is None:
+        from quill.core.quillville.messages import audience_for_app, for_audience, load_messages
+
+        items = for_audience(load_messages(), audience_for_app(app_key))
+    news = sorted(items, key=lambda item: str(item.date), reverse=True)
+    say = _say(host)
+
+    parent = _parent(host)
+    dialog = wx.Dialog(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    root = wx.BoxSizer(wx.VERTICAL)
+    root.Add(wx.StaticText(dialog, label="&Messages"), 0, wx.LEFT | wx.TOP, 8)
+    listbox = wx.ListBox(dialog, choices=[], style=wx.LB_SINGLE)
+    listbox.SetHelpText(
+        "The family's news for this app, newest first. A row beginning Urgent or "
+        "Notice is something to act on. The selected message is in the box below; "
+        "Enter opens its details in the browser."
+    )
+    root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
+    root.Add(wx.StaticText(dialog, label="Message &text"), 0, wx.LEFT, 8)
+    text = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
+    text.SetHelpText("The selected message in full, to read with the arrow keys.")
+    root.Add(text, 1, wx.EXPAND | wx.ALL, 8)
+
+    buttons = wx.BoxSizer(wx.HORIZONTAL)
+    buttons.AddStretchSpacer(1)
+    details = wx.Button(dialog, wx.ID_OK, label="Open &Details")
+    details.SetHelpText("Opens the full post about the selected message in your browser.")
+    close = wx.Button(dialog, wx.ID_CANCEL, label="Close")
+    close.SetHelpText("Closes Family News.")
+    for button in (details, close):
+        buttons.Add(button, 0, wx.LEFT, 6)
+    root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+
+    def current() -> Any:
+        index = listbox.GetSelection()
+        return news[index] if news and 0 <= index < len(news) else None
+
+    marked: set[str] = set()
+
+    def show(_event: Any = None) -> None:
+        item = current()
+        body = message_text(item) if item is not None else _EMPTY
+        if text.GetValue() != body:
+            text.ChangeValue(body)
+            text.SetInsertionPoint(0)
+        details.Enable(bool(item is not None and item.url))
+        if item is not None and item.id not in marked:
+            marked.add(item.id)
+            _mark_seen(item)
+
+    def open_details(_event: Any = None) -> None:
+        item = current()
+        if item is None:
+            say(_EMPTY)
+            return
+        if not item.url:
+            say("This message has no details online.")
+            return
+        if not _open_url(host, item.url):
+            say(f"Could not open the browser. The page is {item.url}")
+
+    listbox.Set([row_label(item) for item in news] or [_EMPTY])
+    start = next((i for i, item in enumerate(news) if item.id == select_id), 0)
+    listbox.SetSelection(start)
+    listbox.Bind(wx.EVT_LISTBOX, show)
+    apply_listbox_activation(listbox, open_details)
+    details.Bind(wx.EVT_BUTTON, open_details)
+    show()
+
+    apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
+    dialog.SetSizerAndFit(root)
+    dialog.SetSize(dip_size(dialog, 620, 460))
+    listbox.SetFocus()
+    try:
+        _run_modal(host, dialog, TITLE)
+    finally:
+        dialog.Destroy()
+
+
+def show_message_dialog(host: Any, item: Any, *, can_defer: bool = True) -> str:
+    """The once-only dialog for a notice or an urgent message.
+
+    Returns ``"details"`` (Open Details was chosen; the link was handed to the
+    browser), ``"later"`` (Remind Me Later) or ``"close"``. The caller decides
+    what each means for the shared seen list. *can_defer* is False on the
+    message's second and last showing, which leaves Remind Me Later out rather
+    than offering a promise that will not be kept.
+
+    The focus starts in the message text, so the reader says the dialog's
+    title and then reads the message: nothing needs announcing.
+    """
+    import wx
+
+    from quill.ui.dialog_contract import apply_modal_ids
+
+    kind = str(getattr(item, "kind", "notice"))
+    title = _DIALOG_TITLES.get(kind, "QuillVille notice")
+    parent = _parent(host)
+    dialog = wx.Dialog(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    root = wx.BoxSizer(wx.VERTICAL)
+    root.Add(wx.StaticText(dialog, label="&Message"), 0, wx.LEFT | wx.TOP, 8)
+    text = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP)
+    text.SetHelpText(
+        "A message from the QUILL family about the apps on this computer, shown "
+        "once. Family News on every app's Help menu has it again."
+    )
+    root.Add(text, 1, wx.EXPAND | wx.ALL, 8)
+    text.ChangeValue(message_text(item))
+    text.SetInsertionPoint(0)
+
+    buttons = wx.BoxSizer(wx.HORIZONTAL)
+    buttons.AddStretchSpacer(1)
+    details = wx.Button(dialog, wx.ID_OK, label="Open &Details")
+    details.SetHelpText("Opens the full post about this message in your browser.")
+    details.Enable(bool(getattr(item, "url", "")))
+    later = None
+    if can_defer:
+        later = wx.Button(dialog, label="Remind Me &Later")
+        later.SetHelpText("Shows this message once more, the next time QuillVille's window opens.")
+    close = wx.Button(dialog, wx.ID_CANCEL, label="Close")
+    close.SetHelpText("Closes the message. It is not shown again.")
+    for button in (details, later, close):
+        if button is not None:
+            buttons.Add(button, 0, wx.LEFT, 6)
+    root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+
+    choice = {"value": "close"}
+    say = _say(host)
+
+    def on_details(_event: Any) -> None:
+        choice["value"] = "details"
+        dialog.EndModal(wx.ID_OK)
+        url = str(getattr(item, "url", "") or "")
+        if url and not _open_url(host, url):
+            wx.CallAfter(say, f"Could not open the browser. The page is {url}")
+
+    def on_later(_event: Any) -> None:
+        choice["value"] = "later"
+        dialog.EndModal(wx.ID_CANCEL)
+
+    details.Bind(wx.EVT_BUTTON, on_details)
+    if later is not None:
+        later.Bind(wx.EVT_BUTTON, on_later)
+
+    apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
+    dialog.SetSizerAndFit(root)
+    dialog.SetSize(dip_size(dialog, 520, 300))
+    text.SetFocus()
+    try:
+        _run_modal(host, dialog, title)
+    finally:
+        dialog.Destroy()
+    return choice["value"]
+
+
+def open_message_target(host: Any, target: str) -> bool:
+    """Open a Notifications row's message target in Family News. False if it is not one.
+
+    The Notifications window calls this before handing a target to the app,
+    so a family message recorded by QuillVille opens from any app's list.
+    """
+    from quill.core.quillville.messages import is_message_target, message_id_from_target
+
+    if not is_message_target(target):
+        return False
+    own = getattr(host, "open_family_news", None)
+    if callable(own):
+        own(select_id=message_id_from_target(target))
+        return True
+    app_key = str(getattr(host, "_app_keymap_id", "") or getattr(host, "_app_id", "") or "quill")
+    open_family_news(host, app_key=app_key, select_id=message_id_from_target(target))
+    return True

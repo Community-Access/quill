@@ -440,6 +440,8 @@
   "quill/ui/dictation_words_exchange.py::choose_export_path::wx.FileDialog": "native",
   "quill/ui/dictation_words_exchange.py::choose_import_path::wx.FileDialog": "native",
   "quill/ui/external_change_dialog.py::ask_external_change::wx.Dialog": "hardened_custom",
+  "quill/ui/family_news.py::open_family_news::wx.Dialog": "hardened_custom",
+  "quill/ui/family_news.py::show_message_dialog::wx.Dialog": "hardened_custom",
   "quill/ui/field_apply_dialog.py::FieldApplyDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/field_apply_dialog.py::FieldApplyDialog._accept::wx.MessageDialog": "native",
   "quill/ui/file_format_dialog.py::FileFormatDialog.__init__::wx.Dialog": "hardened_custom",

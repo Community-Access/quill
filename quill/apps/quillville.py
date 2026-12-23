@@ -34,6 +34,7 @@ import wx.adv
 
 from quill.apps.quillville_actions import QuillVilleActionsMixin
 from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
+from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
 from quill.apps.quillville_refresh import QuillVilleRefreshMixin
 from quill.apps.quillville_tools import QuillVilleToolsMixin
@@ -62,6 +63,7 @@ class QuillVilleFrame(
     QuillVilleRefreshMixin,
     QuillVilleActionsMixin,
     QuillVilleToolsMixin,
+    QuillVilleMessagesMixin,
 ):
     """The family's own app: every QUILL app, its state, and what to do with it."""
 
@@ -100,6 +102,7 @@ class QuillVilleFrame(
         self._tray_available = self._tray_works()
         self._build_menu_bar()
         self._build_main_panel()
+        self._init_messages()
         self._load_initial()
         if self._tray_available:
             self._ensure_tray_icon(self._build_tray_menu, tooltip=f"{_TITLE} - Ready")

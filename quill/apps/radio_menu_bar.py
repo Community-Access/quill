@@ -394,7 +394,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         # four shared surfaces over shared files, wired once for both apps.
         from quill.ui.support_menu import wire_support_surfaces
 
-        wire_support_surfaces(self, menu_bar, help_menu, wx)
+        wire_support_surfaces(self, menu_bar, help_menu, wx, app_key="radio")
         # The sheet sits beside the editor because they are the two halves of
         # one question: this one answers "what can I press?", the editor answers
         # "I want that somewhere else". Every menu item names its key since 3.0,

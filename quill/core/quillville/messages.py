@@ -14,8 +14,10 @@
 * **Seen in one place is seen everywhere.** One small file in the family
   folder (:func:`quill.core.updater.channels.family_dir`, where QUILL Lite can
   reach it too) remembers which messages were *shown* (the once-only dialog),
-  *toasted* (the one Windows notification an urgent message raises) and
-  *recorded* (written to the Notifications list), so no app repeats what
+  *toasted* (the one Windows notification an urgent message raises),
+  *deferred* (Remind Me Later was chosen once: the next showing is the last,
+  so nothing is shown more than twice) and *recorded* (written to the
+  Notifications list), so no app repeats what
   another already said. Written with :func:`quill.core.storage.write_json_atomic`,
   re-read before every write so two apps marking at once both stick.
 * **Every message that arrives is recorded** in :mod:`quill.core.notifications`,
@@ -57,6 +59,7 @@ __all__ = [
     "record_arrivals",
     "state_path",
     "target_for",
+    "remind_later",
     "today",
 ]
 
@@ -236,11 +239,13 @@ def message_id_from_target(target: str) -> str:
 
 @dataclass(slots=True)
 class MessageState:
-    """Which messages were shown, toasted and recorded, in any family app."""
+    """Which messages were shown, toasted, put off and recorded, in any family app."""
 
     seen: list[str] = field(default_factory=list)
     toasted: list[str] = field(default_factory=list)
     recorded: list[str] = field(default_factory=list)
+    #: Remind Me Later was chosen for these once; the next showing is the last.
+    deferred: list[str] = field(default_factory=list)
 
 
 def state_path() -> Path:
@@ -274,6 +279,7 @@ def load_state(path: Path | None = None) -> MessageState:
         seen=_ids(raw.get("seen")),
         toasted=_ids(raw.get("toasted")),
         recorded=_ids(raw.get("recorded")),
+        deferred=_ids(raw.get("deferred")),
     )
 
 
@@ -282,6 +288,7 @@ def mark(
     seen: Iterable[str] = (),
     toasted: Iterable[str] = (),
     recorded: Iterable[str] = (),
+    deferred: Iterable[str] = (),
     path: Path | None = None,
 ) -> MessageState:
     """Add ids to the shared lists and save. Re-reads first. Never raises."""
@@ -289,7 +296,12 @@ def mark(
 
     target = path if path is not None else state_path()
     state = load_state(target)
-    for name, new in (("seen", seen), ("toasted", toasted), ("recorded", recorded)):
+    for name, new in (
+        ("seen", seen),
+        ("toasted", toasted),
+        ("recorded", recorded),
+        ("deferred", deferred),
+    ):
         current: list[str] = getattr(state, name)
         for item in new:
             if item and item not in current:
@@ -303,11 +315,27 @@ def mark(
                 "seen": state.seen,
                 "toasted": state.toasted,
                 "recorded": state.recorded,
+                "deferred": state.deferred,
             },
         )
     except (OSError, TypeError, ValueError):
         pass
     return state
+
+
+def remind_later(message_id: str, *, path: Path | None = None) -> bool:
+    """Remind Me Later. True when it will be shown again; False when that was its last time.
+
+    ``qv.md``: a message is shown at most twice. The first Remind Me Later puts
+    it off until the window is next opened; a message already put off once is
+    seen from now on, whatever was chosen.
+    """
+    state = load_state(path)
+    if message_id in state.deferred:
+        mark(seen=[message_id], path=path)
+        return False
+    mark(deferred=[message_id], path=path)
+    return True
 
 
 # -- what to do about it -------------------------------------------------------

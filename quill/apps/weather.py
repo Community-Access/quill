@@ -257,11 +257,11 @@ class WeatherAppFrame(
         )
         self._keep_menu_ids(release_channel_menu.append(self, help_menu, "weather", updates_id))
         about_id = wx.NewIdRef()
-        # Every app in the family answers the same question the same way:
-        # one item, one key, one form that reaches a person who can reply.
+        # The family's one way to a person, and its news (qv.md, Q-N2), as everywhere.
         from quill.ui.support_menu import append_get_help_item
 
-        append_get_help_item(self, help_menu, wx, source_app=_TITLE, app_version=_VERSION)
+        who = {"source_app": _TITLE, "app_version": _VERSION, "app_key": "weather"}
+        append_get_help_item(self, help_menu, wx, **who)
         help_menu.Append(about_id, "&About Quill Weather\tCtrl+Alt+A")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)
         menu_bar.Append(help_menu, "&Help")

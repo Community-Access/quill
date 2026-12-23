@@ -251,6 +251,8 @@ class CaptureFrame(
                         for stem, title, shortcut in DOCUMENTS
                     ),
                     ("check_updates", "Check &for Updates…", self._check_updates, None),
+                    # The family's messages for Capture (qv.md, Q-N2).
+                    ("family_news", "Fa&mily News…\tCtrl+Alt+PageDown", self._family_news, None),
                     ("repeat", "&Repeat last announcement", self.repeat_last_announcement, None),
                 ),
             ),
@@ -307,6 +309,11 @@ class CaptureFrame(
             title=f"{_TITLE} {TITLES[stem]}",
             cache_name="capture-docs",
         )
+
+    def _family_news(self) -> None:
+        from quill.ui.family_news import open_family_news
+
+        open_family_news(self, app_key="capture")
 
     def _check_updates(self) -> None:
         from quill.core.capture_updates import APP_KEY, REPOSITORY, load_capture_releases

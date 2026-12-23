@@ -1,0 +1,248 @@
+"""Family News: the family's messages in every app, and the once-only dialog.
+
+``qv.md`` "Talking to the town", Jeff's answers Q-N1 and Q-N2 (2026-12-22).
+The window is reached through its one seam, ``family_news._run_modal``: the
+fake inspects the real dialog the code built, presses what a listener would
+press, and returns -- so what is tested is the window people meet, not a
+description of it.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from quill.core.quillville.catalog import NewsItem
+from quill.core.quillville.messages import load_state, mark, target_for
+from quill.ui import family_news
+
+wx = pytest.importorskip("wx")
+
+
+@pytest.fixture(autouse=True)
+def _own_family_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The shared seen-list file is per worker by default; each test gets its own."""
+    monkeypatch.setenv("QUILL_FAMILY_DIR", str(tmp_path / "family"))
+
+
+def _item(news_id: str, **kw: Any) -> NewsItem:
+    base: dict[str, Any] = {"date": "2026-12-20", "title": news_id.title(), "summary": "Words."}
+    base.update(kw)
+    return NewsItem(id=news_id, **base)
+
+
+class _Host:
+    """A frame-less host: the dialog parents to nothing, and speech is kept."""
+
+    def __init__(self) -> None:
+        self.frame = None
+        self.said: list[str] = []
+        self._services = type("S", (), {"open_url": staticmethod(self._open)})()
+        self.opened: list[str] = []
+
+    def _open(self, url: str) -> bool:
+        self.opened.append(url)
+        return True
+
+    def _announce(self, message: str) -> None:
+        self.said.append(message)
+
+
+def _children(dialog: Any, kind: Any) -> list[Any]:
+    return [child for child in dialog.GetChildren() if isinstance(child, kind)]
+
+
+def _press(dialog: Any, label: str) -> None:
+    button = next(b for b in _children(dialog, wx.Button) if b.GetLabel() == label)
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+    event.SetEventObject(button)
+    button.GetEventHandler().ProcessEvent(event)
+
+
+# -- the rows ----------------------------------------------------------------
+
+
+def test_a_row_leads_with_its_kind_and_news_says_none() -> None:
+    assert family_news.row_label(_item("a", kind="urgent")) == "Urgent -- A -- 2026-12-20"
+    assert family_news.row_label(_item("b", kind="notice", title="Update")).startswith("Notice")
+    assert family_news.row_label(_item("c")) == "C -- 2026-12-20"
+
+
+def test_the_text_says_until_when_a_notice_applies_and_when_there_is_nothing_online() -> None:
+    text = family_news.message_text(_item("n", kind="notice", ends="2027-01-31"))
+    assert "Applies until 2027-01-31." in text
+    assert "no further details online" in text
+    assert "Applies until" not in family_news.message_text(
+        _item("x", ends="2027-01-31", url="https://example.org/x")
+    )
+
+
+class _FakeItem:
+    def __init__(self, label: str) -> None:
+        self._label = label
+
+    def GetItemLabel(self) -> str:  # noqa: N802 - wx's name
+        return self._label
+
+
+class _FakeMenu:
+    def __init__(self, *labels: str) -> None:
+        self._items = [_FakeItem(label) for label in labels]
+
+    def GetMenuItems(self) -> list[_FakeItem]:  # noqa: N802 - wx's name
+        return self._items
+
+
+def test_the_row_carries_the_family_key_and_moves_its_letter_off_a_taken_one() -> None:
+    assert family_news.FAMILY_NEWS_KEY in family_news.FAMILY_NEWS_LABEL
+    assert family_news.family_news_label(_FakeMenu("&Help")) == family_news.FAMILY_NEWS_LABEL
+    moved = family_news.family_news_label(_FakeMenu("Find a Setting or Co&mmand...", "&File"))
+    assert moved.startswith("F&amily News...")  # M and F are taken: A is the next free
+    assert moved.endswith("\tCtrl+Alt+PageDown")
+
+
+def test_a_menu_with_every_letter_taken_gets_no_letter_rather_than_a_duplicate() -> None:
+    menu = _FakeMenu(*(f"&{letter}" for letter in "familynews"))
+    assert family_news.family_news_label(menu) == "Family News...\tCtrl+Alt+PageDown"
+
+
+# -- the window ---------------------------------------------------------------
+
+
+def test_family_news_lists_newest_first_and_reading_a_notice_marks_it_seen(
+    wx_session_app: Any, quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, Any] = {}
+
+    def run(dialog: Any, title: str) -> int:
+        listbox = _children(dialog, wx.ListBox)[0]
+        text = _children(dialog, wx.TextCtrl)[0]
+        seen["title"] = title
+        seen["rows"] = list(listbox.GetStrings())
+        seen["start"] = text.GetValue()
+        listbox.SetSelection(1)
+        event = wx.CommandEvent(wx.EVT_LISTBOX.typeId, listbox.GetId())
+        event.SetInt(1)
+        listbox.GetEventHandler().ProcessEvent(event)
+        seen["after"] = text.GetValue()
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(family_news, "_run_modal", lambda _host, dialog, title: run(dialog, title))
+    items = [
+        _item("old", date="2026-12-01"),
+        _item("note", kind="notice", ends="2027-01-31", date="2026-11-30", title="Act"),
+    ]
+    family_news.open_family_news(_Host(), app_key="weather", items=items)
+    assert seen["title"] == "Family News"
+    assert seen["rows"] == ["Old -- 2026-12-01", "Notice -- Act -- 2026-11-30"]
+    assert seen["start"].startswith("Old")
+    assert seen["after"].startswith("Act")
+    # Read here is read everywhere: QuillVille will not show it again.
+    assert "note" in load_state().seen
+    assert "old" not in load_state().seen
+
+
+def test_an_empty_list_says_so_and_details_is_off(
+    wx_session_app: Any, quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, Any] = {}
+
+    def run(dialog: Any) -> int:
+        seen["rows"] = list(_children(dialog, wx.ListBox)[0].GetStrings())
+        details = next(b for b in _children(dialog, wx.Button) if b.GetId() == wx.ID_OK)
+        seen["enabled"] = details.IsEnabled()
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, _t: run(dialog))
+    family_news.open_family_news(_Host(), app_key="radio", items=[])
+    assert seen["rows"] == ["There is no family news for this app right now."]
+    assert seen["enabled"] is False
+
+
+def test_open_details_hands_the_link_to_the_browser(
+    wx_session_app: Any, quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = _Host()
+    monkeypatch.setattr(
+        family_news, "_run_modal", lambda _h, dialog, _t: _press(dialog, "Open &Details") or 0
+    )
+    family_news.open_family_news(
+        host, app_key="radio", items=[_item("a", url="https://example.org/a")]
+    )
+    assert host.opened == ["https://example.org/a"]
+    assert host.said == []  # success is the browser's to show, not ours to say
+
+
+# -- the once-only dialog -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("label", "choice"),
+    [("Remind Me &Later", "later"), ("Open &Details", "details")],
+)
+def test_the_message_dialog_reports_the_choice(
+    wx_session_app: Any, monkeypatch: pytest.MonkeyPatch, label: str, choice: str
+) -> None:
+    host = _Host()
+
+    def run(dialog: Any) -> int:
+        dialog.EndModal = lambda _code: None
+        _press(dialog, label)
+        return 0
+
+    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, _t: run(dialog))
+    item = _item("u", kind="urgent", ends="2027-01-01", url="https://example.org/u")
+    assert family_news.show_message_dialog(host, item) == choice
+
+
+def test_closing_is_the_default_and_the_title_names_the_kind(
+    wx_session_app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, Any] = {}
+
+    def run(dialog: Any, title: str) -> int:
+        seen["title"] = title
+        seen["labels"] = [b.GetLabel() for b in _children(dialog, wx.Button)]
+        seen["focus_text"] = _children(dialog, wx.TextCtrl)[0].GetValue()
+        return wx.ID_CANCEL
+
+    monkeypatch.setattr(family_news, "_run_modal", lambda _h, dialog, title: run(dialog, title))
+    item = _item("u", kind="urgent", ends="2027-01-01", title="Pulled release")
+    assert family_news.show_message_dialog(_Host(), item, can_defer=False) == "close"
+    assert seen["title"] == "QuillVille urgent message"
+    # The last showing does not offer a reminder it would not keep.
+    assert seen["labels"] == ["Open &Details", "Close"]
+    assert seen["focus_text"].startswith("Pulled release")
+
+
+# -- from the Notifications list ------------------------------------------------
+
+
+def test_a_notifications_row_for_a_message_opens_it_in_family_news(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(family_news, "open_family_news", lambda host, **kw: calls.append(kw))
+    host = _Host()
+    host._app_keymap_id = "radio"
+    assert family_news.open_message_target(host, target_for(_item("m"))) is True
+    assert calls == [{"app_key": "radio", "select_id": "m"}]
+    assert family_news.open_message_target(host, "show:abc") is False
+
+
+def test_a_host_with_its_own_view_opens_that(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[str] = []
+
+    class Town(_Host):
+        def open_family_news(self, *, select_id: str = "") -> None:
+            opened.append(select_id)
+
+    assert family_news.open_message_target(Town(), target_for(_item("m"))) is True
+    assert opened == ["m"]
+
+
+def test_marking_seen_is_shared_with_the_state_file(quill_data_dir: Path) -> None:
+    mark(seen=["a"])
+    assert "a" in load_state().seen
