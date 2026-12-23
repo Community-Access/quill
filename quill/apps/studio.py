@@ -85,6 +85,7 @@ from quill.ui.audio_studio.library_tree import (
 )
 from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.key_card import append_key_card_row
 from quill.ui.main_frame_speech_downloads import SpeechDownloadsMixin
 from quill.ui.whats_new import open_whats_new
 
@@ -1038,6 +1039,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         # app gives it (quill.ui.whats_new).
         whats_new_id = wx.NewIdRef()
         help_menu.Append(whats_new_id, "&What's New\tCtrl+Shift+F1")
+        card = "&Key Card\tAlt+Shift+/"  # the one-page card of the keys used most (#2217)
+        append_key_card_row(self, help_menu, card, standalone_folder="studio", app_name=_TITLE)
         help_menu.AppendSeparator()
         help_menu.Append(palette_id, "&Command Palette...\tCtrl+Shift+P")
         result_items = append_result_items(self, help_menu)  # Activity, F9

@@ -21,7 +21,11 @@ import pytest
 from tests.unit.docs._app_menu_bar import real_menu_bar
 from tests.unit.docs.menu_claims import ROOT, check_documents
 
-DOCS = [ROOT / "standalone" / "player" / "docs" / "userguide.md"]
+DOCS = [
+    ROOT / "standalone" / "player" / "docs" / "userguide.md",
+    # The key card (#2217) names each command beside its key: the claim this gate reads.
+    ROOT / "standalone" / "player" / "docs" / "key-card.md",
+]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.
 ALLOW: dict[str, str] = {}

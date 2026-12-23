@@ -484,6 +484,14 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         apps=_R,
     ),
     CommandSpec(
+        "app.key_card",
+        "Key Card",
+        risk=_N,
+        group="Help",
+        where="the Help menu, Alt+Shift+/",
+        apps=_R,
+    ),
+    CommandSpec(
         "radio.forget_station_volumes",
         "Forget Station Volumes",
         risk=_N,

@@ -762,6 +762,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+1 | Apps Page | `quillville.page_apps` |
 | Alt+2 | What's New Page | `quillville.page_whats_new` |
 | Alt+3 | News Page | `quillville.page_news` |
+| Alt+Shift+/ | Key Card | `quillville.key_card` |
 | Ctrl+Alt+I | About QuillVille | `quillville.about` |
 | Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
 | Ctrl+F | Find the Right App | `quillville.find_app` |
@@ -810,6 +811,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+F11 | Command key | `app.command_key` |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `radio.chatgpt_account` |
+| Alt+Shift+/ | Key Card | `app.key_card` |
 | Alt+Shift+4 | Scan Band | `radio.receiver_scan_band` |
 | Alt+Shift+A | Internet Radio: Where Is the Sound? | `radio.where_is_sound` |
 | Alt+Shift+B | Background station | `radio.background_station` |
@@ -959,6 +961,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+/ | Key Card | `app.key_card` |
 | Alt+Shift+A | Copy All Files | `podcasts.copy_all_files` |
 | Alt+Shift+B | Start from the Beginning | `podcasts.start_over` |
 | Alt+Shift+D | Copy Files to a Drive or Folder... | `podcasts.copy_files_to_folder` |

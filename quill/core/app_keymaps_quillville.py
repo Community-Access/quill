@@ -53,6 +53,8 @@ QUILLVILLE_KEYMAPS: dict[str, str] = {
     "quillville.install_automatically": "Ctrl+Shift+I",
     "quillville.start_with_windows": "Ctrl+Shift+W",
     "quillville.user_guide": "Ctrl+F1",
+    # Help > Key Card (#2217): the key it has in every app of the family.
+    "quillville.key_card": "Alt+Shift+/",
     "quillville.changelog": "Ctrl+Shift+F1",
     "quillville.check_updates": "Ctrl+Alt+U",
     "quillville.about": "Ctrl+Alt+I",

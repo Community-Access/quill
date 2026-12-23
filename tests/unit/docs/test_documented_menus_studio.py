@@ -22,6 +22,8 @@ from tests.unit.docs.menu_claims import ROOT, check_documents
 DOCS = [
     ROOT / "standalone" / "studio" / "docs" / "CHANGELOG.md",
     ROOT / "standalone" / "studio" / "docs" / "userguide.md",
+    # The key card (#2217) names each command beside its key: the claim this gate reads.
+    ROOT / "standalone" / "studio" / "docs" / "key-card.md",
 ]
 
 #: Findings allowed on purpose, each with its reason. Empty: fix the document.

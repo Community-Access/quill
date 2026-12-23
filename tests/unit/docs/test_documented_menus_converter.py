@@ -74,7 +74,7 @@ def test_converter_documents_promise_only_what_the_menus_show(
         frame.frame.Destroy()
         app.Destroy()
     findings, used = check_documents(
-        [DOCS / "CHANGELOG.md", DOCS / "userguide.md"],
+        [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"],  # key card: #2217
         items,
         ALLOW,
         extra_keys=EXTRA_KEYS,

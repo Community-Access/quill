@@ -68,6 +68,7 @@ _ROW_LABELS: tuple[tuple[str, str], ...] = (
     ("&Install Updates Automatically", "quillville.install_automatically"),
     ("Start QuillVille with &Windows", "quillville.start_with_windows"),
     ("QuillVille User &Guide", "quillville.user_guide"),
+    ("&Key Card", "quillville.key_card"),
     ("&What's New in QuillVille", "quillville.changelog"),
     ("Check for &Updates...", "quillville.check_updates"),
     ("&About QuillVille", "quillville.about"),
@@ -180,6 +181,15 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     help_menu = wx.Menu()
     _row(host, help_menu, "quillville.user_guide", host.open_user_guide)
+    # The one-page card of the keys used most, beside the guide (#2217).
+    from quill.ui.key_card import open_shell_key_card
+
+    _row(
+        host,
+        help_menu,
+        "quillville.key_card",
+        lambda: open_shell_key_card(host, "quillville", title),
+    )
     from quill.ui.whats_new import open_whats_new
 
     _row(

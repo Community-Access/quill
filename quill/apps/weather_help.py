@@ -56,6 +56,16 @@ def open_doc(host: Any, stem: str) -> None:
     )
 
 
+def append_key_card(host: Any, help_menu: Any) -> None:
+    """Help > Key Card (#2217): the one-page card of the keys used most."""
+    from quill.ui.key_card import append_key_card_row
+
+    card = "&Key Card\tAlt+Shift+/"  # K: free on this menu
+    append_key_card_row(
+        host, help_menu, card, standalone_folder="weather", app_name="Quill Weather"
+    )
+
+
 def open_tutorials(host: Any, slug: str = "") -> None:
     """Open the Tutorials window, optionally straight into one lesson."""
     from quill.ui.weather.tutorials import open_tutorials as show

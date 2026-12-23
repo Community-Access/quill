@@ -42,7 +42,8 @@ from tests.unit.docs.menu_claims import (  # noqa: E402
 )
 
 DOCS = ROOT / "standalone" / "radio" / "docs"
-DOCUMENTS = [DOCS / "CHANGELOG.md", DOCS / "userguide.md"]
+# The key card (#2217) names each command beside its key: the claim this gate reads.
+DOCUMENTS = [DOCS / "CHANGELOG.md", DOCS / "userguide.md", DOCS / "key-card.md"]
 
 #: A finding allowed, and why. Each must still match something (asserted below).
 ALLOW: dict[str, str] = {

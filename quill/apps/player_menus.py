@@ -383,6 +383,12 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         # The whole key map, made from the map itself so it cannot drift.
         help_menu.Append(keys_id, "Winamp &Keys...\tCtrl+F1")
         self.frame.Bind(wx.EVT_MENU, self._on_winamp_keys, id=keys_id)
+        # The one-page card of the keys used most, beside the whole map (#2217).
+        # C, not K: Winamp Keys has K.
+        from quill.ui.key_card import append_key_card_row
+
+        card = "Key &Card\tAlt+Shift+/"
+        append_key_card_row(self, help_menu, card, standalone_folder="player", app_name=_TITLE)
         # Every app in the family answers the same question the same way:
         # one item, one key, one form that reaches a person who can reply.
         from quill.ui.support_menu import append_get_help_item
