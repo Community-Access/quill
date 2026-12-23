@@ -109,10 +109,14 @@ MENUS: tuple[tuple[str, tuple[Row, ...]], ...] = (
             ("move_bottom", "Move to &Bottom", "Alt+Shift+End", "To the end."),
             ("move_to", "Move to &Position...", "Ctrl+J", "Type the number to move to."),
             ("", "", "", ""),
+            # Not Ctrl+Alt+I: that is About in Inkwell, Transcribe and the
+            # QuillVille launcher. Cast's Pin to Top (Alt+Shift+End) is Move to
+            # Bottom here, so Pin sits beside Move to Top (Alt+Shift+Home) on the
+            # same key: Ctrl+Alt+Home (owner-approved 2026-12-22).
             (
                 "pin_view",
                 "Pin or Unpin in &View",
-                "Ctrl+Alt+I",
+                "Ctrl+Alt+Home",
                 "Pin in this view without changing playback.",
             ),
             ("hide_view", "&Hide or Restore Item", "Ctrl+H", "Hide from view only."),

@@ -26,15 +26,17 @@ from quill.core.external_text import (
     TextCapability,
     TextReplacement,
 )
-from quill.platform.windows.clipboard_problems import CLIPBOARD_PROBLEMS
+from quill.platform.windows.clipboard_problems import CLIPBOARD_PROBLEMS, PASTE_WAIT_PROBLEMS
 from quill.platform.windows.clipboard_transaction import (
     ClipboardOutcome,
     ClipboardPort,
     ClipboardStatus,
     ClipboardTransaction,
+    PasteWait,
     WindowsClipboardPort,
 )
 from quill.platform.windows.text_injector import (
+    MODIFIER_WAIT_S,
     InjectionResult,
     move_caret_left_checked,
     send_backspaces_checked,
@@ -50,7 +52,10 @@ __all__ = [
     "TextTransaction",
 ]
 
-_DEFAULT_TIMEOUT_S = 1.0
+#: Long enough for one keyboard step to wait out a held Alt, Ctrl or Windows
+#: key (``MODIFIER_WAIT_S``) and still finish: at 1.0 s against a 2.0 s wait, a
+#: transaction could erase an abbreviation and then give up (#4714 row 44).
+_DEFAULT_TIMEOUT_S = MODIFIER_WAIT_S + 1.0
 #: The longest we wait for a target to take a paste before restoring the clipboard.
 _DEFAULT_PASTE_SETTLE_S = 0.5
 
@@ -261,7 +266,7 @@ class TextTransaction:
         )
 
     def _capture_selection(
-        self, target: TargetSnapshot, capability: TextCapability
+        self, target: TargetSnapshot, capability: TextCapability, *, check_expiry: bool = True
     ) -> SelectionSnapshot | OperationResult:
         if self._selection_capture is None:
             return self._result(
@@ -297,7 +302,7 @@ class TextTransaction:
                 target=target,
                 capability=capability,
             )
-        if self._expired():
+        if check_expiry and self._expired():
             return self._timeout_result(target, capability)
         return selection
 
@@ -308,6 +313,7 @@ class TextTransaction:
         *,
         expected_source: str | None = None,
         selection_before: SelectionSnapshot | None = None,
+        check_expiry: bool = True,
     ) -> OperationResult | None:
         try:
             current_target = self._target_probe()
@@ -331,7 +337,9 @@ class TextTransaction:
         if problem is not None:
             return problem
         if selection_before is not None and expected_source is not None:
-            current_selection = self._capture_selection(current_target, capability)
+            current_selection = self._capture_selection(
+                current_target, capability, check_expiry=check_expiry
+            )
             if isinstance(current_selection, OperationResult):
                 return current_selection
             problem = self._validate_selection(
@@ -343,7 +351,7 @@ class TextTransaction:
             )
             if problem is not None:
                 return problem
-        if self._expired():
+        if check_expiry and self._expired():
             return self._timeout_result(current_target, capability)
         return None
 
@@ -375,7 +383,14 @@ class TextTransaction:
                     target=session.target,
                     capability=capability,
                 )
+        typing = (session, payload, capability, operation_message, affected)
+        caret_steps = caret_from_end + len(trailing_text) if caret_from_end else 0
         if not use_clipboard:
+            # The time limit is decided here, before anything is erased (#4714
+            # row 44). Once the abbreviation is gone the only safe ending is its
+            # expansion, so the clock is never asked between erase and type.
+            if self._expired():
+                return self._timeout_result(session.target, capability)
             erased = self._send_backspaces(backspace_count)
             if not erased.complete:
                 return self._result(
@@ -385,37 +400,7 @@ class TextTransaction:
                     target=session.target,
                     capability=capability,
                 )
-            if self._expired():
-                return self._timeout_result(session.target, capability, affected)
-            injection = self._send_text(payload)
-            if not injection.complete:
-                return self._result(
-                    OperationStatus.FAILED,
-                    ExternalTextReason.PARTIAL_INJECTION,
-                    "Only part of the keyboard input was delivered.",
-                    target=session.target,
-                    capability=capability,
-                )
-            if caret_from_end:
-                caret_move = self._move_caret(caret_from_end + len(trailing_text))
-                if not caret_move.complete:
-                    return self._result(
-                        OperationStatus.FAILED,
-                        ExternalTextReason.PARTIAL_INJECTION,
-                        "Only part of the caret movement was delivered.",
-                        target=session.target,
-                        capability=capability,
-                    )
-            if self._expired():
-                return self._timeout_result(session.target, capability, affected)
-            return self._result(
-                OperationStatus.APPLIED,
-                ExternalTextReason.APPLIED,
-                operation_message,
-                target=session.target,
-                capability=capability,
-                affected_characters=affected,
-            )
+            return self._type_payload(*typing, caret_steps)
 
         clipboard = self._clipboard or WindowsClipboardPort()
         clipboard_transaction = ClipboardTransaction(
@@ -481,61 +466,58 @@ class TextTransaction:
                     fallback="clipboard",
                 ),
             )
-        if self._expired():
-            return self._restore_or_return(
-                clipboard_transaction,
-                self._timeout_result(
-                    session.target,
-                    capability,
-                    affected,
-                    fallback="clipboard",
-                ),
-            )
-
+        # From here the typed text is gone, so the clock is not asked again
+        # (#4714 row 44): the paste completes, or the text is typed instead.
         problem = self._revalidate(
             session,
             capability,
             expected_source=expected_source,
             selection_before=selection_before,
+            check_expiry=False,
         )
-        if problem is not None:
+        if problem is not None:  # another control is in front: type nothing there
             return self._restore_or_return(clipboard_transaction, problem)
 
         if not clipboard_transaction.still_owns_payload():
-            return self._clipboard_changed(session, capability)
+            # Someone copied after the erase. Their clipboard is theirs, so it is
+            # neither pasted nor restored over; the expansion is typed instead.
+            return self._type_payload(*typing, caret_steps)
+        consumed = self._paste_consumed or self._selection_taken(session, expected_source)
         try:
             injection = self._send_paste()
         except Exception:  # noqa: BLE001
             injection = InjectionResult(4, 0)
+        if not injection.complete:
+            return self._restore_or_return(
+                clipboard_transaction,
+                self._result(
+                    OperationStatus.FAILED,
+                    ExternalTextReason.PARTIAL_INJECTION,
+                    "Only part of the paste keyboard input was delivered.",
+                    target=session.target,
+                    capability=capability,
+                    fallback="clipboard",
+                ),
+            )
         caret_move = InjectionResult(0, 0)
-        if injection.complete and caret_from_end:
+        if caret_steps:
             try:
-                caret_move = self._move_caret(caret_from_end + len(trailing_text))
+                caret_move = self._move_caret(caret_steps)
             except Exception:  # noqa: BLE001
                 caret_move = InjectionResult(1, 0)
         # Ctrl+V is only a request: the target reads the clipboard when it gets to
         # the message. Restoring now would hand it the person's old clipboard, so
-        # wait until the paste has landed (or a bounded settle time has passed).
-        was_cancelled = injection.complete and clipboard_transaction.wait_for_paste(
-            self._paste_consumed, self._cancelled, self._paste_settle_s, self._sleep
+        # wait until the paste is seen to land (or a bounded settle time passes,
+        # which is reported as unconfirmed rather than as success).
+        waited = clipboard_transaction.wait_for_paste(
+            consumed, self._cancelled, self._paste_settle_s, self._sleep
         )
         restored = clipboard_transaction.restore()
-        restore_problem = self._clipboard_problem(
-            restored,
-            target=session.target,
-            capability=capability,
-        )
-        if restore_problem is not None:
-            return restore_problem
-        if not injection.complete:
-            return self._result(
-                OperationStatus.FAILED,
-                ExternalTextReason.PARTIAL_INJECTION,
-                "Only part of the paste keyboard input was delivered.",
-                target=session.target,
-                capability=capability,
-                fallback="clipboard",
+        if restored.status not in {ClipboardStatus.RESTORED, ClipboardStatus.CHANGED}:
+            restore_problem = self._clipboard_problem(
+                restored, target=session.target, capability=capability
             )
+            return restore_problem or self._generic_failure()
         if not caret_move.complete:
             return self._result(
                 OperationStatus.FAILED,
@@ -545,20 +527,14 @@ class TextTransaction:
                 capability=capability,
                 fallback="clipboard",
             )
-        if was_cancelled:
+        if waited is not PasteWait.CONSUMED:
+            status, reason, message = PASTE_WAIT_PROBLEMS[waited]
             return self._result(
-                OperationStatus.CANCELLED,
-                ExternalTextReason.CANCELLED,
-                "The operation was cancelled. Your clipboard was put back.",
+                status,
+                reason,
+                message,
                 target=session.target,
                 capability=capability,
-                fallback="clipboard",
-            )
-        if self._expired():
-            return self._timeout_result(
-                session.target,
-                capability,
-                affected,
                 fallback="clipboard",
             )
         return self._result(
@@ -570,6 +546,70 @@ class TextTransaction:
             fallback="clipboard",
             affected_characters=affected,
         )
+
+    def _type_payload(
+        self,
+        session: TextSession,
+        payload: str,
+        capability: TextCapability,
+        operation_message: str,
+        affected: int,
+        caret_steps: int,
+    ) -> OperationResult:
+        """Type *payload* and move the caret: the end of every erase that landed."""
+        injection = self._send_text(payload)
+        if not injection.complete:
+            return self._result(
+                OperationStatus.FAILED,
+                ExternalTextReason.PARTIAL_INJECTION,
+                "Only part of the keyboard input was delivered.",
+                target=session.target,
+                capability=capability,
+            )
+        if caret_steps:
+            caret_move = self._move_caret(caret_steps)
+            if not caret_move.complete:
+                return self._result(
+                    OperationStatus.FAILED,
+                    ExternalTextReason.PARTIAL_INJECTION,
+                    "Only part of the caret movement was delivered.",
+                    target=session.target,
+                    capability=capability,
+                )
+        return self._result(
+            OperationStatus.APPLIED,
+            ExternalTextReason.APPLIED,
+            operation_message,
+            target=session.target,
+            capability=capability,
+            affected_characters=affected,
+        )
+
+    def _selection_taken(
+        self, session: TextSession, expected_source: str | None
+    ) -> Callable[[], bool] | None:
+        """Evidence a selection paste landed: the selection no longer holds the source.
+
+        The bounded selection reader already checked it held *expected_source*
+        before Ctrl+V; once the target takes the paste the selection collapses
+        or moves. Insertion has no such before-and-after without reading the
+        document, so it has no probe and its paste is reported unconfirmed.
+        """
+        capture = self._selection_capture
+        if capture is None or not expected_source:
+            return None
+        target = session.target
+
+        def taken() -> bool:
+            current = capture(target)
+            return (
+                current is not None
+                and current.belongs_to(target)
+                and current.selected_text is not None
+                and current.selected_text != expected_source
+            )
+
+        return taken
 
     def _validate_selection(
         self,

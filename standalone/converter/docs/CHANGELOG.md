@@ -29,6 +29,13 @@ everything it had is part of 1.0.0, along with everything below.
   without touching source files or using credits. Split Channels extracts a
   single multichannel stream into individual mono tracks in a separate folder.
 
+- **A portable copy is told when only the installer is new.** When a newer version had no portable download yet, **Help > Check for
+  Updates** told a portable copy of Quill Converter it was up to date. It now
+  says the new version has only the installer, that the installer would set
+  up a separate installed copy, and that nothing was changed. An installed
+  copy is still offered the installer. An automatic check
+  stays silent about it, as it does when there is nothing new.
+
 ### Added in the latest testing build (2026-12-21)
 
 - **You choose where Auphonic (beta) results are saved, and how large an upload

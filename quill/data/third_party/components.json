@@ -1556,7 +1556,7 @@
       "id": "pypdf",
       "name": "pypdf",
       "group": "runtime",
-      "version": "6.21.2",
+      "version": "7.2.0",
       "licenses": [
         "BSD-3-Clause"
       ],

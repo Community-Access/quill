@@ -259,6 +259,27 @@ files you choose in Quill Converter’s queue. Studio uploads nothing.
 Quill Converter asks before every upload. Studio sends nothing while
 <strong>Auphonic (beta)</strong> is off in Quill Converter or in Safe
 Mode, and says how to turn it on.</p>
+<h3 id="fixes-in-recording-status-and-updates-2026-12-22">Fixes in
+recording, status and updates (2026-12-22)</h3>
+<ul>
+<li><strong>A recording that cannot start lets go of the
+microphone.</strong> When <strong>Record a demonstration</strong> could
+not start, Studio said why but kept the microphone held, so the next try
+could find it busy. It now cleans up the failed start, releases the
+microphone and then says why the recording did not start.</li>
+<li><strong>Status text stays still while you read it.</strong> The
+status box in <strong>Record a demonstration</strong> and in
+<strong>Broadcast live</strong> was rewritten every second, which moved
+your place while you read it. While the box has focus, its text no
+longer changes. Move focus away and the next update shows the latest
+status. Studio still announces nothing on its own.</li>
+<li><strong>A portable copy is told when only the installer is
+new.</strong> When a newer version had no portable download yet,
+<strong>Help &gt; Check for Updates</strong> told a portable copy it was
+up to date. It now says the new version has only the installer, that the
+installer would set up a separate installed copy, and that nothing was
+changed. An installed copy is still offered the installer.</li>
+</ul>
 <h3 id="one-result-for-each-voice-download">One result for each voice
 download</h3>
 <p>When a voice download finishes in Studio, you hear one result. If you

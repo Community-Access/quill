@@ -127,6 +127,28 @@ def test_fmdx_and_kiwi_payload_parsers() -> None:
     assert kiwi[0].band.minimum_mhz == Decimal("0.001")
 
 
+def test_kiwi_listed_from_zero_hz_is_kept_with_the_dial_starting_at_1_khz() -> None:
+    # 685 of the 814 Kiwis in the live AetherSDR directory (2026-12-22) list
+    # their range as [0, 30000000].  Rejecting a 0 Hz lower edge left Radio's
+    # KiwiSDR list empty against the real feed.
+    row = {
+        "ext_api": 4,
+        "offline": False,
+        "flagged": False,
+        "status": "active",
+        "name": "Zero Kiwi",
+        "loc": "Niendorf",
+        "url": "https://kiwi.example:443",
+    }
+    kept = parse_kiwi_payload({"schema": 1, "receivers": [{**row, "bands": [0, 30000000]}]})
+    assert len(kept) == 1
+    assert kept[0].band is not None
+    assert kept[0].band.minimum_mhz == Decimal("0.001")
+    assert kept[0].band.maximum_mhz == Decimal("30")
+    for bad in ([-1, 30000000], [0, 0], [0, 500]):
+        assert parse_kiwi_payload({"schema": 1, "receivers": [{**row, "bands": bad}]}) == ()
+
+
 def test_cache_age_is_honest() -> None:
     now = datetime.now(UTC)
     cache = ReceiverCache(fetched_at=now - timedelta(minutes=45), failed_sources=("KiwiSDR",))

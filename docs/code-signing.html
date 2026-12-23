@@ -343,9 +343,12 @@ other Hub artifacts. Both exist on purpose:</p>
 </tr>
 <tr>
 <td><strong>Update-feed signing</strong></td>
-<td>the autoupdate feed JSON</td>
-<td>a separate Ed25519 keypair</td>
-<td><code>docs/signing.md</code></td>
+<td>the update lists (<code>docs/site/updates/v2/</code>, and the older
+v1 list)</td>
+<td>a separate Ed25519 key, held as a GitHub Actions secret and used
+only by the protected <code>release-feed-signing</code> jobs</td>
+<td><code>docs/signing.md</code> and
+<code>docs/release/RELEASE.md</code></td>
 </tr>
 </tbody>
 </table>
@@ -409,10 +412,12 @@ MSYS shell.</li>
 <li><strong>Dev box:</strong> <code>az login</code> once.
 <code>python scripts\code_signing.py doctor</code> reports whether a
 credential is visible.</li>
-<li><strong>CI:</strong> a workload identity / service principal (an
-<code>AZURE_*</code> env credential or a federated GitHub OIDC login)
-that has the <strong>Trusted Signing Certificate Profile Signer</strong>
-role on the account.</li>
+<li><strong>CI:</strong> no workflow in this repository has an Azure
+credential today, so every build made in GitHub Actions is unsigned. A
+CI signer would need a workload identity or service principal (an
+<code>AZURE_*</code> environment credential or a federated GitHub OIDC
+login) with the <strong>Trusted Signing Certificate Profile
+Signer</strong> role on the account.</li>
 </ul>
 <h2 id="the-opt-in--fail-open-contract">The opt-in / fail-open
 contract</h2>
@@ -564,14 +569,18 @@ signing is the only way to sign it – an external post-compile pass over
 the finished <code>Setup.exe</code> cannot reach it.</li>
 </ul></li>
 </ul>
-<p>All seven installers wire this the same way: each
-<code>[Setup]</code> carries an <code>#ifdef Sign</code> block, and the
-build invokes ISCC with <code>/DSign</code> plus a
-<code>/Squilltrusted=&lt;command&gt;</code> mapping that points Inno at
-<code>python code_signing.py sign $f</code> (Inno’s <code>$q</code>
--&gt; <code>"</code>, <code>$f</code> -&gt; the file). Without
-<code>/DSign</code> the directives are compiled away, so an unsigned
-build is unchanged.</p>
+<p>The installers wire this the same way: QUILL’s own, the shared
+QuillVille Runtime’s, and each app’s under
+<code>standalone/&lt;app&gt;/installer/</code>. (Quill GitHub’s
+<code>quill-github.iss</code> is the one exception: it has no
+<code>#ifdef Sign</code> block yet, so its <code>Setup.exe</code> and
+uninstaller stay unsigned.) Each <code>[Setup]</code> carries an
+<code>#ifdef Sign</code> block, and the build invokes ISCC with
+<code>/DSign</code> plus a <code>/Squilltrusted=&lt;command&gt;</code>
+mapping that points Inno at <code>python code_signing.py sign $f</code>
+(Inno’s <code>$q</code> -&gt; <code>"</code>, <code>$f</code> -&gt; the
+file). Without <code>/DSign</code> the directives are compiled away, so
+an unsigned build is unchanged.</p>
 <h3 id="main-app-quill-for-all">Main app
 (<code>QUILL for All</code>)</h3>
 <p><code>scripts/build_windows_distribution.py</code> signs the
@@ -595,13 +604,16 @@ check refuses the unsigned CI files otherwise.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">QUILL_SIGN</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>python scripts\build_windows_distribution<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>bundle-python <span class="op">--</span>compile-installer</span></code></pre></div>
-<h3
-id="standalone-apps-radio-weather-cast-beacon-social-audio-studio">Standalone
-apps (Radio, Weather, Cast, Beacon, Social, Audio Studio)</h3>
+<h3 id="standalone-apps">Standalone apps</h3>
 <p>Each <code>standalone/&lt;app&gt;/scripts/build_release.ps1</code>
-takes a <code>-Sign</code> switch. With it, the script signs the shared
-runtime (where present) and the portable app dir before zipping, then
-passes <code>/DSign</code> + the mapping to ISCC so Inno signs the
+takes a <code>-Sign</code> switch: Quill Radio, QUILL Cast, QUILL
+Studio, QUILL Player, Quill Weather, Quill Inkwell, Quill Converter,
+QUILL Transcribe, QUILL Scan, QuillVille, QUILL Capture, QUILL Lite,
+QuillPress, Quill GitHub, Quill Beacon and QUILL Social. The shared
+runtime’s <code>standalone/runtime/build_runtime_installer.ps1</code>
+takes the same switch. With it, the script signs the shared runtime
+(where present) and the portable app dir before zipping, then passes
+<code>/DSign</code> + the mapping to ISCC so Inno signs the
 <code>Setup.exe</code> and uninstaller during compile:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\build_release<span class="op">.</span><span class="fu">ps1</span> <span class="op">-</span>Sign</span></code></pre></div>

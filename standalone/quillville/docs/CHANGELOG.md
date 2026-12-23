@@ -9,6 +9,12 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Check for Updates reads QuillVille's own releases (2026-12-22)
+
+- **Help > Check for Updates** read the QUILL editor's releases, so QuillVille
+  could be offered QUILL's installer. It now reads only QuillVille's own
+  downloads.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that

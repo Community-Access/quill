@@ -37,6 +37,7 @@ __all__ = [
     "ClipboardSnapshot",
     "ClipboardStatus",
     "ClipboardTransaction",
+    "PasteWait",
     "WindowsClipboardPort",
 ]
 
@@ -79,6 +80,18 @@ class ClipboardStatus(StrEnum):
     RESTORED = "restored"
     TIMEOUT = "timeout"
     FAILED = "failed"
+
+
+class PasteWait(StrEnum):
+    """How the wait for a target to take a paste ended (#4700 / #3467)."""
+
+    #: The target was seen to take the paste: restoring now is safe.
+    CONSUMED = "consumed"
+    #: The clipboard no longer holds our payload: someone copied something.
+    CLIPBOARD_CHANGED = "clipboard_changed"
+    CANCELLED = "cancelled"
+    #: The bounded settle time passed with no sign the target read it.
+    UNCONFIRMED = "unconfirmed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -283,28 +296,32 @@ class ClipboardTransaction:
         cancelled: Callable[[], bool] | None,
         settle_s: float,
         sleep: Callable[[float], None],
-    ) -> bool:
-        """Wait, bounded, until the target has taken the paste; True if cancelled.
+    ) -> PasteWait:
+        """Wait, bounded, until the target has taken the paste, and say how it ended.
 
         Ctrl+V is only a request: the target reads the clipboard when its message
         loop reaches it, so restoring straight after sending hands it the person's
-        old clipboard instead. Ends early when ``consumed`` sees the target's text
-        change, when the clipboard no longer holds our payload (the person copied
-        something; :meth:`restore` then leaves it alone), or on cancellation. It
-        never returns before one of those or *settle_s* has passed.
+        old clipboard instead. Ends early when ``consumed`` sees the target take
+        the paste, when the clipboard no longer holds our payload (the person
+        copied something; :meth:`restore` then leaves it alone), or on
+        cancellation. Otherwise it ends ``UNCONFIRMED`` once *settle_s* has
+        passed -- which the caller must report as unconfirmed, never as success.
+        A landed paste is checked first, so it is never reported as cancelled.
         """
         deadline = self._clock() + max(0.0, settle_s)
         while True:
-            if cancelled is not None and cancelled():
-                return True
             if consumed is not None:
                 try:
                     if consumed():
-                        return False
+                        return PasteWait.CONSUMED
                 except Exception:  # noqa: BLE001 - a broken probe is "cannot tell"
                     pass
-            if not self.payload_still_current() or self._clock() >= deadline:
-                return False
+            if cancelled is not None and cancelled():
+                return PasteWait.CANCELLED
+            if not self.payload_still_current():
+                return PasteWait.CLIPBOARD_CHANGED
+            if self._clock() >= deadline:
+                return PasteWait.UNCONFIRMED
             sleep(_PASTE_POLL_S)
 
     def payload_still_current(self) -> bool:
