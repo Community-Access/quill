@@ -106,3 +106,93 @@ def test_selection_capture_refuses_a_different_native_window(monkeypatch) -> Non
 
     assert selection is None
     assert element.pattern_requests == 0
+
+
+def _child_window_target(control_id: str = "hwnd:45") -> TargetSnapshot:
+    # What probe_focused_target really builds for Word or Notepad: the
+    # foreground top-level window, and the focused child as the control.
+    return TargetSnapshot(
+        target_id="windows:11:22:runtime:42.45",
+        window_handle=11,
+        process_id=22,
+        control_id=control_id,
+    )
+
+
+class ChildWindowElement(FakeElement):
+    CurrentNativeWindowHandle = 45  # Word's _WwG / Notepad's RichEditD2DPT
+    CurrentAutomationId = ""
+
+
+def test_selection_capture_reads_a_focused_child_of_the_target_window(monkeypatch) -> None:
+    """Word's document and Notepad's editor are child windows of the
+    foreground window; their selection is the target's (PR #5108 on-screen
+    check: Replace Selection was refused in both)."""
+    from quill.platform.windows import selection_capture
+
+    element = ChildWindowElement(FakePattern(FakeRanges(FakeTextRange())))
+    _install_fake_comtypes(monkeypatch, FakeAutomation(element))
+    monkeypatch.setattr(selection_capture, "_root_window", lambda handle: 11 if handle == 45 else 0)
+
+    selection = capture_uia_selection(_child_window_target())
+
+    assert selection is not None
+    assert selection.selected_text == "picked"
+
+
+def test_selection_capture_refuses_a_child_of_another_window(monkeypatch) -> None:
+    from quill.platform.windows import selection_capture
+
+    element = ChildWindowElement(FakePattern(FakeRanges(FakeTextRange())))
+    _install_fake_comtypes(monkeypatch, FakeAutomation(element))
+    monkeypatch.setattr(selection_capture, "_root_window", lambda _handle: 99)
+
+    assert capture_uia_selection(_child_window_target()) is None
+    assert element.pattern_requests == 0
+
+
+def test_selection_capture_refuses_a_different_focused_child(monkeypatch) -> None:
+    from quill.platform.windows import selection_capture
+
+    element = ChildWindowElement(FakePattern(FakeRanges(FakeTextRange())))
+    _install_fake_comtypes(monkeypatch, FakeAutomation(element))
+    monkeypatch.setattr(selection_capture, "_root_window", lambda _handle: 11)
+
+    assert capture_uia_selection(_child_window_target("hwnd:46")) is None
+    assert element.pattern_requests == 0
+
+
+class BareUnknown:
+    """What comtypes really returns from GetCurrentPattern: no GetSelection."""
+
+    def __init__(self, pattern: FakePattern) -> None:
+        self.pattern = pattern
+        self.asked_for: object = None
+
+    def QueryInterface(self, interface: object) -> FakePattern:
+        self.asked_for = interface
+        return self.pattern
+
+
+def test_selection_capture_queries_the_text_pattern_interface(monkeypatch) -> None:
+    """Without QueryInterface a real comtypes pattern has no GetSelection, and
+    every real selection read failed silently (PR #5108 on-screen check)."""
+    text_pattern_interface = object()
+    unknown = BareUnknown(FakePattern(FakeRanges(FakeTextRange())))
+    element = FakeElement(unknown)  # type: ignore[arg-type]
+    automation = FakeAutomation(element)
+    client = types.ModuleType("comtypes.client")
+    client.GetModule = lambda _name: types.SimpleNamespace(
+        IUIAutomation=object(), IUIAutomationTextPattern=text_pattern_interface
+    )
+    client.CreateObject = lambda *_args, **_kwargs: automation
+    package = types.ModuleType("comtypes")
+    package.client = client
+    monkeypatch.setitem(sys.modules, "comtypes", package)
+    monkeypatch.setitem(sys.modules, "comtypes.client", client)
+
+    selection = capture_uia_selection(_target())
+
+    assert selection is not None
+    assert selection.selected_text == "picked"
+    assert unknown.asked_for is text_pattern_interface
