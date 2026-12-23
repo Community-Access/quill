@@ -246,62 +246,8 @@
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
@@ -309,10 +255,9 @@
 <main id="main-content" tabindex="-1">
 <h1 id="perspective-meetings-for-windows-user-guide">Perspective
 Meetings for Windows user guide</h1>
-<p>This guide describes Windows version 2.0. It is a local meeting-link
-library with a separate daily calendar. It does not require Outlook or a
-Microsoft account. Some planned release features are not yet available;
-see <a href="#current-limitations">current limitations</a>.</p>
+<p>This guide covers Perspective Meetings for Windows 2.1.0. It is a
+local meeting-link library with a separate daily calendar. It does not
+require Outlook or a Microsoft account.</p>
 <h2 id="choose-where-to-start">Choose where to start</h2>
 <ul>
 <li><a href="#run-the-application">Run the application</a> for source
@@ -321,6 +266,11 @@ setup.</li>
 and folder</a> for a safe practice exercise.</li>
 <li><a href="#back-up-your-data">Back up your data</a> before replacing
 important data.</li>
+<li><a href="#use-meeting-folder-sync-on-windows">Use meeting folder
+sync on Windows</a> to share your meeting library between your PCs
+through a folder you choose.</li>
+<li><a href="#icloud-contacts">iCloud Contacts</a> to read a contact
+line by line and edit it in one page.</li>
 <li><a href="#use-the-local-calendar">Use the local calendar</a> or
 review <a href="#icloud-calendar">iCloud Calendar</a>, including
 supported operations and limitations.</li>
@@ -332,7 +282,7 @@ quick help.</li>
 <p>Perspective Meetings for Windows is developed in partnership with <a
 href="https://techopolis.app/">Techopolis</a>, building on the original
 Apple app created by Michael Doise. We could not have done this without
-the Techopolis team’s work, creativity, accessibility commitment and
+the Techopolis team's work, creativity, accessibility commitment and
 innovation. Thank you to Michael Doise, Taylor Arndt and the Techopolis
 team for helping make this Windows companion possible.</p>
 <p>Special thanks to Michael Babcock for his tremendous and valued
@@ -342,11 +292,11 @@ href="https://github.com/Techopolis/perspective-meetings/tree/main/apple">shared
 Apple source repository</a> contains the iPhone, iPad and Mac
 implementation. See also <a
 href="https://techopolis.app/apps/perspective-meetings">Perspective
-Meetings for Apple devices</a>. We plan to integrate Perspective
-Meetings into the <a
+Meetings for Apple devices</a>. Perspective Meetings is prepared for
+future participation in the <a
 href="https://github.com/Community-Access/quill">QUILL family</a>
-alongside QUILL Tasks in the future. That integration is not implemented
-in this build.</p>
+alongside QUILL Tasks. It remains independent of QUILL and does not
+require QUILL data or services.</p>
 <p>Explore more Techopolis projects:</p>
 <ul>
 <li><a href="https://www.perspectiveconnect.com/">Perspective
@@ -372,9 +322,9 @@ projects.</li>
 Links ask before opening.</p>
 <h2 id="run-the-application">Run the application</h2>
 <p>Choose the <a
-href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-setup.exe">Windows
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.0/Perspective-Meetings-2.1.0-setup.exe">Windows
 installer</a> or the <a
-href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-portable.zip">portable
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.0/Perspective-Meetings-2.1.0-portable.zip">portable
 ZIP</a>. The installer and the app inside the portable ZIP are digitally
 signed.</p>
 <p>To install, open the installer and follow its instructions, then open
@@ -383,15 +333,24 @@ extract the ZIP to a writable folder and open <strong>Perspective
 Meetings.exe</strong> inside it. The portable edition keeps its data in
 that folder, so keep the folder and its data together when moving or
 backing it up.</p>
+<h3 id="upgrade-from-an-earlier-version">Upgrade from an earlier
+version</h3>
+<p>Close Perspective Meetings first. The installer installs over an
+earlier version and keeps your meetings, calendar and settings. For the
+portable edition, extract the new ZIP to a <strong>new</strong> folder,
+then copy the <code>data</code> folder from your old portable folder
+into it. Keep the old folder until you have checked that everything is
+there; the <code>data</code> folder holds private links and is not
+encrypted.</p>
 <h3 id="run-from-source">Run from source</h3>
 <p>To run from source, you need a Windows computer, a checkout of this
 repository, Python 3.10 or later and internet access to install the
-project’s dependencies. A supported wxPython version is installed as a
-project dependency. Python’s launcher must be available on PATH.</p>
+project's dependencies. A supported wxPython version is installed as a
+project dependency. Python's launcher must be available on PATH.</p>
 <ol type="1">
 <li>In File Explorer, open the root folder of <strong>your</strong>
 checkout. Open a PowerShell terminal in that folder. Do not copy a path
-from another person’s computer.</li>
+from another person's computer.</li>
 <li>Run the following commands. The first installs the project and
 dependencies; the second opens the app:</li>
 </ol>
@@ -503,13 +462,13 @@ Join Meeting or press Ctrl+J. Windows opens the registered handler only
 after that explicit action. Use the context-menu key or Shift+F10 on a
 meeting or calendar event to access its available actions, including
 scheduling, exporting, editing or joining.</p>
-<p>The File, Edit, View, Meeting, Calendar, Contacts, Tools and Help
-menus offer the same commands as the command palette. Press
-Ctrl+Shift+P, type words from a command name, alias or shortcut, and use
-the arrow keys and Enter to run a result. Menu commands that need a
-selected meeting or folder are disabled until one is selected; the
-palette shows unavailable commands with the reason they cannot run.
-Escape closes the palette. F6 displays the current status.</p>
+<p>The File, Edit, View, Meeting, Calendar, Tools and Help menus offer
+the same commands as the command palette. Press Ctrl+Shift+P, type words
+from a command name, alias or shortcut, and use the arrow keys and Enter
+to run a result. Menu commands that need a selected meeting or folder
+are disabled until one is selected; the palette shows unavailable
+commands with the reason they cannot run. Escape closes the palette. F6
+displays the current status.</p>
 <p>Press F1 on a control in the main window, meeting or folder editor,
 command palette or local calendar for offline context help. F1 in the
 New Folder and Move Meeting dialogs gives dialog-level guidance. Help
@@ -517,11 +476,11 @@ opens in a resizable window with selectable, read-only text, including
 window and control context when available. Use arrow keys to read, Tab
 to reach Close, and Escape to return to the previous control without
 saving or discarding your input. Help &gt; User Guide opens a short
-in-app guide; Help &gt; What’s New summarizes the application. Help &gt;
+in-app guide; Help &gt; What's New summarizes the application. Help &gt;
 Check for Updates opens a manual signed-metadata checker; this build has
 no production update feed or trust configuration, and the checker does
 not compare installed versions or download or install updates. Help &gt;
-Open Project Releases Page asks to open the project’s releases website
+Open Project Releases Page asks to open the project's releases website
 instead. The detailed guide is this file. Native Windows file dialogs
 and message boxes are owned by the system, so app-specific F1 help is
 not guaranteed inside them.</p>
@@ -529,7 +488,7 @@ not guaranteed inside them.</p>
 <ol type="1">
 <li>Press Ctrl+N or choose File &gt; New Meeting.</li>
 <li>Enter a name, complete meeting link and destination folder.</li>
-<li>Choose OK. The link’s query string and fragment are preserved.</li>
+<li>Choose OK. The link's query string and fragment are preserved.</li>
 </ol>
 <p>The editor and meeting details show the detected meeting type. Zoom,
 Microsoft Teams, Google Meet, Webex, FaceTime, GoTo Meeting, Jitsi Meet
@@ -544,6 +503,69 @@ the app still asks before replacing it. The same unchanged clipboard
 value is not repeatedly offered. Press F6 to read the clipboard
 suggestion status, or type or paste manually at any time. The clipboard
 may contain private links; the prompt does not display them.</p>
+<p>To use a full Zoom or Microsoft Teams invitation, choose
+<strong>Paste invitation</strong> in New Meeting, paste the text, and
+choose <strong>Preview invitation</strong>. Review the title and link,
+choose a link and, if available, one occurrence, then choose
+<strong>Apply preview</strong>. This can replace the current name and
+link; Cancel leaves them unchanged. Parsing is local and does not
+download calendar links. The preview can show a complete link with
+private tokens, so keep it private.</p>
+<p>Not every invitation format can be recognized. Multiple meeting links
+require your selection; start or alternative-host links may require
+special access. Check the source invitation and enter missing or
+ambiguous details yourself. The preview imports at most one occurrence
+and does not import an end time. A standalone meeting link can still be
+entered or pasted directly into the link field.</p>
+<p>When the invitation clearly states how the meeting repeats, the
+preview says so (for example "Repeat found: every day, 365 occurrences.
+The Use the invitation's repeat check box below is checked; uncheck it
+to use only the chosen date.") and adds a <strong>Use the invitation's
+repeat</strong> check box (Alt+R) after the occurrence, checked by
+default; its label names the repeat, such as "Use the invitation's
+repeat: every month on the 5th of the month, 12 occurrences". Uncheck it
+to use only the one occurrence; choosing <strong>Do not use a date (no
+repeat)</strong> also turns it off. Repeats are recognized only in
+Zoom's wording (such as "Every week on Mon, Wed, 10 occurrence(s)" or
+"Every month on the 5th, until Mar 3, 2027") and Outlook or Teams
+"Occurs every ..." lines, only when they have an end and match the
+invitation's single start date and time. A repeat is never guessed from
+a list of dates; anything else keeps the "Repeating schedules are not
+imported" note.</p>
+<p>Some Outlook and Teams invitations give the start only in their
+repeat line, for example "Occurs every Wednesday effective 1/13/2027
+until 2/24/2027 from 9:00 AM to 9:30 AM (UTC-05:00) Eastern Time (US
+&amp; Canada)". The preview then takes the start date from "effective"
+and the start time from "from", and says "Start date and time taken from
+the invitation's repeat line; check them." The date is used only when it
+can be read one way: 1/13/2027 or 13/1/2027 (one number is above 12) and
+5/5/2027 (the same number twice) are clear, but 1/6/2027 could be
+January 6 or June 1, so the preview says so and you enter the date
+yourself. The time zone is used only when the invitation states it
+clearly, including Outlook names such as "(UTC-05:00) Eastern Time (US
+&amp; Canada)" or "(UTC+01:00) Brussels, Copenhagen, Madrid, Paris";
+otherwise the preview asks you to enter it.</p>
+<p>After you save a new meeting from a pasted invitation with a chosen
+occurrence, a question asks "Create a local Calendar event for <title>
+on <date> at <time>, repeating ...? You can review it before saving."
+The date and time are shown in your computer's time zone, or marked as
+having an unknown time zone. No is the default. Yes opens the local
+Calendar event editor filled in with the title, link, date, start time
+and, if checked, the repeat; nothing is saved until you choose Save
+there. The question is not asked when no occurrence was chosen or the
+link was changed before saving. Focus then returns to the meeting list,
+and the iCloud draft question below follows if enabled.</p>
+<p>If the off-by-default iCloud draft preference is enabled and a
+verified session is available, after saving the meeting you can open an
+unsaved iCloud draft with the selected occurrence and, if checked, its
+repeat. The draft fills in daily repeats, weekly repeats on the start's
+weekday and monthly repeats on the start's day, every 1 to 30 days,
+weeks or months and up to 366 occurrences. Other repeats, such as
+several weekdays, must be set by hand in the event form: the preview
+says so, the check box label ends with "(set it by hand in the event
+form)", and the draft's status says the repeat could not be filled in
+and why. Review the date, time zone and repeat and enter the end time.
+Creating the event and sending invitations require separate actions.</p>
 <p>Supported link schemes are HTTP, HTTPS, Zoom (<code>zoommtg</code>,
 <code>zoomus</code>), Microsoft Teams (<code>msteams</code>), Webex
 (<code>webex</code>, <code>wbx</code>), FaceTime and FaceTime Audio.
@@ -593,11 +615,10 @@ folders, including empty folders. Confirm the privacy warning and choose
 a <strong>new</strong> filename. Existing files are not overwritten. The
 JSON file is not encrypted and may contain passcodes; use a trusted
 channel and handle it as sensitive.</p>
-<p>The source checkout includes a synthetic test export at
-<code>examples\iphone-test-export.json</code> for iPhone testing; it is
-not included in the packaged app. Compatibility has not yet been
-verified on an iPhone. These files provide manual transfer, not
-automatic synchronization. Calendar events are not included.</p>
+<p>The source checkout includes a synthetic transfer example at
+<code>examples\iphone-test-export.json</code>; it is not included in the
+packaged app. These files provide manual transfer, not automatic
+synchronization. Calendar events are not included.</p>
 <p>To share one active meeting rather than the whole library, select it
 and choose Export Selected Meeting. The file contains that meeting and
 its ancestor folders, not other meetings. It has the same privacy
@@ -609,9 +630,141 @@ confirm the preview. The new iCalendar file includes the complete
 meeting link and may contain a passcode. It is not encrypted and does
 not itself send invitations. Importing the file in another calendar
 application is not guaranteed.</p>
+<h2 id="use-meeting-folder-sync-on-windows">Use meeting folder sync on
+Windows</h2>
+<p>Meeting-folder sync uses a user-selected local or cloud-synchronized
+folder. The shared files contain private, unencrypted meeting links, and
+sync is not a backup.</p>
+<p>The folder is a transport. A local folder alone does not transfer
+data to another PC. A cloud-synchronized folder transfers it only after
+the provider uploads and downloads the files.</p>
+<h3 id="set-up-folder-sync">Set up folder sync</h3>
+<ol type="1">
+<li>Choose <strong>File &gt; Preferences &gt; Meeting folder
+sync</strong>.</li>
+<li>Choose an existing local folder or a provider folder visible in File
+Explorer. A dedicated folder is recommended.</li>
+<li>Choose <strong>Preview folder</strong>. The preview is read only and
+compares the local meeting library with files currently visible in the
+folder. It reports local and shared meetings, folders and Trash items,
+exact matches, possible duplicates and conflicts.</li>
+<li>Review every count. A normal preview reports: “Preview complete for
+currently available files.” This confirms that the local scan completed;
+it does not prove that a provider has downloaded every remote file.</li>
+<li>Choose <strong>Connect</strong> and confirm the merge. The first
+connection initializes the sync collection. Setup does not replace or
+empty either library.</li>
+<li>On another Windows device, wait for that provider folder to
+download, then open Meeting folder sync, choose the corresponding local
+folder path, preview and connect.</li>
+</ol>
+<p>After setup, the status <strong>“Folder sync setup saved. This app
+cannot confirm provider upload or delivery to another device.”</strong>
+means only that the local configuration and shared files were saved.
+Provider upload and other-device delivery are separate outcomes that
+require provider or device confirmation. Use <strong>Close</strong> to
+leave the settings window. Closing does not cancel saved interval, pause
+or disconnect choices; a write already in progress finishes before the
+dialog closes.</p>
+<h3 id="checks-pause-and-disconnect">Checks, pause and disconnect</h3>
+<p>Automatic checks use the interval in minutes, from 1 through 1,440.
+The setting takes effect without restarting the app. Saving a meeting,
+starting the app, foregrounding it, reconnecting and <strong>Sync
+Now</strong> can request additional checks.</p>
+<p>Use <strong>Sync Now</strong> or Ctrl+R for an immediate check. F5
+requests the same check from the Meetings view. <strong>Read Sync
+Status</strong> reports the queued local changes, pending shared
+operations, missing dependencies and conflicts. A successful local check
+does not prove provider upload or delivery to another PC.</p>
+<p>Check <strong>Pause automatic checks</strong> to stop automatic
+timers and periodic checks. The checkbox is the saved pause state:
+checked means paused, and clearing it resumes. Pausing does not delete
+queued changes or local meetings. Saving a meeting while paused retains
+the local change for reconciliation after resume. An in-progress check
+may finish before pausing takes effect.</p>
+<p>Choose <strong>Disconnect</strong> to stop sync without deleting
+local meetings or shared files. Reconnect to the same collection from a
+preview. Changing to a different collection starts a separate setup and
+must be confirmed before it can merge.</p>
+<h3 id="review-sync-conflicts">Review sync conflicts</h3>
+<p>When a check finds something that needs your choice (a conflict, a
+folder change or a sync notice), the review opens by itself once the app
+is idle: its window is active, no other dialog or menu is open, and you
+haven't pressed a key for 3 seconds. You first hear, for example, "2
+meeting sync items need review. Opening review." If you press a key
+before it opens, it waits until you are idle again. After <strong>Sync
+Now</strong>, it opens as soon as no dialog is in the way, unless you
+press a key while the check runs; then it waits for the usual 3 seconds.
+It never opens twice for the same items, and a background check never
+changes a review you have open.</p>
+<p>The idle check only sees key presses. It can't tell when your screen
+reader is reading a long passage aloud, so the review can open while you
+are still listening. If it opens too soon for you, choose <strong>Just
+tell me</strong> (below).</p>
+<p>To be told instead, set <strong>When sync finds conflicts</strong> to
+<strong>Just tell me</strong> in <strong>File &gt; Preferences &gt;
+Meeting folder sync</strong>. You then hear "... Press Ctrl+Shift+R to
+review."</p>
+<p>To open the review yourself, press <strong>Ctrl+Shift+R</strong>,
+choose <strong>File &gt; Review Sync Conflicts…</strong>, or choose
+<strong>Review Sync Conflicts…</strong> (Alt+W) beside <strong>Read Sync
+Status</strong>. These are unavailable when nothing needs review.
+<strong>Review conflicts</strong> in Meeting folder sync settings opens
+the same review.</p>
+<p>The review has, in Tab order:</p>
+<ol type="1">
+<li><strong>Conflict group:</strong> for example "Meeting 'Budget
+review': edited on both devices (1 of 3)". Arrow keys only preview a
+group; press Enter or Tab to go to it. You hear, for example, "Group 1
+of 3, 2 records, recommendation available."</li>
+<li><strong>Group details:</strong> what happened, in plain words.</li>
+<li><strong>Related record:</strong> each record the choice covers.</li>
+<li><strong>Differences:</strong> a read-only list, one field per line,
+changed fields first, for example "Name: this PC 'Budget review', other
+device 'Budget meeting'" and "Folder: same (Work)". Press Ctrl+C to copy
+a line.</li>
+<li><strong>Version:</strong> for example "This PC: 'Budget review'
+(Recommended)".</li>
+<li><strong>Recommendation:</strong> why a version is recommended, or
+"No recommendation: both versions are complete."</li>
+<li><strong>Status</strong>, then <strong>Resolve group…</strong>,
+<strong>Next group</strong> (skips without losing your choices) and
+<strong>Close</strong> (Escape).</li>
+</ol>
+<p>The review never shows meeting links or passcodes: a link appears
+only as "Link: same (hidden)" or "Link: different (hidden)".</p>
+<p><strong>Recommendations</strong> follow fixed rules, so every device
+suggests the same thing: an edit wins over a delete or Trash; a complete
+version wins over one that lost a name, link or folder; a deleted folder
+that still holds items is restored and the items put back; folders moved
+into each other both stay at the top level; and of two folders with the
+same name, the one with more meetings keeps the name (on a tie, the same
+folder on every device, by folder ID). Otherwise there is no
+recommendation. A recommended version is selected for you, but nothing
+changes until you choose <strong>Resolve group…</strong> and confirm.
+The confirmation lists every chosen version and marks the recommended
+ones. After a group is resolved, the review moves to the next one, or
+closes when none are left.</p>
+<p>Choosing a deletion can remove data. If a group is blocked by missing
+history, restore or download the missing shared operations and reopen
+review. If another device changed the same records while the review was
+open, <strong>Resolve group…</strong> fails without changing anything;
+close and reopen the review. Matching names or links are suggestions,
+not proof of identity. The app keeps independent records separate unless
+you explicitly confirm a resolution.</p>
+<p><strong>Sync notices.</strong> If you made a choice here and another
+device later undid it, this PC alone shows a notice, for example "On
+this PC you chose to put 'Standup' back in 'Work'. Another device then
+kept it at the top level." Choose <strong>Keep as it is now</strong>
+(recommended; nothing is sent) or <strong>Apply my choice
+again</strong>, which saves your choice as an ordinary change. Other
+devices never see your notices.</p>
+<p>Restoring a meeting-library backup replaces local records and queues
+those changes for the shared collection, even if sync is currently
+paused or disconnected. They can propagate after sync resumes.</p>
 <h2 id="back-up-your-data">Back up your data</h2>
 <ol type="1">
-<li>Choose <strong>File &gt; Back Up…</strong>. Select any combination
+<li>Choose <strong>File &gt; Back Up...</strong>. Select any combination
 of the meeting library, local calendar events, iCloud calendar events
 and iCloud contacts. The meeting library includes folders and
 Trash.</li>
@@ -636,13 +789,13 @@ app.</p>
 <h3 id="restore-a-combined-backup">Restore a combined backup</h3>
 <ol type="1">
 <li>Back up your current data first. Choose <strong>File &gt; Restore
-Combined Backup…</strong> and select a combined ZIP. The app checks its
-contents and local databases.</li>
+Combined Backup...</strong> and select a combined ZIP. The app checks
+its contents and local databases.</li>
 <li>Choose whether to restore the meeting library, local calendar, or
 both. iCloud events and contacts are export-only and will not be
 changed.</li>
 <li>Read the replacement warning and confirm only when ready. Each
-selected local component is replaced in full, including the library’s
+selected local component is replaced in full, including the library's
 Trash. A date-limited calendar backup omits unrelated events outside its
 range, so those current events will be removed when the calendar is
 replaced.</li>
@@ -692,11 +845,11 @@ commas: <code>60, 30, 15</code> requests notices at those intervals
 before an event. Enter a default snooze interval from 1 to 1440 minutes.
 The initial defaults are 15 minutes before and five minutes snooze.</li>
 <li>To include supported iCloud calendar events, use <strong>Manage
-iCloud account</strong> to save your account and optionally remember its
-app-specific password; background reminders require the remembered
-password. Then enable <strong>iCloud calendar event reminders</strong>
-and select all events. Background access is off until explicitly
-enabled. Choose OK to save the preferences.</li>
+iCloud account</strong> in Accounts to save your account and optionally
+remember its app-specific password; background reminders require the
+remembered password. Then enable <strong>iCloud calendar event
+reminders</strong> and select all events. Background access is off until
+explicitly enabled. Choose OK to save the preferences.</li>
 <li>When a reminder is due, the reminder window lists its title, source,
 start time and whether joining is available. Select it to choose
 <strong>Join Meeting</strong>, <strong>Snooze</strong>, or
@@ -740,7 +893,7 @@ notification sounds, manual quiet mode, scheduled quiet hours, or
 verified app-level Do Not Disturb detection. These are planned, not
 settings you can turn on today. Windows notification settings may
 independently affect whether notifications appear or make sound; the
-app’s current behavior has not been validated against every Windows
+app's current behavior has not been validated against every Windows
 quiet state.</p>
 <p>The planned experience includes a categorized, keyboard-accessible
 Settings window; sound selection and an explicit preview; manual and
@@ -751,71 +904,131 @@ device awake unless a separately implemented and validated background
 mechanism becomes available.</p>
 <h2 id="use-the-local-calendar">Use the local calendar</h2>
 <p>Press Ctrl+Shift+C or choose <strong>View &gt; Events</strong>. The
-calendar displays local events in day, week, month or agenda view. Enter
-an agenda date in the format shown beside the field and choose Show
-date, or use Previous, Next and Today. Ctrl+G focuses the date field;
-enter a date and press Enter. Choose a jump interval of day, week, month
-or year, then use Previous and Next or Alt+Left and Alt+Right. The
-default interval follows the current view. At the end of a month or on
-leap day, jumps use the last valid day of the destination month. Select
-an event and press Enter or choose Event details to read its available
-details without editing it or opening its link. The list and details may
-contain private meeting links. Viewing details does not discard an
-unsaved draft.</p>
-<p>Choose New event, enter a title, optional meeting link, date, and
-start and end times in 24-hour <code>HH:MM</code> format, then choose
-Save event. Choose Ends the next day for an overnight event. Select Join
-selected event to open its saved link explicitly; saving and reminders
-never join a meeting. In the Events view, New event opens a compact
-local-event form; Ctrl+Enter saves it. New iCloud event opens the iCloud
-form, using the currently selected iCloud calendar when available. Use
-the iCloud calendar selector to switch which iCloud events are shown;
-Combined view continues to include local events. From a selected
-meeting, Ctrl+Shift+L starts a local event and Ctrl+Shift+I starts an
-iCloud event, carrying over its title and link. From the library,
-Meeting &gt; Create Local Calendar Event from Selected Meeting opens an
-unsaved local event draft prefilled with that meeting’s name and link;
-enter the date and times and choose Save event. This does not schedule
-an external meeting or send an invitation. Select a local event and
-choose Edit selected to load its fields, or Delete selected and confirm
-to remove it. Unsaved changes prompt before an action that would discard
-them. The calendar is local and separate from the meeting library. When
-creating an event, Repeat supports a finite daily or weekly series of 2
-to 366 occurrences at intervals of 1 to 30 days or weeks. When editing
-or deleting a recurring event, choose one occurrence or the whole
-remaining series. Optionally enable a separate reminder and enter its
-lead time before saving an event. Calendar &gt; Manage Local Reminders
-lists reminders and lets you add another reminder for an event that
-already has one, edit, delete, snooze or dismiss it. Reminders appear in
-the app only while it is running and the device is awake; they are not
-guaranteed and overdue reminders expire at the end of the event. The
-calendar uses system-local wall time. Daylight-saving transitions and
-clock changes have not been independently validated.</p>
-<p>Use the calendar’s backup and restore buttons for its separate,
-unencrypted database. Restoring replaces calendar events and reminders
-but not meetings. Calendar backups can include complete links and
-passcodes. Time-zone conversion, monthly or indefinite recurrence and
-local-calendar invitations are not supported.</p>
-<h2 id="google-and-outlook-calendars">Google and Outlook calendars</h2>
-<p>Google and Outlook calendar integrations are hidden in this build.
-Their menus and controls are hidden, and the calendar does not
-automatically connect to or refresh either provider. Local events and
-reminders still work. The experimental code is retained for future
-development.</p>
+calendar shows local events in day, week, month or agenda view. It is
+laid out so that Tab visits only what you use every day, in this
+order:</p>
+<ol type="1">
+<li><strong>Agenda date</strong>, in the format shown beside it. Type a
+date and press Enter to go there. Ctrl+G brings you back to this field
+from anywhere in the calendar.</li>
+<li><strong>Previous</strong>, <strong>Next</strong> and
+<strong>Today</strong>. Alt+Left and Alt+Right also move back and
+forward.</li>
+<li><strong>Calendar view</strong> and <strong>Calendar source</strong>,
+and <strong>iCloud calendar</strong> when an iCloud source is
+chosen.</li>
+<li><strong>Events</strong>, the list of events in view.</li>
+<li><strong>New event...</strong>, <strong>Open details</strong>,
+<strong>Edit event...</strong>, <strong>Delete event</strong> and
+<strong>Event actions</strong>.</li>
+<li>The read-only calendar status. F6 reads it too.</li>
+</ol>
+<h3 id="choices-apply-when-you-mean-them">Choices apply when you mean
+them</h3>
+<p><strong>Calendar view</strong>, <strong>Calendar source</strong>,
+<strong>iCloud calendar</strong>, <strong>Sort by</strong> and
+<strong>Sort order</strong> apply a new choice only when you mean it.
+Arrowing through a choice previews it; the first time, the app says to
+press Enter or Tab to apply it, or Escape to keep the current value. The
+choice applies when you press Enter, when you Tab or click away, or when
+you pick it from the open drop-down. Press Escape to restore the
+previous value. Nothing reloads while you are still arrowing.</p>
+<h3 id="read-an-event">Read an event</h3>
+<p>Arrowing through <strong>Events</strong> only selects; it never opens
+anything. Press Enter (or choose <strong>Open details</strong>) to show
+<strong>Details for</strong> the event: a read-only list with one fact
+per line, such as when it happens, its time zone, whether it repeats,
+its location, attendees, notes, reminder and calendar. Use the arrow
+keys to read the lines and Ctrl+C to copy one. The meeting link is named
+but never read out, and notes have web addresses, passcodes, meeting IDs
+and similar private details hidden. Enter on the meeting-link line
+offers <strong>Join meeting</strong> or <strong>Copy link</strong>;
+Enter on another line edits that field. Escape closes the details and
+returns you to the same event. For iCloud events, more details may
+arrive a moment later; the app says so only if you are still on that
+event.</p>
+<h3 id="create-and-change-events">Create and change events</h3>
+<p>Choose <strong>New event...</strong> (Alt+N) to open the event
+editor. Enter a title, an optional meeting link, the date, and start and
+end times in 24-hour <code>HH:MM</code> format. Choose <strong>Ends the
+next day</strong> for an overnight event. <strong>Repeat</strong>
+creates a finite daily or weekly series of 2 to 366 occurrences at
+intervals of 1 to 30 days or weeks. You can also turn on the first
+reminder and choose how many minutes before the event it appears. Press
+Enter or Ctrl+S, or choose <strong>Save</strong>, to save. Escape closes
+the editor and asks first if you changed anything.</p>
+<p>After saving, focus moves to the new event in the list and you hear
+it, for example "Event saved: Choir rehearsal, ...". To change an event,
+select it and press F2 or choose <strong>Edit event...</strong>; to
+delete it, press Delete or choose <strong>Delete event</strong> and
+confirm. When editing or deleting a recurring event, choose one
+occurrence or the whole remaining series. F2 and Delete work on the list
+only, so Delete still deletes text while you are typing in a field.</p>
+<p>Join an event's saved link explicitly with <strong>Join
+meeting</strong> in Event actions or in its details; saving and
+reminders never join a meeting. From a selected meeting, Ctrl+Shift+L
+starts a local event and Ctrl+Shift+I starts an iCloud event, carrying
+over its title and link. From the library, <strong>Meeting &gt; Create
+Local Calendar Event from Selected Meeting</strong> opens the editor
+prefilled with that meeting's name and link. When you save a new meeting
+from a pasted invitation and chose one of its dates, the app asks (No by
+default) whether to open a local event for it, with the date, start time
+and any repeat filled in for you to review. None of this schedules an
+external meeting or sends an invitation.</p>
+<h3 id="event-actions">Event actions</h3>
+<p>Less frequent commands live in one menu. Open it with <strong>Event
+actions</strong>, the Applications key or Shift+F10. Event commands come
+first (open, edit, delete, join, new event, new iCloud event), followed
+by three submenus:</p>
+<ul>
+<li><strong>Go:</strong> previous and next, Today, previous and next
+event (Alt+Shift+Left and Alt+Shift+Right), Go to date (Ctrl+G), Jump
+by, <strong>Find events...</strong> (Ctrl+F) and <strong>Recurring
+events...</strong>.</li>
+<li><strong>View:</strong> Calendar view, Calendar source, Sort by, Sort
+order and <strong>Choose columns...</strong>.</li>
+<li><strong>Accounts and data:</strong> Refresh calendars (F5), and
+backing up or restoring the local calendar.</li>
+</ul>
+<p><strong>Jump by</strong> sets how far Previous and Next move: the
+current view (the default), a day, week, month or year, or to the
+previous or next event. At the end of a month or on leap day, jumps use
+the last valid day of the destination month.</p>
+<h3 id="reminders">Reminders</h3>
+<p>Calendar &gt; Manage Local Reminders lists reminders and lets you add
+another reminder for an event that already has one, edit, delete, snooze
+or dismiss it. Reminders appear only while the app is running and the
+device is awake; they are not guaranteed, and overdue reminders expire
+at the end of the event. The calendar is local and separate from the
+meeting library, and uses system-local wall time. Daylight-saving
+transitions and clock changes have not been independently validated.</p>
+<h3 id="back-up-the-local-calendar">Back up the local calendar</h3>
+<p>Choose <strong>Back up local calendar...</strong> or <strong>Restore
+local calendar...</strong> under Event actions &gt; Accounts and data
+for the calendar's separate, unencrypted database. Restoring replaces
+calendar events and reminders but not meetings. Calendar backups can
+include complete links and passcodes. Time-zone conversion, monthly or
+indefinite recurrence and local-calendar invitations are not
+supported.</p>
+<p>Help &gt; Privacy Policy and the About dialog offer the supplied <a
+href="https://jeffbishop.com/perspective-meetings/privacy-policy.html">Privacy
+Policy link</a>; the app asks before opening it in a browser.
+Availability of that page is not verified by the application. The
+supplied URL returned HTTP 404 when checked on 19 December 2026; publish
+the policy before relying on that link.</p>
 <p>Connection credentials, synchronization journals and cached data from
-older builds are not removed or revoked by this change. Some Google sync
-data, including meeting links, may be stored unencrypted. This build
-provides no in-app disconnect control; use your Google or Microsoft
-account’s connected-app settings if you want to revoke access, and
-safeguard any local data.</p>
+older builds are not removed or revoked by this change. Some older
+cached data, including meeting links, may be stored unencrypted. Use the
+provider's connected-app settings to revoke access if needed; revocation
+does not remove local files.</p>
 <h2 id="icloud-calendar">iCloud Calendar</h2>
-<p>Connecting and discovering calendars have been reported to work with
-a live iCloud account. Real-account event changes are not yet confirmed;
-back up important calendar data before trying them. For a source
-installation, run <code>python -m pip install -e ".[icloud]"</code> from
-the <code>windows</code> directory, using <code>py -3</code> instead of
-<code>python</code> if that is how you installed and start the app. File
-&gt; Preferences &gt; Manage iCloud account explains how to create an
+<p>Connecting and discovering calendars works through your iCloud
+account. Back up important calendar data before changing it. For a
+source installation, run
+<code>python -m pip install -e ".[icloud]"</code> from the root of your
+checkout, using <code>py -3</code> instead of <code>python</code> if
+that is how you installed and start the app. File &gt; Preferences &gt;
+Accounts &gt; Manage iCloud account explains how to create an
 app-specific password and saves your account email. You can optionally
 save the app-specific password with Windows user-bound protection. In
 the portable edition the protected account is in the portable data
@@ -857,56 +1070,215 @@ Create iCloud Calendar Event from Selected Meeting. The unsaved draft
 includes its title and link. Select an existing calendar (a single
 calendar is selected automatically), or create one with <strong>Create
 new iCloud calendar</strong> in the calendar options. Press Escape
-within an expanded section to collapse it and return to its heading.
-Enter the start date, start time, end date and end time; times use
-24-hour HH:MM format. Choose the event’s IANA time zone from the
-dropdown or type its name; the saved default is used, or UTC when none
-is set. Choose a duration to calculate the end automatically, including
-overnight; choose Custom to enter the end yourself. When a duration is
-selected, changing the start recalculates the end even if you edited it.
-The end must be later than the start; overnight events can end at an
-earlier clock time on a later date. Choose <strong>Create event</strong>
-at the bottom of the window and review the confirmation. You can also
-press Ctrl+Enter from anywhere in the iCloud window. Creation is
-confirmed unless you previously chose to skip that non-invitation
-confirmation.</p>
+within an expanded section to collapse it and return to its heading. For
+an all-day event, select <strong>All day</strong> and enter its first
+and last dates, both inclusive. Otherwise, enter the start date, start
+time, end date and end time; times use 24-hour HH:MM format. Choose the
+event's IANA time zone from the dropdown or type its name; the saved
+default is used, or UTC when none is set. Choose a duration to calculate
+the end automatically, including overnight; choose Custom to enter the
+end yourself. When a duration is selected, changing the start
+recalculates the end even if you edited it. The end must be later than
+the start; overnight events can end at an earlier clock time on a later
+date. Choose <strong>Create event</strong> at the bottom of the window
+and review the confirmation. You can also press Ctrl+Enter from anywhere
+in the iCloud window. Creation is confirmed unless you previously chose
+to skip that non-invitation confirmation.</p>
+<p>To open a prefilled draft automatically after adding a new meeting,
+enable <strong>Open an iCloud event draft after adding a
+meeting</strong> in Preferences. It is off by default. Open iCloud
+Calendar and successfully refresh its calendars or complete another
+calendar operation to verify the connection, then close the calendar
+window. The verified session remains available while the app runs. A
+saved account or a Connect attempt alone is not enough. When there is no
+verified session, the meeting is saved without opening a draft.</p>
+<p>The draft contains the meeting's saved name and link; you choose the
+dates and times. No event or invitation is sent automatically. Changing
+iCloud account settings, turning the preference off, an iCloud operation
+failure, or exiting the app ends the retained session. Connect and
+verify again when needed.</p>
 <p>Eligible non-destructive confirmations can be skipped in future by
 selecting <strong>Do not show this confirmation again</strong> and
 choosing Yes. File &gt; Preferences &gt; <strong>Restore confirmation
 prompts</strong> shows them again. Deletion, replacement, discarding
 unsaved changes and invitation confirmations always remain explicit.</p>
-<p>Choose Contacts &gt; Open iCloud Contacts to browse an address book
-and edit supported fields on existing contacts, including names,
-organization, job title, role, nickname, birthday, phonetic names,
-notes, email addresses, phone numbers, addresses, URLs and related
-names. For email, phone, address, URL and related-name entries, select a
-standard label or type a custom one. Birthdays use YYYY-MM-DD. Use
-<strong>Add entry</strong> or <strong>Remove entry</strong> to stage
-changes, then review and confirm <strong>Save changes</strong>. Removing
-an address or organization removes the entire entry, including its
-components. To change a staged addition, remove it and add it again.</p>
+<h3 id="icloud-contacts">iCloud Contacts</h3>
+<p>Choose View &gt; iCloud Contacts or press Ctrl+Alt+3 to browse an
+address book, read contacts and edit supported fields, including names,
+organization, job title, role, nickname, birthday, phonetic and maiden
+names, notes, email addresses, phone numbers, addresses, websites,
+social profiles, instant messages, labeled dates and related people.</p>
+<p>When an account and app-specific password are saved in Preferences,
+Contacts opens without showing the sign-in form. Otherwise, enter the
+missing account information when prompted. The window opens quickly, and
+while iCloud finds address books and downloads contacts, the
+<strong>Address book</strong>, <strong>Search contacts</strong> and
+<strong>Contact list</strong> controls stay usable. The list shows
+"Loading contacts…" until the contacts arrive. Contacts are accessed
+directly on iCloud and are not stored as an offline address book. To
+open faster, the app remembers only where your address books are
+(encrypted for your Windows account) and loads the iCloud components in
+the background after start-up.</p>
+<h4 id="browse-and-open-a-contact">Browse and open a contact</h4>
+<ol type="1">
+<li>If several address books are found, choose one in <strong>Address
+book</strong>. The arrow keys only preview a choice; press Enter, or Tab
+away, to switch to it. Escape keeps the current address book.</li>
+<li>Type in <strong>Search contacts by name or email</strong> to filter
+the list. Press Down Arrow or Enter to move into the results. Press
+Escape in the search box, or choose <strong>Clear search</strong>, to
+show every contact again.</li>
+<li>In <strong>Contact list</strong>, use the arrow keys to move through
+contacts. Arrowing never opens or loads a contact, and focus stays in
+the list.</li>
+<li>Press Enter, or choose <strong>Open selected contact</strong>, to
+open the selected contact. When it has loaded, focus moves to its
+details and you hear its name and the number of details. If you moved
+elsewhere while it loaded, the app says the contact is open; Tab to
+<strong>Details</strong> to read it.</li>
+</ol>
+<p><strong>Details</strong> lists the open contact one fact per line,
+such as "Work email: <a
+href="mailto:ada@example.org">ada@example.org</a>", "Home address: 12
+Analytical St, London", "Birthday: January 31, 1970", "LinkedIn profile:
+ada-l" or "Photo: yes". A birthday without a year reads "March 15 (no
+year)". Information the app cannot change ends in "(read only)";
+pressing Enter on it says it is kept unchanged when you save. Technical
+vCard data, such as version numbers, IDs and photo fingerprints, is not
+listed. Pressing Enter on the Photo line opens the Photo menu. Use the
+arrow keys to read the lines. Ctrl+C copies the selected line's value.
+The context-menu key or Shift+F10 offers <strong>Edit this
+detail</strong>, <strong>Copy value</strong> and <strong>Copy all
+details</strong>. Reading details never changes the contact.</p>
+<h4 id="edit-a-contact">Edit a contact</h4>
+<p>Press F2 or Enter on a detail line to edit the contact with focus on
+that detail. You can also choose <strong>Edit contact (F2)</strong>, or
+press F2 in the contact list to open the selected contact straight into
+editing.</p>
+<p>The editor is one page of sections in a fixed order: Name,
+Organization, Birthday, Emails, Phones, Addresses, Websites, Social
+profiles, Dates, Related people, Instant messages and Notes. Name,
+Organization, Birthday and Notes appear when the contact has those
+fields. Use Tab and Shift+Tab to move through it; there are no tabs to
+switch between.</p>
+<ul>
+<li><strong>Each entry's caption names it.</strong> For example, you
+hear "Work email 1 of 2, default" or "Mobile phone". An address has a
+box for each part, such as "Home address, street" and "Home address,
+city". Changing the label renames the entry at once.</li>
+<li><strong>Change a label:</strong> choose the entry's
+<strong>Label</strong> button, for example "Label: Work, email 1", or
+press Alt+Down in the entry's value. A menu lists the standard labels;
+choose <strong>Custom label...</strong> to type your own.</li>
+<li><strong>Social profiles:</strong> each profile's caption names its
+service, for example "LinkedIn social profile", and its value is the
+user name. Its <strong>Service</strong> button (for example "Service:
+LinkedIn, social profile 1") lists X (Twitter), LinkedIn, Facebook,
+Instagram and other services; choose <strong>Other service...</strong>
+to type one. You can type a user name with or without @, or paste the
+profile's web address. The app updates the profile's address to
+match.</li>
+<li><strong>Reorder entries:</strong> press Alt+Shift+Up or
+Alt+Shift+Down in an entry to move it, or Alt+Shift+Home to move it to
+the top. These keys do not switch your keyboard layout: Windows switches
+layouts only when you press Alt+Shift on their own. If you prefer menus,
+the entry's Label menu offers the same commands at its end: <strong>Move
+up</strong>, <strong>Move down</strong> and <strong>Make
+default</strong> (for emails, phones and addresses) or <strong>Move to
+top</strong> (for websites, dates, related people and instant messages).
+Focus stays on the entry and you hear its new place, for example "Moved
+to 1 of 3. Now the default email." To hear the updated caption again,
+press NVDA+Tab (or your screen reader's command to read the focused
+control).</li>
+<li><strong>Default entries:</strong> emails, phones and addresses have
+a default: the first entry of the kind. When there is more than one, its
+caption ends in "default", and Details marks it "(default)". Websites,
+dates, related people and instant messages only have an order, so moving
+one to the top just says "Moved to 1 of 3." New entries can be moved
+before they are saved. The save confirmation lists the new order, for
+example "New email order: 1. Home: b@y (was 2); 2. Work: a@x (was 1).",
+followed by any change of default. On iCloud, each entry moves together
+with its label, and the default email, phone or address is marked as
+preferred for Apple devices. If iCloud keeps a different order, the
+status after saving names the kind, for example "iCloud kept a different
+email order; review the emails."</li>
+<li><strong>Remove an entry:</strong> choose its <strong>Remove</strong>
+button, for example "Remove email 1", or press Ctrl+Shift+Delete in its
+value. Focus moves to the next entry or the section's Add button.
+Removal is only staged: nothing is deleted until you save, and Escape
+discards it with your other edits. Ctrl+Delete and Ctrl+Z keep their
+usual text-editing meanings.</li>
+<li><strong>Add an entry:</strong> choose <strong>Add email</strong>,
+<strong>Add phone</strong>, <strong>Add address</strong> or <strong>Add
+website</strong> (Dates, Related people and Instant messages have their
+own Add buttons). A new empty entry appears before the button, with the
+next unused label, and receives focus. Empty new entries are not
+saved.</li>
+<li><strong>Add other fields:</strong> choose <strong>Add other
+field...</strong> to add a field such as a nickname, birthday or
+note.</li>
+<li><strong>Save:</strong> press Ctrl+S or choose <strong>Save
+changes... (Ctrl+S)</strong>. Review the complete change in the
+confirmation dialog before anything is sent to iCloud. If a value is not
+valid, the entry's caption says why and focus moves to it.</li>
+<li><strong>Cancel:</strong> press Escape or choose <strong>Cancel
+editing (Esc)</strong>. If you made changes, the app asks before
+discarding them. Escape in the editor never closes the window. Either
+way you return to Details.</li>
+</ul>
+<p>Birthdays and dates use YYYY-MM-DD, or MM-DD when the year is
+unknown; the Birthday caption says so. Removing an address removes the
+complete address entry. Unsupported fields remain read-only. Only vCard
+3.0 contacts can be edited; other versions, some complex cards and
+shared labels must be edited in Apple Contacts.</p>
 <p>The app preserves unchanged vCard fields, including photos, and
-checks the contact’s server version before saving. Unsupported
-properties are listed by name and group without displaying their
-contents. It does not create or delete contacts or edit photos. When an
-account and app-specific password are saved in Preferences, Contacts
-opens without showing the sign-in form. Otherwise, enter the missing
-account information when prompted. Only vCard 3.0 contacts can be
-edited; other versions, some complex cards and shared labels must be
-edited in Apple Contacts. Contacts are accessed directly on iCloud and
-are not stored as an offline address book. If sign-in is rejected, close
-Contacts, check the Apple Account email and app-specific password in
-Preferences, then reconnect. Contact search becomes available after an
-address book has loaded; a failed connection does not mean there are no
-matching contacts. If several address books are found, select one before
-searching. Use <strong>Contact columns</strong> to choose and reorder
-the name, email-address and email-count columns. In an opened contact,
-<strong>Field types</strong> controls the visibility and order of fields
-across contacts. Hiding a field does not delete it or discard its
-unsaved changes. These view choices are saved in the app data folder,
-without contact details. Contact actions provides sorting and commands;
-the context-menu key or Shift+F10 also opens the menu. After searching,
-press Down Arrow or Enter to move into the matching contacts.</p>
+checks the contact's server version before saving. <strong>New
+contact...</strong> creates a contact in the selected address book after
+review and confirmation.</p>
+<h4 id="contact-actions">Contact actions</h4>
+<p>Less common actions are in <strong>Contact actions...</strong>, or
+press the Applications key or Shift+F10 in the contact list. They
+include opening or editing the selected contact, a new contact,
+exporting the open contact as a vCard (.vcf) file, reloading the open
+contact, <strong>Photo</strong> (choose, remove, save to a file or
+revert a photo), deleting the open contact, sorting ascending or
+descending by any column, <strong>Choose columns...</strong>, copying
+the name or email addresses, <strong>Refresh contacts</strong> and
+<strong>Find address books again</strong>.</p>
+<p>Exported vCard files are suitable for sharing by email or importing
+into Outlook, Apple Contacts or another contact application. Keep the
+file private because it can contain photos and other personal details.
+Deleting a contact is permanent, needs a separate confirmation and
+includes fields that the editor cannot show.</p>
+<p>Photos added on an iPhone, iPad or Mac can be replaced, removed or
+saved. The Photo commands are always offered while a contact is open; if
+one cannot run, for example <strong>Remove photo</strong> on a contact
+without a photo, the app says why. <strong>Save photo to
+file...</strong> downloads the photo stored on iCloud and asks where to
+save it, suggesting the contact's name in your Pictures folder with the
+image's real type (usually .jpg).</p>
+<p>To change a photo, choose a JPEG, PNG or another common image format,
+and stage it or remove the existing photo. The app prepares supported
+images for bounded iCloud upload and keeps staged photo changes until
+you review and confirm <strong>Save changes</strong>. Unsupported or
+damaged formats are rejected rather than sent. As with other contact
+changes, check iCloud before retrying an operation whose outcome is
+uncertain.</p>
+<p>If sign-in is rejected, close Contacts, check the Apple Account email
+and app-specific password in Preferences, then reconnect. A failed
+connection does not mean there are no matching contacts.</p>
+<h4 id="hearing-messages-with-a-screen-reader">Hearing messages with a
+screen reader</h4>
+<p>Results such as "Copied." or "Editing Ada Lovelace. Ctrl+S saves,
+Escape cancels." are spoken, and shown on a braille display, through
+NVDA or JAWS without moving focus. Narrator and other UI Automation
+screen readers receive them as notifications. To check which route your
+screen reader uses, choose <strong>Help &gt; Test Screen Reader
+Speech</strong>: it speaks a short phrase and then shows how it was
+sent. If you ever miss a message, press F6 (View &gt; Read Status) to
+read the latest status.</p>
+<h3 id="invitations-and-icloud-events">Invitations and iCloud
+events</h3>
 <p>Choose Select contacts for a new event to pick email addresses, or
 type an address in <strong>Recipient email address</strong> and choose
 <strong>Add email recipient</strong>. You can combine typed addresses
@@ -917,19 +1289,24 @@ sent. To ask iCloud to send invitations, check the box and confirm
 separately after reviewing the event and recipients. The meeting link
 and event details may be shared with invitees. The app requires iCloud
 to advertise automatic scheduling, and iCloud controls delivery. If an
-operation’s outcome is uncertain, check Apple Calendar before trying
-again. Contacts have appeared in a live account; contact editing and
-invitation delivery are not yet confirmed with a live account.</p>
+operation's outcome is uncertain, check Apple Calendar before trying
+again.</p>
 <p>Events are read and changed directly on iCloud, not copied from the
-local calendar. Create, load, edit or delete timed events with an IANA
-time zone; daily and weekly series have a finite occurrence count. Edits
+local calendar. Create, load, edit or delete supported all-day events
+and timed events with an IANA time zone; the standalone editor also
+supports location, description and meeting link. An existing event
+cannot be converted between timed and all-day here, and all-day events
+need an explicit end date. The combined agenda's iCloud editor can
+change the title, location, description, meeting link, dates and
+supported recurrence. The standalone iCloud editor supports daily,
+weekly, monthly and yearly series with a finite occurrence count. Edits
 and deletions require confirmation. A changed server version blocks the
 operation and requires review. Events with unsupported recurrence or
 attendees cannot be edited or deleted here, including events created
 with invitations. Use Apple Calendar for those events. Selecting
-contacts and the meeting-link field apply to new events only; they do
-not update a loaded event. Offline editing is not available. Do not
-enter your main Apple Account password into Perspective Meetings.</p>
+contacts applies to new events only; it does not update a loaded event.
+Offline editing is not available. Do not enter your main Apple Account
+password into Perspective Meetings.</p>
 <h3 id="combined-calendar">Combined calendar</h3>
 <p>The View menu opens the Local, iCloud, or Combined calendar; the
 calendar source control also switches between them. Configure your
@@ -937,41 +1314,47 @@ iCloud account in Preferences first. If you did not save its
 app-specific password, you can enter it for the current calendar
 session.</p>
 <p>When viewing iCloud or Combined, use <strong>iCloud calendar</strong>
-to switch between all calendars and a single calendar without reloading.
-Combined continues to show local events. The separate search and
-recurring-events windows search across calendars.</p>
-<p>Use the calendar’s column controls to choose, reorder and sort
+to switch between all calendars and a single calendar without reloading;
+arrow to a calendar and press Enter to show it. Combined continues to
+show local events. The separate search and recurring-events windows
+search across calendars.</p>
+<p>Use the calendar's column controls to choose, reorder and sort
 displayed columns. The event context menu provides actions and sorting.
 Alt+Shift+Left and Alt+Shift+Right move to the previous or next event,
 starting at the selected event or the displayed date.</p>
-<p>Choose Recurring events to browse series or individual occurrences
-from Local, iCloud, or both. The view is read-only. Choose the inclusive
-date range for occurrences and Refresh recurring events to load them.
-Unsupported patterns, exceptions and truncated results are reported
-rather than silently treated as complete; use the original calendar to
-make changes.</p>
-<p>Choose Find events or press Ctrl+F in the calendar to search titles,
-descriptions and participants within an inclusive date range. Search the
-current source or Local and iCloud together. Local events do not store
-descriptions or participants, so those fields cannot match local events.
-Search reports skipped events and limits. iCloud recurring search
-supports all-day, UTC and supported IANA time-zone daily, weekly,
-monthly and yearly series; unsupported rules, time zones or exceptions
-may be omitted. Recurring iCloud results are read-only.</p>
+<p>Choose <strong>Recurring events...</strong> under Event actions &gt;
+Go to browse series or individual occurrences from Local, iCloud, or
+both. The view is read-only. Choose the inclusive date range for
+occurrences and Refresh recurring events to load them. Unsupported
+patterns, exceptions and truncated results are reported rather than
+silently treated as complete; use the original calendar to make
+changes.</p>
+<p>Choose <strong>Find events...</strong> under Event actions &gt; Go,
+or press Ctrl+F in the calendar, to search titles, descriptions and
+participants within an inclusive date range. Search the current source
+or Local and iCloud together. Local events do not store descriptions or
+participants, so those fields cannot match local events. Search reports
+skipped events and limits. iCloud recurring search supports all-day, UTC
+and supported IANA time-zone daily, weekly, monthly and yearly series;
+unsupported rules, time zones or exceptions may be omitted. Recurring
+iCloud results are read-only.</p>
 <p>The combined view currently omits recurring iCloud events and some
 unsupported event types; check its source status and use Apple Calendar
-for those events. It can change an eligible iCloud event’s title or
-delete it after confirmation, but cannot create or reschedule iCloud
-events there. Use the separate iCloud Calendar window for supported
-event creation and editing.</p>
+for those events. It can change eligible iCloud event details and
+schedules or delete an event after confirmation. If you make an event
+recurring, it will no longer appear in the ordinary combined agenda; use
+the separate iCloud Calendar window to find it. Use <strong>New iCloud
+event</strong> for event creation.</p>
 <h2 id="choose-your-information-and-settings">Choose your information
 and settings</h2>
 <p>The calendar and contacts tables let you choose which fields are
 displayed and their order. This also shapes the information presented to
 a screen reader.</p>
 <ol type="1">
-<li>In the calendar, choose <strong>Choose columns</strong>. In iCloud
-Contacts, choose <strong>Contact columns</strong>.</li>
+<li>In the calendar, open <strong>Event actions</strong>, then
+<strong>View</strong>, and choose <strong>Choose columns...</strong>. In
+iCloud Contacts, open <strong>Contact actions...</strong> and choose
+<strong>Choose columns...</strong>.</li>
 <li>In the calendar, use the arrow keys to select a field and Space to
 show or hide it. In Contacts, select an item in the visible or hidden
 list and use <strong>Hide selected column</strong> or <strong>Show
@@ -980,19 +1363,20 @@ selected column</strong>. Choose <strong>Move up</strong> or
 remain visible.</li>
 <li>Choose OK to apply your choices, or Cancel to leave them unchanged.
 In the calendar, use <strong>Sort by</strong> and <strong>Sort
-order</strong> to arrange the events. Contact actions provides contact
-sorting.</li>
+order</strong> under Event actions &gt; View to arrange the events.
+Contact actions provides contact sorting.</li>
 <li>Browse the updated list. If the order does not suit you, open the
 columns dialog again and adjust it.</li>
 </ol>
 <p>File &gt; Preferences controls minimizing to the tray, starting at
 Windows sign-in, reminder delivery, event scope, notice and snooze
 intervals, background iCloud calendar reminders, automatic clipboard
-pasting into an empty new-meeting link field, the calendar date format,
-and the iCloud account. Changes to the main Preferences controls apply
-when you choose OK; Cancel leaves those controls unchanged. iCloud
-account changes are saved separately. Reopen calendar windows after
-changing the date format.</p>
+pasting into an empty new-meeting link field, the optional iCloud draft
+after adding a meeting, the calendar date format, and Accounts settings
+for iCloud. Changes to the main Preferences controls apply when you
+choose OK; Cancel leaves those controls unchanged. Account changes are
+saved separately. Reopen calendar windows after changing the date
+format.</p>
 <p>Notification sounds and quiet controls are planned; they are not
 currently available as preferences.</p>
 <h2 id="keyboard-reference">Keyboard reference</h2>
@@ -1045,6 +1429,14 @@ currently available as preferences.</p>
 <td>Focus Meetings</td>
 </tr>
 <tr>
+<td>Ctrl+R</td>
+<td>Request a meeting-folder sync check</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+R</td>
+<td>Review sync conflicts</td>
+</tr>
+<tr>
 <td>Ctrl+Alt+1</td>
 <td>Show Meetings view</td>
 </tr>
@@ -1065,6 +1457,34 @@ currently available as preferences.</p>
 <td>Find events while the calendar is open</td>
 </tr>
 <tr>
+<td>Ctrl+G in the calendar</td>
+<td>Go to the agenda date field</td>
+</tr>
+<tr>
+<td>Enter in the calendar's Events list</td>
+<td>Show the event's details</td>
+</tr>
+<tr>
+<td>F2 in the calendar's Events list</td>
+<td>Edit the selected event</td>
+</tr>
+<tr>
+<td>Delete in the calendar's Events list</td>
+<td>Delete the selected event (asks first)</td>
+</tr>
+<tr>
+<td>Applications key or Shift+F10 in the calendar</td>
+<td>Open Event actions</td>
+</tr>
+<tr>
+<td>Enter or Ctrl+S in the event editor</td>
+<td>Save the event</td>
+</tr>
+<tr>
+<td>Escape in the calendar's details</td>
+<td>Close the details and return to the event</td>
+</tr>
+<tr>
 <td>Ctrl+Shift+P</td>
 <td>Open command palette</td>
 </tr>
@@ -1074,11 +1494,53 @@ currently available as preferences.</p>
 </tr>
 <tr>
 <td>F5</td>
-<td>Refresh the current view</td>
+<td>Refresh the current view; also request meeting sync when active</td>
 </tr>
 <tr>
 <td>F6</td>
-<td>Display status</td>
+<td>Read status</td>
+</tr>
+<tr>
+<td>Enter in iCloud Contacts list</td>
+<td>Open the selected contact and show its details</td>
+</tr>
+<tr>
+<td>F2 in iCloud Contacts</td>
+<td>Edit the selected contact or detail</td>
+</tr>
+<tr>
+<td>Ctrl+C in contact Details</td>
+<td>Copy the selected detail's value</td>
+</tr>
+<tr>
+<td>Alt+Down in a contact entry</td>
+<td>Choose the entry's label</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Delete in a contact entry</td>
+<td>Remove the entry (staged until saved)</td>
+</tr>
+<tr>
+<td>Alt+Shift+Up or Alt+Shift+Down in a contact entry</td>
+<td>Move the entry up or down (staged until saved; does not switch
+keyboard layout)</td>
+</tr>
+<tr>
+<td>Alt+Shift+Home in a contact entry</td>
+<td>Move the entry to the top; for emails, phones and addresses this
+makes it the default</td>
+</tr>
+<tr>
+<td>Ctrl+S while editing a contact</td>
+<td>Review and save changes</td>
+</tr>
+<tr>
+<td>Escape while editing a contact</td>
+<td>Cancel editing (asks if there are changes)</td>
+</tr>
+<tr>
+<td>Enter on a calendar choice</td>
+<td>Apply the previewed view, source, calendar or sort</td>
 </tr>
 <tr>
 <td>F1</td>
@@ -1086,7 +1548,7 @@ currently available as preferences.</p>
 </tr>
 <tr>
 <td>Ctrl+Alt+U</td>
-<td>Ask to open the project’s releases page in a browser</td>
+<td>Ask to open the project's releases page in a browser</td>
 </tr>
 <tr>
 <td>Ctrl+Q</td>
@@ -1105,12 +1567,12 @@ on this device; they are rotated and older files are eventually removed.
 Review a log before sharing it, including its timestamps. Help &gt; Open
 Log Folder opens their location.</li>
 <li>Meeting links and transfer files can contain passwords. Do not
-include private links in issue reports. JSON exports and SQLite backups
-are not encrypted.</li>
+include private links in support reports. JSON exports and SQLite
+backups are not encrypted.</li>
 <li>If Join is unavailable, select an active meeting and check that its
-link is valid. If no application is registered for the link’s scheme,
+link is valid. If no application is registered for the link's scheme,
 Windows may not be able to open it.</li>
-<li>If import fails, check the file’s version, size, UUIDs, folder
+<li>If import fails, check the file's version, size, UUIDs, folder
 references, names and links against the transfer specification. The
 10,000,000-byte limit applies to the whole file.</li>
 <li>If a meeting seems missing, clear Search with Escape and check All
@@ -1121,14 +1583,13 @@ displayed error; the batch launcher does not automatically install
 missing dependencies.</li>
 <li>If an iCloud operation reports an uncertain result, check the
 original calendar or address book before retrying. Do not retry a create
-or delete blindly. Live event and contact changes are not yet
-confirmed.</li>
+or delete blindly.</li>
 <li>For a storage error, check that the local data directory is writable
 and that another process is not locking the database. Do not delete the
 database as a troubleshooting step without first safeguarding the
 data.</li>
 <li>For private help, choose <strong>Help &gt; Get Help from
-Support…</strong> or press Ctrl+Alt+F2. Choose a message type, enter a
+Support...</strong> or press Ctrl+Alt+F2. Choose a message type, enter a
 subject and describe what happened. Expected behavior, reproduction
 steps, an alternate reply address and your screen reader are optional.
 The draft includes the app and Windows versions; it does not
@@ -1140,16 +1601,13 @@ href="mailto:support@community-access.org">support@community-access.org</a>.
 A long message requires your permission to copy it to the clipboard so
 you can paste the complete text into the draft. Review the message and
 remove anything private before sending.</li>
-<li>Help &gt; Report a Problem asks before opening the issue page.
-Review anything you submit and remove private links; GitHub issues are
-public.</li>
 </ul>
-<h2 id="current-limitations">Current limitations</h2>
-<p>Reminders require the app to be running and the device awake. Outlook
-and Google integration is hidden; there is no automatic synchronization
-or configured verified updater. iPhone transfer compatibility and
-supported Windows versions are not yet established. See the <a
-href="RELEASE-NOTES.html">release notes</a> and <a
+<h2 id="usage-notes">Usage notes</h2>
+<p>Reminders require the app to be running and the device to be awake.
+Meeting-folder sync does not replace a separate backup. iCloud events
+and contacts are changed directly on iCloud, and uncertain network
+outcomes should be checked in Apple Calendar or Apple Contacts before
+retrying. See the <a href="RELEASE-NOTES.html">release notes</a> and <a
 href="CHANGELOG.html">changelog</a>.</p>
 </main>
 </body>

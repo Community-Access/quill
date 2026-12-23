@@ -15,7 +15,11 @@ third, the asset download, is the self-updater's own
    Community-Access/quill GitHub Releases list, fetched **once** through the
    updater's own paged reader (:func:`quill.core.updates._fetch_release_json`)
    and resolved for every app from that one payload (:func:`app_releases`,
-   :func:`index_releases`) -- never one API call per row.
+   :func:`index_releases`) -- never one API call per row. An app released
+   from a repository of its own (``AppEntry.release_repo``) is read from that
+   repository's listing, once per repository, through the same reader
+   (:func:`fetch_external_releases`); each release is marked with where it came
+   from, so no row can take another repository's files.
 
 Both are made only on an explicit Refresh or by the background check when
 "Check for Updates Automatically" is on; the caller decides, nothing here
@@ -27,6 +31,7 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,16 +58,21 @@ __all__ = [
     "DEFAULT_CATALOG_URL",
     "AppRelease",
     "CatalogueCheck",
+    "REPO_FIELD",
+    "UNREAD_FIELD",
     "app_releases",
     "catalogue_url",
     "check_catalogue",
     "fetch_catalogue_bytes",
+    "fetch_external_releases",
     "fetch_releases_payload",
     "find_release_for_version",
     "index_releases",
     "latest_release",
     "load_catalogue",
     "release_notes_since",
+    "release_repos",
+    "unread_app_keys",
 ]
 
 DEFAULT_CATALOG_URL = "https://community-access.github.io/quill/updates/quillville-catalog-v1.json"
@@ -195,6 +205,107 @@ def fetch_releases_payload(api_url: str | None = None, *, timeout: int = 10) -> 
     return updates._fetch_release_json(api_url or updates.resolve_releases_api_url(), timeout)
 
 
+#: Each release read from an app's own repository carries the repository here.
+REPO_FIELD = "quillville_repo"
+#: A repository whose listing could not be read is one row with this set.
+UNREAD_FIELD = "quillville_unread"
+
+_REPO_RE = re.compile(r"^Community-Access/[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+
+
+def release_repos(apps: Iterable[AppEntry]) -> tuple[str, ...]:
+    """Every repository other than QUILL's that an app in *apps* is released from."""
+    return tuple(sorted({app.release_repo for app in apps if app.release_repo}))
+
+
+def fetch_external_releases(
+    repos: Iterable[str],
+    *,
+    fetch: Callable[[str], list[object]] | None = None,
+    timeout: int = 10,
+) -> list[object]:
+    """Each repository's releases, every one marked with :data:`REPO_FIELD`. Never raises.
+
+    One listing per repository, through the updater's paged reader. A
+    repository that cannot be read is one row marked :data:`UNREAD_FIELD`, so
+    its apps are "not checked" rather than "nothing published"
+    (:func:`unread_app_keys`) and every other app is unaffected.
+    """
+    from quill.core import updates
+
+    reader = fetch or (lambda url: updates._fetch_release_json(url, timeout))
+    rows: list[object] = []
+    for repo in repos:
+        if not _REPO_RE.fullmatch(repo) or ".." in repo:
+            continue  # the catalogue refuses such a name; never build a URL from one
+        try:
+            listing = reader(f"https://api.github.com/repos/{repo}/releases")
+        except Exception:  # noqa: BLE001 - an unreadable repository is an answer
+            rows.append({REPO_FIELD: repo, UNREAD_FIELD: True})
+            continue
+        rows.extend({**item, REPO_FIELD: repo} for item in listing if isinstance(item, dict))
+    return rows
+
+
+def unread_app_keys(apps: Iterable[AppEntry], payload: object) -> frozenset[str]:
+    """The apps whose own repository's listing could not be read on this check."""
+    if not isinstance(payload, list):
+        return frozenset()
+    unread = {
+        str(item.get(REPO_FIELD))
+        for item in payload
+        if isinstance(item, dict) and item.get(UNREAD_FIELD)
+    }
+    return frozenset(app.key for app in apps if app.release_repo and app.release_repo in unread)
+
+
+def _external_releases(app: AppEntry, payload: list[object], *, portable: bool) -> list[AppRelease]:
+    """*app*'s releases from its own repository: each file named exactly by its pattern."""
+    from quill.core.update_digest import asset_digest_for_url
+    from quill.core.updates import _app_version_from_tag
+    from quill.core.versioning import ReleaseVersion
+
+    kind = "portable.zip" if portable else "setup.exe"
+    found: list[AppRelease] = []
+    for release in payload:
+        if not isinstance(release, dict) or release.get("draft") or release.get(UNREAD_FIELD):
+            continue
+        if release.get(REPO_FIELD) != app.release_repo:
+            continue
+        assets = release.get("assets")
+        if not isinstance(assets, list):
+            continue
+        tag = str(release.get("tag_name") or "")
+        version = _app_version_from_tag(tag)
+        parsed = ReleaseVersion.try_parse(version)
+        if parsed is None or parsed.build:
+            continue
+        wanted = app.asset_pattern.format(version=version, kind=kind)
+        prefix = f"https://github.com/{app.release_repo}/releases/download/".lower()
+        for asset in assets:
+            if not isinstance(asset, dict) or str(asset.get("name") or "") != wanted:
+                continue
+            url = str(asset.get("browser_download_url") or "")
+            if not url.lower().startswith(prefix):
+                continue
+            found.append(
+                AppRelease(
+                    app_key=app.key,
+                    version=version,
+                    tag=tag,
+                    published_at=str(release.get("published_at") or "").strip(),
+                    notes=str(release.get("body") or "").strip(),
+                    prerelease=bool(release.get("prerelease")),
+                    kind="portable" if portable else "installer",
+                    asset_name=wanted,
+                    url=url,
+                    digest=asset_digest_for_url(assets, url),
+                )
+            )
+            break
+    return found
+
+
 def _kind_markers(portable: bool) -> tuple[str, str]:
     return ("-portable-", ".zip") if portable else ("-setup-", ".exe")
 
@@ -220,6 +331,10 @@ def app_releases(
 
     if not isinstance(payload, list):
         return ()
+    if app.release_repo:
+        external = _external_releases(app, payload, portable=portable)
+        external.sort(key=lambda item: sort_key(item.version), reverse=True)
+        return tuple(external)
     prefix = app.asset_prefix.lower()
     rivals = [
         other.asset_prefix.lower()
@@ -232,6 +347,8 @@ def app_releases(
     for release in payload:
         if not isinstance(release, dict) or release.get("draft"):
             continue
+        if release.get(REPO_FIELD):
+            continue  # another repository's release: only its own app reads it
         assets = release.get("assets")
         if not isinstance(assets, list):
             continue

@@ -65,6 +65,7 @@ __all__ = [
     "read_marker",
     "read_marker_value",
     "runtime_slot",
+    "write_marker",
 ]
 
 MARKER_NAME = "quill-app-version.ini"
@@ -99,6 +100,12 @@ def read_marker(root: Path | None) -> str:
     if plus and number == value.partition("+")[0] and build.isdigit():
         return full_version(number, build)
     return value
+
+
+def write_marker(root: Path, version: str) -> None:
+    """Write the marker :func:`read_marker` reads, for a copy whose own build has none
+    (QuillVille, after unpacking an app released from its own repository)."""
+    (root / MARKER_NAME).write_text(f"[app]\nversion = {version}\n", encoding="utf-8")
 
 
 def read_marker_value(root: Path | None, section: str, key: str) -> str:

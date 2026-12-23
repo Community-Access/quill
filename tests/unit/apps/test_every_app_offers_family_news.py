@@ -44,10 +44,16 @@ def test_the_app_offers_family_news_as_itself(path: str, needle: str, app: str) 
 def test_every_catalogue_app_is_accounted_for() -> None:
     """A new app in the town fails this until its Help menu has the row."""
     from quill.core.quillville.builtin import builtin_catalogue
+    from quill.core.release_catalog_external import EXTERNAL_PRODUCTS
 
     keys = {app.key for app in builtin_catalogue().apps}
     covered = {needle.split('"')[1] for _path, needle, _app in _SITES}
-    assert keys <= covered, sorted(keys - covered)
+    # Apps whose code lives in their own repository (release_catalog_external)
+    # build their Help menu there, out of this scan's sight; their Family News
+    # row is a follow-up in that repository, named here so it stays visible.
+    outside = {"perspectivemeetings"}
+    assert outside == {product.key for product in EXTERNAL_PRODUCTS}, "update the outside list"
+    assert keys - outside <= covered, sorted(keys - outside - covered)
 
 
 def test_both_editors_share_the_command_and_the_key() -> None:

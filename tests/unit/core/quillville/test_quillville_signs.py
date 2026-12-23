@@ -76,8 +76,10 @@ def test_q14_apps_with_nothing_to_download_are_dark() -> None:
 
 
 def test_held_apps_are_dark_and_say_so() -> None:
+    from quill.core.release_catalog import EXTERNAL_PRODUCTS
+
     for item in read_all_signs():
-        product = next(p for p in PRODUCTS if p.key == item.key)
+        product = next(p for p in (*PRODUCTS, *EXTERNAL_PRODUCTS) if p.key == item.key)
         if product.wave == "held":
             assert not item.lit
             assert item.reasons[0] == "held by its owner"
@@ -86,7 +88,10 @@ def test_held_apps_are_dark_and_say_so() -> None:
 def test_the_shipped_file_loads() -> None:
     load_signs.cache_clear()
     loaded = load_signs()
-    assert set(loaded) == {product.key for product in PRODUCTS if product.in_quillville}
+    from quill.core.release_catalog import EXTERNAL_PRODUCTS
+
+    expected = {p.key for p in (*PRODUCTS, *EXTERNAL_PRODUCTS) if p.in_quillville}
+    assert set(loaded) == expected
     for entry in loaded.values():
         assert entry["lit"] is (not entry["missing_signs"])
 

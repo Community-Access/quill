@@ -29,7 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Protocol
 
-from quill.core.release_catalog import PRODUCTS
+from quill.core.release_catalog import EXTERNAL_PRODUCTS, PRODUCTS
 from quill.core.updater.feed import (
     FeedAsset,
     FeedRelease,
@@ -45,6 +45,11 @@ from quill.core.updater.feed_publish import (
 )
 from quill.core.updater.notes_rollup import Rollup
 from quill.core.versioning import ReleaseVersion
+from quill.tools.release_feed_external import (  # noqa: F401 - re-exported
+    checksum_digests,
+    external_asset_names,
+    hosted_page_names_version,
+)
 from quill.tools.release_pages import (  # noqa: F401 - re-exported for the scripts
     MAX_LISTED_RELEASES,
     ReleaseListingTooLong,
@@ -71,6 +76,12 @@ class AppRelease:
     changelog: str
     version_file: str
     version_constant: str
+    #: The repository its releases are on.
+    repo: str = MAIN_REPO
+    #: An app whose code and releases live in a repository of its own
+    #: (:class:`quill.core.release_catalog.ExternalProduct`): its tags carry no
+    #: build, its files are its own repository's, and nothing here uploads to it.
+    external: bool = False
 
 
 APPS: dict[str, AppRelease] = {
@@ -87,18 +98,47 @@ APPS: dict[str, AppRelease] = {
     if product.wave != "held"
 }
 
+#: Apps released from a repository of their own, listed in the same signed feed.
+#: Not in :data:`APPS`: that is the family's own builds (Dev builds, batches,
+#: licence files), which these never take part in.
+EXTERNAL_APPS: dict[str, AppRelease] = {
+    product.key: AppRelease(
+        key=product.key,
+        name=product.name,
+        tag_prefix=product.tag_prefix,
+        asset_prefix=product.asset_prefix,
+        changelog=f"{product.docs_dir}/{product.changelog}",
+        version_file="",
+        version_constant="",
+        repo=product.repo,
+        external=True,
+    )
+    for product in EXTERNAL_PRODUCTS
+    if product.channels_enabled
+}
+
+#: Every app the feed tools may list, promote, withdraw or sign.
+FEED_APPS: dict[str, AppRelease] = {**APPS, **EXTERNAL_APPS}
+
 
 def app(key: str) -> AppRelease:
-    if key not in APPS:
-        raise SystemExit(f"Unknown app {key!r}; choose one of {', '.join(APPS)}.")
-    return APPS[key]
+    if key not in FEED_APPS:
+        raise SystemExit(f"Unknown app {key!r}; choose one of {', '.join(FEED_APPS)}.")
+    return FEED_APPS[key]
 
 
 def tag_for(app_key: str, version: str) -> str:
     """The tag *version* is released under. A build is spelled the way installed
     copies can read it: ``3.2.0+2`` is tagged ``quill-radio-v3.2.0-build.2``
-    (:meth:`ReleaseVersion.tag_version` says why)."""
+    (:meth:`ReleaseVersion.tag_version` says why). An external app's tag is its
+    own repository's, the plain version (``v2.1.0``): it has no builds."""
     parsed = ReleaseVersion.try_parse(version)
+    if app(app_key).external:
+        if parsed is not None and parsed.build:
+            raise SystemExit(
+                f"{app(app_key).name} releases carry no build number; list {parsed.plain()}."
+            )
+        return app(app_key).tag_prefix + version
     spelled = parsed.tag_version() if parsed is not None and parsed.build else version
     return app(app_key).tag_prefix + spelled
 
@@ -124,6 +164,10 @@ def app_for_tag(tag: str) -> tuple[str, str] | None:
 
 def source_version(app_key: str, root: Path = REPO_ROOT) -> str:
     spec = app(app_key)
+    if spec.external:
+        from quill.core.release_catalog import EXTERNAL_BY_KEY
+
+        return EXTERNAL_BY_KEY[app_key].version
     text = (root / spec.version_file).read_text(encoding="utf-8")
     match = re.search(
         rf'^{re.escape(spec.version_constant)}\s*(?::\s*str\s*)?=\s*"([^"]+)"', text, re.M
@@ -176,7 +220,7 @@ def asset_kind(name: str) -> str:
     lower = name.lower()
     if lower == "app-build.json" or lower.endswith("-build.json"):
         return "build-info"
-    if "-setup-" in lower and lower.endswith(".exe"):
+    if ("-setup-" in lower or lower.endswith("-setup.exe")) and lower.endswith(".exe"):
         return "installer"
     if "portable" in lower and lower.endswith(".zip"):
         return "portable"
@@ -497,6 +541,9 @@ def changelog_has(app_key: str, version: str, root: Path = REPO_ROOT) -> bool:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return False
+    if app(app_key).external:
+        # The copy QUILL hosts is rendered HTML: a heading that names the version.
+        return hosted_page_names_version(text, version)
     return bool(extract_version_section(text, version).strip())
 
 
@@ -535,11 +582,18 @@ def rolled_up_notes(
             "a data format moved "
             "could not be checked. Look at quill/core/data_formats.py yourself."
         )
-    try:
-        text = (root / app(app_key).changelog).read_text(encoding="utf-8")
-    except OSError:
+    if app(app_key).external:
         text = ""
-        notes.append(f"No changelog at {app(app_key).changelog}.")
+        notes.append(
+            f"{app(app_key).name}'s changelog is in its own repository; its Stable notes are "
+            "its GitHub release's own."
+        )
+    else:
+        try:
+            text = (root / app(app_key).changelog).read_text(encoding="utf-8")
+        except OSError:
+            text = ""
+            notes.append(f"No changelog at {app(app_key).changelog}.")
     result = rollup(
         text,
         app_name=app(app_key).name,

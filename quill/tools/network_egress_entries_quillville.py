@@ -6,7 +6,12 @@ other two reuse sites already reviewed in :mod:`quill.tools.network_egress_entri
 1. The catalogue fetch, below.
 2. The releases listing: ``core/updates.py::_fetch_release_json``, called once
    per check by ``core/quillville/fetch.py::fetch_releases_payload`` and shared
-   by every row (never one API call per app).
+   by every row (never one API call per app). An app released from a
+   repository of its own (Perspective Meetings) adds that repository's listing,
+   once per check, through the same reader
+   (``core/quillville/fetch.py::fetch_external_releases``); only
+   ``Community-Access/<name>`` repositories can be named, and nothing about the
+   person or this computer is sent.
 3. The asset download: ``core/update_redirect.py::open_validating_redirects``,
    behind ``core/updates.py::download_release_asset``, with the asset's
    published SHA-256 required (``core/quillville/actions.py::install_app``).

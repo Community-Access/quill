@@ -246,62 +246,8 @@
     code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
   <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+  .skip-link { position: absolute; left: -10000px; }
+  .skip-link:focus { position: static; }
   </style>
 </head>
 <body>
@@ -314,7 +260,7 @@ whose original work and innovation made it possible. See the <a
 href="../USER-GUIDE.html#partnership-and-techopolis">partnership and
 Techopolis attribution</a>.</p>
 <p>The build produces unsigned development artifacts by default. An
-optional release build uses QUILL’s Azure Trusted Signing script, signs
+optional release build uses QUILL's Azure Trusted Signing script, signs
 and verifies the application binaries before packaging, and uses Inno
 Setup to sign the installer and uninstaller. A signature does not
 establish release acceptance. The release owner must review
@@ -334,7 +280,7 @@ include their license files. Pin and audit exact versions for a release;
 the project currently does not provide a release lock file. The supplied
 <code>perspective_meetings\assets\perspective-meetings.ico</code> is
 required. PNG and ICO files in that directory are included in
-PyInstaller’s internal <code>perspective_meetings\assets</code> package
+PyInstaller's internal <code>perspective_meetings\assets</code> package
 directory for runtime lookup, and in <code>assets</code> beside the
 executable.</p>
 <p>From the repository root:</p>
@@ -358,7 +304,7 @@ output. It produces a PyInstaller one-folder build in
 and, when requested, a per-user Inno Setup installer. Files under
 <code>work</code> and <code>portable</code> are build intermediates.
 License notices for the app, Python, wxPython, numpy, PyInstaller and
-distributions detected in PyInstaller’s analysis are included with both
+distributions detected in PyInstaller's analysis are included with both
 editions. Build in an isolated environment to avoid unintentionally
 bundling unrelated installed packages, and review all third-party
 attribution and dependency licenses before publishing.</p>
@@ -368,10 +314,29 @@ License, version 3 or later. Their license texts and a copy of the GNU
 GPL are in the <code>licenses</code> directory. The <a
 href="https://github.com/Community-Access/perspective-meetings-windows">application
 source</a> and the build instructions above can be used to rebuild with
-modified library versions. The libraries’ source is available from <a
+modified library versions. The libraries' source is available from <a
 href="https://pypi.org/project/recurring-ical-events/">recurring-ical-events</a>
 and <a
 href="https://pypi.org/project/x-wr-timezone/">x-wr-timezone</a>.</p>
+<h2 id="release-assets">Release assets</h2>
+<p>Every name comes from <code>__version__</code> in
+<code>perspective_meetings\__init__.py</code>; nothing in the packaging
+carries a hard-coded version. A signed build writes
+<code>Perspective-Meetings-&lt;version&gt;-setup.exe</code> and
+<code>Perspective-Meetings-&lt;version&gt;-portable.zip</code> (unsigned
+builds add <code>-UNSIGNED</code>). The application executable and the
+installer carry the same version in their Windows file properties.</p>
+<p>After a signed build, make the documentation ZIP and checksums in the
+same output folder:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>python packaging\release_assets<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>output packaging\signed-output</span></code></pre></div>
+<p>It renders each user-facing Markdown document with pandoc as
+accessible HTML and EPUB into
+<code>Perspective-Meetings-&lt;version&gt;-documentation.zip</code>,
+then writes <code>SHA256SUMS.txt</code> for the setup, portable ZIP and
+documentation ZIP. Pandoc must be installed separately; the script
+downloads and uploads nothing, and it refuses to overwrite existing
+files.</p>
 <h2 id="validate-before-distributing">Validate before distributing</h2>
 <ol type="1">
 <li>In an isolated test environment, extract the portable ZIP to a
@@ -399,12 +364,12 @@ portable use does not require installation or registry registration.</p>
 <p>The installer installs for the current user, makes a Start menu
 shortcut, and offers an optional desktop shortcut. It does not replace
 the per-user database. Uninstall retains it by default. Interactive
-uninstall separately asks twice before deleting the current user’s known
+uninstall separately asks twice before deleting the current user's known
 meeting and calendar database files; other files and backups are not
 removed. Silent uninstall always retains data. Close the app before
-upgrading or uninstalling. Outlook’s protected token cache and
+upgrading or uninstalling. Outlook's protected token cache and
 preferences are retained even when database deletion is selected; use
-Outlook’s Disconnect command before uninstalling to remove local
+Outlook's Disconnect command before uninstalling to remove local
 tokens.</p>
 <p>For a portable upgrade, close the app and copy the entire
 <code>data</code> directory to a secure backup: it can contain private

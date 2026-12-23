@@ -340,6 +340,25 @@ def _player(background):
     return image
 
 
+def _perspectivemeetings(background):
+    """A calendar page with one meeting marked in amber: Perspective Meetings
+    keeps meeting links on a calendar of their own. Two ring tabs on top make
+    it a page that hangs rather than another grid; the one amber square is the
+    meeting. Perspective Meetings is released from its own repository, and
+    this icon is what QuillVille and its download page show for it."""
+    image, drawer = _tile(background)
+    drawer.rounded_rectangle([196, 268, 828, 812], radius=72, fill=WHITE)
+    drawer.rectangle([196, 404, 828, 444], fill=background)
+    for x in (372, 652):
+        drawer.rounded_rectangle([x - 40, 176, x + 40, 352], radius=40, fill=AMBER)
+    for row in range(2):
+        for col in range(3):
+            x0, y0 = 262 + col * 176, 500 + row * 160
+            fill = AMBER if (row, col) == (1, 1) else background
+            drawer.rounded_rectangle([x0, y0, x0 + 148, y0 + 116], radius=24, fill=fill)
+    return image
+
+
 _GLYPHS = {
     "capture": _capture,
     "quillscan": _quillscan,
@@ -358,6 +377,7 @@ _GLYPHS = {
     "transcribe": _transcribe,
     "quillville": _quillville,
     "runtime": _runtime,
+    "perspectivemeetings": _perspectivemeetings,
 }
 
 
@@ -465,6 +485,12 @@ APPS: tuple[App, ...] = (
         "standalone/runtime/assets/quillville-runtime.ico",
         (94, 110, 30, 255),
         "a hub with spokes to smaller nodes: one shared engine, many apps",
+    ),
+    App(
+        "perspectivemeetings",
+        "docs/site/meetings/perspective-meetings.ico",
+        (92, 46, 140, 255),
+        "a calendar page with one meeting marked",
     ),
 )
 

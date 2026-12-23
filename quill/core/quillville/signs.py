@@ -33,6 +33,18 @@ Sign                      How it is read (from the tree, so a build can say it)
                           ``build_app_icons.py`` and ``runtime_apps.py``.)
 ========================  =====================================================
 
+**An app released from a repository of its own** (an
+:class:`~quill.core.release_catalog.ExternalProduct`: Perspective Meetings) is
+read the same way, from where QUILL keeps what it knows of it
+(:func:`read_external_signs`): the door is its own v2 feed, listed from its
+own repository's release; the house number is that release's own tag
+(``v2.1.0``) and download names (its ``asset_pattern``) at the version the
+family is preparing; the welcome mat is the What's New page, user guide and
+key card QUILL hosts in its ``docs_dir`` (the What's New page must name the
+version in a heading); the guest book is the same sign-off sheet; and the
+front gate is its installer's ``AppId``, recorded in the catalogue, because
+the installer script is in its own repository.
+
 ``<ver>`` is the version the house is offered at: the Stable release when there
 is one, otherwise the version the source is being prepared as -- so the dark
 street lists the paperwork the next release still needs.
@@ -74,7 +86,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from quill.core.release_catalog import ReleaseProduct
+    from quill.core.release_catalog import ExternalProduct, ReleaseProduct
     from quill.core.updater.feed import FeedRelease, ReleaseFeed
 
 __all__ = [
@@ -87,6 +99,8 @@ __all__ = [
     "AppSigns",
     "is_lit",
     "load_signs",
+    "page_names_version",
+    "read_external_signs",
     "lost_sign_sentence",
     "publisher_for",
     "read_all_signs",
@@ -386,21 +400,134 @@ def read_signs(
     )
 
 
+def page_names_version(html: str, version: str) -> bool:
+    """Whether a hosted page (rendered HTML) has a heading naming *version*.
+
+    ``<h2 id="windows-210">Windows 2.1.0</h2>`` names 2.1.0; ``2.1.0.1`` and
+    ``12.1.0`` do not. A heading may run over lines, as Pandoc writes them.
+    """
+    pattern = rf"<h[1-3][^>]*>[^<]*(?<![\d.]){re.escape(version)}(?![\d.]*\d)[^<]*</h[1-3]>"
+    return re.search(pattern, html, re.IGNORECASE) is not None
+
+
+_GUID = re.compile(r"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$")
+
+
+def read_external_signs(
+    product: ExternalProduct,
+    *,
+    root: Path = _REPO_ROOT,
+    feed_reader: FeedReader | None = None,
+    feed_keys: Sequence[bytes] | None = None,
+    grandfathered: Mapping[tuple[str, str], tuple[frozenset[str], str]] | None = None,
+) -> AppSigns:
+    """Every sign of an app released from its own repository, read from this tree."""
+    from quill.core.release_catalog import EXTERNAL_ASSET_KINDS
+    from quill.core.versioning import sort_key
+
+    feed = _feed(product.key, root, feed_reader or _read_feed_files, feed_keys)
+    offered = None
+    if feed is not None:
+        offered = feed.current("stable") or feed.current("beta")
+    present: dict[str, bool] = dict.fromkeys(SIGNS, True)
+    detail: dict[str, str] = {}
+    if offered is None or not _has_door(offered):
+        present["door"] = False
+        detail["door"] = (
+            f"a download on a signed update feed (its {product.repo} release, listed by "
+            "the release-feeds workflow)"
+        )
+    else:
+        if not _is_signed(offered):
+            present["signed_door"] = False
+            detail["signed_door"] = f"a Stable release (only {offered.version} on Beta)"
+        plain = _plain(offered.version)
+        names_ok = all(
+            asset.name == product.asset_name(plain, asset.kind)
+            for asset in offered.assets
+            if asset.kind in EXTERNAL_ASSET_KINDS
+        )
+        ahead = sort_key(plain) > sort_key(product.version)
+        if offered.tag != product.tag(plain) or ahead or not names_ok:
+            present["house_number"] = False
+            detail["house_number"] = (
+                f"a version that matches its own: the feed offers {offered.version} "
+                f"as {offered.tag or 'no tag'}, the catalogue prepares {product.version}"
+            )
+    stable = offered if offered is not None and offered.listed_on("stable") else None
+    version = _plain(stable.version if stable is not None else product.version)
+    docs = root / product.docs_dir
+    try:
+        whats_new = (docs / product.whats_new).read_text(encoding="utf-8")
+    except OSError:
+        whats_new = ""
+    if not page_names_version(whats_new, version):
+        present["whats_new"] = False
+        detail["whats_new"] = (
+            f"a What's New page for {version} at {product.docs_dir}/{product.whats_new}"
+        )
+    if not (docs / product.user_guide).is_file():
+        present["user_guide"] = False
+        detail["user_guide"] = "a user guide"
+    if not (docs / product.key_card).is_file():
+        present["key_card"] = False
+        detail["key_card"] = "a key card"
+    if signoff_problems(product.key, version, root):
+        present["guest_book"] = False
+        detail["guest_book"] = f"a screen-reader sign-off for {version}"
+    if not _GUID.fullmatch(product.app_id):
+        present["front_gate"] = False
+        detail["front_gate"] = "an installer with its own AppId"
+    table = GRANDFATHERED if grandfathered is None else grandfathered
+    excused = table.get((product.key, version), (frozenset(), ""))[0] if stable else frozenset()
+    waived = tuple(sign for sign in SIGNS if sign in excused and not present[sign])
+    missing = tuple(
+        detail[sign]
+        for sign in SIGNS
+        if not present[sign] and sign not in waived and sign in detail
+    )
+    return AppSigns(
+        key=product.key,
+        name=product.name,
+        version=version,
+        published=offered.version if offered is not None else "",
+        held=product.wave == "held",
+        missing=missing,
+        waived=waived,
+        # Built with the family's signing (scripts/code_signing.py), so the
+        # family's subject is implied unless its feed names another.
+        publisher=_named_publisher(offered) if offered is not None else "",
+    )
+
+
 def read_all_signs(
     products: Iterable[ReleaseProduct] | None = None,
     *,
     root: Path = _REPO_ROOT,
     feed_keys: Sequence[bytes] | None = None,
 ) -> tuple[AppSigns, ...]:
-    """The signs of every QuillVille app, in the release catalogue's order."""
+    """The signs of every QuillVille app, in the release catalogue's order.
+
+    With no *products*, the apps released from a repository of their own
+    (``EXTERNAL_PRODUCTS``) follow the family's.
+    """
+    external: tuple[AppSigns, ...] = ()
     if products is None:
-        from quill.core.release_catalog import PRODUCTS
+        from quill.core.release_catalog import EXTERNAL_PRODUCTS, PRODUCTS
 
         products = PRODUCTS
-    return tuple(
-        read_signs(product, root=root, feed_keys=feed_keys)
-        for product in products
-        if product.in_quillville
+        external = tuple(
+            read_external_signs(item, root=root, feed_keys=feed_keys)
+            for item in EXTERNAL_PRODUCTS
+            if item.in_quillville
+        )
+    return (
+        tuple(
+            read_signs(product, root=root, feed_keys=feed_keys)
+            for product in products
+            if product.in_quillville
+        )
+        + external
     )
 
 

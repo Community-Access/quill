@@ -76,7 +76,7 @@ jobs:
           python-version: "3.14"
       - name: Check the app is in the release catalogue
         run: |
-          python -c "import os; from quill.core.release_catalog import BY_KEY; app=os.environ['APP']; assert app in BY_KEY and BY_KEY[app].channels_enabled, f'Unknown or held app: {app}'"
+          python -c "import os; from quill.core.release_catalog import BY_KEY, EXTERNAL_BY_KEY; app=os.environ['APP']; assert (app in BY_KEY and BY_KEY[app].channels_enabled) or (app in EXTERNAL_BY_KEY and EXTERNAL_BY_KEY[app].channels_enabled), f'Unknown or held app: {app}'"
       - name: Check the version is one
         run: |
           if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$'; then

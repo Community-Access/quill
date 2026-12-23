@@ -62,6 +62,20 @@ or ``~/.config/quill/quill-feed-priv.key``); ``--no-sign`` writes it unsigned
 only for explicit diagnostics. Every run ends with a warning for any app's
 feed that expires within 14 days. Nothing is committed: review
 ``docs/site/updates/v2`` and land it through a pull request.
+
+**An app released from its own repository** (``EXTERNAL_PRODUCTS`` in
+``quill/core/release_catalog.py``: Perspective Meetings) is listed only with
+``--existing``, from the release its own repository already published::
+
+    python scripts/publish_release.py --app perspectivemeetings --version 2.1.0 \\
+        --channel beta --existing
+
+Its files are named by its ``asset_pattern`` (``Perspective-Meetings-2.1.0-setup.exe``
+and ``-portable.zip``), downloaded and hashed here, and each must match the
+release's own checksum file (``SHA256SUMS.txt``) and the digest GitHub
+publishes. The signing rule is the family's. Its tag is its own (``v2.1.0``,
+no build number), and nothing is uploaded to, edited on or deleted from its
+repository: QUILL only lists what that repository released.
 """
 
 from __future__ import annotations
@@ -80,7 +94,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from quill.core.release_tags import next_build  # noqa: E402
-from quill.core.updater.feed import ReleaseFeed  # noqa: E402
+from quill.core.updater.feed import FeedAsset, ReleaseFeed  # noqa: E402
 from quill.core.updater.feed_publish import (  # noqa: E402
     formats_for_build,
     list_release,
@@ -183,7 +197,7 @@ def stage_compliance_files(app_key: str, folder: Path) -> list[Path]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--app", required=True, choices=sorted(rf.APPS))
+    parser.add_argument("--app", required=True, choices=sorted(rf.FEED_APPS))
     parser.add_argument("--version", required=True)
     parser.add_argument(
         "--build",
@@ -221,6 +235,18 @@ def run(
     if parsed is None:
         out(f"{args.version!r} is not a version.")
         return 2
+    if rf.app(args.app).external:
+        return _list_external(
+            args,
+            parsed,
+            gh=gh,
+            root=root,
+            now=moment,
+            seed_reader=seed_reader,
+            out=out,
+            authenticode=authenticode,
+            feed_preview=feed_preview,
+        )
     repo = args.repo or rf.MAIN_REPO
     # A Dev build (3.3.0-dev.20261003.1) is a few files in the one rolling
     # release. The Dev *channel* also lists ordinary numbered candidates, which
@@ -385,6 +411,142 @@ def run(
     if seed is None:
         out("Unsigned: run python scripts/feed_tool.py sign --app " + args.app)
     for warning in rf.warnings_now(root, moment):
+        out(f"Warning: {warning}")
+    return 0
+
+
+def _release_view(gh: rf.Gh, tag: str, repo: str) -> dict[str, object]:
+    import json
+
+    raw = gh(["release", "view", tag, "--repo", repo, "--json", "isDraft,body,assets"])
+    data = json.loads(raw or "{}")
+    return data if isinstance(data, dict) else {}
+
+
+def _published_digests(view: dict[str, object]) -> dict[str, str]:
+    """``{name: sha256}`` GitHub publishes for the release's files, where it does."""
+    found: dict[str, str] = {}
+    assets = view.get("assets")
+    for asset in assets if isinstance(assets, list) else ():
+        if not isinstance(asset, dict):
+            continue
+        digest = str(asset.get("digest") or "").strip().lower()
+        if digest.startswith("sha256:"):
+            found[str(asset.get("name") or "")] = digest.split(":", 1)[1]
+    return found
+
+
+def _list_external(
+    args: argparse.Namespace,
+    parsed: ReleaseVersion,
+    *,
+    gh: rf.Gh,
+    root: Path,
+    now: datetime,
+    seed_reader: Callable[[Path | None], bytes],
+    out: Callable[[str], None],
+    authenticode: Authenticode,
+    feed_preview: FeedPreview | None,
+) -> int:
+    """List a release an external app's own repository published (see the docstring)."""
+    spec = rf.app(args.app)
+    if not args.existing:
+        out(
+            f"{spec.name} is released from {spec.repo}. List a release it already published "
+            "with --existing; QUILL never creates one there."
+        )
+        return 2
+    if args.build or parsed.build:
+        out(f"{spec.name} releases carry no build number; list {parsed.plain()}.")
+        return 2
+    if args.repo and args.repo != spec.repo:
+        out(f"{spec.name} is released from {spec.repo}, not {args.repo}.")
+        return 2
+    if args.channel == "dev":
+        out(f"{spec.name} has no Dev builds; list a release on Beta.")
+        return 2
+    version = args.version
+    feed = rf.load_feed(args.app, root)
+    if feed.release(version) is not None:
+        out(f"{version} is already in the {args.app} feed. Nothing to do.")
+        return 1
+    tag = rf.tag_for(args.app, version)
+    view = _release_view(gh, tag, spec.repo)
+    if view.get("isDraft") is not False:
+        out(f"{tag} is not a published release on {spec.repo}.")
+        return 1
+    from quill.core.release_catalog import EXTERNAL_BY_KEY
+
+    checksums = EXTERNAL_BY_KEY[args.app].checksums
+    wanted = rf.external_asset_names(args.app, version)
+    listed = {
+        str(asset.get("name") or "")
+        for asset in view.get("assets") or []  # type: ignore[attr-defined]
+        if isinstance(asset, dict)
+    }
+    present = {kind: name for kind, name in wanted.items() if name in listed}
+    if not present:
+        out(f"{tag} on {spec.repo} has neither {' nor '.join(wanted.values())}.")
+        return 1
+    if checksums not in listed:
+        out(f"{tag} on {spec.repo} carries no {checksums}, so its files cannot be checked.")
+        return 1
+    published = _published_digests(view)
+    assets = []
+    refused: list[str] = []
+    with tempfile.TemporaryDirectory() as scratch:
+        command = ["release", "download", tag, "--repo", spec.repo, "--dir", scratch]
+        for name in (*present.values(), checksums):
+            command += ["--pattern", name]
+        gh(command)
+        sums_path = Path(scratch) / checksums
+        sums = rf.checksum_digests(sums_path.read_text(encoding="utf-8", errors="replace"))
+        files = []
+        for kind, name in present.items():
+            path = Path(scratch) / name
+            if not path.is_file():
+                refused.append(f"{name} did not download")
+                continue
+            size, sha = rf.hash_file(path)
+            if sums.get(name) != sha:
+                refused.append(f"{name} does not match {checksums}")
+            if name in published and published[name] != sha:
+                refused.append(f"{name} does not match the digest GitHub publishes")
+            url = f"https://github.com/{spec.repo}/releases/download/{tag}/{name}"
+            assets.append(FeedAsset(kind=kind, name=name, url=url, size=size, sha256=sha))
+            files.append(path)
+        refused += signing_problems(files, parsed, authenticode)
+    if refused:
+        for line in refused:
+            out(f"Refused: {line}")
+        return 1
+    for asset in assets:
+        out(f"{asset.kind:10} {asset.name}  {asset.size} bytes  sha256 {asset.sha256}")
+    seed = None if (args.no_sign or args.dry_run) else seed_reader(args.key_file)
+    if args.notes_file:
+        notes = args.notes_file.read_text(encoding="utf-8")
+    else:
+        notes = str(view.get("body") or "")
+    feed = list_release(
+        feed,
+        version=version,
+        tag=tag,
+        channel=args.channel,
+        assets=assets,
+        now=now,
+        notes_url=f"https://github.com/{spec.repo}/releases/tag/{tag}",
+        notes_summary=notes,
+    )
+    if args.dry_run:
+        if feed_preview is not None:
+            feed_preview(feed)
+        out(f"Dry run: {args.app} {version} would be listed on {args.channel}.")
+        return 0
+    path = rf.write_feed(feed, seed=seed, root=root)
+    out(f"Listed {args.app} {version} on {args.channel}: {path} (sequence {feed.sequence})")
+    if seed is None:
+        out("Unsigned: run python scripts/feed_tool.py sign --app " + args.app)
+    for warning in rf.warnings_now(root, now):
         out(f"Warning: {warning}")
     return 0
 

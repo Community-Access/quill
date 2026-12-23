@@ -57,6 +57,16 @@
       "version": "1.0.0",
       "waived": []
     },
+    "perspectivemeetings": {
+      "lit": false,
+      "missing_signs": [
+        "a download on a signed update feed (its Community-Access/perspective-meetings-windows release, listed by the release-feeds workflow)",
+        "a screen-reader sign-off for 2.1.0"
+      ],
+      "published": "",
+      "version": "2.1.0",
+      "waived": []
+    },
     "player": {
       "lit": false,
       "missing_signs": [

@@ -35,6 +35,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.app_version import write_marker
 from quill.core.quillville.catalog import AppEntry
 from quill.core.quillville.fetch import (
     AppRelease,
@@ -162,6 +163,7 @@ class ActionEnvironment:
     run_installer: Callable[[Path], int | None] = _run_installer
     spawn: Callable[[Sequence[str], Path | None], None] = _spawn
     remove_tree: Callable[[Path], None] = _remove_tree
+    write_version_marker: Callable[[Path, str], None] = write_marker  # its own zip has none
     unlink: Callable[[Path], None] = lambda path: path.unlink(missing_ok=True)
     #: The portable folder the welcome chose may not exist yet.
     make_dir: Callable[[Path], None] = lambda path: path.mkdir(parents=True, exist_ok=True)
@@ -270,6 +272,8 @@ def install_app(
             env.extract(local_file, target_parent)
             _quietly(env.unlink, local_file)
             folder = target_parent / app.portable_dir
+            if app.release_repo:  # its own build writes no family version marker
+                _quietly(lambda path: env.write_version_marker(path, release.version), folder)
             return ActionResult(
                 True,
                 action,

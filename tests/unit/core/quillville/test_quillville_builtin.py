@@ -18,9 +18,11 @@ from quill.core.quillville.builtin import (
 )
 from quill.core.quillville.catalog import app_by_key, parse_catalogue
 from quill.core.quillville.signs import is_lit
-from quill.core.release_catalog import PRODUCTS
+from quill.core.release_catalog import EXTERNAL_PRODUCTS, PRODUCTS
 
 VISIBLE_PRODUCTS = tuple(product for product in PRODUCTS if product.in_quillville)
+#: Apps released from a repository of their own: test_quillville_external_apps.py.
+VISIBLE_EXTERNAL = tuple(product for product in EXTERNAL_PRODUCTS if product.in_quillville)
 
 ROOT = Path(__file__).resolve().parents[4]
 PUBLISHED = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
@@ -28,17 +30,20 @@ PUBLISHED = ROOT / "docs" / "site" / "updates" / "quillville-catalog-v1.json"
 
 def test_every_product_has_authored_text() -> None:
     descriptions = load_descriptions()
-    missing = [product.key for product in VISIBLE_PRODUCTS if product.key not in descriptions]
+    keys = [product.key for product in (*VISIBLE_PRODUCTS, *VISIBLE_EXTERNAL)]
+    missing = [key for key in keys if key not in descriptions]
     assert not missing, f"Add these to {DESCRIPTIONS_PATH.name}: {missing}"
     assert "quillville" in descriptions
 
 
 def test_no_description_names_an_app_that_does_not_exist() -> None:
-    known = {product.key for product in VISIBLE_PRODUCTS} | {"quillville"}
+    known = {product.key for product in (*VISIBLE_PRODUCTS, *VISIBLE_EXTERNAL)} | {"quillville"}
     assert set(load_descriptions()) <= known
 
 
-@pytest.mark.parametrize("key", sorted({p.key for p in VISIBLE_PRODUCTS} | {"quillville"}))
+@pytest.mark.parametrize(
+    "key", sorted({p.key for p in (*VISIBLE_PRODUCTS, *VISIBLE_EXTERNAL)} | {"quillville"})
+)
 def test_each_row_is_complete_and_plain(key: str) -> None:
     app = app_by_key(builtin_catalogue(), key)
     assert app is not None
@@ -47,7 +52,8 @@ def test_each_row_is_complete_and_plain(key: str) -> None:
     assert len(app.tasks) >= 3
     assert app.category
     assert app.launcher_exe.lower().endswith(".exe")
-    assert app.module.startswith("quill")
+    # Nothing of an app released from its own repository runs from this tree.
+    assert app.module.startswith("quill") or (app.release_repo and not app.module)
 
 
 def test_every_product_is_in_the_builtin_catalogue_with_its_identity() -> None:

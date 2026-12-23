@@ -289,6 +289,23 @@
       "user_guide_url": "",
       "uninstall_display_name": "Quill Beacon",
       "supports_start_with_windows": false
+    },
+    "perspectivemeetings": {
+      "summary": "Keep your meeting links, calendar and reminders in one keyboard-friendly place, and join when you choose.",
+      "description": "Perspective Meetings for Windows, made with Techopolis, keeps the links to your meetings in folders you arrange, with a local calendar by day, week, month or agenda, reminders while it is running, and supported iCloud calendars and contacts. It is released from its own repository, and QuillVille installs, updates and opens it like any other app in the family.",
+      "tasks": [
+        "keep my meeting links",
+        "find a meeting link",
+        "join a meeting",
+        "keep a calendar",
+        "remind me of a meeting",
+        "see my iCloud calendar"
+      ],
+      "category": "Work",
+      "order": 75,
+      "user_guide_url": "https://community-access.github.io/quill/docs/perspective-meetings/USER-GUIDE.html",
+      "uninstall_display_name": "Perspective Meetings",
+      "supports_start_with_windows": false
     }
   }
 }

@@ -92,6 +92,23 @@ Radio are not offered right now: its download is not available. Nothing on
 your computer was changed." When you press Refresh, QuillVille says that
 sentence once at the end; a background check says nothing.
 
+### Apps released from their own repository
+
+A few apps QuillVille offers are written and released outside the QUILL
+family's own repository. The first is **Perspective Meetings**, which keeps
+your meeting links, calendar and reminders in one keyboard-friendly place. Its
+code and downloads live in its own GitHub repository,
+Community-Access/perspective-meetings-windows, and QuillVille treats it like
+every other app: it is listed only when all of its signs are real, its
+download is checked against the family's signed update list before anything
+runs, and Install, Update, Uninstall, Open Its Folder and Copy Its Download
+Link all work as they do for a family app.
+
+Two things differ. Release Channel says the app has no release channels yet,
+because it publishes only one kind of release. And QuillVille is where you
+update it: its own Check for Updates is not yet connected to the family's
+signed list, and QuillVille never changes its files while it is running.
+
 ### The Apps page
 
 The Apps page is where QuillVille opens, with the app list focused. From top
@@ -332,7 +349,9 @@ QuillVille makes three kinds of connection, and only these:
 1. It fetches the family's signed lists from the family's website: the list
    of apps, and, when it checks for its own updates, the list of QuillVille's
    versions.
-2. It asks the family's GitHub repository which versions are published.
+2. It asks the family's GitHub repository which versions are published, and
+   asks the GitHub repository of each app released from its own repository
+   (today only Perspective Meetings) the same question.
 3. It downloads an app's installer or portable copy when you ask it to
    install, update or repair one, or when automatic installing is on.
 

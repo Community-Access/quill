@@ -5,7 +5,9 @@ and the published catalogue is built from the same sources
 (``scripts/build_quillville_catalog.py``), so the two agree by construction:
 
 * **identity** -- name, asset prefix, tag -- from
-  :data:`quill.core.release_catalog.PRODUCTS`;
+  :data:`quill.core.release_catalog.PRODUCTS`, and, for an app released from
+  a repository of its own, from :data:`~quill.core.release_catalog.EXTERNAL_PRODUCTS`
+  (its repository, download names, AppId, launcher and portable folder);
 * **whether the house is lit**, and which signs a dark one lacks, from the
   signs the last build read (:mod:`quill.core.quillville.signs`, its
   generated ``signs.json``) -- never from a flag somebody typed;
@@ -224,6 +226,51 @@ def _lights(key: str, signs: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     return {"lit": lit, "missing_signs": [] if lit else missing}
 
 
+def _external_rows(
+    signs: Mapping[str, Mapping[str, Any]], descriptions: Mapping[str, Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """The rows of the apps released from a repository of their own.
+
+    Everything QuillVille needs to find, check, install and open one comes
+    from its :class:`~quill.core.release_catalog.ExternalProduct`: none of its
+    code is in this tree, so no launcher or module table names it.
+    """
+    from quill.core.release_catalog import EXTERNAL_PRODUCTS
+
+    rows: list[dict[str, Any]] = []
+    for product in EXTERNAL_PRODUCTS:
+        if not product.in_quillville:
+            continue
+        authored = descriptions.get(product.key)
+        if authored is None:
+            raise CatalogueError(f"{product.key} has no entry in app_descriptions.json.")
+        rows.append({
+            "key": product.key,
+            "name": product.name,
+            "asset_prefix": product.asset_prefix,
+            "tag_key": "",
+            **_lights(product.key, signs),
+            "summary": authored.get("summary", ""),
+            "description": authored.get("description", ""),
+            "tasks": list(authored.get("tasks", [])),
+            "category": authored.get("category", ""),
+            "order": authored.get("order", 1000),
+            "launcher_exe": product.launcher_exe,
+            "launcher_aliases": [],
+            "portable_dir": product.portable_dir,
+            "uninstall_display_name": authored.get("uninstall_display_name", product.name),
+            "ipc_slot": "",
+            "user_guide_url": authored.get("user_guide_url", ""),
+            "min_quillville": FALLBACK_QUILLVILLE_VERSION,
+            "module": "",
+            "supports_start_with_windows": bool(authored.get("supports_start_with_windows", False)),
+            "release_repo": product.repo,
+            "asset_pattern": product.asset_pattern,
+            "uninstall_key": product.uninstall_key,
+        })
+    return rows
+
+
 def builtin_catalogue_json(
     *, generated_at: str = "", signs: Mapping[str, Mapping[str, Any]] | None = None
 ) -> dict[str, Any]:
@@ -255,6 +302,7 @@ def builtin_catalogue_json(
             "module": product.version_module,
         }
         rows.append(_row(identity, authored))
+    rows.extend(_external_rows(signs, descriptions))
     if not any(row["key"] == "quillville" for row in rows):
         identity = {**_QUILLVILLE_IDENTITY, **_lights("quillville", signs)}
         rows.append(_row(identity, descriptions["quillville"]))
