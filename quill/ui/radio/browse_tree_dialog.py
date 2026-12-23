@@ -313,7 +313,9 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
         close_id = wx.NewIdRef()
         surface_menu.Append(close_id, "&Close\tCtrl+W")
         arrange_id = wx.NewIdRef()
-        surface_menu.Append(arrange_id, "&Arrange Stations...")
+        # Ctrl+Alt+Shift+R: Cast's Rearrange is Ctrl+Shift+R, which Radio
+        # already spends, and this is the free chord one modifier further out.
+        surface_menu.Append(arrange_id, "&Arrange Stations...	Ctrl+Alt+Shift+R")
         self._win.Bind(wx.EVT_MENU, lambda _e: self._arrange_station_bucket(), id=arrange_id)
         self._menu_id_refs.append(arrange_id)
         self._win.Bind(wx.EVT_MENU, lambda _e: self._win.Close(), id=close_id)
