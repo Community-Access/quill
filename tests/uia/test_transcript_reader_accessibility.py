@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable
+from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable, wait_focus
 from tests.uia.test_dialog_accessibility import _open_dialog_via_keys
 
 pytestmark = pytest.mark.uia
@@ -69,13 +69,15 @@ def _reader_keys(app, tmp_path, keys):
         "Navigate",
         "Find",
         "Copy",
-        "List every web address",
+        # The button's visible label. Its SetName ("List every web address in
+        # this transcript") reaches VoiceOver only; wxMSW never reads it.
+        "Links",
         "Save As",
         "Open in QUILL",
         "Close",
     ):
         reader.type_keys("{TAB}", set_foreground=False)
-        wait_until(4, 0.1, lambda prefix=label: focus().startswith(prefix))
+        wait_focus(lambda prefix=label: focus().startswith(prefix), label, timeout=4)
     reader.type_keys("{ESC}", set_foreground=False)
     reader.wait_not("visible", timeout=5)
     wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))

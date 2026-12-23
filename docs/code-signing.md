@@ -11,7 +11,7 @@ sidecars) for Quillins and other Hub artifacts. Both exist on purpose:
 | --- | --- | --- | --- |
 | **Authenticode code signing** | shipped `.exe`/`.dll` + the installers | Azure Trusted Signing + `signtool` | this file |
 | **Artifact provenance signing** | Quillins, agents, packs (Hub downloads) | Ed25519 `.minisig` sidecars | `docs/signing.md` |
-| **Update-feed signing** | the autoupdate feed JSON | a separate Ed25519 keypair | `docs/signing.md` |
+| **Update-feed signing** | the update lists (`docs/site/updates/v2/`, and the older v1 list) | a separate Ed25519 key, held as a GitHub Actions secret and used only by the protected `release-feed-signing` jobs | `docs/signing.md` and `docs/release/RELEASE.md` |
 
 ## What signs what
 
@@ -71,8 +71,10 @@ The dlib authenticates with the ambient Azure credential (`DefaultAzureCredentia
 
 - **Dev box:** `az login` once. `python scripts\code_signing.py doctor` reports
   whether a credential is visible.
-- **CI:** a workload identity / service principal (an `AZURE_*` env credential or
-  a federated GitHub OIDC login) that has the **Trusted Signing Certificate
+- **CI:** no workflow in this repository has an Azure credential today, so
+  every build made in GitHub Actions is unsigned. A CI signer would need a
+  workload identity or service principal (an `AZURE_*` environment credential
+  or a federated GitHub OIDC login) with the **Trusted Signing Certificate
   Profile Signer** role on the account.
 
 ## The opt-in / fail-open contract
@@ -155,7 +157,10 @@ Add/Remove Programs "unins000.exe" are clean). The split is deliberate:
   embedded at compile time, so Inno's own signing is the only way to sign it --
   an external post-compile pass over the finished `Setup.exe` cannot reach it.
 
-All seven installers wire this the same way: each `[Setup]` carries an
+The installers wire this the same way: QUILL's own, the shared QuillVille
+Runtime's, and each app's under `standalone/<app>/installer/`. (Quill GitHub's
+`quill-github.iss` is the one exception: it has no `#ifdef Sign` block yet, so
+its `Setup.exe` and uninstaller stay unsigned.) Each `[Setup]` carries an
 `#ifdef Sign` block, and the build invokes ISCC with `/DSign` plus a
 `/Squilltrusted=<command>` mapping that points Inno at
 `python code_signing.py sign $f` (Inno's `$q` -> `"`, `$f` -> the file). Without
@@ -183,9 +188,14 @@ $env:QUILL_SIGN = "1"
 python scripts\build_windows_distribution.py --bundle-python --compile-installer
 ```
 
-### Standalone apps (Radio, Weather, Cast, Beacon, Social, Audio Studio)
+### Standalone apps
 
-Each `standalone/<app>/scripts/build_release.ps1` takes a `-Sign` switch. With
+Each `standalone/<app>/scripts/build_release.ps1` takes a `-Sign` switch: Quill
+Radio, QUILL Cast, QUILL Studio, QUILL Player, Quill Weather, Quill Inkwell,
+Quill Converter, QUILL Transcribe, QUILL Scan, QuillVille, QUILL Capture, QUILL
+Lite, QuillPress, Quill GitHub, Quill Beacon and QUILL Social. The shared
+runtime's `standalone/runtime/build_runtime_installer.ps1` takes the same
+switch. With
 it, the script signs the shared runtime (where present) and the portable app
 dir before zipping, then passes `/DSign` + the mapping to ISCC so Inno signs the
 `Setup.exe` and uninstaller during compile:

@@ -8,6 +8,13 @@
   New parity implementations are independent. QUILL's Kurzweil reader uses
   the BSD-licensed `olefile` parser rather than Dotted Page implementation code.
 
+- **A portable copy is offered only a portable update.** Help > Check for
+  updates (Ctrl+Alt+U) now gives a portable copy the newest portable ZIP it
+  can use; before, it could offer the installer. When a newer version has
+  only the installer, it says so: the
+  installer would set up a separate installed copy, so nothing was changed.
+  An installed copy still gets the installer.
+
 - **Named scanner profiles.** Scan can create, edit, copy, rename, delete,
   restore and run named profiles. Profiles keep the scanner and source,
   resolution, colour, native or manual duplex, timeout, timed countdown, book

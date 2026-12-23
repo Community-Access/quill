@@ -20,6 +20,19 @@
   that says, provider by provider and in whole sentences, which prices changed
   from what to what and which models were added or removed.
 
+### QuillVille apps: update offers for portable copies (2026-12-22)
+
+- **Help > Check for Updates** in QUILL Studio, Quill Converter, Quill
+  Inkwell, QUILL Player, QUILL Transcribe and QUILL Scan now tells a portable
+  copy when a newer version has only the installer so far: the installer
+  would set up a separate installed copy, so nothing was changed. Before, the
+  first five told a portable copy it was up to date, and QUILL Scan could
+  offer it the installer. An installed copy is still offered the installer.
+- QUILL Player's and QuillVille's checks read only their own downloads. They
+  used to read the QUILL editor's releases, so they could be offered QUILL's
+  installer.
+- Each app's own changelog has the details.
+
 ### GitHub Workbench: documented limits (2026-12-21)
 
 - The GitHub Workbench guide (Appendix A) and its requirements document now

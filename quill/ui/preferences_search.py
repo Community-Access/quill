@@ -374,6 +374,11 @@ def install_preferences_search(
         return None
     if not isinstance(dialog, (wx.Dialog, wx.Frame)) or dialog.GetSizer() is None:
         return None
+    # A chooser titled "... Settings" ("Progress Settings": App settings or Set
+    # Up Cloud Transcription) asks which settings to open; it holds none.
+    # Searching it found nothing and took the initial focus off its list.
+    if isinstance(dialog, (wx.SingleChoiceDialog, wx.MultiChoiceDialog)):
+        return None
     existing = getattr(dialog, "_quill_preferences_search", None)
     if existing is not None:
         existing.closed = False

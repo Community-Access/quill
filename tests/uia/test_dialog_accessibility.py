@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable
+from tests.uia.a11y_scan import focused_name, scan_window, summarize, unnamed_focusable
 
 pytestmark = pytest.mark.uia
 
@@ -27,7 +27,39 @@ def _open_dialog_via_keys(quill_app, keys: str, title_fragment: str, attempts: i
             return dialog
         except Exception as exc:  # noqa: BLE001 - retry the keystroke
             last_error = exc
-    raise AssertionError(f"dialog {title_fragment!r} never opened via {keys!r}: {last_error}")
+        # Opened, but not under the main window in the UIA tree: typing the
+        # key again would only reach the dialog. Use it where it is.
+        top = _top_level(quill_app, title_fragment)
+        if top is not None:
+            return top
+    raise AssertionError(
+        f"dialog {title_fragment!r} never opened via {keys!r}: {last_error}; "
+        f"windows open: {_process_windows(quill_app)!r}; focus is on {focused_name()}"
+    )
+
+
+def _process_windows(quill_app) -> list[str]:
+    from pywinauto import Desktop
+
+    try:
+        return [
+            w.window_text() for w in Desktop(backend="uia").windows(process=quill_app.process.pid)
+        ]
+    except Exception as exc:  # noqa: BLE001 - diagnostics only
+        return [f"(unknown: {exc})"]
+
+
+def _top_level(quill_app, title_fragment: str):
+    from pywinauto import Desktop
+
+    window = Desktop(backend="uia").window(
+        process=quill_app.process.pid, title_re=f".*{title_fragment}.*", control_type="Window"
+    )
+    try:
+        window.wait("exists visible", timeout=1)
+    except Exception:  # noqa: BLE001 - not there either
+        return None
+    return window
 
 
 def test_go_to_line_dialog_is_fully_named(quill_app) -> None:

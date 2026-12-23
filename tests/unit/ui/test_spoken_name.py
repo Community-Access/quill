@@ -128,3 +128,21 @@ def test_recording_interval_has_a_spoken_name_before_and_after_enabling(panel: A
         assert _acc_name(dialog.minutes) == "Every how many minutes"
     finally:
         dialog.Destroy()
+
+
+def test_a_rich_edit_also_carries_its_name_to_ui_automation(panel: Any, monkeypatch) -> None:
+    """RichEdit answers UIA itself and ignores accName (it read "RichEdit
+    Control" to Narrator as the F1 help body), so its HWND is annotated too;
+    a plain edit already reaches UIA through accName and is left alone."""
+    from quill.platform.windows import uia_name
+
+    annotated: list[tuple[int, str]] = []
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(
+        uia_name, "set_uia_name", lambda hwnd, name: annotated.append((hwnd, name)) or True
+    )
+    rich = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_RICH2 | wx.TE_READONLY)
+    plain = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    set_spoken_name(rich, "&Help text:")
+    set_spoken_name(plain, "Plain text")
+    assert annotated == [(int(rich.GetHandle()), "Help text")]

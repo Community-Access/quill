@@ -4,42 +4,65 @@ from __future__ import annotations
 
 import pytest
 
-from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable
+from tests.uia.a11y_scan import (
+    focus_in,
+    named,
+    scan_window,
+    summarize,
+    unnamed_focusable,
+    wait_focus,
+)
 
 pytestmark = pytest.mark.uia
 
 
-def test_progress_keyboard_round_trip(quill_app) -> None:
+def _open_progress(app, attempts: int = 3):
+    """Ctrl+Shift+PageUp, retried: a freshly launched window can lose its first
+    accelerator to a foreground race (seen on CI runners, and the reason
+    ``_open_dialog_via_keys`` retries). The window must still open by key."""
     from pywinauto import Desktop
+
+    window = Desktop(backend="uia").window(
+        process=app.process.pid, title_re="Progress - .*", control_type="Window"
+    )
+    last: Exception | None = None
+    for _ in range(attempts):
+        gone = app.exit_status()
+        if gone:
+            raise AssertionError(f"{gone}, so Ctrl+Shift+PageUp has nothing to type into")
+        if not window.exists(timeout=0):
+            # Not opened by an earlier, slow attempt: press it (again).
+            app.main_window.set_focus()
+            app.main_window.type_keys("^+{PGUP}")
+        try:
+            window.wait("visible enabled ready", timeout=10)
+            return window
+        except Exception as exc:  # noqa: BLE001 - retry the keystroke
+            last = exc
+    raise AssertionError(f"Progress never opened via Ctrl+Shift+PageUp: {last}")
+
+
+def test_progress_keyboard_round_trip(quill_app) -> None:
     from pywinauto.timings import wait_until
 
     main = quill_app.main_window
-    main.set_focus()
-    main.type_keys("^+{PGUP}")
-    window = Desktop(backend="uia").window(
-        process=quill_app.process.pid,
-        title_re="Progress - .*",
-        control_type="Window",
-    )
-    window.wait("visible enabled ready", timeout=10)
+    window = _open_progress(quill_app)
     records = scan_window(window)
     assert records
     offenders = unnamed_focusable(records)
-    assert not offenders, summarize(offenders)
+    assert not offenders, "; ".join(summarize(offenders))
     assert all(record.control_type for record in records if record.focusable)
 
     def focused(parent) -> str:
-        for control in parent.descendants():
-            if control.has_keyboard_focus():
-                return control.element_info.name
-        return ""
+        return focus_in(parent)
 
     # An empty queue has only one placeholder. Native list controls may put
     # UIA focus on the item or on the list itself.
-    wait_until(5, 0.1, lambda: focused(window) in {"Jobs", "Nothing is running in the background."})
+    empty_list = {"Jobs", "Nothing is running in the background."}
+    wait_focus(lambda: focused(window) in empty_list, "the Jobs list")
     for label in ("Details", "Minimize to Status Bar", "Settings", "Show this window", "Close"):
         window.type_keys("{TAB}", set_foreground=False)
-        wait_until(4, 0.1, lambda prefix=label: focused(window).startswith(prefix))
+        wait_focus(lambda prefix=label: focused(window).startswith(prefix), label, timeout=4)
     window.type_keys("{ESC}", set_foreground=False)
     window.wait_not("visible", timeout=5)
     wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))
@@ -48,27 +71,16 @@ def test_progress_keyboard_round_trip(quill_app) -> None:
 @pytest.mark.parametrize("fixture", ["recording_app", "lite_recording_app"])
 def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     """Open both nested dialogs by keyboard with no access to a real key store."""
-    from pywinauto import Desktop
     from pywinauto.timings import wait_until
 
     app = request.getfixturevalue(fixture)
     main = app.main_window
-    main.set_focus()
-    main.type_keys("^+{PGUP}")
-    window = Desktop(backend="uia").window(
-        process=app.process.pid, title_re="Progress - .*", control_type="Window"
-    )
-    window.wait("visible enabled ready", timeout=10)
+    window = _open_progress(app)
     settings = window.child_window(control_type="Button", title_re="^Settings.*")
     settings.wait("visible enabled", timeout=5)
-    wait_until(
-        5,
-        0.1,
-        lambda: any(
-            c.has_keyboard_focus()
-            and c.element_info.name in {"Jobs", "Nothing is running in the background."}
-            for c in window.descendants()
-        ),
+    wait_focus(
+        lambda: focus_in(window) in {"Jobs", "Nothing is running in the background."},
+        "the Jobs list",
     )
     # Work from the empty list. The unavailable actions should be skipped.
     for name in ("Details", "Minimize to Status Bar", "Settings"):
@@ -86,9 +98,9 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
         owner.type_keys("{F1}", set_foreground=False)
         help_window = owner.child_window(title_re="^Help: .*", control_type="Window")
         help_window.wait("enabled visible", timeout=5)
-        text = help_window.child_window(title="Help text")
-        text.wait("visible enabled", timeout=5)
-        wait_until(5, 0.1, text.has_keyboard_focus)
+        text = named(help_window, "Help text")
+        assert text.is_visible() and text.is_enabled(), "the help body is hidden or disabled"
+        wait_focus(text.has_keyboard_focus, "the help body")
         help_window.type_keys("{ESC}", set_foreground=False)
         help_window.wait_not("visible", timeout=5)
 
@@ -100,10 +112,13 @@ def test_progress_settings_go_back_without_changing_accounts(request, fixture):
     records = scan_window(picker)
     assert records
     offenders = unnamed_focusable(records)
-    assert not offenders, summarize(offenders)
+    assert not offenders, "; ".join(summarize(offenders))
     assert all(row.control_type for row in records if row.focusable)
     choices.wait("visible enabled", timeout=5)
-    wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())
+    wait_focus(
+        lambda: choices.has_keyboard_focus() or first.has_keyboard_focus(),
+        "the Progress Settings choices",
+    )
     wait_until(5, 0.1, first.is_selected)
     help_on(picker)
     wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())

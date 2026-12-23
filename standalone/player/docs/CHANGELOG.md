@@ -10,6 +10,18 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Check for Updates reads QUILL Player's own releases (2026-12-22)
+
+- **Help > Check for Updates** (Ctrl+Alt+U) read the QUILL editor's releases,
+  so an installed QUILL Player could be offered QUILL's installer. It now
+  reads only QUILL Player's own downloads.
+- **A portable copy is told when only the installer is new.** When a newer version had no portable download yet, **Help > Check for
+  Updates** told a portable copy of QUILL Player it was up to date. It now
+  says the new version has only the installer, that the installer would set
+  up a separate installed copy, and that nothing was changed. An installed
+  copy is still offered the installer. An automatic check
+  stays silent about it, as it does when there is nothing new.
+
 ### Move to Position (2026-12-22)
 
 The Playlist offers Move to Position: top, bottom or a number. Cancel leaves it in place.

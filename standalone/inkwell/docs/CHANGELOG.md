@@ -6,6 +6,15 @@ Quill Inkwell 1.0.0 is its first public release, and it has not been published
 yet. The testing build is **1.0.0 (build 2)**. First, the work since the first
 build, grouped by subject; then the first build itself.
 
+### A portable copy is told when only the installer is new (2026-12-22)
+
+When a newer version had no portable download yet, **Help > Check for
+Updates** told a portable copy of Quill Inkwell it was up to date. It now
+says the new version has only the installer, that the installer would set
+up a separate installed copy, and that nothing was changed. An installed
+copy is still offered the installer. An automatic check
+stays silent about it, as it does when there is nothing new.
+
 ### Use the tray menu throughout the day (2026-12-16)
 
 You can open the tray menu again while dictation is paused. Its Quick Insert,
