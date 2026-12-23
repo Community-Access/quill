@@ -1,4 +1,5 @@
 {
+  "_rebaseline_2026-12-22_auphonic_live": "quill/core/publish/auphonic.py 604 -> 630: what the first live run against a real Auphonic account found (#2200): AuphonicAuthError for a refused key (403 Token doesn't exist), ProductionStatus.error_message (status_string only says Error), the form_errors reason of a refused body and an address http.client refuses turned into an AuphonicError instead of a worker crash. The two new helpers (wire_url, form_errors) live in core/publish/auphonic_response.py. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_results_place": "quill/core/publish/auphonic_plan.py 628 -> 618, a decrease: folder_name and result_folder moved out to the new core/publish/auphonic_results.py (where Auphonic results are saved, and the upload size ceiling a person can now set, #2200), which is the extraction the 628 note asked for; the confirmation's sentence about the folder is built there too. quill/tools/network_egress_entries.py 879 -> 880: the reviewed Auphonic entry now says the size ceiling is 8 GB or what the person set in Preferences (no new call site); the entry is the audit's record of every user action, so it grows with them. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_programme_info": "quill/ui/converter_auphonic_dialog.py 658 -> 684: the Show only my presets checkbox, its refilter handler and the only_mine value in choices (#2182). quill/core/publish/auphonic.py 600 -> 604: Preset.supplied and the one line that reads it in list_presets. quill/ui/converter_auphonic_options_dialog.py ~548 -> 621, newly tracked: the programme-information boxes (short and long description, episode number, website) in Tags, Cover and Chapter Marks; every rule about them lives in core/publish/auphonic_programme.py and the preset filter in core/publish/auphonic_preset_filter.py. One-time acknowledgment, not license for further growth.",
   "_rebaseline_2026-12-21_auphonic_plan_merge": "quill/core/publish/auphonic_plan.py 597/599 -> 628, newly tracked: two parallel branches each landed just under the 600-line cap (programme information, #2182: ProgrammeInfo field, PendingProduction.programme and programme_lines; video, #2200: AuphonicChoices.videos and PendingProduction.kind) and the merge of both is 628. Extraction is the next step, not a further raise. One-time acknowledgment, not license for further growth.",
@@ -989,7 +990,7 @@
     "quill/ui/weather/weather_center_dialog.py": 655,
     "quill/ui/weather/settings_dialog.py": 609,
     "quill/ui/studio_demo_dialog.py": 602,
-    "quill/core/publish/auphonic.py": 604,
+    "quill/core/publish/auphonic.py": 630,
     "quill/ui/converter_auphonic_dialog.py": 684,
     "quill/ui/converter_auphonic_options_dialog.py": 621,
     "quill/core/publish/auphonic_plan.py": 618,

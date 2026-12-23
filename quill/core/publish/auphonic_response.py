@@ -49,3 +49,36 @@ def is_result_url(url: str) -> bool:
         and port in (None, 443)
         and (host == _RESULT_HOST or host.endswith("." + _RESULT_HOST))
     )
+
+
+def wire_url(url: str) -> str:
+    """*url* with its path percent-encoded, as a request line needs it.
+
+    Auphonic's ``download_url`` carries the output file name as it is, spaces
+    and all (``.../QUILL pan test.mp3``, seen live 2026-12-22, #2200), which
+    ``http.client`` refuses. What is already encoded stays as it is.
+    """
+    from urllib.parse import quote, urlsplit, urlunsplit
+
+    parts = urlsplit(url)
+    path = quote(parts.path, safe="/%:@!$&'()*+,;=~")
+    query = quote(parts.query, safe="=&%:/+,;@!$'()*~")
+    return urlunsplit((parts.scheme, parts.netloc, path, query, parts.fragment))
+
+
+def form_errors(errors: object) -> str:
+    """Auphonic's ``form_errors`` (``{"field": ["why", ...]}``) as one sentence.
+
+    A refused production body carries its reason only here, with an empty
+    ``error_message`` (seen live: ``{"ending": ["Select a valid ending choice.
+    txt is not one of the available choices."]}``).
+    """
+    if not isinstance(errors, dict):
+        return ""
+    said: list[str] = []
+    for field_name, reasons in errors.items():
+        items = reasons if isinstance(reasons, list) else [reasons]
+        text = " ".join(str(r).strip() for r in items if str(r).strip())
+        if text:
+            said.append(f"{field_name}: {text}")
+    return "; ".join(said)

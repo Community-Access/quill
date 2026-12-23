@@ -26,7 +26,7 @@ from quill.core.publish import auphonic_video as video
 from quill.core.publish.auphonic_fields import FieldPlan
 from quill.core.publish.auphonic_options import CustomProcessing
 from quill.core.publish.auphonic_programme import ProgrammeInfo
-from quill.core.publish.auphonic_results import ResultsPlace
+from quill.core.publish.auphonic_results import ResultsPlace, folder_name
 from quill.core.publish.auphonic_sync import speaker_line
 from quill.core.publish.auphonic_tracks import (
     AuphonicTrackSettingsError,
@@ -386,6 +386,10 @@ def production_body(
             }
     else:
         body["is_multitrack"] = True
+        if title.strip():
+            # Without it Auphonic names the mix and the track zip after the first
+            # track ("host.mp3", seen live 2026-12-22, #2200), not the production.
+            body["output_basename"] = folder_name(title)
         if track_plan is not None:
             body["multi_input_files"] = track_plan.entries()
             master = track_plan.master_algorithms()

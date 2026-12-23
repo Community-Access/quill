@@ -161,8 +161,17 @@ def _read_db(key: str) -> Callable[[dict[str, object]], str | None]:
     return read
 
 
+def _spoken(algorithms: dict[str, object], key: str) -> object:
+    """*key*, or the ``<key>_speech`` name a single-track production or preset
+    echoes it under: ``levelerstrength`` and ``compressor`` are sent bare and
+    come back as ``levelerstrength_speech`` / ``compressor_speech`` (seen live,
+    2026-12-22, #2200), so a preset read must look for both."""
+    value = algorithms.get(key)
+    return algorithms.get(f"{key}_speech") if value is None else value
+
+
 def _read_leveler_strength(algorithms: dict[str, object]) -> str | None:
-    value = algorithms.get("levelerstrength")
+    value = _spoken(algorithms, "levelerstrength")
     return None if value is None else f"{value} percent"
 
 
@@ -184,7 +193,7 @@ def _read_words(
     key: str, table: tuple[tuple[str, str], ...]
 ) -> Callable[[dict[str, object]], str | None]:
     def read(algorithms: dict[str, object]) -> str | None:
-        value = algorithms.get(key)
+        value = _spoken(algorithms, key)
         if value is None:
             return None
         return next((w for k, w in table if k == value), str(value)).lower()

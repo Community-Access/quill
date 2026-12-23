@@ -15,13 +15,18 @@ can read once, without the website:
   production holds, and one of them saved where the person says, never over an
   existing file (a taken name becomes ``name (2).ext``).
 
-UNVERIFIED against a live account (the API pages were read through a
-summarising reader): that a production carries ``length`` (seconds),
-``used_credits`` (hours), ``error_message``, and ``statistics.levels`` with
-``input`` and ``output`` blocks holding ``loudness``, ``loudness_range`` and
-``max_truepeak`` -- either as numbers or as ``{"value": n}``. Every field is
-optional: a missing one is simply left out of the report, never guessed, and
-the report says when Auphonic gave no measurements.
+Checked against a live account on 2026-12-22 (#2200,
+``tests/unit/core/fixtures/auphonic_live_2026_12_22.json``): a production
+carries ``length`` (seconds; 0 for one that failed), ``used_credits`` as
+``{"recurring", "onetime", "combined"}`` hours (``null`` when nothing was
+charged), ``error_message``, and ``statistics.levels`` with ``input`` and
+``output`` blocks whose measurements are ``[number, unit]`` pairs --
+``loudness``, ``lra`` (loudness range) and, on the output only, ``peak`` (true
+peak). A multitrack production has no ``input`` block: its mix is
+``statistics.master.levels``. The older guesses (bare numbers, ``{"value": n}``,
+``loudness_range``, ``max_truepeak``) are still read. Every field is optional:
+a missing one is simply left out of the report, never guessed, and the report
+says when Auphonic gave no measurements.
 
 wx-free, strict-typed.
 """
@@ -39,11 +44,11 @@ from quill.core.publish.auphonic_sync import production_notices
 
 _DONE, _ERROR = 3, 2
 
-#: ``(key in Auphonic's levels block, plain label, unit)``.
-_MEASURES: tuple[tuple[str, str, str], ...] = (
-    ("loudness", "loudness", "LUFS"),
-    ("loudness_range", "loudness range", "LU"),
-    ("max_truepeak", "highest true peak", "dBTP"),
+#: ``(keys in Auphonic's levels block, live name first; plain label; unit)``.
+_MEASURES: tuple[tuple[tuple[str, ...], str, str], ...] = (
+    (("loudness",), "loudness", "LUFS"),
+    (("lra", "loudness_range"), "loudness range", "LU"),
+    (("peak", "max_truepeak"), "highest true peak", "dBTP"),
 )
 
 
@@ -81,7 +86,7 @@ class ProductionReport:
             lines += [f"  {text}" for text in self.warnings]
         else:
             lines.append("Warnings: none.")
-        if self.length_seconds is not None:
+        if self.length_seconds is not None and self.length_seconds > 0:
             lines.append(f"Length: {_clock(self.length_seconds)}.")
         if self.levels:
             for label, unit, before, after in self.levels:
@@ -122,6 +127,8 @@ def _credit_words(hours: float) -> str:
 def _number(value: object) -> float | None:
     if isinstance(value, dict):
         value = value.get("value")
+    elif isinstance(value, list | tuple):  # [number, unit], as Auphonic sends it
+        value = value[0] if value else None
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None
     return float(value) if value == value and abs(value) != float("inf") else None
@@ -132,6 +139,26 @@ def _block(levels: object, which: str) -> dict[str, object]:
     if isinstance(block, list):  # a list of blocks: the first is the programme's
         block = block[0] if block and isinstance(block[0], dict) else None
     return block if isinstance(block, dict) else {}
+
+
+def _measure(block: dict[str, object], keys: tuple[str, ...]) -> float | None:
+    for key in keys:
+        found = _number(block.get(key))
+        if found is not None:
+            return found
+    return None
+
+
+def _used_hours(value: object) -> float | None:
+    """``used_credits``: ``{"combined": h, ...}`` live, or a bare number."""
+    if isinstance(value, dict):
+        combined = _number(value.get("combined"))
+        if combined is not None:
+            return combined
+        parts = [_number(value.get(k)) for k in ("recurring", "onetime")]
+        known = [p for p in parts if p is not None]
+        return sum(known) if known else None
+    return _number(value)
 
 
 def _notice_text(item: object) -> str:
@@ -152,10 +179,14 @@ def parse_report(detail: dict[str, object]) -> ProductionReport:
     stats = detail.get("statistics")
     levels_block = stats.get("levels") if isinstance(stats, dict) else None
     before, after = _block(levels_block, "input"), _block(levels_block, "output")
+    master = stats.get("master") if isinstance(stats, dict) else None
+    if not before and not after and isinstance(master, dict):
+        mix = master.get("levels")  # a multitrack mix: only the result is measured
+        after = mix if isinstance(mix, dict) else {}
     levels = tuple(
-        (label, unit, _number(before.get(key)), _number(after.get(key)))
-        for key, label, unit in _MEASURES
-        if _number(before.get(key)) is not None or _number(after.get(key)) is not None
+        (label, unit, _measure(before, keys), _measure(after, keys))
+        for keys, label, unit in _MEASURES
+        if _measure(before, keys) is not None or _measure(after, keys) is not None
     )
     outputs = detail.get("output_files")
     names = (
@@ -171,7 +202,7 @@ def parse_report(detail: dict[str, object]) -> ProductionReport:
         status=status,
         status_string=str(detail.get("status_string", "") or ""),
         length_seconds=_number(detail.get("length")),
-        used_hours=_number(detail.get("used_credits")),
+        used_hours=_used_hours(detail.get("used_credits")),
         error=error.strip() if isinstance(error, str) else "",
         warnings=tuple(t for t in (_notice_text(i) for i in production_notices(detail)) if t),
         levels=levels,

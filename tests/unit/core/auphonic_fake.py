@@ -292,6 +292,20 @@ class FakeAuphonic:
                     for u, t, st in page
                 ]
             }
+        if path == "/simple/productions.json" and req.method == "POST":
+            # The simple API (Audio Studio's publish route): one multipart POST that
+            # uploads and, with action=start, starts. Form fields are kept as the body.
+            fields = dict(re.findall(rb'name="([^"]+)"\r\n\r\n([^\r]*)\r\n', req.body or b""))
+            body = {k.decode(): v.decode() for k, v in fields.items()}
+            names = re.findall(rb'name="([^"]+)"; filename="([^"]*)"', req.body or b"")
+            self._count += 1
+            uuid = f"Fake{self._count}"
+            production = Production(uuid, body)
+            production.uploads = [n.decode() for n, _f in names]
+            production.filenames = [f.decode() for _n, f in names]
+            production.started = body.get("action") == "start"
+            self.productions[uuid] = production
+            return {"data": {"uuid": uuid}}
         if path == "/productions.json" and req.method == "POST":
             self._count += 1
             uuid = f"Fake{self._count}"

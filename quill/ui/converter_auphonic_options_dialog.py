@@ -421,8 +421,8 @@ class AuphonicMoreDialog(wx.Dialog):
         self._transcript.SetValue(transcript)
         self._transcript.SetHelpText(
             "Auphonic's speech recognition writes what is said: captions (an SRT file) "
-            "and a plain-text transcript, saved beside the sound. It uses more of your "
-            "Auphonic credits, and it needs an output format chosen."
+            "and a transcript web page, saved beside the sound. Paying Auphonic accounts "
+            "only: a free one is refused before any upload. It needs an output format."
         )
         root.Add(self._transcript, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._language = self._choice(

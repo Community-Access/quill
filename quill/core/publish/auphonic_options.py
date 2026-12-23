@@ -106,10 +106,13 @@ TRANSCRIPT_LANGUAGES: tuple[tuple[str, str], ...] = (
     ("nl", "Dutch"),
     ("pt", "Portuguese"),
 )
-#: The result files a transcript adds: captions and a plain-text transcript.
+#: The result files a transcript adds: captions and a transcript web page.
+#: Auphonic's transcript format has one ending, ``html``; ``txt`` is refused
+#: with a 400 that names it (info/output_files.json and a live POST,
+#: 2026-12-22, #2200), so no production asking for a transcript was ever made.
 TRANSCRIPT_OUTPUTS: tuple[dict[str, str], ...] = (
     {"format": "subtitle", "ending": "srt"},
-    {"format": "transcript", "ending": "txt"},
+    {"format": "transcript", "ending": "html"},
 )
 #: A multitrack production's processed tracks, as one zip (UNVERIFIED: the
 #: ``tracks`` format and its ``flac.zip`` / ``wav.zip`` endings are from
@@ -391,9 +394,11 @@ def shownotes_text(title: str, shownotes: object, chapters: object) -> str:
     if marks:
         lines.append("Chapters")
         for mark in marks:
-            lines.append(
-                f"{str(mark.get('start', '')).strip()} {str(mark.get('title', '')).strip()}"
-            )
+            # start_output is where the mark falls in the finished file: a free
+            # account's jingle at the start moves every chapter later (4.85 s on a
+            # live production, 2026-12-22, #2200); start is the input's time.
+            when = mark.get("start_output") or mark.get("start", "")
+            lines.append(f"{str(when).strip()} {str(mark.get('title', '')).strip()}")
         lines.append("")
     if not lines:
         return ""
