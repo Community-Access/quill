@@ -476,25 +476,27 @@ def version_parts(key: str) -> tuple[str, int]:
 
 
 def installed_version(key: str, *, current: bool = True) -> str:
-    """The installed marker's version, falling back to the running source."""
-    from quill.core.app_version import full_version, marker_roots, read_marker
+    """The version of *key*'s own installed copy, falling back to the running source.
 
-    if not current:
-        from quill.core.runtime_apps import RUNTIME_APPS, installed_launcher
+    The one keyed reading of an app's version (:mod:`quill.core.app_version`
+    has the order and why). *current* is the running app; ``current=False``
+    reads a sibling's copy -- its marker, its Uninstall entry, its launcher --
+    and falls back to the runtime's constant only when no copy of it is found.
+    """
+    from quill.core.app_version import folder_version, full_version
+    from quill.core.app_version import installed_version as own_version
 
-        app = next((entry for entry in RUNTIME_APPS if entry.ref_id == key), None)
-        launcher = installed_launcher(app) if app is not None else None
-        if launcher is not None:
-            sibling_marker = read_marker(launcher.parent)
-            if sibling_marker:
-                return sibling_marker
-        version, build = version_parts(key)
-        return full_version(version, build)
-    for root in marker_roots():
-        marker = read_marker(root)
-        if marker:
-            return marker
     version, build = version_parts(key)
+    if current:
+        return own_version(version, build=build)
+    from quill.core.runtime_apps import RUNTIME_APPS, installed_launcher
+
+    app = next((entry for entry in RUNTIME_APPS if entry.ref_id == key), None)
+    launcher = installed_launcher(app) if app is not None else None
+    if launcher is not None:
+        sibling = folder_version(launcher.parent, launcher)
+        if sibling:
+            return sibling
     return full_version(version, build)
 
 

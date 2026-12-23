@@ -610,13 +610,44 @@ A version without a build is refused with the builds it could mean.</li>
 tag carry one, and GATE-APPVER checks that each app’s build constant,
 its installers’ <code>AppBuild</code> and <code>AppFileVersion</code>,
 and its build script agree.</p>
+<h3 id="each-app-reports-its-own-copy-2026-12-23">Each app reports its
+own copy (2026-12-23)</h3>
+<p>Every app build ships the shared runtime, and the runtime carries
+every app’s code and version constant. Until 2026-12-23 that constant
+was what an app reported, so GATE-SIBVER refused any build whose runtime
+carried a sibling ahead of its newest release (the QUILL Lite 1.1.0
+incident of 2026-09-29), and no app could ship while another app’s
+version had been bumped for its next release.</p>
+<p>Now every app reports the version of its own installed copy
+(<code>quill/core/app_version.py</code>): the
+<code>quill-app-version.ini</code> that its own installer and portable
+zip write beside its launcher (<code>[app] version=</code> and
+<code>version_build=</code>). That is what Help &gt; About, Check for
+Updates, the support message, the diagnostic bundle’s
+<code>app_version</code>, the User-Agent and QuillVille’s “installed”
+column read. A copy installed before its installer wrote the file falls
+back to its Uninstall entry’s <code>DisplayVersion</code>, then to the
+version compiled into its launcher; only a copy with none of the three
+(a dev run) uses the code’s constant. Both fallbacks were written by the
+build that released the copy on disk, so neither can be ahead of what
+was published, and neither carries a build number, so a release of the
+same version with a build is still offered.
+<code>tests/unit/core/test_app_version_sites.py</code> (GATE-OWNVER)
+fails on any site that reports the constant directly.</p>
+<p>So GATE-SIBVER keeps only two rules: no app’s source may be behind
+its newest published release (the runtime would hand its users older
+code), and an app being released must be newer than its newest release
+(its version or, for the same version again, its build). A sibling ahead
+of its release passes, and the promotion check P7 reports such a sibling
+without blocking. One consequence to know: a runtime built from main
+still carries every sibling’s current code, so an installed sibling runs
+that code until its own release; what it reports, and what it is
+offered, is its own copy’s version.</p>
 <h3 id="a-joint-release-of-several-apps-decided-2026-10-05">A joint
 release of several apps (decided 2026-10-05)</h3>
-<p>Every app build ships the shared runtime, and the runtime carries
-every app’s version. When several apps release together before any of
-them is published, each app’s own GATE-SIBVER check fails on the others,
-because it names only the app it builds. For that case, run the check
-once naming every app in the release:</p>
+<p>When several apps release together before any of them is published,
+run the check once naming every app in the release, so each one is held
+to “newer than its newest release”:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>check_sibling_versions<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>releasing radio <span class="op">--</span>releasing quilllite <span class="op">--</span>releasing cast <span class="op">--</span>releasing converter</span></code></pre></div>
 <p>If it passes, build each app with

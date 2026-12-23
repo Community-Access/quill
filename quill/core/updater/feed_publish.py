@@ -279,7 +279,15 @@ def promotion_checks(
 def _sibling_checks(
     release: FeedRelease, to: str, sibling_feeds: Mapping[str, ReleaseFeed]
 ) -> list[Check]:
-    problems = []
+    """P7, informational since 2026-12-23: which siblings this build carries ahead.
+
+    It used to block: a runtime carrying a sibling ahead of its channel made
+    that sibling report a version nobody could download (the QUILL Lite 1.1.0
+    incident). Every app now reports its own installed copy's version
+    (:mod:`quill.core.app_version`), so carrying a sibling ahead is said here,
+    for the record, and never stops a promotion.
+    """
+    ahead = []
     for app, carried in sorted(release.carries.items()):
         sibling = sibling_feeds.get(app)
         if sibling is None:
@@ -287,15 +295,11 @@ def _sibling_checks(
         newest = sibling.current("stable") if to == "stable" else _newest_beta_or_stable(sibling)
         if newest is None or sort_key(carried) > sort_key(newest.version):
             shown = newest.version if newest else "nothing"
-            problems.append(f"carries {app} {carried}, ahead of its {to} {shown}")
-    return [
-        Check(
-            "P7",
-            "every app this build carries is not ahead of its own channel",
-            not problems,
-            "; ".join(problems),
-        )
-    ]
+            ahead.append(f"carries {app} {carried}, ahead of its {to} {shown}")
+    detail = "; ".join(ahead)
+    if ahead:
+        detail += " (each app reports its own installed copy, so this does not block)"
+    return [Check("P7", "siblings this build carries (reported, not blocking)", True, detail)]
 
 
 def _newest_beta_or_stable(feed: ReleaseFeed) -> FeedRelease | None:

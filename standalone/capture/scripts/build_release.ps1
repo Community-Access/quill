@@ -80,11 +80,14 @@ try {
     $signer = "$root\scripts\code_signing.py"
     & $Python $signer sign-build $staged --label "QUILL Capture payload"
     if ($LASTEXITCODE) { throw "Payload signing failed." }
+    # Its own version, beside the exe, for both the ZIP and the installer made
+    # from this folder (quill.core.app_version reads it before any constant).
+    Set-Content -LiteralPath (Join-Path $staged "quill-app-version.ini") -Value "[app]`r`nversion=$version`r`nversion_build=$version+$build" -Encoding ascii
     $innoSign = @()
     if ($env:QUILL_SIGN -eq "1") {
         $innoSign = @("/DSign", "/Squilltrusted=`$q$Python`$q `$q$signer`$q sign `$f")
     }
-    & $Iscc @innoSign "/DCaptureVersion=$version" "/DCaptureFileVersion=$fileVersion" "$app\installer\quill-capture.iss"
+    & $Iscc @innoSign "/DCaptureVersion=$version" "/DCaptureBuild=$build" "/DCaptureFileVersion=$fileVersion" "$app\installer\quill-capture.iss"
     if ($LASTEXITCODE) { throw "Installer compilation failed." }
     # Mark the portable edition only after compiling the installer. Never copy
     # profile data into either build. Windows tar creates standard ZIP paths.

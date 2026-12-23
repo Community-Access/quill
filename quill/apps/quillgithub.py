@@ -166,8 +166,10 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         webbrowser.open("https://community-access.github.io/quill/docs/github-guide.html")
 
     def show_about(self) -> None:
+        from quill.core.app_version import describe_version
+
         self._show_message_box(
-            f"Quill GitHub\nVersion {_VERSION} build {_BUILD}",
+            f"Quill GitHub\nVersion {describe_version(_VERSION, build=_BUILD)}",
             "About Quill GitHub",
         )
 

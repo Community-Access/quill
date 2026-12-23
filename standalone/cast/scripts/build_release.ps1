@@ -80,8 +80,10 @@ Assert-QuillBuildEnv -Python $Python -QuillRepo $QuillRepo
 & $Python -c "import numpy, sherpa_onnx; from docx import Document; Document()"
 if ($LASTEXITCODE -ne 0) { throw "Cast requires QUILL's live-dictation extra and Word dependencies." }
 
-# GATE-SIBVER (2026-10-03, as Radio's script): the runtime this build ships carries
-# every app's version constant, so no sibling may be ahead of its published release.
+# GATE-SIBVER: no app's source may be behind its published release (the runtime
+# carries every app's code), and the app released here must be newer than its
+# own. A sibling ahead is fine: each app reports its own copy's
+# quill-app-version.ini (quill\core\app_version.py), not the runtime's constant.
 if ($DevVersion -and -not $SkipPublishedCheck) {
     # A local Dev build uses the shared Dev runtime and releases no app.
     Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Channel dev

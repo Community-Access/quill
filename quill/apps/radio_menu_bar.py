@@ -31,7 +31,6 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             _REPO,
             _TEXT_SIZE_SCALES,
             _TITLE,
-            _VERSION,
         )
 
         menu_bar = wx.MenuBar()
@@ -403,11 +402,15 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         sheet_id = wx.NewIdRef()
         help_menu.Append(sheet_id, "Keyboard Shortcuts S&heet...\tCtrl+Alt+Shift+K")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.radio_keyboard_cheat_sheet(), id=sheet_id)
+        from quill.ui.updates.shell import installed_app_version
+
         bug_id = wx.NewIdRef()
         help_menu.Append(bug_id, "&Get Help from Support...\tCtrl+Alt+F2")  # as QUILL Lite
         self.frame.Bind(
             wx.EVT_MENU,
-            lambda _e: self.report_app_bug(source_app="Quill Radio", app_version=_VERSION),
+            lambda _e: self.report_app_bug(
+                source_app="Quill Radio", app_version=installed_app_version("radio")
+            ),
             id=bug_id,
         )
         ffmpeg_id = wx.NewIdRef()
@@ -431,7 +434,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         doc_ids = radio_help_docs.install_help_items(self, help_menu, wx)
         help_menu.AppendSeparator()
         help_menu.Append(updates_id, "Check for Up&dates...\tCtrl+Alt+U")
-        from quill.ui.updates.shell import append_release_channel_item, installed_app_version
+        from quill.ui.updates.shell import append_release_channel_item
 
         channel_id = append_release_channel_item(self, help_menu, "radio", updates_id)  # Alt+H, N
         help_menu.AppendSeparator()

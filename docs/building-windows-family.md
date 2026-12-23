@@ -62,7 +62,7 @@ on 2026-10-23, on `main`, and all passed.
 & $python scripts/fetch_build_deps.py
 & $python scripts/fetch_dictation_models.py --check
 & $python scripts/fetch_bootstrappers.py --verify-only
-# Versions: one QUILL version everywhere, siblings not ahead of their releases.
+# Versions: one QUILL version everywhere, no app behind its release (GATE-SIBVER).
 & $python -m quill.tools.check_version_consistency
 & $python scripts/check_sibling_versions.py --releasing quilllite --releasing inkwell `
     --releasing weather --releasing beacon --releasing social --releasing converter `

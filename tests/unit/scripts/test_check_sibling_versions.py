@@ -1,4 +1,4 @@
-"""GATE-SIBVER: no app may ship a sibling's unreleased version number."""
+"""GATE-SIBVER: no build ships older code than users have, and a release is new."""
 
 from __future__ import annotations
 
@@ -42,17 +42,40 @@ def test_newest_published_picks_by_version_not_by_string(gate) -> None:
     assert gate.newest_published(tags, "quill-weather-v") is None
 
 
-def test_the_2026_09_29_failure_is_caught(gate) -> None:
-    """Lite said 1.1.0 in source while 1.0.1 was the release, and a Radio build
-    was about to freeze it into every Radio user's runtime."""
-    problems = gate.disagreements(
-        {"radio": "3.0.4", "quilllite": "1.1.0"},
-        {"radio": "3.0.3", "quilllite": "1.0.1"},
-        releasing={"radio"},
+def test_a_sibling_ahead_of_its_release_no_longer_holds_a_build(gate) -> None:
+    """2026-12-23: Weather 3.2.0 was held by Scan 1.3.0+1 and Radio 4.0.0+1."""
+    assert (
+        gate.disagreements(
+            {"weather": "3.2.0+1", "quillscan": "1.3.0+1", "radio": "4.0.0+1"},
+            {"weather": "3.1.0", "quillscan": "1.2.0-build.1", "radio": "3.2.0-build.1"},
+            releasing={"weather"},
+        )
+        == []
     )
-    assert len(problems) == 1
-    assert problems[0].startswith("quilllite: source says 1.1.0")
-    assert "--releasing quilllite" in problems[0]
+
+
+def test_the_2026_09_29_failure_cannot_recur_through_the_runtime(tmp_path, monkeypatch) -> None:
+    """Why the rule above is safe: a runtime carrying a QUILL Lite whose constant
+    says 1.1.0 no longer decides what the installed Lite reports. The copy's own
+    ini (written by its installer) does, and Check for Updates compares that."""
+    from quill.core import app_version
+    from quill.core.updater.channels import ChannelState
+    from quill.core.updater.policy import choose_offer
+
+    app = tmp_path / "QUILL Lite"
+    runtime = tmp_path / "Runtime" / "3.14"
+    app.mkdir()
+    runtime.mkdir(parents=True)
+    (app / app_version.MARKER_NAME).write_text(
+        "[app]\nversion=1.0.1\nversion_build=1.0.1+1\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("QUILL_LAUNCHER_DIR", str(app))
+    monkeypatch.setenv("QUILL_APP_ROOT", str(runtime))
+    monkeypatch.setattr("sys.executable", str(runtime / "QuillVilleRuntime.exe"))
+    reported = app_version.installed_version("1.1.0", build=1)  # the runtime's constant
+    assert reported == "1.0.1+1"
+    release = type("R", (), {"version": "1.1.0", "prerelease": False, "has_platform_asset": True})
+    assert choose_offer(reported, [release], ChannelState()).target is release
 
 
 def test_releasing_the_app_that_is_ahead_is_the_normal_case(gate) -> None:

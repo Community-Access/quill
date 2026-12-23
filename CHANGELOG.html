@@ -244,6 +244,30 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="every-quillville-app-reports-its-own-version-2026-12-23">Every
+QuillVille app reports its own version (2026-12-23)</h3>
+<ul>
+<li>Help &gt; About, Check for Updates, Get Help from Support, the
+diagnostic bundle and the User-Agent of every QuillVille app now report
+the version of the copy you installed, read from the
+<code>quill-app-version.ini</code> its own installer or portable zip put
+beside it. Before, some of them reported the version carried by the
+shared runtime, which another app’s installer may have brought.</li>
+<li>A copy installed before its installer wrote that file reports the
+version its Windows Uninstall entry records, or else the version built
+into its launcher, so it is still offered every newer release.</li>
+<li>Every installer and portable zip writes the file, including QUILL
+Scan, QUILL Capture, Quill Beacon, QUILL Social and QUILL itself.</li>
+<li>For the people who build the apps: an app’s release no longer waits
+on every other app’s version number. The sibling version check
+(<code>scripts/check_sibling_versions.py</code>) still refuses a
+checkout behind a published release and a release that is not newer than
+the last one, and no longer refuses a sibling whose version is ahead of
+its release. A new test,
+<code>tests/unit/core/test_app_version_sites.py</code>, fails if any
+place that reports an app’s version reads the runtime’s constant
+directly.</li>
+</ul>
 <h3 id="ai-prices-and-models-match-the-providers-pages-2026-12-22">AI
 prices and models match the providers’ pages (2026-12-22)</h3>
 <ul>

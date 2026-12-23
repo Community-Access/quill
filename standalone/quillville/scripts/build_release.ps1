@@ -133,6 +133,10 @@ $signer = Join-Path $QuillRepo "scripts\code_signing.py"
 & $Python $signer sign-build $sharedRuntimeDist $appDir --label "quillville payload"
 if ($LASTEXITCODE -ne 0) { throw "Code signing (payload) failed." }
 
+# Give the portable copy its own version (quill.core.app_version): the
+# shared runtime's constant is not this app's once a sibling is ahead.
+Set-Content -LiteralPath (Join-Path $appDir "quill-app-version.ini") -Value "[app]`r`nversion=$version`r`nversion_build=$version+$build" -Encoding ascii
+
 $zipPath = Join-Path $repoRoot "dist\Quill-QuillVille-Portable-$version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Write-Host "Compressing portable bundle -> $zipPath ..."
