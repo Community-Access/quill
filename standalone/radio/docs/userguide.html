@@ -4644,22 +4644,46 @@ system-wide shortcuts. An empty or unavailable slot is announced and
 never opens unrelated content.</p>
 <h4 id="export-for-victor-reader-stream">Export for Victor Reader
 Stream</h4>
-<p>Choose <strong>Station &gt; Export for Victor Reader
-Stream…</strong>, or press <strong>Ctrl+Alt+Shift+F10</strong>. The
-review lists favorites in display order; available addresses are
-selected initially. Choose the entries you want and continue, then
-choose a folder or SD card and a distinct <code>.xspf</code> filename.
-Duplicate addresses are written once. Browse places, ooTunes-only
-entries, recordings, local files and unusable addresses are excluded.
-HTTP and HTTPS addresses are not checked: a website or a receiver page
-can still appear as available, and neither playback nor compatibility
-with a Victor device is assured.</p>
-<p>The result is spoken and retained in <strong>Activity</strong>
-(Shift+F9), where you can open the destination folder. On the Stream,
-use the Online Services menu to import a custom playlist from the SD
-card. This export has not yet been verified on Stream 2, Stream 3 or
+<p><strong>Export for Victor Reader Stream</strong> saves some of your
+favorites as a playlist file that a HumanWare Victor Reader Stream can
+import into its Internet Radio bookshelf. It writes one file; it does
+not copy any audio.</p>
+<ol type="1">
+<li>Choose <strong>Station &gt; Export for Victor Reader
+Stream…</strong>, or press <strong>Ctrl+Alt+Shift+F10</strong>.</li>
+<li>A list of your favorites opens, in the order you see them in Radio.
+Each row says whether the station can be exported and, if it cannot,
+why. Stations with a usable web address (HTTP or HTTPS) are already
+selected. Press <strong>Space</strong> to select or clear a row, then
+press <strong>Enter</strong>.</li>
+<li>Choose where to save the file and give it a name ending in
+<code>.xspf</code>. Radio suggests <code>quill-radio-victor.xspf</code>;
+a different name for each list keeps one from replacing another, and
+Radio asks before it replaces a file.</li>
+</ol>
+<p>What is left out: Browse places, stations that only play through the
+Victor’s own ooTunes directory, recordings, local files and addresses
+Radio cannot use. A station whose address appears twice is written once.
+Radio does not check the addresses: a website or a receiver page can
+still appear as available, and neither playback nor compatibility with a
+Victor device is assured.</p>
+<p><strong>Where to put the file.</strong> Save it on the Stream’s SD
+card. That is simplest with the card in a card reader on your computer,
+where it has a drive letter; or save it to a folder on your computer and
+copy it to the card later. Radio does not need a particular folder, and
+the top of the card is the easiest place to find it again. Keep it out
+of the bookshelf folders whose names start with <code>$VR</code> (such
+as <code>$VRMusic</code> or <code>$VROtherBooks</code>); those hold
+books, music and podcasts. Then, on the Stream, use the Online Services
+menu to import a custom playlist from the SD card.</p>
+<p>When the file is written, Radio says how many stations it exported
+and where, and keeps the result in <strong>Activity</strong> (Shift+F9),
+where you can open the folder. If the file cannot be written, for
+example because the card was removed, Radio says so and nothing is
+claimed as saved.</p>
+<p>This export has not yet been verified on a Stream 2, Stream 3 or
 Trek. To bring the file back into Radio, use <strong>Import Stations
-from Playlist</strong> and choose a Favorites folder.</p>
+from Playlist</strong> (Ctrl+I) and choose a Favorites folder.</p>
 <h3 id="what-you-learned-and-where-to-go-next-5">What you learned, and
 where to go next</h3>
 <p>You can now wander Browse Stations, look up what a row offers, leave

@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Send to Victor Reader Stream: design</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="send-to-victor-reader-stream-design">Send to Victor Reader
+Stream: design</h1>
+<p><strong>Status:</strong> Planned; not implemented. Deferred until
+after the QuillVille rollout (owner decision, 2026-12-23).
+<strong>Program issue:</strong> <a
+href="https://github.com/Community-Access/quill/issues/5149">#5149, Send
+to Victor Reader Stream (planned program)</a>. The issue holds the phase
+checklist; this document holds the design. <strong>Researched:</strong>
+2026-12-14. <strong>Field results added:</strong> 2026-12-17, from a
+Stream V3 test run on 2026-12-15. <strong>Source:</strong> the
+maintainer’s planning notes of December 2026, moved here whole.</p>
+<p>This is a design for one family verb, <strong>Send to Victor Reader
+Stream…</strong>, that puts episodes, documents, scans, recordings,
+books and music on a HumanWare Victor Reader card in the right
+bookshelf, with names that sort correctly and formats the model can
+play. None of it is built. Nothing in a user guide describes it, and
+nothing should until a phase ships.</p>
+<h2 id="what-exists-today">What exists today</h2>
+<p>Two shipped commands touch a Victor Reader. Neither is part of this
+plan, and neither changes because of it.</p>
+<ul>
+<li><strong>Quill Radio: Export for Victor Reader Stream…</strong>
+(Station menu, Ctrl+Alt+Shift+F10, command
+<code>radio.export_victor</code>; issue #4930, closed). It lists
+Favorites in display order, preselects the ones with a usable HTTP or
+HTTPS address, and saves the chosen stations as an XSPF Internet Radio
+playlist to a folder or SD card the listener picks. Duplicate addresses
+are written once; Browse places, ooTunes-only entries, recordings, local
+files and unusable addresses are excluded. The result is spoken and kept
+in Activity with an Open Folder action. It is wired in
+<code>quill/apps/radio_menu_bar.py</code> and implemented in
+<code>quill/ui/radio/playlist_export_ui.py</code> over
+<code>quill/core/radio/playlist_export.py</code>. It has not been
+verified on Stream 2, Stream 3 or Trek hardware. It covers the Internet
+Radio bookshelf only, which this plan does not touch.</li>
+<li><strong>QUILL Cast: Copy Files</strong> (Edit menu, Alt+Shift+F),
+<strong>Copy All Files</strong> (Alt+Shift+A) and <strong>Copy Files to
+a Drive or Folder…</strong> (Alt+Shift+D). The first two put the
+downloaded audio files of the selection, or of the whole list, on the
+clipboard for pasting in File Explorer; the third copies them into a
+chosen drive or folder in the background and skips a file already there
+with the same size. The commands are registered in
+<code>quill/apps/podcasts_file_commands.py</code> and implemented in
+<code>quill/ui/podcasts/copy_files.py</code>. They keep the downloaded
+file names, do not convert, and do not know about bookshelves: a
+listener copying to a Victor card has to open the right <code>$VR</code>
+folder first. Removing that step is what Send to Victor Reader Stream is
+for (see “App by app” below).</li>
+</ul>
+<h2 id="status">Status</h2>
+<ul>
+<li><strong>Plan:</strong> in full below, from “Marking used throughout”
+onward.</li>
+<li><strong>Test kit:</strong> held by the maintainer (a 49.6 MB zip),
+covering the plan’s 15 hardware questions, numbered Q1 to Q15 and cited
+by number below. It has:
+<ul>
+<li>a README, a QUESTIONS.txt with steps for every question, and a
+results form;</li>
+<li>a ready-to-copy SD card: 13 real QUILL Cast episodes, and test files
+that speak their own names;</li>
+<li>files to add partway through the bookmark test;</li>
+<li>four small PowerShell helpers.</li>
+</ul></li>
+<li><strong>Hardware tested:</strong> one Stream V3, firmware
+<code>1.7.1_build 5108</code>, with a 32 GB card reported as
+<code>Generic Hierarchical</code>. Results are recorded below and
+incorporated into the plan as Stream V3 observations, not as model-wide
+facts.</li>
+<li><strong>Next, when the program resumes:</strong> finish the
+remaining Phase 0 checks (long paths, rescan after copying, the
+clean-card position test, and the unclear Windows-1252 observations).
+Phase 1 can proceed for Stream V3 and card-reader transfers without
+waiting for Stream 2 or Trek; keep those models explicitly unsupported
+and unverified until separately tested. Then the editor and Scan,
+followed by the audio apps.</li>
+</ul>
+<h3 id="stream-v3-field-results-15-december-2026">Stream V3 field
+results (15 December 2026)</h3>
+<p>A volunteer tester reported the following on a Stream V3 running
+<code>1.7.1_build 5108</code>. This is one device run, not a guarantee
+for other firmware or Stream models.</p>
+<ul>
+<li><strong>Ordering:</strong> unpadded numeric names were heard as
+<code>1, 10, 100, 11, 2, 20, 3, 9</code>; zero-padded controls were
+heard in numeric order. Podcast episodes <code>Episode 1</code> through
+<code>Episode 12</code> sorted lexically
+(<code>1, 10, 11, 12, 2...9</code>). Letter-case order was
+<code>Apple pie, apple, BANANA bread, Banana, Cherry tart, cherry</code>.
+The reported accented-name order was
+<code>Apple, Eclair, Uber, Zebra, Angstrom with a ring, Eclair with an accent, Oresund with a slashed O, Uber with an umlaut</code>.</li>
+<li><strong>Position and bookmarks:</strong> after adding Part 06, Part
+03 restarted and its bookmark was lost; after adding podcast episode
+006, episode 003 restarted; renaming Part 03 restarted it and lost its
+bookmark. Q7 also reports that the bookmark did not remain. Treat these
+as confirmed failures in this run; repeat with a controlled clean-card
+sequence to establish the exact trigger.</li>
+<li><strong>Audio:</strong> listed and played: MP3 128 kbps stereo/44.1
+kHz, MP3 VBR Q4, MP3 32 kbps mono/22.05 kHz, MP3 16 kbps mono/16 kHz,
+MP3 320 kbps stereo/48 kHz, AAC M4A 64 kbps, AAC M4B 64 kbps, FLAC
+16-bit/44.1 kHz, Ogg Vorbis, WAV PCM 16-bit, MP3 8 kHz mono, and QUILL
+Cast’s published 24 kHz mono VBR. Opus 32 kbps was not listed; WMA was
+listed but garbled; Apple Lossless M4A was listed but silent. Q3 is
+headed “Skipped” in the response even though all results are supplied;
+repeat before marking the format matrix complete. In particular, a
+listed extension does not prove a codec plays.</li>
+<li><strong>Chapters:</strong> the iPod/MP4 muxer variants spoke Chapter
+1 but did not expose chapter navigation with keys 2/8. The no-chapters
+control and QuickTime-only variant had no chapter navigation. The
+Nero-only variant had no navigation, though Chapter 1 was spoken at
+playback start. Try MP3 chapterization next.</li>
+<li><strong>Playlists:</strong> UTF-8 M3U with and without BOM listed
+all tracks and played Café. The relative-backslash playlist omitted
+track 4; the relative forward-slash playlist, no-header playlist,
+repaired absolute-drive-letter playlist, and root-relative playlist
+showed only tracks 1-3. <code>.m3u8</code> was not listed. The report
+does not consistently answer whether each playlist was reversed; do not
+infer ordering from listing alone.</li>
+<li><strong>Names and text:</strong> Café crème, Japanese, Russian,
+smart quotes, dashes, and a 113-character name were spoken correctly and
+opened. The Greek name was read as Greek symbols and opened; the emoji
+name was not spoken. An accented/emoji audio file was not listed. UTF-8
+with and without BOM and UTF-16 text were read correctly. In
+Windows-1252, <code>cafe</code> and <code>Café</code> sounded wrong,
+<code>naïve</code> was skipped, <code>résumé</code> and
+<code>jalapeño</code> sounded wrong, and <code>Zürich</code> and the
+euro sign were read wrong; smart quotes and dashes were read correctly.
+Confirm the exact <code>cafe</code>/<code>Café</code> outcomes on
+repeat.</li>
+<li><strong>Documents and USB:</strong> HTML heading levels 1-3 were
+navigable and its image description was read. Word headings were
+navigable/read correctly. XHTML headings were navigable and its image
+description was read; the picture was not listed as a separate book.
+File Explorer showed <code>Stream V3</code>,
+<code>Internal Storage</code>, and <code>SD card</code>. The Q12
+Encodings folder was already present and was replaced in less than a
+second; this is not a copy-speed result. No bookmark/position files were
+seen in internal memory and the bookmark did not remain. Whether new
+books appeared without restart and the requested
+<code>device-info.txt</code> were not provided.</li>
+<li><strong>Other observations:</strong> “If you hear this” was found in
+<code>Other Books\QUILL Staging</code>; no others were found on the
+other bookshelves. Both Q10 files were listed and looked the same. The
+device itself saved a podcast under
+<code>Stream V3\2- sd card\$VRPodcasts\podcasts\AppleVis Podcast</code>.
+A Radio Recordings file was listed and played. The Stream V3 could not
+access media on the tested exFAT card; this conflicts with the published
+S3 exFAT support, so verify card formatting/recognition before making a
+general compatibility claim or recommending reformatting.</li>
+<li><strong>Not answered/tested:</strong> Q6 long paths; Stream 2/Trek
+USB; device rescan without restart; 1.7 changes. No other Stream model
+was tested.</li>
+</ul>
+<h2 id="open-question">Open question</h2>
+<ol type="1">
+<li><strong>Other Victor Reader Stream models:</strong> the volunteer
+tester has access to a Stream V3 only. Stream 2 and Trek have not been
+tested. Phase 1 can use the cautious Stream V3 findings and avoid
+unsupported assumptions, but Stream 2 and Trek compatibility must remain
+unverified until hardware is available.</li>
+</ol>
+<h2 id="plan-send-to-victor-reader-stream">Plan: Send to Victor Reader
+Stream</h2>
+<p>Researched 2026-12-14. <strong>Marking used throughout:</strong>
+<strong>[F]</strong> means a fact stated in a HumanWare document or
+another cited source. <strong>[I]</strong> means an inference that QUILL
+designs around but has not proved. <strong>[U]</strong> means
+unverified, and a real device must confirm it before code depends on it.
+Models: <strong>S2</strong> is the Victor Reader Stream second
+generation (“New Generation”, model 503, firmware 4.8.x).
+<strong>S3</strong> is the third-generation Stream (firmware 1.4 to
+1.7). <strong>Trek</strong> is the Victor Reader Trek (firmware
+2.1).</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>S3 User Guide v1.6 (Jan 2026): <a
+href="https://www.humanware.com/wp-content/uploads/2026/02/EN-UG-Stream-V1.6.docx">https://www.humanware.com/wp-content/uploads/2026/02/EN-UG-Stream-V1.6.docx</a>,
+and v1.7 (Sep 2026): <a
+href="https://www.humanware.com/wp-content/uploads/2026/09/EN-UG-StreamV1.7.docx">https://www.humanware.com/wp-content/uploads/2026/09/EN-UG-StreamV1.7.docx</a>.
+The bookshelf and specification text did not change between the
+two.</li>
+<li>S3 User Guide v1.4 (HTML): <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Stream-User-Guide.html">https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Stream-User-Guide.html</a></li>
+<li>S3 release notes: 1.4 <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/Release-notes-1.4.docx">https://www.humanware.com/wp-content/uploads/2024/11/Release-notes-1.4.docx</a>,
+1.5 <a
+href="https://www.humanware.com/wp-content/uploads/2025/06/Release-notes-1.5.docx">https://www.humanware.com/wp-content/uploads/2025/06/Release-notes-1.5.docx</a>,
+1.5.1 <a
+href="https://www.humanware.com/wp-content/uploads/2025/08/Release-notes.docx">https://www.humanware.com/wp-content/uploads/2025/08/Release-notes.docx</a>,
+1.6 <a
+href="https://www.humanware.com/wp-content/uploads/2026/02/Release-notes-1.6.docx">https://www.humanware.com/wp-content/uploads/2026/02/Release-notes-1.6.docx</a>.
+The index is at <a
+href="https://humanware.com/en-usa/support/victor_reader_stream_3/victor_reader_stream_3_software/release_notes">https://humanware.com/en-usa/support/victor_reader_stream_3/victor_reader_stream_3_software/release_notes</a></li>
+<li>S3 FAQ: <a
+href="https://www.humanware.com/support-training/victor-reader-stream-3-faq/">https://www.humanware.com/support-training/victor-reader-stream-3-faq/</a></li>
+<li>S3 exFAT article: <a
+href="https://www.humanware.com/support-training/stream-3-formatting-sd-cards-in-exfat/">https://www.humanware.com/support-training/stream-3-formatting-sd-cards-in-exfat/</a></li>
+<li>S2 User Guide 4.8 (rev 49, 2021): <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/CA-EN-UG-Stream503-4.8-Rev_23.docx">https://www.humanware.com/wp-content/uploads/2024/11/CA-EN-UG-Stream503-4.8-Rev_23.docx</a></li>
+<li>S2 support page and 4.8 release notes: <a
+href="https://humanware.com/en-usa/support/victor_reader_stream_2">https://humanware.com/en-usa/support/victor_reader_stream_2</a>
+and <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Stream-4.8-Release-Notes.html">https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Stream-4.8-Release-Notes.html</a></li>
+<li>Trek User Guide (rev 2020/10/29): <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Trek-User-Guide.html">https://www.humanware.com/wp-content/uploads/2024/11/Victor-Reader-Trek-User-Guide.html</a></li>
+<li>HumanWare Companion help (Rev 10, 2014): <a
+href="https://www.humanware.com/wp-content/uploads/2024/11/EN-HumanWareCompanion-Help-Rev10-1.docx">https://www.humanware.com/wp-content/uploads/2024/11/EN-HumanWareCompanion-Help-Rev10-1.docx</a></li>
+<li>Second Sense, “Two tips” for the S2: <a
+href="https://www.second-sense.org/?p=2726">https://www.second-sense.org/?p=2726</a></li>
+<li>HumanWare “new Stream” page (S2 era): <a
+href="https://www.humanware.com/newstream">https://www.humanware.com/newstream</a></li>
+<li>RNIB Stream 3 listing: <a
+href="https://shop.rnib.org.uk/victor-stream-3-94322">https://shop.rnib.org.uk/victor-stream-3-94322</a></li>
+<li>BARD unzip guidance (examples): <a
+href="https://maine.gov/msl/outreach/lbph/bardinfo.htm">https://maine.gov/msl/outreach/lbph/bardinfo.htm</a>
+and <a
+href="https://nnels.ca/node/16240">https://nnels.ca/node/16240</a></li>
+<li>HumanWare USB vendor ID seen for braille products in brltty: <a
+href="https://third-party-mirror.googlesource.com/brltty/+/refs/heads/main/Programs/usb_devices.c">https://third-party-mirror.googlesource.com/brltty/+/refs/heads/main/Programs/usb_devices.c</a></li>
+</ul>
+<h2 id="what-the-device-expects-research-findings">What the device
+expects (research findings)</h2>
+<h3 id="1-card-root-layout-and-reserved-folders">1. Card root layout and
+reserved folders</h3>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Shelf</th>
+<th>S2</th>
+<th>S3</th>
+<th>Trek</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$VRDTB</code></td>
+<td>Talking Books</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>One subfolder per DAISY 2.02, DAISY 3 (NISO) or NIMAS book. A
+single-file book such as an EPUB may sit in the folder’s root. Each book
+keeps its own position and bookmarks. [F]</td>
+</tr>
+<tr>
+<td><code>$VROtherBooks</code></td>
+<td>Other Books</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>Non-DAISY audio. The lowest folder is the book, and every file in it
+plays in order with <strong>one</strong> position. Higher folders are
+optional categories. Up to 8 folder levels. A file in the root is a book
+on its own. Playback stops at the end of a book. [F]</td>
+</tr>
+<tr>
+<td><code>$VRMusic</code></td>
+<td>Music</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>The whole tree is one “All Music” book, up to 8 levels deep. Each
+playlist file in the <code>$VRMusic</code> <strong>root</strong> becomes
+a further music book. Playlists must be <strong>M3U</strong> on S2 and
+Trek, and cannot link to other playlists. [F] The S3 guide says only “a
+text file containing a list” [F]. Assume M3U [I]. Shuffle and loop apply
+only to music. Music plays stereo only at normal speed. [F]</td>
+</tr>
+<tr>
+<td><code>$VRPodcasts</code></td>
+<td>Saved Podcasts</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><strong>Every file is its own book</strong>, with its own position
+and bookmarks, and playback stops at the end of each file. Folders mean
+“one folder per feed”. The S2 guide shows
+<code>$VRPodcasts\Feedname</code>. The S3 guide shows
+<code>$VRPodcasts\podcasts\Feedname</code> [F]. That difference is
+unexplained [U]. Up to 8 levels. [F]</td>
+</tr>
+<tr>
+<td><code>$VRText</code></td>
+<td>Text</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>Every file is its own book, up to 8 levels of folders. HTML and XML
+<code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code> tags and DOCX heading
+styles become navigation levels on keys 2 and 8. Image descriptions in
+HTML and XML are read. [F]</td>
+</tr>
+<tr>
+<td><code>$VRAudible</code></td>
+<td>Audible</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>.aax</code> (and Audible format 4 on S2 and Trek) only, with
+<strong>no subfolders</strong>. Audible Sync creates the folder and puts
+a hidden <code>.SYS</code> activation file in it. On S2 and Trek that
+file is <strong>per SD card</strong>. On S3 it is in <strong>internal
+memory</strong>, but S3 also reads <code>$VRAudible</code> on the card.
+[F]</td>
+</tr>
+<tr>
+<td><code>$VRNotes</code></td>
+<td>Notes</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>Recorded by the device, with numbered names. Subfolders were
+forbidden on S2. S3 allows categories. Not a QUILL target. [F]</td>
+</tr>
+<tr>
+<td><code>$VRInternetRadio</code></td>
+<td>Radio Recordings</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>The device’s own radio recordings, each file a book. [F]</td>
+</tr>
+<tr>
+<td><code>$VRAudioBkm</code></td>
+<td>(none)</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>Audio bookmark recordings. “You should not modify any files within
+this folder.” [F]</td>
+</tr>
+<tr>
+<td><code>$VRLabel.txt</code></td>
+<td>(file)</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>Optional spoken label in the card root, at most 50 characters,
+announced when the card goes in. It is <strong>not</strong> the Windows
+volume label. [F]</td>
+</tr>
+</tbody>
+</table>
+<p>Rules that apply to all of them:</p>
+<ul>
+<li><strong>Case and creation.</strong> The names are case-insensitive:
+“Stream does not require mixed case”. The Stream creates the
+<code>$VR</code> folders by itself on any writable card it sees. It “may
+create other file names or folders beginning with <code>$VR</code>”, and
+removing or altering them “could result in unpredictable behavior”.
+Other folders and files can share the card, and the Stream ignores
+anything outside <code>$VR</code> folders. [F]</li>
+<li><strong>No <code>$VRSystem</code>, <code>$VRNLS</code> or
+<code>$VRBookshare</code> folders.</strong> None is documented for any
+model [F, by absence]. NLS BARD and Bookshare books downloaded over
+Wi-Fi go to <strong>internal memory</strong>, and key 3 moves them to
+the Talking Books shelf on the card, which is <code>$VRDTB</code> [F].
+NLS decryption keys live in the firmware and arrive with software
+updates, so there is no key file to copy for NLS [F]. HumanWare lists
+<strong>LGK</strong> and <strong>LKF</strong> among supported formats
+[F], but this research did not establish what they are [U]. Some
+producers issue <strong>KXO</strong> authorization files, which
+Companion’s Tools menu copies to the card. Their location on the card is
+[U].</li>
+<li><strong>Online bookshelves are not card folders.</strong> The S3 and
+S2 online bookshelves (Podcasts, BARD, Bookshare, DAISY Online, Internet
+Radio) live in internal memory. The S3 FAQ says “The Stream saves
+bookmarks and reading position in its internal flash memory, not on the
+SD card.” The second-generation internal memory holds about 2.5 GB when
+empty (Second Sense) [F]. The S3 internal size was not found [U].</li>
+<li><strong>USB flash drives.</strong> S2 plays books from a USB flash
+drive that carries the same <code>$VR</code> folders [F]. The S3 guide
+says only that it cannot <em>update</em> from a flash drive. That
+suggests S3 also reads them [I/U]. QUILL could therefore target a USB
+stick as well as an SD card.</li>
+<li><strong>Firmware files.</strong> Update files go in the card root:
+<code>.SWU</code> for S3 and <code>.UPG</code> for S2 [F]. QUILL must
+never delete them.</li>
+</ul>
+<h3 id="2-formats-limits-and-file-systems">2. Formats, limits and file
+systems</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>S2 (4.8)</th>
+<th>S3 (1.6–1.7)</th>
+<th>Trek (2.1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Talking books</td>
+<td>DAISY 2/2.02, NISO Z39.86 2002/2005, NIMAS 1.1, unprotected EPUB 2,
+LGK; PDTB1 and PDTB2 DRM [F]</td>
+<td>DAISY 2/2.02, NISO 2002/2005, unprotected EPUB 2, LGK; PDTB1 and
+PDTB2 [F]</td>
+<td>Same as S2 [F]</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>AMR-WB+ (.3gp), MP3, MPEG2 (.mp2/.mpg), AAC in .mp4/.m4a/.m4v, OGG
+Vorbis, WAV ADPCM and PCM, Speex [F]. <strong>No M4B, FLAC or Opus in
+the spec list.</strong> The S2-era “new Stream” page does list FLAC, so
+the sources conflict [U].</td>
+<td>AAC (.mp4, .m4a, <strong>.m4b</strong>, .m4v), AMR-WB+,
+<strong>FLAC</strong>, MPEG2, MP3, OGG Vorbis, <strong>Opus</strong>,
+Speex, WAV PCM [F]</td>
+<td>Like S2, without WAV ADPCM [F]</td>
+</tr>
+<tr>
+<td>M4B chapters</td>
+<td>Not documented [U]</td>
+<td>Since <strong>1.6.0</strong>: “M4B files can be navigated by
+chapters if they are marked up properly” [F]</td>
+<td>Not documented [U]</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>bra, brf, DOCX, fb2, html, rtf, SES3, txt, xml, bes, LKF [F].
+<strong>No PDF.</strong> EPUB goes on the DAISY shelf.</td>
+<td>bra, brf (including bopf and <strong>eBRF</strong>, since 1.6),
+docx, fb2, html, lkf, <strong>pdf</strong>, rtf, txt, xml [F]. EPUB 2
+goes on the DAISY shelf.</td>
+<td>Like S2 [F]</td>
+</tr>
+<tr>
+<td>WMA, EPUB 3, old .doc</td>
+<td>Not listed: treat as unsupported [I]</td>
+<td>Not listed [I]</td>
+<td>Not listed [I]</td>
+</tr>
+<tr>
+<td>SD card</td>
+<td>“up to 32 GB SDHC” [F], so FAT32 with a <strong>4 GB file
+limit</strong> [I]</td>
+<td>SD, SDHC, SDXC “up to 1 TB”. exFAT supported (“formatting is not
+required”), and HumanWare publishes exFAT formatting steps. [F]</td>
+<td>up to 32 GB SDHC [F]</td>
+</tr>
+<tr>
+<td>Path length</td>
+<td>512 characters including the path. A longer path is <strong>silently
+ignored</strong> at scan time. [F]</td>
+<td>Same [F]</td>
+<td>Same [F]</td>
+</tr>
+<tr>
+<td>Sort order</td>
+<td>Not stated in the S2 guide</td>
+<td>“Folders and files at the same level are always displayed
+alphabetically” [F]. Whether “10” sorts before “2” is [U].</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Bit rate and sample rate limits</td>
+<td><strong>Not documented</strong> [U]. The device records MP3 at 44.1
+kHz, 64–192 kbps [F].</td>
+<td><strong>Not documented</strong> [U]. It records MP3 at 44.1 kHz,
+32–320 kbps, plus WAV and FLAC [F].</td>
+<td>Not documented [U]</td>
+</tr>
+<tr>
+<td>Text encoding</td>
+<td>Not stated</td>
+<td>The device detects the encoding, and there is a “Select encoding”
+override [F]. UTF-8 behaviour is [U].</td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>Name characters</td>
+<td>When the S2 copies a book from USB, it replaces
+<code>\ / : * &lt; &gt; | .</code> in titles with <code>_</code> [F]. S3
+note names allow “no special character”, up to 50 characters [F].</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Bookmark database</td>
+<td>“several thousand” entries. When full it reuses space from the least
+recently read book. [F]</td>
+<td>Same (FAQ) [F]</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-how-the-stream-organises-orders-and-remembers">3. How the
+Stream organises, orders and remembers</h3>
+<ul>
+<li><strong>Book identity [F].</strong> On Other Books, the lowest
+folder is the book. On Podcasts and Text, the file is the book. On
+Talking Books, the book folder is the book. Use keys 2 and 8 to pick a
+folder level and 4 and 6 to move within it. Other Books folders “are
+numbered in the order in which they are found”. Holding 4 or 6 skips 10
+items (S3).</li>
+<li><strong>Names over tags [F].</strong> Navigation speaks
+<strong>folder and file names</strong>. ID3 and MP4 tags are spoken only
+when Where Am I is pressed twice, and only for MP3 and MP4. So
+<strong>file names are the user interface</strong> [I]. Tags still
+matter for Where Am I, for other players, and for M4B chapters.</li>
+<li><strong>Ordering [I].</strong> Ordering is alphabetical at each
+level, so QUILL controls order with zero-padded number prefixes
+(<code>001 </code>) or ISO date prefixes (<code>2026-12-14 </code>).
+HumanWare’s own FAQ recommends year-month-day prefixes for date order
+[F].</li>
+<li><strong>Observed S3 order (1.7.1).</strong> Q1 confirmed
+lexical-looking order for unpadded numbers and
+<code>Episode 1</code>–<code>Episode 12</code>; the zero-padded control
+sorted numerically. Case and accented-name sequences were also recorded
+above, but are specific to this one device. Keep zero padding/date
+prefixes for generated sequences.</li>
+<li><strong>Where positions live [F].</strong> Positions and bookmarks
+are kept per book in <strong>internal flash, not on the card</strong>.
+The card therefore holds no played state that QUILL can read.</li>
+<li><strong>What happens when files change.</strong> The S3 1.6.0
+release note “Bookmarks in podcasts should no longer be lost after
+moving episodes” [F] suggests a position is keyed to the path [I]. In
+the S3 1.7.1 field run, adding a file reset the tested Other Books part
+and podcast episode positions; renaming a part reset its position and
+lost its bookmark. Treat add/rename as position-loss risks and never
+overwrite or rename an existing device item. Repeat with a controlled
+clean-card test before attributing the cause.</li>
+<li><strong>Podcast playback [F].</strong> A podcast file stops at its
+end. HumanWare’s FAQ says: to play episodes back to back, put them in
+<strong>one subfolder of Other Books</strong>, where they share one
+position.</li>
+<li><strong>Scanning [F].</strong> The Stream scans the card at
+insertion and at power-on. A file it cannot play is ignored silently:
+“The Stream ignores invalid content” (Second Sense).</li>
+</ul>
+<h3 id="4-how-the-stream-looks-to-windows">4. How the Stream looks to
+Windows</h3>
+<ul>
+<li><strong>S2 and Trek: USB mass storage [F].</strong> The SD card
+appears “as a USB drive”, but <strong>only if the player is plugged in
+while off and then switched on</strong>. If it is plugged in while
+already on, it only charges, and “the computer will not recognize [it]
+as a USB mass storage drive”. The user must use Safely Remove before
+unplugging. Companion ends at the Safely Remove dialog, where the player
+is listed as “USB Mass Storage Device”.</li>
+<li><strong>S3: MTP [F].</strong> The USB-C port gives access “to the
+internal memory and/or the SD card using Media Transfer Protocol”.
+Windows shows two folders, one for internal memory and one for the SD
+card, and Audible Sync sees it “as a portable device”. This means
+<strong>no drive letter</strong>, so ordinary file APIs,
+<code>os.replace</code> and <code>shutil.disk_usage</code> do not work
+over the cable [I].</li>
+<li><strong>A card in a card reader [F]</strong> is an ordinary
+removable drive for every model. HumanWare recommends this route as
+faster.</li>
+<li><strong>USB IDs [U].</strong> HumanWare’s braille products use USB
+vendor ID <strong>0x1C71</strong> (brltty). The Stream’s own VID and
+PID, and its MTP friendly name and manufacturer string, are
+<strong>undocumented</strong> and must be measured on hardware.</li>
+<li><strong>Volume label [F].</strong> The Stream does not set the
+Windows volume label, and <code>$VRLabel.txt</code> is unrelated to it.
+Detection must not rely on the label.</li>
+<li><strong>Recognising a card [I].</strong> The reliable marker is a
+root holding one or more <code>$VR*</code> folders (<code>$VRDTB</code>,
+<code>$VROtherBooks</code>, <code>$VRMusic</code>,
+<code>$VRPodcasts</code>, <code>$VRText</code>, <code>$VRNotes</code>),
+or <code>$VRLabel.txt</code>. A brand-new card has none of these until a
+Stream has seen it.</li>
+<li><strong>Telling models apart from a card alone [I/U].</strong> Weak
+hints exist: an <code>.SWU</code> or <code>.UPG</code> file in the root,
+a <code>$VRAudible</code> folder with a <code>.SYS</code> file (S2 and
+Trek), or exFAT or a card over 32 GB (S3 only). QUILL should ask once
+and remember the answer per card.</li>
+</ul>
+<h3 id="5-humanware-companion-and-the-pain-points-of-copying-by-hand">5.
+HumanWare Companion, and the pain points of copying by hand</h3>
+<p><strong>What Companion does [F]:</strong></p>
+<ul>
+<li>It has a separate Transfer window per bookshelf, and copies each
+selected item into <strong>its own subfolder</strong> of the right
+bookshelf.</li>
+<li>In the Talking Books and Other Books windows it
+<strong>unzips</strong> ZIP books (“Include ZIP files”).</li>
+<li>It converts <strong>.doc to HTML</strong> (Office 2003 or later) or
+to TXT.</li>
+<li>It shows space now and space after the operation.</li>
+<li>It asks before replacing.</li>
+<li>It builds M3U playlists and can append to them.</li>
+<li>It writes <code>$VRLabel.txt</code>.</li>
+<li>It backs up and restores the card.</li>
+<li>It copies KXO authorization files.</li>
+<li>It updates firmware.</li>
+<li>It prompts for a folder name when copying from a CD.</li>
+<li>Companion 4.2.20 is current. Its English help dates from 2014.</li>
+</ul>
+<p><strong>What Companion does not do:</strong> [I, by absence from its
+help]</p>
+<ul>
+<li>It does not convert audio.</li>
+<li>It does not number files.</li>
+<li>It does not handle podcast feeds.</li>
+<li>It does not check formats against the model.</li>
+</ul>
+<p><strong>Pain points users report:</strong></p>
+<ul>
+<li><strong>Wrong folder, so the files never appear.</strong> The FAQ
+answers “All text files must be saved in the $VRText reserved folder”
+[F].</li>
+<li><strong>Unsupported formats skipped silently</strong> [F, Second
+Sense].</li>
+<li><strong>Zipped BARD books copied without unzipping.</strong> Library
+guides warn “Zipped books will not play” [F, maine.gov].</li>
+<li><strong>Playlists visible on the computer but not on the
+reader</strong> [F, Second Sense].</li>
+<li><strong>Cards over 32 GB not recognised until reformatted</strong>
+[F, user report].</li>
+<li><strong>Order broken by unpadded track numbers</strong> [I, generic
+MP3-player reports, LibriVox wiki].</li>
+<li><strong>A filled internal memory and corruption</strong> when the
+device is powered off mid-download (S2) [F].</li>
+<li><strong>Forgetting to turn the S2 off before plugging in</strong>
+[F, guide].</li>
+</ul>
+<h2 id="the-experience-in-listener-terms">The experience, in listener
+terms</h2>
+<ul>
+<li><strong>A card or a Stream arrives.</strong> The QUILL app that is
+open says once: “Victor Reader card found in drive E, labelled ‘Mum’s
+books’, 12 GB free.” That label is the <code>$VRLabel.txt</code> text,
+or the drive name when there is none. A Stream 3 on the cable is
+announced as “Victor Reader Stream 3 connected, SD card 12 GB free,
+internal memory 3 GB free”. Nothing is said for a card with no
+<code>$VR</code> folders. If the card is blank, QUILL says nothing until
+somebody uses Send, which then offers “This card has no Victor Reader
+folders yet. Prepare it for a Victor Reader?”</li>
+<li><strong>Send to Victor Reader Stream…</strong> is one verb on
+whatever is selected: episodes, a podcast, a document, a scan, a
+recording, a book or an album. A short dialog shows the destination as
+words (“Saved Podcasts, folder ‘The Daily’, 5 episodes”), what will be
+converted and why (“2 episodes are Opus; the Stream 2 cannot play Opus,
+so QUILL makes MP3 copies”), and the space before and after. Enter
+sends. It never asks which <code>$VR</code> folder to use.</li>
+<li><strong>During the copy</strong>, progress is spoken at the family’s
+normal progress cadence. The copy runs off the UI thread and can be
+cancelled.</li>
+<li><strong>At the end</strong>, there is one spoken and brailled
+summary: “Sent 5 episodes of The Daily to the Victor Reader card: 412
+MB, 2 converted to MP3. 11.6 GB free. Card ejected; safe to remove.”
+Eject when done is on by default, with a checkbox to change it.</li>
+<li><strong>Failures are named, never silent.</strong> For example: “1
+episode was not sent: the card is full. 4 were sent.” “Drive E went away
+during the copy; nothing half-copied was left in your bookshelves.”</li>
+</ul>
+<h2 id="shared-design-one-implementation-family-rule-10">Shared design
+(one implementation, family rule 10)</h2>
+<p>Everything that knows about a Stream lives in wx-free core modules,
+with one shared dialog. Each app gets a thin adapter that turns its
+selection into <code>SendItem</code>s. <strong>The adapters have no
+logic of their own.</strong> A test asserts this, as it already does for
+the hosted-AI adapter.</p>
+<ol type="1">
+<li><strong><code>quill/core/devices/vr_stream.py</code></strong>
+(wx-free, strict-typed, in mypy scope)
+<ul>
+<li><code>Model</code> enum: <code>STREAM2</code>, <code>STREAM3</code>,
+<code>TREK</code>, <code>UNKNOWN</code>. Also a
+<code>Capabilities</code> table taken from the format tables above:
+audio extensions, text extensions, <code>m4b_chapters</code>,
+<code>exfat</code>, <code>max_card_bytes</code>,
+<code>max_file_bytes</code> (4 GiB on FAT32),
+<code>path_limit=512</code>, <code>max_depth=8</code>. Every row cites
+its source, and <code>[U]</code> rows are flagged so the UI can say “not
+confirmed on this model”.</li>
+<li><code>Shelf</code> enum mapping to folder names:
+<code>DTB="$VRDTB"</code>, <code>OTHER="$VROtherBooks"</code>,
+<code>MUSIC="$VRMusic"</code>, <code>PODCASTS="$VRPodcasts"</code>,
+<code>TEXT="$VRText"</code>, <code>AUDIBLE="$VRAudible"</code>,
+<code>RADIO="$VRInternetRadio"</code>. The never-touch set is
+<code>$VRNotes</code>, <code>$VRAudioBkm</code>, <code>*.SWU</code>,
+<code>*.UPG</code> and <code>.SYS</code> files.</li>
+<li><code>recognise(root) -&gt; CardInfo | None</code>. Matches
+<code>$VR*</code> folders case-insensitively, reads
+<code>$VRLabel.txt</code> (first 50 characters, tolerant of both UTF-8
+and ANSI), gathers model hints, and gets the volume serial for the
+per-card profile.</li>
+<li>Naming:
+<ul>
+<li><code>stream_name(title, *, prefix, ext)</code> builds on
+<code>quill/core/safe_filename.py::safe_file_stem</code>. It adds the S2
+copy rule (also replace <code>.</code> and <code>&amp;</code>-style
+specials). Keep optional ASCII folding, removing emoji and symbols, on
+by default until device tests clear Unicode [U]. The S3 run opened most
+tested text names, but did not speak the emoji name and did not list the
+accented/emoji audio file.</li>
+<li>Caps: 80 characters per file name and 60 per folder name.</li>
+<li><code>fits_path_limit()</code> checks the 512-character budget
+against the <strong>device-side</strong> path. That path starts at the
+<code>$VR</code> folder, not at <code>E:\</code>, so the budget uses
+device-relative length plus a margin [I].</li>
+</ul></li>
+<li>Ordering:
+<ul>
+<li><code>number_prefix(i, total)</code> zero-pads to at least 3 digits
+(4 if total &gt; 999).</li>
+<li><code>date_prefix(dt)</code> gives ISO <code>YYYY-MM-DD</code>, plus
+<code>HHMM</code> when two items share a day.</li>
+</ul></li>
+<li><code>plan_destination(item, model, choices) -&gt; Placement</code>.
+This is the single table of where each kind of thing goes (next
+section).</li>
+</ul></li>
+<li><strong><code>quill/core/devices/vr_transfer.py</code></strong>
+(wx-free). A transfer is planned first and then run, the same shape as
+<code>quill/core/audio/convert.py</code>’s <code>plan_jobs</code> and
+<code>run_conversion_batch</code>:
+<ul>
+<li><strong>Plan.</strong> For each item: source, needs-conversion (and
+to what <code>ConversionSpec</code>), final device path, bytes, tags to
+write. Totals are checked against free space with a 2 percent margin,
+and against the 4 GiB FAT32 per-file limit.</li>
+<li><strong>Convert</strong> into a local temp folder through the
+Converter engine (<code>quill/core/audio/convert.py</code>,
+<code>presets.py</code>, <code>formats.py</code>).</li>
+<li><strong>Tag.</strong> Write tags through
+<code>quill/core/speech/audio_tags_core.py::write_tags</code>: title,
+artist or show, album or book, track number, date. Chapters go through
+<code>write_mp3_chapters</code> or the M4B route in
+<code>quill/core/speech/book_file.py</code>.</li>
+<li><strong>Copy safely.</strong> Stage to
+<code>&lt;card&gt;\QUILL Transfer\</code> in the card root. That folder
+is outside every <code>$VR</code> folder, so the Stream should ignore it
+[F, rule above]. Q9 found a <code>QUILL Staging</code> folder and an “If
+you hear this” file under Other Books; this is a warning not to stage
+inside a bookshelf. Re-test that the proposed card-root staging and
+manifest locations stay invisible. Then <code>os.replace</code> into
+place on the same volume, compare sizes, optionally compare a SHA-256 of
+a re-read, and flush. A small manifest makes interrupted transfers
+resumable and lets QUILL tidy up next time. This copies the pattern of
+<code>quill/core/data_location_copy.py</code>.</li>
+<li><strong>Never overwrite</strong> an existing book. A name clash gets
+a <code>(2)</code> suffix rather than a replacement, because replacing
+could lose the listener’s place [I]. <strong>Never rename</strong> a
+file already on the card.</li>
+<li><strong>Write <code>QUILL\stream-manifest.json</code></strong> in
+the card root (outside <code>$VR</code>) through
+<code>write_json_atomic</code>. It lists what QUILL put where, with the
+source identity (feed GUID, document path, hash). Sync and “remove what
+QUILL added” depend on it.</li>
+<li>Outcome strings (all wording lives here, so every app speaks alike),
+using <code>quill/core/action_feedback.py</code> for success and failure
+feedback.</li>
+<li>Error classes inherit <code>CodedError</code>
+(<code>QUILL-DEVICE-VRSTREAM-*</code>), which GATE-EC requires.</li>
+</ul></li>
+<li><strong><code>quill/platform/windows/removable_watch.py</code></strong>.
+Drive arrival and removal, as a wx-free background poll of
+<code>GetLogicalDrives</code> every 2 seconds on
+<code>QuillTaskManager</code>. That is simpler to test than hooking
+<code>WM_DEVICECHANGE</code> in every frame. Results go to the UI
+through <code>wx.CallAfter</code>. Free space and drive descriptions
+reuse <code>quill/core/volume_info.py</code> (<code>probe_volume</code>,
+<code>format_capacity</code>, <code>describe_volume</code>). It also
+gains <code>eject(drive)</code>, using
+<code>CM_Request_Device_EjectW</code> on the volume’s parent device,
+falling back to the Shell “Eject” verb through pywin32.</li>
+<li><strong><code>quill/platform/windows/wpd_device.py</code></strong>
+(phase 5). Windows Portable Devices through <code>comtypes</code>
+(already a dependency, via
+<code>quill/platform/windows/comtypes_setup.py</code>). It enumerates
+devices whose manufacturer is HumanWare [U], lists storages (internal
+and SD), reads free space
+(<code>WPD_STORAGE_FREE_SPACE_IN_BYTES</code>), and copies with WPD
+object creation, or the Shell <code>IFileOperation</code> into the
+device’s shell folder. There is no atomic rename over MTP. The fallback
+is to copy under the final name and then verify by size [I].</li>
+<li><strong><code>quill/ui/send_to_vr_stream.py</code></strong>. One
+dialog for every app:
+<ul>
+<li>It goes through <code>_show_modal_dialog</code> or the app’s
+equivalent.</li>
+<li>The Close button is bound with <code>bind_close_button</code>.</li>
+<li>Each control’s help is inline <code>SetHelpText</code> (the F1
+gates).</li>
+<li>No duplicate access keys (GATE-14).</li>
+<li>Sizes go through <code>dip()</code>.</li>
+<li>Announcements go through the announcement service, so braille parity
+holds (GATE-BRAILLE). It announces only outcomes and background
+arrivals, never focus or titles (GATE-13).</li>
+<li>It must be reachable from an entry point (GATE-REACH).</li>
+<li>There is <strong>no network egress</strong>, so there is no audit
+row.</li>
+</ul></li>
+<li><strong>Per-card profile.</strong> This is a small store keyed by
+volume serial, written with <code>write_json_atomic</code>. It records
+the model (asked once: “Which player is this card for? Stream 2nd
+generation / Stream 3 / Trek”), a friendly name, keep-N choices for each
+podcast, and “eject when done”. A new setting goes through the
+settings-vocabulary gate and the settings-doc gate.</li>
+</ol>
+<h2
+id="where-each-kind-of-content-goes-the-plan_destination-table">Where
+each kind of content goes (the <code>plan_destination</code> table)</h2>
+<table>
+<thead>
+<tr>
+<th>Content (app)</th>
+<th>Stream 3</th>
+<th>Stream 2 / Trek</th>
+<th>Naming</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Podcast episodes (Cast)</td>
+<td><code>$VRPodcasts\podcasts\&lt;Show&gt;\</code> is the path the
+tested S3 itself used when saving a podcast to SD. Every episode is its
+own book.</td>
+<td><code>$VRPodcasts\&lt;Show&gt;\</code> is shown in S2 documentation;
+Trek still needs confirmation.</td>
+<td>Date-prefixed filenames sort oldest-to-newest alphabetically. Verify
+the S2/Trek path on device. Tags: TIT2 is the episode title, TALB the
+show, TDRC the date.</td>
+</tr>
+<tr>
+<td>“Play straight through” choice (Cast)</td>
+<td><code>$VROtherBooks\Podcasts\&lt;Show&gt;\</code>, one position for
+the whole run</td>
+<td>Same</td>
+<td><code>001 2026-12-14 Title.mp3</code></td>
+</tr>
+<tr>
+<td>Radio recordings (Radio)</td>
+<td><code>$VRPodcasts\Radio Recordings\&lt;Station&gt;\</code> by
+default. One tested Radio Recordings file was listed and played on S3;
+confirm that QUILL-created files are accepted before targeting
+<code>$VRInternetRadio</code>.</td>
+<td>Same pending a device test.</td>
+<td><code>2026-12-14 1900 Programme.mp3</code></td>
+</tr>
+<tr>
+<td>Capture recordings (Capture)</td>
+<td><code>$VRPodcasts\Recordings\</code></td>
+<td>Same</td>
+<td>Date and time prefix plus title</td>
+</tr>
+<tr>
+<td>Studio / Converter audiobook</td>
+<td>Keep the documented M4B-with-chapters target, but do not claim
+chapter navigation until a correctly marked M4B is tested. The tested
+iPod/MP4, Nero-only and QuickTime-only variants did not navigate by
+chapter.</td>
+<td>Use the MP3-folder option as the cautious fallback; validate MP3
+chapterization separately.</td>
+<td>Zero-padded numbers and chapter titles. TRCK
+<code>n/total</code>.</td>
+</tr>
+<tr>
+<td>Full-audio DAISY (Studio, later)</td>
+<td><code>$VRDTB\&lt;Title&gt;\</code> (DAISY 2.02, ncc + smil +
+mp3)</td>
+<td>Same. This is the best chapter navigation on every model.</td>
+<td>ncc title from the book</td>
+</tr>
+<tr>
+<td>Documents (QUILL, QUILL Lite)</td>
+<td>DOCX, HTML, TXT, RTF, BRF/eBRF and PDF are copied as they are, into
+<code>$VRText\</code> (or a chosen subfolder). Markdown, ODT, EPUB 3,
+.doc, PPTX and XLSX are converted to <strong>HTML with real
+<code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code></strong>, because
+headings become 2/8 navigation [F]. Option: a <strong>DAISY 2.02
+text-only book</strong> into <code>$VRDTB\&lt;Title&gt;\</code> through
+<code>quill/io/daisy.py::write_daisy_textonly</code>. The tested HTML
+and XHTML headings (levels 1-3) navigated; image descriptions were
+read.</td>
+<td>Same, except <strong>PDF is converted to HTML</strong>, because S2
+has no PDF. eBRF goes to BRF.</td>
+<td>Document title. UTF-8 HTML with <code>&lt;meta charset&gt;</code>.
+Test app-generated output, not only fixture files.</td>
+</tr>
+<tr>
+<td>EPUB 2 (any)</td>
+<td><code>$VRDTB\</code> root (single-file book) [F]</td>
+<td>Same</td>
+<td></td>
+</tr>
+<tr>
+<td>EPUB 3</td>
+<td>Convert to HTML in <code>$VRText</code>, or to DAISY text-only
+[I]</td>
+<td>Same</td>
+<td></td>
+</tr>
+<tr>
+<td>Scan results (Scan)</td>
+<td>Text goes out as HTML (headings kept) to
+<code>$VRText\Scans\</code>. A searchable PDF can go as PDF on S3. The
+S3 HTML heading/image observations support this choice, but Scan output
+still needs its own test.</td>
+<td>HTML only</td>
+<td>Date plus first-line title</td>
+</tr>
+<tr>
+<td>Music (Player, Radio local media)</td>
+<td><code>$VRMusic\&lt;Artist&gt;\&lt;Album&gt;\01 Title.mp3</code>.
+Playlists are written as <code>.m3u</code> in the <code>$VRMusic</code>
+root, using
+<code>quill/core/radio/local_media_files.py::export_m3u</code>. UTF-8
+M3U with and without BOM both passed on S3; relative-path variants did
+not consistently include Café. Validate the exact exported playlist
+before relying on it.</td>
+<td>Same, unverified on device</td>
+<td>Track-number prefix</td>
+</tr>
+<tr>
+<td>BARD / Bookshare / DAISY zip (any app with a file picker,
+Library)</td>
+<td>Unzip with the zip-bomb guard
+(<code>quill/core/safe_archive.py</code>) to
+<code>$VRDTB\&lt;Title&gt;\</code>. Never copy the .zip itself.</td>
+<td>Same</td>
+<td>Book title from the ncc/opf</td>
+</tr>
+<tr>
+<td>Audible <code>.aax</code></td>
+<td><code>$VRAudible\</code> root only. Warn when the device or card has
+never been activated (no <code>.SYS</code> file found; on S3 activation
+is internal, so do not warn) [I].</td>
+<td><code>$VRAudible\</code> on an <strong>activated card</strong>
+(<code>.SYS</code> present)</td>
+<td>File name kept</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conversion policy.</strong></p>
+<ul>
+<li>Pass the file through untouched when the model plays it.</li>
+<li>When the model does not, convert with the Converter engine to
+<strong>MP3 CBR at 44.1 kHz</strong>. Speech uses 64 kbps mono (the
+<code>voice_memo</code> or <code>podcast</code> presets). Music uses 192
+kbps stereo (<code>mp3_192</code>). This matches the device’s own
+recording settings [F]. The real limits are [U].</li>
+<li>For the tested S3 1.7.1, the reported MP3 profiles, AAC M4A/M4B,
+FLAC, Ogg Vorbis and WAV played; Opus was not listed, WMA sounded
+garbled, and Apple Lossless M4A was silent. Until reproduced, plan an
+MP3 conversion fallback for Opus, WMA and ALAC on S3 despite
+extension-level documentation; do not infer codec support from
+<code>.m4a</code> alone. Keep FLAC passthrough for S3 as a tested
+observation.</li>
+<li>Convert WMA, FLAC and Opus on S2 and Trek only as the conservative
+fallback while their real-device support remains unresolved; do not
+encode the S3 results into those models’ capabilities. Revisit
+thresholds with device tests.</li>
+</ul>
+<h2 id="app-by-app">App by app</h2>
+<ul>
+<li><strong>QUILL Cast.</strong> “Send to Victor Reader Stream…” works
+on selected episodes, a whole show, or a playlist or queue. Episodes
+that are not downloaded yet use the existing “Preparing audio file for
+export” wait (<code>quill/core/podcasts/audio_export.py</code>). The
+audio file comes from
+<code>quill/core/podcasts/episode_audio_copy.py</code>. The
+show-and-episode naming extends
+<code>audio_export.suggested_filename</code>.
+<ul>
+<li>On S3, place saved podcasts under
+<code>$VRPodcasts\podcasts\&lt;Show&gt;</code> to match the path the
+device itself wrote. Keep date-prefixed filenames for order; do not rely
+on unpadded episode numbers.</li>
+<li>Add a manual regression: play episode 003 partway, save a bookmark,
+add episode 006, then check resume; repeat separately by renaming Part
+03. The field run lost position after adding and lost position/bookmark
+after renaming. Confirm no existing device files are overwritten or
+renamed; warn that Stream resume state may reset after library changes
+until retesting proves otherwise.</li>
+<li>Test the published Cast 24 kHz mono VBR output on-device; this run
+listed and played it. Do not equate that result with support for every
+VBR/codec.</li>
+</ul></li>
+<li><strong>Cast’s Copy Files</strong> (the clipboard file-list command,
+on main since 15 December 2026) stays the generic “hand these files to
+Explorer or email” verb. It does not rename and cannot know the
+destination. Send to Victor Reader Stream is the verb that makes
+<strong>pasting into a <code>$VR</code> folder unnecessary</strong>: it
+picks the shelf, names, numbers, tags and converts. When a Stream card
+is present, Copy Files’ success sentence can add one clause: “A Victor
+Reader card is in drive E; Send to Victor Reader Stream files them for
+you.” This needs a review against GATE-13 chattiness. Both commands
+share <code>vr_stream.stream_name()</code>, so a name is never computed
+twice.</li>
+<li><strong>QUILL editor.</strong> The command goes in the File menu
+next to Export. The shared command and core are reached through one
+small adapter; the chord follows the family rules (a key or a written
+reason, rule 8 or 9). Add a device test to QUILL’s manual plan: send
+QUILL’s actual HTML/text export to <code>$VRText</code>; verify it
+appears, opens, navigates headings 1-3, and reads image descriptions.
+The Stream V3 fixture passed for HTML/XHTML headings and image
+descriptions, and Word headings; test QUILL-generated output separately.
+Include UTF-8 with/without BOM and UTF-16 (passed on the fixture), and
+Windows-1252 (known errors; confirm
+<code>cafe</code>/<code>Café</code>). Keep the DAISY 2.02 text-only
+export as an option, but test its generated output on hardware.</li>
+<li><strong>QUILL Lite.</strong> Make the same File-menu command and run
+the same Stream V3 acceptance cases against Lite’s own generated
+HTML/text and DAISY output. Keep Lite at parity with QUILL in the same
+change; use its own thin adapter to the shared core, not a second
+implementation. Apply the same encoding and heading/image checks
+described for QUILL.</li>
+<li><strong>Scan.</strong> Add “Send to Victor Reader Stream” on the
+result. Test generated HTML with headings under
+<code>$VRText\Scans\</code>; optionally test PDF only on S3. The current
+HTML/XHTML result supports the format choice but did not test Scan’s own
+output.</li>
+<li><strong>Studio.</strong> Add a “Victor Reader Stream” target in book
+export (M4B or MP3 folder by model). Test its generated M4B and MP3
+chapterization on the S3: the tested MP4/iPod, Nero-only and
+QuickTime-only chapter files did not navigate by chapter. Do not claim
+chapter navigation until a correctly marked M4B or MP3 chapter set
+passes.</li>
+<li><strong>Converter.</strong> Add a per-model “Victor Reader Stream”
+preset. Test formats it actually offers using 128 kbps stereo/44.1 kHz
+MP3 as a known passing baseline; test FLAC passthrough and MP3 fallback
+for Opus, WMA and Apple Lossless M4A on S3. Keep the model differences
+and codec-level result, rather than relying on filename extensions, in
+the test record.</li>
+<li><strong>Radio.</strong> Add Send to Stream on recordings in the
+recordings list. One Radio Recordings file was listed and played in this
+run; test a QUILL-created recording and record format and path before
+selecting <code>$VRInternetRadio</code> as a supported destination.</li>
+<li><strong>Player.</strong> Add Send to Stream on albums and books. Use
+the same audio-format matrix and playlist corpus. For M3U, test UTF-8
+with and without BOM (both showed all tracks and played Café); do not
+rely on the tested relative-path, no-header, absolute-drive-letter or
+root-relative variants, which omitted track 4. A <code>.m3u8</code> file
+was not listed. Verify the exact <code>export_m3u</code> output and
+track order on the device.</li>
+<li><strong>Capture.</strong> Add Send to Stream on a finished recording
+and test its generated audio like Radio; this report did not test
+Capture output.</li>
+</ul>
+<h2 id="sync-later-phases">Sync (later phases)</h2>
+<ul>
+<li><strong>“Keep on my Stream”</strong> for a podcast in Cast: the
+newest N unplayed episodes. When a card is detected, QUILL adds new
+episodes and offers to remove from the card the episodes that
+<strong>QUILL put there</strong> (per the manifest) and that are either
+finished <strong>in Cast</strong> or no longer among the newest N. It
+only removes after the listener confirms, using the shared
+delete-confirmation wording.</li>
+<li><strong>Played state on the Stream itself cannot be read from the
+card.</strong> Positions live in internal flash [F]. Whether the S3
+internal memory exposes a readable bookmark store over MTP is a research
+spike [U]. Until then, “played” means played in Cast, or older than
+N.</li>
+<li><strong>Per-device profile:</strong> model, label, keep-N per show,
+preferred shelf for podcasts (Podcasts or Other Books), eject-when-done,
+and an optional auto-offer on insertion (“Send 3 new episodes of The
+Daily?”). The auto-offer is off by default.</li>
+</ul>
+<h2 id="risks-and-unknowns-that-need-a-real-device">Risks and unknowns
+that need a real device</h2>
+<ol type="1">
+<li><strong>Partly resolved on S3 1.7.1:</strong> unpadded numbers sort
+lexically in the tested sets; zero-padding worked. The exact case/accent
+sequences are recorded above. Confirm on other firmware/models and
+repeat before making a universal sort claim.</li>
+<li><strong>Partly resolved on S3 1.7.1:</strong> the tested add and
+rename operations reset positions; rename also lost a bookmark. Repeat
+on a clean card to isolate whether add, rescan, or test setup caused the
+loss. S2/Trek remain untested.</li>
+<li>Do S2 and Trek play FLAC (sources conflict), M4B, Opus or VBR MP3?
+What are their rate limits? On S3, the field report lists Opus as not
+listed and reports WMA garbled and ALAC silent despite the M4A
+extension; reproduce before freezing capability decisions.</li>
+<li><strong>Not resolved:</strong> the S3 iPod/MP4, Nero-only and
+QuickTime-only chapter variants did not navigate by chapter. Test a
+properly marked M4B and the suggested MP3 chapterization.</li>
+<li><strong>Partly resolved on S3:</strong> UTF-8 M3U with/without BOM
+both passed all tracks, including Café; <code>.m3u8</code> was not
+listed. Several other tested playlist forms omitted track 4. Confirm
+exact encoding/path/header combination and whether ordering
+reverses.</li>
+<li><strong>Partly resolved on S3:</strong> most tested text names
+opened and were spoken correctly, but emoji was not spoken and an
+accented/emoji audio file was not listed. Long path cases A/B/C were
+unanswered; verify the 512-character limit and filename handling.</li>
+<li><strong>Partly resolved on S3:</strong> File Explorer showed
+<code>Stream V3</code>, <code>Internal Storage</code> and
+<code>SD card</code>; no bookmark files were seen and the bookmark did
+not remain. Device IDs, manufacturer, copy speed and
+rescan-without-restart remain unknown; <code>device-info.txt</code> was
+not supplied.</li>
+<li>S2 and Trek mass storage: the VID and PID and drive description, so
+QUILL can say “Stream 2 connected” instead of only “card”.</li>
+<li><strong>Partly resolved:</strong> Q9 found a
+<code>QUILL Staging</code> folder inside Other Books; this does not
+establish whether the proposed card-root <code>QUILL Transfer</code> and
+<code>QUILL</code> manifest remain invisible. Test those exact root
+paths and never stage inside a shelf.</li>
+<li><strong>Resolved for S3:</strong> the device’s own podcast save path
+was
+<code>Stream V3\2- sd card\$VRPodcasts\podcasts\AppleVis Podcast</code>;
+use <code>$VRPodcasts\podcasts\&lt;Feed&gt;</code> for S3. S2/Trek paths
+remain unverified.</li>
+<li><strong>Needs reconciliation:</strong> the tested S3 could not
+access media on the exFAT card, despite HumanWare’s published S3 exFAT
+support. Verify card format/recognition; do not format a user’s card or
+claim support from this one test. S2/Trek exFAT behavior and FAT32 4 GiB
+handling remain untested.</li>
+<li><strong>Partly resolved:</strong> UTF-8 with and without BOM and
+UTF-16 passed; Windows-1252 had word errors. Clarify
+<code>cafe</code>/<code>Café</code> on repeat.</li>
+<li><strong>Partly resolved:</strong> HTML and XHTML heading levels 1-3
+navigated and image descriptions were read; Word headings navigated.
+Test the HTML generated by QUILL and QUILL Lite themselves.</li>
+<li><strong>Partly resolved:</strong> one Radio Recordings file was
+listed and played. Confirm a QUILL-created recording is accepted before
+selecting that shelf as a destination.</li>
+<li>The S3 1.7 change log (no English release notes for 1.7 were
+published) might change any of these.</li>
+</ol>
+<h2 id="test-plan">Test plan</h2>
+<ul>
+<li><strong>Unit tests (core, no device).</strong> All run against a
+fake card in <code>tmp_path</code>.
+<ul>
+<li>Recognition: case-insensitive matching, the label file (UTF-8, ANSI,
+and over 50 characters), blank cards.</li>
+<li><code>plan_destination</code> across the content and model
+matrix.</li>
+<li>Naming: reserved names, S2 specials, the 512-character device path,
+ASCII folding, collision suffixes.</li>
+<li>Ordering: a simulated alphabetical sort must reproduce the intended
+order for 9, 99, 999 and 1000 items.</li>
+<li>Space and 4 GiB checks.</li>
+<li>Conversion decisions per model (the capability table is frozen, so a
+change is deliberate).</li>
+<li>The manifest round trip.</li>
+<li>Resume after a simulated pull-out mid-copy: no partial file under
+<code>$VR</code>, staging cleaned up.</li>
+<li>Never overwriting or renaming an existing book.</li>
+<li>The never-touch set (<code>$VRNotes</code>,
+<code>$VRAudioBkm</code>, <code>.SWU</code>, <code>.UPG</code>,
+<code>.SYS</code>).</li>
+<li>Zip-bomb and nested-folder BARD zips.</li>
+</ul></li>
+<li><strong>Adapter tests.</strong> Each app’s command calls the shared
+core. A test asserts the adapters hold no naming or format logic.
+Handler coverage is in place for QUILL Lite (GATE-LITE-COVER). Menu
+accelerators, F1 help, GATE-REACH and the dialog inventory all
+apply.</li>
+<li><strong>Platform tests.</strong> The drive-poll diff logic uses a
+fake drive list. Eject runs through a fake. WPD runs through a comtypes
+fake. Anything touching a real device is marked
+<code>machine_global</code> and skipped without hardware.</li>
+<li><strong>Device matrix (manual, recorded in
+<code>docs/qa/</code>).</strong> The volunteer tester’s S3 1.7.1 run is
+an initial partial result, not a complete sign-off. Repeat remaining S3
+cases on a clean test card, then test S2 on 4.8.15 and Trek if
+available. Each run uses a sort-order folder, format zoo, M4B/MP3
+chapter variants, M3U variants, Unicode names, root-level and in-shelf
+staging checks, and controlled position tests (play midway, bookmark,
+add one file, reinsert/check; restore and separately rename).
+Screen-reader checks with NVDA and JAWS cover detection, dialog and
+summary plus braille output.</li>
+</ul>
+<h2 id="phases-smallest-valuable-first">Phases (smallest valuable
+first)</h2>
+<ul>
+<li><strong>Phase 0, device spike (partially complete; remaining checks
+need hardware).</strong> The volunteer tester’s S3 1.7.1 run settles
+initial ordering, encoding, several formats, the S3 podcast path, and
+basic Radio Recordings playback. Finish unresolved S3 cases (Q3 repeat,
+long paths, MTP rescan/device-info, position sequence, exFAT
+discrepancy, properly marked chapters and app-generated files). S2/Trek
+checks require those devices. Record VIDs/PIDs and MTP names before
+using device-specific auto-detection.</li>
+<li><strong>Phase 1, Cast to an SD card in a reader or tested Stream
+V3.</strong> This adds the core <code>vr_stream</code> and
+<code>vr_transfer</code> modules, drive polling and recognition, the
+arrival announcement, the shared dialog, the S3 podcast placement
+(<code>$VRPodcasts\podcasts\&lt;Show&gt;</code>), tested format
+passthrough and MP3 fallback, space check, safe copy, eject and spoken
+summary. Do not claim S2/Trek compatibility until their device matrix is
+run. <strong>Apps: Cast.</strong></li>
+<li><strong>Phase 2, documents.</strong> <code>$VRText</code> with HTML
+conversion and the optional DAISY text-only book, plus the “Prepare this
+card” command and <code>$VRLabel.txt</code> editing. <strong>Apps: QUILL
+and QUILL Lite (same change), Scan.</strong></li>
+<li><strong>Phase 3, books, recordings and music.</strong> M4B or MP3
+folders by model, zip-book install to <code>$VRDTB</code>, music with
+M3U playlists, Audible copy. <strong>Apps: Studio, Converter, Radio,
+Capture, Player.</strong></li>
+<li><strong>Phase 4, sync.</strong> Per-card profiles, “Keep on my
+Stream” newest-N in Cast, removal of QUILL-added finished episodes, the
+optional offer on insertion. <strong>Apps: Cast first, then Radio’s
+scheduled recordings.</strong></li>
+<li><strong>Phase 5, Stream 3 over the cable.</strong> WPD/MTP detection
+and copy, an internal-memory target, investigation of on-device played
+state, and a full-audio DAISY 2.02 build from Studio for chapter
+navigation on every model. <strong>Apps: all of the above, through the
+same core.</strong></li>
+</ul>
+<h2 id="reuse-points-in-the-repository">Reuse points in the
+repository</h2>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Existing code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File names from untrusted titles</td>
+<td><code>quill/core/safe_filename.py</code>
+(<code>safe_file_stem</code>, <code>AUDIO_SUFFIXES</code>,
+<code>short_discriminator</code>)</td>
+</tr>
+<tr>
+<td>Podcast name pattern and export wait states</td>
+<td><code>quill/core/podcasts/audio_export.py</code></td>
+</tr>
+<tr>
+<td>Getting an episode’s audio file</td>
+<td><code>quill/core/podcasts/episode_audio_copy.py</code></td>
+</tr>
+<tr>
+<td>Drive kind, free space and capacity wording</td>
+<td><code>quill/core/volume_info.py</code></td>
+</tr>
+<tr>
+<td>Audio conversion engine and presets</td>
+<td><code>quill/core/audio/convert.py</code>, <code>presets.py</code>,
+<code>formats.py</code>, <code>convert_runner.py</code></td>
+</tr>
+<tr>
+<td>Chapter splitting and joining</td>
+<td><code>quill/core/audio/assemble.py</code>
+(<code>plan_chapter_split</code>, <code>run_join</code>,
+<code>safe_file_title</code>),
+<code>quill/core/audio/chapter_plan.py</code></td>
+</tr>
+<tr>
+<td>Chaptered MP3/M4B books</td>
+<td><code>quill/core/speech/audiobook.py</code>,
+<code>quill/core/speech/book_file.py</code></td>
+</tr>
+<tr>
+<td>Tags and MP3 chapters</td>
+<td><code>quill/core/speech/audio_tags_core.py</code>
+(<code>write_tags</code>, <code>write_mp3_chapters</code>); mutagen is
+the optional <code>mp3</code> extra in <code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td>M3U writing</td>
+<td><code>quill/core/radio/local_media_files.py::export_m3u</code>
+(relative paths); <code>quill/core/radio/playlist_export.py</code></td>
+</tr>
+<tr>
+<td>DAISY 2.02 text-only book</td>
+<td><code>quill/io/daisy.py::write_daisy_textonly</code>, whose
+docstring already names the Victor Reader Stream</td>
+</tr>
+<tr>
+<td>DAISY navigation parsing (reading titles from an ncc/ncx)</td>
+<td><code>quill/core/media/daisy.py</code></td>
+</tr>
+<tr>
+<td>Safe zip extraction</td>
+<td><code>quill/core/safe_archive.py</code></td>
+</tr>
+<tr>
+<td>Copy, verify and resume pattern</td>
+<td><code>quill/core/data_location_copy.py</code>; atomic JSON through
+<code>quill/core/storage.write_json_atomic</code></td>
+</tr>
+<tr>
+<td>Feedback wording channel</td>
+<td><code>quill/core/action_feedback.py</code></td>
+</tr>
+<tr>
+<td>COM / WPD access</td>
+<td><code>comtypes</code> and <code>pywin32</code> (both declared),
+<code>quill/platform/windows/comtypes_setup.py</code></td>
+</tr>
+<tr>
+<td>Scan text export</td>
+<td><code>quill/apps/scan_text_export.py</code></td>
+</tr>
+<tr>
+<td>BARD catalogue (titles only)</td>
+<td><code>quill/core/library/bard.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>No existing code detects removable-drive arrival, ejects a drive, or
+talks to a portable (MTP) device. Those are new, and they belong in
+<code>quill/platform/windows/</code>.</p>
+</main>
+</body>
+</html>
