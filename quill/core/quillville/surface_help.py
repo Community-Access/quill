@@ -32,8 +32,9 @@ PURPOSES: dict[str, str] = {
         "QuillVille knows every QUILL app: whether it is on this computer, whether it "
         "is running, and whether a newer version is out. On the Apps page, type what "
         "you want to do to find an app, then open, install or update it with the "
-        "button or the Apps menu. The What's New page lists the family's recent "
-        "releases, and the News page its announcements."
+        "button or the Apps menu. The What's New page lists the new releases of the "
+        "apps QuillVille offers, and the Notifications page the family's messages. "
+        "F6 reaches the status bar."
     ),
     # -- its own windows ---------------------------------------------------------
     "Check the Family": (
@@ -86,9 +87,15 @@ PURPOSES: dict[str, str] = {
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
-    # The window itself, while its title says how many announcements are new
-    # ("QuillVille, 2 new announcements", quill/apps/quillville_messages.py).
+    # The window itself, while its title says how many notifications are new
+    # ("QuillVille, 2 new notifications", quill/apps/quillville_messages.py).
     ("QuillVille, ", PURPOSES["QuillVille"]),
+    # A status bar cell's Help for This Cell (quill/apps/quillville_status.py).
+    (
+        "Status bar help: ",
+        "What one cell of the status bar shows, and what Enter does on it. F6 "
+        "reaches the status bar; Left and Right move between its cells.",
+    ),
     (
         "What's New in ",
         "The release notes of this app for every version newer than the one on this "

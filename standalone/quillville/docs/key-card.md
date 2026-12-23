@@ -6,7 +6,7 @@
 
 QuillVille installs, opens and updates the apps of the QUILL family.
 
-These are the 19 keys you will use most, grouped by task. Every key here
+These are the 20 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -16,12 +16,13 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | --- | --- |
 | **Alt+1** | Apps Page |
 | **Alt+2** | What's New Page |
-| **Alt+3** | News Page |
+| **Alt+3** | Notifications Page |
 | **Ctrl+Shift+1** | All Apps |
 | **Ctrl+Shift+2** | Installed |
 | **Ctrl+Shift+3** | Updates Available |
 | **Ctrl+F** | Find the Right App |
 | **F5** | Refresh |
+| **Shift+F6** | Read Status Bar |
 
 ## Apps
 

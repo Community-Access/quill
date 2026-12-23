@@ -41,10 +41,12 @@ updates, or the ones you have not tried yet.
 When the family gains an app, your QuillVille shows it the next time it
 checks, marked New, without you installing a new QuillVille.
 
-Two more pages sit beside the list. The What's New page shows recent releases
-across the whole family, newest first, with the notes for each. The News page
-carries announcements from the QUILL family, with the full story one key away
-in your browser.
+Two more pages sit beside the list. The What's New page shows the new releases
+of the apps QuillVille offers, newest first, with the notes for each. The
+Notifications page carries the QUILL family's messages, its tab saying how many
+are new, with the full story one key away in your browser. A status bar along
+the bottom, reached with F6, says the selected app's state, any download in
+progress, the updates ready and the new messages.
 
 ## Install, open and update in one place
 

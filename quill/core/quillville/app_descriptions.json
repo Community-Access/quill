@@ -1,5 +1,5 @@
 {
-  "_about": "Authored text QuillVille shows for each app. Identity (names, assets, launchers) comes from quill/core/release_catalog.py and the launcher tables; this file holds only what a person reads. Every product visible in QuillVille must have an entry (tests/unit/core/quillville/test_quillville_builtin.py).",
+  "_about": "Authored text QuillVille shows for each app. Identity (names, assets, launchers) comes from quill/core/release_catalog.py and the launcher tables; this file holds only what a person reads. Every product visible in QuillVille must have an entry (tests/unit/core/quillville/test_quillville_builtin.py). whats_new_from, when present, is the first version whose releases appear on QuillVille's What's New page: the version QuillVille first offered the app at. An app without it has no releases there, so nothing from before QuillVille offered an app can appear as news.",
   "apps": {
     "quill": {
       "summary": "Write, edit, convert and publish documents in an editor built for screen readers.",
@@ -224,7 +224,8 @@
       "order": 45,
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "uninstall_display_name": "QUILL Player",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": "2.0.0"
     },
     "inkwell": {
       "summary": "Type a short abbreviation in any program and get the whole phrase.",
@@ -257,7 +258,8 @@
       "order": 35,
       "user_guide_url": "https://community-access.github.io/quill/docs/weather-userguide.html",
       "uninstall_display_name": "Quill Weather",
-      "supports_start_with_windows": true
+      "supports_start_with_windows": true,
+      "whats_new_from": "3.2.0"
     },
     "social": {
       "summary": "Read and post on Mastodon and Bluesky in a window built for screen readers.",
@@ -305,7 +307,8 @@
       "order": 75,
       "user_guide_url": "https://community-access.github.io/quill/docs/perspective-meetings/USER-GUIDE.html",
       "uninstall_display_name": "Perspective Meetings",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": "2.1.0"
     }
   }
 }

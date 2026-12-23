@@ -2132,6 +2132,15 @@
     "user_guide_section": "search-replace-and-deep-navigation"
   },
   {
+    "id": "help.family_news",
+    "title": "Family News...",
+    "body": "Read the news from the QUILL family: new releases, new apps and what is in the works, with the newest first.",
+    "keystrokes": [
+      "Ctrl+Alt+PageDown"
+    ],
+    "user_guide_section": "help"
+  },
+  {
     "id": "help.about_quill",
     "title": "About Quill",
     "body": "Show QUILL's version, credits, licences, and the list of supporters, in accessible tabs.",

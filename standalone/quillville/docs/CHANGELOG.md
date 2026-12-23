@@ -9,6 +9,23 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Notifications, a status bar, and focus where you expect it (2026-12-23)
+
+- **Focus lands on the app list** every time the window opens: at start, when
+  the welcome closes, and back from the notification area. The welcome's first
+  page starts in its read-only box.
+- **A status bar** like the other apps': F6 moves into it, Left and Right move
+  between its cells -- the selected app and its state, a download in progress,
+  the updates ready, the apps installed, the new messages and when the list was
+  last checked -- and Enter does each cell's job. View > Read Status Bar
+  (Shift+F6) says it all at once; View > Status Bar (Alt+Shift+B) hides it.
+- **The News page is now Notifications**, and its tab says how many messages
+  are new: "Notifications (2 new)". Help > Notifications and Help > Family
+  News open it. Only messages written for QuillVille are shown there, so
+  nothing from before QuillVille appears.
+- **What's New lists only the apps QuillVille offers**, from the version each
+  was first offered at, so older releases never appear as news.
+
 ### Its own signed update list, and installers Windows has checked (2026-12-23)
 
 - **Help > Check for Updates** reads QuillVille's own signed list of versions

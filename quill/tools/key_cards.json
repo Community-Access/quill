@@ -579,12 +579,13 @@
         "rows": [
           "quillville.page_apps",
           "quillville.page_whats_new",
-          "quillville.page_news",
+          "quillville.page_notifications",
           "quillville.view_all",
           "quillville.view_installed",
           "quillville.view_updates",
           "quillville.find_app",
-          "quillville.refresh"
+          "quillville.refresh",
+          "quillville.read_status_bar"
         ]
       },
       {

@@ -762,8 +762,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+1 | Apps Page | `quillville.page_apps` |
 | Alt+2 | What's New Page | `quillville.page_whats_new` |
-| Alt+3 | News Page | `quillville.page_news` |
+| Alt+3 | Notifications Page | `quillville.page_notifications` |
 | Alt+Shift+/ | Key Card | `quillville.key_card` |
+| Alt+Shift+B | Status Bar | `quillville.toggle_status_bar` |
 | Ctrl+Alt+I | About QuillVille | `quillville.about` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
@@ -800,6 +801,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+U | Update | `quillville.app_update` |
 | Ctrl+W | Minimize to Tray | `quillville.to_tray` |
 | F5 | Refresh | `quillville.refresh` |
+| Shift+F6 | Read Status Bar | `quillville.read_status_bar` |
 
 ## Quill Radio (app keys)
 

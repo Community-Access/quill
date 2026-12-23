@@ -69,7 +69,7 @@ class QuillVilleActionsMixin:
         return bool(answer == wx.YES)
 
     def _progress(self, row: AppRow, verb: str) -> Callable[[int, int], None]:
-        """A progress callback for a worker: whole percents, to the status bar."""
+        """A progress callback for a worker: every 5 percent, to the Download cell."""
         last = {"shown": -1}
         name = row.app.name
 
@@ -84,7 +84,7 @@ class QuillVilleActionsMixin:
                 if percent >= 0
                 else f"{verb.capitalize()} {name}: {done // (1024 * 1024)} MB"
             )
-            wx.CallAfter(self._set_status, text)  # type: ignore[attr-defined]
+            wx.CallAfter(self._note_progress, row.key, text)  # type: ignore[attr-defined]
 
         return report
 

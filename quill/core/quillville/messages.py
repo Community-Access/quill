@@ -125,9 +125,17 @@ def _is_current(item: NewsItem, on: date) -> bool:
 
 
 def for_audience(
-    items: Iterable[NewsItem], audience: Audience, *, on: date | None = None
+    items: Iterable[NewsItem],
+    audience: Audience,
+    *,
+    on: date | None = None,
+    surface: str | None = None,
 ) -> list[NewsItem]:
     """The messages for *audience* whose dates include *on* (default today).
+
+    With *surface* (``"quillville"`` or ``"family_news"``), only the messages
+    tagged to be shown there (``NewsItem.show_in``): an untagged, legacy item
+    is Family News only.
 
     A message naming apps reaches a window that speaks for one of them; one
     naming none reaches every window. Its version and channel are judged
@@ -137,6 +145,8 @@ def for_audience(
     day = on or today()
     out: list[NewsItem] = []
     for item in items:
+        if surface is not None and not item.shown_in(surface):
+            continue
         if not _is_current(item, day):
             continue
         target = item.target
@@ -403,7 +413,7 @@ def unseen(
     The one count QuillVille's window title ("QuillVille, 2 new
     announcements") and its Help > Notifications row carry. A message is seen
     once it has been shown in its dialog or read in Family News or on
-    QuillVille's News page -- the same shared list every app marks, so the
+    QuillVille's Notifications page -- the same shared list every app marks, so the
     count falls wherever it was read. News older than
     :data:`RECORD_NEWS_WITHIN_DAYS` is never new.
     """

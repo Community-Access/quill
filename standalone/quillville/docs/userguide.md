@@ -66,9 +66,13 @@ Portable.
 ## The window
 
 The window has a menu bar (File, View, Apps, Tools, Options and Help), three
-pages, and a status bar. Control+Tab moves between the pages, and so do
-View > Apps Page (**Alt+1**), View > What's New Page (**Alt+2**) and
-View > News Page (**Alt+3**).
+pages -- Apps, What's New and Notifications -- and a status bar. Control+Tab
+moves between the pages, and so do View > Apps Page (**Alt+1**), View >
+What's New Page (**Alt+2**) and View > Notifications Page (**Alt+3**).
+
+Whenever the window opens -- when QuillVille starts, when the welcome closes,
+and when you bring it back from the notification area -- focus is on the app
+list on the Apps page.
 
 QuillVille lists every app in the family except itself: it keeps itself up to
 date from Help > Check for Updates, as every QUILL app does.
@@ -149,33 +153,56 @@ Installed (**Ctrl+Shift+4**).
 
 ### The What's New page
 
-Recent releases across the whole family, newest first: which app, which
-version, and when. The notes of the selected release are below the list.
+The new releases of the apps QuillVille offers, newest first: which app,
+which version, and when. The notes of the selected release are below the
+list. An app's releases are listed from the version QuillVille first offered
+it at, so older releases never appear here; the What's New for This App
+command shows an app's whole history.
 
-### The News page
+### The Notifications page
 
-Announcements from the QUILL family, such as a new app or a change that
-affects every app. The summary of the selected one is below the list, and
-Open in Browser shows the whole announcement on the QUILL website.
+The QUILL family's messages for the apps on this computer: news, such as a new
+app, and notices or urgent messages, which say so before their title. The
+selected message is below the list, and Open in Browser shows the whole
+message on the QUILL website. Help > Notifications (**Ctrl+Alt+Shift+F3**) and
+Help > Family News (**Ctrl+Alt+PageDown**) both open this page.
 
-### How many announcements are new
+### How many notifications are new
 
-While there are announcements you have not read yet, the window's title says
-how many: "QuillVille, 1 new announcement" or "QuillVille, 3 new
-announcements". With none left it is plain "QuillVille" again. The same count
-is on the Help menu, as Notifications (2 new) (**Ctrl+Alt+Shift+F3**), which
-lists every message the family has recorded.
+While there are messages you have not read yet, the page's tab says how many,
+for example "Notifications (2 new)", and so does the window's title:
+"QuillVille, 1 new notification" or "QuillVille, 3 new notifications". With
+none left they are plain "Notifications" and "QuillVille" again. The same
+count is on the Help menu, as Notifications (2 new), and in the status bar.
 
-An announcement stops being new once you have read it anywhere: on the News
-page, in Help > Family News in any QUILL app, or in the window a notice opens
-in. The title and the menu follow straight away, and QuillVille does not read
-the new title out: your screen reader says it when you come back to the
-window. News more than a month old is never counted as new.
+A message stops being new once you have read it anywhere: on the
+Notifications page, in Help > Family News in any QUILL app, or in the window a
+notice opens in. The title and the menu follow straight away, and QuillVille
+does not read the new title out: your screen reader says it when you come
+back to the window. News more than a month old is never counted as new.
 
 ### The status bar
 
-How many apps are installed, how many updates are ready, and when the list was
-last checked -- or, when it could not be, that it could not be checked.
+A row of cells along the bottom of the window. **F6** moves into it, Left and
+Right move between its cells, Enter does the cell's job, the Applications key
+offers Copy and Help for This Cell, and Escape or F6 again takes you back to
+where you were. Tab never stops in it. From left to right:
+
+- **App**: the selected app, the version on this computer and whether an
+  update is ready, for example "Quill Weather 3.2.0, up to date". Enter goes
+  to the app list.
+- **Download**: an install, update or repair in progress and how far it has
+  got. It is there only while one is running.
+- **Updates**: how many updates are ready. Enter shows only those apps.
+- **Installed**: how many apps are on this computer. Enter shows only those.
+- **Notifications**: how many messages are new. Enter opens the
+  Notifications page.
+- **Catalogue**: when the list was last checked, or that it could not be
+  checked. Enter checks again.
+
+View > Read Status Bar (**Shift+F6**) says every cell at once without moving
+focus, and View > Status Bar (**Alt+Shift+B**) hides or shows it; QuillVille
+remembers which.
 
 ## What each status means
 
@@ -203,7 +230,7 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   in the welcome: the installer, or the portable copy unpacked in the folder
   for portable apps. Until you choose, an installed QuillVille gets the
   installer and a portable QuillVille gets the portable copy, beside its own
-  folder, so the whole family can live together on one stick. Progress is shown in the status bar, the row says
+  folder, so the whole family can live together on one stick. Progress is shown in the status bar's Download cell, the row says
   Working, and you hear one sentence when it is done.
 - **Update** (**Ctrl+U**) does the same for a newer version. If the app is
   open, QuillVille asks first, for example "Quill Radio is open. Close it and
@@ -328,7 +355,9 @@ The Tools menu has tools for the whole family.
 | **Ctrl+F** | Find the Right App |
 | **Alt+1** | Apps Page |
 | **Alt+2** | What's New Page |
-| **Alt+3** | News Page |
+| **Alt+3** | Notifications Page |
+| **Alt+Shift+B** | Status Bar |
+| **Shift+F6** | Read Status Bar |
 | **Ctrl+Shift+B** | Back Up Family Settings... |
 | **Ctrl+Shift+R** | Restore Family Settings... |
 | **Ctrl+Shift+H** | Check the Family... |

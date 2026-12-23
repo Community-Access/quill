@@ -43,6 +43,28 @@ def test_untargeted_news_reaches_every_app() -> None:
     assert for_audience(items, Audience("radio", {"radio": "4.0.0"}), on=_DAY) == items
 
 
+def test_each_surface_hears_only_what_was_tagged_for_it() -> None:
+    legacy = _item("legacy")  # written before show_in: Family News only
+    both = _item("both", show_in=("quillville", "family_news"))
+    town_only = _item("town", show_in=("quillville",))
+    items = [legacy, both, town_only]
+    assert for_audience(items, _weather(), on=_DAY, surface="quillville") == [both, town_only]
+    assert for_audience(items, _weather(), on=_DAY, surface="family_news") == [legacy, both]
+    # Without a surface, everything aimed here (the older behaviour).
+    assert for_audience(items, _weather(), on=_DAY) == items
+
+
+def test_the_built_in_messages_are_all_legacy_and_none_reaches_quillville() -> None:
+    """At launch no message written before QuillVille is shown in it (2026-12-23)."""
+    from quill.core.quillville.builtin import load_news
+
+    town = Audience("quillville", {"quillville": "1.0.0", "weather": "3.0.1"})
+    legacy = [item for item in load_news() if item.show_in == ("family_news",)]
+    assert legacy, "the three messages from before show_in are still there"
+    shown = {item.id for item in for_audience(load_news(), town, on=_DAY, surface="quillville")}
+    assert shown.isdisjoint(item.id for item in legacy)
+
+
 def test_app_targeting() -> None:
     item = _item("w", target=MessageTarget(apps=("weather",)))
     assert for_audience([item], _weather(), on=_DAY) == [item]
