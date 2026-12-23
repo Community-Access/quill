@@ -81,10 +81,11 @@ def install_help_items(host: Any, help_menu: Any, wx: Any) -> list[Any]:
     help_menu.Append(ids["what_is_this"], "&What Is This?\tF1")
     help_menu.Append(ids["tutorials"], host._menu_label("&Tutorials...", "radio.tutorials"))
     help_menu.Append(ids["guide"], "&User Guide\tCtrl+F1")
-    # Help > Key Card (#2217): the one-page card beside the guide. No access
-    # letter: every letter of "Key Card" is already a row's on this menu, and a
-    # duplicate would make Alt+H cycle instead of press (GATE-14).
-    help_menu.Append(ids["card"], host._menu_label("Key Card", "app.key_card"), KEY_CARD_HELP)
+    # Help > Key Card (#2217): the one-page card beside the guide. Every letter
+    # of "Key Card" is already a row's on this menu, so K is shared: pressing it
+    # again moves on, which this menu allows (test_menu_accelerators), while a
+    # row with no letter at all is unreachable one key at a time.
+    help_menu.Append(ids["card"], host._menu_label("&Key Card", "app.key_card"), KEY_CARD_HELP)
     help_menu.Append(ids["notes"], "&Release Notes\tShift+F1")
     help_menu.Append(ids["whats_new"], "What's &New\tCtrl+Shift+F1")
     help_menu.Append(ids["prd"], "Produ&ct Requirements...\tAlt+Shift+F1")
