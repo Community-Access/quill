@@ -1,27 +1,27 @@
 # What's new in QUILL Cast 2.0
 
-## Read an episode or a chapter
+Picture a long interview you loved, and one line in it you want to hear again. In Cast 2.0 you select the episode, choose **Make a Transcript of This Episode** (Alt+Shift+T), and a model on your own computer can write it out. Then you read it like a book, jump from speaker to speaker, and while it plays, press Enter to hear it from the line you are on. Your podcasts, folders, places in episodes and settings all carry over.
 
-Select a downloaded episode. Press **Alt+Shift+T** to transcribe it all, or **Alt+Shift+H** to choose a chapter. Pick a model; **Alt+I** tries the first minute on your computer without sending audio. Use **Alt+U** to choose the output format and sections. When you ask Cast to find chapters it can use an installed recording model if the chapter model is unavailable.
+## Turn an episode into words
 
-Press **Ctrl+Shift+PageUp** for Progress. Open a notification to read the finished transcript or go to the job that needs attention. **Shift+F9** lists recent downloads even after you restart.
+Select a downloaded episode and press **Alt+Shift+T** for the whole thing, or **Alt+Shift+H** for one chapter. Not sure a model suits your computer? **Try the First Minute** (Alt+I) shows the words it finds in the first minute and how long the whole episode should take, and it never sends the audio to a cloud service. **Output and Sections** (Alt+U) chooses the format, Word included. While it works, **Progress** (Ctrl+Shift+PageUp) keeps you posted, and a notification takes you straight to the finished transcript.
 
-Press **Alt+Shift+R** to read an episode transcript. **Ctrl+.** takes you to the passage playing; otherwise your cursor stays put. Press **Alt+N** for navigation, **S** for the next speaker change, **Alt+S** to follow one person, **Ctrl+Shift+F** for the Speakers List (everyone, with how long they talk; Enter goes to their next turn), or **F2** to rename a speaker. Find speakers now uses a more accurate model (about 121 MB) that finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. **Alt+A** saves a copy. Timed captions keep their times.
+If you want to know who said what, turn on **Find speakers**. It uses a new, more accurate model, an optional download of about 121 MB, that notices who is talking before the words are written, so a new speaker starts at the right word, even in the middle of a sentence.
 
-The Transcript menu also lets you show or rename speakers and change the timestamps. **Ctrl+Shift+F3** offers a separate AI review of names, sections and a summary; you choose what to apply.
+## Read and follow a conversation
 
-## Find something to play
+Choose **Read Transcript** (Alt+Shift+R) and the reader opens. Press **S** for the next change of speaker, or **Alt+S** to stay with one person. **Ctrl+Shift+F** lists everyone with how long they talk, and **F2** gives a speaker a real name. While the episode plays, **Ctrl+.** takes you to the words being spoken, and otherwise your place stays put. Forgotten a key? **Alt+N** lists the reader's commands, and **Alt+A** saves a copy.
 
-In **Podcasts > Browse Podcasts**, explore Apple shows and episodes by country or try Podcast Index Trending. Play or queue an episode without following its podcast. Paste an Apple Podcasts link to find the episode, then choose Play or Add to Play Queue.
+Would you like a hand? **Preview Speakers, Sections and Summary** (Ctrl+Shift+F3) asks AI to suggest names, sections and a summary, and nothing changes until you choose. It answers on the AI you pick in **Choose Your AI** (Ctrl+Shift+F8), and one of the choices is the free AI the project hosts.
 
-**Ctrl+G** opens Go To. Use **Ctrl+Shift+S** for Podcasts, **Ctrl+Shift+Q** for Play Queue and **Ctrl+2** for Now Playing. **Ctrl+N** adds a podcast. Use Previous Chapter, Next Chapter or Chapter List when the episode has chapters.
+## Find something new to hear
 
-## Organize your listening
+**Browse Podcasts** (Ctrl+Alt+Shift+F9) lays out Apple's charts for the country you choose, its categories and Podcast Index Trending as one tree to arrow through. You can play an episode, or add it to your Play Queue, before you follow anything. When a friend sends you an episode link, **Open Episode Link** (Ctrl+Alt+Shift+F8) opens exactly that episode.
 
-Press **Shift+F10** on a queue row to move it to the top or remove it without stopping playback. In the downloads list, the same key lets you reorder waiting transfers without interrupting one already running.
+## Make Cast your own
 
-Make each place your own with **View > Arrange**: pin a row (**Alt+Shift+End**), move it to a position (**Alt+Shift+Home**), hide it, or archive a podcast without deleting it. Each place keeps its own sort, grouping, columns and spoken order. Save named layouts and switch between them; **What Have I Changed** resets one change at a time.
+Your lists now have an **Arrange** menu, in View or on a row's context menu. Pin a row with **Pin to Top** (Alt+Shift+End), press Alt+Shift+Home to send a row to a numbered spot, or hide a row without deleting anything. Save a layout you like, switch between layouts, and if something looks odd, **What Have I Changed?** puts things back one change at a time.
 
-Show the queue or Inbox as a folder tree or a flat list. Filter by title or podcast without changing the order. Set playback speed directly with **Ctrl+Alt+Shift+Up**, or change the speed steps in Preferences.
+The Play Queue is easier to steer too. In the queue, an episode's context menu moves it to the top or the bottom, and from other lists it can take the episode out of the queue. And **Set Speed** (Ctrl+Alt+Shift+Up) understands a plain number like 2.5, or something like "+20%".
 
-For the full changelog press **Ctrl+Shift+F1**; for release notes press **Ctrl+Alt+R**; for tutorials press **Ctrl+Alt+F1**.
+For everything else, open **Help > Release Notes** (Ctrl+Alt+R), **Help > User Guide** (Ctrl+Alt+D), **Help > What's New** (Ctrl+Shift+F1) or **Help > Tutorials** (Ctrl+Alt+F1), or read the [QUILL Cast 2.0 release notes](https://www.quillforall.org/docs/cast-release-notes.html) and the [QUILL Cast user guide](https://www.quillforall.org/docs/cast-userguide.html) on the web.
