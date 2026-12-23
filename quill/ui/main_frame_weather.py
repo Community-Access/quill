@@ -88,11 +88,12 @@ class WeatherMixin(
         menu.Append(quick_id, "&Quick Weather\tCtrl+Shift+Q")
         menu.Append(alerts_id, "Active &Alerts...\tCtrl+Shift+Alt+A")
         browse_alerts_id = wx.NewIdRef()
-        # B is free on this menu; the key is APP_KEYMAPS["weather"]'s, so the
-        # label follows a rebind. It had neither until 2026-12-22.
+        # E is free on this menu (B is Weather Brief's); the key is
+        # APP_KEYMAPS["weather"]'s, so the label follows a rebind. It had
+        # neither until 2026-12-22.
         menu.Append(
             browse_alerts_id,
-            self._menu_label("&Browse Weather Alerts...", "weather.alert_browser"),
+            self._menu_label("Brows&e Weather Alerts...", "weather.alert_browser"),
         )
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.open_weather_alert_browser(), id=browse_alerts_id
