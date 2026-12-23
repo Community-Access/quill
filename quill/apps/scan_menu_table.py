@@ -428,8 +428,9 @@ class ScanMenus:
                     row("next_heading", "Next &heading\tF11"),
                     row("previous_heading", "Previous h&eading\tShift+F11"),
                     row("add_bookmark", "Add &bookmark at cursor"),
-                    row("next_bookmark", "Next boo&kmark"),
-                    row("previous_bookmark", "Previous bookmark (&q)"),
+                    # F2 and Shift+F2: Next and Previous Bookmark in QUILL (rule 2).
+                    row("next_bookmark", "Next boo&kmark\tF2"),
+                    row("previous_bookmark", "Previous bookmark (&q)\tShift+F2"),
                     row("next_sentence", "Ne&xt sentence"),
                     row("previous_sentence", "&Jump to previous sentence"),
                     row("text_location", "Locate text on page p&icture"),

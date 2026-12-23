@@ -6,7 +6,7 @@
 
 QUILL Scan scans and photographs pages and reads them aloud.
 
-These are the 31 keys you will use most, grouped by task. Every key here
+These are the 33 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -32,6 +32,8 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+Alt+,** | Previous line to check |
 | **F11** | Next heading |
 | **Shift+F11** | Previous heading |
+| **F2** | Next bookmark |
+| **Shift+F2** | Previous bookmark |
 | **Ctrl+F** | Find in all pages |
 | **F3** | Find next |
 

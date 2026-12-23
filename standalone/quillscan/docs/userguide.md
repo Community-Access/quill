@@ -753,7 +753,8 @@ For continuous reading, **Read > Next sentence** and **Read > Jump to previous
 sentence** move across page boundaries and say the page location. To return to
 an important place, choose **Read > Add bookmark at cursor** and name it.
 Bookmarks keep the page, the text position and nearby text. **Read > Next
-bookmark** and **Read > Previous bookmark** move to each bookmark in turn and
+bookmark** (F2) and **Read > Previous bookmark** (Shift+F2), the bookmark keys
+QUILL and QUILL Lite use, move to each bookmark in turn and
 say when its original location has changed. Add a title, author, description,
 language, category, tags, a note, the first bookmark's name and favorite state
 through **Page > Edit page metadata and bookmark**; these fields are included in

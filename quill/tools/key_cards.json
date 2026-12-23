@@ -515,6 +515,8 @@
           "Previous line to check",
           "Next heading",
           "Previous heading",
+          "Next bookmark",
+          "Previous bookmark",
           "Find in all pages",
           "Find next"
         ]

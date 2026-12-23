@@ -137,8 +137,9 @@ class ScanProofread(ScanSpelling):
             ("text_location", "Locate text on page picture", self.locate_text_on_picture),
             ("picture_location", "Find text at page region", self.find_text_at_picture_region),
             ("add_bookmark", "A&dd bookmark at cursor", self.add_bookmark),
-            ("next_bookmark", "Next boo&kmark", lambda: self.step_bookmark(1)),
-            ("previous_bookmark", "Previous book&mark", lambda: self.step_bookmark(-1)),
+            # QUILL's and QUILL Lite's bookmark keys (rule 2), free in Scan.
+            ("next_bookmark", "Next boo&kmark\tF2", lambda: self.step_bookmark(1)),
+            ("previous_bookmark", "Previous book&mark\tShift+F2", lambda: self.step_bookmark(-1)),
             ("next_sentence", "Next se&ntence", lambda: self.step_sentence(1)),
             ("previous_sentence", "Pre&vious sentence", lambda: self.step_sentence(-1)),
         ]

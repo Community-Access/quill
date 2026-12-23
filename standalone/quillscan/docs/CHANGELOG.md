@@ -38,7 +38,8 @@
   page moved from F8 to Ctrl+Shift+F5**, beside F5 Scan and Shift+F5; Book
   mode still makes plain F5 scan the next book page. F8,
   Ctrl+Shift+F8 and Alt+F8 now do nothing in Scan rather than something
-  different from QUILL.
+  different from QUILL. Next and Previous bookmark get QUILL's bookmark
+  keys, F2 and Shift+F2.
 
 - **A portable copy is offered only a portable update.** Help > Check for
   updates (Ctrl+Alt+U) now gives a portable copy the newest portable ZIP it

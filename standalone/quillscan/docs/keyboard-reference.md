@@ -38,6 +38,8 @@ Tab and Shift+Tab move between Get pages from, the scanner selector, the page li
 | Ctrl+Alt+; | Spell the word at the cursor, or the selection, letter by letter. |
 | Ctrl+F8 | Copy page text: the whole page, as Copy All does in QUILL. |
 | Ctrl+Shift+F5 | Scan the next book page with the Book preset. |
+| F2 | Next bookmark, as in QUILL. |
+| Shift+F2 | Previous bookmark. |
 | F9 | Report status, with the reading model chosen and Copy Text. |
 | F11 | Next heading on the page. |
 | Shift+F11 | Previous heading. |
@@ -350,7 +352,7 @@ current session into the configured library.
 
 **Page > Edit page metadata and bookmark** keeps a page's title, author,
 description, language, category, tags, note and one bookmark. **Read > Add
-bookmark at cursor**, **Next bookmark** and **Previous bookmark** keep and find
+bookmark at cursor**, **Next bookmark** (F2) and **Previous bookmark** (Shift+F2) keep and find
 saved places. **Read > Next sentence** and **Jump to previous sentence** cross
 page boundaries. **Read > Locate text on page picture** says roughly where the
 line at the cursor is on the page picture. **Find text in picture by region**
