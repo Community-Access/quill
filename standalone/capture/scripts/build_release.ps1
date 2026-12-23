@@ -21,12 +21,18 @@ try {
     if ($Sign) { $env:QUILL_SIGN = "1" }
     $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $root -Python $Python -App "capture" -Version $version -Dev:($Channel -eq "dev") -OfflineOk:$SkipPublishedCheck
     $null = Resolve-QuillSigning -QuillRepo $root -Python $Python -Version $version -Dev:($Channel -eq "dev")
-    & $Python -m venv --clear "$app\build\env"
-    if ($LASTEXITCODE) { throw "Could not create clean build environment." }
-    $builder = "$app\build\env\Scripts\python.exe"
+    # No venv (system Python only, build scaffolding included). The pins go
+    # into a plain folder, emptied first, and every build step runs the system
+    # Python under -I -S with that folder alone beside the standard library, so
+    # PyInstaller still bundles nothing else from this machine
+    # (scripts/isolated_build_python.py).
+    $site = "$app\build\site"
+    if (Test-Path $site) { Remove-Item -Recurse -Force $site }
+    New-Item -ItemType Directory -Force $site | Out-Null
+    $builder = { & $Python -I -S "$root\scripts\isolated_build_python.py" $site @args }
     $packages = & $builder -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; e=p['optional-dependencies']; print(*(x for x in p['dependencies'] if x.split('>=')[0] in {'requests','platform_utils','regex','defusedxml'}), *e['packaging'], *(p for g in ['ui','ocr'] for p in e[g] if p.split('=')[0] in {'wxPython','sounddevice','opencv-python-headless'}), *(p for p in e['ocr'] if p.startswith('winrt-')), sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read repository dependency pins." }
-    & $builder -m pip install --only-binary=:all: @packages "numpy" "comtypes==1.4.17" "pywin32>=312" "psutil>=5.9,<9" "prismatoid==0.18.2" "accessible_output2>=0.17" "pynacl" "truststore==0.10.4" "Pillow==13.0.0" "windows-capture==2.0.1"
+    & $Python -m pip install --disable-pip-version-check --no-warn-script-location --only-binary=:all: --target $site @packages "numpy" "comtypes==1.4.17" "pywin32>=312" "psutil>=5.9,<9" "prismatoid==0.18.2" "accessible_output2>=0.17" "pynacl" "truststore==0.10.4" "Pillow==13.0.0" "windows-capture==2.0.1"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
 
     # Match Scan’s onedir payload, keeping both editions independently installable.
@@ -36,7 +42,7 @@ try {
         "--icon", "$app\assets\quill-capture.ico", "--paths", $root,
         "--distpath", "$app\dist", "--workpath", "$app\build\freeze", "--specpath", "$app\build",
         "--collect-all", "prism", "--copy-metadata", "prismatoid", "--hidden-import", "_cffi_backend",
-        "--add-binary", "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native",
+        "--add-binary", "$site\prism\_native\_prism_cffi.pyd;prism\_native",
         "--collect-all", "accessible_output2", "--collect-all", "sounddevice",
         "--collect-all", "_sounddevice_data", "--collect-all", "windows_capture", "--copy-metadata", "windows-capture",
         # Check Last Recording reads words with Windows OCR: the "ocr" group's winrt-*
@@ -56,7 +62,7 @@ try {
     if ($LASTEXITCODE) { throw "One or more packaged guides lack HTML or EPUB." }
 
     # Use the same pinned redistributable FFmpeg and verified source offer as Scan.
-    # The native certificate-store dependency lives in the clean build venv.
+    # The native certificate-store dependency (truststore) is in the pinned folder.
     & $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg
     if ($LASTEXITCODE) { throw "Could not stage FFmpeg and FFprobe." }
     $tools = "$staged\tools\ffmpeg"

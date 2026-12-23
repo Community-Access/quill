@@ -28,14 +28,19 @@ try {
     if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
     & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel
     if ($LASTEXITCODE) { throw "Wheel verification failed." }
-    & $Python -m venv "$app\build\env"
-    if ($LASTEXITCODE) { throw "Could not create build environment." }
-    $builder = "$app\build\env\Scripts\python.exe"
+    # No venv (system Python only, build scaffolding included). The pins go
+    # into a plain folder, and every build step runs the system Python under
+    # -I -S with that folder alone beside the standard library, so PyInstaller
+    # still bundles nothing else from this machine (scripts/isolated_build_python.py).
+    $site = "$app\build\site"
+    if (Test-Path $site) { Remove-Item -Recurse -Force $site }
+    New-Item -ItemType Directory -Force $site | Out-Null
+    $builder = { & $Python -I -S "$root\scripts\isolated_build_python.py" $site @args }
     $packages = & $builder -c "import tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; e=p['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n'); print(*(x for x in p['dependencies'] if x.startswith('regex')),sep='\n')"
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
-    & $builder -m pip install --only-binary=:all: $Wheel @packages "olefile==0.47" "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==7.2.0" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "zxing-cpp==3.2.1" "pyinstaller==6.22.3"
+    & $Python -m pip install --disable-pip-version-check --no-warn-script-location --only-binary=:all: --target $site $Wheel @packages "olefile==0.47" "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==7.2.0" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "zxing-cpp==3.2.1" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --hidden-import olefile --hidden-import PIL.BmpImagePlugin --collect-all zxingcpp --collect-all prism --copy-metadata prismatoid --add-binary "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native" --hidden-import _cffi_backend --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-submodules bidi --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --add-data "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink" --add-data "$root\quill\data\ai_check;quill\data\ai_check" --add-data "$root\quill\io\scanning\docling_requirements.txt;quill\io\scanning" --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --hidden-import olefile --hidden-import PIL.BmpImagePlugin --collect-all zxingcpp --collect-all prism --copy-metadata prismatoid --add-binary "$site\prism\_native\_prism_cffi.pyd;prism\_native" --hidden-import _cffi_backend --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-submodules bidi --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --add-data "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink" --add-data "$root\quill\data\ai_check;quill\data\ai_check" --add-data "$root\quill\io\scanning\docling_requirements.txt;quill\io\scanning" --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     # The frozen app must carry what it loads by name at run time. PyInstaller
     # leaves a package it was told to collect under the wrong name out without
