@@ -733,6 +733,53 @@ sign-in and close Scribe’s page without signing in. On coming back to
 QUILL, the sign-in window should say “Scribe for Documents did not sign
 you in. Try again.” once, with focus on Try Again.</li>
 </ol>
+<h2 id="keeping-up">Keeping up</h2>
+<p>The audit above was read at commit <code>c74a2dc</code> (23 November
+2026). Pneuma has released since, and QUILL pins no version of its
+library, so three constants in
+<code>quill/core/scribe/__init__.py</code> stand in for the pin:</p>
+<ul>
+<li><strong><code>UPSTREAM_CLIENT_VERSION</code></strong> (also
+<code>UPSTREAM_REVIEWED</code>), now <code>0.6.0</code>: the newest
+release of Pneuma’s client that QUILL’s model has been reviewed against.
+<code>UPSTREAM_REVIEWED_COMMIT</code> is its commit,
+<code>576db82</code>.</li>
+<li><strong><code>UPSTREAM_IMPLEMENTED</code></strong>, now
+<code>0.4.1</code>: the newest release whose wire changes QUILL builds.
+0.5.0 and 0.6.0 are reviewed but not built: the <code>paper_size</code>
+setting (0.5.0), the <code>ebraille</code> format, the
+<code>braille_math_code</code> setting and the
+<code>scribe-output-formats</code> request header (0.6.0). Until they
+are, the settings and formats sections above describe the crate as it
+stood at <code>c74a2dc</code>, not at 0.6.0.</li>
+</ul>
+<p><strong>The weekly check.</strong>
+<code>.github/workflows/scribe-upstream.yml</code> runs
+<code>scripts/scribe_upstream.py</code> on Mondays at 15:17 UTC, and on
+demand. It reads the newest tag of
+<code>PneumaSolutions/scribe-api-client</code>, the
+<code>scribe-client</code> version on PyPI and on crates.io, and the
+commits on <code>main</code> since the reviewed commit. Pneuma publishes
+tags but no GitHub Releases, so the “Release x.y.z” commit messages are
+the release notes, and the check quotes them. It downloads no package
+and runs none of Pneuma’s code.</p>
+<p>When any of them is newer than the reviewed version, it opens one
+issue, “Scribe for Documents: Pneuma’s client library changed”, assigned
+to the owner. The issue lists the releases and commits, links them, and
+names what to review here: formats and settings (<code>model.rs</code>),
+endpoints and headers (<code>client.rs</code>), the channel, sign-in and
+the Python binding. A later run updates the same issue, and reopens it
+if it was closed and a newer release appears. A source that cannot be
+read is named, and the run fails instead of writing anything.</p>
+<p><strong>To close the issue:</strong> review the new release against
+<code>quill/core/scribe/</code> and record what changed in this
+document. Then raise <code>UPSTREAM_CLIENT_VERSION</code> and
+<code>UPSTREAM_REVIEWED_COMMIT</code>. Raise
+<code>UPSTREAM_IMPLEMENTED</code> once what the release added is built.
+The next run closes the issue by itself.</p>
+<p>The check is a CI script, not part of QUILL, so the network egress
+audit (GATE-9), which scans only <code>quill/</code>, has no row for
+it.</p>
 </main>
 </body>
 </html>

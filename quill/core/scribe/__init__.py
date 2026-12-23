@@ -49,6 +49,33 @@ CLIENT_ID = "ec9bd0194b2e5f518924993b4d37ad050690e30e3c46cd39000e75f17344ac2f"  
 #: The service. The channel is the same host over ``wss``.
 BASE_URL = "https://scribeit.io"
 
+#: Pneuma's own client library (github.com/PneumaSolutions/scribe-api-client,
+#: ``scribe-client`` on PyPI and crates.io) is the reference this package is
+#: written from, but QUILL does not depend on it and pins no version
+#: (``client.py`` says why). These constants stand in for the pin, and
+#: ``scripts/scribe_upstream.py`` (the weekly ``scribe-upstream.yml`` check)
+#: compares them with what Pneuma has published.
+#:
+#: :data:`UPSTREAM_CLIENT_VERSION` is the newest Pneuma client release that
+#: QUILL's model (formats, settings, endpoints, channel) has been **reviewed**
+#: against. A newer tag or package than this opens the weekly issue.
+#: :data:`UPSTREAM_REVIEWED_COMMIT` is that release's commit, so the issue
+#: can list what came after it.
+#:
+#: :data:`UPSTREAM_IMPLEMENTED` is the newest release whose wire changes QUILL
+#: actually **implements**. It trails the reviewed one: 0.5.0's
+#: ``paper_size`` setting and 0.6.0's ``ebraille`` format,
+#: ``braille_math_code`` setting and ``scribe-output-formats`` header are
+#: reviewed but not built yet (gaps G1 to G4 of the 2026-12-23 study), and the
+#: weekly issue says so.
+#:
+#: After reviewing a new release, raise the version and its commit; after
+#: building what a release added, raise :data:`UPSTREAM_IMPLEMENTED`.
+UPSTREAM_CLIENT_VERSION = "0.6.0"
+UPSTREAM_REVIEWED = UPSTREAM_CLIENT_VERSION
+UPSTREAM_REVIEWED_COMMIT = "576db82c5785f5989127a692bfa1af2bfadd86fa"
+UPSTREAM_IMPLEMENTED = "0.4.1"
+
 #: Where the person buys pages, manages retention and deletes the account.
 LINKS: dict[str, str] = {
     "website": "https://scribeit.io",
@@ -122,6 +149,10 @@ __all__ = [
     "NOT_AVAILABLE_SENTENCE",
     "PRODUCT_NAME",
     "STATUS_TITLE",
+    "UPSTREAM_CLIENT_VERSION",
+    "UPSTREAM_IMPLEMENTED",
+    "UPSTREAM_REVIEWED",
+    "UPSTREAM_REVIEWED_COMMIT",
     "base_url",
     "client_id",
     "safe_mode_active",
