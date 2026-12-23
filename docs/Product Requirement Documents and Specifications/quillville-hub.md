@@ -251,6 +251,37 @@ family's feed key (the protected signing job) could light an app the roster
 does not name. A message not targeted at any app is authored text and is
 shown whatever it names.
 
+The roster itself is data: the sorted `offered` list in
+`quill/core/quillville/offered.json`, which ships with every QuillVille.
+`roster.py` loads it and refuses a key the release catalogue does not know, a
+duplicate or a list out of order; so does the catalogue builder, which will
+not write from such a roster.
+
+#### How to offer an app
+
+The owner offers an app, or withdraws one, without building a new QuillVille:
+
+1. On GitHub, open **Actions**, then **QuillVille: offer an app**, then **Run
+   workflow**.
+2. Choose the app, choose **offer** (or **withdraw**), optionally type a
+   reason, and run it.
+3. The workflow changes `offered.json`, rebuilds the catalogue
+   (`scripts/build_quillville_catalog.py`, via `scripts/quillville_offer.py`)
+   and opens a pull request titled "QuillVille: offer *App*". Its description
+   says whether the app will be lit or lists the signs it still lacks, so a
+   house that will stay dark is visible before anything ships.
+4. Merge the pull request. It is an admin merge: a pull request opened with
+   the workflow's token does not run the required checks, and `main` needs a
+   code owner's review, so the workflow does not ask for auto-merge.
+5. The Pages deploy starts by itself. Approve its one `release-feed-signing`
+   run, which signs the catalogue. Every running QuillVille reads it at its
+   next check.
+
+Withdraw is the reverse and, like offering, changes only the roster: never an
+app's own update feed, release channels or Check for Updates. By hand, the same
+change is the key added to (or removed from) `offered.json`, then
+`python scripts/build_quillville_catalog.py`.
+
 ### 4.3 How a copy of QuillVille decides what to show
 
 1. Fetch the published catalogue (an explicit Refresh, or the background check).

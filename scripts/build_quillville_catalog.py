@@ -63,6 +63,7 @@ sys.path.insert(0, str(ROOT))
 
 from quill.core.quillville.builtin import builtin_catalogue_json, load_news  # noqa: E402
 from quill.core.quillville.news_pages import site_pages  # noqa: E402
+from quill.core.quillville.roster import ROSTER_PATH, load_roster, roster_problems  # noqa: E402
 from quill.core.quillville.signature import (  # noqa: E402
     SIGNATURE_FIELD,
     sign_catalogue,
@@ -197,6 +198,10 @@ def main(argv: list[str] | None = None) -> int:
         signed = existing is not None and verify_catalogue(existing)
         print(f"{output} is {'signed' if signed else 'NOT signed'}.")
         return 0 if signed else 1
+    problems = roster_problems(load_roster())
+    if problems:
+        print(f"{ROSTER_PATH.name}: {'; '.join(problems)}.", file=sys.stderr)
+        return 1
     signs = fresh_signs()
     fresh = fresh_catalogue(signs)
     pages_output: Path = args.pages_output
