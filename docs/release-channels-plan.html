@@ -1462,6 +1462,13 @@ release’s assets or as a <code>runtime-&lt;channel&gt;</code> tag
 (6.5)</td>
 <td><code>gh</code></td>
 </tr>
+<tr>
+<td>P14</td>
+<td>For Stable, Radio and Lite only: the release object sits within 20
+of the top of the whole listing, because installed Radio 3.0.x and Lite
+1.0-1.1 read only the first 30 (9.2)</td>
+<td><code>gh api --paginate</code></td>
+</tr>
 </tbody>
 </table>
 <p>Actions on success:</p>
@@ -2427,8 +2434,14 @@ release object but keeps the tag</em> (old Beta bits stay downloadable
 from the dev-builds repo mirror if needed). A gate
 (<code>test_release_page_budget.py</code>, run by
 <code>publish_release.py</code>) refuses to publish if more than
-<strong>20</strong> releases are newer than any app’s newest Stable on
-the default listing.</li>
+<strong>20</strong> releases are newer than Radio’s or Lite’s newest
+Stable on the default listing. <em>(Updated 2026-12-22: only those two
+apps shipped copies that read one page; every other app’s copies read
+pages of 100, so their newest Stable may sit as deep as 290, inside the
+300 the paged reader reaches. The publishing scripts read every page of
+the listing, and <code>promote_release.py</code> refuses (P14) to make a
+Radio or Lite Beta Stable while its release object sits more than 20
+down, because promotion keeps the Beta’s place.)</em></li>
 <li>Phase 0 adds <code>?per_page=100</code> to every API call in the new
 builds. That fixes future copies; the cap protects the copies already
 out there.</li>

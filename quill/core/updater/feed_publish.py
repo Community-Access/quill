@@ -15,9 +15,13 @@ Pure functions over :class:`~quill.core.updater.feed.ReleaseFeed` that
   Actions environment (or the owner's local file), so a feed is refreshed
   whenever a release is published or promoted and :func:`expiry_warnings`
   speaks up 14 days ahead.
-* :func:`page_budget_problems` -- installed Quill Radio 3.0.4 and QUILL Lite
-  1.1.2 read only the first 30 GitHub releases, so the main repository may not
-  hold more than 20 releases newer than any app's newest Stable one.
+* :func:`page_budget_problems` -- what each installed copy can still see on
+  the one GitHub listing every app shares. Copies of Quill Radio 3.0.0-3.0.4
+  and QUILL Lite 1.0.0-1.1.2 (:data:`ONE_PAGE_READERS`) read only the first 30
+  releases, so no more than 20 may be newer than *those two apps'* newest
+  Stable release. Every later build reads pages of 100, up to
+  :data:`PAGED_READER_REACH`, so no app's newest Stable may sit deeper than
+  :data:`PAGED_BUDGET`.
 * :func:`sign_bytes` -- the minisign-shaped sidecar over the exact bytes.
 
 wx-free and strict-typed.
@@ -44,6 +48,9 @@ __all__ = [
     "BETA_SOAK_DAYS",
     "DEV_SOAK_DAYS",
     "EXPIRY_DAYS",
+    "ONE_PAGE_READERS",
+    "PAGED_BUDGET",
+    "PAGED_READER_REACH",
     "PAGE_BUDGET",
     "WARN_DAYS",
     "Check",
@@ -57,6 +64,7 @@ __all__ = [
     "page_budget_problems",
     "promote",
     "promotion_checks",
+    "promotion_page_problems",
     "refresh",
     "revoke",
     "sign_bytes",
@@ -68,7 +76,21 @@ EXPIRY_DAYS = 90
 WARN_DAYS = 14
 BETA_SOAK_DAYS = 7
 DEV_SOAK_DAYS = 1
+#: How deep an app's newest Stable release may sit for copies that read one
+#: page of 30: ten places spare, for a batch listed together.
 PAGE_BUDGET = 20
+#: The apps whose shipped copies read GitHub's first page of 30 and nothing
+#: more, with the last such version. Every build of every app made since
+#: 2026-10-04 pages through the listing (``quill.core.updates``), and no other
+#: app shipped a Stable build before then. These copies cannot be changed, so
+#: the entries go only when their copies are known to be gone.
+ONE_PAGE_READERS: Mapping[str, str] = {"radio": "3.0.4", "quilllite": "1.1.2"}
+#: How far today's readers look: ``quill.core.updates`` asks for 100 a page
+#: and follows at most two "next" links (a test holds the two in step).
+PAGED_READER_REACH = 300
+#: How deep any app's newest Stable release may sit, the same ten places
+#: short of the reach as the one-page budget.
+PAGED_BUDGET = PAGED_READER_REACH - 10
 
 
 def _iso(moment: datetime) -> str:
@@ -397,13 +419,21 @@ class ListedRelease:
 
 
 def page_budget_problems(
-    listing: Sequence[ListedRelease], *, adding: int = 1, budget: int = PAGE_BUDGET
+    listing: Sequence[ListedRelease],
+    *,
+    adding: int = 1,
+    budget: int = PAGE_BUDGET,
+    paged_budget: int = PAGED_BUDGET,
 ) -> list[str]:
     """Refusals for publishing *adding* more releases to the main repository.
 
-    Installed copies read GitHub's first page of 30, newest created first.
-    For each app, every release created after that app's newest Stable one
-    pushes it down the page; more than *budget* of them is refused.
+    *listing* is the whole listing, every page (``release_feed.release_listing``).
+    GitHub lists newest created first, so every release created after an app's
+    newest Stable one pushes it one place down. For the apps in
+    :data:`ONE_PAGE_READERS` more than *budget* ahead of it is refused, because
+    their installed copies read only the first 30 and would stop seeing
+    updates without saying so. For every other app the limit is
+    *paged_budget*, inside what today's paged readers reach.
     """
     ordered = sorted(listing, key=lambda r: r.created_at, reverse=True)
     problems = []
@@ -412,13 +442,47 @@ def page_budget_problems(
         if not stables:
             continue
         ahead = stables[0] + adding
-        if ahead > budget:
+        if app in ONE_PAGE_READERS and ahead > budget:
             problems.append(
                 f"{app}'s newest Stable release would be {ahead} releases down the list "
-                f"(the budget is {budget}); installed copies read only the first 30. "
+                f"(the budget is {budget}); installed copies up to "
+                f"{ONE_PAGE_READERS[app]} read only the first 30. "
+                f"Delete superseded Beta release objects (keep their tags) first."
+            )
+        elif ahead > paged_budget:
+            problems.append(
+                f"{app}'s newest Stable release would be {ahead} releases down the list "
+                f"(the budget is {paged_budget}); installed copies read the first "
+                f"{PAGED_READER_REACH}. "
                 f"Delete superseded Beta release objects (keep their tags) first."
             )
     return problems
+
+
+def promotion_page_problems(
+    listing: Sequence[ListedRelease], app: str, tag: str, *, budget: int = PAGE_BUDGET
+) -> list[str]:
+    """Refusals for making *tag* the Stable release of a :data:`ONE_PAGE_READERS` app.
+
+    Promotion clears the prerelease flag on the Beta's own release object, which
+    keeps the place its creation gave it. If that place is past *budget*, the
+    copies that read one page would never see the update they are waiting for.
+    Other apps are not limited here; :func:`page_budget_problems` covers them.
+    """
+    if app not in ONE_PAGE_READERS:
+        return []
+    ordered = sorted(listing, key=lambda r: r.created_at, reverse=True)
+    place = next((i for i, r in enumerate(ordered) if r.tag == tag), None)
+    if place is None:
+        return [f"{tag} is not on the release listing, so no installed copy could see it."]
+    if place > budget:
+        return [
+            f"{tag} is {place} releases down the list (the budget is {budget}); installed "
+            f"{app} copies up to {ONE_PAGE_READERS[app]} read only the first 30 and would "
+            f"never see this Stable release. Delete superseded release objects created "
+            f"after it (keep their tags) first."
+        ]
+    return []
 
 
 # -- signing ------------------------------------------------------------------------

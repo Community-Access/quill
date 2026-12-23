@@ -28,6 +28,9 @@ the promotion. ``--dry-run`` prints the list and changes nothing.
       and the reason is written into the build's history in the feed
 * P11 a warning when going back to the previous Stable will need a saved copy
 * P12 the documentation gates pass (``scripts/check_docs_artifacts.py``)
+* P14 Stable, Radio and Lite only: the release sits within the first 20 of
+      the whole listing, because installed Radio 3.0.x and Lite 1.0-1.1 read
+      only the first 30 and promotion keeps the Beta's place on it
 
 For Stable, the notes are rolled up from the Beta sections since the current
 Stable build (``scripts/rollup_release_notes.py``; ``--dry-run`` prints them),
@@ -62,6 +65,7 @@ from quill.core.updater.feed_publish import (  # noqa: E402
     blocking,
     promote,
     promotion_checks,
+    promotion_page_problems,
 )
 from quill.core.updater.notes_rollup import notes_summary  # noqa: E402
 from quill.tools import dev_release  # noqa: E402
@@ -172,7 +176,24 @@ def gather_checks(
         problems = rf.signoff_problems(args.app, number, root)
         checks.append(Check("P9", "screen-reader sign-off", not problems, "; ".join(problems)))
     checks.append(Check("P12", "documentation gates", docs_gate()))
+    if args.to == "stable" and repo == rf.MAIN_REPO and on_tag != dev_release.DEV_TAG:
+        checks.append(_page_check(gh, repo, args.app, on_tag))
     return feed, checks
+
+
+def _page_check(gh: rf.Gh, repo: str, app_key: str, tag: str) -> Check:
+    """P14: copies that read one page of releases will see this Stable release.
+
+    Promotion keeps the Beta's release object, and with it the place on the
+    listing its creation gave it (``promotion_page_problems``).
+    """
+    title = "installed copies that read one page will see it"
+    try:
+        listing = rf.release_listing(gh, repo)
+    except (rf.ReleaseListingTooLong, subprocess.CalledProcessError, OSError, ValueError) as error:
+        return Check("P14", title, False, f"the release listing could not be read: {error}")
+    problems = promotion_page_problems(listing, app_key, tag)
+    return Check("P14", title, not problems, "; ".join(problems))
 
 
 def _authenticode(folder: Path, assets: object, signed: Authenticode) -> Check:

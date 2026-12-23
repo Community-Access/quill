@@ -38,8 +38,8 @@ _MANIFEST_URL_ENV = "QUILL_UPDATE_MANIFEST_URL"
 # GitHub returns 30 releases a page unless asked. One repository hosts every
 # app's releases, so a Stable release falls off page one as soon as enough
 # betas are published, and the updater then says nothing at all (release-
-# channels plan, 1.9 hazard 1). Ask for the maximum, and follow at most a
-# few "next" links.
+# channels plan, 1.9 hazard 1). Ask for 100 and follow at most two "next" links:
+# publishing keeps each newest Stable inside (feed_publish.PAGED_READER_REACH).
 _RELEASES_PER_PAGE = 100
 _MAX_RELEASE_PAGES = 3
 

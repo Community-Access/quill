@@ -86,6 +86,12 @@ class FakeGh:
     def __call__(self, args: Sequence[str]) -> str:
         argv = list(args)
         self.calls.append(argv)
+        if argv[0] == "api" and "/releases?per_page=" in argv[1]:
+            # The whole listing, newest created first: every release made so far.
+            return json.dumps([
+                {"tag_name": tag, "prerelease": True, "created_at": f"2026-10-01T00:00:{n:02d}Z"}
+                for n, tag in reversed(list(enumerate(self.files)))
+            ])
         if argv[0] == "api":
             return "[]"
         if argv[:2] == ["release", "download"]:
