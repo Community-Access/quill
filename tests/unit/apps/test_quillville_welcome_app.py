@@ -138,6 +138,43 @@ def test_each_page_starts_on_its_first_control_and_back_comes_before_next(
         dialog.Destroy()
 
 
+def test_once_on_screen_the_first_page_focuses_its_read_only_box(
+    make_frame, world, monkeypatch
+) -> None:
+    from tests.wx_session import patch_call_after
+
+    frame = make_frame(world)
+    dialog = _dialog(frame)
+    try:
+        landed: list[str] = []
+        monkeypatch.setattr(dialog.about, "SetFocus", lambda: landed.append("about"))
+        queued = patch_call_after(monkeypatch, lambda *_a, **_k: None)
+        event = wx.ShowEvent(dialog.GetId(), True)
+        dialog.ProcessEvent(event)
+        # Deferred until the window is on screen: on wxMSW a focus set while it
+        # is still being built is lost when Windows activates it.
+        assert landed == []
+        assert [call[0] for call in queued.calls] == [dialog.focus_page]
+        queued.calls[0][0]()
+        assert landed == ["about"]
+        assert dialog.about.IsEditable() is False  # the read-only box
+    finally:
+        dialog.Destroy()
+
+
+def test_closing_the_welcome_puts_focus_on_the_app_list(
+    make_frame, world, harness, monkeypatch
+) -> None:
+    frame = make_frame(world)
+    landed: list[str] = []
+    monkeypatch.setattr(frame._list, "SetFocus", lambda: landed.append("list"))
+    frame._settings.welcome_shown = False
+    harness.said.clear()
+    assert frame.maybe_show_welcome() is True  # Skip (the harness cancels)
+    assert landed == ["list"]
+    assert harness.said == []  # GATE-13: the reader says where focus went
+
+
 def test_the_portable_folder_is_only_offered_for_portable(make_frame, world) -> None:
     frame = make_frame(world)
     dialog = _dialog(frame)

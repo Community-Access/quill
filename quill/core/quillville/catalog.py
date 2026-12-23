@@ -41,11 +41,12 @@ from typing import Any
 
 from quill.core.error_codes import CodedError
 from quill.core.quillville.news_schema import (
+    LEGACY_SHOW_IN,
     MAX_SUMMARY_LENGTH,
     MAX_TITLE_LENGTH,
     MessageTarget,
+    news_item_to_json,
     parse_message_fields,
-    target_to_json,
 )
 from quill.core.versioning import sort_key
 
@@ -121,6 +122,9 @@ class AppEntry:
     #: The Uninstall subkey its installer writes (``{<AppId>}_is1``), found
     #: before any display name is compared (:mod:`.local`).
     uninstall_key: str = ""
+    #: The first version whose releases are QuillVille news (What's New); ""
+    #: lists none, so nothing from before QuillVille offered the app appears.
+    whats_new_from: str = ""
 
     @property
     def launcher_names(self) -> tuple[str, ...]:
@@ -134,8 +138,9 @@ class AppEntry:
 class NewsItem:
     """One family announcement: news, a notice or an urgent message.
 
-    ``kind``, ``target``, ``starts`` and ``ends`` are :mod:`.news_schema`'s;
-    an item written before they existed is news, for everyone, for ever.
+    ``kind``, ``target``, ``starts``, ``ends`` and ``show_in`` are
+    :mod:`.news_schema`'s; an item written before they existed is news, for
+    everyone, for ever, shown in Family News and not in QuillVille.
     """
 
     id: str
@@ -147,6 +152,11 @@ class NewsItem:
     target: MessageTarget = MessageTarget()
     starts: str = ""
     ends: str = ""
+    show_in: tuple[str, ...] = LEGACY_SHOW_IN
+
+    def shown_in(self, surface: str) -> bool:
+        """Whether this item may be shown on *surface* (``news_schema.SURFACES``)."""
+        return surface in self.show_in
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,8 +359,9 @@ def validate_app_field(name: str, value: object) -> object:
         return tuple(signs)
     if name == "user_guide_url":
         return https_url(name, value)
-    if name == "min_quillville":
-        return _version(name, value)
+    if name in ("min_quillville", "whats_new_from"):
+        empty_ok = name == "whats_new_from" and value == ""
+        return "" if empty_ok else _version(name, value)
     if name in ("release_repo", "asset_pattern", "uninstall_key"):
         pattern = {
             "release_repo": _RELEASE_REPO_RE,
@@ -418,6 +429,7 @@ def _parse_news(raw: object) -> tuple[NewsItem, ...]:
                 target=extra.target,
                 starts=extra.starts,
                 ends=extra.ends,
+                show_in=extra.show_in,
             )
         )
     return tuple(items)
@@ -572,23 +584,3 @@ def catalogue_to_json(catalogue: Catalogue) -> dict[str, Any]:
         "apps": [_app_to_json(app) for app in catalogue.apps],
         "news": [news_item_to_json(item) for item in catalogue.news],
     }
-
-
-def news_item_to_json(item: NewsItem) -> dict[str, Any]:
-    """One news item as published. ``kind`` always; the rest only when set."""
-    out: dict[str, Any] = {
-        "id": item.id,
-        "kind": item.kind,
-        "date": item.date,
-        "title": item.title,
-        "summary": item.summary,
-        "url": item.url,
-    }
-    if item.starts:
-        out["starts"] = item.starts
-    if item.ends:
-        out["ends"] = item.ends
-    target = target_to_json(item.target)
-    if target:
-        out["target"] = target
-    return out

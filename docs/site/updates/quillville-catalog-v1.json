@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T13:33:54Z",
+  "generated_at": "2026-12-23T16:02:20Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -34,7 +34,8 @@
       "ipc_slot": "quillville",
       "user_guide_url": "",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "quill",
@@ -72,7 +73,8 @@
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": true
+      "supports_start_with_windows": true,
+      "whats_new_from": ""
     },
     {
       "key": "quilllite",
@@ -101,7 +103,8 @@
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/quilllite-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "radio",
@@ -134,7 +137,8 @@
       "ipc_slot": "radio",
       "user_guide_url": "https://community-access.github.io/quill/docs/radio-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": true
+      "supports_start_with_windows": true,
+      "whats_new_from": ""
     },
     {
       "key": "weather",
@@ -165,7 +169,8 @@
       "ipc_slot": "weather",
       "user_guide_url": "https://community-access.github.io/quill/docs/weather-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": true
+      "supports_start_with_windows": true,
+      "whats_new_from": "3.2.0"
     },
     {
       "key": "cast",
@@ -199,7 +204,8 @@
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/cast-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "player",
@@ -236,7 +242,8 @@
       "ipc_slot": "player",
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": "2.0.0"
     },
     {
       "key": "transcribe",
@@ -269,7 +276,8 @@
       "ipc_slot": "transcribe",
       "user_guide_url": "https://community-access.github.io/quill/docs/transcribe-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": true
+      "supports_start_with_windows": true,
+      "whats_new_from": ""
     },
     {
       "key": "inkwell",
@@ -303,7 +311,8 @@
       "ipc_slot": "inkwell",
       "user_guide_url": "https://community-access.github.io/quill/docs/inkwell-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "studio",
@@ -341,7 +350,8 @@
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/studio-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "capture",
@@ -375,7 +385,8 @@
       "ipc_slot": "",
       "user_guide_url": "",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "converter",
@@ -410,7 +421,8 @@
       "ipc_slot": "converter",
       "user_guide_url": "https://community-access.github.io/quill/docs/converter-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "quillscan",
@@ -443,7 +455,8 @@
       "ipc_slot": "",
       "user_guide_url": "https://community-access.github.io/quill/docs/quillscan-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "quillpress",
@@ -476,7 +489,8 @@
       "ipc_slot": "quillpress",
       "user_guide_url": "https://community-access.github.io/quill/docs/quillpress-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "perspectivemeetings",
@@ -511,7 +525,8 @@
       "supports_start_with_windows": false,
       "release_repo": "Community-Access/perspective-meetings-windows",
       "asset_pattern": "Perspective-Meetings-{version}-{kind}",
-      "uninstall_key": "{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1"
+      "uninstall_key": "{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1",
+      "whats_new_from": "2.1.0"
     },
     {
       "key": "quillgithub",
@@ -545,7 +560,8 @@
       "ipc_slot": "quillgithub",
       "user_guide_url": "https://community-access.github.io/quill/docs/quillgithub-userguide.html",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "social",
@@ -579,7 +595,8 @@
       "ipc_slot": "",
       "user_guide_url": "",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     },
     {
       "key": "beacon",
@@ -611,7 +628,8 @@
       "ipc_slot": "",
       "user_guide_url": "",
       "min_quillville": "1.0.0",
-      "supports_start_with_windows": false
+      "supports_start_with_windows": false,
+      "whats_new_from": ""
     }
   ],
   "news": [

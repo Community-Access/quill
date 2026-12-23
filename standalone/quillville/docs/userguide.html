@@ -311,10 +311,14 @@ Beta. One app can still be installed the other way, with Install as
 Installed or Install as Portable.</p>
 <h2 id="the-window">The window</h2>
 <p>The window has a menu bar (File, View, Apps, Tools, Options and
-Help), three pages, and a status bar. Control+Tab moves between the
-pages, and so do View &gt; Apps Page (<strong>Alt+1</strong>), View &gt;
-What’s New Page (<strong>Alt+2</strong>) and View &gt; News Page
+Help), three pages – Apps, What’s New and Notifications – and a status
+bar. Control+Tab moves between the pages, and so do View &gt; Apps Page
+(<strong>Alt+1</strong>), View &gt; What’s New Page
+(<strong>Alt+2</strong>) and View &gt; Notifications Page
 (<strong>Alt+3</strong>).</p>
+<p>Whenever the window opens – when QuillVille starts, when the welcome
+closes, and when you bring it back from the notification area – focus is
+on the app list on the Apps page.</p>
 <p>QuillVille lists every app in the family except itself: it keeps
 itself up to date from Help &gt; Check for Updates, as every QUILL app
 does.</p>
@@ -385,32 +389,57 @@ second, User Guide, opens the app’s user guide in your browser.</li>
 (<strong>Ctrl+Shift+3</strong>) or Not Installed
 (<strong>Ctrl+Shift+4</strong>).</p>
 <h3 id="the-whats-new-page">The What’s New page</h3>
-<p>Recent releases across the whole family, newest first: which app,
-which version, and when. The notes of the selected release are below the
-list.</p>
-<h3 id="the-news-page">The News page</h3>
-<p>Announcements from the QUILL family, such as a new app or a change
-that affects every app. The summary of the selected one is below the
-list, and Open in Browser shows the whole announcement on the QUILL
-website.</p>
-<h3 id="how-many-announcements-are-new">How many announcements are
+<p>The new releases of the apps QuillVille offers, newest first: which
+app, which version, and when. The notes of the selected release are
+below the list. An app’s releases are listed from the version QuillVille
+first offered it at, so older releases never appear here; the What’s New
+for This App command shows an app’s whole history.</p>
+<h3 id="the-notifications-page">The Notifications page</h3>
+<p>The QUILL family’s messages for the apps on this computer: news, such
+as a new app, and notices or urgent messages, which say so before their
+title. The selected message is below the list, and Open in Browser shows
+the whole message on the QUILL website. Help &gt; Notifications
+(<strong>Ctrl+Alt+Shift+F3</strong>) and Help &gt; Family News
+(<strong>Ctrl+Alt+PageDown</strong>) both open this page.</p>
+<h3 id="how-many-notifications-are-new">How many notifications are
 new</h3>
-<p>While there are announcements you have not read yet, the window’s
-title says how many: “QuillVille, 1 new announcement” or “QuillVille, 3
-new announcements”. With none left it is plain “QuillVille” again. The
-same count is on the Help menu, as Notifications (2 new)
-(<strong>Ctrl+Alt+Shift+F3</strong>), which lists every message the
-family has recorded.</p>
-<p>An announcement stops being new once you have read it anywhere: on
-the News page, in Help &gt; Family News in any QUILL app, or in the
+<p>While there are messages you have not read yet, the page’s tab says
+how many, for example “Notifications (2 new)”, and so does the window’s
+title: “QuillVille, 1 new notification” or “QuillVille, 3 new
+notifications”. With none left they are plain “Notifications” and
+“QuillVille” again. The same count is on the Help menu, as Notifications
+(2 new), and in the status bar.</p>
+<p>A message stops being new once you have read it anywhere: on the
+Notifications page, in Help &gt; Family News in any QUILL app, or in the
 window a notice opens in. The title and the menu follow straight away,
 and QuillVille does not read the new title out: your screen reader says
 it when you come back to the window. News more than a month old is never
 counted as new.</p>
 <h3 id="the-status-bar">The status bar</h3>
-<p>How many apps are installed, how many updates are ready, and when the
-list was last checked – or, when it could not be, that it could not be
-checked.</p>
+<p>A row of cells along the bottom of the window. <strong>F6</strong>
+moves into it, Left and Right move between its cells, Enter does the
+cell’s job, the Applications key offers Copy and Help for This Cell, and
+Escape or F6 again takes you back to where you were. Tab never stops in
+it. From left to right:</p>
+<ul>
+<li><strong>App</strong>: the selected app, the version on this computer
+and whether an update is ready, for example “Quill Weather 3.2.0, up to
+date”. Enter goes to the app list.</li>
+<li><strong>Download</strong>: an install, update or repair in progress
+and how far it has got. It is there only while one is running.</li>
+<li><strong>Updates</strong>: how many updates are ready. Enter shows
+only those apps.</li>
+<li><strong>Installed</strong>: how many apps are on this computer.
+Enter shows only those.</li>
+<li><strong>Notifications</strong>: how many messages are new. Enter
+opens the Notifications page.</li>
+<li><strong>Catalogue</strong>: when the list was last checked, or that
+it could not be checked. Enter checks again.</li>
+</ul>
+<p>View &gt; Read Status Bar (<strong>Shift+F6</strong>) says every cell
+at once without moving focus, and View &gt; Status Bar
+(<strong>Alt+Shift+B</strong>) hides or shows it; QuillVille remembers
+which.</p>
 <h2 id="what-each-status-means">What each status means</h2>
 <table>
 <thead>
@@ -466,8 +495,8 @@ portable copy unpacked in the folder for portable apps. Until you
 choose, an installed QuillVille gets the installer and a portable
 QuillVille gets the portable copy, beside its own folder, so the whole
 family can live together on one stick. Progress is shown in the status
-bar, the row says Working, and you hear one sentence when it is
-done.</li>
+bar’s Download cell, the row says Working, and you hear one sentence
+when it is done.</li>
 <li><strong>Update</strong> (<strong>Ctrl+U</strong>) does the same for
 a newer version. If the app is open, QuillVille asks first, for example
 “Quill Radio is open. Close it and update?”; No leaves it as it is.</li>
@@ -662,7 +691,15 @@ Explorer.</li>
 </tr>
 <tr>
 <td><strong>Alt+3</strong></td>
-<td>News Page</td>
+<td>Notifications Page</td>
+</tr>
+<tr>
+<td><strong>Alt+Shift+B</strong></td>
+<td>Status Bar</td>
+</tr>
+<tr>
+<td><strong>Shift+F6</strong></td>
+<td>Read Status Bar</td>
 </tr>
 <tr>
 <td><strong>Ctrl+Shift+B</strong></td>

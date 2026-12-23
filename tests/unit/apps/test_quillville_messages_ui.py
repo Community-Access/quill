@@ -47,6 +47,7 @@ _NOTICE = {
     "summary": "Weather 3.0 can no longer read alerts.",
     "url": "https://community-access.github.io/quill/news/weather.html",
     "target": {"apps": ["weather"], "version_below": "3.1.1"},
+    "show_in": ["quillville", "family_news"],
 }
 _URGENT = {
     "id": "2026-12-21-pulled",
@@ -56,6 +57,7 @@ _URGENT = {
     "title": "A release was pulled",
     "summary": "Radio 3.0.4 can lose recordings.",
     "target": {"apps": ["radio"]},
+    "show_in": ["quillville", "family_news"],
 }
 _STUDIO_ONLY = {
     "id": "2026-12-19-studio",
@@ -64,6 +66,20 @@ _STUDIO_ONLY = {
     "ends": "2099-01-31",
     "title": "For Studio users",
     "target": {"apps": ["studio"]},
+    "show_in": ["quillville", "family_news"],
+}
+#: Written before show_in existed: legacy, so Family News only, never QuillVille.
+_LEGACY = {
+    "id": "2026-12-07-weather-3-0-1",
+    "date": "2026-12-07",
+    "title": "Quill Weather 3.0.1 is out",
+    "summary": "An old release.",
+}
+_FAMILY_NEWS_ONLY = {
+    "id": "2026-12-18-family-only",
+    "date": "2026-12-18",
+    "title": "For the apps' Family News",
+    "show_in": ["family_news"],
 }
 
 
@@ -84,13 +100,50 @@ def _rows(frame: Any) -> list[str]:
     return [lst.GetItemText(row, 1) for row in range(lst.GetItemCount())]
 
 
-def test_only_messages_for_installed_apps_reach_the_news_page(
+def test_only_messages_for_installed_apps_reach_the_notifications_page(
     make_frame, world: World, toasts
 ) -> None:
     world.catalogue = _news(_NOTICE, _STUDIO_ONLY)
     frame = make_frame(world)
     # Weather 3.0.1 is installed; Studio is not.
     assert _rows(frame) == ["Notice: Update Quill Weather"]
+
+
+def test_only_messages_tagged_for_quillville_reach_it(make_frame, world: World, toasts) -> None:
+    from quill.core.quillville.messages import load_state
+
+    world.catalogue = _news(_LEGACY, _FAMILY_NEWS_ONLY, _NOTICE)
+    frame = make_frame(world)
+    assert _rows(frame) == ["Notice: Update Quill Weather"]
+    # Untagged and Family-News-only items are not recorded, toasted or counted here.
+    assert [notice.target for notice in load_notifications()] == [target_for(frame._news_items[0])]
+    assert load_state().recorded == [_NOTICE["id"]]
+    assert frame.frame.GetTitle() == "QuillVille, 1 new notification"
+
+
+def test_the_tab_carries_the_new_count(make_frame, world: World, toasts) -> None:
+    world.catalogue = _news(_NOTICE, _fresh_news())
+    frame = make_frame(world)
+    assert frame._notebook.GetPageText(2) == "Notifications (2 new)"
+    frame.mark_news_read(0)
+    frame.mark_news_read(1)
+    assert frame._notebook.GetPageText(2) == "Notifications"
+
+
+def test_help_notifications_opens_the_notifications_page(
+    make_frame, world: World, toasts, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.catalogue = _news(_NOTICE)
+    frame = make_frame(world)
+    second_window: list[Any] = []
+    monkeypatch.setattr(
+        "quill.ui.notification_center.open_notification_center",
+        lambda *a, **k: second_window.append(a),
+    )
+    frame._notebook.SetSelection(0)
+    frame.open_notifications()
+    assert frame._notebook.GetSelection() == 2
+    assert second_window == []  # no separate list
 
 
 def test_every_message_is_recorded_once_and_only_urgent_is_toasted_once(
@@ -150,18 +203,21 @@ def test_nothing_is_shown_while_the_window_is_in_the_tray(
     assert load_state().seen == []
 
 
-def test_help_family_news_opens_this_computers_messages(
+def test_help_family_news_opens_the_notifications_page_on_the_message(
     make_frame, world: World, toasts, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    world.catalogue = _news(_NOTICE, _STUDIO_ONLY)
+    world.catalogue = _news(_fresh_news(), _NOTICE, _STUDIO_ONLY)
     frame = make_frame(world)
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr(
         "quill.ui.family_news.open_family_news", lambda host, **kw: calls.append(kw)
     )
     frame.open_family_news(select_id=_NOTICE["id"])
-    assert [item.id for item in calls[0]["items"]] == [_NOTICE["id"]]
-    assert calls[0]["select_id"] == _NOTICE["id"]
+    assert calls == []  # not the family's separate window
+    assert frame._notebook.GetSelection() == 2
+    index = frame._news_list.GetFirstSelected()
+    assert frame._news_items[index].id == _NOTICE["id"]
+    assert frame._news_summary.GetValue().startswith("Update Quill Weather")
 
 
 def test_the_first_start_welcome_comes_before_any_message(
@@ -185,7 +241,13 @@ def _fresh_news(news_id: str = "2026-12-22-news", **kw: Any) -> dict[str, Any]:
     """News dated today, so it is new whatever day the suite runs."""
     from quill.core.quillville.messages import today
 
-    item = {"id": news_id, "kind": "news", "date": today().isoformat(), "title": "Hello"}
+    item = {
+        "id": news_id,
+        "kind": "news",
+        "date": today().isoformat(),
+        "title": "Hello",
+        "show_in": ["quillville"],
+    }
     item.update(kw)
     return item
 
@@ -213,8 +275,8 @@ def test_the_title_and_wording_follow_the_count() -> None:
     from quill.apps.quillville_messages import window_title
 
     assert window_title(0) == "QuillVille"
-    assert window_title(1) == "QuillVille, 1 new announcement"
-    assert window_title(2) == "QuillVille, 2 new announcements"
+    assert window_title(1) == "QuillVille, 1 new notification"
+    assert window_title(2) == "QuillVille, 2 new notifications"
 
 
 def test_the_title_and_notifications_row_carry_the_unseen_count(
@@ -225,18 +287,18 @@ def test_the_title_and_notifications_row_carry_the_unseen_count(
     chord = _chord(frame)
     assert chord  # the row keeps its key
     # The notice for Weather and today's news; Studio's notice is not for here.
-    assert frame.frame.GetTitle() == "QuillVille, 2 new announcements"
-    assert _row_label(frame) == f"N&otifications (2 new)...\t{chord}"
-    assert _row_label(frame) == _expected(frame, "Notifications (2 new)...")
+    assert frame.frame.GetTitle() == "QuillVille, 2 new notifications"
+    assert _row_label(frame) == f"N&otifications (2 new)\t{chord}"
+    assert _row_label(frame) == _expected(frame, "Notifications (2 new)")
     harness.said.clear()
-    # Read on the News page: seen everywhere, and both places follow.
+    # Read on the Notifications page: seen everywhere, and both places follow.
     frame.mark_news_read(next(i for i, m in enumerate(frame._news_items) if m.kind == "news"))
-    assert frame.frame.GetTitle() == "QuillVille, 1 new announcement"
-    assert _row_label(frame) == _expected(frame, "Notifications (1 new)...")
+    assert frame.frame.GetTitle() == "QuillVille, 1 new notification"
+    assert _row_label(frame) == _expected(frame, "Notifications (1 new)")
     # The notice read too: none left, and the title is the plain name.
     frame.mark_news_read(next(i for i, m in enumerate(frame._news_items) if m.kind == "notice"))
     assert frame.frame.GetTitle() == "QuillVille"
-    assert _row_label(frame) == _expected(frame, "Notifications...")
+    assert _row_label(frame) == _expected(frame, "Notifications")
     # GATE-13: the reader reads a title and a menu row itself; nothing is said.
     assert harness.said == []
 
@@ -248,11 +310,11 @@ def test_a_message_read_in_another_app_comes_off_when_the_window_is_activated(
 
     world.catalogue = _news(_fresh_news())
     frame = make_frame(world)
-    assert frame.frame.GetTitle() == "QuillVille, 1 new announcement"
+    assert frame.frame.GetTitle() == "QuillVille, 1 new notification"
     mark(seen=[_fresh_news()["id"]])  # Family News in Quill Weather, say
     frame._on_messages_activate(wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
     assert frame.frame.GetTitle() == "QuillVille"
-    assert _row_label(frame) == _expected(frame, "Notifications...")
+    assert _row_label(frame) == _expected(frame, "Notifications")
 
 
 def test_a_new_catalogue_raises_the_count(make_frame, world: World, toasts) -> None:
@@ -260,35 +322,33 @@ def test_a_new_catalogue_raises_the_count(make_frame, world: World, toasts) -> N
     assert frame.frame.GetTitle() == "QuillVille"
     frame._catalogue = _news(_fresh_news(), _fresh_news("2026-12-22-more"))
     frame._populate_news()
-    assert frame.frame.GetTitle() == "QuillVille, 2 new announcements"
-    assert _row_label(frame) == _expected(frame, "Notifications (2 new)...")
+    assert frame.frame.GetTitle() == "QuillVille, 2 new notifications"
+    assert _row_label(frame) == _expected(frame, "Notifications (2 new)")
 
 
 def test_family_news_and_the_dialog_take_what_they_show_off_the_count(
     make_frame, world: World, toasts, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from quill.core.quillville.messages import mark
-
     world.catalogue = _news(_NOTICE, _fresh_news())
     frame = make_frame(world)
-    assert frame.frame.GetTitle() == "QuillVille, 2 new announcements"
-    monkeypatch.setattr(
-        "quill.ui.family_news.open_family_news",
-        lambda _host, **_kw: mark(seen=[_fresh_news()["id"]]),
-    )
-    frame.open_family_news()
-    assert frame.frame.GetTitle() == "QuillVille, 1 new announcement"
+    assert frame.frame.GetTitle() == "QuillVille, 2 new notifications"
+    # Help > Family News opens the page on the message; arriving there reads it.
+    frame.open_family_news(select_id=_fresh_news()["id"])
+    frame._on_news_focus(wx.FocusEvent(wx.wxEVT_SET_FOCUS))
+    assert frame.frame.GetTitle() == "QuillVille, 1 new notification"
     monkeypatch.setattr("quill.ui.family_news.show_message_dialog", lambda *_a, **_k: "close")
     monkeypatch.setattr(type(frame), "_window_is_open", lambda _self: True)
     frame._show_pending_messages()
     assert frame.frame.GetTitle() == "QuillVille"
 
 
-def test_arriving_in_the_news_list_reads_its_selected_row(make_frame, world: World, toasts) -> None:
+def test_arriving_in_the_notifications_list_reads_its_selected_row(
+    make_frame, world: World, toasts
+) -> None:
     world.catalogue = _news(_fresh_news())
     frame = make_frame(world)
     # Filling the list selected the first row; that alone is not reading it.
-    assert frame.frame.GetTitle() == "QuillVille, 1 new announcement"
+    assert frame.frame.GetTitle() == "QuillVille, 1 new notification"
     frame._on_news_focus(wx.FocusEvent(wx.wxEVT_SET_FOCUS))
     assert frame.frame.GetTitle() == "QuillVille"
     assert _fresh_news()["id"] in load_state().seen
@@ -308,5 +368,5 @@ def test_the_row_keeps_its_letter_when_the_count_changes() -> None:
 def test_f1_in_the_counted_window_is_still_quillvilles_purpose() -> None:
     from quill.core.quillville import surface_help
 
-    counted = "QuillVille, 2 new announcements"
+    counted = "QuillVille, 2 new notifications"
     assert surface_help.purpose_for_title(counted) == surface_help.PURPOSES["QuillVille"]

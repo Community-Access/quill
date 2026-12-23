@@ -14,7 +14,8 @@ and the published catalogue is built from the same sources
 * **launchers and modules** from :data:`quill.core.runtime_apps.RUNTIME_APPS`
   and :mod:`quill.core.app_launcher`'s tables;
 * **what a person reads** -- summary, description, task phrases, category,
-  order, the user guide, the Uninstall display name -- from the authored
+  order, the user guide, the Uninstall display name, and the first version
+  whose releases are QuillVille news (``whats_new_from``) -- from the authored
   ``app_descriptions.json`` beside this module;
 * **news** from the authored ``news.json`` beside it.
 
@@ -213,6 +214,7 @@ def _row(identity: dict[str, Any], authored: dict[str, Any]) -> dict[str, Any]:
         "min_quillville": FALLBACK_QUILLVILLE_VERSION,
         "module": _module(key, str(identity.get("module", ""))),
         "supports_start_with_windows": bool(authored.get("supports_start_with_windows", False)),
+        "whats_new_from": str(authored.get("whats_new_from", "")),
     }
 
 
@@ -267,6 +269,7 @@ def _external_rows(
             "release_repo": product.repo,
             "asset_pattern": product.asset_pattern,
             "uninstall_key": product.uninstall_key,
+            "whats_new_from": str(authored.get("whats_new_from", "")),
         })
     return rows
 

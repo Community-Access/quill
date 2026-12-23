@@ -59,9 +59,12 @@ def _app(key: str, name: str, prefix: str, **extra: Any) -> dict[str, Any]:
     return row
 
 
+# whats_new_from: the version each app's releases count as QuillVille news from.
+# Studio has none, so none of its releases is news; Weather's 3.0.1 is older than
+# its 3.1.0, and Radio's 3.0.4 older than its 3.1.0.
 _ROWS = [
-    _app("radio", "Quill Radio", "Quill-Radio", order=10),
-    _app("cast", "QUILL Cast", "QUILL-Cast", order=20),
+    _app("radio", "Quill Radio", "Quill-Radio", order=10, whats_new_from="3.1.0"),
+    _app("cast", "QUILL Cast", "QUILL-Cast", order=20, whats_new_from="1.1.0"),
     _app(
         "studio",
         "QUILL Studio",
@@ -70,7 +73,7 @@ _ROWS = [
         summary="Record and edit audio.",
         tasks=["record a podcast", "edit audio"],
     ),
-    _app("weather", "Quill Weather", "Quill-Weather", order=40),
+    _app("weather", "Quill Weather", "Quill-Weather", order=40, whats_new_from="3.1.0"),
     # A house the signs have not lit: a development build (this world) lists it.
     _app(
         "lantern",
@@ -80,7 +83,14 @@ _ROWS = [
         lit=False,
         missing_signs=["a download on a signed update feed"],
     ),
-    _app("future", "Quill Future", "Quill-Future", order=60, min_quillville="9.0.0"),
+    _app(
+        "future",
+        "Quill Future",
+        "Quill-Future",
+        order=60,
+        min_quillville="9.0.0",
+        whats_new_from="1.0.0",
+    ),
 ]
 
 
@@ -563,17 +573,223 @@ def test_a_failed_installer_is_said_and_the_row_is_not_left_working(
 
 
 def _status(frame: Any) -> list[str]:
-    bar = frame.frame.GetStatusBar()
-    return [bar.GetStatusText(index) for index in range(1, 4)]
+    """The installed, updates and last-checked readouts (the tray says the second)."""
+    return [frame.installed_cell(), frame.updates_cell(), frame.last_checked_cell()]
+
+
+def _status_cells(frame: Any) -> dict[str, str]:
+    """The status bar's cells that have something to say: name to value."""
+    row = frame._status_row
+    out: dict[str, str] = {}
+    for cell in row._cells:
+        if row._buttons[cell.key].IsShown():
+            out[cell.name] = cell.text()
+    return out
 
 
 def test_the_status_bar_counts_and_says_when_it_checked(make_frame, world) -> None:
     frame = make_frame(world)
-    installed, updates, checked = _status(frame)
-    assert installed == "3 apps installed"
-    assert updates == "2 updates ready"
-    assert checked.startswith("Checked ")
+    _select(frame, "weather")
+    cells = _status_cells(frame)
+    assert list(cells) == ["App", "Updates", "Installed", "Notifications", "Catalogue"]
+    assert cells["App"] == "Quill Weather 3.0.1, up to date"
+    assert cells["Updates"] == "2 ready"
+    assert cells["Installed"] == "3 apps"
+    assert cells["Notifications"] == "none new"
+    assert cells["Catalogue"].startswith("checked ")
     assert frame._settings.last_checked == _NOW.isoformat(timespec="seconds")
+    # The native bar mirrors the cells in its second field, for the reader's own key.
+    native = frame.frame.GetStatusBar()
+    assert native.GetFieldsCount() == 2
+    assert "Updates, 2 ready" in native.GetStatusText(1)
+
+
+def test_the_app_cell_follows_the_selection_and_says_the_state(make_frame, world) -> None:
+    frame = make_frame(world)
+    _select(frame, "radio")
+    frame._refresh_status_cells()
+    assert _status_cells(frame)["App"] == "Quill Radio 3.0.4, update 3.1.0 available"
+    _select(frame, "studio")
+    frame._refresh_status_cells()
+    assert _status_cells(frame)["App"] == "QUILL Studio, not installed"
+    assert frame._status_row._buttons["app"].GetName() == "App, QUILL Studio, not installed"
+
+
+def test_the_download_cell_shows_progress_only_while_working(make_frame, world) -> None:
+    frame = make_frame(world)
+    row = _select(frame, "studio")
+    assert "Download" not in _status_cells(frame)
+    frame._working["studio"] = "installing"
+    frame._refresh_status_cells()
+    assert _status_cells(frame)["Download"] == "Installing QUILL Studio"
+    report = frame._progress(row, "installing")
+    report(45, 100)  # from the worker: through wx.CallAfter (inline here)
+    assert _status_cells(frame)["Download"] == "Installing QUILL Studio: 45%"
+    frame._working.pop("studio")
+    frame._refresh_status_cells()
+    assert "Download" not in _status_cells(frame)
+
+
+def test_read_status_bar_says_every_cell_once(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    _select(frame, "weather")
+    harness.said.clear()
+    frame.cmd_read_status_bar()
+    assert len(harness.said) == 1
+    said = harness.said[0]
+    assert said.startswith("App, Quill Weather 3.0.1, up to date. Updates, 2 ready. ")
+    assert "Installed, 3 apps." in said and "Notifications, none new." in said
+
+
+def test_refreshing_the_status_bar_says_nothing(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    harness.said.clear()
+    _select(frame, "radio")
+    frame._refresh_status_cells()
+    frame._populate_list()
+    assert harness.said == []  # GATE-13: a cell changing is never announced
+
+
+def test_the_status_bar_hides_and_shows_and_is_remembered(
+    make_frame, world, harness, quill_data_dir
+) -> None:
+    from quill.core.quillville.settings import load_settings
+
+    frame = make_frame(world)
+    assert frame._status_row.panel.IsShown()
+    frame.cmd_toggle_status_bar()
+    assert not frame._status_row.panel.IsShown()
+    assert not frame.frame.GetStatusBar().IsShown()
+    assert load_settings(quill_data_dir).show_status_bar is False
+    assert harness.said[-1] == "Status bar hidden."
+    assert not frame.frame.GetMenuBar().IsChecked(int(frame._status_bar_item_id))
+    frame.cmd_toggle_status_bar()
+    assert frame._status_row.panel.IsShown()
+    assert load_settings(quill_data_dir).show_status_bar is True
+    assert frame.frame.GetMenuBar().IsChecked(int(frame._status_bar_item_id))
+
+
+def test_f6_goes_into_the_status_bar_and_back(make_frame, world, monkeypatch) -> None:
+    frame = make_frame(world)
+    entered: list[Any] = []
+    monkeypatch.setattr(frame._status_row, "enter", lambda back: entered.append(back) or True)
+    event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    event.SetKeyCode(wx.WXK_F6)
+    frame._on_char_hook(event)
+    assert len(entered) == 1
+    left: list[bool] = []
+    monkeypatch.setattr(frame._status_row, "has_focus", lambda: True)
+    monkeypatch.setattr(frame._status_row, "leave", lambda: left.append(True))
+    frame._on_char_hook(event)
+    assert left == [True] and len(entered) == 1
+
+
+# -- where focus lands ---------------------------------------------------------------------- #
+
+
+def _focus_calls(frame: Any, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    landed: list[str] = []
+    for name in ("_list", "_search", "_releases_list", "_news_list"):
+        control = getattr(frame, name)
+        monkeypatch.setattr(control, "SetFocus", lambda n=name: landed.append(n))
+    return landed
+
+
+def test_opening_the_window_puts_focus_on_the_app_list_after_it_is_active(
+    make_frame, world, monkeypatch
+) -> None:
+    frame = make_frame(world)
+    landed = _focus_calls(frame, monkeypatch)
+    frame._notebook.SetSelection(2)
+    queued = patch_call_after(monkeypatch, lambda *_a, **_k: None)
+    frame._settle_focus()
+    # Deferred: a focus set while Windows is still activating the window is lost.
+    assert landed == [] and [call[0] for call in queued.calls] == [frame._focus_initial_control]
+    queued.calls[0][0]()
+    assert landed == ["_list"] and frame._notebook.GetSelection() == 0
+
+
+def test_the_first_activation_settles_focus_and_a_later_one_keeps_your_place(
+    make_frame, world, monkeypatch
+) -> None:
+    frame = make_frame(world)
+    landed = _focus_calls(frame, monkeypatch)
+    frame._focus_settled = False
+    frame._on_view_activate(wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
+    assert landed == ["_list"]
+    # Back to the window with focus still inside it: left where it was.
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: frame._search))
+    frame._on_view_activate(wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
+    assert landed == ["_list"]
+    # Activated, on screen, with focus nowhere inside (a dialog closed over
+    # nothing): the list.
+    monkeypatch.setattr(frame.frame, "IsShown", lambda: True)
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: None))
+    frame._on_view_activate(wx.ActivateEvent(wx.wxEVT_ACTIVATE, True))
+    assert landed == ["_list", "_list"]
+
+
+def test_launch_brings_the_window_forward_then_focuses_the_app_list(
+    monkeypatch, quill_data_dir
+) -> None:
+    """main(): shown and put in front as a tray restore is, focus on the list after.
+
+    Raise alone is refused while the launcher still holds the foreground, and
+    the window then opened behind it with focus nowhere (Jeff, 2026-12-23).
+    """
+    import sys
+    from types import SimpleNamespace
+
+    restored: list[tuple[Any, Any]] = []
+
+    class FakeFrame:
+        def __init__(self, *, safe_mode: bool = False) -> None:
+            self.frame = SimpleNamespace(Hide=lambda: None)
+            self._tray_available = False
+
+        def _focus_initial_control(self) -> None:
+            pass
+
+        def maybe_show_welcome(self) -> bool:
+            return False
+
+    monkeypatch.setattr("quill.core.net.configure_ssl_trust", lambda: None)
+    monkeypatch.setattr("quill.core.data_location.apply_pending_at_launch", lambda: None)
+    monkeypatch.setattr("quill.core.ipc.try_claim_primary_instance", lambda **_k: True)
+    monkeypatch.setattr("quill.core.ipc.release_primary_instance", lambda **_k: None)
+    monkeypatch.setattr(
+        "quill.stability.logging_config.configure_logging",
+        lambda *_a, **_k: SimpleNamespace(stop=lambda: None),
+    )
+    monkeypatch.setattr("quill.platform.windows.dpi_awareness.enable_dpi_awareness", lambda: None)
+    monkeypatch.setattr(quillville_app.wx, "App", lambda: SimpleNamespace(MainLoop=lambda: None))
+    monkeypatch.setattr(quillville_app, "QuillVilleFrame", FakeFrame)
+    monkeypatch.setattr(
+        "quill.ui.tray_restore.restore_window",
+        lambda frame, focus=None: restored.append((frame, focus)),
+    )
+    queued = patch_call_after(monkeypatch, lambda *_a, **_k: None)
+    monkeypatch.setattr(sys, "argv", ["quillville"])
+    assert quillville_app.main() == 0
+    assert len(restored) == 1
+    window, focus = restored[0]
+    assert focus is not None and focus.__func__ is FakeFrame._focus_initial_control
+    # The welcome comes after, over the list it leads to.
+    assert [call[0].__name__ for call in queued.calls] == ["maybe_show_welcome"]
+
+
+def test_coming_back_from_the_tray_puts_focus_on_the_app_list(
+    make_frame, world, monkeypatch, harness
+) -> None:
+    import quill.ui.tray_restore as tray_restore
+
+    frame = make_frame(world)
+    landed = _focus_calls(frame, monkeypatch)
+    monkeypatch.setattr(tray_restore.sys, "platform", "test")  # no foreground helper
+    harness.said.clear()
+    frame._restore_from_tray()
+    assert landed and set(landed) == {"_list"}
+    assert harness.said == []  # the reader says where focus went (GATE-13)
 
 
 def test_offline_says_it_could_not_check_and_guesses_nothing(make_frame, world) -> None:
@@ -703,9 +919,53 @@ def test_install_automatically_updates_only_apps_that_are_closed(
 def test_the_whats_new_page_lists_the_family_newest_first(make_frame, world) -> None:
     frame = make_frame(world)
     lst = frame._releases_list
-    first = [lst.GetItemText(row, 0) for row in range(3)]
-    assert first == ["QUILL Cast", "Quill Radio", "Quill Future"]
+    shown = [
+        (lst.GetItemText(row, 0), lst.GetItemText(row, 1)) for row in range(lst.GetItemCount())
+    ]
+    assert shown == [("QUILL Cast", "1.1.0"), ("Quill Radio", "3.1.0"), ("Quill Future", "1.0.0")]
     assert frame._release_notes.GetValue().startswith("QUILL Cast 1.1.0, published 2026-12-06.")
+
+
+def test_whats_new_lists_only_tagged_releases_from_their_first_version(make_frame, world) -> None:
+    frame = make_frame(world)
+    lst = frame._releases_list
+    shown = {
+        (lst.GetItemText(row, 0), lst.GetItemText(row, 1)) for row in range(lst.GetItemCount())
+    }
+    # Older than the version QuillVille first offered: never news.
+    assert ("Quill Radio", "3.0.4") not in shown
+    assert ("Quill Weather", "3.0.1") not in shown
+    # An app with no whats_new_from has no news at all.
+    assert not any(name == "QUILL Studio" for name, _v in shown)
+
+
+def test_a_release_is_news_from_its_apps_first_version_on() -> None:
+    from quill.apps.quillville_model import is_whats_new
+    from quill.core.quillville.catalog import AppEntry
+
+    def app(floor: str) -> AppEntry:
+        return AppEntry(
+            "weather", "Quill Weather", "", "Quill-Weather", "W.exe", "W", "W", whats_new_from=floor
+        )
+
+    assert is_whats_new(app("3.2.0"), "3.2.0")
+    assert is_whats_new(app("3.2.0"), "3.2.0+1")  # a build of it
+    assert is_whats_new(app("3.2.0"), "3.2.0-beta.1")  # its Beta, on Beta
+    assert is_whats_new(app("3.2.0"), "3.10.0")
+    assert not is_whats_new(app("3.2.0"), "3.1.1")
+    assert not is_whats_new(app("3.2.0"), "3.0.3")
+    assert not is_whats_new(app(""), "9.9.9")  # untagged: never news
+    assert not is_whats_new(app("3.2.0"), "not a version")
+
+
+def test_the_pages_are_apps_whats_new_and_notifications(make_frame, world) -> None:
+    frame = make_frame(world)
+    book = frame._notebook
+    assert [book.GetPageText(i) for i in range(book.GetPageCount())] == [
+        "Apps",
+        "What's New",
+        "Notifications",
+    ]
 
 
 def test_whats_new_for_this_app_shows_only_newer_releases(make_frame, world, harness) -> None:
@@ -801,6 +1061,11 @@ def test_every_menu_row_has_a_key_and_its_own_letter(make_frame, world) -> None:
         "What's New for This App...",
         "User Guide for This App",
         "Refresh",
+        "Apps Page",
+        "What's New Page",
+        "Notifications Page",
+        "Status Bar",
+        "Read Status Bar",
         "Find the Right App",
         "Back Up Family Settings...",
         "Restore Family Settings...",
@@ -824,6 +1089,10 @@ def test_every_menu_row_has_a_key_and_its_own_letter(make_frame, world) -> None:
     assert keys["Open"] == "Ctrl+O"
     assert keys["Find the Right App"] == "Ctrl+F"
     assert keys["Update All"] == "Ctrl+Shift+U"
+    assert keys["Notifications Page"] == "Alt+3"
+    # The family's status bar keys: QUILL's and QUILL Lite's, and QUILL Player's.
+    assert keys["Status Bar"] == "Alt+Shift+B"
+    assert keys["Read Status Bar"] == "Shift+F6"
 
 
 def test_the_context_menu_enables_what_the_app_can_take(make_frame, world) -> None:

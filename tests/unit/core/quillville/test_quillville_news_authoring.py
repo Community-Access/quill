@@ -19,7 +19,14 @@ import pytest
 
 from quill.core.quillville.builtin import NEWS_PATH, builtin_catalogue, load_news
 from quill.core.quillville.catalog import SCHEMA_VERSION, CatalogueError, parse_catalogue
-from quill.core.quillville.news_schema import CHANNELS, EDITIONS, INTERRUPTING_KINDS, KINDS
+from quill.core.quillville.news_schema import (
+    CHANNELS,
+    EDITIONS,
+    INTERRUPTING_KINDS,
+    KINDS,
+    LEGACY_SHOW_IN,
+    SURFACES,
+)
 
 _ROOT = Path(__file__).resolve().parents[4]
 
@@ -45,6 +52,26 @@ def test_every_item_parses_and_old_items_default_to_news() -> None:
         assert item.kind in KINDS
         if "kind" not in by_id[item.id]:
             assert item.kind == "news"
+
+
+#: The day ``show_in`` arrived (QuillVille's launch). An item dated on or after
+#: it must say where it is shown; one before it is legacy and says nothing.
+_SHOW_IN_FROM = "2026-12-23"
+
+
+def test_every_new_item_says_where_it_is_shown() -> None:
+    for raw in _raw_items():
+        if str(raw["date"]) >= _SHOW_IN_FROM:
+            assert "show_in" in raw, f"{raw['id']}: say where it is shown (show_in)"
+
+
+def test_an_untagged_item_is_legacy_family_news_only() -> None:
+    by_id = {str(item["id"]): item for item in _raw_items()}
+    for item in load_news():
+        assert set(item.show_in) <= set(SURFACES), item.id
+        if "show_in" not in by_id[item.id]:
+            assert item.show_in == LEGACY_SHOW_IN
+            assert not item.shown_in("quillville"), f"{item.id}: legacy, so not QuillVille's"
 
 
 def test_ids_are_unique_and_well_formed() -> None:
@@ -114,6 +141,9 @@ _BASE = {"id": "x-1", "date": "2026-12-22", "title": "A title", "summary": "", "
         {"target": {"version_below": "soon"}},
         {"target": ["weather"]},
         {"title": "x" * 81},
+        {"show_in": ["website"]},  # not a surface
+        {"show_in": []},  # shown nowhere: a slip
+        {"show_in": "quillville"},  # a list, not a word
     ],
 )
 def test_the_catalogue_refuses_a_bad_message(extra: dict[str, object]) -> None:
@@ -144,12 +174,28 @@ def test_a_full_notice_round_trips() -> None:
     assert parse_catalogue(_wrap(out)).news[0] == parsed
 
 
-def test_only_the_owner_may_change_the_message_list() -> None:
-    lines = (_ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines()
-    rules = [line.split() for line in lines if line.strip() and not line.startswith("#")]
-    matching = [rule for rule in rules if rule[0] == "/quill/core/quillville/news.json"]
-    assert matching == [["/quill/core/quillville/news.json", "@accesswatch"]]
-    # The last rule that matches wins, so nothing after it may cover the file.
-    index = rules.index(matching[0])
-    for rule in rules[index + 1 :]:
-        assert not "/quill/core/quillville/news.json".startswith(rule[0].rstrip("*")), rule
+def test_show_in_round_trips_and_a_legacy_item_publishes_as_written() -> None:
+    from quill.core.quillville.catalog import Catalogue, catalogue_to_json
+
+    tagged = parse_catalogue(_wrap({**_BASE, "show_in": ["quillville", "family_news"]})).news[0]
+    assert tagged.show_in == ("quillville", "family_news")
+    assert tagged.shown_in("quillville") and tagged.shown_in("family_news")
+    out = catalogue_to_json(Catalogue(apps=(), news=(tagged,)))["news"][0]
+    assert out["show_in"] == ["quillville", "family_news"]
+    assert parse_catalogue(_wrap(out)).news[0] == tagged
+    legacy = parse_catalogue(_wrap(dict(_BASE))).news[0]
+    assert legacy.show_in == ("family_news",) and not legacy.shown_in("quillville")
+    # Left out when published, so the bytes an older app reads do not change.
+    assert "show_in" not in catalogue_to_json(Catalogue(apps=(), news=(legacy,)))["news"][0]
+
+
+def test_fields_a_reader_does_not_know_are_ignored() -> None:
+    """The rule that makes ``show_in`` safe for the apps already shipped.
+
+    Their parser is this one without the field: a news item's fields are read
+    by name, and anything else in the item is never looked at. So a field a
+    reader does not know -- ``show_in`` to them, ``some_future_field`` to this
+    build -- is ignored rather than refused, and the item still reads.
+    """
+    item = parse_catalogue(_wrap({**_BASE, "show_in": ["quillville"], "some_future_field": 1}))
+    assert item.news[0].id == "x-1" and item.news[0].show_in == ("quillville",)

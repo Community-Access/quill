@@ -233,7 +233,8 @@ def open_family_news(
     if items is None:
         from quill.core.quillville.messages import audience_for_app, for_audience, load_messages
 
-        items = for_audience(load_messages(), audience_for_app(app_key))
+        # Only what is tagged for Family News (an untagged, older item is).
+        items = for_audience(load_messages(), audience_for_app(app_key), surface="family_news")
     news = sorted(items, key=lambda item: str(item.date), reverse=True)
     say = _say(host)
 

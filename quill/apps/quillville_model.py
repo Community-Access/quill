@@ -1,6 +1,6 @@
 """QuillVille's rows, filters and search, with the window taken out.
 
-Everything the Apps, What's New and News pages show is computed here from what
+Everything the Apps, What's New and Notifications pages show is computed here from what
 the core resolved (:mod:`quill.core.quillville`): the catalogue, what is on this
 computer, the one releases listing, the actions in progress and the apps not
 yet seen. The window (:mod:`quill.apps.quillville_view`) only puts it on screen,
@@ -403,13 +403,45 @@ class ReleaseRow:
         return f"{heading}\n\n{body}"
 
 
+def is_whats_new(app: AppEntry, version: str) -> bool:
+    """Whether *version* of *app* is QuillVille news (the What's New page).
+
+    Only an app the catalogue tagged with ``whats_new_from`` has any, and only
+    from that version on: the version QuillVille first offered it at. A
+    pre-release of that version counts (Beta), judged on its numbers alone.
+    So Weather 3.0.x, or any release of an app QuillVille does not offer, can
+    never appear as news.
+    """
+    import re
+
+    from quill.core.versioning import sort_key
+
+    floor = app.whats_new_from.strip()
+    if not floor:
+        return False
+
+    def numbers(text: str) -> str:
+        return re.split(r"[-+]", text.strip(), maxsplit=1)[0]
+
+    try:
+        return sort_key(numbers(version)) >= sort_key(numbers(floor))
+    except Exception:  # noqa: BLE001 - a version nobody can read is not news
+        return False
+
+
 def recent_releases(rows: Sequence[AppRow], *, limit: int = 60) -> list[ReleaseRow]:
-    """Every listed app's releases on this person's channels, newest first."""
+    """The offered apps' releases on this person's channels, newest first.
+
+    *rows* are the listed (offered) apps; of those, only the releases
+    :func:`is_whats_new` keeps.
+    """
     found: list[ReleaseRow] = []
     seen: set[tuple[str, str]] = set()
     for row in rows:
         for release in row.releases:
             if release.prerelease and not row.prereleases:
+                continue
+            if not is_whats_new(row.app, release.version):
                 continue
             marker = (row.key, release.version)
             if marker in seen:
@@ -418,6 +450,35 @@ def recent_releases(rows: Sequence[AppRow], *, limit: int = 60) -> list[ReleaseR
             found.append(ReleaseRow(row.app.name, release))
     found.sort(key=lambda item: (item.release.published_at, item.app_name), reverse=True)
     return found[:limit]
+
+
+def app_cell(row: AppRow | None) -> str:
+    """The status bar's App cell: the selected app, its version here and its state.
+
+    "Quill Weather 3.2.0, up to date"; "Quill Weather 3.2.0, update 3.2.1
+    available"; "QUILL Player, not installed". "" with nothing selected, which
+    leaves the cell out of the row.
+    """
+    if row is None:
+        return ""
+    status = row.status
+    name = row.app.name
+    installed = status.installed_version if row.local.installed else ""
+    lead = f"{name} {installed}" if installed else name
+    if status.state is AppState.WORKING:
+        doing = status.status.removeprefix("Working:").strip().rstrip(".")
+        return f"{lead}, {doing or 'working'}"
+    if not row.local.installed:
+        if status.state is AppState.NEEDS_NEWER_QUILLVILLE:
+            return f"{name}, not installed, needs a newer QuillVille"
+        return f"{name}, not installed"
+    if status.update_available and status.available_version:
+        return f"{lead}, update {status.available_version} available"
+    if status.update_available:
+        return f"{lead}, update available"
+    if status.available_version:
+        return f"{lead}, up to date"
+    return f"{lead}, installed"
 
 
 def last_checked_text(last_checked: str, problem: str, *, now: datetime | None = None) -> str:

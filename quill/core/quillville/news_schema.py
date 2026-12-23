@@ -3,7 +3,7 @@
 ``qv.md`` "Talking to the town": every item in ``news.json`` (and in the signed
 catalogue it is published in) is one of three kinds.
 
-* **news** -- the News page only. The default, so every item written before
+* **news** -- listed, never shown unasked. The default, so every item written before
   kinds existed is still valid and still news.
 * **notice** -- something to act on. Shown once, as a short dialog, the next
   time somebody opens a family app it applies to.
@@ -17,6 +17,20 @@ and may say who it is for (``target``) and when (``starts``, ``ends``)::
      "title": "...", "summary": "...", "url": "https://...",
      "target": {"apps": ["weather"], "version_below": "3.1.1",
                 "channels": ["stable"], "editions": ["installed"]}}
+
+Where a message may be shown is said by ``show_in``, a list of surfaces:
+
+* **quillville** -- QuillVille's Notifications page, its once-only dialog and
+  its one toast, and the count in its title;
+* **family_news** -- each app's Help > Family News.
+
+An item without ``show_in`` was written before the field existed: it is
+**legacy**, shown in Family News as it always was and never in QuillVille
+(:data:`LEGACY_SHOW_IN`). So nothing reaches QuillVille's Notifications page
+unless somebody tagged it for QuillVille on purpose. Older apps read
+``news.json`` and the signed catalogue with parsers that ignore fields they do
+not know, so the field costs them nothing; a QuillVille-only item may still
+appear in an older app's Family News, which is harmless.
 
 Every target field is optional and an empty one means "everyone". A notice or
 an urgent message **must** carry an end date, so nothing that interrupts
@@ -41,11 +55,15 @@ __all__ = [
     "EDITIONS",
     "INTERRUPTING_KINDS",
     "KINDS",
+    "LEGACY_SHOW_IN",
     "MAX_SUMMARY_LENGTH",
     "MAX_TITLE_LENGTH",
     "MessageFields",
     "MessageTarget",
+    "SURFACES",
     "parse_message_fields",
+    "news_item_to_json",
+    "show_in_to_json",
     "target_to_json",
 ]
 
@@ -54,6 +72,11 @@ KINDS: tuple[str, ...] = ("news", "notice", "urgent")
 INTERRUPTING_KINDS: frozenset[str] = frozenset({"notice", "urgent"})
 CHANNELS: tuple[str, ...] = ("stable", "beta", "dev")
 EDITIONS: tuple[str, ...] = ("installed", "portable")
+#: Where a message may be shown: QuillVille's Notifications page, and each
+#: app's Help > Family News.
+SURFACES: tuple[str, ...] = ("quillville", "family_news")
+#: The surfaces of an item that does not say (one written before ``show_in``).
+LEGACY_SHOW_IN: tuple[str, ...] = ("family_news",)
 
 #: "Plain words, short" (rule 4): a title of about 60 characters and a summary
 #: of two sentences. The catalogue refuses longer; the authoring gate holds
@@ -93,6 +116,25 @@ class MessageFields:
     target: MessageTarget = MessageTarget()
     starts: str = ""
     ends: str = ""
+    show_in: tuple[str, ...] = LEGACY_SHOW_IN
+
+
+def _show_in(value: object) -> tuple[str, ...]:
+    if value is None:
+        return LEGACY_SHOW_IN
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise ValueError("show_in must be a list of surfaces.")
+    out: list[str] = []
+    for item in value:
+        word = item.strip().lower()
+        if word not in SURFACES:
+            raise ValueError(f"show_in {item!r} is not one of {', '.join(SURFACES)}.")
+        if word not in out:
+            out.append(word)
+    if not out:
+        # An empty list would be a message shown nowhere: almost certainly a slip.
+        raise ValueError("show_in must name at least one surface.")
+    return tuple(out)
 
 
 def _date(name: str, value: object) -> str:
@@ -182,7 +224,18 @@ def parse_message_fields(entry: Mapping[str, Any]) -> MessageFields:
         raise ValueError(f"a {kind} must have an end date (ends).")
     if starts and ends and ends < starts:
         raise ValueError("ends is before starts.")
-    return MessageFields(kind=kind, target=_target(entry.get("target")), starts=starts, ends=ends)
+    return MessageFields(
+        kind=kind,
+        target=_target(entry.get("target")),
+        starts=starts,
+        ends=ends,
+        show_in=_show_in(entry.get("show_in")),
+    )
+
+
+def show_in_to_json(show_in: tuple[str, ...]) -> list[str] | None:
+    """The published ``show_in``, or None for a legacy item (left out, as written)."""
+    return None if tuple(show_in) == LEGACY_SHOW_IN else list(show_in)
 
 
 def target_to_json(target: MessageTarget) -> dict[str, Any]:
@@ -198,4 +251,30 @@ def target_to_json(target: MessageTarget) -> dict[str, Any]:
         out["channels"] = list(target.channels)
     if target.editions:
         out["editions"] = list(target.editions)
+    return out
+
+
+def news_item_to_json(item: Any) -> dict[str, Any]:
+    """One news item (:class:`.catalog.NewsItem`) as published.
+
+    ``kind`` always; the rest only when set, so a legacy item publishes as written.
+    """
+    out: dict[str, Any] = {
+        "id": item.id,
+        "kind": item.kind,
+        "date": item.date,
+        "title": item.title,
+        "summary": item.summary,
+        "url": item.url,
+    }
+    if item.starts:
+        out["starts"] = item.starts
+    if item.ends:
+        out["ends"] = item.ends
+    target = target_to_json(item.target)
+    if target:
+        out["target"] = target
+    show_in = show_in_to_json(item.show_in)
+    if show_in is not None:
+        out["show_in"] = show_in
     return out

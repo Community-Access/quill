@@ -80,7 +80,7 @@ FILTER_ROWS: tuple[tuple[str, str, str], ...] = (
 _PAGE_ROWS: tuple[tuple[str, str, int], ...] = (
     ("Apps &Page", "quillville.page_apps", 0),
     ("&What's New Page", "quillville.page_whats_new", 1),
-    ("N&ews Page", "quillville.page_news", 2),
+    ("N&otifications Page", "quillville.page_notifications", 2),
 )
 
 #: The rows written out one by one below, named here so the keyboard reference
@@ -89,6 +89,10 @@ _ROW_LABELS: tuple[tuple[str, str], ...] = (
     ("Minimize to &Tray", "quillville.to_tray"),
     ("E&xit", "quillville.exit"),
     ("&Refresh", "quillville.refresh"),
+    # The family's status bar (quillville_status.py): QUILL's and QUILL Lite's
+    # key to hide it, QUILL Player's to hear it.
+    ("Status &Bar", "quillville.toggle_status_bar"),
+    ("Read &Status Bar", "quillville.read_status_bar"),
     ("Check for Updates &Automatically", "quillville.check_automatically"),
     ("&Install Updates Automatically", "quillville.install_automatically"),
     ("Start QuillVille with &Windows", "quillville.start_with_windows"),
@@ -166,6 +170,16 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     view.AppendSeparator()
     for label, command_id, page in _PAGE_ROWS:
         _add(host, view, label, command_id, lambda p=page: host.show_page(p))
+    view.AppendSeparator()
+    host._status_bar_item_id = _check(
+        host,
+        view,
+        _LABEL["quillville.toggle_status_bar"],
+        "quillville.toggle_status_bar",
+        bool(getattr(host._settings, "show_status_bar", True)),
+        lambda _checked: host.cmd_toggle_status_bar(),
+    )
+    _row(host, view, "quillville.read_status_bar", host.cmd_read_status_bar)
     menu_bar.Append(view, "&View")
 
     apps = wx.Menu()
@@ -260,22 +274,26 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     help_menu.Append(item_id, host._menu_label("Re&peat Last Result", "app.repeat_last_result"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=item_id)
     host._keep_menu_ids(item_id)
-    # The family's messages (qv.md, Q-N1 and Q-N2): the Notifications list
-    # they are recorded in, and Family News, as in every app. The row carries
-    # how many messages are new -- the title's count, from the one shared
-    # seen list -- and its letter is chosen once, on the bare name, so the
-    # count never moves it (quillville_messages._refresh_unseen relabels it).
-    from quill.apps.quillville_messages import access_index, keep_access_index
+    # The family's messages (qv.md, Q-N1 and Q-N2): Help > Notifications, and
+    # Family News as in every app -- both open the Notifications page here.
+    # The row carries how many messages are new -- the title's count, from the
+    # one shared seen list -- and its letter is chosen once, on the bare name,
+    # so the count never moves it (quillville_messages._refresh_unseen).
+    from quill.apps.quillville_messages import (
+        access_index,
+        keep_access_index,
+        notifications_row_label,
+    )
     from quill.ui.family_news import free_access_label
-    from quill.ui.support_menu import notifications_label
 
     item_id = wx.NewIdRef()
     host._unseen_menu_access = access_index(
-        free_access_label(help_menu, notifications_label(host, 0))
+        free_access_label(help_menu, notifications_row_label(host, 0))
     )
     count_now = getattr(host, "_unseen_count", lambda: 0)()
     help_menu.Append(
-        item_id, keep_access_index(notifications_label(host, count_now), host._unseen_menu_access)
+        item_id,
+        keep_access_index(notifications_row_label(host, count_now), host._unseen_menu_access),
     )
     host._unseen_menu_id = item_id
     host._unseen_shown = None  # a new row: the next refresh labels it
