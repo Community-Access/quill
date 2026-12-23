@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Releasing QUILL Lite 2.0, Quill Radio 3.2, QUILL Cast 2.0 and
+  <title>Releasing QUILL Lite 2.0, Quill Radio 4.0, QUILL Cast 2.0 and
 QUILL Transcribe 1.0</title>
   <style>
     /* Default styles provided by pandoc.
@@ -309,8 +309,8 @@ QUILL Transcribe 1.0</title>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1
-id="releasing-quill-lite-20-quill-radio-32-quill-cast-20-and-quill-transcribe-10">Releasing
-QUILL Lite 2.0, Quill Radio 3.2, QUILL Cast 2.0 and QUILL Transcribe
+id="releasing-quill-lite-20-quill-radio-40-quill-cast-20-and-quill-transcribe-10">Releasing
+QUILL Lite 2.0, Quill Radio 4.0, QUILL Cast 2.0 and QUILL Transcribe
 1.0</h1>
 <p>Everything to do, in order, to publish these four apps as general
 (Stable) releases. Written 2026-10-24 from <code>main</code> at the
@@ -341,8 +341,8 @@ PowerShell at <code>D:\QUILL</code>.</p>
 </tr>
 <tr>
 <td>Quill Radio</td>
-<td>3.2.0 build 4</td>
-<td><code>quill-radio-v3.2.0-build.4</code></td>
+<td>4.0.0 build 1 (prepared as 3.2.0)</td>
+<td><code>quill-radio-v4.0.0-build.1</code></td>
 <td>Release channels</td>
 <td>Yes; 3.0.4 is current</td>
 </tr>
@@ -389,7 +389,7 @@ checksum-verified.</li>
 <li>Versions agree everywhere; the four changelogs have their versions;
 all four have release notes
 (<code>standalone/quilllite/docs/release-notes-2.0.md</code>,
-<code>standalone/radio/docs/release-notes-3.2.md</code>,
+<code>standalone/radio/docs/release-notes-4.0.md</code>,
 <code>standalone/cast/docs/release-notes-2.0.md</code>,
 <code>standalone/transcribe/docs/release-notes-1.0.md</code>).</li>
 <li><code>build-quill-apps.ps1 -Release</code> checks every build number
@@ -495,7 +495,8 @@ app.</strong> Promotion to Stable refuses an app without one. A sheet is
 ready for each, to fill in:</p>
 <ul>
 <li><code>docs/qa/signoffs/quilllite-2.0.0.md</code></li>
-<li><code>docs/qa/signoffs/radio-3.2.0.md</code></li>
+<li><code>docs/qa/signoffs/radio-4.0.0.md</code> (copy
+<code>radio-3.2.0.md</code>, written before the number changed)</li>
 <li><code>docs/qa/signoffs/cast-2.0.0.md</code></li>
 <li><code>docs/qa/signoffs/transcribe-1.0.0.md</code></li>
 </ul>
@@ -544,10 +545,10 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app quilllite <span class="op">--</span>version <span class="dv">2.0</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>quilllite<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-quilllite-2<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">3.2</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">4</span> <span class="op">--</span>channel beta `</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-3<span class="op">.</span><span class="dv">2.0</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">3.2</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">4</span> <span class="op">--</span>channel beta `</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-3<span class="op">.</span><span class="dv">2.0</span><span class="op">.</span><span class="fu">md</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">1</span> <span class="op">--</span>channel beta `</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>radio<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>publish_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app cast <span class="op">--</span>version <span class="dv">2.0</span><span class="op">.</span><span class="dv">0</span> <span class="op">--</span>build <span class="dv">5</span> <span class="op">--</span>channel beta `</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>dist standalone<span class="op">/</span>cast<span class="op">/</span>dist <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-cast-2<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span> <span class="op">--</span>dry-run</span>
@@ -578,10 +579,10 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-quilllite-2<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app quilllite <span class="op">--</span>version <span class="dv">2.0</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable `</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-quilllite-2<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">3.2</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">4</span> <span class="op">--</span>to stable <span class="op">--</span>dry-run `</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-3<span class="op">.</span><span class="dv">2.0</span><span class="op">.</span><span class="fu">md</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">3.2</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">4</span> <span class="op">--</span>to stable `</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-3<span class="op">.</span><span class="dv">2.0</span><span class="op">.</span><span class="fu">md</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable <span class="op">--</span>dry-run `</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app radio <span class="op">--</span>version <span class="dv">4.0</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">1</span> <span class="op">--</span>to stable `</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-radio-4<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app cast <span class="op">--</span>version <span class="dv">2.0</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">5</span> <span class="op">--</span>to stable <span class="op">--</span>dry-run `</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">--</span>notes-file docs<span class="op">/</span>release<span class="op">/</span>whats-new<span class="op">/</span>whats-new-cast-2<span class="op">.</span><span class="dv">0.0</span><span class="op">.</span><span class="fu">md</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>promote_release<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>app cast <span class="op">--</span>version <span class="dv">2.0</span><span class="op">.</span><span class="dv">0</span><span class="op">+</span><span class="dv">5</span> <span class="op">--</span>to stable `</span>
@@ -615,7 +616,7 @@ change it to say they are here.</li>
 <li><strong>Announcements</strong>: QUILL Lite’s
 (<code>standalone/quilllite/docs/announcement.md</code>), Radio’s
 (<code>standalone/radio/docs/announcement-3.0.md</code>, written for
-3.0: update it for 3.2 or write a 3.2 one), and new ones for Cast and
+3.0: update it for 4.0 or write a 4.0 one), and new ones for Cast and
 Transcribe if you want them.</li>
 <li>Publish the portable update-by-hand notice (Step 2).</li>
 <li>Push to <code>main</code>; GitHub Pages republishes the site.</li>
@@ -667,7 +668,7 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-
 <tr>
 <th></th>
 <th>QUILL Lite 2.0.0</th>
-<th>Quill Radio 3.2.0</th>
+<th>Quill Radio 4.0.0</th>
 <th>QUILL Cast 2.0.0</th>
 <th>QUILL Transcribe 1.0.0</th>
 </tr>

@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Beta build and publish</title>
+  <title>Beta builds and publishing: QUILL Lite, Quill Radio and QUILL
+Cast</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -391,14 +392,14 @@ normal promotion path never exports the GitHub secret.</p>
 <ol type="1">
 <li>Use the app’s “What’s new” from
 <code>docs/release/whats-new/</code>, such as
-<code>whats-new-radio-3.2.0.md</code>. It is what the update window
+<code>whats-new-radio-4.0.0.md</code>. It is what the update window
 shows when Check for Updates offers the build, so it must show whole: at
 most 60 lines and 4,000 characters
 (<code>tests/unit/docs/test_whats_new_fits.py</code>). For a later
 build, add a new file the same way rather than pasting a section of the
 release notes, which run far longer.</li>
 <li>Rehearse first, nothing is created:
-<code>python scripts/publish_release.py --app radio --version 3.2.0 --build 4 --channel beta --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-3.2.0.md --dry-run</code></li>
+<code>python scripts/publish_release.py --app radio --version 4.0.0 --build 1 --channel beta --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md --dry-run</code></li>
 <li>Publish for real (same command without <code>--dry-run</code>). It
 hashes the files, creates a GitHub <strong>prerelease</strong> (never
 “Latest”), uploads the installer and portable zip, adds the build to the
