@@ -24,7 +24,10 @@ from quill.core.external_text import (
 )
 from quill.platform.windows.clipboard_transaction import ClipboardPort
 from quill.platform.windows.external_target import probe_focused_target
-from quill.platform.windows.selection_capture import capture_uia_selection
+from quill.platform.windows.selection_capture import (
+    capture_uia_selection,
+    read_text_around_caret,
+)
 from quill.platform.windows.text_injector import (
     InjectionResult,
     move_caret_left_checked,
@@ -37,6 +40,7 @@ from quill.platform.windows.text_transaction import (
     TargetProbe,
     TextTransaction,
 )
+from quill.platform.windows.typed_readback import ReadAround
 
 __all__ = ["InkwellTextRuntime"]
 
@@ -54,6 +58,7 @@ class InkwellTextRuntime:
         send_backspaces: Callable[[int], InjectionResult] = send_backspaces_checked,
         send_paste: Callable[[], InjectionResult] = send_paste_checked,
         move_caret: Callable[[int], InjectionResult] = move_caret_left_checked,
+        read_around: ReadAround | None = read_text_around_caret,
     ) -> None:
         self._target_probe = target_probe
         self._selection_capture = selection_capture
@@ -62,6 +67,7 @@ class InkwellTextRuntime:
         self._send_paste = send_paste
         self._send_backspaces = send_backspaces
         self._move_caret = move_caret
+        self._read_around = read_around
 
     def insert_text(
         self,
@@ -191,4 +197,5 @@ class InkwellTextRuntime:
             send_backspaces=self._send_backspaces,
             send_paste=self._send_paste,
             move_caret=self._move_caret,
+            read_around=self._read_around,
         )

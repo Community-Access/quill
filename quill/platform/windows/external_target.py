@@ -59,6 +59,11 @@ _EDITABLE_NATIVE_CLASSES = frozenset({
     "consolewindowclass",
     "pseudoconsolewindow",
     "cascadia_hosting_window_class",
+    # Word's document and Windows 11 Notepad's editor. Neither has a
+    # ValuePattern, so before #5122 their write capability came only from a
+    # NULL pattern being counted as present; this is the positive evidence.
+    "_wwg",
+    "richeditd2dpt",
 })
 
 _WRITE_CAPABILITIES = frozenset({
@@ -119,11 +124,28 @@ def _as_bool(value: Any, default: bool = False) -> bool:
 
 
 def _supports_pattern(element: Any, pattern_id: int) -> tuple[bool, Any | None]:
+    """Whether *element* has the pattern. comtypes returns an absent pattern as
+    a NULL pointer, which is falsy and not ``None``: that is "absent" (#5122)."""
     try:
         pattern = element.GetCurrentPattern(pattern_id)
     except Exception:  # noqa: BLE001
         return False, None
-    return pattern is not None, pattern
+    if not pattern:
+        return False, None
+    return True, pattern
+
+
+def _as_interface(pattern: Any, interface: Any) -> Any:
+    """*pattern* (a bare ``IUnknown`` from comtypes) as *interface*, so that its
+    properties can be read. Without it ``CurrentIsReadOnly`` always fell back to
+    False (#5122)."""
+    query = getattr(pattern, "QueryInterface", None)
+    if interface is None or query is None:
+        return pattern
+    try:
+        return query(interface)
+    except Exception:  # noqa: BLE001 - unreadable stays as it was
+        return pattern
 
 
 def _runtime_id(element: Any) -> tuple[int, ...]:
@@ -160,6 +182,9 @@ def capture_uia_focus() -> UIAElementSnapshot | None:
         has_selection, _ = _supports_pattern(element, _UIA_SELECTION_PATTERN)
         value_is_read_only = False
         if has_value and value_pattern is not None:
+            value_pattern = _as_interface(
+                value_pattern, getattr(uia_module, "IUIAutomationValuePattern", None)
+            )
             value_is_read_only = _as_bool(
                 _read_attribute(value_pattern, "CurrentIsReadOnly", False)
             )
