@@ -32,8 +32,10 @@ _DECK_HELP = (
     "with them 30; Up and Down change the volume; Home goes to the start and "
     "End to the last 10 seconds; the digits 0 to 9 jump to that tenth of the "
     "item; Space plays and pauses; Enter says where you are. X plays (and "
-    "restarts a short track), C pauses, V stops, Z and B are the previous "
-    "and next track. Help > Winamp Keys lists every key."
+    "restarts a short track), C pauses, V stops and Shift+V fades out and "
+    "then stops, Z and B are the previous and next track. Help > Winamp Keys "
+    "lists every key, and Preferences > Winamp Keys gives Winamp's way to the "
+    "keys the Player answers differently."
 )
 
 

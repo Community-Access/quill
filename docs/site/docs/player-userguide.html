@@ -568,8 +568,8 @@ again from the top</td>
 </tr>
 <tr>
 <td>Shift+V</td>
-<td>Stop (Winamp’s fade-out; this engine has no fade, so it stops
-cleanly)</td>
+<td>Fade out, then stop, as in Winamp; the volume comes back for the
+next play</td>
 </tr>
 <tr>
 <td>Ctrl+V</td>
@@ -858,6 +858,28 @@ as in Winamp’s equalizer window: the top-row <strong>1</strong> to
 <strong>Q</strong> to <strong>P</strong> lower them, and
 <strong>S</strong> goes to the equalizer preset. You hear the band and
 its new level, for example “60 Hz +2 dB”.</p>
+<p><strong>Shift+V fades out</strong>, then stops, as in Winamp: over 2
+seconds unless you choose otherwise under <strong>Fade out when stopping
+with Shift+V</strong> in Preferences (half a second to 5). You hear
+“Stopped” once, when it has stopped, and the volume comes back
+afterwards, so the next play starts at your level. Any other play,
+pause, stop, seek or volume key during the fade ends it at once. Check
+<strong>Plain V fades out too</strong> in Preferences and V fades as
+well.</p>
+<p><strong>Winamp’s way, where the Player differs.</strong> The last
+column says which keys can be switched. Open <strong>File &gt;
+Preferences…</strong> (Ctrl+, or Ctrl+P) and find the <strong>Winamp
+Keys</strong> box: each of those keys has a choice between QUILL
+Player’s way and Winamp’s, and <strong>Use Winamp’s keys wherever they
+differ</strong> sets every one at once (clear it to put them all back).
+When a switch takes a key from a Player command, the command moves
+rather than disappearing: <strong>Undo</strong> goes to
+<strong>Alt+Backspace</strong> and <strong>Add Bookmark</strong> to
+<strong>Ctrl+Alt+B</strong>, and their menu rows show the new key. The
+other switches change one place only: Ctrl+O opens a playlist in the
+Playlist, Ctrl+S goes to the equalizer preset on the Audio page, Ctrl+A
+is Always on Top outside the Playlist, Up and Down change the volume on
+buttons and check boxes, and X starts a playing book again.</p>
 <p>On the Deck and the position slider, <strong>Home</strong> and
 <strong>End</strong> are the start and the end of the track. In the
 Playlist they are its first and last rows, as in Winamp.</p>
@@ -870,6 +892,7 @@ Playlist they are its first and last rows, as in Winamp.</p>
 <th>QUILL Player</th>
 <th>Match</th>
 <th>Why</th>
+<th>Winamp’s way</th>
 </tr>
 </thead>
 <tbody>
@@ -879,6 +902,7 @@ Playlist they are its first and last rows, as in Winamp.</p>
 <td>Previous track</td>
 <td>Previous track</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -890,6 +914,7 @@ Playlist they are its first and last rows, as in Winamp.</p>
 <td>A book (an item longer than Preferences’ book length) is left
 playing, because restarting a ten-hour book by one key is a destructive
 habit (rule 4); X says Already playing.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -897,6 +922,7 @@ habit (rule 4); X says Already playing.</td>
 <td>Pause or unpause</td>
 <td>Pause or unpause</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -906,15 +932,19 @@ habit (rule 4); X says Already playing.</td>
 <td>Stop</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
 <td>Shift+V</td>
 <td>Stop with fade-out</td>
-<td>Stop</td>
-<td>Different</td>
-<td>The Player’s engines have no fade-out, so Shift+V stops
-cleanly.</td>
+<td>Fade out, then stop</td>
+<td>Same</td>
+<td>Over 2 seconds unless Preferences says otherwise (half a second to
+5), and the volume comes back afterwards, so the next play starts at
+your level. Any other play, pause, stop, seek or volume key ends the
+fade at once. Preferences can make plain V fade too.</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -922,6 +952,7 @@ cleanly.</td>
 <td>Stop after the current track</td>
 <td>Stop after the current track</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -931,6 +962,7 @@ cleanly.</td>
 <td>Next track</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -939,6 +971,7 @@ cleanly.</td>
 <td>Back 5 seconds</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -946,6 +979,7 @@ cleanly.</td>
 <td>Forward 5 seconds</td>
 <td>Forward 5 seconds</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -957,6 +991,7 @@ cleanly.</td>
 <td>The Deck is the Player’s main window, and Up is the volume there. In
 the Playlist and the Chapters tree Up moves between rows, as in Winamp’s
 own playlist editor; Ctrl+Up is the volume everywhere.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -966,6 +1001,7 @@ own playlist editor; Ctrl+Up is the volume everywhere.</td>
 tree</td>
 <td>Different</td>
 <td>As Up: Ctrl+Down is the volume everywhere.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -973,6 +1009,7 @@ tree</td>
 <td>Repeat</td>
 <td>Repeat</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -982,6 +1019,7 @@ tree</td>
 <td>Shuffle</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -989,6 +1027,7 @@ tree</td>
 <td>Open or play a file</td>
 <td>Open a file</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -998,6 +1037,7 @@ tree</td>
 <td>Open Location</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1005,6 +1045,7 @@ tree</td>
 <td>Open or play a directory</td>
 <td>Open Folder as Book</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1014,6 +1055,7 @@ tree</td>
 <td>Open Folder as Book (in the Playlist, Add Folder)</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1022,6 +1064,7 @@ tree</td>
 <td>File Info</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1029,6 +1072,7 @@ tree</td>
 <td>Jump to file</td>
 <td>Jump to File</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1039,6 +1083,7 @@ tree</td>
 <td>Same</td>
 <td>Go to Position is the Player’s jump to time; Ctrl+G opens it
 too.</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1047,6 +1092,7 @@ too.</td>
 <td>Elapsed or remaining time</td>
 <td>Same, and a second key</td>
 <td>T does it too (the family’s key for it, as in Quill Radio).</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1056,6 +1102,7 @@ too.</td>
 <td>Different</td>
 <td>Ctrl+Z is Microsoft’s Undo (rule 1), and the Playlist’s edits undo.
 Home in the Playlist goes to its first row.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1065,6 +1112,7 @@ Home in the Playlist goes to its first row.</td>
 <td>Different</td>
 <td>Add Bookmark is what a listener in a book does most (rule 3). End in
 the Playlist goes to its last row.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1072,6 +1120,7 @@ the Playlist goes to its last row.</td>
 <td>Open or play a file</td>
 <td>Open a file</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1081,6 +1130,7 @@ the Playlist goes to its last row.</td>
 <td>Open Location</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1088,6 +1138,7 @@ the Playlist goes to its last row.</td>
 <td>Back 10 tracks</td>
 <td>Back 10 tracks</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1097,6 +1148,7 @@ the Playlist goes to its last row.</td>
 <td>Volume down</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1104,6 +1156,7 @@ the Playlist goes to its last row.</td>
 <td>Forward 10 tracks</td>
 <td>Forward 10 tracks</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1113,6 +1166,7 @@ the Playlist goes to its last row.</td>
 <td>Previous track</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1120,6 +1174,7 @@ the Playlist goes to its last row.</td>
 <td>Play, restart, or unpause</td>
 <td>Play (as X)</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1129,6 +1184,7 @@ the Playlist goes to its last row.</td>
 <td>Next track</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1136,6 +1192,7 @@ the Playlist goes to its last row.</td>
 <td>Back 5 seconds</td>
 <td>Back 5 seconds</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1145,6 +1202,7 @@ the Playlist goes to its last row.</td>
 <td>Volume up</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1152,6 +1210,7 @@ the Playlist goes to its last row.</td>
 <td>Forward 5 seconds</td>
 <td>Forward 5 seconds</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1161,6 +1220,7 @@ the Playlist goes to its last row.</td>
 <td>Jump to File</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1168,6 +1228,7 @@ the Playlist goes to its last row.</td>
 <td>Repeat</td>
 <td>Repeat</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1177,6 +1238,7 @@ the Playlist goes to its last row.</td>
 <td>Shuffle</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1185,6 +1247,7 @@ the Playlist goes to its last row.</td>
 <td>Add Files</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1192,6 +1255,7 @@ the Playlist goes to its last row.</td>
 <td>Add a file</td>
 <td>Add Files</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1202,6 +1266,8 @@ the Playlist goes to its last row.</td>
 <td>Different</td>
 <td>The Playlist holds files and folders only, so a location is opened
 and played instead of being added.</td>
+<td>Cannot be switched: the Playlist holds files and folders, so there
+is no location row to add.</td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1209,6 +1275,7 @@ and played instead of being added.</td>
 <td>Add a directory</td>
 <td>Add Folder</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1218,6 +1285,7 @@ and played instead of being added.</td>
 <td>Add Folder</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1226,6 +1294,7 @@ and played instead of being added.</td>
 <td>Clear Playlist</td>
 <td>Same, and a second key</td>
 <td>Ctrl+Shift+Delete does it too, and Ctrl+Z brings the list back.</td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1235,6 +1304,7 @@ and played instead of being added.</td>
 <td>Different</td>
 <td>Ctrl+O is Microsoft’s Open (rule 1) in every window of the Player;
 Open Playlist is Ctrl+Alt+O.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1243,6 +1313,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Save Playlist</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1250,6 +1321,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Track info</td>
 <td>File Info</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1260,6 +1332,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>No Player equivalent</td>
 <td>The Player never renames your files. Item Display Name
 (Ctrl+Shift+F2) changes only what the Playlist calls a row.</td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1267,6 +1340,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Select all</td>
 <td>Select all</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1276,6 +1350,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Invert the selection</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1283,6 +1358,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Remove the selected tracks</td>
 <td>Remove from Playlist</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1292,6 +1368,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1299,6 +1376,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Clear the playlist</td>
 <td>Clear Playlist</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1308,6 +1386,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1315,6 +1394,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Move the selection up</td>
 <td>Move Up</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1324,6 +1404,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Move Down</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1331,6 +1412,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Move the cursor</td>
 <td>Move between rows</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1340,6 +1422,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Move a page of rows</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1347,6 +1430,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>First track</td>
 <td>First row</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1356,6 +1440,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Last row</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1363,6 +1448,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Play the selected track</td>
 <td>Play the selected track</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1372,6 +1458,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Sort by title</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1379,6 +1466,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Sort by file name</td>
 <td>Sort by file name</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1388,6 +1476,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Sort by folder and file name</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1395,6 +1484,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Reverse the playlist</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1404,6 +1494,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Randomise Order</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Playlist editor</td>
@@ -1412,6 +1503,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Hide the Playlist, from inside it</td>
 <td>Same</td>
 <td>Alt+E does it too.</td>
+<td></td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1420,6 +1512,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>On the Audio page: raise bands 1 to 10 by 1 dB</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1427,6 +1520,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>Lower bands 1 to 10</td>
 <td>On the Audio page: lower bands 1 to 10 by 1 dB</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1437,6 +1531,7 @@ Open Playlist is Ctrl+Alt+O.</td>
 <td>No Player equivalent</td>
 <td>The Player has no preamp; Volume boost on the Audio page is the
 nearest.</td>
+<td></td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1445,6 +1540,8 @@ nearest.</td>
 <td>Move to the next control</td>
 <td>Different</td>
 <td>Tab moves focus in every Windows window (rule 1).</td>
+<td>Cannot be switched: Tab must move focus for anyone on the
+keyboard.</td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1453,6 +1550,7 @@ nearest.</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
 <td>Choose Flat to turn it off.</td>
+<td></td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1460,6 +1558,7 @@ nearest.</td>
 <td>Equalizer auto-load</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1469,6 +1568,7 @@ nearest.</td>
 <td>Go to the equalizer preset</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1477,6 +1577,7 @@ nearest.</td>
 <td>Save Playlist</td>
 <td>Different</td>
 <td>Ctrl+S is Microsoft’s Save (rule 1).</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Equalizer</td>
@@ -1484,6 +1585,7 @@ nearest.</td>
 <td>Close (hide) the equalizer</td>
 <td>Hide the tabs, from inside them</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1494,6 +1596,7 @@ nearest.</td>
 <td>Different</td>
 <td>F1 answers with the focused control’s own help in every family app
 (rule 1, and the family’s F1 gate).</td>
+<td>Cannot be switched: F1 is the family’s help key in every app.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1503,6 +1606,8 @@ nearest.</td>
 <td>Different</td>
 <td>Winamp’s About box is where its shortcut list lived; Ctrl+F1 opens
 that list directly. About QUILL Player is Ctrl+Alt+A.</td>
+<td>Cannot be switched: the shortcut list is what this key is for here;
+About keeps Ctrl+Alt+A.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1512,6 +1617,7 @@ that list directly. About QUILL Player is Ctrl+Alt+A.</td>
 <td>Different</td>
 <td>Ctrl+A is Microsoft’s Select All (rule 1). Always on Top is
 Ctrl+Shift+T.</td>
+<td>Can be switched in Preferences &gt; Winamp Keys</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1520,6 +1626,8 @@ Ctrl+Shift+T.</td>
 <td>About QUILL Player</td>
 <td>Different</td>
 <td>One window, so one Always on Top (Ctrl+Shift+T).</td>
+<td>Cannot be switched: the Player has one window, so one Always on
+Top.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1530,6 +1638,8 @@ Ctrl+Shift+T.</td>
 <td>Ctrl+W closes a window in Microsoft’s apps (rule 1); here it tucks
 the Player into the tray and keeps playing. Compact Mode (Ctrl+Alt+K) is
 the nearest to windowshade.</td>
+<td>Cannot be switched: windowshade has nothing to show a screen reader,
+and Ctrl+W hides a window in every Microsoft app.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1538,6 +1648,7 @@ the nearest to windowshade.</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
 <td>Windows’ own scaling and the screen magnifier do this.</td>
+<td></td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1545,6 +1656,7 @@ the nearest to windowshade.</td>
 <td>Easy move</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1555,6 +1667,7 @@ the nearest to windowshade.</td>
 <td>No Player equivalent</td>
 <td>The Player is one window and never hides it from itself; Ctrl+Alt+P
 goes to the Deck, and the tray icon brings the window back.</td>
+<td></td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1562,6 +1675,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Show or hide the playlist editor</td>
 <td>Show or hide the Playlist</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1571,6 +1685,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Equalizer and Effects</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1578,6 +1693,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Media library</td>
 <td>Book Library</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1587,6 +1703,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>View menu</td>
 <td>Different</td>
 <td>The Player plays sound only; Alt+V is the View menu.</td>
+<td>Cannot be switched: a menu bar letter.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1594,6 +1711,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Minibrowser (Winamp 2)</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1603,6 +1721,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Move between the tabs</td>
 <td>Same</td>
 <td></td>
+<td></td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1611,6 +1730,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Sound menu</td>
 <td>Different</td>
 <td>The Player has no skins; Alt+S is the Sound menu.</td>
+<td>Cannot be switched: a menu bar letter.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1620,6 +1740,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Same, and a second key</td>
 <td>Ctrl+, is Preferences in every family app and does it too (rule
 5).</td>
+<td></td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1627,6 +1748,7 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Main menu</td>
 <td>File menu</td>
 <td>Same</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1637,6 +1759,8 @@ goes to the Deck, and the tray icon brings the window back.</td>
 <td>Different</td>
 <td>Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the
 Player away.</td>
+<td>Cannot be switched: a control’s access key on the Bookmarks
+page.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1644,6 +1768,7 @@ Player away.</td>
 <td>Recently played</td>
 <td>Nothing</td>
 <td>No Player equivalent</td>
+<td></td>
 <td></td>
 </tr>
 <tr>
@@ -1654,6 +1779,7 @@ Player away.</td>
 <td>Different</td>
 <td>The Player is one window; a second launch hands its file to the
 first.</td>
+<td>Cannot be switched: the Player is one window.</td>
 </tr>
 <tr>
 <td>Any window</td>
@@ -1663,6 +1789,7 @@ first.</td>
 <td>No Player equivalent</td>
 <td>The Player has no visualizations; Ctrl+O is Open File and
 Ctrl+Shift+K the output device.</td>
+<td></td>
 </tr>
 <tr>
 <td>Global hotkeys</td>
@@ -1674,6 +1801,8 @@ Ctrl+Alt+L</td>
 <td>Winamp ships these off. The Player takes the media keys instead, and
 keeps Ctrl+Alt+Left and Right for chapters and Ctrl+Alt+L for Lyrics in
 its own window.</td>
+<td>Cannot be switched: a key held machine-wide is taken from every
+other program.</td>
 </tr>
 </tbody>
 </table>
@@ -2713,11 +2842,18 @@ Each does exactly what its menu row does. <strong>Treat items longer
 than this as books</strong> (10 minutes unless you change it) decides
 what X leaves alone; see Section 4. <strong>Use the keyboard’s media
 keys</strong> and <strong>Show what is playing in Windows</strong>, both
-on to start with, are described in Section 12. All three are kept for
-next time. Its <strong>Find a setting</strong> box searches these and
-the settings that stay in the main window: type “skip silence”, press
-Down to the match and press Enter, and Preferences closes, the Audio
-page comes forward and the focus lands on Skip silence.</p>
+on to start with, are described in Section 12. A box labelled
+<strong>Stopping</strong> holds <strong>Fade out when stopping with
+Shift+V</strong> (2 seconds to start with) and <strong>Plain V fades out
+too</strong> (off), and a box labelled <strong>Winamp Keys</strong>
+holds a choice for each key the Player answers differently from Winamp,
+with <strong>Use Winamp’s keys wherever they differ</strong> above them;
+both are described in Section 4, under “Every classic key, one by one”.
+All of these are kept for next time. Ctrl+P opens Preferences too, as in
+Winamp. Its <strong>Find a setting</strong> box searches these and the
+settings that stay in the main window: type “skip silence”, press Down
+to the match and press Enter, and Preferences closes, the Audio page
+comes forward and the focus lands on Skip silence.</p>
 <p>The same settings are also in the menus: the <strong>Audio</strong>
 page for the equalizer, boost, normalize, and skip-silence
 (<strong>Sound &gt; Equalizer and Effects</strong>, Alt+G, takes you

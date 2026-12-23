@@ -23,8 +23,10 @@ what it plays rather than invented for it:
 * **L (Open)** is Open File..., which is what Open means on a player whose
   content is files rather than a subscribed library.
 
-Shift+V is stop-with-fade in Winamp; this engine has no fade, so it stops
-cleanly rather than pretending, exactly as the other two surfaces do.
+Shift+V is stop-with-fade in Winamp, and since 2.0.0 the Player fades too
+(the panel's ``fade_out_and_stop``). Radio's Recordings list and Cast still
+stop cleanly: their volume setters save the listener's level, so a fade there
+needs an engine-level ramp first.
 
 **QUILL Player 2.0 (player.md sections 3 and 4).** The Deck answers the
 shared map's Deck layer first (:func:`~quill.ui.radio.winamp_keys.resolve_player_action`):
@@ -169,11 +171,13 @@ class MediaWinampKeysMixin:
         if in_playlist and not (ctrl or shift or alt) and code == getattr(wx, "WXK_ESCAPE", 27):
             self._focus_deck_from_list()  # Escape in the Playlist: back to the Deck
             return
-        # Winamp's classic keys beyond the shared map (winamp_classic.py): Insert
-        # opens a folder outside the Playlist, so this runs before its guard.
-        classic = getattr(self, "_winamp_classic_key", None)
-        if callable(classic) and classic(code, ctrl=ctrl, shift=shift, alt=alt):
-            return
+        # Preferences > Winamp Keys first, then Winamp's classic keys beyond the
+        # shared map (winamp_classic.py): Insert opens a folder outside the
+        # Playlist, so these run before its guard.
+        for name in ("_winamp_switch_key", "_winamp_classic_key"):
+            hook = getattr(self, name, None)
+            if callable(hook) and hook(code, ctrl=ctrl, shift=shift, alt=alt):
+                return
         if (
             not in_playlist
             and self._winamp_playlist_key(code, ctrl=ctrl, shift=shift, alt=alt)
@@ -253,7 +257,7 @@ class MediaWinampKeysMixin:
             wk.ACTION_PAUSE: self._winamp_pause,
             wk.ACTION_PLAY_PAUSE: self._winamp_pause,
             wk.ACTION_STOP: self._winamp_stop,
-            wk.ACTION_STOP_FADE: self._winamp_stop,
+            wk.ACTION_STOP_FADE: self._winamp_stop_fade,
             wk.ACTION_NEXT: lambda: self._winamp_step(1),
             wk.ACTION_PREVIOUS: lambda: self._winamp_step(-1),
             wk.ACTION_BACK_10_TRACKS: lambda: self._winamp_step(-10),
@@ -382,6 +386,7 @@ class MediaWinampKeysMixin:
     def _winamp_play(self) -> None:
         """X: play, or resume what is paused; while playing, restart a short
         track (Winamp) and leave a book alone ("Already playing")."""
+        getattr(self._player, "end_fade", lambda: None)()  # X ends a Shift+V fade
         if not self._player.has_media():
             self._announce("Open a file or a folder first.")
             return
@@ -405,12 +410,38 @@ class MediaWinampKeysMixin:
         self._announce("Paused" if was_playing else "Playing")
 
     def _winamp_stop(self) -> None:
-        """V (and Shift+V): stop. No engine fade, so Shift+V stops cleanly."""
+        """V: stop -- or fade out first, when Preferences says V fades too."""
         if not self._player.has_media():
             self._announce("Nothing is playing.")
             return
+        if self._winamp_fade_on_stop():
+            self._winamp_stop_fade()
+            return
         self._player.stop()
         self._announce("Stopped")
+
+    def _winamp_stop_fade(self) -> None:
+        """Shift+V: fade out, then stop, as in Winamp; "Stopped" once, at the end
+        (the panel's ``fade_out_and_stop`` restores the volume; see there)."""
+        if not self._player.has_media():
+            self._announce("Nothing is playing.")
+            return
+        fade = getattr(self._player, "fade_out_and_stop", None)
+        if not callable(fade):
+            self._player.stop()
+            self._announce("Stopped")
+            return
+        fade(self._winamp_fade_seconds(), lambda: self._announce("Stopped"))
+
+    def _winamp_fade_seconds(self) -> float:
+        """How long Shift+V fades; the Player reads Preferences."""
+        from quill.core.media.fade import DEFAULT_FADE_SECONDS
+
+        return DEFAULT_FADE_SECONDS
+
+    def _winamp_fade_on_stop(self) -> bool:
+        """Whether plain V fades too (Preferences; off unless chosen)."""
+        return False
 
     def _winamp_open(self) -> None:
         """L: Open File... -- what Open means on a player of files."""

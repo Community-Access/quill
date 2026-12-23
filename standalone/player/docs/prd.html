@@ -801,9 +801,22 @@ list is held to <code>quill/ui/media/winamp_classic_table.py</code>
 (<code>CLASSIC_KEYS</code>: same, alias, different with its reason, or
 no Player equivalent), which the user guide prints and
 <code>tests/unit/apps/test_player_winamp_classic.py</code> pins against
-the window. <strong>Still to come:</strong> Up Next (a queue that plays
-before the Playlist carries on), a Playlist kept across restarts, and
-<code>.zip</code> expanded to a playlist.</p>
+the window. Shift+V fades out and then stops
+(<code>fade_out_and_stop</code> in
+<code>quill/ui/audio_studio/player_volume.py</code>: the engine’s volume
+only, 30 steps on a curve over <code>media_stop_fade_seconds</code>, 0.5
+to 5 s, default 2; the slider, the saved per-book level, never moves,
+and any engine transport or volume call ends the fade and restores it).
+<code>media_fade_on_stop</code> makes plain V fade too (off).
+Preferences &gt; Winamp Keys
+(<code>quill/apps/player_winamp_switches.py</code>) gives Winamp’s way
+to the seven switchable differing keys, with one switch for all; Undo
+moves to Alt+Backspace and Add Bookmark to Ctrl+Alt+B when their keys go
+to Winamp, and their menu rows are relabelled. Every other differing row
+says in the table why it cannot be switched. <strong>Still to
+come:</strong> Up Next (a queue that plays before the Playlist carries
+on), a Playlist kept across restarts, and <code>.zip</code> expanded to
+a playlist.</p>
 <h3 id="714a-winamp-classic-skin-transport-keys-shipped">7.14a Winamp
 classic-skin transport keys (shipped)</h3>
 <p>The classic main-window letters — <code>Z X C V B</code> for

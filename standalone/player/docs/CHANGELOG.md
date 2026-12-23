@@ -11,6 +11,26 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Shift+V fades out, and Winamp's way for every key that differs (2026-12-23)
+
+- **Shift+V fades out, then stops**, as in Winamp. It takes 2 seconds unless
+  you choose otherwise in Preferences (half a second to 5), you hear "Stopped"
+  once at the end, and the volume comes back afterwards, so the next play
+  starts at your level. Any other play, pause, stop, seek or volume key ends
+  the fade at once. **Plain V fades out too** in Preferences makes V fade as
+  well; it is off to start with.
+- **Preferences > Winamp Keys.** Each key the Player answers differently from
+  Winamp, where Winamp's way makes sense, can be switched: X starts a playing
+  book again, Up and Down change the volume on buttons and check boxes, Ctrl+Z
+  goes to the start of the playlist and Ctrl+B to the end, Ctrl+O opens a
+  playlist in the Playlist, Ctrl+S goes to the equalizer preset on the Audio
+  page, and Ctrl+A is Always on Top outside the Playlist. **Use Winamp's keys
+  wherever they differ** sets them all. Undo then moves to Alt+Backspace and
+  Add Bookmark to Ctrl+Alt+B, and their menu rows say so. The user guide's
+  table of classic keys says which keys can be switched, and why the rest
+  cannot.
+- **Ctrl+P opens Preferences**, as well as Ctrl+,.
+
 ### Every Winamp classic key, checked one by one (2026-12-23)
 
 - **R is Repeat and S is Shuffle**, as in Winamp. They were the other way

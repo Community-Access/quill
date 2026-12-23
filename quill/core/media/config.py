@@ -23,6 +23,19 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_resume_last_on_launch": False,
     "media_stop_at_end_of_chapter": False,
     "media_bookmark_on_pause": False,
+    # Winamp's Shift+V: how long it fades out before stopping, and whether
+    # plain V fades too (quill/apps/player_winamp_switches.py).
+    "media_stop_fade_seconds": 2.0,
+    "media_fade_on_stop": False,
+    # Preferences > Winamp Keys: each key QUILL Player answers differently,
+    # set to Winamp's way. All off: the Player's own way is the default.
+    "media_winamp_x_restarts_books": False,
+    "media_winamp_up_down_volume": False,
+    "media_winamp_ctrl_z": False,
+    "media_winamp_ctrl_b": False,
+    "media_winamp_ctrl_o": False,
+    "media_winamp_ctrl_s": False,
+    "media_winamp_ctrl_a": False,
     # Which sound card the player plays through ("" = whatever Windows gives
     # the app). An mpv/Windows Media device name from
     # quill.ui.audio.output_routing -- the same naming Quill Radio and QUILL

@@ -367,7 +367,17 @@ Shuffle (S) and Stop After Current on Quill Radio's `PlayQueue` order rules; a f
 is a sequential playlist. Every key on Winamp's documented classic-skin list is
 held to `quill/ui/media/winamp_classic_table.py` (`CLASSIC_KEYS`: same, alias,
 different with its reason, or no Player equivalent), which the user guide prints
-and `tests/unit/apps/test_player_winamp_classic.py` pins against the window. **Still to come:** Up Next (a queue that plays before the
+and `tests/unit/apps/test_player_winamp_classic.py` pins against the window.
+Shift+V fades out and then stops (`fade_out_and_stop` in
+`quill/ui/audio_studio/player_volume.py`: the engine's volume only, 30 steps on
+a curve over `media_stop_fade_seconds`, 0.5 to 5 s, default 2; the slider, the
+saved per-book level, never moves, and any engine transport or volume call ends
+the fade and restores it). `media_fade_on_stop` makes plain V fade too (off).
+Preferences > Winamp Keys (`quill/apps/player_winamp_switches.py`) gives
+Winamp's way to the seven switchable differing keys, with one switch for all;
+Undo moves to Alt+Backspace and Add Bookmark to Ctrl+Alt+B when their keys go
+to Winamp, and their menu rows are relabelled. Every other differing row says
+in the table why it cannot be switched. **Still to come:** Up Next (a queue that plays before the
 Playlist carries on), a Playlist kept across restarts, and `.zip` expanded to a
 playlist.
 

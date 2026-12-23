@@ -219,6 +219,67 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         description="The title on the volume flyout and the lock screen.",
         aliases=("smtc", "now playing", "lock screen", "volume flyout", "media controls"),
     ),
+    SettingEntry(
+        "player.stop_fade_seconds",
+        "Fade out when stopping with Shift+V",
+        description="How long Shift+V fades out before it stops, as in Winamp.",
+        aliases=("fade", "fade out", "shift+v", "stop", "winamp"),
+    ),
+    SettingEntry(
+        "player.fade_on_stop",
+        "Plain V fades out too",
+        description="V fades out like Shift+V before it stops.",
+        aliases=("fade", "fade out", "stop", "v key"),
+    ),
+    SettingEntry(
+        "player.winamp_keys",
+        "Use Winamp's keys wherever they differ",
+        description="Every key in the Winamp Keys box, Winamp's way.",
+        aliases=("winamp", "keys", "shortcuts", "classic"),
+    ),
+    SettingEntry(
+        "player.winamp_x",
+        "X while a book is playing",
+        description="Leave it playing, or start it again as Winamp does.",
+        aliases=("winamp", "x key", "restart", "book"),
+    ),
+    SettingEntry(
+        "player.winamp_up_down",
+        "Up and Down on a button or check box",
+        description="Move between controls, or change the volume as Winamp does.",
+        aliases=("winamp", "volume", "arrows", "up", "down"),
+    ),
+    SettingEntry(
+        "player.winamp_ctrl_z",
+        "Ctrl+Z",
+        description="Undo, or start of the playlist as in Winamp (Undo moves to Alt+Backspace).",
+        aliases=("winamp", "undo", "start of playlist", "first track"),
+    ),
+    SettingEntry(
+        "player.winamp_ctrl_b",
+        "Ctrl+B",
+        description="Add Bookmark, or end of the playlist as in Winamp "
+        "(Add Bookmark moves to Ctrl+Alt+B).",
+        aliases=("winamp", "bookmark", "end of playlist", "last track"),
+    ),
+    SettingEntry(
+        "player.winamp_ctrl_o",
+        "Ctrl+O in the Playlist",
+        description="Open File, or Open Playlist as in Winamp's playlist editor.",
+        aliases=("winamp", "open playlist", "open file"),
+    ),
+    SettingEntry(
+        "player.winamp_ctrl_s",
+        "Ctrl+S on the Audio page",
+        description="Save Playlist, or the equalizer preset as in Winamp's equalizer.",
+        aliases=("winamp", "equalizer", "preset", "save"),
+    ),
+    SettingEntry(
+        "player.winamp_ctrl_a",
+        "Ctrl+A outside the Playlist",
+        description="Select All, or Always on Top as in Winamp.",
+        aliases=("winamp", "always on top", "select all"),
+    ),
     # --- the main window ---------------------------------------------------------
     SettingEntry(
         "player.speed",

@@ -37,6 +37,7 @@ from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
+from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within, unsupported_headings
@@ -74,6 +75,7 @@ _OPEN_WILDCARD = (
 
 
 class QuillMediaPlayerFrame(
+    PlayerWinampSwitchesMixin,  # first: it answers X and Shift+V over the Deck's rule
     MediaPlayerMenuMixin,
     PlayerAddressMixin,
     PlayerBookmarksMixin,
