@@ -22,6 +22,14 @@ where QuillVille acts on them, every time the catalogue is applied:
 
 QuillVille hears the messages for **every installed app** (plus its own); each
 app's Help > Family News hears only its own.
+
+**How many are new** is said in two places, both from one count
+(:func:`quill.core.quillville.messages.unseen`, over the shared seen list):
+the window title ("QuillVille, 2 new announcements") and the Help >
+Notifications row ("Notifications (2 new)..."). Both follow every change -- a
+catalogue applied, a message read here or in another app -- and neither is
+announced: the screen reader reads a title when the window takes focus, and a
+menu row when it is reached (GATE-13).
 """
 
 from __future__ import annotations
@@ -32,7 +40,13 @@ import wx
 
 from quill.ui.notification_center import NotificationCenterMixin
 
-__all__ = ["QuillVilleMessagesMixin"]
+__all__ = [
+    "WINDOW_NAME",
+    "QuillVilleMessagesMixin",
+    "access_index",
+    "keep_access_index",
+    "window_title",
+]
 
 
 class QuillVilleMessagesMixin(NotificationCenterMixin):
@@ -44,6 +58,8 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
 
     def _init_messages(self) -> None:
         self._messages_showing = False
+        #: The count the title and the Notifications row last showed.
+        self._unseen_shown: int | None = None
         #: Put off with Remind Me Later while the window is open: shown again
         #: the next time it is opened, not when focus merely comes back.
         self._messages_put_off: set[str] = set()
@@ -96,12 +112,14 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         try:
             arrivals = plan_arrivals(self._news_items, self._messages_audience(), load_state())  # type: ignore[attr-defined]
         except Exception:  # noqa: BLE001 - never worth a crash
+            self._refresh_unseen()
             return
         if arrivals.to_record:
             record_arrivals(arrivals.to_record)
         for item in arrivals.to_toast:
             if self._toast_message(item):
                 mark(toasted=[item.id])
+        self._refresh_unseen()
         if arrivals.to_show and self._window_is_open():
             self._queue_message_dialogs()
 
@@ -140,6 +158,8 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
     def _on_messages_activate(self, event: Any) -> None:
         event.Skip()
         if event.GetActive():
+            # Another app may have read a message since: the shared list says.
+            self._refresh_unseen()
             self._queue_message_dialogs()
 
     def _on_messages_show(self, event: Any) -> None:
@@ -195,6 +215,7 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
                     mark(seen=[item.id])
         finally:
             self._messages_showing = False
+            self._refresh_unseen()
 
     # -- Family News and Notifications ----------------------------------------------- #
 
@@ -202,6 +223,107 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         """Help > Family News: this computer's messages, in the family's window."""
         from quill.ui.family_news import open_family_news
 
-        open_family_news(
-            self, app_key="quillville", select_id=select_id, items=self._news_for_window()
+        try:
+            open_family_news(
+                self, app_key="quillville", select_id=select_id, items=self._news_for_window()
+            )
+        finally:
+            self._refresh_unseen()
+
+    def open_notifications(self) -> None:
+        """Help > Notifications; a message opened from it is then not new."""
+        try:
+            super().open_notifications()
+        finally:
+            self._refresh_unseen()
+
+    # -- how many are new: the title and the Notifications row --------------------- #
+
+    def mark_news_read(self, index: int) -> None:
+        """The News page's row *index* was read: seen everywhere, and the count follows."""
+        from quill.core.quillville.messages import load_state, mark
+
+        news = getattr(self, "_news_items", [])
+        if not 0 <= index < len(news):
+            return
+        if news[index].id not in load_state().seen:
+            mark(seen=[news[index].id])
+            self._refresh_unseen()
+
+    def _unseen_count(self) -> int:
+        """How many messages for this computer nobody has seen. Never raises."""
+        from quill.core.quillville.messages import load_state, unseen
+
+        try:
+            items = getattr(self, "_news_items", [])
+            return len(unseen(items, self._messages_audience(), load_state()))
+        except Exception:  # noqa: BLE001 - a count is never worth a crash
+            return 0
+
+    def _refresh_unseen(self) -> None:
+        """Put the count in the title and the Notifications row, if it changed.
+
+        Silent on purpose (GATE-13): the reader reads the new title itself when
+        the window takes focus, and the row when the Help menu reaches it.
+        """
+        count = self._unseen_count()
+        if count == getattr(self, "_unseen_shown", None):
+            return
+        self._unseen_shown = count
+        frame = self.frame  # type: ignore[attr-defined]
+        title = window_title(count)
+        try:
+            if frame.GetTitle() != title:
+                frame.SetTitle(title)
+        except Exception:  # noqa: BLE001 - a frame being destroyed keeps its title
+            pass
+        self._relabel_notifications_row(count)
+
+    def _relabel_notifications_row(self, count: int) -> None:
+        from quill.ui.support_menu import notifications_label
+
+        item_id = getattr(self, "_unseen_menu_id", None)
+        if item_id is None:
+            return
+        label = keep_access_index(
+            notifications_label(self, count), getattr(self, "_unseen_menu_access", 0)
         )
+        try:
+            menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
+            if menu_bar is not None:
+                menu_bar.SetLabel(int(item_id), label)
+        except Exception:  # noqa: BLE001 - a stale label is better than a crash
+            pass
+
+
+#: The window's own name, the start of every title it shows.
+WINDOW_NAME = "QuillVille"
+
+
+def window_title(count: int) -> str:
+    """QuillVille's title: its name, then how many announcements are new."""
+    if count <= 0:
+        return WINDOW_NAME
+    noun = "announcement" if count == 1 else "announcements"
+    return f"{WINDOW_NAME}, {count} new {noun}"
+
+
+def access_index(label: str) -> int:
+    """Where *label*'s access letter is, in its name without the ``&``; -1 for none."""
+    text = label.partition("\t")[0]
+    return text.index("&") if "&" in text else -1
+
+
+def keep_access_index(label: str, index: int) -> str:
+    """*label* with its access letter moved to *index* of its name (-1: none).
+
+    The Notifications row's letter is chosen once, when the menu is built
+    (:func:`quill.ui.family_news.free_access_label`); the count is appended
+    after the name, so the same position is the same letter every time and
+    the row never wanders onto a letter another row holds (GATE-14).
+    """
+    text, tab, key = label.partition("\t")
+    name = text.replace("&", "")
+    if 0 <= index < len(name):
+        name = f"{name[:index]}&{name[index:]}"
+    return f"{name}{tab}{key}"

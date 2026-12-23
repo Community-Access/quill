@@ -111,7 +111,7 @@ def test_a_menu_with_every_letter_taken_gets_no_letter_rather_than_a_duplicate()
 # -- the window ---------------------------------------------------------------
 
 
-def test_family_news_lists_newest_first_and_reading_a_notice_marks_it_seen(
+def test_family_news_lists_newest_first_and_reading_a_message_marks_it_seen(
     wx_session_app: Any, quill_data_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seen: dict[str, Any] = {}
@@ -141,9 +141,10 @@ def test_family_news_lists_newest_first_and_reading_a_notice_marks_it_seen(
     assert seen["rows"] == ["Old -- 2026-12-01", "Notice -- Act -- 2026-11-30"]
     assert seen["start"].startswith("Old")
     assert seen["after"].startswith("Act")
-    # Read here is read everywhere: QuillVille will not show it again.
+    # Read here is read everywhere: QuillVille will not show the notice again,
+    # and neither row is counted new in its title any more -- news included.
     assert "note" in load_state().seen
-    assert "old" not in load_state().seen
+    assert "old" in load_state().seen
 
 
 def test_an_empty_list_says_so_and_details_is_off(

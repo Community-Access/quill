@@ -86,6 +86,9 @@ PURPOSES: dict[str, str] = {
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    # The window itself, while its title says how many announcements are new
+    # ("QuillVille, 2 new announcements", quill/apps/quillville_messages.py).
+    ("QuillVille, ", PURPOSES["QuillVille"]),
     (
         "What's New in ",
         "The release notes of this app for every version newer than the one on this "

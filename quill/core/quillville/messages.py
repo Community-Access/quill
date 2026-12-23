@@ -61,6 +61,7 @@ __all__ = [
     "target_for",
     "remind_later",
     "today",
+    "unseen",
 ]
 
 STATE_FILE = "quillville-messages.json"
@@ -364,12 +365,8 @@ def plan_arrivals(
     """Decide, from the messages and what has been said, what is still to say."""
     day = on or today()
     mine = for_audience(items, audience, on=day)
-    fresh_after = (day - timedelta(days=RECORD_NEWS_WITHIN_DAYS)).isoformat()
     to_record = tuple(
-        item
-        for item in mine
-        if item.id not in state.recorded
-        and (item.kind in INTERRUPTING_KINDS or (item.starts or item.date) >= fresh_after)
+        item for item in mine if item.id not in state.recorded and _is_fresh(item, day)
     )
     to_toast = tuple(
         item for item in mine if item.kind == "urgent" and item.id not in state.toasted
@@ -380,6 +377,43 @@ def plan_arrivals(
     pending.sort(key=lambda item: item.date, reverse=True)
     pending.sort(key=lambda item: item.kind != "urgent")  # stable: urgent first
     return Arrivals(to_record=to_record, to_toast=to_toast, to_show=tuple(pending))
+
+
+def _is_fresh(item: NewsItem, day: date) -> bool:
+    """Worth calling new: a notice or urgent message always, news for a month.
+
+    A new install should not open to a list -- or a count -- of last year's
+    announcements (:data:`RECORD_NEWS_WITHIN_DAYS`).
+    """
+    if item.kind in INTERRUPTING_KINDS:
+        return True
+    fresh_after = (day - timedelta(days=RECORD_NEWS_WITHIN_DAYS)).isoformat()
+    return (item.starts or item.date) >= fresh_after
+
+
+def unseen(
+    items: Iterable[NewsItem],
+    audience: Audience,
+    state: MessageState,
+    *,
+    on: date | None = None,
+) -> tuple[NewsItem, ...]:
+    """The messages for *audience* nobody has seen yet, in any family app.
+
+    The one count QuillVille's window title ("QuillVille, 2 new
+    announcements") and its Help > Notifications row carry. A message is seen
+    once it has been shown in its dialog or read in Family News or on
+    QuillVille's News page -- the same shared list every app marks, so the
+    count falls wherever it was read. News older than
+    :data:`RECORD_NEWS_WITHIN_DAYS` is never new.
+    """
+    day = on or today()
+    seen = set(state.seen)
+    return tuple(
+        item
+        for item in for_audience(items, audience, on=day)
+        if item.id not in seen and _is_fresh(item, day)
+    )
 
 
 def record_arrivals(
