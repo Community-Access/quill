@@ -1,0 +1,147 @@
+"""Family messages for the running app: who hears what, and what is still to say."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+from quill.core.notifications import load_notifications
+from quill.core.quillville.catalog import NewsItem
+from quill.core.quillville.messages import (
+    Audience,
+    MessageState,
+    for_audience,
+    is_message_target,
+    load_messages,
+    load_state,
+    mark,
+    message_id_from_target,
+    plan_arrivals,
+    record_arrivals,
+    target_for,
+)
+from quill.core.quillville.news_schema import MessageTarget
+
+_DAY = date(2026, 12, 22)
+
+
+def _item(news_id: str, **kw: object) -> NewsItem:
+    base: dict[str, object] = {"date": "2026-12-20", "title": news_id.title()}
+    base.update(kw)
+    return NewsItem(id=news_id, **base)  # type: ignore[arg-type]
+
+
+def _weather(version: str = "3.0.1", channel: str = "stable", edition: str = "installed"):
+    return Audience("weather", {"weather": version}, {"weather": channel}, edition)
+
+
+def test_untargeted_news_reaches_every_app() -> None:
+    items = [_item("a")]
+    assert for_audience(items, _weather(), on=_DAY) == items
+    assert for_audience(items, Audience("radio", {"radio": "4.0.0"}), on=_DAY) == items
+
+
+def test_app_targeting() -> None:
+    item = _item("w", target=MessageTarget(apps=("weather",)))
+    assert for_audience([item], _weather(), on=_DAY) == [item]
+    assert for_audience([item], Audience("radio", {"radio": "4.0.0"}), on=_DAY) == []
+    # QuillVille hears it when Weather is installed.
+    town = Audience("quillville", {"quillville": "1.0.0", "weather": "3.0.1"})
+    assert for_audience([item], town, on=_DAY) == [item]
+
+
+def test_version_range_is_from_inclusive_below_exclusive() -> None:
+    item = _item(
+        "v",
+        target=MessageTarget(apps=("weather",), version_from="3.0.0", version_below="3.1.1"),
+    )
+    assert for_audience([item], _weather("3.0.0"), on=_DAY)
+    assert for_audience([item], _weather("3.1.0+4"), on=_DAY)
+    assert not for_audience([item], _weather("3.1.1"), on=_DAY)
+    assert not for_audience([item], _weather("2.9.9"), on=_DAY)
+    assert not for_audience([item], _weather(""), on=_DAY)
+
+
+def test_channel_and_edition() -> None:
+    beta = _item("b", target=MessageTarget(channels=("beta",)))
+    portable = _item("p", target=MessageTarget(editions=("portable",)))
+    assert not for_audience([beta], _weather(), on=_DAY)
+    assert for_audience([beta], _weather(channel="beta"), on=_DAY)
+    assert not for_audience([portable], _weather(), on=_DAY)
+    assert for_audience([portable], _weather(edition="portable"), on=_DAY)
+
+
+def test_dates_are_inclusive() -> None:
+    item = _item("d", starts="2026-12-22", ends="2026-12-31")
+    assert for_audience([item], _weather(), on=date(2026, 12, 22))
+    assert for_audience([item], _weather(), on=date(2026, 12, 31))
+    assert not for_audience([item], _weather(), on=date(2026, 12, 21))
+    assert not for_audience([item], _weather(), on=date(2027, 1, 1))
+
+
+def test_arrivals_show_notices_once_urgent_first() -> None:
+    news = _item("news", date="2026-12-21")
+    notice = _item("notice", kind="notice", ends="2027-01-31", date="2026-12-21")
+    urgent = _item("urgent", kind="urgent", ends="2027-01-31", date="2026-12-01")
+    plan = plan_arrivals([news, notice, urgent], _weather(), MessageState(), on=_DAY)
+    assert [m.id for m in plan.to_show] == ["urgent", "notice"]
+    assert [m.id for m in plan.to_toast] == ["urgent"]
+    assert {m.id for m in plan.to_record} == {"news", "notice", "urgent"}
+    done = MessageState(seen=["urgent", "notice"], toasted=["urgent"], recorded=["news"])
+    plan = plan_arrivals([news, notice, urgent], _weather(), done, on=_DAY)
+    assert plan.to_show == () and plan.to_toast == ()
+    assert {m.id for m in plan.to_record} == {"notice", "urgent"}
+
+
+def test_old_news_is_not_recorded_on_a_first_run() -> None:
+    old = _item("old", date="2026-10-01")
+    plan = plan_arrivals([old], _weather(), MessageState(), on=_DAY)
+    assert plan.to_record == ()
+
+
+def test_seen_in_one_place_is_seen_everywhere(tmp_path: Path) -> None:
+    path = tmp_path / "family" / "quillville-messages.json"
+    mark(seen=["a"], path=path)
+    mark(seen=["b"], toasted=["b"], path=path)  # a second app, re-reading first
+    state = load_state(path)
+    assert state.seen == ["a", "b"] and state.toasted == ["b"]
+    assert json.loads(path.read_text(encoding="utf-8"))["schema_version"] == 1
+
+
+def test_a_damaged_state_file_is_a_fresh_start(tmp_path: Path) -> None:
+    path = tmp_path / "quillville-messages.json"
+    path.write_text("{not json", encoding="utf-8")
+    assert load_state(path) == MessageState()
+    path.write_text(json.dumps({"seen": "nope", "toasted": [1, "ok"]}), encoding="utf-8")
+    assert load_state(path) == MessageState(toasted=["ok"])
+
+
+def test_recording_writes_the_notifications_list_once(tmp_path: Path) -> None:
+    notes = tmp_path / "notifications.json"
+    state = tmp_path / "state.json"
+    item = _item("urgent", kind="urgent", ends="2027-01-31", summary="Do this.")
+    assert record_arrivals([item], notifications=notes, state=state) == 1
+    assert record_arrivals([item], notifications=notes, state=state) == 0
+    [entry] = load_notifications(path=notes)
+    assert entry.category == "urgent" and entry.app == "QuillVille"
+    assert entry.title == "Urgent" and entry.body == "Do this."
+    assert is_message_target(entry.target)
+    assert message_id_from_target(entry.target) == "urgent"
+    assert target_for(item) == entry.target
+
+
+def test_unsigned_cache_is_ignored(tmp_path: Path) -> None:
+    """Signed or silent: an edited cache never adds a message."""
+    from quill.core.quillville.builtin import load_news
+    from quill.core.quillville.signature import CACHE_FILE
+
+    forged = {
+        "schema": 1,
+        "apps": [],
+        "news": [{"id": "forged", "date": "2026-12-22", "title": "Forged", "kind": "urgent"}],
+    }
+    (tmp_path / CACHE_FILE).write_text(json.dumps(forged), encoding="utf-8")
+    ids = {item.id for item in load_messages(tmp_path)}
+    assert "forged" not in ids
+    assert ids == {item.id for item in load_news()}
