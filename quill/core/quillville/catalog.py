@@ -46,7 +46,9 @@ from quill.core.quillville.news_schema import (
     MAX_SUMMARY_LENGTH,
     MAX_TITLE_LENGTH,
     MessageTarget,
+    known_entries,
     news_item_to_json,
+    page_url,
     parse_message_fields,
 )
 from quill.core.versioning import sort_key
@@ -137,11 +139,12 @@ class AppEntry:
 
 @dataclass(frozen=True, slots=True)
 class NewsItem:
-    """One family announcement: news, a notice or an urgent message.
+    """One family announcement: news, a tip, a notice or an urgent message.
 
-    ``kind``, ``target``, ``starts``, ``ends`` and ``show_in`` are
+    ``kind``, ``target``, ``starts``, ``ends``, ``show_in`` and ``body`` are
     :mod:`.news_schema`'s; an item written before they existed is news, for
-    everyone, for ever, shown in Family News and not in QuillVille.
+    everyone, for ever, shown in Family News and not in QuillVille. ``url`` is
+    never empty: without one it is the message's own page (``page_url``).
     """
 
     id: str
@@ -154,6 +157,9 @@ class NewsItem:
     starts: str = ""
     ends: str = ""
     show_in: tuple[str, ...] = LEGACY_SHOW_IN
+    body: str = ""
+    more_url: str = ""
+    more_label: str = ""
 
     def shown_in(self, surface: str) -> bool:
         """Whether this item may be shown on *surface* (``news_schema.SURFACES``)."""
@@ -406,7 +412,7 @@ def _parse_news(raw: object) -> tuple[NewsItem, ...]:
     if not isinstance(raw, list) or len(raw) > _MAX_NEWS:
         raise CatalogueError("news must be a list.")
     items: list[NewsItem] = []
-    for entry in raw:
+    for entry in known_entries(raw):  # a kind added later drops only its item
         if not isinstance(entry, dict):
             raise CatalogueError("a news item is not an object.")
         news_id = entry.get("id")
@@ -425,12 +431,15 @@ def _parse_news(raw: object) -> tuple[NewsItem, ...]:
                 date=date,
                 title=_text("title", entry.get("title", ""), allow_empty=False),
                 summary=_text("summary", entry.get("summary", ""), allow_empty=True),
-                url=https_url("url", entry.get("url", "")),
+                url=https_url("url", entry.get("url", "")) or page_url(news_id),
                 kind=extra.kind,
                 target=extra.target,
                 starts=extra.starts,
                 ends=extra.ends,
                 show_in=extra.show_in,
+                body=extra.body,
+                more_url=https_url("more_url", entry.get("more_url", "")),
+                more_label=extra.more_label,
             )
         )
     return tuple(items)

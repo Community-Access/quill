@@ -245,9 +245,11 @@ were using and what happened.
 
 **Help > Family News...** (**Ctrl+Alt+PageDown**) lists the QUILL family's
 news for QUILL Lite: new releases, and the rare notice that asks you to do
-something, such as updating before an old version stops working. Each message
-is in the Messages list, with its text below it. **Open Details** opens its web
-page, when it has one. Every QUILL app has the same item on the same key.
+something, such as updating before an old version stops working, and the odd
+tip. Each message is in the Messages list, with all of its text below it.
+**Open Details** opens the same message on its own page on the QUILL website,
+and **More Information** is there when the message points somewhere else as
+well. Every QUILL app has the same item on the same key.
 
 If you also use QuillVille, a notice is shown to you once when you open
 QuillVille, and an urgent message also raises one Windows notification. A

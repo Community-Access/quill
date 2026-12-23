@@ -2259,7 +2259,7 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 21 audited sites (21 helped).
+Control coverage: 22 audited sites (22 helped).
 
 ### Every window, and what it is for
 
@@ -2309,9 +2309,10 @@ Control coverage: 21 audited sites (21 helped).
 
 #### QuillVilleMessagesMixin (`quill/apps/quillville_messages.py`)
 
-- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first: news, and notices or urgent messages, which say so first. Reading one takes it off the count on this page's tab. Enter opens its page on the QUILL website.
-- `self._news_summary`: The selected message, to read with the arrow keys.
-- `self._news_button`: Opens the whole message on the QUILL website, in your browser.
+- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first: news, tips, and notices or urgent messages; a tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website.
+- `self._news_summary`: The selected message in full: its title, its date and all of its text, to read with the arrow keys.
+- `self._news_button`: Opens the selected message's own page on the QUILL website, with the same full text, in your browser. Every message has one.
+- `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
 - `self.box`: The whole report, to read with the arrow keys. Copy puts all of it on the clipboard.

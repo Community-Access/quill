@@ -37,7 +37,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from quill.core.quillville.catalog import NewsItem
-from quill.core.quillville.news_schema import INTERRUPTING_KINDS
+from quill.core.quillville.news_schema import INTERRUPTING_KINDS, QUIET_KINDS
 
 __all__ = [
     "KIND_LABELS",
@@ -74,7 +74,7 @@ RECORD_NEWS_WITHIN_DAYS = 30
 TARGET_PREFIX = "quillville-news:"
 #: The word a list row leads with, so the kind is heard first. News says
 #: nothing: it is the ordinary case, and a word on every row is noise.
-KIND_LABELS: Mapping[str, str] = {"news": "", "notice": "Notice", "urgent": "Urgent"}
+KIND_LABELS: Mapping[str, str] = {"news": "", "tip": "Tip", "notice": "Notice", "urgent": "Urgent"}
 
 
 def today() -> date:
@@ -375,8 +375,10 @@ def plan_arrivals(
     """Decide, from the messages and what has been said, what is still to say."""
     day = on or today()
     mine = for_audience(items, audience, on=day)
-    to_record = tuple(
-        item for item in mine if item.id not in state.recorded and _is_fresh(item, day)
+    to_record = tuple(  # a tip is only listed: never a Notifications record
+        item
+        for item in mine
+        if item.id not in state.recorded and item.kind not in QUIET_KINDS and _is_fresh(item, day)
     )
     to_toast = tuple(
         item for item in mine if item.kind == "urgent" and item.id not in state.toasted
@@ -415,14 +417,14 @@ def unseen(
     once it has been shown in its dialog or read in Family News or on
     QuillVille's Notifications page -- the same shared list every app marks, so the
     count falls wherever it was read. News older than
-    :data:`RECORD_NEWS_WITHIN_DAYS` is never new.
+    :data:`RECORD_NEWS_WITHIN_DAYS` is never new, and a tip never is.
     """
     day = on or today()
     seen = set(state.seen)
     return tuple(
         item
         for item in for_audience(items, audience, on=day)
-        if item.id not in seen and _is_fresh(item, day)
+        if item.id not in seen and item.kind not in QUIET_KINDS and _is_fresh(item, day)
     )
 
 

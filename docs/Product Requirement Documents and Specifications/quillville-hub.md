@@ -160,8 +160,12 @@ prepared for, its installer `AppId`, and where QUILL hosts its documents
     }
   ],
   "news": [
-    {"id": "2026-12-08-quillmas", "date": "2026-12-08", "title": "...",
-     "summary": "...", "url": "https://..."}
+    {"id": "2026-12-08-quillmas", "kind": "news", "date": "2026-12-08",
+     "title": "...", "summary": "...", "body": "...
+
+...",
+     "url": "https://community-access.github.io/quill/news/2026-12-08-quillmas.html",
+     "more_url": "https://...", "show_in": ["quillville", "family_news"]}
   ],
   "signature_ed25519": "<base64 over the canonical JSON without this field>"
 }
@@ -190,6 +194,45 @@ prepared for, its installer `AppId`, and where QUILL hosts its documents
    An explicit Refresh says that sentence once; a background check says
    nothing.
 6. Cache the verified catalogue in the data folder.
+
+### 4.3a Messages
+
+The catalogue's `news` are the family's messages, authored in
+`quill/core/quillville/news.json` (its `_about` field is the authoring note;
+`quill/core/quillville/news_schema.py` is the schema, and
+`tests/unit/core/quillville/test_quillville_news_authoring.py` its gate).
+
+* **Kinds.** `news` is listed and never shown unasked. `tip` is listed and
+  marked "Tip", but never counted as new, never written to the Notifications
+  list and never shown unasked, and it needs no end date. `notice` is shown
+  once, in a window, and `urgent` is a notice that also raises one Windows
+  notification; both must end. A copy that meets a kind it does not know
+  drops that one message, with a log line, and keeps the rest of the
+  catalogue.
+* **The whole message.** `summary` (at most 300 characters) is required,
+  because copies built before `body` existed show only that. `body` is the
+  whole message: plain text, at most 4000 characters, paragraphs separated by
+  a blank line (`"
+
+"` in JSON), no HTML and no `<` or `&`. Every window
+  that shows a message shows its title, its date and then its body (the
+  summary when there is none) in one read-only box, so the arrows read all of
+  it; that includes the one-time window for a notice or an urgent message.
+* **Every message is online too.** The build writes one page per message,
+  `docs/site/news/<id>.html`, from the same title, date and body, and an
+  index of them all, `docs/site/news/index.html`, newest first;
+  `build_quillville_catalog.py --check` fails when a page differs from
+  `news.json`. A message's `url` is always its own page (the author does not
+  write one), so Open in Browser, Open Details and Read Online are always
+  there. `more_url` is an optional second link (an app's page, a download),
+  shown on the page and in the app as **More Information**; a message
+  without one has no such button.
+* **Where.** `show_in` (`quillville`, `family_news`) says where a message may
+  be shown; an item without it is legacy, Family News only.
+* **Older copies.** Their parser ignores fields it does not know and every
+  kind, so a tip reads there as plain news and a message with a body shows
+  its summary; `tests/unit/release/test_quillville_news_readers.py` holds a
+  frozen copy of that parser to it.
 
 ### 4.4 What a catalogue can never do
 
@@ -274,10 +317,15 @@ list by name, so it doubles as an ordinary search.
     buttons for the primary action (Open, Install or Update, whichever the
     state calls for) and User Guide. Enter opens, Delete uninstalls (after
     confirmation), Applications key / Shift+F10 gives every action.
-  * **What's New** -- recent releases across the family, newest first.
-  * **News** -- the family's announcements from the catalogue.
-* **Status bar:** how many apps are installed; how many updates are ready; when
-  the list was last checked.
+  * **What's New** -- the releases QuillVille offers, newest first.
+  * **Notifications** -- the family's messages for this computer (section
+    4.3a), its tab saying how many are new; the selected message in full
+    below the list, with Open in Browser and, when it has one, More
+    Information.
+* **Status bar:** the selected app; a download in progress; how many updates
+  are ready; how many apps are installed; how many messages are new; when the
+  list was last checked. F6 moves into it, Shift+F6 reads it, and View >
+  Status Bar shows or hides it.
 * **Tray:** QuillVille can run in the notification area to check for updates
   in the background (default every 12 hours, only when Options > Check for
   Updates Automatically is on, which it is by default). When updates are

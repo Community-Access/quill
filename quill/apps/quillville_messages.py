@@ -247,9 +247,9 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         self._news_list.SetName("Messages")
         self._news_list.SetHelpText(
             "The QUILL family's messages for the apps on this computer, newest first: "
-            "news, and notices or urgent messages, which say so first. Reading one "
-            "takes it off the count on this page's tab. Enter opens its page on the "
-            "QUILL website."
+            "news, tips, and notices or urgent messages; a tip, a notice or an urgent "
+            "message says so first. Reading one takes it off the count on this page's "
+            "tab, and a tip is never counted. Enter opens its page on the QUILL website."
         )
         for index, (title, width) in enumerate((("Date", 120), ("Title", 400))):
             self._news_list.InsertColumn(index, title, width=dip(page, width))
@@ -259,17 +259,32 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         summary_label = wx.StaticText(page, label="&Summary:")
         self._news_summary = wx.TextCtrl(page, style=_READ_STYLE)
         self._news_summary.SetName("Summary")
-        self._news_summary.SetHelpText("The selected message, to read with the arrow keys.")
+        self._news_summary.SetHelpText(
+            "The selected message in full: its title, its date and all of its text, "
+            "to read with the arrow keys."
+        )
         self._news_button = wx.Button(page, label="Open in &Browser")
         self._news_button.SetHelpText(
-            "Opens the whole message on the QUILL website, in your browser."
+            "Opens the selected message's own page on the QUILL website, with the "
+            "same full text, in your browser. Every message has one."
         )
         self._news_button.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_open_news())
+        from quill.ui.family_news import MORE_INFORMATION_LABEL
+
+        self._news_more = wx.Button(page, label=MORE_INFORMATION_LABEL)
+        self._news_more.SetHelpText(
+            "Opens the page the selected message points to for more, such as an "
+            "app's page or a download. Only a message with such a page has this button."
+        )
+        self._news_more.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_open_news_more())
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self._news_list, 1, wx.EXPAND | wx.ALL, _PAD)
         root.Add(summary_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self._news_summary, 1, wx.EXPAND | wx.ALL, _PAD)
-        root.Add(self._news_button, 0, wx.ALL, _PAD)
+        links = wx.BoxSizer(wx.HORIZONTAL)
+        links.Add(self._news_button, 0, wx.RIGHT, _PAD)
+        links.Add(self._news_more, 0)
+        root.Add(links, 0, wx.ALL, _PAD)
         page.SetSizer(root)
         return page
 
@@ -314,12 +329,15 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
 
             item = news[index]
             self._set_box(self._news_summary, message_text(item))  # type: ignore[attr-defined]
-            self._news_button.Enable(bool(item.url))
+            self._news_button.Enable(True)
         else:
             self._set_box(  # type: ignore[attr-defined]
                 self._news_summary, "There are no messages for the apps on this computer."
             )
             self._news_button.Enable(False)
+        more = 0 <= index < len(news) and bool(news[index].more_url)
+        if self._news_more.Show(more):  # no second link, no button
+            self._news_more.GetParent().Layout()
 
     def _on_news_selected(self, event: Any) -> None:
         index = self._news_list.GetFirstSelected()
@@ -337,13 +355,22 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         self.mark_news_read(self._news_list.GetFirstSelected())
 
     def cmd_open_news(self) -> None:
+        """Open in Browser: the selected message's own page."""
+        self._open_news_link("url")
+
+    def cmd_open_news_more(self) -> None:
+        """More Information: the page the selected message points to."""
+        self._open_news_link("more_url")
+
+    def _open_news_link(self, field: str) -> None:
         news = getattr(self, "_news_items", [])
         index = self._news_list.GetFirstSelected()
-        if not 0 <= index < len(news) or not news[index].url:
+        url = str(getattr(news[index], field, "")) if 0 <= index < len(news) else ""
+        if not url:
             self._announce("This message has no page to open.")  # type: ignore[attr-defined]
             return
-        if not self._services.open_url(news[index].url):  # type: ignore[attr-defined]
-            self._announce(f"Could not open the browser. The page is {news[index].url}")  # type: ignore[attr-defined]
+        if not self._services.open_url(url):  # type: ignore[attr-defined]
+            self._announce(f"Could not open the browser. The page is {url}")  # type: ignore[attr-defined]
 
     # -- Family News and Notifications ----------------------------------------------- #
 
