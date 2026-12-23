@@ -363,6 +363,8 @@ The Tools menu has tools for the whole family.
   which is the quickest way to give support what they need.
 - **Open the Data Folder** (**Ctrl+Shift+O**) opens the family's data folder in
   File Explorer.
+- **Emergency Removal** (**Ctrl+Shift+X**) is for when you want everything
+  gone, or an uninstall left things behind. See Troubleshooting, below.
 
 ## Keys
 
@@ -392,6 +394,7 @@ The Tools menu has tools for the whole family.
 | **Ctrl+Shift+R** | Restore Family Settings... |
 | **Ctrl+Shift+H** | Check the Family... |
 | **Ctrl+Shift+O** | Open the Data Folder |
+| **Ctrl+Shift+X** | Emergency Removal... |
 | **Ctrl+Shift+K** | Install New Apps as Portable |
 | **Ctrl+Shift+Y** | Put New Apps on Beta |
 | **Ctrl+F1** | QuillVille User Guide |
@@ -425,6 +428,38 @@ QuillVille makes three kinds of connection, and only these:
 The background check makes the first two only while Check for Updates
 Automatically is on. QuillVille sends nothing about you, keeps no account, and
 listens for nothing.
+
+## Troubleshooting
+
+### An app will not uninstall, or left things behind
+
+First try the app's own Uninstall, in the Apps menu or in Windows Settings,
+then Apps, then Installed apps. If that does not work, or an app you removed
+still starts with Windows, or Notepad opens QUILL or QUILL Lite instead of
+Notepad, use **Tools > Emergency Removal** (**Ctrl+Shift+X**).
+
+A window explains the QUILL Emergency Removal Tool: it finds every QUILL
+product on the computer, current and old, installed or portable, and what an
+uninstall left behind, and removes the ones you choose. It asks one question
+at a time and changes nothing until you have heard a summary and answered
+yes. It never touches your own documents.
+
+- **Run the Tool** checks that QuillVille's copy of the tool is signed by the
+  QUILL family, starts it in a PowerShell window of its own, and closes
+  QuillVille, because the tool can remove QuillVille too. A copy that is not
+  signed by the family is not started, and QuillVille says so. If PowerShell
+  asks whether to run software from Jeffrey Bishop, who signs every QUILL app,
+  type R and press Enter.
+- **Read the Guide** opens the tool's full guide on the QUILL website.
+- **Close** changes nothing.
+
+If QuillVille itself will not open, the guide says where to download the
+signed tool and how to check its signature.
+
+### Something else seems wrong
+
+**Check the Family** (**Ctrl+Shift+H**) writes a report you can copy and send
+to support.
 
 ## Getting help
 

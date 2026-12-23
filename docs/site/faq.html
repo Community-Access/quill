@@ -246,6 +246,23 @@
           every QUILL product, old or new, installed or portable, asks what to remove and
           what to do with your settings, and never touches your own documents.
         </p>
+        <p>
+          If QuillVille opens, it is in QuillVille: Tools, Emergency Removal (Ctrl+Shift+X).
+          QuillVille explains the tool, checks that its copy is signed, and starts it.
+        </p>
+        <p>
+          If QuillVille is broken or gone,
+          <a href="/tools/QuillRemovalTool.ps1">download the signed QuillRemovalTool.ps1</a>.
+          Its SHA-256 is
+          <code>24c1a8191e3e203e15e63ca27a1153fdba891c3b73fff4bd0a4d4a46bd246301</code>
+          (<a href="/tools/QuillRemovalTool.ps1.sha256">the SHA-256 file</a>). To check it is
+          the family's own, open the file's Properties and go to Digital Signatures: it is
+          signed by Jeffrey Bishop. Because it is signed, it runs with PowerShell's
+          RemoteSigned policy: <code>powershell -ExecutionPolicy RemoteSigned -File
+          QuillRemovalTool.ps1</code>. PowerShell may ask once whether to run software from
+          this publisher; type R and press Enter. The
+          <a href="/docs/emergency-removal.html">guide</a> has every step.
+        </p>
       </details>
 
       <h2 id="beta">Downloads, updates and the road to 1.0</h2>

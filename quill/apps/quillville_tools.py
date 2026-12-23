@@ -6,6 +6,8 @@
   while any of them is open, asks, and only then writes.
 * **Check the Family** is a plain read-only report with Copy, for support.
 * **Open the Data Folder** opens it in File Explorer.
+* **Emergency Removal** is :mod:`quill.apps.quillville_removal`; Check the
+  Family's intro points there, for when you want everything gone.
 
 The report window (:class:`TextReportDialog`) is shared with Update Notes
 for This App and the Update question: a multi-line plain EDIT box filled
@@ -162,7 +164,9 @@ class QuillVilleToolsMixin:
         """Tools > Check the Family: a report to read and copy for support."""
         self.show_text_report(
             _FAMILY_TITLE,
-            "Each installed QUILL app: its program, its version and the shared runtime.",
+            "Each installed QUILL app: its program, its version and the shared runtime. "
+            "To remove every QUILL product, or what an uninstall left behind, use "
+            "Tools, Emergency Removal.",
             self.family_report(),
             box_name="Family report",
         )

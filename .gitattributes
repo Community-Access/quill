@@ -54,6 +54,12 @@ quill/data/third_party/licenses/** -text
 # CRLF by design (plan appendix C.5.5), so no EOL conversion.
 tests/unit/core/transcription/golden/** -text
 
+# The Emergency Removal Tool's signed site copy (scripts/sign_removal_tool.py):
+# its Authenticode signature covers the exact bytes, and the SHA-256 the docs
+# quote is of those bytes, so no checkout may convert its line endings.
+docs/site/tools/QuillRemovalTool.ps1 -text
+docs/site/tools/QuillRemovalTool.ps1.sha256 -text
+
 # The owner's QuillVille roster is written by the offer workflow as LF
 # (scripts/quillville_offer.py), and test_quillville_roster_data checks the
 # committed bytes; a Windows runner's autocrlf checkout made it CRLF.

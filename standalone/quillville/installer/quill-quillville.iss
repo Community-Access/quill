@@ -130,6 +130,10 @@ Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags:
 Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\assets\quillville.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillVille\QuillVille.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+; Tools > Emergency Removal runs this signed copy of the family's removal tool
+; (build_release.ps1 stages it; quill\core\quillville\removal_tool.py finds it
+; in {app}\tools and checks its signature before it starts it).
+Source: "..\dist\QuillVille\tools\QuillRemovalTool.ps1"; DestDir: "{app}\tools"; Components: main; Flags: ignoreversion
 Source: "..\dist\QuillVille\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; The shared runtime (install-if-absent) + reference registration + orphan

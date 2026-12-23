@@ -2259,13 +2259,15 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 24 audited sites (24 helped).
+Control coverage: 28 audited sites (28 helped).
 
 ### Every window, and what it is for
 
 **Back Up Family Settings.** Choose where to save one zip file with the settings of every QUILL app. Caches, logs and recordings are left out, and so are passwords and keys.
 
 **Check the Family.** A report on every QUILL app installed here: whether its program is where it should be, its version, and whether it is registered with the shared runtime. Copy puts the whole report on the clipboard, ready to send to support.
+
+**Emergency Removal.** What the QUILL Emergency Removal Tool does and when to use it: it removes every QUILL product, QuillVille included, when the normal Uninstall does not work or leaves things behind. Run the Tool closes QuillVille and starts it in a PowerShell window of its own; it changes nothing until you confirm. Read the Guide opens its guide in your browser.
 
 **Find a Setting or Command.** Every menu command in QuillVille, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one.
 
@@ -2315,6 +2317,12 @@ Control coverage: 24 audited sites (24 helped).
 - `self._news_summary`: The selected message in full: its title, its date and all of its text, to read with the arrow keys.
 - `self._news_button`: Opens the selected message's own page on the QUILL website, with the same full text, in your browser. Every message has one.
 - `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
+#### EmergencyRemovalDialog (`quill/apps/quillville_removal.py`)
+
+- `self.box`: What the Emergency Removal Tool does and when to use it, to read with the arrow keys. Nothing is changed until you choose Run the Tool.
+- `self.run_button`: Close QuillVille and start the Emergency Removal Tool in a PowerShell window of its own. The tool asks before it changes anything.
+- `self.guide_button`: Open the Emergency Removal Tool's guide on the QUILL website in your browser. This window stays open.
+- `close_button`: Close this window and change nothing. Escape does the same.
 #### TextReportDialog (`quill/apps/quillville_tools.py`)
 
 - `copy_button`: Copy the whole report to the clipboard.
