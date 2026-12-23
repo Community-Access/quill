@@ -1,12 +1,11 @@
 @echo off
-rem Dev launcher for testing. Prefers this repo's venv, then the QUILL
-rem checkout's venv (which has quill installed editable), then PATH python.
-setlocal
-if exist "%~dp0.venv\Scripts\python.exe" (
-    set "PY=%~dp0.venv\Scripts\python.exe"
-) else if exist "%~dp0..\..\.venv\Scripts\python.exe" (
-    set "PY=%~dp0..\..\.venv\Scripts\python.exe"
-) else (
-    set "PY=python"
-)
-"%PY%" -m quill.apps.radio %*
+rem Quill Radio, from this checkout rather than from an installed build.
+rem
+rem A shim over scripts\run_app.cmd, which finds a Python that can import wx
+rem (so a stray or empty venv is skipped) and sets the dev-build flags for
+rem every app.
+setlocal EnableExtensions
+set "QUILL_RUN_MODULE=quill.apps.radio"
+set "QUILL_RUN_TAG=run-quill-radio"
+call "%~dp0..\..\scripts\run_app.cmd" %*
+exit /b %ERRORLEVEL%
