@@ -1,0 +1,237 @@
+{
+  "_doc": [
+    "Every build we have published, the update reader it runs, and what that reader needs from us.",
+    "Captured 2026-12-23 from the GitHub releases of Community-Access/quill and the code at each tag",
+    "(git show <tag>:<path>). This table only grows: a new release appends its version to its row, or a",
+    "new row when its reader changed, and a row is removed only when the contract's written end date for",
+    "it has passed (docs/release/upgrade-path-contract.md, 'Retiring a reader').",
+    "tests/unit/release/test_upgrade_paths.py checks today's publisher against every row."
+  ],
+  "captured": "2026-12-23",
+  "readers": {
+    "github-first-page": {
+      "module": "legacy_github_v1",
+      "frozen_from": "quill-radio-v3.0.4",
+      "source": "https://api.github.com/repos/Community-Access/quill/releases",
+      "page_reach": 30,
+      "pick": "first-stable-in-listing-order",
+      "app_filter": "asset name prefix",
+      "signature": "none; GitHub per-asset sha256 digest when present (fail-open)",
+      "version_order": "legacy _version_tuple: a -build.N suffix reads as a beta of the same number; a + in a tag is unreadable"
+    },
+    "github-paged": {
+      "module": "legacy_github_paged",
+      "frozen_from": "quill-quillscan-v1.2.0-build.1",
+      "source": "https://api.github.com/repos/Community-Access/quill/releases?per_page=100",
+      "page_reach": 300,
+      "pick": "highest-version-visible-on-channel",
+      "app_filter": "asset name prefix",
+      "signature": "none; GitHub per-asset sha256 digest required for Install and restart",
+      "version_order": "quill.core.versioning (builds count)"
+    },
+    "v2-feed": {
+      "module": "v2_feed_2026_12",
+      "frozen_from": "quill-weather-v3.0.0-build.2",
+      "source": "https://community-access.github.io/quill/updates/v2/{app}.json (+ .sig)",
+      "feed_base": "https://community-access.github.io/quill/updates/v2/",
+      "format": "quillville-release-feed/2",
+      "pinned_keys": [
+        "qg3CgfxIDONxMjjPz4d/kZK44zFBf2t/BoyzYv2ywLY="
+      ],
+      "key_id": "quill-feed-2026",
+      "max_bytes": 4194304,
+      "on_404": "github-paged",
+      "pick": "highest-version-visible-on-channel",
+      "signature": "Ed25519 over the exact bytes, any sig: line under the one bundled key; fail-closed; sequence never lower; expires_at in the future",
+      "version_order": "quill.core.versioning (builds count)"
+    },
+    "quill-editor-0x": {
+      "module": "quill_editor_0x",
+      "frozen_from": "v0.9.0-beta.3",
+      "source": "updates/.quill-update-feed-v1.json (404 today), then https://api.github.com/repos/Community-Access/quill/releases",
+      "page_reach": 30,
+      "pick": "highest-version-of-any-tag",
+      "app_filter": "none: any tag that reads as a version; sibling tags read as 0.0.0",
+      "signature": "v1 manifest HMAC/Ed25519 when served; none on the GitHub path",
+      "version_order": "legacy _version_tuple"
+    },
+    "none": {
+      "module": "",
+      "pick": "no update check in the app: the person downloads the new version by hand"
+    }
+  },
+  "builds": [
+    {
+      "app": "radio",
+      "versions": [
+        "3.0.1",
+        "3.0.2",
+        "3.0.3",
+        "3.0.4"
+      ],
+      "reader": "github-first-page",
+      "asset_prefix": "Quill-Radio",
+      "channel": "stable",
+      "reports_up_to": "3.1.0",
+      "reports_note": "installed copies report the version constant of the newest 3.13 runtime on the machine; QUILL Lite 1.1.0's runtime says Radio 3.1.0, and portable 3.0.4 says 3.0.3",
+      "installer": {
+        "name": "Quill-Radio-Setup-Shared-{version}.exe",
+        "source": "standalone/radio/installer/quill-radio.iss"
+      },
+      "portable": {
+        "name": "Quill-Radio-Portable-{version}.zip",
+        "source": "standalone/radio/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART"
+      ],
+      "runtime": "bundled in the installer (Runtime\\3.13); the next installer brings its own"
+    },
+    {
+      "app": "quilllite",
+      "versions": [
+        "1.0.0",
+        "1.0.1",
+        "1.1.0",
+        "1.1.1",
+        "1.1.2"
+      ],
+      "reader": "github-first-page",
+      "asset_prefix": "QuillLite",
+      "channel": "stable",
+      "reports_up_to": "1.1.2",
+      "reports_note": "installed copies report the newest 3.13 runtime's constant (a Radio runtime says 1.1.0)",
+      "installer": {
+        "name": "QuillLite-Setup-Shared-{version}.exe",
+        "source": "standalone/quilllite/installer/quilllite.iss"
+      },
+      "portable": {
+        "name": "QuillLite-Portable-{version}.zip",
+        "source": "standalone/quilllite/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART"
+      ],
+      "runtime": "bundled in the installer (Runtime\\3.13); the next installer brings its own"
+    },
+    {
+      "app": "weather",
+      "versions": [
+        "3.0.0+1",
+        "3.0.0+2",
+        "3.0.0+3",
+        "3.0.1+2",
+        "3.0.2+1",
+        "3.0.3+1",
+        "3.1.0+1",
+        "3.1.1+1"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "Quill-Weather",
+      "channel": "stable",
+      "reports_up_to": "3.1.1+1",
+      "reports_note": "quill-app-version.ini [app] version/version_build, else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "Quill-Weather-Setup-Shared-{version}.exe",
+        "source": "standalone/weather/installer/quill-weather.iss"
+      },
+      "portable": {
+        "name": "Quill-Weather-Portable-{version}.zip",
+        "source": "standalone/weather/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
+      "versions_note": "3.0.0+1 was a Beta whose GitHub release is gone; the feed still lists it on Beta"
+    },
+    {
+      "app": "quillscan",
+      "versions": [
+        "1.0.0",
+        "1.0.1+1",
+        "1.1.0+1"
+      ],
+      "reader": "none",
+      "asset_prefix": "QuillScan",
+      "channel": "stable",
+      "reports_up_to": "1.1.0+1",
+      "installer": {
+        "name": "QuillScan-Setup-{version}-x64os.exe",
+        "source": "standalone/quillscan/installer/quill-scan.iss"
+      },
+      "portable": {
+        "name": "QuillScan-Portable-{version}-amd64.zip",
+        "source": "standalone/quillscan/scripts/build_release.ps1"
+      },
+      "installer_args": [],
+      "runtime": "own PyInstaller onedir, no shared runtime"
+    },
+    {
+      "app": "quillscan",
+      "versions": [
+        "1.1.1+1",
+        "1.2.0+1"
+      ],
+      "reader": "github-paged",
+      "asset_prefix": "QuillScan",
+      "channel": "stable",
+      "reports_up_to": "1.2.0+1",
+      "reports_note": "the code's own VERSION+BUILD (no ini is written), so a rebuild must raise BUILD",
+      "installer": {
+        "name": "QuillScan-Setup-{version}-x64os.exe",
+        "source": "standalone/quillscan/installer/quill-scan.iss"
+      },
+      "portable": {
+        "name": "QuillScan-Portable-{version}-amd64.zip",
+        "source": "standalone/quillscan/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/LOG="
+      ],
+      "runtime": "own PyInstaller onedir, no shared runtime"
+    },
+    {
+      "app": "quill",
+      "versions": [
+        "0.1",
+        "0.1.1",
+        "0.1.2",
+        "0.1.5",
+        "0.5.0",
+        "0.6.0",
+        "0.7.0-beta.1",
+        "0.8.0-beta.1",
+        "0.9.0-beta.1",
+        "0.9.0-beta.2",
+        "0.9.0-beta.3"
+      ],
+      "reader": "quill-editor-0x",
+      "asset_prefix": "",
+      "channel": "beta",
+      "reports_up_to": "0.9.0-beta.3",
+      "reports_note": "every 0.x copy is a pre-release, so it takes pre-releases too; 0.1-0.6 have an earlier _version_tuple that orders v<number> tags the same way",
+      "installer": {
+        "name": "Quill-for-All-Setup-{version}.exe",
+        "source": "scripts/build_windows_distribution.py"
+      },
+      "portable": null,
+      "installer_args": [
+        "(runs the downloaded Setup with no arguments)"
+      ],
+      "runtime": "own PyInstaller build",
+      "page_budget_exception": "QUILL is deliberately not held to the one-page budget (tests/unit/scripts/test_release_page_budget.py, 'turned Weather and QUILL dark'). 0.x copies see QUILL 1.0 only while its release is among the newest 30."
+    }
+  ]
+}
