@@ -114,6 +114,12 @@ jobs:
           if-no-files-found: warn
       - name: Verify every signed feed and the signed index
         run: python scripts/feed_tool.py verify
+      - name: Relight QuillVille from the signed feeds and sign its catalogue
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          python scripts/build_quillville_catalog.py
+          python scripts/build_quillville_catalog.py --check --require-signed
       - name: Open one signed batch-feed pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,7 +135,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add "${PATHS[@]}"
+          git add "${PATHS[@]}" docs/site/updates/quillville-catalog-v1.json quill/core/quillville/signs.json
           git commit -m "release: promote complete Dev batch to Beta"
           git push origin "$BRANCH"
           gh pr create \

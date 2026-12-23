@@ -64,7 +64,35 @@ built by `scripts/build_quillville_catalog.py` from the release catalogue
 (`quill/core/release_catalog.py`) and the authored app descriptions in
 `quill/core/quillville/app_descriptions.json`, and published with the site.
 It carries an Ed25519 signature made with the same key as the update feed
-(`quill/core/feed-pub.key`).
+(`quill/core/feed-pub.key`). The site deploy (`.github/workflows/github-pages.yml`)
+signs it in the protected `release-feed-signing` job whenever the committed
+copy is not already signed, and refuses to publish a copy that does not verify;
+every feed pull request (release-feeds, promote-release, release-feed-batch)
+rebuilds and signs it, because a feed change can light or darken a house.
+
+### 4.1a The signs (which apps are offered)
+
+Nobody switches an app on by hand (owner decision, 2026-12-23). An app is
+**lit** -- offered to everyone -- only when every sign is present, read from
+the tree by `quill/core/quillville/signs.py`:
+
+| Sign | Read from |
+|---|---|
+| A door | its v2 feed verifies and offers a release (Stable, else Beta) with a Setup `.exe` or portable `.zip`, each with an `https` address and a SHA-256 |
+| A signed door | that release is on Stable (promotion P5: Stable is never unsigned), or every file names its Authenticode subject |
+| A house number | the release's tag is the app's own for that version, not ahead of its version constant |
+| A welcome mat | `docs/release/whats-new/whats-new-<app>-<ver>.md`, a user guide and a key card |
+| The guest book | `docs/qa/signoffs/<app>-<ver>.md` saying `Result: pass`, with tester, screen readers and date |
+| A front gate | an installer script with its own `AppId` |
+
+`wave="held"` in `release_catalog.py` is a veto only: it keeps a ready app
+dark and can never light one. `scripts/build_quillville_catalog.py` writes
+what it read to `quill/core/quillville/signs.json` (shipped, so the built-in
+list agrees) and gives each row `lit` and, when dark, `missing_signs`;
+`--check` fails the build when either file disagrees with the tree. Three
+Stable releases published before the paperwork signs existed (Radio 3.0.4,
+QUILL Lite 1.1.2, Weather 3.1.1) are excused that paperwork for that exact
+version only, in a table that may only shrink.
 
 ### 4.2 Shape
 
@@ -82,7 +110,8 @@ It carries an Ed25519 signature made with the same key as the update feed
       "tasks": ["listen to the radio", "record a station", "..."],
       "category": "Listen",
       "order": 20,
-      "released": true,
+      "lit": true,
+      "missing_signs": [],
       "asset_prefix": "Quill-Radio",
       "tag_key": "radio",
       "launcher_exe": "QuillRadio.exe",
@@ -115,7 +144,15 @@ It carries an Ed25519 signature made with the same key as the update feed
 4. An app whose `min_quillville` is newer than this QuillVille is listed, but
    its actions say "Update QuillVille to install this app" -- never a broken
    button.
-5. Unreleased apps (`released: false`) are shown only in a development build.
+5. Dark apps (`lit: false`) are shown only in a development build, with their
+   `missing_signs` in the status sentence ("Not released. Missing: a
+   screen-reader sign-off for 2.0.0."). On each check QuillVille also looks at
+   the signs it can see from here: a lit app whose release is gone from the
+   listing, or carries no digest, goes dark. Not installed, it leaves the list;
+   installed, it stays and says "Updates for Quill Radio are not offered right
+   now: its download is not available. Nothing on your computer was changed."
+   An explicit Refresh says that sentence once; a background check says
+   nothing.
 6. Cache the verified catalogue in the data folder.
 
 ### 4.4 What a catalogue can never do
