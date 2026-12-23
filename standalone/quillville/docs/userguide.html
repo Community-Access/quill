@@ -328,6 +328,19 @@ facts and signed every time the website is published, so a new app
 appears in your list the next time QuillVille checks, without a new
 QuillVille. An app still being built is not listed at all, so there are
 no “coming soon” rows and no downloads that fail.</p>
+<p>For now QuillVille offers only three apps, <strong>Perspective
+Meetings</strong>, <strong>Quill Weather</strong> and <strong>QUILL
+Player</strong>, each as soon as it is ready. Being ready is not quite
+enough: the family’s owner also tests each app in QuillVille before it
+is offered there, and adds the others back one at a time: QUILL Scan
+next, then Quill Cast and Quill Radio, then Quill Converter and Quill
+Transcribe. An app that is not offered yet is still released and still
+updates itself from its own Help &gt; Check for Updates; it is just not
+on QuillVille’s list, and a development build of QuillVille says it is
+“held by its owner”. (For the family’s maintainers: the list is
+<code>OFFERED</code> in <code>quill/core/quillville/roster.py</code>,
+and adding an app back is one line there, its key, followed by
+<code>python scripts/build_quillville_catalog.py</code>.)</p>
 <p>If an app stops being ready – for example its download is taken down
 – QuillVille notices on its next check. An app you do not have leaves
 the list until it is back. An app you have stays installed and keeps
