@@ -29,8 +29,6 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_fade_on_stop": False,
     # Preferences > Winamp Keys: each key QUILL Player answers differently,
     # set to Winamp's way. All off: the Player's own way is the default.
-    "media_winamp_x_restarts_books": False,
-    "media_winamp_up_down_volume": False,
     "media_winamp_ctrl_z": False,
     "media_winamp_ctrl_b": False,
     "media_winamp_ctrl_o": False,
@@ -43,7 +41,26 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     # THIS machine's hardware, so it is not something to carry to another.
     "media_output_device": "",
     "media_gapless": True,
-    "media_crossfade_seconds": 0,
+    # Crossfading between tracks: the ending track fades out over its last
+    # seconds and the next fades in (quill/core/media/deck_settings.py says
+    # why it is not an overlap). Off unless chosen; manual skips are separate.
+    "media_crossfade": False,
+    "media_crossfade_seconds": 4,
+    "media_crossfade_manual": False,
+    # The Deck's steps (quill/core/media/deck_settings.py): Left and Right,
+    # Ctrl+Left and Ctrl+Right, and Up and Down.
+    "media_seek_step_seconds": 5,
+    "media_long_jump_seconds": 300,
+    "media_volume_step": 5,
+    # What the Deck's keys say, kind by kind; every one starts on.
+    "media_say_track": True,
+    "media_say_play": True,
+    "media_say_pause": True,
+    "media_say_stop": True,
+    "media_say_seek": True,
+    "media_say_jump": True,
+    "media_say_volume": True,
+    "media_say_speed": True,
     # Audio & DSP
     "media_backend": "auto",
     "media_default_eq_preset": "flat",

@@ -108,20 +108,26 @@ def timeline_end_step(key_code: int, *, span: int) -> int | None:
     return sign * span
 
 
-def bind_up_means_more(slider: Any, *, timeline: bool = False) -> None:
+def bind_up_means_more(
+    slider: Any, *, timeline: bool = False, home_is_lowest: bool = False
+) -> None:
     """Make Up, Page Up and Home raise ``slider`` and Down, Page Down and End
     lower it -- or the other way round, when the family chose the Windows keys.
 
     *timeline* is for a position slider: Home and End then mean the start and
     the end (:func:`timeline_end_step`), and only the other four keys follow
-    the layout."""
+    the layout. *home_is_lowest* gives a level the same ends: QUILL Player's
+    Volume slider answers Home with 0 and End with 100 percent, the way its
+    Position slider answers them with the start and the end (owner,
+    2026-12-23), so the two sliders side by side never disagree."""
+    fixed_ends = timeline or home_is_lowest
 
     def on_key(event: Any) -> None:
         if event.ControlDown() or event.ShiftDown() or event.AltDown():
             event.Skip()
             return
         span = slider.GetMax() - slider.GetMin()
-        delta = timeline_end_step(event.GetKeyCode(), span=span) if timeline else None
+        delta = timeline_end_step(event.GetKeyCode(), span=span) if fixed_ends else None
         if delta is None:
             delta = step_for_key(
                 event.GetKeyCode(),
@@ -186,7 +192,9 @@ BUTTON_HELP = (
     "Which way the arrow keys move a volume slider, in every Quill app at once. "
     "Up is more, the default: Up, Page Up and Home raise it, Home being 100 "
     "percent. Or the Windows slider keys: Down, Page Down and End raise it. "
-    "Right is always more and Left less. Ctrl+Up and Ctrl+Down, the volume keys "
+    "Right is always more and Left less. On QUILL Player's Volume slider Home "
+    "is always 0 and End 100 percent, as on its Position slider Home is the "
+    "start and End the end. Ctrl+Up and Ctrl+Down, the volume keys "
     "that work from anywhere, are not changed."
 )
 SETTING_KEY = "app.slider_keys"

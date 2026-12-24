@@ -38,6 +38,10 @@ class SleepTimerDialog(wx.Dialog):
 
         self._enabled = wx.CheckBox(self, label=str(_("Sleep &timer enabled")))
         self._enabled.SetValue(setting.enabled)
+        self._enabled.SetHelpText(
+            "Turns the sleep timer on. While checked, playback stops by itself after the delay "
+            "below, or at the end of the chapter if that box is checked."
+        )
         sizer.Add(self._enabled, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         delay_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -64,6 +68,10 @@ class SleepTimerDialog(wx.Dialog):
 
         self._end_of_chapter = wx.CheckBox(self, label=str(_("Stop at end of &chapter instead")))
         self._end_of_chapter.SetValue(setting.end_of_chapter)
+        self._end_of_chapter.SetHelpText(
+            "Stops playback when the current chapter finishes rather than after a number of "
+            "minutes. Only used while the sleep timer is enabled."
+        )
         sizer.Add(self._end_of_chapter, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         buttons = self.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL)

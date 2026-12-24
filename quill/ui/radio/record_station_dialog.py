@@ -72,6 +72,10 @@ class RecordStationDialog:
         grid.Add(wx.StaticText(self.dialog, label="S&tation:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._station_choice = wx.Choice(self.dialog, choices=labels or ["(no favorites yet)"])
         self._station_choice.SetName("The station to record")
+        self._station_choice.SetHelpText(
+            "Which of your favorites to record. Only favorites are listed; add a station to "
+            "favorites first to record it here."
+        )
         if labels:
             self._station_choice.SetSelection(0)
         grid.Add(self._station_choice, 1, wx.EXPAND)
@@ -84,6 +88,10 @@ class RecordStationDialog:
         self._duration_ctrl = wx.SpinCtrl(self.dialog, min=1, max=1440)
         self._duration_ctrl.SetValue(max(1, default_duration_minutes))
         self._duration_ctrl.SetName("How long to record before stopping automatically")
+        self._duration_ctrl.SetHelpText(
+            "How many minutes to record, from 1 to 1440, which is a whole day. The recording stops "
+            "by itself then and keeps everything captured; you can also stop it sooner."
+        )
         grid.Add(self._duration_ctrl, 0)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 

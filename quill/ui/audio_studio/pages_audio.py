@@ -55,6 +55,10 @@ class AudioSourcePage(StudioPage):
 
         self.recursive = wx.CheckBox(self, label=_("&Include subfolders"))
         self.recursive.SetValue(defaults.recursive)
+        self.recursive.SetHelpText(
+            "When checked, recordings in folders inside the chosen folder are included too. "
+            "Clear it to use only the files directly in the chosen folder."
+        )
         self.sizer.Add(self.recursive, 0, wx.LEFT | wx.TOP, 12)
 
         self.library = wx.CheckBox(
@@ -62,6 +66,10 @@ class AudioSourcePage(StudioPage):
             label=_("&Library mode: every subfolder becomes its own audiobook"),
         )
         self.library.SetValue(defaults.library_mode)
+        self.library.SetHelpText(
+            "Builds one audiobook for each subfolder instead of a single book from everything. "
+            "Each book is titled after its subfolder."
+        )
         self.sizer.Add(self.library, 0, wx.LEFT | wx.TOP, 12)
 
         self.trim = wx.CheckBox(
@@ -69,6 +77,10 @@ class AudioSourcePage(StudioPage):
             label=_("&Trim leading and trailing silence from each recording"),
         )
         self.trim.SetValue(defaults.trim_silence_files)
+        self.trim.SetHelpText(
+            "Cuts the silence at the start and end of each recording before it becomes a "
+            "chapter, so chapters do not open or close with dead air."
+        )
         self.sizer.Add(self.trim, 0, wx.LEFT | wx.TOP, 12)
 
         self.sizer.Add(

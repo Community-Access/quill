@@ -360,6 +360,10 @@ class ConvertAudioDialog(wx.Dialog):
         )
         self._recurse = wx.CheckBox(self, label="&Include sub-folders")
         self._recurse.SetValue(True)
+        self._recurse.SetHelpText(
+            "When checked, Add Folder also gathers audio files from every folder inside the one "
+            "you pick. Clear it to take only the files directly in that folder."
+        )
         set_accessible_name(self._recurse, "Include sub-folders")
         for widget in (self._add_files_btn, self._add_folder_btn, self._remove_btn, self._recurse):
             add_row.Add(widget, 0, wx.RIGHT | wx.ALIGN_CENTER_VERTICAL, 6)
@@ -416,6 +420,11 @@ class ConvertAudioDialog(wx.Dialog):
         sizer.Add(self._conflict, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         self._advanced = wx.CheckBox(self, label="Advanced o&ptions")
+        self._advanced.SetHelpText(
+            "Shows the advanced cleanup options below: rumble removal, silence trimming, "
+            "compression and levelling. Clear it to hide them; the conversion then uses only the "
+            "basic settings."
+        )
         set_accessible_name(self._advanced, "Advanced options")
         sizer.Add(self._advanced, 0, wx.ALL, 8)
         self._main_sizer = sizer
@@ -621,9 +630,25 @@ class ConvertAudioDialog(wx.Dialog):
             )
 
         self._adv_highpass = wx.CheckBox(self, label="Remove low-frequency r&umble (high-pass)")
+        self._adv_highpass.SetHelpText(
+            "Filters out very low sounds such as traffic hum, air conditioning and microphone- "
+            "stand bumps. Voices are not affected."
+        )
         self._adv_trim = wx.CheckBox(self, label="Trim leading and trailing silence")
+        self._adv_trim.SetHelpText(
+            "Cuts the silence at the very start and end of each file, so playback begins with "
+            "the first sound. Silence in the middle is kept."
+        )
         self._adv_compressor = wx.CheckBox(self, label="Compress d&ynamics (even out loud/quiet)")
+        self._adv_compressor.SetHelpText(
+            "Narrows the gap between the loudest and quietest parts, so soft passages are easier "
+            "to hear without the loud ones getting louder."
+        )
         self._adv_leveler = wx.CheckBox(self, label="Le&vel volume across the file")
+        self._adv_leveler.SetHelpText(
+            "Evens out the volume over the length of each file, for recordings where the speaker "
+            "drifts closer to or further from the microphone."
+        )
         for cb, name in (
             (self._adv_highpass, "Remove low-frequency rumble"),
             (self._adv_trim, "Trim leading and trailing silence"),

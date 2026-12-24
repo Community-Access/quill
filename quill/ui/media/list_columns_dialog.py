@@ -31,6 +31,7 @@ from collections.abc import Callable, Sequence
 from quill.core.media.list_columns import ColumnDef, ColumnLayouts
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 
 class ListColumnsDialog:
@@ -84,7 +85,11 @@ class ListColumnsDialog:
         self._surface_choice = wx.Choice(
             self.dialog, choices=[label for _sid, label in self._labels]
         )
-        self._surface_choice.SetName("Which list's columns to change")
+        set_spoken_name(self._surface_choice, "Columns for")
+        self._surface_choice.SetHelpText(
+            "Which list's columns to change. Each list keeps its own columns "
+            "and order; the two lists below show this one's."
+        )
         self._surface_choice.SetSelection(0)
         surface_row.Add(self._surface_choice, 1, wx.EXPAND)
         root.Add(surface_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -99,8 +104,11 @@ class ListColumnsDialog:
             4,
         )
         self._shown_list = wx.ListBox(self.dialog, choices=[], style=wx.LB_SINGLE)
-        self._shown_list.SetName(
-            "Columns this list shows, in reading order; Alt+Up and Alt+Down rearrange them"
+        set_spoken_name(self._shown_list, "Shown, in the order they are read")
+        self._shown_list.SetHelpText(
+            "The columns this list shows, in the order a row reads them. "
+            "Alt+Up and Alt+Down, or Move Up and Move Down, rearrange them; "
+            "Hide stops one being read."
         )
         shown_col.Add(self._shown_list, 1, wx.EXPAND)
         shown_col.Add(
@@ -110,21 +118,29 @@ class ListColumnsDialog:
             4,
         )
         self._hidden_list = wx.ListBox(self.dialog, choices=[], style=wx.LB_SINGLE)
-        self._hidden_list.SetName("Columns this list does not show")
+        set_spoken_name(self._hidden_list, "Hidden")
+        self._hidden_list.SetHelpText(
+            "The columns this list does not show or read out. Show puts the "
+            "highlighted one back in its own place."
+        )
         shown_col.Add(self._hidden_list, 1, wx.EXPAND)
         body.Add(shown_col, 1, wx.EXPAND | wx.RIGHT, 10)
 
         button_col = wx.BoxSizer(wx.VERTICAL)
         self._up_btn = wx.Button(self.dialog, label="Move &Up")
-        self._up_btn.SetName("Move the selected column earlier in the row")
+        self._up_btn.SetHelpText("Move the selected column one place earlier in the row.")
         self._down_btn = wx.Button(self.dialog, label="Move &Down")
-        self._down_btn.SetName("Move the selected column later in the row")
+        self._down_btn.SetHelpText("Move the selected column one place later in the row.")
         self._hide_btn = wx.Button(self.dialog, label="H&ide")
-        self._hide_btn.SetName("Stop reading the selected column on every row")
+        self._hide_btn.SetHelpText("Stop showing and reading the selected column on every row.")
         self._show_btn = wx.Button(self.dialog, label="Sho&w")
-        self._show_btn.SetName("Read the selected hidden column again, in its own place")
+        self._show_btn.SetHelpText(
+            "Show and read the selected hidden column again, in its own place."
+        )
         reset_btn = wx.Button(self.dialog, label="&Reset This List")
-        reset_btn.SetName("Put this list's columns back the way they shipped")
+        reset_btn.SetHelpText(
+            "Put this list's columns back the way they shipped. The other lists are left alone."
+        )
         for widget in (self._up_btn, self._down_btn, self._hide_btn, self._show_btn, reset_btn):
             button_col.Add(widget, 0, wx.EXPAND | wx.BOTTOM, 6)
         body.Add(button_col, 0)
@@ -142,7 +158,11 @@ class ListColumnsDialog:
             style=wx.TE_READONLY | wx.TE_MULTILINE,
             size=dip_size(self.dialog, -1, 48),
         )
-        self._preview.SetName("What one row of this list will say, with the columns as set above")
+        set_spoken_name(self._preview, "A row will read")
+        self._preview.SetHelpText(
+            "What one row of this list will say with the columns as set above, "
+            "as read-only text to review with the arrow keys."
+        )
         root.Add(self._preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)

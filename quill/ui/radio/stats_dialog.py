@@ -57,12 +57,21 @@ class RadioStatsDialog:
         )
         self._period = wx.Choice(self.dialog, choices=[label for _pid, label, _d in PERIODS])
         self._period.SetName("How far back to total")
+        self._period.SetHelpText(
+            "How much of your listening history the report covers, such as this week or all time. "
+            "The report below updates when you change it."
+        )
         self._period.SetSelection(len(PERIODS) - 1)
         period_row.Add(self._period, 1, wx.EXPAND)
         root.Add(period_row, 0, wx.EXPAND | wx.ALL, 10)
 
         self._report = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self._report.SetName("Your listening, by station and by network")
+        self._report.SetHelpText(
+            "How long you have listened, totalled by station and by network, for the period chosen "
+            "above. It is read-only; arrow through it to read it. This history never leaves your "
+            "computer."
+        )
         set_spoken_name(self._report, "Your listening, by station and by network")
         root.Add(self._report, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
@@ -78,6 +87,7 @@ class RadioStatsDialog:
         )
         clear_btn.SetName("Remove every listening session Quill Radio has recorded")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        close_btn.SetHelpText("Closes Listening Statistics. Your history is kept.")
         for widget in (copy_btn, export_btn, clear_btn):
             buttons.Add(widget, 0, wx.RIGHT, 6)
         buttons.AddStretchSpacer()

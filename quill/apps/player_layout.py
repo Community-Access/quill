@@ -3,8 +3,9 @@
 The window used to open with everything at once: the Deck, Now Playing, the
 Playlist, the transport, and a tab control holding Chapters, Bookmarks and the
 equalizer. For a listener that is a long Tab ring before the thing they came
-for. Now it opens with the essentials -- the Deck (what is playing and where),
-Now Playing and the transport row -- and the two big panes are a key away:
+for. Now it opens with the essentials -- the Deck (what is playing; the title
+is also the window title and the status bar's first field) and the transport
+row -- and the two big panes are a key away:
 
 * **View > Playlist** (Alt+E, Winamp's key), and
 * **View > Tabs (Chapters, Bookmarks and Audio)** (Ctrl+Alt+T).

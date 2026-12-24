@@ -18,6 +18,7 @@ from quill.core.arrange_presentation import NamedView, ViewCollection, project_i
 from quill.core.media.librivox import LibriVoxBook
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, set_accessible_name
 from quill.ui.off_thread import LatestOnly
+from quill.ui.spoken_name import set_spoken_name
 
 
 def _announce(message: str) -> None:
@@ -54,6 +55,7 @@ class LibraryDialog(wx.Dialog):
         row = wx.BoxSizer(wx.HORIZONTAL)
         self._query = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
         set_accessible_name(self._query, "Search LibriVox")
+        set_spoken_name(self._query, "Search LibriVox")
         self._query.SetHelpText(
             "A book title, or part of one, to look for in the free LibriVox "
             "catalog. Enter or the Search button runs the search; clearing "
@@ -76,6 +78,7 @@ class LibraryDialog(wx.Dialog):
         outer.Add(wx.StaticText(self, label="&Results:"), 0, wx.LEFT | wx.TOP, 8)
         self._results = wx.ListBox(self, name="Results")
         set_accessible_name(self._results, "Search results")
+        set_spoken_name(self._results, "Search results")
         self._results.SetHelpText(
             "The books the search found, each as title and author. Enter or "
             "the Play button opens the highlighted book in the player, "

@@ -177,6 +177,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.weather_help_audit"),
     ),
     Gate(
+        "scan-help",
+        "GATE-SCAN-HELP: every QUILL Scan surface and control answers F1",
+        (sys.executable, "-m", "quill.tools.scan_help_audit"),
+    ),
+    Gate(
         "converter-help",
         "GATE-CONVERTER-HELP: every Converter surface and control answers F1",
         (sys.executable, "-m", "quill.tools.converter_help_audit"),

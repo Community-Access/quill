@@ -76,9 +76,17 @@ class RadioFirstRunDialog:
             self._dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
         )
         self._body.SetName("About Quill Radio; arrow through to read at your own pace")
+        self._body.SetHelpText(
+            "The text of this welcome screen. It is read-only; use the arrow keys to read it line "
+            "by line, then Tab to the buttons."
+        )
         root.Add(self._body, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
         self._tips_check = wx.CheckBox(self._dialog, label="Show me a &tip now and then")
+        self._tips_check.SetHelpText(
+            "When checked, Quill Radio says one short tip the first time you reach a place where "
+            "it would help, and never repeats it. Uncheck it for no tips at all."
+        )
         self._tips_check.SetName(
             "One sentence, once each, the first time you reach somewhere a tip would help"
         )

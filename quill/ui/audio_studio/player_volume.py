@@ -109,6 +109,26 @@ class PlayerVolumeMixin:
             if self._on_volume_cb is not None:
                 self._on_volume_cb(value)
 
+    # -- the engine's level alone (QUILL Player's crossfade) -------------------
+
+    def set_engine_level(self, percent: int) -> bool:
+        """Set only the engine's volume, leaving the listener's level alone.
+
+        For a fade the host runs itself (QUILL Player's crossfade): the slider
+        stays the saved level, so :meth:`restore_engine_level` puts it back.
+        Does nothing while muted or during a Shift+V fade, which own the
+        engine's level then. Returns True when the level was set.
+        """
+        if self._engine is None or self._muted or self.fading():
+            return False
+        self._engine.set_volume(max(0, min(100, int(percent))))
+        return True
+
+    def restore_engine_level(self) -> None:
+        """Put the engine back to the listener's level (or silence, muted)."""
+        if self._engine is not None and not self.fading():
+            self._engine.set_volume(0 if self._muted else int(self._volume.GetValue()))
+
     # -- Shift+V: fade out, then stop ----------------------------------------
 
     def fade_out_and_stop(self, seconds: float, on_done: Callable[[], None]) -> bool:

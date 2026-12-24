@@ -25,6 +25,7 @@ from pathlib import Path
 
 from quill.tools.help_audit import (
     REPO_ROOT,
+    SELF_LABELLED_CLASSES,
     ControlSite,
     TitleViolation,
     build_snapshot,
@@ -47,6 +48,7 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "player_help_
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/media",)
 # Every Player module: the Deck, the Playlist and their windows live in
 # quill/apps/player_*.py since 2.0, beside the frame.
+# The transport row is the shared PlayerPanel, gated by QUILL Studio's audit.
 _SCAN_GLOBS: tuple[str, ...] = ("quill/apps/player*.py",)
 
 #: Surface constructions whose titles the scan cannot resolve, with the
@@ -67,6 +69,8 @@ def scan() -> tuple[list[ControlSite], list[TitleViolation]]:
         is_known_title=surface_help.is_known_title,
         title_exempt=TITLE_EXEMPT,
         catalogue="quill/core/media/surface_help.py",
+        # Check boxes, radio buttons and page sets count too (help_audit).
+        extra_classes=SELF_LABELLED_CLASSES,
     )
 
 

@@ -187,6 +187,11 @@ class PodcastManagerDialog(
         )
         self._show_sort_choice = wx.Choice(self.dialog, choices=list(_SHOW_SORT_LABELS))
         self._show_sort_choice.SetName("How podcasts are ordered within each folder")
+        self._show_sort_choice.SetHelpText(
+            "Chooses how podcasts are ordered inside each folder of the tree: by "
+            "title, by how many episodes are unplayed, by most recent update, or "
+            "in your own order. The main window uses the same order."
+        )
         # Open on the library's own mode (Subscriptions > Sort Podcasts /
         # Alt+Up custom moves), so the Manager and the main tree agree.
         library_mode = self._library.settings.show_sort_mode
@@ -226,6 +231,11 @@ class PodcastManagerDialog(
             "How episodes are ordered -- for the selected podcast, or the "
             "shared default when no single podcast is selected"
         )
+        self._episode_sort_choice.SetHelpText(
+            "Chooses how the episode list is ordered, such as newest first or "
+            "unplayed first. With a podcast selected it sets that podcast's "
+            "order; otherwise it sets the default for every podcast."
+        )
         self._episode_sort_choice.SetSelection(0)
         episode_sort_row.Add(self._episode_sort_choice, 1, wx.EXPAND)
         view_mode_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -239,6 +249,11 @@ class PodcastManagerDialog(
         self._view_mode_choice.SetName(
             "How the Inbox, New Episodes, Continue Listening, and Favorites "
             "present episodes from more than one show at once"
+        )
+        self._view_mode_choice.SetHelpText(
+            "Chooses how lists that mix podcasts, such as the Inbox and Favorites, "
+            "are shown: one flat list, a list grouped by podcast, or a folder for "
+            "each podcast."
         )
         self._view_mode_choice.SetSelection(
             _VIEW_MODE_MODES.index(self._library.settings.episode_list_view_mode)
@@ -268,7 +283,11 @@ class PodcastManagerDialog(
         player_row = wx.BoxSizer(wx.HORIZONTAL)
         self._play_pause_btn = wx.Button(self.dialog, label="P&lay/Pause")
         self._play_pause_btn.SetName("Play or pause the current episode")
+        self._play_pause_btn.SetHelpText(
+            "Plays the selected episode, or pauses and resumes the one already playing."
+        )
         self._stop_btn = wx.Button(self.dialog, label="&Stop")
+        self._stop_btn.SetHelpText("Stops playback. Your place in the episode is remembered.")
         speed_label = wx.StaticText(self.dialog, label="S&peed:")
         self._speed_choice = wx.Choice(self.dialog, choices=list(speed_choices.choices_for(1.0)))
         self._speed_choice.SetName("Playback speed for this podcast")
@@ -290,22 +309,58 @@ class PodcastManagerDialog(
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         add_podcast_btn = wx.Button(self.dialog, label="&Add Podcast...")
         add_podcast_btn.SetName("Find, add by feed URL, or import OPML")
+        add_podcast_btn.SetHelpText(
+            "Opens Add Podcast, where you can find podcasts in the directories, "
+            "paste a feed address, or import an OPML file."
+        )
         new_folder_btn = wx.Button(self.dialog, label="New Folder...")
         new_folder_btn.SetName("Create a new folder, nested under the selected folder if any")
+        new_folder_btn.SetHelpText(
+            "Asks for a name and creates a folder, inside the folder selected in "
+            "the tree if there is one, otherwise at the top level."
+        )
         import_opml_btn = wx.Button(self.dialog, label="I&mport OPML...")
+        import_opml_btn.SetHelpText(
+            "Follows every podcast listed in an OPML file, the format other "
+            "podcast apps use to export the podcasts you follow."
+        )
         export_opml_btn = wx.Button(self.dialog, label="E&xport OPML...")
+        export_opml_btn.SetHelpText(
+            "Saves the podcasts you follow to an OPML file, which you can keep as "
+            "a backup or import into another podcast app."
+        )
         settings_btn = wx.Button(self.dialog, label="P&odcast Settings...")
         settings_btn.SetName("Global defaults for playback mode, retention, speed, and downloads")
+        settings_btn.SetHelpText(
+            "Opens the settings every podcast starts with: playback mode, how long "
+            "episodes are kept, speed and downloads."
+        )
         self._download_btn = wx.Button(self.dialog, label="&Download")
         self._download_btn.SetName("Download the selected episode")
+        self._download_btn.SetHelpText(
+            "Downloads the selected episode so it plays without a connection. "
+            "Unavailable until an episode is selected."
+        )
         self._download_btn.Enable(False)
         self._pause_btn = wx.Button(self.dialog, label="Pause Download")
         self._pause_btn.SetName("Pause or resume this episode's download")
+        self._pause_btn.SetHelpText(
+            "Pauses the selected episode's download while it is running, or "
+            "resumes it when it is paused."
+        )
         self._pause_btn.Enable(False)
         self._remove_download_btn = wx.Button(self.dialog, label="&Remove Download")
+        self._remove_download_btn.SetHelpText(
+            "Deletes the downloaded file of the selected episode to free space. "
+            "The episode stays in the podcast and can still be streamed."
+        )
         self._remove_download_btn.Enable(False)
         self._chapters_btn = wx.Button(self.dialog, label="&Chapters...")
         self._chapters_btn.SetName("Browse and jump to this episode's chapter markers")
+        self._chapters_btn.SetHelpText(
+            "Lists the selected episode's chapters so you can jump straight to one. "
+            "Unavailable when the episode has no chapters."
+        )
         self._chapters_btn.Enable(False)
         # Follow framing (Jeff, 2026-09-30). The identifier keeps the old word --
         # renaming it would touch the bindings, the tests and nothing a listener
@@ -323,6 +378,7 @@ class PodcastManagerDialog(
         )
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
         close_btn.SetName("Close (playback continues)")
+        close_btn.SetHelpText("Closes the Podcast Manager. Anything playing keeps playing.")
         for widget in (
             add_podcast_btn,
             new_folder_btn,

@@ -83,6 +83,11 @@ class SearchSourcesDialog:
         root.Add(wx.StaticText(panel, label="&Sources:"), 0, wx.LEFT, 8)
         self._list = wx.ListBox(panel, choices=self._labels(), style=wx.LB_SINGLE)
         self._list.SetName("Search sources")
+        self._list.SetHelpText(
+            "Every station directory Find Stations can search, each marked on or off. Highlight "
+            "one and press Turn On or Off, or double-click it; a source that is off is skipped "
+            "when you search."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self._summary = wx.StaticText(panel, label=self._summary_text())

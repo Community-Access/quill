@@ -54,6 +54,10 @@ class RadioCloseConfirmDialog:
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
 
         self._dont_ask_check = wx.CheckBox(self.dialog, label="&Don't ask me again")
+        self._dont_ask_check.SetHelpText(
+            "Check this to make the choice you pick now the answer every time, without this "
+            "question. You can turn the question back on in Preferences."
+        )
         self._dont_ask_check.SetName(
             "Don't ask me again -- remembers this choice; change it later in Preferences"
         )

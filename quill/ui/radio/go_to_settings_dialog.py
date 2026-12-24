@@ -71,6 +71,10 @@ def edit(host: Any, layout: Any, data_dir: Path, *, places: Any = radio_places) 
     in_box.Add(wx.StaticText(dialog, label="&In the menu:"), 0)
     in_list = wx.ListBox(dialog, choices=_menu_rows(places, order))
     in_list.SetName("Places in the Go To menu, in order")
+    in_list.SetHelpText(
+        "The places Go To offers, in the order it lists them; each one's position is the number "
+        "it answers to. Use Move Up, Move Down and Remove to change it."
+    )
     in_box.Add(in_list, 1, wx.EXPAND | wx.TOP, 4)
     columns.Add(in_box, 1, wx.EXPAND | wx.RIGHT, 8)
 
@@ -78,6 +82,10 @@ def edit(host: Any, layout: Any, data_dir: Path, *, places: Any = radio_places) 
     out_box.Add(wx.StaticText(dialog, label="&Not in the menu:"), 0)
     out_list = wx.ListBox(dialog, choices=_pool_rows(places, order))
     out_list.SetName("Places available to add")
+    out_list.SetHelpText(
+        "Places that Go To does not offer yet. Highlight one and press Add to put it at the end "
+        "of the menu."
+    )
     out_box.Add(out_list, 1, wx.EXPAND | wx.TOP, 4)
     columns.Add(out_box, 1, wx.EXPAND)
 

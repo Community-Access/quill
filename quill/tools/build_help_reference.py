@@ -103,7 +103,7 @@ APPS: tuple[AppConfig, ...] = (
         "Quill Inkwell",
         "quill.core.inkwell_surface_help",
         (),
-        ("quill/apps/inkwell.py", "quill/apps/inkwell_suggest_dialog.py"),
+        ("quill/apps/inkwell*.py",),
         "inkwell_help_inventory.json",
     ),
     AppConfig(
@@ -126,6 +126,13 @@ APPS: tuple[AppConfig, ...] = (
         ("quill/ui/weather",),
         ("quill/apps/weather*.py",),
         "weather_help_inventory.json",
+    ),
+    AppConfig(
+        "QUILL Scan",
+        "quill.io.scanning.surface_help",
+        (),
+        ("quill/apps/scan*.py",),
+        "scan_help_inventory.json",
     ),
     AppConfig(
         "Quill Converter",

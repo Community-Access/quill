@@ -197,6 +197,10 @@ class SongHistoryDialog:
             panel, choices=[self._station_label(s) for s in self._stations]
         )
         self._station_choice.SetName("Station")
+        self._station_choice.SetHelpText(
+            "The station whose song log is shown below. Choose another station to see what it "
+            "played."
+        )
         if self._stations:
             self._station_choice.SetSelection(self._station_index)
         root.Add(self._station_choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -205,6 +209,11 @@ class SongHistoryDialog:
         root.Add(self._songs_label, 0, wx.LEFT, 8)
         self._songs = wx.ListBox(panel, style=wx.LB_SINGLE)
         self._songs.SetName("Songs")
+        self._songs.SetHelpText(
+            "The songs this station has played while you listened, newest first, with the time "
+            "each was heard. Highlight one to copy it, send it to the Clip Library, or look up its "
+            "background."
+        )
         root.Add(self._songs, 2, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         background_label = wx.StaticText(panel, label="Bac&kground:")
@@ -215,6 +224,10 @@ class SongHistoryDialog:
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._background.SetName("Background")
+        self._background.SetHelpText(
+            "Background, details or lyrics for the highlighted song, after you press one of the "
+            "buttons below. It is read-only; arrow through it to read it."
+        )
         root.Add(self._background, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)

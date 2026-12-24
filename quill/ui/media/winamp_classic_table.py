@@ -95,13 +95,11 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         _MAIN,
         "X",
         "Play, restart, or unpause",
-        "Play or unpause; while playing, restart a track",
-        "different",
-        "A book (an item longer than Preferences' book length) is left playing, "
-        "because restarting a ten-hour book by one key is a destructive habit "
-        "(rule 4); X says Already playing.",
+        "Play or unpause; while playing, restart the track",
+        "same",
+        "Since 2.0.0 X starts whatever is playing again from the top, books "
+        "included, as Winamp does.",
         _m("Play"),
-        switch="x_books",
     ),
     ClassicKey(_MAIN, "C", "Pause or unpause", "Pause or unpause", "same", check=_m("Pause")),
     ClassicKey(_MAIN, "V", "Stop", "Stop", "same", check=_m("Stop")),
@@ -141,25 +139,21 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         _MAIN,
         "Up",
         "Volume up",
-        "Volume up on the Deck; elsewhere Up moves in the list or tree",
-        "different",
-        "The Deck is the Player's main window, and Up is the volume there. In "
-        "the Playlist and the Chapters tree Up moves between rows, as in "
-        "Winamp's own playlist editor; Ctrl+Up is the volume everywhere.",
+        "Volume up, wherever the focused control does not use Up itself",
+        "same",
+        "Up is the volume on the Deck, on the buttons and on the check boxes. "
+        "In a list, a tree, a slider or text Up stays that control's own; "
+        "Ctrl+Up is the volume everywhere.",
         _k("UP", "volume_up", context=DECK),
-        switch="up_down",
-        winamp_check=_k("UP", "volume_up", context="button"),
     ),
     ClassicKey(
         _MAIN,
         "Down",
         "Volume down",
-        "Volume down on the Deck; elsewhere Down moves in the list or tree",
-        "different",
+        "Volume down, wherever the focused control does not use Down itself",
+        "same",
         "As Up: Ctrl+Down is the volume everywhere.",
         _k("DOWN", "volume_down", context=DECK),
-        switch="up_down",
-        winamp_check=_k("DOWN", "volume_down", context="button"),
     ),
     ClassicKey(_MAIN, "R", "Repeat", "Repeat", "same", check=_m("Repeat: off")),
     ClassicKey(_MAIN, "S", "Shuffle", "Shuffle", "same", check=_m("Shuffle")),

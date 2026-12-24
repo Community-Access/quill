@@ -216,6 +216,10 @@ class TutorialsWindow:
         wx = self._wx
         root = wx.BoxSizer(wx.VERTICAL)
         self._book = wx.Simplebook(self._surface)
+        self._book.SetHelpText(
+            "Holds the tutorial contents and the lesson you are reading; only one shows at a time. "
+            "Choose a lesson from the contents to open it."
+        )
         self._contents = wx.Panel(self._book, style=wx.TAB_TRAVERSAL)
         self._lesson = wx.Panel(self._book, style=wx.TAB_TRAVERSAL)
         tutorials_contents.build(self, self._contents)
