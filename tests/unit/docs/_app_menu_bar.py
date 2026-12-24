@@ -82,6 +82,13 @@ def real_app_shell(
 
         set_transition_announcement_policy(None)
         shell.frame.Destroy()
+        # Give back the menu IDs the window reserved (quill.ui.menu_lifetime).
+        # wx has one pool of about 30,000 automatic IDs per process, and a
+        # QUILL Player window holds a hundred: kept until a cyclic collection
+        # that may never come, they ran out after some 295 windows in one
+        # session, and every window after that failed to build its menus
+        # ("only checkable items may be checked", 2026-12-24).
+        shell.__dict__.pop("_menu_id_refs", None)
         del app
 
 

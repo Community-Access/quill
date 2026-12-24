@@ -290,7 +290,9 @@ class QuillMediaPlayerFrame(
         # Audio (equalizer & effects) page -- a reusable, under-cap panel.
         from quill.ui.media.audio_dsp_panel import AudioDspPanel
 
-        self._dsp_panel = AudioDspPanel(notebook, on_change=self._apply_dsp)
+        self._dsp_panel = AudioDspPanel(
+            notebook, on_change=self._apply_dsp, on_restore=self._on_restore_sound_defaults
+        )
         notebook.AddPage(self._dsp_panel, "Audio")
         self._build_effects_pages(notebook)  # Effects and Advanced (player_sound)
 

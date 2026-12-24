@@ -157,6 +157,8 @@ def append_sound_rows(host: Any, sound_menu: Any) -> None:
         ),
         ("&Remember Sound for This Item...\tCtrl+Alt+Shift+E", host._on_remember_sound),
         ("Sound &Presets...\tCtrl+Alt+Shift+P", host._on_sound_presets),
+        # Ctrl+Alt+Shift+0 beside Alt+Shift+0 (Effects off): free in the Player.
+        ("Restore Sound &Defaults\tCtrl+Alt+Shift+0", host._on_restore_sound_defaults),
     ):
         _row(host, effects, label, handler)
     sound_menu.AppendSubMenu(effects, "Sound Effe&cts")

@@ -13,6 +13,8 @@ The sound effects round (winamp.md part 4). The chain itself is pure
 * **remembered sound per item** (Ctrl+Alt+Shift+E), loaded when the book, show
   or folder opens, and said only when one actually loads;
 * **sound presets** (Ctrl+Alt+Shift+P), the whole setup under your own name;
+* **Restore Sound Defaults** (Ctrl+Alt+Shift+0, and a button on the Audio
+  page), the equalizer flat and every effect off in one step;
 * Ctrl+Shift+E's summary, which now names every effect in the order applied.
 
 On the Windows Media engine nothing here can be heard, and the Player says so
@@ -293,6 +295,31 @@ class PlayerSoundMixin:
         memory.remember(key, self._current_setup())
         self._sound_loaded_key = key
         self._announce(f"Remembered for this {scope}.")
+
+    # -- back to the defaults -----------------------------------------------------
+
+    def _on_restore_sound_defaults(self) -> None:
+        """Ctrl+Alt+Shift+0, or Restore Defaults on the Audio page: the equalizer
+        flat, Volume boost, Normalize, Skip silence and every effect off.
+
+        Volume, Balance and Mono are the listener's and stay (as with a preset).
+        Nothing is asked: what is remembered for an item and the named presets
+        live in their own file, which this never writes, so nothing is lost --
+        and the sentence says so when a remembered setup was the one playing.
+        """
+        if getattr(self, "_effects_panel", None) is None:
+            return
+        defaults = SoundSetup()
+        self._dsp_panel.show_setup(defaults, defaults.effects.width)
+        self._effects_panel.set_effects(defaults.effects, keep_bypass=False)  # Effects off too
+        self._apply_sound()
+        said = "Sound settings restored to defaults."
+        if self._sound_loaded_key is not None:
+            scope = next(
+                (s for s, key in self._sound_scopes() if key == self._sound_loaded_key), "item"
+            )
+            said += f" What is remembered for this {scope} is kept for next time."
+        self._announce(said)
 
     # -- named presets -----------------------------------------------------------
 

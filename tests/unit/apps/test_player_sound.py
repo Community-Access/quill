@@ -244,6 +244,7 @@ def test_the_sound_effects_menu_shows_every_key(player: Any) -> None:
         "Effects &Off, to Compare\tAlt+Shift+0",
         "&Remember Sound for This Item...\tCtrl+Alt+Shift+E",
         "Sound &Presets...\tCtrl+Alt+Shift+P",
+        "Restore Sound &Defaults\tCtrl+Alt+Shift+0",
     ):
         assert label in labels
 
@@ -255,3 +256,72 @@ def test_the_advanced_page_shows_the_chain_playing_now(player: Any) -> None:
     text = player._advanced_panel._text.GetValue()
     assert "1. deesser=i=0.3:m=0.5:f=0.5" in text
     assert "What each step means:" in text
+
+
+# -- Restore Sound Defaults (owner, 2026-12-24) ------------------------------------
+
+
+def test_restore_defaults_flattens_the_equalizer_and_turns_every_effect_off(
+    player: Any,
+) -> None:
+    from quill.core.media.sound_effects import SoundEffects
+
+    engine = _mpv(player)
+    dsp, fx_panel = player._dsp_panel, player._effects_panel
+    dsp._preset.SetSelection(2)
+    dsp._on_preset(None)
+    dsp._band_sliders[0].SetValue(9)
+    dsp._boost.SetSelection(2)
+    dsp._normalize.SetValue(True)
+    dsp._balance.SetValue(-40)
+    dsp._mono.SetValue(True)
+    dsp._width.SetValue(150)
+    fx_panel._night.SetValue(True)
+    fx_panel._bypass.SetValue(True)  # Effects off, to compare
+    fx_panel._fire()
+    player._on_restore_sound_defaults()
+    assert player.spoken[-1] == "Sound settings restored to defaults."
+    assert [s.GetValue() for s in dsp._band_sliders] == [0] * len(dsp._band_sliders)
+    assert dsp._preset.GetSelection() == 0 and dsp._boost.GetSelection() == 0
+    assert not dsp._normalize.GetValue() and dsp.width() == 100
+    assert fx_panel.effects() == SoundEffects()  # Effects off is cleared too
+    assert dsp.balance() == -40 and dsp.mono()  # the listener's, kept
+    assert "equalizer" not in engine.chains[-1] and "acompressor" not in engine.chains[-1]
+
+
+def test_restore_defaults_keeps_what_is_remembered_and_says_so(player: Any, tmp_path: Path) -> None:
+    from quill.core.media.sound_effects import SoundEffects
+    from quill.core.media.sound_memory import SoundSetup, item_scopes
+
+    _mpv(player)
+    book = tmp_path / "Dune.m4b"
+    player._book_path, player._book_key = book, str(book)
+    memory = player._sound_memory()
+    memory.remember(
+        item_scopes(str(book), str(book))[0][1], SoundSetup(effects=SoundEffects(pitch=-2))
+    )
+    player._sound_item_changed()
+    player._on_restore_sound_defaults()
+    assert player.spoken[-1] == (
+        "Sound settings restored to defaults. "
+        "What is remembered for this book is kept for next time."
+    )
+    assert player._effects_panel.effects().pitch == 0
+    found = player._sound_memory().remembered(player._sound_scopes())
+    assert found is not None and found[2].effects.pitch == -2
+
+
+def test_the_audio_page_has_a_restore_defaults_button(player: Any) -> None:
+    buttons = [
+        child
+        for child in player._dsp_panel.GetChildren()
+        if isinstance(child, wx.Button) and child.GetLabel() == "Restore Defaults"
+    ]
+    assert len(buttons) == 1 and buttons[0].GetHelpText().startswith("Restore Defaults:")
+
+
+def test_ctrl_alt_shift_0_is_left_to_the_menu() -> None:
+    from quill.ui.radio.winamp_keys import resolve_player_action
+
+    for on_deck in (False, True):
+        assert resolve_player_action("0", ctrl=True, shift=True, alt=True, on_deck=on_deck) is None

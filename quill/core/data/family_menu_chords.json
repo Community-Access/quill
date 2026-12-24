@@ -596,6 +596,7 @@
   ["QUILL Player", "apps/player_menus_listening.py Remember Sound for This Item...", "Ctrl+Alt+Shift+E"],
   ["QUILL Player", "apps/player_menus_listening.py Remove All Bookmarks for This Item...", "Alt+Shift+Delete"],
   ["QUILL Player", "apps/player_menus_listening.py Repeat Last Jump", "Alt+J"],
+  ["QUILL Player", "apps/player_menus_listening.py Restore Sound Defaults", "Ctrl+Alt+Shift+0"],
   ["QUILL Player", "apps/player_menus_listening.py Say Elapsed Time", "Alt+Shift+1"],
   ["QUILL Player", "apps/player_menus_listening.py Say Equalizer and Effects", "Ctrl+Shift+E"],
   ["QUILL Player", "apps/player_menus_listening.py Say Play Order", "Alt+Shift+5"],

@@ -108,8 +108,9 @@ def deck_rows() -> DeckRows:
     choices.append(
         PreferenceChoice(
             "Crossfade length:",
-            "Crossfade length: how long the ending track takes to fade out, and "
-            "the next one to fade in. Saved for next time.",
+            "Crossfade length: how long the ending track and the next one "
+            "overlap, the first fading out as the second fades in. Saved for "
+            "next time.",
             [ds.seconds_label(value) for value in fade_values],
             fade_values.index(fade),
             group=CROSSFADE_GROUP,
@@ -119,10 +120,12 @@ def deck_rows() -> DeckRows:
     checkboxes = [
         PreferenceCheckbox(
             "Crossfade between tracks",
-            "Crossfade between tracks: as a track ends its sound fades out, and "
-            "the next track fades in. The Player plays one track at a time, so "
-            "the two never sound together: the change is a smooth dip rather "
-            "than a cut. Off, one track follows the next straight away. Saved "
+            "Crossfade between tracks: over the last seconds of a track the "
+            "next one starts beside it, and the two blend, one fading out as "
+            "the other fades in, with your sound effects on both. Not between "
+            "the chapters of one file. On the Windows Media engine, which plays "
+            "one track at a time, the end fades out and the next track fades "
+            "in instead. Off, one track follows the next straight away. Saved "
             "for next time.",
             ds.flag_value(deck_pref(ds.CROSSFADE_KEY), False),
             group=CROSSFADE_GROUP,
