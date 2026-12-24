@@ -28,6 +28,14 @@ newest first.
   **Restore Defaults** button on the Audio page: the equalizer flat and every
   effect off in one step, saying "Sound settings restored to defaults." Your
   volume, Balance and Mono, remembered settings and presets are left alone.
+- **A default volume, and one key back to it.** Sound > Set Default Volume
+  (Ctrl+Alt+Shift+Home) keeps the volume you have now and says "Default
+  volume set to 60 percent." Sound > Return to Default Volume (Ctrl+0) puts
+  the volume back to it and says "Volume 60 percent, your default." With no
+  default set, Ctrl+0 goes to the starting volume, 100 percent, and says so.
+  The default is saved for next time. Preferences (Ctrl+,) has a **Default
+  volume** choice and a **Start at my default volume** check box, off to start
+  with, in a new Volume box.
 
 ### Sound effects (2026-12-24)
 

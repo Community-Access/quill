@@ -140,7 +140,8 @@ to need them, and the things you do most come first in each.
   (Ctrl+Shift+Delete); then Sort, Randomise Order (Ctrl+Shift+R), and a
   **Views** submenu for how the list is shown.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
-  Unmute (Ctrl+M); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
+  Unmute (Ctrl+M), Set Default Volume (Ctrl+Alt+Shift+Home), Return to Default
+  Volume (Ctrl+0); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
   (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M); then Volume Presets
   (Alt+Shift+7, 8 and 9), Balance (Ctrl+Alt+Shift with Left, Right and Down,
@@ -444,6 +445,7 @@ does X.
 | F6 | Review the status bar | Ctrl+W | Minimize to tray |
 | Ctrl+Alt+P | Go to the Deck | Ctrl+F1 | Winamp Keys: this whole list |
 | Ctrl+P | Preferences, as Ctrl+, | Insert | Open Folder as Book |
+| Ctrl+0 | Return to your default volume | Ctrl+Alt+Shift+Home | Set Default Volume: keep the volume you have |
 
 ### Every classic key, one by one
 
@@ -850,6 +852,15 @@ spoken "14:32" is ambiguous in a way the written form is not.
 - **Volume presets** — **Alt+Shift+7**, **8** and **9** set the volume to 33,
   66 and 100 percent at once, from anywhere in the window (and in Quill Radio
   and QUILL Cast). **Sound > Volume Presets** has them as menu rows.
+- **Your default volume** — set the volume where you like it and press
+  **Ctrl+Alt+Shift+Home** (**Sound > Set Default Volume**); you hear "Default
+  volume set to 60 percent." From then on **Ctrl+0** (**Sound > Return to
+  Default Volume**) puts the volume back there from anywhere in the window,
+  and you hear "Volume 60 percent, your default." Until you set one, Ctrl+0
+  goes to the starting volume, 100 percent, and says that no default is set
+  yet. Your default is kept for next time. In Preferences, **Default volume**
+  chooses it without the keys, and **Start at my default volume** (off to
+  start with) opens the Player at it rather than at 100 percent.
 - **Balance** — **Sound > Balance**: **Balance Left** (Ctrl+Alt+Shift+Left)
   and **Balance Right** (Ctrl+Alt+Shift+Right) move it 10 percent at a time,
   and **Centre** (Ctrl+Alt+Shift+Down) puts it back. **One Percent Left**
@@ -1492,7 +1503,10 @@ does exactly what its menu row does.
 A box labelled **Deck keys** sets **Left and Right seek** (5 seconds to start
 with, from 1 second to a minute), **Ctrl+Left and Ctrl+Right jump** (5
 minutes, from 1 to 30), **Up and Down change the volume by** (5 percent,
-from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A box labelled **Crossfade** holds **Crossfade between
+from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A
+box labelled **Volume** holds **Default volume** (Not set to start with, then
+5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my default
+volume** (off); see "Your default volume" in Section 8. A box labelled **Crossfade** holds **Crossfade between
 tracks** (off to start with), **Crossfade length** (4 seconds) and
 **Crossfade when I skip with B or Z too** (off); see "Crossfading" below. A
 box labelled **What the keys say** is described in Section 10.
