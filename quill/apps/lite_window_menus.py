@@ -155,7 +155,9 @@ class DocumentMenuMixin:
             menu_bar.Append(menu, path)
         self._window_menu = menus["&Window"]
         self._window_menu.AppendSeparator()
-        self.SetMenuBar(menu_bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self, menu_bar)  # and destroy the old bar
         self._apply_alias_accelerators()
         self.refresh_recent_menu()
         self.refresh_window_menu()

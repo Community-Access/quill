@@ -433,6 +433,11 @@ class MpvAudioEngine:
         """
         mpv_speed.set_chain(self, chain)
 
+    def audio_filters(self) -> str:
+        """The chain last set by :meth:`set_audio_filters` ("" for none), so a
+        second engine can sound the same (QUILL Player's crossfade)."""
+        return str(getattr(self, "_af_chain", "") or "")
+
     def set_replaygain(self, mode: str) -> None:
         """Even loudness from the file's ReplayGain tags: ``track``, ``album``
         or ``no``. libmpv's own option, not a filter, and it keeps peaks from

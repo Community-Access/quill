@@ -9,11 +9,14 @@ does not recognise.
 
 * **Steps.** How far Left and Right seek, how far Ctrl+Left and Ctrl+Right
   jump, and how much Up and Down change the volume.
-* **Crossfade.** The Player's engines (libmpv, or Windows Media without it)
-  play one item at a time, so two tracks cannot sound together. What the
-  Player does instead is the honest nearest thing: the ending track fades out
-  over its last seconds and the next one fades in over its first. That is
-  :func:`fade_out_level` and :func:`fade_in_level`.
+* **Crossfade.** On libmpv the two tracks overlap: over the ending track's
+  last seconds the next one starts beside it, the first fading out as the
+  second fades in on an equal-power curve (:func:`equal_power_gains`, turned
+  into mpv's cubic volume by :func:`mpv_level_for_gain`), so the sum stays
+  as loud as either. Windows Media plays one item at a time, so there the
+  nearest honest thing is a dip: the ending track fades out over its last
+  seconds and the next one fades in over its first (:func:`fade_out_level`
+  and :func:`fade_in_level`).
 * **What is spoken.** One switch per kind of key result (:data:`SPOKEN_KINDS`).
   Every one starts on, because each is the only answer the key gives: the
   Deck has no value of its own for the screen reader to read back.
@@ -46,10 +49,12 @@ __all__ = [
     "VOLUME_STEP_KEY",
     "SpokenKind",
     "choice_value",
+    "equal_power_gains",
     "fade_in_level",
     "fade_out_level",
     "flag_value",
     "long_jump_label",
+    "mpv_level_for_gain",
     "seconds_label",
     "spoken_key",
 ]
@@ -224,3 +229,31 @@ def fade_in_level(level: int, *, elapsed_ms: int, fade_ms: int) -> int:
     if fade_ms <= 0 or elapsed_ms >= fade_ms:
         return level
     return round(level * max(0, elapsed_ms) / fade_ms)
+
+
+def equal_power_gains(elapsed_ms: int, overlap_ms: int) -> tuple[float, float]:
+    """(outgoing, incoming) amplitude gains *elapsed_ms* into an overlap of *overlap_ms*.
+
+    The equal-power crossfade: cos and sin of the same quarter turn, so their
+    squares always sum to one and two unrelated tracks together are as loud
+    as either alone -- a straight-line pair dips by 3 dB in the middle. Before
+    the overlap it is (1, 0); once it is over, (0, 1).
+    """
+    import math
+
+    if overlap_ms <= 0 or elapsed_ms >= overlap_ms:
+        return 0.0, 1.0
+    t = max(0, elapsed_ms) / overlap_ms
+    return math.cos(t * math.pi / 2), math.sin(t * math.pi / 2)
+
+
+def mpv_level_for_gain(level: int, gain: float) -> int:
+    """The mpv volume that plays at *gain* times the listener's *level*.
+
+    mpv's volume is cubic (amplitude = (volume / 100) cubed), so a gain is a
+    cube root on the volume: half the amplitude is 79 percent of the level,
+    not 50. Clamped to 0 to *level*.
+    """
+    level = max(0, min(100, int(level)))
+    gain = max(0.0, min(1.0, float(gain)))
+    return round(level * gain ** (1.0 / 3.0))

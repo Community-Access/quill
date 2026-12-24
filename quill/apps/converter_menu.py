@@ -297,9 +297,13 @@ def show_queue_menu(host: Any, wx: Any) -> None:
         ids.append(item_id)
         menu.Append(item_id, label)
         menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
-    host._keep_menu_ids(*ids)
-    host._list.PopupMenu(menu)
-    menu.Destroy()
+    from quill.ui.menu_lifetime import destroy_menu, pin_menu
+
+    pin_menu(menu, *ids)  # the popup's, not the frame's (#4468)
+    try:
+        host._list.PopupMenu(menu)
+    finally:
+        destroy_menu(menu)
 
 
 def bind_queue(host: Any, wx: Any) -> None:

@@ -227,6 +227,19 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         description="How much each press of Up or Down changes the volume.",
         aliases=("volume", "step", "louder", "quieter", "up", "down"),
     ),
+    # --- Preferences itself: the Volume box (quill/core/media/default_volume.py)
+    SettingEntry(
+        "player.default_volume",
+        "Default volume",
+        description="The level Ctrl+0 goes back to. Ctrl+Alt+Shift+Home keeps the volume you have.",
+        aliases=("volume", "default", "usual level", "my volume", "ctrl+0", "return"),
+    ),
+    SettingEntry(
+        "player.start_at_default_volume",
+        "Start at my default volume",
+        description="Open the Player at your default volume rather than 100 percent.",
+        aliases=("volume", "default", "startup", "start", "launch", "open"),
+    ),
     SettingEntry(
         "player.review_seconds",
         "Shift+R reviews the last",

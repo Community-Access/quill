@@ -32,6 +32,7 @@ from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
+from quill.apps.player_default_volume import PlayerDefaultVolumeMixin
 from quill.apps.player_history import PlayerHistoryMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_shown
@@ -96,6 +97,7 @@ class QuillMediaPlayerFrame(
     PlayerLayoutMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
+    PlayerDefaultVolumeMixin,  # Ctrl+0 and Ctrl+Alt+Shift+Home
     PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
     MediaListenMixin,
     NoteCuesMixin,
@@ -217,6 +219,7 @@ class QuillMediaPlayerFrame(
             labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
         )
         root.Add(self._player, 0, wx.EXPAND | wx.ALL, 8)
+        self._apply_start_volume()  # Start at my default volume, when chosen
         # The title is not a text field the arrows read through: it is the
         # window title, the status bar's Title field and the Deck's name.
         self._now_playing = NowPlayingTitle()
@@ -290,7 +293,9 @@ class QuillMediaPlayerFrame(
         # Audio (equalizer & effects) page -- a reusable, under-cap panel.
         from quill.ui.media.audio_dsp_panel import AudioDspPanel
 
-        self._dsp_panel = AudioDspPanel(notebook, on_change=self._apply_dsp)
+        self._dsp_panel = AudioDspPanel(
+            notebook, on_change=self._apply_dsp, on_restore=self._on_restore_sound_defaults
+        )
         notebook.AddPage(self._dsp_panel, "Audio")
         self._build_effects_pages(notebook)  # Effects and Advanced (player_sound)
 

@@ -200,6 +200,18 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         sound_menu.Append(quieter_id, "Volume &Down\tCtrl+Down")
         # Ctrl+M is Mute in QUILL Studio too (player.md 15, R2).
         sound_menu.Append(mute_id, "&Mute or Unmute\tCtrl+M")
+        # The default volume (quill/core/media/default_volume.py): Ctrl+0 beside
+        # Ctrl+Up and Ctrl+Down, free in all three players; Ctrl+Alt+Shift+Home
+        # keeps the level (Quill Weather's "make this mine" key). No Deck key
+        # answers either, so these rows are where they are heard.
+        set_default_id, return_default_id = wx.NewIdRef(), wx.NewIdRef()
+        sound_menu.Append(set_default_id, "Set Default V&olume\tCtrl+Alt+Shift+Home")
+        sound_menu.Append(return_default_id, "&Return to Default Volume\tCtrl+0")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_set_default_volume(), id=set_default_id)
+        self.frame.Bind(
+            wx.EVT_MENU, lambda _e: self._on_return_to_default_volume(), id=return_default_id
+        )
+        self._keep_menu_ids(set_default_id, return_default_id)
         # Speed, on QUILL Cast's and Quill Radio's keys and the family's Speed
         # Steps (player.md 7). Period and comma, Shift+Up and Shift+Down on the
         # Deck and Backspace there are in Help > Winamp Keys: punctuation and

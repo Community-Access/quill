@@ -11,6 +11,32 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Fixes (2026-12-24)
+
+- **Left and Right no longer stop the track.** Every seek on the Deck paused
+  playback, so each arrow left the track silent; now a seek keeps playing,
+  and a seek while paused stays paused.
+- **X while playing restarts and keeps playing**, in one press. It used to say
+  "Playing from the start" and then wait for a second X.
+- **Crossfade really blends the tracks.** On the libmpv engine the next track
+  now starts while the last seconds of the one ending are still playing, the
+  first fading out as the second fades in on an equal-power curve, with your
+  sound effects on both. It used to fade one out and then the next in, so the
+  two were never heard together. On the Windows Media engine, which plays one
+  track at a time, it is still a fade out and a fade in.
+- **Restore Sound Defaults** (Sound > Sound Effects, Ctrl+Alt+Shift+0), and a
+  **Restore Defaults** button on the Audio page: the equalizer flat and every
+  effect off in one step, saying "Sound settings restored to defaults." Your
+  volume, Balance and Mono, remembered settings and presets are left alone.
+- **A default volume, and one key back to it.** Sound > Set Default Volume
+  (Ctrl+Alt+Shift+Home) keeps the volume you have now and says "Default
+  volume set to 60 percent." Sound > Return to Default Volume (Ctrl+0) puts
+  the volume back to it and says "Volume 60 percent, your default." With no
+  default set, Ctrl+0 goes to the starting volume, 100 percent, and says so.
+  The default is saved for next time. Preferences (Ctrl+,) has a **Default
+  volume** choice and a **Start at my default volume** check box, off to start
+  with, in a new Volume box.
+
 ### Sound effects (2026-12-24)
 
 - **An Effects page**, after the Audio page, with every effect as a named
@@ -135,9 +161,9 @@ newest first.
   and how much Up and Down change the volume (5 percent). The long jump is on
   **Ctrl+Left** and **Ctrl+Right**.
 - **Crossfade between tracks**, box **Crossfade**: off to start with, 4
-  seconds long, and optionally on skips too. The Player plays one track at a
-  time, so this is a fade out of the ending track and a fade in of the next,
-  not two tracks at once.
+  seconds long, and optionally on skips too. On libmpv the two tracks
+  overlap and blend (see "Fixes" above); on Windows Media the ending track
+  fades out and the next fades in.
 - **What the keys say**, one box in Preferences: the track name, Playing,
   Paused, Stopped, seek landings, jump landings, the volume and the speed can
   each be turned off. All start on; braille follows the same choices.

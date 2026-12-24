@@ -130,11 +130,16 @@ def relaunch_argv() -> list[str]:
 
 def _start_outside_job(command: list[str], cwd: Path) -> int:
     """Start *command* hidden and outside this app's job; its process id."""
+    from quill.core.dll_directory import no_inherited_dll_directory
+
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        return subprocess.Popen(  # noqa: S603 - our own generated script
-            command, creationflags=flags | _BREAKAWAY, close_fds=True, cwd=str(cwd)
-        ).pid
+        # Without the runtime's DLL folder, or the watcher loads the runtime's
+        # VCRUNTIME140.dll and Restart Manager closes it with QuillVille.
+        with no_inherited_dll_directory():
+            return subprocess.Popen(  # noqa: S603 - our own generated script
+                command, creationflags=flags | _BREAKAWAY, close_fds=True, cwd=str(cwd)
+            ).pid
     except OSError:
         pass
     # A launcher built before BREAKAWAY_OK: WMI starts it, outside every job.

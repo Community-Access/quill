@@ -288,7 +288,9 @@ class CaptureFrame(
             menu_bar.Append(menu, caption)
         self._insert_capture_broadcast_menu(menu_bar)
         self._insert_capture_ai_menu(menu_bar)
-        self.frame.SetMenuBar(menu_bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self.frame, menu_bar)  # and destroy the old bar
         self._add_save_alias(items)
         self._post_menu_speech_for().watch(self.frame)
 

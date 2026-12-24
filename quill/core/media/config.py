@@ -52,6 +52,11 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_seek_step_seconds": 5,
     "media_long_jump_seconds": 300,
     "media_volume_step": 5,
+    # The default volume (quill/core/media/default_volume.py): Ctrl+Alt+Shift+Home
+    # keeps the level, Ctrl+0 goes back to it. -1 is none kept; the Player
+    # opens at it only when the listener asks to.
+    "media_default_volume": -1,
+    "media_start_at_default_volume": False,
     # Shift+R reviews this many seconds before the end of the chapter or track.
     "media_review_seconds": 10,
     # Balance (-100 left to 100 right) and Mono, remembered: someone who

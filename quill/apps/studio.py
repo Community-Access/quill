@@ -87,6 +87,7 @@ from quill.ui.dialog_contract import set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.key_card import append_key_card_row
 from quill.ui.main_frame_speech_downloads import SpeechDownloadsMixin
+from quill.ui.menu_lifetime import pin_menu
 from quill.ui.whats_new import open_whats_new
 
 _TITLE = "QUILL Studio"
@@ -861,14 +862,9 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             lambda _e: self._remove_selected_book(),
             id=delete_id.GetId(),
         )
-        self._keep_menu_ids(
-            open_id.GetId(),
-            reveal_id.GetId(),
-            fav_id.GetId(),
-            move_id.GetId(),
-            new_folder_id.GetId(),
-            delete_id.GetId(),
-        )
+        # Nothing to pin: wx.ID_ANY rows own their automatic IDs and give them
+        # back with the menu. Pinning the numbers on the frame only grew a list
+        # by six on every Applications key, for as long as the Studio ran.
         # PopupMenu takes a position (or none = current pointer / default), NOT
         # a wx.TreeItemId -- passing the selection id raised TypeError and
         # crashed the context menu, including the keyboard Applications-key path.
@@ -1191,7 +1187,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
                 lambda _e, b=books[0]: (self._restore_from_tray(), self.open_book(b)),
                 id=resume_id,
             )
-        self._keep_menu_ids(studio_id, resume_id)
+        pin_menu(menu, studio_id, resume_id)  # released with the tray popup (#4468)
 
     def _register_commands(self) -> None:
         self._register_capture_commands()

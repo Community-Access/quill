@@ -428,6 +428,8 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Alt+Shift+T / Alt+Shift+R", "Say the time elapsed / left, as the JAWS scripts do"),
         ("Alt+Shift+S", "Say the play order, as the JAWS scripts do"),
         ("Ctrl+Alt+Comma / Period / Slash", "Volume 33 / 66 / 100 percent"),
+        ("Ctrl+0", "Return to your default volume"),
+        ("Ctrl+Alt+Shift+Home", "Set Default Volume: keep the volume you have as your default"),
         ("Shift+L", deck[ACTION_OPEN_FOLDER]),
         ("Ctrl+Shift+Up / Ctrl+Shift+Down", "Faster / slower, by your Speed Steps"),
         ("Period / Comma", "Faster / slower"),

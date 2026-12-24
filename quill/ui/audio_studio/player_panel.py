@@ -310,16 +310,16 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         return True
 
     def seek_to(self, ms: int, *, announce: bool = True) -> None:
-        """Seek to an absolute position in ms (used by 'Go to Position').
+        """Seek to an absolute position in ms, keeping the play state.
 
-        *announce* False is for a caller that says the landing itself -- the
-        Player's arrow keys say elapsed or remaining, and a bookmark says its
-        note -- so the move is spoken once, not twice (FUX-14 audit).
+        *announce* False is for a caller that says the landing itself (FUX-14).
+        Never ``resume=False``: that pauses, and it stopped QUILL Player on
+        every arrow and on X (owner report, 2026-12-24).
         """
         if self._engine is None or not self._loaded:
             return
         target = max(0, int(ms))
-        self._engine.seek(target, resume=False)
+        self._engine.seek(target)
         if announce:
             self._announce(format_timestamp(target))
 

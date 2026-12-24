@@ -76,6 +76,9 @@ class RecentDocumentsMixin:
                 break
             self._recent_menu.DestroyItem(item)
         self._recent_menu_ids.clear()
+        # The rows' references, held until the next rebuild has destroyed them:
+        # only the number was kept, so wx could reissue it while the row lived.
+        self._recent_menu_refs: list[Any] = []
         pinned = self._pinned_recent()
         shown = rd.menu_paths([str(p) for p in self.recent_files], pinned)
         if not shown:
@@ -83,6 +86,7 @@ class RecentDocumentsMixin:
             item.Enable(False)
         for index, entry in enumerate(shown, start=1):
             menu_id = self._wx.NewIdRef()
+            self._recent_menu_refs.append(menu_id)
             label = rd.menu_label(index, entry, pinned=rd.is_pinned(pinned, entry))
             self._recent_menu.Append(menu_id, label)
             self._recent_menu_ids[int(menu_id)] = Path(entry)

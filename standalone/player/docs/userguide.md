@@ -140,14 +140,16 @@ to need them, and the things you do most come first in each.
   (Ctrl+Shift+Delete); then Sort, Randomise Order (Ctrl+Shift+R), and a
   **Views** submenu for how the list is shown.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
-  Unmute (Ctrl+M); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
+  Unmute (Ctrl+M), Set Default Volume (Ctrl+Alt+Shift+Home), Return to Default
+  Volume (Ctrl+0); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
   (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M); then Volume Presets
   (Alt+Shift+7, 8 and 9), Balance (Ctrl+Alt+Shift with Left, Right and Down,
   and Mono on Ctrl+Alt+Shift+M), Sound Effects (Night Mode On or Off on
   Shift+N, Effects Off, to Compare on Alt+Shift+0, Remember Sound for This
-  Item on Ctrl+Alt+Shift+E and Sound Presets on Ctrl+Alt+Shift+P) and Say
-  Equalizer and Effects (Ctrl+Shift+E).
+  Item on Ctrl+Alt+Shift+E, Sound Presets on Ctrl+Alt+Shift+P and Restore
+  Sound Defaults on Ctrl+Alt+Shift+0) and Say Equalizer and Effects
+  (Ctrl+Shift+E).
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy, and **Release Channel...**, where you choose which updates you
@@ -443,6 +445,7 @@ does X.
 | F6 | Review the status bar | Ctrl+W | Minimize to tray |
 | Ctrl+Alt+P | Go to the Deck | Ctrl+F1 | Winamp Keys: this whole list |
 | Ctrl+P | Preferences, as Ctrl+, | Insert | Open Folder as Book |
+| Ctrl+0 | Return to your default volume | Ctrl+Alt+Shift+Home | Set Default Volume: keep the volume you have |
 
 ### Every classic key, one by one
 
@@ -849,6 +852,15 @@ spoken "14:32" is ambiguous in a way the written form is not.
 - **Volume presets** — **Alt+Shift+7**, **8** and **9** set the volume to 33,
   66 and 100 percent at once, from anywhere in the window (and in Quill Radio
   and QUILL Cast). **Sound > Volume Presets** has them as menu rows.
+- **Your default volume** — set the volume where you like it and press
+  **Ctrl+Alt+Shift+Home** (**Sound > Set Default Volume**); you hear "Default
+  volume set to 60 percent." From then on **Ctrl+0** (**Sound > Return to
+  Default Volume**) puts the volume back there from anywhere in the window,
+  and you hear "Volume 60 percent, your default." Until you set one, Ctrl+0
+  goes to the starting volume, 100 percent, and says that no default is set
+  yet. Your default is kept for next time. In Preferences, **Default volume**
+  chooses it without the keys, and **Start at my default volume** (off to
+  start with) opens the Player at it rather than at 100 percent.
 - **Balance** — **Sound > Balance**: **Balance Left** (Ctrl+Alt+Shift+Left)
   and **Balance Right** (Ctrl+Alt+Shift+Right) move it 10 percent at a time,
   and **Centre** (Ctrl+Alt+Shift+Down) puts it back. **One Percent Left**
@@ -981,6 +993,17 @@ to hear what it does. Everything you choose is kept for next time.
   sound setup (the equalizer, Volume boost and every effect) under a name
   you choose, then load or delete it later. Balance and Mono stay as you have
   them.
+- **Back to the defaults** — **Sound > Sound Effects > Restore Sound
+  Defaults** (Ctrl+Alt+Shift+0), or the **Restore Defaults** button on the
+  Audio page, after Volume boost. Every equalizer band goes back to 0
+  decibels and the preset to Flat; Volume boost, Normalize loudness, Skip
+  silence, Stereo width and every effect on the Effects page go back to off
+  or as recorded, Effects off included, and you hear "Sound settings
+  restored to defaults." It asks nothing first, because nothing is lost:
+  your volume, Balance and Mono stay as they are, and what you remembered
+  for a book and your saved presets are not changed. If the sound playing
+  was one remembered for this book, it says so, and that setting loads
+  again the next time the book opens.
 - **What is on** — **Ctrl+Shift+E** names every effect that is on, in the
   order they are applied.
 
@@ -1480,7 +1503,10 @@ does exactly what its menu row does.
 A box labelled **Deck keys** sets **Left and Right seek** (5 seconds to start
 with, from 1 second to a minute), **Ctrl+Left and Ctrl+Right jump** (5
 minutes, from 1 to 30), **Up and Down change the volume by** (5 percent,
-from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A box labelled **Crossfade** holds **Crossfade between
+from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A
+box labelled **Volume** holds **Default volume** (Not set to start with, then
+5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my default
+volume** (off); see "Your default volume" in Section 8. A box labelled **Crossfade** holds **Crossfade between
 tracks** (off to start with), **Crossfade length** (4 seconds) and
 **Crossfade when I skip with B or Z too** (off); see "Crossfading" below. A
 box labelled **What the keys say** is described in Section 10.
@@ -1507,11 +1533,19 @@ bookmarks are remembered automatically.
 
 ### Crossfading
 
-With **Crossfade between tracks** on, a track's sound fades out over its last
-seconds and the next track fades in over its first, so one runs into the next
-as a smooth dip rather than a cut. QUILL Player plays one track at a time, so
-the two never sound together as they would in a DJ mix: the end of one fades
-away, then the next rises. **Crossfade length** sets how long each fade takes.
+With **Crossfade between tracks** on, the next track starts while the one
+ending is still playing, and the two blend: over the last seconds of a track
+it fades out as the next one fades in, both heard together, as in a DJ mix.
+The blend keeps an even loudness all the way through, and your sound effects
+are on both tracks. **Crossfade length** sets how long the two overlap. The
+Deck and the window title move to the next track as it starts. There is no
+crossfade between the chapters of one file, or when the sleep timer or a stop
+marker is to stop at the end of the track.
+
+The blend needs the libmpv engine. On the Windows Media engine, which plays
+one track at a time, the end of the track fades away and then the next one
+rises, a smooth dip rather than a blend.
+
 A track you skip to with B, Z or Enter in the Playlist starts at full volume,
 unless you also check **Crossfade when I skip with B or Z too**; then it fades
 in, and the one you leave stops at once, because you asked to move now. Your

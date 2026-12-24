@@ -297,3 +297,28 @@ def test_a_failed_ai_menu_rebuild_is_reported_not_swallowed(editor) -> None:
     ):
         host.rebuild_all_menus()
     assert said and "could not be updated" in said[0]
+
+
+# ---------------------------------------------------------------------------
+# GATE-WXID for the editor (the app shells are in test_wx_id_leaks.py, with the
+# reasoning and the pool counter). Here because this module owns the one real
+# MainFrame the machine_global worker builds. ``_build_menu`` runs on a keymap
+# edit, a profile switch and a Quillin reload; the recent-file, snapshot and
+# Window document rows are rebuilt on every open, close and tab switch.
+# ---------------------------------------------------------------------------
+
+
+def test_rebuilding_the_editor_bar_holds_no_more_ids(editor) -> None:
+    from tests.unit.ui.test_wx_id_leaks import _steady
+
+    assert _steady(editor._build_menu, rounds=5) == 0
+
+
+def test_rebuilt_dynamic_rows_hold_no_more_ids(editor) -> None:
+    from tests.unit.ui.test_wx_id_leaks import _steady
+
+    def rebuild() -> None:
+        editor._refresh_recent_menu()
+        editor._refresh_sessions_menu()
+
+    assert _steady(rebuild) == 0

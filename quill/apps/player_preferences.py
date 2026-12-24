@@ -88,6 +88,7 @@ def _sleep_minutes(host: Any) -> int:
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
     from quill.apps.player_deck_prefs import apply_deck_rows, deck_rows
+    from quill.apps.player_default_volume import apply_preference_rows, preference_rows
     from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label
     from quill.ui import app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
@@ -101,6 +102,7 @@ def open_preferences(host: Any) -> None:
     saved_before = [pref_on(key) for key, _setter in _SAVED_SWITCHES]
     minutes = _sleep_minutes(host)
     deck = deck_rows()
+    default_volume, start_at_default = preference_rows()  # the Volume box
     sleep_values = [value for _label, value in _SLEEP_CHOICES]
     fade_values = list(FADE_SECONDS_CHOICES)
     fade_before, fade_on_stop_before = saved_fade_seconds(), saved_fade_on_stop()
@@ -182,6 +184,7 @@ def open_preferences(host: Any) -> None:
                 key="player.winamp_keys",
             ),
             *deck.checkboxes,
+            start_at_default,
         ],
         choices=[
             PreferenceChoice(
@@ -219,6 +222,7 @@ def open_preferences(host: Any) -> None:
                 for switch in SWITCHES
             ),
             *deck.choices,
+            default_volume,
         ],
         announce_cb=host._announce,
         declared=list(PLAYER_SETTINGS),
@@ -228,6 +232,9 @@ def open_preferences(host: Any) -> None:
     if result is None:
         return
     checks, (sleep_index, fade_index, *rest), _texts = result
+    # The Volume box's two rows are last in both lists.
+    *checks, start_at_default_on = checks
+    *rest, default_volume_index = rest
     way_indexes, deck_indexes = rest[: len(SWITCHES)], rest[len(SWITCHES) :]
     # Each handler says what changed, exactly as its menu row does.
     session_checks = checks[: len(_TOGGLES)]
@@ -246,6 +253,7 @@ def open_preferences(host: Any) -> None:
     host._set_fade_prefs(fade_values[max(0, fade_index)], bool(fade_on_stop))
     host._set_winamp_ways(_chosen_ways(way_indexes, all_winamp, bool(winamp_all)))
     apply_deck_rows(host, list(checks[first_deck:]), list(deck_indexes))
+    apply_preference_rows(default_volume_index, bool(start_at_default_on))
 
 
 def _chosen_ways(way_indexes: list[int], all_before: bool, all_now: bool) -> frozenset[str]:

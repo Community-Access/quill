@@ -59,8 +59,15 @@ def stop_player_clocks(app: Any) -> None:
             timer.Stop()
         except Exception:  # noqa: BLE001 - a timer already gone is already stopped
             pass
-    for owner, method in (("_seek_coalescer", "cancel"), ("_player", "stop_clocks")):
-        stop = getattr(getattr(app, owner, None), method, None)
+    # The crossfade's tail engine is closed here too: a second libmpv still
+    # playing the end of the last track is not a clock, but it must not outlive
+    # the window that drove it.
+    for owner, method in (
+        ("_seek_coalescer", "cancel"),
+        ("_player", "stop_clocks"),
+        (None, "_end_overlap"),
+    ):
+        stop = getattr(app if owner is None else getattr(app, owner, None), method, None)
         if stop is None:
             continue
         try:

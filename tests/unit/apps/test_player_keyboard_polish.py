@@ -40,8 +40,10 @@ class _FakeEngine:
         return self.playing
 
     def seek(self, ms: int, *, resume: bool | None = None) -> None:
+        # None keeps the play state, False pauses, True plays: the real engines.
         self.position = int(ms)
         self.seeks.append(int(ms))
+        self.playing = self.playing if resume is None else bool(resume)
 
     def play(self) -> None:
         self.playing = True
@@ -220,6 +222,46 @@ def test_rewind_by_arrow_announces_where_it_landed(
     _key(player, wx.WXK_LEFT, shift=True)
     clock.run_all()
     assert player.spoken[-1] == "30 seconds of 10 minutes"
+
+
+# -- the arrows, Up and Down, and X never stop the track (owner, 2026-12-24) --
+
+
+@pytest.mark.parametrize("code", [wx.WXK_RIGHT, wx.WXK_LEFT, wx.WXK_UP, wx.WXK_DOWN, wx.WXK_HOME])
+def test_a_transport_key_on_the_deck_keeps_the_track_playing(
+    player: Any, monkeypatch: pytest.MonkeyPatch, code: int
+) -> None:
+    from quill.ui.media import seek_coalescer
+
+    clock = _Clock()
+    monkeypatch.setattr(seek_coalescer, "_call_later", clock)
+    engine = _playing(player, position_ms=60_000)
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: player._deck))
+    for _ in range(3):
+        _key(player, code)
+    clock.run_all()
+    assert engine.playing, "the key stopped playback"
+
+
+def test_x_while_playing_restarts_and_keeps_playing_in_one_press(
+    player: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    engine = _playing(player, position_ms=90_000)
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: player._deck))
+    _key(player, ord("X"))
+    assert engine.position == 0
+    assert engine.playing, "X restarted the track and left it silent"
+    assert player.spoken[-1] == "Playing from the start"
+
+
+def test_a_seek_while_paused_stays_paused(player: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.ui.media import seek_coalescer
+
+    monkeypatch.setattr(seek_coalescer, "_call_later", _Clock())
+    engine = _playing(player, position_ms=60_000)
+    engine.playing = False
+    player._player.seek_to(120_000, announce=False)
+    assert engine.position == 120_000 and not engine.playing
 
 
 # -- 3: playing never takes the Deck away --------------------------------------
