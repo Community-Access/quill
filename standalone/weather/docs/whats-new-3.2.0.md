@@ -24,6 +24,10 @@ If you like **Compact Report** (Ctrl+Shift+K, or Report style in Settings), more
 
 A missing wind speed is now reported as unavailable. When the nearby precipitation check could only see part of the area, it says the coverage is incomplete. And alert data that could not be reached gets its own message, so it never sounds like an all clear.
 
+## Build 2
+
+Build 2 fixes an "Out of window IDs" error that could appear when closing Quill Weather after a long session. After **Install and restart now**, Quill Weather now opens again reliably when the update also brings a newer QuillVille Runtime.
+
 ## Fixed
 
 You can open the tray menu and check **Watched Places** as often as you like. Before, a long session could run out of menu commands. The places you watch and their alerts are unchanged.

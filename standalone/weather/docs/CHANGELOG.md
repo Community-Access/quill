@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [3.2.0]
 
+Build 2 fixes an "Out of window IDs" error that could appear when closing
+Quill Weather after a long session. After **Install and restart now**, Quill
+Weather now opens again reliably when the update also brings a newer QuillVille
+Runtime. Build 1 is the first release of 3.2.0, and the list below is
+everything new in it.
+
 - **Browse Weather Alerts** by region or by searching for a place. Filter by
   severity, hazard category, event, area, or issuer, save filter defaults, open a
   hazard digest, and read or copy the official warning and instructions.
