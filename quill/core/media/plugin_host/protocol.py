@@ -1,0 +1,70 @@
+"""The helper's wire format: one JSON object per line, over its stdin/stdout.
+
+Pipes, not a socket: nothing listens, so the listening-sockets gate has no row
+to add, and the pipe breaking is itself the crash signal (the session sees EOF
+the moment the helper dies, however it died).
+
+Player -> helper lines carry ``cmd`` and an integer ``id``; helper -> Player
+lines carry ``ev``. An ``ack`` names the ``id`` it answers.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Final
+
+from quill.core.media.plugin_host.errors import ProtocolError
+
+#: Commands the helper accepts.
+COMMANDS: Final = frozenset({
+    "open",  # path, start (seconds), paused (bool)
+    "play",
+    "pause",
+    "seek",  # pos (seconds)
+    "chain",  # plugins: [{path, params: {name: normalized}}]
+    "param",  # slot, name, value (normalized 0..1) or text
+    "bypass",  # slot, on
+    "describe",  # slot -> "params" event
+    "state",  # slot -> "state" event (base64 plugin state)
+    "volume",  # gain (linear)
+    "stats",  # -> "stats" event
+    "quit",
+})
+
+#: Events the helper sends.
+EVENTS: Final = frozenset({
+    "ready",
+    "opened",
+    "ack",
+    "pos",
+    "eof",
+    "params",
+    "state",
+    "stats",
+    "error",
+})
+
+Message = dict[str, object]
+
+
+def encode(message: Message) -> bytes:
+    """*message* as one UTF-8 line (no embedded newlines; JSON escapes them)."""
+    return (json.dumps(message, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+
+
+def decode(line: bytes | str) -> Message:
+    """One line back into a message, or :class:`ProtocolError` if it is not one."""
+    text = line.decode("utf-8", "replace") if isinstance(line, bytes) else line
+    try:
+        value = json.loads(text)
+    except ValueError as error:
+        raise ProtocolError(f"Not a helper message: {text[:80]!r}") from error
+    if not isinstance(value, dict):
+        raise ProtocolError("A helper message must be a JSON object.")
+    kind = value.get("cmd", value.get("ev"))
+    if kind not in COMMANDS and kind not in EVENTS:
+        raise ProtocolError(f"Unknown helper message {kind!r}.")
+    return {str(k): v for k, v in value.items()}
+
+
+__all__ = ["COMMANDS", "EVENTS", "Message", "decode", "encode"]

@@ -1,0 +1,219 @@
+"""Player's side of the helper: start it, talk to it, notice when it dies.
+
+The helper is started with :func:`quill.stability.safe_subprocess.spawn_subprocess_safely`
+(argv only, no shell, no console window) and put in a kill-on-close job, so it
+cannot outlive Player even if Player itself is killed. Its stdout is read on
+one daemon thread; when that read hits end-of-file without :meth:`close`
+having been asked for, the helper is gone -- crashed, killed, or a plugin took
+it down -- and ``on_lost`` is called **once**, on that reader thread. The
+caller marshals to its UI thread (Player passes ``wx.CallAfter``).
+"""
+
+from __future__ import annotations
+
+import itertools
+import logging
+import os
+import sys
+import threading
+from collections.abc import Callable, Sequence
+from typing import IO, Any, Protocol
+
+from quill.core.media.plugin_host import protocol
+from quill.core.media.plugin_host.errors import PluginHostError, ProtocolError
+
+_log = logging.getLogger(__name__)
+
+HELPER_MODULE = "quill.core.media.plugin_host.helper"
+
+
+class HelperProcess(Protocol):
+    """The slice of ``subprocess.Popen`` the session uses (a fake in tests)."""
+
+    stdin: IO[bytes] | None
+    stdout: IO[bytes] | None
+    pid: int
+
+    def poll(self) -> int | None: ...
+
+    def kill(self) -> None: ...
+
+    def wait(self, timeout: float | None = None) -> int: ...
+
+
+Spawn = Callable[[Sequence[str]], HelperProcess]
+
+
+def helper_argv(
+    *,
+    python: str | None = None,
+    blocksize: int = 480,
+    queue_ms: float = 200.0,
+    extra: Sequence[str] = (),
+) -> list[str]:
+    """The helper's command line: this interpreter, ``-m``, the helper module."""
+    return [
+        python or sys.executable,
+        "-m",
+        HELPER_MODULE,
+        "--blocksize",
+        str(blocksize),
+        "--queue-ms",
+        str(queue_ms),
+        *extra,
+    ]
+
+
+def _default_spawn(argv: Sequence[str]) -> HelperProcess:
+    from quill.stability.safe_subprocess import spawn_subprocess_safely
+
+    process = spawn_subprocess_safely(argv)
+    if os.name == "nt":
+        try:
+            from quill.stability.process_tree import _make_kill_on_close_job
+
+            # Held on the process object: the job (and so the helper) dies with Player.
+            process._quill_job = _make_kill_on_close_job(int(process._handle))  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - the pipe still ends it when Player exits
+            _log.warning("The plugin helper could not be put in a job object.")
+    return process
+
+
+class PluginHostSession:
+    """One running helper."""
+
+    def __init__(
+        self,
+        *,
+        argv: Sequence[str],
+        on_event: Callable[[protocol.Message], None] | None = None,
+        on_lost: Callable[[str], None] | None = None,
+        spawn: Spawn | None = None,
+    ) -> None:
+        self._argv = list(argv)
+        self._on_event = on_event
+        self._on_lost = on_lost
+        self._spawn = spawn or _default_spawn
+        self._process: HelperProcess | None = None
+        self._ids = itertools.count(1)
+        self._write_lock = threading.Lock()
+        self._waiters: dict[int, tuple[threading.Event, list[protocol.Message]]] = {}
+        self._ready = threading.Event()
+        self._closing = False
+        self._lost = False
+        self.ready_info: protocol.Message = {}
+        self.position = 0.0
+        self.paused = True
+
+    # -- lifecycle ------------------------------------------------------
+    def start(self, *, timeout: float = 10.0) -> protocol.Message:
+        """Start the helper and wait for its ``ready``; raise if it never comes."""
+        self._process = self._spawn(self._argv)
+        threading.Thread(target=self._read, name="plugin-host-reader", daemon=True).start()
+        if not self._ready.wait(timeout):
+            self.close()
+            raise PluginHostError("The plugin helper did not start.")
+        return self.ready_info
+
+    @property
+    def alive(self) -> bool:
+        return self._process is not None and not self._lost and self._process.poll() is None
+
+    @property
+    def pid(self) -> int | None:
+        return self._process.pid if self._process is not None else None
+
+    def close(self) -> None:
+        """Ask the helper to quit; kill it if it does not."""
+        self._closing = True
+        process = self._process
+        if process is None:
+            return
+        try:
+            self.send("quit")
+        except PluginHostError:
+            pass
+        try:
+            process.wait(timeout=2.0)
+        except Exception:  # noqa: BLE001 - any failure to exit ends in a kill
+            process.kill()
+
+    # -- talking ----------------------------------------------------------
+    def send(self, cmd: str, **fields: object) -> int:
+        """Send *cmd*; return its id (acks and replies carry it)."""
+        ident = next(self._ids)
+        self._write(ident, cmd, fields)
+        return ident
+
+    def _write(self, ident: int, cmd: str, fields: dict[str, object]) -> None:
+        process = self._process
+        if process is None or process.stdin is None or self._lost:
+            raise PluginHostError("The plugin helper is not running.")
+        line = protocol.encode({"cmd": cmd, "id": ident, **fields})
+        with self._write_lock:
+            try:
+                process.stdin.write(line)
+                process.stdin.flush()
+            except (OSError, ValueError) as error:
+                raise PluginHostError("The plugin helper stopped answering.") from error
+
+    def request(self, cmd: str, *, timeout: float = 5.0, **fields: object) -> protocol.Message:
+        """Send *cmd* and wait for the first reply that names its id."""
+        event = threading.Event()
+        box: list[protocol.Message] = []
+        ident = next(self._ids)
+        self._waiters[ident] = (event, box)
+        try:
+            self._write(ident, cmd, fields)
+            if not event.wait(timeout) or not box:
+                raise PluginHostError(f"The plugin helper did not answer {cmd!r}.")
+            return box[0]
+        finally:
+            self._waiters.pop(ident, None)
+
+    # -- reader thread ----------------------------------------------------
+    def _read(self) -> None:
+        process = self._process
+        stream: Any = process.stdout if process is not None else None
+        reason = "The plugin helper stopped."
+        if stream is not None:
+            for raw in stream:
+                try:
+                    message = protocol.decode(raw)
+                except ProtocolError:
+                    continue
+                self._dispatch(message)
+        exit_code: int | None = None
+        if process is not None:
+            try:  # the pipe closes a moment before the exit code is there
+                exit_code = process.wait(timeout=1.0)
+            except Exception:  # noqa: BLE001 - still running with its pipe closed
+                exit_code = process.poll()
+        if exit_code not in (None, 0):
+            reason = f"The plugin helper stopped (exit code {exit_code})."
+        self._lost = True
+        for event, _box in list(self._waiters.values()):
+            event.set()
+        if not self._closing and self._on_lost is not None:
+            self._on_lost(reason)
+
+    def _dispatch(self, message: protocol.Message) -> None:
+        kind = message.get("ev")
+        if kind == "ready":
+            self.ready_info = message
+            self._ready.set()
+        elif kind == "pos":
+            value = message.get("t")
+            if isinstance(value, (int, float)):
+                self.position = float(value)
+            self.paused = bool(message.get("paused", self.paused))
+        ident = message.get("id")
+        if isinstance(ident, int) and ident in self._waiters:
+            event, box = self._waiters[ident]
+            box.append(message)
+            event.set()
+        if self._on_event is not None:
+            self._on_event(message)
+
+
+__all__ = ["HELPER_MODULE", "HelperProcess", "PluginHostSession", "helper_argv"]
