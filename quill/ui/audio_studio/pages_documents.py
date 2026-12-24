@@ -86,6 +86,10 @@ class DocSourcePage(StudioPage):
 
         self.recursive = wx.CheckBox(self, label=_("&Include subfolders"))
         self.recursive.SetValue(defaults.recursive)
+        self.recursive.SetHelpText(
+            "When checked, documents in folders inside the chosen folder are included too. Clear "
+            "it to use only the documents directly in the chosen folder."
+        )
         self.sizer.Add(self.recursive, 0, wx.LEFT | wx.TOP, 12)
 
         self.add_label(_("File &types to include:"))
@@ -94,6 +98,10 @@ class DocSourcePage(StudioPage):
         for text, ext in ALL_EXTENSIONS:
             cb = wx.CheckBox(self, label=_(text))
             cb.SetValue(ext in defaults.extensions)
+            cb.SetHelpText(
+                "Check a file type to include documents of that type from the source folder; "
+                "clear it to skip them."
+            )
             ext_row.Add(cb, 0, wx.RIGHT, 10)
             self.ext_boxes.append((cb, ext))
         self.sizer.Add(ext_row, 0, wx.LEFT | wx.TOP, 12)
@@ -810,12 +818,24 @@ class ChaptersPage(StudioPage):
 
         self.speak_headings = wx.CheckBox(self, label=_("Speak each &heading aloud"))
         self.speak_headings.SetValue(defaults.speak_headings)
+        self.speak_headings.SetHelpText(
+            "Reads each heading aloud at the start of its article, so a listener hears where a "
+            "new section begins. Clear it to use headings only as chapter names."
+        )
         self.sizer.Add(self.speak_headings, 0, wx.LEFT | wx.TOP, 12)
         self.combine = wx.CheckBox(self, label=_("&Combine empty headings into the next article"))
         self.combine.SetValue(defaults.combine_headings)
+        self.combine.SetHelpText(
+            "A heading with no text of its own under it is joined to the article that follows, "
+            "instead of becoming a chapter with nothing in it."
+        )
         self.sizer.Add(self.combine, 0, wx.LEFT | wx.TOP, 12)
         self.sound = wx.CheckBox(self, label=_("Play a transition s&ounder between headings"))
         self.sound.SetValue(defaults.sound_enabled)
+        self.sound.SetHelpText(
+            "Plays a short sound between headings so a listener can hear a new section start. "
+            "Its volume and the gaps around it are set below."
+        )
         self.sizer.Add(self.sound, 0, wx.LEFT | wx.TOP, 12)
 
         gap_grid = wx.FlexGridSizer(cols=2, vgap=4, hgap=8)
@@ -975,28 +995,48 @@ class OutputPage(StudioPage):
 
         self.normalize = wx.CheckBox(self, label=_("Normalize &loudness to audiobook (ACX) level"))
         self.normalize.SetValue(defaults.normalize_loudness)
+        self.normalize.SetHelpText(
+            "Adjusts the volume of each audio file to the loudness audiobook stores such as "
+            "Audible expect, so every file plays at the same level."
+        )
         self.sizer.Add(self.normalize, 0, wx.LEFT | wx.TOP, 12)
         self.reuse = wx.CheckBox(
             self,
             label=_("Reuse unchan&ged audio from the last run (incremental rebuild)"),
         )
         self.reuse.SetValue(defaults.reuse_unchanged)
+        self.reuse.SetHelpText(
+            "Keeps the audio from the last run for any text that has not changed and speaks only "
+            "what is new, which makes a rebuild much faster."
+        )
         self.sizer.Add(self.reuse, 0, wx.LEFT | wx.TOP, 12)
         self.dry_run = wx.CheckBox(
             self, label=_("Dr&y run: write preview text only (don't synthesize)")
         )
         self.dry_run.SetValue(defaults.dry_run)
+        self.dry_run.SetHelpText(
+            "Writes the text that would be spoken to preview files and makes no audio. Use it to "
+            "check what will be read before a long conversion."
+        )
         self.sizer.Add(self.dry_run, 0, wx.LEFT | wx.TOP, 12)
         self.save_spoken = wx.CheckBox(
             self, label=_("S&ave the text sent to speech (one sidecar per document)")
         )
         self.save_spoken.SetValue(defaults.save_spoken_text)
+        self.save_spoken.SetHelpText(
+            "Saves a text file beside each output with exactly what was sent to the voice, so "
+            "you can see how a document was read."
+        )
         self.sizer.Add(self.save_spoken, 0, wx.LEFT | wx.TOP, 12)
         self.audition = wx.CheckBox(
             self,
             label=_("A&udition: convert only the first document, so you can judge the result"),
         )
         self.audition.SetValue(defaults.audition)
+        self.audition.SetHelpText(
+            "Converts only the first document, so you can listen to the voice and settings "
+            "before committing to the whole batch."
+        )
         self.sizer.Add(self.audition, 0, wx.LEFT | wx.TOP, 12)
 
         self.add_label(_("&Temporary files folder (blank = system temp):"))
