@@ -152,14 +152,15 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "_BUILD",
         "standalone/quillville/docs/CHANGELOG.md",
         "standalone/quillville/scripts/build_release.ps1",
-        "held",  # until it ships: its feed is not published yet (qv.md section 4)
+        # Un-held 2026-12-24 for its 1.0.0 release (owner's go; qv.md
+        # section 4, item 3), so the feed tools can list and promote it.
+        "platform",
         True,
         "standalone/quillville",
         ("quillville.json",),
         release_menu_file="quill/apps/quillville_menus.py",
-        # Its own profile now, so its first public release updates from a
-        # signed feed (qv.md section 4, item 2); un-holding it is item 3.
-        own_feed=True,
+        # Its own signed feed and updater profile come with the wave now; the
+        # own_feed flag that gave them to it while held is no longer needed.
     ),
     ReleaseProduct(
         "quillpress",
