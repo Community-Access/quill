@@ -64,10 +64,10 @@
     "perspectivemeetings": {
       "lit": false,
       "missing_signs": [
-        "a download on a signed update feed (its Community-Access/perspective-meetings-windows release, listed by the release-feeds workflow)",
+        "a Stable release (only 2.1.0 on Beta)",
         "a screen-reader sign-off for 2.1.0"
       ],
-      "published": "",
+      "published": "2.1.0",
       "version": "2.1.0",
       "waived": []
     },

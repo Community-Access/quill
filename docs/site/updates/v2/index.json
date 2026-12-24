@@ -26,6 +26,12 @@
       "sequence": 1
     },
     {
+      "app": "perspectivemeetings",
+      "app_name": "Perspective Meetings",
+      "path": "perspectivemeetings.json",
+      "sequence": 1
+    },
+    {
       "app": "quill",
       "app_name": "QUILL",
       "path": "quill.json",
