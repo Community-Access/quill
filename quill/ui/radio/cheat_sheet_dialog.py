@@ -105,6 +105,10 @@ def show_cheat_sheet(host: Any) -> None:
     root.Add(wx.StaticText(dialog, label="&Filter (a key, or what you want to do):"), 0, wx.ALL, 8)
     search = wx.TextCtrl(dialog, style=wx.TE_PROCESS_ENTER)
     search.SetName("Filter the shortcut list; matches the key, the action, and the menu")
+    search.SetHelpText(
+        "Type a key, such as Ctrl+R, or a word for what you want to do, such as record. The list "
+        "below narrows as you type, and Enter moves you into it."
+    )
     root.Add(search, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
     count_label = wx.StaticText(dialog, label=summary(shown, total))
@@ -112,13 +116,25 @@ def show_cheat_sheet(host: Any) -> None:
 
     listbox = wx.ListBox(dialog, choices=[row.spoken() for row in shown], style=wx.LB_SINGLE)
     listbox.SetName("Every keyboard shortcut, with what it does and where it works")
+    listbox.SetHelpText(
+        "Every keyboard shortcut Quill Radio has, with what it does and which window it works in. "
+        "Arrow through it to read each one; type in the filter above to narrow it."
+    )
     root.Add(listbox, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
     row_sizer = wx.BoxSizer(wx.HORIZONTAL)
     copy_btn = wx.Button(dialog, label="&Copy All")
     copy_btn.SetName("Copy the whole list, as filtered, to the clipboard")
+    copy_btn.SetHelpText(
+        "Copies every shortcut now in the list to the clipboard as plain text. If you have typed "
+        "a filter, only the matching rows are copied."
+    )
     edit_btn = wx.Button(dialog, label="Change &Shortcuts...")
     edit_btn.SetName("Open the Keyboard Shortcuts editor to rebind a key")
+    edit_btn.SetHelpText(
+        "Opens the Keyboard Shortcuts editor, where you can give a command a different key. This "
+        "sheet shows the new key once you save there."
+    )
     close_btn = wx.Button(dialog, wx.ID_CLOSE, label="C&lose")
     close_btn.SetHelpText("Closes the sheet; press Ctrl+Alt+Shift+K to open it again anywhere.")
     for button in (copy_btn, edit_btn, close_btn):

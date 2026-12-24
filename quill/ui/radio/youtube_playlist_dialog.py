@@ -102,6 +102,10 @@ class YouTubePlaylistDialog:
             style=wx.LB_EXTENDED,
         )
         self._list.SetName("Videos in this playlist")
+        self._list.SetHelpText(
+            "The videos in this playlist, in the uploader's order. Select one, or several with "
+            "Shift or Ctrl and the arrow keys, then press Add Selected to add them as stations."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         hint = wx.StaticText(

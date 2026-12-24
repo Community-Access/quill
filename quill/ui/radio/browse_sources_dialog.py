@@ -102,6 +102,11 @@ class BrowseSourcesDialog:
         root.Add(wx.StaticText(panel, label="&Branches:"), 0, wx.LEFT, 8)
         self._list = wx.ListBox(panel, choices=labels, style=wx.LB_SINGLE)
         self._list.SetName("Browse branches")
+        self._list.SetHelpText(
+            "Every branch Browse Stations can show, each marked on or off. Highlight one and "
+            "press Turn On or Off to change it; a branch that is off is hidden from the tree, not "
+            "deleted."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         self._summary = wx.StaticText(panel, label=self._summary_text())

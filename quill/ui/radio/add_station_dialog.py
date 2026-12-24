@@ -88,30 +88,52 @@ class AddStationDialog:
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         grid.AddGrowableCol(1, 1)
 
-        def _field(label: str, *, accessible_name: str, value: str = "") -> wx.TextCtrl:
+        def _field(
+            label: str, *, accessible_name: str, help_text: str, value: str = ""
+        ) -> wx.TextCtrl:
             grid.Add(wx.StaticText(self.dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
             ctrl = wx.TextCtrl(self.dialog, value=value)
             ctrl.SetName(accessible_name)
+            ctrl.SetHelpText(help_text)
             grid.Add(ctrl, 1, wx.EXPAND)
             return ctrl
 
         prefill = prefill or RadioStation(name="", stream_url="")
         self._name_ctrl = _field(
-            "Station &name:", accessible_name="Name for this station", value=prefill.name
+            "Station &name:",
+            accessible_name="Name for this station",
+            help_text=(
+                "The name this station goes by in your favorites and in the player. "
+                "Type whatever you will recognise; it does not have to match the station's own."
+            ),
+            value=prefill.name,
         )
         self._url_ctrl = _field(
             "Stream &URL:",
             accessible_name="The direct stream link (http or https)",
+            help_text=(
+                "The address of the audio itself, starting with http or https -- not the "
+                "station's web page. If you only have the web page, Find Streams from a "
+                "Website can dig the link out of it."
+            ),
             value=prefill.stream_url,
         )
         self._homepage_ctrl = _field(
             "&Homepage (optional):",
             accessible_name="The station's website, optional",
+            help_text=(
+                "The station's web page, if you want one on record. It is never played; "
+                "it is kept so you can open the station's site later."
+            ),
             value=prefill.homepage,
         )
         self._tags_ctrl = _field(
             "&Tags (optional, comma-separated):",
             accessible_name="Optional tags or genres, comma-separated",
+            help_text=(
+                "Words that describe the station, such as jazz, news or talk, separated by "
+                "commas. Filtering your favorites matches these tags."
+            ),
             value=", ".join(prefill.tags),
         )
         root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
@@ -123,10 +145,19 @@ class AddStationDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         test_btn = wx.Button(self.dialog, label="Te&st")
         test_btn.SetName("Play this stream link now, before saving, to check it works")
+        test_btn.SetHelpText(
+            "Plays the stream link you typed, so you can hear that it works before you save it. "
+            "Nothing is saved yet."
+        )
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         save_btn.SetName("Save this custom station")
+        save_btn.SetHelpText(
+            "Saves the station to your favorites with the details above. The stream link must be "
+            "filled in."
+        )
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetName("Cancel")
+        cancel_btn.SetHelpText("Closes without adding the station.")
         btn_row.Add(test_btn, 0, wx.RIGHT, 6)
         btn_row.AddStretchSpacer()
         btn_row.Add(save_btn, 0, wx.RIGHT, 6)
