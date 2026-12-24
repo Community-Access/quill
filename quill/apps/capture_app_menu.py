@@ -53,14 +53,14 @@ class CaptureAppMenu:
     def _build_app_filter(self, page: wx.Window) -> None:
         self._find_timer = wx.Timer(page)
         page.Bind(wx.EVT_TIMER, lambda _e: self._say_matches(), self._find_timer)
-        self.app_find = self._label(  # type: ignore[attr-defined]
-            "Filter apps",
-            lambda parent: wx.TextCtrl(parent),
+        self.app_find = wx.TextCtrl(self._caption("Filter apps"))  # type: ignore[attr-defined]
+        self.app_find.SetHelpText(
             "Type part of an app's name to show only the apps that match; the number "
             "that match is spoken when you pause. Type recorded to show only the apps "
             "that will be recorded, or playing for those making sound. Down Arrow goes "
-            "to the list; Escape clears the filter.",
+            "to the list; Escape clears the filter."
         )
+        self._labelled(self.app_find)  # type: ignore[attr-defined]
         self.app_find.Bind(wx.EVT_TEXT, self._find_changed)
         self.app_find.Bind(wx.EVT_CHAR_HOOK, self._find_key)
 

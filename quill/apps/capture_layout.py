@@ -31,60 +31,67 @@ class CaptureLayout:
         self._init_pages(home, home_layout)  # type: ignore[attr-defined]
         label, place, button = self._label, self._place, self._button  # type: ignore[attr-defined]
         options = self._page("Options")  # type: ignore[attr-defined]
-        self.mode = label(
-            "Recording mode",
-            lambda page: wx.Choice(page, choices=["Audio only", "Video only", "Video and audio"]),
-            "Use the arrow keys to choose whether to record sound, picture, or both.",
+        self.mode = wx.Choice(
+            self._caption("Recording mode"),  # type: ignore[attr-defined]
+            choices=["Audio only", "Video only", "Video and audio"],
         )
+        self.mode.SetHelpText(
+            "Use the arrow keys to choose whether to record sound, picture, or both."
+        )
+        self._labelled(self.mode)  # type: ignore[attr-defined]
         self.mode.SetSelection(2)
 
         # -- What to Record -------------------------------------------------------
         record = self._page("What to Record")  # type: ignore[attr-defined]
         self._source_panel = record
-        self.summary = label(
-            "What will be recorded",
-            lambda page: wx.TextCtrl(page, style=wx.TE_READONLY),
+        self.summary = wx.TextCtrl(self._caption("What will be recorded"), style=wx.TE_READONLY)  # type: ignore[attr-defined]
+        self.summary.SetHelpText(
             "One line, always current: the screen, the apps, your screen reader and the "
-            "microphone you chose. The Recordings tab has the full Recording details.",
+            "microphone you chose. The Recordings tab has the full Recording details."
         )
+        self._labelled(self.summary)  # type: ignore[attr-defined]
         self._build_app_audio()  # type: ignore[attr-defined]
         self._page("What to Record")  # type: ignore[attr-defined]
-        self.target = label(
-            "Screen source",
-            lambda page: wx.Choice(page),
+        self.target = wx.Choice(self._caption("Screen source"))  # type: ignore[attr-defined]
+        self.target.SetHelpText(
             "Choose a display, the full desktop, or no screen for camera-only video. "
-            "Anything shown on the chosen display can be recorded.",
+            "Anything shown on the chosen display can be recorded."
         )
+        self._labelled(self.target)  # type: ignore[attr-defined]
         self.pair_fields = []
         for side in ("Left", "Right"):
             title = f"{side} window"
-            choice = label(
-                title,
-                lambda page: wx.Choice(page),
-                f"Choose the exact window to show on the {side.lower()}. Use a "
-                "different window in each slot.",
+            choice = wx.Choice(self._caption(title))  # type: ignore[attr-defined]
+            choice.SetHelpText(
+                f"Choose the exact window to show on the {side.lower()} of a side-by-side "
+                "recording. Use a different window in each slot."
             )
+            self._labelled(choice)  # type: ignore[attr-defined]
             choice.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())  # type: ignore[attr-defined]
             self.pair_fields.append((self._captions[choice], choice))  # type: ignore[attr-defined]
-        self.mic = place(wx.CheckBox(record, label="Include microphone"))
+        self.mic = wx.CheckBox(record, label="Include microphone")
+        place(self.mic)
         self.mic.SetHelpText(
             "Off by default. Select to include sound picked up by your microphone."
         )
-        self.mic_device = label(
-            "Microphone device",
-            lambda page: wx.Choice(page, choices=["Choose a microphone"]),
-            "Choose a microphone, or Windows default microphone for whichever one Windows "
-            "has as its default when you press Check. Capture never switches on its own.",
+        self.mic_device = wx.Choice(
+            self._caption("Microphone device"),  # type: ignore[attr-defined]
+            choices=["Choose a microphone"],
         )
+        self.mic_device.SetHelpText(
+            "Choose a microphone, or Windows default microphone for whichever one Windows "
+            "has as its default when you press Check. Capture never switches on its own."
+        )
+        self._labelled(self.mic_device)  # type: ignore[attr-defined]
         self.mic_device.SetSelection(0)
         self.mic_device.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())  # type: ignore[attr-defined]
         self._build_mic_level()  # type: ignore[attr-defined]
-        self.camera = label(
-            "Camera",
-            lambda page: wx.Choice(page),
+        self.camera = wx.Choice(self._caption("Camera"))  # type: ignore[attr-defined]
+        self.camera.SetHelpText(
             "Off by default. Choose a camera for full video with no screen, or to "
-            "add a presenter inset to a screen recording.",
+            "add a presenter inset to a screen recording."
         )
+        self._labelled(self.camera)  # type: ignore[attr-defined]
         self.camera.Set(["No camera"])
         self.camera.SetSelection(0)
         self.camera.Bind(wx.EVT_CHOICE, self._choose_camera)  # type: ignore[attr-defined]
@@ -139,11 +146,15 @@ class CaptureLayout:
 
         # -- Recordings -----------------------------------------------------------
         self._page("Recordings")  # type: ignore[attr-defined]
-        self.details = label(
-            "Recording details",
-            lambda page: wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY),
-            "The last result, the selected sources and the live status.",
+        self.details = wx.TextCtrl(
+            self._caption("Recording details"),  # type: ignore[attr-defined]
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
+        self.details.SetHelpText(
+            "The last result, the selected sources and the live status, to read line by "
+            "line with the arrow keys."
+        )
+        self._labelled(self.details)  # type: ignore[attr-defined]
         self._add_after_save_buttons(button)  # type: ignore[attr-defined]
         self.open_folder_btn = button(
             "Open save folder",
@@ -173,7 +184,8 @@ class CaptureLayout:
         self._page("Options")  # type: ignore[attr-defined]
         self._build_app_options()  # type: ignore[attr-defined]
         self._build_mic_options(label, button)  # type: ignore[attr-defined]
-        self.new_windows = place(wx.CheckBox(options, label="Include new windows from this app"))
+        self.new_windows = wx.CheckBox(options, label="Include new windows from this app")
+        place(self.new_windows)
         self.new_windows.SetHelpText(
             "Off by default. Only new windows in a reviewed app process can join. "
             "A new process must be reviewed separately."
