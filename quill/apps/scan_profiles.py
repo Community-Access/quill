@@ -67,6 +67,7 @@ class ScanProfileCommands:
             delete.SetHelpText("Delete the selected profile; no scanner or document changes.")
             run.SetHelpText("Start acquisition with the selected profile.")
             restore.SetHelpText("Restore built-in profile defaults and keep your own profiles.")
+            close.SetHelpText("Close the profiles and return to Scan. Changes are already saved.")
             layout.Add(buttons, 0, wx.ALL, 8)
             apply_modal_ids(dialog, cancel_id=wx.ID_CLOSE)
             panel.SetSizer(layout)

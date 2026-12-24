@@ -101,6 +101,10 @@ class ChapterListDialog:
         root.Add(label, 0, wx.LEFT, 8)
         self._list = wx.ListBox(panel, choices=self._labels(), style=wx.LB_SINGLE)
         self._list.SetName(f"Chapters in this {self._item_kind}")
+        self._list.SetHelpText(
+            "Every chapter, in order, with its start time. Press Enter to jump to the highlighted "
+            "one; the list stays open so you can keep exploring."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         hint_text = "Press Enter or Go To to jump. The list stays open so you can keep exploring."
@@ -120,6 +124,10 @@ class ChapterListDialog:
         row.Add(self._go_btn, 0, wx.RIGHT, 6)
         if self._preview is not None:
             self._preview_btn = wx.Button(panel, label="&Preview This Mark")
+            self._preview_btn.SetHelpText(
+                "Plays a few seconds either side of the highlighted chapter mark and then stops, "
+                "so you can check where it falls. Your listening position does not move."
+            )
             self._preview_btn.SetName(
                 f"Play {PREVIEW_SECONDS} seconds either side of the selected mark, "
                 "then stop. Your place is not changed."

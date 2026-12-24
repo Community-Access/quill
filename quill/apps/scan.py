@@ -55,7 +55,7 @@ from quill.apps.scan_watch_delivery import ScanWatchDelivery
 from quill.apps.scan_watch_ui import ScanWatchMixin
 from quill.core.atomic_io import atomic_output
 from quill.core.sound_events import SoundEvent
-from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed
+from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed, surface_help
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
@@ -147,7 +147,7 @@ class ScanWindow(
         self.scribe_jobs_started = False
         self.unsaved = False
         self.state = "Ready. Refresh scanners to begin."
-        app_context_help.activate()
+        app_context_help.activate(surface_help.purpose_for_title)  # GATE-SCAN-HELP
         app_context_help.install(self)
         panel = wx.Panel(self)
         layout = wx.BoxSizer(wx.VERTICAL)

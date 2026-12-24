@@ -107,8 +107,16 @@ class ScanPreferencesDialog(wx.Dialog):
         progress_label = wx.StaticText(self, label="&Progress:")
         self.progress = wx.TextCtrl(self, style=wx.TE_READONLY)
         set_spoken_name(self.progress, "OCR model download progress")
+        self.progress.SetHelpText(
+            "How far the current model download or setup has got, in words. It is empty "
+            "when nothing is downloading."
+        )
         self.gauge = wx.Gauge(self, range=100)
         set_spoken_name(self.gauge, "OCR model download progress")
+        self.gauge.SetHelpText(
+            "The same download progress as a percentage bar. Cancel Download stops it and "
+            "keeps what has arrived."
+        )
         root.Add(progress_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.progress, 0, wx.EXPAND | wx.ALL, _PAD)
         root.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)

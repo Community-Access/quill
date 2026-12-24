@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 366 audited sites (255 helped, 111 named-help).
+Control coverage: 396 audited sites (396 helped).
 
 ### Every window, and what it is for
 
@@ -236,29 +236,46 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 ### Every authored control help sentence
 
+#### AddStationDialog (`quill/ui/radio/add_station_dialog.py`)
+
+- `test_btn`: Plays the stream link you typed, so you can hear that it works before you save it. Nothing is saved yet.
+- `save_btn`: Saves the station to your favorites with the details above. The stream link must be filled in.
+- `cancel_btn`: Closes without adding the station.
 #### (module level) (`quill/ui/radio/audio_health_dialog.py`)
 
+- `listbox`: One row for each part Quill Radio needs to play and record sound: the playback engine, the converter and your output device. Arrow through to hear whether each one is working and what to do if it is not.
+- `refresh_btn`: Checks every part of the audio chain again. Use it after plugging in headphones or a sound card, or after a repair.
 - `ffmpeg_btn`: Emergency repair: downloads FFmpeg, the converter recording needs, which normally ships inside Quill Radio. Offered only when this installation is missing it.
+- `mpv_btn`: Downloads mpv, the engine Quill Radio plays through, when this installation is missing it. You are asked before anything is downloaded.
 - `close_btn`: Closes Audio Health. Nothing here changes anything until a Repair button runs.
 #### AudioTrackDialog (`quill/ui/radio/audio_track_dialog.py`)
 
+- `self._list`: The audio tracks this video offers, such as described audio or another language. Highlight one and press Play This Track, or double-click it, to switch without stopping.
 - `self._play_btn`: Switches playback to the highlighted audio track -- described audio, another language, a commentary -- without stopping.
 - `close_btn`: Closes the track list; whatever is playing keeps its current track.
 #### BrowseSourcesDialog (`quill/ui/radio/browse_sources_dialog.py`)
 
+- `self._list`: Every branch Browse Stations can show, each marked on or off. Highlight one and press Turn On or Off to change it; a branch that is off is hidden from the tree, not deleted.
 - `self._toggle_btn`: Flips the highlighted source. Off means gone from the Browse tree entirely -- and never contacted.
 - `all_btn`: Turns every source on, restoring the full Browse tree.
 - `reset_btn`: Returns the source list to what a fresh install shows.
 - `close_btn`: Closes this window; your source choices are already saved.
 #### BrowseTreeDialog (`quill/ui/radio/browse_tree_dialog.py`)
 
+- `self._find_ctrl`: Type a station name or a word to look for, then press Enter to search the highlighted folder and everything inside it. Escape clears the search and puts the folder back.
+- `self._tree`: Station sources, each a folder you can open with Right Arrow and close with Left Arrow. Enter plays the highlighted station, and Shift+F10 lists everything else you can do with it.
+- `self._details`: Read-only facts about the station highlighted in the tree, such as its country, format and tags. It changes as you move through the tree.
 - `self._mute_btn`: Silences the radio without stopping it; press again to unmute. The same Mute as the main window and Ctrl+M.
+- `self._player_btn`: Moves you to the player window, where every control for what is playing lives. This window stays open behind it.
 - `self._favorite_btn`: Saves the highlighted station to your favorites, or removes it when it is already there. With stations marked (period) it adds every marked one.
+- `self._refresh_btn`: Fetches the highlighted source again from the internet, for stations added or changed since it was last read.
+- `close_btn`: Closes Browse Stations. Whatever is playing keeps playing.
 #### _CalendarWindow (`quill/ui/radio/calendar_dialog.py`)
 
 - `self._close_btn`: Closes the schedule. Reminders you set stay set.
 #### CaptionSettingsDialog (`quill/ui/radio/caption_settings_dialog.py`)
 
+- `self._opacity`: How solid the band behind the captions is, from 0, see-through, to 100, solid. Up Arrow makes it more solid. Lower values let the picture show through, which can make the words harder to read.
 - `save_btn`: Applies these caption looks to every video from now on, including one playing right now.
 - `cancel_btn`: Closes without changing how captions look.
 #### CaptionsWindow (`quill/ui/radio/captions_window.py`)
@@ -267,7 +284,9 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self._follow`: On, the view moves to the caption being spoken. Off, it holds still so you can read back without the player moving you.
 #### (module level) (`quill/ui/radio/catalog_status_dialog.py`)
 
+- `listbox`: One row per station source, saying whether a copy is stored on this computer and how old it is. A stored copy is what lets browsing work offline.
 - `update_btn`: Refreshes the stored catalog from the live directories right now, and says what changed when it finishes.
+- `rebuild_btn`: Replaces the stored station catalog with the copy that came with this version, for when the stored one seems damaged or wrong. Your favorites and custom stations are not touched.
 - `close_btn`: Closes this report; the catalog keeps refreshing on its own schedule.
 #### _CataloguePicker (`quill/ui/radio/catalogue_picker_dialog.py`)
 
@@ -277,25 +296,42 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `cancel`: Closes without adding anything.
 #### ChapterListDialog (`quill/ui/radio/chapter_list_dialog.py`)
 
+- `self._list`: Every chapter, in order, with its start time. Press Enter to jump to the highlighted one; the list stays open so you can keep exploring.
 - `self._go_btn`: Jumps playback to the highlighted chapter and keeps playing from there.
 - `close_btn`: Closes the chapter list without moving playback.
+- `self._preview_btn`: Plays a few seconds either side of the highlighted chapter mark and then stops, so you can check where it falls. Your listening position does not move.
 - `stop_btn`: Ends a running preview early; your place is unchanged.
 #### (module level) (`quill/ui/radio/cheat_sheet_dialog.py`)
 
+- `search`: Type a key, such as Ctrl+R, or a word for what you want to do, such as record. The list below narrows as you type, and Enter moves you into it.
+- `listbox`: Every keyboard shortcut Quill Radio has, with what it does and which window it works in. Arrow through it to read each one; type in the filter above to narrow it.
+- `copy_btn`: Copies every shortcut now in the list to the clipboard as plain text. If you have typed a filter, only the matching rows are copied.
+- `edit_btn`: Opens the Keyboard Shortcuts editor, where you can give a command a different key. This sheet shows the new key once you save there.
 - `close_btn`: Closes the sheet; press Ctrl+Alt+Shift+K to open it again anywhere.
 #### RadioCloseConfirmDialog (`quill/ui/radio/close_confirm_dialog.py`)
 
+- `self._dont_ask_check`: Check this to make the choice you pick now the answer every time, without this question. You can turn the question back on in Preferences.
 - `exit_btn`: Finishes the recording file and quits Quill Radio. Nothing already captured is lost.
 - `minimize_btn`: Keeps recording with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to Quill Radio with everything as it was.
+#### DownloadPrefsDialog (`quill/ui/radio/download_prefs_dialog.py`)
+
+- `browse_btn`: Opens a folder picker to choose where downloads are saved, instead of typing the path.
 #### DownloadQueueDialog (`quill/ui/radio/download_queue_dialog.py`)
 
+- `self._list`: Every download waiting, running or finished, with how far each has got. Highlight one to open its folder or act on it with the buttons below.
 - `self._open_btn`: Shows the highlighted download's saved file in Explorer. Only a finished download has a folder to show.
 - `self._cancel_btn`: Stops the highlighted download. Anything already saved is kept.
 - `self._remove_btn`: Takes the highlighted row off the list without touching any saved file.
 - `self._clear_btn`: Removes every finished row; the saved files stay on disk.
 - `self._clear_all_btn`: Empties the whole list, stopping anything still going. Saved files are kept.
+- `prefs_btn`: Opens Download Preferences, where you choose the downloads folder, how files are filed, and whether downloads carry on in the background.
 - `close_btn`: Closes the queue window. Whether downloads keep going is the background-downloads preference.
+#### FavoritesManagerDialog (`quill/ui/radio/favorites_manager_dialog.py`)
+
+- `self._search_ctrl`: Type part of a name, country, tag or folder and the tree below shows only the favorites that match. Clear the box to see them all again.
+- `self._tree`: Your favorite stations, grouped in folders. Right and Left open and close a folder, Enter plays the highlighted station, and Shift+F10 lists everything you can do with it.
+- `close_btn`: Closes Favorites. Your changes are already saved, and playback carries on.
 #### AddressBox (`quill/ui/radio/find_streams_address.py`)
 
 - `self.ctrl`: Type a station's website address, or press Alt+Down to choose one of the last ten addresses that found a live stream. Press Enter or Scan to scan it. The list is empty until a scan finds a live stream.
@@ -305,15 +341,21 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self.details`: What QUILL knows about the focused stream, one fact per line: its name, whether it is live, its format, listeners, link, server, and how it was found. Read only.
 #### RadioFirstRunDialog (`quill/ui/radio/first_run_dialog.py`)
 
+- `self._body`: The text of this welcome screen. It is read-only; use the arrow keys to read it line by line, then Tab to the buttons.
+- `self._tips_check`: When checked, Quill Radio says one short tip the first time you reach a place where it would help, and never repeats it. Uncheck it for no tips at all.
 - `self._back_btn`: Returns to the previous screen of the tour.
 - `self._next_btn`: Moves to the next screen; the last screen's Next finishes the tour.
 - `self._browse_btn`: Skips the rest of the tour and opens Browse Stations, the tree of everything there is to listen to.
 - `self._skip_btn`: Leaves the tour. Nothing is lost: every door it shows has a key and a menu item.
 #### (module level) (`quill/ui/radio/go_to_dialog.py`)
 
+- `listbox`: Places in Quill Radio you can jump to. Press a place's number to go straight there, or highlight one and press Enter.
+- `settings_btn`: Opens Go To Settings, where you choose which places this list offers and in what order, which also sets the number each one answers to.
 - `close_btn`: Closes Go To and puts focus back exactly where it was.
 #### (module level) (`quill/ui/radio/go_to_settings_dialog.py`)
 
+- `in_list`: The places Go To offers, in the order it lists them; each one's position is the number it answers to. Use Move Up, Move Down and Remove to change it.
+- `out_list`: Places that Go To does not offer yet. Highlight one and press Add to put it at the end of the menu.
 - `up_btn`: Moves the highlighted place one position earlier -- toward 1, the number your hand reaches first.
 - `down_btn`: Moves the highlighted place one position later in the menu.
 - `remove_btn`: Takes the highlighted place out of the menu and back into the pool. It stays reachable from its own key and menu item.
@@ -323,6 +365,12 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.
+#### LinkFinderDialog (`quill/ui/radio/link_finder_dialog.py`)
+
+- `self._scan_btn`: Fetches the web page whose address you typed and lists every stream link found on it.
+- `self._test_btn`: Plays the highlighted link so you can hear whether it is the station you want. Nothing is saved.
+- `self._use_btn`: Opens Add Custom Station with the highlighted link already filled in, so you only need to name it and save.
+- `close_btn`: Closes Find Streams. Any station you already added from it stays in your favorites.
 #### AddFolderDialog (`quill/ui/radio/local_media_folder_dialog.py`)
 
 - `self.path`: The folder to add, for example d:\other files\downloads. Type it, or paste it from File Explorer's Copy as Path; quotes around it are fine.
@@ -344,12 +392,17 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 #### (module level) (`quill/ui/radio/main_transport_button.py`)
 
 - `button`: Plays the favorite selected in the list, stops whatever is playing, or resumes a paused podcast or recording. The label names which, and what. Ctrl+P does the same from anywhere; Ctrl+Period always stops.
+#### MainViewHost (`quill/ui/radio/main_view_host.py`)
+
+- `self.book`: The main view of Quill Radio: your favorites, or whichever view you switched to from the View menu. Tab moves through the controls on the page that is showing.
 #### NowPlayingDialog (`quill/ui/radio/now_playing_dialog.py`)
 
+- `self._field`: The full text of what is playing, as the station sends it. It is read-only, but you can arrow through it character by character and select part of it to copy.
 - `self._copy_btn`: Copies the whole text to the clipboard -- the exact spelling, ready for a search or a note.
 - `close_btn`: Closes this snapshot; open it again any time for fresh facts.
 #### PlayerPanel (`quill/ui/radio/player_panel.py`)
 
+- `self._status`: What is playing, from where, and at what speed. It is read-only and keeps itself up to date; arrow through it to read it line by line.
 - `self._fav_btn`: Saves the station that is playing right now to your favorites -- or removes it, when it is already there. The label says which.
 - `close_btn`: Closes the player and puts focus back where you came from. Playback is not touched.
 #### ReceiverConsentDialog (`quill/ui/radio/receiver_consent_dialog.py`)
@@ -380,19 +433,56 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
+- `self._station_choice`: Which of your favorites to record. Only favorites are listed; add a station to favorites first to record it here.
+- `self._duration_ctrl`: How many minutes to record, from 1 to 1440, which is a whole day. The recording stops by itself then and keeps everything captured; you can also stop it sooner.
 - `start_btn`: Begins capturing now, in the background. The Recordings window and the status bar both show the progress.
 - `cancel_btn`: Closes without recording anything.
 #### RecordingSettingsDialog (`quill/ui/radio/recording_settings_dialog.py`)
 
+- `browse_btn`: Opens a folder picker to choose where finished recordings are saved, instead of typing the path.
+- `temp_browse_btn`: Opens a folder picker to choose where recordings are written while they run, instead of typing the path.
+- `save_btn`: Saves these recording settings. They apply to recordings started from now on; recordings already made or running are not changed.
 - `cancel_btn`: Closes without changing how recordings are made.
+#### RecordingsManagerDialog (`quill/ui/radio/recordings_manager_dialog.py`)
+
+- `self._list`: Every recording you have made, are making, or have scheduled, with its status in each row. Enter plays a finished recording, Delete removes it, and Shift+F10 lists everything else you can do with the highlighted one.
+- `close_btn`: Closes this window. Recordings that are running keep running, and schedules still fire.
+#### ResumeRecordingDialog (`quill/ui/radio/resume_recording_dialog.py`)
+
+- `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
+- `resume_btn`: Starts recording this station again for the time that was left when Quill Radio closed. What was already captured is kept as it is.
+- `skip_btn`: Leaves the recording unfinished. Nothing more is recorded, and the part already captured is kept, not deleted.
+#### ResumeRecordingsBatchDialog (`quill/ui/radio/resume_recording_dialog.py`)
+
+- `listing`: The recordings that were running when Quill Radio last closed, one per line. It is read-only; arrow through it, then choose Resume All or Skip All.
+- `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
+- `resume_btn`: Starts every interrupted recording again, each for the time it had left. What was already captured is kept as it is.
+- `skip_btn`: Leaves all of these recordings unfinished. Nothing more is recorded, and every part already captured is kept.
 #### ScheduleRecordingDialog (`quill/ui/radio/schedule_recording_dialog.py`)
 
+- `self._list`: Every recording you have scheduled, with its station and when it runs. Highlight one to edit, duplicate, disable or remove it; Delete removes it and Shift+F10 lists the rest.
+- `self._edit_btn`: Loads the highlighted schedule into the form below so you can change it, then press Save Changes to keep what you changed.
+- `self._duplicate_btn`: Copies the highlighted schedule into the form as a new one, so you can change a day or a time without retyping the rest.
+- `self._toggle_btn`: Pauses the highlighted schedule so it does not record, or turns it back on. A disabled schedule is kept, not deleted.
+- `self._remove_btn`: Deletes the highlighted schedule. Recordings it already made are not touched.
+- `self._name_ctrl`: The name the recording is filed and listed under. Picking a favorite above fills it in.
+- `self._url_ctrl`: The address of the station's audio stream, starting with http or https. Picking a favorite above fills it in.
+- `self._recurrence_choice`: Once records on one date, Daily records at the same time every day, and Weekly records on one day of the week. The date and day fields below follow this choice.
+- `self._weekday_choice`: The day a weekly schedule records on. It is ignored when the schedule repeats Once or Daily.
+- `self._date_ctrl`: The date a one-time recording happens, written year, month, day, such as 2026-12-31. Daily and weekly schedules ignore it.
+- `self._time_ctrl`: When the recording starts, as 7:30 PM or 19:30. It is read in the time zone chosen below.
+- `self._timezone_choice`: The time zone the start time is in. Leave it on local time for your own clock, or choose another zone to catch a show at its own local time elsewhere.
+- `self._hours_ctrl`: The hours part of how long to record, from 0 to 24. The minutes beside it are added on.
+- `self._minutes_ctrl`: The minutes part of how long to record, from 0 to 59, added to the hours. For a 90-minute show, set 1 hour and 30 minutes.
 - `self._folder_ctrl`: The folder this schedule's recordings are saved in. Leave it empty to use the recordings folder from Recording Settings, or type a full path or choose Browse. A folder that cannot be written to is refused when you save the schedule.
 - `self._browse_btn`: Opens a folder chooser and puts the folder you pick in Save in folder.
 - `self._add_btn`: Saves the form as a scheduled recording -- or saves your changes, when you are editing an existing one; the label says which.
+- `self._new_btn`: Empties the form and stops editing the schedule you loaded, so the next save adds a new schedule instead of changing that one.
+- `self._favorite_choice`: Choose one of your favorites to fill in the station name and stream link for you. Leave it on the first row to type them yourself.
 - `close_btn`: Closes this window. Every schedule in the list stays armed and fires at its time.
 #### SearchSourcesDialog (`quill/ui/radio/search_sources_dialog.py`)
 
+- `self._list`: Every station directory Find Stations can search, each marked on or off. Highlight one and press Turn On or Off, or double-click it; a source that is off is skipped when you search.
 - `self._toggle_btn`: Flips the highlighted directory. Off means Find Stations never asks it -- fewer sources answer faster.
 - `all_btn`: Turns every directory on, the widest possible search.
 - `reset_btn`: Returns the search sources to what a fresh install asks.
@@ -404,6 +494,9 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `close_btn`: Closes this list. Nothing changes when you close it.
 #### SongHistoryDialog (`quill/ui/radio/song_history_dialog.py`)
 
+- `self._station_choice`: The station whose song log is shown below. Choose another station to see what it played.
+- `self._songs`: The songs this station has played while you listened, newest first, with the time each was heard. Highlight one to copy it, send it to the Clip Library, or look up its background.
+- `self._background`: Background, details or lyrics for the highlighted song, after you press one of the buttons below. It is read-only; arrow through it to read it.
 - `self._copy_btn`: Copies the highlighted song, title and artist, to the clipboard.
 - `self._clip_btn`: Keeps the highlighted song in the Clip Library, the shared scrapbook every Quill app can read.
 - `self._background_btn`: Asks your configured AI provider for background on the song. The answer is model-written and says so -- it is not the station's own information.
@@ -413,6 +506,23 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `close_btn`: Closes Song History; logging continues while stations play.
 #### StationBrowserDialog (`quill/ui/radio/station_browser_dialog.py`)
 
+- `self._name_ctrl`: Type all or part of a station's name and press Enter to search. Down Arrow lists searches you have run before.
+- `self._tag_ctrl`: A genre or tag such as jazz or news, to narrow the search. Pick one from the list or type your own, then press Enter.
+- `self._country_ctrl`: Limits the search to stations from one country. Leave it on Any country to search everywhere.
+- `self._search_btn`: Searches for stations that match the name, tag and country you filled in; any field left empty is not used. Results appear in the list under Search Results.
+- `self._category_list`: Where the stations in the list come from. Most categories show stations straight away; Search Results fills when you search, and TuneIn opens as a folder tree.
+- `self._source_facet`: Shows only the results that came from one directory, or from all of them. Your choice is remembered for the next search.
+- `self._genre_ctrl`: The music genre to list stations for. It is available only when the Music Genres category is chosen.
+- `self._results`: The stations in the chosen category. Arrow through them to hear each one's details, press Enter to play, and use View, Choose Columns to change what each row says.
+- `self._tunein_tree`: TuneIn's directory as folders. Press Enter on a folder to open it or on a station to play it. It appears only when TuneIn is the chosen category.
+- `self._details`: Everything known about the highlighted station, such as its country, format, bitrate and tags. It is read-only and changes as you move through the list.
+- `self._mute_btn`: Silences the radio, or brings the sound back. The station keeps playing while muted.
+- `self._play_btn`: Plays the station highlighted in the results. Enter on the list does the same.
+- `self._favorite_btn`: Saves the highlighted station to your favorites, or takes it out when it is already there. The label says which it will do.
+- `self._more_btn`: Adds the next page of results to the end of the list.
+- `add_custom_btn`: Opens Add Custom Station, for a station that is not in any directory but whose stream link you have.
+- `link_finder_btn`: Opens Find Streams, which reads a station's web page and lists the stream links on it, for when you know the website but not the stream.
+- `self._refresh_btn`: Fetches the current category again from the internet, such as the genre list, for stations added since it was last read.
 - `arrange`: Pin, hide, name, or save views of the station results.
 - `close_btn`: Close this window without stopping playback.
 #### (module level) (`quill/ui/radio/station_details_dialog.py`)
@@ -440,9 +550,12 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `button`: Opens the website of the station that is playing, or of the favorite the list is on, in your web browser -- often where a station keeps its schedule. If none is saved, you can add a local website address.
 #### RadioStatsDialog (`quill/ui/radio/stats_dialog.py`)
 
+- `self._period`: How much of your listening history the report covers, such as this week or all time. The report below updates when you change it.
+- `self._report`: How long you have listened, totalled by station and by network, for the period chosen above. It is read-only; arrow through it to read it. This history never leaves your computer.
 - `copy_btn`: Copies the whole report to the clipboard as plain text.
 - `export_btn`: Saves the listening history as a CSV file a spreadsheet can open.
 - `clear_btn`: Erases the local listening history after a confirmation. Nothing about your listening ever leaves this computer either way.
+- `close_btn`: Closes Listening Statistics. Your history is kept.
 #### _SuggestDialog (`quill/ui/radio/suggest_pick_dialog.py`)
 
 - `self._send`: Checks what you typed, then opens your mail program with the suggestion written to support@community-access.org. Nothing is sent until you press Send there.
@@ -465,6 +578,11 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `slider`: Internet Radio's own volume, 0 to 100 percent, separate from the system volume and your screen reader. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps. It follows Ctrl+Up and Ctrl+Down and the main window's Volume slider.
 #### WakeUpTimerDialog (`quill/ui/radio/wake_timer_dialog.py`)
 
+- `self._enable_check`: Turns the wake-up timer on or off. Unchecked, the station and time below are kept but nothing plays.
+- `self._station_choice`: Which of your favorites starts playing at wake-up time. Only favorites are listed.
+- `self._time_ctrl`: The time the station starts, as 07:00 or 7:30 AM, on this computer's clock.
+- `self._daily_check`: Checked, the radio wakes you at this time every day. Unchecked, it wakes you once and then turns the timer off.
+- `save_btn`: Saves the wake-up timer. Quill Radio or QUILL has to be running, even in the tray, at that time for it to start playing.
 - `cancel_btn`: Closes without changing the wake-up timer.
 #### YouTubeCommentsWindow (`quill/ui/radio/youtube_comments_window.py`)
 
@@ -487,6 +605,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self._close`: Stops reading the chat and goes back to where you were.
 #### YouTubePlaylistDialog (`quill/ui/radio/youtube_playlist_dialog.py`)
 
+- `self._list`: The videos in this playlist, in the uploader's order. Select one, or several with Shift or Ctrl and the arrow keys, then press Add Selected to add them as stations.
 - `self._add_btn`: Adds the checked entries to your favorites, each as its own row.
 - `self._add_all_btn`: Adds every entry of the playlist to your favorites.
 - `close_btn`: Closes without adding anything more.
@@ -570,6 +689,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `button`: A chapter control; it appears only while what is playing has chapters, and runs the same command as its key.
 #### TutorialsWindow (`quill/ui/tutorials_window.py`)
 
+- `self._book`: Holds the tutorial contents and the lesson you are reading; only one shows at a time. Choose a lesson from the contents to open it.
 - `self._step_field`: The step you are on: what to do, why, the keys for it, and what you should hear. Read-only, so arrow through it freely and copy from it with Ctrl+C.
 - `self._follow`: While this is checked, the lesson watches the app and moves you to the next step by itself once it can see you have done this one. It watches what changed, not which key you pressed, so any route counts. Unavailable in an app whose lessons have nothing to watch for, because every step's outcome there is a sentence the app already says.
 - `self._try_btn`: Runs this step's command for you, exactly as its key would -- so a step that opens a window opens it.
@@ -609,7 +729,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 ## QUILL Cast
 
-Control coverage: 393 audited sites (304 helped, 89 named-help).
+Control coverage: 441 audited sites (441 helped).
 
 ### Every window, and what it is for
 
@@ -934,6 +1054,21 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.
 - `self._play_btn`: Plays from the start of the selected chapter.
 - `close_btn`: Closes the chapter list and returns to where you were.
+#### ChapterReviewDialog (`quill/ui/podcasts/chapter_review_dialog.py`)
+
+- `self._list`: The chapters found in this episode, in order. Each row gives the start time, length, title and how the mark was found. Press Enter to hear the moment around the selected mark.
+- `stop_btn`: Stops a preview that is still playing.
+- `rename_btn`: Asks for a new title for the selected chapter.
+- `time_btn`: Asks for a new start time for the selected chapter, such as 12:34 or 1:02:03. The list re-sorts if the chapter moves past another.
+- `add_btn`: Adds a new chapter. You are asked for its start time, suggested from the selected chapter, and then for its title.
+- `delete_btn`: Removes the selected chapter from the list. Nothing is saved until you choose Save Chapters.
+- `save_btn`: Keeps the chapters as they are in the list and closes this window.
+- `close_btn`: Closes this window and throws away every change made here; the episode keeps the chapters it had.
+#### ChapterSettingsGroup (`quill/ui/podcasts/chapter_settings_group.py`)
+
+- `self._auto`: Chooses when QUILL Cast works chapters out for itself: never, only for episodes you have downloaded, or for every episode. Chapters a podcast publishes are always shown, whatever you choose here.
+- `self._effort`: Chooses how much work goes into finding chapters. Quick uses only what is already here, Thorough also fetches a published transcript, and Deep transcribes the episode on this computer, which takes minutes. The line below says what the choice will do.
+- `self._preview`: How many seconds Preview in Review Chapters plays before a chapter mark and again after it, from 3 to 60. Your place in the episode does not move.
 #### _FeedProgressWindow (`quill/ui/podcasts/check_run.py`)
 
 - `self.status`: Shows completed feed counts and the podcasts currently being checked. Window menu, Control Tab, and Alt Tab return to the library without stopping.
@@ -956,6 +1091,17 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### ContentPane (`quill/ui/podcasts/content_pane.py`)
+
+- `self.book`: Shows the place you have chosen. Most places are a list of episodes, podcasts or playlists; the Podcasts place is a tree of your folders. The heading above says the place and how many items it holds.
+#### DirectoryCredentialsDialog (`quill/ui/podcasts/directory_credentials_dialog.py`)
+
+- `self._key`: Paste the API key Podcast Index gave you when you signed up at api.podcastindex.org/signup. Leave it empty and finding podcasts uses Apple Podcasts only.
+- `self._secret`: Paste the API secret that came with your key. It stays hidden, and it is kept in the Windows credential store, never in a settings file. Press Alt+R to hear how many characters it has.
+- `review_btn`: Says how many characters the secret has, without reading it out, so you can check a paste arrived whole.
+- `clear_btn`: Empties both boxes. Choose Save afterwards to remove the key and secret from this computer.
+- `save_btn`: Stores the key and secret securely and closes this window. They work in QUILL Cast and Quill Radio alike.
+- `cancel_btn`: Closes this window without changing the stored credentials.
 #### (module level) (`quill/ui/podcasts/discovery_dialog.py`)
 
 - `browse`: Explore podcast charts, categories and trending shows.
@@ -973,7 +1119,11 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `button`: Move the selected waiting download earlier, later, or to the front. An active download keeps running.
 #### DownloadsDialog (`quill/ui/podcasts/downloads_dialog.py`)
 
+- `self._filter`: Chooses which downloads the list shows: all of them, or only the episodes you have not played yet.
 - `self._list`: Every downloaded episode, grouped by podcast. Arrow through for sizes; Remove This Podcast's Downloads deletes the files for the podcast you are on. Queued, part-played and active downloads are kept, as are podcasts with Keep downloads selected.
+- `free_btn`: Applies your age limit and storage cap now instead of waiting. Queued, part-played and active downloads are kept, as are podcasts set to Keep downloads.
+- `remove_show_btn`: Deletes the downloaded files of the podcast you are on in the list, after asking you to confirm. Protected downloads stay, and the episodes themselves stay in the podcast.
+- `close_btn`: Closes this window.
 #### EpisodeExtrasWindow (`quill/ui/podcasts/episode_extras_dialog.py`)
 
 - `self._action_btn`: Does what its name says to the highlighted row: opens the link, plays the stream, follows the podcast, or plays from the bookmark. Its name changes as you move through the list.
@@ -1003,6 +1153,13 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 #### CastEpisodeListMixin (`quill/ui/podcasts/episode_list.py`)
 
 - `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content. On one episode in a podcast, Personal Audio item, Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. In Favorites, press Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to Places.
+#### EpisodeNotesDialog (`quill/ui/podcasts/episode_notes_dialog.py`)
+
+- `self._list`: Your notes for this episode, each with the time it marks and its first line. Press Enter on a note to jump to that moment in the episode.
+- `jump_btn`: Closes this window and moves playback to the moment the selected note marks.
+- `copy_btn`: Copies the selected note to the clipboard together with the podcast, the episode, the time and the audio link, so it makes sense pasted elsewhere.
+- `delete_btn`: Deletes the selected note after you confirm. This cannot be undone.
+- `close_btn`: Closes this window without moving playback.
 #### FeedCheckWindow (`quill/ui/podcasts/feed_check_dialog.py`)
 
 - `self._list`: Every podcast you follow, worst first: any waiting in Needs Review, which are not refreshed; the ones failing to check, with the reason; any whose feed loads but whose episodes are gone; then any whose feed is empty, any never checked, any that have gone quiet, and then the healthy ones. Nothing here has been unfollowed and nothing has stopped being checked -- Cast keeps trying a failing feed. Shift+F10 opens what you can do to a row.
@@ -1011,9 +1168,20 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self._copy_btn`: Put the selected podcast's feed address on the clipboard, so you can open it in a browser and see what the publisher is actually sending.
 - `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, an empty feed, or a feed whose episodes are gone: look for where the show went, in the podcast directories' records, on the show's own website and by its name. What Cast finds waits in Needs Review, at the top of your podcasts, and nothing changes until you choose.
 - `close_btn`: Closes Feed Check and returns to where you were, without changing which podcasts you follow.
+#### FeedCredentialsDialog (`quill/ui/podcasts/feed_credentials_dialog.py`)
+
+- `self._username_ctrl`: Type the username your podcast provider gave you for this private feed. It is required.
+- `self._password_ctrl`: Type the password for this feed; it stays hidden as you type and is stored securely. If a password is already stored, leave this blank to keep it.
+- `ok_btn`: Saves the username and password for this feed and closes this window.
+- `cancel_btn`: Closes this window without changing the stored sign-in.
+- `clear_btn`: Removes the stored username and password for this feed and closes this window. The feed will ask again if it still needs a sign-in.
 #### FeedPreviewDialog (`quill/ui/podcasts/feed_preview_dialog.py`)
 
+- `self._description`: The podcast's description in the publisher's own words, followed by what its recent episodes offer, such as chapters or transcripts. Read only; use the arrow keys to read it.
+- `self._episodes`: The podcast's most recent episodes. The box below describes the one you select. Where Play Episode is offered, Enter plays the selected episode without following the podcast.
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
+- `subscribe_btn`: Follows this podcast, so its new episodes arrive in your library, and closes this window.
+- `close_btn`: Closes this window without following the podcast.
 - `play`: Play the selected episode without following this podcast.
 - `queue`: Queue the selected episode without following this podcast.
 #### FeedRepairWindow (`quill/ui/podcasts/feed_repair_window.py`)
@@ -1035,7 +1203,19 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `skip`: Goes to Cast and changes nothing. This welcome does not come back.
 #### FolderPickerDialog (`quill/ui/podcasts/folder_picker_dialog.py`)
 
+- `self._search_ctrl`: Type part of a folder's name to narrow the tree below to matching folders, then press Enter to review the matches. Clear it to see every folder and the top level again.
 - `self._tree`: Your podcast folders. Choose the destination and press Move Here or Copy Here; New Folder creates one inside whatever is selected.
+- `new_folder_btn`: Asks for a name and creates a new folder inside the folder selected in the tree, or at the top level if that is selected.
+- `self._rename_btn`: Asks for a new name for the folder selected in the tree. Unavailable while the top level is selected.
+- `self._delete_btn`: Deletes the folder selected in the tree after you confirm. Nothing inside it is lost: its contents move up to the folder above.
+- `cancel_btn`: Closes this window without moving anything. Folders you created, renamed or deleted here stay that way.
+#### FolderSettingsDialog (`quill/ui/podcasts/folder_settings_dialog.py`)
+
+- `self._age`: How many days an episode from these podcasts stays in the Play Queue before it moves to Recently Expired. 0 turns expiry off; minus 1, the starting value, leaves each podcast's own setting alone.
+- `self._inbox`: Chooses whether new episodes from every podcast in this folder go to the Inbox, or not. Leave each podcast as it is changes nothing.
+- `self._speed`: The speed every podcast in this folder plays at, in times normal, such as 1.2. Leave it at 0 to keep each podcast's own speed.
+- `apply_btn`: Applies every value you changed to each podcast in this folder and its sub-folders, and closes this window.
+- `cancel_btn`: Closes this window without changing any podcast.
 #### (module level) (`quill/ui/podcasts/inbox_browse_ui.py`)
 
 - `field`: Filter Inbox by episode title or podcast name. Clear to show all episodes.
@@ -1059,15 +1239,44 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `button`: Choose the flat Play Queue or the optional podcast folder tree.
 #### PodcastManagerDialog (`quill/ui/podcasts/manager_dialog.py`)
 
+- `self._show_sort_choice`: Chooses how podcasts are ordered inside each folder of the tree: by title, by how many episodes are unplayed, by most recent update, or in your own order. The main window uses the same order.
 - `self._tree`: Your podcast folders and the podcasts in them. Select a folder to see its contents, a show to see its episodes.
+- `self._episode_sort_choice`: Chooses how the episode list is ordered, such as newest first or unplayed first. With a podcast selected it sets that podcast's order; otherwise it sets the default for every podcast.
+- `self._view_mode_choice`: Chooses how lists that mix podcasts, such as the Inbox and Favorites, are shown: one flat list, a list grouped by podcast, or a folder for each podcast.
 - `self._episodes`: Episodes of the selected podcast. Arrow through for details.
+- `self._play_pause_btn`: Plays the selected episode, or pauses and resumes the one already playing.
+- `self._stop_btn`: Stops playback. Your place in the episode is remembered.
 - `self._speed_choice`: How fast this podcast plays: quarter steps from 0.25 to 5 times, then whole numbers up to your Fastest speed. A speed set with the keys, such as 1.35, is listed last as the current speed.
+- `add_podcast_btn`: Opens Add Podcast, where you can find podcasts in the directories, paste a feed address, or import an OPML file.
+- `new_folder_btn`: Asks for a name and creates a folder, inside the folder selected in the tree if there is one, otherwise at the top level.
+- `import_opml_btn`: Follows every podcast listed in an OPML file, the format other podcast apps use to export the podcasts you follow.
+- `export_opml_btn`: Saves the podcasts you follow to an OPML file, which you can keep as a backup or import into another podcast app.
+- `settings_btn`: Opens the settings every podcast starts with: playback mode, how long episodes are kept, speed and downloads.
+- `self._download_btn`: Downloads the selected episode so it plays without a connection. Unavailable until an episode is selected.
+- `self._pause_btn`: Pauses the selected episode's download while it is running, or resumes it when it is paused.
+- `self._remove_download_btn`: Deletes the downloaded file of the selected episode to free space. The episode stays in the podcast and can still be streamed.
+- `self._chapters_btn`: Lists the selected episode's chapters so you can jump straight to one. Unavailable when the episode has no chapters.
 - `unsubscribe_btn`: Removes the selected podcast from your library, along with your place in its episodes. Asks first, and says what happens to anything you have downloaded. The Delete key does the same thing.
+- `close_btn`: Closes the Podcast Manager. Anything playing keeps playing.
 #### ManagerPhase4Mixin (`quill/ui/podcasts/manager_phase4.py`)
 
 - `self._episode_filter_choice`: Which episodes the list shows: all of them, only the unplayed ones, only what is downloaded, and so on. It narrows the list you are looking at and changes nothing about the episodes themselves.
 - `self._show_filter_choice`: Which podcasts the folder tree shows -- all of them, or only the ones with something unplayed. Nothing is unfollowed or hidden permanently.
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
+- `search_btn`: Opens Search Everywhere, which finds episodes by title and show notes across every podcast you follow, not just the one you are on.
+- `queue_btn`: Opens the Play Queue, the episodes lined up to play next, where you can reorder them, play one or remove it.
+#### MarkPlayedConfirmDialog (`quill/ui/podcasts/mark_played_confirm_dialog.py`)
+
+- `self._dont_ask_check`: Check this to stop being asked before Mark All as Played, in Quill Radio and QUILL Cast alike. It takes effect only if you choose Mark Played.
+- `mark_btn`: Marks every episode the message above describes as played, so they no longer count as unplayed.
+- `self._cancel_btn`: Closes this question and changes nothing.
+#### MoveShowsDialog (`quill/ui/podcasts/move_shows_dialog.py`)
+
+- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
+- `all_btn`: Selects every podcast in the list.
+- `none_btn`: Clears the selection so no podcast is chosen.
+- `self._ok_btn`: Goes on to choose the folder the selected podcasts move to. Nothing moves until you choose that folder.
+- `cancel_btn`: Closes this window without moving any podcast.
 #### (module level) (`quill/ui/podcasts/my_command_menu.py`)
 
 - `selected`: Use the arrow keys to select a command. Move Up or Down rearranges the menu.
@@ -1133,7 +1342,9 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top, Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places move within their group. Ctrl+Z undoes a move, pin, hide or rename. View > Places restores anything hidden. Alt+1 through Alt+9 jump to the first nine shown places in your order. Alt+Shift+L saves an episode filter here.
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
+- `self._group_choice`: Chooses how the queue below is listed: as one list, grouped by podcast, or grouped by library folder. Grouping changes only how it reads, never the order episodes play in.
 - `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.
+- `close_btn`: Closes the Play Queue. Whatever is playing keeps playing.
 #### QueueView (`quill/ui/podcasts/play_queue_view.py`)
 
 - `self.filter`: Type part of an episode or podcast name. Clear it to show all.
@@ -1148,6 +1359,15 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self._sort_choice`: How this playlist's episodes are ordered.
 - `ok_btn`: Saves these rules to the playlist and keeps this window open. Ctrl+S does the same from anywhere in the window.
 - `cancel_btn`: Closes this window and returns to where you were. Anything not saved is left as it was.
+- `check`: Check this to take episodes from this podcast. With no podcast checked, the playlist draws on every podcast you follow.
+#### ExtraRules (`quill/ui/podcasts/playlist_rules_extra.py`)
+
+- `self._text`: Type words to look for in each episode's title or show notes; only episodes that contain them join the playlist. Leave it empty to match every episode.
+- `self._limit`: The most episodes the playlist holds, counted after sorting, so 10 with newest first gives the ten newest. 0 means no limit.
+#### PodcastSettingsDialog (`quill/ui/podcasts/podcast_settings_dialog.py`)
+
+- `save_btn`: Saves these defaults and closes this window. They are what each podcast you follow from now on starts with.
+- `cancel_btn`: Closes this window without changing any default.
 #### CastPreferencesWindow (`quill/ui/podcasts/preferences_window.py`)
 
 - `self._section`: Which group of settings the panel below shows: when Cast opens, playing, fetching, the Inbox, chapters, telling you, the window, and data. Changing the section keeps what you changed in the others.
@@ -1167,7 +1387,10 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `cancel`: Closes this window without saving; nothing you changed here is kept.
 #### SearchEverywhereDialog (`quill/ui/podcasts/search_everywhere_dialog.py`)
 
+- `search_btn`: Finds what you typed and lists the matches below. Enter in the box above does the same.
 - `self._list`: What matched, grouped shows first, then episodes, then your own notes. Go To opens whatever is selected where it lives.
+- `go_btn`: Closes this window and takes you to the selected result where it lives: the podcast, the episode or your note.
+- `close_btn`: Closes this window without going anywhere.
 #### ListSettingDialog (`quill/ui/podcasts/show_list_editor.py`)
 
 - `ok_btn`: Saves this list for this podcast only.
@@ -1193,6 +1416,13 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 
 - `ok_btn`: Applies this setting to this podcast only.
 - `cancel_btn`: Leaves the setting as it was.
+#### SkipSettingsDialog (`quill/ui/podcasts/skip_settings_dialog.py`)
+
+- `self._forward_ctrl`: How many seconds Skip Forward jumps ahead, from 1 to 600.
+- `self._back_ctrl`: How many seconds Skip Back jumps back, from 1 to 600.
+- `cancel_btn`: Closes this window without changing the skip settings.
+- `self._intro_ctrl`: How many seconds to skip at the start of an episode played from the beginning, to pass a recurring intro. It never applies when you resume part way through. 0 turns it off.
+- `self._outro_ctrl`: How many seconds before the real end an episode should stop, to skip a recurring outro. The episode then counts as finished, as if it had played to the end. 0 turns it off.
 #### _PeerEditor (`quill/ui/podcasts/sound_enhance_window.py`)
 
 - `apply_btn`: Puts these settings into effect for the podcast named above and keeps the window open, so you can listen and adjust again.
@@ -2636,6 +2866,310 @@ Control coverage: 142 audited sites (142 helped).
 
 - `self._home_choice`: Which saved place the report below is for. Arrow to another place and its weather loads at once; the primary place, the one Quick Weather follows, does not change. Ctrl+Page Down and Ctrl+Page Up switch places from anywhere in the window, and Delete removes the chosen place after asking.
 - `self._home_report`: Read the weather for the chosen place line by line. Show weather switches between current conditions and forecast views. Active alerts open separately. F5 refreshes the weather.
+
+## QUILL Scan
+
+Control coverage: 156 audited sites (156 helped).
+
+### Every window, and what it is for
+
+**About QUILL Scan.** Which version of QUILL Scan is running, and where it comes from. Close returns you to your pages.
+
+**Add a folder.** The folder you chose has folders inside it with files Scan can read. Choose whether to add those too.
+
+**Add watch folder.** Choose a folder for Scan to watch, such as a synced phone camera folder, and what happens to the files that arrive in it. Delivery is manual unless you turn on automatic delivery; source files always stay where they are.
+
+**Adjust proposed mask.** Set where the blacked-out area on a card side goes in the share copy, in percent of the side. Accept keeps it; Cancel leaves the copy unmade.
+
+**Ask AI Across Saved Sessions.** The AI's answer to your question about the sessions in your library, from their saved text.
+
+**Capture from camera.** Take pages, or a picture of your face, with a camera connected to this computer. Choose the camera and what to capture; Scan guides you until the page is in view, then straightens it, adds it and reads it.
+
+**Check redacted copy with AI.** Have an AI check a card side's masked copy for framing: upright, cut-off corners, glare and blur. Choose what to send; nothing goes until you approve it, and the answer says nothing about what the card says.
+
+**Check this PC.** A report of what this computer has for Scan: its reading models, Tesseract, scanners and camera access, one fact to a line. Copy All puts it on the clipboard for a support message.
+
+**Clean up image.** Lighten, straighten or raise the contrast of the page's picture so it reads better. Changes go to a working copy on this computer; the original scan is kept.
+
+**Compare online OCR.** The text Scan has now beside what the online service read. Choose whether the online reading replaces it; Cancel keeps your current text.
+
+**Connected phone photos.** Import photos from a phone connected to this computer by cable. Unlock the phone and allow access, find the device, then check the photos you want. Originals on the phone are never changed.
+
+**Description wording.** Change what Scan asks for when it describes a page as each type, such as a photo or a chart. Reset This Type puts back Scan's own wording.
+
+**Diagnose blank page.** Why Scan judged this page blank, from its measurements, and what to try next. You can copy or save the report, or read the page anyway.
+
+**Export as PDF.** Choose what kind of PDF to make from your pages, such as searchable text over the picture or the pictures alone, then choose its file name.
+
+**Failed recognition jobs.** Pages that background reading could not read after three tries. Retry queues a page again; Remove forgets the job and keeps the page.
+
+**Library and processing settings.** Where saved sessions are kept, how much disk space Scan leaves free, how many threads reading uses, and how Braille files are laid out. None of these change or delete your originals.
+
+**Local border diagram.** How much margin the page has on each side, worked out on this computer. It describes framing only, not blur, glare or text, and nothing is sent anywhere.
+
+**Misspellings.** Every word on this page the dictionary does not know, in reading order. Choose one to go to it in the page text.
+
+**Page labels.** Choose what each row of the page list says after its page number, and in what order. Add an item, move it up or down, or remove it.
+
+**Page metadata and bookmark.** The current page's title, author, description, language, category, tags and bookmark. They are saved with the session and go into exported files that carry them.
+
+**Perspective Connect jobs.** Pages and text waiting for you in Perspective Connect. Sign in, choose a workspace, and open a job to bring its pages into Scan, or send the current text back.
+
+**Picture Maker.** Make a picture from a description, or a new version of a page, with your own OpenAI or Gemini key, and have each version checked. Add as a page keeps the one you want; nothing replaces a page, and every send is approved first.
+
+**QUILL Scan.** QUILL Scan turns paper, photos and PDFs into text you can read, correct and save. Choose a scanner and press F5 to scan, or add pages from a camera, a phone or a file; each page is read on this computer and its text appears beside the page list. Every command is on the menu bar, by what it works on: File, Edit, View, Scan, Page, Read and Batch.
+
+**QUILL Scan Preferences.** Choose the OCR model that reads your pages, and set up or remove the optional ones. Reading stays on this computer, and nothing downloads until you choose Set Up Model. The Tesseract and Docling settings below say where those engines are and which languages they read.
+
+**QUILL Scan status.** What Scan is doing now, which reading model is chosen, and which one read the current page. Copy Text puts the current page's text on the clipboard.
+
+**Receive from phone.** Send photos and files from your phone to Scan over your Wi-Fi. Open the address shown, or scan its QR code, in the phone's browser, then take or choose pictures and send them. They arrive as pages here; the code changes each time this window opens.
+
+**Review AI quality check.** Check the masked card picture before it goes to an AI for a quality check. Only the picture shown is sent, and only after you approve it; Cancel sends nothing.
+
+**Review mail fields.** Fields Scan found in the page's text, such as who a letter is from, a due date or an amount. Check and correct every value; none is accepted automatically, and Show source in page text finds the words each came from.
+
+**Review online OCR request.** Check the pixels that would be sent for online reading, beside the text Scan already read locally. Nothing leaves this computer until you check the approval box and send; Cancel keeps the page local.
+
+**Review safe copy.** Check a shareable copy of the page before it is saved: its size, what is blacked out, and the alternative text it will carry. Cancel saves nothing.
+
+**Review table.** Move through the table Scan found on this page one cell at a time, and correct a cell's text. The row and column of the cell you are on are shown above it.
+
+**Save diagnostic files.** Save the blank-page report and its measurements to a folder you choose, to send with a support message. The page picture is left out unless you check it; nothing is sent anywhere.
+
+**Scan session library.** Search, open, back up and restore the sessions you have saved. Searches cover corrected page text and page details; trash can be emptied only here.
+
+**Scan watch folders — staging preview.** The folders Scan watches and the files it has found in them. Add or remove folders, pause or resume watching, and deliver a ready item to your pages. Nothing is read automatically, and source files stay where they are.
+
+**Scanner profiles.** Named sets of scanner and reading choices, so a kind of document always scans the same way. Choose a profile to edit, copy, rename, delete or use it; Save current as new keeps the scanner and choices you have now.
+
+**Separate document import results.** What happened to each file you imported as a separate document: saved, skipped or failed, and why. Close returns you to Scan.
+
+**Spelling suggestions.** Spellings for the word at the caret. Choose one to replace the word in the page text; Escape leaves it as it is.
+
+**Suggest Table Structure with AI.** The AI's suggestion for how the table on this page is laid out. Read it, then correct the table yourself in Review table.
+
+**Verify Mail Fields with AI.** The AI's check of the fields Scan found on this letter or bill. Use it to decide what to correct in Review mail fields.
+
+**Windows titled "Ask About This Page...".** Ask an AI a question about the current page's picture and read its answer. The picture is sent only when you approve the request; nothing on the page changes.
+
+**Windows titled "Compare OCR Results with AI...".** The AI's comparison of what the OCR models read on this page, and which reading it thinks is right. Your page text is not changed.
+
+**Windows titled "Compare OCR models...".** Read what each OCR model made of this page, side by side with the differences. Nothing changes unless you choose Use This Result, or use a single line.
+
+**Windows titled "Edit scanner profile:...".** Change one scanner profile's acquisition and recognition choices, such as its kind, colour, book sides, languages and reading model. OK saves the profile; Cancel leaves it as it was.
+
+**Windows titled "Explain Handwriting, Chart or Diagram...".** Ask an AI to explain handwriting, a chart or a diagram on the current page, and read its answer. The picture is sent only when you approve the request.
+
+**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+
+**Windows titled "Page ...".** Everything Scan knows about this page, one fact to a line: its picture size, how it was turned, which model read it and how many lines are worth checking. Copy All puts it on the clipboard.
+
+### Every authored control help sentence
+
+#### ScanWindow (`quill/apps/scan.py`)
+
+- `self.scanners`: Choose with the arrows and press F5 to scan; F4 refreshes the list. One scanner can be listed twice, once for each driver: Windows scanning (WIA) and the maker's TWAIN driver. Choose the one marked recommended, and try the TWAIN one only if its pages come out blank. Scan, Scanners, Also list TWAIN drivers turns the TWAIN rows off. Use Scan from feeder for a document feeder.
+#### PageLabelsDialog (`quill/apps/scan_arrivals.py`)
+
+- `self.items`: What each row of the page list says after the page number, in the order a screen reader reads it. Move Up and Move Down change the order.
+- `self.spare`: An item the rows do not say yet. Choose Add to add it.
+- `add`: Add the chosen item to the end of the list.
+- `up`: Say the selected item earlier.
+- `down`: Say the selected item later.
+- `remove`: Stop saying the selected item.
+- `ok`: Use these labels for every page row.
+- `cancel`: Keep the labels as they were.
+#### PageInformationDialog (`quill/apps/scan_arrivals.py`)
+
+- `self.body`: Everything Scan knows about this page, one fact to a line.
+- `copy`: Put all of this on the clipboard.
+- `close`: Close this window.
+#### PageQuestionDialog (`quill/apps/scan_ask_page.py`)
+
+- `self.question`: Type what you want to know about the page picture, for example what a stamp says or how a form is laid out. Then choose Ask.
+- `self.ask`: Review one request before it is sent: the provider, model, endpoint, the picture's fingerprint and your question. My ChatGPT plan uses your plan allowance; My own key can incur separate charges.
+- `self.answer`: The provider's answer about this page. Copy Answer puts it on the clipboard. It is not saved with the page.
+- `self.copy`: Put the answer on the clipboard, to paste wherever you like.
+- `close`: Close. The page stays as it was. The answer is not kept, so copy it first if you want it.
+#### CameraDialog (`quill/apps/scan_camera.py`)
+
+- `self.camera`: Which camera to use, by the name Windows gives it, such as Integrated Webcam. A document camera, or a phone used as a webcam, has its own name. The last one you used is chosen.
+- `self.mode`: A page is straightened, added to the document and read. Face in View guides you to centre your face and takes a selfie. F switches between them.
+- `self.auto`: When on, Scan takes the picture once the page or your face has been fully in view and still for about a second. When off, only Space or Capture takes it.
+- `self.sound`: A sound that helps you line up the picture without waiting for words. Guiding tone, best with headphones: one smooth tone that comes from the side the page or your face is on and moves to the middle as you centre it, is higher when it is too high and lower when too low, and is quiet when too far away and loud when too close. A two-note chime means hold still. Rising beeps: a short beep that rises as the view gets better, for one ear or one speaker. Off: the spoken guidance only.
+- `self.guidance`: What the camera sees now, the same words Scan says. Review it here at any time.
+- `self.preview`: What the camera sees, for anyone who can see the screen.
+- `self.capture_button`: Take the picture now, whatever the guidance says.
+- `close`: Stop the camera and go back to Scan. Escape does the same.
+#### ConnectJobsDialog (`quill/apps/scan_connect_dialog.py`)
+
+- `self.sign`: Sign in opens your web browser at Perspective Connect; sign in there and come back. Sign out forgets this computer's sign-in. Your sign-in is kept in Windows protected storage.
+- `self.workspace`: The Perspective Connect workspace whose jobs are listed. Scan remembers the one you choose.
+- `self.jobs`: Jobs sent to QUILL Scan and waiting, oldest first: the title, who sent it, how many files and when. Jobs you have claimed and not finished come first.
+- `self.instructions`: What the sender asked for with the selected job. It is shown to you; Scan does not act on it.
+- `refresh`: Check Perspective Connect again for waiting jobs.
+- `claim`: Take the selected job for this computer, download its files into Scan and read them as pages. Nothing is sent back until you choose Send text.
+- `send`: Send the text of the selected claimed job's pages back to the sender as one text file, and mark the job complete.
+- `fail`: Tell the sender, in one line, that the selected job cannot be done. The job ends and the sender reads your reason.
+- `close`: Close this window. Claimed jobs stay yours; finish them later from the Scan menu.
+#### DescriptionWordingDialog (`quill/apps/scan_describe.py`)
+
+- `self.kind`: The description type whose wording you are changing. The type shown when you press OK is the one pages are described as.
+- `self.text`: What Scan asks for when it describes a page as this type. It goes in the Context box of the describing window, where you can still change it each time.
+- `reset`: Put back Scan's own wording for this type.
+- `ok`: Keep the wording for every type, and describe pages as the type shown.
+- `cancel`: Keep the wording and the type as they were.
+#### BlankDiagnosisDialog (`quill/apps/scan_diagnose.py`)
+
+- `self.body`: Why Scan judged this page blank: the picture's measurements, where it came from, the check that was used, and what to try next.
+- `close`: Close this window.
+#### DiagnosticFilesDialog (`quill/apps/scan_diagnose.py`)
+
+- `self.picture`: Off unless you check it. The page picture shows whatever was on the glass, which may include names, addresses, numbers or signatures.
+#### FailedJobsDialog (`quill/apps/scan_failed_jobs.py`)
+
+- `self.list`: Each page background reading gave up on: the page, when it failed and why. Up and Down Arrow choose a job; Retry, or Enter, queues it again and Remove forgets it. Delete also removes it.
+- `self.retry_button`: Queue the selected page to be read again, with three fresh tries. The page waits to be read; the job leaves this list.
+- `self.remove_button`: Forget the selected failed job. The page and its picture are kept.
+- `self.close_button`: Close this window. Nothing is changed.
+#### ScanImageCleanup (`quill/apps/scan_image_cleanup.py`)
+
+- `dialog`: Crop to content trims plain borders on its own. Estimate the margins says how much border each edge has and asks before cropping. Percentages lets you say how much to remove from each edge. The original scan is kept.
+- `preset`: Choosing a preset replaces the selections below. You can adjust them before applying.
+- `grayscale`: Keep brightness only, removing colour.
+- `contrast`: Expand the darkest and lightest useful tones across the range.
+- `median`: Reduce isolated speckles while preserving broad strokes.
+- `deskew`: Estimate and straighten a slight whole-page tilt.
+- `crop`: Trim large plain border areas. This does not edit the original.
+- `brightness`: Lighten a dark photo with a positive number, up to 100, or darken a pale one with a negative number, down to minus 100. Zero leaves it as it is.
+- `invert`: Automatic detects a dark page and makes it light; Always invert forces inversion for a known reversed image; Do not invert leaves colours unchanged.
+- `threshold_mode`: Choose a global automatic threshold, manual threshold, or local automatic threshold for uneven lighting, or leave black and white off.
+- `threshold`: Used only with manual threshold. Pixels at or above this level become white.
+- `dialog`: Choose only the clean-up this page needs. Nothing changes until Apply.
+#### ScanInbox (`quill/apps/scan_inbox.py`)
+
+- `body`: What happened to each file you imported as a separate document: whether it was saved, skipped or failed, and why. Read it with the arrow keys.
+- `close`: Close the results and return to Scan.
+#### OcrComparisonDialog (`quill/apps/scan_ocr_compare.py`)
+
+- `self.rows`: One row for each OCR model: its time, average confidence and the number of lines to review. Arrow to a row to read its text in Details.
+- `self.details`: The selected model's text, and its line differences from the first model that produced a result. Lines starting with minus are the first model's; lines starting with plus are this model's.
+- `copy`: Copy the selected model's recognized text to the clipboard.
+- `self.use`: Replace this page's OCR and text with the selected result. If you have corrected the page, or taken lines with Use This Line, QUILL Scan asks before replacing them.
+- `close`: Close. Lines you took with Use This Line stay in your page; nothing else changes. The comparison stays with the page.
+- `self.lines`: Each line where the selected model read your page differently: your line, then the model's. Press Enter, or choose Use This Line, to take the model's line into your page; the rest of your text is unchanged.
+- `self.take`: Put the selected model's reading of the selected line into your page, in place of your line. Other lines are not changed.
+- `explain`: Close this dialog and ask the AI you chose to explain the differences. A question first says what text is sent and who receives it. The page image is never sent and your text is not changed.
+#### ScanPreferencesDialog (`quill/apps/scan_ocr_settings.py`)
+
+- `self.models`: Local OCR choices in suggested order. The selected row's details appear below.
+- `self.details`: What the model does, recommendation, languages, speed and accuracy cautions, privacy, licence, source and local installation status.
+- `self.setup`: Set up the selected engine after confirmation. Granite includes Python and Docling. The model files are verified with SHA-256.
+- `self.cancel_download`: Stop the active model download and keep what arrived.
+- `self.remove`: Delete an optional downloaded model to free disk space.
+- `self.progress`: How far the current model download or setup has got, in words. It is empty when nothing is downloading.
+- `self.gauge`: The same download progress as a percentage bar. Cancel Download stops it and keeps what has arrived.
+- `ok`: Save the selected OCR model and these engine paths.
+- `cancel`: Close without changing the current OCR model.
+#### (module level) (`quill/apps/scan_online.py`)
+
+- `consent`: Check this once you have decided the picture above may leave this computer. The send button stays unavailable until you do, and Cancel sends nothing.
+#### ScanPageActions (`quill/apps/scan_page_actions.py`)
+
+- `favorite`: Include this page in favorite library sessions for faster identification.
+- `source_status`: The words in the page text that the field you were last in was suggested from. Show source in page text selects them in the page behind this window.
+- `locate_source`: Select the OCR source of the field you were last in, in the page text behind this review. The review stays open with your changes, and focus returns to that field.
+- `dialog`: Check the copy before it is saved: its size, what is blacked out, and the page's alternative text, which you can embed in the copy. To change the words, cancel and choose Page, Alternative text for page image.
+- `embed`: Put the alternative text inside the picture file, where other apps and screen readers can find it. Off when the page has no text to embed.
+#### (module level) (`quill/apps/scan_pdf_export.py`)
+
+- `kinds`: Searchable PDF: the pictures with hidden text, for searching and reading aloud; it needs Tesseract. Images-only PDF: just the pictures, as scanned, with no text. The kind you choose is remembered for next time.
+#### ReceiveDialog (`quill/apps/scan_phone_wifi.py`)
+
+- `self.address`: The address to type into your phone's browser. The six digits at the end are a code that changes every time this window opens.
+- `copy`: Put the address on the clipboard, to send to your phone another way.
+- `close`: Stop receiving. Your phone can no longer send until you open this again.
+#### PortablePhoneDialog (`quill/apps/scan_portable_phone.py`)
+
+- `self.allow`: Off initially. Checking this enables Find devices; it does not access any device. Stop an operation before turning access off.
+- `self.devices`: Choose explicitly after Find devices. No device is selected automatically. Choosing a device alone does not read its photos; use List photos.
+- `self.photos`: Use arrows to move and Space to check or uncheck a photo. Only checked photos are copied when you choose Import selected. Up to 20 photos and 200 MB per batch.
+- `self.destination`: The local folder chosen before opening. Generated collision-safe names are used; these copies remain here even after closing or importing. Phone originals stay.
+- `self.status`: Current progress, errors and prerequisites. This text is also announced by Scan. You can focus it to review or copy it without starting another operation.
+#### ScanProfileCommands (`quill/apps/scan_profiles.py`)
+
+- `listbox`: Choose a profile, then edit, copy, delete or use it with the scanner buttons.
+- `save`: Save the selected scanner and current choices as a new profile.
+- `copy`: Make a separate copy of the selected profile.
+- `rename`: Change the selected profile's name.
+- `edit`: Edit the selected profile's acquisition and recognition choices.
+- `delete`: Delete the selected profile; no scanner or document changes.
+- `run`: Start acquisition with the selected profile.
+- `restore`: Restore built-in profile defaults and keep your own profiles.
+- `close`: Close the profiles and return to Scan. Changes are already saved.
+#### ScanReading (`quill/apps/scan_reading.py`)
+
+- `value`: Use Left and Right for columns, Up and Down for rows.
+- `edit`: Change the selected table cell and keep the revision.
+- `merge`: Treat this cell and the cell to its right as one merged cell.
+- `merge_down`: Treat this cell and the cell below as one merged cell.
+- `split`: Separate the selected merged cell into ordinary cells.
+- `header`: Mark or unmark the first row as table headers.
+- `source`: Describe the cell's approximate working-image position.
+#### ScanReadingView (`quill/apps/scan_reading_view.py`)
+
+- `self.editor`: Read or edit with standard text keys. Control+S saves this page's text. Online OCR proposals require review before replacing edits.
+- `self.preview`: The current page as scanned, for anyone who can see the screen.
+#### SessionLibraryDialog (`quill/apps/scan_session_library.py`)
+
+- `self.folder_text`: The folder containing saved Scan sessions to search.
+- `self.choose_button`: Pick a different folder of saved Scan sessions to search.
+- `self.subfolders`: Search .qscan files in folders below the selected folder.
+- `self.query_text`: Enter a word or phrase to find in corrected page text.
+- `self.search_button`: Search the saved sessions for the words in Search text. Results appear in Sessions found; pressing Enter in Search text does the same.
+- `self.list_button`: List every saved session in the folder, without searching.
+- `self.cancel_button`: Stop a search that is still running. What was found so far stays listed.
+- `self.results`: Search results show the saved filename, page number and corrected-text excerpt. Errors are listed here too.
+- `self.open_button`: Open the selected saved session after unsaved-work confirmation.
+- `self.backup_button`: Copy the selected session into the library backup folder.
+- `self.trash_button`: Move the selected session into reversible library trash.
+- `self.restore_button`: Choose and restore a session from library trash.
+- `self.index_button`: Rebuild and verify the local full-text session index.
+- `self.library_backup_button`: Create a verified ZIP backup of all library sessions.
+- `self.library_restore_button`: Restore valid sessions from a library backup.
+- `self.empty_trash_button`: Permanently remove sessions in library trash.
+- `self.close_button`: Close the library and return to Scan.
+#### ScanSettings (`quill/apps/scan_settings.py`)
+
+- `choose`: Pick the folder where Scan keeps saved sessions, and put its path in Session library folder.
+- `restore`: Reset storage, OCR thread and Braille export values; keep the library folder.
+#### ScanStatusDialog (`quill/apps/scan_status.py`)
+
+- `self.body`: What Scan is doing now, which reading model is chosen, and which model read the current page or why none did.
+- `self.copy`: Put the current page's recognized text on the clipboard.
+- `close`: Close this window.
+#### ScanTray (`quill/apps/scan_tray.py`)
+
+- `dlg`: Space selects each option independently. Press OK to save.
+#### _AddFolderDialog (`quill/apps/scan_watch_ui.py`)
+
+- `self.folder`: The folder Scan watches for new pictures and PDFs, typed as a full path, such as a synced phone camera folder. Browse for folder fills it in.
+- `browse`: Choose the folder to watch instead of typing its path.
+- `self.existing`: New or changed files only ignores what is already in the folder. Existing and new files also stages everything there now.
+- `self.subfolders`: Check this to watch the folders inside the folder too. Unchecked, only files directly in it are staged.
+- `self.destination`: Where staged pages go: into the session open in Scan now, or into a separate document of their own.
+- `self.automatic`: For Current session, pages are staged into this session but still require a session save. For Separate document, choose an output folder. Pages are not read automatically; originals remain.
+- `self.output`: The folder automatic delivery saves separate documents in. It is available only when Destination is Separate document and automatic delivery is checked.
+- `self.output_browse`: Choose the automatic output folder instead of typing it.
+#### ScanWatchDialog (`quill/apps/scan_watch_ui.py`)
+
+- `self.profiles`: The folders Scan watches while it is open. Remove selected folder stops watching the one chosen here.
+- `self.items`: Every file the watch has found, with its status, such as ready, saved or failed. The details of the selected one appear below.
+- `self.details`: Everything known about the selected queue item: its source file, its staged copy and what went wrong, if anything did.
+- `self.deliver`: Pass the selected ready item to the parent after this dialog closes. This does not mark it saved or imported.
+- `self.remove_copy`: Permanently remove only the private staged copy for a saved queue item. The original source and saved document remain.
+- `self.retry_auto`: Try again to save the queue items whose automatic delivery failed. Pages are still not read automatically.
 
 ## Quill Converter
 

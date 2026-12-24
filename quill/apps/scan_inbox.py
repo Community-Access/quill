@@ -237,8 +237,14 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     style=wx.TE_MULTILINE | wx.TE_READONLY,
                     size=dip_size(dialog, 600, 350),
                 )
+                body.SetHelpText(
+                    "What happened to each file you imported as a separate document: "
+                    "whether it was saved, skipped or failed, and why. Read it with the "
+                    "arrow keys."
+                )
                 root.Add(body, 1, wx.EXPAND | wx.ALL, 8)
                 close = wx.Button(dialog, wx.ID_CANCEL, "Close")
+                close.SetHelpText("Close the results and return to Scan.")
                 root.Add(close, 0, wx.ALL, 8)
                 dialog.SetSizerAndFit(root)
                 apply_modal_ids(dialog, affirmative_id=wx.ID_CANCEL, cancel_id=wx.ID_CANCEL)

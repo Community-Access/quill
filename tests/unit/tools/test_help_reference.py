@@ -51,6 +51,7 @@ _AUDITS = {
     "QUILL Transcribe": "transcribe",
     "QuillVille": "quillville",
     "Quill Weather": "weather",
+    "QUILL Scan": "scan",
     "Quill Converter": "converter",
     "Quill Beacon": "beacon",
     "QUILL Social": "social",

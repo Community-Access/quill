@@ -96,12 +96,21 @@ class MarkPlayedConfirmDialog:
             "Don't ask me again -- future Mark All as Played runs without this question, "
             "in Quill Radio and Quill Cast alike"
         )
+        self._dont_ask_check.SetHelpText(
+            "Check this to stop being asked before Mark All as Played, in Quill "
+            "Radio and QUILL Cast alike. It takes effect only if you choose Mark Played."
+        )
         root.Add(self._dont_ask_check, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
         mark_btn = wx.Button(self.dialog, wx.ID_OK, "Mark &Played")
+        mark_btn.SetHelpText(
+            "Marks every episode the message above describes as played, so they "
+            "no longer count as unplayed."
+        )
         self._cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        self._cancel_btn.SetHelpText("Closes this question and changes nothing.")
         if not cancel_default:
             mark_btn.SetDefault()
         buttons.Add(mark_btn, 0, wx.RIGHT, 6)
