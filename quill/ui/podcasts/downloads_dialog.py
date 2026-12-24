@@ -97,6 +97,10 @@ class DownloadsDialog:
         )
         self._filter = wx.Choice(self.dialog, choices=list(_FILTER_LABELS))
         self._filter.SetName("Which downloaded episodes to list")
+        self._filter.SetHelpText(
+            "Chooses which downloads the list shows: all of them, or only the "
+            "episodes you have not played yet."
+        )
         self._filter.SetSelection(0)
         filter_row.Add(self._filter, 1, wx.EXPAND)
         root.Add(filter_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -133,10 +137,21 @@ class DownloadsDialog:
             "Apply the age limit and the storage cap now. Queued, part-played and "
             "active downloads stay, as do files protected by Keep downloads."
         )
+        free_btn.SetHelpText(
+            "Applies your age limit and storage cap now instead of waiting. "
+            "Queued, part-played and active downloads are kept, as are podcasts "
+            "set to Keep downloads."
+        )
         free_btn.Enable(on_free_space is not None)
         remove_show_btn = wx.Button(self.dialog, label="&Remove This Podcast's Downloads...")
         remove_show_btn.SetName("Delete unprotected downloaded files for the selected podcast")
+        remove_show_btn.SetHelpText(
+            "Deletes the downloaded files of the podcast you are on in the list, "
+            "after asking you to confirm. Protected downloads stay, and the "
+            "episodes themselves stay in the podcast."
+        )
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        close_btn.SetHelpText("Closes this window.")
         bind_close_button(self.dialog, close_btn, modeless=False)
         close_btn.SetDefault()
         self._free_btn = free_btn

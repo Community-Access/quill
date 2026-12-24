@@ -64,6 +64,11 @@ class PlayQueueDialog:
         self._group_choice.SetName(
             "How the queue is read. Grouping never changes the play order, only how it is listed."
         )
+        self._group_choice.SetHelpText(
+            "Chooses how the queue below is listed: as one list, grouped by "
+            "podcast, or grouped by library folder. Grouping changes only how it "
+            "reads, never the order episodes play in."
+        )
         self._group_choice.SetSelection(self._group_index())
         group_row.Add(self._group_choice, 1, wx.EXPAND)
         root.Add(group_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -177,6 +182,7 @@ class PlayQueueDialog:
 
         close_row = wx.BoxSizer(wx.HORIZONTAL)
         close_btn = wx.Button(self.dialog, id=wx.ID_CANCEL, label="Close")
+        close_btn.SetHelpText("Closes the Play Queue. Whatever is playing keeps playing.")
         close_row.AddStretchSpacer()
         close_row.Add(close_btn, 0)
         root.Add(close_row, 0, wx.EXPAND | wx.ALL, 8)

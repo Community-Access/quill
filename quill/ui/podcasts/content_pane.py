@@ -33,6 +33,11 @@ class ContentPane:
     def __init__(self, parent: Any, *, wx: Any) -> None:
         self._wx = wx
         self.book = wx.Simplebook(parent)
+        self.book.SetHelpText(
+            "Shows the place you have chosen. Most places are a list of "
+            "episodes, podcasts or playlists; the Podcasts place is a tree of "
+            "your folders. The heading above says the place and how many items it holds."
+        )
         self.list_page = wx.Panel(self.book, style=wx.TAB_TRAVERSAL)
         #: Made by the list's builder, immediately before the list (attach).
         self._list_heading: Any = None
