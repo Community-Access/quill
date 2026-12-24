@@ -31,6 +31,10 @@ def edit_region(frame, side, evidence):
             layout.Add(wx.StaticText(dlg, label=name))
             field = wx.SpinCtrl(dlg, min=0, max=100, initial=value, name=name)
             field.SetName(name)
+            field.SetHelpText(
+                f"The mask's {name.lower()}, from 0 to 100 percent of the card side. The "
+                "mask is what is blacked out in the share copy; it must stay inside the side."
+            )
             controls.append(field)
             layout.Add(field)
         layout.Add(dlg.CreateButtonSizer(wx.OK | wx.CANCEL))

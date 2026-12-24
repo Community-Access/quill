@@ -2596,6 +2596,310 @@ Control coverage: 142 audited sites (142 helped).
 - `self._home_choice`: Which saved place the report below is for. Arrow to another place and its weather loads at once; the primary place, the one Quick Weather follows, does not change. Ctrl+Page Down and Ctrl+Page Up switch places from anywhere in the window, and Delete removes the chosen place after asking.
 - `self._home_report`: Read the weather for the chosen place line by line. Show weather switches between current conditions and forecast views. Active alerts open separately. F5 refreshes the weather.
 
+## QUILL Scan
+
+Control coverage: 156 audited sites (156 helped).
+
+### Every window, and what it is for
+
+**About QUILL Scan.** Which version of QUILL Scan is running, and where it comes from. Close returns you to your pages.
+
+**Add a folder.** The folder you chose has folders inside it with files Scan can read. Choose whether to add those too.
+
+**Add watch folder.** Choose a folder for Scan to watch, such as a synced phone camera folder, and what happens to the files that arrive in it. Delivery is manual unless you turn on automatic delivery; source files always stay where they are.
+
+**Adjust proposed mask.** Set where the blacked-out area on a card side goes in the share copy, in percent of the side. Accept keeps it; Cancel leaves the copy unmade.
+
+**Ask AI Across Saved Sessions.** The AI's answer to your question about the sessions in your library, from their saved text.
+
+**Capture from camera.** Take pages, or a picture of your face, with a camera connected to this computer. Choose the camera and what to capture; Scan guides you until the page is in view, then straightens it, adds it and reads it.
+
+**Check redacted copy with AI.** Have an AI check a card side's masked copy for framing: upright, cut-off corners, glare and blur. Choose what to send; nothing goes until you approve it, and the answer says nothing about what the card says.
+
+**Check this PC.** A report of what this computer has for Scan: its reading models, Tesseract, scanners and camera access, one fact to a line. Copy All puts it on the clipboard for a support message.
+
+**Clean up image.** Lighten, straighten or raise the contrast of the page's picture so it reads better. Changes go to a working copy on this computer; the original scan is kept.
+
+**Compare online OCR.** The text Scan has now beside what the online service read. Choose whether the online reading replaces it; Cancel keeps your current text.
+
+**Connected phone photos.** Import photos from a phone connected to this computer by cable. Unlock the phone and allow access, find the device, then check the photos you want. Originals on the phone are never changed.
+
+**Description wording.** Change what Scan asks for when it describes a page as each type, such as a photo or a chart. Reset This Type puts back Scan's own wording.
+
+**Diagnose blank page.** Why Scan judged this page blank, from its measurements, and what to try next. You can copy or save the report, or read the page anyway.
+
+**Export as PDF.** Choose what kind of PDF to make from your pages, such as searchable text over the picture or the pictures alone, then choose its file name.
+
+**Failed recognition jobs.** Pages that background reading could not read after three tries. Retry queues a page again; Remove forgets the job and keeps the page.
+
+**Library and processing settings.** Where saved sessions are kept, how much disk space Scan leaves free, how many threads reading uses, and how Braille files are laid out. None of these change or delete your originals.
+
+**Local border diagram.** How much margin the page has on each side, worked out on this computer. It describes framing only, not blur, glare or text, and nothing is sent anywhere.
+
+**Misspellings.** Every word on this page the dictionary does not know, in reading order. Choose one to go to it in the page text.
+
+**Page labels.** Choose what each row of the page list says after its page number, and in what order. Add an item, move it up or down, or remove it.
+
+**Page metadata and bookmark.** The current page's title, author, description, language, category, tags and bookmark. They are saved with the session and go into exported files that carry them.
+
+**Perspective Connect jobs.** Pages and text waiting for you in Perspective Connect. Sign in, choose a workspace, and open a job to bring its pages into Scan, or send the current text back.
+
+**Picture Maker.** Make a picture from a description, or a new version of a page, with your own OpenAI or Gemini key, and have each version checked. Add as a page keeps the one you want; nothing replaces a page, and every send is approved first.
+
+**QUILL Scan.** QUILL Scan turns paper, photos and PDFs into text you can read, correct and save. Choose a scanner and press F5 to scan, or add pages from a camera, a phone or a file; each page is read on this computer and its text appears beside the page list. Every command is on the menu bar, by what it works on: File, Edit, View, Scan, Page, Read and Batch.
+
+**QUILL Scan Preferences.** Choose the OCR model that reads your pages, and set up or remove the optional ones. Reading stays on this computer, and nothing downloads until you choose Set Up Model. The Tesseract and Docling settings below say where those engines are and which languages they read.
+
+**QUILL Scan status.** What Scan is doing now, which reading model is chosen, and which one read the current page. Copy Text puts the current page's text on the clipboard.
+
+**Receive from phone.** Send photos and files from your phone to Scan over your Wi-Fi. Open the address shown, or scan its QR code, in the phone's browser, then take or choose pictures and send them. They arrive as pages here; the code changes each time this window opens.
+
+**Review AI quality check.** Check the masked card picture before it goes to an AI for a quality check. Only the picture shown is sent, and only after you approve it; Cancel sends nothing.
+
+**Review mail fields.** Fields Scan found in the page's text, such as who a letter is from, a due date or an amount. Check and correct every value; none is accepted automatically, and Show source in page text finds the words each came from.
+
+**Review online OCR request.** Check the pixels that would be sent for online reading, beside the text Scan already read locally. Nothing leaves this computer until you check the approval box and send; Cancel keeps the page local.
+
+**Review safe copy.** Check a shareable copy of the page before it is saved: its size, what is blacked out, and the alternative text it will carry. Cancel saves nothing.
+
+**Review table.** Move through the table Scan found on this page one cell at a time, and correct a cell's text. The row and column of the cell you are on are shown above it.
+
+**Save diagnostic files.** Save the blank-page report and its measurements to a folder you choose, to send with a support message. The page picture is left out unless you check it; nothing is sent anywhere.
+
+**Scan session library.** Search, open, back up and restore the sessions you have saved. Searches cover corrected page text and page details; trash can be emptied only here.
+
+**Scan watch folders — staging preview.** The folders Scan watches and the files it has found in them. Add or remove folders, pause or resume watching, and deliver a ready item to your pages. Nothing is read automatically, and source files stay where they are.
+
+**Scanner profiles.** Named sets of scanner and reading choices, so a kind of document always scans the same way. Choose a profile to edit, copy, rename, delete or use it; Save current as new keeps the scanner and choices you have now.
+
+**Separate document import results.** What happened to each file you imported as a separate document: saved, skipped or failed, and why. Close returns you to Scan.
+
+**Spelling suggestions.** Spellings for the word at the caret. Choose one to replace the word in the page text; Escape leaves it as it is.
+
+**Suggest Table Structure with AI.** The AI's suggestion for how the table on this page is laid out. Read it, then correct the table yourself in Review table.
+
+**Verify Mail Fields with AI.** The AI's check of the fields Scan found on this letter or bill. Use it to decide what to correct in Review mail fields.
+
+**Windows titled "Ask About This Page...".** Ask an AI a question about the current page's picture and read its answer. The picture is sent only when you approve the request; nothing on the page changes.
+
+**Windows titled "Compare OCR Results with AI...".** The AI's comparison of what the OCR models read on this page, and which reading it thinks is right. Your page text is not changed.
+
+**Windows titled "Compare OCR models...".** Read what each OCR model made of this page, side by side with the differences. Nothing changes unless you choose Use This Result, or use a single line.
+
+**Windows titled "Edit scanner profile:...".** Change one scanner profile's acquisition and recognition choices, such as its kind, colour, book sides, languages and reading model. OK saves the profile; Cancel leaves it as it was.
+
+**Windows titled "Explain Handwriting, Chart or Diagram...".** Ask an AI to explain handwriting, a chart or a diagram on the current page, and read its answer. The picture is sent only when you approve the request.
+
+**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+
+**Windows titled "Page ...".** Everything Scan knows about this page, one fact to a line: its picture size, how it was turned, which model read it and how many lines are worth checking. Copy All puts it on the clipboard.
+
+### Every authored control help sentence
+
+#### ScanWindow (`quill/apps/scan.py`)
+
+- `self.scanners`: Choose with the arrows and press F5 to scan; F4 refreshes the list. One scanner can be listed twice, once for each driver: Windows scanning (WIA) and the maker's TWAIN driver. Choose the one marked recommended, and try the TWAIN one only if its pages come out blank. Scan, Scanners, Also list TWAIN drivers turns the TWAIN rows off. Use Scan from feeder for a document feeder.
+#### PageLabelsDialog (`quill/apps/scan_arrivals.py`)
+
+- `self.items`: What each row of the page list says after the page number, in the order a screen reader reads it. Move Up and Move Down change the order.
+- `self.spare`: An item the rows do not say yet. Choose Add to add it.
+- `add`: Add the chosen item to the end of the list.
+- `up`: Say the selected item earlier.
+- `down`: Say the selected item later.
+- `remove`: Stop saying the selected item.
+- `ok`: Use these labels for every page row.
+- `cancel`: Keep the labels as they were.
+#### PageInformationDialog (`quill/apps/scan_arrivals.py`)
+
+- `self.body`: Everything Scan knows about this page, one fact to a line.
+- `copy`: Put all of this on the clipboard.
+- `close`: Close this window.
+#### PageQuestionDialog (`quill/apps/scan_ask_page.py`)
+
+- `self.question`: Type what you want to know about the page picture, for example what a stamp says or how a form is laid out. Then choose Ask.
+- `self.ask`: Review one request before it is sent: the provider, model, endpoint, the picture's fingerprint and your question. My ChatGPT plan uses your plan allowance; My own key can incur separate charges.
+- `self.answer`: The provider's answer about this page. Copy Answer puts it on the clipboard. It is not saved with the page.
+- `self.copy`: Put the answer on the clipboard, to paste wherever you like.
+- `close`: Close. The page stays as it was. The answer is not kept, so copy it first if you want it.
+#### CameraDialog (`quill/apps/scan_camera.py`)
+
+- `self.camera`: Which camera to use, by the name Windows gives it, such as Integrated Webcam. A document camera, or a phone used as a webcam, has its own name. The last one you used is chosen.
+- `self.mode`: A page is straightened, added to the document and read. Face in View guides you to centre your face and takes a selfie. F switches between them.
+- `self.auto`: When on, Scan takes the picture once the page or your face has been fully in view and still for about a second. When off, only Space or Capture takes it.
+- `self.sound`: A sound that helps you line up the picture without waiting for words. Guiding tone, best with headphones: one smooth tone that comes from the side the page or your face is on and moves to the middle as you centre it, is higher when it is too high and lower when too low, and is quiet when too far away and loud when too close. A two-note chime means hold still. Rising beeps: a short beep that rises as the view gets better, for one ear or one speaker. Off: the spoken guidance only.
+- `self.guidance`: What the camera sees now, the same words Scan says. Review it here at any time.
+- `self.preview`: What the camera sees, for anyone who can see the screen.
+- `self.capture_button`: Take the picture now, whatever the guidance says.
+- `close`: Stop the camera and go back to Scan. Escape does the same.
+#### ConnectJobsDialog (`quill/apps/scan_connect_dialog.py`)
+
+- `self.sign`: Sign in opens your web browser at Perspective Connect; sign in there and come back. Sign out forgets this computer's sign-in. Your sign-in is kept in Windows protected storage.
+- `self.workspace`: The Perspective Connect workspace whose jobs are listed. Scan remembers the one you choose.
+- `self.jobs`: Jobs sent to QUILL Scan and waiting, oldest first: the title, who sent it, how many files and when. Jobs you have claimed and not finished come first.
+- `self.instructions`: What the sender asked for with the selected job. It is shown to you; Scan does not act on it.
+- `refresh`: Check Perspective Connect again for waiting jobs.
+- `claim`: Take the selected job for this computer, download its files into Scan and read them as pages. Nothing is sent back until you choose Send text.
+- `send`: Send the text of the selected claimed job's pages back to the sender as one text file, and mark the job complete.
+- `fail`: Tell the sender, in one line, that the selected job cannot be done. The job ends and the sender reads your reason.
+- `close`: Close this window. Claimed jobs stay yours; finish them later from the Scan menu.
+#### DescriptionWordingDialog (`quill/apps/scan_describe.py`)
+
+- `self.kind`: The description type whose wording you are changing. The type shown when you press OK is the one pages are described as.
+- `self.text`: What Scan asks for when it describes a page as this type. It goes in the Context box of the describing window, where you can still change it each time.
+- `reset`: Put back Scan's own wording for this type.
+- `ok`: Keep the wording for every type, and describe pages as the type shown.
+- `cancel`: Keep the wording and the type as they were.
+#### BlankDiagnosisDialog (`quill/apps/scan_diagnose.py`)
+
+- `self.body`: Why Scan judged this page blank: the picture's measurements, where it came from, the check that was used, and what to try next.
+- `close`: Close this window.
+#### DiagnosticFilesDialog (`quill/apps/scan_diagnose.py`)
+
+- `self.picture`: Off unless you check it. The page picture shows whatever was on the glass, which may include names, addresses, numbers or signatures.
+#### FailedJobsDialog (`quill/apps/scan_failed_jobs.py`)
+
+- `self.list`: Each page background reading gave up on: the page, when it failed and why. Up and Down Arrow choose a job; Retry, or Enter, queues it again and Remove forgets it. Delete also removes it.
+- `self.retry_button`: Queue the selected page to be read again, with three fresh tries. The page waits to be read; the job leaves this list.
+- `self.remove_button`: Forget the selected failed job. The page and its picture are kept.
+- `self.close_button`: Close this window. Nothing is changed.
+#### ScanImageCleanup (`quill/apps/scan_image_cleanup.py`)
+
+- `dialog`: Crop to content trims plain borders on its own. Estimate the margins says how much border each edge has and asks before cropping. Percentages lets you say how much to remove from each edge. The original scan is kept.
+- `preset`: Choosing a preset replaces the selections below. You can adjust them before applying.
+- `grayscale`: Keep brightness only, removing colour.
+- `contrast`: Expand the darkest and lightest useful tones across the range.
+- `median`: Reduce isolated speckles while preserving broad strokes.
+- `deskew`: Estimate and straighten a slight whole-page tilt.
+- `crop`: Trim large plain border areas. This does not edit the original.
+- `brightness`: Lighten a dark photo with a positive number, up to 100, or darken a pale one with a negative number, down to minus 100. Zero leaves it as it is.
+- `invert`: Automatic detects a dark page and makes it light; Always invert forces inversion for a known reversed image; Do not invert leaves colours unchanged.
+- `threshold_mode`: Choose a global automatic threshold, manual threshold, or local automatic threshold for uneven lighting, or leave black and white off.
+- `threshold`: Used only with manual threshold. Pixels at or above this level become white.
+- `dialog`: Choose only the clean-up this page needs. Nothing changes until Apply.
+#### ScanInbox (`quill/apps/scan_inbox.py`)
+
+- `body`: What happened to each file you imported as a separate document: whether it was saved, skipped or failed, and why. Read it with the arrow keys.
+- `close`: Close the results and return to Scan.
+#### OcrComparisonDialog (`quill/apps/scan_ocr_compare.py`)
+
+- `self.rows`: One row for each OCR model: its time, average confidence and the number of lines to review. Arrow to a row to read its text in Details.
+- `self.details`: The selected model's text, and its line differences from the first model that produced a result. Lines starting with minus are the first model's; lines starting with plus are this model's.
+- `copy`: Copy the selected model's recognized text to the clipboard.
+- `self.use`: Replace this page's OCR and text with the selected result. If you have corrected the page, or taken lines with Use This Line, QUILL Scan asks before replacing them.
+- `close`: Close. Lines you took with Use This Line stay in your page; nothing else changes. The comparison stays with the page.
+- `self.lines`: Each line where the selected model read your page differently: your line, then the model's. Press Enter, or choose Use This Line, to take the model's line into your page; the rest of your text is unchanged.
+- `self.take`: Put the selected model's reading of the selected line into your page, in place of your line. Other lines are not changed.
+- `explain`: Close this dialog and ask the AI you chose to explain the differences. A question first says what text is sent and who receives it. The page image is never sent and your text is not changed.
+#### ScanPreferencesDialog (`quill/apps/scan_ocr_settings.py`)
+
+- `self.models`: Local OCR choices in suggested order. The selected row's details appear below.
+- `self.details`: What the model does, recommendation, languages, speed and accuracy cautions, privacy, licence, source and local installation status.
+- `self.setup`: Set up the selected engine after confirmation. Granite includes Python and Docling. The model files are verified with SHA-256.
+- `self.cancel_download`: Stop the active model download and keep what arrived.
+- `self.remove`: Delete an optional downloaded model to free disk space.
+- `self.progress`: How far the current model download or setup has got, in words. It is empty when nothing is downloading.
+- `self.gauge`: The same download progress as a percentage bar. Cancel Download stops it and keeps what has arrived.
+- `ok`: Save the selected OCR model and these engine paths.
+- `cancel`: Close without changing the current OCR model.
+#### (module level) (`quill/apps/scan_online.py`)
+
+- `consent`: Check this once you have decided the picture above may leave this computer. The send button stays unavailable until you do, and Cancel sends nothing.
+#### ScanPageActions (`quill/apps/scan_page_actions.py`)
+
+- `favorite`: Include this page in favorite library sessions for faster identification.
+- `source_status`: The words in the page text that the field you were last in was suggested from. Show source in page text selects them in the page behind this window.
+- `locate_source`: Select the OCR source of the field you were last in, in the page text behind this review. The review stays open with your changes, and focus returns to that field.
+- `dialog`: Check the copy before it is saved: its size, what is blacked out, and the page's alternative text, which you can embed in the copy. To change the words, cancel and choose Page, Alternative text for page image.
+- `embed`: Put the alternative text inside the picture file, where other apps and screen readers can find it. Off when the page has no text to embed.
+#### (module level) (`quill/apps/scan_pdf_export.py`)
+
+- `kinds`: Searchable PDF: the pictures with hidden text, for searching and reading aloud; it needs Tesseract. Images-only PDF: just the pictures, as scanned, with no text. The kind you choose is remembered for next time.
+#### ReceiveDialog (`quill/apps/scan_phone_wifi.py`)
+
+- `self.address`: The address to type into your phone's browser. The six digits at the end are a code that changes every time this window opens.
+- `copy`: Put the address on the clipboard, to send to your phone another way.
+- `close`: Stop receiving. Your phone can no longer send until you open this again.
+#### PortablePhoneDialog (`quill/apps/scan_portable_phone.py`)
+
+- `self.allow`: Off initially. Checking this enables Find devices; it does not access any device. Stop an operation before turning access off.
+- `self.devices`: Choose explicitly after Find devices. No device is selected automatically. Choosing a device alone does not read its photos; use List photos.
+- `self.photos`: Use arrows to move and Space to check or uncheck a photo. Only checked photos are copied when you choose Import selected. Up to 20 photos and 200 MB per batch.
+- `self.destination`: The local folder chosen before opening. Generated collision-safe names are used; these copies remain here even after closing or importing. Phone originals stay.
+- `self.status`: Current progress, errors and prerequisites. This text is also announced by Scan. You can focus it to review or copy it without starting another operation.
+#### ScanProfileCommands (`quill/apps/scan_profiles.py`)
+
+- `listbox`: Choose a profile, then edit, copy, delete or use it with the scanner buttons.
+- `save`: Save the selected scanner and current choices as a new profile.
+- `copy`: Make a separate copy of the selected profile.
+- `rename`: Change the selected profile's name.
+- `edit`: Edit the selected profile's acquisition and recognition choices.
+- `delete`: Delete the selected profile; no scanner or document changes.
+- `run`: Start acquisition with the selected profile.
+- `restore`: Restore built-in profile defaults and keep your own profiles.
+- `close`: Close the profiles and return to Scan. Changes are already saved.
+#### ScanReading (`quill/apps/scan_reading.py`)
+
+- `value`: Use Left and Right for columns, Up and Down for rows.
+- `edit`: Change the selected table cell and keep the revision.
+- `merge`: Treat this cell and the cell to its right as one merged cell.
+- `merge_down`: Treat this cell and the cell below as one merged cell.
+- `split`: Separate the selected merged cell into ordinary cells.
+- `header`: Mark or unmark the first row as table headers.
+- `source`: Describe the cell's approximate working-image position.
+#### ScanReadingView (`quill/apps/scan_reading_view.py`)
+
+- `self.editor`: Read or edit with standard text keys. Control+S saves this page's text. Online OCR proposals require review before replacing edits.
+- `self.preview`: The current page as scanned, for anyone who can see the screen.
+#### SessionLibraryDialog (`quill/apps/scan_session_library.py`)
+
+- `self.folder_text`: The folder containing saved Scan sessions to search.
+- `self.choose_button`: Pick a different folder of saved Scan sessions to search.
+- `self.subfolders`: Search .qscan files in folders below the selected folder.
+- `self.query_text`: Enter a word or phrase to find in corrected page text.
+- `self.search_button`: Search the saved sessions for the words in Search text. Results appear in Sessions found; pressing Enter in Search text does the same.
+- `self.list_button`: List every saved session in the folder, without searching.
+- `self.cancel_button`: Stop a search that is still running. What was found so far stays listed.
+- `self.results`: Search results show the saved filename, page number and corrected-text excerpt. Errors are listed here too.
+- `self.open_button`: Open the selected saved session after unsaved-work confirmation.
+- `self.backup_button`: Copy the selected session into the library backup folder.
+- `self.trash_button`: Move the selected session into reversible library trash.
+- `self.restore_button`: Choose and restore a session from library trash.
+- `self.index_button`: Rebuild and verify the local full-text session index.
+- `self.library_backup_button`: Create a verified ZIP backup of all library sessions.
+- `self.library_restore_button`: Restore valid sessions from a library backup.
+- `self.empty_trash_button`: Permanently remove sessions in library trash.
+- `self.close_button`: Close the library and return to Scan.
+#### ScanSettings (`quill/apps/scan_settings.py`)
+
+- `choose`: Pick the folder where Scan keeps saved sessions, and put its path in Session library folder.
+- `restore`: Reset storage, OCR thread and Braille export values; keep the library folder.
+#### ScanStatusDialog (`quill/apps/scan_status.py`)
+
+- `self.body`: What Scan is doing now, which reading model is chosen, and which model read the current page or why none did.
+- `self.copy`: Put the current page's recognized text on the clipboard.
+- `close`: Close this window.
+#### ScanTray (`quill/apps/scan_tray.py`)
+
+- `dlg`: Space selects each option independently. Press OK to save.
+#### _AddFolderDialog (`quill/apps/scan_watch_ui.py`)
+
+- `self.folder`: The folder Scan watches for new pictures and PDFs, typed as a full path, such as a synced phone camera folder. Browse for folder fills it in.
+- `browse`: Choose the folder to watch instead of typing its path.
+- `self.existing`: New or changed files only ignores what is already in the folder. Existing and new files also stages everything there now.
+- `self.subfolders`: Check this to watch the folders inside the folder too. Unchecked, only files directly in it are staged.
+- `self.destination`: Where staged pages go: into the session open in Scan now, or into a separate document of their own.
+- `self.automatic`: For Current session, pages are staged into this session but still require a session save. For Separate document, choose an output folder. Pages are not read automatically; originals remain.
+- `self.output`: The folder automatic delivery saves separate documents in. It is available only when Destination is Separate document and automatic delivery is checked.
+- `self.output_browse`: Choose the automatic output folder instead of typing it.
+#### ScanWatchDialog (`quill/apps/scan_watch_ui.py`)
+
+- `self.profiles`: The folders Scan watches while it is open. Remove selected folder stops watching the one chosen here.
+- `self.items`: Every file the watch has found, with its status, such as ready, saved or failed. The details of the selected one appear below.
+- `self.details`: Everything known about the selected queue item: its source file, its staged copy and what went wrong, if anything did.
+- `self.deliver`: Pass the selected ready item to the parent after this dialog closes. This does not mark it saved or imported.
+- `self.remove_copy`: Permanently remove only the private staged copy for a saved queue item. The original source and saved document remain.
+- `self.retry_auto`: Try again to save the queue items whose automatic delivery failed. Pages are still not read automatically.
+
 ## Quill Converter
 
 Control coverage: 127 audited sites (127 helped).

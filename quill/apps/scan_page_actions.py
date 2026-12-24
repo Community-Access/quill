@@ -249,6 +249,10 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfE
                 style=wx.TE_READONLY | wx.TE_MULTILINE,
                 name="Selected field source",
             )
+            source_status.SetHelpText(
+                "The words in the page text that the field you were last in was suggested "
+                "from. Show source in page text selects them in the page behind this window."
+            )
             layout.Add(source_status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             locate_source = wx.Button(dialog, label="Show source in page text")
             locate_source.SetHelpText(

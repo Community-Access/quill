@@ -92,6 +92,10 @@ class ScanSettings:
             )
             root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
             choose = wx.Button(dialog, label="Choose library folder...")
+            choose.SetHelpText(
+                "Pick the folder where Scan keeps saved sessions, and put its path in Session "
+                "library folder."
+            )
             root.Add(choose, 0, wx.ALL, 10)
             restore = wx.Button(dialog, label="Restore processing defaults")
             restore.SetHelpText(

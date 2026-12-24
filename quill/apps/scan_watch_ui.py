@@ -404,8 +404,13 @@ class _AddFolderDialog(wx.Dialog):
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Folder path:"), 0, wx.ALL, 8)
         self.folder = wx.TextCtrl(self)
+        self.folder.SetHelpText(
+            "The folder Scan watches for new pictures and PDFs, typed as a full path, such "
+            "as a synced phone camera folder. Browse for folder fills it in."
+        )
         root.Add(self.folder, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         browse = wx.Button(self, label="&Browse for folder...")
+        browse.SetHelpText("Choose the folder to watch instead of typing its path.")
         root.Add(browse, 0, wx.ALL, 8)
         browse.Bind(wx.EVT_BUTTON, self._browse)
         root.Add(wx.StaticText(self, label="Files to sta&ge:"), 0, wx.LEFT | wx.RIGHT, 8)
@@ -413,8 +418,16 @@ class _AddFolderDialog(wx.Dialog):
             self, choices=["New or changed files only", "Existing and new files"]
         )
         self.existing.SetSelection(0)
+        self.existing.SetHelpText(
+            "New or changed files only ignores what is already in the folder. Existing and "
+            "new files also stages everything there now."
+        )
         root.Add(self.existing, 0, wx.EXPAND | wx.ALL, 8)
         self.subfolders = wx.CheckBox(self, label="Include &subfolders")
+        self.subfolders.SetHelpText(
+            "Check this to watch the folders inside the folder too. Unchecked, only files "
+            "directly in it are staged."
+        )
         root.Add(self.subfolders, 0, wx.ALL, 8)
         root.Add(
             wx.StaticText(self, label="&Destination:"),
@@ -426,6 +439,10 @@ class _AddFolderDialog(wx.Dialog):
             self, choices=[_MODE_LABELS[CURRENT_SESSION], _MODE_LABELS[SEPARATE_DOCUMENT]]
         )
         self.destination.SetSelection(0)
+        self.destination.SetHelpText(
+            "Where staged pages go: into the session open in Scan now, or into a separate "
+            "document of their own."
+        )
         root.Add(self.destination, 0, wx.EXPAND | wx.ALL, 8)
         self.automatic = wx.CheckBox(self, label="Automatically deliver while Scan is open")
         self.automatic.SetHelpText(
@@ -441,8 +458,13 @@ class _AddFolderDialog(wx.Dialog):
             8,
         )
         self.output = wx.TextCtrl(self)
+        self.output.SetHelpText(
+            "The folder automatic delivery saves separate documents in. It is available "
+            "only when Destination is Separate document and automatic delivery is checked."
+        )
         root.Add(self.output, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.output_browse = wx.Button(self, label="Browse for &output folder...")
+        self.output_browse.SetHelpText("Choose the automatic output folder instead of typing it.")
         root.Add(self.output_browse, 0, wx.ALL, 8)
         self.output_browse.Bind(wx.EVT_BUTTON, self._browse_output)
         self.destination.Bind(wx.EVT_CHOICE, self._automatic_changed)
@@ -526,6 +548,10 @@ class ScanWatchDialog(wx.Dialog):
         root.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         root.Add(wx.StaticText(self, label="Watch &folders:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.profiles = wx.ListBox(self, size=self.FromDIP((620, 110)))
+        self.profiles.SetHelpText(
+            "The folders Scan watches while it is open. Remove selected folder stops "
+            "watching the one chosen here."
+        )
         root.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)
         root.Add(
             wx.StaticText(self, label="&Queue status and source paths:"),
@@ -534,6 +560,10 @@ class ScanWatchDialog(wx.Dialog):
             8,
         )
         self.items = wx.ListBox(self, size=self.FromDIP((620, 150)))
+        self.items.SetHelpText(
+            "Every file the watch has found, with its status, such as ready, saved or "
+            "failed. The details of the selected one appear below."
+        )
         root.Add(self.items, 1, wx.EXPAND | wx.ALL, 8)
         root.Add(
             wx.StaticText(self, label="Selected queue item de&tails:"),
@@ -544,27 +574,51 @@ class ScanWatchDialog(wx.Dialog):
         self.details = wx.TextCtrl(
             self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=self.FromDIP((620, 90))
         )
+        self.details.SetHelpText(
+            "Everything known about the selected queue item: its source file, its staged "
+            "copy and what went wrong, if anything did."
+        )
         root.Add(self.details, 0, wx.EXPAND | wx.ALL, 8)
         self.items.Bind(wx.EVT_LISTBOX, self._select_item)
         self.status = wx.StaticText(self, label="Loading watch status. Use Refresh to update.")
         root.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        for label, handler in (
-            ("&Add folder...", self._add),
-            ("Re&move selected folder", self._remove),
-            ("&Retry failed staging", self._retry),
-            ("&Refresh", self._refresh),
+        for label, handler, help_text in (
+            ("&Add folder...", self._add, "Choose a new folder for Scan to watch."),
+            (
+                "Re&move selected folder",
+                self._remove,
+                "Stop watching the folder selected in Watch folders. Its files stay where "
+                "they are.",
+            ),
+            (
+                "&Retry failed staging",
+                self._retry,
+                "Try again to stage the queue items whose staging failed. Their source "
+                "files are never changed.",
+            ),
+            ("&Refresh", self._refresh, "Read the watch folders and queue again."),
         ):
             button = wx.Button(self, label=label)
+            button.SetHelpText(help_text)
             button.Bind(wx.EVT_BUTTON, handler)
             actions.Add(button, 0, wx.RIGHT, 6)
         root.Add(actions, 0, wx.ALL, 8)
         watch_actions = wx.BoxSizer(wx.HORIZONTAL)
-        for label, handler in (
-            ("&Resume watching", self._start),
-            ("&Pause watching", self._stop),
+        for label, handler, help_text in (
+            (
+                "&Resume watching",
+                self._start,
+                "Start watching the folders again after a pause.",
+            ),
+            (
+                "&Pause watching",
+                self._stop,
+                "Stop watching until you resume. The pause is kept when Scan restarts.",
+            ),
         ):
             button = wx.Button(self, label=label)
+            button.SetHelpText(help_text)
             button.Bind(wx.EVT_BUTTON, handler)
             watch_actions.Add(button, 0, wx.RIGHT, 6)
         self.deliver = wx.Button(self, label="Request &delivery")
@@ -583,6 +637,10 @@ class ScanWatchDialog(wx.Dialog):
         self.remove_copy.Bind(wx.EVT_BUTTON, self._remove_saved_copy)
         root.Add(self.remove_copy, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.retry_auto = wx.Button(self, label="Retry automatic de&livery")
+        self.retry_auto.SetHelpText(
+            "Try again to save the queue items whose automatic delivery failed. Pages "
+            "are still not read automatically."
+        )
         self.retry_auto.Bind(wx.EVT_BUTTON, self._retry_delivery)
         root.Add(self.retry_auto, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         root.Add(
