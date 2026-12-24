@@ -15,6 +15,13 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Night mode and Effects off on the family's keys (2026-12-24)
+
+In Now Playing, **Shift+N** turns Night mode on or off and says which, and
+**Alt+Shift+0** sets every Sound Enhancement aside to compare, saying "Effects
+off", then "Effects on". Both pick up from where you are, and both are the
+same keys in QUILL Player and Quill Radio.
+
 ### The time, the end of a chapter and volume presets in Now Playing (2026-12-23)
 
 The keys QUILL Player and Quill Radio answer, the same in all three:

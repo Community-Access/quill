@@ -2304,8 +2304,15 @@ to the focused library or episode list and jump to matching rows.
 | Alt+Shift+J | Jump by an amount you type: `+5:00`, `-30` or `back 2:30` |
 | Alt+J | The same jump again |
 | Alt+Shift+7, 8 and 9 | Volume 33, 66 and 100 percent |
+| Shift+N | Night mode on or off, for this listening session |
+| Alt+Shift+0 | Effects off, to compare: every Sound Enhancement set aside, and back on |
 
 The keys from Alt+Shift+1 down are the same in QUILL Player and Quill Radio.
+**Shift+N** says "Night mode on" or "Night mode off": quiet passages come up
+and loud ones down, so you can listen softly. **Alt+Shift+0** says "Effects
+off" and plays the episode as it is, without the equalizer, compressor or
+Smart Speed; pressed again it says "Effects on". Either one picks up from the
+place you are at, and neither is kept for next time.
 **Shift+R** is for checking that a chapter is complete: in an episode with
 chapters it plays the end of the chapter you are in, and you hear "The last 10
 seconds of chapter 3"; it never goes back into the chapter before, and the
@@ -7311,6 +7318,8 @@ list, and arrows navigate its rows or tree.
 | The end of this chapter, again | Shift+R |
 | Jump by an amount, the same jump again | Alt+Shift+J, Alt+J |
 | Volume 33, 66 or 100 percent | Alt+Shift+7, 8, 9 |
+| Night mode on or off | Shift+N |
+| Effects off, to compare, and back on | Alt+Shift+0 |
 
 ### Episodes
 

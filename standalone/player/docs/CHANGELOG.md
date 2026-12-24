@@ -11,6 +11,40 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Sound effects (2026-12-24)
+
+- **An Effects page**, after the Audio page, with every effect as a named
+  control whose steps are words (Off, Light, Medium, Strong), and an
+  **Advanced** page with the numbers behind each word and the chain playing
+  now.
+- **Even loudness between tracks**: ReplayGain by track or by album, or
+  Measure each track; a track with no ReplayGain tags is measured.
+- **Compressor** (Light, Medium, Strong) and **Night mode**, strong
+  compression with a limiter, on **Shift+N**, which says "Night mode on" or
+  "Night mode off".
+- **An automatic limiter** whenever Volume boost, an equalizer band, the Bass
+  enhancer or Voice clarity raises the sound by 3 decibels or more.
+- **Voice clarity**, **Hiss and noise reduction**, a **De-esser** and a
+  **Low-cut** for hum and rumble.
+- **Crossfeed for headphones**, **Stereo width** beside Mono, **Swap left and
+  right**, and **Vocal reduction** for singing along (it works on many studio
+  songs, not all).
+- **Pitch** up or down 6 semitones, keeping the speed, and a **Bass
+  enhancer**.
+- **Effects off, to compare**: **Alt+Shift+0** sets every effect aside and
+  says "Effects off", and brings them back, unchanged, with "Effects on".
+- **Remember Sound for This Item** (Ctrl+Alt+Shift+E) for a book, a show or a
+  folder, said only when a remembered setting loads; and **Sound Presets**
+  (Ctrl+Alt+Shift+P), the whole sound under your own name.
+- **Say Equalizer and Effects** (Ctrl+Shift+E, renamed from Say Equalizer
+  Settings) names every effect that is on, in the order applied.
+- Three new switches under **What the keys say** in Preferences.
+- Shift+N and Alt+Shift+0 also work in Quill Radio's recordings player and
+  in QUILL Cast's Now Playing.
+- **Fixed:** turning on Balance or Mono silently switched off the equalizer
+  and every other effect, because the playback engine refused the whole
+  chain. The chain now reaches the engine as one piece.
+
 ### Time, chapters and the end: the Winamp screen reader keys (2026-12-23)
 
 - **The time, whatever T shows.** Alt+Shift+1 says the time elapsed,

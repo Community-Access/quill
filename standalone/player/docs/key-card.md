@@ -6,7 +6,7 @@
 
 QUILL Player plays music, audiobooks and DAISY books, on the keys Winamp taught.
 
-These are the 39 keys you will use most, grouped by task. Every key here
+These are the 40 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -42,6 +42,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **Ctrl+M** | Mute or Unmute |
 | **Ctrl+Shift+Up** | Faster |
 | **Ctrl+Shift+Down** | Slower |
+| **Shift+N** | Night Mode On or Off |
 
 ## Move through a book
 

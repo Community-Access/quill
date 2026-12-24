@@ -4672,8 +4672,14 @@ Recordings list, with no Ctrl or Alt needed:
 | Alt+Shift+J | Jump by an amount you type: `+5:00`, `-30` or `back 2:30` |
 | Alt+J | The same jump again |
 | Alt+Shift+7, 8 and 9 | Volume 33, 66 and 100 percent |
+| Shift+N | Night mode on or off: the Sound Enhancements Night mode, at once |
+| Alt+Shift+0 | Effects off, to compare: every Sound Enhancement set aside, and back on |
 
 The keys from Alt+Shift+1 down are the same in QUILL Player and QUILL Cast.
+**Shift+N** says "Night mode on" or "Night mode off"; it is the same Night mode
+as in Sound Enhancements, and a station you start afterwards brings back its
+own saved choice. **Alt+Shift+0** says "Effects off", and pressed again
+"Effects on"; nothing you set is lost, and it is never kept for next time.
 
 Every key tells you what it did. Two things differ from Winamp: **Ctrl+T** is
 still What's Playing, so the time is plain **T**; and **Up** and **Down** move

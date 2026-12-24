@@ -8,6 +8,13 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### Night mode and Effects off in Recordings (2026-12-24)
+
+The Recordings player answers two more of the family's keys: **Shift+N** turns
+the Sound Enhancements Night mode on or off and says which, and
+**Alt+Shift+0** sets every Sound Enhancement aside to compare, saying "Effects
+off", then "Effects on". The same keys work in QUILL Player and QUILL Cast.
+
 ### The time, the end and volume presets in Recordings (2026-12-23)
 
 The Recordings player answers the keys QUILL Player and QUILL Cast answer,

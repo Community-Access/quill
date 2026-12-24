@@ -144,7 +144,10 @@ to need them, and the things you do most come first in each.
   (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M); then Volume Presets
   (Alt+Shift+7, 8 and 9), Balance (Ctrl+Alt+Shift with Left, Right and Down,
-  and Mono on Ctrl+Alt+Shift+M) and Say Equalizer Settings (Ctrl+Shift+E).
+  and Mono on Ctrl+Alt+Shift+M), Sound Effects (Night Mode On or Off on
+  Shift+N, Effects Off, to Compare on Alt+Shift+0, Remember Sound for This
+  Item on Ctrl+Alt+Shift+E and Sound Presets on Ctrl+Alt+Shift+P) and Say
+  Equalizer and Effects (Ctrl+Shift+E).
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy, and **Release Channel...**, where you choose which updates you
@@ -455,7 +458,8 @@ You hear the band and its new level in words, for example "31 hertz band plus
 2 decibels". **N** turns the equalizer off and keeps your bands, and N again
 puts them back. **Backquote** (the key left of 1) raises Volume boost a step,
 Winamp's preamp, and **Shift+Backquote** lowers it. From anywhere in the
-window, **Ctrl+Shift+E** says the preset, every band, the balance and mono.
+window, **Ctrl+Shift+E** says the preset, every band, the balance and mono,
+and then every sound effect that is on, in the order they are applied.
 
 **Shift+V fades out**, then stops, as in Winamp: over 2 seconds unless you
 choose otherwise under **Fade out when stopping with Shift+V** in
@@ -618,7 +622,9 @@ claim it.
 | Q | Equalizer preset (Audio page) | Z | Normalize loudness (Audio page) |
 
 Volume boost and Skip silence, on the Audio page, have no Alt letter: every
-letter in their names is taken, and neither have Balance and Mono. Tab to them, or press Alt+G and then Tab. Where am I? has no Alt letter
+letter in their names is taken, and neither have Balance, Mono and Stereo width. Tab to them, or press Alt+G and then Tab. The Effects and Advanced
+pages have no Alt letters at all, for the same reason: Ctrl+Tab to the page,
+then Tab through it. Where am I? has no Alt letter
 either; on the Deck, Enter does the same. The Bookmarks and Audio letters work
 while that page is the one showing (Ctrl+Tab moves between pages).
 
@@ -889,15 +895,112 @@ spoken "14:32" is ambiguous in a way the written form is not.
   raise the bands and Q to P lower them, N turns the equalizer off and on, and
   Backquote and Shift+Backquote move Volume boost (Section 4). Each band says
   its new level in words, such as "1 kilohertz band minus 2 decibels".
-  **Sound > Say Equalizer Settings** (Ctrl+Shift+E) reads the preset and every
-  band from anywhere.
+  **Sound > Say Equalizer and Effects** (Ctrl+Shift+E) reads the preset, every
+  band and every sound effect that is on, from anywhere.
+- **Stereo width** — a slider on the Audio page, just after Mono, from mono
+  through "as recorded" to twice as wide. It reads as words. Mono, above it,
+  wins whatever the slider says.
 
 Find these on the **Audio** page of the notebook: **Alt+G** goes there, and
 **Escape** (or Alt+G again) comes back to the Deck.
 
-The rich audio effects (EQ, boost, skip-silence, gapless) run on the bundled
-**libmpv** engine. On the rare system where libmpv can't load, those controls are
-disabled and the player tells you why — core playback still works.
+### Sound effects
+
+The **Effects** page, after the Audio page (Ctrl+Tab from the Audio page),
+holds every sound effect. Each one is a named control with its steps in words:
+Off, Light, Strong, and for the Compressor also Medium. Moving one says nothing
+of its own; your screen reader reads the new choice. Press F1 on any of them
+to hear what it does. Everything you choose is kept for next time.
+
+**Level and loudness**
+
+- **Even loudness between tracks** — Off; **ReplayGain, track**, which uses
+  the loudness tag each track carries; **ReplayGain, album**, which keeps an
+  album's own louder and softer songs as they were mastered; and **Measure
+  each track**, which listens and brings every track to the same level. A
+  track with no ReplayGain tags is measured instead.
+- **Compressor** — Off, Light, Medium or Strong. It brings loud and quiet
+  passages closer together, so a reader who drops their voice stays audible.
+- **Night mode** — strong compression with a limiter after it, for listening
+  softly without missing words or being startled. **Shift+N** turns it on or
+  off from anywhere in the window and says "Night mode on" or "Night mode
+  off". While it is on it takes the Compressor's place.
+- **The limiter turns itself on** whenever Volume boost, an equalizer band,
+  the Bass enhancer or Voice clarity raises the sound by 3 decibels or more,
+  so a boost never crackles. You do not need to set it.
+
+**Speech clarity**
+
+- **Voice clarity** — one switch: it cuts the rumble under a voice, lifts the
+  range where consonants are, and evens the voice out gently. It is separate
+  from the equalizer's Dialogue boost preset, and you can use both.
+- **Hiss and noise reduction** — Off, Light or Strong, for tape hiss or a fan
+  under the voice. Strong takes away more and can make a voice sound watery.
+- **De-esser** — Off, Light or Strong: softer S and SH sounds.
+- **Low-cut, for hum and rumble** — Off, Light or Strong: takes away mains
+  hum, traffic rumble and microphone bumps.
+
+**Headphones and stereo**
+
+- **Crossfeed for headphones** — Off, Light or Strong: lets a little of each
+  side reach the other ear, as speakers in a room do, so an old recording
+  with an instrument hard in one ear is easier to listen to.
+- **Stereo width** — on the Audio page, beside Mono (above).
+- **Swap left and right** — for headphones worn the wrong way round.
+- **Vocal reduction, for singing along** — turns down the middle of the
+  stereo picture, where most studio songs put the singer. It works on many
+  studio songs but not all: a live recording, a mono one, or a singer mixed
+  off to one side keeps the voice, and the bass and drums in the middle get
+  quieter too.
+
+**Pitch and tone**
+
+- **Pitch** — a slider from 6 semitones down to 6 up, and the speed you chose
+  is kept. It reads as words, such as "up 2 semitones" or "normal". Home is 6
+  down and End 6 up.
+- **Bass enhancer** — Off, Light or Strong: a fuller low end for small
+  speakers and earbuds, separate from the equalizer's bass bands.
+
+**Comparing, remembering and presets**
+
+- **Effects off, to compare** — **Alt+Shift+0** sets every effect, the
+  equalizer and Volume boost aside so you hear the recording as it is, and
+  says "Effects off". Press it again for "Effects on". Nothing you chose is
+  lost. Balance and Mono stay as they are, and Effects off is never kept for
+  next time. The Effects page has the same switch as a check box.
+- **Remember for this book, show or folder** — **Sound > Sound Effects >
+  Remember Sound for This Item...** (Ctrl+Alt+Shift+E), or the **Remember for
+  This Item...** button. Choose **Remember for this book**, **Remember for
+  this show** (a podcast address) or **Remember for this folder** (every
+  item in it). Next time it opens you hear "Your sound settings for this
+  book loaded." (or show, or folder); an item with nothing remembered plays
+  with your usual sound and says nothing. The same window can forget what is
+  remembered.
+- **Sound presets** — **Sound > Sound Effects > Sound Presets...**
+  (Ctrl+Alt+Shift+P), or the **Sound Presets...** button. Save the whole
+  sound setup (the equalizer, Volume boost and every effect) under a name
+  you choose, then load or delete it later. Balance and Mono stay as you have
+  them.
+- **What is on** — **Ctrl+Shift+E** names every effect that is on, in the
+  order they are applied.
+
+**The Advanced page**, after Effects, shows the numbers behind each word and
+the whole chain playing now, step by step. It is read-only text you can read
+line by line and copy.
+
+In **Preferences**, under **What the keys say**, three new switches let you
+silence "Night mode on or off", "Effects off or on" and "Your sound settings
+for this book loaded" separately.
+
+The same **Shift+N** and **Alt+Shift+0** work in Quill Radio's recordings
+player and in QUILL Cast's Now Playing, where they turn on those apps' own
+Night mode and set their Sound Enhancements aside.
+
+The rich audio effects (EQ, boost, skip-silence, gapless and every sound
+effect) run on the bundled **libmpv** engine. On the rare system where libmpv
+can't load, the player tells you, naming each effect that is not heard, and
+Shift+N and Alt+Shift+0 say that they need the libmpv playback engine — core
+playback still works.
 
 ---
 
