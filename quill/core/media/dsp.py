@@ -16,14 +16,102 @@ EQ_BANDS_HZ: tuple[int, ...] = (31, 62, 125, 250, 500, 1_000, 2_000, 4_000, 8_00
 _MAX_GAIN_DB = 12.0
 _MAX_BOOST_DB = 12.0
 
-#: Named EQ presets: a gain (dB) per band, in ``EQ_BANDS_HZ`` order.
+#: The presets in the order the Audio page lists them, each with the name it
+#: is spoken by: Flat; then bass, mids and voice, treble; then speech, hearing,
+#: the device or room you listen in, and music by kind; then late night. Every
+#: name reads cleanly aloud ("R and B", not "R&B"; no abbreviations).
+EQ_PRESET_ORDER: tuple[tuple[str, str], ...] = (
+    ("flat", "Flat"),
+    # bass
+    ("bass_subtle", "Bass, subtle"),
+    ("bass", "Bass boost"),
+    ("bass_deep", "Bass, deep"),
+    ("sub_bass", "Sub-bass"),
+    ("bass_cut", "Bass cut"),
+    # mids and voice
+    ("mids", "More mids"),
+    ("vocal_presence", "Vocal presence"),
+    ("voice", "Voice"),
+    # treble
+    ("treble_subtle", "Treble, subtle"),
+    ("treble", "Treble boost"),
+    ("de_ess", "De-ess, softer S sounds"),
+    ("smooth_highs", "Smooth highs"),
+    # speech
+    ("spoken_word", "Spoken word"),
+    ("audiobook", "Audiobook"),
+    ("podcast", "Podcast"),
+    ("voice_clarity", "Voice clarity"),
+    ("dialogue", "Dialogue boost"),
+    ("loudness", "Loudness at low volume"),
+    # hearing
+    ("hearing_lift", "Hearing, high-frequency lift"),
+    ("hearing_strong", "Hearing, strong high-frequency lift"),
+    # where you listen
+    ("small_speakers", "Small speakers"),
+    ("laptop", "Laptop speakers"),
+    ("earbuds", "Earbuds"),
+    ("headphones", "Headphones"),
+    ("car", "Car"),
+    ("large_room", "Large room"),
+    # music
+    ("acoustic", "Acoustic"),
+    ("classical", "Classical"),
+    ("country", "Country"),
+    ("electronic", "Electronic"),
+    ("hip_hop", "Hip-hop"),
+    ("jazz", "Jazz"),
+    ("live", "Live"),
+    ("metal", "Metal"),
+    ("orchestral", "Orchestral"),
+    ("rnb", "R and B"),
+    ("rock", "Rock"),
+    # late night
+    ("night", "Late night"),
+)
+
+#: Named EQ presets: a gain (dB) per band, in ``EQ_BANDS_HZ`` order
+#: (31, 62, 125, 250, 500 Hz, 1, 2, 4, 8, 16 kHz).
 EQ_PRESETS: dict[str, tuple[float, ...]] = {
     "flat": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-    "voice": (-3, -2, 0, 2, 3, 3, 2, 1, 0, -1),
+    "bass_subtle": (3, 3, 2, 1, 0, 0, 0, 0, 0, 0),
     "bass": (6, 5, 4, 2, 0, 0, 0, 0, 0, 0),
+    "bass_deep": (8, 7, 5, 2, 0, 0, 0, 0, 0, 0),
+    "sub_bass": (10, 8, 3, 0, 0, 0, 0, 0, 0, 0),
+    "bass_cut": (-8, -6, -4, -2, 0, 0, 0, 0, 0, 0),
+    "mids": (0, 0, 1, 3, 4, 4, 3, 1, 0, 0),
+    "vocal_presence": (-2, -1, 0, 1, 2, 4, 5, 3, 1, 0),
+    "voice": (-3, -2, 0, 2, 3, 3, 2, 1, 0, -1),
+    "treble_subtle": (0, 0, 0, 0, 0, 0, 1, 2, 3, 3),
     "treble": (0, 0, 0, 0, 0, 1, 2, 4, 5, 6),
-    "night": (-2, -1, 0, 1, 2, 2, 0, -2, -4, -6),
+    "de_ess": (0, 0, 0, 0, 0, 0, 0, -2, -5, -3),
+    "smooth_highs": (0, 0, 0, 0, 0, 0, -1, -2, -3, -4),
+    "spoken_word": (-6, -5, -3, 0, 2, 3, 3, 2, 0, -2),
+    "audiobook": (-5, -4, -2, 0, 2, 3, 2, 1, -1, -3),
     "podcast": (-6, -4, -1, 2, 3, 3, 2, 0, -2, -3),
+    "voice_clarity": (-4, -3, -1, 0, 1, 3, 5, 4, 2, 0),
+    "dialogue": (-4, -3, -2, 0, 3, 5, 4, 2, 0, -1),
+    "loudness": (6, 5, 3, 0, -1, 0, 0, 2, 4, 5),
+    "hearing_lift": (0, 0, 0, 0, 0, 1, 3, 5, 7, 7),
+    "hearing_strong": (0, 0, 0, 0, 1, 2, 5, 8, 10, 10),
+    "small_speakers": (0, 2, 4, 3, 1, 0, 0, 1, 2, 2),
+    "laptop": (0, 1, 4, 4, 2, 0, 0, 1, 2, 3),
+    "earbuds": (4, 3, 2, 0, 0, 0, -1, 0, 2, 3),
+    "headphones": (2, 2, 1, 0, 0, 0, 0, 1, 1, 2),
+    "car": (4, 3, 2, 0, -1, 0, 1, 2, 3, 3),
+    "large_room": (-2, -1, 0, 0, 1, 1, 2, 2, 1, 0),
+    "acoustic": (2, 2, 1, 1, 1, 2, 3, 3, 2, 1),
+    "classical": (4, 3, 2, 1, -1, -1, 0, 2, 3, 4),
+    "country": (2, 2, 1, 0, -1, 0, 2, 3, 3, 2),
+    "electronic": (6, 5, 2, 0, -2, 0, 1, 3, 4, 5),
+    "hip_hop": (7, 6, 3, 1, -1, -1, 1, 1, 2, 3),
+    "jazz": (3, 2, 1, 2, -1, -1, 0, 1, 2, 3),
+    "live": (-2, 0, 2, 3, 3, 3, 2, 1, 1, 1),
+    "metal": (6, 5, 3, 0, -3, -2, 2, 4, 5, 5),
+    "orchestral": (3, 3, 2, 1, 0, 0, 1, 2, 3, 3),
+    "rnb": (5, 6, 3, 0, -2, -1, 1, 2, 3, 3),
+    "rock": (5, 4, 2, -1, -2, -1, 2, 3, 4, 4),
+    "night": (-2, -1, 0, 1, 2, 2, 0, -2, -4, -6),
 }
 
 
@@ -93,6 +181,7 @@ def build_audio_filters(settings: DspSettings) -> list[str]:
 __all__ = [
     "EQ_BANDS_HZ",
     "EQ_PRESETS",
+    "EQ_PRESET_ORDER",
     "DspSettings",
     "Equalizer",
     "build_audio_filters",

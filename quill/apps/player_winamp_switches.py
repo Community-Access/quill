@@ -12,8 +12,8 @@ When a switch takes a key from a Player command, the command keeps a key: Undo
 moves to Alt+Backspace and Add Bookmark to Ctrl+Alt+B, and their menu rows are
 relabelled to say so, so the menu always shows what each key does now. The
 other switches only change what a key does in one place (Ctrl+O in the
-Playlist, Ctrl+S on the Audio page, Ctrl+A outside the Playlist, Up and Down
-on a button), and the command they displace keeps its own key everywhere else.
+Playlist, Ctrl+S on the Audio page, Ctrl+A outside the Playlist), and the
+command they displace keeps its own key everywhere else.
 
 Also here: Shift+V's fade length, and whether plain V fades too. Everything is
 saved in the Player's own small file beside its sound card
@@ -31,7 +31,6 @@ from quill.core.media.fade import DEFAULT_FADE_SECONDS, FADE_SECONDS_CHOICES
 from quill.ui.media.winamp_classic import EQUALIZER, PLAYLIST, WINDOW
 
 __all__ = [
-    "BUTTON",
     "FADE_ON_STOP_KEY",
     "FADE_SECONDS_KEY",
     "SWITCHES",
@@ -46,9 +45,6 @@ WINAMP_GROUP: Final = "Winamp Keys"
 
 FADE_SECONDS_KEY: Final = "media_stop_fade_seconds"
 FADE_ON_STOP_KEY: Final = "media_fade_on_stop"
-
-#: A context beyond winamp_classic's: focus is on a button or a check box.
-BUTTON: Final = "button"
 
 #: Where Undo and Add Bookmark go when Ctrl+Z and Ctrl+B are Winamp's.
 UNDO_MOVED_TO: Final = "Alt+Backspace"
@@ -69,31 +65,6 @@ class Switch:
 
 
 SWITCHES: Final[tuple[Switch, ...]] = (
-    Switch(
-        "x_books",
-        "media_winamp_x_restarts_books",
-        "player.winamp_x",
-        "X while a book is playing:",
-        "Say Already playing (QUILL Player)",
-        "Start it again (Winamp)",
-        "X while a book is playing: QUILL Player leaves a playing book alone and "
-        "says Already playing; Winamp starts it again from the top. Songs start "
-        "again either way. Saved for next time.",
-    ),
-    Switch(
-        "up_down",
-        "media_winamp_up_down_volume",
-        "player.winamp_up_down",
-        "Up and Down on a button or check box:",
-        "Move between controls (QUILL Player)",
-        "Change the volume (Winamp)",
-        "Up and Down on a button or check box: Winamp's Up and Down are the volume "
-        "all over its main window. QUILL Player keeps them for moving, and uses "
-        "them for the volume on the Deck only. Winamp's way makes them the volume "
-        "on buttons and check boxes too; lists, trees, sliders and text still "
-        "move. Ctrl+Up and Ctrl+Down are the volume everywhere either way. Saved "
-        "for next time.",
-    ),
     Switch(
         "ctrl_z",
         "media_winamp_ctrl_z",
@@ -170,8 +141,10 @@ def resolve_switch(
 ) -> str | None:
     """The action a switched key runs, or None to leave the key alone.
 
-    *winamp* names the switches set to Winamp's way. X is not here: it is a
-    rule inside X's own handler (``_playing_a_book``), not another key.
+    *winamp* names the switches set to Winamp's way. X and Up and Down are not
+    here: since 2.0.0 they are Winamp's everywhere (X restarts what is
+    playing; Up and Down are the volume wherever the focused control does not
+    need them itself), so there is nothing left to switch.
     """
     chord = (token.upper(), bool(ctrl), bool(shift), bool(alt))
     if "ctrl_z" in winamp and chord == ("Z", True, False, False):
@@ -184,8 +157,6 @@ def resolve_switch(
         return "eq_presets"
     if "ctrl_a" in winamp and chord == ("A", True, False, False) and context != PLAYLIST:
         return "always_on_top"
-    if "up_down" in winamp and context == BUTTON and chord[1:] == (False, False, False):
-        return {"UP": "volume_up", "DOWN": "volume_down"}.get(chord[0])
     return None
 
 
@@ -228,20 +199,8 @@ def saved_fade_on_stop() -> bool:
     return bool(MEDIA_DEFAULTS[FADE_ON_STOP_KEY])
 
 
-def _focus_is_button() -> bool:
-    import wx
-
-    focused = wx.Window.FindFocus()
-    kinds = tuple(
-        kind
-        for kind in (getattr(wx, name, None) for name in ("Button", "CheckBox", "ToggleButton"))
-        if isinstance(kind, type)
-    )
-    return focused is not None and isinstance(focused, kinds)
-
-
 class PlayerWinampSwitchesMixin:
-    """Runs the switched keys, relabels the menus, and answers X and Shift+V."""
+    """Runs the switched keys, relabels the menus, and answers Shift+V's fade."""
 
     _announce: Any
     _player: Any
@@ -265,9 +224,7 @@ class PlayerWinampSwitchesMixin:
         token = normalize_player_key_code(code, wx)
         if not token or self._winamp_focus_is_text_entry():  # type: ignore[attr-defined]
             return False
-        context = BUTTON if _focus_is_button() else self._winamp_classic_context()  # type: ignore[attr-defined]
-        if context == BUTTON and token not in ("UP", "DOWN"):
-            context = WINDOW
+        context = self._winamp_classic_context()  # type: ignore[attr-defined]
         action = resolve_switch(
             token, ctrl=ctrl, shift=shift, alt=alt, context=context, winamp=ways
         )
@@ -287,8 +244,6 @@ class PlayerWinampSwitchesMixin:
             from quill.apps.player_preferences import toggle_view
 
             toggle_view(self, "on_top", "_on_toggle_ontop")
-        else:
-            self._winamp_volume(up=action == "volume_up")  # type: ignore[attr-defined]
 
     def _play_playlist_end(self, *, first: bool) -> None:
         """Winamp's Ctrl+Z and Ctrl+B: play the first or the last track."""
@@ -297,12 +252,6 @@ class PlayerWinampSwitchesMixin:
             self._announce("The Playlist is empty.")
             return
         self._play_row(0 if first else len(rows) - 1)  # type: ignore[attr-defined]
-
-    def _playing_a_book(self) -> bool:
-        """X leaves a book alone -- unless Preferences says X is Winamp's."""
-        if "x_books" in self._winamp_ways():
-            return False
-        return bool(super()._playing_a_book())  # type: ignore[misc]
 
     def _winamp_fade_seconds(self) -> float:
         return saved_fade_seconds()

@@ -32,7 +32,7 @@ class PlayerSpeedKeysMixin:
 
         engine = getattr(self._player, "_engine", None)
         note = engine_limit_note(engine, applied) if engine is not None else ""
-        self._announce(f"{speed_phrase(applied)}.{note}")
+        self._say("speed", f"{speed_phrase(applied)}.{note}")  # type: ignore[attr-defined]
 
     def _speed_ready(self) -> bool:
         if not self._player.has_media():
@@ -61,7 +61,7 @@ class PlayerSpeedKeysMixin:
             self._announce("Already at normal speed.")
             return
         self._player.play_at(1.0)
-        self._announce("Normal speed.")
+        self._say("speed", "Normal speed.")  # type: ignore[attr-defined]
 
     def _on_set_speed(self, _event: Any = None) -> None:
         """Sound > Set Speed... (Ctrl+Alt+Shift+Up): a speed or a formula."""

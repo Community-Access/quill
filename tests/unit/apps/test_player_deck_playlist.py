@@ -69,11 +69,15 @@ def test_the_deck_is_a_slider_named_for_what_is_playing(player) -> None:
     assert deck.GetName() == "Deck"
     assert deck.AcceptsFocusFromKeyboard()
     assert deck.GetHelpText()  # F1 answers on it
-    assert deck.describe() == ("Deck", "Nothing open")
+    from quill.apps.player_first_task import NOTHING_OPEN
+
+    # What begins is in the name; the value is empty, so nothing is read again
+    # after an arrow key (owner, 2026-12-23).
+    assert deck.describe() == (f"Deck. {NOTHING_OPEN}", "")
     accessible = deck.GetAccessible()
     if accessible is not None:
         assert accessible.GetRole(wx.ACC_SELF) == (wx.ACC_OK, wx.ROLE_SYSTEM_SLIDER)
-        assert accessible.GetValue(wx.ACC_SELF) == (wx.ACC_OK, "Nothing open")
+        assert accessible.GetValue(wx.ACC_SELF) == (wx.ACC_OK, "")
         # Children are not the Deck's to answer for.
         assert accessible.GetName(1)[0] == wx.ACC_NOT_IMPLEMENTED
 
@@ -282,13 +286,6 @@ def test_alt_e_hides_the_playlist_from_inside_it_and_goes_to_the_deck(player, mo
     monkeypatch.setattr(view, "SetFocus", lambda: focused.append("playlist"))
     player._on_toggle_playlist()
     assert view.IsShown() and focused[-1] == "playlist"
-
-
-def test_the_book_length_is_saved_and_said(player) -> None:
-    assert player._book_minutes() == 10
-    player._set_book_minutes(30)
-    assert player._book_minutes() == 30
-    assert player.said[-1] == "Items longer than 30 minutes are books."
 
 
 # -- speed, and the Playlist's keys outside it -----------------------------------

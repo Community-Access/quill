@@ -1515,7 +1515,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 44 audited sites (31 helped, 13 named-help).
+Control coverage: 47 audited sites (47 helped).
 
 ### Every window, and what it is for
 
@@ -1605,10 +1605,6 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `number`: The current position is selected. Type the new position and press Enter.
 - `ok`: Moves this row to the chosen position in the same list.
 - `cancel`: Returns to the selected row without changing its position.
-#### AudioDspPanel (`quill/ui/media/audio_dsp_panel.py`)
-
-- `self._preset`: A ready-made shape for the ten band sliders below -- Flat, Voice, Bass, Treble, Night, or Podcast. Choosing one overwrites the sliders; adjust any slider afterwards to fine-tune. Flat is the default and changes nothing.
-- `self._boost`: Extra gain on top of the volume control, for a quiet recording: Off, +3 dB, or +6 dB. Off is the default. Like the equalizer, it needs the libmpv engine.
 #### LibraryDialog (`quill/ui/media/library_dialog.py`)
 
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.
@@ -1617,6 +1613,15 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `arrange`: Pin, hide, name and save views of library results without changing the books.
 #### ListColumnsDialog (`quill/ui/media/list_columns_dialog.py`)
 
+- `self._surface_choice`: Which list's columns to change. Each list keeps its own columns and order; the two lists below show this one's.
+- `self._shown_list`: The columns this list shows, in the order a row reads them. Alt+Up and Alt+Down, or Move Up and Move Down, rearrange them; Hide stops one being read.
+- `self._hidden_list`: The columns this list does not show or read out. Show puts the highlighted one back in its own place.
+- `self._up_btn`: Move the selected column one place earlier in the row.
+- `self._down_btn`: Move the selected column one place later in the row.
+- `self._hide_btn`: Stop showing and reading the selected column on every row.
+- `self._show_btn`: Show and read the selected hidden column again, in its own place.
+- `reset_btn`: Put this list's columns back the way they shipped. The other lists are left alone.
+- `self._preview`: What one row of this list will say with the columns as set above, as read-only text to review with the arrow keys.
 - `ok_btn`: Keep the column changes for every list edited here. They are saved and apply to those lists from now on.
 - `cancel_btn`: Close without keeping anything. Every list's columns stay as they were before this dialog opened.
 #### LyricsWindow (`quill/ui/media/lyrics_window.py`)
@@ -1627,6 +1632,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `say`: Speaks the line being sung now, once.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
+- `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
@@ -1634,13 +1640,15 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
+- `self._context_choice`: Which list of actions to reorder. Each place keeps its own order; the list below shows this one's.
+- `self._list`: The actions in their order, first at the top. Move Up and Move Down, or Alt+Up and Alt+Down, rearrange them.
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.
 - `self._down_btn`: Move the selected action one place later in the list. Alt+Down in the list does the same.
 - `reset_btn`: Put this one list back in the order it shipped with. The other lists are left alone.
 - `cancel_btn`: Close without keeping anything. Every list stays in the order it had before this dialog opened.
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
-- `self._now_playing`: The title of the open book or file, as read-only text you can arrow through and copy. It fills in when you open something; nothing is typed here.
+- `notebook`: The tabs: Chapters, Bookmarks and Audio (the equalizer and effects). Ctrl+Tab moves between them; Escape goes back to the Deck.
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
@@ -1648,7 +1656,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
+Control coverage: 417 audited sites (417 helped).
 
 ### Every window, and what it is for
 
@@ -1845,11 +1853,17 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `self._add_files_btn`: Picks one or more audio or video files to add to the queue; a video contributes its audio track.
 - `self._add_folder_btn`: Adds a whole folder to the queue. Its audio files are found when the run starts, honoring the Include sub-folders checkbox, and the folder structure is mirrored under the output folder.
 - `self._remove_btn`: Removes the highlighted row from the queue. The file on disk is untouched.
+- `self._recurse`: When checked, Add Folder also gathers audio files from every folder inside the one you pick. Clear it to take only the files directly in that folder.
 - `self._format`: The output format every file in the queue is converted to. Only formats this machine's FFmpeg can actually encode are listed.
 - `self._preset`: A ready-made quality recipe -- bit rate, sample rate, channels -- applied to every file. The Advanced options below can override any part of it; anything you leave alone keeps the preset's value.
 - `self._dest`: Where the converted files land. Leave it blank to use a Converted folder next to the first queued item; a queued folder mirrors its own structure underneath this one.
 - `self._browse_btn`: Picks the output folder with the system folder chooser.
 - `self._conflict`: What happens when a converted file already exists at the destination: rename to keep both (the default, which never overwrites), skip it so a re-run resumes, or overwrite it.
+- `self._advanced`: Shows the advanced cleanup options below: rumble removal, silence trimming, compression and levelling. Clear it to hide them; the conversion then uses only the basic settings.
+- `self._adv_highpass`: Filters out very low sounds such as traffic hum, air conditioning and microphone- stand bumps. Voices are not affected.
+- `self._adv_trim`: Cuts the silence at the very start and end of each file, so playback begins with the first sound. Silence in the middle is kept.
+- `self._adv_compressor`: Narrows the gap between the loudest and quietest parts, so soft passages are easier to hear without the loud ones getting louder.
+- `self._adv_leveler`: Evens out the volume over the length of each file, for recordings where the speaker drifts closer to or further from the microphone.
 #### FolderFeedDialog (`quill/ui/audio_studio/feed_dialog.py`)
 
 - `self._episode_list`: Every finished master found in the folder, numbered oldest first so the first row is episode 1. Selecting a row loads its title and description overrides into the fields below; a row marked (described) already has one.
@@ -1861,6 +1875,9 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 - `self.source`: The folder whose recordings become the book, one chapter per file in natural filename order. Type a path or open the drop-down for recently used folders; MP3, M4A/M4B, WAV, FLAC, Opus and OGG files are accepted, and files that look like previous builds are set aside.
 - `browse`: Picks the folder of recordings with the system folder chooser.
+- `self.recursive`: When checked, recordings in folders inside the chosen folder are included too. Clear it to use only the files directly in the chosen folder.
+- `self.library`: Builds one audiobook for each subfolder instead of a single book from everything. Each book is titled after its subfolder.
+- `self.trim`: Cuts the silence at the start and end of each recording before it becomes a chapter, so chapters do not open or close with dead air.
 #### EditSourcePage (`quill/ui/audio_studio/pages_audio.py`)
 
 - `self.file`: The finished MP3 or M4B to open in the Chapter Workbench. Type a path or open the drop-down for recently opened books; a file with no chapter markers opens as one chapter, ready to split up.
@@ -1870,6 +1887,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 - `self.source`: The folder of documents to narrate. Type a path or open the drop-down for recently used folders; the file-type checkboxes below decide which documents inside it count.
 - `browse`: Picks the source folder with the system folder chooser, then counts what it holds.
+- `self.recursive`: When checked, documents in folders inside the chosen folder are included too. Clear it to use only the documents directly in the chosen folder.
 - `self.include`: Wildcard patterns a file must match to be narrated, separated by semicolons or commas -- for example chapter*.docx or drafts/*. Patterns match the file name and its path inside the source folder. Blank (the default) includes every file of the chosen types.
 - `self.exclude`: Wildcard patterns that drop a file from the run even when it matched everything else -- for example *draft* or notes/*. Separate several with semicolons or commas; blank excludes nothing.
 - `self.max_mb`: Documents larger than this many megabytes are left out of the run -- a guard against a stray archive or scan. 0 (the default) sets no size limit; the maximum is 4096.
@@ -1904,19 +1922,34 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `self.heading_level`: Which headings begin a new chapter. Every heading (the default) keeps the historical behavior; picking level 1, levels 1 and 2, or levels 1 to 3 folds deeper headings into the chapter above them. Preview chapter titles shows what the choice would carve.
 - `preview_btn`: Reads the source documents and lists the first twenty chapter titles the current heading-level choice would produce -- a dry look at the table of contents before anything is synthesized.
 - `self.title_preview`: The first chapter titles the heading-level choice would produce, numbered, filled in by the Preview chapter titles button. Read-only -- change the level and preview again to compare.
+- `self.speak_headings`: Reads each heading aloud at the start of its article, so a listener hears where a new section begins. Clear it to use headings only as chapter names.
+- `self.combine`: A heading with no text of its own under it is joined to the article that follows, instead of becoming a chapter with nothing in it.
+- `self.sound`: Plays a short sound between headings so a listener can hear a new section start. Its volume and the gaps around it are set below.
 #### OutputPage (`quill/ui/audio_studio/pages_documents.py`)
 
 - `self.format`: The audio format each narrated document is written in: MP3 with chapter markers (the default), M4B with native chapters, or plain WAV. A book assembled on the Book page has its own format choice there.
 - `self.on_existing`: What happens when a document's audio already exists: Skip leaves it and moves on, which makes a re-run resume where it stopped; Overwrite replaces it (unchanged documents can still be reused via the checkbox below); Rename keeps both.
+- `self.normalize`: Adjusts the volume of each audio file to the loudness audiobook stores such as Audible expect, so every file plays at the same level.
+- `self.reuse`: Keeps the audio from the last run for any text that has not changed and speaks only what is new, which makes a rebuild much faster.
+- `self.dry_run`: Writes the text that would be spoken to preview files and makes no audio. Use it to check what will be read before a long conversion.
+- `self.save_spoken`: Saves a text file beside each output with exactly what was sent to the voice, so you can see how a document was read.
+- `self.audition`: Converts only the first document, so you can listen to the voice and settings before committing to the whole batch.
 - `self.temp_folder`: Where the run keeps its scratch files; each run makes its own quill-batch subfolder here and long runs can need real space. Blank (the default) uses the system temp folder -- point it at a roomier drive if that one is tight.
 - `tmp_browse`: Picks the temporary-files folder with the system folder chooser.
+#### DocSourcePage (`quill/ui/audio_studio/pages_documents.py`)
+
+- `cb`: Check a file type to include documents of that type from the source folder; clear it to skip them.
 #### BookPage (`quill/ui/audio_studio/pages_shared.py`)
 
+- `self.make_book`: Joins every result into one audiobook file with a chapter for each, using the title, tags and format on this page. Clear it to keep separate audio files.
 - `lookup_btn`: Searches Open Library and MusicBrainz -- free, public book catalogs -- for the typed title and fills in author, genre, year, and optionally the cover. It asks before going online, and only the title and author you typed are sent.
 - `self.cover`: The path of a JPEG or PNG embedded as the book's cover art. Optional: blank lets a cover image already sitting in the source folder be picked up automatically, and Look up book details can download one.
 - `cover_browse`: Picks the cover image file with the system file chooser.
 - `self.format`: The assembled book's format: M4B, the audiobook standard with native chapters (the default), or MP3 with chapter markers for players that cannot open an M4B. Changing it also fixes the save-as path's extension.
+- `self.acx`: Sets the finished book's loudness to the level ACX and Audible require for submission. Leave it clear to keep the volume as recorded.
 - `self.tempo`: Speeds up or slows down the whole book without changing pitch, 0.5 to 2.0 in steps of 0.05. 1.0 (the default) keeps the pace as recorded -- baking a pace in here cannot be undone by the player's own speed control.
+- `self.credits`: Adds a spoken opening credit with the title and author and a closing credit at the end, read in the voice you chose.
+- `self.review`: Shows the chapter list before the book is built, so you can rename, reorder or merge chapters first.
 - `self.output`: The full path the finished book is written to. Blank (the default) saves it into the source folder, named after the book title; the extension follows the format choice above.
 - `out_browse`: Picks where to save the book with the system file chooser.
 #### SummaryPage (`quill/ui/audio_studio/pages_shared.py`)
@@ -1937,7 +1970,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 - `self._rate`: How fast the book plays without changing pitch: quarter steps from 0.25x to 5x, then whole numbers up to your Fastest speed (Preferences, Fastest Speed...); 1x is as recorded. Faster gets you through a long book; slower makes a fast reader followable, and 0.75x is the one to use when you are listening for exactly where a sentence starts. Listening only -- the file is not changed.
 - `self._position`: The playhead's position in the whole book, in milliseconds; moving it seeks there. The arrow keys nudge it, and the status line below speaks the position in human time.
-- `self._volume`: This book's playback volume, 0 to 100 percent, remembered per book. Moving it also lifts mute, and it is this player's volume only -- the system volume is untouched.
+- `self._volume`: This book's playback volume, 0 to 100 percent, remembered per book. Home is 0 and End 100 percent. Moving it lifts mute; the system volume is untouched.
 - `self._mute_btn`: Silences playback without stopping it; pressing again restores the volume that was set before the mute. The mute state is remembered per book.
 #### PublishDialog (`quill/ui/audio_studio/publish_dialog.py`)
 
@@ -1970,7 +2003,9 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `close_btn`: Closes the window. Sections not yet saved are discarded -- save them as a new file or onto an existing one first to keep them.
 #### SleepTimerDialog (`quill/ui/audio_studio/sleep_timer_dialog.py`)
 
+- `self._enabled`: Turns the sleep timer on. While checked, playback stops by itself after the delay below, or at the end of the chapter if that box is checked.
 - `self._minutes`: How long playback keeps going before the timer stops it, 1 to 480 minutes. Ignored while Stop at end of chapter is checked, and only read while the timer is enabled.
+- `self._end_of_chapter`: Stops playback when the current chapter finishes rather than after a number of minutes. Only used while the sleep timer is enabled.
 #### _StyleAndDetails (`quill/ui/audio_studio/studio_picture_dialogs.py`)
 
 - `self.style`: How the pictures are described. Accessibility suits most people; Concise is short, Detailed is long, and AI Alt Text writes three lengths of alt text.
@@ -2067,9 +2102,20 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 - `field`: Rectangle coordinates use physical desktop pixels. Negative left and top values are allowed for displays left of or above the primary display.
 #### ScreenshotEditorDialog (`quill/ui/studio_capture_editor.py`)
 
+- `self.plan`: Read the original identity, edits and measured results. This is the text alternative to the visual preview.
+- `self.objects`: Each operation is listed in render order. Select one to remove or move it. Numbered annotations are identified by text as well as colour.
+- `self.action`: Crop, redact with solid black, or add a numbered annotation. The original is never overwritten. A redaction export does not include the original.
+- `self.region`: Start with a named area. Find text to select adds recognized text locations. Choose an anchor before adding an operation. OCR can be wrong; review before sharing.
+- `self.caption`: Optional text for an annotation. A visible number is added automatically.
+- `self.position`: Optional four comma-separated percentages, for example 0, 0, 100, 50. Leave blank to use the named region. No pixel knowledge is needed.
+- `self.size`: Resize proportionally from 10 through 400 percent. Dimensions are verified after export. Enlarging does not restore missing detail.
+- `self.zoom`: Optional visual magnification. The text plan remains available without sight.
+- `self.goal`: Describe why you need this screenshot. Included in your evidence bundle.
+- `self.steps`: Type the actions that produced the screen. Review this text for secrets.
 - `self.privacy`: Human review acknowledgment, not automatic privacy certification. Any later edit resets it.
 - `self.content_review`: Acknowledge content review. Any later edit resets it.
 - `self.strict`: Block bundle export until both reviews are acknowledged or a waiver is recorded.
+- `self.waiver`: Optional conscious exception to strict review. The reason is included in the bundle.
 - `advanced`: Show exact positions, edit layers, resizing, comparison, project files and specialist evidence exports. Optional.
 #### ScreenshotNoteDialog (`quill/ui/studio_capture_note.py`)
 
@@ -2271,7 +2317,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 ## Quill Inkwell
 
-Control coverage: 5 audited sites (5 helped).
+Control coverage: 6 audited sites (6 helped).
 
 ### Every window, and what it is for
 
@@ -2330,7 +2376,7 @@ Control coverage: 5 audited sites (5 helped).
 
 ## QUILL Transcribe
 
-Control coverage: 47 audited sites (47 helped).
+Control coverage: 49 audited sites (49 helped).
 
 ### Every window, and what it is for
 
@@ -3135,7 +3181,7 @@ Control coverage: 156 audited sites (156 helped).
 
 ## Quill Converter
 
-Control coverage: 127 audited sites (127 helped).
+Control coverage: 140 audited sites (140 helped).
 
 ### Every window, and what it is for
 

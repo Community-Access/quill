@@ -32,6 +32,7 @@ from typing import Any
 
 from quill.core.lyrics.lrclib import LrcLine, Lyrics, line_at, parse_lrc
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["TITLE_PREFIX", "LyricsWindow"]
 
@@ -79,6 +80,7 @@ class LyricsWindow:
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP | wx.HSCROLL,
         )
         self._text.SetName(f"Lyrics for {song}")
+        set_spoken_name(self._text, "Lyrics")
         self._text.SetHelpText(
             "The words of the song, one line per line, from LRCLIB (lrclib.net). "
             "Arrow through them, or copy them with Ctrl+C. Nothing here is "
@@ -93,6 +95,7 @@ class LyricsWindow:
             row = wx.BoxSizer(wx.HORIZONTAL)
             row.Add(wx.StaticText(self._frame, label="C&urrent line:"), 0, wx.ALIGN_CENTER_VERTICAL)
             self._current = wx.TextCtrl(self._frame, style=wx.TE_READONLY)
+            set_spoken_name(self._current, "Current line")
             self._current.SetHelpText(
                 "The line being sung now, kept up to date as the song plays. It "
                 "is never read out by itself: come here to review it, or press "

@@ -19,23 +19,23 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from quill.core.media.player_playlist import DEFAULT_BOOK_MINUTES, counts_as_book
+__all__ = ["DECK_HELP", "PlayerDeckMixin"]
 
-__all__ = ["BOOK_MINUTES_KEY", "PlayerDeckMixin"]
-
-#: The preference that decides what counts as a book (player.md 16.4).
-BOOK_MINUTES_KEY = "book_minutes"
-
-_DECK_HELP = (
-    "The Deck: the player itself. Its name is what is playing and its value "
-    "is where you are. Left and Right go back and forward 5 seconds, Shift "
-    "with them 30; Up and Down change the volume; Home goes to the start and "
-    "End to the last 10 seconds; the digits 0 to 9 jump to that tenth of the "
-    "item; Space plays and pauses; Enter says where you are. X plays (and "
-    "restarts a short track), C pauses, V stops and Shift+V fades out and "
-    "then stops, Z and B are the previous and next track. Help > Winamp Keys "
-    "lists every key, and Preferences > Winamp Keys gives Winamp's way to the "
-    "keys the Player answers differently."
+DECK_HELP = (
+    "The Deck: the player's controls, and where focus starts. It holds no text "
+    "to read: its name is what is playing, and Enter says where you are. Left "
+    "and Right seek (5 seconds unless Preferences says otherwise), Shift with "
+    "them 30 seconds, and Ctrl with them the long jump (5 minutes unless "
+    "Preferences says otherwise); Up and Down change the volume and say only "
+    "the new volume; Home goes to the start of the track and End to its end; "
+    "the digits 0 to 9 jump to that tenth of it; Space plays and pauses. X "
+    "plays, and restarts what is playing; C pauses, V stops and Shift+V fades "
+    "out and then stops; Z and B are the previous and next track. The arrows, "
+    "Home and End work all over the window except in a list, a slider or "
+    "text, which need them. Escape comes back here from anywhere in the "
+    "window, and so does Ctrl+Alt+P (View, Go to the Deck), even from text. "
+    "F6 reads the status bar: the title, the state and the position. "
+    "Help > Winamp Keys lists every key."
 )
 
 
@@ -45,6 +45,7 @@ class PlayerDeckMixin:
     frame: Any
     _player: Any
     _deck: Any = None
+    _say: Any
 
     # -- building ---------------------------------------------------------
 
@@ -53,8 +54,8 @@ class PlayerDeckMixin:
 
         from quill.ui.media.player_deck import PlayerDeck
 
-        self._deck = PlayerDeck(parent, describe=self._deck_describe)
-        self._deck.SetHelpText(_DECK_HELP)
+        self._deck = PlayerDeck(parent, describe=self._deck_describe, progress=self._deck_progress)
+        self._deck.SetHelpText(DECK_HELP)
         sizer.Add(self._deck, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
     def _deck_has_focus(self) -> bool:
@@ -78,49 +79,35 @@ class PlayerDeckMixin:
         return "" if title == NOW_PLAYING_EMPTY else title
 
     def _deck_describe(self) -> tuple[str, str]:
-        """(name, value) for the screen reader: the item, and where it is."""
+        """(name, value) for the screen reader: what is playing, and no value.
+
+        The value is empty on purpose (owner, 2026-12-23). A slider's value is
+        what a screen reader reads again after an arrow key, so a position
+        there was read over "Volume 80" on every Up and Down. Where you are
+        is Enter's answer and the status bar's (F6), never the Deck's.
+        """
         if not self._player.has_media():
-            return "Deck", "Nothing open"
+            from quill.apps.player_first_task import NOTHING_OPEN
+
+            return f"Deck. {NOTHING_OPEN}", ""
         name = self._deck_title() or "Deck"
         chapters = getattr(self, "_chapters", [])
         if chapters:
             chapter = self._chapter_title_at(self._player.playhead_ms())
             if chapter and chapter != name:
                 name = f"{name}, {chapter}"
-        state = "playing" if self._player.is_playing() else "paused"
-        return name, f"{self._winamp_position_text()}, {state}"
+        return name, ""
+
+    def _deck_progress(self) -> float:
+        """How far through the item, 0 to 1: the Deck draws it as a bar."""
+        length = self._player.length_ms() if self._player.has_media() else 0
+        if length <= 0:
+            return 0.0
+        return max(0.0, min(1.0, self._player.playhead_ms() / length))
 
     def _refresh_deck(self) -> None:
         if self._deck is not None:
             self._deck.refresh_face()
-
-    # -- the book rule (X restarts only what is short) --------------------
-
-    def _book_minutes(self) -> int:
-        from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, read_device_pref
-
-        raw = read_device_pref(MEDIA_PLAYER_PREFS, BOOK_MINUTES_KEY)
-        try:
-            return max(1, int(raw))
-        except ValueError:
-            return DEFAULT_BOOK_MINUTES
-
-    def _set_book_minutes(self, minutes: int) -> None:
-        """Preferences changed the book length: keep it, and say the new rule."""
-        from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, save_device_pref
-
-        save_device_pref(MEDIA_PLAYER_PREFS, BOOK_MINUTES_KEY, str(int(minutes)))
-        self._announce(f"Items longer than {int(minutes)} minutes are books.")
-
-    def _playing_a_book(self) -> bool:
-        book_path = getattr(self, "_book_path", None)
-        return counts_as_book(
-            length_ms=self._player.length_ms(),
-            threshold_minutes=self._book_minutes(),
-            has_chapters=bool(getattr(self, "_chapters", [])),
-            suffix=Path(book_path).suffix if book_path else "",
-            whole_book=bool(getattr(self, "_whole_book", False)),
-        )
 
     # -- the Deck's own keys ------------------------------------------------
 
@@ -133,14 +120,15 @@ class PlayerDeckMixin:
         if length > 0:
             target = min(length, target)
         self._player.seek_to(target, announce=False)
-        text = self._winamp_position_text()
-        self._announce(f"{prefix}{text}" if prefix else text)
+        text = self._winamp_position_text(target)
+        self._say("jump", f"{prefix}{text}" if prefix else text)
 
     def _deck_to_start(self) -> None:
         self._deck_jump(0, "Start, ")
 
     def _deck_to_end(self) -> None:
-        self._deck_jump(max(0, self._player.length_ms() - 10_000))
+        """End: the end of the track, as the Position slider's End is."""
+        self._deck_jump(self._player.length_ms(), "End, ")
 
     def _deck_percent(self, percent: int) -> None:
         length = self._player.length_ms()

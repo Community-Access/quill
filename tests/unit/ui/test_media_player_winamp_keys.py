@@ -137,10 +137,13 @@ def test_x_plays_and_says_so() -> None:
     assert host.announced == ["Playing"]
 
 
-def test_x_on_something_already_playing_says_so_rather_than_restarting() -> None:
+def test_x_on_something_already_playing_restarts_it_as_winamp_does() -> None:
+    """Owner, 2026-12-23: X restarts whatever is playing, books included."""
     host = _Host(_Player(playing=True))
+    host._player.position = 120_000
     host._run_winamp_action(wk.ACTION_PLAY)
-    assert host.announced == ["Already playing"]
+    assert host._player.playhead_ms() == 0
+    assert host.announced == ["Playing from the start"]
 
 
 def test_x_with_nothing_open_points_at_what_to_do() -> None:
