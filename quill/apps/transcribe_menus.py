@@ -25,6 +25,7 @@ from typing import Any
 import wx
 
 from quill.core.transcribe.parity import SHARED_COMMANDS, menu_key, second_keys
+from quill.ui.menu_lifetime import pin_menu
 
 __all__ = ["build_menu_bar", "build_tray_menu", "start_stop_label"]
 
@@ -275,13 +276,13 @@ def build_tray_menu(host: Any, menu: Any) -> None:
         menu.Append(item_id, label)
         menu.Enable(item_id, enabled)
         menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(handler), id=item_id)
-        host._keep_menu_ids(item_id)
+        pin_menu(menu, item_id)  # the tray popup's, released with it (#4468)
 
     def readout(text: str) -> None:
         item_id = wx.NewIdRef()
         menu.Append(item_id, text)
         menu.Enable(item_id, False)
-        host._keep_menu_ids(item_id)
+        pin_menu(menu, item_id)
 
     readout(f"State: {host.dictation_state_word()}")
     readout(f"Model: {model_name(host.engine_in_use())}")

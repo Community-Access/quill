@@ -107,9 +107,9 @@ def _show_as_peer(
         menu_bar.Append(own, menu_label)
         windows.install(frame, menu_bar)
         frame.SetMenuBar(menu_bar)
-        keep = getattr(app, "_keep_menu_ids", None)
-        if callable(keep):
-            keep(close_id)
+        from quill.ui.menu_lifetime import pin_window
+
+        pin_window(frame, close_id)  # the window's row, released with the window
         windows.register(frame, title)
 
         def _on_close(event: Any) -> None:

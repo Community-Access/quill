@@ -58,6 +58,7 @@ class SessionsMixin:
             return
         self._session_menu_ids.clear()
         self._recent_session_menu_ids.clear()
+        self._session_menu_refs: list[object] = []  # held until the rows are rebuilt
         self._sessions_menu.Append(
             self._id_save_session,
             self._menu_label("Save &Snapshot...", "file.save_session"),
@@ -86,6 +87,7 @@ class SessionsMixin:
             return
         for index, tab in enumerate(self._document_tabs):
             menu_id = self._wx.NewIdRef()
+            self._session_menu_refs.append(menu_id)
             label = escape_mnemonic(tab.document.name)
             if index == self._active_tab_index:
                 label = f"{label} (active)"
@@ -108,6 +110,8 @@ class SessionsMixin:
         except RuntimeError:
             return
         ids.clear()
+        refs: list[object] = []  # the rows' references, replaced with the rows
+        self._window_doc_menu_refs = refs
         tabs = getattr(self, "_document_tabs", None)
         if not tabs:
             # A single document with no tab strip yet (the untitled startup
@@ -121,6 +125,7 @@ class SessionsMixin:
                 except Exception:  # noqa: BLE001 - menu refresh must never fail
                     title = ""
             doc_id = self._wx.NewIdRef()
+            refs.append(doc_id)
             binding = self._binding_for("window.go_to_document_1")
             accel = f" ({binding})" if binding else ""
             window_menu.Append(
@@ -132,6 +137,7 @@ class SessionsMixin:
         active = getattr(self, "_active_tab_index", -1)
         for i, tab in enumerate(tabs):
             doc_id = self._wx.NewIdRef()
+            refs.append(doc_id)
             name = getattr(tab.document, "name", f"Document {i + 1}")
             suffix = " (active)" if i == active else ""
             # Surface the global Alt+digit hotkey on the first ten documents so it
@@ -174,6 +180,7 @@ class SessionsMixin:
                 break
             self._recent_sessions_menu.DestroyItem(item)
         self._recent_session_menu_ids.clear()
+        self._recent_session_menu_refs: list[object] = []  # held until the rows are rebuilt
         recent_sessions = load_recent_sessions()
         self._recent_sessions = recent_sessions
         if not recent_sessions:
@@ -190,6 +197,7 @@ class SessionsMixin:
         for path in recent_sessions:
             label = escape_mnemonic(cached_session_title(path, path.stem))
             menu_id = self._wx.NewIdRef()
+            self._recent_session_menu_refs.append(menu_id)
             self._recent_sessions_menu.Append(menu_id, label)
             self._recent_session_menu_ids[int(menu_id)] = path
         self._recent_sessions_menu.AppendSeparator()

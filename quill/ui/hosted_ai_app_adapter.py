@@ -230,8 +230,12 @@ class AppAiMixin(HostedAiMixin):
         frame = self._ai_frame()
         self._app_ai_menu = menu
         self._app_ai_items: dict[str, tuple[int, str, str]] = {}
+        # On a shell, this menu's rows only: the list was shared by every
+        # rebuild and only grew, so each bar kept all the AI rows of every bar
+        # before it. The shell's menu generation (``_keep_menu_ids``) reserves
+        # them for as long as this bar lives. A host without one keeps the list.
         refs = getattr(self, "_app_ai_refs", None)
-        if refs is None:
+        if refs is None or callable(getattr(self, "_keep_menu_ids", None)):
             refs = []
             self._app_ai_refs = refs
         from quill.core.ai.ai_menu_layout import fill

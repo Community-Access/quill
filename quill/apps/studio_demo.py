@@ -164,7 +164,9 @@ class StudioDemoMixin(
                 ),
                 id=item_id,
             )
-            self._keep_menu_ids(item_id)
+            from quill.ui.menu_lifetime import pin_menu
+
+            pin_menu(menu, item_id)  # a tray row lives as long as the tray popup
         menu.AppendSeparator()
 
     # -- shared helpers -----------------------------------------------------------

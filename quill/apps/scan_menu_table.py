@@ -508,7 +508,9 @@ class ScanMenus:
                 self._append_app_ai_menu(bar, "A&I")  # the family's AI menu, before Help
                 self.palette_id = menu_palette.append_palette_row(self, menu)
             bar.Append(menu, title)
-        self.SetMenuBar(bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self, bar)  # and destroy the old bar
         self.watch_edit_menu()
         self.show_toggles()
         self.show_beta_rows()

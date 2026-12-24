@@ -147,7 +147,9 @@ class ShellMenuMixin:
         for path in order:
             menu_bar.Append(menus[path], path)
         self._placeholder_item_ids = item_ids
-        self.SetMenuBar(menu_bar)  # type: ignore[attr-defined]
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self, menu_bar)  # and destroy the bar it replaces
 
     def open_from_dialog(self) -> None:
         """File > Open with no document open: choose files, open each through

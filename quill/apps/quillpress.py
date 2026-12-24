@@ -374,7 +374,9 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_family_news(self, app_key="quillpress"), news)
         menu_bar.Append(help_menu, "&Help")
 
-        self.frame.SetMenuBar(menu_bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self.frame, menu_bar)  # and destroy the old bar
 
     def _open_document(self) -> None:
         if self.control.IsModified():

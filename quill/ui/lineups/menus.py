@@ -196,7 +196,9 @@ def install_menu_bar(window: Any, wx: Any, run: Callable[[str], None]) -> dict[s
             window._win.Bind(wx.EVT_MENU, lambda _e, v=verb: run(v), id=item_id)
         menu_bar.Append(menu, title)
     window._lineups_host.install_menus(window._win, menu_bar, refs)
-    window._win.SetMenuBar(menu_bar)
+    from quill.ui.menu_lifetime import replace_menu_bar
+
+    replace_menu_bar(window._win, menu_bar)  # and destroy the old bar
     return items
 
 
