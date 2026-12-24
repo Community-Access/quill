@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Screen-reader sign-off: QuillVille 1.0.0 (build 1)</title>
+  <title>Screen-reader sign-off: QuillVille 1.0.0 (builds 1 and
+2)</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,8 +243,9 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="screen-reader-sign-off-quillville-100-build-1">Screen-reader
-sign-off: QuillVille 1.0.0 (build 1)</h1>
+<h1
+id="screen-reader-sign-off-quillville-100-builds-1-and-2">Screen-reader
+sign-off: QuillVille 1.0.0 (builds 1 and 2)</h1>
 <p>Result: pass</p>
 <p>Tester: Jeff Bishop (owner approval)</p>
 <p>Screen readers: not named in the sign-off; the owner tested the
@@ -265,6 +267,22 @@ added to the offer without a new QuillVille.</p>
 (access keys) and the menu access-letter check; the QuillVille F1 help
 audit; the dialog and accessible-name inventories; the signed-catalogue
 checks.</p>
+<h2 id="build-2">Build 2</h2>
+<p>The owner’s go for build 2, in their words, on 2026-12-24: “you may
+publish and sign build 2 of quillville”. Beta is bypassed as for build
+1.</p>
+<p>Build 2 (commit 86b92a27f, tag quill-quillville-v1.0.0-build.2, feed
+1.0.0+2) fixes installing an app from QuillVille: the installer now runs
+outside QuillVille, finishes, and reopens QuillVille when the runtime
+had to be replaced; Install works after a restart without F5; menu IDs
+are no longer leaked (“Out of window IDs” at exit); and Alt+R belongs to
+Release Notes alone. Verified on the owner’s machine: the Setup and
+every executable in the portable zip are Authenticode Valid; Quill
+Weather 3.2.0 installed from QuillVille both with QuillVille staying
+open and with the runtime replaced (QuillVille reopened); Perspective
+Meetings 2.1.0 installed through the same path. Checks: QuillVille’s
+tests, test_wx_id_leaks.py, the menu access-letter check, and
+platform_report (71 of 71 gates).</p>
 </main>
 </body>
 </html>
