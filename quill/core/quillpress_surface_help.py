@@ -9,17 +9,19 @@ control's own help first, then the purpose of the window.
 Gated (GATE-QUILLPRESS-HELP, ``quill/tools/quillpress_help_audit.py``): every
 window title constructed in ``quill/apps/quillpress*.py`` and in the
 QuillPress-only workflows (``quill/ui/wordpress_press_*.py``) must resolve
-here. Most of what QuillPress opens is QUILL's shared WordPress and Forms
-engine (``quill/ui/wordpress_*``, ``quill/ui/forms_*``); the windows reached
-straight from QuillPress's menus are listed too, so F1 in them says what they
-are for *here*.
+here. Most of what QuillPress opens is the WordPress and Forms engine it
+shares with QUILL (``quill/ui/wordpress_*``, ``quill/ui/forms_*``); those
+windows answer from the shared catalogue,
+:mod:`quill.core.wordpress.surface_help` (GATE-WORDPRESS-HELP), which this
+one consults rather than copies -- so QUILL and QuillPress say the same thing
+about the same window.
 
 Wording: one to three sentences, to the person, no key-by-key tours.
 """
 
 from __future__ import annotations
 
-from quill.core.wordpress.workbench_help_topics import PURPOSE as _WORKBENCH_PURPOSE
+from quill.core.wordpress import surface_help as _shared
 
 __all__ = [
     "GENERIC_PURPOSE",
@@ -29,7 +31,8 @@ __all__ = [
     "purpose_for_title",
 ]
 
-#: Surface purposes by exact window title.
+#: QuillPress's own windows, by exact title. The shared WordPress and Forms
+#: windows are in :data:`quill.core.wordpress.surface_help.PURPOSES`.
 PURPOSES: dict[str, str] = {
     # -- the window --------------------------------------------------------------
     "QuillPress": (
@@ -57,72 +60,10 @@ PURPOSES: dict[str, str] = {
         "How long after publishing Ctrl+Z undoes the publish in this window, rather than "
         "your typing. After that time, or with Off, Ctrl+Z always undoes text."
     ),
-    "Move to Trash": (
-        "Confirm moving the chosen page or post to its site's Trash. WordPress keeps "
-        "trashed items for a while, and Restore as Draft brings one back."
-    ),
     "Restore as Draft": (
         "Confirm bringing the chosen page or post back from the Trash as a draft, which "
         "only people who can edit the site see."
     ),
-    # -- the shared WordPress and Forms windows QuillPress's menus open ------------
-    "Connect a WordPress Site": (
-        "Connect QuillPress to a WordPress site so you can write, open and publish its "
-        "pages and posts. You approve the connection in your browser, on the site "
-        "itself; you can connect as many sites as you like."
-    ),
-    "Paste the Application Password": (
-        "WordPress is showing a new application password in your browser. Copy it there, "
-        "come back, and paste it here to finish connecting the site."
-    ),
-    "Your WordPress Username": (
-        "The username you approved QuillPress with in the browser, so the connection "
-        "signs in as you."
-    ),
-    "Open Page or Post": (
-        "Choose what kind of item to open: posts are dated articles, pages are lasting "
-        "pages such as About or Contact, and any other kinds are the site's own."
-    ),
-    "Open Local Draft": (
-        "Your WordPress working copies on this computer, newest first. Open one to "
-        "carry on where you left off; nothing is sent to the site by opening it."
-    ),
-    "Open by Web Address": (
-        "Paste or type the address of any page or post on one of your connected sites "
-        "to open it for editing."
-    ),
-    "Save Draft to Site": (
-        "This item is already published. Update keeps it on the site with your changes; "
-        "a draft takes it off the site, where only people who can edit it see it."
-    ),
-    "Schedule Publish": (
-        "Choose when this page or post publishes on its site. Nothing is sent until you confirm."
-    ),
-    "Undo Publish": (
-        "Confirm taking back the publish you just made: an update puts the previous "
-        "text back on the site, and a first publish returns the item to a draft."
-    ),
-    "Previous Versions": (
-        "Earlier versions of this document, newest first: the ones QuillPress kept and "
-        "the site's own history. Each row says when, the title, and why it was kept."
-    ),
-    "Undo Site Fix": (
-        "Fixes and replacements made across a site, newest first. Undo puts each page "
-        "back as it was, except pages changed on the site since."
-    ),
-    "WordPress Sites": (
-        "Your connected WordPress sites. The default site is where New and Open start; "
-        "every document stays with the site it came from."
-    ),
-    "New Form": (
-        "Start a form from a template. It is written as plain text in the QAF form "
-        "language, saved and opened, and you can change anything afterwards."
-    ),
-    "Check This Form": (
-        "What to fix in this form, most serious first. Go to It takes you to the line; "
-        "Check Again after you change it."
-    ),
-    "Form Properties": ("Everything about this form that is not a question."),
     "Command Palette": (
         "Find and run a QuillPress command by typing part of its name; the list "
         "narrows as you type, and Enter runs the selected command."
@@ -143,47 +84,9 @@ PURPOSES: dict[str, str] = {
     ),
 }
 
-#: Surface purposes by title prefix, for titles that carry a name.
+#: QuillPress's own purposes by title prefix. The shared ones ("Open from ",
+#: "Publish on ", "New "...) are in the shared catalogue.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
-    (
-        # "Open from My Blog".
-        "Open from ",
-        "The pages and posts on this site. Filter by type and status, then press Enter on "
-        "an item to open it; from here you can also move one to the Trash or restore it.",
-    ),
-    (
-        # "Publish on My Blog", "Update on My Blog".
-        "Publish on ",
-        "Confirm publishing this page or post on the site named in the title, where "
-        "everyone can see it.",
-    ),
-    (
-        "Update on ",
-        "Confirm updating the published page or post on the site named in the title "
-        "with your changes.",
-    ),
-    (
-        # "New Post", "New Page".
-        "New ",
-        "Start a new page or post: its title and the details WordPress keeps with it. "
-        "Nothing is sent to the site until you choose Save Draft to Site or Publish.",
-    ),
-    (
-        # "Picture: harbour.jpg".
-        "Picture: ",
-        "Everything about one picture on this page: what it says to someone who cannot "
-        "see it, its caption, how wide it shows, and whether it represents the page.",
-    ),
-    (
-        # "Upload: harbour.jpg".
-        "Upload: ",
-        "What the site's Media Library keeps with this file. Upload sends the file and "
-        "these details; Cancel skips this file and the others carry on.",
-    ),
-    (
-        "WordPress Workbench",
-        _WORKBENCH_PURPOSE,
-    ),
     (
         "Help:",
         "This is the help window itself: the control you were on first, then what "
@@ -191,29 +94,37 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     ),
 )
 
-#: The honest fallback for a surface the catalogue does not know. The gate
-#: keeps it from being reachable from any window QuillPress builds itself.
+#: The honest fallback for a surface neither catalogue knows. The gate keeps
+#: it from being reachable from any window QuillPress builds itself.
 GENERIC_PURPOSE = (
     "A QuillPress window. Tab moves between its controls, Escape closes it, and F1 "
     "on any control explains that control."
 )
 
 
-def purpose_for_title(title: str) -> str:
-    """The purpose paragraph for a window titled *title* (never empty)."""
-    stripped = title.strip()
-    exact = PURPOSES.get(stripped)
-    if exact:
-        return exact
+def _own_prefix(title: str) -> str:
     for prefix, purpose in PREFIX_PURPOSES:
-        if stripped.startswith(prefix):
+        if title.startswith(prefix):
             return purpose
-    return GENERIC_PURPOSE
+    return ""
+
+
+def purpose_for_title(title: str) -> str:
+    """The purpose paragraph for a window titled *title* (never empty).
+
+    QuillPress's own exact titles first, then the shared WordPress and Forms
+    catalogue (exact titles before its prefixes, so "New Form" is not taken
+    by "New "), then QuillPress's own prefixes, then the generic floor.
+    """
+    stripped = title.strip()
+    return (
+        PURPOSES.get(stripped)
+        or _shared.shared_purpose(stripped)
+        or _own_prefix(stripped)
+        or GENERIC_PURPOSE
+    )
 
 
 def is_known_title(title: str) -> bool:
     """True when *title* resolves to an authored purpose (the gate's check)."""
-    stripped = title.strip()
-    if stripped in PURPOSES:
-        return True
-    return any(stripped.startswith(prefix) for prefix, _p in PREFIX_PURPOSES)
+    return purpose_for_title(title) != GENERIC_PURPOSE

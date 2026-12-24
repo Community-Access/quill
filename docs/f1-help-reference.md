@@ -3936,69 +3936,23 @@ Control coverage: 12 audited sites (12 helped).
 
 **Check Before Publishing.** The automatic check found something to fix before this page goes out. Fix goes to the first issue, Publish Anyway goes on to the confirmation, and Cancel or Escape publishes nothing.
 
-**Check This Form.** What to fix in this form, most serious first. Go to It takes you to the line; Check Again after you change it.
-
 **Choose Your AI.** Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
 
 **Command Palette.** Find and run a QuillPress command by typing part of its name; the list narrows as you type, and Enter runs the selected command.
 
-**Connect a WordPress Site.** Connect QuillPress to a WordPress site so you can write, open and publish its pages and posts. You approve the connection in your browser, on the site itself; you can connect as many sites as you like.
-
 **Family News.** Messages from the QUILL family about QuillPress: new releases, changes and notices. Read one with the arrow keys.
 
-**Form Properties.** Everything about this form that is not a question.
-
-**Move to Trash.** Confirm moving the chosen page or post to its site's Trash. WordPress keeps trashed items for a while, and Restore as Draft brings one back.
-
-**New Form.** Start a form from a template. It is written as plain text in the QAF form language, saved and opened, and you can change anything afterwards.
-
 **Open Document as Page.** Turn a Word or Rich Text document into a draft page on one of your sites: choose the site, then the file. You are shown what the page will hold before anything is sent, and its pictures go to the Media Library.
-
-**Open Local Draft.** Your WordPress working copies on this computer, newest first. Open one to carry on where you left off; nothing is sent to the site by opening it.
-
-**Open Page or Post.** Choose what kind of item to open: posts are dated articles, pages are lasting pages such as About or Contact, and any other kinds are the site's own.
-
-**Open by Web Address.** Paste or type the address of any page or post on one of your connected sites to open it for editing.
-
-**Paste the Application Password.** WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here to finish connecting the site.
-
-**Previous Versions.** Earlier versions of this document, newest first: the ones QuillPress kept and the site's own history. Each row says when, the title, and why it was kept.
 
 **QuillPress.** QuillPress writes and publishes WordPress pages and posts. Document holds the text you are working on, kept on this computer until you choose Save Draft to Site or Publish; the File and WordPress menus open, save and publish, and Forms builds forms. Waiting sends, when it shows, lists what is still to reach a site.
 
 **Restore as Draft.** Confirm bringing the chosen page or post back from the Trash as a draft, which only people who can edit the site see.
 
-**Save Draft to Site.** This item is already published. Update keeps it on the site with your changes; a draft takes it off the site, where only people who can edit it see it.
-
-**Schedule Publish.** Choose when this page or post publishes on its site. Nothing is sent until you confirm.
-
 **Undo Page Import.** Take back the draft page you just made from a document: it moves to the site's Trash. The pictures it uploaded stay in the Media Library.
-
-**Undo Publish.** Confirm taking back the publish you just made: an update puts the previous text back on the site, and a first publish returns the item to a draft.
 
 **Undo Publish Time.** How long after publishing Ctrl+Z undoes the publish in this window, rather than your typing. After that time, or with Off, Ctrl+Z always undoes text.
 
-**Undo Site Fix.** Fixes and replacements made across a site, newest first. Undo puts each page back as it was, except pages changed on the site since.
-
-**WordPress Sites.** Your connected WordPress sites. The default site is where New and Open start; every document stays with the site it came from.
-
-**Your WordPress Username.** The username you approved QuillPress with in the browser, so the connection signs in as you.
-
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
-
-**Windows titled "New ...".** Start a new page or post: its title and the details WordPress keeps with it. Nothing is sent to the site until you choose Save Draft to Site or Publish.
-
-**Windows titled "Open from ...".** The pages and posts on this site. Filter by type and status, then press Enter on an item to open it; from here you can also move one to the Trash or restore it.
-
-**Windows titled "Picture: ...".** Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the page.
-
-**Windows titled "Publish on ...".** Confirm publishing this page or post on the site named in the title, where everyone can see it.
-
-**Windows titled "Update on ...".** Confirm updating the published page or post on the site named in the title with your changes.
-
-**Windows titled "Upload: ...".** What the site's Media Library keeps with this file. Upload sends the file and these details; Cancel skips this file and the others carry on.
-
-**Windows titled "WordPress Workbench...".** The WordPress Workbench: every connected WordPress site in one window, with what waits on each, everything each holds, and what you can do with it. Alt+F1 explains the WordPress word for the selected row, Ctrl+F1 opens the guide at this place's chapter, Ctrl+Shift+F1 searches the help, and Shift+F9 explains the last thing the Workbench said.
 
 ### Every authored control help sentence
 
@@ -4019,6 +3973,180 @@ Control coverage: 12 audited sites (12 helped).
 - `self.trash`: Ask before moving the selected item to the site's Trash.
 - `self.restore`: Ask before restoring the selected item as a draft.
 - `close`: Close without opening an item. Escape also closes.
+
+## WordPress and Forms
+
+Control coverage: 87 audited sites (87 helped).
+
+### Every window, and what it is for
+
+**Check This Form.** What to fix in this form, most serious first. Go to It takes you to the line; Check Again after you change it.
+
+**Connect a WordPress Site.** Connect a WordPress site so you can write, open and publish its pages and posts. You approve the connection in your browser, on the site itself; you can connect as many sites as you like.
+
+**Form Properties.** Everything about this form that is not a question.
+
+**Move to Trash.** Confirm moving the chosen page or post to its site's Trash. WordPress keeps trashed items for a while, and Restore as Draft brings one back.
+
+**New Form.** Start a form from a template. It is written as plain text in the QAF form language, saved and opened, and you can change anything afterwards.
+
+**Open Local Draft.** Your WordPress working copies on this computer, newest first. Open one to carry on where you left off; nothing is sent to the site by opening it.
+
+**Open Page or Post.** Choose what kind of item to open: posts are dated articles, pages are lasting pages such as About or Contact, and any other kinds are the site's own.
+
+**Open by Web Address.** Paste or type the address of any page or post on one of your connected sites to open it for editing.
+
+**Paste the Application Password.** WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here to finish connecting the site.
+
+**Previous Versions.** Earlier versions of this document, newest first: the ones kept on this computer and the site's own history. Each row says when, the title, and why it was kept.
+
+**Save Draft to Site.** This item is already published. Update keeps it on the site with your changes; a draft takes it off the site, where only people who can edit it see it.
+
+**Schedule Publish.** Choose when this page or post publishes on its site. Nothing is sent until you confirm.
+
+**Undo Publish.** Confirm taking back the publish you just made: an update puts the previous text back on the site, and a first publish returns the item to a draft.
+
+**Undo Site Fix.** Fixes and replacements made across a site, newest first. Undo puts each page back as it was, except pages changed on the site since.
+
+**WordPress Sites.** Your connected WordPress sites. The default site is where New and Open start; every document stays with the site it came from.
+
+**Your WordPress Username.** The username you approved the connection with in the browser, so the connection signs in as you.
+
+**Windows titled "Fill It In Yourself: ...".** Your form as a visitor meets it. Tab through the questions and answer them; rules show and hide questions as you go. Submit sends nothing: it shows what would have been sent.
+
+**Windows titled "New ...".** Start a new page or post: its title and the details WordPress keeps with it. Nothing is sent to the site until you choose Save Draft to Site or Publish.
+
+**Windows titled "Open from ...".** The pages and posts on this site. Filter by type and status, then press Enter on an item to open it; from here you can also move one to the Trash or restore it.
+
+**Windows titled "Picture: ...".** Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the page.
+
+**Windows titled "Play: ...".** Plays this audio or video from its site, streamed over HTTPS; nothing is saved on this computer. Closing the window stops playback.
+
+**Windows titled "Publish on ...".** Confirm publishing this page or post on the site named in the title, where everyone can see it.
+
+**Windows titled "REST Console - ...".** Send any request to this site's REST API. Reads go at once; a write shows a preview first and goes to Change History. The answer is a tree below.
+
+**Windows titled "Update on ...".** Confirm updating the published page or post on the site named in the title with your changes.
+
+**Windows titled "Upload: ...".** What the site's Media Library keeps with this file. Upload sends the file and these details; Cancel skips this file and the others carry on.
+
+**Windows titled "WordPress Workbench...".** The WordPress Workbench: every connected WordPress site in one window, with what waits on each, everything each holds, and what you can do with it. Alt+F1 explains the WordPress word for the selected row, Ctrl+F1 opens the guide at this place's chapter, Ctrl+Shift+F1 searches the help, and Shift+F9 explains the last thing the Workbench said.
+
+### Every authored control help sentence
+
+#### (module level) (`quill/ui/wordpress_dialogs.py`)
+
+- `ok`: Accept and close this window. Enter does the same.
+- `cancel`: Close this window without changing anything. Escape does the same.
+#### ConnectSiteDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self`: Connect QUILL to a WordPress site so you can write, open and publish its pages and posts. You can connect as many sites as you like.
+- `self.site_url`: Type the site address, for example https://example.org. In QuillPress, press Enter for browser approval or fill in the username and application password.
+- `self.username`: The username or email you sign in to WordPress with.
+- `self.password`: An application password: a separate password WordPress makes for one app. It is not the password you sign in to the site with. Press Get Password with My Browser and QUILL fetches one for you; or make one in your WordPress profile and paste it here.
+- `self.name`: What QUILL calls this site in lists and confirmations. Leave it empty to use the site's own title.
+- `self.browser`: Opens the site's own Authorize Application page in your browser. Approve QUILL there and the password comes back to QUILL by itself; on an older site, WordPress shows it to you to copy and paste here. For WordPress.com this is how you sign in.
+#### PastePasswordDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self`: WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here.
+- `self.password`: Paste the application password WordPress showed you. It is 24 letters and numbers, often in groups of four.
+#### ListWindow (`quill/ui/wordpress_dialogs.py`)
+
+- `close`: Close this window. Escape does the same.
+#### ReportDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `copy`: Copy the whole report to the clipboard.
+- `close`: Close the report. Escape does the same.
+#### ConnectSiteDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self.error`: Why the last attempt to connect did not work, and what to try.
+#### ListWindow (`quill/ui/wordpress_dialogs.py`)
+
+- `self.info`: More about the selected row. Read it line by line; it never changes anything.
+#### GravityFormEditor (`quill/ui/wordpress_gravity_editor.py`)
+
+- `self`: A Gravity Forms form: its settings, then its fields in order. Nothing is sent until Review and Save shows the changes and you agree. Entries are never touched.
+- `self.placement`: Where labels sit beside their fields. Top aligned reads best on a phone and zoomed in.
+- `self.fields`: The form's fields in order. Insert adds, Enter edits, Ctrl+Up and Ctrl+Down move, Delete removes.
+#### FieldDialog (`quill/ui/wordpress_gravity_field_dialogs.py`)
+
+- `self`: One field of the form. Only the settings that mean something for its type are shown.
+- `self.kind`: What kind of field this is. Chosen when the field is added; Change a Field Type on the form changes it later.
+- `self.required`: The form is not sent until this is answered, and a screen reader says required.
+#### ConditionDialog (`quill/ui/wordpress_gravity_field_dialogs.py`)
+
+- `self`: Show or hide this field depending on another field's answer. Only fields before this one are offered, so the form never changes behind the person filling it in.
+- `self.when`: Always shows it; or shows or hides it on the answer below.
+- `self.field`: The earlier field whose answer decides.
+- `self.test`: Whether the answer must be, or must not be, the value.
+- `self.value`: The answer to compare with. A choice field offers its values.
+#### (module level) (`quill/ui/wordpress_item_dialogs.py`)
+
+- `editor.dialog`: Everything about this page or post apart from its text, on the same sheet the WordPress Workbench shows. Changes are kept with your working copy and go to the site with your next Save Draft to Site or Publish.
+#### NewItemDialog (`quill/ui/wordpress_item_dialogs.py`)
+
+- `self.site`: Which of your sites this belongs to. It stays with that site for good.
+- `self.title`: The title. Your theme shows it at the top of the page, so the body does not need it again as a heading.
+- `self.slug`: The last part of the web address. It is filled in from the title as you type; leave it to keep the suggestion.
+- `self.text_format`: Markdown is readable text characters for headings, lists and links; QUILL turns it into HTML when you send it. HTML is for exact control. This cannot change later.
+#### ImageDialog (`quill/ui/wordpress_item_dialogs.py`)
+
+- `self`: Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the whole page.
+- `self.alt`: Alternative text: what this picture contributes here, for someone using a screen reader. One or two sentences about its purpose. Read out any words it shows. Do not start with 'image of'. This is for this place only; the same picture elsewhere keeps its own.
+- `self.suggest`: Asks your chosen AI to propose alternative text from the picture and the paragraphs around it. The proposal goes into the field for you to read and change; it is never saved by itself.
+- `self.decorative`: Check this for a divider, a texture or a purely decorative picture. Screen readers then skip it, and the alternative text is left empty on purpose.
+- `self.caption`: Visible text under the picture: names, credits or context. Optional.
+- `self.featured`: The featured image represents the whole page or post. The theme decides where it appears and may crop it.
+- `self.link`: Where the picture links to, if anywhere. Type an address to link elsewhere. A linked picture's alternative text should say where the link goes.
+- `self.describe`: A longer description and appraisal of what is actually in the picture, for you: subject, arrangement, colours, any words, and problems like awkward cropping.
+- `self.size_file`: Which of the files WordPress made of this picture the page uses. A smaller one saves visitors' data and loads faster; Full size is the original.
+#### UploadDetailsDialog (`quill/ui/wordpress_media_dialogs.py`)
+
+- `self.title_field`: The file's title in the Media Library. Only people who manage the site see it.
+- `self.caption`: Visible text shown under the file where it is used: names, credits or context. Optional.
+- `self.alt`: Alternative text: what this picture says to someone using a screen reader. One or two sentences about its purpose; read out any words it shows. This is the library's default; each place it is used can still have its own.
+- `self.suggest`: Asks your chosen AI to propose alternative text from the picture. The proposal goes into the field for you to read and change; it is never saved by itself.
+- `self.decorative`: Check this for a divider, a texture or a purely decorative picture. Its alternative text is left empty on purpose, so screen readers skip it.
+- `self.describe`: A longer description and appraisal of what is in the picture, for you: subject, arrangement, colours, any words, and problems like awkward cropping.
+#### RestConsole (`quill/ui/wordpress_rest_console.py`)
+
+- `self.dialog`: Send any request to the site's REST API. Reads go at once; a write shows a preview first and goes to Change History. The answer is a tree below.
+- `self.route`: The route, such as wp/v2/posts. Type part of it and press Down Arrow for the site's own routes that match; a value in the address, such as a number, you type in its place.
+- `self.method`: GET reads; POST, PUT and PATCH change; DELETE removes.
+- `self.params`: One name=value a line, or a JSON object. For GET they are the query; for a write they are the body.
+- `self.needs`: The capability WordPress checks for this request.
+- `self.accepts`: The arguments this route takes for the chosen method, from the site's own index: each one's type, whether it is required, what it is and the values it allows.
+- `self.tree`: The site's answer as a tree: Right Arrow opens a field or list, Left Arrow closes it.
+- `send`: Send the request. A write shows a preview first.
+- `copy`: Copy the answer as JSON.
+- `returns`: Ask the route for its schema and list the fields it answers with. Reads only.
+- `keep`: Keep this request, by a name you give, as a row in Tools > Saved Requests and in Run a Saved Request. Do not type a password into the parameters of one you keep.
+- `close`: Close the console. Escape does the same.
+#### ScheduleDialog (`quill/ui/wordpress_schedule_dialog.py`)
+
+- `self.date`: Type a date like 2026-11-20 or a phrase like tomorrow 3pm, next Tuesday 9am, in 2 hours or Dec 24 noon. A time here replaces the Time field.
+- `self.time`: The time to publish, in 24-hour hours and minutes such as 16:15, or like 4:15 PM.
+- `self.zone`: The time zone the date and time are in. The site's own time zone is first when the site says what it is; type a letter to jump to a city.
+- `self.error`: Why the last date and time could not be used, and what to type.
+#### PreviewDialog (`quill/ui/wordpress_workbench_dialogs.py`)
+
+- `self.summary`: The change in one or two sentences.
+- `self.lines`: One line for each thing the change creates, replaces or skips.
+#### MediaPlayerWindow (`quill/ui/wordpress_player_window.py`)
+
+- `self.panel`: Play or pause, stop, rewind and forward ten seconds, where am I, speed, position and volume, for the file from the site.
+- `close`: Stop playback and close this window. Escape does the same.
+- `self.picture`: The video's picture. It is not a control: Tab moves past it, and the buttons control playback.
+#### (module level) (`quill/ui/forms_dialogs.py`)
+
+- `about`: What the site decides for this form: spam protection, notifications and where it is published. Read it line by line; it changes nothing here.
+#### FillWindow (`quill/ui/forms_fill_window.py`)
+
+- `self.back`: Go to the page before this one.
+- `self.next`: Check this page's required questions, then go to the next page.
+- `self.submit`: Send nothing, and show what would have been sent, question by question.
+- `close`: Close the form. Nothing is kept or sent. Escape does the same.
+- `self.language`: Try the form in each language it is translated into. Untranslated words stay in the form's own language.
 
 ## QUILL Social
 

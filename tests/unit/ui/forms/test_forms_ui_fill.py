@@ -179,3 +179,46 @@ def test_answering_in_the_window_says_a_changed_calculation(window: Any) -> None
     window.answer("tickets", "4")
     assert window.said == ["Cost is now 20."]
     assert window.worked["cost"].GetValue() == "20"
+
+
+# -- F1 on a question (GATE-WORDPRESS-HELP) ------------------------------------- #
+
+
+def test_field_help_is_composed_from_requirement_type_and_label() -> None:
+    from quill.ui.forms_fill import field_help
+
+    assert field_help({"type": "email", "label": "Email", "required": True}) == (
+        "Required. Type your email address."
+    )
+    assert field_help({"type": "text", "label": "Your name"}) == (
+        "Optional. Type your answer to Your name."
+    )
+    assert field_help({"type": "consent", "label": "I agree", "required": True}) == (
+        "Required. Check it to agree: I agree."
+    )
+    assert field_help({"type": "select", "label": "Size"}) == "Optional. Choose one answer to Size."
+    assert "works only on the site" in field_help({"type": "signature", "label": "Sign"})
+    assert "Worked out" in field_help({"type": "number", "label": "Cost", "calculation": "a"})
+
+
+def test_field_help_keeps_the_form_authors_own_help_last() -> None:
+    from quill.ui.forms_fill import field_help
+
+    item = {"type": "phone", "label": "Phone", "help": "We only call about your order"}
+    assert field_help(item) == "Optional. Type your phone number. We only call about your order."
+    # A label that ends in a question mark is not given a second stop.
+    assert field_help({"type": "radio", "label": "Member?"}) == (
+        "Optional. Choose one answer to Member?"
+    )
+
+
+def test_every_question_in_the_window_answers_f1_about_itself(window: Any) -> None:
+    from quill.ui.app_context_help import ensure_help_provider
+
+    ensure_help_provider()  # SetHelpText stores nothing without one
+    window.build_page()
+    assert window.first["name"].GetHelpText() == "Required. Type your answer to Your name."
+    assert window.worked["cost"].GetHelpText().startswith("Optional. Worked out")
+    assert window.first["member"].GetHelpText() == (
+        "One of the choices. Optional. Choose one answer to Already a member?"
+    )

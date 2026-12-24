@@ -181,6 +181,18 @@ APPS: tuple[AppConfig, ...] = (
         "quillpress_help_inventory.json",
     ),
     AppConfig(
+        "WordPress and Forms",
+        "quill.core.wordpress.surface_help",
+        (),
+        # Keep in step with wordpress_help_audit._SCAN_GLOBS.
+        (
+            "quill/ui/wordpress_[!p]*.py",
+            "quill/ui/wordpress_p[!r]*.py",
+            "quill/ui/forms_*.py",
+        ),
+        "wordpress_help_inventory.json",
+    ),
+    AppConfig(
         "QUILL Social",
         "quill.apps.social.surface_help",
         ("quill/apps/social/ui",),

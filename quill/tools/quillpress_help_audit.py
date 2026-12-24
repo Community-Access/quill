@@ -11,7 +11,8 @@ module (``quill/apps/quillpress*.py``) and the workflows only it runs
 Open Document as Page), the catalogue that judges the titles, the snapshot
 path, and the exemptions. The rest of what it opens is QUILL's shared
 WordPress and Forms engine (``quill/ui/wordpress_*``, ``quill/ui/forms_*``),
-which QUILL opens too.
+which QUILL opens too: GATE-WORDPRESS-HELP
+(``quill/tools/wordpress_help_audit.py``) gates those once, for both.
 
 Regenerate with::
 

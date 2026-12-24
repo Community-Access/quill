@@ -202,6 +202,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.quillpress_help_audit"),
     ),
     Gate(
+        "wordpress-help",
+        "GATE-WORDPRESS-HELP: every shared WordPress and Forms window and control answers F1",
+        (sys.executable, "-m", "quill.tools.wordpress_help_audit"),
+    ),
+    Gate(
         "github-context-menus",
         "GitHub tree actions, permissions, keyboard help and menu reference",
         (sys.executable, "-m", "quill.tools.github_context_menu_audit"),

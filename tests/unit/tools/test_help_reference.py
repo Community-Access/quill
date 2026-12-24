@@ -56,6 +56,7 @@ _AUDITS = {
     "Quill Beacon": "beacon",
     "QUILL Capture": "capture",
     "QuillPress": "quillpress",
+    "WordPress and Forms": "wordpress",
     "QUILL Social": "social",
     "QUILL Lite": "lite",
     "GitHub Workbench": "github",

@@ -12,8 +12,9 @@ The answer composes from three layers, each with a graceful floor:
 
 1. **The window's purpose** -- resolved by the app's registered
    ``purpose_for_title`` callable (Radio's authored, gated catalogue in
-   :mod:`quill.core.radio.surface_help`); apps that have not authored one yet
-   fall back to :data:`quill.core.control_help.GENERIC_PURPOSE`.
+   :mod:`quill.core.radio.surface_help`). Where that answers only a generic
+   paragraph, the window's own ``SetHelpText`` is the purpose; failing that,
+   :data:`quill.core.control_help.GENERIC_PURPOSE`.
 2. **The control's own help** -- ``SetHelpText`` where authored, else its
    accessible name, which across this family is usually a teaching sentence.
 3. **How to drive its kind** -- one role sentence per wx class, from
@@ -206,6 +207,28 @@ def purpose_for_title(title: str) -> str:
     return control_help.GENERIC_PURPOSE
 
 
+def is_generic_purpose(purpose: str) -> bool:
+    """True when *purpose* is a floor paragraph rather than an authored one.
+
+    Either the family floor (:data:`control_help.GENERIC_PURPOSE`) or the
+    registered resolver's own ``GENERIC_PURPOSE`` ("A QuillPress window. Tab
+    moves..."), found on the module the resolver lives in.
+    """
+    if purpose == control_help.GENERIC_PURPOSE:
+        return True
+    import sys
+
+    module = sys.modules.get(str(getattr(_purpose_resolver, "__module__", "") or ""))
+    return purpose == getattr(module, "GENERIC_PURPOSE", None)
+
+
+def _window_help(top: Any) -> str:
+    """The help text a window set on itself (``self.SetHelpText(purpose)``), or ""."""
+    get_help = getattr(top, "GetHelpText", None)
+    text = get_help() if callable(get_help) else ""
+    return text.strip() if isinstance(text, str) else ""
+
+
 def shared_release_purpose(title: str) -> str:
     """The release-channel dialog purpose, independent of the host app."""
     from quill.core.updater.profiles import PROFILES
@@ -299,7 +322,13 @@ def topics_for(window: Any, wx: Any = None) -> tuple[Any, Any]:
     top = _top_level_of(focused if focused is not None else window, wx)
     get_title = getattr(top, "GetTitle", None)
     title = (get_title() if callable(get_title) else "") or "This window"
-    surface_topic = HelpTopic(id="", title=title, body=purpose_for_title(title))
+    purpose = purpose_for_title(title)
+    # The safety net (2026-12-23): a window no catalogue knows, but which says
+    # what it is for on itself -- the shared WordPress dialogs take their
+    # purpose from the caller and set it there -- answers with that, not the
+    # generic paragraph. An authored purpose is never replaced.
+    own = _window_help(top) if is_generic_purpose(purpose) else ""
+    surface_topic = HelpTopic(id="", title=title, body=own or purpose)
 
     if focused is None:
         control_topic = HelpTopic(
@@ -312,9 +341,12 @@ def topics_for(window: Any, wx: Any = None) -> tuple[Any, Any]:
     label = _clean_label(focused)
     name = _accessible_name(focused)
     heading = _heading_from(label, name)
+    help_text = _help_text_of(focused, top)
+    if own and help_text == own:
+        help_text = ""  # inherited from the window: already said as its purpose
     body = control_help.compose_control_body(
         accessible_name="" if name == heading else name,
-        help_text=_help_text_of(focused, top),
+        help_text=help_text,
         usage=control_help.role_usage(type(focused).__name__),
         selection=selection_help_of(focused),
     )

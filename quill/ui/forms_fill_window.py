@@ -55,8 +55,11 @@ class FillWindow(wx.Dialog):
         announce: Callable[[str], None],
         show_modal: dlg.ShowModal,
     ) -> None:
-        title = f"Fill It In Yourself: {session.model.get('title') or 'Untitled form'}"
-        super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        super().__init__(
+            parent,
+            title=f"Fill It In Yourself: {session.model.get('title') or 'Untitled form'}",
+            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+        )
         self.SetHelpText(PURPOSE)
         self.session = session
         self._announce = announce
@@ -140,7 +143,6 @@ class FillWindow(wx.Dialog):
         else:
             control = self._control(item, kind, name, add, (sizer, pad, made))
             self.first[item_id] = control
-            control.SetHelpText(help_text or f"{name}: answer it as a visitor would.")
         if help_text and kind != "html":
             add(wx.StaticText(self.panel, label=_text(help_text)))
         return made
@@ -151,7 +153,11 @@ class FillWindow(wx.Dialog):
         item_id = str(item.get("id"))
         answer = self.session.answers.get(item_id)
         if kind in ff.YES_NO:
-            box = add(wx.CheckBox(self.panel, label=_text(name)))
+            # Each question's help is composed from its own label, type and
+            # requirement, and set here, where the control is built.
+            box = wx.CheckBox(self.panel, label=_text(name))
+            box.SetHelpText(ff.field_help(item))
+            add(box)
             box.SetValue(bool(answer))
             box.Bind(wx.EVT_CHECKBOX, lambda e: self.answer(item_id, bool(e.IsChecked())))
             return box
@@ -163,18 +169,22 @@ class FillWindow(wx.Dialog):
                 else f"QUILL cannot show a {M.TYPE_NAMES.get(kind, kind)} question here. It "
                 "works on the site."
             )
-            shown = add(wx.TextCtrl(self.panel, value=value, style=wx.TE_READONLY))
+            shown = wx.TextCtrl(self.panel, value=value, style=wx.TE_READONLY)
+            shown.SetHelpText(ff.field_help(item))
+            add(shown)
             set_spoken_name(shown, name)
             if kind not in ff.NOT_HERE:
                 self.worked[item_id] = shown
             return shown
         choices = ff.choices_of(item, self.session.model)
         if kind in ff.MANY or (kind in ff.ONE and kind != "select"):
-            return self._group(item_id, kind, name, choices, answer, where)
+            return self._group(item_id, kind, name, choices, answer, where, ff.field_help(item))
         if kind in ff.ONE or choices:
             add(wx.StaticText(self.panel, label=_text(name)))
             values = [""] + [v for v, _l in choices]
-            pick = add(wx.Choice(self.panel, choices=[_NO_ANSWER] + [lbl for _v, lbl in choices]))
+            pick = wx.Choice(self.panel, choices=[_NO_ANSWER] + [lbl for _v, lbl in choices])
+            pick.SetHelpText(ff.field_help(item))
+            add(pick)
             pick.SetSelection(values.index(str(answer)) if str(answer) in values else 0)
             set_spoken_name(pick, name)
             pick.Bind(wx.EVT_CHOICE, lambda e: self.answer(item_id, values[e.GetSelection()]))
@@ -182,9 +192,9 @@ class FillWindow(wx.Dialog):
         add(wx.StaticText(self.panel, label=_text(name)))
         multi = kind in ("textarea", "rich_text")
         style = wx.TE_MULTILINE if multi else (wx.TE_PASSWORD if kind == "password" else 0)
-        edit = add(
-            wx.TextCtrl(self.panel, value="" if answer is None else str(answer), style=style)
-        )
+        edit = wx.TextCtrl(self.panel, value="" if answer is None else str(answer), style=style)
+        edit.SetHelpText(ff.field_help(item))
+        add(edit)
         if multi:
             edit.SetMinSize(dip_size(self.panel, 480, 80))
         set_spoken_name(edit, name)
@@ -199,6 +209,7 @@ class FillWindow(wx.Dialog):
         choices: list[tuple[str, str]],
         answer: Any,
         where: Any,
+        question_help: str,
     ) -> Any:
         sizer, pad, made = where
         inner = wx.StaticBoxSizer(wx.VERTICAL, self.panel, _text(name))
@@ -218,7 +229,7 @@ class FillWindow(wx.Dialog):
                 control = wx.RadioButton(box, label=_text(label), style=style)
                 describe_group(box, control)
                 control.Bind(wx.EVT_RADIOBUTTON, lambda _e, k=item_id, v=value: self.answer(k, v))
-            control.SetHelpText(f"One of the choices for {name}.")
+            control.SetHelpText(f"One of the choices. {question_help}")
             control._quill_value = value  # read back by _many
             inner.Add(control, 0, wx.ALL, 2)
             first = first or control

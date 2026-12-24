@@ -52,6 +52,62 @@ def choices_of(item: fd.Item, model: fd.Model | None = None) -> list[tuple[str, 
     return [(str(v), str(label)) for v, label in libraries.choices_for(item, model)]
 
 
+#: What to do in a typed field, by type, for :func:`field_help`.
+_TYPE_SENTENCES: dict[str, str] = {
+    "email": "Type your email address.",
+    "user_email": "Type your email address.",
+    "phone": "Type your phone number.",
+    "website": "Type a web address, such as example.com.",
+    "number": "Type a number.",
+    "quantity": "Type a number.",
+    "currency": "Type an amount of money.",
+    "date": "Type a date.",
+    "time": "Type a time.",
+    "datetime": "Type a date and a time.",
+    "password": "Type a password; it is hidden as you type.",
+    "user_password": "Type a password; it is hidden as you type.",
+    "textarea": "Type your answer; it can run to several lines.",
+    "rich_text": "Type your answer; it can run to several lines.",
+}
+
+
+def field_help(item: fd.Item) -> str:
+    """F1 for one question, from the form's own words: its requirement, then what to do.
+
+    "Required. Type your email address." -- composed from the field's label,
+    type and requirement, then the form author's own help, if any. The window
+    sets it at each control's construction, so every field built from a form
+    definition answers F1 with something true about *this* question.
+    """
+    kind = str(item.get("type"))
+    name = fd.name_of(item)
+    type_name = M.TYPE_NAMES.get(kind, kind)
+    if kind in NOT_HERE:
+        doing = (
+            f"This kind of question ({type_name}) works only on the site; nothing to answer here"
+        )
+    elif kind in WORKED_OUT or item.get("calculation"):
+        doing = "Worked out from your other answers; read it here, it cannot be typed"
+    elif kind == "consent":
+        doing = f"Check it to agree: {name}"
+    elif kind in YES_NO:
+        doing = f"Check it to turn {name} on, clear it to turn it off"
+    elif kind in MANY:
+        doing = f"Check every choice that applies to {name}"
+    elif kind in ONE:
+        doing = f"Choose one answer to {name}"
+    else:
+        doing = _TYPE_SENTENCES.get(kind, f"Type your answer to {name}")
+    own = str(item.get("help") or "").strip()
+    parts = ["Required" if item.get("required") else "Optional", doing] + ([own] if own else [])
+    return " ".join(_stop(part) for part in parts)
+
+
+def _stop(text: str) -> str:
+    """*text* as a sentence: a full stop, unless it already ends like one."""
+    return text if text.endswith((".", "?", "!")) else text + "."
+
+
 @dataclass
 class Change:
     """What one answer changed, in the words to say."""
