@@ -17,7 +17,7 @@ it. OK, Cancel and Close need no access key: Enter and Escape press them.
 - **Alt** on its own, or **F10**, opens the menu bar. No control on the main
   window uses a menu's letter, so Alt+F always opens the File menu and Alt+I
   the AI menu.
-- **F1** says what the window is for, then what the focused control does.
+- **F1** says what the focused control does, then what the window is for.
 - **Shift+F10** or the **Applications key** opens a list's context menu,
   where it has one.
 - **Escape** closes a dialog without doing anything more.
@@ -427,7 +427,7 @@ Preferences (Ctrl+,).
 | Documents in My Scribe Account list | Enter | Download Formats |
 | Convert dialog, What will be sent | Enter | Send and Convert |
 | Convert dialog, while a voice sample plays | Escape | Stops the sample |
-| Any Scribe window | F1 | What the window is for, then the control you are on |
+| Any Scribe window | F1 | The control you are on, then what the window is for |
 
 ## Help windows
 

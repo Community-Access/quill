@@ -241,9 +241,9 @@ Everybody presses the wrong thing now and then. Here you will hear a message aga
    - Keys: Alt+I, H
    - You should hear: Undo History, then the newest thing you can take back.
 
-6. **Ask any window what it is for.** Every window in Cast answers F1. You hear what the window is for, then what the control you are on does. On a checkbox and not sure what checking it will change? Press F1 first and find out.
+6. **Ask any window what it is for.** Every window in Cast answers F1. You hear what the control you are on does, then what the window is for. On a checkbox and not sure what checking it will change? Press F1 first and find out.
    - Keys: F1
-   - You should hear: What the window is for, then what this control does.
+   - You should hear: What this control does, then what the window is for.
 
 7. **Find a command you have forgotten.** Can't remember where something lives? The Command Palette lists every command in Cast, even the Advanced ones and any you switched off. Type a few letters, such as sleep or backup, arrow to the command and press Enter. If it cannot run right now, it tells you why.
    - Keys: Ctrl+Shift+P

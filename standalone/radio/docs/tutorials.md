@@ -222,9 +222,9 @@ Forgot a key? No problem. You will learn three ways to reach anything without re
    - You should hear: A filter box, then how many shortcuts are listed.
    - Worth knowing: The sheet always shows the keys you really have. If you change a key, the sheet shows your key, not the original one.
 
-6. **Ask what the thing under your fingers is.** Press F1 anywhere. A window opens that tells you what the window you are in is for, and then what the control you are on does and how to use it. You can arrow through the text and copy it. Press Escape and you are right back where you were.
+6. **Ask what the thing under your fingers is.** Press F1 anywhere. A window opens that tells you what the control you are on does and how to use it, and then what the window you are in is for. You can arrow through the text and copy it. Press Escape and you are right back where you were.
    - Keys: F1
-   - You should hear: What the window is for, then help for the control you are on.
+   - You should hear: Help for the control you are on, then what the window is for.
 
 With the palette, Go To, the sheet and F1, you always have a way to find what you need, wherever you are in Quill Radio. You never have to feel stuck.
 
@@ -1898,9 +1898,9 @@ Make the most of this tutorials window, and learn which part of the Help menu to
    - You should hear: Done, and what it noticed, then the next step read out.
    - Worth knowing: There is no test and no score. If a lesson cannot tell whether you did a step, just press Next. Your place in every lesson is kept until you ask it to forget.
 
-4. **Ask about the control you are on.** Press F1 in any window to hear what that window is for, and then what the control you are on does. It is the quickest answer to what is this, and it never takes you away from where you were.
+4. **Ask about the control you are on.** Press F1 in any window to hear what the control you are on does, and then what that window is for. It is the quickest answer to what is this, and it never takes you away from where you were.
    - Keys: F1
-   - You should hear: What the window is for, then help for the control you are on.
+   - You should hear: Help for the control you are on, then what the window is for.
 
 5. **Open the guide and the release notes.** The User Guide covers all of Quill Radio. The Release Notes tell you what changed in this version. Each opens in your web browser, where your screen reader's heading keys take you from section to section.
    - Keys: Ctrl+F1, Shift+F1

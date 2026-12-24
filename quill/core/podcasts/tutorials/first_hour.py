@@ -558,12 +558,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Ask any window what it is for",
                 body=(
-                    "Every window in Cast answers F1. You hear what the window is for, "
-                    "then what the control you are on does. On a checkbox and not sure "
+                    "Every window in Cast answers F1. You hear what the control you are on "
+                    "does, then what the window is for. On a checkbox and not sure "
                     "what checking it will change? Press F1 first and find out."
                 ),
                 keys=("F1",),
-                hear="What the window is for, then what this control does.",
+                hear="What this control does, then what the window is for.",
             ),
             Step(
                 title="Find a command you have forgotten",

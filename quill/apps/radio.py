@@ -869,8 +869,8 @@ class RadioAppFrame(
         event.Skip()
 
     def _radio_show_context_help(self) -> None:
-        """Help > What Is This? (F1): this window's purpose, then the focused
-        control's -- the same two-part answer QUILL's editor gives."""
+        """Help > What Is This? (F1): the focused control's help, then this
+        window's purpose -- the same two-part answer QUILL's editor gives."""
         from quill.ui.radio import context_help
 
         context_help.show_help(self.frame)

@@ -1,4 +1,4 @@
-"""What the shared editing-tool windows are for: the F1 help's opening paragraph.
+"""What the shared editing-tool windows are for: the F1 help's closing paragraph.
 
 Paste Copied Files, the saved replace jobs and the fill-in form are shared by
 QUILL and QUILL Lite (``quill/ui/paste_file.py``, ``quill/ui/replace_jobs*.py``,

@@ -258,12 +258,12 @@ already has. It adds no new help centre, panel, key or search.</p>
 <ul>
 <li><strong>F1 everywhere.</strong> Every app answers F1 through one
 engine, <code>quill/ui/app_context_help.py</code>. The answer is the
-window’s purpose, from the app’s gated catalogue
-(<code>surface_help.py</code>), then the focused control’s help text or
-accessible name, then one sentence on how to drive that kind of control.
-QUILL’s editor answers from <code>topics.json</code>
-(<code>ContextHelpMixin</code>), which <code>build_help_reference</code>
-publishes.</li>
+focused control’s help text or accessible name, then one sentence on how
+to drive that kind of control, then the window’s purpose, from the app’s
+gated catalogue (<code>surface_help.py</code>) – control first since
+2026-12-23, because F1 is asked about the control. QUILL’s editor
+answers from <code>topics.json</code> (<code>ContextHelpMixin</code>),
+which <code>build_help_reference</code> publishes.</li>
 <li><strong>Reasons for greyed actions.</strong> Radio and Cast put a
 reason on every dimmed row action
 (<code>quill/core/dimmed_reason.py</code>,

@@ -20,7 +20,7 @@ Small on purpose (``quillville-hub.md`` section 8):
   ``portable``, or "" for "the same as QuillVille's own edition".
 * ``portable_folder`` -- where portable apps go; "" is beside QuillVille's own
   folder (the only place a portable QuillVille ever puts them).
-* ``app_editions`` -- one app's own edition, set by Install as Installed or
+* ``app_editions`` -- one app's own edition, set by Install with Installer or
   Install as Portable, over ``default_edition``.
 * ``default_channel`` -- the welcome's Stable or Beta: ``beta`` puts each app
   QuillVille installs on Beta, unless that app already has a channel of its own.

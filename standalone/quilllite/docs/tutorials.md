@@ -118,9 +118,9 @@ Three keys that tell you where you are, what something does, and what QUILL Lite
 
 *3 steps, about 3 minutes.*
 
-1. **Ask what you are standing on.** F1 works everywhere: in your document, on a button, in any window. It tells you what the window is for, and then what the thing you are on does.
+1. **Ask what you are standing on.** F1 works everywhere: in your document, on a button, in any window. It tells you what the thing you are on does, and then what the window is for.
    - Keys: F1
-   - You should hear: The window's purpose, then the control's.
+   - You should hear: The control's help, then the window's purpose.
 
 2. **Ask what the facts are.** The status bar holds everything QUILL Lite knows about your document, plus the last thing it said. Missed a message? It is waiting in the last cell, Status Message. Press End to jump there.
    - Keys: F6

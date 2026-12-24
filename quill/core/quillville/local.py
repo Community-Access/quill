@@ -157,7 +157,7 @@ class LocalEnvironment:
     #: The welcome's answer to "installed or portable?": True portable, False
     #: installed, None for "match QuillVille's own edition".
     default_portable: bool | None = None
-    #: One app's own choice, made with Install as Installed or as Portable.
+    #: One app's own choice, made with Install with Installer or as Portable.
     edition_choices: Mapping[str, bool] = field(default_factory=dict)
     probe_slot: Callable[[str], bool | None] = _unknown
     probe_mutex: Callable[[str], bool | None] = _unknown

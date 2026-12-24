@@ -38,8 +38,10 @@ APP_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ("&Open", "quillville.app_launch", "cmd_open_app", "can_open"),
     ("&Install", "quillville.app_install", "cmd_install_app", "can_install"),
     # qv.md 2: one app can differ from the welcome's edition (quillville_app_commands.py).
+    # "Install as Installed" until 2026-12-23, which said nothing to anyone who
+    # did not already know; the id and handler keep the old name.
     (
-        "Install as Installe&d",
+        "Install &with Installer",
         "quillville.app_install_installed",
         "cmd_install_as_installed",
         "can_install",

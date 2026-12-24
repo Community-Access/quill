@@ -456,8 +456,8 @@ class BeaconFrame(
             "Accessibility, sync, capture bridge, and published pages",
         )
         m_view.AppendSeparator()
-        # F1 is the family-wide context-help key (window purpose + focused
-        # control); Where Am I keeps its announcement on Ctrl+F1.
+        # F1 is the family-wide context-help key (focused control +
+        # window purpose); Where Am I keeps its announcement on Ctrl+F1.
         self._add(m_view, "&Where Am I?\tCtrl+F1", self._on_where_am_i, "Announce current context")
         self._add(m_view, "&Next Pane\tF6", self._on_next_pane, "Move to next pane")
         mb.Append(m_view, "&View")

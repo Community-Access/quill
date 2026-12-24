@@ -1,4 +1,4 @@
-"""What every QUILL Lite window is *for* -- the F1 help's opening paragraph.
+"""What every QUILL Lite window is *for* -- the F1 help's closing paragraph.
 
 Every app in the family answers F1 the same way: what this window is for, then
 what the control you are on does. The engine is shared
@@ -492,7 +492,7 @@ PURPOSES.update({
 })
 
 #: Titles of the windows QUILL opens from the same shared modules. QUILL's F1
-#: takes their opening paragraph from here rather than keeping a second copy.
+#: takes their window paragraph from here rather than keeping a second copy.
 SHARED_WITH_QUILL: frozenset[str] = frozenset({
     "AutoCorrect Entries",
     "AutoCorrect Entry",
@@ -556,8 +556,8 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     ),
     (
         "Help:",
-        "This is the help window itself: the purpose of the window you were in, "
-        "then the control you were on. Escape returns you to it.",
+        "This is the help window itself: the control you were on first, then "
+        "what the window you were in is for. Escape returns you to it.",
     ),
 )
 

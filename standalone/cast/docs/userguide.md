@@ -5951,7 +5951,7 @@ Inside the Scribe windows:
 | Documents in My Scribe Account list | Enter | Download Formats |
 | Convert dialog, What will be sent | Enter | Send and Convert |
 | Convert dialog, while a voice sample plays | Escape | Stops the sample |
-| Any Scribe window | F1 | What the window is for, then the control you are on |
+| Any Scribe window | F1 | The control you are on, then what the window is for |
 
 These keys are the same in Quill Media Player, Quill Converter, QUILL
 Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite are
@@ -6055,8 +6055,8 @@ Most of what follows lives on the Help menu, **Alt+H**.
 
 ### Press F1 anywhere
 
-Every window in Cast answers **F1**. You hear what the window is for, then
-what the control you are on does. On a checkbox and not sure what checking it
+Every window in Cast answers **F1**. You hear what the control you are on
+does, then what the window is for. On a checkbox and not sure what checking it
 changes? Press F1 before you check it. Try it now on anything in the main
 window.
 
