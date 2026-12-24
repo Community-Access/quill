@@ -298,7 +298,7 @@ assets start <code>Quill-Radio</code></td>
 <td>The same</td>
 </tr>
 <tr>
-<td>Quill Weather 3.0.0 build 1 to 3.1.1 build 1</td>
+<td>Quill Weather 3.0.0 build 1 to 3.2.0 build 1</td>
 <td><code>https://community-access.github.io/quill/updates/v2/weather.json</code>
 and <code>.sig</code>. Only on HTTP 404, the paged GitHub reader</td>
 <td>Ed25519 over the exact bytes, under the one bundled key
@@ -333,6 +333,36 @@ It never reads a v2 feed</td>
 <td>Setup quietly, or the zip</td>
 </tr>
 <tr>
+<td>Perspective Meetings 2.0.0, and 2.1.0 downloaded before its
+2026-12-24 refresh</td>
+<td>Nothing: there is no update check</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>The person reinstalls by hand</td>
+</tr>
+<tr>
+<td>Perspective Meetings 2.1.0 (released from its own repository)</td>
+<td><code>https://community-access.github.io/quill/updates/v2/perspectivemeetings.json</code>
+and <code>.sig</code>, redirecting only to <code>quillforall.org</code>.
+On 404 it says no list is published yet</td>
+<td>Ed25519 over the exact bytes under the same pinned key
+(<code>quill-feed-2026</code>), checked with its own code; fail-closed;
+the sequence never goes down; refused once <code>expires_at</code> has
+passed; at most 1 MiB</td>
+<td>The highest version on <strong>Stable</strong>, fixed in the build,
+with a file of its edition’s kind; an entry is used only when
+<code>revoked</code> is exactly <code>false</code></td>
+<td>Full URLs from the feed, only under
+<code>https://github.com/Community-Access/perspective-meetings-windows/releases/download/&lt;tag&gt;/</code>,
+tag <code>v&lt;number&gt;</code>, with a 64-hex <code>sha256</code> and
+a <code>size</code>:
+<code>Perspective-Meetings-&lt;v&gt;-setup.exe</code>,
+<code>Perspective-Meetings-&lt;v&gt;-portable.zip</code></td>
+<td>Nothing: the verified file is saved in Downloads and the person runs
+it</td>
+</tr>
+<tr>
 <td>QUILL 0.1-0.9.0 Beta 3 (pre-releases)</td>
 <td><code>updates/.quill-update-feed-v1.json</code> (404 on the live
 site), then the GitHub releases API, first page only</td>
@@ -356,6 +386,10 @@ tag.</strong> For example, <code>quill-radio-v3.2.0+1</code> reads as
 0.0.0.</li>
 <li><strong>Weather and Scan</strong> use
 <code>quill.core.versioning</code>, which counts build numbers.</li>
+<li><strong>Perspective Meetings 2.1.0</strong> uses its own
+<code>version_key</code>, which orders dev, alpha, beta, rc and final
+the same way and reads a plain <code>v</code> tag. Its releases carry no
+build number.</li>
 </ul>
 <p><code>quill/core/versioning.py</code>,
 <code>quill/core/release_tags.py</code>,
@@ -363,7 +397,12 @@ tag.</strong> For example, <code>quill-radio-v3.2.0+1</code> reads as
 <code>quill/core/updater/policy.py</code> and
 <code>quill/core/feed-pub.key</code> are byte-identical from
 <code>quill-weather-v3.0.0-build.2</code> through
-<code>quill-weather-v3.1.1-build.1</code> and on main.</p>
+<code>quill-weather-v3.2.0-build.1</code> and on main. At
+<code>quill-weather-v3.2.0-build.1</code>,
+<code>updater/channels.py</code> waits longer for its file lock and
+<code>updater/feed_fetch.py</code> also reports setup-only builds to a
+portable copy; what either accepts, ranks or offers is unchanged, so
+3.2.0 is on the same row.</p>
 <p><strong>The version a copy reports is not always its own.</strong> An
 installed shared-runtime app runs its code from the newest runtime on
 the computer, so it may report that runtime’s constant:</p>
@@ -377,9 +416,16 @@ the computer, so it may report that runtime’s constant:</p>
 <p>There is no installed copy yet of QUILL Player, QuillVille, QUILL
 Cast, Quill Converter, QUILL Transcribe or QUILL Audio Studio. A Dev
 build in the rolling <code>dev-builds</code> release is a developer copy
-and is not covered. Perspective Meetings’ own copies update from its own
-repository, which this contract does not cover. QUILL only lists that
-repository’s releases in its feed.</p>
+and is not covered.</p>
+<p>Perspective Meetings is released from its own repository
+(<code>Community-Access/perspective-meetings-windows</code>), and QUILL
+lists those releases in <code>updates/v2/perspectivemeetings.json</code>
+with <code>publish_release.py --existing</code>. Its 2.1.0 copies read
+that feed, so the feed, its key and the names it lists fall under this
+contract; its tags, installer and file names are that repository’s. Its
+reader is not the v2 feed reader Weather runs: it is its own code, with
+a different download repository, tag shape, size limit and comparer, so
+it is frozen separately.</p>
 <h2 id="the-rules">The rules</h2>
 <h3
 id="1-every-format-a-shipped-build-reads-stays-published-signed-with-the-key-it-pins">1.
@@ -742,7 +788,11 @@ rules 1 and 2, whatever new builds require.</li>
 is the table above. <code>tests/unit/release/frozen_readers/</code>
 holds each reader as it shipped, copied from the tag named in its
 docstring. Only the network calls were taken out and the imports made
-local.</p>
+local. Perspective Meetings’ reader
+(<code>perspective_meetings_v2_1_0.py</code>, from tag
+<code>v2.1.0</code> of its own repository) is byte for byte below its
+header: it imports nothing of ours, and the gate calls only its offline
+half.</p>
 <p>For each row, the gate builds what today’s tools would publish next
 and checks:</p>
 <ul>
@@ -778,6 +828,12 @@ above theirs.</li>
 <li>The format string, the feed base URL and the site copy step have not
 moved.</li>
 <li>Every pinned key is still trusted.</li>
+<li>Perspective Meetings’ frozen reader accepts what
+<code>publish_release.py --existing</code> and
+<code>promote_release.py</code> write for its next release, signed once
+or twice, and offers its own repository’s file for each edition. The
+bytes on the site pass it on Stable or, until a release reaches Stable,
+on Beta.</li>
 </ul></li>
 <li><strong>Installers.</strong> Each shared-runtime <code>.iss</code>
 includes the runtime fragment, the fragment reads <code>/CHANNEL=</code>

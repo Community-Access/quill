@@ -22,9 +22,31 @@ from quill.core.updater.feed_publish import expiry_warnings, validate_feed
 _FEEDS = Path(__file__).resolve().parents[2] / "docs" / "site" / "updates" / "v2"
 
 
+def membership_problems(product_names: set[str]) -> list[str]:
+    """What is wrong with the set of feeds present, by app key.
+
+    Every family app (``APPS``) must have a feed. An app released from its own
+    repository (``EXTERNAL_APPS``) has one once its first release is listed,
+    not before -- the rule ``feed_tool verify`` and ``bootstrap_release_feeds``
+    follow -- so its feed is allowed but never required. Anything else is
+    unknown."""
+    from quill.tools.release_feed import APPS, EXTERNAL_APPS
+
+    missing = sorted(set(APPS) - product_names)
+    extra = sorted(product_names - set(APPS) - set(EXTERNAL_APPS))
+    return [
+        part
+        for part in (
+            f"missing product feeds: {', '.join(missing)}" if missing else "",
+            f"unknown product feeds: {', '.join(extra)}" if extra else "",
+        )
+        if part
+    ]
+
+
 def audit(folder: Path = _FEEDS, *, now: datetime | None = None) -> tuple[list[str], list[str]]:
     """``(problems, warnings)`` for every feed in *folder*."""
-    from quill.tools.release_feed import APPS, feed_signature_ok, index_signature_ok
+    from quill.tools.release_feed import feed_signature_ok, index_signature_ok
 
     moment = now or datetime.now(UTC)
     problems: list[str] = []
@@ -32,18 +54,7 @@ def audit(folder: Path = _FEEDS, *, now: datetime | None = None) -> tuple[list[s
     authoritative = folder.resolve() == _FEEDS.resolve()
     if authoritative and folder.is_dir():
         product_names = {path.stem for path in folder.glob("*.json") if path.name != "index.json"}
-        expected = set(APPS)
-        if product_names != expected:
-            missing = sorted(expected - product_names)
-            extra = sorted(product_names - expected)
-            problems.extend(
-                part
-                for part in (
-                    f"missing product feeds: {', '.join(missing)}" if missing else "",
-                    f"unknown product feeds: {', '.join(extra)}" if extra else "",
-                )
-                if part
-            )
+        problems.extend(membership_problems(product_names))
         index = folder / "index.json"
         if not index_signature_ok(index):
             problems.append("index.json: missing or the signature does not verify")
