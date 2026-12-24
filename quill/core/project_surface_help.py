@@ -1,4 +1,4 @@
-"""What each project-task window is for: the F1 help's opening paragraph (code.md 5.7).
+"""What each project-task window is for: the F1 help's closing paragraph (code.md 5.7).
 
 The windows are shared by QUILL and QUILL Lite (``quill/ui/project_*.py``), so
 their purposes are written once, here, and merged into QUILL Lite's catalogue

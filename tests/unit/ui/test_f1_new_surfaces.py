@@ -1,8 +1,8 @@
-"""F1 in the windows that arrived in 2026-10: purpose first, then the control.
+"""F1 in the windows that arrived in 2026-10: the control first, then the purpose.
 
 Each window is built for real, shown through the path the app uses (the dialog
-contract binds F1 there), and sent a real F1. The answer must open with the
-window's *authored* purpose -- not the generic paragraph -- and carry the
+contract binds F1 there), and sent a real F1. The answer must carry the
+window's *authored* purpose -- not the generic paragraph -- and the
 focused control's own ``SetHelpText``.
 
 Why each check is here:

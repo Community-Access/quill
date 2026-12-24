@@ -220,7 +220,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 **Windows titled "Details:...".** One station's details -- source, stream address, format, country -- as reviewable, copyable text, exactly as the search results show them.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Lyrics:...".** The words of a song the station played, from LRCLIB (lrclib.net), as plain text to arrow through and copy. A radio stream does not say where in the song it is, so the words do not follow along. Escape closes it.
 
@@ -861,7 +861,7 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 
 **Windows titled "Folder Settings...".** Settings that apply to every show in this folder. A show with its own answer keeps it; the folder answers for the rest.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Is ...".** What AI help said, read only, to review at your own pace. Copy puts it on the clipboard. AI can be wrong, so check anything that matters.
 
@@ -1361,7 +1361,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 
 **Winamp Keys.** Every key QUILL Player answers, one to a line, made from the key map itself so it is always current. Review it with the arrow keys; Copy puts the list on the clipboard.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Lyrics:...".** The words of the song that is playing, from LRCLIB (lrclib.net), as text to arrow through and copy. When the words are timed, Current line shows the line being sung and Follow playback keeps the cursor on it; nothing is spoken unless you press Say Current Line. Escape closes it.
 
@@ -1568,7 +1568,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 **Windows titled "Demonstration...".** The demonstration was saved and checked independently. Verified means every check passed; Needs review means it plays but something may be spoiled; Failed means a stream is missing or it does not decode. Play it, open its folder, copy its path or inspect a frame.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
 
@@ -2083,7 +2083,7 @@ Control coverage: 5 audited sites (5 helped).
 
 **Update downloaded.** A new Quill Inkwell is on disk and ready. Install and restart now applies it and relaunches -- your abbreviations and settings are kept -- or Open folder shows you the installer to run later.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 ### Every authored control help sentence
 
@@ -2188,7 +2188,7 @@ Control coverage: 47 audited sites (47 helped).
 
 **Use OpenAI.** Before your speech goes to OpenAI, this says what is sent and where. No keeps the model you had; nothing is sent unless you agree.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Progress - ...".** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
@@ -2259,7 +2259,7 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 28 audited sites (28 helped).
+Control coverage: 32 audited sites (32 helped).
 
 ### Every window, and what it is for
 
@@ -2277,7 +2277,7 @@ Control coverage: 28 audited sites (28 helped).
 
 **Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
-**Installed or Portable? (2 of 4).** Choose what every app QuillVille downloads will be. Installed apps go in Program Files, appear in Start and update themselves. Portable apps go in a folder you choose and write nothing to Windows. One app can still differ later, with Install as Installed or Install as Portable on the Apps menu.
+**Installed or Portable? (2 of 4).** Choose what every app QuillVille downloads will be. Installed apps go in Program Files, appear in Start and update themselves. Portable apps go in a folder you choose and write nothing to Windows. One app can still differ later, with Install with Installer or Install as Portable on the Apps menu.
 
 **Move QuillVille to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
@@ -2299,7 +2299,7 @@ Control coverage: 28 audited sites (28 helped).
 
 **Your First Apps (4 of 4).** Check any app you would like now; Finish installs the checked ones with the choices you made. Finish with nothing checked just opens the list.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
 
@@ -2313,7 +2313,7 @@ Control coverage: 28 audited sites (28 helped).
 
 #### QuillVilleMessagesMixin (`quill/apps/quillville_messages.py`)
 
-- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first: news, tips, and notices or urgent messages; a tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website.
+- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first, in two columns, Date and Title: news, tips, and notices or urgent messages; selecting one shows it in full in Summary, below. A tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website.
 - `self._news_summary`: The selected message in full: its title, its date and all of its text, to read with the arrow keys.
 - `self._news_button`: Opens the selected message's own page on the QUILL website, with the same full text, in your browser. Every message has one.
 - `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
@@ -2328,16 +2328,19 @@ Control coverage: 28 audited sites (28 helped).
 - `copy_button`: Copy the whole report to the clipboard.
 #### QuillVilleViewMixin (`quill/apps/quillville_view.py`)
 
+- `self._notebook`: QuillVille's three pages. Apps lists every QUILL app and what you can do with each; What's New lists the new releases of the apps QuillVille offers; Notifications has the family's messages. Left and Right move between the pages here, Ctrl+Tab moves between them from inside a page, the View menu goes straight to each, and Tab goes into the page.
 - `self._search`: Type what you want to do, such as record a podcast or read a scanned letter, or part of an app's name. The list keeps the apps that do it, best match first and selected, and QuillVille says why once you stop typing. Enter moves to the list; Escape clears the box.
-- `self._list`: Every QUILL app, with its status, the version on this computer and the newest version published. Enter opens the selected app, Delete uninstalls it after asking, and the Applications key lists everything you can do with it.
+- `self._list`: Every QUILL app, in four columns: Name; Status, such as Installed, Running, Not installed or Update available; Installed, the version on this computer, or No; and Available, the newest version published on its release channel. Enter opens the selected app, Delete uninstalls it after asking, and the Applications key lists everything you can do with it.
 - `self._details`: The selected app's status in one sentence, what it is for, and, after a search, why it was chosen. Read it with the arrow keys.
 - `self._update_notes`: When the selected app has an update, what changed in every version newer than the one on this computer, newest first, each under a line naming the version and when it was released. Read it with the arrow keys.
 - `self._primary`: Does what the selected app needs most, and is named for it: Open starts it, Install gets it, Update installs the newer version, and Update QuillVille is for an app this QuillVille is too old to install.
 - `self._guide_button`: Opens the selected app's user guide in your browser.
-- `self._releases_list`: Recent releases across the whole family, newest first: which app, which version, and when. The notes for the selected release are below.
+- `self._notes_button`: Opens the selected app's release notes in a window you can read and copy: for an app on this computer, what changed in every newer version on its release channel; for an app not installed, every version. Newest first. Update Notes for This App, on the Apps menu, opens the same window.
+- `self._releases_list`: Recent releases across the whole family, newest first, in three columns: App, Version and Date, the day it was released. Selecting a release shows its notes in Release notes, below; Tab reaches them. Only releases on each app's own release channel are listed.
 - `self._release_notes`: What changed in the selected release, as its authors wrote it. Read it with the arrow keys.
 #### WelcomeDialog (`quill/apps/quillville_welcome.py`)
 
+- `self.book`: The welcome's four pages, one at a time: what QuillVille does, installed or portable, updates, and your first apps. Next and Back move between them; the window's title says which page you are on.
 - `self.back`: Go back to the previous page. Your answers there are kept.
 - `self.next`: Go on to the next page.
 - `self.finish`: Save these choices and install any app you checked. Every choice can be changed later.
@@ -2410,7 +2413,7 @@ Control coverage: 142 audited sites (142 helped).
 
 **Weather on a Past Date.** One past day's weather, read like the current report: the high and low, rain and snow, wind, sunrise and sunset, then each hour, and how the day compared with normal. Type a date in the Date field and press Enter, then move a day, a week, a month or a year at a time with the buttons or the keys their help names; Ctrl+G returns to the Date field and Ctrl+S saves a range.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Official Weather Alert Details...".** Read the selected alert and its instructions with the arrow keys. Copy saves the text to the clipboard. Escape returns to the alert list.
 
@@ -3008,7 +3011,7 @@ Control coverage: 127 audited sites (127 helped).
 
 **Windows titled "Compare pictures —...".** Compare source and encoded frames, read their properties, or save a copy.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
 
@@ -3292,7 +3295,7 @@ Control coverage: 130 audited sites (130 helped).
 
 **Windows titled "Attachments -- ...".** The files, URLs, and notes attached to this one bookmark. View opens the selected attachment, Add attaches something new, and Remove takes one off the bookmark without deleting any file on disk.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
 
@@ -6369,7 +6372,7 @@ Control coverage: 306 audited sites (306 helped).
 
 **Use the Shared Word List.** Which of your words will be added to the list QUILL, QUILL Transcribe and Quill Inkwell share, before QUILL Lite starts using it. Use the Shared List goes ahead; Cancel keeps QUILL Lite's own list.
 
-**Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Key for ...".** Press the key combination you want, and it appears in the box. Pressing another replaces it. Escape leaves the command on the key it has now.
 

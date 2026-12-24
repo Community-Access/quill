@@ -692,8 +692,8 @@ is playing. Enter jumps straight to the highlighted chapter.</p>
 source, stream address, format, country – as reviewable, copyable text,
 exactly as the search results show them.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Lyrics:…”.</strong> The words of a song the
 station played, from LRCLIB (lrclib.net), as plain text to arrow through
 and copy. A radio stream does not say where in the song it is, so the
@@ -2104,8 +2104,8 @@ the next.</p>
 apply to every show in this folder. A show with its own answer keeps it;
 the folder answers for the rest.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Is …”.</strong> What AI help said, read only,
 to review at your own pace. Copy puts it on the clipboard. AI can be
 wrong, so check anything that matters.</p>
@@ -3323,8 +3323,8 @@ without a microphone.</p>
 a line, made from the key map itself so it is always current. Review it
 with the arrow keys; Copy puts the list on the clipboard.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Lyrics:…”.</strong> The words of the song
 that is playing, from LRCLIB (lrclib.net), as text to arrow through and
 copy. When the words are timed, Current line shows the line being sung
@@ -3796,8 +3796,8 @@ Needs review means it plays but something may be spoiled; Failed means a
 stream is missing or it does not decode. Play it, open its folder, copy
 its path or inspect a frame.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
@@ -5111,8 +5111,8 @@ and ready. Install and restart now applies it and relaunches – your
 abbreviations and settings are kept – or Open folder shows you the
 installer to run later.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <h3 id="every-authored-control-help-sentence-4">Every authored control
 help sentence</h3>
 <h4 id="quillinkwellframe-quillappsinkwellpy">QuillInkwellFrame
@@ -5317,8 +5317,8 @@ are kept – or Open folder shows the installer.</p>
 says what is sent and where. No keeps the model you had; nothing is sent
 unless you agree.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Progress - …”.</strong> Every long job in the
 background, in every QuillVille app: recordings being transcribed and
 speech models downloading, running first, then waiting in turn, then the
@@ -5493,7 +5493,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 28 audited sites (28 helped).</p>
+<p>Control coverage: 32 audited sites (32 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5528,7 +5528,7 @@ nothing.</p>
 app QuillVille downloads will be. Installed apps go in Program Files,
 appear in Start and update themselves. Portable apps go in a folder you
 choose and write nothing to Windows. One app can still differ later,
-with Install as Installed or Install as Portable on the Apps menu.</p>
+with Install with Installer or Install as Portable on the Apps menu.</p>
 <p><strong>Move QuillVille to Beta?.</strong> Says plainly what could go
 wrong on Beta or Dev, how your settings are protected, and how to come
 back. Nothing changes unless you check the box and choose Move.</p>
@@ -5568,8 +5568,8 @@ Welcome Again brings it back.</p>
 like now; Finish installs the checked ones with the choices you made.
 Finish with nothing checked just opens the list.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “QuillVille, …”.</strong> QuillVille knows
 every QUILL app: whether it is on this computer, whether it is running,
 and whether a newer version is out. On the Apps page, type what you want
@@ -5595,10 +5595,11 @@ id="quillvillemessagesmixin-quillappsquillville_messagespy">QuillVilleMessagesMi
 (<code>quill/apps/quillville_messages.py</code>)</h4>
 <ul>
 <li><code>self._news_list</code>: The QUILL family’s messages for the
-apps on this computer, newest first: news, tips, and notices or urgent
-messages; a tip, a notice or an urgent message says so first. Reading
-one takes it off the count on this page’s tab, and a tip is never
-counted. Enter opens its page on the QUILL website.</li>
+apps on this computer, newest first, in two columns, Date and Title:
+news, tips, and notices or urgent messages; selecting one shows it in
+full in Summary, below. A tip, a notice or an urgent message says so
+first. Reading one takes it off the count on this page’s tab, and a tip
+is never counted. Enter opens its page on the QUILL website.</li>
 <li><code>self._news_summary</code>: The selected message in full: its
 title, its date and all of its text, to read with the arrow keys.</li>
 <li><code>self._news_button</code>: Opens the selected message’s own
@@ -5633,15 +5634,23 @@ clipboard.</li>
 id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin
 (<code>quill/apps/quillville_view.py</code>)</h4>
 <ul>
+<li><code>self._notebook</code>: QuillVille’s three pages. Apps lists
+every QUILL app and what you can do with each; What’s New lists the new
+releases of the apps QuillVille offers; Notifications has the family’s
+messages. Left and Right move between the pages here, Ctrl+Tab moves
+between them from inside a page, the View menu goes straight to each,
+and Tab goes into the page.</li>
 <li><code>self._search</code>: Type what you want to do, such as record
 a podcast or read a scanned letter, or part of an app’s name. The list
 keeps the apps that do it, best match first and selected, and QuillVille
 says why once you stop typing. Enter moves to the list; Escape clears
 the box.</li>
-<li><code>self._list</code>: Every QUILL app, with its status, the
-version on this computer and the newest version published. Enter opens
-the selected app, Delete uninstalls it after asking, and the
-Applications key lists everything you can do with it.</li>
+<li><code>self._list</code>: Every QUILL app, in four columns: Name;
+Status, such as Installed, Running, Not installed or Update available;
+Installed, the version on this computer, or No; and Available, the
+newest version published on its release channel. Enter opens the
+selected app, Delete uninstalls it after asking, and the Applications
+key lists everything you can do with it.</li>
 <li><code>self._details</code>: The selected app’s status in one
 sentence, what it is for, and, after a search, why it was chosen. Read
 it with the arrow keys.</li>
@@ -5655,15 +5664,26 @@ the newer version, and Update QuillVille is for an app this QuillVille
 is too old to install.</li>
 <li><code>self._guide_button</code>: Opens the selected app’s user guide
 in your browser.</li>
+<li><code>self._notes_button</code>: Opens the selected app’s release
+notes in a window you can read and copy: for an app on this computer,
+what changed in every newer version on its release channel; for an app
+not installed, every version. Newest first. Update Notes for This App,
+on the Apps menu, opens the same window.</li>
 <li><code>self._releases_list</code>: Recent releases across the whole
-family, newest first: which app, which version, and when. The notes for
-the selected release are below.</li>
+family, newest first, in three columns: App, Version and Date, the day
+it was released. Selecting a release shows its notes in Release notes,
+below; Tab reaches them. Only releases on each app’s own release channel
+are listed.</li>
 <li><code>self._release_notes</code>: What changed in the selected
 release, as its authors wrote it. Read it with the arrow keys.</li>
 </ul>
 <h4 id="welcomedialog-quillappsquillville_welcomepy">WelcomeDialog
 (<code>quill/apps/quillville_welcome.py</code>)</h4>
 <ul>
+<li><code>self.book</code>: The welcome’s four pages, one at a time:
+what QuillVille does, installed or portable, updates, and your first
+apps. Next and Back move between them; the window’s title says which
+page you are on.</li>
 <li><code>self.back</code>: Go back to the previous page. Your answers
 there are kept.</li>
 <li><code>self.next</code>: Go on to the next page.</li>
@@ -5841,8 +5861,8 @@ date in the Date field and press Enter, then move a day, a week, a month
 or a year at a time with the buttons or the keys their help names;
 Ctrl+G returns to the Date field and Ctrl+S saves a range.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Official Weather Alert Details…”.</strong>
 Read the selected alert and its instructions with the arrow keys. Copy
 saves the text to the clipboard. Escape returns to the alert list.</p>
@@ -7231,8 +7251,8 @@ every later conversion carries them.</p>
 <p><strong>Windows titled “Compare pictures —…”.</strong> Compare source
 and encoded frames, read their properties, or save a copy.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
@@ -7973,8 +7993,8 @@ and notes attached to this one bookmark. View opens the selected
 attachment, Add attaches something new, and Remove takes one off the
 bookmark without deleting any file on disk.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
@@ -12568,8 +12588,8 @@ be added to the list QUILL, QUILL Transcribe and Quill Inkwell share,
 before QUILL Lite starts using it. Use the Shared List goes ahead;
 Cancel keeps QUILL Lite’s own list.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
-itself: the purpose of the window you were in, then the control you were
-on. Escape returns you to it.</p>
+itself: the control you were on first, then what the window you were in
+is for. Escape returns you to it.</p>
 <p><strong>Windows titled “Key for …”.</strong> Press the key
 combination you want, and it appears in the box. Pressing another
 replaces it. Escape leaves the command on the key it has now.</p>

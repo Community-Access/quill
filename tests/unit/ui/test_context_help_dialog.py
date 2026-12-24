@@ -124,3 +124,21 @@ def test_f1_inside_the_help_dialog_does_not_open_another(wx_session_app) -> None
         dialog_contract.set_context_help_handler(None)
         dlg.Destroy()
     assert calls == []
+
+
+def test_the_focused_control_is_heard_before_the_window() -> None:
+    """F1 is asked about the control, so its answer leads (2026-12-23).
+
+    With the window first, a listener heard a paragraph about the whole window
+    before a word about the field they pressed F1 on, and took F1 for generic.
+    """
+    from quill.core.help import HelpTopic
+    from quill.ui.context_help import _compose_help_text
+
+    window = HelpTopic(id="", title="QuillVille", body="What the window is for.")
+    control = HelpTopic(id="", title="App list", body="What the list does.")
+    text = _compose_help_text(window, control)
+    assert text.startswith("App list\n\nWhat the list does.")
+    assert text.index("What the list does.") < text.index("In this window: QuillVille")
+    assert text.endswith("In this window: QuillVille\nWhat the window is for.")
+    assert _compose_help_text(None, control) == "App list\n\nWhat the list does."

@@ -245,7 +245,7 @@ F1, the echo of what QUILL just said, why a thing is unavailable, and the undo t
 
 1. **Ask what the thing under your cursor is.** F1 on any focusable control -- a field, a button, a menu item, the editor itself -- opens help that says what the control does and which keys apply to it, all in one read-only field so your reader announces it in one pass.
    - Keys: F1
-   - You should hear: The window's purpose, then the control's own help.
+   - You should hear: The control's own help, then the window's purpose.
 
 2. **Ask what you can do here.** What Can I Say Here answers for the document you are in, which is a different question from what is this control: it is about the work rather than the widget.
    - Keys: Ctrl+Alt+Shift+F1

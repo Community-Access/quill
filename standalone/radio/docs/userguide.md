@@ -537,8 +537,8 @@ It happens to everybody. Any of these will get you back on your feet:
   bar" in Chapter 3.
 - **Ctrl+Shift+G** brings the Player to you, wherever you are.
 - **Ctrl+G** opens Go To, a numbered list of places.
-- **F1** tells you where you are: what the window is for, then what the
-  control you are on does, in a box you can arrow through.
+- **F1** tells you where you are: what the control you are on does, then
+  what the window is for, in a box you can arrow through.
 - **Ctrl+F1** opens this guide.
 
 ### What you learned, and where to go next
