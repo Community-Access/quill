@@ -128,6 +128,8 @@ class QuillVilleRefreshMixin:
             self._refresh_status_cells()  # type: ignore[attr-defined]
             if not quiet:
                 self._announce(f"Could not check the app list: {error}")  # type: ignore[attr-defined]
+            else:
+                self._drop_pending_installs()
 
         self._task_manager.submit(  # type: ignore[attr-defined]
             "quillville-refresh", work, on_success=done, on_failure=failed
@@ -193,6 +195,8 @@ class QuillVilleRefreshMixin:
             return
         if outcome.payload is not None:
             self.run_pending_installs()  # type: ignore[attr-defined]  # the welcome's first apps
+        else:
+            self._drop_pending_installs()
         fresh = self._update_markers() - before - self._announced_updates
         self._announced_updates |= fresh
         if not outcome.quiet:
@@ -201,6 +205,16 @@ class QuillVilleRefreshMixin:
             self._announce(self._updates_sentence())  # type: ignore[attr-defined]
         if outcome.quiet and self._auto_install_due():
             self._install_updates_automatically()  # type: ignore[attr-defined]
+
+    def _drop_pending_installs(self) -> None:
+        """An Install that waited for the releases: they could not be read, so say so."""
+        pending = list(getattr(self, "_pending_installs", []))
+        if not pending:
+            return
+        self._pending_installs = []
+        self._announce(  # type: ignore[attr-defined]
+            "Could not check for a version to install. Check the connection, then try again."
+        )
 
     def _rebuild(self, *, select_key: str = "") -> None:
         """Rows from what is known now, then the list, the pages and the status bar."""
@@ -309,8 +323,22 @@ class QuillVilleRefreshMixin:
         )
 
     def _background_check(self) -> bool:
-        """The timer, and the start: a quiet check when one is due."""
-        if not self._check_due():
+        """The timer, and the start: a quiet check when one is due.
+
+        Also whenever this session has no release listing yet, whatever the
+        interval says: the listing is not kept between sessions, so a restart
+        inside the interval left every app that is not installed reading
+        "Could not check for a version to install" with Install dimmed until
+        F5 (QuillVille 1.0.0+1). Still only while checks are on; with them
+        off, Install reads the listing itself (``cmd_install_app``).
+        """
+        settings = self._settings  # type: ignore[attr-defined]
+        owed = (
+            not self._releases_checked  # type: ignore[attr-defined]
+            and settings.check_automatically
+            and not self._safe_mode  # type: ignore[attr-defined]
+        )
+        if not owed and not self._check_due():
             return False
         return self._start_refresh(quiet=True)
 

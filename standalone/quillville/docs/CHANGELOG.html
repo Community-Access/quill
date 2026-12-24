@@ -247,8 +247,31 @@
 The release notes (<code>release-notes-1.0.md</code>) tell the same
 story as a narrative; this file is the itemized list.</p>
 <h2 id="100---unreleased">1.0.0 - unreleased</h2>
-<p>Build 1. QuillVille 1.0.0 is the first release, so everything here is
-new in it.</p>
+<p>Builds 1 and 2. QuillVille 1.0.0 is the first release, so everything
+here is new in it.</p>
+<h3
+id="build-2-installing-an-app-no-longer-stops-halfway-2026-12-24">Build
+2: installing an app no longer stops halfway (2026-12-24)</h3>
+<ul>
+<li><strong>An app’s installer that brings a newer QuillVille Runtime
+now finishes.</strong> QuillVille runs on that runtime, so the installer
+has to close QuillVille to replace it. Build 1 started the installer in
+a way that closed it too, so Quill Weather 3.2.0 was left uninstalled.
+The installer now runs on its own: it finishes, QuillVille opens again
+when it is done and says what was installed, and an app the welcome was
+still waiting to install is installed next. An installer that does not
+replace the runtime leaves QuillVille open, as before.</li>
+<li><strong>Installers run one at a time.</strong> Finish in the welcome
+installs each checked app after the one before it, not all at once.</li>
+<li><strong>An app QuillVille opens stays open when QuillVille
+closes.</strong></li>
+<li><strong>Install works straight after QuillVille starts.</strong>
+Opened again within twelve hours of its last check, QuillVille said
+“Could not check for a version to install” and dimmed Install until you
+pressed F5. It now reads the published versions at every start while
+Check for Updates Automatically is on, and Install reads them first when
+it is off.</li>
+</ul>
 <h3 id="release-notes-button-clearer-help-2026-12-23">Release Notes
 button, clearer help (2026-12-23)</h3>
 <ul>

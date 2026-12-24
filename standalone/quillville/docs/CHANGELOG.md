@@ -6,8 +6,27 @@ the itemized list.
 
 ## 1.0.0 - unreleased
 
-Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
-it.
+Builds 1 and 2. QuillVille 1.0.0 is the first release, so everything here is new
+in it.
+
+### Build 2: installing an app no longer stops halfway (2026-12-24)
+
+- **An app's installer that brings a newer QuillVille Runtime now finishes.**
+  QuillVille runs on that runtime, so the installer has to close QuillVille to
+  replace it. Build 1 started the installer in a way that closed it too, so
+  Quill Weather 3.2.0 was left uninstalled. The installer now runs on its own:
+  it finishes, QuillVille opens again when it is done and says what was
+  installed, and an app the welcome was still waiting to install is installed
+  next. An installer that does not replace the runtime leaves QuillVille open,
+  as before.
+- **Installers run one at a time.** Finish in the welcome installs each
+  checked app after the one before it, not all at once.
+- **An app QuillVille opens stays open when QuillVille closes.**
+- **Install works straight after QuillVille starts.** Opened again within
+  twelve hours of its last check, QuillVille said "Could not check for a
+  version to install" and dimmed Install until you pressed F5. It now reads
+  the published versions at every start while Check for Updates
+  Automatically is on, and Install reads them first when it is off.
 
 ### Release Notes button, clearer help (2026-12-23)
 

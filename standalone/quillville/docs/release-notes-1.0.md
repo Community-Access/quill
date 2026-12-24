@@ -1,7 +1,29 @@
 # QuillVille 1.0 Release Notes
 
-*Version 1.0.0 was released on 24 December 2026. Help > About QuillVille
-shows the exact build you have.*
+*Version 1.0.0 was released on 24 December 2026; build 2 followed the same
+day. Help > About QuillVille shows the exact build you have.*
+
+## Build 2: installing an app finishes
+
+Build 1 could not install Quill Weather 3.2.0. Weather's installer brings a
+newer copy of the QuillVille Runtime, the shared program QuillVille itself
+runs on, so it has to close QuillVille to replace it -- and build 1 had
+started the installer in a way that closed it as well, leaving Weather
+uninstalled. In build 2 the installer runs on its own. It finishes, QuillVille
+opens again when it is done, and QuillVille tells you what was installed. An
+installer that does not replace the runtime leaves QuillVille open, as
+before. Installers now run one at a time, so the apps you check in the welcome
+are installed one after another, and an app QuillVille opens stays open when
+QuillVille closes.
+
+Build 2 also fixes Install after a restart. Opened again within twelve hours
+of its last check, build 1 said "Could not check for a version to install" for
+every app you did not have, and Install stayed dimmed until you pressed F5.
+QuillVille now reads the published versions at every start while Check for
+Updates Automatically is on; with it off, Install reads them first.
+
+Help > Check for Updates offers build 2 to build 1. If Weather did not
+install, install it again from QuillVille after updating.
 
 A friend tells you about the QUILL app that records podcasts. You go looking
 for it, find a release page, wonder which file is the right one, and somewhere

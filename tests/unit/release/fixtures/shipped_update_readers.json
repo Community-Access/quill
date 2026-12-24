@@ -199,7 +199,8 @@
         "/LOG="
       ],
       "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
-      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own"
+      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own",
+      "rebuild_note": "1.0.0+2 (2026-12-24) is a same-number rebuild that fixes installing an app from QuillVille: append it to versions and reports_up_to when it is published. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 1.0.0+1 is offered it under the same file names"
     },
     {
       "app": "quillscan",

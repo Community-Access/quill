@@ -264,7 +264,14 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   for portable apps. Until you choose, an installed QuillVille gets the
   installer and a portable QuillVille gets the portable copy, beside its own
   folder, so the whole family can live together on one stick. Progress is shown in the status bar's Download cell, the row says
-  Working, and you hear one sentence when it is done.
+  Working, and you hear one sentence when it is done. If QuillVille has not
+  read the published versions yet (it could not reach them, or Check for
+  Updates Automatically is off), Install reads them first, then installs.
+  Some installers bring a newer copy of the QuillVille Runtime, the shared
+  program QuillVille itself runs on; that installer has to close QuillVille to
+  finish. The install still completes, QuillVille opens again when it is done,
+  and it tells you what was installed. Any other app you checked in the
+  welcome is installed after it.
 - **Update** (**Ctrl+U**) does the same for a newer version. First it shows
   what the update changes -- the same notes as the Apps page, in a box you
   read with the arrow keys -- with **Update** and **Cancel**: Enter or Alt+U

@@ -6,6 +6,10 @@ A friend tells you about a QUILL app, and you no longer have to hunt for the rig
 
 The Apps page lists the QUILL apps with the search box above it. Each row says whether you have the app, which version, and whether something newer is waiting. **Release Notes** (Alt+R) opens an app's notes, and **Update Notes for This App** tells you what an update brings before you take it, or why there is nothing to update.
 
+## Build 2
+
+Installing an app now finishes even when its installer brings a newer QuillVille Runtime and has to close QuillVille: QuillVille opens again when it is done and says what was installed. Install also works straight after QuillVille starts, without pressing F5 first.
+
 ## Apps arrive as they are ready
 
 At launch QuillVille offers Quill Weather. The other QUILL apps join one at a time, as each is released, and they appear in QuillVille without a new QuillVille to install.

@@ -43,6 +43,7 @@ import wx.adv
 
 from quill.apps.quillville_actions import QuillVilleActionsMixin
 from quill.apps.quillville_app_commands import QuillVilleAppCommandsMixin
+from quill.apps.quillville_handoff import QuillVilleHandoffMixin
 from quill.apps.quillville_menus import build_menu_bar, build_tray_menu
 from quill.apps.quillville_messages import QuillVilleMessagesMixin
 from quill.apps.quillville_model import Filter, QuillVilleServices
@@ -58,7 +59,7 @@ from quill.ui.dpi import dip_size
 
 _TITLE = "QuillVille"
 _VERSION = "1.0.0"
-_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "quillville"
 _DOC_REPO = "quill-quillville"
@@ -81,6 +82,7 @@ class QuillVilleFrame(
     QuillVilleRemovalMixin,
     QuillVilleMessagesMixin,
     QuillVilleWelcomeMixin,
+    QuillVilleHandoffMixin,
 ):
     """The family's own app: every QUILL app, its state, and what to do with it."""
 
@@ -144,6 +146,8 @@ class QuillVilleFrame(
             )
         else:
             wx.CallAfter(self._background_check)
+            # An installer that had to close the last QuillVille: what it did.
+            wx.CallAfter(self._report_handed_off_installs)
             from quill.platform.windows import launch_heal, quillville_startup
 
             launch_heal.heal_in_background(
@@ -232,6 +236,8 @@ class QuillVilleFrame(
 
         if drain_open_requests(slot=_IPC_SLOT):
             self._restore_from_tray()
+            # Reopened by an installer's watcher while this copy was opened by hand.
+            self._report_handed_off_installs()
 
     # -- closing ------------------------------------------------------------------------ #
 
