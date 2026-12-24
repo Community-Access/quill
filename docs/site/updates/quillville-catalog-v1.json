@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-24T23:24:15Z",
+  "generated_at": "2026-12-24T23:34:30Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -766,6 +766,21 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-24-perspective-meetings-moves-in",
+      "kind": "news",
+      "date": "2026-12-24",
+      "title": "Perspective Meetings 2.1 moves into QuillVille",
+      "summary": "Perspective Meetings for Windows 2.1, the keyboard-first home for your meeting links, calendar and iCloud contacts, is the second app in QuillVille. Press F5, select it and press Install.",
+      "url": "https://community-access.github.io/quill/news/2026-12-24-perspective-meetings-moves-in.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Perspective Meetings for Windows is a free home for your meeting links, your calendar and your iCloud contacts, made with blind and low-vision people in mind. It is a partnership between Community Access and Techopolis.\n\nVersion 2.1 reads first and acts only when you are ready: moving around never loads, joins or reloads anything, and the app acts only when you press Enter, Space, F2 or a shortcut. Paste a whole Zoom or Teams invitation and choose what to keep. Edit your iCloud contacts on one clear page, create iCloud calendars and all-day events, and share your meeting library between Windows PCs through a folder you choose. F1 now explains every control in every window.\n\nMeeting library sync with the iPhone and iPad version is coming soon, when Techopolis releases it. Perspective Meetings 2.1 for Windows is ready for that day.\n\nTo get it, press F5 in QuillVille, select Perspective Meetings and press Install. From then on QuillVille keeps it up to date with the rest of the family.",
+      "more_url": "https://www.quillforall.org/meetings",
+      "more_label": "Perspective Meetings"
+    },
     {
       "id": "2026-12-24-welcome-to-quillville",
       "kind": "news",
