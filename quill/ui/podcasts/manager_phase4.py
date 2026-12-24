@@ -127,7 +127,15 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
             "chose rather than replacing them. Enter says how many matched."
         )
         search_btn = wx.Button(self.dialog, label="Search Ever&ywhere...")
+        search_btn.SetHelpText(
+            "Opens Search Everywhere, which finds episodes by title and show notes "
+            "across every podcast you follow, not just the one you are on."
+        )
         queue_btn = wx.Button(self.dialog, label="Play &Queue...")
+        queue_btn.SetHelpText(
+            "Opens the Play Queue, the episodes lined up to play next, where you "
+            "can reorder them, play one or remove it."
+        )
         row.Add(episodes_label, 0, wx.ALIGN_CENTER_VERTICAL)
         row.Add(self._episode_filter_choice, 0, wx.LEFT | wx.RIGHT, 4)
         row.Add(find_label, 0, wx.ALIGN_CENTER_VERTICAL)

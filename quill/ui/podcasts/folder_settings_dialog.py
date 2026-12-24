@@ -88,11 +88,20 @@ class FolderSettingsDialog:
             "Recently Expired. Zero turns it off. Leave this at minus one to "
             "change nothing."
         )
+        self._age.SetHelpText(
+            "How many days an episode from these podcasts stays in the Play Queue "
+            "before it moves to Recently Expired. 0 turns expiry off; minus 1, "
+            "the starting value, leaves each podcast's own setting alone."
+        )
         grid.Add(self._age, 0)
 
         grid.Add(wx.StaticText(self.dialog, label="&New episodes:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._inbox = wx.Choice(self.dialog, choices=list(_INBOX_LABELS))
         self._inbox.SetName("Whether new episodes from these podcasts land in the Inbox")
+        self._inbox.SetHelpText(
+            "Chooses whether new episodes from every podcast in this folder go to "
+            "the Inbox, or not. Leave each podcast as it is changes nothing."
+        )
         self._inbox.SetSelection(0)
         grid.Add(self._inbox, 1, wx.EXPAND)
 
@@ -103,6 +112,10 @@ class FolderSettingsDialog:
             "The speed these podcasts play at. Leave this at zero to change nothing."
         )
         set_spoken_name(self._speed, "Playback speed, times normal, 0 changes nothing")
+        self._speed.SetHelpText(
+            "The speed every podcast in this folder plays at, in times normal, "
+            "such as 1.2. Leave it at 0 to keep each podcast's own speed."
+        )
         grid.Add(self._speed, 0)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
@@ -114,8 +127,15 @@ class FolderSettingsDialog:
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
-        buttons.Add(wx.Button(self.dialog, wx.ID_OK, "&Apply"), 0, wx.RIGHT, 6)
-        buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, "Cancel"), 0)
+        apply_btn = wx.Button(self.dialog, wx.ID_OK, "&Apply")
+        apply_btn.SetHelpText(
+            "Applies every value you changed to each podcast in this folder and "
+            "its sub-folders, and closes this window."
+        )
+        cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        cancel_btn.SetHelpText("Closes this window without changing any podcast.")
+        buttons.Add(apply_btn, 0, wx.RIGHT, 6)
+        buttons.Add(cancel_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)

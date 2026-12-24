@@ -609,7 +609,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 ## QUILL Cast
 
-Control coverage: 393 audited sites (304 helped, 89 named-help).
+Control coverage: 441 audited sites (441 helped).
 
 ### Every window, and what it is for
 
@@ -934,6 +934,21 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.
 - `self._play_btn`: Plays from the start of the selected chapter.
 - `close_btn`: Closes the chapter list and returns to where you were.
+#### ChapterReviewDialog (`quill/ui/podcasts/chapter_review_dialog.py`)
+
+- `self._list`: The chapters found in this episode, in order. Each row gives the start time, length, title and how the mark was found. Press Enter to hear the moment around the selected mark.
+- `stop_btn`: Stops a preview that is still playing.
+- `rename_btn`: Asks for a new title for the selected chapter.
+- `time_btn`: Asks for a new start time for the selected chapter, such as 12:34 or 1:02:03. The list re-sorts if the chapter moves past another.
+- `add_btn`: Adds a new chapter. You are asked for its start time, suggested from the selected chapter, and then for its title.
+- `delete_btn`: Removes the selected chapter from the list. Nothing is saved until you choose Save Chapters.
+- `save_btn`: Keeps the chapters as they are in the list and closes this window.
+- `close_btn`: Closes this window and throws away every change made here; the episode keeps the chapters it had.
+#### ChapterSettingsGroup (`quill/ui/podcasts/chapter_settings_group.py`)
+
+- `self._auto`: Chooses when QUILL Cast works chapters out for itself: never, only for episodes you have downloaded, or for every episode. Chapters a podcast publishes are always shown, whatever you choose here.
+- `self._effort`: Chooses how much work goes into finding chapters. Quick uses only what is already here, Thorough also fetches a published transcript, and Deep transcribes the episode on this computer, which takes minutes. The line below says what the choice will do.
+- `self._preview`: How many seconds Preview in Review Chapters plays before a chapter mark and again after it, from 3 to 60. Your place in the episode does not move.
 #### _FeedProgressWindow (`quill/ui/podcasts/check_run.py`)
 
 - `self.status`: Shows completed feed counts and the podcasts currently being checked. Window menu, Control Tab, and Alt Tab return to the library without stopping.
@@ -956,6 +971,17 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### ContentPane (`quill/ui/podcasts/content_pane.py`)
+
+- `self.book`: Shows the place you have chosen. Most places are a list of episodes, podcasts or playlists; the Podcasts place is a tree of your folders. The heading above says the place and how many items it holds.
+#### DirectoryCredentialsDialog (`quill/ui/podcasts/directory_credentials_dialog.py`)
+
+- `self._key`: Paste the API key Podcast Index gave you when you signed up at api.podcastindex.org/signup. Leave it empty and finding podcasts uses Apple Podcasts only.
+- `self._secret`: Paste the API secret that came with your key. It stays hidden, and it is kept in the Windows credential store, never in a settings file. Press Alt+R to hear how many characters it has.
+- `review_btn`: Says how many characters the secret has, without reading it out, so you can check a paste arrived whole.
+- `clear_btn`: Empties both boxes. Choose Save afterwards to remove the key and secret from this computer.
+- `save_btn`: Stores the key and secret securely and closes this window. They work in QUILL Cast and Quill Radio alike.
+- `cancel_btn`: Closes this window without changing the stored credentials.
 #### (module level) (`quill/ui/podcasts/discovery_dialog.py`)
 
 - `browse`: Explore podcast charts, categories and trending shows.
@@ -973,7 +999,11 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `button`: Move the selected waiting download earlier, later, or to the front. An active download keeps running.
 #### DownloadsDialog (`quill/ui/podcasts/downloads_dialog.py`)
 
+- `self._filter`: Chooses which downloads the list shows: all of them, or only the episodes you have not played yet.
 - `self._list`: Every downloaded episode, grouped by podcast. Arrow through for sizes; Remove This Podcast's Downloads deletes the files for the podcast you are on. Queued, part-played and active downloads are kept, as are podcasts with Keep downloads selected.
+- `free_btn`: Applies your age limit and storage cap now instead of waiting. Queued, part-played and active downloads are kept, as are podcasts set to Keep downloads.
+- `remove_show_btn`: Deletes the downloaded files of the podcast you are on in the list, after asking you to confirm. Protected downloads stay, and the episodes themselves stay in the podcast.
+- `close_btn`: Closes this window.
 #### EpisodeExtrasWindow (`quill/ui/podcasts/episode_extras_dialog.py`)
 
 - `self._action_btn`: Does what its name says to the highlighted row: opens the link, plays the stream, follows the podcast, or plays from the bookmark. Its name changes as you move through the list.
@@ -1003,6 +1033,13 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 #### CastEpisodeListMixin (`quill/ui/podcasts/episode_list.py`)
 
 - `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content. On one episode in a podcast, Personal Audio item, Continue Listening item or playlist, use Arrange. Alt+Shift+End pins or unpins. Alt+Up and Alt+Down move within the group, Alt+Home and Alt+End go to either end and Alt+Shift+Home chooses a number. Ctrl+X picks up. Ctrl+V drops after, Ctrl+Shift+V before. Escape cancels. Ctrl+Z undoes. Alt+Shift+G adds or removes a favorite episode or podcast. Alt+Shift+M adds it to a collection. In Favorites, press Enter on a collection to open it. Backspace returns. Alt+Shift+L adds a collection, podcast or playlist to Places.
+#### EpisodeNotesDialog (`quill/ui/podcasts/episode_notes_dialog.py`)
+
+- `self._list`: Your notes for this episode, each with the time it marks and its first line. Press Enter on a note to jump to that moment in the episode.
+- `jump_btn`: Closes this window and moves playback to the moment the selected note marks.
+- `copy_btn`: Copies the selected note to the clipboard together with the podcast, the episode, the time and the audio link, so it makes sense pasted elsewhere.
+- `delete_btn`: Deletes the selected note after you confirm. This cannot be undone.
+- `close_btn`: Closes this window without moving playback.
 #### FeedCheckWindow (`quill/ui/podcasts/feed_check_dialog.py`)
 
 - `self._list`: Every podcast you follow, worst first: any waiting in Needs Review, which are not refreshed; the ones failing to check, with the reason; any whose feed loads but whose episodes are gone; then any whose feed is empty, any never checked, any that have gone quiet, and then the healthy ones. Nothing here has been unfollowed and nothing has stopped being checked -- Cast keeps trying a failing feed. Shift+F10 opens what you can do to a row.
@@ -1011,9 +1048,20 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self._copy_btn`: Put the selected podcast's feed address on the clipboard, so you can open it in a browser and see what the publisher is actually sending.
 - `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, an empty feed, or a feed whose episodes are gone: look for where the show went, in the podcast directories' records, on the show's own website and by its name. What Cast finds waits in Needs Review, at the top of your podcasts, and nothing changes until you choose.
 - `close_btn`: Closes Feed Check and returns to where you were, without changing which podcasts you follow.
+#### FeedCredentialsDialog (`quill/ui/podcasts/feed_credentials_dialog.py`)
+
+- `self._username_ctrl`: Type the username your podcast provider gave you for this private feed. It is required.
+- `self._password_ctrl`: Type the password for this feed; it stays hidden as you type and is stored securely. If a password is already stored, leave this blank to keep it.
+- `ok_btn`: Saves the username and password for this feed and closes this window.
+- `cancel_btn`: Closes this window without changing the stored sign-in.
+- `clear_btn`: Removes the stored username and password for this feed and closes this window. The feed will ask again if it still needs a sign-in.
 #### FeedPreviewDialog (`quill/ui/podcasts/feed_preview_dialog.py`)
 
+- `self._description`: The podcast's description in the publisher's own words, followed by what its recent episodes offer, such as chapters or transcripts. Read only; use the arrow keys to read it.
+- `self._episodes`: The podcast's most recent episodes. The box below describes the one you select. Where Play Episode is offered, Enter plays the selected episode without following the podcast.
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
+- `subscribe_btn`: Follows this podcast, so its new episodes arrive in your library, and closes this window.
+- `close_btn`: Closes this window without following the podcast.
 - `play`: Play the selected episode without following this podcast.
 - `queue`: Queue the selected episode without following this podcast.
 #### FeedRepairWindow (`quill/ui/podcasts/feed_repair_window.py`)
@@ -1035,7 +1083,19 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `skip`: Goes to Cast and changes nothing. This welcome does not come back.
 #### FolderPickerDialog (`quill/ui/podcasts/folder_picker_dialog.py`)
 
+- `self._search_ctrl`: Type part of a folder's name to narrow the tree below to matching folders, then press Enter to review the matches. Clear it to see every folder and the top level again.
 - `self._tree`: Your podcast folders. Choose the destination and press Move Here or Copy Here; New Folder creates one inside whatever is selected.
+- `new_folder_btn`: Asks for a name and creates a new folder inside the folder selected in the tree, or at the top level if that is selected.
+- `self._rename_btn`: Asks for a new name for the folder selected in the tree. Unavailable while the top level is selected.
+- `self._delete_btn`: Deletes the folder selected in the tree after you confirm. Nothing inside it is lost: its contents move up to the folder above.
+- `cancel_btn`: Closes this window without moving anything. Folders you created, renamed or deleted here stay that way.
+#### FolderSettingsDialog (`quill/ui/podcasts/folder_settings_dialog.py`)
+
+- `self._age`: How many days an episode from these podcasts stays in the Play Queue before it moves to Recently Expired. 0 turns expiry off; minus 1, the starting value, leaves each podcast's own setting alone.
+- `self._inbox`: Chooses whether new episodes from every podcast in this folder go to the Inbox, or not. Leave each podcast as it is changes nothing.
+- `self._speed`: The speed every podcast in this folder plays at, in times normal, such as 1.2. Leave it at 0 to keep each podcast's own speed.
+- `apply_btn`: Applies every value you changed to each podcast in this folder and its sub-folders, and closes this window.
+- `cancel_btn`: Closes this window without changing any podcast.
 #### (module level) (`quill/ui/podcasts/inbox_browse_ui.py`)
 
 - `field`: Filter Inbox by episode title or podcast name. Clear to show all episodes.
@@ -1059,15 +1119,44 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `button`: Choose the flat Play Queue or the optional podcast folder tree.
 #### PodcastManagerDialog (`quill/ui/podcasts/manager_dialog.py`)
 
+- `self._show_sort_choice`: Chooses how podcasts are ordered inside each folder of the tree: by title, by how many episodes are unplayed, by most recent update, or in your own order. The main window uses the same order.
 - `self._tree`: Your podcast folders and the podcasts in them. Select a folder to see its contents, a show to see its episodes.
+- `self._episode_sort_choice`: Chooses how the episode list is ordered, such as newest first or unplayed first. With a podcast selected it sets that podcast's order; otherwise it sets the default for every podcast.
+- `self._view_mode_choice`: Chooses how lists that mix podcasts, such as the Inbox and Favorites, are shown: one flat list, a list grouped by podcast, or a folder for each podcast.
 - `self._episodes`: Episodes of the selected podcast. Arrow through for details.
+- `self._play_pause_btn`: Plays the selected episode, or pauses and resumes the one already playing.
+- `self._stop_btn`: Stops playback. Your place in the episode is remembered.
 - `self._speed_choice`: How fast this podcast plays: quarter steps from 0.25 to 5 times, then whole numbers up to your Fastest speed. A speed set with the keys, such as 1.35, is listed last as the current speed.
+- `add_podcast_btn`: Opens Add Podcast, where you can find podcasts in the directories, paste a feed address, or import an OPML file.
+- `new_folder_btn`: Asks for a name and creates a folder, inside the folder selected in the tree if there is one, otherwise at the top level.
+- `import_opml_btn`: Follows every podcast listed in an OPML file, the format other podcast apps use to export the podcasts you follow.
+- `export_opml_btn`: Saves the podcasts you follow to an OPML file, which you can keep as a backup or import into another podcast app.
+- `settings_btn`: Opens the settings every podcast starts with: playback mode, how long episodes are kept, speed and downloads.
+- `self._download_btn`: Downloads the selected episode so it plays without a connection. Unavailable until an episode is selected.
+- `self._pause_btn`: Pauses the selected episode's download while it is running, or resumes it when it is paused.
+- `self._remove_download_btn`: Deletes the downloaded file of the selected episode to free space. The episode stays in the podcast and can still be streamed.
+- `self._chapters_btn`: Lists the selected episode's chapters so you can jump straight to one. Unavailable when the episode has no chapters.
 - `unsubscribe_btn`: Removes the selected podcast from your library, along with your place in its episodes. Asks first, and says what happens to anything you have downloaded. The Delete key does the same thing.
+- `close_btn`: Closes the Podcast Manager. Anything playing keeps playing.
 #### ManagerPhase4Mixin (`quill/ui/podcasts/manager_phase4.py`)
 
 - `self._episode_filter_choice`: Which episodes the list shows: all of them, only the unplayed ones, only what is downloaded, and so on. It narrows the list you are looking at and changes nothing about the episodes themselves.
 - `self._show_filter_choice`: Which podcasts the folder tree shows -- all of them, or only the ones with something unplayed. Nothing is unfollowed or hidden permanently.
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
+- `search_btn`: Opens Search Everywhere, which finds episodes by title and show notes across every podcast you follow, not just the one you are on.
+- `queue_btn`: Opens the Play Queue, the episodes lined up to play next, where you can reorder them, play one or remove it.
+#### MarkPlayedConfirmDialog (`quill/ui/podcasts/mark_played_confirm_dialog.py`)
+
+- `self._dont_ask_check`: Check this to stop being asked before Mark All as Played, in Quill Radio and QUILL Cast alike. It takes effect only if you choose Mark Played.
+- `mark_btn`: Marks every episode the message above describes as played, so they no longer count as unplayed.
+- `self._cancel_btn`: Closes this question and changes nothing.
+#### MoveShowsDialog (`quill/ui/podcasts/move_shows_dialog.py`)
+
+- `self._list`: Every podcast you follow. Select the ones to move: Shift with the arrows extends the selection, and Ctrl+Space adds or removes the one you are on. The line below says how many are selected.
+- `all_btn`: Selects every podcast in the list.
+- `none_btn`: Clears the selection so no podcast is chosen.
+- `self._ok_btn`: Goes on to choose the folder the selected podcasts move to. Nothing moves until you choose that folder.
+- `cancel_btn`: Closes this window without moving any podcast.
 #### (module level) (`quill/ui/podcasts/my_command_menu.py`)
 
 - `selected`: Use the arrow keys to select a command. Move Up or Down rearranges the menu.
@@ -1133,7 +1222,9 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row. F2 renames it. Alt+Up and Alt+Down move it, as do Alt+Shift+Up and Alt+Shift+Down. Shift+F10 offers Arrange. Alt+Home moves to the top, Alt+End to the bottom and Alt+Shift+Home to a number. Ctrl+X picks up a place. Ctrl+V drops it after another place, Ctrl+Shift+V before. Escape cancels the pickup. Alt+Shift+End pins or unpins a place. Pinned places move within their group. Ctrl+Z undoes a move, pin, hide or rename. View > Places restores anything hidden. Alt+1 through Alt+9 jump to the first nine shown places in your order. Alt+Shift+L saves an episode filter here.
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
+- `self._group_choice`: Chooses how the queue below is listed: as one list, grouped by podcast, or grouped by library folder. Grouping changes only how it reads, never the order episodes play in.
 - `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.
+- `close_btn`: Closes the Play Queue. Whatever is playing keeps playing.
 #### QueueView (`quill/ui/podcasts/play_queue_view.py`)
 
 - `self.filter`: Type part of an episode or podcast name. Clear it to show all.
@@ -1148,6 +1239,15 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `self._sort_choice`: How this playlist's episodes are ordered.
 - `ok_btn`: Saves these rules to the playlist and keeps this window open. Ctrl+S does the same from anywhere in the window.
 - `cancel_btn`: Closes this window and returns to where you were. Anything not saved is left as it was.
+- `check`: Check this to take episodes from this podcast. With no podcast checked, the playlist draws on every podcast you follow.
+#### ExtraRules (`quill/ui/podcasts/playlist_rules_extra.py`)
+
+- `self._text`: Type words to look for in each episode's title or show notes; only episodes that contain them join the playlist. Leave it empty to match every episode.
+- `self._limit`: The most episodes the playlist holds, counted after sorting, so 10 with newest first gives the ten newest. 0 means no limit.
+#### PodcastSettingsDialog (`quill/ui/podcasts/podcast_settings_dialog.py`)
+
+- `save_btn`: Saves these defaults and closes this window. They are what each podcast you follow from now on starts with.
+- `cancel_btn`: Closes this window without changing any default.
 #### CastPreferencesWindow (`quill/ui/podcasts/preferences_window.py`)
 
 - `self._section`: Which group of settings the panel below shows: when Cast opens, playing, fetching, the Inbox, chapters, telling you, the window, and data. Changing the section keeps what you changed in the others.
@@ -1167,7 +1267,10 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 - `cancel`: Closes this window without saving; nothing you changed here is kept.
 #### SearchEverywhereDialog (`quill/ui/podcasts/search_everywhere_dialog.py`)
 
+- `search_btn`: Finds what you typed and lists the matches below. Enter in the box above does the same.
 - `self._list`: What matched, grouped shows first, then episodes, then your own notes. Go To opens whatever is selected where it lives.
+- `go_btn`: Closes this window and takes you to the selected result where it lives: the podcast, the episode or your note.
+- `close_btn`: Closes this window without going anywhere.
 #### ListSettingDialog (`quill/ui/podcasts/show_list_editor.py`)
 
 - `ok_btn`: Saves this list for this podcast only.
@@ -1193,6 +1296,13 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 
 - `ok_btn`: Applies this setting to this podcast only.
 - `cancel_btn`: Leaves the setting as it was.
+#### SkipSettingsDialog (`quill/ui/podcasts/skip_settings_dialog.py`)
+
+- `self._forward_ctrl`: How many seconds Skip Forward jumps ahead, from 1 to 600.
+- `self._back_ctrl`: How many seconds Skip Back jumps back, from 1 to 600.
+- `cancel_btn`: Closes this window without changing the skip settings.
+- `self._intro_ctrl`: How many seconds to skip at the start of an episode played from the beginning, to pass a recurring intro. It never applies when you resume part way through. 0 turns it off.
+- `self._outro_ctrl`: How many seconds before the real end an episode should stop, to skip a recurring outro. The episode then counts as finished, as if it had played to the end. 0 turns it off.
 #### _PeerEditor (`quill/ui/podcasts/sound_enhance_window.py`)
 
 - `apply_btn`: Puts these settings into effect for the podcast named above and keeps the window open, so you can listen and adjust again.

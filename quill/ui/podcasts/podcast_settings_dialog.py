@@ -471,6 +471,11 @@ class PodcastSettingsDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        save_btn.SetHelpText(
+            "Saves these defaults and closes this window. They are what each "
+            "podcast you follow from now on starts with."
+        )
+        cancel_btn.SetHelpText("Closes this window without changing any default.")
         btn_row.AddStretchSpacer()
         btn_row.Add(save_btn, 0, wx.RIGHT, 6)
         btn_row.Add(cancel_btn)
