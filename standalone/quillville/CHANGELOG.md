@@ -5,6 +5,13 @@ in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
 ## 1.0.0 - unreleased
 
+Build 2 (2026-12-24) fixes installing an app from QuillVille: an installer
+that brings a newer QuillVille Runtime now finishes, and QuillVille opens again
+when it is done and says what was installed; installers run one at a time; an
+app QuillVille opens stays open when QuillVille closes; and Install works
+straight after QuillVille starts, instead of waiting for F5. Details are in
+`docs/CHANGELOG.md`.
+
 Build 1, the first release, so everything is new in it:
 
 - Help > Find a Setting or Command on Ctrl+Shift+P, the key that opens the

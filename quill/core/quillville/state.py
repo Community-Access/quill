@@ -122,7 +122,13 @@ def resolve_state(
     newer = bool(installed and available and (not version or is_newer(version, available)))
     can_open = local.launcher is not None or (source_mode and bool(app.module))
     can_update = newer and not needs_newer_quillville
-    can_install = not installed and latest is not None and not needs_newer_quillville
+    # Before the releases are read, Install is still offered: it reads them first
+    # (QuillVille 1.0.0+1 dimmed it until F5, after a restart inside the interval).
+    can_install = (
+        not installed
+        and not needs_newer_quillville
+        and (latest is not None or not releases_checked)
+    )
     can_uninstall = local.kind in ("installed", "portable")
     can_repair = local.kind == "installed" and latest is not None and not needs_newer_quillville
 
@@ -174,8 +180,8 @@ def resolve_state(
             sentence = f"Not installed. Version {available} is available."
             action: PrimaryAction = "install"
         elif not releases_checked:
-            sentence = "Not installed. Could not check for a version to install."
-            action = "open" if can_open else "none"
+            sentence = "Not installed. Install checks for its newest version first."
+            action = "open" if can_open else "install"
         else:
             sentence = "Not installed. No download is published for this edition yet."
             action = "open" if can_open else "none"

@@ -36,8 +36,9 @@ NONE = LocalInstall("radio", "none")
     [
         (NONE, _release("3.1.0"), {}, AppState.NOT_INSTALLED, "install",
          "Not installed. Version 3.1.0 is available."),
-        (NONE, None, {"releases_checked": False}, AppState.NOT_INSTALLED, "none",
-         "Not installed. Could not check for a version to install."),
+        # Install reads the listing first (a restart inside the interval has none).
+        (NONE, None, {"releases_checked": False}, AppState.NOT_INSTALLED, "install",
+         "Not installed. Install checks for its newest version first."),
         (NONE, _release("3.1.0"), {"needs_newer_quillville": True},
          AppState.NEEDS_NEWER_QUILLVILLE, "update_quillville",
          "Needs a newer QuillVille. Update QuillVille to install this app."),

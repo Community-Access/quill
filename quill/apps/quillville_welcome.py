@@ -369,4 +369,4 @@ class QuillVilleWelcomeMixin:
         self._pending_installs = []
         for key in pending:
             if self.select_app(key):  # type: ignore[attr-defined]
-                self.cmd_install_app()  # type: ignore[attr-defined]
+                self.cmd_install_app(after_check=True)  # type: ignore[attr-defined]

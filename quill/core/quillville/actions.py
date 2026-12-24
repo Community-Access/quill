@@ -27,7 +27,6 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 import tempfile
@@ -115,18 +114,10 @@ def _extract(archive: Path, destination: Path) -> None:
 
 
 def _run_installer(path: Path) -> int | None:
-    """Run an installer and wait; None when Windows needed the shell to elevate it."""
-    import subprocess
+    """Run an installer outside QuillVille's job and wait (:mod:`.install_handoff`)."""
+    from quill.core.quillville.install_handoff import run_installer_outside_job
 
-    try:
-        process = subprocess.Popen([str(path)], close_fds=True)  # noqa: S603 - our verified asset
-    except OSError as exc:
-        if getattr(exc, "winerror", 0) == 740 and hasattr(os, "startfile"):
-            # ERROR_ELEVATION_REQUIRED: hand it to the shell, which asks UAC.
-            os.startfile(str(path))  # noqa: S606 - our own verified release asset
-            return None
-        raise
-    return process.wait()
+    return run_installer_outside_job(path)
 
 
 def _spawn(argv: Sequence[str], cwd: Path | None) -> None:
@@ -139,13 +130,21 @@ def _spawn(argv: Sequence[str], cwd: Path | None) -> None:
         flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
             subprocess, "CREATE_NEW_PROCESS_GROUP", 0
         )
-    subprocess.Popen(  # noqa: S603 - argv is a launcher QuillVille found, or python -m
-        list(argv),
-        close_fds=True,
-        creationflags=flags,
-        env=sibling_environment(),
-        cwd=str(cwd) if cwd is not None else None,
-    )
+    # CREATE_BREAKAWAY_FROM_JOB first: QuillVille's launcher ends its job, and every
+    # ordinary child in it, when QuillVille closes; an app it opened must outlive it.
+    for extra in (0x01000000, 0) if flags else (0,):
+        try:
+            subprocess.Popen(  # noqa: S603 - argv is a launcher QuillVille found, or python -m
+                list(argv),
+                close_fds=True,
+                creationflags=flags | extra,
+                env=sibling_environment(),
+                cwd=str(cwd) if cwd is not None else None,
+            )
+            return
+        except OSError:
+            if not extra:
+                raise
 
 
 def _remove_tree(path: Path) -> None:

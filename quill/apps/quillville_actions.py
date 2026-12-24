@@ -193,13 +193,30 @@ class QuillVilleActionsMixin:
             return True
         return False
 
-    def cmd_install_app(self) -> None:
-        """Apps > Install."""
+    def cmd_install_app(self, *, after_check: bool = False) -> None:
+        """Apps > Install. With no release read for the app yet, read them, then install.
+
+        *after_check* is the call that comes back once they were read
+        (``run_pending_installs``): it never asks for another read.
+        """
         row = self._row_or_say()
         if row is None or self._no_downloads():
             return
         if row.local.installed:
             self._announce(f"{row.app.name} is already installed.")  # type: ignore[attr-defined]
+            return
+        if row.status.can_install and row.latest is None:
+            if after_check:
+                self._announce(  # type: ignore[attr-defined]
+                    f"Could not check for a version of {row.app.name} to install. "
+                    "Check the connection, then try again."
+                )
+                return
+            # No listing for it this session: read them, then install (run_pending_installs).
+            if row.key not in self._pending_installs:  # type: ignore[attr-defined]
+                self._pending_installs.append(row.key)  # type: ignore[attr-defined]
+            self._announce(f"Checking for the newest version of {row.app.name}...")  # type: ignore[attr-defined]
+            self._start_refresh(quiet=True)  # type: ignore[attr-defined]
             return
         if not row.status.can_install or row.latest is None:
             self._announce(row.status.status)  # type: ignore[attr-defined]
@@ -213,13 +230,13 @@ class QuillVilleActionsMixin:
         if release is None:
             self._announce(row.status.status)  # type: ignore[attr-defined]
             return
-        services = self._services  # type: ignore[attr-defined]
+        recording = self._recording_env("install", [(row.app, release)])  # type: ignore[attr-defined]
         env = self._local_env  # type: ignore[attr-defined]
         self._run(
             row,
             "install",
             lambda progress: install_app(
-                row.app, release, local_env=env, env=services.action_env, progress=progress
+                row.app, release, local_env=env, env=recording, progress=progress
             ),
         )
 
@@ -260,7 +277,7 @@ class QuillVilleActionsMixin:
             return
         from quill.core.quillville.actions import update_app
 
-        services = self._services  # type: ignore[attr-defined]
+        recording = self._recording_env("update", [(row.app, release)])  # type: ignore[attr-defined]
         env = self._local_env  # type: ignore[attr-defined]
 
         def ask_first(result: ActionResult) -> bool:
@@ -277,7 +294,7 @@ class QuillVilleActionsMixin:
                 release,
                 row.local,
                 local_env=env,
-                env=services.action_env,
+                env=recording,
                 progress=progress,
                 confirmed_close=confirmed_close,
             ),
@@ -309,7 +326,6 @@ class QuillVilleActionsMixin:
         from quill.core.quillville.actions import repair_app
         from quill.core.quillville.fetch import app_releases
 
-        services = self._services  # type: ignore[attr-defined]
         env = self._local_env  # type: ignore[attr-defined]
         from quill.core.quillville.actions import release_edition_portable
 
@@ -319,6 +335,7 @@ class QuillVilleActionsMixin:
             self._payload,  # type: ignore[attr-defined]
             portable=release_edition_portable(row.local, env),
         )
+        recording = self._recording_env("repair", [(row.app, r) for r in releases])  # type: ignore[attr-defined]
         self._run(
             row,
             "repair",
@@ -327,7 +344,7 @@ class QuillVilleActionsMixin:
                 releases,
                 row.local,
                 local_env=env,
-                env=services.action_env,
+                env=recording,
                 progress=progress,
             ),
         )
@@ -413,7 +430,6 @@ class QuillVilleActionsMixin:
         self._set_status(  # type: ignore[attr-defined]
             f"Updating {count} {'app' if count == 1 else 'apps'}..."
         )
-        services = self._services  # type: ignore[attr-defined]
         env = self._local_env  # type: ignore[attr-defined]
         reporters: dict[str, Callable[[int, int], None]] = {}
 
@@ -426,10 +442,12 @@ class QuillVilleActionsMixin:
                 report = reporters[item.app.key] = self._progress(row, "updating")
             report(done, total)
 
+        recording = self._recording_env(  # type: ignore[attr-defined]
+            "update", [(item.app, item.release) for item in items]
+        )
+
         def job(**_kw: Any) -> UpdateAllResult:
-            return update_all(
-                items, local_env=env, env=services.action_env, on_progress=on_progress
-            )
+            return update_all(items, local_env=env, env=recording, on_progress=on_progress)
 
         def finish(sentence: str) -> None:
             self._update_all_running = False

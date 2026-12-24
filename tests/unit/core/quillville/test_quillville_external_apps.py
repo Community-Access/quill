@@ -243,7 +243,8 @@ def test_the_window_does_not_call_an_unread_house_dark() -> None:
         **kwargs,
     )
     assert [row.key for row in rows] == [KEY]
-    assert "Could not check" in rows[0].status.status
+    # Not checked rather than dark; Install reads the listings again first.
+    assert rows[0].status.status == "Not installed. Install checks for its newest version first."
 
 
 def test_services_read_its_repository_only_with_the_real_listing() -> None:

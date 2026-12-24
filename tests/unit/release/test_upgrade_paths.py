@@ -529,10 +529,13 @@ def _throwaway_key() -> tuple[bytes, bytes]:
     return bytes(key), bytes(key.verify_key)
 
 
-def _feed_bytes(row: dict[str, Any], seed: bytes) -> tuple[bytes, str, Any]:
-    """The feed today's publisher writes when the next release reaches Stable,
-    beside older and withdrawn entries, signed as feed_tool signs it."""
-    nxt = _next_release(row)
+def _feed_bytes(
+    row: dict[str, Any], seed: bytes, nxt: NextRelease | None = None
+) -> tuple[bytes, str, Any]:
+    """The feed today's publisher writes when the next release (or *nxt*)
+    reaches Stable, beside older and withdrawn entries, signed as feed_tool
+    signs it."""
+    nxt = nxt or _next_release(row)
     assets = [
         FeedAsset("installer", nxt.installer, nxt.asset_url(nxt.installer), 300_000_000, "b" * 64)
     ]
@@ -595,6 +598,50 @@ def test_feed_readers_accept_and_offer_what_the_publisher_writes(
     assert decision.target.download_url == nxt.asset_url(wanted)
     assert decision.target.download_url.startswith("https://github.com/")
     assert "/releases/download/" in decision.target.download_url
+
+
+def _rebuild_release(row: dict[str, Any]) -> NextRelease:
+    """The next build of the number *row* last shipped (1.0.0+1 -> 1.0.0+2)."""
+    newest = ReleaseVersion.parse(row["versions"][-1])
+    major, minor, patch = newest.base
+    version = f"{major}.{minor}.{patch}+{(newest.build or 0) + 1}"
+    plain = rf.file_version_text(version)
+    portable = _portable_template(row)
+    return NextRelease(
+        app=row["app"],
+        version=version,
+        tag=release_tag(row["app"], version),
+        installer=_installer_template(row).format(version=plain),
+        portable=portable.format(version=plain) if portable else None,
+    )
+
+
+@pytest.mark.parametrize("portable", [False, True], ids=["installed", "portable"])
+@pytest.mark.parametrize("row", _rows("v2-feed"), ids=_ids)
+def test_feed_readers_take_a_rebuild_of_the_number_they_are_on(
+    row: dict[str, Any], portable: bool
+) -> None:
+    """A same-number rebuild (QuillVille 1.0.0+2, 2026-12-24) is offered to a
+    copy on the build before it: the frozen reader ranks the build, and the
+    file names do not change with it, so the copy finds the rebuild's file."""
+    versioning = _frozen("v2_feed_2026_12.versioning")
+    offers = _frozen("v2_feed_2026_12.offers")
+    policy = _frozen("v2_feed_2026_12.policy")
+    channels = _frozen("v2_feed_2026_12.channels")
+    feed_mod = _frozen("v2_feed_2026_12.feed")
+    rebuild = _rebuild_release(row)
+    assert versioning.sort_key(rebuild.version) > versioning.sort_key(row["reports_up_to"])
+    assert versioning.sort_key(rebuild.tag) == versioning.sort_key(rebuild.version)
+    seed, public = _throwaway_key()
+    data, sig, _ = _feed_bytes(row, seed, rebuild)
+    assert feed_mod.verify_feed_bytes(data, sig, [public])
+    listed = offers.offers_from_feed(
+        feed_mod.parse_feed(data, app_key=row["app"]), portable=portable
+    )
+    decision = policy.choose_offer(row["reports_up_to"], listed, channels.ChannelState())
+    assert decision.target is not None and decision.target.version == rebuild.version
+    wanted = rebuild.portable if portable and rebuild.portable else rebuild.installer
+    assert decision.target.download_url == rebuild.asset_url(wanted)
 
 
 def test_a_feed_signed_twice_during_a_key_rotation_still_verifies_for_old_copies() -> None:
