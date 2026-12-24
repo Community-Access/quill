@@ -1,0 +1,14 @@
+{
+  "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.ListBox": "helped",
+  "quill/apps/quillpress.py::QuillPressFrame.__init__::wx.TextCtrl": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button#2": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button#3": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button#4": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button#5": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Button#6": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Choice": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.Choice#2": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.ListBox": "helped",
+  "quill/ui/wordpress_press_open.py::OpenDialog.__init__::wx.TextCtrl": "helped"
+}

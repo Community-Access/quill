@@ -1540,7 +1540,7 @@ class BeaconFrame(
 
     def _on_external_player(self, _e) -> None:
         """Configure the external media player (path + per-type defaults)."""
-        from quill.apps.beacon.dialogs import PlayerSettingsDialog
+        from quill.apps.beacon.player_settings_dialog import PlayerSettingsDialog
 
         settings = external_player.load_settings(self.data_dir)
         dlg = PlayerSettingsDialog(self, settings=settings)

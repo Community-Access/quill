@@ -76,7 +76,7 @@ class SsmlBuilderDialog:
             ("Spell &out", lambda _e: self._append(ssml_say_as(self._term_text(), "characters"))),
             ("Su&bstitute...", self._insert_sub),
             ("&Pause...", self._insert_break),
-            ("Sl&ow", lambda _e: self._append(ssml_prosody(self._term_text(), rate="slow"))),
+            ("S&low", lambda _e: self._append(ssml_prosody(self._term_text(), rate="slow"))),
             ("&Fast", lambda _e: self._append(ssml_prosody(self._term_text(), rate="fast"))),
             ("Pitch &up", lambda _e: self._append(ssml_prosody(self._term_text(), pitch="high"))),
             ("Pitch &down", lambda _e: self._append(ssml_prosody(self._term_text(), pitch="low"))),
@@ -109,7 +109,7 @@ class SsmlBuilderDialog:
         root.Add(self._fallback, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
         if on_audition is not None:
-            hear = wx.Button(self.dialog, label="Play &fallback")
+            hear = wx.Button(self.dialog, label="Pla&y fallback")
             hear.Bind(
                 wx.EVT_BUTTON,
                 lambda _e: self._on_audition(self._fallback.GetValue().strip() or term),
@@ -117,7 +117,7 @@ class SsmlBuilderDialog:
             root.Add(hear, 0, wx.ALL, 6)
 
         btns = wx.BoxSizer(wx.HORIZONTAL)
-        ok = wx.Button(self.dialog, id=wx.ID_OK, label="&Use this SSML")
+        ok = wx.Button(self.dialog, id=wx.ID_OK, label="Use this SSML")
         cancel = wx.Button(self.dialog, id=wx.ID_CANCEL)
         ok.Bind(wx.EVT_BUTTON, self._on_ok)
         btns.AddStretchSpacer()

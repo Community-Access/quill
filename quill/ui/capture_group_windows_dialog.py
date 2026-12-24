@@ -45,7 +45,10 @@ class GroupWindowsDialog(wx.Dialog):
         outer.Add(wx.StaticText(self, label="&Recorded windows"), 0, wx.LEFT | wx.TOP, 8)
         self.recorded = wx.ListBox(self, style=wx.LB_SINGLE)
         set_spoken_name(self.recorded, "Recorded windows")
-        self.recorded.SetHelpText("The windows of this app that are recorded.")
+        self.recorded.SetHelpText(
+            "The windows of this app that are recorded, by title. Leave out, after the "
+            "list, stops recording the selected one."
+        )
         outer.Add(self.recorded, 1, wx.EXPAND | wx.ALL, 8)
         self.leave_out = wx.Button(self, label="&Leave out")
         self.leave_out.SetHelpText(
@@ -57,7 +60,10 @@ class GroupWindowsDialog(wx.Dialog):
         outer.Add(wx.StaticText(self, label="Lef&t out"), 0, wx.LEFT | wx.TOP, 8)
         self.skipped = wx.ListBox(self, style=wx.LB_SINGLE)
         set_spoken_name(self.skipped, "Left out")
-        self.skipped.SetHelpText("Windows of this app that are not recorded.")
+        self.skipped.SetHelpText(
+            "Windows of this app that are not recorded: each is black in the recording "
+            "while it is in front. Include, after the list, records the selected one again."
+        )
         outer.Add(self.skipped, 1, wx.EXPAND | wx.ALL, 8)
         self.include = wx.Button(self, label="&Include")
         self.include.SetHelpText("Record the selected window again.")

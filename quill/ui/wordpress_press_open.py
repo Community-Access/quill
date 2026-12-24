@@ -141,11 +141,16 @@ class OpenDialog(wx.Dialog):
         self.more = False
         root = wx.BoxSizer(wx.VERTICAL)
         self.kind = wx.Choice(self, choices=[label for _, label in kinds])
-        self.kind.SetHelpText("Choose Posts, Pages or another writing type on this site.")
+        self.kind.SetHelpText(
+            "Choose Posts, Pages or another writing type on this site; the list below shows "
+            "only that type."
+        )
         self.kind.SetSelection(0)
         dlg.labelled_row(root, self, "&Type:", self.kind)
         self.status = wx.Choice(self, choices=[label for _, label in self.statuses])
-        self.status.SetHelpText("Choose Trash to restore an item as a draft.")
+        self.status.SetHelpText(
+            "Show only items with this status. Choose Trash to find an item to restore as a draft."
+        )
         self.status.SetSelection(0)
         dlg.labelled_row(root, self, "&Status:", self.status)
         self.words = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)

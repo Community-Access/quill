@@ -188,6 +188,12 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             app_id="quillpress",
         )
         self.path: Path | None = None
+        # F1: QuillPress's authored purposes lead every answer
+        # (GATE-QUILLPRESS-HELP); the shell activated the generic resolver.
+        from quill.core import quillpress_surface_help
+        from quill.ui import app_context_help
+
+        app_context_help.activate(quillpress_surface_help.purpose_for_title)
         panel = wx.Panel(self.frame)
         panel.SetName("QuillPress editor")
         # The label is built immediately before the control: on wxMSW that is
@@ -200,7 +206,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         )
         self.control.SetName("Document")
         self.control.SetHelpText(
-            "WordPress post or page text. QuillPress keeps a local copy until Publish is chosen."
+            "The text of the WordPress page or post you are writing. QuillPress keeps it on "
+            "this computer until you choose Save Draft to Site or Publish."
         )
 
         root = wx.BoxSizer(wx.VERTICAL)
@@ -210,7 +217,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         self.waiting = wx.ListBox(panel)
         self.waiting.SetName("Waiting sends")
         self.waiting.SetHelpText(
-            "Drafts and publications waiting for a site. Open Local Draft lets you review one."
+            "Drafts and publications still waiting to reach a site, for example while you are "
+            "offline. Open Local Draft lets you review one."
         )
         self.waiting_label.Hide()
         root.Add(self.waiting_label, 0, wx.LEFT | wx.TOP, 4)

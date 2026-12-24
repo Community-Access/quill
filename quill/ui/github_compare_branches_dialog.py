@@ -73,6 +73,10 @@ class GitHubCompareBranchesDialog:
 
         notebook = wx.Notebook(panel)
         notebook.SetName("Comparison detail")
+        notebook.SetHelpText(
+            "The comparison in pages: the commits each branch has that the other "
+            "lacks, and the changed files. Press Ctrl+Tab to move between pages."
+        )
 
         ahead_page = wx.Panel(notebook)
         self._commits_list = wx.ListCtrl(ahead_page, style=wx.LC_REPORT | wx.BORDER_SIMPLE)

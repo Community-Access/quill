@@ -165,6 +165,34 @@ APPS: tuple[AppConfig, ...] = (
         "beacon_help_inventory.json",
     ),
     AppConfig(
+        "QUILL Capture",
+        "quill.core.capture_surface_help",
+        (),
+        # Keep in step with capture_help_audit._SCAN_GLOBS.
+        ("quill/apps/capture*.py", "quill/ui/capture_*.py"),
+        "capture_help_inventory.json",
+    ),
+    AppConfig(
+        "QuillPress",
+        "quill.core.quillpress_surface_help",
+        (),
+        # Keep in step with quillpress_help_audit._SCAN_GLOBS.
+        ("quill/apps/quillpress*.py", "quill/ui/wordpress_press_*.py"),
+        "quillpress_help_inventory.json",
+    ),
+    AppConfig(
+        "WordPress and Forms",
+        "quill.core.wordpress.surface_help",
+        (),
+        # Keep in step with wordpress_help_audit._SCAN_GLOBS.
+        (
+            "quill/ui/wordpress_[!p]*.py",
+            "quill/ui/wordpress_p[!r]*.py",
+            "quill/ui/forms_*.py",
+        ),
+        "wordpress_help_inventory.json",
+    ),
+    AppConfig(
         "QUILL Social",
         "quill.apps.social.surface_help",
         ("quill/apps/social/ui",),

@@ -238,9 +238,10 @@ def quill_window_purpose(title: str) -> str:
 
     QUILL's own dialogs answer F1 from ``topics.json``; the windows it opens
     from shared modules -- Release Channel, the hosted AI, Windows dictation,
-    Spelling Announcements -- take their paragraph from the catalogue that
-    already gates them, so QUILL does not keep a second copy to drift. Anything
-    else answers ``""`` and falls back to the generic paragraph, as before.
+    Spelling Announcements, the WordPress and Forms windows QuillPress shares --
+    take their paragraph from the catalogue that already gates them, so QUILL
+    does not keep a second copy to drift. Anything else answers ``""``, and F1
+    falls back to the window's own help text, then to the generic paragraph.
     """
     from quill.core import lite_surface_help
     from quill.core.updater.profiles import PROFILES
@@ -252,6 +253,11 @@ def quill_window_purpose(title: str) -> str:
         return channel
     if stripped in lite_surface_help.SHARED_WITH_QUILL:
         return lite_surface_help.purpose_for_title(stripped)
+    from quill.core.wordpress.surface_help import shared_purpose
+
+    wordpress = shared_purpose(stripped)  # the WordPress and Forms windows QuillPress shares
+    if wordpress:
+        return wordpress
     from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
     for prefix, purpose in PROGRESS_PREFIX_PURPOSES:  # "Progress - QUILL"

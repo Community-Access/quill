@@ -50,14 +50,36 @@ from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 
 _POLICY_FLAGS = (
-    ("speak", "Speak"),
-    ("braille", "Braille"),
-    ("sound", "Sound"),
-    ("desktop", "Desktop notification"),
-    ("silent", "Add silently"),
-    ("digest", "Include in digest"),
-    ("suppress_during_quiet_hours", "Suppress during quiet hours"),
-    ("group_duplicates", "Group duplicates"),
+    ("speak", "Speak", "Speaks this kind of notification aloud when it arrives."),
+    ("braille", "Braille", "Shows this kind of notification on your braille display."),
+    ("sound", "Sound", "Plays a sound when this kind of notification arrives."),
+    (
+        "desktop",
+        "Desktop notification",
+        "Shows a Windows notification for this kind, even when Quill Social is not in front.",
+    ),
+    (
+        "silent",
+        "Add silently",
+        "Adds the notification to the list with no speech, sound or desktop "
+        "notification. It overrides Speak, Sound and Desktop notification.",
+    ),
+    (
+        "digest",
+        "Include in digest",
+        "Also adds this kind to the digest, a plain-language summary of what arrived.",
+    ),
+    (
+        "suppress_during_quiet_hours",
+        "Suppress during quiet hours",
+        "Keeps this kind quiet between the quiet-hours start and end times below. "
+        "It is added silently and held for the digest.",
+    ),
+    (
+        "group_duplicates",
+        "Group duplicates",
+        "Folds repeats, such as several likes on one post, into a single notification.",
+    ),
 )
 
 
@@ -87,8 +109,10 @@ class NotificationPoliciesDialog(wx.Dialog):
         sizer.Add(self.category, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
         self._flags: dict[str, wx.CheckBox] = {}
-        for attr, label_text in _POLICY_FLAGS:
-            box = _named(wx.CheckBox(self, label=label_text), label_text)
+        for attr, label_text, help_text in _POLICY_FLAGS:
+            box = wx.CheckBox(self, label=label_text)
+            box.SetName(label_text)
+            box.SetHelpText(help_text)
             sizer.Add(box, 0, wx.LEFT | wx.RIGHT | wx.TOP, 6)
             self._flags[attr] = box
 
@@ -189,9 +213,11 @@ class PluginManagerDialog(wx.Dialog):
 
         sizer = wx.BoxSizer(wx.VERTICAL)
 
-        self.safe_mode = _named(
-            wx.CheckBox(self, label="Safe mode (disable all third-party plugins)"),
-            "Safe mode",
+        self.safe_mode = wx.CheckBox(self, label="Safe mode (disable all third-party plugins)")
+        self.safe_mode.SetName("Safe mode")
+        self.safe_mode.SetHelpText(
+            "Turns off every third-party plugin at once, without uninstalling them. "
+            "Use it when a plugin misbehaves; clear it to turn them back on."
         )
         sizer.Add(self.safe_mode, 0, wx.ALL, 6)
 

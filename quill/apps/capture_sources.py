@@ -47,12 +47,14 @@ class CaptureSources:
 
     def _build_mic_options(self, label, button):
         """Microphone channels and Microphone sound, set once, on Options."""
-        self.mic_channels = label(
-            "Microphone channels",
-            lambda page: wx.Choice(page, choices=[text for _, text in MIC_CHANNELS]),
-            "For a two-input interface: record both inputs mixed, which is safe for "
-            "most microphones, or only the input your microphone is plugged into.",
+        self.mic_channels = wx.Choice(
+            self._caption("Microphone channels"), choices=[text for _, text in MIC_CHANNELS]
         )
+        self.mic_channels.SetHelpText(
+            "For a two-input interface: record both inputs mixed, which is safe for "
+            "most microphones, or only the input your microphone is plugged into."
+        )
+        self._labelled(self.mic_channels)
         self.mic_channels.SetSelection(0)
         self.mic_channels.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
         self.mic_sound_btn = button(

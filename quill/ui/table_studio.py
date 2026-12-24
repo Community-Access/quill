@@ -455,7 +455,7 @@ class TableStudioDialog(wx.Dialog):
             ("Insert &Row", lambda _e: self.grid.insert_row_below()),
             ("&Delete Row", lambda _e: self.grid.delete_row()),
             ("Insert &Column", lambda _e: self.grid.insert_column()),
-            ("Delete Colu&mn", lambda _e: self.grid.delete_column()),
+            ("Delete Co&lumn", lambda _e: self.grid.delete_column()),
             ("&Edit Cell", lambda _e: self.grid.edit_active_cell()),
         ):
             button = wx.Button(self, label=label)

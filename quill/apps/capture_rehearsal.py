@@ -90,32 +90,29 @@ class CaptureRehearsal:
             self.stop,
             "Stop rehearsal playback or monitoring. Escape also stops rehearsal.",
         )
-        self.kind = label(
-            "Rehearsal audio",
-            lambda page: wx.Choice(
-                page,
-                choices=[
-                    "Live sources",
-                    "Music sample",
-                    "Speech sample",
-                    "Music and speech samples",
-                ],
-            ),
+        samples = ["Live sources", "Music sample", "Speech sample", "Music and speech samples"]
+        self.kind = wx.Choice(host._caption("Rehearsal audio"), choices=samples)
+        self.kind.SetHelpText(
             "Monitor approved inputs or play original offline samples instead. "
-            "The combined option uses speech for the microphone and music for other sources.",
+            "The combined option uses speech for the microphone and music for other sources."
         )
+        host._labelled(self.kind)
         self.kind.SetSelection(0)
-        self.loop = place(wx.CheckBox(panel, label="Loop samples until stopped"))
+        self.loop = wx.CheckBox(panel, label="Loop samples until stopped")
+        place(self.loop)
         self.loop.SetHelpText("Off plays once. Changes take effect on the next sample playback.")
-        self.mono = place(wx.CheckBox(panel, label="Check rehearsal in mono"))
+        self.mono = wx.CheckBox(panel, label="Check rehearsal in mono")
+        place(self.mono)
         self.mono.SetHelpText(
             "Check the rehearsal through both ears without changing the recording."
         )
-        self.volume = label(
-            "Rehearsal volume, percent",
-            lambda page: wx.SpinCtrl(page, min=0, max=100, initial=50),
-            "Adjust playback within the rehearsal volume cap. Recording levels are unchanged.",
+        caption = wx.StaticText(panel, label="Rehearsal volume, percent")
+        self.volume = wx.SpinCtrl(panel, max=100, initial=50)
+        self.volume.SetHelpText(
+            "How loud the rehearsal plays in your headphones, within the rehearsal volume "
+            "cap. Recording levels are unchanged."
         )
+        host._captioned(caption, self.volume)
         self._controls.extend((self.kind, self.loop, self.mono, self.volume))
         command(
             "rehearse_mix",

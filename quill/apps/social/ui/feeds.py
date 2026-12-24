@@ -107,18 +107,21 @@ class FeedConfigDialog(wx.Dialog):
         )
         sizer.Add(self.retention, 0, wx.LEFT | wx.RIGHT, 6)
 
-        self.full_text = _named(
-            wx.CheckBox(self, label="Fetch the &full article for truncated feeds"),
-            "Fetch full article",
-        )
+        self.full_text = wx.CheckBox(self, label="Fetch the &full article for truncated feeds")
+        self.full_text.SetName("Fetch full article")
         self.full_text.SetValue(sub.full_text)
+        self.full_text.SetHelpText(
+            "Some feeds send only a summary. When checked, Quill Social fetches the "
+            "whole article from the site so you can read it here."
+        )
         sizer.Add(self.full_text, 0, wx.ALL, 6)
 
-        self.notify = _named(
-            wx.CheckBox(self, label="A&nnounce new articles from this feed"),
-            "Announce new articles",
-        )
+        self.notify = wx.CheckBox(self, label="A&nnounce new articles from this feed")
+        self.notify.SetName("Announce new articles")
         self.notify.SetValue(sub.notify)
+        self.notify.SetHelpText(
+            "Announces when this feed brings new articles. Clear it to let them arrive quietly."
+        )
         sizer.Add(self.notify, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
         # -- keyword rules ----------------------------------------------------
@@ -298,18 +301,24 @@ class SmartFolderDialog(wx.Dialog):
         self.author.SetValue(str(rule.get("author", "")))
         sizer.Add(self.author, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
-        self.unread = _named(wx.CheckBox(self, label="&Unread only"), "Unread only")
+        self.unread = wx.CheckBox(self, label="&Unread only")
+        self.unread.SetName("Unread only")
         self.unread.SetValue(rule.get("unread") is True)
+        self.unread.SetHelpText("The smart folder shows only items you have not read yet.")
         sizer.Add(self.unread, 0, wx.ALL, 6)
 
-        self.has_media = _named(
-            wx.CheckBox(self, label="Only items with &media"), "Only items with media"
-        )
+        self.has_media = wx.CheckBox(self, label="Only items with &media")
+        self.has_media.SetName("Only items with media")
         self.has_media.SetValue(rule.get("has_media") is True)
+        self.has_media.SetHelpText(
+            "The smart folder shows only items with a picture, video or audio attached."
+        )
         sizer.Add(self.has_media, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
-        self.bookmarked = _named(wx.CheckBox(self, label="&Bookmarked only"), "Bookmarked only")
+        self.bookmarked = wx.CheckBox(self, label="&Bookmarked only")
+        self.bookmarked.SetName("Bookmarked only")
         self.bookmarked.SetValue(rule.get("bookmarked") is True)
+        self.bookmarked.SetHelpText("The smart folder shows only items you have bookmarked.")
         sizer.Add(self.bookmarked, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
 
         _label(self, sizer, "Minimum &engagement (replies+boosts+likes, 0 = any):")

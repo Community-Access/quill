@@ -881,9 +881,9 @@ Turning off whole areas you never use, keeping the app current, and where its he
    - Keys: Ctrl+Alt+G, Ctrl+Alt+R
    - You should hear: The document opening in your browser.
 
-3. **Press F1 wherever you are standing.** F1 answers for the control under focus: what this window is for, then what this control does and how to drive it, in a field you can arrow through and copy. Escape puts you back exactly where you were.
+3. **Press F1 wherever you are standing.** F1 answers for the control under focus: first what this control does and how to drive it, then what this window is for, in a field you can arrow through and copy. Escape puts you back exactly where you were.
    - Keys: F1
-   - You should hear: The window's purpose, then the control's own help.
+   - You should hear: The control's own help, then the window's purpose.
 
 4. **Stay current.** Check for Updates, in the Help menu, compares your version with the newest Quill Weather release and, when there is one, downloads it with spoken progress and offers to install it. Being current matters more here than in most apps: this one is watching for warnings.
    - Keys: Ctrl+Alt+U

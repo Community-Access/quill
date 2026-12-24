@@ -3502,7 +3502,7 @@ Control coverage: 140 audited sites (140 helped).
 
 ## Quill Beacon
 
-Control coverage: 130 audited sites (130 helped).
+Control coverage: 142 audited sites (142 helped).
 
 ### Every window, and what it is for
 
@@ -3610,11 +3610,13 @@ Control coverage: 130 audited sites (130 helped).
 - `self.list`: Every command in the app, with its keyboard shortcut in parentheses when it has one. Enter or double-click runs the selected command.
 #### QuickCaptureDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.favorite`: Marks this bookmark as a favorite, so it appears in the Favorites view and can be found quickly. You can change it later.
 - `self.save`: Save the bookmark to your library and close. New bookmarks land in the Inbox unless a routing rule files them into a folder.
 - `self.save_open`: Save the bookmark, then open it at once with your browser or the file's own program.
 - `cancel`: Close without saving anything.
 #### BuildSearchDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.has_note`: When checked, the search finds only bookmarks that have a note written on them. Leave it clear to search every bookmark.
 - `save_smart`: Build the query and hand it to the main window's search box, ready to keep: Save Search as Smart Collection (Ctrl+Shift+G) then names and saves it as a live saved search.
 - `ok`: Build the query from the filled fields and run it in the main window's search box. Empty fields are simply left out.
 - `cancel`: Close without searching.
@@ -3650,7 +3652,9 @@ Control coverage: 130 audited sites (130 helped).
 - `apply_btn`: Apply the inline settings -- the accessibility fields and the auto-sync interval -- and close. Buttons inside the panels (sync, copy token, unpublish, routing edits) have already acted when pressed.
 - `cancel_btn`: Close without applying the inline settings. Panel actions already taken are not rolled back.
 - `self.verbosity`: How much QuillBeacon announces on its own: minimal keeps to the essentials, normal (the default) adds confirmations, verbose adds position and detail lines. Takes effect on Apply.
+- `self.high_contrast`: Draws QuillBeacon's windows in strong, high-contrast colors that are easier to see. Takes effect on Apply.
 - `self.scale`: The text size for the whole window, as a percentage of normal. Takes effect on Apply.
+- `self.reduced_motion`: Turns off animation and moving effects, such as flashing progress, so the window stays still. Takes effect on Apply.
 - `self.auto_sync`: How often to sync automatically. Off, the default, never touches the network by itself; a timed interval runs only once sync is configured and the vault is unlocked. Takes effect on Apply.
 - `sync_settings_btn`: Open the full Sync Settings dialog now: transport, sign-in, and the encryption vault.
 - `sync_now_btn`: Push and pull changes right now, using the saved sync settings.
@@ -3669,7 +3673,9 @@ Control coverage: 130 audited sites (130 helped).
 #### A11ySettingsDialog (`quill/apps/beacon/dialogs.py`)
 
 - `self.verbosity`: How much QuillBeacon announces on its own: minimal keeps to the essentials, normal (the default) adds confirmations, verbose adds position and detail lines. Takes effect on Apply.
+- `self.high_contrast`: Draws QuillBeacon's windows in strong, high-contrast colors that are easier to see. Takes effect on Apply.
 - `self.scale`: The text size for the whole window, as a percentage of normal. Takes effect on Apply.
+- `self.reduced_motion`: Turns off animation and moving effects, such as flashing progress, so the window stays still. Takes effect on Apply.
 - `save`: Apply the settings to the whole app and save them; the result is announced.
 - `cancel`: Close without changing anything.
 #### SmartCollectionsDialog (`quill/apps/beacon/dialogs.py`)
@@ -3704,6 +3710,9 @@ Control coverage: 130 audited sites (130 helped).
 - `close`: Close the attachments window.
 #### AttachmentAddDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.kind_file`: Attaches a file from this computer by its path; the file itself stays where it is. Choose this, then type the path or use Browse below.
+- `self.kind_url`: Attaches a web address. Choose this, then type or paste the address in the field below.
+- `self.kind_note`: Attaches a short piece of text you type here, kept with the bookmark rather than in a separate file.
 - `self.name`: A display name for the attachment. Left blank, the list shows the file name, the URL, or the note's first words. Optional.
 - `self.path`: The full path of the file to attach. The file stays where it is -- only its path is stored, and attachments never sync.
 - `self.browse`: Pick the file with the standard file chooser instead of typing its path.
@@ -3713,6 +3722,9 @@ Control coverage: 130 audited sites (130 helped).
 - `cancel`: Close without attaching anything.
 #### SyncSettingsDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.t_off`: Keeps your bookmarks on this computer only. Nothing is copied anywhere else.
+- `self.t_folder`: Syncs through a folder that another service already copies between your computers, such as iCloud, OneDrive or Dropbox. Choose the folder below.
+- `self.t_server`: Syncs through a sync server you run or subscribe to. Enter its address and your sign-in details below.
 - `self.folder`: The folder your devices sync through -- typically one inside iCloud Drive, OneDrive, or Dropbox. Used only when the transport is Folder.
 - `self.browse`: Pick the sync folder with the standard chooser instead of typing its path.
 - `self.send_link`: Save the settings above and ask the server to email a sign-in link to that address. No password exists to remember.
@@ -3733,10 +3745,6 @@ Control coverage: 130 audited sites (130 helped).
 - `self.backup_list`: The library as it was before each sync and each rollback, newest first, kept so either can be undone. Select one and press Roll Back to restore it.
 - `self.rollback`: Restore the library to the selected snapshot, after a confirmation. The library as it is now is kept as a snapshot first; the commit log is kept.
 - `close`: Close sync history without changing anything.
-#### PlayerSettingsDialog (`quill/apps/beacon/dialogs.py`)
-
-- `self._save_btn`: Save these player settings and close; the next Play in External Player uses them.
-- `cancel_btn`: Close without saving.
 #### CollectionEditorDialog (`quill/apps/beacon/dialogs.py`)
 
 - `c`: Close without saving changes.
@@ -3748,6 +3756,10 @@ Control coverage: 130 audited sites (130 helped).
 - `self.add_point_btn`: Save a time-point bookmark at the current position, tagged timepoint and filed under the current chapter when there is one. It appears in the main bookmarks list.
 - `self.chapter_list`: The episode's chapters with their start times, when the feed supplies them. Selecting a chapter jumps playback to its start. From anywhere in the window, Ctrl+Shift+Period goes to the next chapter and Ctrl+Shift+Comma to the previous one.
 - `self.transcript`: The episode's transcript as read-only text, when one is available. Empty otherwise.
+#### PlayerSettingsDialog (`quill/apps/beacon/player_settings_dialog.py`)
+
+- `self._save_btn`: Save these player settings and close; the next Play in External Player uses them.
+- `cancel_btn`: Close without saving.
 #### (module level) (`quill/apps/beacon/sync_conflicts.py`)
 
 - `detail`: The selected conflict as text: this device's version, the other device's, each line that differs marked as removed or added, and what Use Merged keeps. Read it before choosing Use Local, Use Remote or Use Merged.
@@ -3765,9 +3777,397 @@ Control coverage: 130 audited sites (130 helped).
 - `save`: Save the trail with its steps in their shown order, and close.
 - `cancel`: Close without saving.
 
+## QUILL Capture
+
+Control coverage: 72 audited sites (72 helped).
+
+### Every window, and what it is for
+
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+
+**Ask.** A conversation with whichever AI is in use about the last recording's check: the recording mode, the check's results and which words were found go with every message, never the recording, a picture or a file path. Type in Your message and press Enter; the reply is read aloud and added above.
+
+**Broadcast live.** Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the sound quality, choose what goes into the stream, and whether to save a copy. Press Check; Go live is available when nothing stops it.
+
+**Capture Device Visibility.** Hide a microphone or camera you never use from Capture's lists, or show it again. This changes QUILL Capture only, never Windows or other apps; OK keeps the change and Cancel leaves the lists as they were.
+
+**Check camera framing.** The camera is open while this window is: Capture says whether your face is in view and centred, and which way to move. Face detection runs on this computer; nothing is recorded or saved.
+
+**Check for Updates.** Whether a newer signed QUILL Capture release is available, and what it brings. Nothing is downloaded until you say so.
+
+**Choose Your AI.** Choose where QUILL Capture's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
+
+**Family News.** Messages from the QUILL family about QUILL Capture: new releases, changes and notices. Read one with the arrow keys; nothing here changes your recordings.
+
+**Global Hotkeys.** The keys that work from anywhere in Windows while Capture is running, such as starting a checked setup; only this safe list can go global. Choose a command, then Assign or Clear its key, and Save.
+
+**Guided Setup.** Four short steps to a first recording: what to record, the apps and screen readers, the microphone, then a five-second test. Your choices apply to Capture's main window as you make them, and Close keeps them.
+
+**Live broadcast.** The show on air: its status, the now-playing title, Mute everything public (listeners hear silence at once) and Stop broadcasting. Closing this window hides it.
+
+**Microphone sound.** Shape how your microphone sounds in Capture's recordings and broadcasts: gain, rumble filter, gate, compressor and limiter. Changes are heard at once; OK keeps them and Cancel puts back what was there when this window opened.
+
+**QUILL Capture.** QUILL Capture records your screen, the apps you choose, your screen reader and your microphone, on this computer only. What to Record chooses the sources, Mix and Rehearse sets each one's level and lets you hear it first, Recordings holds the last result, and Options what you set once; Ctrl+Tab moves between the tabs. Check tests the sources, Record starts, and Stop and save writes the file.
+
+**QUILL Capture Keyboard Reference.** Every key QUILL Capture answers to, in the main window and from any program.
+
+**QUILL Capture Preferences.** Capture's settings, by category: choose a category in the list, then Tab to its settings, or press Ctrl+F to find one by name. Save applies the changes; Cancel leaves everything as it was.
+
+**QUILL Capture Release Notes.** What changed in each version of QUILL Capture.
+
+**QUILL Capture User Guide.** The QUILL Capture User Guide: every tab, command and choice, with what each one records. Read it with your screen reader's reading keys.
+
+**Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
+
+**Stereo position.** Place each source, or each track, between left and right in the recording. Choose whether you are moving one source or a whole track, set the position, and press OK; only the mode you chose is applied.
+
+**Stream a call.** Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual cable. Say which program is which, read what will happen, and follow the steps.
+
+**Use My ChatGPT Subscription.** Use your own ChatGPT plan for QUILL Capture's AI, including Ask About a Moment, which needs no API key on the plan.
+
+**Use My Own AI Key.** Use QUILL Capture's AI on your own account with an AI provider. Choose the provider, paste the key it gave you, and test it; Remove the Saved Key puts you back on the free service.
+
+**Windows titled "Assign hotkey: ...".** Press the key you want for this command, which then works from anywhere in Windows while Capture is running.
+
+**Windows titled "Check Last Recording...".** Did the last recording hold what it was set up to record? Read its check: the picture and sound streams, its length and sound levels, a few moments of the picture read on this computer, and whether the words you look for appear. Ask About This Moment is the only part that can send anything, and it asks first; the recording is never changed.
+
+**Windows titled "Effects for ...".** Effects for one source, before it is mixed with the others. Compression, gate, bass cut and limiter are heard while you rehearse; equalization, de-esser, noise reduction, hum removal and loudness are applied when the recording is saved. Cancel leaves the effects exactly as they were.
+
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
+
+**Windows titled "Windows from ...".** Choose which of this app's windows are recorded. A window you leave out is black in the recording whenever it is in front.
+
+### Every authored control help sentence
+
+#### (module level) (`quill/apps/capture_app_audio.py`)
+
+- `spin`: How loud this source is in the recording, in percent; 100 is as it comes in. Arrows change it by 5, Page Up and Page Down by 10, or type a number.
+#### CaptureAppAudio (`quill/apps/capture_app_audio.py`)
+
+- `self.app_audio`: Every app that has made sound and every running screen reader. Press Space to record the selected one, or to leave it out; the row says Recorded and its place in the order. Alt+Up and Alt+Down move it, Ctrl+I says the whole order, and the Applications key opens its menu: level, track, effects, start muted and stereo position. Mix and Rehearse lists what will be recorded, with each one's level, position, track and effects.
+- `self.system_audio`: Record playback across Windows, including possible screen-reader speech and notifications. Leave individual sources out first.
+- `self.app_filter`: All apps lists every source; Playing now, those making sound at the last refresh; Included, those that will be recorded. Typing recorded in Filter apps on What to Record does the same.
+#### CaptureAppMenu (`quill/apps/capture_app_menu.py`)
+
+- `self.app_find`: Type part of an app's name to show only the apps that match; the number that match is spoken when you pause. Type recorded to show only the apps that will be recorded, or playing for those making sound. Down Arrow goes to the list; Escape clears the filter.
+#### EffectsDialog (`quill/apps/capture_effects.py`)
+
+- `ok`: Keep these effects.
+- `cancel`: Leave the effects as they were.
+#### CaptureLayout (`quill/apps/capture_layout.py`)
+
+- `self.mode`: Use the arrow keys to choose whether to record sound, picture, or both.
+- `self.summary`: One line, always current: the screen, the apps, your screen reader and the microphone you chose. The Recordings tab has the full Recording details.
+- `self.target`: Choose a display, the full desktop, or no screen for camera-only video. Anything shown on the chosen display can be recorded.
+- `self.mic`: Off by default. Select to include sound picked up by your microphone.
+- `self.mic_device`: Choose a microphone, or Windows default microphone for whichever one Windows has as its default when you press Check. Capture never switches on its own.
+- `self.camera`: Off by default. Choose a camera for full video with no screen, or to add a presenter inset to a screen recording.
+- `self.details`: The last result, the selected sources and the live status, to read line by line with the arrow keys.
+- `self.new_windows`: Off by default. Only new windows in a reviewed app process can join. A new process must be reviewed separately.
+#### CaptureMicMonitor (`quill/apps/capture_mic_monitor.py`)
+
+- `self.hear_mic`: Off to begin with. Plays your microphone live to your playback device, so you can hear how it sounds while you test or rehearse. Use headphones: through speakers the microphone picks itself up and howls. Turns off when a full recording starts.
+#### CaptureMixList (`quill/apps/capture_mix_list.py`)
+
+- `self.mix_sources`: Everything that will be recorded: your microphone, then each recorded app and screen reader, with its level, stereo position, track and effects. Arrowing changes nothing. Enter goes to the selected source's Level; the Applications key opens its menu: Level, Stereo Position, Track, Effects and Remove from Recording.
+- `self.mix_pan`: Where the selected source sits between your ears in the recording: -100 is full left, 0 the center and 100 full right. Up and Down move it by 1, Page Up and Page Down by 10, Home is full left and End full right; once the keys rest the position is said in words.
+- `self.mix_track`: Which track the selected source is saved on. With one mixed track, everything is in the mix; choosing a numbered track also saves a file for each track, beside the recording, with the mixed track kept. Sources on the same number share a file.
+#### CapturePages (`quill/apps/capture_pages.py`)
+
+- `self.pages`: Capture's tabs: What to Record, Mix and Rehearse, Recordings and Options. Ctrl+Tab moves to the next tab and Ctrl+Shift+Tab to the previous one; Alt+O goes to Options.
+#### _PanDialog (`quill/apps/capture_pan.py`)
+
+- `self`: Choose a position for each source or move all sources on a track together. Only the selected mode applies when you press OK.
+- `self.target`: Choose whose position to adjust. Changes stay as you move.
+- `self.position`: Type a whole number, or use Up and Down to move by 1, Page Up and Page Down by 10, Home for full left and End for full right. Up and Page Up move right. After a key moves it, the position is said in words, such as 30% left.
+- `ok`: Use the selected mode and keep these positions.
+- `cancel`: Leave all positions unchanged.
+#### CaptureRehearsal (`quill/apps/capture_rehearsal.py`)
+
+- `self.kind`: Monitor approved inputs or play original offline samples instead. The combined option uses speech for the microphone and music for other sources.
+- `self.loop`: Off plays once. Changes take effect on the next sample playback.
+- `self.mono`: Check the rehearsal through both ears without changing the recording.
+- `self.volume`: How loud the rehearsal plays in your headphones, within the rehearsal volume cap. Recording levels are unchanged.
+#### RecordingReviewDialog (`quill/apps/capture_review.py`)
+
+- `self.result`: What the check found: the file's streams, length and sound, how many moments of the picture were blank, and which of your words were found and when.
+- `self.terms`: Type words you expect to see on screen, such as a window's name or a button, separated by commas. Then choose Look. Capture says at which moments each one was read. A word never found suggests the picture is not what you meant.
+- `self.look_btn`: Look for the words you typed in the moments already read.
+- `self.list`: Evenly spaced moments of the recording: the time, then whether the picture was blank or how many words were read. Choose one to ask about it.
+- `self.question`: Type what you want to know about the selected moment, for example whether the editor is visible or what the dialog says. Then choose Ask About This Moment.
+- `self.ask`: Review one request before it is sent: the provider, model, endpoint, the picture's fingerprint and your question. Use your ChatGPT plan or your own AI key.
+- `self.answer`: The provider's answer about the moment. It can be wrong; the moment itself is the better witness. It is not saved.
+- `self.copy`: Put the result, and any answer, on the clipboard.
+- `close`: Close. The recording stays as it was; the moments read for this check are deleted and the answer is not kept.
+#### CaptureSaveAs (`quill/apps/capture_save_as.py`)
+
+- `dialog`: One mixed file is everything together. A file per track saves each track on its own, all the same length and starting together, so they line up in a multitrack editor. Both saves all of them.
+#### CaptureSources (`quill/apps/capture_sources.py`)
+
+- `self.mic_channels`: For a two-input interface: record both inputs mixed, which is safe for most microphones, or only the input your microphone is plugged into.
+#### CaptureDevicesDialog (`quill/ui/capture_devices_dialog.py`)
+
+- `self._list`: Arrow through the devices. Space or the context menu changes visibility.
+- `self._toggle_button`: Hide the selected device from Capture's microphone and camera lists, or show it again. Windows and other apps still see it. OK keeps the change.
+#### GroupWindowsDialog (`quill/ui/capture_group_windows_dialog.py`)
+
+- `self`: Choose which of this app's windows are recorded. The windows left out are black in the recording while they are in front.
+- `self.recorded`: The windows of this app that are recorded, by title. Leave out, after the list, stops recording the selected one.
+- `self.leave_out`: Stop recording the selected window. At least one window stays recorded.
+- `self.skipped`: Windows of this app that are not recorded: each is black in the recording while it is in front. Include, after the list, records the selected one again.
+- `self.include`: Record the selected window again.
+- `ok`: Keep this choice for the recording.
+- `cancel`: Close without changing which windows are recorded.
+#### GuidedSetupDialog (`quill/ui/capture_guided_setup.py`)
+
+- `self`: Four short steps: what to record, the apps and screen readers, the microphone, then a test recording. Your choices apply as you make them.
+- `self.book`: Guided Setup's four steps, one at a time. Next and Back move between them, and your choices apply as you make them.
+- `self.mode`: Choose sound only, the screen only, or both. The next steps ask only about what this records.
+- `self.screen`: Choose the display to record, or no screen. Anything shown on the chosen display can be recorded.
+- `self.apps`: Every app that has made sound and every running screen reader. Press Space to record the selected one, or to leave it out; each row says whether it is recorded.
+- `self.mic`: Record what your microphone hears, beside the apps and screen readers you chose. Clear it to record without the microphone.
+- `self.mic_device`: Choose which microphone to record. Capture never switches microphones on its own.
+- `self.hear`: Play your microphone live so you can hear how it sounds. Use headphones: through speakers it howls.
+- `self.summary`: A one-line summary of your choices, to read with the arrow keys. Back returns to any step to change it.
+- `self.test`: Close this and record five seconds with these choices. Then use Play last file to hear it.
+- `self.back`: Go to the previous step.
+- `self.next`: Go to the next step.
+- `self.close`: Close Guided Setup. The choices you made stay.
+#### CapturePreferencesDialog (`quill/ui/capture_preferences_dialog.py`)
+
+- `self.dialog`: Find a setting with Control F, or Tab to Preferences categories and use the Up and Down arrows. Settings on each page follow the categories in Tab order. Save applies changes; Cancel leaves unsaved changes alone.
+- `self.sound_format`: The file an audio-only recording is saved as. M4A is small and plays almost anywhere; WAV and FLAC keep every detail; MP3 plays everywhere; Opus is smallest for speech. A recording with a picture is always MP4. The next recording uses the new choice, so Check again before a global Start.
+- `self.tracks`: One mixed track is a single file to play or share. Separate tracks also save each track as a WAV file beside the recording, all starting together and the same length, for editing in a multitrack editor; give each source a track number in the main window. Separate tracks on a sound-only recording keep only the tracks; a video always keeps its mixed sound.
+- `save`: Save any changes and close Preferences.
+- `cancel`: Close Preferences without saving changes to recording sounds, the file format or the tray.
+
+## QuillPress
+
+Control coverage: 12 audited sites (12 helped).
+
+### Every window, and what it is for
+
+**About QuillPress.** Which version of QuillPress this is.
+
+**Ask.** A conversation with whichever AI is in use about the document you are writing. Type in Your message and press Enter; the reply is read aloud and added above.
+
+**Check Before Publishing.** The automatic check found something to fix before this page goes out. Fix goes to the first issue, Publish Anyway goes on to the confirmation, and Cancel or Escape publishes nothing.
+
+**Choose Your AI.** Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
+
+**Command Palette.** Find and run a QuillPress command by typing part of its name; the list narrows as you type, and Enter runs the selected command.
+
+**Family News.** Messages from the QUILL family about QuillPress: new releases, changes and notices. Read one with the arrow keys.
+
+**Open Document as Page.** Turn a Word or Rich Text document into a draft page on one of your sites: choose the site, then the file. You are shown what the page will hold before anything is sent, and its pictures go to the Media Library.
+
+**QuillPress.** QuillPress writes and publishes WordPress pages and posts. Document holds the text you are working on, kept on this computer until you choose Save Draft to Site or Publish; the File and WordPress menus open, save and publish, and Forms builds forms. Waiting sends, when it shows, lists what is still to reach a site.
+
+**Restore as Draft.** Confirm bringing the chosen page or post back from the Trash as a draft, which only people who can edit the site see.
+
+**Undo Page Import.** Take back the draft page you just made from a document: it moves to the site's Trash. The pictures it uploaded stay in the Media Library.
+
+**Undo Publish Time.** How long after publishing Ctrl+Z undoes the publish in this window, rather than your typing. After that time, or with Off, Ctrl+Z always undoes text.
+
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
+
+### Every authored control help sentence
+
+#### QuillPressFrame (`quill/apps/quillpress.py`)
+
+- `self.control`: The text of the WordPress page or post you are writing. QuillPress keeps it on this computer until you choose Save Draft to Site or Publish.
+- `self.waiting`: Drafts and publications still waiting to reach a site, for example while you are offline. Open Local Draft lets you review one.
+#### OpenDialog (`quill/ui/wordpress_press_open.py`)
+
+- `self`: Filter by type and status, then press Enter on an item to open it.
+- `self.kind`: Choose Posts, Pages or another writing type on this site; the list below shows only that type.
+- `self.status`: Show only items with this status. Choose Trash to find an item to restore as a draft.
+- `self.words`: Type words in the title or content and press Enter to search the site.
+- `self.items`: Enter opens, Delete moves to Trash and R restores from Trash after confirmation.
+- `self.previous`: Load the previous page of results.
+- `self.next_page`: Load the next page of results.
+- `self.open_button`: Open the selected document and close the list.
+- `self.trash`: Ask before moving the selected item to the site's Trash.
+- `self.restore`: Ask before restoring the selected item as a draft.
+- `close`: Close without opening an item. Escape also closes.
+
+## WordPress and Forms
+
+Control coverage: 87 audited sites (87 helped).
+
+### Every window, and what it is for
+
+**Check This Form.** What to fix in this form, most serious first. Go to It takes you to the line; Check Again after you change it.
+
+**Connect a WordPress Site.** Connect a WordPress site so you can write, open and publish its pages and posts. You approve the connection in your browser, on the site itself; you can connect as many sites as you like.
+
+**Form Properties.** Everything about this form that is not a question.
+
+**Move to Trash.** Confirm moving the chosen page or post to its site's Trash. WordPress keeps trashed items for a while, and Restore as Draft brings one back.
+
+**New Form.** Start a form from a template. It is written as plain text in the QAF form language, saved and opened, and you can change anything afterwards.
+
+**Open Local Draft.** Your WordPress working copies on this computer, newest first. Open one to carry on where you left off; nothing is sent to the site by opening it.
+
+**Open Page or Post.** Choose what kind of item to open: posts are dated articles, pages are lasting pages such as About or Contact, and any other kinds are the site's own.
+
+**Open by Web Address.** Paste or type the address of any page or post on one of your connected sites to open it for editing.
+
+**Paste the Application Password.** WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here to finish connecting the site.
+
+**Previous Versions.** Earlier versions of this document, newest first: the ones kept on this computer and the site's own history. Each row says when, the title, and why it was kept.
+
+**Save Draft to Site.** This item is already published. Update keeps it on the site with your changes; a draft takes it off the site, where only people who can edit it see it.
+
+**Schedule Publish.** Choose when this page or post publishes on its site. Nothing is sent until you confirm.
+
+**Undo Publish.** Confirm taking back the publish you just made: an update puts the previous text back on the site, and a first publish returns the item to a draft.
+
+**Undo Site Fix.** Fixes and replacements made across a site, newest first. Undo puts each page back as it was, except pages changed on the site since.
+
+**WordPress Sites.** Your connected WordPress sites. The default site is where New and Open start; every document stays with the site it came from.
+
+**Your WordPress Username.** The username you approved the connection with in the browser, so the connection signs in as you.
+
+**Windows titled "Fill It In Yourself: ...".** Your form as a visitor meets it. Tab through the questions and answer them; rules show and hide questions as you go. Submit sends nothing: it shows what would have been sent.
+
+**Windows titled "New ...".** Start a new page or post: its title and the details WordPress keeps with it. Nothing is sent to the site until you choose Save Draft to Site or Publish.
+
+**Windows titled "Open from ...".** The pages and posts on this site. Filter by type and status, then press Enter on an item to open it; from here you can also move one to the Trash or restore it.
+
+**Windows titled "Picture: ...".** Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the page.
+
+**Windows titled "Play: ...".** Plays this audio or video from its site, streamed over HTTPS; nothing is saved on this computer. Closing the window stops playback.
+
+**Windows titled "Publish on ...".** Confirm publishing this page or post on the site named in the title, where everyone can see it.
+
+**Windows titled "REST Console - ...".** Send any request to this site's REST API. Reads go at once; a write shows a preview first and goes to Change History. The answer is a tree below.
+
+**Windows titled "Update on ...".** Confirm updating the published page or post on the site named in the title with your changes.
+
+**Windows titled "Upload: ...".** What the site's Media Library keeps with this file. Upload sends the file and these details; Cancel skips this file and the others carry on.
+
+**Windows titled "WordPress Workbench...".** The WordPress Workbench: every connected WordPress site in one window, with what waits on each, everything each holds, and what you can do with it. Alt+F1 explains the WordPress word for the selected row, Ctrl+F1 opens the guide at this place's chapter, Ctrl+Shift+F1 searches the help, and Shift+F9 explains the last thing the Workbench said.
+
+### Every authored control help sentence
+
+#### (module level) (`quill/ui/wordpress_dialogs.py`)
+
+- `ok`: Accept and close this window. Enter does the same.
+- `cancel`: Close this window without changing anything. Escape does the same.
+#### ConnectSiteDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self`: Connect QUILL to a WordPress site so you can write, open and publish its pages and posts. You can connect as many sites as you like.
+- `self.site_url`: Type the site address, for example https://example.org. In QuillPress, press Enter for browser approval or fill in the username and application password.
+- `self.username`: The username or email you sign in to WordPress with.
+- `self.password`: An application password: a separate password WordPress makes for one app. It is not the password you sign in to the site with. Press Get Password with My Browser and QUILL fetches one for you; or make one in your WordPress profile and paste it here.
+- `self.name`: What QUILL calls this site in lists and confirmations. Leave it empty to use the site's own title.
+- `self.browser`: Opens the site's own Authorize Application page in your browser. Approve QUILL there and the password comes back to QUILL by itself; on an older site, WordPress shows it to you to copy and paste here. For WordPress.com this is how you sign in.
+#### PastePasswordDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self`: WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here.
+- `self.password`: Paste the application password WordPress showed you. It is 24 letters and numbers, often in groups of four.
+#### ListWindow (`quill/ui/wordpress_dialogs.py`)
+
+- `close`: Close this window. Escape does the same.
+#### ReportDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `copy`: Copy the whole report to the clipboard.
+- `close`: Close the report. Escape does the same.
+#### ConnectSiteDialog (`quill/ui/wordpress_dialogs.py`)
+
+- `self.error`: Why the last attempt to connect did not work, and what to try.
+#### ListWindow (`quill/ui/wordpress_dialogs.py`)
+
+- `self.info`: More about the selected row. Read it line by line; it never changes anything.
+#### GravityFormEditor (`quill/ui/wordpress_gravity_editor.py`)
+
+- `self`: A Gravity Forms form: its settings, then its fields in order. Nothing is sent until Review and Save shows the changes and you agree. Entries are never touched.
+- `self.placement`: Where labels sit beside their fields. Top aligned reads best on a phone and zoomed in.
+- `self.fields`: The form's fields in order. Insert adds, Enter edits, Ctrl+Up and Ctrl+Down move, Delete removes.
+#### FieldDialog (`quill/ui/wordpress_gravity_field_dialogs.py`)
+
+- `self`: One field of the form. Only the settings that mean something for its type are shown.
+- `self.kind`: What kind of field this is. Chosen when the field is added; Change a Field Type on the form changes it later.
+- `self.required`: The form is not sent until this is answered, and a screen reader says required.
+#### ConditionDialog (`quill/ui/wordpress_gravity_field_dialogs.py`)
+
+- `self`: Show or hide this field depending on another field's answer. Only fields before this one are offered, so the form never changes behind the person filling it in.
+- `self.when`: Always shows it; or shows or hides it on the answer below.
+- `self.field`: The earlier field whose answer decides.
+- `self.test`: Whether the answer must be, or must not be, the value.
+- `self.value`: The answer to compare with. A choice field offers its values.
+#### (module level) (`quill/ui/wordpress_item_dialogs.py`)
+
+- `editor.dialog`: Everything about this page or post apart from its text, on the same sheet the WordPress Workbench shows. Changes are kept with your working copy and go to the site with your next Save Draft to Site or Publish.
+#### NewItemDialog (`quill/ui/wordpress_item_dialogs.py`)
+
+- `self.site`: Which of your sites this belongs to. It stays with that site for good.
+- `self.title`: The title. Your theme shows it at the top of the page, so the body does not need it again as a heading.
+- `self.slug`: The last part of the web address. It is filled in from the title as you type; leave it to keep the suggestion.
+- `self.text_format`: Markdown is readable text characters for headings, lists and links; QUILL turns it into HTML when you send it. HTML is for exact control. This cannot change later.
+#### ImageDialog (`quill/ui/wordpress_item_dialogs.py`)
+
+- `self`: Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the whole page.
+- `self.alt`: Alternative text: what this picture contributes here, for someone using a screen reader. One or two sentences about its purpose. Read out any words it shows. Do not start with 'image of'. This is for this place only; the same picture elsewhere keeps its own.
+- `self.suggest`: Asks your chosen AI to propose alternative text from the picture and the paragraphs around it. The proposal goes into the field for you to read and change; it is never saved by itself.
+- `self.decorative`: Check this for a divider, a texture or a purely decorative picture. Screen readers then skip it, and the alternative text is left empty on purpose.
+- `self.caption`: Visible text under the picture: names, credits or context. Optional.
+- `self.featured`: The featured image represents the whole page or post. The theme decides where it appears and may crop it.
+- `self.link`: Where the picture links to, if anywhere. Type an address to link elsewhere. A linked picture's alternative text should say where the link goes.
+- `self.describe`: A longer description and appraisal of what is actually in the picture, for you: subject, arrangement, colours, any words, and problems like awkward cropping.
+- `self.size_file`: Which of the files WordPress made of this picture the page uses. A smaller one saves visitors' data and loads faster; Full size is the original.
+#### UploadDetailsDialog (`quill/ui/wordpress_media_dialogs.py`)
+
+- `self.title_field`: The file's title in the Media Library. Only people who manage the site see it.
+- `self.caption`: Visible text shown under the file where it is used: names, credits or context. Optional.
+- `self.alt`: Alternative text: what this picture says to someone using a screen reader. One or two sentences about its purpose; read out any words it shows. This is the library's default; each place it is used can still have its own.
+- `self.suggest`: Asks your chosen AI to propose alternative text from the picture. The proposal goes into the field for you to read and change; it is never saved by itself.
+- `self.decorative`: Check this for a divider, a texture or a purely decorative picture. Its alternative text is left empty on purpose, so screen readers skip it.
+- `self.describe`: A longer description and appraisal of what is in the picture, for you: subject, arrangement, colours, any words, and problems like awkward cropping.
+#### RestConsole (`quill/ui/wordpress_rest_console.py`)
+
+- `self.dialog`: Send any request to the site's REST API. Reads go at once; a write shows a preview first and goes to Change History. The answer is a tree below.
+- `self.route`: The route, such as wp/v2/posts. Type part of it and press Down Arrow for the site's own routes that match; a value in the address, such as a number, you type in its place.
+- `self.method`: GET reads; POST, PUT and PATCH change; DELETE removes.
+- `self.params`: One name=value a line, or a JSON object. For GET they are the query; for a write they are the body.
+- `self.needs`: The capability WordPress checks for this request.
+- `self.accepts`: The arguments this route takes for the chosen method, from the site's own index: each one's type, whether it is required, what it is and the values it allows.
+- `self.tree`: The site's answer as a tree: Right Arrow opens a field or list, Left Arrow closes it.
+- `send`: Send the request. A write shows a preview first.
+- `copy`: Copy the answer as JSON.
+- `returns`: Ask the route for its schema and list the fields it answers with. Reads only.
+- `keep`: Keep this request, by a name you give, as a row in Tools > Saved Requests and in Run a Saved Request. Do not type a password into the parameters of one you keep.
+- `close`: Close the console. Escape does the same.
+#### ScheduleDialog (`quill/ui/wordpress_schedule_dialog.py`)
+
+- `self.date`: Type a date like 2026-11-20 or a phrase like tomorrow 3pm, next Tuesday 9am, in 2 hours or Dec 24 noon. A time here replaces the Time field.
+- `self.time`: The time to publish, in 24-hour hours and minutes such as 16:15, or like 4:15 PM.
+- `self.zone`: The time zone the date and time are in. The site's own time zone is first when the site says what it is; type a letter to jump to a city.
+- `self.error`: Why the last date and time could not be used, and what to type.
+#### PreviewDialog (`quill/ui/wordpress_workbench_dialogs.py`)
+
+- `self.summary`: The change in one or two sentences.
+- `self.lines`: One line for each thing the change creates, replaces or skips.
+#### MediaPlayerWindow (`quill/ui/wordpress_player_window.py`)
+
+- `self.panel`: Play or pause, stop, rewind and forward ten seconds, where am I, speed, position and volume, for the file from the site.
+- `close`: Stop playback and close this window. Escape does the same.
+- `self.picture`: The video's picture. It is not a control: Tab moves past it, and the buttons control playback.
+#### (module level) (`quill/ui/forms_dialogs.py`)
+
+- `about`: What the site decides for this form: spam protection, notifications and where it is published. Read it line by line; it changes nothing here.
+#### FillWindow (`quill/ui/forms_fill_window.py`)
+
+- `self.back`: Go to the page before this one.
+- `self.next`: Check this page's required questions, then go to the next page.
+- `self.submit`: Send nothing, and show what would have been sent, question by question.
+- `close`: Close the form. Nothing is kept or sent. Escape does the same.
+- `self.language`: Try the form in each language it is translated into. Untranslated words stay in the form's own language.
+
 ## QUILL Social
 
-Control coverage: 129 audited sites (129 helped).
+Control coverage: 143 audited sites (143 helped).
 
 ### Every window, and what it is for
 
@@ -3842,6 +4242,9 @@ Control coverage: 129 audited sites (129 helped).
 #### PreferencesDialog (`quill/apps/social/ui/account_dialogs.py`)
 
 - `self.verbosity`: Choose how much feedback Social announces.
+- `self.high_contrast`: Draws Quill Social in strong, high-contrast colors that are easier to see.
+- `self.speak_network`: Starts each timeline row with the network it came from, such as Mastodon or Bluesky. Clear it to hear the post sooner when you follow one network.
+- `self.speak_engagement`: Adds the reply, boost and like counts to each timeline row. Clear it for shorter rows; the counts stay available in the post's details.
 #### DraftsDialog (`quill/apps/social/ui/agenda_dialogs.py`)
 
 - `self.list`: Select a draft to edit or delete.
@@ -3876,12 +4279,15 @@ Control coverage: 129 audited sites (129 helped).
 - `self.media_alt_btn`: Write a description of the selected attachment.
 - `self.media_remove_btn`: Detach the selected item from the post.
 - `propose`: Ask your AI about this picture, then review the full suggestion before accepting.
+- `self.poll_toggle`: Attaches a poll to this post. Check it, then type each choice in the poll options and pick how long the poll stays open.
 - `self.poll_options_box`: Review poll choices or select one to remove.
 - `self.poll_option_text`: Enter one possible answer to the poll.
 - `self.poll_add_btn`: Add this answer to the poll.
 - `self.poll_remove_btn`: Remove the selected answer.
+- `self.poll_multiple`: Lets people vote for more than one option in your poll. Clear it to allow a single choice.
 - `self.poll_duration`: Choose how long voting stays open.
 - `self.visibility`: Choose who can read the post.
+- `self.thread_mode`: When the text is longer than one post allows, sends it as a thread of connected posts. Clear it to keep the post in one piece.
 - `self.schedule_date`: Enter the UTC date as YYYY-MM-DD.
 - `self.schedule_time`: Enter the UTC time in 24-hour HH:MM format.
 #### FeedConfigDialog (`quill/apps/social/ui/feeds.py`)
@@ -3889,6 +4295,8 @@ Control coverage: 129 audited sites (129 helped).
 - `self.title`: Choose the name shown in your feed list.
 - `self.interval`: Choose how often Social should check for articles.
 - `self.retention`: Set the number of days to keep articles or zero to keep them indefinitely.
+- `self.full_text`: Some feeds send only a summary. When checked, Quill Social fetches the whole article from the site so you can read it here.
+- `self.notify`: Announces when this feed brings new articles. Clear it to let them arrive quietly.
 - `self.rule_list`: Choose a rule to remove or move within the list.
 - `self.keyword`: Enter the word or phrase this rule should match.
 - `self.action`: Choose what happens to matching articles.
@@ -3901,6 +4309,9 @@ Control coverage: 129 audited sites (129 helped).
 - `self.name`: Name the folder that collects matching items.
 - `self.keyword`: Enter a phrase to match or leave it blank for any text.
 - `self.author`: Limit matches to authors whose names contain this text.
+- `self.unread`: The smart folder shows only items you have not read yet.
+- `self.has_media`: The smart folder shows only items with a picture, video or audio attached.
+- `self.bookmarked`: The smart folder shows only items you have bookmarked.
 - `self.min_engagement`: Set a minimum total of replies, boosts and likes or zero for any total.
 #### SocialMenuMixin (`quill/apps/social/ui/frame_menu.py`)
 
@@ -3917,6 +4328,7 @@ Control coverage: 129 audited sites (129 helped).
 - `self.save_btn`: Save the settings for this notification category.
 #### PluginManagerDialog (`quill/apps/social/ui/manage.py`)
 
+- `self.safe_mode`: Turns off every third-party plugin at once, without uninstalling them. Use it when a plugin misbehaves; clear it to turn them back on.
 - `self.enable_btn`: Turn on the selected plugin.
 - `self.disable_btn`: Turn off the selected plugin.
 #### OutboxDialog (`quill/apps/social/ui/manage.py`)
@@ -3962,6 +4374,7 @@ Control coverage: 129 audited sites (129 helped).
 
 - `self.name`: Choose a name that identifies this filter.
 - `self.action`: Choose how Social handles matching items.
+- `self.enabled`: Turns this filter on. Clear it to keep the filter saved but stop it hiding or warning about anything until you turn it back on.
 #### SafetyCenterDialog (`quill/apps/social/ui/safety_dialogs.py`)
 
 - `self.add_btn`: Create a filter.
@@ -4009,7 +4422,7 @@ Control coverage: 129 audited sites (129 helped).
 
 ## GitHub Workbench
 
-Control coverage: 414 audited sites (414 helped).
+Control coverage: 449 audited sites (449 helped).
 
 ### Every window, and what it is for
 
@@ -5894,6 +6307,7 @@ Control coverage: 414 audited sites (414 helped).
 - `close_btn`: Close the commit comments.
 #### GitHubCompareBranchesDialog (`quill/ui/github_compare_branches_dialog.py`)
 
+- `notebook`: The comparison in pages: the commits each branch has that the other lacks, and the changed files. Press Ctrl+Tab to move between pages.
 - `self._commits_list`: The commits the second branch has that the first does not, newest first. GitHub gives at most 250; the tab says when there are more.
 - `self._behind_list`: The commits the first branch has that the second lacks, newest first: what it is behind by. GitHub gives at most 250; the tab says when there are more.
 - `self._files`: The changed files, one per row. Arrow to a file to read its changes below.
@@ -6250,8 +6664,10 @@ Control coverage: 414 audited sites (414 helped).
 #### BranchProtectionDialog (`quill/ui/github_repo_admin_dialogs.py`)
 
 - `self._branch_choice`: The branch these protection rules are for.
+- `self._remove_check`: Takes every protection rule off this branch when you press OK, instead of saving the rules below. Anyone with write access can then push to it.
 - `self._review_spin`: How many approving reviews a pull request needs before it can merge.
 - `self._checks_ctrl`: Checks that must pass before merging, separated by commas.
+- `self._enforce_admins_check`: Holds repository administrators to these rules as well. Clear it to let administrators bypass them, for example to push an urgent fix.
 - `ok_btn`: Do it on GitHub. This is the button that makes the change.
 - `cancel_button`: Close without changing anything. Escape does the same.
 #### GitHubRepoFilesDialog (`quill/ui/github_repo_files_dialog.py`)
@@ -6441,7 +6857,7 @@ Control coverage: 414 audited sites (414 helped).
 
 ## QUILL Lite
 
-Control coverage: 306 audited sites (306 helped).
+Control coverage: 375 audited sites (375 helped).
 
 ### Every window, and what it is for
 

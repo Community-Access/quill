@@ -162,8 +162,13 @@ class FilterEditorDialog(wx.Dialog):
             self.action.SetSelection(0)
         sizer.Add(self.action, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
-        self.enabled = _named(wx.CheckBox(self, label="Filter enabled"), "Filter enabled")
+        self.enabled = wx.CheckBox(self, label="Filter enabled")
+        self.enabled.SetName("Filter enabled")
         self.enabled.SetValue(filter.enabled if filter else True)
+        self.enabled.SetHelpText(
+            "Turns this filter on. Clear it to keep the filter saved but stop it "
+            "hiding or warning about anything until you turn it back on."
+        )
         sizer.Add(self.enabled, 0, wx.ALL, 6)
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
