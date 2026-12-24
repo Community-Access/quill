@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from quill.core.release_catalog import PRODUCTS
+from quill.core.release_catalog import EXTERNAL_PRODUCTS, PRODUCTS
 from quill.core.updater.feed import parse_feed, trusted_feed_keys, verify_feed_bytes
 from quill.core.updater.feed_publish import validate_feed
 
@@ -65,9 +65,17 @@ def test_a_published_feed_set_has_every_channel_app_and_a_signed_index() -> None
     pytest.importorskip("nacl")
     if not FEEDS.is_dir():
         return
-    expected = {product.key for product in PRODUCTS if product.channels_enabled}
+    # Every family app with channels must have a feed. An app released from its
+    # own repository (EXTERNAL_PRODUCTS) has one once its first release is
+    # listed, not before, so its feed is allowed but never required -- the rule
+    # release_feed_audit.membership_problems, feed_tool verify and
+    # bootstrap_release_feeds follow.
+    required = {product.key for product in PRODUCTS if product.channels_enabled}
+    allowed = required | {product.key for product in EXTERNAL_PRODUCTS if product.channels_enabled}
     feeds = {path.stem for path in _feeds()}
-    assert feeds == expected, f"feed set drift: expected {sorted(expected)}, found {sorted(feeds)}"
+    assert required <= feeds <= allowed, (
+        f"feed set drift: missing {sorted(required - feeds)}, unknown {sorted(feeds - allowed)}"
+    )
     index = FEEDS / "index.json"
     signature = FEEDS / "index.json.sig"
     assert index.is_file() and signature.is_file()
