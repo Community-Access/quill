@@ -655,7 +655,7 @@ def main():
     logs = scan_paths.logs_dir()
     log_listener = configure_logging(logs)
     try:
-        ScanWindow().tray.launch(hidden="--tray" in sys.argv[1:])
+        ScanWindow().launch(hidden="--tray" in sys.argv[1:])
         app.MainLoop()
     finally:
         log_listener.stop()

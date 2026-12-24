@@ -62,6 +62,7 @@ __all__ = [
     "confirm_started",
     "installed_version",
     "keeps_installer",
+    "mark_started_only",
     "pending_path",
     "record_pending",
     "result_path",
@@ -255,6 +256,34 @@ def confirm_started(
         )
     except Exception:  # noqa: BLE001 - book-keeping must never cost a launch
         return StartReport()
+
+
+def mark_started_only(updates: Path, version: str, *, setup_prefix: str) -> bool:
+    r"""Write only the marker the helper waits for; keep nobody's books.
+
+    For an app whose update notes sit in a folder another app keeps its books
+    in: an installed QUILL Scan's ``%APPDATA%\Quill\updates`` is QUILL's
+    own. Scan 1.1.1 to 1.2.0 armed the health check under QUILL's name and
+    never wrote the marker, so every "Install and restart" waited two minutes
+    and then tried to undo itself -- installed, with QUILL's own kept installer
+    when QUILL had updated itself lately. Running
+    :func:`confirm_started` there would move QUILL's kept installer and age
+    QUILL's out, so this writes the marker and clears the pending note, and
+    only for an update whose installer is this app's (*setup_prefix*, the
+    asset name's start). True when it wrote one. Never raises.
+    """
+    try:
+        pending = _read(pending_path(updates))
+        if not pending or not _same(pending.get("to"), version):
+            return False
+        setup = Path(str(pending.get("setup") or "")).name.lower()
+        if not setup.startswith(setup_prefix.lower()):
+            return False
+        started_marker(updates, version).write_text("started\n", encoding="utf-8")
+        pending_path(updates).unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
 
 
 def _confirm(

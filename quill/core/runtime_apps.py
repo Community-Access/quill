@@ -31,6 +31,7 @@ __all__ = [
     "RuntimeApp",
     "app_for_module",
     "claim_taskbar_identity",
+    "frozen_app_key",
     "installed_apps",
     "installed_launcher",
 ]
@@ -102,6 +103,25 @@ def app_for_module(module: str) -> RuntimeApp | None:
     if module == "quill.apps.social":
         module = "quill_social"
     return next((app for app in RUNTIME_APPS if app.module == module), None)
+
+
+#: Apps frozen into their own exe rather than run on the runtime, by exe name.
+#: PyInstaller leaves ``__main__`` with no module name, so :func:`app_for_module`
+#: cannot tell them from QUILL's own ``quill.exe``.
+_FROZEN_EXES = {"quillscan.exe": "quillscan"}
+
+
+def frozen_app_key(executable: str | None = None) -> str:
+    """The family key of a frozen app's own exe, ``quill`` for anything else.
+
+    QUILL Scan 1.1.1 to 1.2.0 fell through to ``quill`` here, so its "Install
+    and restart" armed QUILL's health check and kept its notes as QUILL's.
+    """
+    import sys
+
+    frozen = executable is not None or bool(getattr(sys, "frozen", False))
+    name = Path(executable if executable is not None else sys.executable).name.lower()
+    return _FROZEN_EXES.get(name, "quill") if frozen else "quill"
 
 
 def installed_apps(data_dir: Path) -> list[RuntimeApp]:

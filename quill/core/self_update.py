@@ -473,10 +473,10 @@ def _launch_outside_job(command: list[str], cwd: Path) -> None:
 
 def running_app_key() -> str:
     """The family key of the app this process is (``radio``), ``quill`` for QUILL."""
-    from quill.core.runtime_apps import app_for_module
+    from quill.core.runtime_apps import app_for_module, frozen_app_key
 
     app = app_for_module(main_module())
-    return app.ref_id if app is not None else "quill"
+    return app.ref_id if app is not None else frozen_app_key()
 
 
 def running_channel() -> str:

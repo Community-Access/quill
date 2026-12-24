@@ -66,8 +66,49 @@ def releases(portable: bool) -> list[Any]:
     )
 
 
+def confirm_update_start(version: str, announce: Any) -> None:
+    """Tell an update helper waiting on this start that it worked. Never raises.
+
+    Scan 1.1.1 to 1.2.0 ran "Install and restart" under QUILL's name, so the
+    helper waits two minutes for ``started-<version>.ok`` in QUILL's data
+    folder's ``updates`` and then tries to undo the update -- with QUILL's own
+    kept installer, when QUILL has one (``quill.core.updater.apply``). Nothing
+    in Scan ever wrote it. A portable copy's folder is Scan's alone, so
+    it gets the whole start-up book-keeping, history and clean-up included; an
+    installed copy's folder is QUILL's, so it gets the marker and nothing that
+    would touch QUILL's own kept installer.
+    """
+    from quill.core.paths import app_data_dir
+    from quill.io.scanning.scan_paths import portable_data
+
+    try:
+        updates = app_data_dir() / "updates"
+        if portable_data() is not None:
+            from quill.ui.updates.started import confirm_after_start
+
+            confirm_after_start(
+                app_key=APP_KEY,
+                app_name=TITLE,
+                version=version,
+                updates_dir=updates,
+                announce=announce,
+            )
+            return
+        from quill.core.updater.apply import mark_started_only
+
+        mark_started_only(updates, version, setup_prefix=ASSET_PREFIX)
+    except Exception:  # noqa: BLE001 - book-keeping must never cost a launch
+        pass
+
+
 class ScanHelpCommands:
-    """Mixed into ``ScanWindow``: the three Help rows."""
+    """Mixed into ``ScanWindow``: the three Help rows, and the start that
+    answers an update helper."""
+
+    def launch(self, hidden: bool = False) -> None:
+        """Show the window (or the tray icon), then confirm an update's start."""
+        self.tray.launch(hidden=hidden)  # type: ignore[attr-defined]
+        wx.CallAfter(confirm_update_start, installed(), self._announce)
 
     def check_for_updates(self) -> None:
         """Help > Check for Updates... (Ctrl+Alt+U, the family's key)."""
