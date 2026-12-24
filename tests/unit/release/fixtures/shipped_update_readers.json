@@ -174,6 +174,34 @@
       "versions_note": "3.0.0+1 was a Beta whose GitHub release is gone; the feed still lists it on Beta"
     },
     {
+      "app": "quillville",
+      "versions": [
+        "1.0.0+1"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "Quill-QuillVille",
+      "channel": "stable",
+      "reports_up_to": "1.0.0+1",
+      "reports_note": "quill-app-version.ini [app] version/version_build (installed_app_version), else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "Quill-QuillVille-Setup-{version}.exe",
+        "source": "standalone/quillville/installer/quill-quillville.iss"
+      },
+      "portable": {
+        "name": "Quill-QuillVille-Portable-{version}.zip",
+        "source": "standalone/quillville/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
+      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own"
+    },
+    {
       "app": "quillscan",
       "versions": [
         "1.0.0",

@@ -26,6 +26,7 @@ version, is `tests/unit/release/fixtures/shipped_update_readers.json`.
 | Quill Radio 3.0.1-3.0.4 | GitHub releases API, first page (30), no paging | None. GitHub's per-asset SHA-256 when present (fail-open) | The **first** non-prerelease in listing order whose assets start `Quill-Radio` | `Quill-Radio-Setup-Shared-<v>.exe`, `Quill-Radio-Portable-<v>.zip` | Setup with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART` (elevated), or robocopy of the zip |
 | QUILL Lite 1.0.0-1.1.2 | The same reader | The same | The same, prefix `QuillLite` | `QuillLite-Setup-Shared-<v>.exe`, `QuillLite-Portable-<v>.zip` | The same |
 | Quill Weather 3.0.0 build 1 to 3.2.0 build 1 | `https://community-access.github.io/quill/updates/v2/weather.json` and `.sig`. Only on HTTP 404, the paged GitHub reader | Ed25519 over the exact bytes, under the one bundled key `qg3CgfxI…ywLY=` (key id `quill-feed-2026`); fail-closed; the sequence never goes down; refused once `expires_at` has passed | The highest version listed on its channel | The feed gives full URLs. They must be `https://github.com/.../releases/download/...`, with a 64-hex `sha256` and a `size` | Setup with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CHANNEL=<c> /LOG=...` (not elevated), then a 120-second health check; or a folder swap of the zip |
+| QuillVille 1.0.0 build 1 | The same v2 reader as Weather, on `updates/v2/quillville.json` | The same | The same | The feed gives full URLs, as for Weather: `Quill-QuillVille-Setup-<v>.exe`, `Quill-QuillVille-Portable-<v>.zip` | The same as Weather |
 | QUILL Scan 1.0.0-1.1.0 | Nothing: there is no update check | — | — | — | The person reinstalls by hand |
 | QUILL Scan 1.1.1-1.2.0 | GitHub releases API, `per_page=100`, up to 3 pages (300). It never reads a v2 feed | GitHub's per-asset SHA-256, required for Install and restart | The highest version visible on Stable | `QuillScan-Setup-<v>-x64os.exe`, `QuillScan-Portable-<v>-amd64.zip` | Setup quietly, or the zip |
 | Perspective Meetings 2.0.0, and 2.1.0 downloaded before its 2026-12-24 refresh | Nothing: there is no update check | — | — | — | The person reinstalls by hand |
@@ -52,7 +53,10 @@ How each one ranks versions:
 main. At `quill-weather-v3.2.0-build.1`, `updater/channels.py` waits longer for
 its file lock and `updater/feed_fetch.py` also reports setup-only builds to a
 portable copy; what either accepts, ranks or offers is unchanged, so 3.2.0 is
-on the same row.
+on the same row. QuillVille 1.0.0 build 1 runs the same shared updater
+(`quill/core/updater` and `quill/ui/updates`, byte-identical at
+`quill-quillville-v1.0.0-build.1`) on its own profile, so its row names the
+same frozen reader rather than a copy of its own.
 
 **The version a copy reports is not always its own.** An installed shared-runtime
 app runs its code from the newest runtime on the computer, so it may report that
@@ -64,7 +68,7 @@ runtime's constant:
 The table records the highest number each range can report (`reports_up_to`),
 and the next release must be above it.
 
-There is no installed copy yet of QUILL Player, QuillVille, QUILL Cast, Quill
+There is no installed copy yet of QUILL Player, QUILL Cast, Quill
 Converter, QUILL Transcribe or QUILL Audio Studio. A Dev build in the rolling
 `dev-builds` release is a developer copy and is not covered.
 
@@ -212,8 +216,9 @@ found".
 
 ### 7. QuillVille's own updater follows the same rules
 
-- **Its first public release adds a row** to the table, naming its reader. That
-  reader will be the v2 feed, `updates/v2/quillville.json`.
+- **Its first public release adds a row** to the table, naming its reader.
+  QuillVille 1.0.0 build 1 did: it reads the v2 feed, `updates/v2/quillville.json`,
+  with the shared `v2-feed` reader.
 - **Its file names fall under rule 2.** Its installer is
   `Quill-QuillVille-Setup-<v>.exe`, not `-Setup-Shared-`.
 - **Its catalogue falls under rule 1.** That catalogue is

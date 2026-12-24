@@ -636,7 +636,11 @@ def test_every_key_a_shipped_build_pins_is_still_trusted() -> None:
 def test_the_published_feed_verifies_and_reaches_for_every_shipped_feed_reader(
     row: dict[str, Any],
 ) -> None:
-    """The bytes on the site, read by the frozen reader with its bundled key."""
+    """The bytes on the site, read by the frozen reader with its bundled key.
+
+    An app's first release is listed on Beta before it is promoted (QuillVille
+    1.0.0+1), and its copies are then Beta copies, so until anything reaches
+    Stable the newest Beta build is what has to reach them."""
     pytest.importorskip("nacl")
     feed_mod = _frozen("v2_feed_2026_12.feed")
     path = ROOT / "docs/site/updates/v2" / f"{row['app']}.json"
@@ -645,8 +649,8 @@ def test_the_published_feed_verifies_and_reaches_for_every_shipped_feed_reader(
     sig = path.with_name(path.name + ".sig").read_text(encoding="utf-8")
     assert feed_mod.verify_feed_bytes(data, sig), f"{path.name} is not signed with the pinned key"
     parsed = feed_mod.parse_feed(data, app_key=row["app"])
-    current = parsed.current("stable")
-    assert current is not None
+    current = parsed.current("stable") or parsed.current("beta")
+    assert current is not None, f"{path.name} lists nothing on Stable or Beta"
     versioning = _frozen("v2_feed_2026_12.versioning")
     assert versioning.sort_key(current.version) >= versioning.sort_key(row["versions"][-1])
 

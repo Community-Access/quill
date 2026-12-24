@@ -315,6 +315,17 @@ fail-closed; the sequence never goes down; refused once
 zip</td>
 </tr>
 <tr>
+<td>QuillVille 1.0.0 build 1</td>
+<td>The same v2 reader as Weather, on
+<code>updates/v2/quillville.json</code></td>
+<td>The same</td>
+<td>The same</td>
+<td>The feed gives full URLs, as for Weather:
+<code>Quill-QuillVille-Setup-&lt;v&gt;.exe</code>,
+<code>Quill-QuillVille-Portable-&lt;v&gt;.zip</code></td>
+<td>The same as Weather</td>
+</tr>
+<tr>
 <td>QUILL Scan 1.0.0-1.1.0</td>
 <td>Nothing: there is no update check</td>
 <td>—</td>
@@ -402,7 +413,11 @@ build number.</li>
 <code>updater/channels.py</code> waits longer for its file lock and
 <code>updater/feed_fetch.py</code> also reports setup-only builds to a
 portable copy; what either accepts, ranks or offers is unchanged, so
-3.2.0 is on the same row.</p>
+3.2.0 is on the same row. QuillVille 1.0.0 build 1 runs the same shared
+updater (<code>quill/core/updater</code> and
+<code>quill/ui/updates</code>, byte-identical at
+<code>quill-quillville-v1.0.0-build.1</code>) on its own profile, so its
+row names the same frozen reader rather than a copy of its own.</p>
 <p><strong>The version a copy reports is not always its own.</strong> An
 installed shared-runtime app runs its code from the newest runtime on
 the computer, so it may report that runtime’s constant:</p>
@@ -413,10 +428,10 @@ the computer, so it may report that runtime’s constant:</p>
 </ul>
 <p>The table records the highest number each range can report
 (<code>reports_up_to</code>), and the next release must be above it.</p>
-<p>There is no installed copy yet of QUILL Player, QuillVille, QUILL
-Cast, Quill Converter, QUILL Transcribe or QUILL Audio Studio. A Dev
-build in the rolling <code>dev-builds</code> release is a developer copy
-and is not covered.</p>
+<p>There is no installed copy yet of QUILL Player, QUILL Cast, Quill
+Converter, QUILL Transcribe or QUILL Audio Studio. A Dev build in the
+rolling <code>dev-builds</code> release is a developer copy and is not
+covered.</p>
 <p>Perspective Meetings is released from its own repository
 (<code>Community-Access/perspective-meetings-windows</code>), and QUILL
 lists those releases in <code>updates/v2/perspectivemeetings.json</code>
@@ -609,8 +624,9 @@ never fills in <code>carries</code>. See “Breaks and risks found”.</p>
 QuillVille’s own updater follows the same rules</h3>
 <ul>
 <li><strong>Its first public release adds a row</strong> to the table,
-naming its reader. That reader will be the v2 feed,
-<code>updates/v2/quillville.json</code>.</li>
+naming its reader. QuillVille 1.0.0 build 1 did: it reads the v2 feed,
+<code>updates/v2/quillville.json</code>, with the shared
+<code>v2-feed</code> reader.</li>
 <li><strong>Its file names fall under rule 2.</strong> Its installer is
 <code>Quill-QuillVille-Setup-&lt;v&gt;.exe</code>, not
 <code>-Setup-Shared-</code>.</li>
