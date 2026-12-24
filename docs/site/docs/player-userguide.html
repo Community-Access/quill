@@ -302,27 +302,30 @@ the <strong>Deck</strong>.</p>
 the playback controls and the title. Moving through it with Tab, you
 meet these in order:</p>
 <ol type="1">
-<li><strong>The Deck</strong> — the player itself. Your screen reader
-calls it a slider: its name is what is playing (and the chapter, in a
-book with chapters), and its value is where you are and whether it is
-playing or paused, for example “12 minutes 5 seconds of 58 minutes,
-playing”. It does not chatter while it plays; it tells you the place
-each time you land on it or ask. Section 4 lists its keys.</li>
-<li><strong>Playback controls</strong> — Play/Pause, Stop, Previous/Next
-chapter, Rewind, Forward, “Where am I?”, Mute, the position slider, the
-Speed choice and the volume slider. Everything they do, the Deck does
-from the keyboard too; they are here for anyone who prefers
+<li><strong>The Deck</strong> — the player’s controls, and where the
+player opens. Your screen reader calls it a slider, named for what is
+playing (and the chapter, in a book with chapters). It holds no text to
+read, so the arrow keys never read a line of it: Up and Down change the
+volume and you hear only the new volume. Press <strong>Enter</strong> to
+hear where you are. While nothing is open, its name tells you how to
+begin. Section 4 lists its keys.</li>
+<li><strong>Playback controls</strong> — Play/Pause, Stop, Rewind,
+Forward, “Where am I?”, Mute, the position slider, the Speed choice and
+the volume slider, and Previous/Next chapter when the item has chapters
+(they are not there at all when it has none). Everything they do, the
+Deck does from the keyboard too; they are here for anyone who prefers
 buttons.</li>
-<li><strong>Now Playing</strong> — a review-only line with the title,
-and (as they arrive) author/narrator, source, and format. Arrow through
-it to read it. The Winamp letters work here too: press L to open a
-file.</li>
 <li><strong>AI</strong> — a read-only line saying which AI the player
 uses, if any. Press Enter on it to open Choose Your AI (Section
 13b).</li>
-<li><strong>Status bar</strong> — live state you can review field by
-field (Section 11).</li>
+<li><strong>Status bar</strong> — the title, the state and where you
+are, field by field (Section 11). Press <strong>F6</strong> to hear the
+next field.</li>
 </ol>
+<p>The title of what is playing is also the window’s title, so it
+changes the moment B or Z moves to another track.</p>
+<p>Before anything is open, one Shift+Tab from the Deck is a line naming
+the two ways to begin.</p>
 <p>Two more parts are there when you want them, and the player remembers
 which you left showing:</p>
 <ul>
@@ -339,8 +342,12 @@ them. A command that needs one of them shows it for you:
 </ul>
 <p>The Book Library is a window of its own (<strong>File &gt; Book
 Library…</strong>, Alt+L).</p>
-<p>Wherever you are, <strong>Ctrl+Alt+P</strong> (<strong>View &gt; Go
-to the Deck</strong>) brings you back to the Deck.</p>
+<p><strong>The Deck is home.</strong> The player opens on it, and
+wherever you are in the window, <strong>Escape</strong> brings you back
+to it. <strong>Ctrl+Alt+P</strong> (<strong>View &gt; Go to the
+Deck</strong>) does the same, even from a box you can type in. An open
+drop-down list keeps its own Escape, which closes the list; press Escape
+again to go back to the Deck.</p>
 <h3 id="menus-at-a-glance">Menus at a glance</h3>
 <p>Press Alt (or F10) to reach the menu bar, Left and Right to move
 between the menus, and Down to open one. Every row says its key, so a
@@ -533,10 +540,18 @@ not.</p>
 <hr />
 <h2 id="4-playback-and-the-keyboard">4. Playback and the keyboard</h2>
 <p>The Winamp letters work from anywhere in the window: the Deck, the
-Playlist, the buttons, the pages, and the read-only lines such as Now
-Playing, where nothing can be typed. A few keys belong to the Deck
-alone, because everywhere else the control you are on needs them itself
-(Up and Down in the Playlist move between rows, for example).</p>
+Playlist, the buttons, the pages, and the read-only lines, where nothing
+can be typed.</p>
+<p><strong>The transport keys work all over the window too.</strong>
+Left and Right seek, Ctrl+Left and Ctrl+Right make the long jump, Up and
+Down change the volume, and Home and End go to the start and the end of
+the track — on the Deck, on a button, on a check box, anywhere. The one
+exception is a control that needs the key itself: a list (the Playlist,
+Bookmarks), the Chapters tree, a slider, a drop-down, the page tabs, or
+text. There the key does what it always does, and
+<strong>Escape</strong> takes you back to the Deck, where it works
+again. A few keys belong to the Deck alone, because a button needs them
+too: Space, Enter, the digits, Page Up and Page Down.</p>
 <p><strong>Holding an arrow.</strong> Hold Right to go a long way
 forward: the player moves as you hold, and says where you are once, when
 you let go. At the end of the item it stops at the end rather than
@@ -555,7 +570,7 @@ app.</p>
 <tbody>
 <tr>
 <td>X</td>
-<td>Play, or resume what is paused. While a song is playing, start it
+<td>Play, or resume what is paused. While anything is playing, start it
 again from the top</td>
 </tr>
 <tr>
@@ -585,11 +600,15 @@ next play</td>
 </tr>
 <tr>
 <td>Left / Right</td>
-<td>Back / forward 5 seconds</td>
+<td>Back / forward 5 seconds (your seek step, in Preferences)</td>
 </tr>
 <tr>
 <td>Shift+Left / Shift+Right</td>
 <td>Back / forward 30 seconds</td>
+</tr>
+<tr>
+<td>Ctrl+Left / Ctrl+Right</td>
+<td>The long jump back / forward, 5 minutes (in Preferences)</td>
 </tr>
 <tr>
 <td>R</td>
@@ -644,19 +663,28 @@ next play</td>
 <td>Equalizer and effects, or back to the Deck</td>
 </tr>
 <tr>
+<td>Up / Down</td>
+<td>Volume up / down, 5 at a time (your volume step, in
+Preferences)</td>
+</tr>
+<tr>
+<td>Home / End</td>
+<td>The start / the end of the track</td>
+</tr>
+<tr>
 <td>Ctrl+Up / Ctrl+Down</td>
-<td>Volume up / down</td>
+<td>Volume up / down, even in a list or text</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Back to the Deck</td>
 </tr>
 </tbody>
 </table>
-<p><strong>X and books.</strong> In Winamp, X on a playing song starts
-it again. That is what you want for a song and the last thing you want
-two hours into a book, so here X restarts only something short. A book
-keeps playing and you hear “Already playing”. Anything with chapters, an
-M4B, a DAISY book or a folder opened as a book always counts as a book,
-and so does anything longer than ten minutes. Change the ten minutes in
-<strong>File &gt; Preferences…</strong> (Ctrl+,), under <strong>Treat
-items longer than this as books</strong>.</p>
+<p><strong>X restarts.</strong> As in Winamp, X on something playing
+starts it again from the top, and you hear “Playing from the start”.
+That includes a book, so press C (pause) rather than X when you only
+want to stop for a moment.</p>
 <p><strong>B and Z</strong> step through the Playlist. A book that is a
 <em>single</em> file with chapter marks has no tracks to step through,
 so they step by chapter instead.</p>
@@ -671,7 +699,7 @@ so they step by chapter instead.</p>
 <tbody>
 <tr>
 <td>Up / Down</td>
-<td>Volume up / down</td>
+<td>Volume up / down; you hear only the new volume</td>
 </tr>
 <tr>
 <td>Shift+Up / Shift+Down</td>
@@ -692,11 +720,11 @@ how much is left, whether it is playing, and the speed</td>
 </tr>
 <tr>
 <td>Home</td>
-<td>The start of the item</td>
+<td>The start of the track</td>
 </tr>
 <tr>
 <td>End</td>
-<td>The last 10 seconds</td>
+<td>The end of the track</td>
 </tr>
 <tr>
 <td>Page Up / Page Down</td>
@@ -712,8 +740,9 @@ how much is left, whether it is playing, and the speed</td>
 </tr>
 </tbody>
 </table>
-<p>Up and Down are volume only on the Deck. Everywhere else they belong
-to the control you are on.</p>
+<p>Up and Down, Left and Right, Home and End work the same way all over
+the window, except in a list, a tree, a slider, a drop-down, the page
+tabs or text, which need them.</p>
 <h3 id="the-numpad">The numpad</h3>
 <p>With Num Lock on, the numpad works on the Deck and in the Playlist,
 laid out as it is in Winamp:</p>
@@ -877,12 +906,13 @@ rather than disappearing: <strong>Undo</strong> goes to
 <strong>Alt+Backspace</strong> and <strong>Add Bookmark</strong> to
 <strong>Ctrl+Alt+B</strong>, and their menu rows show the new key. The
 other switches change one place only: Ctrl+O opens a playlist in the
-Playlist, Ctrl+S goes to the equalizer preset on the Audio page, Ctrl+A
-is Always on Top outside the Playlist, Up and Down change the volume on
-buttons and check boxes, and X starts a playing book again.</p>
+Playlist, Ctrl+S goes to the equalizer preset on the Audio page, and
+Ctrl+A is Always on Top outside the Playlist. X and Up and Down need no
+switch: they are Winamp’s everywhere.</p>
 <p>On the Deck and the position slider, <strong>Home</strong> and
-<strong>End</strong> are the start and the end of the track. In the
-Playlist they are its first and last rows, as in Winamp.</p>
+<strong>End</strong> are the start and the end of the track; on the
+Volume slider they are 0 and 100 percent. In the Playlist they are its
+first and last rows, as in Winamp.</p>
 <table>
 <thead>
 <tr>
@@ -909,12 +939,11 @@ Playlist they are its first and last rows, as in Winamp.</p>
 <td>Main window</td>
 <td>X</td>
 <td>Play, restart, or unpause</td>
-<td>Play or unpause; while playing, restart a track</td>
-<td>Different</td>
-<td>A book (an item longer than Preferences’ book length) is left
-playing, because restarting a ten-hour book by one key is a destructive
-habit (rule 4); X says Already playing.</td>
-<td>Can be switched in Preferences &gt; Winamp Keys</td>
+<td>Play or unpause; while playing, restart the track</td>
+<td>Same</td>
+<td>Since 2.0.0 X starts whatever is playing again from the top, books
+included, as Winamp does.</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -986,22 +1015,22 @@ fade at once. Preferences can make plain V fade too.</td>
 <td>Main window</td>
 <td>Up</td>
 <td>Volume up</td>
-<td>Volume up on the Deck; elsewhere Up moves in the list or tree</td>
-<td>Different</td>
-<td>The Deck is the Player’s main window, and Up is the volume there. In
-the Playlist and the Chapters tree Up moves between rows, as in Winamp’s
-own playlist editor; Ctrl+Up is the volume everywhere.</td>
-<td>Can be switched in Preferences &gt; Winamp Keys</td>
+<td>Volume up, wherever the focused control does not use Up itself</td>
+<td>Same</td>
+<td>Up is the volume on the Deck, on the buttons and on the check boxes.
+In a list, a tree, a slider or text Up stays that control’s own; Ctrl+Up
+is the volume everywhere.</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
 <td>Down</td>
 <td>Volume down</td>
-<td>Volume down on the Deck; elsewhere Down moves in the list or
-tree</td>
-<td>Different</td>
+<td>Volume down, wherever the focused control does not use Down
+itself</td>
+<td>Same</td>
 <td>As Up: Ctrl+Down is the volume everywhere.</td>
-<td>Can be switched in Preferences &gt; Winamp Keys</td>
+<td></td>
 </tr>
 <tr>
 <td>Main window</td>
@@ -1949,7 +1978,10 @@ slider uses. Down, Page Down and End raise it (End is 100 percent), and
 Up, Page Up and Home lower it (Home is 0).</li>
 </ul>
 <p>The <strong>position</strong> slider is a timeline, so whichever you
-choose, Home goes to the beginning of the item and End to its end.</p>
+choose, Home goes to the beginning of the item and End to its end. The
+<strong>Volume</strong> slider works the same way: whichever you choose,
+Home is 0 and End is 100 percent. The other four keys follow your
+choice; the equalizer bands follow it entirely.</p>
 <p>Change it in any Quill app and every other app follows at your next
 key press. Each key press tells your screen reader the new value, so it
 is never read from before the key. Ctrl+Up and Ctrl+Down, the volume
@@ -2126,24 +2158,55 @@ and a spoken “14:32” is ambiguous in a way the written form is not.</p>
 <h2 id="8-sound-speed-and-the-equalizer">8. Sound, speed, and the
 equalizer</h2>
 <ul>
-<li><strong>Volume</strong> — <strong>Ctrl+Up</strong> and
+<li><p><strong>Volume</strong> — <strong>Ctrl+Up</strong> and
 <strong>Ctrl+Down</strong> from anywhere in the window, or Up and Down
-on the Volume slider (Home is full volume and End silence, unless you
-chose the Windows slider keys under <strong>Slider Keys…</strong>); the
-<strong>Mute</strong> button mutes, and unmuting restores your level.
-Volume is remembered per book.</li>
-<li><strong>Speed</strong> — the Speed choice in the player controls,
+on the Volume slider. On the Volume slider <strong>Home</strong> is 0
+and <strong>End</strong> is 100 percent, whichever way you set
+<strong>Slider Keys…</strong>, just as on the Position slider Home is
+the start and End the end; your screen reader says the new level and
+nothing else. On the Deck, Home and End stay the start and the end of
+the track. The <strong>Mute</strong> button mutes, and unmuting restores
+your level. Volume is remembered per book.</p></li>
+<li><p><strong>Speed</strong> — the Speed choice in the player controls,
 from 0.25× to 5× (or your Fastest Speed), pitch-preserving, and the
-speed keys in Section 4.</li>
-<li><strong>Volume boost / normalization</strong> lifts quiet recordings
-(Audio page).</li>
-<li><strong>Equalizer</strong> — a 10-band graphic EQ with presets
-(Flat, Voice, Bass, Treble, Night, Podcast); each band is a labeled
-slider whose value <strong>is</strong> the gain in decibels, so your
-screen reader speaks a real number.</li>
-<li><strong>Skip silence</strong> shortens long gaps.</li>
+speed keys in Section 4.</p></li>
+<li><p><strong>Volume boost / normalization</strong> lifts quiet
+recordings (Audio page).</p></li>
+<li><p><strong>Equalizer</strong> — a 10-band graphic EQ. Each band is a
+slider your screen reader names by its frequency (“31 hertz band”, “1
+kilohertz band”), and its value <strong>is</strong> the gain in
+decibels, so you hear a real number. Moving a band is otherwise silent:
+your screen reader says the new value, and the player says nothing over
+it.</p></li>
+<li><p><strong>Equalizer presets</strong>, in this order:</p>
+<ul>
+<li><strong>Flat</strong> changes nothing.</li>
+<li><strong>Bass</strong>: Bass, subtle; Bass boost; Bass, deep;
+Sub-bass; Bass cut.</li>
+<li><strong>Mids and voice</strong>: More mids; Vocal presence;
+Voice.</li>
+<li><strong>Treble</strong>: Treble, subtle; Treble boost; De-ess,
+softer S sounds; Smooth highs.</li>
+<li><strong>Speech</strong>: Spoken word; Audiobook; Podcast; Voice
+clarity; Dialogue boost; Loudness at low volume.</li>
+<li><strong>Hearing</strong>: Hearing, high-frequency lift; Hearing,
+strong high-frequency lift. These raise the high frequencies, where
+speech sounds such as S, F and T live and where hearing often fades
+first.</li>
+<li><strong>Where you listen</strong>: Small speakers; Laptop speakers;
+Earbuds; Headphones; Car; Large room.</li>
+<li><strong>Music</strong>: Acoustic; Classical; Country; Electronic;
+Hip-hop; Jazz; Live; Metal; Orchestral; R and B; Rock.</li>
+<li><strong>Late night</strong> keeps the sound gentle for listening
+quietly.</li>
 </ul>
-<p>Find these on the <strong>Audio</strong> page of the notebook.</p>
+<p>Choosing a preset sets the sliders; move any of them afterwards to
+make it your own.</p></li>
+<li><p><strong>Skip silence</strong> shortens long gaps.</p></li>
+</ul>
+<p>Find these on the <strong>Audio</strong> page of the notebook:
+<strong>Alt+G</strong> goes there, and <strong>Escape</strong> (or Alt+G
+again) comes back to the Deck.</p>
 <p>The rich audio effects (EQ, boost, skip-silence, gapless) run on the
 bundled <strong>libmpv</strong> engine. On the rare system where libmpv
 can’t load, those controls are disabled and the player tells you why —
@@ -2164,6 +2227,13 @@ does. Turn them all off and on with <strong>Alt+Shift+M</strong>
 Preferences (see the next section).</li>
 <li><strong>Braille</strong> — everything the player announces also goes
 to your braille display, through your screen reader.</li>
+<li><strong>What the keys say.</strong> Preferences (Ctrl+,) has a box
+called <strong>What the keys say</strong>, with one check box for each
+kind of answer a key gives: the track name when B, Z or the next track
+moves on, Playing, Paused, Stopped, where a seek lands, where Home, End
+and the digits land, the volume, and the speed. Every one starts on;
+clear any you would rather not hear. Your braille display follows the
+same choices. Messages that something went wrong are always spoken.</li>
 </ul>
 <p>Not built yet in the standalone player, though they are planned: a
 verbosity choice (Minimal, Normal, Verbose), separate switches and a
@@ -2216,13 +2286,14 @@ spoken instead.</p>
 <h2 id="11-the-status-bar">11. The status bar</h2>
 <p>The status bar mirrors QUILL’s own multi-field status bar, so it
 reviews the same way you already know. Its fields:
-<strong>State</strong>, <strong>Position</strong>,
-<strong>Chapter</strong>, <strong>Sleep</strong>, and
-<strong>Backend</strong>.</p>
+<strong>Title</strong> (what is playing), <strong>State</strong>,
+<strong>Position</strong>, <strong>Chapter</strong>,
+<strong>Sleep</strong>, and <strong>Backend</strong>. This is where the
+words are: the Deck itself holds no text.</p>
 <ul>
 <li><strong>F6</strong> (<strong>View &gt; Review Status Field</strong>)
-moves across the fields; each is announced with its label (“Chapter: 12
-of 14, The Return”).</li>
+moves across the fields, starting with the title; each is announced with
+its label (“Chapter: 12 of 14, The Return”).</li>
 <li><strong>Shift+F6</strong> (<strong>View &gt; Read Status
 Bar</strong>) speaks all fields at once.</li>
 </ul>
@@ -2838,22 +2909,30 @@ settings in one window: <strong>Audio Output Device…</strong>,
 “Arrows in the Chapters tree, sliders and page tabs”), and, in a box
 labelled <strong>This session only</strong>, Compact mode, Magical mode,
 Always on top and the Sleep timer, which reset when the player closes.
-Each does exactly what its menu row does. <strong>Treat items longer
-than this as books</strong> (10 minutes unless you change it) decides
-what X leaves alone; see Section 4. <strong>Use the keyboard’s media
-keys</strong> and <strong>Show what is playing in Windows</strong>, both
-on to start with, are described in Section 12. A box labelled
-<strong>Stopping</strong> holds <strong>Fade out when stopping with
-Shift+V</strong> (2 seconds to start with) and <strong>Plain V fades out
-too</strong> (off), and a box labelled <strong>Winamp Keys</strong>
-holds a choice for each key the Player answers differently from Winamp,
-with <strong>Use Winamp’s keys wherever they differ</strong> above them;
-both are described in Section 4, under “Every classic key, one by one”.
-All of these are kept for next time. Ctrl+P opens Preferences too, as in
-Winamp. Its <strong>Find a setting</strong> box searches these and the
-settings that stay in the main window: type “skip silence”, press Down
-to the match and press Enter, and Preferences closes, the Audio page
-comes forward and the focus lands on Skip silence.</p>
+Each does exactly what its menu row does. A box labelled <strong>Deck
+keys</strong> sets <strong>Left and Right seek</strong> (5 seconds to
+start with, from 1 second to a minute), <strong>Ctrl+Left and Ctrl+Right
+jump</strong> (5 minutes, from 1 to 30), and <strong>Up and Down change
+the volume by</strong> (5 percent, from 1 to 10). A box labelled
+<strong>Crossfade</strong> holds <strong>Crossfade between
+tracks</strong> (off to start with), <strong>Crossfade length</strong>
+(4 seconds) and <strong>Crossfade when I skip with B or Z too</strong>
+(off); see “Crossfading” below. A box labelled <strong>What the keys
+say</strong> is described in Section 10. <strong>Use the keyboard’s
+media keys</strong> and <strong>Show what is playing in
+Windows</strong>, both on to start with, are described in Section 12. A
+box labelled <strong>Stopping</strong> holds <strong>Fade out when
+stopping with Shift+V</strong> (2 seconds to start with) and
+<strong>Plain V fades out too</strong> (off), and a box labelled
+<strong>Winamp Keys</strong> holds a choice for each key the Player
+answers differently from Winamp, with <strong>Use Winamp’s keys wherever
+they differ</strong> above them; both are described in Section 4, under
+“Every classic key, one by one”. All of these are kept for next time.
+Ctrl+P opens Preferences too, as in Winamp. Its <strong>Find a
+setting</strong> box searches these and the settings that stay in the
+main window: type “skip silence”, press Down to the match and press
+Enter, and Preferences closes, the Audio page comes forward and the
+focus lands on Skip silence.</p>
 <p>The same settings are also in the menus: the <strong>Audio</strong>
 page for the equalizer, boost, normalize, and skip-silence
 (<strong>Sound &gt; Equalizer and Effects</strong>, Alt+G, takes you
@@ -2864,6 +2943,18 @@ you leave them, Mini Player (Ctrl+Shift+M), Compact Mode (Ctrl+Alt+K),
 Magical Mode (Ctrl+Shift+G), and Always on Top (Ctrl+Shift+T). Your
 listening position, per-book volume, and bookmarks are remembered
 automatically.</p>
+<h3 id="crossfading">Crossfading</h3>
+<p>With <strong>Crossfade between tracks</strong> on, a track’s sound
+fades out over its last seconds and the next track fades in over its
+first, so one runs into the next as a smooth dip rather than a cut.
+QUILL Player plays one track at a time, so the two never sound together
+as they would in a DJ mix: the end of one fades away, then the next
+rises. <strong>Crossfade length</strong> sets how long each fade takes.
+A track you skip to with B, Z or Enter in the Playlist starts at full
+volume, unless you also check <strong>Crossfade when I skip with B or Z
+too</strong>; then it fades in, and the one you leave stops at once,
+because you asked to move now. Your volume setting never moves: only the
+sound fades.</p>
 <p>Per-book overrides and importing or exporting settings are not built
 yet.</p>
 <hr />
@@ -2896,8 +2987,9 @@ Down in bigger steps, and Home and End go to the top and the bottom.
 <strong>Slider Keys…</strong> in Preferences turns Up, Down, Page Up,
 Page Down, Home and End round to match a standard Windows slider
 instead, in every Quill app at once. On the position slider Home is
-always the beginning and End the end. Lists read a full sentence per row
-and support first-letter search; reordering never needs a drag.</li>
+always the beginning and End the end, and on the Volume slider Home is
+always 0 and End 100 percent. Lists read a full sentence per row and
+support first-letter search; reordering never needs a drag.</li>
 <li>The player honors your system High Contrast, dark mode,
 reduced-motion, and text scaling.</li>
 <li>Nothing important is conveyed by color alone.</li>

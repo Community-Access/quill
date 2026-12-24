@@ -1285,7 +1285,7 @@ Control coverage: 393 audited sites (304 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 44 audited sites (31 helped, 13 named-help).
+Control coverage: 47 audited sites (47 helped).
 
 ### Every window, and what it is for
 
@@ -1375,10 +1375,6 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `number`: The current position is selected. Type the new position and press Enter.
 - `ok`: Moves this row to the chosen position in the same list.
 - `cancel`: Returns to the selected row without changing its position.
-#### AudioDspPanel (`quill/ui/media/audio_dsp_panel.py`)
-
-- `self._preset`: A ready-made shape for the ten band sliders below -- Flat, Voice, Bass, Treble, Night, or Podcast. Choosing one overwrites the sliders; adjust any slider afterwards to fine-tune. Flat is the default and changes nothing.
-- `self._boost`: Extra gain on top of the volume control, for a quiet recording: Off, +3 dB, or +6 dB. Off is the default. Like the equalizer, it needs the libmpv engine.
 #### LibraryDialog (`quill/ui/media/library_dialog.py`)
 
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.
@@ -1387,6 +1383,15 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `arrange`: Pin, hide, name and save views of library results without changing the books.
 #### ListColumnsDialog (`quill/ui/media/list_columns_dialog.py`)
 
+- `self._surface_choice`: Which list's columns to change. Each list keeps its own columns and order; the two lists below show this one's.
+- `self._shown_list`: The columns this list shows, in the order a row reads them. Alt+Up and Alt+Down, or Move Up and Move Down, rearrange them; Hide stops one being read.
+- `self._hidden_list`: The columns this list does not show or read out. Show puts the highlighted one back in its own place.
+- `self._up_btn`: Move the selected column one place earlier in the row.
+- `self._down_btn`: Move the selected column one place later in the row.
+- `self._hide_btn`: Stop showing and reading the selected column on every row.
+- `self._show_btn`: Show and read the selected hidden column again, in its own place.
+- `reset_btn`: Put this list's columns back the way they shipped. The other lists are left alone.
+- `self._preview`: What one row of this list will say with the columns as set above, as read-only text to review with the arrow keys.
 - `ok_btn`: Keep the column changes for every list edited here. They are saved and apply to those lists from now on.
 - `cancel_btn`: Close without keeping anything. Every list's columns stay as they were before this dialog opened.
 #### LyricsWindow (`quill/ui/media/lyrics_window.py`)
@@ -1397,6 +1402,7 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `say`: Speaks the line being sung now, once.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
+- `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
@@ -1404,13 +1410,15 @@ Control coverage: 44 audited sites (31 helped, 13 named-help).
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
+- `self._context_choice`: Which list of actions to reorder. Each place keeps its own order; the list below shows this one's.
+- `self._list`: The actions in their order, first at the top. Move Up and Move Down, or Alt+Up and Alt+Down, rearrange them.
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.
 - `self._down_btn`: Move the selected action one place later in the list. Alt+Down in the list does the same.
 - `reset_btn`: Put this one list back in the order it shipped with. The other lists are left alone.
 - `cancel_btn`: Close without keeping anything. Every list stays in the order it had before this dialog opened.
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
-- `self._now_playing`: The title of the open book or file, as read-only text you can arrow through and copy. It fills in when you open something; nothing is typed here.
+- `notebook`: The tabs: Chapters, Bookmarks and Audio (the equalizer and effects). Ctrl+Tab moves between them; Escape goes back to the Deck.
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.
@@ -1707,7 +1715,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 - `self._rate`: How fast the book plays without changing pitch: quarter steps from 0.25x to 5x, then whole numbers up to your Fastest speed (Preferences, Fastest Speed...); 1x is as recorded. Faster gets you through a long book; slower makes a fast reader followable, and 0.75x is the one to use when you are listening for exactly where a sentence starts. Listening only -- the file is not changed.
 - `self._position`: The playhead's position in the whole book, in milliseconds; moving it seeks there. The arrow keys nudge it, and the status line below speaks the position in human time.
-- `self._volume`: This book's playback volume, 0 to 100 percent, remembered per book. Moving it also lifts mute, and it is this player's volume only -- the system volume is untouched.
+- `self._volume`: This book's playback volume, 0 to 100 percent, remembered per book. Home is 0 and End 100 percent. Moving it lifts mute; the system volume is untouched.
 - `self._mute_btn`: Silences playback without stopping it; pressing again restores the volume that was set before the mute. The mute state is remembered per book.
 #### PublishDialog (`quill/ui/audio_studio/publish_dialog.py`)
 

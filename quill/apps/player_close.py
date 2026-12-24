@@ -50,6 +50,7 @@ def stop_player_clocks(app: Any) -> None:
         "_status_timer",
         "_listen_timer",
         "_handover_timer",
+        "_crossfade_timer",
     ):
         timer = getattr(app, name, None)
         if timer is None:

@@ -1,13 +1,8 @@
 """The Audio Studio's chapter-aware player panel.
 
-Ported from ChapterForge's PlayerPanel (``s:\\code99\\forum``, MIT) onto
-QUILL's engine protocol and accessibility idioms. Play/Pause, Stop,
-Previous/Next chapter, Rewind/Forward (configurable step), a position slider
-that speaks human time, and a volume slider. The current chapter is announced
-as playback crosses into it ("Chapter 4: The Long Road").
-
-Pure UI over :mod:`quill.ui.audio.audio_engine`; chapter math stays in
-:mod:`quill.core.speech.chapters`.
+Ported from ChapterForge's PlayerPanel (MIT) onto QUILL's engine: transport,
+chapters, and position and volume sliders with spoken names of their own
+(neither has a label, so Windows would name both after "Speed:").
 
 ``labels`` lets a host give the buttons other access keys, by button name
 (``player.play``, ``player.pause``, ``player.mute``, ``player.unmute`` and the
@@ -34,6 +29,7 @@ from quill.ui.audio_studio.player_speed import PLAYBACK_RATES, PlayerSpeedMixin
 from quill.ui.audio_studio.player_volume import PlayerVolumeMixin
 from quill.ui.media.output_device_mixin import OutputDeviceMixin
 from quill.ui.slider_keys import bind_up_means_more
+from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
 
@@ -162,15 +158,14 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         #: Fastest speed, read once when the panel is built.
         self._rates: tuple[float, ...] = list_speeds(fastest())
         self._rate = wx.Choice(self, choices=[_rate_label(r) for r in self._rates])
-        self._rate.SetName(_("Playback speed"))
+        set_spoken_name(self._rate, _("Playback speed"))
         self._rate.SetHelpText(
             "How fast the book plays without changing pitch: quarter steps from "
             "0.25x to 5x, then whole numbers up to your Fastest speed (Preferences, "
             "Fastest Speed...); 1x is as recorded. Faster gets you through a "
             "long book; slower makes a fast reader followable, and 0.75x is the "
             "one to use when you are listening for exactly where a sentence "
-            "starts. Listening only -- "
-            "the file is not changed."
+            "starts. Listening only -- the file is not changed."
         )
         self._rate.SetSelection(self._rates.index(1.0))
         self._rate.Bind(wx.EVT_CHOICE, lambda _e: self._on_rate())
@@ -180,6 +175,7 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         slider_row = wx.BoxSizer(wx.HORIZONTAL)
         self._position = wx.Slider(self, minValue=0, maxValue=1000)
         set_accessible_name(self._position, _("Position"))
+        set_spoken_name(self._position, _("Position"))
         self._position.SetHelpText(
             "The playhead's position in the whole book, in milliseconds; "
             "moving it seeks there. The arrow keys nudge it, and the status "
@@ -194,13 +190,14 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
         slider_row.Add(self._position, 3, wx.EXPAND | wx.RIGHT, 8)
         self._volume = wx.Slider(self, value=100, minValue=0, maxValue=100)
         set_accessible_name(self._volume, _("Volume"))
+        set_spoken_name(self._volume, _("Volume"))
         self._volume.SetHelpText(
             "This book's playback volume, 0 to 100 percent, remembered per "
-            "book. Moving it also lifts mute, and it is this player's volume "
-            "only -- the system volume is untouched."
+            "book. Home is 0 and End 100 percent. Moving it lifts mute; the "
+            "system volume is untouched."
         )
         self._volume.Bind(wx.EVT_SLIDER, self._on_volume)
-        bind_up_means_more(self._volume)  # Up is louder, as in the Windows mixer
+        bind_up_means_more(self._volume, home_is_lowest=True)  # Up louder; Home is 0
         slider_row.Add(self._volume, 1, wx.EXPAND)
         self._mute_btn = wx.Button(self, label=self._mute_label(False), name="player.mute")
         self._mute_btn.SetHelpText(
@@ -615,9 +612,12 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
             self._update_status()
 
     def _apply_book_prefs(self, book_prefs: BookPrefs | None) -> None:
-        """Apply remembered per-book volume + mute to the slider and engine."""
-        vp = book_prefs.volume_percent if book_prefs and book_prefs.volume_percent >= 0 else 100
-        muted = bool(book_prefs and book_prefs.muted)
+        """Apply per-book volume + mute; with none (a next track), keep them as they are."""
+        if book_prefs is None:
+            vp, muted = int(self._volume.GetValue()), self._muted
+        else:
+            vp = book_prefs.volume_percent if book_prefs.volume_percent >= 0 else 100
+            muted = bool(book_prefs.muted)
         self._volume.SetValue(vp)
         self._pre_mute_volume = vp
         self._muted = muted

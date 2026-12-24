@@ -32,6 +32,7 @@ from quill.core.media import (
     parse_timecode,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
+from quill.ui.spoken_name import set_spoken_name
 
 
 class GoToPositionDialog(wx.Dialog):
@@ -69,6 +70,7 @@ class GoToPositionDialog(wx.Dialog):
         outer.Add(tc_label, 0, wx.LEFT | wx.RIGHT, 12)
         self._timecode = wx.TextCtrl(self)
         set_accessible_name(self._timecode, _("Timecode"))
+        set_spoken_name(self._timecode, _("Timecode"))
         self._timecode.SetHelpText(
             _(
                 "One timecode instead of the three fields above: 1:23:45, "
@@ -100,6 +102,7 @@ class GoToPositionDialog(wx.Dialog):
         # Propagate the accessible name onto the spin's inner text control too.
         name = label.replace("&", "").rstrip(":")
         set_accessible_name(spin, name)
+        set_spoken_name(spin, name)
         spin.SetHelpText(
             _(
                 "The {unit} part of the position to jump to, typed or arrowed "

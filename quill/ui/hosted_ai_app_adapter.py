@@ -419,6 +419,9 @@ class AppAiMixin(HostedAiMixin):
         label = wx.StaticText(panel, label="AI:")
         field = wx.TextCtrl(panel, style=wx.TE_READONLY)
         field.SetName("AI")
+        from quill.ui.spoken_name import set_spoken_name
+
+        set_spoken_name(field, "AI")  # SetName is never read on Windows (#1693)
         field.SetHelpText(_LINE_HELP)
         field.Bind(wx.EVT_KEY_DOWN, self._on_ai_line_key)
         row = wx.BoxSizer(wx.HORIZONTAL)

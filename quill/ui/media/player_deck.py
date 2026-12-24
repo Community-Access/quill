@@ -15,8 +15,13 @@ the reader speaks the name and value when focus arrives or when it is asked
 (NVDA+Tab, JAWS Insert+Tab), and the Player's announcement is the only voice
 after a key.
 
-The Deck draws the same two lines it gives the reader, in the system colours,
-so it reads in high contrast and at any DPI.
+**The Deck holds no text** (owner, 2026-12-23). It used to draw the title and
+the position as two lines, and JAWS reads drawn text on the arrow keys: Down
+read a line of the Deck as well as the new volume. Now it draws only a bar for
+how far through the item you are, and the focus ring, in the system colours,
+so it reads in high contrast and at any DPI. Its accessible value is empty for
+the same reason (see ``PlayerDeckMixin._deck_describe``); the words live in
+the status bar, which F6 reads.
 
 The keys are not here. The frame's character hook resolves them through the
 shared map's Deck layer (:func:`quill.ui.radio.winamp_keys.resolve_player_action`)
@@ -34,8 +39,10 @@ from quill.ui.dpi import dip_size
 
 __all__ = ["PlayerDeck"]
 
-#: (name, value): what is playing, and where it is, in words.
+#: (name, value): what is playing, and (empty) the value.
 Describe = Callable[[], tuple[str, str]]
+#: How far through the item, 0 to 1, for the bar.
+Progress = Callable[[], float]
 
 
 def _accessible_class() -> type | None:
@@ -78,13 +85,16 @@ def _accessible_class() -> type | None:
 class PlayerDeck(wx.Window):
     """One focusable window: the item as its name, the position as its value."""
 
-    def __init__(self, parent: wx.Window, *, describe: Describe) -> None:
+    def __init__(
+        self, parent: wx.Window, *, describe: Describe, progress: Progress | None = None
+    ) -> None:
         super().__init__(parent, style=wx.BORDER_THEME | wx.FULL_REPAINT_ON_RESIZE, name="Deck")
         self._describe = describe
-        # Tall enough for two lines of the system font at any text size,
-        # not only at any DPI: "Make text bigger" grows the font alone.
+        self._progress = progress or (lambda: 0.0)
+        # Tall enough to find and click at any text size, not only at any
+        # DPI: "Make text bigger" grows the font alone.
         line = self.GetTextExtent("Ag")[1]
-        self.SetMinSize(wx.Size(-1, max(dip_size(parent, -1, 52)[1], 2 * line + self.FromDIP(22))))
+        self.SetMinSize(wx.Size(-1, max(dip_size(parent, -1, 36)[1], line + self.FromDIP(18))))
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         accessible_cls = _accessible_class()
         if accessible_cls is not None and hasattr(self, "SetAccessible"):
@@ -119,22 +129,21 @@ class PlayerDeck(wx.Window):
         background = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
         dc.SetBackground(wx.Brush(background))
         dc.Clear()
-        dc.SetTextForeground(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT))
-        dc.SetFont(self.GetFont())
-        name, value = self._describe()
+        # The bar: how far through the item. No text, by design (see above).
         margin = self.FromDIP(8)
-        line = dc.GetTextExtent("Ag")[1]
-        room = max(0, self.GetClientSize()[0] - 2 * margin)
-        dc.DrawText(wx.Control.Ellipsize(name, dc, wx.ELLIPSIZE_END, room), margin, margin)
-        dc.DrawText(
-            wx.Control.Ellipsize(value, dc, wx.ELLIPSIZE_END, room),
-            margin,
-            margin + line + self.FromDIP(4),
-        )
+        width, height = self.GetClientSize()
+        room = max(0, width - 2 * margin)
+        bar_height = max(4, height - 2 * margin)
+        dc.SetPen(wx.Pen(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT), 1))
+        dc.SetBrush(wx.TRANSPARENT_BRUSH)
+        dc.DrawRectangle(margin, margin, room, bar_height)
+        done = int(room * max(0.0, min(1.0, float(self._progress()))))
+        if done > 0:
+            dc.SetBrush(wx.Brush(wx.SystemSettings.GetColour(wx.SYS_COLOUR_HIGHLIGHT)))
+            dc.DrawRectangle(margin, margin, done, bar_height)
         if self.HasFocus():
             # A solid two-pixel ring in the highlight colour: the dotted focus
             # rectangle is too faint to find on a wide window.
-            width, height = self.GetClientSize()
             pen_width = max(2, self.FromDIP(2))
             dc.SetPen(wx.Pen(wx.SystemSettings.GetColour(wx.SYS_COLOUR_HIGHLIGHT), pen_width))
             dc.SetBrush(wx.TRANSPARENT_BRUSH)

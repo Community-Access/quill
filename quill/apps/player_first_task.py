@@ -7,7 +7,11 @@ Now Playing names the two File menu commands that begin, with their keys, and
 it is where focus lands while nothing is open. It is a single-line read-only
 field (:class:`~quill.ui.empty_state_line.EmptyStateLine`), so a screen reader
 reads the whole sentence on focus, and the app never speaks it. It goes away
-the moment something opens, and Now Playing says what is playing as before.
+the moment something opens.
+
+Since 2.0.0 focus starts on the Deck either way (owner, 2026-12-23: the Deck is
+home), and the Deck's own name carries the same sentence while nothing is
+open, so it is heard on arrival; the line stays one Shift+Tab before it.
 """
 
 from __future__ import annotations
@@ -31,7 +35,7 @@ NOTHING_OPEN = first_task_line(
 
 
 def build(host: Any, parent: Any, sizer: Any) -> None:
-    """The line, made before Now Playing so it is first in the Tab order."""
+    """The line, made before the Deck so it is first in the Tab order."""
     import wx
 
     line = EmptyStateLine(parent, name="Getting started")
@@ -50,17 +54,12 @@ def _sync(host: Any) -> None:
 
 def attach(host: Any) -> None:
     """Now Playing starts empty, and the line follows it: shown until something opens."""
-    import wx
-
     host._now_playing.SetValue(NOW_PLAYING_EMPTY)
-    host._now_playing.Bind(wx.EVT_TEXT, lambda event: (_sync(host), event.Skip()))
+    host._now_playing.subscribe(lambda _title: _sync(host))
     _sync(host)
 
 
 def focus_initial(host: Any) -> None:
-    """The line while nothing is open; the Deck once something is (player.md 3.1)."""
-    line = getattr(host, "_first_task_line", None)
-    if line is not None and line.focus():
-        return
+    """The Deck, always: it is home (owner, 2026-12-23; player.md 3.1)."""
     target = getattr(host, "_deck", None) or host._player
     target.SetFocus()

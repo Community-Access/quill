@@ -3155,7 +3155,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 44 audited sites (31 helped, 13 named-help).</p>
+<p>Control coverage: 47 audited sites (47 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3348,17 +3348,6 @@ list.</li>
 <li><code>cancel</code>: Returns to the selected row without changing
 its position.</li>
 </ul>
-<h4 id="audiodsppanel-quilluimediaaudio_dsp_panelpy">AudioDspPanel
-(<code>quill/ui/media/audio_dsp_panel.py</code>)</h4>
-<ul>
-<li><code>self._preset</code>: A ready-made shape for the ten band
-sliders below – Flat, Voice, Bass, Treble, Night, or Podcast. Choosing
-one overwrites the sliders; adjust any slider afterwards to fine-tune.
-Flat is the default and changes nothing.</li>
-<li><code>self._boost</code>: Extra gain on top of the volume control,
-for a quiet recording: Off, +3 dB, or +6 dB. Off is the default. Like
-the equalizer, it needs the libmpv engine.</li>
-</ul>
 <h4 id="librarydialog-quilluimedialibrary_dialogpy">LibraryDialog
 (<code>quill/ui/media/library_dialog.py</code>)</h4>
 <ul>
@@ -3377,6 +3366,27 @@ results without changing the books.</li>
 id="listcolumnsdialog-quilluimedialist_columns_dialogpy">ListColumnsDialog
 (<code>quill/ui/media/list_columns_dialog.py</code>)</h4>
 <ul>
+<li><code>self._surface_choice</code>: Which list’s columns to change.
+Each list keeps its own columns and order; the two lists below show this
+one’s.</li>
+<li><code>self._shown_list</code>: The columns this list shows, in the
+order a row reads them. Alt+Up and Alt+Down, or Move Up and Move Down,
+rearrange them; Hide stops one being read.</li>
+<li><code>self._hidden_list</code>: The columns this list does not show
+or read out. Show puts the highlighted one back in its own place.</li>
+<li><code>self._up_btn</code>: Move the selected column one place
+earlier in the row.</li>
+<li><code>self._down_btn</code>: Move the selected column one place
+later in the row.</li>
+<li><code>self._hide_btn</code>: Stop showing and reading the selected
+column on every row.</li>
+<li><code>self._show_btn</code>: Show and read the selected hidden
+column again, in its own place.</li>
+<li><code>reset_btn</code>: Put this list’s columns back the way they
+shipped. The other lists are left alone.</li>
+<li><code>self._preview</code>: What one row of this list will say with
+the columns as set above, as read-only text to review with the arrow
+keys.</li>
 <li><code>ok_btn</code>: Keep the column changes for every list edited
 here. They are saved and apply to those lists from now on.</li>
 <li><code>cancel_btn</code>: Close without keeping anything. Every
@@ -3401,6 +3411,9 @@ the song has words but no timings.</li>
 id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog
 (<code>quill/ui/media/player_info_dialog.py</code>)</h4>
 <ul>
+<li><code>self._field</code>: The report as read-only text: review it
+line by line with the arrow keys, select any part, or Copy the whole of
+it.</li>
 <li><code>copy_btn</code>: Put the whole report on the clipboard as
 plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
@@ -3421,6 +3434,10 @@ Deck, and Alt+E hides or shows the playlist.</li>
 id="quickactionsdialog-quilluimediaquick_actions_dialogpy">QuickActionsDialog
 (<code>quill/ui/media/quick_actions_dialog.py</code>)</h4>
 <ul>
+<li><code>self._context_choice</code>: Which list of actions to reorder.
+Each place keeps its own order; the list below shows this one’s.</li>
+<li><code>self._list</code>: The actions in their order, first at the
+top. Move Up and Move Down, or Alt+Up and Alt+Down, rearrange them.</li>
 <li><code>self._up_btn</code>: Move the selected action one place
 earlier in the list. Alt+Up in the list does the same.</li>
 <li><code>self._down_btn</code>: Move the selected action one place
@@ -3433,9 +3450,9 @@ stays in the order it had before this dialog opened.</li>
 <h4 id="quillmediaplayerframe-quillappsplayerpy">QuillMediaPlayerFrame
 (<code>quill/apps/player.py</code>)</h4>
 <ul>
-<li><code>self._now_playing</code>: The title of the open book or file,
-as read-only text you can arrow through and copy. It fills in when you
-open something; nothing is typed here.</li>
+<li><code>notebook</code>: The tabs: Chapters, Bookmarks and Audio (the
+equalizer and effects). Ctrl+Tab moves between them; Escape goes back to
+the Deck.</li>
 <li><code>self._chapter_tree</code>: The book’s table of contents. Enter
 on a heading jumps playback there – a seek within the current file, or
 the right section file of a multi-file book. DAISY books keep their
@@ -4205,8 +4222,8 @@ sentence starts. Listening only – the file is not changed.</li>
 book, in milliseconds; moving it seeks there. The arrow keys nudge it,
 and the status line below speaks the position in human time.</li>
 <li><code>self._volume</code>: This book’s playback volume, 0 to 100
-percent, remembered per book. Moving it also lifts mute, and it is this
-player’s volume only – the system volume is untouched.</li>
+percent, remembered per book. Home is 0 and End 100 percent. Moving it
+lifts mute; the system volume is untouched.</li>
 <li><code>self._mute_btn</code>: Silences playback without stopping it;
 pressing again restores the volume that was set before the mute. The
 mute state is remembered per book.</li>

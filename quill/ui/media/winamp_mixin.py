@@ -30,11 +30,11 @@ needs an engine-level ramp first.
 
 **QUILL Player 2.0 (player.md sections 3 and 4).** The Deck answers the
 shared map's Deck layer first (:func:`~quill.ui.radio.winamp_keys.resolve_player_action`):
-Up and Down are volume there and only there, Home, End and the top-row digits
-jump, Space plays and pauses, Enter says where you are. The numpad runs the
-transport from the Deck and the Playlist. **X restarts** a short track, as in
-Winamp, and says "Already playing" for a book, decided by the "Treat items
-longer than N minutes as books" rule (player.md 16.4). **R, S and Ctrl+V**
+Home, End and the top-row digits jump, Space plays and pauses, Enter says
+where you are. The arrows, Home and End work all over the window, wherever
+the focused control does not use them itself (:mod:`quill.apps.player_transport`).
+The numpad runs the transport from the Deck and the Playlist. **X restarts**
+whatever is playing, as in Winamp. **R, S and Ctrl+V**
 are the shared :class:`~quill.core.radio.play_queue.PlayQueue` over the
 Playlist: shuffle is a permutation, so Z goes back to what you just heard.
 Radio and Cast never resolve the Deck layer, so their keys are unchanged.
@@ -49,10 +49,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.media.winamp_queue import MediaWinampQueueMixin
 from quill.ui.radio.winamp_keys import normalize_player_key_code, resolve_player_action
 
-#: Arrow-key seek steps, matching the other two surfaces exactly.
-_SEEK_SMALL_MS = 5_000
+#: Shift+arrow's seek, matching the other two surfaces exactly; the plain
+#: arrows' step is the host's (:meth:`MediaWinampKeysMixin._seek_step_ms`).
 _SEEK_LARGE_MS = 30_000
 
 #: CB_SHOWDROPDOWN: a wx.Choice is a Windows combo box underneath.
@@ -73,9 +74,6 @@ def _show_drop_down(control: Any) -> None:
         return
 
 
-_VOLUME_STEP = 5
-
-
 def _is_read_only_text(control: Any, wx: Any) -> bool:
     """A text control nothing can be typed into (Now Playing, File Info)."""
     text_ctrl = getattr(wx, "TextCtrl", None)
@@ -87,7 +85,7 @@ def _is_read_only_text(control: Any, wx: Any) -> bool:
         return False
 
 
-class MediaWinampKeysMixin:
+class MediaWinampKeysMixin(MediaWinampQueueMixin):
     """Winamp transport keys over the Media Player's track list."""
 
     # -- state the frame initialises -------------------------------------
@@ -262,8 +260,8 @@ class MediaWinampKeysMixin:
             wk.ACTION_PREVIOUS: lambda: self._winamp_step(-1),
             wk.ACTION_BACK_10_TRACKS: lambda: self._winamp_step(-10),
             wk.ACTION_FORWARD_10_TRACKS: lambda: self._winamp_step(10),
-            wk.ACTION_BACK_5: lambda: self._winamp_seek(-_SEEK_SMALL_MS),
-            wk.ACTION_FORWARD_5: lambda: self._winamp_seek(_SEEK_SMALL_MS),
+            wk.ACTION_BACK_5: lambda: self._winamp_seek(-self._seek_step_ms()),
+            wk.ACTION_FORWARD_5: lambda: self._winamp_seek(self._seek_step_ms()),
             wk.ACTION_BACK_30: lambda: self._winamp_seek(-_SEEK_LARGE_MS),
             wk.ACTION_FORWARD_30: lambda: self._winamp_seek(_SEEK_LARGE_MS),
             wk.ACTION_VOLUME_UP: lambda: self._winamp_volume(up=True),
@@ -300,105 +298,33 @@ class MediaWinampKeysMixin:
         if callable(method):
             method(*args)
 
-    # -- the play order (R repeat, S shuffle, Ctrl+V), over the Playlist ----
-
-    #: The shared play order, built on first use (:meth:`_play_queue`).
-    _queue: Any = None
-
-    def _order_prefs(self) -> tuple[bool, str]:
-        """(shuffle, repeat) to start with; the Player reads them from its prefs."""
-        return False, "off"
-
-    def _save_order_prefs(self) -> None:
-        """Remember shuffle and repeat; the Player writes them to its prefs."""
-
-    def _play_queue(self) -> Any:
-        from quill.core.radio.play_queue import PlayQueue
-
-        if self._queue is None:
-            shuffle, repeat = self._order_prefs()
-            self._queue = PlayQueue(shuffle=shuffle, repeat=repeat)
-        rows = range(len(self._playlist))
-        if sorted(self._queue.order) != list(rows):
-            self._queue.follow(rows)
-        return self._queue
-
-    def _winamp_toggle_shuffle(self) -> None:
-        """S: shuffle on or off, as in Winamp. Shuffle is a permutation, so Z goes back."""
-        queue = self._play_queue()
-        on = queue.toggle_shuffle(range(len(self._playlist)))
-        self._save_order_prefs()
-        self._winamp_host_call("_sync_order_menu")
-        self._announce("Shuffle on" if on else "Shuffle off")
-
-    def _winamp_cycle_repeat(self) -> None:
-        """R: repeat off, all, then this track, as in Winamp."""
-        words = {"off": "Repeat off", "all": "Repeat all", "one": "Repeat this track"}
-        mode = self._play_queue().cycle_repeat()
-        self._save_order_prefs()
-        self._winamp_host_call("_sync_order_menu")
-        self._announce(words.get(mode, "Repeat off"))
-
-    def _winamp_toggle_stop_after_current(self) -> None:
-        """Ctrl+V: a one-shot that stops when this track ends, then clears itself."""
-        on = self._play_queue().toggle_stop_after_current()
-        self._winamp_host_call("_sync_order_menu")
-        self._announce("Stop after this track" if on else "Stop after this track off")
-
-    def _after_track_finished(self) -> None:
-        """A track ended on its own: what plays next, by the shared order rules."""
-        from quill.core.radio.play_queue import NO_ROW
-
-        tracks = list(self._playlist)
-        queue = self._play_queue()
-        stopping = queue.stop_after_current
-        if len(tracks) <= 1 and not stopping and queue.repeat == "off":
-            return  # one file: the panel has already said it ended
-        row = queue.row_after_finishing(self._playlist_index)
-        if stopping:
-            self._winamp_host_call("_sync_order_menu")  # the one-shot cleared itself
-        if row == NO_ROW:
-            if stopping:
-                self._announce("Stopped after this track.")
-            elif len(tracks) > 1:
-                self._announce("End of playlist." if not self._is_whole_book() else "End of book.")
-            return
-        again = row == self._playlist_index
-        self._playlist_index = row
-        title, payload = tracks[row]
-        # Repeat on one track goes round silently; "Next" would be untrue.
-        if self._play_payload(payload, title, autoplay=True) and not again:
-            self._announce(f"Next: {title}.")
-        refresh = getattr(self, "_refresh_playlist", None)
-        if callable(refresh):
-            refresh()
-
-    def _is_whole_book(self) -> bool:
-        return bool(getattr(self, "_whole_book", False))
-
     # -- transport --------------------------------------------------------
 
-    def _playing_a_book(self) -> bool:
-        """Whether X should leave a playing item alone; the Player decides by
-        length and kind (player.md 16.4). Without that rule, nothing restarts."""
-        return True
+    def _say(self, kind: str, text: str) -> None:
+        """Say one key's result; the Player lets each kind be turned off."""
+        self._announce(text)
+
+    def _seek_step_ms(self) -> int:
+        """How far Left and Right seek; the Player reads Preferences."""
+        return 5_000
+
+    def _volume_step(self) -> int:
+        """How much Up and Down change the volume; the Player reads Preferences."""
+        return 5
 
     def _winamp_play(self) -> None:
-        """X: play, or resume what is paused; while playing, restart a short
-        track (Winamp) and leave a book alone ("Already playing")."""
+        """X: play, or resume what is paused; while playing, start the track
+        again from the top, as Winamp does (owner, 2026-12-23: books too)."""
         getattr(self._player, "end_fade", lambda: None)()  # X ends a Shift+V fade
         if not self._player.has_media():
             self._announce("Open a file or a folder first.")
             return
         if self._player.is_playing():
-            if self._playing_a_book():
-                self._announce("Already playing")
-                return
             self._player.seek_to(0, announce=False)
-            self._announce("Playing from the start")
+            self._say("play", "Playing from the start")
             return
         self._player.play()
-        self._announce("Playing")
+        self._say("play", "Playing")
 
     def _winamp_pause(self) -> None:
         """C: pause or unpause, and say which it was."""
@@ -407,7 +333,7 @@ class MediaWinampKeysMixin:
             return
         was_playing = self._player.is_playing()
         self._player.toggle()
-        self._announce("Paused" if was_playing else "Playing")
+        self._say("pause" if was_playing else "play", "Paused" if was_playing else "Playing")
 
     def _winamp_stop(self) -> None:
         """V: stop -- or fade out first, when Preferences says V fades too."""
@@ -418,7 +344,7 @@ class MediaWinampKeysMixin:
             self._winamp_stop_fade()
             return
         self._player.stop()
-        self._announce("Stopped")
+        self._say("stop", "Stopped")
 
     def _winamp_stop_fade(self) -> None:
         """Shift+V: fade out, then stop, as in Winamp; "Stopped" once, at the end
@@ -429,9 +355,9 @@ class MediaWinampKeysMixin:
         fade = getattr(self._player, "fade_out_and_stop", None)
         if not callable(fade):
             self._player.stop()
-            self._announce("Stopped")
+            self._say("stop", "Stopped")
             return
-        fade(self._winamp_fade_seconds(), lambda: self._announce("Stopped"))
+        fade(self._winamp_fade_seconds(), lambda: self._say("stop", "Stopped"))
 
     def _winamp_fade_seconds(self) -> float:
         """How long Shift+V fades; the Player reads Preferences."""
@@ -478,7 +404,7 @@ class MediaWinampKeysMixin:
         self._playlist_index = row
         title, payload = tracks[row]
         self._play_payload(payload, title, autoplay=True)
-        self._announce(title)
+        self._say("track", title)
         refresh = getattr(self, "_refresh_playlist", None)
         if callable(refresh):
             refresh()
@@ -520,14 +446,14 @@ class MediaWinampKeysMixin:
                 # because this sentence (elapsed or remaining, as T chose) is
                 # the one the person asked for.
                 seek=lambda ms: player.seek_to(ms, announce=False),
-                announce=lambda ms: self._announce(self._winamp_position_text(ms)),
+                announce=lambda ms: self._say("seek", self._winamp_position_text(ms)),
             )
             self._seek_coalescer = seeker
         return seeker
 
     def _winamp_volume(self, *, up: bool) -> None:
-        step = _VOLUME_STEP if up else -_VOLUME_STEP
-        self._announce(f"Volume {self._player.set_volume(self._player.volume() + step)}")
+        step = self._volume_step() if up else -self._volume_step()
+        self._say("volume", f"Volume {self._player.set_volume(self._player.volume() + step)}")
 
     # -- position ---------------------------------------------------------
 

@@ -79,7 +79,9 @@ OPT_OUT = "opt-out"
 STATUSES = frozenset({NAMED, MODAL_HOOK, NAMED_ELSEWHERE, OPT_OUT})
 
 #: Helper callables that assign an accessible name to their first argument.
-_NAMING_HELPERS = frozenset({"set_accessible_name"})
+# set_spoken_name sets the name Windows readers speak and, on macOS, pushes
+# the same VoiceOver label set_accessible_name does (quill/ui/spoken_name.py).
+_NAMING_HELPERS = frozenset({"set_accessible_name", "set_spoken_name"})
 
 
 @dataclass(frozen=True, order=True)

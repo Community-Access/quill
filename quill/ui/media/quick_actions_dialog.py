@@ -22,6 +22,7 @@ from collections.abc import Callable, Sequence
 from quill.core.quick_actions import DIRECT_KEY_COUNT, QuickAction, QuickActionOrders
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 
 def position_text(index: int, count: int, direct_keys: bool = True) -> str:
@@ -105,7 +106,11 @@ class QuickActionsDialog:
         self._context_choice = wx.Choice(
             self.dialog, choices=[label for _cid, label in self._labels]
         )
-        self._context_choice.SetName("Which list of actions to reorder")
+        set_spoken_name(self._context_choice, "Actions for")
+        self._context_choice.SetHelpText(
+            "Which list of actions to reorder. Each place keeps its own order; "
+            "the list below shows this one's."
+        )
         self._context_choice.SetSelection(0)
         context_row.Add(self._context_choice, 1, wx.EXPAND)
         root.Add(context_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -124,8 +129,10 @@ class QuickActionsDialog:
             4,
         )
         self._list = wx.ListBox(self.dialog, choices=[], style=wx.LB_SINGLE)
-        self._list.SetName(
-            "Action order; use Move Up and Move Down, or Alt+Up and Alt+Down, to rearrange"
+        set_spoken_name(self._list, "Order")
+        self._list.SetHelpText(
+            "The actions in their order, first at the top. Move Up and "
+            "Move Down, or Alt+Up and Alt+Down, rearrange them."
         )
         list_col.Add(self._list, 1, wx.EXPAND)
         self._description = wx.StaticText(self.dialog, label="")
@@ -147,10 +154,10 @@ class QuickActionsDialog:
         self._top_btn = wx.Button(
             self.dialog, label="Make Defaul&t" if direct_keys else "Move to &Top"
         )
-        self._top_btn.SetName(
-            "Move the selected action to the top, making it what Enter does"
+        self._top_btn.SetHelpText(
+            "Move the selected action to the top, making it what Enter does."
             if direct_keys
-            else "Move the selected action to the top of the menu"
+            else "Move the selected action to the top of the menu."
         )
         reset_btn = wx.Button(self.dialog, label="&Reset This List")
         reset_btn.SetHelpText(

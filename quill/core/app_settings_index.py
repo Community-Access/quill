@@ -17,6 +17,7 @@ No ``wx``: this is data, and a test can read all of it without a window.
 
 from __future__ import annotations
 
+from quill.core.media.deck_settings import SPOKEN_KINDS
 from quill.core.settings_finder import SettingEntry
 
 __all__ = ["CONVERTER_SETTINGS", "INKWELL_SETTINGS", "PLAYER_SETTINGS", "entries_for"]
@@ -156,6 +157,13 @@ CONVERTER_SETTINGS: tuple[SettingEntry, ...] = (
     ),
 )
 
+
+def _what_it_says(help_text: str) -> str:
+    """The first sentence after a spoken kind's label: what that switch keeps."""
+    text = help_text.split(": ", 1)[-1].split(". ")[0].rstrip(".")
+    return text[:1].upper() + text[1:] + "."
+
+
 _AUDIO_TAB = "the Audio tab of the main window"
 _TRANSPORT = "the player controls in the main window"
 _OUTPUT = "the Audio Output Device window"
@@ -200,11 +208,51 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         description="Which sound card the book plays out of. Also Sound, Ctrl+Shift+K.",
         aliases=("speakers", "headphones", "sound card", "device"),
     ),
+    # --- Preferences itself: the Deck (quill/core/media/deck_settings.py) -------
     SettingEntry(
-        "player.book_minutes",
-        "Treat items longer than this as books",
-        description="X leaves a playing book alone and restarts a shorter song.",
-        aliases=("book", "audiobook", "restart", "x key", "minutes", "song"),
+        "player.seek_step",
+        "Left and Right seek",
+        description="How far Left and Right move along the track.",
+        aliases=("seek", "skip", "step", "arrows", "left", "right", "rewind", "forward"),
+    ),
+    SettingEntry(
+        "player.long_jump",
+        "Ctrl+Left and Ctrl+Right jump",
+        description="How far the long jump goes, back or forward.",
+        aliases=("jump", "long jump", "skip", "minutes", "ctrl+left", "ctrl+right"),
+    ),
+    SettingEntry(
+        "player.volume_step",
+        "Up and Down change the volume by",
+        description="How much each press of Up or Down changes the volume.",
+        aliases=("volume", "step", "louder", "quieter", "up", "down"),
+    ),
+    SettingEntry(
+        "player.crossfade",
+        "Crossfade between tracks",
+        description="The ending track fades out and the next fades in.",
+        aliases=("crossfade", "fade", "gapless", "transition", "mix"),
+    ),
+    SettingEntry(
+        "player.crossfade_seconds",
+        "Crossfade length",
+        description="How long the fade out and the fade in each take.",
+        aliases=("crossfade", "fade", "seconds", "length"),
+    ),
+    SettingEntry(
+        "player.crossfade_manual",
+        "Crossfade when I skip with B or Z too",
+        description="A track you skip to fades in as well.",
+        aliases=("crossfade", "skip", "next", "previous", "manual"),
+    ),
+    *(
+        SettingEntry(
+            f"player.say_{spoken.kind}",
+            spoken.label,
+            description=_what_it_says(spoken.help_text),
+            aliases=("speak", "say", "announce", "quiet", "silent", spoken.kind),
+        )
+        for spoken in SPOKEN_KINDS
     ),
     SettingEntry(
         "player.media_keys",
@@ -236,18 +284,6 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         "Use Winamp's keys wherever they differ",
         description="Every key in the Winamp Keys box, Winamp's way.",
         aliases=("winamp", "keys", "shortcuts", "classic"),
-    ),
-    SettingEntry(
-        "player.winamp_x",
-        "X while a book is playing",
-        description="Leave it playing, or start it again as Winamp does.",
-        aliases=("winamp", "x key", "restart", "book"),
-    ),
-    SettingEntry(
-        "player.winamp_up_down",
-        "Up and Down on a button or check box",
-        description="Move between controls, or change the volume as Winamp does.",
-        aliases=("winamp", "volume", "arrows", "up", "down"),
     ),
     SettingEntry(
         "player.winamp_ctrl_z",

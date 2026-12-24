@@ -306,7 +306,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         compact_id, magical_id, ontop_id, mini_id = (wx.NewIdRef() for _ in range(4))
         playlist_id, time_id, tabs_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         focus_deck_id, read_status_id, review_field_id = (wx.NewIdRef() for _ in range(3))
-        # The window opens minimal: the Deck, Now Playing and the transport. The
+        # The window opens minimal: the Deck and the transport. The
         # Playlist and the tabs are a key away and stay as you leave them
         # (quill.apps.player_layout).
         view_menu.AppendCheckItem(playlist_id, "Pla&ylist\tAlt+E").Check(

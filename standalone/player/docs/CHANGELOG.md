@@ -11,6 +11,59 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### The Deck is home, and a better screen reader experience (2026-12-23)
+
+- **X restarts what is playing**, as in Winamp: "Playing from the start".
+  This includes a book; C pauses when you only want to stop for a moment.
+  The "Treat items longer than this as books" setting is gone with the rule
+  it served, and so are the two Winamp Keys switches for X and for Up and
+  Down, which are Winamp's way everywhere now.
+- **B and Z change the title.** The window title and the title in the status
+  bar follow every track change, from B, Z, the Playlist, or the next track
+  starting by itself.
+- **The Deck is only controls.** It no longer draws text that the arrow keys
+  could read, and it has no value for the screen reader to read again after
+  a key, so Up and Down say only the new volume. What is playing and where you
+  are moved to the status bar, which now starts with a **Title** field; F6
+  reads it first. The Now Playing text field is gone: the title is the window
+  title, the status bar's first field and the Deck's name.
+- **The Deck is home.** The player opens on it, even with nothing open (its
+  name then says how to begin). **Escape** goes back to it from anywhere in
+  the window, the equalizer included; Ctrl+Alt+P still does too.
+- **The transport keys work all over the window.** Left and Right, Shift and
+  Ctrl with them, Up and Down, Home and End work on buttons, check boxes and
+  the Deck alike; only a list, a tree, a slider, a drop-down, the page tabs
+  and text keep those keys for themselves.
+- **Home and End** are the start and the end of the track, on the Deck and
+  everywhere the transport keys work, as on the Position slider. End used to
+  go to the last ten seconds.
+- **Home and End on the Volume slider** are 0 and 100 percent, in either
+  Slider Keys layout, the way Home and End on the Position slider are the
+  start and the end. You hear only the new level.
+- **New settings** in Preferences, box **Deck keys**: how far Left and Right
+  seek (5 seconds to start with), how far the new long jump goes (5 minutes),
+  and how much Up and Down change the volume (5 percent). The long jump is on
+  **Ctrl+Left** and **Ctrl+Right**.
+- **Crossfade between tracks**, box **Crossfade**: off to start with, 4
+  seconds long, and optionally on skips too. The Player plays one track at a
+  time, so this is a fade out of the ending track and a fade in of the next,
+  not two tracks at once.
+- **What the keys say**, one box in Preferences: the track name, Playing,
+  Paused, Stopped, seek landings, jump landings, the volume and the speed can
+  each be turned off. All start on; braille follows the same choices.
+- **The chapter buttons are hidden** when the item has no chapters, rather
+  than greyed out, and come back with a track that has chapters.
+- **The equalizer is quiet and properly named.** Moving a band no longer says
+  "Audio effects applied" over the screen reader's own value. Every band is
+  named for its frequency in words ("31 hertz band"), and every control in
+  the Player now has a name of its own rather than one Windows guessed (the
+  Position and Volume sliders were both read as "Speed"). There are 39 presets
+  now, in groups: bass, mids and voice, treble, speech, hearing, where you
+  listen, music by kind, and late night.
+- **Your volume stays put** from track to track. Each new track used to start
+  at full volume.
+- **F1 answers on every control**, check boxes and page tabs included.
+
 ### Shift+V fades out, and Winamp's way for every key that differs (2026-12-23)
 
 - **Shift+V fades out, then stops**, as in Winamp. It takes 2 seconds unless

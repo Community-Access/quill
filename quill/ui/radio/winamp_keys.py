@@ -230,7 +230,7 @@ DECK_ACTION_LABELS: Final[dict[str, str]] = {
     ACTION_PLAY_PAUSE: "Play or pause",
     ACTION_WHERE_AM_I: "Where am I?",
     ACTION_TO_START: "Start of the item",
-    ACTION_TO_END: "The last 10 seconds",
+    ACTION_TO_END: "End of the item",
     ACTION_TOTAL_LENGTH: "Total length",
     ACTION_PREVIOUS_CHAPTER: "Previous chapter",
     ACTION_NEXT_CHAPTER: "Next chapter",
@@ -314,9 +314,12 @@ def player_keymap_rows() -> list[tuple[str, str]]:
     """
     deck = DECK_ACTION_LABELS
     return [
-        ("Up / Down (on the Deck)", "Volume up / down"),
+        ("Up / Down", "Volume up / down, by your volume step"),
+        ("Left / Right", "Back / forward, by your seek step (5 seconds to start)"),
+        ("Ctrl+Left / Ctrl+Right", "Long jump back / forward (5 minutes to start)"),
         ("Home", deck[ACTION_TO_START]),
         ("End", deck[ACTION_TO_END]),
+        ("Escape / Ctrl+Alt+P", "Back to the Deck, from anywhere in the window"),
         ("Page Up / Page Down", "Previous / next track"),
         ("0 to 9 (top row)", "Jump to 0, 10, ... 90 percent"),
         ("Space (on the Deck)", deck[ACTION_PLAY_PAUSE]),
@@ -347,7 +350,12 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("1 to 0 / Q to P (on the Audio page)", "Raise / lower equalizer bands 1 to 10"),
         ("S (on the Audio page)", "Go to the equalizer preset"),
         # The shared rows name Radio's recordings; in the Player they are tracks.
-        *((key, label.replace("recording", "track")) for key, label in keymap_rows()),
+        # Left and Right are the Player's own step, in the row above.
+        *(
+            (key, label.replace("recording", "track"))
+            for key, label in keymap_rows()
+            if key not in ("Left", "Right")
+        ),
     ]
 
 

@@ -160,8 +160,8 @@ def test_all_switches_on_the_menu_still_claims_each_key_once(player) -> None:  #
 
 
 def test_the_switches_are_saved(player) -> None:  # type: ignore[no-untyped-def]
-    player._set_winamp_ways(frozenset({"ctrl_z", "x_books"}))
-    assert sw.saved_winamp_ways() == {"ctrl_z", "x_books"}
+    player._set_winamp_ways(frozenset({"ctrl_z", "ctrl_o"}))
+    assert sw.saved_winamp_ways() == {"ctrl_z", "ctrl_o"}
     assert "Undo is Alt+Backspace" in player.spoken[-1]
 
 
@@ -241,27 +241,18 @@ def test_ctrl_a_toggles_always_on_top_when_switched(player, monkeypatch) -> None
     assert _labels(player)["Always on Top"] == "Ctrl+Shift+T"
 
 
-def test_up_and_down_on_a_button_change_the_volume_when_switched(player, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_up_and_down_on_a_button_change_the_volume_with_no_switch(player, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Winamp's way is the Player's since 2.0.0: there is nothing to switch."""
     import wx
 
     button = player._player._play_btn
     volumes: list[bool] = []
     monkeypatch.setattr(player, "_winamp_volume", lambda *, up: volumes.append(up))
     _press(player, wx.WXK_UP, button, monkeypatch)
-    assert volumes == []
-    player._set_winamp_ways(frozenset({"up_down"}))
-    _press(player, wx.WXK_UP, button, monkeypatch)
     _press(player, wx.WXK_DOWN, button, monkeypatch)
     assert volumes == [True, False]
-
-
-def test_x_starts_a_book_again_only_when_switched(player, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    from quill.apps.player_deck import PlayerDeckMixin
-
-    monkeypatch.setattr(PlayerDeckMixin, "_playing_a_book", lambda self: True)
-    assert player._playing_a_book() is True
-    player._set_winamp_ways(frozenset({"x_books"}))
-    assert player._playing_a_book() is False
+    assert "up_down" not in {switch.name for switch in sw.SWITCHES}
+    assert "x_books" not in {switch.name for switch in sw.SWITCHES}
 
 
 def test_preferences_saves_the_fade_and_the_one_switch_for_all(player, monkeypatch) -> None:  # type: ignore[no-untyped-def]
