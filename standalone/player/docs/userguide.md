@@ -122,13 +122,18 @@ to need them, and the things you do most come first in each.
   (V), Stop After Current (Ctrl+V); Previous Track (Z), Next Track (B),
   Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right); Go to
   Position (Ctrl+G, or Ctrl+J), Back to Where I Was (Alt+Left), Jump to File
-  (J); Repeat (R), Shuffle (S) and the Sleep Timer. The voice commands, Lyrics
-  and the two AI recaps are in its last submenu, **Voice Commands and
-  More**.
+  (J); Repeat (R), Shuffle (S) and the Sleep Timer (Alt+Shift+Z). Its **Time
+  and Play Order** submenu has the time and play-order readouts
+  (Alt+Shift+1, 2, 3 and 5), Say Title (Alt+Shift+6), Review the End (Shift+R), Jump By (Alt+Shift+J),
+  Repeat Last Jump (Alt+J), Go to the Playing Track (Ctrl+Alt+Down) and
+  Continue After a Stop (F12); then Play History (Ctrl+H). The voice
+  commands, Lyrics and the two AI recaps are in its last submenu, **Voice
+  Commands and More**.
 - **Bookmarks** (Alt+B) — Add Bookmark (Ctrl+B), Add Bookmark with Note
   (Ctrl+Shift+B), Next Bookmark (F2), Previous Bookmark (Shift+F2), Go to
   Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note (Ctrl+Alt+N), Copy Bookmark
-  to Clipboard (Ctrl+Shift+C) and Read My Notes Aloud as I Reach Them.
+  to Clipboard (Ctrl+Shift+C), Read My Notes Aloud as I Reach Them, and Remove
+  All Bookmarks for This Item (Alt+Shift+Delete).
 - **Playlist** (Alt+Y) — Add Files (Shift+Insert), Add Folder (Insert),
   Remove from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Move
   to Position (Ctrl+Alt+Shift+J), Undo (Ctrl+Z) and Clear Playlist
@@ -137,7 +142,9 @@ to need them, and the things you do most come first in each.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M); Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
   (Ctrl+Alt+Shift+Up); Equalizer and Effects (Alt+G), Audio Output Device
-  (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
+  (Ctrl+Shift+K) and App Sounds (Alt+Shift+M); then Volume Presets
+  (Alt+Shift+7, 8 and 9), Balance (Ctrl+Alt+Shift with Left, Right and Down,
+  and Mono on Ctrl+Alt+Shift+M) and Say Equalizer Settings (Ctrl+Shift+E).
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy, and **Release Channel...**, where you choose which updates you
@@ -311,7 +318,8 @@ answer to — one shared map, so nothing has to be relearned per app.
 top, and you hear "Playing from the start". That includes a book, so press C
 (pause) rather than X when you only want to stop for a moment.
 
-**B and Z** step through the Playlist. A book that is a *single* file with
+**B and Z** step through the Playlist, and you hear the title and where it
+sits, for example "Bravo, track 2 of 12". A book that is a *single* file with
 chapter marks has no tracks to step through, so they step by chapter instead.
 
 ### On the Deck
@@ -322,7 +330,7 @@ chapter marks has no tracks to step through, so they step by chapter instead.
 | Shift+Up / Shift+Down | Faster / slower |
 | Backspace | Normal speed |
 | Space | Play or pause |
-| Enter | Where am I? The title, the chapter, where you are, how long it is, how much is left, whether it is playing, and the speed |
+| Enter | Where am I? The title, the chapter, where you are, how long it is, how much is left, whether it is playing, the speed, which track of the Playlist it is ("Track 2 of 12") and the volume |
 | Home | The start of the track |
 | End | The end of the track |
 | Page Up / Page Down | Previous / next track |
@@ -366,6 +374,62 @@ Each one says the new speed, for example "Speed 1.25".
 A speed the keys reach between the quarter steps, such as 1.35 with fine
 steps, is kept exactly, and the Speed choice shows it.
 
+### Time, the play order and the end
+
+These keys are the same in Quill Radio's Recordings player and in QUILL Cast.
+The time keys say the time without changing what T shows.
+
+| Key | Action |
+| --- | --- |
+| Alt+Shift+1 | The time elapsed |
+| Alt+Shift+2 | The time left |
+| Alt+Shift+3 | The total length (Shift+T says it too) |
+| Alt+Shift+5 | The play order: shuffle, repeat, stop after this track, the stop marker, the sleep timer and the volume. Nothing changes |
+| Alt+Shift+6 | The title of what is playing, and which track of the Playlist it is |
+| Shift+R | Review the end: play the last 10 seconds of this chapter, or of the track when it has no chapters |
+| Alt+Shift+J | Jump By: type an amount such as +5:00, -30 or back 2:30 |
+| Alt+J | The last jump again |
+| Alt+Shift+7, 8 and 9 | Volume 33, 66 and 100 percent |
+| Ctrl+Alt+Down | Go to the playing track in the Playlist |
+| F12 | Continue after a stop |
+
+**The JAWS keys.** If you used the JAWS scripts for Winamp, their keys work
+in QUILL Player too: **Alt+Shift+T** says the time elapsed, **Alt+Shift+R**
+the time left and **Alt+Shift+S** the play order, and **Ctrl+Alt+Comma**,
+**Ctrl+Alt+Period** and **Ctrl+Alt+Slash** set the volume to 33, 66 and 100
+percent. QUILL Cast already uses those keys for its transcripts and its
+podcast settings, so there only the number keys work.
+
+**Review the end.** Shift+R is for checking that a chapter or a track is
+complete. In a book with chapters it plays the last seconds of the chapter you
+are in, and you hear "The last 10 seconds of chapter 4". In something without
+chapters you hear "The last 10 seconds of the track". It never goes back into
+the chapter before, and playback carries on afterwards, so the next chapter
+follows as it would have. It plays from a pause too. Choose the length under
+**Shift+R reviews the last** in Preferences, from 5 seconds to a minute.
+
+**Jump By.** Alt+Shift+J asks how far to jump. Type + or forward to go ahead,
+or - or back to go back, and then a time: `+5:00`, `-30`, `back 2:30`,
+`forward 1:00:00`. You hear the jump and where you landed. **Alt+J** makes the
+same jump again, so you can move through a book five minutes at a time. A jump
+stops at the start or the end. Alt+Left still goes back to where you were
+before a jump.
+
+**Go to the playing track.** In a long Playlist, Ctrl+Alt+Down moves to the
+track that is playing and selects it, from anywhere in the window.
+Ctrl+Alt+Left and Ctrl+Alt+Right stay the chapter keys.
+
+**The stop marker.** In the Playlist, press Ctrl+V on any track other than the
+one playing to put a stop marker after it: playback stops when that track
+ends. You hear, for example, "Stop marker after track 5, Charlie". Ctrl+V on
+the same row again clears it. On the playing track Ctrl+V is still Stop after
+the current track. There is one marker at a time, and Alt+Shift+5 tells you
+where it is.
+
+**Continue after a stop.** When playback stops at the marker, or after the
+current track, you hear that F12 continues. F12 plays the next track, and so
+does X.
+
 ### Other keys
 
 | Key | Action | Key | Action |
@@ -387,7 +451,11 @@ Player equivalent** means Winamp has a feature the Player does not.
 On the **Audio** page (Alt+G), the equalizer keys work as in Winamp's
 equalizer window: the top-row **1** to **0** raise bands 1 to 10 by one
 decibel, **Q** to **P** lower them, and **S** goes to the equalizer preset.
-You hear the band and its new level, for example "60 Hz +2 dB".
+You hear the band and its new level in words, for example "31 hertz band plus
+2 decibels". **N** turns the equalizer off and keeps your bands, and N again
+puts them back. **Backquote** (the key left of 1) raises Volume boost a step,
+Winamp's preamp, and **Shift+Backquote** lowers it. From anywhere in the
+window, **Ctrl+Shift+E** says the preset, every band, the balance and mono.
 
 **Shift+V fades out**, then stops, as in Winamp: over 2 seconds unless you
 choose otherwise under **Fade out when stopping with Shift+V** in
@@ -482,9 +550,9 @@ Winamp.
 | Playlist editor | Ctrl+F4 | Close (hide) the playlist editor | Hide the Playlist, from inside it | Same | Alt+E does it too. |  |
 | Equalizer | 1 to 0 | Raise bands 1 to 10 | On the Audio page: raise bands 1 to 10 by 1 dB | Same |  |  |
 | Equalizer | Q to P | Lower bands 1 to 10 | On the Audio page: lower bands 1 to 10 by 1 dB | Same |  |  |
-| Equalizer | ` (backquote) | Raise the preamp | Nothing | No Player equivalent | The Player has no preamp; Volume boost on the Audio page is the nearest. |  |
+| Equalizer | ` (backquote) | Raise the preamp | On the Audio page: Volume boost up a step (Shift+backquote, down) | Same | The Player's preamp is Volume boost. |  |
 | Equalizer | Tab | Lower the preamp | Move to the next control | Different | Tab moves focus in every Windows window (rule 1). | Cannot be switched: Tab must move focus for anyone on the keyboard. |
-| Equalizer | N | Turn the equalizer on or off | Nothing | No Player equivalent | Choose Flat to turn it off. |  |
+| Equalizer | N | Turn the equalizer on or off | On the Audio page: the equalizer off, keeping the bands; N again puts them back | Same |  |  |
 | Equalizer | A | Equalizer auto-load | Nothing | No Player equivalent |  |  |
 | Equalizer | S | Open the presets menu | Go to the equalizer preset | Same |  |  |
 | Equalizer | Ctrl+S | Load a preset | Save Playlist | Different | Ctrl+S is Microsoft's Save (rule 1). | Can be switched in Preferences > Winamp Keys |
@@ -507,7 +575,7 @@ Winamp.
 | Any window | Ctrl+P | Preferences | Preferences | Same, and a second key | Ctrl+, is Preferences in every family app and does it too (rule 5). |  |
 | Any window | Alt+F | Main menu | File menu | Same |  |  |
 | Any window | Alt+M | Minimize | Add Bookmark, on the Bookmarks page | Different | Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the Player away. | Cannot be switched: a control's access key on the Bookmarks page. |
-| Any window | Ctrl+H | Recently played | Nothing | No Player equivalent |  |  |
+| Any window | Ctrl+H | Recently played | Play History | Same |  |  |
 | Any window | Ctrl+Alt+N | New Winamp window | Edit Bookmark Note | Different | The Player is one window; a second launch hands its file to the first. | Cannot be switched: the Player is one window. |
 | Any window | Ctrl+O, Alt+K, Ctrl+K, Ctrl+Shift+K | Visualization | Not visualization | No Player equivalent | The Player has no visualizations; Ctrl+O is Open File and Ctrl+Shift+K the output device. |  |
 | Global hotkeys | Ctrl+Alt+Insert, Home, End, Page Up, Page Down, arrows; Ctrl+Alt+J, Ctrl+Alt+L | Play, pause, stop, track, volume and seek from any program | The keyboard's media keys, from any program | Different | Winamp ships these off. The Player takes the media keys instead, and keeps Ctrl+Alt+Left and Right for chapters and Ctrl+Alt+L for Lyrics in its own window. | Cannot be switched: a key held machine-wide is taken from every other program. |
@@ -522,7 +590,9 @@ Minutes and Seconds spin controls, plus a timecode field for `1:23:45`.
 
 **File Info** (Alt+3) shows what is playing as text you can read line by line
 and copy: the title, the place and length, the file's name, folder, kind and
-size, its title, artist and album tags, its chapters, and which effects are on.
+size, its bit rate, sample rate and channels (for example "Bit rate: 128
+kilobits per second", "Channels: Mono"), its title, artist and album tags, its
+chapters, and which effects are on, the balance and mono among them.
 
 ### Alt letters in the window
 
@@ -548,7 +618,7 @@ claim it.
 | Q | Equalizer preset (Audio page) | Z | Normalize loudness (Audio page) |
 
 Volume boost and Skip silence, on the Audio page, have no Alt letter: every
-letter in their names is taken. Tab to them, or press Alt+G and then Tab. Where am I? has no Alt letter
+letter in their names is taken, and neither have Balance and Mono. Tab to them, or press Alt+G and then Tab. Where am I? has no Alt letter
 either; on the Deck, Enter does the same. The Bookmarks and Audio letters work
 while that page is the one showing (Ctrl+Tab moves between pages).
 
@@ -638,10 +708,15 @@ is a future item.
 
 Press **Ctrl+G** to jump to an exact time.
 
+- The window first says how long the file is and where you are now, for
+  example "Length 1 hour 2 minutes. You are at 12 minutes 5 seconds."
 - Enter **Hours**, **Minutes**, and **Seconds** in three labeled fields — each is
   a spin control you can adjust with the arrow keys, and each announces its value.
 - Or type a **timecode** into the single field: `1:23:45`, `83:45` (minutes and
   seconds), `5025` (whole seconds), or `1h23m45s` all work.
+- Or type an **amount** to move by, from where you are: `+5:00` goes five
+  minutes ahead, `-30` goes back thirty seconds, and `back 2:30` and
+  `forward 1:00` work too. Alt+Shift+J does the same from anywhere (Section 4).
 - Press **Enter** to jump. The player announces where you landed
   ("Jumped to 1 hour 23 minutes 45 seconds").
 - If you ask for a time past the end, it says so and moves you to the end instead
@@ -711,6 +786,14 @@ Bookmarks mark a moment you want to return to, with an optional label and note.
   or a Sticky Note. (A direct insert into a running QUILL is a future refinement.)
 - **Export bookmarks** — **File > Bookmarks & Sync > Export Bookmarks…** writes the
   book's bookmarks to a Markdown file.
+- **Import bookmarks** — **File > Bookmarks & Sync > Import Bookmarks from a
+  File...** (Ctrl+Alt+Shift+I) adds the bookmarks in such a file to what is open,
+  so someone can share their marks with you. It also reads lines copied with
+  Ctrl+Shift+C. A bookmark already at the same time is left as it is, and you
+  hear how many were added.
+- **Remove all bookmarks** — **Bookmarks > Remove All Bookmarks for This
+  Item...** (Alt+Shift+Delete) asks first, with No as the default, and then
+  says how many it removed. Other items' bookmarks are untouched.
 - **Sync across devices** — **Export / Import Sync Bundle** moves your bookmarks between
   machines as a portable file (merged on import, never overwriting). Automatic
   server-side sync (QuilleSync) is a future item.
@@ -757,6 +840,23 @@ spoken "14:32" is ambiguous in a way the written form is not.
   the new level and nothing else. On the Deck, Home and End stay the start and
   the end of the track. The **Mute** button mutes, and unmuting restores your
   level. Volume is remembered per book.
+- **Volume presets** — **Alt+Shift+7**, **8** and **9** set the volume to 33,
+  66 and 100 percent at once, from anywhere in the window (and in Quill Radio
+  and QUILL Cast). **Sound > Volume Presets** has them as menu rows.
+- **Balance** — **Sound > Balance**: **Balance Left** (Ctrl+Alt+Shift+Left)
+  and **Balance Right** (Ctrl+Alt+Shift+Right) move it 10 percent at a time,
+  and **Centre** (Ctrl+Alt+Shift+Down) puts it back. **One Percent Left**
+  (Ctrl+Alt+Shift+PgUp) and **One Percent Right** (Ctrl+Alt+Shift+PgDn) move
+  it 1 percent. You hear where it is, for example "Balance 20 percent left".
+  The far side is turned down; the near side is never made louder. The Audio
+  page has a **Balance** slider that reads the same words: the arrows move it
+  1 percent, Page Up and Page Down 10, Home is full left and End full right.
+  On a mono recording you are told that balance moves it only with Mono on.
+- **Mono** — **Sound > Balance > Mono On or Off** (Ctrl+Alt+Shift+M), or the
+  **Mono** check box on the Audio page, puts both channels in each ear, so
+  nothing is lost when you listen with one earbud or one ear. If the recording
+  is mono already you hear that, because it will sound the same. Balance and
+  mono are kept for next time.
 - **Speed** — the Speed choice in the player controls, from 0.25× to 5× (or
   your Fastest Speed), pitch-preserving, and the speed keys in Section 4.
 - **Volume boost / normalization** lifts quiet recordings (Audio page).
@@ -785,6 +885,12 @@ spoken "14:32" is ambiguous in a way the written form is not.
   Choosing a preset sets the sliders; move any of them afterwards to make it
   your own.
 - **Skip silence** shortens long gaps.
+- **The equalizer from the keyboard** — on the Audio page the top-row numbers
+  raise the bands and Q to P lower them, N turns the equalizer off and on, and
+  Backquote and Shift+Backquote move Volume boost (Section 4). Each band says
+  its new level in words, such as "1 kilohertz band minus 2 decibels".
+  **Sound > Say Equalizer Settings** (Ctrl+Shift+E) reads the preset and every
+  band from anywhere.
 
 Find these on the **Audio** page of the notebook: **Alt+G** goes there, and
 **Escape** (or Alt+G again) comes back to the Deck.
@@ -797,9 +903,34 @@ disabled and the player tells you why — core playback still works.
 
 ## 9. Sleep timer
 
-**Play > Sleep Timer** stops the player after 15, 30, or 60 minutes, or at the
-**End of Chapter**. When it fires it pauses, saves your place, and says "goodnight,"
-so you never lose your spot overnight. (A gentle fade-out is a future refinement.)
+Press **Alt+Shift+Z** from anywhere in the window, or open **Play > Sleep
+Timer**, and choose when to stop:
+
+- **15, 30, 45, 60 or 90 minutes**, or **Custom Minutes...**, any number from
+  1 to 720.
+- **End of this chapter**: when the chapter you are in ends. On something
+  without chapters you are told so, and asked to choose End of this track
+  instead, rather than it quietly meaning the track.
+- **End of this track**: when the track that is playing ends, so the next one
+  never starts.
+- **Off**.
+
+When the time comes, the sound **fades out** over the same time as Shift+V and
+the player **pauses**, so your place is kept and saved, and you hear
+"goodnight". The status bar's **Sleep** field shows the minutes left, or "End
+of chapter" or "End of track", and **Alt+Shift+5** includes it in the play
+order. The sleep timer resets when the player closes.
+
+---
+
+## 9a. Play History
+
+**Play > Play History...** (**Ctrl+H**, Winamp's "Recently played" key) lists
+what you have played, newest first, with when it started: the last fifty
+items, each once. Press **Enter** on a row to play it again, from where you
+left it. **Delete**, or the **Remove** button, takes a row off the list, and
+**Clear History** empties it; neither touches the file. If a file has moved
+since, you are told where it was. The history is kept for next time.
 
 ---
 
@@ -1245,8 +1376,8 @@ mode, Always on top and the Sleep timer, which reset when the player closes. Eac
 does exactly what its menu row does.
 A box labelled **Deck keys** sets **Left and Right seek** (5 seconds to start
 with, from 1 second to a minute), **Ctrl+Left and Ctrl+Right jump** (5
-minutes, from 1 to 30), and **Up and Down change the volume by** (5 percent,
-from 1 to 10). A box labelled **Crossfade** holds **Crossfade between
+minutes, from 1 to 30), **Up and Down change the volume by** (5 percent,
+from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A box labelled **Crossfade** holds **Crossfade between
 tracks** (off to start with), **Crossfade length** (4 seconds) and
 **Crossfade when I skip with B or Z too** (off); see "Crossfading" below. A
 box labelled **What the keys say** is described in Section 10.

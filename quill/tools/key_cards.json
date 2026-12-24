@@ -246,7 +246,8 @@
           "Previous Track",
           "Next Track",
           "Jump to File",
-          "Shuffle"
+          "Shuffle",
+          "Play History"
         ]
       },
       {
@@ -269,7 +270,11 @@
           "Add Bookmark",
           "Next Bookmark",
           "Previous Bookmark",
-          "Go to Bookmarks List"
+          "Go to Bookmarks List",
+          "Say Elapsed Time",
+          "Say Time Left",
+          "Review the End",
+          "Jump By"
         ]
       },
       {

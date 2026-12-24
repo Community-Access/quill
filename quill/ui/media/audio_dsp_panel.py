@@ -25,8 +25,10 @@ import wx
 
 from quill.core.media import EQ_BANDS_HZ, EQ_PRESETS, DspSettings, Equalizer
 from quill.core.media.dsp import EQ_PRESET_ORDER
+from quill.core.media.readouts import BALANCE_STEP, balance_text
 from quill.ui.slider_keys import bind_up_means_more
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.time_slider_accessible import speak_time_value
 
 _EQ_KEYS = tuple(key for key, _label in EQ_PRESET_ORDER)
 _BOOST_VALUES = (0, 3, 6)
@@ -75,6 +77,8 @@ class AudioDspPanel(wx.Panel):
         )
         self._preset.Bind(wx.EVT_CHOICE, self._on_preset)
         root.Add(self._preset, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        #: N on this page: the bands set aside (flat) and back again.
+        self._eq_off_gains: tuple[int, ...] | None = None
 
         # Ten band sliders; the slider value is the gain in dB.
         bands = wx.FlexGridSizer(rows=len(EQ_BANDS_HZ), cols=2, vgap=2, hgap=8)
@@ -127,6 +131,40 @@ class AudioDspPanel(wx.Panel):
             check.Bind(wx.EVT_CHECKBOX, self._fire)
             root.Add(check, 0, wx.ALL, 6)
 
+        # Balance reads as words ("20 percent left", "centre"), not -20: its
+        # accessible value is the sentence. No access key: every letter of
+        # "Balance" is taken here or on the menu bar (GATE-14, GATE-15).
+        root.Add(wx.StaticText(self, label="Balance:"), 0, wx.ALL, 6)
+        self._balance = wx.Slider(self, value=0, minValue=-100, maxValue=100)
+        # The arrows move 1 percent (the scripts' fine step), Page Up and Down 10.
+        self._balance.SetLineSize(1)
+        self._balance.SetPageSize(BALANCE_STEP)
+        speak_time_value(self._balance, "Balance", lambda: balance_text(self._balance.GetValue()))
+        set_spoken_name(self._balance, "Balance")
+        self._balance.SetHelpText(
+            "Balance between the left and the right ear, from full left to full "
+            "right: the arrows move it 1 percent and Page Up and Page Down 10. It "
+            "reads as words, such as 20 percent "
+            "left, or centre. The far side is turned down, never the near side up. "
+            "Home is full left and End full right. On a mono recording it moves "
+            "the one voice between the ears only with Mono on. "
+            "Ctrl+Alt+Shift+Left and Right move it 10 percent from anywhere, "
+            "Ctrl+Alt+Shift+Page Up and Page Down 1 percent, and "
+            "Ctrl+Alt+Shift+Down centres it. Needs the libmpv engine." + _BACK
+        )
+        self._balance.Bind(wx.EVT_SLIDER, self._fire)
+        bind_up_means_more(self._balance, home_is_lowest=True)  # Home left, End right
+        root.Add(self._balance, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        self._mono = wx.CheckBox(self, label="Mono, both channels in each ear")
+        self._mono.SetHelpText(
+            "Mono: mixes the left and right channels into each ear, so nothing "
+            "is lost when you listen with one ear or one earbud, or on a "
+            "split-channel recording. Ctrl+Alt+Shift+M turns it on and off from "
+            "anywhere. Needs the libmpv engine." + _BACK
+        )
+        self._mono.Bind(wx.EVT_CHECKBOX, self._fire)
+        root.Add(self._mono, 0, wx.ALL, 6)
+
         self.SetSizer(root)
 
     def settings(self) -> DspSettings:
@@ -137,6 +175,8 @@ class AudioDspPanel(wx.Panel):
             boost_db=float(_BOOST_VALUES[max(0, self._boost.GetSelection())]),
             normalize=self._normalize.GetValue(),
             skip_silence=self._skip_silence.GetValue(),
+            balance=int(self._balance.GetValue()),
+            mono=self._mono.GetValue(),
         )
 
     def nudge_band(self, index: int, step: int) -> str:
@@ -146,18 +186,93 @@ class AudioDspPanel(wx.Panel):
             return ""
         slider = self._band_sliders[index]
         value = max(slider.GetMin(), min(slider.GetMax(), slider.GetValue() + step))
-        label = band_label(EQ_BANDS_HZ[index])
+        name = band_spoken_name(EQ_BANDS_HZ[index])
         if value == slider.GetValue():
-            return f"{label} is at {value:+d} dB, as far as it goes"
+            return f"{name} is at {_decibels(value)}, as far as it goes"
         slider.SetValue(value)
+        self._eq_off_gains = None
         self._fire()
-        return f"{label} {value:+d} dB"
+        return f"{name} {_decibels(value)}"
+
+    # -- the keys this page adds (part 2) -------------------------------------
+
+    def toggle_equalizer(self) -> str:
+        """N: set the bands aside (flat), and N again puts them back."""
+        if self._eq_off_gains is not None:
+            for slider, gain in zip(self._band_sliders, self._eq_off_gains, strict=False):
+                slider.SetValue(gain)
+            self._eq_off_gains = None
+            self._fire()
+            return "Equalizer on"
+        gains = tuple(int(slider.GetValue()) for slider in self._band_sliders)
+        if not any(gains):
+            return "The equalizer is flat already; choose a preset or move a band."
+        self._eq_off_gains = gains
+        for slider in self._band_sliders:
+            slider.SetValue(0)
+        self._fire()
+        return "Equalizer off. N puts the bands back."
+
+    def step_boost(self, step: int) -> str:
+        """Backquote and Shift+Backquote: Volume boost up or down one setting."""
+        index = max(0, self._boost.GetSelection())
+        target = max(0, min(self._boost.GetCount() - 1, index + step))
+        if target == index:
+            return f"Volume boost {self._boost.GetString(index)}, as far as it goes"
+        self._boost.SetSelection(target)
+        self._fire()
+        return f"Volume boost {self._boost.GetString(target)}"
+
+    def summary(self) -> str:
+        """Ctrl+Shift+E: the preset and every band, in words."""
+        preset = self._preset.GetStringSelection() or "Custom"
+        bands = ", ".join(
+            f"{band_spoken_name(hz).removesuffix(' band')} {_decibels(slider.GetValue())}"
+            for hz, slider in zip(EQ_BANDS_HZ, self._band_sliders, strict=False)
+        )
+        state = " (off)" if self._eq_off_gains is not None else ""
+        boost = self._boost.GetStringSelection() or "Off"
+        return (
+            f"Equalizer{state}, preset {preset}: {bands}. Volume boost {boost}. "
+            f"Balance {balance_text(self._balance.GetValue())}"
+            f"{', mono' if self._mono.GetValue() else ''}."
+        )
+
+    def step_balance(self, step: int) -> str:
+        value = max(-100, min(100, self._balance.GetValue() + step))
+        self._balance.SetValue(value)
+        self._fire()
+        return f"Balance {balance_text(value)}"
+
+    def centre_balance(self) -> str:
+        self._balance.SetValue(0)
+        self._fire()
+        return "Balance centre"
+
+    def toggle_mono(self) -> str:
+        self._mono.SetValue(not self._mono.GetValue())
+        self._fire()
+        return "Mono on" if self._mono.GetValue() else "Mono off"
+
+    def balance(self) -> int:
+        return int(self._balance.GetValue())
+
+    def mono(self) -> bool:
+        return bool(self._mono.GetValue())
+
+    def restore_balance(self, balance: int, mono: bool) -> None:
+        """Put back the remembered balance and Mono, silently, and apply them."""
+        self._balance.SetValue(max(-100, min(100, int(balance))))
+        self._mono.SetValue(bool(mono))
+        if balance or mono:
+            self._fire()
 
     def focus_presets(self) -> None:
         """Winamp's S in the equalizer: the presets."""
         self._preset.SetFocus()
 
     def _on_preset(self, _event: wx.CommandEvent) -> None:
+        self._eq_off_gains = None
         key = _EQ_KEYS[max(0, self._preset.GetSelection())]
         for slider, gain in zip(self._band_sliders, EQ_PRESETS[key], strict=False):
             slider.SetValue(int(gain))
@@ -165,6 +280,14 @@ class AudioDspPanel(wx.Panel):
 
     def _fire(self, _event: wx.CommandEvent | None = None) -> None:
         self._on_change(self.settings())
+
+
+def _decibels(value: int) -> str:
+    """A gain in words: "plus 3 decibels", "minus 6 decibels", "0 decibels"."""
+    if value == 0:
+        return "0 decibels"
+    way = "plus" if value > 0 else "minus"
+    return f"{way} {abs(value)} decibel{'s' if abs(value) != 1 else ''}"
 
 
 __all__ = ["AudioDspPanel", "band_label", "band_spoken_name"]

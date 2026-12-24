@@ -248,3 +248,77 @@ def test_volume_still_works_with_the_preference_off() -> None:
     dialog._on_char_hook(event)
     assert event.skipped is False
     assert announced == ["volume True"]
+
+
+# -- the family's listening keys (Winamp parity, part 2, 2026-12-23) -------------
+
+
+class _AltKeyEvent(_KeyEvent):
+    def __init__(self, code: int, *, shift: bool = False, alt: bool = False) -> None:
+        super().__init__(code, shift=shift)
+        self._alt = alt
+
+    def AltDown(self) -> bool:  # noqa: N802 - wx shape
+        return self._alt
+
+
+def test_alt_shift_1_2_and_3_say_the_times_in_the_recordings_player() -> None:
+    dialog, _controller, announced = _dialog()
+    for digit in "123":
+        dialog._on_char_hook(_AltKeyEvent(ord(digit), shift=True, alt=True))
+    assert announced == [
+        "Elapsed 1 minute 5 seconds",
+        "3 minutes 55 seconds left",
+        "Total length 5 minutes",
+    ]
+
+
+def test_shift_t_says_the_length_in_radio_too() -> None:
+    dialog, _controller, announced = _dialog()
+    dialog._on_char_hook(_AltKeyEvent(ord("T"), shift=True))
+    assert announced == ["Total length 5 minutes"]
+
+
+def test_shift_r_reviews_the_end_of_the_recording() -> None:
+    dialog, controller, announced = _dialog()
+    dialog._on_char_hook(_AltKeyEvent(ord("R"), shift=True))
+    assert controller.position == 290_000
+    assert announced == ["The last 10 seconds of the track"]
+
+
+def test_alt_j_repeats_a_jump_in_the_recordings_player() -> None:
+    dialog, controller, announced = _dialog()
+    dialog._family_jump_by(-30_000)
+    assert controller.position == 35_000
+    dialog._on_char_hook(_AltKeyEvent(ord("J"), alt=True))
+    assert announced[-1] == "There is no jump to repeat yet. Alt+Shift+J makes one."
+    dialog._last_jump_ms = -30_000
+    dialog._on_char_hook(_AltKeyEvent(ord("J"), alt=True))
+    assert controller.position == 5_000
+
+
+def test_the_readouts_say_nothing_is_playing_when_nothing_is() -> None:
+    dialog, controller, announced = _dialog()
+    controller.seekable = False
+    dialog._on_char_hook(_AltKeyEvent(ord("1"), shift=True, alt=True))
+    assert announced == ["Nothing is playing."]
+
+
+def test_alt_shift_5_reads_the_queue_and_claims_nothing_about_a_sleep_timer() -> None:
+    """Radio's sleep timer belongs to the radio, not this player: no claim about it."""
+    dialog, _controller, announced = _dialog()
+    dialog._queue = None
+    dialog._history = types.SimpleNamespace(
+        winamp_playback_keys=True, recordings_shuffle=False, recordings_repeat="all"
+    )
+    dialog._on_char_hook(_AltKeyEvent(ord("5"), shift=True, alt=True))
+    assert announced[-1].startswith("Shuffle off, repeat all, stop after this track off")
+    assert "sleep" not in announced[-1].lower()
+    assert announced[-1].endswith("volume 50.")
+
+
+def test_alt_shift_6_says_the_recording_playing() -> None:
+    dialog, controller, announced = _dialog()
+    controller.state.title = "Morning show"
+    dialog._on_char_hook(_AltKeyEvent(ord("6"), shift=True, alt=True))
+    assert announced == ["Morning show"]

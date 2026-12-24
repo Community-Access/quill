@@ -503,9 +503,10 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         _EQ,
         "` (backquote)",
         "Raise the preamp",
-        "Nothing",
-        "none",
-        "The Player has no preamp; Volume boost on the Audio page is the nearest.",
+        "On the Audio page: Volume boost up a step (Shift+backquote, down)",
+        "same",
+        "The Player's preamp is Volume boost.",
+        check=_k("BACKQUOTE", "eq_boost_up", context=EQUALIZER),
     ),
     ClassicKey(
         _EQ,
@@ -517,7 +518,12 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         fixed="Tab must move focus for anyone on the keyboard.",
     ),
     ClassicKey(
-        _EQ, "N", "Turn the equalizer on or off", "Nothing", "none", "Choose Flat to turn it off."
+        _EQ,
+        "N",
+        "Turn the equalizer on or off",
+        "On the Audio page: the equalizer off, keeping the bands; N again puts them back",
+        "same",
+        check=_k("N", "eq_toggle", context=EQUALIZER),
     ),
     ClassicKey(_EQ, "A", "Equalizer auto-load", "Nothing", "none"),
     ClassicKey(
@@ -676,7 +682,9 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Taken by a control on the Bookmarks page (GATE-14); Ctrl+W tucks the Player away.",
         fixed="a control's access key on the Bookmarks page.",
     ),
-    ClassicKey(_GEN, "Ctrl+H", "Recently played", "Nothing", "none"),
+    ClassicKey(
+        _GEN, "Ctrl+H", "Recently played", "Play History", "same", check=_m("Play History...")
+    ),
     ClassicKey(
         _GEN,
         "Ctrl+Alt+N",
@@ -709,31 +717,8 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
 )
 
 
-def _cell(text: str) -> str:
-    return text.replace("|", "/")
-
-
 def classic_table_markdown() -> str:
     """The table as the user guide prints it (a test keeps the guide equal to it)."""
-    words = {
-        "same": "Same",
-        "alias": "Same, and a second key",
-        "different": "Different",
-        "none": "No Player equivalent",
-    }
-    lines = [
-        "| Window | Key | Winamp | QUILL Player | Match | Why | Winamp's way |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-    ]
-    for row in CLASSIC_KEYS:
-        if row.switch:
-            way = "Can be switched in Preferences > Winamp Keys"
-        elif row.fixed:
-            way = f"Cannot be switched: {row.fixed}"
-        else:
-            way = ""
-        lines.append(
-            f"| {row.window} | {_cell(row.key)} | {_cell(row.winamp)} | {_cell(row.player)} "
-            f"| {words[row.verdict]} | {_cell(row.note)} | {_cell(way)} |"
-        )
-    return "\n".join(lines)
+    from quill.ui.media.winamp_classic_markdown import table_markdown
+
+    return table_markdown(CLASSIC_KEYS)

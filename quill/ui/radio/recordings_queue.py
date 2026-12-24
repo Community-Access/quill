@@ -24,10 +24,30 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.radio.models import RadioStation
+from quill.ui.media.family_readouts import FamilyReadoutsMixin
 
 
-class RecordingsQueueMixin:
-    """Shuffle, repeat, stop-after-current, and what follows a finished file."""
+class RecordingsQueueMixin(FamilyReadoutsMixin):
+    """Shuffle, repeat, stop-after-current, and what follows a finished file.
+
+    It also carries the family's readouts, end review, relative jumps and
+    volume presets (:mod:`quill.ui.media.family_readouts`), so Alt+Shift+1 to
+    3 and 5, Shift+R, Alt+Shift+J, Alt+J and Alt+Shift+7 to 9 work in the
+    recordings player as they do in QUILL Player and QUILL Cast; Alt+Shift+5
+    reads this queue's shuffle, repeat and stop after.
+    """
+
+    def _readout_parent(self) -> Any:
+        return getattr(self, "_win", None)
+
+    def _family_resume(self) -> None:
+        """After Shift+R: play on, as the recording would have."""
+        from quill.ui.radio.playback_state import RadioPlayerState
+
+        controller = getattr(self, "_controller", None)
+        state = getattr(controller, "state", None)
+        if state is not None and state.state is RadioPlayerState.PAUSED:
+            controller.toggle_play_pause()  # type: ignore[union-attr]
 
     #: The queue, built on first use by :meth:`_play_queue`. Class-level
     #: defaults rather than host ``__init__`` state, so the queue works on any

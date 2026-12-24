@@ -544,8 +544,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             self._win.Close()
             return
         key = normalize_key_code(code, wx)
-        # Volume is not part of the opt-out: it predates #1344 and Ctrl+arrow can
-        # never collide with typing.
+        # Volume is outside the opt-out (#1344): Ctrl+arrow never collides with typing.
         if ctrl and not shift and not alt and key in ("UP", "DOWN"):
             self._adjust_volume(up=key == "UP")
             return
@@ -556,7 +555,8 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         if action is None:
             event.Skip()
             return
-        self._run_winamp_action(action)
+        # Alt+Shift+1 and the rest of the family's keys first (family_readouts).
+        self._run_family_readout(action) or self._run_winamp_action(action)
 
     def _run_winamp_action(self, action: str) -> None:
         from quill.ui.radio import winamp_keys as wk

@@ -163,6 +163,9 @@ class PlayerDeckMixin:
             self._announce("Nothing is open.")
             return
         parts = [self._deck_title() or "Untitled"]
+        tracks, row = len(getattr(self, "_playlist", [])), getattr(self, "_playlist_index", -1)
+        if tracks > 1 and 0 <= row < tracks:
+            parts.append(f"Track {row + 1} of {tracks}")
         chapters = getattr(self, "_chapters", [])
         index = self._player.current_chapter_index() if chapters else -1
         if 0 <= index < len(chapters):
@@ -178,6 +181,7 @@ class PlayerDeckMixin:
         rate = getattr(self._player, "_rate", None)
         if rate is not None and rate.GetStringSelection():
             parts.append(f"Speed {rate.GetStringSelection()}")
+        parts.append(f"Volume {self._player.volume()}")
         self._announce(". ".join(parts))
 
     # -- File: Open Location (Ctrl+L) and File Info (Alt+3) ----------------
@@ -221,6 +225,7 @@ class PlayerDeckMixin:
         lines = player_info_lines(info) if player.has_media() else ["Nothing is open."]
         if book_path:
             lines.extend(_file_lines(Path(book_path)))
+            lines.extend(_audio_lines(Path(book_path)))  # bit rate, sample rate, channels
         elif "://" in key:
             lines.append(f"Address: {key}")
         chapters = getattr(self, "_chapters", [])
@@ -244,6 +249,12 @@ class PlayerDeckMixin:
             on.append("normalize loudness")
         if settings.skip_silence:
             on.append("skip silence")
+        if settings.balance:
+            from quill.core.media.readouts import balance_text
+
+            on.append(f"balance {balance_text(settings.balance)}")
+        if settings.mono:
+            on.append("mono")
         return ", ".join(on) or "none"
 
     def _on_file_info(self, _event: Any = None) -> None:
@@ -364,3 +375,13 @@ def _file_lines(path: Path) -> list[str]:
     if tags.album:
         lines.append(f"Album: {tags.album}")
     return lines
+
+
+def _audio_lines(path: Path) -> list[str]:
+    """File Info's bit rate, sample rate and channels, when the file says."""
+    from quill.core.media.audio_facts import fact_lines, read_audio_facts
+
+    try:
+        return fact_lines(read_audio_facts(path))
+    except Exception:  # noqa: BLE001 - a file mutagen cannot read still has its other facts
+        return []

@@ -67,6 +67,20 @@ ACTION_OPEN: Final = "open"
 ACTION_VOLUME_UP: Final = "volume_up"
 ACTION_VOLUME_DOWN: Final = "volume_down"
 
+#: The readouts, review, jumps and presets every family player answers the
+#: same way (Winamp screen reader scripts, part 2, 2026-12-23); run by
+#: :mod:`quill.ui.media.family_readouts`. Each says, and changes, nothing else.
+ACTION_SAY_ELAPSED: Final = "say_elapsed"
+ACTION_SAY_REMAINING: Final = "say_remaining"
+ACTION_SAY_LENGTH: Final = "say_length"
+ACTION_SAY_PLAY_ORDER: Final = "say_play_order"
+ACTION_SAY_TITLE: Final = "say_title"
+ACTION_REVIEW_END: Final = "review_end"
+ACTION_JUMP_BY: Final = "jump_by"
+ACTION_REPEAT_JUMP: Final = "repeat_jump"
+#: ``volume_preset_33``, ``_66`` and ``_100``: Alt+Shift+7, 8 and 9.
+ACTION_VOLUME_PRESET_PREFIX: Final = "volume_preset_"
+
 #: ``(key, ctrl, shift, alt) -> action``. Keys are normalized tokens: a single
 #: uppercase letter, or one of ``LEFT``/``RIGHT``/``UP``/``DOWN``.
 _MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
@@ -92,6 +106,28 @@ _MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("L", False, False, False): ACTION_OPEN,
     ("UP", True, False, False): ACTION_VOLUME_UP,
     ("DOWN", True, False, False): ACTION_VOLUME_DOWN,
+    # The readouts, on Alt+Shift and a number in reading order: free in all
+    # three players. The JAWS scripts' Alt+Shift+T, R and S are QUILL Cast's
+    # transcript keys (and Alt+Shift+S Radio's Show Hidden), which keep them
+    # (rule 2), so those answer in QUILL Player only (_PLAYER_MAP).
+    # Alt+Shift+4 is Radio's Scan Band, so the play order is on 5.
+    ("1", False, True, True): ACTION_SAY_ELAPSED,
+    ("2", False, True, True): ACTION_SAY_REMAINING,
+    ("3", False, True, True): ACTION_SAY_LENGTH,
+    ("5", False, True, True): ACTION_SAY_PLAY_ORDER,
+    # The JAWS scripts' "say the title"; their key is taken in all three.
+    ("6", False, True, True): ACTION_SAY_TITLE,
+    # The Player's Shift+T (Total length), now in Radio and Cast too.
+    ("T", False, True, False): ACTION_SAY_LENGTH,
+    # The NVDA add-on's end review; R alone is Repeat, Alt+R the Rewind button.
+    ("R", False, True, False): ACTION_REVIEW_END,
+    ("J", False, True, True): ACTION_JUMP_BY,
+    ("J", False, False, True): ACTION_REPEAT_JUMP,
+    # Volume presets, low to high. Ctrl+Alt+comma, the JAWS key, is Cast's
+    # Settings for This Podcast (rule 2), so it answers in the Player only.
+    ("7", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}33",
+    ("8", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}66",
+    ("9", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}100",
 }
 
 #: What each action is called when it is announced or written down. Surfaces
@@ -116,6 +152,17 @@ ACTION_LABELS: Final[dict[str, str]] = {
     ACTION_OPEN: "Open",
     ACTION_VOLUME_UP: "Volume up",
     ACTION_VOLUME_DOWN: "Volume down",
+    ACTION_SAY_ELAPSED: "Say the time elapsed",
+    ACTION_SAY_REMAINING: "Say the time left",
+    ACTION_SAY_LENGTH: "Say the total length",
+    ACTION_SAY_PLAY_ORDER: "Say the play order, changing nothing",
+    ACTION_SAY_TITLE: "Say the title of what is playing",
+    ACTION_REVIEW_END: "Review the end: the last seconds of the chapter, or of the track",
+    ACTION_JUMP_BY: "Jump by an amount you type, such as +5:00 or -30",
+    ACTION_REPEAT_JUMP: "Repeat the last jump",
+    f"{ACTION_VOLUME_PRESET_PREFIX}33": "Volume 33 percent",
+    f"{ACTION_VOLUME_PRESET_PREFIX}66": "Volume 66 percent",
+    f"{ACTION_VOLUME_PRESET_PREFIX}100": "Volume 100 percent",
 }
 
 
@@ -135,8 +182,9 @@ def resolve_winamp_action(
 def normalize_key_code(code: int, wx: object) -> str:
     """Turn a wx key code into the token :func:`resolve_winamp_action` expects.
 
-    Returns ``""`` for anything that is not a letter or one of the four arrows,
-    which resolves to no action.
+    Returns ``""`` for anything that is not a letter, a top-row number, one
+    of the four arrows, or comma, period or slash, which resolves to no action
+    (a number means something only with Alt+Shift).
     """
     arrows = {
         getattr(wx, "WXK_LEFT", -1): "LEFT",
@@ -150,7 +198,9 @@ def normalize_key_code(code: int, wx: object) -> str:
         return chr(code)
     if 97 <= code <= 122:  # a-z, defensively
         return chr(code).upper()
-    return ""
+    if 48 <= code <= 57:  # the top-row numbers: Alt+Shift+1 and the rest
+        return chr(code)
+    return {44: "COMMA", 46: "PERIOD", 47: "SLASH"}.get(code, "")
 
 
 # -- QUILL Player's Deck layer (player.md sections 3.2 and 4) ------------------
@@ -172,6 +222,11 @@ ACTION_NEXT_CHAPTER: Final = "next_chapter"
 ACTION_BACK_10_TRACKS: Final = "back_10_tracks"
 ACTION_FORWARD_10_TRACKS: Final = "forward_10_tracks"
 ACTION_OPEN_FOLDER: Final = "open_folder"
+#: QUILL Player only (part 2): the commands Radio and Cast have no form of.
+ACTION_GO_TO_PLAYING: Final = "go_to_playing"
+ACTION_CONTINUE: Final = "continue"
+ACTION_SLEEP: Final = "sleep"
+ACTION_EQ_SUMMARY: Final = "eq_summary"
 #: Speed, on the family's scale and Speed Steps (player.md 7).
 ACTION_SPEED_UP: Final = "speed_up"
 ACTION_SPEED_DOWN: Final = "speed_down"
@@ -223,6 +278,22 @@ _PLAYER_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("DOWN", True, True, False): ACTION_SPEED_DOWN,
     ("PERIOD", False, False, False): ACTION_SPEED_UP,
     ("COMMA", False, False, False): ACTION_SPEED_DOWN,
+    # The JAWS scripts' "playlist cursor to the playing track". Ctrl+Alt+Left
+    # and Right stay the chapter keys; nothing here takes them.
+    ("DOWN", True, False, True): ACTION_GO_TO_PLAYING,
+    # JAWS's F12: play on after a stop-after or a stop marker.
+    ("F12", False, False, False): ACTION_CONTINUE,
+    ("Z", False, True, True): ACTION_SLEEP,  # Alt+Shift+Z: Z for sleep
+    ("E", True, True, False): ACTION_EQ_SUMMARY,  # the JAWS key
+    # The JAWS Winamp scripts' own keys, beside the family's Alt+Shift numbers.
+    # Their time-left key, Ctrl+Shift+T, is Always on Top here, which keeps it
+    # (rule 2), so the time left is on Alt+Shift+R, beside Alt+Shift+T.
+    ("T", False, True, True): ACTION_SAY_ELAPSED,
+    ("R", False, True, True): ACTION_SAY_REMAINING,
+    ("S", False, True, True): ACTION_SAY_PLAY_ORDER,
+    ("COMMA", True, False, True): f"{ACTION_VOLUME_PRESET_PREFIX}33",
+    ("PERIOD", True, False, True): f"{ACTION_VOLUME_PRESET_PREFIX}66",
+    ("SLASH", True, False, True): f"{ACTION_VOLUME_PRESET_PREFIX}100",
 }
 
 #: What the Deck's actions are called when they are spoken or written down.
@@ -237,6 +308,10 @@ DECK_ACTION_LABELS: Final[dict[str, str]] = {
     ACTION_BACK_10_TRACKS: "Back 10 tracks",
     ACTION_FORWARD_10_TRACKS: "Forward 10 tracks",
     ACTION_OPEN_FOLDER: "Open folder",
+    ACTION_GO_TO_PLAYING: "Go to the playing track in the Playlist",
+    ACTION_CONTINUE: "Continue with the next track after a stop",
+    ACTION_SLEEP: "Sleep timer",
+    ACTION_EQ_SUMMARY: "Say the equalizer: the preset and every band",
     ACTION_SPEED_UP: "Faster",
     ACTION_SPEED_DOWN: "Slower",
     ACTION_SPEED_NORMAL: "Normal speed",
@@ -298,10 +373,10 @@ def normalize_player_key_code(code: int, wx: object) -> str:
             return f"NUM{digit}"
     if 48 <= code <= 57:  # the top-row digits
         return chr(code)
-    if code == 44:
-        return "COMMA"
-    if code == 46:
-        return "PERIOD"
+    if code == getattr(wx, "WXK_F12", None):
+        return "F12"
+    if code == 96:
+        return "BACKQUOTE"
     return ""
 
 
@@ -326,6 +401,20 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Enter (on the Deck)", deck[ACTION_WHERE_AM_I]),
         ("Ctrl+Alt+Left / Ctrl+Alt+Right", "Previous / next chapter"),
         ("Shift+T", deck[ACTION_TOTAL_LENGTH]),
+        ("Ctrl+Alt+Down", deck[ACTION_GO_TO_PLAYING]),
+        ("Ctrl+V (in the Playlist, on another track)", "Set or clear a stop marker there"),
+        ("F12", deck[ACTION_CONTINUE]),
+        ("Alt+Shift+Z", deck[ACTION_SLEEP]),
+        ("Ctrl+Shift+E", deck[ACTION_EQ_SUMMARY]),
+        ("N (on the Audio page)", "Equalizer on or off, keeping the bands"),
+        ("Backquote / Shift+Backquote (on the Audio page)", "Volume boost up / down"),
+        ("Ctrl+Alt+Shift+Left / Ctrl+Alt+Shift+Right", "Balance left / right"),
+        ("Ctrl+Alt+Shift+Down", "Balance to the centre"),
+        ("Ctrl+Alt+Shift+M", "Mono on or off"),
+        ("Ctrl+H", "Play History"),
+        ("Alt+Shift+T / Alt+Shift+R", "Say the time elapsed / left, as the JAWS scripts do"),
+        ("Alt+Shift+S", "Say the play order, as the JAWS scripts do"),
+        ("Ctrl+Alt+Comma / Period / Slash", "Volume 33 / 66 / 100 percent"),
         ("Shift+L", deck[ACTION_OPEN_FOLDER]),
         ("Ctrl+Shift+Up / Ctrl+Shift+Down", "Faster / slower, by your Speed Steps"),
         ("Period / Comma", "Faster / slower"),
@@ -354,7 +443,7 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         *(
             (key, label.replace("recording", "track"))
             for key, label in keymap_rows()
-            if key not in ("Left", "Right")
+            if key not in ("Left", "Right", "Shift+T")
         ),
     ]
 
@@ -407,4 +496,16 @@ def keymap_rows() -> list[tuple[str, str]]:
         ("L", ACTION_LABELS[ACTION_OPEN]),
         ("Ctrl+Up", ACTION_LABELS[ACTION_VOLUME_UP]),
         ("Ctrl+Down", ACTION_LABELS[ACTION_VOLUME_DOWN]),
+        ("Alt+Shift+1", ACTION_LABELS[ACTION_SAY_ELAPSED]),
+        ("Alt+Shift+2", ACTION_LABELS[ACTION_SAY_REMAINING]),
+        ("Alt+Shift+3", ACTION_LABELS[ACTION_SAY_LENGTH]),
+        ("Shift+T", ACTION_LABELS[ACTION_SAY_LENGTH]),
+        ("Alt+Shift+5", ACTION_LABELS[ACTION_SAY_PLAY_ORDER]),
+        ("Alt+Shift+6", ACTION_LABELS[ACTION_SAY_TITLE]),
+        ("Shift+R", ACTION_LABELS[ACTION_REVIEW_END]),
+        ("Alt+Shift+J", ACTION_LABELS[ACTION_JUMP_BY]),
+        ("Alt+J", ACTION_LABELS[ACTION_REPEAT_JUMP]),
+        ("Alt+Shift+7", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}33"]),
+        ("Alt+Shift+8", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}66"]),
+        ("Alt+Shift+9", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}100"]),
     ]

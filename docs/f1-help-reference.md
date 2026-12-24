@@ -102,6 +102,8 @@ Control coverage: 396 audited sites (396 helped).
 
 **Internet Radio.** Field-based station search across every enabled directory at once. Type a name, narrow by country, language or genre, and play or save what comes back. Browse Stations (Ctrl+B) is the wandering counterpart; this window is for when you can already name what you want.
 
+**Jump By.** Move by an amount from where you are, rather than to a time: +5:00 goes five minutes on, -30 thirty seconds back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last jump without asking.
+
 **Jump to File.** Type any part of a recording's name and the list jumps to the first match.
 
 **Jump to Time.** Type a position -- 90, 1:30, or 1:02:03 -- and playback moves straight there.
@@ -575,7 +577,7 @@ Control coverage: 396 audited sites (396 helped).
 - `self._status`: A read-on-demand status line -- it never announces itself. Arrow through it for the title, position, chapter and audio track.
 #### (module level) (`quill/ui/radio/volume_row.py`)
 
-- `slider`: Internet Radio's own volume, 0 to 100 percent, separate from the system volume and your screen reader. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps. It follows Ctrl+Up and Ctrl+Down and the main window's Volume slider.
+- `slider`: Internet Radio's own volume, 0 to 100 percent, separate from the system volume and your screen reader. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps, Home is 0 and End 100 percent. It follows Ctrl+Up and Ctrl+Down and the main window's Volume slider.
 #### WakeUpTimerDialog (`quill/ui/radio/wake_timer_dialog.py`)
 
 - `self._enable_check`: Turns the wake-up timer on or off. Unchecked, the station and time below are kept but nothing plays.
@@ -683,7 +685,7 @@ Control coverage: 396 audited sites (396 helped).
 - `self._now_playing_text`: What is playing. Ctrl+Shift+W says where you are in it; Ctrl+T opens the full details.
 - `self._favorites_tree`: Enter plays, Delete removes, F2 renames, Shift+F10 opens all actions.
 - `self._mute_btn`: Silences the radio without stopping it; press again to unmute. It follows Ctrl+M and every other mute in the app.
-- `self._volume_slider`: The radio's volume. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps -- and it stays in step with Ctrl+Up and Ctrl+Down and each station's remembered level.
+- `self._volume_slider`: The radio's volume. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps, Home is 0 and End 100 percent -- and it stays in step with Ctrl+Up and Ctrl+Down and each station's remembered level.
 #### (module level) (`quill/apps/radio_chapter_buttons.py`)
 
 - `button`: A chapter control; it appears only while what is playing has chapters, and runs the same command as its key.
@@ -814,6 +816,8 @@ Control coverage: 441 audited sites (441 helped).
 **Import OPML.** Bring shows in from another podcast app's OPML export. Choose the file, review what it found, and import; anything you already follow is left alone rather than added twice.
 
 **Import Rules.** Open a lineup rules file; a new lineup with those rules is made.
+
+**Jump By.** Move by an amount from where you are, rather than to a time: +5:00 goes five minutes on, -30 thirty seconds back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last jump without asking.
 
 **Lineups.** QUILL Lineups: lists of anything to play, built by rules you write and arranged by hand. Your lineups are on the left and the selected one's items on the right. Rules add items, and each rule says when its items go: when they stop matching, once finished, after some days, or never. Moving an item changes the order but not how long it stays; Keep (Ctrl+K) holds it whatever the rules say; Delete puts it in Removed Items, and no rule brings it back. Enter plays; Alt+Enter says why an item is here, or edits a lineup's rules.
 
@@ -1293,7 +1297,7 @@ Control coverage: 441 audited sites (441 helped).
 - `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. Read it with the arrow keys; it does not change while you are in it.
 - `self._slider`: Where you are in the episode. Left and Right move five seconds, Page Up and Page Down thirty, Home and End to the ends. The time beside it says minutes and seconds of the whole.
 - `self._speed`: Playback speed, for this show or for every podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then whole numbers up to your Fastest speed. Custom... takes a typed speed or a change such as x2 or +20%. The status bar and the keys change the same setting.
-- `self._volume`: Playback volume, from silent to full. Arrow keys change it.
+- `self._volume`: Playback volume, from silent to full. Arrow keys change it; Home is 0 and End 100 percent.
 - `self._chapters`: This episode's chapters. Enter jumps to the selected one; the playing chapter says so in its Status column and the list follows playback without moving your cursor.
 - `self._note`: A note of your own about this episode, kept with your episode notes. Saved when you leave the field; empty removes it.
 #### ImportChooser (`quill/ui/podcasts/opml_import_chooser.py`)
@@ -1515,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 47 audited sites (47 helped).
+Control coverage: 54 audited sites (54 helped).
 
 ### Every window, and what it is for
 
@@ -1553,7 +1557,9 @@ Control coverage: 47 audited sites (47 helped).
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
-**Go to Position.** Jump to an exact place in the open file. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields. A position beyond the end is moved back to the end and announced, never refused.
+**Go to Position.** Jump to an exact place in the open file. The first line says how long the file is and where you are now. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields -- or an amount from where you are, such as +5:00 or -30. A position beyond the end is moved back to the end and announced, never refused.
+
+**Jump By.** Move by an amount from where you are, rather than to a time: +5:00 goes five minutes on, -30 thirty seconds back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last jump without asking.
 
 **Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
 
@@ -1562,6 +1568,8 @@ Control coverage: 47 audited sites (47 helped).
 **Move to Position.** Move the selected row to the top, bottom, or a numbered position. Escape leaves the order unchanged.
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
+
+**Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 
@@ -1584,6 +1592,8 @@ Control coverage: 47 audited sites (47 helped).
 **Sign In to Scribe for Documents.** Your browser is open at Scribe's own sign-in page; sign in there and come back. QUILL never sees what you type. Copy Sign-in Link copies the address for another browser, and Continue closes this once you are signed in.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
+
+**Sleep Timer.** When playback pauses on its own: after a number of minutes, at the end of this chapter (an item with chapters only) or at the end of this track. It fades out first, so you are not woken by a sudden stop, and keeps your place. Custom minutes takes any number from 1 to 720.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -1630,6 +1640,13 @@ Control coverage: 47 audited sites (47 helped).
 - `self._current`: The line being sung now, kept up to date as the song plays. It is never read out by itself: come here to review it, or press Say Current Line to hear it.
 - `self._follow`: On, the cursor in the lyrics moves to the line being sung. Off, the lyrics hold still so you can read back without the song moving you; turning it on again catches up. Unavailable when the song has words but no timings.
 - `say`: Speaks the line being sung now, once.
+#### PlayHistoryDialog (`quill/ui/media/play_history_dialog.py`)
+
+- `self._list`: What you played, newest first: the title and when it started. Press Enter to play the item again, from where you left it. Delete removes the row.
+- `play`: Play the chosen item again, from where you left it.
+- `remove`: Take the chosen row off the history. The file itself is untouched.
+- `clear`: Take every row off the history. No file is touched.
+- `close`: Close the history without playing anything.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
 - `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.

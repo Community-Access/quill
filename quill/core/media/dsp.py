@@ -151,17 +151,24 @@ class DspSettings:
     boost_db: float = 0.0
     normalize: bool = False
     skip_silence: bool = False
+    #: -100 (full left) to 100 (full right); 0 is the centre.
+    balance: int = 0
+    #: Both channels mixed into each ear, for listening with one.
+    mono: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "boost_db", max(0.0, _clamp(self.boost_db, _MAX_BOOST_DB)))
+        object.__setattr__(self, "balance", int(_clamp(self.balance, 100)))
 
 
 def build_audio_filters(settings: DspSettings) -> list[str]:
     """Compile ``settings`` into an ordered list of ffmpeg/libmpv filter strings.
 
-    Order: equalizer -> boost -> normalize -> skip-silence. An all-flat EQ, zero
-    boost, and the disabled toggles contribute nothing, so a default
-    :class:`DspSettings` yields an empty list (no processing).
+    Order: equalizer -> boost -> normalize -> skip-silence -> mono and balance.
+    An all-flat EQ, zero boost, a centred balance and the disabled toggles
+    contribute nothing, so a default :class:`DspSettings` yields an empty list
+    (no processing). Mono and balance are one ``pan`` filter: mono puts half of
+    each channel in both ears; balance turns the far side down, never up.
     """
     filters: list[str] = []
     eq = settings.equalizer
@@ -175,7 +182,25 @@ def build_audio_filters(settings: DspSettings) -> list[str]:
         filters.append("dynaudnorm")
     if settings.skip_silence:
         filters.append("silenceremove=stop_periods=-1:stop_duration=1:stop_threshold=-50dB")
+    pan = _pan_filter(settings.balance, mono=settings.mono)
+    if pan:
+        filters.append(pan)
     return filters
+
+
+def _pan_filter(balance: int, *, mono: bool) -> str:
+    """The ``pan`` filter for *balance* and *mono*, or "" when neither is set."""
+    if balance == 0 and not mono:
+        return ""
+    value = balance / 100
+    left = 1.0 - value if value > 0 else 1.0
+    right = 1.0 + value if value < 0 else 1.0
+    if mono:
+        return (
+            f"pan=stereo|c0={0.5 * left:g}*c0+{0.5 * left:g}*c1"
+            f"|c1={0.5 * right:g}*c0+{0.5 * right:g}*c1"
+        )
+    return f"pan=stereo|c0={left:g}*c0|c1={right:g}*c1"
 
 
 __all__ = [

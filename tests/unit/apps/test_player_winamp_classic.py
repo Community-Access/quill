@@ -183,7 +183,7 @@ def test_the_equalizer_keys_move_the_bands(player, monkeypatch) -> None:  # type
     assert slider.GetValue() == 2
     _press(player, ord("Q"), slider, monkeypatch)
     assert slider.GetValue() == 1
-    assert player.spoken[-1].endswith("+1 dB")
+    assert player.spoken[-1] == "31 hertz band plus 1 decibel"  # in words, as read
 
 
 def test_ctrl_i_inverts_the_playlist_selection(player, monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]

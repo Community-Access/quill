@@ -52,6 +52,14 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_seek_step_seconds": 5,
     "media_long_jump_seconds": 300,
     "media_volume_step": 5,
+    # Shift+R reviews this many seconds before the end of the chapter or track.
+    "media_review_seconds": 10,
+    # Balance (-100 left to 100 right) and Mono, remembered: someone who
+    # listens with one ear wants Mono on every time, not once.
+    "media_balance": 0,
+    "media_mono": False,
+    # Play History (Ctrl+H): the last 50 items played, newest first, as JSON.
+    "media_play_history": "",
     # What the Deck's keys say, kind by kind; every one starts on.
     "media_say_track": True,
     "media_say_play": True,

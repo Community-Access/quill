@@ -8,6 +8,18 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### The time, the end and volume presets in Recordings (2026-12-23)
+
+The Recordings player answers the keys QUILL Player and QUILL Cast answer,
+the same in all three: **Alt+Shift+1**, **2** and **3** say the time so far,
+the time left and the length, whatever T shows (Shift+T says the length too);
+**Alt+Shift+5** says the play order and the volume, changing nothing;
+**Alt+Shift+6** the title of the recording playing;
+**Shift+R** plays the last 10 seconds, to check the end; **Alt+Shift+J** jumps
+by an amount you type, such as +5:00 or back 2:30, and **Alt+J** repeats it;
+**Alt+Shift+7**, **8** and **9** set the volume to 33, 66 and 100 percent.
+Home and End on a Volume slider are now 0 and 100 percent.
+
 ### R is Repeat and S is Shuffle, as in Winamp (2026-12-23)
 
 In the Recordings list, **R** now steps through repeat and **S** turns

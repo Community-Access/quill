@@ -73,6 +73,8 @@ def resolve_classic(
 ) -> str | None:
     """The classic key's action in *context*, or None for the shared map to try."""
     chord = (token.upper(), bool(ctrl), bool(shift), bool(alt))
+    if context == EQUALIZER and chord[0] == "BACKQUOTE" and not (ctrl or alt):
+        return "eq_boost_down" if shift else "eq_boost_up"  # Volume boost, a step
     if context == EQUALIZER and not (ctrl or shift or alt):
         key = chord[0]
         if len(key) == 1 and key in _BAND_UP_KEYS:
@@ -81,6 +83,8 @@ def resolve_classic(
             return f"eq_down_{_BAND_DOWN_KEYS.index(key)}"
         if key == "S":
             return "eq_presets"
+        if key == "N":
+            return "eq_toggle"  # the equalizer off, keeping the bands; N again, on
     if chord in _ANYWHERE:
         return _ANYWHERE[chord]
     if context == PLAYLIST:
@@ -158,6 +162,9 @@ class WinampClassicMixin:
             "select_all": lambda: host("_on_playlist_select_all"),
             "invert_selection": self._invert_playlist_selection,
             "eq_presets": self._focus_eq_presets,
+            "eq_toggle": lambda: self._eq_say("toggle_equalizer"),
+            "eq_boost_up": lambda: self._eq_say("step_boost", 1),
+            "eq_boost_down": lambda: self._eq_say("step_boost", -1),
             "close_pane": self._close_pane,
         }
         handlers[action]()
@@ -187,6 +194,12 @@ class WinampClassicMixin:
         said = panel.nudge_band(index, step)
         if said:
             self._announce(said)
+
+    def _eq_say(self, method: str, *args: int) -> None:
+        """Run one of the equalizer page's own keys and say what it changed."""
+        panel = getattr(self, "_dsp_panel", None)
+        if panel is not None:
+            self._announce(getattr(panel, method)(*args))
 
     def _focus_eq_presets(self) -> None:
         panel = getattr(self, "_dsp_panel", None)

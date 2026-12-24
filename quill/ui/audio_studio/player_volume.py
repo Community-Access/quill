@@ -131,7 +131,9 @@ class PlayerVolumeMixin:
 
     # -- Shift+V: fade out, then stop ----------------------------------------
 
-    def fade_out_and_stop(self, seconds: float, on_done: Callable[[], None]) -> bool:
+    def fade_out_and_stop(
+        self, seconds: float, on_done: Callable[[], None], *, pause: bool = False
+    ) -> bool:
         """Winamp's Shift+V: ramp the engine down over *seconds*, then stop.
 
         Only the engine's volume moves. The slider -- the listener's level,
@@ -143,7 +145,8 @@ class PlayerVolumeMixin:
         and puts the level back, so no path can leave the player quiet.
 
         *on_done* runs once the player has stopped (at once when there was
-        nothing to fade). Returns True when a fade started.
+        nothing to fade). *pause* pauses instead of stopping, keeping the
+        place: the sleep timer's fade. Returns True when a fade started.
         """
         engine = self._engine
         if engine is None:
@@ -151,13 +154,14 @@ class PlayerVolumeMixin:
         if getattr(self, "_fade", None) is not None:
             return True  # already fading: a second Shift+V lets it finish
         if self._muted or seconds <= 0 or not engine.is_playing():
-            self.stop()  # type: ignore[attr-defined]
+            self.pause() if pause else self.stop()  # type: ignore[attr-defined]
             on_done()
             return False
         from quill.core.media.fade import fade_interval_ms, fade_levels
 
         timer = wx.Timer(self)  # type: ignore[arg-type]
         self._fade = _Fade(engine, fade_levels(int(self._volume.GetValue())), on_done, timer)
+        self._fade.pause = pause
         self._engine = _FadeGuard(engine, self.end_fade)
         self.Bind(wx.EVT_TIMER, lambda _e: self.fade_step(), timer)  # type: ignore[attr-defined]
         timer.Start(fade_interval_ms(seconds))
@@ -225,18 +229,19 @@ class PlayerVolumeMixin:
         self.Unbind(wx.EVT_TIMER, source=fade.timer)  # type: ignore[attr-defined]
         self._engine = fade.engine
         if stopped:
-            self.stop()  # type: ignore[attr-defined]
+            self.pause() if fade.pause else self.stop()  # type: ignore[attr-defined]
         fade.engine.set_volume(0 if self._muted else int(self._volume.GetValue()))
 
 
 class _Fade:
     """One fade in progress: the real engine, its levels and where it is."""
 
-    __slots__ = ("engine", "levels", "on_done", "step", "timer")
+    __slots__ = ("engine", "levels", "on_done", "pause", "step", "timer")
 
     def __init__(self, engine: Any, levels: list[int], on_done: Any, timer: Any) -> None:
         self.engine, self.levels, self.on_done, self.timer = engine, levels, on_done, timer
         self.step = 0
+        self.pause = False
 
 
 #: Engine calls that mean the listener did something else: each ends the fade.

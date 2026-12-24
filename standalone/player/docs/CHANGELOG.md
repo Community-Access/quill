@@ -11,6 +11,62 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Time, chapters and the end: the Winamp screen reader keys (2026-12-23)
+
+- **The time, whatever T shows.** Alt+Shift+1 says the time elapsed,
+  Alt+Shift+2 the time left and Alt+Shift+3 (or Shift+T) the length. The same
+  keys work in Quill Radio's Recordings player and in QUILL Cast.
+- **The play order, changing nothing.** Alt+Shift+5 says shuffle, repeat,
+  stop after this track, the stop marker, the sleep timer and the volume.
+- **The JAWS keys for Winamp** work in QUILL Player too: Alt+Shift+T, R and S
+  for the time elapsed, the time left and the play order, and Ctrl+Alt+Comma,
+  Period and Slash for the volume presets. QUILL Cast keeps those keys for its
+  transcripts and its podcast settings.
+- **Track N of M.** B, Z and the next track starting on its own say where the
+  track sits in the Playlist ("Bravo, track 2 of 12"), and Where am I says it
+  too, with the volume.
+- **Go to the playing track**: Ctrl+Alt+Down, from anywhere in the window.
+- **The title on its own key**: Alt+Shift+6 says what is playing and which
+  track of the Playlist it is, here and in Quill Radio and QUILL Cast.
+- **Review the end**: Shift+R plays the last 10 seconds of the chapter you
+  are in, or of the track when there are no chapters, and says which. It
+  never goes back into the chapter before. Choose the length in Preferences,
+  **Shift+R reviews the last**, from 5 seconds to a minute.
+- **Jump By**: Alt+Shift+J takes an amount such as +5:00, -30 or back 2:30,
+  and Alt+J makes the same jump again. Go to Position (Ctrl+G) takes an amount
+  too.
+- **A stop marker**: Ctrl+V on any other track in the Playlist stops playback
+  when that track ends. After any stop, F12 (or X) continues with the next
+  track, and the stop tells you so.
+- **Balance and mono**: Sound > Balance, with Ctrl+Alt+Shift+Left, Right and
+  Down for left, right and centre, and Ctrl+Alt+Shift+M for mono, which puts
+  both channels in each ear. The Audio page has a Balance slider that reads
+  as words ("20 percent left") and a Mono check box. If a recording is mono
+  already, you are told. Both are kept for next time. Balance moves 1 percent
+  at a time on Ctrl+Alt+Shift+PgUp and PgDn and on the slider's arrows, and 10
+  on the slider's Page Up and Page Down.
+- **Bookmarks in and out**: File > Bookmarks & Sync > Import Bookmarks from a
+  File (Ctrl+Alt+Shift+I) brings back an exported list, or lines someone
+  copied, into what is open. Bookmarks > Remove All Bookmarks for This Item
+  (Alt+Shift+Delete) asks first.
+- **Go to Position says the length** and where you are as it opens.
+- **Volume presets**: Alt+Shift+7, 8 and 9 set 33, 66 and 100 percent, here
+  and in Quill Radio and QUILL Cast.
+- **The equalizer from the keyboard**: on the Audio page, N turns the
+  equalizer off and keeps your bands (N again puts them back), and Backquote
+  and Shift+Backquote move Volume boost, Winamp's preamp. Ctrl+Shift+E says the
+  preset, every band, the balance and mono from anywhere. A band key now says
+  its level in words: "31 hertz band plus 2 decibels".
+- **File Info** gives the bit rate, the sample rate and the channels.
+- **The sleep timer** fades out and then pauses, so your place is kept. It
+  has 45 and 90 minutes, Custom Minutes, and End of this track beside End of
+  this chapter; on something without chapters, End of this chapter is refused
+  in words rather than quietly meaning the track. Its own key is Alt+Shift+Z,
+  and the status bar shows the minutes left.
+- **Play History** (Play > Play History, Ctrl+H, Winamp's "Recently played"
+  key): the last fifty things you played, newest first. Enter plays one again
+  from where you left it; Delete and Clear History take rows off.
+
 ### The Deck is home, and a better screen reader experience (2026-12-23)
 
 - **X restarts what is playing**, as in Winamp: "Playing from the start".

@@ -372,14 +372,15 @@ class RadioAppFrame(
         set_accessible_name(self._volume_slider, "Volume, percent")
         self._volume_slider.SetHelpText(
             "The radio's volume. Up and Right make it louder, Down and Left "
-            "quieter; Page Up and Page Down move it in bigger steps -- and it "
+            "quieter; Page Up and Page Down move it in bigger steps, Home is 0 and "
+            "End 100 percent -- and it "
             "stays in step with Ctrl+Up and Ctrl+Down and each station's "
             "remembered level."
         )
         self._volume_slider.Bind(wx.EVT_SLIDER, self._on_volume_slider)
         # A Windows trackbar answers Up with quieter (reported 2026-09-28);
         # Up is louder here, as in the Windows volume mixer.
-        bind_up_means_more(self._volume_slider)
+        bind_up_means_more(self._volume_slider, home_is_lowest=True)  # Home 0, End 100
         buttons.Add(self._volume_slider, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
 

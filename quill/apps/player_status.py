@@ -54,7 +54,7 @@ class PlayerStatusMixin:
             "Playing" if playing else "Paused",
             pos_text,
             chapter,
-            "On" if self._sleep_timer.IsRunning() else "Off",
+            self._sleep_status(),  # minutes left, End of chapter, End of track or Off
             "libmpv" if self._player.supports_dsp() else "wx.media",
         ]
         return list(zip(self._STATUS_LABELS, values, strict=False))
