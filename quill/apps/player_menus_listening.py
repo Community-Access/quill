@@ -8,8 +8,10 @@ Kept out of :mod:`quill.apps.player_menus`, which calls these two builders:
   end review, relative jumps, the playing track and Continue) and **Play
   History** (Ctrl+H, Winamp's Recently Played key).
 * :func:`append_sound_rows` puts, on the Sound menu, the **Volume Presets**,
-  the **Balance** submenu (left, right, centre and Mono) and **Say Equalizer
-  Settings** (Ctrl+Shift+E).
+  the **Balance** submenu (left, right, centre and Mono), the **Sound
+  Effects** submenu (Night mode, Effects off, Remember Sound for This Item and
+  Sound Presets; winamp.md part 4) and **Say Equalizer and Effects**
+  (Ctrl+Shift+E).
 
 Each row shows the family's key -- the one that also works in Quill Radio and
 QUILL Cast -- and also answers the JAWS Winamp scripts' key where the Player
@@ -115,7 +117,7 @@ def append_play_rows(host: Any, play_menu: Any) -> list[Any]:
 
 
 def append_sound_rows(host: Any, sound_menu: Any) -> None:
-    """Volume Presets, Balance and Say Equalizer Settings."""
+    """Volume Presets, Balance, Sound Effects and Say Equalizer and Effects."""
     presets = wx.Menu()
     for label, percent, jaws in _PRESET_ROWS:
         action = f"{wk.ACTION_VOLUME_PRESET_PREFIX}{percent}"
@@ -145,10 +147,23 @@ def append_sound_rows(host: Any, sound_menu: Any) -> None:
     _row(host, balance, "&Centre\tCtrl+Alt+Shift+Down", host._balance_centre)
     _row(host, balance, "&Mono On or Off\tCtrl+Alt+Shift+M", host._mono_toggle)
     sound_menu.AppendSubMenu(balance, "&Balance")
+    effects = wx.Menu()
+    for label, handler in (
+        # Shift+N and Alt+Shift+0 are the family's keys: the same in Radio and Cast.
+        ("&Night Mode On or Off\tShift+N", lambda: host._run_winamp_action(wk.ACTION_NIGHT_MODE)),
+        (
+            "Effects &Off, to Compare\tAlt+Shift+0",
+            lambda: host._run_winamp_action(wk.ACTION_EFFECTS_OFF),
+        ),
+        ("&Remember Sound for This Item...\tCtrl+Alt+Shift+E", host._on_remember_sound),
+        ("Sound &Presets...\tCtrl+Alt+Shift+P", host._on_sound_presets),
+    ):
+        _row(host, effects, label, handler)
+    sound_menu.AppendSubMenu(effects, "Sound Effe&cts")
     _row(
         host,
         sound_menu,
-        "Say E&qualizer Settings\tCtrl+Shift+E",
+        "Say E&qualizer and Effects\tCtrl+Shift+E",
         lambda: host._run_winamp_action(wk.ACTION_EQ_SUMMARY),
     )
 

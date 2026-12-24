@@ -8,6 +8,35 @@ logger = logging.getLogger(__name__)
 
 
 class PodcastTransportMixin:
+    #: Shift+N, the family's Night mode key (quill/ui/media/family_sound.py):
+    #: Sound Enhancements' own Night mode, live for this listening session.
+    _night_mode_enabled: bool = False
+    #: Alt+Shift+0: every Sound Enhancement set aside to compare, kept.
+    _effects_off: bool = False
+
+    def toggle_night_mode(self) -> bool:
+        """Night mode on or off, heard from the place you are at."""
+        self._night_mode_enabled = not self._night_mode_enabled
+        self._reload_sound()
+        return self._night_mode_enabled
+
+    def toggle_effects_off(self) -> bool:
+        """True when every enhancement is now set aside; the settings stay."""
+        self._effects_off = not self._effects_off
+        self._reload_sound()
+        return self._effects_off
+
+    def _reload_sound(self) -> None:
+        """The relay cannot change a running chain, so restart it where we are."""
+        self.set_enhancement(
+            bass_db=self._eq_bass_db,
+            mid_db=self._eq_mid_db,
+            treble_db=self._eq_treble_db,
+            compressor_enabled=self._compressor_enabled,
+            smart_speed_enabled=self._smart_speed_enabled,
+            channel_mode=self._channel_mode,
+        )
+
     def toggle_play_pause(self) -> None:
         from quill.ui.podcasts.player_controller import PodcastPlayerState
 

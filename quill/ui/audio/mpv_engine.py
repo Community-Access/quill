@@ -433,6 +433,12 @@ class MpvAudioEngine:
         """
         mpv_speed.set_chain(self, chain)
 
+    def set_replaygain(self, mode: str) -> None:
+        """Even loudness from the file's ReplayGain tags: ``track``, ``album``
+        or ``no``. libmpv's own option, not a filter, and it keeps peaks from
+        clipping (``replaygain-clip`` is left off)."""
+        self._mpv.set_str("replaygain", mode if mode in ("track", "album") else "no")
+
     # -- polling ---------------------------------------------------------------
 
     def _on_poll(self, _evt: wx.TimerEvent) -> None:

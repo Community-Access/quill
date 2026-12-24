@@ -3769,7 +3769,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 54 audited sites (54 helped).</p>
+<p>Control coverage: 65 audited sites (65 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4091,12 +4091,23 @@ shipped with. The other lists are left alone.</li>
 <li><code>cancel_btn</code>: Close without keeping anything. Every list
 stays in the order it had before this dialog opened.</li>
 </ul>
+<h4
+id="soundadvancedpanel-quilluimediasound_advanced_panelpy">SoundAdvancedPanel
+(<code>quill/ui/media/sound_advanced_panel.py</code>)</h4>
+<ul>
+<li><code>self._text</code>: The numbers behind the sound: first the
+chain playing now, filter by filter in the order it is applied, then
+what every step on the Effects page means in the playback engine’s own
+terms. It is read-only: change the sound on the Audio and Effects pages,
+and this follows. The arrows read it line by line and Ctrl+C copies.
+Escape (or Ctrl+Alt+P) goes back to the Deck.</li>
+</ul>
 <h4 id="quillmediaplayerframe-quillappsplayerpy">QuillMediaPlayerFrame
 (<code>quill/apps/player.py</code>)</h4>
 <ul>
-<li><code>notebook</code>: The tabs: Chapters, Bookmarks and Audio (the
-equalizer and effects). Ctrl+Tab moves between them; Escape goes back to
-the Deck.</li>
+<li><code>notebook</code>: The tabs: Chapters, Bookmarks, Audio (the
+equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between
+them; Escape goes back to the Deck.</li>
 <li><code>self._chapter_tree</code>: The book’s table of contents. Enter
 on a heading jumps playback there – a seek within the current file, or
 the right section file of a multi-file book. DAISY books keep their

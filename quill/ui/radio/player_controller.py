@@ -689,6 +689,8 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
         """
         from quill.core.audio_enhance import build_filter_graph
 
+        if self._effects_off:  # Alt+Shift+0, to compare (playback_url.py)
+            return ""
         return build_filter_graph(
             self._eq_bass_db,
             self._eq_mid_db,
@@ -711,7 +713,7 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
         in every one of those cases live playback stays on the ffmpeg chain,
         which is also what it does by default.
         """
-        if not self._optilab_exact_live:
+        if not self._optilab_exact_live or self._effects_off:
             return None
         if not optilab_active(self._optilab_enabled, self._optilab_mode):
             return None

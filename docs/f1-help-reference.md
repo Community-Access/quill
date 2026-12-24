@@ -1519,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 54 audited sites (54 helped).
+Control coverage: 65 audited sites (65 helped).
 
 ### Every window, and what it is for
 
@@ -1663,9 +1663,12 @@ Control coverage: 54 audited sites (54 helped).
 - `self._down_btn`: Move the selected action one place later in the list. Alt+Down in the list does the same.
 - `reset_btn`: Put this one list back in the order it shipped with. The other lists are left alone.
 - `cancel_btn`: Close without keeping anything. Every list stays in the order it had before this dialog opened.
+#### SoundAdvancedPanel (`quill/ui/media/sound_advanced_panel.py`)
+
+- `self._text`: The numbers behind the sound: first the chain playing now, filter by filter in the order it is applied, then what every step on the Effects page means in the playback engine's own terms. It is read-only: change the sound on the Audio and Effects pages, and this follows. The arrows read it line by line and Ctrl+C copies. Escape (or Ctrl+Alt+P) goes back to the Deck.
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
-- `notebook`: The tabs: Chapters, Bookmarks and Audio (the equalizer and effects). Ctrl+Tab moves between them; Escape goes back to the Deck.
+- `notebook`: The tabs: Chapters, Bookmarks, Audio (the equalizer), Effects and Advanced (the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck.
 - `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.

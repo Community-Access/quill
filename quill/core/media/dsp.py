@@ -1,14 +1,19 @@
-"""DSP model: equalizer, boost/normalize, skip-silence (PRD Sections 7.4-7.6).
+"""DSP model: equalizer, boost/normalize, skip-silence (PRD Sections 7.4-7.6),
+and the sound effects (:mod:`quill.core.media.sound_effects`, winamp.md part 4).
 
 Pure data + the ffmpeg/libmpv audio-filter strings they compile to, so the whole
 DSP chain is unit-tested without an audio device. The UI hands the resulting
-filter list to the libmpv backend (``af=...``); on the ``wx.media`` fallback these
-features are unavailable and the settings simply aren't applied.
+filter list to the libmpv backend as one ``lavfi`` graph (:func:`lavfi_chain`);
+on the ``wx.media`` fallback these features are unavailable, and the Player
+says so in words rather than doing nothing silently.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+
+from quill.core.media import sound_effects as fx
+from quill.core.media.sound_effects import SoundEffects
 
 #: The ten graphic-EQ band centre frequencies (Hz).
 EQ_BANDS_HZ: tuple[int, ...] = (31, 62, 125, 250, 500, 1_000, 2_000, 4_000, 8_000, 16_000)
@@ -155,37 +160,128 @@ class DspSettings:
     balance: int = 0
     #: Both channels mixed into each ear, for listening with one.
     mono: bool = False
+    #: Every other effect: loudness, dynamics, clarity, stereo and pitch.
+    effects: SoundEffects = field(default_factory=SoundEffects)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "boost_db", max(0.0, _clamp(self.boost_db, _MAX_BOOST_DB)))
         object.__setattr__(self, "balance", int(_clamp(self.balance, 100)))
 
 
-def build_audio_filters(settings: DspSettings) -> list[str]:
+def build_audio_filters(settings: DspSettings, *, has_replaygain_tags: bool = True) -> list[str]:
     """Compile ``settings`` into an ordered list of ffmpeg/libmpv filter strings.
 
-    Order: equalizer -> boost -> normalize -> skip-silence -> mono and balance.
-    An all-flat EQ, zero boost, a centred balance and the disabled toggles
-    contribute nothing, so a default :class:`DspSettings` yields an empty list
-    (no processing). Mono and balance are one ``pan`` filter: mono puts half of
-    each channel in both ears; balance turns the far side down, never up.
+    The order (winamp.md part 4): skip silence first, so pauses are judged on
+    the sound as recorded; then loudness gain (Normalize beside it), low-cut,
+    noise reduction, the equalizer, bass enhancer, voice clarity, de-esser,
+    compressor or night mode, pitch, stereo (width, crossfeed, swap, vocal
+    reduction, then balance and mono as one ``pan``), Volume boost, and the
+    limiter always last. Anything off contributes nothing, so a default
+    :class:`DspSettings` yields an empty list (no processing). Mono puts half
+    of each channel in both ears; balance turns the far side down, never up.
+
+    Effects off (``effects.bypass``) sets every effect aside, the equalizer and
+    boost included, and keeps Balance and Mono: they are about which ear hears
+    what, and comparing must never move the sound out of the ear in use.
+    *has_replaygain_tags* False measures a file a ReplayGain mode cannot read.
     """
+    effects = settings.effects
+    pan = _pan_filter(settings.balance, mono=settings.mono)
+    if effects.bypass:
+        return [pan] if pan else []
     filters: list[str] = []
+    if settings.skip_silence:
+        filters.append("silenceremove=stop_periods=-1:stop_duration=1:stop_threshold=-50dB")
+    filters += fx.loudness_filters(effects, has_tags=has_replaygain_tags)
+    if settings.normalize:
+        filters.append("dynaudnorm")
+    filters += fx.STEP_FILTERS["low_cut"].get(effects.low_cut, ())
+    filters += fx.STEP_FILTERS["noise"].get(effects.noise, ())
     eq = settings.equalizer
+    gains = eq.gains if eq is not None else ()
     if eq is not None and not eq.is_flat:
         for hz, gain in zip(EQ_BANDS_HZ, eq.gains, strict=False):
             if abs(gain) >= 0.01:
                 filters.append(f"equalizer=f={hz}:width_type=o:width=1:g={gain:g}")
-    if settings.boost_db > 0.01:
-        filters.append(f"volume={settings.boost_db:g}dB")
-    if settings.normalize:
-        filters.append("dynaudnorm")
-    if settings.skip_silence:
-        filters.append("silenceremove=stop_periods=-1:stop_duration=1:stop_threshold=-50dB")
-    pan = _pan_filter(settings.balance, mono=settings.mono)
+    filters += fx.STEP_FILTERS["bass"].get(effects.bass, ())
+    if effects.voice_clarity:
+        filters += fx.VOICE_CLARITY_FILTERS
+    filters += fx.STEP_FILTERS["deesser"].get(effects.deesser, ())
+    if effects.night_mode:
+        filters += fx.NIGHT_MODE_FILTERS
+    else:
+        filters += fx.STEP_FILTERS["compressor"].get(effects.compressor, ())
+    filters += fx.pitch_filters(effects.pitch)
+    filters += fx.stereo_filters(effects)
     if pan:
         filters.append(pan)
+    if settings.boost_db > 0.01:
+        filters.append(f"volume={settings.boost_db:g}dB")
+    if fx.limiter_needed(effects, boost_db=settings.boost_db, eq_gains=gains):
+        filters.append(fx.LIMITER_FILTER)
     return filters
+
+
+def effects_in_order(settings: DspSettings) -> list[str]:
+    """Every effect that is on, in words, in the order it is applied.
+
+    What Ctrl+Shift+E reads after the equalizer's bands and Balance, which the
+    Audio page says itself; empty while Effects off is on.
+    """
+    effects = settings.effects
+    if effects.bypass:
+        return []
+    said: list[str] = []
+    if settings.skip_silence:
+        said.append("Skip silence")
+    if effects.loudness != "off":
+        said.append(f"Even loudness, {fx.LOUDNESS_WORDS[effects.loudness]}")
+    if settings.normalize:
+        said.append("Normalize loudness")
+    for key, name in (("low_cut", "Low-cut"), ("noise", "Noise reduction")):
+        said += _step_said(name, getattr(effects, key))
+    eq = settings.equalizer
+    if eq is not None and not eq.is_flat:
+        said.append("Equalizer")
+    said += _step_said("Bass enhancer", effects.bass)
+    if effects.voice_clarity:
+        said.append("Voice clarity")
+    said += _step_said("De-esser", effects.deesser)
+    if effects.night_mode:
+        said.append("Night mode")
+    else:
+        said += _step_said("Compressor", effects.compressor)
+    if effects.pitch:
+        said.append(f"Pitch {fx.pitch_words(effects.pitch)}")
+    if effects.width != 100:
+        said.append(f"Stereo width {fx.width_words(effects.width)}")
+    said += _step_said("Crossfeed", effects.crossfeed)
+    if effects.swap:
+        said.append("Left and right swapped")
+    if effects.vocal_reduction:
+        said.append("Vocal reduction")
+    if settings.boost_db > 0.01:
+        said.append(f"Volume boost plus {settings.boost_db:g} decibels")
+    gains = eq.gains if eq is not None else ()
+    if fx.limiter_needed(effects, boost_db=settings.boost_db, eq_gains=gains):
+        said.append("Limiter")
+    return said
+
+
+def _step_said(name: str, step: str) -> list[str]:
+    return [] if step == fx.OFF else [f"{name} {fx.step_words(step).lower()}"]
+
+
+def lavfi_chain(filters: list[str]) -> str:
+    """*filters* as one libmpv ``af`` value: a single ``lavfi`` graph.
+
+    libmpv reads a bare filter's options itself, and it refuses ``pan``'s
+    ``c0=c1`` form outright (checked against the shipped build 2026-12-24),
+    which took the whole chain with it -- so Balance and Mono had never been
+    heard. Inside a ``lavfi`` graph ffmpeg reads every option, as Quill Radio's
+    Sound Enhancements already do. "" clears the chain.
+    """
+    return f"lavfi=[{','.join(filters)}]" if filters else ""
 
 
 def _pan_filter(balance: int, *, mono: bool) -> str:
@@ -209,5 +305,8 @@ __all__ = [
     "EQ_PRESET_ORDER",
     "DspSettings",
     "Equalizer",
+    "SoundEffects",
     "build_audio_filters",
+    "effects_in_order",
+    "lavfi_chain",
 ]

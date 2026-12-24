@@ -15,6 +15,7 @@
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Choice#2": "helped",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider": "helped",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider#2": "helped",
+  "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Slider#3": "helped",
   "quill/ui/media/go_to_position_dialog.py::GoToPositionDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/media/go_to_position_dialog.py::GoToPositionDialog._spin::wx.SpinCtrl": "helped",
   "quill/ui/media/library_dialog.py::LibraryDialog.__init__::wx.Button": "helped",
@@ -52,5 +53,15 @@
   "quill/ui/media/quick_actions_dialog.py::QuickActionsDialog.__init__::wx.Button#5": "helped",
   "quill/ui/media/quick_actions_dialog.py::QuickActionsDialog.__init__::wx.Button#6": "helped",
   "quill/ui/media/quick_actions_dialog.py::QuickActionsDialog.__init__::wx.Choice": "helped",
-  "quill/ui/media/quick_actions_dialog.py::QuickActionsDialog.__init__::wx.ListBox": "helped"
+  "quill/ui/media/quick_actions_dialog.py::QuickActionsDialog.__init__::wx.ListBox": "helped",
+  "quill/ui/media/sound_advanced_panel.py::SoundAdvancedPanel.__init__::wx.TextCtrl": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.Button": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.Button#2": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.CheckBox": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.CheckBox#2": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.CheckBox#3": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.CheckBox#4": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.CheckBox#5": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel.__init__::wx.Slider": "helped",
+  "quill/ui/media/sound_effects_panel.py::SoundEffectsPanel._choice::wx.Choice": "helped"
 }

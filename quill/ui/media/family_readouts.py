@@ -32,12 +32,14 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.media import readouts
+from quill.ui.media.family_sound import FamilySoundMixin
 
 __all__ = ["FamilyReadoutsMixin"]
 
 
-class FamilyReadoutsMixin:
-    """Runs the shared readout, review, relative-jump and preset actions."""
+class FamilyReadoutsMixin(FamilySoundMixin):
+    """Runs the shared readout, review, relative-jump and preset actions,
+    and the sound keys (:mod:`quill.ui.media.family_sound`)."""
 
     _announce: Any
 
@@ -157,7 +159,7 @@ class FamilyReadoutsMixin:
         if action.startswith(wk.ACTION_VOLUME_PRESET_PREFIX):
             self._family_volume_preset(int(action.removeprefix(wk.ACTION_VOLUME_PRESET_PREFIX)))
             return True
-        return False
+        return self._run_family_sound(action)
 
     # -- the readouts -----------------------------------------------------------
 

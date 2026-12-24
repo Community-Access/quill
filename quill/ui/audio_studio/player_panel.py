@@ -299,14 +299,14 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Pan
     def apply_audio_filters(self, filters: list[str]) -> bool:
         """Apply a DSP filter chain to the engine; returns False if unsupported.
 
-        ``filters`` is the list from :func:`quill.core.media.build_audio_filters`.
-        Only the libmpv backend can apply them; on ``wx.media`` this is a no-op
-        that returns ``False`` so the caller can tell the user why.
+        ``filters`` (:func:`quill.core.media.build_audio_filters`) reach libmpv as
+        one graph; on ``wx.media`` this returns ``False`` so the caller says why.
         """
         if not self.supports_dsp():
             return False
-        setter = self._engine.set_audio_filters  # type: ignore[union-attr]
-        setter(",".join(filters))
+        from quill.core.media.dsp import lavfi_chain  # one graph: libmpv refuses pan bare
+
+        self._engine.set_audio_filters(lavfi_chain(filters))  # type: ignore[union-attr]
         return True
 
     def seek_to(self, ms: int, *, announce: bool = True) -> None:

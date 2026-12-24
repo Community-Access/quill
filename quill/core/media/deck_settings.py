@@ -40,6 +40,7 @@ __all__ = [
     "REVIEW_KEY",
     "SEEK_STEP_CHOICES",
     "SEEK_STEP_KEY",
+    "SOUND_EFFECTS_KEY",
     "SPOKEN_KINDS",
     "VOLUME_STEP_CHOICES",
     "VOLUME_STEP_KEY",
@@ -64,6 +65,8 @@ REVIEW_KEY: Final = "media_review_seconds"
 #: Balance, -100 (full left) to 100 (full right), and Mono, remembered.
 BALANCE_KEY: Final = "media_balance"
 MONO_KEY: Final = "media_mono"
+#: Every sound effect's setting, as JSON (quill.core.media.sound_effects).
+SOUND_EFFECTS_KEY: Final = "media_sound_effects"
 
 #: Left and Right, in seconds.
 SEEK_STEP_CHOICES: Final = (1, 2, 3, 5, 10, 15, 20, 30, 60)
@@ -139,6 +142,27 @@ SPOKEN_KINDS: Final[tuple[SpokenKind, ...]] = (
         "speed",
         "Say the speed",
         "Say the speed: the speed keys say the new speed. Off, they change it silently.",
+    ),
+    # The sound effects round (winamp.md part 4): one switch per new answer.
+    SpokenKind(
+        "night",
+        "Say Night mode on or off",
+        "Say Night mode on or off: Shift+N says Night mode on or Night mode off. "
+        "Off, it changes silently; the Effects page's Night mode check box still "
+        "shows which.",
+    ),
+    SpokenKind(
+        "effects",
+        "Say Effects off or on",
+        "Say Effects off or on: Alt+Shift+0, which sets every effect aside to "
+        "compare, says Effects off or Effects on. Off, it changes silently.",
+    ),
+    SpokenKind(
+        "sound_loaded",
+        "Say when remembered sound settings load",
+        "Say when remembered sound settings load: opening a book, show or folder "
+        "you remembered sound settings for says so, once, when they load. Off, "
+        "they load silently.",
     ),
 )
 

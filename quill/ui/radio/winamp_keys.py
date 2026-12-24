@@ -80,6 +80,10 @@ ACTION_JUMP_BY: Final = "jump_by"
 ACTION_REPEAT_JUMP: Final = "repeat_jump"
 #: ``volume_preset_33``, ``_66`` and ``_100``: Alt+Shift+7, 8 and 9.
 ACTION_VOLUME_PRESET_PREFIX: Final = "volume_preset_"
+#: The sound effects every family player with a filter chain answers
+#: (winamp.md part 4): run by :mod:`quill.ui.media.family_sound`.
+ACTION_NIGHT_MODE: Final = "night_mode"
+ACTION_EFFECTS_OFF: Final = "effects_off"
 
 #: ``(key, ctrl, shift, alt) -> action``. Keys are normalized tokens: a single
 #: uppercase letter, or one of ``LEFT``/``RIGHT``/``UP``/``DOWN``.
@@ -128,6 +132,11 @@ _MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("7", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}33",
     ("8", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}66",
     ("9", False, True, True): f"{ACTION_VOLUME_PRESET_PREFIX}100",
+    # Night mode on N's shifted twin (Alt+Shift+N is Cast's Rename Speakers and
+    # Radio's What's New), and Effects off on Alt+Shift+0, zero effects, beside
+    # the readouts: both free in all three players.
+    ("N", False, True, False): ACTION_NIGHT_MODE,
+    ("0", False, True, True): ACTION_EFFECTS_OFF,
 }
 
 #: What each action is called when it is announced or written down. Surfaces
@@ -163,6 +172,8 @@ ACTION_LABELS: Final[dict[str, str]] = {
     f"{ACTION_VOLUME_PRESET_PREFIX}33": "Volume 33 percent",
     f"{ACTION_VOLUME_PRESET_PREFIX}66": "Volume 66 percent",
     f"{ACTION_VOLUME_PRESET_PREFIX}100": "Volume 100 percent",
+    ACTION_NIGHT_MODE: "Night mode on or off",
+    ACTION_EFFECTS_OFF: "Effects off or on, to compare",
 }
 
 
@@ -411,6 +422,8 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Ctrl+Alt+Shift+Left / Ctrl+Alt+Shift+Right", "Balance left / right"),
         ("Ctrl+Alt+Shift+Down", "Balance to the centre"),
         ("Ctrl+Alt+Shift+M", "Mono on or off"),
+        ("Ctrl+Alt+Shift+E", "Remember the sound for this book, show or folder"),
+        ("Ctrl+Alt+Shift+P", "Sound presets: save the whole sound under a name, or load one"),
         ("Ctrl+H", "Play History"),
         ("Alt+Shift+T / Alt+Shift+R", "Say the time elapsed / left, as the JAWS scripts do"),
         ("Alt+Shift+S", "Say the play order, as the JAWS scripts do"),
@@ -508,4 +521,6 @@ def keymap_rows() -> list[tuple[str, str]]:
         ("Alt+Shift+7", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}33"]),
         ("Alt+Shift+8", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}66"]),
         ("Alt+Shift+9", ACTION_LABELS[f"{ACTION_VOLUME_PRESET_PREFIX}100"]),
+        ("Shift+N", ACTION_LABELS[ACTION_NIGHT_MODE]),
+        ("Alt+Shift+0", ACTION_LABELS[ACTION_EFFECTS_OFF]),
     ]

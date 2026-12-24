@@ -294,13 +294,14 @@ class PodcastPlayerController(
             self._set_state(PodcastPlayerState.ERROR, message="That episode could not be opened.")
 
     def _is_enhanced(self) -> bool:
-        return is_enhancement_active(
+        return not self._effects_off and is_enhancement_active(
             self._eq_bass_db,
             self._eq_mid_db,
             self._eq_treble_db,
             compressor_enabled=self._compressor_enabled,
             smart_speed_enabled=self._smart_speed_enabled,
             channel_mode=self._channel_mode,
+            night_mode_enabled=self._night_mode_enabled,
         )
 
     def _resolve_playback_url(self, source: str, *, start_ms: int) -> str:
@@ -322,6 +323,7 @@ class PodcastPlayerController(
                 compressor_enabled=self._compressor_enabled,
                 smart_speed_enabled=self._smart_speed_enabled,
                 channel_mode=self._channel_mode,
+                night_mode_enabled=self._night_mode_enabled,
                 start_seconds=start_ms / 1000.0,
             )
             self._enhanced_offset_ms = start_ms

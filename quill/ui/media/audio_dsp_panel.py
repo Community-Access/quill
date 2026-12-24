@@ -26,6 +26,8 @@ import wx
 from quill.core.media import EQ_BANDS_HZ, EQ_PRESETS, DspSettings, Equalizer
 from quill.core.media.dsp import EQ_PRESET_ORDER
 from quill.core.media.readouts import BALANCE_STEP, balance_text
+from quill.core.media.sound_effects import WIDTH_RANGE, width_words
+from quill.core.media.sound_memory import SoundSetup
 from quill.ui.slider_keys import bind_up_means_more
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.time_slider_accessible import speak_time_value
@@ -165,6 +167,27 @@ class AudioDspPanel(wx.Panel):
         self._mono.Bind(wx.EVT_CHECKBOX, self._fire)
         root.Add(self._mono, 0, wx.ALL, 6)
 
+        # Stereo width, beside Mono (winamp.md part 4, item 10): from mono to
+        # twice as wide, in words. No access key, for the reason Balance has none.
+        root.Add(wx.StaticText(self, label="Stereo width:"), 0, wx.ALL, 6)
+        low, high = WIDTH_RANGE
+        self._width = wx.Slider(self, value=100, minValue=low, maxValue=high)
+        self._width.SetLineSize(10)
+        self._width.SetPageSize(50)
+        speak_time_value(self._width, "Stereo width", lambda: width_words(self._width.GetValue()))
+        set_spoken_name(self._width, "Stereo width")
+        self._width.SetHelpText(
+            "Stereo width: how far apart the left and the right sound, from mono "
+            "(both ears alike) through as recorded to twice as wide. It reads as "
+            "words, such as as recorded, or 150 percent. The arrows move it 10 "
+            "percent and Page Up and Page Down 50; Home is mono and End the "
+            "widest. Mono, above, puts everything in both ears whatever this "
+            "says. Needs the libmpv engine." + _BACK
+        )
+        self._width.Bind(wx.EVT_SLIDER, self._fire)
+        bind_up_means_more(self._width, home_is_lowest=True)
+        root.Add(self._width, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+
         self.SetSizer(root)
 
     def settings(self) -> DspSettings:
@@ -266,6 +289,37 @@ class AudioDspPanel(wx.Panel):
         self._mono.SetValue(bool(mono))
         if balance or mono:
             self._fire()
+
+    def width(self) -> int:
+        """The stereo width, in percent (100 is as recorded)."""
+        return int(self._width.GetValue())
+
+    def setup(self) -> SoundSetup:
+        """This page's part of the whole sound setup (the effects are the host's)."""
+        index = max(0, self._preset.GetSelection())
+        return SoundSetup(
+            gains=tuple(float(slider.GetValue()) for slider in self._band_sliders),
+            preset=_EQ_KEYS[index] if index < len(_EQ_KEYS) else "flat",
+            boost_db=float(_BOOST_VALUES[max(0, self._boost.GetSelection())]),
+            normalize=self._normalize.GetValue(),
+            skip_silence=self._skip_silence.GetValue(),
+        )
+
+    def show_setup(self, setup: SoundSetup, width: int) -> None:
+        """Show a remembered or saved setup, silently; the host applies it once.
+
+        Balance and Mono are left as they are: they belong to the listener.
+        """
+        if setup.preset in _EQ_KEYS:
+            self._preset.SetSelection(_EQ_KEYS.index(setup.preset))
+        for slider, gain in zip(self._band_sliders, setup.gains, strict=False):
+            slider.SetValue(int(round(gain)))
+        self._eq_off_gains = None
+        boost = int(round(setup.boost_db))
+        self._boost.SetSelection(_BOOST_VALUES.index(boost) if boost in _BOOST_VALUES else 0)
+        self._normalize.SetValue(setup.normalize)
+        self._skip_silence.SetValue(setup.skip_silence)
+        self._width.SetValue(max(WIDTH_RANGE[0], min(WIDTH_RANGE[1], int(width))))
 
     def focus_presets(self) -> None:
         """Winamp's S in the equalizer: the presets."""

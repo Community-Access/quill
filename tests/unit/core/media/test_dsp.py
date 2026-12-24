@@ -45,16 +45,22 @@ def test_eq_bands_compile() -> None:
     filters = build_audio_filters(DspSettings(equalizer=eq))
     assert any("equalizer=f=31:" in f and "g=6" in f for f in filters)
     assert any("equalizer=f=16000:" in f and "g=-6" in f for f in filters)
-    assert len(filters) == 2  # only the two non-zero bands
+    # Only the two non-zero bands, and the limiter: a +6 dB band can clip.
+    assert len(filters) == 3
+    assert filters[-1].startswith("alimiter=")
 
 
 def test_boost_normalize_skip_silence_order() -> None:
     settings = DspSettings(boost_db=6, normalize=True, skip_silence=True)
     filters = build_audio_filters(settings)
+    # The sound effects round's order (winamp.md part 4): skip silence first,
+    # Normalize with the loudness gain, boost near the end, and the limiter
+    # last -- it turns itself on, because +6 dB of boost can clip.
     assert filters == [
-        "volume=6dB",
-        "dynaudnorm",
         "silenceremove=stop_periods=-1:stop_duration=1:stop_threshold=-50dB",
+        "dynaudnorm",
+        "volume=6dB",
+        "alimiter=limit=0.891:attack=5:release=50:level=disabled",
     ]
 
 

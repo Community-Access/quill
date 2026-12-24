@@ -47,6 +47,26 @@ def read_audio_facts(path: Path | str | None) -> AudioFacts:
     )
 
 
+def has_replaygain_tags(path: Path | str | None) -> bool:
+    """Whether the file carries ReplayGain tags, in any of the usual spellings.
+
+    ID3's ``TXXX:REPLAYGAIN_TRACK_GAIN``, Vorbis and FLAC's
+    ``replaygain_track_gain`` and MP4's ``----:com.apple.iTunes:replaygain_...``
+    all contain the same words, so the tag names are searched for them. An
+    address or an unreadable file has none, and is measured instead.
+    """
+    if not path or "://" in str(path):
+        return False
+    try:
+        import mutagen
+
+        media = mutagen.File(str(path))
+        keys = list(getattr(media, "tags", None) or [])
+    except Exception:  # noqa: BLE001 - unreadable: no tags to trust
+        return False
+    return any("replaygain_" in str(key).lower() for key in keys)
+
+
 def channels_words(channels: int) -> str:
     """ "Mono", "Stereo", or "6 channels"."""
     if channels == 1:
@@ -69,4 +89,10 @@ def fact_lines(facts: AudioFacts) -> list[str]:
     return lines
 
 
-__all__ = ["AudioFacts", "channels_words", "fact_lines", "read_audio_facts"]
+__all__ = [
+    "AudioFacts",
+    "channels_words",
+    "fact_lines",
+    "has_replaygain_tags",
+    "read_audio_facts",
+]

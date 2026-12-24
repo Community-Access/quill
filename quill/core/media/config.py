@@ -58,6 +58,12 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     # listens with one ear wants Mono on every time, not once.
     "media_balance": 0,
     "media_mono": False,
+    # Every sound effect (quill/core/media/sound_effects.py) as one JSON value:
+    # even loudness, compressor, night mode, voice clarity, noise, de-esser,
+    # low-cut, crossfeed, width, swap, vocal reduction, pitch and bass. Effects
+    # off is never kept. Per-item memory and named presets are in their own
+    # file (quill/core/media/sound_memory.py).
+    "media_sound_effects": "",
     # Play History (Ctrl+H): the last 50 items played, newest first, as JSON.
     "media_play_history": "",
     # What the Deck's keys say, kind by kind; every one starts on.
@@ -69,6 +75,9 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     "media_say_jump": True,
     "media_say_volume": True,
     "media_say_speed": True,
+    "media_say_night": True,
+    "media_say_effects": True,
+    "media_say_sound_loaded": True,
     # Audio & DSP
     "media_backend": "auto",
     "media_default_eq_preset": "flat",

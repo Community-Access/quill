@@ -40,11 +40,12 @@ from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_sleep import PlayerSleepMixin
+from quill.apps.player_sound import PlayerSoundMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_status import PlayerStatusMixin
 from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
 from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
-from quill.core.media import DspSettings, build_audio_filters, format_spoken
+from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within, unsupported_headings
 from quill.core.media.folder_book import open_folder_book
@@ -79,6 +80,7 @@ _OPEN_WILDCARD = (
 
 class QuillMediaPlayerFrame(
     PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
+    PlayerSoundMixin,  # the effects (part 4): before the readouts, whose keys it answers
     PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
     PlayerSleepMixin,
     PlayerHistoryMixin,
@@ -225,8 +227,8 @@ class QuillMediaPlayerFrame(
         notebook = wx.Notebook(panel)
         set_spoken_name(notebook, "Chapters, Bookmarks and Audio")
         notebook.SetHelpText(
-            "The tabs: Chapters, Bookmarks and Audio (the equalizer and effects). "
-            "Ctrl+Tab moves between them; Escape goes back to the Deck."
+            "The tabs: Chapters, Bookmarks, Audio (the equalizer), Effects and Advanced "
+            "(the numbers). Ctrl+Tab moves between them; Escape goes back to the Deck."
         )
 
         # Chapters page -- a tree so multi-level (DAISY) headings keep their
@@ -290,6 +292,7 @@ class QuillMediaPlayerFrame(
 
         self._dsp_panel = AudioDspPanel(notebook, on_change=self._apply_dsp)
         notebook.AddPage(self._dsp_panel, "Audio")
+        self._build_effects_pages(notebook)  # Effects and Advanced (player_sound)
 
         notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._on_page_changed)
         self._notebook = notebook
@@ -325,17 +328,6 @@ class QuillMediaPlayerFrame(
         else:
             self._announce(name)
         event.Skip()
-
-    def _apply_dsp(self, settings: DspSettings) -> None:
-        """Silent when it works: a slider's new value is the reader's to say
-        (GATE-13), and "effects applied" on every arrow buried it. Only the
-        engine that cannot apply effects is said, once (owner, 2026-12-23)."""
-        self._remember_balance(settings)  # Balance and Mono, kept (player_listening)
-        if self._player.apply_audio_filters(build_audio_filters(settings)):
-            return
-        if not getattr(self, "_dsp_refusal_said", False):
-            self._dsp_refusal_said = True
-            self._announce("Audio effects need the libmpv engine.")
 
     def _refresh_chapters(self) -> None:
         tree = self._chapter_tree

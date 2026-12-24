@@ -368,7 +368,7 @@ def test_the_sound_menu_has_balance_presets_and_the_equalizer_in_words(player: A
         "Balance &Left\tCtrl+Alt+Shift+Left",
         "&Mono On or Off\tCtrl+Alt+Shift+M",
         "Volume &33 Percent\tAlt+Shift+7",
-        "Say E&qualizer Settings\tCtrl+Shift+E",
+        "Say E&qualizer and Effects\tCtrl+Shift+E",
         "Play Histor&y...\tCtrl+H",
         "&Review the End\tShift+R",
         "&Choose...\tAlt+Shift+Z",

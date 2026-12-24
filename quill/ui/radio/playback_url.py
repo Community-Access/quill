@@ -25,7 +25,28 @@ __all__ = ["PlaybackUrlMixin"]
 
 
 class PlaybackUrlMixin:
-    """The URL resolution half of :class:`RadioPlayerController`."""
+    """The URL resolution half of :class:`RadioPlayerController`, and the
+    family's two sound keys (:mod:`quill.ui.media.family_sound`)."""
+
+    #: Alt+Shift+0: every Sound Enhancement set aside to compare, the
+    #: settings kept. For this session; it is never saved.
+    _effects_off: bool = False
+
+    def toggle_night_mode(self) -> bool:
+        """Shift+N: Sound Enhancements' Night mode on or off, heard at once.
+
+        The same Night mode the Sound Enhancements window sets; a station that
+        starts afterwards brings its own saved choice back.
+        """
+        self._night_mode_enabled = not self._night_mode_enabled
+        self._apply_sound_change()  # type: ignore[attr-defined]
+        return bool(self._night_mode_enabled)
+
+    def toggle_effects_off(self) -> bool:
+        """Alt+Shift+0: True when every enhancement is now set aside."""
+        self._effects_off = not self._effects_off
+        self._apply_sound_change()  # type: ignore[attr-defined]
+        return self._effects_off
 
     def _resolve_playback_url(self, station: RadioStation) -> str:
         """The URL the engine should load: the station's own URL, or a local
