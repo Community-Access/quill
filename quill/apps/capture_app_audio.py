@@ -44,6 +44,10 @@ def level_control(panel: wx.Window, name: str, on_change: Callable[[int], None])
     spin = wx.SpinCtrl(panel, min=low, max=high, initial=100)
     set_spoken_name(spin, name)  # also given by the label before it; never a bare role
     spin.SetIncrement(step)
+    spin.SetHelpText(
+        "How loud this source is in the recording, in percent; 100 is as it comes in. "
+        "Arrows change it by 5, Page Up and Page Down by 10, or type a number."
+    )
 
     def changed(_event: wx.Event) -> None:
         on_change(spin_value(spin))
@@ -85,16 +89,19 @@ class CaptureAppAudio:
         self._capture_muted = set()
         self._capture_pan = None
         self._build_app_filter(record)  # type: ignore[attr-defined]
-        self.app_audio = self._label(  # type: ignore[attr-defined]
-            "Sources",
-            lambda page: wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL),
+        self.app_audio = wx.ListCtrl(
+            self._caption("Sources"),  # type: ignore[attr-defined]
+            style=wx.LC_REPORT | wx.LC_SINGLE_SEL,
+        )
+        self.app_audio.SetHelpText(
             "Every app that has made sound and every running screen reader. Press "
             "Space to record the selected one, or to leave it out; the row says "
             "Recorded and its place in the order. Alt+Up and Alt+Down move it, Ctrl+I "
             "says the whole order, and the Applications key opens its menu: level, "
             "track, effects, start muted and stereo position. Mix and Rehearse lists "
-            "what will be recorded, with each one's level, position, track and effects.",
+            "what will be recorded, with each one's level, position, track and effects."
         )
+        self._labelled(self.app_audio)  # type: ignore[attr-defined]
         columns = (("Source", 190), ("Recording", 150), ("Level", 55), ("Track", 65), ("Now", 65))
         for column, (title, width) in enumerate(columns):
             self.app_audio.InsertColumn(column, title, width=dip(record, width))
@@ -105,19 +112,20 @@ class CaptureAppAudio:
 
     def _build_app_options(self) -> None:
         options = self._page("Options")  # type: ignore[attr-defined]
-        self.system_audio = self._place(wx.CheckBox(options, label="All system audio"))  # type: ignore[attr-defined]
+        self.system_audio = wx.CheckBox(options, label="All system audio")
+        self._place(self.system_audio)  # type: ignore[attr-defined]
         self.system_audio.SetHelpText(
             "Record playback across Windows, including possible screen-reader speech "
             "and notifications. Leave individual sources out first."
         )
         self.system_audio.Bind(wx.EVT_CHECKBOX, self._choose_system_audio)
-        self.app_filter = self._label(  # type: ignore[attr-defined]
-            "Show sources",
-            lambda page: wx.Choice(page, choices=list(APP_FILTERS)),
+        self.app_filter = wx.Choice(self._caption("Show sources"), choices=list(APP_FILTERS))  # type: ignore[attr-defined]
+        self.app_filter.SetHelpText(
             "All apps lists every source; Playing now, those making sound at the last "
             "refresh; Included, those that will be recorded. Typing recorded in Filter "
-            "apps on What to Record does the same.",
+            "apps on What to Record does the same."
         )
+        self._labelled(self.app_filter)  # type: ignore[attr-defined]
         self.app_filter.SetSelection(0)
         self.app_filter.Bind(wx.EVT_CHOICE, lambda _e: self._fill_app_audio())
 

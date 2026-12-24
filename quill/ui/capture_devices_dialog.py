@@ -32,6 +32,10 @@ class CaptureDevicesDialog(wx.Dialog):
         )
         layout.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         self._toggle_button = wx.Button(self, label="Hide in Capture")
+        self._toggle_button.SetHelpText(
+            "Hide the selected device from Capture's microphone and camera lists, or show "
+            "it again. Windows and other apps still see it. OK keeps the change."
+        )
         layout.Add(self._toggle_button, 0, wx.ALL, 10)
         self._status = wx.StaticText(self, label="")
         layout.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)

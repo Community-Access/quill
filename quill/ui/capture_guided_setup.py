@@ -49,31 +49,31 @@ class GuidedSetupDialog(wx.Dialog):
         self.test_requested = False
         outer = wx.BoxSizer(wx.VERTICAL)
         self.book = wx.Simplebook(self)
+        self.book.SetHelpText(
+            "Guided Setup's four steps, one at a time. Next and Back move between "
+            "them, and your choices apply as you make them."
+        )
         outer.Add(self.book, 1, wx.EXPAND | wx.ALL, 8)
         self._first: list[wx.Window] = []
 
         # 1. What to record
         page, sizer = self._new_page()
-        self.mode = self._labelled(
-            page,
-            sizer,
-            "&Record",
-            "Step 1 of 4, record",
-            wx.Choice(page, choices=[text for text, _ in MODES]),
-            "Choose sound only, the screen only, or both.",
+        self.mode = wx.Choice(page, choices=[text for text, _ in MODES])
+        self.mode.SetHelpText(
+            "Choose sound only, the screen only, or both. The next steps ask only "
+            "about what this records."
         )
+        self._labelled(page, sizer, "&Record", "Step 1 of 4, record", self.mode)
         self.mode.SetSelection(
             next((i for i, (_, m) in enumerate(MODES) if m == host.guided_mode()), 0)
         )
         self.mode.Bind(wx.EVT_CHOICE, self._mode_changed)
-        self.screen = self._labelled(
-            page,
-            sizer,
-            "Scr&een",
-            "Screen",
-            wx.Choice(page, choices=host.guided_screens()),
-            "Choose the display to record, or no screen.",
+        self.screen = wx.Choice(page, choices=host.guided_screens())
+        self.screen.SetHelpText(
+            "Choose the display to record, or no screen. Anything shown on the "
+            "chosen display can be recorded."
         )
+        self._labelled(page, sizer, "Scr&een", "Screen", self.screen)
         self.screen.SetSelection(max(0, host.guided_screen()))
         self.screen.Bind(
             wx.EVT_CHOICE, lambda _e: host.guided_set_screen(self.screen.GetSelection())
@@ -81,15 +81,14 @@ class GuidedSetupDialog(wx.Dialog):
 
         # 2. Apps and screen reader
         page, sizer = self._new_page()
-        self.apps = self._labelled(
-            page,
-            sizer,
-            "&Sources to record",
-            "Step 2 of 4, sources to record",
-            wx.ListBox(page, style=wx.LB_SINGLE),
+        self.apps = wx.ListBox(page, style=wx.LB_SINGLE)
+        self.apps.SetHelpText(
             "Every app that has made sound and every running screen reader. Press "
             "Space to record the selected one, or to leave it out; each row says "
-            "whether it is recorded.",
+            "whether it is recorded."
+        )
+        self._labelled(
+            page, sizer, "&Sources to record", "Step 2 of 4, sources to record", self.apps
         )
         self.apps.Bind(wx.EVT_KEY_DOWN, self._apps_key)
         self.apps.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._toggle_app())
@@ -98,19 +97,19 @@ class GuidedSetupDialog(wx.Dialog):
         page, sizer = self._new_page()
         self.mic = wx.CheckBox(page, label="&Include my microphone")
         set_spoken_name(self.mic, "Step 3 of 4, include my microphone")
-        self.mic.SetHelpText("Record what your microphone hears.")
+        self.mic.SetHelpText(
+            "Record what your microphone hears, beside the apps and screen readers you "
+            "chose. Clear it to record without the microphone."
+        )
         self.mic.SetValue(host.guided_mic())
         self.mic.Bind(wx.EVT_CHECKBOX, self._mic_changed)
         sizer.Add(self.mic, 0, wx.ALL, 5)
         self._first.append(self.mic)
-        self.mic_device = self._labelled(
-            page,
-            sizer,
-            "&Microphone",
-            "Microphone",
-            wx.Choice(page, choices=host.guided_microphones()),
-            "Choose the microphone to record.",
+        self.mic_device = wx.Choice(page, choices=host.guided_microphones())
+        self.mic_device.SetHelpText(
+            "Choose which microphone to record. Capture never switches microphones on its own."
         )
+        self._labelled(page, sizer, "&Microphone", "Microphone", self.mic_device)
         self.mic_device.SetSelection(max(0, host.guided_microphone()))
         self.mic_device.Bind(
             wx.EVT_CHOICE, lambda _e: host.guided_set_microphone(self.mic_device.GetSelection())
@@ -126,13 +125,17 @@ class GuidedSetupDialog(wx.Dialog):
 
         # 4. Test
         page, sizer = self._new_page()
-        self.summary = self._labelled(
+        self.summary = wx.TextCtrl(page, style=wx.TE_READONLY)
+        self.summary.SetHelpText(
+            "A one-line summary of your choices, to read with the arrow keys. Back "
+            "returns to any step to change it."
+        )
+        self._labelled(
             page,
             sizer,
             "&What will be recorded",
             "Step 4 of 4, what will be recorded",
-            wx.TextCtrl(page, style=wx.TE_READONLY),
-            "A one-line summary of your choices. Go back to change any of them.",
+            self.summary,
         )
         self.test = wx.Button(page, label="Make a &test recording")
         self.test.SetHelpText(
@@ -177,11 +180,9 @@ class GuidedSetupDialog(wx.Dialog):
         caption: str,
         name: str,
         control: wx.Window,
-        help_text: str,
     ) -> Any:
         sizer.Add(wx.StaticText(page, label=caption), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
         set_spoken_name(control, name)
-        control.SetHelpText(help_text)
         sizer.Add(control, 0, wx.EXPAND | wx.ALL, 5)
         if name.startswith("Step "):
             self._first.append(control)

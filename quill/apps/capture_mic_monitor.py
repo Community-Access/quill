@@ -36,7 +36,8 @@ class CaptureMicMonitor:
     _hear_confirmed = False
 
     def _build_hear_microphone(self, page: wx.Window) -> None:
-        self.hear_mic = self._place(wx.CheckBox(page, label="Hear my microphone"))  # type: ignore[attr-defined]
+        self.hear_mic = wx.CheckBox(page, label="Hear my microphone")
+        self._place(self.hear_mic)  # type: ignore[attr-defined]
         self.hear_mic.SetHelpText(
             "Off to begin with. Plays your microphone live to your playback device, so "
             "you can hear how it sounds while you test or rehearse. Use headphones: "
