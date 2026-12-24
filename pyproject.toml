@@ -891,5 +891,12 @@ module = [
     # behind a try/except that treats its absence as "cost unknown". The scoped
     # gate must not depend on a package the app deliberately does not require.
     "winrt.windows.networking.connectivity",
+    # Player's plugin helper (quill/core/media/plugin_host/helper.py, a process of
+    # its own): pedalboard (GPLv3) and PyAV are imported lazily there and are not
+    # in .[dev], so the scoped gate must not depend on them.
+    "pedalboard",
+    "pedalboard.*",
+    "av",
+    "av.*",
 ]
 ignore_missing_imports = true

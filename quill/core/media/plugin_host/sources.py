@@ -73,8 +73,8 @@ class Decoder(threading.Thread):
         blocker = Blocker(engine.blocksize)
         try:
             container = av.open(self.path)
-            stream = container.streams.audio[0]
-            stream.thread_type = "AUTO"  # type: ignore[attr-defined]
+            stream: Any = container.streams.audio[0]
+            stream.thread_type = "AUTO"
         except Exception as error:  # noqa: BLE001 - reported, not raised
             engine.out.send({"ev": "error", "msg": f"Could not open the file: {error}"})
             engine.source_done = True
