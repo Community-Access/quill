@@ -307,3 +307,63 @@ def test_quillville_updates_itself_through_the_helper_that_leaves_its_job() -> N
 
     source = inspect.getsource(self_update.write_and_launch_helper)
     assert "_CREATE_BREAKAWAY_FROM_JOB" in source and "_launch_outside_job" in source
+
+
+# -- the watcher does not inherit the runtime's DLL folder ------------------------------
+
+
+def _dll_directory() -> str:
+    import ctypes
+
+    buffer = ctypes.create_unicode_buffer(32768)
+    ctypes.windll.kernel32.GetDllDirectoryW(len(buffer), buffer)  # type: ignore[attr-defined]
+    return buffer.value
+
+
+@pytest.mark.skipif(os.name != "nt", reason="SetDllDirectoryW is Windows")
+def test_the_watcher_is_started_without_the_runtimes_dll_folder(monkeypatch, tmp_path) -> None:
+    """The runtime's bootloader sets the DLL directory to its _internal folder,
+    and a child inherits it: the watcher's PowerShell then loaded the runtime's
+    VCRUNTIME140.dll and Restart Manager closed it with QuillVille (seen
+    installing Quill Weather 3.2.0 from build 2's first cut)."""
+    import ctypes
+
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    before = _dll_directory()
+    kernel32.SetDllDirectoryW(str(tmp_path))
+    seen: list[str] = []
+
+    class FakePopen:
+        pid = 7
+
+        def __init__(self, *_a, **_k) -> None:
+            seen.append(_dll_directory())
+
+    monkeypatch.setattr(handoff.subprocess, "Popen", FakePopen)
+    try:
+        handoff._start_outside_job(["powershell.exe"], tmp_path)
+        assert seen == [""]
+        assert _dll_directory() == str(tmp_path)  # and put back for the app
+    finally:
+        kernel32.SetDllDirectoryW(before or None)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="SetDllDirectoryW is Windows")
+def test_the_update_helper_is_started_without_it_too(monkeypatch, tmp_path) -> None:
+    import ctypes
+
+    from quill.core import self_update
+
+    kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+    before = _dll_directory()
+    kernel32.SetDllDirectoryW(str(tmp_path))
+    seen: list[str] = []
+    monkeypatch.setattr(
+        self_update.subprocess, "Popen", lambda *_a, **_k: seen.append(_dll_directory())
+    )
+    try:
+        self_update.write_and_launch_helper("@echo off\r\n", tmp_path / "helper")
+        assert seen == [""]
+        assert _dll_directory() == str(tmp_path)
+    finally:
+        kernel32.SetDllDirectoryW(before or None)
