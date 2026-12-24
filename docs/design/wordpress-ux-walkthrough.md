@@ -2112,7 +2112,7 @@ The WordPress Workbench is one top-level window (title "WordPress Workbench") bu
 
 ### F1, Shift+F1 and Help for This View
 
-- F1, or Help > Help for This View (Alt+H, H): the shared Context Help dialog, titled "WordPress Workbench", with "Where you are: <node help>" and then the focused control's own help (the tree's is the node's sentence; the list's is the node's words plus "Enter on a row: <default action>. Shift+F1 lists everything you can do with the selected row, Alt+Enter shows all about it."; a row's is ROW_HELP for its kind).
+- F1, or Help > Help for This View (Alt+H, H): the shared Context Help dialog, titled "WordPress Workbench", with the focused control's own help first and then "Where you are: <node help>" (the tree's is the node's sentence; the list's is the node's words plus "Enter on a row: <default action>. Shift+F1 lists everything you can do with the selected row, Alt+Enter shows all about it."; a row's is ROW_HELP for its kind).
 - Shift+F1, or Site > What Can I Do Here? (Alt+S, W): the frame's action list, titled "What Can I Do Here", prompt "Actions for the selection:", a list of every action for the selected row's kind (or the node's), each "<label>, <key>" and greyed ones ", greyed: <reason>"; below it "About this action:" with the action's help; buttons Run (default, &R) and Close. Enter runs the selected action after the dialog closes; on a greyed one it beeps.
 - Help and Learning nodes in the tree: How WordPress Thinks (a paragraph in Details), Words (18 glossary rows), Keys (18 key rows).
 - Code: workbench_frame_help.py, workbench_help_dialogs.py, core/wordpress/workbench_node_help.py, core/wordpress/workbench_help.py, app_context_help.py.

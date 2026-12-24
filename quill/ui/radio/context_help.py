@@ -30,7 +30,7 @@ def activate() -> None:
 
     The shared engine registers its handler with the dialog contract,
     installs the wx help provider, and from then on every window the contract
-    shows answers F1 with Radio's authored surface purposes leading the
+    shows answers F1 with Radio's authored surface purposes closing the
     answer.
     """
     from quill.core.radio import surface_help

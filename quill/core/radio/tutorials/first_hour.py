@@ -475,13 +475,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Ask what the thing under your fingers is",
                 body=(
                     "Press F1 anywhere. A window opens that tells you what the "
-                    "window you are in is for, and then what the control you are "
-                    "on does and how to use it. You can arrow through the text "
+                    "control you are on does and how to use it, and then what the "
+                    "window you are in is for. You can arrow through the text "
                     "and copy it. Press Escape and you are right back where you "
                     "were."
                 ),
                 keys=("F1",),
-                hear="What the window is for, then help for the control you are on.",
+                hear="Help for the control you are on, then what the window is for.",
             ),
         ),
         closing=(

@@ -1,6 +1,6 @@
 """The rest of one app's commands (``qv.md`` section 2, the context menu).
 
-Install as Installed and Install as Portable, Release Channel for This App,
+Install with Installer and Install as Portable, Release Channel for This App,
 Open Its Folder and Copy Its Download Link -- on the Apps menu and the app
 list's context menu beside Open, Install, Update, Repair and Uninstall -- and
 the welcome's two defaults on the Options menu (Install New Apps as Portable,
@@ -31,7 +31,7 @@ class QuillVilleAppCommandsMixin:
     # -- install as --------------------------------------------------------------- #
 
     def cmd_install_as_installed(self) -> None:
-        """Apps > Install as Installed."""
+        """Apps > Install with Installer."""
         self._install_as("installed")
 
     def cmd_install_as_portable(self) -> None:

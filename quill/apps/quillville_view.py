@@ -48,6 +48,7 @@ from quill.apps.quillville_model import (
     last_checked_text,
     recent_releases,
     search_rows,
+    selected_row_help,
     update_notes_text,
 )
 from quill.ui.dpi import dip
@@ -108,6 +109,13 @@ class QuillVilleViewMixin:
     def _build_main_panel(self) -> None:
         frame = self.frame  # type: ignore[attr-defined]
         self._notebook = wx.Notebook(frame)
+        self._notebook.SetHelpText(
+            "QuillVille's three pages. Apps lists every QUILL app and what you can do "
+            "with each; What's New lists the new releases of the apps QuillVille offers; "
+            "Notifications has the family's messages. Left and Right move between the "
+            "pages here, Ctrl+Tab moves between them from inside a page, the View menu "
+            "goes straight to each, and Tab goes into the page."
+        )
         apps, whats_new, notifications = PAGE_TITLES
         self._notebook.AddPage(self._build_apps_page(self._notebook), apps)
         self._notebook.AddPage(self._build_releases_page(self._notebook), whats_new)
@@ -142,9 +150,20 @@ class QuillVilleViewMixin:
         self._list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         self._list.SetName("App list")
         self._list.SetHelpText(
-            "Every QUILL app, with its status, the version on this computer and the newest "
-            "version published. Enter opens the selected app, Delete uninstalls it after "
-            "asking, and the Applications key lists everything you can do with it."
+            "Every QUILL app, in four columns: Name; Status, such as Installed, Running, "
+            "Not installed or Update available; Installed, the version on this computer, "
+            "or No; and Available, the newest version published on its release channel. "
+            "Enter opens the selected app, Delete uninstalls it after asking, and the "
+            "Applications key lists everything you can do with it."
+        )
+        from quill.ui import app_context_help
+
+        app_context_help.set_selection_help(
+            self._list,
+            lambda: selected_row_help(
+                self.selected_row(),
+                releases_checked=bool(getattr(self, "_releases_checked", False)),
+            ),
         )
         for index, (title, width) in enumerate((
             ("Name", 200),
@@ -191,7 +210,18 @@ class QuillVilleViewMixin:
         self._guide_button = wx.Button(page, label="User &Guide")
         self._guide_button.SetHelpText("Opens the selected app's user guide in your browser.")
         self._guide_button.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_app_user_guide())  # type: ignore[attr-defined]
+        # The same window as Apps > Update Notes for This App, one Tab away
+        # (Jeff, 2026-12-23): the notes were reachable only from a menu.
+        self._notes_button = wx.Button(page, label="&Release Notes")
+        self._notes_button.SetHelpText(
+            "Opens the selected app's release notes in a window you can read and copy: "
+            "for an app on this computer, what changed in every newer version on its "
+            "release channel; for an app not installed, every version. Newest first. "
+            "Update Notes for This App, on the Apps menu, opens the same window."
+        )
+        self._notes_button.Bind(wx.EVT_BUTTON, lambda _e: self.cmd_app_update_notes())  # type: ignore[attr-defined]
         buttons.Add(self._primary, 0, wx.RIGHT, _PAD)
+        buttons.Add(self._notes_button, 0, wx.RIGHT, _PAD)
         buttons.Add(self._guide_button, 0)
         root.Add(buttons, 0, wx.ALL, _PAD)
         page.SetSizer(root)
@@ -204,8 +234,10 @@ class QuillVilleViewMixin:
         self._releases_list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         self._releases_list.SetName("Releases")
         self._releases_list.SetHelpText(
-            "Recent releases across the whole family, newest first: which app, which "
-            "version, and when. The notes for the selected release are below."
+            "Recent releases across the whole family, newest first, in three columns: "
+            "App, Version and Date, the day it was released. Selecting a release shows "
+            "its notes in Release notes, below; Tab reaches them. Only releases on each "
+            "app's own release channel are listed."
         )
         for index, (title, width) in enumerate((("App", 200), ("Version", 110), ("Date", 120))):
             self._releases_list.InsertColumn(index, title, width=dip(page, width))
@@ -375,6 +407,7 @@ class QuillVilleViewMixin:
             self._set_box(self._update_notes, "")
             self._primary.SetLabel(PRIMARY_LABELS["none"])
             self._primary.Enable(False)
+            self._notes_button.Enable(False)
             self._guide_button.Enable(False)
             return
         lines = [row.app.name, row.status.status]
@@ -393,6 +426,7 @@ class QuillVilleViewMixin:
         if self._primary.GetLabel() != label:
             self._primary.SetLabel(label)
         self._primary.Enable(action != "none")
+        self._notes_button.Enable(True)
         self._guide_button.Enable(bool(row.app.user_guide_url))
 
     @staticmethod

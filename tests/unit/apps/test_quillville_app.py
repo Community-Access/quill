@@ -1035,7 +1035,57 @@ def test_the_apps_page_shows_the_selected_apps_update_notes(make_frame, world) -
     _select(frame, "radio")
     assert frame._update_notes.GetValue().startswith("Version 3.1.0, released 5 December 2026")
     _select(frame, "weather")
-    assert frame._update_notes.GetValue() == "No update is waiting for Quill Weather."
+    assert frame._update_notes.GetValue() == (
+        "Quill Weather 3.0.1 is up to date: nothing newer is published."
+    )
+
+
+def test_the_update_notes_box_of_an_app_not_installed_points_to_release_notes(
+    make_frame, world
+) -> None:
+    """Not "no update is waiting" beside a Release Notes that lists versions (2026-12-23)."""
+    frame = make_frame(world)
+    _select(frame, "studio")
+    assert frame._update_notes.GetValue() == (
+        "QUILL Studio is not on this computer, so there is no update to show here. "
+        "Release Notes lists what every version changed, newest first."
+    )
+    _select(frame, "lantern")
+    assert frame._update_notes.GetValue() == (
+        "Quill Lantern is not on this computer, and no release of it is published yet."
+    )
+
+
+def test_the_release_notes_button_opens_the_update_notes_window(make_frame, world, harness) -> None:
+    frame = make_frame(world)
+    shown: list[str] = []
+    frame.show_text_report = lambda title, *_a, **_k: shown.append(title)
+    button = frame._notes_button
+    assert button.GetLabel() == "&Release Notes"
+    assert button.GetHelpText()
+    _select(frame, "studio")  # not installed: still enabled, it lists every version
+    assert button.IsEnabled()
+    button.ProcessEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+    _select(frame, "radio")
+    button.ProcessEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
+    assert shown == ["Update Notes for QUILL Studio", "Update Notes for Quill Radio"]
+
+
+def test_f1_on_the_app_list_reads_the_selected_rows_columns(make_frame, world) -> None:
+    from quill.ui import app_context_help
+
+    frame = make_frame(world)
+    _select(frame, "radio")
+    said = app_context_help.selection_help_of(frame._list)
+    assert said.startswith("The selected app: Quill Radio. Status: ")
+    assert "Installed, the version on this computer: 3.0.4." in said
+    assert "Available, the newest version published on its release channel: 3.1.0." in said
+    assert said.endswith("Enter opens Quill Radio.")
+    _select(frame, "studio")
+    assert app_context_help.selection_help_of(frame._list).endswith(
+        "Enter does not open QUILL Studio, because it is not installed; the Install button gets it."
+    )
+    assert frame._notebook.GetHelpText()
 
 
 def test_update_asks_first_with_the_notes_and_cancel_downloads_nothing(

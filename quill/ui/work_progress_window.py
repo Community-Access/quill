@@ -264,7 +264,7 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
-        # F1: the window's purpose, then the focused control's own help. Bound
+        # F1: the focused control's own help, then the window's purpose. Bound
         # after Escape's hook, so it is asked first and passes every other key on.
         from quill.ui import app_context_help
 

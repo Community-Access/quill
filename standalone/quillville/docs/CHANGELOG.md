@@ -9,6 +9,23 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### Release Notes button, clearer help (2026-12-23)
+
+- **Release Notes** (Alt+R), a new button on the Apps page beside Open and
+  User Guide, opens the same window as Update Notes for This App, so the notes
+  are one Tab away instead of only on a menu.
+- **The Update notes box says why it is empty.** Instead of "No update is
+  waiting", it says the app is not on this computer (and that Release Notes
+  lists every version), that it is up to date, that the only newer version is
+  a Beta test build while the app follows Stable, or that a newer version is
+  published but not offered here, with the reason.
+- **Install with Installer** is the new name for Install as Installed, on the
+  Apps menu and the context menu; the key is still Ctrl+Shift+E.
+- **F1 starts with the control you are on**, then says what the window is
+  for. This is the same in every QUILL app. On the app list, F1 also reads the
+  selected app's four columns and says what Enter will do; the page tabs and
+  the What's New and Notifications lists now say what their columns are.
+
 ### Emergency Removal (2026-12-23)
 
 - **Tools > Emergency Removal** (Ctrl+Shift+X) explains the QUILL Emergency

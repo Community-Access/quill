@@ -1,4 +1,4 @@
-"""What every Quill Converter window is *for* -- the F1 help's opening paragraph.
+"""What every Quill Converter window is *for* -- the F1 help's closing paragraph.
 
 Quill Radio authored the first catalogue (:mod:`quill.core.radio.surface_help`,
 2026-08-23), QUILL Cast followed (:mod:`quill.core.podcasts.surface_help`,
@@ -266,8 +266,8 @@ PURPOSES: dict[str, str] = {
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (
         "Help:",
-        "This is the help window itself: the purpose of the window you were "
-        "in, then the control you were on. Escape returns you to it.",
+        "This is the help window itself: the control you were on first, then "
+        "what the window you were in is for. Escape returns you to it.",
     ),
     # "Chapter Workbench: Lecture Notes" -- the title names the book it holds.
     (

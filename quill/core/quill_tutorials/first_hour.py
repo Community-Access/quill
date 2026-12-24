@@ -358,7 +358,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "read-only field so your reader announces it in one pass."
                 ),
                 command="help.help_on_control",
-                hear="The window's purpose, then the control's own help.",
+                hear="The control's own help, then the window's purpose.",
             ),
             Step(
                 title="Ask what you can do here",

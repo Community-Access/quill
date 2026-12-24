@@ -2,13 +2,19 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL Social — User Guide</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -33,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -51,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +91,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +118,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +162,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,7 +179,6 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -506,53 +519,53 @@ announcer, so one waits for the other rather than cutting it off.</p>
 <p>Inside the Scribe windows:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Where</th>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Conversions on This Computer list</td>
 <td>Enter</td>
 <td>Open Result</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer list</td>
 <td>Delete</td>
 <td>Remove from List</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Conversions on This Computer and Documents in My Scribe Account
 lists</td>
 <td>Applications key or Shift+F10</td>
 <td>Every command for the row</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer</td>
 <td>Escape</td>
 <td>Closes it, back to where you were</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Documents in My Scribe Account list</td>
 <td>Enter</td>
 <td>Download Formats</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Convert dialog, What will be sent</td>
 <td>Enter</td>
 <td>Send and Convert</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Convert dialog, while a voice sample plays</td>
 <td>Escape</td>
 <td>Stops the sample</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Any Scribe window</td>
 <td>F1</td>
-<td>What the window is for, then the control you are on</td>
+<td>The control you are on, then what the window is for</td>
 </tr>
 </tbody>
 </table>
@@ -569,21 +582,21 @@ is in the Details box in Conversions on This Computer and in
 <strong>Copy Details</strong>, for when you ask for help.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Code</th>
 <th>What you hear</th>
 <th>What to do</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-SIGNIN</td>
 <td>“Your Scribe for Documents sign-in has ended. Conversions are paused
 until you sign in again.”</td>
 <td>In Conversions on This Computer, press <strong>Sign In…</strong> on
 the job. It carries on when you are signed in.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-SIGNIN-LOCAL</td>
 <td>That no port could be opened to receive the sign-in, or that the
 browser could not be opened</td>
@@ -591,7 +604,7 @@ browser could not be opened</td>
 Again</strong>. Or press <strong>Copy Sign-in Link</strong> and paste it
 into any browser.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-PAGES</td>
 <td>“Scribe for Documents could not convert Notes.pdf:”, Scribe’s
 message, then “Use Buy Pages in the Conversions on This Computer window,
@@ -600,59 +613,59 @@ then Retry.”</td>
 <strong>Retry</strong>. Without pages, Scribe still makes a free preview
 of the first two pages.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-PASSWORD</td>
 <td>“Notes.pdf needs its password. Open the Conversions on This Computer
 window to enter it.”</td>
 <td>Press <strong>Enter Password…</strong> on the job. After three wrong
 tries, press <strong>Retry</strong> for three more.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-BUSY</td>
 <td>“Scribe for Documents asked QUILL Social to slow down; trying again
 in a minute.”</td>
 <td>Nothing. QUILL Social waits a minute and carries on.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-NOTDOC</td>
 <td>“Scribe for Documents cannot convert Data.xml: it takes PDF,
 pictures, Office, OpenDocument, text, EPUB and MOBI files, not web
 pages.”</td>
 <td>Save the file as Word or PDF and send that.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-TOOBIG</td>
 <td>“Video.pdf is 612 MB. Scribe for Documents takes files up to 500
 MB.”</td>
 <td>Split the document, or save a copy with smaller pictures. Nothing
 was sent.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-GONE</td>
 <td>Scribe’s reason; the row says “No longer in your Scribe
 account”</td>
 <td>Press <strong>Remove from List</strong>, and convert the file again
 if you need it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-OFFLINE</td>
 <td>“Reconnecting to Scribe for Documents; your conversion is still
 running there.”</td>
 <td>Nothing, usually. QUILL Social reconnects by itself without
 uploading again, and says nothing when it is back.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-SAVE</td>
 <td>That the download folder is not writable or could not be made</td>
 <td>Free some space or choose another <strong>Download folder</strong>
 in Options, then <strong>Retry</strong>. No more pages are used.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>QUILL-SCRIBE-OFF</td>
 <td>“Scribe for Documents is disabled in Safe Mode.”</td>
 <td>Start QUILL Social normally. Nothing was queued.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>QUILL-SCRIBE-FAILED</td>
 <td>“Scribe for Documents could not convert Notes.pdf:” and Scribe’s
 reason</td>
@@ -690,38 +703,38 @@ them.</p>
 <p>F1 in the Scribe windows:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Window</th>
 <th>What F1 tells you</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Convert with Scribe for Documents</td>
 <td>What is sent and where, the formats, the settings, and the pages it
 uses</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Conversions on This Computer</td>
 <td>The jobs, their stages, and every command on a job</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Documents in My Scribe Account</td>
 <td>Your documents and the Trash, and what each button does</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Scribe for Documents Options</td>
 <td>The family’s one set of Scribe choices</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Sign In to Scribe for Documents</td>
 <td>Signing in on Scribe’s own page, in your browser</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Password for Notes.pdf</td>
 <td>A PDF’s password, used once and never saved</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Choose a Linked Document</td>
 <td>The links here that point straight at a file Scribe can take</td>
 </tr>

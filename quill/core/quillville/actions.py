@@ -186,7 +186,7 @@ def release_edition_portable(local: LocalInstall, local_env: LocalEnvironment) -
     """Which download an app takes (section 6), in this order.
 
     The edition already on this computer; else this app's own choice (Install
-    as Installed or as Portable); else the welcome's answer to "installed or
+    with Installer or as Portable); else the welcome's answer to "installed or
     portable?"; else QuillVille's own edition.
     """
     if local.kind == "portable":

@@ -1,10 +1,10 @@
-"""What every QuillVille window is *for* -- the F1 help's opening paragraph.
+"""What every QuillVille window is *for* -- the F1 help's closing paragraph.
 
 The same shape as every other family app's catalogue (QUILL Transcribe's is
 the template): wx-free, keyed by **window title** because the title is what a
 window already announces and what a person quotes back, and composed by
-:mod:`quill.ui.app_context_help` -- the purpose of the window first, then the
-focused control's own help.
+:mod:`quill.ui.app_context_help` -- the focused control's own help first,
+then the purpose of the window.
 
 Gated (GATE-QUILLVILLE-HELP, ``quill/tools/quillville_help_audit.py``): every
 window title constructed in ``quill/apps/quillville*.py`` must resolve here.
@@ -68,7 +68,7 @@ PURPOSES: dict[str, str] = {
         "Choose what every app QuillVille downloads will be. Installed apps go in "
         "Program Files, appear in Start and update themselves. Portable apps go in a "
         "folder you choose and write nothing to Windows. One app can still differ "
-        "later, with Install as Installed or Install as Portable on the Apps menu."
+        "later, with Install with Installer or Install as Portable on the Apps menu."
     ),
     "Updates (3 of 4)": (
         "Choose whether QuillVille installs updates for apps that are closed, or asks "
@@ -120,8 +120,8 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     ),
     (
         "Help:",
-        "This is the help window itself: the purpose of the window you were in, "
-        "then the control you were on. Escape returns you to it.",
+        "This is the help window itself: the control you were on first, then "
+        "what the window you were in is for. Escape returns you to it.",
     ),
 )
 
