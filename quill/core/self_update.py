@@ -420,13 +420,16 @@ def write_and_launch_helper(script_text: str, helper_dir: Path) -> Path:
     # (JOB_OBJECT_LIMIT_BREAKAWAY_OK); a launcher already installed does not, so
     # then the helper is started by the WMI service instead, which is outside
     # every job.
+    from quill.core.dll_directory import no_inherited_dll_directory  # its setup's PowerShell
+
     try:
-        subprocess.Popen(  # noqa: S603 - our own generated script at a fixed path
-            command,
-            creationflags=creationflags | _CREATE_BREAKAWAY_FROM_JOB,
-            close_fds=True,
-            cwd=str(helper_dir),
-        )
+        with no_inherited_dll_directory():
+            subprocess.Popen(  # noqa: S603 - our own generated script at a fixed path
+                command,
+                creationflags=creationflags | _CREATE_BREAKAWAY_FROM_JOB,
+                close_fds=True,
+                cwd=str(helper_dir),
+            )
         return helper
     except OSError:
         pass
