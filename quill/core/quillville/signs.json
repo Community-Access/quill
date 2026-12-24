@@ -146,9 +146,7 @@
       "lit": false,
       "missing_signs": [
         "held by its owner",
-        "a Stable release (only 1.0.0+1 on Beta)",
-        "a What's New page for 1.0.0",
-        "a screen-reader sign-off for 1.0.0"
+        "a What's New page for 1.0.0"
       ],
       "published": "1.0.0+1",
       "version": "1.0.0",
