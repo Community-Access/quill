@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-24T16:22:04Z",
+  "generated_at": "2026-12-24T17:29:55Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -208,6 +208,15 @@
       "supports_start_with_windows": true,
       "whats_new_from": "3.2.0",
       "release_notes": [
+        {
+          "version": "3.2.0",
+          "published_at": "2026-12-24T17:21:59Z",
+          "channels": [
+            "beta",
+            "stable"
+          ],
+          "notes": "What's new since 3.1.1\n----------------------\n\n- Browse Weather Alerts by region or by searching for a place. Filter by\n  severity, hazard category, event, area, or issuer, save filter defaults, open a\n  hazard digest, and read or copy the official warning and instructions.\n- Browse Countries offers bundled cities in Add Location. Duplicate saved\n  places are detected, and Move This Place Earlier and **Move This Place\n  Later** save a new order while keeping your current place selected.\n- Compact Report applies to hourly and daily outlooks, Weather Center\n  details, past-date reports and copies, and Weather Around Me.\n- Missing wind speed, incomplete precipitation coverage, and unavailable alert\n  data have distinct messages. The alert browser identifies the source and check\n  time and labels earlier results retained after a failed refresh.\n\nTray menu\n---------\n\n- You can open the Weather tray menu and check Watched Places many\n  times. Closing the menu now releases its temporary commands. Earlier\n  builds could run out of window IDs during a long session. This change\n  leaves the places you watch and their alerts alone."
+        },
         {
           "version": "3.1.1",
           "published_at": "2026-12-15T14:35:14Z",
@@ -780,5 +789,6 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ]
+  ],
+  "signature_ed25519": "OCpy12DqGuvQCoSTZGJKB/32yz0QZB9DisC19qHg6BaR45F0zaOjkhCGasXpapMeBz0fnJcoWMO2cs2kR09MBg=="
 }
