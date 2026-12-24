@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-24T17:53:42Z",
+  "generated_at": "2026-12-24T17:56:53Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -10,8 +10,7 @@
       "tag_key": "quillville",
       "lit": false,
       "missing_signs": [
-        "held by its owner",
-        "a What's New page for 1.0.0"
+        "held by its owner"
       ],
       "module": "quill.apps.quillville",
       "summary": "Find, install, open and update every QUILL app from one window.",
@@ -620,6 +619,7 @@
       "tag_key": "",
       "lit": false,
       "missing_signs": [
+        "held by its owner",
         "a Stable release (only 2.1.0 on Beta)",
         "a screen-reader sign-off for 2.1.0"
       ],
@@ -797,6 +797,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "k8PRG5iZSpS4X++Zlb1xmHmFnKw/G/AG6LFVt3hNc5eZ3keFV/+DJ85+iq5yHoFGOrS1xICn7CEdpOvJsoPfDg=="
+  ]
 }

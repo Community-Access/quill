@@ -286,6 +286,22 @@ python scripts/promote_release.py --app weather --version 3.2.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.0.md
 ```
 
+## QuillVille 1.0.0
+
+QuillVille's first release, published and promoted to Stable on 2026-12-24
+(owner's go; Beta bypassed for the rollout). It was listed and promoted through
+`release-feeds.yml` and `promote-release.yml`; the same steps from a local key
+would be:
+
+```powershell
+python scripts/publish_release.py --app quillville --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.0.0.md --dry-run
+python scripts/publish_release.py --app quillville --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.0.0.md
+python scripts/promote_release.py --app quillville --version 1.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillville-1.0.0.md
+```
+
 ## QUILL Player 2.0.0
 
 QUILL Player's first public release, straight to Stable after its Beta step
