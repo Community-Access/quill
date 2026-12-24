@@ -592,12 +592,12 @@ class ScanWatchDialog(wx.Dialog):
                 "they are.",
             ),
             (
-                "&Retry failed staging",
+                "Retry failed &staging",
                 self._retry,
                 "Try again to stage the queue items whose staging failed. Their source "
                 "files are never changed.",
             ),
-            ("&Refresh", self._refresh, "Read the watch folders and queue again."),
+            ("R&efresh", self._refresh, "Read the watch folders and queue again."),
         ):
             button = wx.Button(self, label=label)
             button.SetHelpText(help_text)
