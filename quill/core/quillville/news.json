@@ -2,10 +2,38 @@
   "_about": "The family's messages, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py and shown where each item's show_in says. Each id is unique and never reused; date is YYYY-MM-DD. kind is news (the default), tip, notice or urgent. A tip is listed and marked Tip but never counted as new and never shown unasked. A notice or urgent item must have an end date (ends) and only the repository owner may add one (.github/CODEOWNERS). title and summary are required; summary is what copies built before body existed show. body is optional: the whole message in plain text, at most 4000 characters, paragraphs separated by a blank line (\n\n in this file), no HTML, no < and no &. Do not write url: every message's url is its own page, news/<id>.html on the QUILL site, which the build writes from the same title, date and body (summary when there is no body); python scripts/build_quillville_catalog.py --check fails when a page differs. more_url is an optional https link to more (an app page, a download), shown as More Information; more_label (one line, at most 60 characters) says what is there, and is that link's text on the page. Optional: starts and ends (YYYY-MM-DD, inclusive) and target {apps: [app keys], version_from (inclusive), version_below (exclusive), channels: [stable|beta|dev], editions: [installed|portable]}. show_in says where an item may be shown: a list of quillville (QuillVille's Notifications page, its one-time dialog and toast) and family_news (each app's Help > Family News). An item without show_in is legacy: Family News only, never QuillVille. Every item dated 2026-12-23 or later must carry show_in. The schema is quill/core/quillville/news_schema.py; tests/unit/core/quillville/test_quillville_news_authoring.py is its gate; the PRD's \"Messages\" section (docs/Product Requirement Documents and Specifications/quillville-hub.md) says what each field is for.",
   "news": [
     {
+      "id": "2026-12-24-welcome-to-quillville",
+      "date": "2026-12-24",
+      "title": "Welcome to QuillVille, and Quill Weather 3.2 is here",
+      "summary": "QuillVille 1.0 opened on Christmas Eve, and its first app is Quill Weather 3.2, with weather alerts anywhere. More apps move in through Christmas Day, so press F5 to check.",
+      "body": "Welcome to QuillVille. It is one window that knows the whole QUILL family: which apps you have, which you do not, and which have something new, and it gets any of them for you with one key.\n\nThe first app on the street is Quill Weather 3.2. Browse Weather Alerts now covers the United States, Canada, Norway and the MeteoAlarm countries of Europe, for any place you search, without adding it to your list. Arrange your places in your own order, and hear clearer messages when data is missing. It arrives just in time to watch the skies along Santa's route tonight, and over the places you know and love.\n\nMore QUILL apps move in throughout Christmas Eve and Christmas Day. Each one appears in your list by itself the next time QuillVille checks, or straight away when you press F5 (View, Refresh).\n\nMerry Christmas from all of us at Community Access.",
+      "more_url": "https://quillforall.org/quillville/",
+      "more_label": "everything QuillVille does",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ]
+    },
+    {
+      "id": "2026-12-24-tip-refresh-any-time",
+      "kind": "tip",
+      "date": "2026-12-24",
+      "title": "Check for new apps and updates any time with F5",
+      "summary": "You never have to wait for QuillVille's twelve-hour check. Press F5, or choose View, Refresh, and it checks for new apps, updates and family messages straight away.",
+      "body": "You never have to wait for QuillVille's twelve-hour check. Press F5, or choose View, Refresh, and QuillVille checks the family's signed app list, every app's newest release and the family's messages straight away.\n\nNew apps appear in the list, and the Status and Available columns show what has an update. Press Ctrl+Shift+3 to show only the apps with updates, and Ctrl+Shift+U to update them all. Alt+2 opens the What's New page, and Alt+3 brings you back here to Notifications.",
+      "more_url": "https://quillforall.org/quillville/#check-for-new",
+      "more_label": "how to check for new apps",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ]
+    },
+    {
       "id": "2026-12-09-describe-the-screen",
       "date": "2026-12-09",
       "title": "In the works: Describe the Screen",
-      "summary": "QUILL and QUILL Lite are gaining Describe the Screen: a description of the whole screen, one window, the focused item or the picture on the clipboard. It arrives with their next releases."
+      "summary": "QUILL and QUILL Lite are gaining Describe the Screen: a description of the whole screen, one window, the focused item or the picture on the clipboard. It arrives with their next releases.",
+      "ends": "2026-12-23"
     },
     {
       "id": "2026-12-08-quill-scan-site",
@@ -13,7 +41,8 @@
       "title": "QUILL Scan has its own page",
       "summary": "QUILL Scan, which turns paper on a scanner into a page image and editable text, now has its own page on the QUILL site, with every one of its documents.",
       "more_url": "https://community-access.github.io/quill/scan/",
-      "more_label": "the QUILL Scan page"
+      "more_label": "the QUILL Scan page",
+      "ends": "2026-12-23"
     },
     {
       "id": "2026-12-07-weather-3-0-1",
@@ -21,7 +50,8 @@
       "title": "Quill Weather 3.0.1 is out",
       "summary": "Quill Weather 3.0.1 was published on 7 December 2026. Check for Updates in Quill Weather, or install it from QuillVille.",
       "more_url": "https://community-access.github.io/quill/weather/",
-      "more_label": "the Quill Weather page"
+      "more_label": "the Quill Weather page",
+      "ends": "2026-12-23"
     }
   ]
 }

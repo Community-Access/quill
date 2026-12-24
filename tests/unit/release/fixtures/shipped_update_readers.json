@@ -55,6 +55,25 @@
       "signature": "v1 manifest HMAC/Ed25519 when served; none on the GitHub path",
       "version_order": "legacy _version_tuple"
     },
+    "perspective-meetings-v2-feed": {
+      "module": "perspective_meetings_v2_1_0",
+      "frozen_from": "v2.1.0",
+      "repo": "Community-Access/perspective-meetings-windows",
+      "source": "https://community-access.github.io/quill/updates/v2/perspectivemeetings.json (+ .sig); redirects only to quillforall.org",
+      "feed_base": "https://community-access.github.io/quill/updates/v2/",
+      "format": "quillville-release-feed/2",
+      "pinned_keys": [
+        "qg3CgfxIDONxMjjPz4d/kZK44zFBf2t/BoyzYv2ywLY="
+      ],
+      "key_id": "quill-feed-2026",
+      "max_bytes": 1048576,
+      "on_404": "none: says no list is published yet and points at its releases page",
+      "pick": "highest version on its one channel (stable, fixed in the build) with an asset of its edition's kind; an entry is used only when its revoked is exactly false",
+      "signature": "Ed25519 (cryptography) over the exact bytes, any sig: line under the one pinned key; fail-closed; sequence never lower; expires_at in the future",
+      "version_order": "its own version_key: dev < alpha < beta < rc < final, then +build; same order as quill.core.versioning for the numbers it reads",
+      "download": "https://github.com/Community-Access/perspective-meetings-windows/releases/download/<tag>/<name> only, tag v<number>[-pre], 64-hex sha256, size up to 2 GiB; saved to Downloads after its size and digest match, never run",
+      "why_not_v2_feed": "same format, key, key id and feed base as v2-feed, but its own code: a different download repository, tag shape, size limit, revoked rule and comparer, so the v2-feed copy cannot stand in for it"
+    },
     "none": {
       "module": "",
       "pick": "no update check in the app: the person downloads the new version by hand"
@@ -128,12 +147,13 @@
         "3.0.2+1",
         "3.0.3+1",
         "3.1.0+1",
-        "3.1.1+1"
+        "3.1.1+1",
+        "3.2.0+1"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-Weather",
       "channel": "stable",
-      "reports_up_to": "3.1.1+1",
+      "reports_up_to": "3.2.0+1",
       "reports_note": "quill-app-version.ini [app] version/version_build, else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-Weather-Setup-Shared-{version}.exe",
@@ -152,6 +172,34 @@
       ],
       "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
       "versions_note": "3.0.0+1 was a Beta whose GitHub release is gone; the feed still lists it on Beta"
+    },
+    {
+      "app": "quillville",
+      "versions": [
+        "1.0.0+1"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "Quill-QuillVille",
+      "channel": "stable",
+      "reports_up_to": "1.0.0+1",
+      "reports_note": "quill-app-version.ini [app] version/version_build (installed_app_version), else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "Quill-QuillVille-Setup-{version}.exe",
+        "source": "standalone/quillville/installer/quill-quillville.iss"
+      },
+      "portable": {
+        "name": "Quill-QuillVille-Portable-{version}.zip",
+        "source": "standalone/quillville/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
+      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own"
     },
     {
       "app": "quillscan",
@@ -232,6 +280,54 @@
       ],
       "runtime": "own PyInstaller build",
       "page_budget_exception": "QUILL is deliberately not held to the one-page budget (tests/unit/scripts/test_release_page_budget.py, 'turned Weather and QUILL dark'). 0.x copies see QUILL 1.0 only while its release is among the newest 30."
+    },
+    {
+      "app": "perspectivemeetings",
+      "repo": "Community-Access/perspective-meetings-windows",
+      "versions": [
+        "2.0.0",
+        "2.1.0"
+      ],
+      "reader": "none",
+      "asset_prefix": "Perspective-Meetings",
+      "channel": "stable",
+      "reports_up_to": "2.1.0",
+      "versions_note": "2.0.0, and 2.1.0 copies downloaded before that release was refreshed on 2026-12-24 (its release notes: 'cannot check for updates at all'); the refreshed 2.1.0 is the next row",
+      "installer": {
+        "name": "Perspective-Meetings-{version}-setup.exe",
+        "source": "Community-Access/perspective-meetings-windows@v2.1.0:packaging/installer.iss"
+      },
+      "portable": {
+        "name": "Perspective-Meetings-{version}-portable.zip",
+        "source": "Community-Access/perspective-meetings-windows@v2.1.0:packaging/build.py"
+      },
+      "installer_args": [],
+      "runtime": "own PyInstaller build in its own repository, no shared runtime"
+    },
+    {
+      "app": "perspectivemeetings",
+      "repo": "Community-Access/perspective-meetings-windows",
+      "versions": [
+        "2.1.0"
+      ],
+      "reader": "perspective-meetings-v2-feed",
+      "asset_prefix": "Perspective-Meetings",
+      "channel": "stable",
+      "reports_up_to": "2.1.0",
+      "reports_note": "__version__ in perspective_meetings/__init__.py, its own build's constant; no shared runtime can move it",
+      "installer": {
+        "name": "Perspective-Meetings-{version}-setup.exe",
+        "source": "Community-Access/perspective-meetings-windows@v2.1.0:packaging/installer.iss"
+      },
+      "portable": {
+        "name": "Perspective-Meetings-{version}-portable.zip",
+        "source": "Community-Access/perspective-meetings-windows@v2.1.0:packaging/build.py"
+      },
+      "installer_args": [
+        "(runs nothing: the verified download is saved in Downloads and the person runs Setup)"
+      ],
+      "runtime": "own PyInstaller build in its own repository, no shared runtime",
+      "notes": "QUILL lists its repository's releases in updates/v2/perspectivemeetings.json (publish_release.py --existing); its tag is that repository's plain v<number>, with no build. The channel is fixed at stable in the build, so a release reaches these copies only once it is promoted to Stable."
     }
   ]
 }

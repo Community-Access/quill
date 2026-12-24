@@ -34,7 +34,7 @@ from typing import Any
 import pytest
 
 from quill.core.release_catalog import PRODUCTS, version_parts
-from quill.core.release_catalog_external import EXTERNAL_PRODUCTS
+from quill.core.release_catalog_external import EXTERNAL_BY_KEY, EXTERNAL_PRODUCTS
 from quill.core.release_tags import parse_release_tag, release_tag
 from quill.core.updater import feed as live_feed
 from quill.core.updater import feed_fetch, feed_publish
@@ -65,6 +65,13 @@ def _ids(row: dict[str, Any]) -> str:
     return f"{row['app']}-{row['versions'][0]}..{row['versions'][-1]}"
 
 
+def _external(row: dict[str, Any]) -> bool:
+    """A row for an app released from a repository of its own (Perspective
+    Meetings): its code, installer and tags are there, not in this tree, and
+    QUILL's part is listing that repository's releases in the signed feed."""
+    return bool(row.get("repo"))
+
+
 # -- what today's tools would publish next ---------------------------------------
 
 
@@ -75,13 +82,20 @@ class NextRelease:
     tag: str
     installer: str
     portable: str | None
+    repo: str = MAIN
 
     def asset_url(self, name: str) -> str:
-        return f"https://github.com/{MAIN}/releases/download/{self.tag}/{name}"
+        return f"https://github.com/{self.repo}/releases/download/{self.tag}/{name}"
 
 
 def _installer_template(row: dict[str, Any]) -> str:
-    """The installer name today's build makes, as a ``{version}`` template."""
+    """The installer name today's build makes, as a ``{version}`` template.
+
+    An external app's installer script is in its own repository, so the name
+    is the one today's publisher lists it under: ``publish_release.py
+    --existing`` lists only files named by the catalogue's ``asset_pattern``."""
+    if _external(row):
+        return rf.external_asset_names(row["app"], "{version}")["installer"]
     source = ROOT / row["installer"]["source"]
     text = source.read_text(encoding="utf-8", errors="replace")
     if source.suffix == ".iss":
@@ -99,6 +113,8 @@ def _installer_template(row: dict[str, Any]) -> str:
 def _portable_template(row: dict[str, Any]) -> str | None:
     if not row.get("portable"):
         return None
+    if _external(row):
+        return rf.external_asset_names(row["app"], "{version}")["portable"]
     source = ROOT / row["portable"]["source"]
     text = source.read_text(encoding="utf-8", errors="replace")
     match = re.search(r'dist\\([A-Za-z-]+-Portable-\$version(?:-\$arch)?\.zip)"', text)
@@ -115,7 +131,11 @@ def _next_number(row: dict[str, Any]) -> tuple[str, int]:
     number by the first-page readers, which the contract allows only because
     the next release reaches them (``test_a_rebuild_reaches_copies_on_older_numbers``).
     """
-    number, source_build = version_parts(row["app"])
+    if _external(row):
+        # The version the family is preparing to offer; such an app has no builds.
+        number, source_build = EXTERNAL_BY_KEY[row["app"]].version, 0
+    else:
+        number, source_build = version_parts(row["app"])
     newest = ReleaseVersion.parse(row["versions"][-1])
     source = ReleaseVersion.parse(number)
     if source.without_build().key() <= newest.without_build().key():
@@ -126,6 +146,18 @@ def _next_number(row: dict[str, Any]) -> tuple[str, int]:
 
 def _next_release(row: dict[str, Any], *, build: int | None = None) -> NextRelease:
     number, source_build = _next_number(row)
+    if _external(row):
+        # Its own repository's tag (``v2.1.1``), plain: it has no build numbers.
+        plain = ReleaseVersion.parse(number).plain()
+        names = rf.external_asset_names(row["app"], plain)
+        return NextRelease(
+            app=row["app"],
+            version=plain,
+            tag=rf.tag_for(row["app"], plain),
+            installer=names["installer"],
+            portable=names["portable"],
+            repo=EXTERNAL_BY_KEY[row["app"]].repo,
+        )
     version = f"{number}+{build if build is not None else source_build}"
     plain = rf.file_version_text(version)
     portable = _portable_template(row)
@@ -298,7 +330,19 @@ def test_publish_release_collects_the_files_by_the_names_copies_look_for(
     row: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """``publish_release --dist`` uploads what ``dist_files`` finds. A held app
-    (QUILL Scan) is listed here as it will be once its owner releases it."""
+    (QUILL Scan) is listed here as it will be once its owner releases it.
+
+    An external app is never collected from ``--dist``: ``publish_release.py
+    --existing`` lists the files its own repository's release carries, by the
+    names ``external_asset_names`` gives, so those must be what copies look for."""
+    if _external(row):
+        nxt = _next_release(row)
+        assert rf.app(row["app"]).external
+        assert rf.external_asset_names(row["app"], nxt.version) == {
+            "installer": nxt.installer,
+            "portable": nxt.portable,
+        }
+        return
     if row["app"] not in rf.FEED_APPS:
         product = next(p for p in PRODUCTS if p.key == row["app"])
         spec = rf.AppRelease(
@@ -592,7 +636,11 @@ def test_every_key_a_shipped_build_pins_is_still_trusted() -> None:
 def test_the_published_feed_verifies_and_reaches_for_every_shipped_feed_reader(
     row: dict[str, Any],
 ) -> None:
-    """The bytes on the site, read by the frozen reader with its bundled key."""
+    """The bytes on the site, read by the frozen reader with its bundled key.
+
+    An app's first release is listed on Beta before it is promoted (QuillVille
+    1.0.0+1), and its copies are then Beta copies, so until anything reaches
+    Stable the newest Beta build is what has to reach them."""
     pytest.importorskip("nacl")
     feed_mod = _frozen("v2_feed_2026_12.feed")
     path = ROOT / "docs/site/updates/v2" / f"{row['app']}.json"
@@ -601,8 +649,8 @@ def test_the_published_feed_verifies_and_reaches_for_every_shipped_feed_reader(
     sig = path.with_name(path.name + ".sig").read_text(encoding="utf-8")
     assert feed_mod.verify_feed_bytes(data, sig), f"{path.name} is not signed with the pinned key"
     parsed = feed_mod.parse_feed(data, app_key=row["app"])
-    current = parsed.current("stable")
-    assert current is not None
+    current = parsed.current("stable") or parsed.current("beta")
+    assert current is not None, f"{path.name} lists nothing on Stable or Beta"
     versioning = _frozen("v2_feed_2026_12.versioning")
     assert versioning.sort_key(current.version) >= versioning.sort_key(row["versions"][-1])
 
@@ -611,7 +659,12 @@ def test_the_published_feed_verifies_and_reaches_for_every_shipped_feed_reader(
 
 
 @pytest.mark.parametrize(
-    "row", [r for r in BUILDS if r["installer"]["source"].endswith(".iss")], ids=_ids
+    "row",
+    # An external app's installer is in its own repository, and no shipped
+    # Perspective Meetings copy runs one: its reader saves the verified file in
+    # Downloads and the person runs Setup.
+    [r for r in BUILDS if r["installer"]["source"].endswith(".iss") and not _external(r)],
+    ids=_ids,
 )
 def test_installers_still_take_what_old_updaters_pass(row: dict[str, Any]) -> None:
     """Old updaters pass /VERYSILENT /SUPPRESSMSGBOXES /NORESTART (Inno's own),
@@ -653,6 +706,179 @@ def test_every_parse_of_a_tag_today_matches_its_version() -> None:
     """``parse_release_tag`` and the canonical version agree for the next releases."""
     for row in BUILDS:
         nxt = _next_release(row)
+        if _external(row):
+            # Its tag lives in its own repository, so this tree's tag grammar
+            # (which reads a bare v<number> as QUILL) does not apply; the
+            # catalogue's spelling does.
+            assert nxt.tag == EXTERNAL_BY_KEY[row["app"]].tag(nxt.version)
+            continue
         parsed = parse_release_tag(nxt.tag)
         assert parsed is not None and parsed.app_key == row["app"]
         assert ReleaseVersion.parse(parsed.version).key() == ReleaseVersion.parse(nxt.version).key()
+
+
+# -- 7. Perspective Meetings 2.1.0: its own reader, over QUILL's feed ----------------
+#
+# Perspective Meetings is released from its own repository and QUILL lists those
+# releases in updates/v2/perspectivemeetings.json. Its reader reads the same format
+# under the same key, but it is its own code (a different download repository, tag
+# shape, size limit, revoked rule and comparer), so it is frozen on its own rather
+# than stood in for by the v2-feed copy. It checks with the real clock, so the feeds
+# built here are dated now.
+
+_PM_READER = "perspective-meetings-v2-feed"
+
+
+def _pm() -> ModuleType:
+    pytest.importorskip("cryptography")
+    return _frozen(READERS[_PM_READER]["module"])
+
+
+def _pm_checker(module: ModuleType, public: bytes, *, portable: bool, row: dict[str, Any]):
+    config = module.FROZEN_CONFIG
+    return module.UpdateChecker(
+        feed_url=config["feed_url"],
+        edition="portable" if portable else "installer",
+        channel=config["channel"],
+        pinned_keys=(public,),
+        app_key=config["app_key"],
+        current_version=row["reports_up_to"],
+    )
+
+
+def _pm_feed_bytes(row: dict[str, Any], seed: bytes) -> tuple[bytes, str, NextRelease]:
+    """What ``publish_release.py --existing`` and ``promote_release.py`` write when
+    the next release reaches Stable: its own repository's files, beside the
+    shipped release (withdrawn), signed as feed_tool signs it."""
+    now = datetime.now(UTC)
+    nxt = _next_release(row)
+    product = EXTERNAL_BY_KEY[row["app"]]
+
+    def assets(version: str, digest: str) -> list[FeedAsset]:
+        tag = rf.tag_for(row["app"], version)
+        return [
+            FeedAsset(
+                kind,
+                name,
+                f"https://github.com/{product.repo}/releases/download/{tag}/{name}",
+                200_000_000,
+                digest * 64,
+            )
+            for kind, name in rf.external_asset_names(row["app"], version).items()
+        ]
+
+    old = row["versions"][-1]
+    feed = feed_publish.new_feed(row["app"], product.name)
+    feed = feed_publish.list_release(
+        feed,
+        version=old,
+        tag=rf.tag_for(row["app"], old),
+        channel="beta",
+        assets=assets(old, "e"),
+        now=now - timedelta(days=30),
+        notes_url=f"https://github.com/{product.repo}/releases/tag/{rf.tag_for(row['app'], old)}",
+    )
+    feed = feed_publish.promote(feed, old, "stable", now=now - timedelta(days=20))
+    feed = feed_publish.list_release(
+        feed,
+        version=nxt.version,
+        tag=nxt.tag,
+        channel="beta",
+        assets=assets(nxt.version, "b"),
+        now=now - timedelta(days=8),
+        notes_url=f"https://github.com/{product.repo}/releases/tag/{nxt.tag}",
+        notes_summary="What is new.",
+    )
+    feed = feed_publish.promote(feed, nxt.version, "stable", now=now, skip_soak_reason="contract")
+    feed = feed_publish.revoke(feed, old, reason="superseded", now=now)
+    data = feed.to_bytes()
+    return data, feed_publish.sign_bytes(data, seed), nxt
+
+
+def test_perspective_meetings_reader_is_configured_as_the_table_says() -> None:
+    module = _pm()
+    reader = READERS[_PM_READER]
+    config = module.FROZEN_CONFIG
+    (row,) = _rows(_PM_READER)
+    product = EXTERNAL_BY_KEY[row["app"]]
+    assert reader["format"] == module.FEED_FORMAT == live_feed.FEED_FORMAT
+    assert reader["feed_base"] == feed_fetch.DEFAULT_FEED_BASE
+    assert config["feed_url"] == reader["feed_base"] + f"{row['app']}.json"
+    assert "community-access.github.io" in module.FEED_HOSTS
+    assert config["app_key"] == row["app"] and config["channel"] == row["channel"]
+    assert list(config["pinned_keys"]) == reader["pinned_keys"]
+    assert config["key_id"] == reader["key_id"] == READERS["v2-feed"]["key_id"]
+    assert reader["max_bytes"] == module.MAX_METADATA_BYTES
+    assert module.DOWNLOAD_PATH_PREFIX == f"/{product.repo}/releases/download/"
+    assert reader["repo"] == product.repo and row["repo"] == product.repo
+    # Every key it pins is still trusted, as for every other shipped reader.
+    trusted = {base64.b64encode(k).decode() for k in live_feed.trusted_feed_keys()}
+    assert set(reader["pinned_keys"]) <= trusted
+
+
+def test_perspective_meetings_reader_ranks_the_next_release_above_itself() -> None:
+    module = _pm()
+    for row in _rows(_PM_READER):
+        nxt = _next_release(row)
+        assert module._TAG.fullmatch(nxt.tag), nxt.tag
+        assert module.version_key(nxt.tag) == module.version_key(nxt.version)
+        for version in [*row["versions"], row["reports_up_to"]]:
+            assert module.version_key(nxt.version) > module.version_key(version), version
+
+
+@pytest.mark.parametrize("portable", [False, True], ids=["installed", "portable"])
+@pytest.mark.parametrize("row", _rows(_PM_READER), ids=_ids)
+def test_perspective_meetings_reader_accepts_and_offers_what_the_publisher_writes(
+    row: dict[str, Any], portable: bool
+) -> None:
+    module = _pm()
+    seed, public = _throwaway_key()
+    data, sig, nxt = _pm_feed_bytes(row, seed)
+    assert len(data) < READERS[_PM_READER]["max_bytes"]
+    release = _pm_checker(module, public, portable=portable, row=row)._validate(data, sig)
+    wanted = nxt.portable if portable and nxt.portable else nxt.installer
+    assert release.version == nxt.version and release.tag == nxt.tag
+    assert release.is_newer
+    assert release.artifact_name == wanted
+    assert release.artifact_url == nxt.asset_url(wanted)
+    assert release.artifact_sha256 == "b" * 64
+    # A key rotation's second sig: line does not stop it.
+    nacl = pytest.importorskip("nacl.signing")
+    second = feed_publish.sign_bytes(
+        data, bytes(nacl.SigningKey(b"\x09" * 32)), key_id="quill-feed-next"
+    )
+    both = sig + second.split("\n", 2)[2]
+    again = _pm_checker(module, public, portable=portable, row=row)._validate(data, both)
+    assert again.version == nxt.version
+
+
+def test_the_published_perspective_meetings_feed_verifies_for_its_shipped_reader() -> None:
+    """The bytes on the site, read by the frozen reader with its pinned key.
+
+    Its copies check Stable only. Until a release is promoted there the reader
+    finds nothing to offer, which is a correct answer, so every other rule
+    (signature, format, app, expiry, URLs, tag, digest) is checked on Beta too."""
+    module = _pm()
+    config = module.FROZEN_CONFIG
+    (row,) = _rows(_PM_READER)
+    path = ROOT / "docs/site/updates/v2" / f"{row['app']}.json"
+    assert path.is_file(), f"{path.name} is gone; copies {row['versions']} read it"
+    data = path.read_bytes()
+    sig = path.with_name(path.name + ".sig").read_text(encoding="utf-8")
+    pinned = tuple(base64.b64decode(k) for k in config["pinned_keys"])
+    parsed = live_feed.parse_feed(data, app_key=row["app"])
+    for channel in ("stable", "beta"):
+        if parsed.current(channel) is None:
+            continue
+        release = module.UpdateChecker(
+            feed_url=config["feed_url"],
+            edition="installer",
+            channel=channel,
+            pinned_keys=pinned,
+            app_key=config["app_key"],
+            current_version=row["reports_up_to"],
+        )._validate(data, sig)
+        assert module.version_key(release.version) >= module.version_key(row["versions"][-1])
+        break
+    else:
+        pytest.fail(f"{path.name} lists nothing on Stable or Beta")

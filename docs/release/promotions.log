@@ -7,3 +7,5 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-11 02:15 UTC  weather 3.0.3+1 promoted to stable (shortened soak: Owner-approved feature release (Suggest My Location); straight to Stable as for Weather fixes.)
 2026-12-14 22:04 UTC  weather 3.1.0+1 promoted to stable (shortened soak: Owner sign-off 2026-12-14: screen reader pass complete (docs/qa/signoffs/weather-3.1.0.md))
 2026-12-15 14:45 UTC  weather 3.1.1+1 promoted to stable (shortened soak: Fix release; owner tested every option on the signed demo build 15 Dec and approved shipping (docs/qa/signoffs/weather-3.1.1.md))
+2026-12-24 17:29 UTC  weather 3.2.0+1 promoted to stable (shortened soak: Owner approval 2026-12-24: Beta bypassed for the QuillVille rollout; the owner tested the signed 3.2.0 build)
+2026-12-24 17:53 UTC  quillville 1.0.0+1 promoted to stable (shortened soak: Owner approval 2026-12-24: Beta bypassed for the QuillVille rollout; the owner tested the signed 1.0.0 build (docs/qa/signoffs/quillville-1.0.0.md))

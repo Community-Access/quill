@@ -44,6 +44,12 @@
       "sequence": 1
     },
     {
+      "app": "quillville",
+      "app_name": "QuillVille",
+      "path": "quillville.json",
+      "sequence": 2
+    },
+    {
       "app": "radio",
       "app_name": "Quill Radio",
       "path": "radio.json",
@@ -71,7 +77,7 @@
       "app": "weather",
       "app_name": "Quill Weather",
       "path": "weather.json",
-      "sequence": 16
+      "sequence": 18
     }
   ]
 }

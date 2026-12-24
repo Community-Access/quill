@@ -89,6 +89,14 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The tutorials joined the site on 2026-11-01, as Radio's and QUILL Lite's did.
         "tutorials": "tutorials.html",
     },
+    "quillville": {
+        # QuillVille 1.0 joined the site on its launch day, 2026-12-24, for the
+        # /quillville/ page and the links QuillVille's own Help menu opens.
+        "userguide": "userguide.html",
+        "key-card": "key-card.html",
+        "release-notes": "release-notes-1.0.html",
+        "changelog": "CHANGELOG.html",
+    },
     "weather": {
         "userguide": "userguide.html",
         # The one-page key card Help > Key Card opens (#2217).

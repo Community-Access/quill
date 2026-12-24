@@ -1,7 +1,7 @@
 # Quill Weather 3.2.0 Release Notes
 
-Quill Weather 3.2.0 is being prepared now. These notes cover everything that
-is new since 3.1.
+Quill Weather 3.2.0 was released on 24 December 2026, the first app offered
+in QuillVille. These notes cover everything that is new since 3.1.
 
 ## Start here
 

@@ -1,8 +1,6 @@
 {
   "_about": "The apps QuillVille may offer (the owner's roster), by release-catalogue key, sorted. An app not listed is dark and says \"held by its owner\"; being listed lights nothing by itself, because every sign is still needed. This changes only QuillVille: an app's own update feed and release channels are untouched. Change it with the QuillVille: offer an app workflow (scripts/quillville_offer.py), then the catalogue builder; quill/core/quillville/roster.py loads it and refuses a key the release catalogue does not know.",
   "offered": [
-    "perspectivemeetings",
-    "player",
     "weather"
   ]
 }
