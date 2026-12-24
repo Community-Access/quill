@@ -46,7 +46,11 @@ class _FakeEngine:
         return self.playing
 
     def seek(self, ms: int, *, resume: bool | None = None) -> None:
+        # As every real engine does (mpv, Windows Media): None keeps the play
+        # state, False pauses after the seek, True plays. A fake that ignored
+        # *resume* is how "every arrow stops the track" passed (2026-12-24).
         self.position = int(ms)
+        self.playing = self.playing if resume is None else bool(resume)
 
     def play(self) -> None:
         self.playing = True
