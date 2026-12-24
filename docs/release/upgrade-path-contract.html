@@ -298,7 +298,7 @@ assets start <code>Quill-Radio</code></td>
 <td>The same</td>
 </tr>
 <tr>
-<td>Quill Weather 3.0.0 build 1 to 3.1.1 build 1</td>
+<td>Quill Weather 3.0.0 build 1 to 3.2.0 build 1</td>
 <td><code>https://community-access.github.io/quill/updates/v2/weather.json</code>
 and <code>.sig</code>. Only on HTTP 404, the paged GitHub reader</td>
 <td>Ed25519 over the exact bytes, under the one bundled key
@@ -397,7 +397,12 @@ build number.</li>
 <code>quill/core/updater/policy.py</code> and
 <code>quill/core/feed-pub.key</code> are byte-identical from
 <code>quill-weather-v3.0.0-build.2</code> through
-<code>quill-weather-v3.1.1-build.1</code> and on main.</p>
+<code>quill-weather-v3.2.0-build.1</code> and on main. At
+<code>quill-weather-v3.2.0-build.1</code>,
+<code>updater/channels.py</code> waits longer for its file lock and
+<code>updater/feed_fetch.py</code> also reports setup-only builds to a
+portable copy; what either accepts, ranks or offers is unchanged, so
+3.2.0 is on the same row.</p>
 <p><strong>The version a copy reports is not always its own.</strong> An
 installed shared-runtime app runs its code from the newest runtime on
 the computer, so it may report that runtime’s constant:</p>
