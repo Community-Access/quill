@@ -2,19 +2,76 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 16,
-  "generated_at": "2026-12-15T14:45:25Z",
-  "expires_at": "2027-03-15T14:45:25Z",
+  "sequence": 17,
+  "generated_at": "2026-12-24T17:21:59Z",
+  "expires_at": "2027-03-24T17:21:59Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.1.1+1"
     },
     "beta": {
-      "current": "3.1.1+1"
+      "current": "3.2.0+1"
     }
   },
   "releases": [
+    {
+      "version": "3.2.0+1",
+      "tag": "quill-weather-v3.2.0-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-24T17:21:59Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-24T17:21:59Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.0-build.1",
+      "notes_summary": "# Quill Weather 3.2.0 Release Notes\n\nThese notes cover everything that is new in Quill Weather 3.2.0 since 3.1.\n\n## Start here\n\nThree things change in this release, and each has its own part below.\n\n- **You can check alerts anywhere, without saving the place.** Weather > Browse\n  Weather Alerts looks up official alerts for a region or for any place you\n  search for.\n- **Your saved places are easier to find and to arrange.** Browse a country's\n  bundled cities when you add a place, and move saved places into the order\n  you want.\n- **Compact Report reaches further.** More of the app follows your choice of a\n  short report, and a daily outlook is easier to read line by line.\n\nA small repair to the tray menu closes the list.\n\n## Check the alerts wherever you are headed\n\nOpen **Weather > Browse Weather Alerts...**, or find **Browse Weather Alerts**\nin the Command Palette. First choose where to look. You can check every\nNational Weather Service area at once, one U.S. state or territory by its\ntwo-letter code (such as AZ), all of Canada, or Norway or one of the countries\nthat publish through MeteoAlarm. To check one particular place, choose\n**Search for a place** and type a city, postal code, address, named place,\nforecast zone or coordinates. If the search finds more than one match, Quill\nWeather asks which you mean. The place is checked, not saved, so your list of\nplaces stays exactly as it was.\n\nPress **Load Alerts** and listen to the **Check status** line. It names the\nsource and the time of the check, and it tells three outcomes apart: a clear\nresult with no alerts, an area the source does not cover, and a feed that\ncould not be reached. If a later refresh fails, the browser keeps the results\nit already had and says they are earlier results, with the time they were\nchecked.\n\n### Narrow the list to what matters\n\nThree filters work together. **Severity** keeps one level, from Extreme down to\nMinor. **Hazard type** keeps one category or one official event. **Filter by\nhazard, area or issuer** keeps the alerts whose words match what you type. For\nexample, load Arizona, type Pima in the filter, and choose a flood category to\nsee only the flood alerts for Pima County. When you have filters you like,\n**Save Filters as Default** keeps them for the next time the browser opens.\n\nFor a quick overview, press **Hazard Summary**. It groups the matching alerts\nby hazard, and for each one says how many alerts and areas there are and the\nearliest known end time.\n\n### Read the whole alert\n\nArrow to an alert in **Results** and press Enter, or choose **Open Full\nAlert**. The issuer's original wording and instructions open in a window you\ncan read with the arrow keys and copy. For Norway and the MeteoAlarm\ncountries, the full warning is fetched when you open it. If only the feed's\nsummary is available, the window says so at the top.\n\nThe browser is for looking. Which alerts your background watch announces is\nstill decided in **Alert Choices** (Ctrl+Alt+Shift+C).\n\n## Find and arrange your saved places\n\nWhen you add a place with **Weather > Add Location...**\n(Ctrl+Alt+Shift+L), you can now choose **Browse Countries**, pick a country,\nand browse the cities that come with Quill Weather. For anywhere that is not\non that list, the search field works as before. If a place you choose is\nalready saved, Quill Weather tells you rather than adding it twice.\n\nTo change the order of your saved places, open the **Places** menu and choose\n**Move This Place Earlier** or **Move This Place Later**. The place you are on\nstays selected while it moves, and Next Place (Ctrl+Page Down) and Previous\nPlace (Ctrl+Page Up) follow the new order.\n\n## Read more of the app in Compact style\n\nChoose **View > Compact Report** (Ctrl+Shift+K), or change **Report style** in\nSettings (Ctrl+Comma). In 3.2.0 your choice carries through to the hourly and\ndaily forecasts, the details in Weather Center, Weather on a Past Date\n(including the text you copy from it), and Weather Around Me.\n\nA d",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.2.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.0-build.1/Quill-Weather-Portable-3.2.0.zip",
+          "size": 121400857,
+          "sha256": "b81f8594add195230e26634293ecc8d094cdfaea003a9efb7ce48064b7ff3467"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.2.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.0-build.1/Quill-Weather-Setup-Shared-3.2.0.exe",
+          "size": 296277160,
+          "sha256": "bfdfa78a5d8ce3cff9b3678057fab1920b36dc65addba7c3a3bb00c1ae3ada08"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.1.1+1",
+        "3.1.0+1",
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.1.1+1",
       "tag": "quill-weather-v3.1.1-build.1",
