@@ -51,6 +51,10 @@ class WakeUpTimerDialog:
         root.Add(summary, 0, wx.EXPAND | wx.ALL, 10)
 
         self._enable_check = wx.CheckBox(self.dialog, label="&Wake up with the radio")
+        self._enable_check.SetHelpText(
+            "Turns the wake-up timer on or off. Unchecked, the station and time below are kept but "
+            "nothing plays."
+        )
         self._enable_check.SetName(
             "Turn the wake-up timer on; Quill Radio or QUILL must be running "
             "(the tray counts) for it to fire"
@@ -63,6 +67,9 @@ class WakeUpTimerDialog:
         grid.Add(wx.StaticText(self.dialog, label="&Station:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._station_choice = wx.Choice(self.dialog, choices=labels or ["(no favorites yet)"])
         self._station_choice.SetName("The station that starts playing at wake-up time")
+        self._station_choice.SetHelpText(
+            "Which of your favorites starts playing at wake-up time. Only favorites are listed."
+        )
         selected = 0
         if setting.station is not None:
             for index, station in enumerate(self._stations):
@@ -76,10 +83,17 @@ class WakeUpTimerDialog:
         grid.Add(wx.StaticText(self.dialog, label="&Time:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._time_ctrl = wx.TextCtrl(self.dialog, value=setting.time_of_day or "07:00")
         self._time_ctrl.SetName('Wake-up time, like "07:00" or "7:30 AM"')
+        self._time_ctrl.SetHelpText(
+            "The time the station starts, as 07:00 or 7:30 AM, on this computer's clock."
+        )
         grid.Add(self._time_ctrl, 1, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         self._daily_check = wx.CheckBox(self.dialog, label="Every &day (not just once)")
+        self._daily_check.SetHelpText(
+            "Checked, the radio wakes you at this time every day. Unchecked, it wakes you once and "
+            "then turns the timer off."
+        )
         self._daily_check.SetName(
             "Repeat every day; unchecked wakes you once and then turns itself off"
         )
@@ -94,6 +108,10 @@ class WakeUpTimerDialog:
         buttons.AddStretchSpacer()
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         save_btn.SetName("Save this wake-up timer")
+        save_btn.SetHelpText(
+            "Saves the wake-up timer. Quill Radio or QUILL has to be running, even in the tray, at "
+            "that time for it to start playing."
+        )
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetHelpText("Closes without changing the wake-up timer.")
         buttons.Add(save_btn, 0, wx.RIGHT, 6)

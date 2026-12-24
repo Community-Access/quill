@@ -46,7 +46,7 @@ claim that QUILL is fully accessible. Our progress is in
   label, created immediately before it, because that label is the name Windows screen readers
   speak. Buttons that act on something say what in their visible label.
 - **Help where you are.** F1 answers in every window of every app, with the
-  window's purpose and then the focused control's own help.
+  focused control's own help first and then the window's purpose.
 - **Low vision.** The editor follows the colours Windows uses, including high
   contrast themes, offers dark mode, reports its own contrast ratio on request,
   and changes text size with `Ctrl+=`, `Ctrl+-` and `Ctrl+0`.

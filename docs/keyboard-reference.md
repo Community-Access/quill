@@ -782,7 +782,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
 | Ctrl+Shift+C | Release Channel for This App... | `quillville.app_channel` |
 | Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
-| Ctrl+Shift+E | Install as Installed | `quillville.app_install_installed` |
+| Ctrl+Shift+E | Install with Installer | `quillville.app_install_installed` |
 | Ctrl+Shift+F | Open Its Folder | `quillville.app_folder` |
 | Ctrl+Shift+F1 | What's New in QuillVille | `quillville.changelog` |
 | Ctrl+Shift+F3 | Welcome Again... | `quillville.welcome` |

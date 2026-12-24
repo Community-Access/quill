@@ -43,6 +43,7 @@ __all__ = [
     "lost_sign_sentences",
     "recent_releases",
     "search_rows",
+    "selected_row_help",
     "update_notes_text",
 ]
 
@@ -468,18 +469,80 @@ def recent_releases(rows: Sequence[AppRow], *, limit: int = 60) -> list[ReleaseR
 
 
 def update_notes_text(row: AppRow, *, releases_checked: bool) -> str:
-    """The Apps page's Update notes box for *row* (``quillville-hub.md`` 4.2a)."""
-    from quill.core.quillville.update_notes import format_update_notes
+    """The Apps page's Update notes box for *row* (``quillville-hub.md`` 4.2a).
+
+    With an update waiting, its notes. Otherwise the box says *why* there are
+    none, because a bare "no update is waiting" read as a contradiction beside
+    Release Notes, which lists every version of an app that is not installed
+    (Jeff, 2026-12-23): not installed, up to date, or newer only on a channel
+    this app does not follow, or published but not offered here.
+    """
+    from quill.core.quillville.update_notes import format_update_notes, update_notes
 
     if not releases_checked:
         return (
             "QuillVille has not been able to read the releases yet, so what an update "
             "changes is not known. Refresh, on the View menu, tries again."
         )
-    notes = row.update_notes() if row.has_update and row.local.installed else []
-    if not notes:
-        return f"No update is waiting for {row.app.name}."
-    return format_update_notes(notes)
+    name = row.app.name
+    notes = row.update_notes()
+    if not row.local.installed:
+        if not notes:
+            return f"{name} is not on this computer, and no release of it is published yet."
+        return (
+            f"{name} is not on this computer, so there is no update to show here. "
+            "Release Notes lists what every version changed, newest first."
+        )
+    if row.has_update and notes:
+        return format_update_notes(notes)
+    installed = row.status.installed_version or "the version on this computer"
+    if notes:
+        reason = row.status.status.strip()
+        return (
+            f"{name} {notes[0].version} is published, but QuillVille is not offering it "
+            f"as an update to {installed} here. {reason}"
+        ).strip()
+    if not row.prereleases:
+        beta = update_notes(
+            row.releases,
+            row.app.release_notes,
+            row.status.installed_version,
+            include_prereleases=True,
+        )
+        if beta:
+            return (
+                f"{name} {installed} is up to date on Stable. A Beta test build, "
+                f"{beta[0].version}, is newer; Release Channel for This App puts {name} "
+                "on Beta if you want test builds."
+            )
+    return f"{name} {installed} is up to date: nothing newer is published."
+
+
+def selected_row_help(row: AppRow | None, *, releases_checked: bool) -> str:
+    """F1 on the app list: the selected row's four columns, and what Enter does.
+
+    Asked only when F1 is pressed (``app_context_help.set_selection_help``), so
+    arrowing the list says nothing new (GATE-13).
+    """
+    if row is None:
+        return ""
+    name = row.app.name
+    lines = [
+        f"The selected app: {name}.",
+        f"Status: {row.status_cell}.",
+        f"Installed, the version on this computer: {row.installed_cell}.",
+        f"Available, the newest version published on its release channel: "
+        f"{row.available_cell(releases_checked)}.",
+    ]
+    if row.status.can_open:
+        lines.append(f"Enter opens {name}.")
+    elif row.status.can_install:
+        lines.append(
+            f"Enter does not open {name}, because it is not installed; the Install button gets it."
+        )
+    else:
+        lines.append(f"Enter cannot open {name} right now.")
+    return " ".join(lines)
 
 
 def app_cell(row: AppRow | None) -> str:

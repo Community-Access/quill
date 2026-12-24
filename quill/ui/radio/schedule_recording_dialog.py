@@ -207,6 +207,11 @@ class ScheduleRecordingDialog:
         requirement.Wrap(520)
         root.Add(requirement, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
         self._list = wx.ListBox(self._surface)
+        self._list.SetHelpText(
+            "Every recording you have scheduled, with its station and when it runs. Highlight one "
+            "to edit, duplicate, disable or remove it; Delete removes it and Shift+F10 lists the "
+            "rest."
+        )
         self._list.SetName(
             "Scheduled recordings; Delete removes the selected one, Shift+F10 for actions"
         )
@@ -215,14 +220,29 @@ class ScheduleRecordingDialog:
         list_btns = wx.BoxSizer(wx.HORIZONTAL)
         self._edit_btn = wx.Button(self._surface, label="&Edit")
         self._edit_btn.SetName("Edit the selected schedule")
+        self._edit_btn.SetHelpText(
+            "Loads the highlighted schedule into the form below so you can change it, then press "
+            "Save Changes to keep what you changed."
+        )
         self._edit_btn.Enable(False)
         self._duplicate_btn = wx.Button(self._surface, label="Du&plicate")
         self._duplicate_btn.SetName("Duplicate the selected schedule for a quick variation")
+        self._duplicate_btn.SetHelpText(
+            "Copies the highlighted schedule into the form as a new one, so you can change a day "
+            "or a time without retyping the rest."
+        )
         self._duplicate_btn.Enable(False)
         self._toggle_btn = wx.Button(self._surface, label="Disab&le")
         self._toggle_btn.SetName("Enable or disable the selected schedule")
+        self._toggle_btn.SetHelpText(
+            "Pauses the highlighted schedule so it does not record, or turns it back on. A "
+            "disabled schedule is kept, not deleted."
+        )
         self._toggle_btn.Enable(False)
         self._remove_btn = wx.Button(self._surface, label="Rem&ove")
+        self._remove_btn.SetHelpText(
+            "Deletes the highlighted schedule. Recordings it already made are not touched."
+        )
         self._remove_btn.SetName("Remove the selected schedule")
         self._remove_btn.Enable(False)
         for btn in (self._edit_btn, self._duplicate_btn, self._toggle_btn, self._remove_btn):
@@ -245,6 +265,10 @@ class ScheduleRecordingDialog:
             )
             labels = ["(type the details below)"] + [f.display_label for f in favorite_entries]
             self._favorite_choice = wx.Choice(self._surface, choices=labels)
+            self._favorite_choice.SetHelpText(
+                "Choose one of your favorites to fill in the station name and stream link for you. "
+                "Leave it on the first row to type them yourself."
+            )
             self._favorite_choice.SetName(
                 "Pick a favorite to record; it fills the station name and stream URL for you"
             )
@@ -264,16 +288,28 @@ class ScheduleRecordingDialog:
         grid.Add(wx.StaticText(self._surface, label="Station na&me:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._name_ctrl = wx.TextCtrl(self._surface, value=default_station_name)
         self._name_ctrl.SetName("Station name for this schedule")
+        self._name_ctrl.SetHelpText(
+            "The name the recording is filed and listed under. Picking a favorite above fills it "
+            "in."
+        )
         grid.Add(self._name_ctrl, 1, wx.EXPAND)
 
         grid.Add(wx.StaticText(self._surface, label="Stream &URL:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._url_ctrl = wx.TextCtrl(self._surface, value=default_stream_url)
         self._url_ctrl.SetName("Stream URL to record")
+        self._url_ctrl.SetHelpText(
+            "The address of the station's audio stream, starting with http or https. Picking a "
+            "favorite above fills it in."
+        )
         grid.Add(self._url_ctrl, 1, wx.EXPAND)
 
         grid.Add(wx.StaticText(self._surface, label="&Repeats:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._recurrence_choice = wx.Choice(self._surface, choices=["Once", "Daily", "Weekly"])
         self._recurrence_choice.SetName("How often this recording repeats")
+        self._recurrence_choice.SetHelpText(
+            "Once records on one date, Daily records at the same time every day, and Weekly "
+            "records on one day of the week. The date and day fields below follow this choice."
+        )
         self._recurrence_choice.SetSelection(0)
         grid.Add(self._recurrence_choice, 0)
 
@@ -284,6 +320,10 @@ class ScheduleRecordingDialog:
         )
         self._weekday_choice = wx.Choice(self._surface, choices=list(_WEEKDAYS))
         self._weekday_choice.SetName("Day of the week, for a weekly schedule")
+        self._weekday_choice.SetHelpText(
+            "The day a weekly schedule records on. It is ignored when the schedule repeats Once or "
+            "Daily."
+        )
         self._weekday_choice.SetSelection(0)
         grid.Add(self._weekday_choice, 0)
 
@@ -293,6 +333,10 @@ class ScheduleRecordingDialog:
         )
         self._date_ctrl = wx.TextCtrl(self._surface, value=default_date.strftime("%Y-%m-%d"))
         self._date_ctrl.SetName("Date for a one-time schedule, as YYYY-MM-DD")
+        self._date_ctrl.SetHelpText(
+            "The date a one-time recording happens, written year, month, day, such as 2026-12-31. "
+            "Daily and weekly schedules ignore it."
+        )
         grid.Add(self._date_ctrl, 0)
 
         grid.Add(
@@ -302,10 +346,18 @@ class ScheduleRecordingDialog:
         )
         self._time_ctrl = wx.TextCtrl(self._surface, value=default_date.strftime("%H:%M"))
         self._time_ctrl.SetName("Time of day; accepts 12-hour like 7:30 PM or 24-hour like 19:30")
+        self._time_ctrl.SetHelpText(
+            "When the recording starts, as 7:30 PM or 19:30. It is read in the time zone chosen "
+            "below."
+        )
         grid.Add(self._time_ctrl, 0)
 
         grid.Add(wx.StaticText(self._surface, label="Time &zone:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._timezone_choice = wx.Choice(self._surface, choices=list(_TIMEZONE_CHOICES))
+        self._timezone_choice.SetHelpText(
+            "The time zone the start time is in. Leave it on local time for your own clock, or "
+            "choose another zone to catch a show at its own local time elsewhere."
+        )
         self._timezone_choice.SetName(
             "Time zone for this recording; local time by default. Choose a zone to record a "
             "show in another region at its own local time"
@@ -319,12 +371,20 @@ class ScheduleRecordingDialog:
         self._hours_ctrl = wx.SpinCtrl(self._surface, min=0, max=24)
         self._hours_ctrl.SetValue(1)
         self._hours_ctrl.SetName("Recording length, hours (0 to 24)")
+        self._hours_ctrl.SetHelpText(
+            "The hours part of how long to record, from 0 to 24. The minutes beside it are added "
+            "on."
+        )
         grid.Add(self._hours_ctrl, 0)
 
         grid.Add(wx.StaticText(self._surface, label="and m&inutes:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._minutes_ctrl = wx.SpinCtrl(self._surface, min=0, max=59)
         self._minutes_ctrl.SetValue(0)
         self._minutes_ctrl.SetName("Recording length, minutes (0 to 59), added to the hours")
+        self._minutes_ctrl.SetHelpText(
+            "The minutes part of how long to record, from 0 to 59, added to the hours. For a "
+            "90-minute show, set 1 hour and 30 minutes."
+        )
         grid.Add(self._minutes_ctrl, 0)
 
         # quill-radio #21: each schedule may save to its own folder.
@@ -362,6 +422,10 @@ class ScheduleRecordingDialog:
         )
         self._new_btn = wx.Button(self._surface, label="&New")
         self._new_btn.SetName("Clear the form and stop editing")
+        self._new_btn.SetHelpText(
+            "Empties the form and stops editing the schedule you loaded, so the next save adds a "
+            "new schedule instead of changing that one."
+        )
         self._new_btn.Enable(False)
         btn_row.Add(self._add_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._new_btn, 0, wx.RIGHT, 6)

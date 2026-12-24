@@ -57,6 +57,7 @@ class DownloadPrefsDialog:
         root.Add(folder_label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         folder_row = wx.BoxSizer(wx.HORIZONTAL)
         self._root_ctrl = wx.TextCtrl(panel, value=prefs.root)
+        self._root_ctrl.SetHelpText(settings_help.DOWNLOAD_HELP["folder"])
         self._root_ctrl.SetName(
             f"{settings_help.DOWNLOAD_HELP['folder']} The default is "
             f"{download_prefs.default_root()}."
@@ -64,20 +65,28 @@ class DownloadPrefsDialog:
         folder_row.Add(self._root_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         browse_btn = wx.Button(panel, label="B&rowse...")
         browse_btn.SetName(settings_help.DOWNLOAD_HELP["folder_button"])
+        browse_btn.SetHelpText(
+            "Opens a folder picker to choose where downloads are saved, instead of typing the path."
+        )
         folder_row.Add(browse_btn, 0)
         root.Add(folder_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         self._per_show = wx.CheckBox(panel, label="A folder per podcast &show")
+        self._per_show.SetHelpText(settings_help.DOWNLOAD_HELP["per_show"])
         self._per_book = wx.CheckBox(panel, label="A folder per &book")
+        self._per_book.SetHelpText(settings_help.DOWNLOAD_HELP["per_book"])
         self._by_author = wx.CheckBox(
             panel, label="Group books by &author once an author has more than one"
         )
+        self._by_author.SetHelpText(settings_help.DOWNLOAD_HELP["by_author"])
         self._keep_going = wx.CheckBox(
             panel, label="&Keep downloads going when the window closes to the tray"
         )
+        self._keep_going.SetHelpText(settings_help.DOWNLOAD_HELP["keep_going"])
         self._always_ask = wx.CheckBox(
             panel, label="Ask &where to save each download instead of filing it automatically"
         )
+        self._always_ask.SetHelpText(settings_help.DOWNLOAD_HELP["always_ask"])
         # Five checkboxes that carried no help at all: their labels said what
         # each did, and nothing said what it did *not* do -- which for a filing
         # rule is the whole question (section 3).

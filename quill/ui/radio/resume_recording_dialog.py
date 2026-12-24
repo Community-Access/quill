@@ -65,6 +65,10 @@ class ResumeRecordingDialog:
         root.Add(intro, 0, wx.EXPAND | wx.ALL, 10)
 
         self._remember_check = wx.CheckBox(self.dialog, label="&Don't ask me again")
+        self._remember_check.SetHelpText(
+            "Check this to make the button you press now the answer every time, without this "
+            "question. Preferences can turn the question back on."
+        )
         self._remember_check.SetName(
             "Don't ask me again -- remembers this choice; Preferences can change it"
         )
@@ -75,7 +79,15 @@ class ResumeRecordingDialog:
         buttons.AddStretchSpacer()
         resume_btn = wx.Button(self.dialog, self._resume_id, "&Resume")
         resume_btn.SetName("Resume the recording for the remaining time")
+        resume_btn.SetHelpText(
+            "Starts recording this station again for the time that was left when Quill Radio "
+            "closed. What was already captured is kept as it is."
+        )
         skip_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Skip")
+        skip_btn.SetHelpText(
+            "Leaves the recording unfinished. Nothing more is recorded, and the part already "
+            "captured is kept, not deleted."
+        )
         skip_btn.SetName("Skip resuming; record nothing more and delete nothing")
         buttons.Add(resume_btn, 0, wx.RIGHT, 6)
         buttons.Add(skip_btn)
@@ -161,6 +173,10 @@ class ResumeRecordingsBatchDialog:
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
         )
         listing.SetName("Interrupted recordings; review with the arrow keys")
+        listing.SetHelpText(
+            "The recordings that were running when Quill Radio last closed, one per line. It is "
+            "read-only; arrow through it, then choose Resume All or Skip All."
+        )
         listing.SetMinSize((dip(listing, 420), min(200, 24 * max(1, count) + 16)))
         root.Add(listing, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
@@ -176,6 +192,10 @@ class ResumeRecordingsBatchDialog:
         root.Add(prompt, 0, wx.EXPAND | wx.ALL, 10)
 
         self._remember_check = wx.CheckBox(self.dialog, label="&Don't ask me again")
+        self._remember_check.SetHelpText(
+            "Check this to make the button you press now the answer every time, without this "
+            "question. Preferences can turn the question back on."
+        )
         self._remember_check.SetName(
             "Don't ask me again -- remembers this choice; Preferences can change it"
         )
@@ -186,7 +206,15 @@ class ResumeRecordingsBatchDialog:
         buttons.AddStretchSpacer()
         resume_btn = wx.Button(self.dialog, self._resume_id, "&Resume All")
         resume_btn.SetName("Resume every interrupted recording for its remaining time")
+        resume_btn.SetHelpText(
+            "Starts every interrupted recording again, each for the time it had left. What was "
+            "already captured is kept as it is."
+        )
         skip_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Skip All")
+        skip_btn.SetHelpText(
+            "Leaves all of these recordings unfinished. Nothing more is recorded, and every part "
+            "already captured is kept."
+        )
         skip_btn.SetName("Skip resuming; record nothing more and delete nothing")
         buttons.Add(resume_btn, 0, wx.RIGHT, 6)
         buttons.Add(skip_btn)

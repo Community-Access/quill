@@ -1,7 +1,7 @@
 """Authored help, as records: one per node, command, field or glossary word.
 
-F1 in the Workbench says the window's purpose, then the focused thing's
-help (GitHub PRD section 7, Part D). The words live here as data, keyed by
+F1 in the Workbench says the focused thing's help, then the window's
+purpose (GitHub PRD section 7, Part D). The words live here as data, keyed by
 the same ids the tree, the action table and the sheets use, so a test can
 say which node or command has no help yet and the generated reference can
 print them all. Provider-neutral: GitHub's words and WordPress's words are

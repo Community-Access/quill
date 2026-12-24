@@ -178,13 +178,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Ask about the control you are on",
                 body=(
-                    "Press F1 in any window to hear what that window is for, and "
-                    "then what the control you are on does. It is the quickest "
+                    "Press F1 in any window to hear what the control you are on "
+                    "does, and then what that window is for. It is the quickest "
                     "answer to what is this, and it never takes you away from "
                     "where you were."
                 ),
                 keys=("F1",),
-                hear="What the window is for, then help for the control you are on.",
+                hear="Help for the control you are on, then what the window is for.",
             ),
             Step(
                 title="Open the guide and the release notes",

@@ -1,11 +1,12 @@
-"""F1 anywhere, in every Quill app: window purpose + focused control.
+"""F1 anywhere, in every Quill app: focused control + window purpose.
 
 Quill Radio built this experience first (2026-08-23) and the family inherited
 it the same day: press F1 on any control, in any window, and a help window
-opens carrying the purpose of the surface you are standing in and then the
-control under focus -- one read-only, multi-line text field a screen reader
-reads in a single pass, the same :class:`quill.ui.context_help.ContextHelpDialog`
-QUILL's editor shows.
+opens carrying the control under focus first and then the purpose of the
+surface you are standing in (control first since 2026-12-23: F1 is asked
+about the control, so its answer is heard first) -- one read-only,
+multi-line text field a screen reader reads in a single pass, the same
+:class:`quill.ui.context_help.ContextHelpDialog` QUILL's editor shows.
 
 The answer composes from three layers, each with a graceful floor:
 
@@ -17,6 +18,9 @@ The answer composes from three layers, each with a graceful floor:
    accessible name, which across this family is usually a teaching sentence.
 3. **How to drive its kind** -- one role sentence per wx class, from
    :func:`quill.core.control_help.role_usage`.
+
+The help window shows layers 2 and 3 first and the window's purpose last,
+under "In this window:" (``context_help._compose_help_text``).
 
 A list or tree can add one more paragraph, about its **selected row** right
 now (FUX-10, :func:`set_selection_help`): what Enter does on this row, and what

@@ -55,14 +55,36 @@ class CaptionSettingsDialog:
         grid = wx.FlexGridSizer(rows=5, cols=2, vgap=8, hgap=10)
         grid.AddGrowableCol(1, 1)
 
-        self._size = self._row(grid, "Caption &size:", [f"{p}%" for p in SIZE_CHOICES])
+        self._size = self._row(
+            grid,
+            "Caption &size:",
+            [f"{p}%" for p in SIZE_CHOICES],
+            help_text=(
+                "How large caption text is, as a percentage of the normal size. 200 and "
+                "300 percent are there for anyone who needs captions much larger."
+            ),
+        )
         self._size.SetSelection(_index_of(SIZE_CHOICES, self._style.size_percent))
 
-        self._text = self._row(grid, "&Text colour:", [label for label, _v in TEXT_COLOURS])
+        self._text = self._row(
+            grid,
+            "&Text colour:",
+            [label for label, _v in TEXT_COLOURS],
+            help_text=(
+                "The colour of the caption words. Every choice here is readable against "
+                "every background choice, so no combination can fail."
+            ),
+        )
         self._text.SetSelection(_index_of([v for _l, v in TEXT_COLOURS], self._style.text_colour))
 
         self._back = self._row(
-            grid, "&Background colour:", [label for label, _v in BACKGROUND_COLOURS]
+            grid,
+            "&Background colour:",
+            [label for label, _v in BACKGROUND_COLOURS],
+            help_text=(
+                "The colour of the band behind the caption words, which keeps them "
+                "readable over a moving picture."
+            ),
         )
         self._back.SetSelection(
             _index_of([v for _l, v in BACKGROUND_COLOURS], self._style.background_colour)
@@ -79,10 +101,20 @@ class CaptionSettingsDialog:
         self._opacity.SetName(
             "Background opacity, 0 to 100 percent; solid is recommended for readable captions"
         )
+        self._opacity.SetHelpText(
+            "How solid the band behind the captions is, from 0, see-through, to 100, solid. "
+            "Up Arrow makes it more solid. Lower values let the picture show through, which "
+            "can make the words harder to read."
+        )
         bind_up_means_more(self._opacity)  # Up is more opaque, family rule (2026-09-28)
         grid.Add(self._opacity, 1, wx.EXPAND)
 
-        self._position = self._row(grid, "&Position:", [label for label, _v in POSITIONS])
+        self._position = self._row(
+            grid,
+            "&Position:",
+            [label for label, _v in POSITIONS],
+            help_text="Where on the video the captions appear, such as the bottom or the top.",
+        )
         self._position.SetSelection(_index_of([v for _l, v in POSITIONS], self._style.position))
 
         root = wx.BoxSizer(wx.VERTICAL)
@@ -116,11 +148,12 @@ class CaptionSettingsDialog:
         self._dialog.Fit()
         apply_modal_ids(self._dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
 
-    def _row(self, grid: Any, label: str, choices: list[str]) -> Any:
+    def _row(self, grid: Any, label: str, choices: list[str], *, help_text: str) -> Any:
         wx = self._wx
         grid.Add(wx.StaticText(self._dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.Choice(self._dialog, choices=choices)
         control.SetName(label.replace("&", "").rstrip(":"))
+        control.SetHelpText(help_text)
         grid.Add(control, 1, wx.EXPAND)
         return control
 

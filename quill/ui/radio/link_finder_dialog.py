@@ -132,6 +132,9 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
         url_row.Add(self._url_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         self._scan_btn = wx.Button(self.dialog, label="&Scan")
         self._scan_btn.SetName("Fetch the typed page and scan it for stream links")
+        self._scan_btn.SetHelpText(
+            "Fetches the web page whose address you typed and lists every stream link found on it."
+        )
         url_row.Add(self._scan_btn, 0)
         root.Add(url_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -152,8 +155,16 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
         )
         self._test_btn = wx.Button(self.dialog, label="&Test")
         self._test_btn.SetName("Play the focused stream link now")
+        self._test_btn.SetHelpText(
+            "Plays the highlighted link so you can hear whether it is the station you want. "
+            "Nothing is saved."
+        )
         self._use_btn = wx.Button(self.dialog, label="&Use This Link...")
         self._use_btn.SetName("Use the focused link to add a custom station")
+        self._use_btn.SetHelpText(
+            "Opens Add Custom Station with the highlighted link already filled in, so you only "
+            "need to name it and save."
+        )
         self._add_btn = _button(
             wx,
             self.dialog,
@@ -175,6 +186,9 @@ class LinkFinderDialog(FindMixin, LastResultsMixin, CuesMixin, WaysMixin, Tracks
             "them. Nothing is scanned or played. It is dimmed when there are none saved.",
         )
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        close_btn.SetHelpText(
+            "Closes Find Streams. Any station you already added from it stays in your favorites."
+        )
         close_btn.SetName("Close")
         for button in (self._sort_btn, self._test_btn, self._use_btn):
             btn_row.Add(button, 0, wx.RIGHT, 6)

@@ -60,7 +60,7 @@ Help > Welcome Again (**Ctrl+Shift+F3**) brings it back whenever you like.
 
 Every answer can be changed later on the Options menu: Install Updates
 Automatically, Install New Apps as Portable and Put New Apps on Beta. One app
-can still be installed the other way, with Install as Installed or Install as
+can still be installed the other way, with Install with Installer or Install as
 Portable.
 
 ## The window
@@ -149,12 +149,18 @@ to bottom:
    changed in every version newer than the one on this computer, newest first.
    Each version starts with a line such as "Version 3.2.0, released 23
    December 2026"; a version whose notes were never published says "No notes
-   were published for this version." Alt+E moves here. An app with no update
-   says so in one line.
-5. **Two buttons.** The first does whatever the selected app needs most and is
-   named for it: Open, Install, Update, or Update QuillVille when this
-   QuillVille is too old to install the app. The second, User Guide, opens the
-   app's user guide in your browser.
+   were published for this version." Alt+E moves here. When there is no
+   update, the box says why in one line: the app is not on this computer (Release
+   Notes then lists every version), it is up to date, the only newer version is
+   a Beta test build and the app follows Stable, or a newer version is published
+   but is not offered here yet, with the reason.
+5. **Three buttons.** The first does whatever the selected app needs most and
+   is named for it: Open, Install, Update, or Update QuillVille when this
+   QuillVille is too old to install the app. The second, **Release Notes**
+   (**Alt+R**), opens the same window as Update Notes for This App: what changed
+   in every version newer than the one you have, or every version of an app you
+   do not have, newest first, with Copy. The third, User Guide, opens the app's
+   user guide in your browser.
 
 The View menu chooses which apps the list shows: All Apps (**Ctrl+Shift+1**),
 Installed (**Ctrl+Shift+2**), Updates Available (**Ctrl+Shift+3**) or Not
@@ -278,9 +284,13 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   in a window with Copy. For an app you do not have, it shows every version.
 - **User Guide for This App** (**Ctrl+Shift+G**) opens the app's guide in your
   browser.
-- **Install as Installed** (**Ctrl+Shift+E**) and **Install as Portable**
+- **Install with Installer** (**Ctrl+Shift+E**) and **Install as Portable**
   (**Ctrl+Shift+T**) install the selected app the way you name, whatever the
-  default is, and remember it for that app. If the app has no download of that
+  default is, and remember it for that app. With Installer runs the app's own
+  installer: it goes in Program Files, appears in Start and updates itself. As
+  Portable unpacks it into your portable apps folder and writes nothing to
+  Windows. Both are for an app that is not on this computer yet; to switch an
+  app you have, uninstall it first. If the app has no download of that
   kind yet, QuillVille says so and changes nothing; it never quietly offers the
   other kind instead.
 - **Release Channel for This App** (**Ctrl+Shift+C**) chooses Stable or Beta
@@ -330,7 +340,7 @@ Two more settings hold the welcome's answers:
 - **Install New Apps as Portable** (**Ctrl+Shift+K**). When it is on, an app
   that is not installed yet is downloaded as a portable copy, into the folder
   you chose in the welcome; when it is off, it is installed in Program Files.
-  An app you chose Install as Installed or Install as Portable for keeps its
+  An app you chose Install with Installer or Install as Portable for keeps its
   own choice.
 - **Put New Apps on Beta** (**Ctrl+Shift+Y**). When it is on, each app
   QuillVille installs from now on starts on the Beta channel, unless you
@@ -378,7 +388,7 @@ The Tools menu has tools for the whole family.
 | **Ctrl+Shift+Delete** | Uninstall... |
 | **Ctrl+Shift+N** | Update Notes for This App... |
 | **Ctrl+Shift+G** | User Guide for This App |
-| **Ctrl+Shift+E** | Install as Installed |
+| **Ctrl+Shift+E** | Install with Installer |
 | **Ctrl+Shift+T** | Install as Portable |
 | **Ctrl+Shift+C** | Release Channel for This App... |
 | **Ctrl+Shift+F** | Open Its Folder |
@@ -463,7 +473,8 @@ to support.
 
 ## Getting help
 
-Press F1 anywhere in QuillVille to hear what the window is for and what the
-focused control does. Help > Get Help from Support writes to the QUILL support
+Press F1 anywhere in QuillVille to hear what the focused control does and
+then what the window is for. On the app list, F1 also reads the selected app's
+four columns and says what Enter will do for it. Help > Get Help from Support writes to the QUILL support
 team; Help > About QuillVille shows the version, the support address, and the
 licences.

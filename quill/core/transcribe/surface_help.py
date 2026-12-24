@@ -1,10 +1,10 @@
-"""What every QUILL Transcribe window is *for* -- the F1 help's opening paragraph.
+"""What every QUILL Transcribe window is *for* -- the F1 help's closing paragraph.
 
 The same shape as every other family app's catalogue (Radio's, Cast's,
 Inkwell's): wx-free, keyed by **window title** because the title is what a
 window already announces and what a person quotes back, and composed by
-:mod:`quill.ui.app_context_help` -- the purpose of the window first, then the
-focused control's own help.
+:mod:`quill.ui.app_context_help` -- the focused control's own help first,
+then the purpose of the window.
 
 Gated (GATE-TRANSCRIBE-HELP, ``quill/tools/transcribe_help_audit.py``): every
 window title constructed in ``quill/apps/transcribe*.py`` must resolve here.
@@ -182,8 +182,8 @@ PURPOSES: dict[str, str] = {
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (
         "Help:",
-        "This is the help window itself: the purpose of the window you were in, "
-        "then the control you were on. Escape returns you to it.",
+        "This is the help window itself: the control you were on first, then "
+        "what the window you were in is for. Escape returns you to it.",
     ),
 )
 
