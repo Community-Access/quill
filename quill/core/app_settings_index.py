@@ -228,6 +228,12 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         aliases=("volume", "step", "louder", "quieter", "up", "down"),
     ),
     SettingEntry(
+        "player.review_seconds",
+        "Shift+R reviews the last",
+        description="How much of the end of the chapter or track Shift+R plays.",
+        aliases=("review", "end", "shift+r", "last seconds", "outro"),
+    ),
+    SettingEntry(
         "player.crossfade",
         "Crossfade between tracks",
         description="The ending track fades out and the next fades in.",

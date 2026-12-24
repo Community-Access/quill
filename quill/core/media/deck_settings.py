@@ -34,7 +34,10 @@ __all__ = [
     "DEFAULT_SEEK_STEP_SECONDS",
     "DEFAULT_VOLUME_STEP",
     "LONG_JUMP_CHOICES",
+    "BALANCE_KEY",
     "LONG_JUMP_KEY",
+    "MONO_KEY",
+    "REVIEW_KEY",
     "SEEK_STEP_CHOICES",
     "SEEK_STEP_KEY",
     "SPOKEN_KINDS",
@@ -56,6 +59,11 @@ VOLUME_STEP_KEY: Final = "media_volume_step"
 CROSSFADE_KEY: Final = "media_crossfade"
 CROSSFADE_SECONDS_KEY: Final = "media_crossfade_seconds"
 CROSSFADE_MANUAL_KEY: Final = "media_crossfade_manual"
+#: Shift+R's review length, in seconds (quill.core.media.readouts.REVIEW_SECONDS).
+REVIEW_KEY: Final = "media_review_seconds"
+#: Balance, -100 (full left) to 100 (full right), and Mono, remembered.
+BALANCE_KEY: Final = "media_balance"
+MONO_KEY: Final = "media_mono"
 
 #: Left and Right, in seconds.
 SEEK_STEP_CHOICES: Final = (1, 2, 3, 5, 10, 15, 20, 30, 60)

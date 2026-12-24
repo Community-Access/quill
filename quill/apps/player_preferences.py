@@ -34,6 +34,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from quill.apps.player_media_keys import MEDIA_KEYS_KEY, NOW_PLAYING_CARD_KEY, pref_on
+from quill.apps.player_sleep import CUSTOM, SLEEP_CHOICES
 from quill.apps.player_winamp_switches import (
     SWITCHES,
     WINAMP_GROUP,
@@ -48,9 +49,9 @@ __all__ = ["SESSION_GROUP", "go_to_setting", "open_preferences", "toggle_view"]
 #: The box every reset-on-close row sits in; short, because it is read on entry.
 SESSION_GROUP = "This session only"
 
-#: Sleep Timer choices, in the submenu's order: (label, minutes; -1 = chapter end).
-_SLEEP = (("Off", 0), ("15 minutes", 15), ("30 minutes", 30), ("60 minutes", 60))
-_SLEEP_CHOICES = (*_SLEEP, ("End of chapter", -1))
+#: Sleep Timer choices, in the submenu's order (quill.apps.player_sleep), as
+#: (label, minutes); Custom minutes asks a question, so it stays on the menu.
+_SLEEP_CHOICES = tuple((label, minutes) for minutes, label in SLEEP_CHOICES if minutes != CUSTOM)
 
 #: (menu-id key, current-value reader, handler name) per View toggle.
 _TOGGLES = (

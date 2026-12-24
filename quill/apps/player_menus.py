@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import wx
 
-from quill.apps import player_lyrics
+from quill.apps import player_lyrics, player_menus_listening
 from quill.apps.player_preferences import open_preferences
 from quill.apps.player_scribe import PlayerScribeMixin
 
@@ -71,6 +71,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         bookmarks_menu.Append(export_sync_id, "Export &Sync Bundle...\tCtrl+Alt+S")
         bookmarks_menu.Append(import_sync_id, "&Import Sync Bundle...\tCtrl+Alt+I")
         file_menu.AppendSubMenu(bookmarks_menu, "Book&marks && Sync")
+        sync_menu = bookmarks_menu  # Import Bookmarks joins it, below
         file_menu.AppendSeparator()
         # Ctrl+, is Preferences in every app in the family (qc.md X-01).
         prefs_id = wx.NewIdRef()
@@ -146,24 +147,8 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         goto_item = play_menu.FindItemById(int(goto_id))
         if goto_item is not None:
             goto_item.AddExtraAccel(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord("J")))
-        sleep_menu = wx.Menu()
-        sleep_refs = []
-        self._sleep_minutes_by_id: dict[int, int] = {}
-        for minutes, label in (
-            (0, "&Off"),
-            (15, "&15 minutes"),
-            (30, "&30 minutes"),
-            (60, "6&0 minutes"),
-            (-1, "End of &Chapter"),
-        ):
-            sid = wx.NewIdRef()
-            sleep_refs.append(sid)
-            item = sleep_menu.AppendRadioItem(sid, label)
-            if minutes == 0:
-                item.Check(True)
-            self._sleep_minutes_by_id[int(sid)] = minutes
-            self.frame.Bind(wx.EVT_MENU, self._on_set_sleep, id=sid)
-        play_menu.AppendSubMenu(sleep_menu, "Sleep &Timer")
+        # Sleep Timer, Time and Play Order, Play History (player_menus_listening).
+        sleep_refs = player_menus_listening.append_play_rows(self, play_menu)
         play_menu.AppendSeparator()
         # The voice commands, the lyrics and the two AI recaps: each is used now
         # and then, so they share one submenu and keep their keys (rule 9).
@@ -206,6 +191,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         bookmarks_nav.Append(copy_bm_id, "&Copy Bookmark to Clipboard\tCtrl+Shift+C")
         bookmarks_nav.AppendSeparator()
         self._keep_menu_ids(self._add_note_cue_menu_item(bookmarks_nav, wx))
+        player_menus_listening.append_bookmark_rows(self, sync_menu, bookmarks_nav)
 
         # -- Sound ----------------------------------------------------------
         sound_menu = wx.Menu()
@@ -236,6 +222,8 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         from quill.ui import app_sounds
 
         self._keep_menu_ids(app_sounds.append_menu_item(self, sound_menu))
+        sound_menu.AppendSeparator()  # presets, balance and the EQ in words
+        player_menus_listening.append_sound_rows(self, sound_menu)
         self._keep_menu_ids(louder_id, quieter_id, mute_id, effects_id, device_id)
 
         # -- Playlist (player.md 4.3): the everyday edits first --------------

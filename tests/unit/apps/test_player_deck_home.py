@@ -142,7 +142,7 @@ def test_b_and_z_change_the_window_title_and_the_now_playing_title(
     assert player._now_playing.GetValue() == "Bravo"
     assert player.frame.GetTitle() == "Bravo - QUILL Player"
     assert player._status_values()[0] == ("Title", "Bravo")
-    assert player.spoken[-1] == "Bravo"
+    assert player.spoken[-1] == "Bravo, track 2 of 3"  # part 2: where it sits, too
     player._winamp_step(-1)
     assert player.frame.GetTitle() == "Alpha - QUILL Player"
     assert engine.loaded[-1].endswith("Alpha.mp3")

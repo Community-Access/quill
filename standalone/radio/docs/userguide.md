@@ -4663,6 +4663,17 @@ Recordings list, with no Ctrl or Alt needed:
 | Ctrl+J | Jump to a time: type `90`, `1:30` or `1:02:03` |
 | L | Play the selected recording |
 | Ctrl+Up / Ctrl+Down | Volume up or down |
+| Alt+Shift+1 | Say the time so far, whatever T is showing |
+| Alt+Shift+2 | Say the time left |
+| Alt+Shift+3, or Shift+T | Say the total length |
+| Alt+Shift+5 | Say the play order: shuffle, repeat, stop after this one and the volume. Nothing changes |
+| Alt+Shift+6 | Say the title of what is playing |
+| Shift+R | Play the last 10 seconds, to check the end |
+| Alt+Shift+J | Jump by an amount you type: `+5:00`, `-30` or `back 2:30` |
+| Alt+J | The same jump again |
+| Alt+Shift+7, 8 and 9 | Volume 33, 66 and 100 percent |
+
+The keys from Alt+Shift+1 down are the same in QUILL Player and QUILL Cast.
 
 Every key tells you what it did. Two things differ from Winamp: **Ctrl+T** is
 still What's Playing, so the time is plain **T**; and **Up** and **Down** move

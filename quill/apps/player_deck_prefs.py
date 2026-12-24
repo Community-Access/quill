@@ -20,6 +20,7 @@ from typing import Any
 
 from quill.apps.player_transport import deck_pref, save_deck_pref
 from quill.core.media import deck_settings as ds
+from quill.core.media import readouts
 
 __all__ = ["CROSSFADE_GROUP", "KEYS_GROUP", "SAY_GROUP", "DeckRows", "apply_deck_rows", "deck_rows"]
 
@@ -60,6 +61,17 @@ _STEPS: tuple[tuple[str, tuple[int, ...], int, Any, str, str, str], ...] = (
         "Up and Down change the volume by: how much each press of Up or Down "
         "(or Ctrl+Up and Ctrl+Down) raises or lowers the Player's volume. "
         "Saved for next time.",
+    ),
+    (
+        ds.REVIEW_KEY,
+        readouts.REVIEW_SECONDS,
+        readouts.REVIEW_DEFAULT,
+        ds.seconds_label,
+        "Shift+R reviews the last:",
+        "player.review_seconds",
+        "Shift+R reviews the last: how much of the end Shift+R plays, from "
+        "anywhere in the window. In an item with chapters it is the end of the "
+        "chapter you are in; otherwise the end of the track. Saved for next time.",
     ),
 )
 

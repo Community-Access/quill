@@ -126,10 +126,29 @@ PURPOSES: dict[str, str] = {
     ),
     # -- the dialogs -------------------------------------------------------------
     "Go to Position": (
-        "Jump to an exact place in the open file. Give it hours, minutes "
+        "Jump to an exact place in the open file. The first line says how "
+        "long the file is and where you are now. Give it hours, minutes "
         "and seconds, or type a single timecode such as 1:23:45 -- a typed "
-        "timecode wins over the three fields. A position beyond the end is "
-        "moved back to the end and announced, never refused."
+        "timecode wins over the three fields -- or an amount from where you "
+        "are, such as +5:00 or -30. A position beyond the end is moved back "
+        "to the end and announced, never refused."
+    ),
+    "Jump By": (
+        "Move by an amount from where you are, rather than to a time: +5:00 "
+        "goes five minutes on, -30 thirty seconds back, and back 2:30 or "
+        "forward 1:00:00 work too. Alt+J repeats the last jump without asking."
+    ),
+    "Play History": (
+        "The last 50 items you played, newest first, each with when it last "
+        "played. Enter, or Play, opens the item again at the place it was "
+        "left; Delete, or Remove, takes one row off, and Clear History empties "
+        "the list. A file that has moved or been deleted is said, not skipped."
+    ),
+    "Sleep Timer": (
+        "When playback pauses on its own: after a number of minutes, at the end "
+        "of this chapter (an item with chapters only) or at the end of this "
+        "track. It fades out first, so you are not woken by a sudden stop, and "
+        "keeps your place. Custom minutes takes any number from 1 to 720."
     ),
     "Book Library": (
         "Search LibriVox, the free public-domain audiobook catalog, and "

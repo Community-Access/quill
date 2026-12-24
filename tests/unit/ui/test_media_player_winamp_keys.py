@@ -463,7 +463,8 @@ def test_radio_and_cast_see_no_new_keys() -> None:
     for token in ("UP", "DOWN", "HOME", "END", "SPACE", "ENTER", "5", "NUM5"):
         assert wk.resolve_winamp_action(token) is None, token
     assert wk.resolve_winamp_action("L", shift=True) is None
-    assert wk.resolve_winamp_action("T", shift=True) is None
+    # Shift+T, the length, became family-wide in part 2 (2026-12-23).
+    assert wk.resolve_winamp_action("T", shift=True) == wk.ACTION_SAY_LENGTH
     assert wk.ACTION_LABELS[wk.ACTION_NEXT] == "Next recording"
 
 

@@ -463,6 +463,11 @@ PURPOSES: dict[str, str] = {
     "Jump to Time": (
         "Type a position -- 90, 1:30, or 1:02:03 -- and playback moves straight there."
     ),
+    "Jump By": (
+        "Move by an amount from where you are, rather than to a time: +5:00 "
+        "goes five minutes on, -30 thirty seconds back, and back 2:30 or "
+        "forward 1:00:00 work too. Alt+J repeats the last jump without asking."
+    ),
     "Jump to File": ("Type any part of a recording's name and the list jumps to the first match."),
     "Local Media": (
         "Your own music, audiobooks and video, in playlists you make. Playlists "

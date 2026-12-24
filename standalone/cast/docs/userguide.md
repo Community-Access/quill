@@ -2295,6 +2295,22 @@ to the focused library or episode list and jump to matching rows.
 | Ctrl+J | Jump to a time |
 | L | Play what is selected |
 | Ctrl+Up or Ctrl+Down | Volume up or down |
+| Alt+Shift+1 | Say the time so far, whatever T is showing |
+| Alt+Shift+2 | Say the time left |
+| Alt+Shift+3, or Shift+T | Say the total length |
+| Alt+Shift+5 | Say the volume, changing nothing (in QUILL Player and Quill Radio this key also reads shuffle and repeat) |
+| Alt+Shift+6 | Say the title of the episode playing |
+| Shift+R | Play the last 10 seconds of this chapter, or of the episode when it has no chapters |
+| Alt+Shift+J | Jump by an amount you type: `+5:00`, `-30` or `back 2:30` |
+| Alt+J | The same jump again |
+| Alt+Shift+7, 8 and 9 | Volume 33, 66 and 100 percent |
+
+The keys from Alt+Shift+1 down are the same in QUILL Player and Quill Radio.
+**Shift+R** is for checking that a chapter is complete: in an episode with
+chapters it plays the end of the chapter you are in, and you hear "The last 10
+seconds of chapter 3"; it never goes back into the chapter before, and the
+episode plays on afterwards. Alt+Shift+T stays **Make a Transcript of This
+Episode**, so the time keys are the numbers.
 
 The letters never fire while you are typing in a text box. In a list or the
 Podcasts tree, letters and arrows keep their usual navigation job. Turn off
@@ -7289,6 +7305,12 @@ list, and arrows navigate its rows or tree.
 | Scan forward at four times speed | Hold Shift+Right |
 | Jump to an episode, to a time | J, Ctrl+J |
 | Elapsed or remaining time | T |
+| Time so far, time left, total length | Alt+Shift+1, 2, 3 (Shift+T too) |
+| Say the volume | Alt+Shift+5 |
+| Say the title | Alt+Shift+6 |
+| The end of this chapter, again | Shift+R |
+| Jump by an amount, the same jump again | Alt+Shift+J, Alt+J |
+| Volume 33, 66 or 100 percent | Alt+Shift+7, 8, 9 |
 
 ### Episodes
 

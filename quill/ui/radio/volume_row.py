@@ -29,9 +29,10 @@ def add_volume_slider(surface: wx.Window, row: wx.BoxSizer, *, label: str, name:
     slider.SetHelpText(
         "Internet Radio's own volume, 0 to 100 percent, separate from the system "
         "volume and your screen reader. Up and Right make it louder, Down and Left "
-        "quieter; Page Up and Page Down move it in bigger steps. It follows Ctrl+Up "
+        "quieter; Page Up and Page Down move it in bigger steps, Home is 0 and End 100 "
+        "percent. It follows Ctrl+Up "
         "and Ctrl+Down and the main window's Volume slider."
     )
-    bind_up_means_more(slider)  # Up is louder, as in the main window
+    bind_up_means_more(slider, home_is_lowest=True)  # Up louder; Home 0, End 100
     row.Add(slider, 1, wx.EXPAND | wx.RIGHT, 6)
     return slider

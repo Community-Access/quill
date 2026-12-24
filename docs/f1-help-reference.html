@@ -434,6 +434,10 @@ every enabled directory at once. Type a name, narrow by country,
 language or genre, and play or save what comes back. Browse Stations
 (Ctrl+B) is the wandering counterpart; this window is for when you can
 already name what you want.</p>
+<p><strong>Jump By.</strong> Move by an amount from where you are,
+rather than to a time: +5:00 goes five minutes on, -30 thirty seconds
+back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last
+jump without asking.</p>
 <p><strong>Jump to File.</strong> Type any part of a recording’s name
 and the list jumps to the first match.</p>
 <p><strong>Jump to Time.</strong> Type a position – 90, 1:30, or 1:02:03
@@ -1569,8 +1573,8 @@ audio track.</li>
 <li><code>slider</code>: Internet Radio’s own volume, 0 to 100 percent,
 separate from the system volume and your screen reader. Up and Right
 make it louder, Down and Left quieter; Page Up and Page Down move it in
-bigger steps. It follows Ctrl+Up and Ctrl+Down and the main window’s
-Volume slider.</li>
+bigger steps, Home is 0 and End 100 percent. It follows Ctrl+Up and
+Ctrl+Down and the main window’s Volume slider.</li>
 </ul>
 <h4
 id="wakeuptimerdialog-quilluiradiowake_timer_dialogpy">WakeUpTimerDialog
@@ -1835,8 +1839,8 @@ press again to unmute. It follows Ctrl+M and every other mute in the
 app.</li>
 <li><code>self._volume_slider</code>: The radio’s volume. Up and Right
 make it louder, Down and Left quieter; Page Up and Page Down move it in
-bigger steps – and it stays in step with Ctrl+Up and Ctrl+Down and each
-station’s remembered level.</li>
+bigger steps, Home is 0 and End 100 percent – and it stays in step with
+Ctrl+Up and Ctrl+Down and each station’s remembered level.</li>
 </ul>
 <h4 id="module-level-quillappsradio_chapter_buttonspy">(module level)
 (<code>quill/apps/radio_chapter_buttons.py</code>)</h4>
@@ -2102,6 +2106,10 @@ app’s OPML export. Choose the file, review what it found, and import;
 anything you already follow is left alone rather than added twice.</p>
 <p><strong>Import Rules.</strong> Open a lineup rules file; a new lineup
 with those rules is made.</p>
+<p><strong>Jump By.</strong> Move by an amount from where you are,
+rather than to a time: +5:00 goes five minutes on, -30 thirty seconds
+back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last
+jump without asking.</p>
 <p><strong>Lineups.</strong> QUILL Lineups: lists of anything to play,
 built by rules you write and arranged by hand. Your lineups are on the
 left and the selected one’s items on the right. Rules add items, and
@@ -3224,7 +3232,7 @@ whole numbers up to your Fastest speed. Custom… takes a typed speed or a
 change such as x2 or +20%. The status bar and the keys change the same
 setting.</li>
 <li><code>self._volume</code>: Playback volume, from silent to full.
-Arrow keys change it.</li>
+Arrow keys change it; Home is 0 and End 100 percent.</li>
 <li><code>self._chapters</code>: This episode’s chapters. Enter jumps to
 the selected one; the playing chapter says so in its Status column and
 the list follows playback without moving your cursor.</li>
@@ -3761,7 +3769,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 47 audited sites (47 helped).</p>
+<p>Control coverage: 54 audited sites (54 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3844,10 +3852,15 @@ matches; Enter does the highlighted one, exactly as choosing it from its
 menu would. An option says whether it is on, and doing it switches it
 and says the new state.</p>
 <p><strong>Go to Position.</strong> Jump to an exact place in the open
-file. Give it hours, minutes and seconds, or type a single timecode such
-as 1:23:45 – a typed timecode wins over the three fields. A position
-beyond the end is moved back to the end and announced, never
-refused.</p>
+file. The first line says how long the file is and where you are now.
+Give it hours, minutes and seconds, or type a single timecode such as
+1:23:45 – a typed timecode wins over the three fields – or an amount
+from where you are, such as +5:00 or -30. A position beyond the end is
+moved back to the end and announced, never refused.</p>
+<p><strong>Jump By.</strong> Move by an amount from where you are,
+rather than to a time: +5:00 goes five minutes on, -30 thirty seconds
+back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last
+jump without asking.</p>
 <p><strong>Jump to File.</strong> Type any part of a track’s title and
 the first track that matches starts playing. It searches the Playlist,
 nothing on disk.</p>
@@ -3862,6 +3875,11 @@ bottom, or a numbered position. Escape leaves the order unchanged.</p>
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
 downloaded or saved.</p>
+<p><strong>Play History.</strong> The last 50 items you played, newest
+first, each with when it last played. Enter, or Play, opens the item
+again at the place it was left; Delete, or Remove, takes one row off,
+and Clear History empties the list. A file that has moved or been
+deleted is said, not skipped.</p>
 <p><strong>Player Information.</strong> What is playing, as one
 read-only report: title, position, chapter and the engine behind it.
 Arrow through it as many times as you like at your own pace – reviewing
@@ -3916,6 +3934,11 @@ another browser, and Continue closes this once you are signed in.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Sleep Timer.</strong> When playback pauses on its own: after
+a number of minutes, at the end of this chapter (an item with chapters
+only) or at the end of this track. It fades out first, so you are not
+woken by a sudden stop, and keeps your place. Custom minutes takes any
+number from 1 to 720.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -4012,6 +4035,21 @@ line being sung. Off, the lyrics hold still so you can read back without
 the song moving you; turning it on again catches up. Unavailable when
 the song has words but no timings.</li>
 <li><code>say</code>: Speaks the line being sung now, once.</li>
+</ul>
+<h4
+id="playhistorydialog-quilluimediaplay_history_dialogpy">PlayHistoryDialog
+(<code>quill/ui/media/play_history_dialog.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: What you played, newest first: the title
+and when it started. Press Enter to play the item again, from where you
+left it. Delete removes the row.</li>
+<li><code>play</code>: Play the chosen item again, from where you left
+it.</li>
+<li><code>remove</code>: Take the chosen row off the history. The file
+itself is untouched.</li>
+<li><code>clear</code>: Take every row off the history. No file is
+touched.</li>
+<li><code>close</code>: Close the history without playing anything.</li>
 </ul>
 <h4
 id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog

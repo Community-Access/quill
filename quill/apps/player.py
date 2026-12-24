@@ -32,11 +32,14 @@ from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
+from quill.apps.player_history import PlayerHistoryMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_shown
+from quill.apps.player_listening import PlayerListeningMixin
 from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
+from quill.apps.player_sleep import PlayerSleepMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_status import PlayerStatusMixin
 from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
@@ -76,6 +79,9 @@ _OPEN_WILDCARD = (
 
 class QuillMediaPlayerFrame(
     PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
+    PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
+    PlayerSleepMixin,
+    PlayerHistoryMixin,
     PlayerTransportMixin,  # the Deck as home: Escape, the keys window-wide, what is said
     PlayerCrossfadeMixin,  # before the Winamp keys: it wraps the end of a track
     PlayerStatusMixin,  # the status bar's fields, which F6 reads
@@ -125,8 +131,6 @@ class QuillMediaPlayerFrame(
         # Ordered separate-file tracks for continuous play (auto-advance).
         self._playlist: list[tuple[str, tuple[str, object]]] = []
         self._playlist_index = -1
-        self._sleep_eoc = False  # armed "stop at end of chapter"
-        self._sleep_eoc_from = -1
         self._bookmarks = BookmarkStore()
         self._magical = False
         self._compact = False
@@ -157,6 +161,7 @@ class QuillMediaPlayerFrame(
         self._open_launch_arguments(str(raw) for raw in initial_paths or [])
         self._start_handover_poll()
         self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
+        self._restore_balance()  # the balance and Mono you left (player_listening)
 
     # -- menu bar --------------------------------------------------------------
 
@@ -325,6 +330,7 @@ class QuillMediaPlayerFrame(
         """Silent when it works: a slider's new value is the reader's to say
         (GATE-13), and "effects applied" on every arrow buried it. Only the
         engine that cannot apply effects is said, once (owner, 2026-12-23)."""
+        self._remember_balance(settings)  # Balance and Mono, kept (player_listening)
         if self._player.apply_audio_filters(build_audio_filters(settings)):
             return
         if not getattr(self, "_dsp_refusal_said", False):
@@ -359,14 +365,7 @@ class QuillMediaPlayerFrame(
             self._refresh_playlist()
             self._refresh_deck()  # silent: the reader is never told the clock moved
             self._sync_chapter_buttons()
-            # End-of-chapter sleep: pause when we cross into the next chapter.
-            if self._sleep_eoc and self._chapters:
-                current = self._player.current_chapter_index()
-                if current > self._sleep_eoc_from:
-                    self._sleep_eoc = False
-                    self._player.pause()
-                    self._save_resume()
-                    self._announce("End of chapter. Paused. Goodnight.")
+            self._sleep_tick()  # the end of the chapter, crossed (player_sleep)
         except Exception:  # noqa: BLE001 - a status update must never break playback
             pass
 
@@ -560,6 +559,7 @@ class QuillMediaPlayerFrame(
         path = payload_path(payload)
         if path and "://" not in path:  # a LibriVox address is not a file
             self._book_path = Path(path)
+        self._remember_played(title, path)  # Play History, Ctrl+H (player_history)
         # B, Z, Enter in the Playlist and the next track: the title follows.
         self._now_playing.SetValue(title)
         self._sync_chapter_buttons()
@@ -572,27 +572,6 @@ class QuillMediaPlayerFrame(
                 self._playlist_index = index
                 break
         self._play_payload(payload, title, autoplay=True)
-
-    # -- sleep timer & view toggles -------------------------------------------
-
-    def _on_set_sleep(self, event: Any) -> None:
-        minutes = self._sleep_minutes_by_id.get(event.GetId(), 0)
-        self._sleep_timer.Stop()
-        self._sleep_eoc = False
-        if minutes == -1:
-            self._sleep_eoc = True
-            self._sleep_eoc_from = self._player.current_chapter_index()
-            self._announce("Sleep at the end of this chapter.")
-        elif minutes > 0:
-            self._sleep_timer.StartOnce(minutes * 60 * 1_000)
-            self._announce(f"Sleep timer set for {minutes} minutes.")
-        else:
-            self._announce("Sleep timer off.")
-
-    def _on_sleep_fired(self) -> None:
-        self._player.pause()
-        self._save_resume()
-        self._announce("Sleep timer: paused. Goodnight.")
 
     # -- voice commands --------------------------------------------------------
 
@@ -654,17 +633,6 @@ class QuillMediaPlayerFrame(
 
     def voice_recap(self) -> None:
         self.cmd_player_recap()
-
-    def voice_set_sleep(self, minutes: int) -> None:
-        self._sleep_timer.Stop()
-        self._sleep_eoc = False
-        if minutes > 0:
-            self._sleep_timer.StartOnce(minutes * 60 * 1_000)
-
-    def voice_sleep_eoc(self) -> None:
-        self._sleep_timer.Stop()
-        self._sleep_eoc = True
-        self._sleep_eoc_from = self._player.current_chapter_index()
 
     def _on_toggle_compact(self, event: Any) -> None:
         self._compact = event.IsChecked()

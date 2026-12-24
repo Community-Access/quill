@@ -53,9 +53,14 @@ class GoToPositionDialog(wx.Dialog):
         self._clamped = False
 
         current = clamp_position(current_ms, self._duration_ms)
+        self._current_ms = current  # where a relative amount (+5:00, -30) counts from
         max_hours = max(0, self._duration_ms // 3_600_000)
 
         outer = wx.BoxSizer(wx.VERTICAL)
+        # The JAWS scripts' jump-to-time box said the track's length; so does
+        # this, first, where the screen reader reads it as the window opens.
+        self._length_text = length_words(self._duration_ms, current)
+        outer.Add(wx.StaticText(self, label=self._length_text), 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
 
         grid = wx.FlexGridSizer(rows=3, cols=2, vgap=6, hgap=8)
         self._hours = self._spin(grid, _("&Hours:"), maximum=max(max_hours, 99))
@@ -74,7 +79,9 @@ class GoToPositionDialog(wx.Dialog):
         self._timecode.SetHelpText(
             _(
                 "One timecode instead of the three fields above: 1:23:45, "
-                "83:45, plain seconds like 5025, or 1h23m45s. Leave it empty "
+                "83:45, plain seconds like 5025, or 1h23m45s. Or a jump from "
+                "where you are: +5:00 goes five minutes on, -30 thirty seconds "
+                "back (back 2:30 and forward 1:00 work too). Leave it empty "
                 "to use the Hours, Minutes and Seconds fields; when filled, "
                 "it wins."
             )
@@ -116,7 +123,10 @@ class GoToPositionDialog(wx.Dialog):
 
     def _on_ok(self, _event: wx.CommandEvent) -> None:
         typed = self._timecode.GetValue().strip()
-        if typed:
+        relative = _relative_ms(typed)
+        if relative is not None:
+            requested = max(0, self._current_ms + relative)
+        elif typed:
             try:
                 requested = parse_timecode(typed)
             except InvalidTimecodeError:
@@ -158,4 +168,25 @@ class GoToPositionDialog(wx.Dialog):
         )
 
 
-__all__ = ["GoToPositionDialog"]
+__all__ = ["GoToPositionDialog", "length_words"]
+
+
+def _relative_ms(typed: str) -> int | None:
+    """A typed jump from here (+5:00, -30, back 2:30), or None for a timecode."""
+    from quill.core.media.readouts import parse_relative_jump
+
+    word = typed.lower()
+    if not typed or not (typed[0] in "+-" or word.startswith(("back", "forward", "minus", "plus"))):
+        return None
+    return parse_relative_jump(typed)
+
+
+def length_words(duration_ms: int, current_ms: int) -> str:
+    """ "Length 1 hour 2 minutes. You are at 12 minutes 5 seconds." (or unknown)."""
+    from quill.core.media import format_spoken
+
+    if duration_ms <= 0:
+        return _("The length is not known.")
+    return _("Length {length}. You are at {here}.").format(
+        length=format_spoken(duration_ms), here=format_spoken(max(0, current_ms))
+    )

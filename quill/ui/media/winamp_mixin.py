@@ -383,6 +383,7 @@ class MediaWinampKeysMixin(MediaWinampQueueMixin):
         Z goes back to what was just heard. Numpad 1 and 3 step ten at a time,
         stopping at the end rather than refusing.
         """
+        from quill.core.media.readouts import with_track_of
         from quill.core.radio.play_queue import NO_ROW
 
         tracks = list(self._playlist)
@@ -404,7 +405,7 @@ class MediaWinampKeysMixin(MediaWinampQueueMixin):
         self._playlist_index = row
         title, payload = tracks[row]
         self._play_payload(payload, title, autoplay=True)
-        self._say("track", title)
+        self._say("track", with_track_of(title, row, len(tracks)))  # "Bravo, track 2 of 3"
         refresh = getattr(self, "_refresh_playlist", None)
         if callable(refresh):
             refresh()

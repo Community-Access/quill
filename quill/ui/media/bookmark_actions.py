@@ -84,6 +84,41 @@ def import_sync_bundle(host: Any, store: BookmarkStore, on_done: Any) -> None:
     on_done()
 
 
+def import_bookmarks_file(host: Any, store: BookmarkStore, key: str, on_done: Any) -> None:
+    """Add bookmarks to *key* from a file: an export, or copied lines."""
+    from quill.core.media.bookmarks import bookmarks_from_text
+
+    with wx.FileDialog(
+        host.frame,
+        "Import bookmarks",
+        wildcard="Bookmarks (*.md;*.txt)|*.md;*.txt|All files (*.*)|*.*",
+        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+    ) as picker:
+        if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+            return
+        path = picker.GetPath()
+    try:
+        found = bookmarks_from_text(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as error:
+        host._show_message_box(f"Could not read the file.\n\n{error}", "Import Bookmarks")
+        return
+    if not found:
+        host._announce("No bookmarks found in that file. Each needs a time, such as 0:12:05.")
+        return
+    have = {mark.position_ms for mark in store.list(key)}
+    added = 0
+    for position, note in found:
+        if position not in have:
+            store.add(key, position, note=note)
+            have.add(position)
+            added += 1
+    on_done()
+    noun = "bookmark" if added == 1 else "bookmarks"
+    host._announce(
+        f"Imported {added} {noun}." if added else "Every bookmark there is here already."
+    )
+
+
 def _said_and_kept(host: Any, action: str, done: str, path: str) -> None:
     """Said only after the write landed: the file and its folder, kept in
     Activity with Open Folder (FUX-04), so a missed sentence can be found again."""
@@ -106,5 +141,6 @@ __all__ = [
     "copy_bookmark_to_clipboard",
     "export_bookmarks_markdown",
     "export_sync_bundle",
+    "import_bookmarks_file",
     "import_sync_bundle",
 ]

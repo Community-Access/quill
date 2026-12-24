@@ -69,32 +69,49 @@ class MediaWinampQueueMixin:
         self._announce("Stop after this track" if on else "Stop after this track off")
 
     def _after_track_finished(self) -> None:
-        """A track ended on its own: what plays next, by the shared order rules."""
+        """A track ended on its own: what plays next, by the shared order rules.
+
+        Before the order is asked, the Player's sleep timer (End of this track)
+        and its stop marker may take over; after a stop of any kind, F12 (or
+        X) continues with the track that would have come next.
+        """
+        from quill.core.media.readouts import with_track_of
         from quill.core.radio.play_queue import NO_ROW
 
         tracks = list(self._playlist)
+        finished = self._playlist_index
+        for hook in ("_sleep_at_track_end", "_stop_at_marker"):
+            stop = getattr(self, hook, None)
+            if callable(stop) and (stop() if hook == "_sleep_at_track_end" else stop(finished)):
+                return
         queue = self._play_queue()
         stopping = queue.stop_after_current
         if len(tracks) <= 1 and not stopping and queue.repeat == "off":
             return  # one file: the panel has already said it ended
-        row = queue.row_after_finishing(self._playlist_index)
+        row = queue.row_after_finishing(finished)
         if stopping:
             self._winamp_host_call("_sync_order_menu")  # the one-shot cleared itself
         if row == NO_ROW:
             if stopping:
-                self._announce("Stopped after this track.")
+                following = queue.next_row(finished) if len(tracks) > 1 else NO_ROW
+                self._continue_row = -1 if following == NO_ROW else int(following)
+                more = " F12 continues." if self._continue_row >= 0 else ""
+                self._announce(f"Stopped after this track.{more}")
             elif len(tracks) > 1:
                 self._announce("End of playlist." if not self._is_whole_book() else "End of book.")
             return
-        again = row == self._playlist_index
+        again = row == finished
         self._playlist_index = row
         title, payload = tracks[row]
         # Repeat on one track goes round silently; "Next" would be untrue.
         if self._play_payload(payload, title, autoplay=True) and not again:
-            self._say("track", f"Next: {title}.")  # type: ignore[attr-defined]
+            self._say("track", f"Next: {with_track_of(title, row, len(tracks))}.")  # type: ignore[attr-defined]
         refresh = getattr(self, "_refresh_playlist", None)
         if callable(refresh):
             refresh()
+
+    #: The row F12 (or X) plays after a stop, or -1 (quill.apps.player_listening).
+    _continue_row: int = -1
 
     def _is_whole_book(self) -> bool:
         return bool(getattr(self, "_whole_book", False))

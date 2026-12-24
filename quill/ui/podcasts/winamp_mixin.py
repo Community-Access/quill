@@ -31,11 +31,19 @@ without either one leaking into the other.
 
 from __future__ import annotations
 
+from quill.ui.media.family_readouts import FamilyReadoutsMixin
 from quill.ui.radio.winamp_keys import normalize_key_code, resolve_winamp_action
 
 
-class CastWinampKeysMixin:
-    """Winamp transport keys over a podcast episode list."""
+class CastWinampKeysMixin(FamilyReadoutsMixin):
+    """Winamp transport keys over a podcast episode list.
+
+    The family's readouts, end review, relative jumps and volume presets
+    (Alt+Shift+1, 2, 3 and 5, Shift+R, Alt+Shift+J, Alt+J, Alt+Shift+7, 8
+    and 9) run in :class:`~quill.ui.media.family_readouts.FamilyReadoutsMixin`,
+    the same code as in QUILL Player and Quill Radio; Shift+R reviews the end
+    of the chapter you are in when the episode has chapters.
+    """
 
     # -- hooks the host provides -----------------------------------------
 
@@ -161,6 +169,8 @@ class CastWinampKeysMixin:
     def _run_winamp_action(self, action: str) -> None:
         from quill.ui.radio import winamp_keys as wk
 
+        if self._run_family_readout(action):
+            return
         handlers = {
             wk.ACTION_PLAY: self._winamp_play,
             wk.ACTION_PAUSE: self._winamp_pause,
@@ -180,6 +190,18 @@ class CastWinampKeysMixin:
         handler = handlers.get(action)
         if handler is not None:
             handler()
+
+    def _readout_has_media(self) -> bool:
+        controller = self._winamp_controller()
+        return controller is not None and controller.state.show_id is not None
+
+    def _family_resume(self) -> None:
+        """After Shift+R: play on, as the episode would have."""
+        from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+        controller = self._winamp_controller()
+        if controller is not None and controller.state.state is PodcastPlayerState.PAUSED:
+            controller.toggle_play_pause()
 
     # -- transport --------------------------------------------------------
 

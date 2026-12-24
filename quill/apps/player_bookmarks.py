@@ -96,6 +96,35 @@ class PlayerBookmarksMixin:
 
         import_sync_bundle(self, self._bookmarks, self._refresh_bookmarks)
 
+    def _on_import_bookmarks(self, _event: Any = None) -> None:
+        """Ctrl+Alt+Shift+I: bookmarks from a file into this item."""
+        if not self._book_key:
+            self._show_message_box("Open a file first.", _PLAYER_TITLE)
+            return
+        from quill.ui.media.bookmark_actions import import_bookmarks_file
+
+        import_bookmarks_file(self, self._bookmarks, self._book_key, self._refresh_bookmarks)
+
+    def _on_remove_all_bookmarks(self, _event: Any = None) -> None:
+        """Alt+Shift+Delete: every bookmark of this item, after asking."""
+        marks = self._bookmarks.list(self._book_key) if self._book_key else []
+        if not marks:
+            self._announce("This item has no bookmarks.")
+            return
+        noun = "bookmark" if len(marks) == 1 else "bookmarks"
+        with wx.MessageDialog(
+            self.frame,  # type: ignore[attr-defined]
+            f"Remove all {len(marks)} {noun} for this item? This cannot be undone.",
+            "Remove All Bookmarks",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+        ) as dialog:
+            answer = self._show_modal_dialog(dialog, "Remove All Bookmarks")  # type: ignore[attr-defined]
+        if answer != wx.ID_YES:
+            return
+        removed = self._bookmarks.clear(self._book_key)
+        self._refresh_bookmarks()
+        self._announce(f"Removed {removed} {noun}.")
+
     def _on_remove_bookmark(self, _event: Any) -> None:
         mark = self._selected_bookmark()
         if mark is None:

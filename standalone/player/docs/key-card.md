@@ -6,7 +6,7 @@
 
 QUILL Player plays music, audiobooks and DAISY books, on the keys Winamp taught.
 
-These are the 34 keys you will use most, grouped by task. Every key here
+These are the 39 keys you will use most, grouped by task. Every key here
 is a default: if you change a key in the app, the app's menus show your own.
 Press F1 on any control to hear what it does, and Alt to reach the menus.
 
@@ -31,6 +31,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **B** | Next Track |
 | **J** | Jump to File |
 | **S** | Shuffle |
+| **Ctrl+H** | Play History |
 
 ## Sound and speed
 
@@ -54,6 +55,10 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | **F2** | Next Bookmark |
 | **Shift+F2** | Previous Bookmark |
 | **Ctrl+Alt+M** | Go to Bookmarks List |
+| **Alt+Shift+1** | Say Elapsed Time |
+| **Alt+Shift+2** | Say Time Left |
+| **Shift+R** | Review the End |
+| **Alt+Shift+J** | Jump By |
 
 ## Playlist
 

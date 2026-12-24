@@ -248,9 +248,40 @@ def bookmarks_to_markdown(title: str, marks: list[MediaBookmark]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def bookmarks_from_text(text: str) -> list[tuple[int, str]]:
+    """``(position_ms, note)`` from an exported list or pasted lines.
+
+    Reads what Export Bookmarks writes (``- **0:12:05** — note``) and what
+    Copy Bookmark puts on the clipboard (``[0:12:05] note — Title``), so a
+    list shared by someone else comes back in. A line with no time is
+    skipped, never guessed at.
+    """
+    import re
+
+    from quill.core.media.timecode import parse_timecode
+
+    found: list[tuple[int, str]] = []
+    pattern = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*|\[)(\d+(?::\d{1,2}){1,2})(?:\*\*|\])\s*(.*)$")
+    for line in text.splitlines():
+        match = pattern.match(line)
+        if match is None:
+            continue
+        try:
+            position = parse_timecode(match.group(1))
+        except ValueError:
+            continue
+        note = match.group(2).strip()
+        note = note.removeprefix("—").removeprefix("-").strip()
+        if " — " in note:  # a copied line ends with the item's title
+            note = note.rsplit(" — ", 1)[0].strip()
+        found.append((position, note))
+    return found
+
+
 __all__ = [
     "BookmarkStore",
     "MediaBookmark",
+    "bookmarks_from_text",
     "bookmarks_to_markdown",
     "format_bookmark_line",
 ]

@@ -357,6 +357,11 @@ PURPOSES: dict[str, str] = {
         "age, season or number -- how to compare, and the value. Words, "
         "wildcards and regular expressions all work on text."
     ),
+    "Jump By": (
+        "Move by an amount from where you are, rather than to a time: +5:00 "
+        "goes five minutes on, -30 thirty seconds back, and back 2:30 or "
+        "forward 1:00:00 work too. Alt+J repeats the last jump without asking."
+    ),
 }
 
 # Release channels: the shared windows (quill/ui/updates) take their titles and

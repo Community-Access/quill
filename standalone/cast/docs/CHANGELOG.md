@@ -15,6 +15,18 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### The time, the end of a chapter and volume presets in Now Playing (2026-12-23)
+
+The keys QUILL Player and Quill Radio answer, the same in all three:
+**Alt+Shift+1**, **2** and **3** say the time so far, the time left and the
+length, whatever T shows (Shift+T says the length too); **Alt+Shift+5** says
+the volume, changing nothing; **Alt+Shift+6** the title; **Shift+R** plays the last 10 seconds of the
+chapter you are in, or of the episode when it has no chapters, and says
+which; **Alt+Shift+J** jumps by an amount you type, such as +5:00 or back
+2:30, and **Alt+J** repeats it; **Alt+Shift+7**, **8** and **9** set the volume
+to 33, 66 and 100 percent. Home and End on the Volume slider are 0 and 100
+percent. Alt+Shift+T is still Make a Transcript of This Episode.
+
 ### Save and switch named layouts (2026-12-22)
 
 View > Arrange now saves, switches, imports and exports named arrangements.
