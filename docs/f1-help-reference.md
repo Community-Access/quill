@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 366 audited sites (255 helped, 111 named-help).
+Control coverage: 396 audited sites (396 helped).
 
 ### Every window, and what it is for
 
@@ -236,29 +236,46 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 
 ### Every authored control help sentence
 
+#### AddStationDialog (`quill/ui/radio/add_station_dialog.py`)
+
+- `test_btn`: Plays the stream link you typed, so you can hear that it works before you save it. Nothing is saved yet.
+- `save_btn`: Saves the station to your favorites with the details above. The stream link must be filled in.
+- `cancel_btn`: Closes without adding the station.
 #### (module level) (`quill/ui/radio/audio_health_dialog.py`)
 
+- `listbox`: One row for each part Quill Radio needs to play and record sound: the playback engine, the converter and your output device. Arrow through to hear whether each one is working and what to do if it is not.
+- `refresh_btn`: Checks every part of the audio chain again. Use it after plugging in headphones or a sound card, or after a repair.
 - `ffmpeg_btn`: Emergency repair: downloads FFmpeg, the converter recording needs, which normally ships inside Quill Radio. Offered only when this installation is missing it.
+- `mpv_btn`: Downloads mpv, the engine Quill Radio plays through, when this installation is missing it. You are asked before anything is downloaded.
 - `close_btn`: Closes Audio Health. Nothing here changes anything until a Repair button runs.
 #### AudioTrackDialog (`quill/ui/radio/audio_track_dialog.py`)
 
+- `self._list`: The audio tracks this video offers, such as described audio or another language. Highlight one and press Play This Track, or double-click it, to switch without stopping.
 - `self._play_btn`: Switches playback to the highlighted audio track -- described audio, another language, a commentary -- without stopping.
 - `close_btn`: Closes the track list; whatever is playing keeps its current track.
 #### BrowseSourcesDialog (`quill/ui/radio/browse_sources_dialog.py`)
 
+- `self._list`: Every branch Browse Stations can show, each marked on or off. Highlight one and press Turn On or Off to change it; a branch that is off is hidden from the tree, not deleted.
 - `self._toggle_btn`: Flips the highlighted source. Off means gone from the Browse tree entirely -- and never contacted.
 - `all_btn`: Turns every source on, restoring the full Browse tree.
 - `reset_btn`: Returns the source list to what a fresh install shows.
 - `close_btn`: Closes this window; your source choices are already saved.
 #### BrowseTreeDialog (`quill/ui/radio/browse_tree_dialog.py`)
 
+- `self._find_ctrl`: Type a station name or a word to look for, then press Enter to search the highlighted folder and everything inside it. Escape clears the search and puts the folder back.
+- `self._tree`: Station sources, each a folder you can open with Right Arrow and close with Left Arrow. Enter plays the highlighted station, and Shift+F10 lists everything else you can do with it.
+- `self._details`: Read-only facts about the station highlighted in the tree, such as its country, format and tags. It changes as you move through the tree.
 - `self._mute_btn`: Silences the radio without stopping it; press again to unmute. The same Mute as the main window and Ctrl+M.
+- `self._player_btn`: Moves you to the player window, where every control for what is playing lives. This window stays open behind it.
 - `self._favorite_btn`: Saves the highlighted station to your favorites, or removes it when it is already there. With stations marked (period) it adds every marked one.
+- `self._refresh_btn`: Fetches the highlighted source again from the internet, for stations added or changed since it was last read.
+- `close_btn`: Closes Browse Stations. Whatever is playing keeps playing.
 #### _CalendarWindow (`quill/ui/radio/calendar_dialog.py`)
 
 - `self._close_btn`: Closes the schedule. Reminders you set stay set.
 #### CaptionSettingsDialog (`quill/ui/radio/caption_settings_dialog.py`)
 
+- `self._opacity`: How solid the band behind the captions is, from 0, see-through, to 100, solid. Up Arrow makes it more solid. Lower values let the picture show through, which can make the words harder to read.
 - `save_btn`: Applies these caption looks to every video from now on, including one playing right now.
 - `cancel_btn`: Closes without changing how captions look.
 #### CaptionsWindow (`quill/ui/radio/captions_window.py`)
@@ -267,7 +284,9 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self._follow`: On, the view moves to the caption being spoken. Off, it holds still so you can read back without the player moving you.
 #### (module level) (`quill/ui/radio/catalog_status_dialog.py`)
 
+- `listbox`: One row per station source, saying whether a copy is stored on this computer and how old it is. A stored copy is what lets browsing work offline.
 - `update_btn`: Refreshes the stored catalog from the live directories right now, and says what changed when it finishes.
+- `rebuild_btn`: Replaces the stored station catalog with the copy that came with this version, for when the stored one seems damaged or wrong. Your favorites and custom stations are not touched.
 - `close_btn`: Closes this report; the catalog keeps refreshing on its own schedule.
 #### _CataloguePicker (`quill/ui/radio/catalogue_picker_dialog.py`)
 
@@ -277,25 +296,42 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `cancel`: Closes without adding anything.
 #### ChapterListDialog (`quill/ui/radio/chapter_list_dialog.py`)
 
+- `self._list`: Every chapter, in order, with its start time. Press Enter to jump to the highlighted one; the list stays open so you can keep exploring.
 - `self._go_btn`: Jumps playback to the highlighted chapter and keeps playing from there.
 - `close_btn`: Closes the chapter list without moving playback.
+- `self._preview_btn`: Plays a few seconds either side of the highlighted chapter mark and then stops, so you can check where it falls. Your listening position does not move.
 - `stop_btn`: Ends a running preview early; your place is unchanged.
 #### (module level) (`quill/ui/radio/cheat_sheet_dialog.py`)
 
+- `search`: Type a key, such as Ctrl+R, or a word for what you want to do, such as record. The list below narrows as you type, and Enter moves you into it.
+- `listbox`: Every keyboard shortcut Quill Radio has, with what it does and which window it works in. Arrow through it to read each one; type in the filter above to narrow it.
+- `copy_btn`: Copies every shortcut now in the list to the clipboard as plain text. If you have typed a filter, only the matching rows are copied.
+- `edit_btn`: Opens the Keyboard Shortcuts editor, where you can give a command a different key. This sheet shows the new key once you save there.
 - `close_btn`: Closes the sheet; press Ctrl+Alt+Shift+K to open it again anywhere.
 #### RadioCloseConfirmDialog (`quill/ui/radio/close_confirm_dialog.py`)
 
+- `self._dont_ask_check`: Check this to make the choice you pick now the answer every time, without this question. You can turn the question back on in Preferences.
 - `exit_btn`: Finishes the recording file and quits Quill Radio. Nothing already captured is lost.
 - `minimize_btn`: Keeps recording with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to Quill Radio with everything as it was.
+#### DownloadPrefsDialog (`quill/ui/radio/download_prefs_dialog.py`)
+
+- `browse_btn`: Opens a folder picker to choose where downloads are saved, instead of typing the path.
 #### DownloadQueueDialog (`quill/ui/radio/download_queue_dialog.py`)
 
+- `self._list`: Every download waiting, running or finished, with how far each has got. Highlight one to open its folder or act on it with the buttons below.
 - `self._open_btn`: Shows the highlighted download's saved file in Explorer. Only a finished download has a folder to show.
 - `self._cancel_btn`: Stops the highlighted download. Anything already saved is kept.
 - `self._remove_btn`: Takes the highlighted row off the list without touching any saved file.
 - `self._clear_btn`: Removes every finished row; the saved files stay on disk.
 - `self._clear_all_btn`: Empties the whole list, stopping anything still going. Saved files are kept.
+- `prefs_btn`: Opens Download Preferences, where you choose the downloads folder, how files are filed, and whether downloads carry on in the background.
 - `close_btn`: Closes the queue window. Whether downloads keep going is the background-downloads preference.
+#### FavoritesManagerDialog (`quill/ui/radio/favorites_manager_dialog.py`)
+
+- `self._search_ctrl`: Type part of a name, country, tag or folder and the tree below shows only the favorites that match. Clear the box to see them all again.
+- `self._tree`: Your favorite stations, grouped in folders. Right and Left open and close a folder, Enter plays the highlighted station, and Shift+F10 lists everything you can do with it.
+- `close_btn`: Closes Favorites. Your changes are already saved, and playback carries on.
 #### AddressBox (`quill/ui/radio/find_streams_address.py`)
 
 - `self.ctrl`: Type a station's website address, or press Alt+Down to choose one of the last ten addresses that found a live stream. Press Enter or Scan to scan it. The list is empty until a scan finds a live stream.
@@ -305,15 +341,21 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self.details`: What QUILL knows about the focused stream, one fact per line: its name, whether it is live, its format, listeners, link, server, and how it was found. Read only.
 #### RadioFirstRunDialog (`quill/ui/radio/first_run_dialog.py`)
 
+- `self._body`: The text of this welcome screen. It is read-only; use the arrow keys to read it line by line, then Tab to the buttons.
+- `self._tips_check`: When checked, Quill Radio says one short tip the first time you reach a place where it would help, and never repeats it. Uncheck it for no tips at all.
 - `self._back_btn`: Returns to the previous screen of the tour.
 - `self._next_btn`: Moves to the next screen; the last screen's Next finishes the tour.
 - `self._browse_btn`: Skips the rest of the tour and opens Browse Stations, the tree of everything there is to listen to.
 - `self._skip_btn`: Leaves the tour. Nothing is lost: every door it shows has a key and a menu item.
 #### (module level) (`quill/ui/radio/go_to_dialog.py`)
 
+- `listbox`: Places in Quill Radio you can jump to. Press a place's number to go straight there, or highlight one and press Enter.
+- `settings_btn`: Opens Go To Settings, where you choose which places this list offers and in what order, which also sets the number each one answers to.
 - `close_btn`: Closes Go To and puts focus back exactly where it was.
 #### (module level) (`quill/ui/radio/go_to_settings_dialog.py`)
 
+- `in_list`: The places Go To offers, in the order it lists them; each one's position is the number it answers to. Use Move Up, Move Down and Remove to change it.
+- `out_list`: Places that Go To does not offer yet. Highlight one and press Add to put it at the end of the menu.
 - `up_btn`: Moves the highlighted place one position earlier -- toward 1, the number your hand reaches first.
 - `down_btn`: Moves the highlighted place one position later in the menu.
 - `remove_btn`: Takes the highlighted place out of the menu and back into the pool. It stays reachable from its own key and menu item.
@@ -323,6 +365,12 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.
+#### LinkFinderDialog (`quill/ui/radio/link_finder_dialog.py`)
+
+- `self._scan_btn`: Fetches the web page whose address you typed and lists every stream link found on it.
+- `self._test_btn`: Plays the highlighted link so you can hear whether it is the station you want. Nothing is saved.
+- `self._use_btn`: Opens Add Custom Station with the highlighted link already filled in, so you only need to name it and save.
+- `close_btn`: Closes Find Streams. Any station you already added from it stays in your favorites.
 #### AddFolderDialog (`quill/ui/radio/local_media_folder_dialog.py`)
 
 - `self.path`: The folder to add, for example d:\other files\downloads. Type it, or paste it from File Explorer's Copy as Path; quotes around it are fine.
@@ -344,12 +392,17 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 #### (module level) (`quill/ui/radio/main_transport_button.py`)
 
 - `button`: Plays the favorite selected in the list, stops whatever is playing, or resumes a paused podcast or recording. The label names which, and what. Ctrl+P does the same from anywhere; Ctrl+Period always stops.
+#### MainViewHost (`quill/ui/radio/main_view_host.py`)
+
+- `self.book`: The main view of Quill Radio: your favorites, or whichever view you switched to from the View menu. Tab moves through the controls on the page that is showing.
 #### NowPlayingDialog (`quill/ui/radio/now_playing_dialog.py`)
 
+- `self._field`: The full text of what is playing, as the station sends it. It is read-only, but you can arrow through it character by character and select part of it to copy.
 - `self._copy_btn`: Copies the whole text to the clipboard -- the exact spelling, ready for a search or a note.
 - `close_btn`: Closes this snapshot; open it again any time for fresh facts.
 #### PlayerPanel (`quill/ui/radio/player_panel.py`)
 
+- `self._status`: What is playing, from where, and at what speed. It is read-only and keeps itself up to date; arrow through it to read it line by line.
 - `self._fav_btn`: Saves the station that is playing right now to your favorites -- or removes it, when it is already there. The label says which.
 - `close_btn`: Closes the player and puts focus back where you came from. Playback is not touched.
 #### ReceiverConsentDialog (`quill/ui/radio/receiver_consent_dialog.py`)
@@ -380,19 +433,56 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self.stop`: Stop listening to the receiver and release its connection.
 #### RecordStationDialog (`quill/ui/radio/record_station_dialog.py`)
 
+- `self._station_choice`: Which of your favorites to record. Only favorites are listed; add a station to favorites first to record it here.
+- `self._duration_ctrl`: How many minutes to record, from 1 to 1440, which is a whole day. The recording stops by itself then and keeps everything captured; you can also stop it sooner.
 - `start_btn`: Begins capturing now, in the background. The Recordings window and the status bar both show the progress.
 - `cancel_btn`: Closes without recording anything.
 #### RecordingSettingsDialog (`quill/ui/radio/recording_settings_dialog.py`)
 
+- `browse_btn`: Opens a folder picker to choose where finished recordings are saved, instead of typing the path.
+- `temp_browse_btn`: Opens a folder picker to choose where recordings are written while they run, instead of typing the path.
+- `save_btn`: Saves these recording settings. They apply to recordings started from now on; recordings already made or running are not changed.
 - `cancel_btn`: Closes without changing how recordings are made.
+#### RecordingsManagerDialog (`quill/ui/radio/recordings_manager_dialog.py`)
+
+- `self._list`: Every recording you have made, are making, or have scheduled, with its status in each row. Enter plays a finished recording, Delete removes it, and Shift+F10 lists everything else you can do with the highlighted one.
+- `close_btn`: Closes this window. Recordings that are running keep running, and schedules still fire.
+#### ResumeRecordingDialog (`quill/ui/radio/resume_recording_dialog.py`)
+
+- `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
+- `resume_btn`: Starts recording this station again for the time that was left when Quill Radio closed. What was already captured is kept as it is.
+- `skip_btn`: Leaves the recording unfinished. Nothing more is recorded, and the part already captured is kept, not deleted.
+#### ResumeRecordingsBatchDialog (`quill/ui/radio/resume_recording_dialog.py`)
+
+- `listing`: The recordings that were running when Quill Radio last closed, one per line. It is read-only; arrow through it, then choose Resume All or Skip All.
+- `self._remember_check`: Check this to make the button you press now the answer every time, without this question. Preferences can turn the question back on.
+- `resume_btn`: Starts every interrupted recording again, each for the time it had left. What was already captured is kept as it is.
+- `skip_btn`: Leaves all of these recordings unfinished. Nothing more is recorded, and every part already captured is kept.
 #### ScheduleRecordingDialog (`quill/ui/radio/schedule_recording_dialog.py`)
 
+- `self._list`: Every recording you have scheduled, with its station and when it runs. Highlight one to edit, duplicate, disable or remove it; Delete removes it and Shift+F10 lists the rest.
+- `self._edit_btn`: Loads the highlighted schedule into the form below so you can change it, then press Save Changes to keep what you changed.
+- `self._duplicate_btn`: Copies the highlighted schedule into the form as a new one, so you can change a day or a time without retyping the rest.
+- `self._toggle_btn`: Pauses the highlighted schedule so it does not record, or turns it back on. A disabled schedule is kept, not deleted.
+- `self._remove_btn`: Deletes the highlighted schedule. Recordings it already made are not touched.
+- `self._name_ctrl`: The name the recording is filed and listed under. Picking a favorite above fills it in.
+- `self._url_ctrl`: The address of the station's audio stream, starting with http or https. Picking a favorite above fills it in.
+- `self._recurrence_choice`: Once records on one date, Daily records at the same time every day, and Weekly records on one day of the week. The date and day fields below follow this choice.
+- `self._weekday_choice`: The day a weekly schedule records on. It is ignored when the schedule repeats Once or Daily.
+- `self._date_ctrl`: The date a one-time recording happens, written year, month, day, such as 2026-12-31. Daily and weekly schedules ignore it.
+- `self._time_ctrl`: When the recording starts, as 7:30 PM or 19:30. It is read in the time zone chosen below.
+- `self._timezone_choice`: The time zone the start time is in. Leave it on local time for your own clock, or choose another zone to catch a show at its own local time elsewhere.
+- `self._hours_ctrl`: The hours part of how long to record, from 0 to 24. The minutes beside it are added on.
+- `self._minutes_ctrl`: The minutes part of how long to record, from 0 to 59, added to the hours. For a 90-minute show, set 1 hour and 30 minutes.
 - `self._folder_ctrl`: The folder this schedule's recordings are saved in. Leave it empty to use the recordings folder from Recording Settings, or type a full path or choose Browse. A folder that cannot be written to is refused when you save the schedule.
 - `self._browse_btn`: Opens a folder chooser and puts the folder you pick in Save in folder.
 - `self._add_btn`: Saves the form as a scheduled recording -- or saves your changes, when you are editing an existing one; the label says which.
+- `self._new_btn`: Empties the form and stops editing the schedule you loaded, so the next save adds a new schedule instead of changing that one.
+- `self._favorite_choice`: Choose one of your favorites to fill in the station name and stream link for you. Leave it on the first row to type them yourself.
 - `close_btn`: Closes this window. Every schedule in the list stays armed and fires at its time.
 #### SearchSourcesDialog (`quill/ui/radio/search_sources_dialog.py`)
 
+- `self._list`: Every station directory Find Stations can search, each marked on or off. Highlight one and press Turn On or Off, or double-click it; a source that is off is skipped when you search.
 - `self._toggle_btn`: Flips the highlighted directory. Off means Find Stations never asks it -- fewer sources answer faster.
 - `all_btn`: Turns every directory on, the widest possible search.
 - `reset_btn`: Returns the search sources to what a fresh install asks.
@@ -404,6 +494,9 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `close_btn`: Closes this list. Nothing changes when you close it.
 #### SongHistoryDialog (`quill/ui/radio/song_history_dialog.py`)
 
+- `self._station_choice`: The station whose song log is shown below. Choose another station to see what it played.
+- `self._songs`: The songs this station has played while you listened, newest first, with the time each was heard. Highlight one to copy it, send it to the Clip Library, or look up its background.
+- `self._background`: Background, details or lyrics for the highlighted song, after you press one of the buttons below. It is read-only; arrow through it to read it.
 - `self._copy_btn`: Copies the highlighted song, title and artist, to the clipboard.
 - `self._clip_btn`: Keeps the highlighted song in the Clip Library, the shared scrapbook every Quill app can read.
 - `self._background_btn`: Asks your configured AI provider for background on the song. The answer is model-written and says so -- it is not the station's own information.
@@ -413,6 +506,23 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `close_btn`: Closes Song History; logging continues while stations play.
 #### StationBrowserDialog (`quill/ui/radio/station_browser_dialog.py`)
 
+- `self._name_ctrl`: Type all or part of a station's name and press Enter to search. Down Arrow lists searches you have run before.
+- `self._tag_ctrl`: A genre or tag such as jazz or news, to narrow the search. Pick one from the list or type your own, then press Enter.
+- `self._country_ctrl`: Limits the search to stations from one country. Leave it on Any country to search everywhere.
+- `self._search_btn`: Searches for stations that match the name, tag and country you filled in; any field left empty is not used. Results appear in the list under Search Results.
+- `self._category_list`: Where the stations in the list come from. Most categories show stations straight away; Search Results fills when you search, and TuneIn opens as a folder tree.
+- `self._source_facet`: Shows only the results that came from one directory, or from all of them. Your choice is remembered for the next search.
+- `self._genre_ctrl`: The music genre to list stations for. It is available only when the Music Genres category is chosen.
+- `self._results`: The stations in the chosen category. Arrow through them to hear each one's details, press Enter to play, and use View, Choose Columns to change what each row says.
+- `self._tunein_tree`: TuneIn's directory as folders. Press Enter on a folder to open it or on a station to play it. It appears only when TuneIn is the chosen category.
+- `self._details`: Everything known about the highlighted station, such as its country, format, bitrate and tags. It is read-only and changes as you move through the list.
+- `self._mute_btn`: Silences the radio, or brings the sound back. The station keeps playing while muted.
+- `self._play_btn`: Plays the station highlighted in the results. Enter on the list does the same.
+- `self._favorite_btn`: Saves the highlighted station to your favorites, or takes it out when it is already there. The label says which it will do.
+- `self._more_btn`: Adds the next page of results to the end of the list.
+- `add_custom_btn`: Opens Add Custom Station, for a station that is not in any directory but whose stream link you have.
+- `link_finder_btn`: Opens Find Streams, which reads a station's web page and lists the stream links on it, for when you know the website but not the stream.
+- `self._refresh_btn`: Fetches the current category again from the internet, such as the genre list, for stations added since it was last read.
 - `arrange`: Pin, hide, name, or save views of the station results.
 - `close_btn`: Close this window without stopping playback.
 #### (module level) (`quill/ui/radio/station_details_dialog.py`)
@@ -440,9 +550,12 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `button`: Opens the website of the station that is playing, or of the favorite the list is on, in your web browser -- often where a station keeps its schedule. If none is saved, you can add a local website address.
 #### RadioStatsDialog (`quill/ui/radio/stats_dialog.py`)
 
+- `self._period`: How much of your listening history the report covers, such as this week or all time. The report below updates when you change it.
+- `self._report`: How long you have listened, totalled by station and by network, for the period chosen above. It is read-only; arrow through it to read it. This history never leaves your computer.
 - `copy_btn`: Copies the whole report to the clipboard as plain text.
 - `export_btn`: Saves the listening history as a CSV file a spreadsheet can open.
 - `clear_btn`: Erases the local listening history after a confirmation. Nothing about your listening ever leaves this computer either way.
+- `close_btn`: Closes Listening Statistics. Your history is kept.
 #### _SuggestDialog (`quill/ui/radio/suggest_pick_dialog.py`)
 
 - `self._send`: Checks what you typed, then opens your mail program with the suggestion written to support@community-access.org. Nothing is sent until you press Send there.
@@ -465,6 +578,11 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `slider`: Internet Radio's own volume, 0 to 100 percent, separate from the system volume and your screen reader. Up and Right make it louder, Down and Left quieter; Page Up and Page Down move it in bigger steps. It follows Ctrl+Up and Ctrl+Down and the main window's Volume slider.
 #### WakeUpTimerDialog (`quill/ui/radio/wake_timer_dialog.py`)
 
+- `self._enable_check`: Turns the wake-up timer on or off. Unchecked, the station and time below are kept but nothing plays.
+- `self._station_choice`: Which of your favorites starts playing at wake-up time. Only favorites are listed.
+- `self._time_ctrl`: The time the station starts, as 07:00 or 7:30 AM, on this computer's clock.
+- `self._daily_check`: Checked, the radio wakes you at this time every day. Unchecked, it wakes you once and then turns the timer off.
+- `save_btn`: Saves the wake-up timer. Quill Radio or QUILL has to be running, even in the tray, at that time for it to start playing.
 - `cancel_btn`: Closes without changing the wake-up timer.
 #### YouTubeCommentsWindow (`quill/ui/radio/youtube_comments_window.py`)
 
@@ -487,6 +605,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `self._close`: Stops reading the chat and goes back to where you were.
 #### YouTubePlaylistDialog (`quill/ui/radio/youtube_playlist_dialog.py`)
 
+- `self._list`: The videos in this playlist, in the uploader's order. Select one, or several with Shift or Ctrl and the arrow keys, then press Add Selected to add them as stations.
 - `self._add_btn`: Adds the checked entries to your favorites, each as its own row.
 - `self._add_all_btn`: Adds every entry of the playlist to your favorites.
 - `close_btn`: Closes without adding anything more.
@@ -570,6 +689,7 @@ Control coverage: 366 audited sites (255 helped, 111 named-help).
 - `button`: A chapter control; it appears only while what is playing has chapters, and runs the same command as its key.
 #### TutorialsWindow (`quill/ui/tutorials_window.py`)
 
+- `self._book`: Holds the tutorial contents and the lesson you are reading; only one shows at a time. Choose a lesson from the contents to open it.
 - `self._step_field`: The step you are on: what to do, why, the keys for it, and what you should hear. Read-only, so arrow through it freely and copy from it with Ctrl+C.
 - `self._follow`: While this is checked, the lesson watches the app and moves you to the next step by itself once it can see you have done this one. It watches what changed, not which key you pressed, so any route counts. Unavailable in an app whose lessons have nothing to watch for, because every step's outcome there is a sentence the app already says.
 - `self._try_btn`: Runs this step's command for you, exactly as its key would -- so a step that opens a window opens it.

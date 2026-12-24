@@ -76,6 +76,7 @@ class RecordingSettingsDialog:
             self.dialog, choices=[RECORD_FORMAT_LABELS[f] for f in RECORD_FORMATS]
         )
         self._format_choice.SetName(settings_help.HELP["format"])
+        self._format_choice.SetHelpText(settings_help.HELP["format"])
         if settings.format in RECORD_FORMATS:
             self._format_choice.SetSelection(RECORD_FORMATS.index(settings.format))
         # Bitrate only applies to the lossy re-encode formats; toggle its row's
@@ -90,6 +91,7 @@ class RecordingSettingsDialog:
             self.dialog, choices=[f"{b} kbps" for b in _BITRATE_CHOICES]
         )
         self._bitrate_choice.SetName(settings_help.HELP["bitrate"])
+        self._bitrate_choice.SetHelpText(settings_help.HELP["bitrate"])
         closest = min(_BITRATE_CHOICES, key=lambda b: abs(b - settings.bitrate_kbps))
         self._bitrate_choice.SetSelection(_BITRATE_CHOICES.index(closest))
         grid.Add(self._bitrate_choice, 1, wx.EXPAND)
@@ -100,8 +102,13 @@ class RecordingSettingsDialog:
         dest_row = wx.BoxSizer(wx.HORIZONTAL)
         self._destination_ctrl = wx.TextCtrl(self.dialog, value=settings.destination_root)
         self._destination_ctrl.SetName(settings_help.HELP["folder"])
+        self._destination_ctrl.SetHelpText(settings_help.HELP["folder"])
         browse_btn = wx.Button(self.dialog, label="&Browse...")
         browse_btn.SetName(settings_help.HELP["folder_button"])
+        browse_btn.SetHelpText(
+            "Opens a folder picker to choose where finished recordings are saved, instead of "
+            "typing the path."
+        )
         dest_row.Add(self._destination_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         dest_row.Add(browse_btn, 0)
         grid.Add(dest_row, 1, wx.EXPAND)
@@ -114,8 +121,13 @@ class RecordingSettingsDialog:
         temp_row = wx.BoxSizer(wx.HORIZONTAL)
         self._temp_dir_ctrl = wx.TextCtrl(self.dialog, value=settings.temp_dir)
         self._temp_dir_ctrl.SetName(settings_help.HELP["temp_folder"])
+        self._temp_dir_ctrl.SetHelpText(settings_help.HELP["temp_folder"])
         temp_browse_btn = wx.Button(self.dialog, label="B&rowse...")
         temp_browse_btn.SetName(settings_help.HELP["temp_folder_button"])
+        temp_browse_btn.SetHelpText(
+            "Opens a folder picker to choose where recordings are written while they run, instead "
+            "of typing the path."
+        )
         temp_row.Add(self._temp_dir_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         temp_row.Add(temp_browse_btn, 0)
         grid.Add(temp_row, 1, wx.EXPAND)
@@ -125,6 +137,7 @@ class RecordingSettingsDialog:
         )
         self._pattern_ctrl = wx.TextCtrl(self.dialog, value=settings.filename_pattern)
         self._pattern_ctrl.SetName(settings_help.HELP["filename"])
+        self._pattern_ctrl.SetHelpText(settings_help.HELP["filename"])
         grid.Add(self._pattern_ctrl, 1, wx.EXPAND)
 
         grid.Add(
@@ -135,6 +148,7 @@ class RecordingSettingsDialog:
         self._max_duration_ctrl = wx.SpinCtrl(self.dialog, min=1, max=1440)
         self._max_duration_ctrl.SetValue(settings.max_duration_minutes)
         self._max_duration_ctrl.SetName(settings_help.HELP["max_minutes"])
+        self._max_duration_ctrl.SetHelpText(settings_help.HELP["max_minutes"])
         grid.Add(self._max_duration_ctrl, 0)
 
         grid.Add(
@@ -145,6 +159,7 @@ class RecordingSettingsDialog:
         self._max_concurrent_ctrl = wx.SpinCtrl(self.dialog, min=0, max=99)
         self._max_concurrent_ctrl.SetValue(max(0, settings.max_concurrent_recordings))
         self._max_concurrent_ctrl.SetName(settings_help.HELP["concurrent"])
+        self._max_concurrent_ctrl.SetHelpText(settings_help.HELP["concurrent"])
         grid.Add(self._max_concurrent_ctrl, 0)
 
         root.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
@@ -154,6 +169,7 @@ class RecordingSettingsDialog:
             self.dialog, label="Reconnect and &keep recording automatically"
         )
         self._reconnect_check.SetName(settings_help.HELP["reconnect"])
+        self._reconnect_check.SetHelpText(settings_help.HELP["reconnect"])
         self._reconnect_check.SetValue(settings.reconnect_enabled)
         reconnect_box.Add(self._reconnect_check, 0, wx.ALL, 6)
         describe_group(reconnect_box, self._reconnect_check)
@@ -164,6 +180,7 @@ class RecordingSettingsDialog:
         self._reconnect_attempts_ctrl = wx.SpinCtrl(self.dialog, min=1, max=99)
         self._reconnect_attempts_ctrl.SetValue(max(1, settings.reconnect_max_attempts))
         self._reconnect_attempts_ctrl.SetName(settings_help.HELP["reconnect_attempts"])
+        self._reconnect_attempts_ctrl.SetHelpText(settings_help.HELP["reconnect_attempts"])
         reconnect_grid.Add(self._reconnect_attempts_ctrl, 0)
         reconnect_grid.Add(
             wx.StaticText(self.dialog, label="Se&conds between attempts:"),
@@ -173,6 +190,7 @@ class RecordingSettingsDialog:
         self._reconnect_wait_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
         self._reconnect_wait_ctrl.SetValue(max(1, settings.reconnect_wait_seconds))
         self._reconnect_wait_ctrl.SetName(settings_help.HELP["reconnect_wait"])
+        self._reconnect_wait_ctrl.SetHelpText(settings_help.HELP["reconnect_wait"])
         reconnect_grid.Add(self._reconnect_wait_ctrl, 0)
         reconnect_box.Add(reconnect_grid, 0, wx.LEFT | wx.BOTTOM, 6)
         root.Add(reconnect_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -181,6 +199,7 @@ class RecordingSettingsDialog:
             self.dialog, label="Apply Sound &Enhancements to recordings"
         )
         self._apply_enhancements_check.SetName(settings_help.HELP["filters"])
+        self._apply_enhancements_check.SetHelpText(settings_help.HELP["filters"])
         self._apply_enhancements_check.SetValue(settings.apply_sound_enhancements)
         root.Add(self._apply_enhancements_check, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -221,6 +240,10 @@ class RecordingSettingsDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         save_btn.SetName(settings_help.HELP["save_button"])
+        save_btn.SetHelpText(
+            "Saves these recording settings. They apply to recordings started from now on; "
+            "recordings already made or running are not changed."
+        )
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel_btn.SetHelpText("Closes without changing how recordings are made.")
         btn_row.AddStretchSpacer()

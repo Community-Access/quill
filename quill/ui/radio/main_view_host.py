@@ -56,6 +56,10 @@ class MainViewHost:
         """
         wx = self._wx
         self.book = wx.Simplebook(parent)
+        self.book.SetHelpText(
+            "The main view of Quill Radio: your favorites, or whichever view you switched to from "
+            "the View menu. Tab moves through the controls on the page that is showing."
+        )
         self.book.AddPage(favorites_page, main_view.label(main_view.FAVORITES))
         self._pages[main_view.FAVORITES] = favorites_page
         self.book.Bind(wx.EVT_NAVIGATION_KEY, self._on_navigation_key)
