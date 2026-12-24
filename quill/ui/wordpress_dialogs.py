@@ -107,7 +107,7 @@ class ConnectSiteDialog(wx.Dialog):
                 self, value=error, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_NO_VSCROLL
             )
             self.error.SetHelpText("Why the last attempt to connect did not work, and what to try.")
-            labelled_row(sizer, self, "&Problem:", self.error)
+            labelled_row(sizer, self, "P&roblem:", self.error)
         from quill.ui.wordpress_connect import WPCOM_CLIENT_ID
 
         # WordPress.com is offered only once QUILL's WordPress.com app is registered;

@@ -124,7 +124,7 @@ Everything WordPress in QUILL hangs off one feature switch, "core.wordpress", an
 
 - How to reach it: File > WordPress > Connect a Site... ("Alt+F, W, A"). WordPress key, then A (Ctrl+Alt+Shift+Grave, then A). Also from the Sites window's Add... button, from any site command when no site is connected, and from Open by Web Address when the address is not on a connected site. Not document-only.
 - What opens: a dialog titled "Connect a WordPress Site" (resizable). Controls in tab order:
-  - "&Problem:" read-only multi-line field, present only when re-shown after a failure; holds the reason.
+  - "P&roblem:" read-only multi-line field, present only when re-shown after a failure; holds the reason.
   - "&Kind of site:" choice: "My own WordPress site (self-hosted)" (default) or "A WordPress.com site". Choosing WordPress.com disables the Username and Application password fields.
   - "Site &address:" edit field.
   - "&Username:" edit field.
@@ -155,7 +155,7 @@ Everything WordPress in QUILL hangs off one feature switch, "core.wordpress", an
   - When the dialog comes back after a failure, the password field is always empty: ConnectSiteDialog never fills it from the previous answer. Any failure (a typo in the address, a slow host, a 500) means retyping or re-fetching the application password. On the browser route this is worse: the fetched password is thrown away and a new one must be minted, leaving an orphan password on the site each time.
   - Tier 2 reads the clipboard the instant the browser opens, before WordPress has even shown the password, so the "offer" is whatever was on the clipboard before. The module docstring says it offers the value "when focus comes back"; the code does not.
   - Tier 2 asks for a username when it is empty and, if cancelled, reopens Connect with an empty password field, so the pasted password is lost.
-  - The Problem field's "&Problem:" and the password field's "Application &password:" both claim P whenever the error is shown, so Alt+P cycles between them instead of pressing (a GATE-14 duplicate that only exists on the retry, which is when a person is most likely to need it).
+  - Resolved 2026-12-23: the Problem field's label was "&Problem:", which with the password field's "Application &password:" claimed P whenever the error was shown, so Alt+P cycled between them instead of pressing (a GATE-14 duplicate that only existed on the retry, which is when a person is most likely to need it). The Problem field is now "P&roblem:" (Alt+R), and Alt+P reaches the password.
   - WordPress.com is offered as a choice, its help says "you will sign in with your browser", and the browser button's help says "For WordPress.com this is how you sign in"; the result is a dead end sentence after the dialog has already closed. Either hide the choice or keep the dialog open with the explanation in the Problem field.
   - "Approve QUILL in your browser..." is spoken at the moment the browser takes focus, so the screen reader is likely to talk over it. There is no way to cancel the 300-second wait from QUILL, and a listener failure is swallowed silently (the failure callback only cancels the listener).
   - The browser's done page says "You're signed in" before QUILL has verified anything; if verification then fails, the browser and QUILL disagree.
