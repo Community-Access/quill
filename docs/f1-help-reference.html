@@ -7170,7 +7170,7 @@ touched.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-beacon">Quill Beacon</h2>
-<p>Control coverage: 130 audited sites (130 helped).</p>
+<p>Control coverage: 142 audited sites (142 helped).</p>
 <h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -7411,6 +7411,9 @@ selected command.</li>
 <h4 id="quickcapturedialog-quillappsbeacondialogspy">QuickCaptureDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
+<li><code>self.favorite</code>: Marks this bookmark as a favorite, so it
+appears in the Favorites view and can be found quickly. You can change
+it later.</li>
 <li><code>self.save</code>: Save the bookmark to your library and close.
 New bookmarks land in the Inbox unless a routing rule files them into a
 folder.</li>
@@ -7421,6 +7424,9 @@ with your browser or the file’s own program.</li>
 <h4 id="buildsearchdialog-quillappsbeacondialogspy">BuildSearchDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
+<li><code>self.has_note</code>: When checked, the search finds only
+bookmarks that have a note written on them. Leave it clear to search
+every bookmark.</li>
 <li><code>save_smart</code>: Build the query and hand it to the main
 window’s search box, ready to keep: Save Search as Smart Collection
 (Ctrl+Shift+G) then names and saves it as a live saved search.</li>
@@ -7502,8 +7508,14 @@ Panel actions already taken are not rolled back.</li>
 own: minimal keeps to the essentials, normal (the default) adds
 confirmations, verbose adds position and detail lines. Takes effect on
 Apply.</li>
+<li><code>self.high_contrast</code>: Draws QuillBeacon’s windows in
+strong, high-contrast colors that are easier to see. Takes effect on
+Apply.</li>
 <li><code>self.scale</code>: The text size for the whole window, as a
 percentage of normal. Takes effect on Apply.</li>
+<li><code>self.reduced_motion</code>: Turns off animation and moving
+effects, such as flashing progress, so the window stays still. Takes
+effect on Apply.</li>
 <li><code>self.auto_sync</code>: How often to sync automatically. Off,
 the default, never touches the network by itself; a timed interval runs
 only once sync is configured and the vault is unlocked. Takes effect on
@@ -7549,8 +7561,14 @@ required.</li>
 own: minimal keeps to the essentials, normal (the default) adds
 confirmations, verbose adds position and detail lines. Takes effect on
 Apply.</li>
+<li><code>self.high_contrast</code>: Draws QuillBeacon’s windows in
+strong, high-contrast colors that are easier to see. Takes effect on
+Apply.</li>
 <li><code>self.scale</code>: The text size for the whole window, as a
 percentage of normal. Takes effect on Apply.</li>
+<li><code>self.reduced_motion</code>: Turns off animation and moving
+effects, such as flashing progress, so the window stays still. Takes
+effect on Apply.</li>
 <li><code>save</code>: Apply the settings to the whole app and save
 them; the result is announced.</li>
 <li><code>cancel</code>: Close without changing anything.</li>
@@ -7624,6 +7642,13 @@ confirmation. A file attachment’s file on disk is not deleted.</li>
 id="attachmentadddialog-quillappsbeacondialogspy">AttachmentAddDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
+<li><code>self.kind_file</code>: Attaches a file from this computer by
+its path; the file itself stays where it is. Choose this, then type the
+path or use Browse below.</li>
+<li><code>self.kind_url</code>: Attaches a web address. Choose this,
+then type or paste the address in the field below.</li>
+<li><code>self.kind_note</code>: Attaches a short piece of text you type
+here, kept with the bookmark rather than in a separate file.</li>
 <li><code>self.name</code>: A display name for the attachment. Left
 blank, the list shows the file name, the URL, or the note’s first words.
 Optional.</li>
@@ -7643,6 +7668,13 @@ for the kind chosen above: path, URL, or note text.</li>
 <h4 id="syncsettingsdialog-quillappsbeacondialogspy">SyncSettingsDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
+<li><code>self.t_off</code>: Keeps your bookmarks on this computer only.
+Nothing is copied anywhere else.</li>
+<li><code>self.t_folder</code>: Syncs through a folder that another
+service already copies between your computers, such as iCloud, OneDrive
+or Dropbox. Choose the folder below.</li>
+<li><code>self.t_server</code>: Syncs through a sync server you run or
+subscribe to. Enter its address and your sign-in details below.</li>
 <li><code>self.folder</code>: The folder your devices sync through –
 typically one inside iCloud Drive, OneDrive, or Dropbox. Used only when
 the transport is Folder.</li>
@@ -7695,14 +7727,6 @@ snapshot first; the commit log is kept.</li>
 anything.</li>
 </ul>
 <h4
-id="playersettingsdialog-quillappsbeacondialogspy">PlayerSettingsDialog
-(<code>quill/apps/beacon/dialogs.py</code>)</h4>
-<ul>
-<li><code>self._save_btn</code>: Save these player settings and close;
-the next Play in External Player uses them.</li>
-<li><code>cancel_btn</code>: Close without saving.</li>
-</ul>
-<h4
 id="collectioneditordialog-quillappsbeacondialogspy-1">CollectionEditorDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
@@ -7726,6 +7750,14 @@ playback to its start. From anywhere in the window, Ctrl+Shift+Period
 goes to the next chapter and Ctrl+Shift+Comma to the previous one.</li>
 <li><code>self.transcript</code>: The episode’s transcript as read-only
 text, when one is available. Empty otherwise.</li>
+</ul>
+<h4
+id="playersettingsdialog-quillappsbeaconplayer_settings_dialogpy">PlayerSettingsDialog
+(<code>quill/apps/beacon/player_settings_dialog.py</code>)</h4>
+<ul>
+<li><code>self._save_btn</code>: Save these player settings and close;
+the next Play in External Player uses them.</li>
+<li><code>cancel_btn</code>: Close without saving.</li>
 </ul>
 <h4 id="module-level-quillappsbeaconsync_conflictspy">(module level)
 (<code>quill/apps/beacon/sync_conflicts.py</code>)</h4>
@@ -7767,7 +7799,7 @@ order, and close.</li>
 <li><code>cancel</code>: Close without saving.</li>
 </ul>
 <h2 id="quill-social">QUILL Social</h2>
-<p>Control coverage: 129 audited sites (129 helped).</p>
+<p>Control coverage: 143 audited sites (143 helped).</p>
 <h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
 for</h3>
 <p><strong>Accessibility check.</strong> Review accessibility findings
@@ -7850,6 +7882,14 @@ id="preferencesdialog-quillappssocialuiaccount_dialogspy">PreferencesDialog
 <ul>
 <li><code>self.verbosity</code>: Choose how much feedback Social
 announces.</li>
+<li><code>self.high_contrast</code>: Draws Quill Social in strong,
+high-contrast colors that are easier to see.</li>
+<li><code>self.speak_network</code>: Starts each timeline row with the
+network it came from, such as Mastodon or Bluesky. Clear it to hear the
+post sooner when you follow one network.</li>
+<li><code>self.speak_engagement</code>: Adds the reply, boost and like
+counts to each timeline row. Clear it for shorter rows; the counts stay
+available in the post’s details.</li>
 </ul>
 <h4 id="draftsdialog-quillappssocialuiagenda_dialogspy">DraftsDialog
 (<code>quill/apps/social/ui/agenda_dialogs.py</code>)</h4>
@@ -7911,15 +7951,23 @@ attachment.</li>
 the post.</li>
 <li><code>propose</code>: Ask your AI about this picture, then review
 the full suggestion before accepting.</li>
+<li><code>self.poll_toggle</code>: Attaches a poll to this post. Check
+it, then type each choice in the poll options and pick how long the poll
+stays open.</li>
 <li><code>self.poll_options_box</code>: Review poll choices or select
 one to remove.</li>
 <li><code>self.poll_option_text</code>: Enter one possible answer to the
 poll.</li>
 <li><code>self.poll_add_btn</code>: Add this answer to the poll.</li>
 <li><code>self.poll_remove_btn</code>: Remove the selected answer.</li>
+<li><code>self.poll_multiple</code>: Lets people vote for more than one
+option in your poll. Clear it to allow a single choice.</li>
 <li><code>self.poll_duration</code>: Choose how long voting stays
 open.</li>
 <li><code>self.visibility</code>: Choose who can read the post.</li>
+<li><code>self.thread_mode</code>: When the text is longer than one post
+allows, sends it as a thread of connected posts. Clear it to keep the
+post in one piece.</li>
 <li><code>self.schedule_date</code>: Enter the UTC date as
 YYYY-MM-DD.</li>
 <li><code>self.schedule_time</code>: Enter the UTC time in 24-hour HH:MM
@@ -7934,6 +7982,11 @@ list.</li>
 articles.</li>
 <li><code>self.retention</code>: Set the number of days to keep articles
 or zero to keep them indefinitely.</li>
+<li><code>self.full_text</code>: Some feeds send only a summary. When
+checked, Quill Social fetches the whole article from the site so you can
+read it here.</li>
+<li><code>self.notify</code>: Announces when this feed brings new
+articles. Clear it to let them arrive quietly.</li>
 <li><code>self.rule_list</code>: Choose a rule to remove or move within
 the list.</li>
 <li><code>self.keyword</code>: Enter the word or phrase this rule should
@@ -7956,6 +8009,12 @@ items.</li>
 for any text.</li>
 <li><code>self.author</code>: Limit matches to authors whose names
 contain this text.</li>
+<li><code>self.unread</code>: The smart folder shows only items you have
+not read yet.</li>
+<li><code>self.has_media</code>: The smart folder shows only items with
+a picture, video or audio attached.</li>
+<li><code>self.bookmarked</code>: The smart folder shows only items you
+have bookmarked.</li>
 <li><code>self.min_engagement</code>: Set a minimum total of replies,
 boosts and likes or zero for any total.</li>
 </ul>
@@ -7987,6 +8046,9 @@ category.</li>
 id="pluginmanagerdialog-quillappssocialuimanagepy">PluginManagerDialog
 (<code>quill/apps/social/ui/manage.py</code>)</h4>
 <ul>
+<li><code>self.safe_mode</code>: Turns off every third-party plugin at
+once, without uninstalling them. Use it when a plugin misbehaves; clear
+it to turn them back on.</li>
 <li><code>self.enable_btn</code>: Turn on the selected plugin.</li>
 <li><code>self.disable_btn</code>: Turn off the selected plugin.</li>
 </ul>
@@ -8065,6 +8127,9 @@ id="filtereditordialog-quillappssocialuisafety_dialogspy">FilterEditorDialog
 filter.</li>
 <li><code>self.action</code>: Choose how Social handles matching
 items.</li>
+<li><code>self.enabled</code>: Turns this filter on. Clear it to keep
+the filter saved but stop it hiding or warning about anything until you
+turn it back on.</li>
 </ul>
 <h4
 id="safetycenterdialog-quillappssocialuisafety_dialogspy">SafetyCenterDialog
@@ -8142,7 +8207,7 @@ review.</li>
 <li><code>close_btn</code>: Close the approvals window.</li>
 </ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
-<p>Control coverage: 414 audited sites (414 helped).</p>
+<p>Control coverage: 449 audited sites (449 helped).</p>
 <h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
@@ -10293,6 +10358,9 @@ GitHub again.</li>
 id="githubcomparebranchesdialog-quilluigithub_compare_branches_dialogpy">GitHubCompareBranchesDialog
 (<code>quill/ui/github_compare_branches_dialog.py</code>)</h4>
 <ul>
+<li><code>notebook</code>: The comparison in pages: the commits each
+branch has that the other lacks, and the changed files. Press Ctrl+Tab
+to move between pages.</li>
 <li><code>self._commits_list</code>: The commits the second branch has
 that the first does not, newest first. GitHub gives at most 250; the tab
 says when there are more.</li>
@@ -11066,10 +11134,16 @@ id="branchprotectiondialog-quilluigithub_repo_admin_dialogspy">BranchProtectionD
 <ul>
 <li><code>self._branch_choice</code>: The branch these protection rules
 are for.</li>
+<li><code>self._remove_check</code>: Takes every protection rule off
+this branch when you press OK, instead of saving the rules below. Anyone
+with write access can then push to it.</li>
 <li><code>self._review_spin</code>: How many approving reviews a pull
 request needs before it can merge.</li>
 <li><code>self._checks_ctrl</code>: Checks that must pass before
 merging, separated by commas.</li>
+<li><code>self._enforce_admins_check</code>: Holds repository
+administrators to these rules as well. Clear it to let administrators
+bypass them, for example to push an urgent fix.</li>
 <li><code>ok_btn</code>: Do it on GitHub. This is the button that makes
 the change.</li>
 <li><code>cancel_button</code>: Close without changing anything. Escape
@@ -11471,7 +11545,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 306 audited sites (306 helped).</p>
+<p>Control coverage: 375 audited sites (375 helped).</p>
 <h3 id="every-window-and-what-it-is-for-12">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,

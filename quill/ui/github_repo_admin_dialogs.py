@@ -362,6 +362,10 @@ class BranchProtectionDialog:
             panel, label="Remove all protection from this branch instead"
         )
         self._remove_check.SetName("Remove all protection from this branch instead")
+        self._remove_check.SetHelpText(
+            "Takes every protection rule off this branch when you press OK, instead of "
+            "saving the rules below. Anyone with write access can then push to it."
+        )
         sizer.Add(self._remove_check, flag=wx.LEFT | wx.RIGHT | wx.BOTTOM, border=12)
         self._remove_check.Bind(wx.EVT_CHECKBOX, self._on_remove_toggled)
 
@@ -395,6 +399,10 @@ class BranchProtectionDialog:
 
         self._enforce_admins_check = wx.CheckBox(panel, label="Apply rules to administrators too")
         self._enforce_admins_check.SetName("Apply rules to administrators too")
+        self._enforce_admins_check.SetHelpText(
+            "Holds repository administrators to these rules as well. Clear it to let "
+            "administrators bypass them, for example to push an urgent fix."
+        )
         rules_sizer.Add(self._enforce_admins_check, flag=wx.ALL, border=8)
         describe_group(rules_sizer, self._enforce_admins_check)
         sizer.Add(rules_sizer, flag=wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, border=12)

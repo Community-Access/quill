@@ -271,6 +271,10 @@ class ComposerDialog(wx.Dialog):
     def _build_poll_section(self, outer: wx.Sizer) -> None:
         self.poll_toggle = wx.CheckBox(self, label="Add a poll")
         self.poll_toggle.SetName("Add a poll")
+        self.poll_toggle.SetHelpText(
+            "Attaches a poll to this post. Check it, then type each choice in the poll "
+            "options and pick how long the poll stays open."
+        )
         outer.Add(self.poll_toggle, 0, wx.LEFT | wx.TOP, 8)
         self.poll_toggle.Bind(wx.EVT_CHECKBOX, lambda _e: self._on_poll_toggle())
 
@@ -301,6 +305,10 @@ class ComposerDialog(wx.Dialog):
         cfg_row = wx.BoxSizer(wx.HORIZONTAL)
         self.poll_multiple = wx.CheckBox(self, label="Allow multiple choices")
         self.poll_multiple.SetName("Allow multiple choices")
+        self.poll_multiple.SetHelpText(
+            "Lets people vote for more than one option in your poll. Clear it to allow "
+            "a single choice."
+        )
         cfg_row.Add(self.poll_multiple, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 12)
         cfg_row.Add(
             wx.StaticText(self, label="Poll duration:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6
@@ -327,6 +335,10 @@ class ComposerDialog(wx.Dialog):
         opt.Add(self.visibility, 0, wx.RIGHT, 12)
         self.thread_mode = wx.CheckBox(self, label="Split into a thread")
         self.thread_mode.SetName("Split into a thread")
+        self.thread_mode.SetHelpText(
+            "When the text is longer than one post allows, sends it as a thread of "
+            "connected posts. Clear it to keep the post in one piece."
+        )
         opt.Add(self.thread_mode, 0, wx.ALIGN_CENTER_VERTICAL)
         outer.Add(opt, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 

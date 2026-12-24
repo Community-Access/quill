@@ -40,7 +40,7 @@ def frame(monkeypatch):
 
 
 def test_dialog_seeds_from_settings(frame):
-    from quill.apps.beacon.dialogs import PlayerSettingsDialog
+    from quill.apps.beacon.player_settings_dialog import PlayerSettingsDialog
 
     s = ep.PlayerSettings(
         default_player=ep.PLAYER_VLC,
@@ -57,7 +57,7 @@ def test_dialog_seeds_from_settings(frame):
 
 
 def test_dialog_result_round_trips(frame):
-    from quill.apps.beacon.dialogs import PlayerSettingsDialog
+    from quill.apps.beacon.player_settings_dialog import PlayerSettingsDialog
 
     dlg = PlayerSettingsDialog(frame, settings=ep.PlayerSettings())
     try:
@@ -73,7 +73,7 @@ def test_dialog_result_round_trips(frame):
 
 
 def test_dialog_result_drops_default_per_type(frame):
-    from quill.apps.beacon.dialogs import PlayerSettingsDialog
+    from quill.apps.beacon.player_settings_dialog import PlayerSettingsDialog
 
     dlg = PlayerSettingsDialog(frame, settings=ep.PlayerSettings())
     try:
@@ -85,7 +85,7 @@ def test_dialog_result_drops_default_per_type(frame):
 
 
 def test_frame_handler_saves_settings(frame):
-    from quill.apps.beacon.dialogs import PlayerSettingsDialog
+    from quill.apps.beacon.player_settings_dialog import PlayerSettingsDialog
 
     s = ep.PlayerSettings(default_player=ep.PLAYER_VLC, custom_path={"vlc": "/opt/vlc"})
     dlg = PlayerSettingsDialog(frame, settings=s)

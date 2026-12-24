@@ -2905,7 +2905,7 @@ Control coverage: 127 audited sites (127 helped).
 
 ## Quill Beacon
 
-Control coverage: 130 audited sites (130 helped).
+Control coverage: 142 audited sites (142 helped).
 
 ### Every window, and what it is for
 
@@ -3013,11 +3013,13 @@ Control coverage: 130 audited sites (130 helped).
 - `self.list`: Every command in the app, with its keyboard shortcut in parentheses when it has one. Enter or double-click runs the selected command.
 #### QuickCaptureDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.favorite`: Marks this bookmark as a favorite, so it appears in the Favorites view and can be found quickly. You can change it later.
 - `self.save`: Save the bookmark to your library and close. New bookmarks land in the Inbox unless a routing rule files them into a folder.
 - `self.save_open`: Save the bookmark, then open it at once with your browser or the file's own program.
 - `cancel`: Close without saving anything.
 #### BuildSearchDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.has_note`: When checked, the search finds only bookmarks that have a note written on them. Leave it clear to search every bookmark.
 - `save_smart`: Build the query and hand it to the main window's search box, ready to keep: Save Search as Smart Collection (Ctrl+Shift+G) then names and saves it as a live saved search.
 - `ok`: Build the query from the filled fields and run it in the main window's search box. Empty fields are simply left out.
 - `cancel`: Close without searching.
@@ -3053,7 +3055,9 @@ Control coverage: 130 audited sites (130 helped).
 - `apply_btn`: Apply the inline settings -- the accessibility fields and the auto-sync interval -- and close. Buttons inside the panels (sync, copy token, unpublish, routing edits) have already acted when pressed.
 - `cancel_btn`: Close without applying the inline settings. Panel actions already taken are not rolled back.
 - `self.verbosity`: How much QuillBeacon announces on its own: minimal keeps to the essentials, normal (the default) adds confirmations, verbose adds position and detail lines. Takes effect on Apply.
+- `self.high_contrast`: Draws QuillBeacon's windows in strong, high-contrast colors that are easier to see. Takes effect on Apply.
 - `self.scale`: The text size for the whole window, as a percentage of normal. Takes effect on Apply.
+- `self.reduced_motion`: Turns off animation and moving effects, such as flashing progress, so the window stays still. Takes effect on Apply.
 - `self.auto_sync`: How often to sync automatically. Off, the default, never touches the network by itself; a timed interval runs only once sync is configured and the vault is unlocked. Takes effect on Apply.
 - `sync_settings_btn`: Open the full Sync Settings dialog now: transport, sign-in, and the encryption vault.
 - `sync_now_btn`: Push and pull changes right now, using the saved sync settings.
@@ -3072,7 +3076,9 @@ Control coverage: 130 audited sites (130 helped).
 #### A11ySettingsDialog (`quill/apps/beacon/dialogs.py`)
 
 - `self.verbosity`: How much QuillBeacon announces on its own: minimal keeps to the essentials, normal (the default) adds confirmations, verbose adds position and detail lines. Takes effect on Apply.
+- `self.high_contrast`: Draws QuillBeacon's windows in strong, high-contrast colors that are easier to see. Takes effect on Apply.
 - `self.scale`: The text size for the whole window, as a percentage of normal. Takes effect on Apply.
+- `self.reduced_motion`: Turns off animation and moving effects, such as flashing progress, so the window stays still. Takes effect on Apply.
 - `save`: Apply the settings to the whole app and save them; the result is announced.
 - `cancel`: Close without changing anything.
 #### SmartCollectionsDialog (`quill/apps/beacon/dialogs.py`)
@@ -3107,6 +3113,9 @@ Control coverage: 130 audited sites (130 helped).
 - `close`: Close the attachments window.
 #### AttachmentAddDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.kind_file`: Attaches a file from this computer by its path; the file itself stays where it is. Choose this, then type the path or use Browse below.
+- `self.kind_url`: Attaches a web address. Choose this, then type or paste the address in the field below.
+- `self.kind_note`: Attaches a short piece of text you type here, kept with the bookmark rather than in a separate file.
 - `self.name`: A display name for the attachment. Left blank, the list shows the file name, the URL, or the note's first words. Optional.
 - `self.path`: The full path of the file to attach. The file stays where it is -- only its path is stored, and attachments never sync.
 - `self.browse`: Pick the file with the standard file chooser instead of typing its path.
@@ -3116,6 +3125,9 @@ Control coverage: 130 audited sites (130 helped).
 - `cancel`: Close without attaching anything.
 #### SyncSettingsDialog (`quill/apps/beacon/dialogs.py`)
 
+- `self.t_off`: Keeps your bookmarks on this computer only. Nothing is copied anywhere else.
+- `self.t_folder`: Syncs through a folder that another service already copies between your computers, such as iCloud, OneDrive or Dropbox. Choose the folder below.
+- `self.t_server`: Syncs through a sync server you run or subscribe to. Enter its address and your sign-in details below.
 - `self.folder`: The folder your devices sync through -- typically one inside iCloud Drive, OneDrive, or Dropbox. Used only when the transport is Folder.
 - `self.browse`: Pick the sync folder with the standard chooser instead of typing its path.
 - `self.send_link`: Save the settings above and ask the server to email a sign-in link to that address. No password exists to remember.
@@ -3136,10 +3148,6 @@ Control coverage: 130 audited sites (130 helped).
 - `self.backup_list`: The library as it was before each sync and each rollback, newest first, kept so either can be undone. Select one and press Roll Back to restore it.
 - `self.rollback`: Restore the library to the selected snapshot, after a confirmation. The library as it is now is kept as a snapshot first; the commit log is kept.
 - `close`: Close sync history without changing anything.
-#### PlayerSettingsDialog (`quill/apps/beacon/dialogs.py`)
-
-- `self._save_btn`: Save these player settings and close; the next Play in External Player uses them.
-- `cancel_btn`: Close without saving.
 #### CollectionEditorDialog (`quill/apps/beacon/dialogs.py`)
 
 - `c`: Close without saving changes.
@@ -3151,6 +3159,10 @@ Control coverage: 130 audited sites (130 helped).
 - `self.add_point_btn`: Save a time-point bookmark at the current position, tagged timepoint and filed under the current chapter when there is one. It appears in the main bookmarks list.
 - `self.chapter_list`: The episode's chapters with their start times, when the feed supplies them. Selecting a chapter jumps playback to its start. From anywhere in the window, Ctrl+Shift+Period goes to the next chapter and Ctrl+Shift+Comma to the previous one.
 - `self.transcript`: The episode's transcript as read-only text, when one is available. Empty otherwise.
+#### PlayerSettingsDialog (`quill/apps/beacon/player_settings_dialog.py`)
+
+- `self._save_btn`: Save these player settings and close; the next Play in External Player uses them.
+- `cancel_btn`: Close without saving.
 #### (module level) (`quill/apps/beacon/sync_conflicts.py`)
 
 - `detail`: The selected conflict as text: this device's version, the other device's, each line that differs marked as removed or added, and what Use Merged keeps. Read it before choosing Use Local, Use Remote or Use Merged.
@@ -3170,7 +3182,7 @@ Control coverage: 130 audited sites (130 helped).
 
 ## QUILL Social
 
-Control coverage: 129 audited sites (129 helped).
+Control coverage: 143 audited sites (143 helped).
 
 ### Every window, and what it is for
 
@@ -3245,6 +3257,9 @@ Control coverage: 129 audited sites (129 helped).
 #### PreferencesDialog (`quill/apps/social/ui/account_dialogs.py`)
 
 - `self.verbosity`: Choose how much feedback Social announces.
+- `self.high_contrast`: Draws Quill Social in strong, high-contrast colors that are easier to see.
+- `self.speak_network`: Starts each timeline row with the network it came from, such as Mastodon or Bluesky. Clear it to hear the post sooner when you follow one network.
+- `self.speak_engagement`: Adds the reply, boost and like counts to each timeline row. Clear it for shorter rows; the counts stay available in the post's details.
 #### DraftsDialog (`quill/apps/social/ui/agenda_dialogs.py`)
 
 - `self.list`: Select a draft to edit or delete.
@@ -3279,12 +3294,15 @@ Control coverage: 129 audited sites (129 helped).
 - `self.media_alt_btn`: Write a description of the selected attachment.
 - `self.media_remove_btn`: Detach the selected item from the post.
 - `propose`: Ask your AI about this picture, then review the full suggestion before accepting.
+- `self.poll_toggle`: Attaches a poll to this post. Check it, then type each choice in the poll options and pick how long the poll stays open.
 - `self.poll_options_box`: Review poll choices or select one to remove.
 - `self.poll_option_text`: Enter one possible answer to the poll.
 - `self.poll_add_btn`: Add this answer to the poll.
 - `self.poll_remove_btn`: Remove the selected answer.
+- `self.poll_multiple`: Lets people vote for more than one option in your poll. Clear it to allow a single choice.
 - `self.poll_duration`: Choose how long voting stays open.
 - `self.visibility`: Choose who can read the post.
+- `self.thread_mode`: When the text is longer than one post allows, sends it as a thread of connected posts. Clear it to keep the post in one piece.
 - `self.schedule_date`: Enter the UTC date as YYYY-MM-DD.
 - `self.schedule_time`: Enter the UTC time in 24-hour HH:MM format.
 #### FeedConfigDialog (`quill/apps/social/ui/feeds.py`)
@@ -3292,6 +3310,8 @@ Control coverage: 129 audited sites (129 helped).
 - `self.title`: Choose the name shown in your feed list.
 - `self.interval`: Choose how often Social should check for articles.
 - `self.retention`: Set the number of days to keep articles or zero to keep them indefinitely.
+- `self.full_text`: Some feeds send only a summary. When checked, Quill Social fetches the whole article from the site so you can read it here.
+- `self.notify`: Announces when this feed brings new articles. Clear it to let them arrive quietly.
 - `self.rule_list`: Choose a rule to remove or move within the list.
 - `self.keyword`: Enter the word or phrase this rule should match.
 - `self.action`: Choose what happens to matching articles.
@@ -3304,6 +3324,9 @@ Control coverage: 129 audited sites (129 helped).
 - `self.name`: Name the folder that collects matching items.
 - `self.keyword`: Enter a phrase to match or leave it blank for any text.
 - `self.author`: Limit matches to authors whose names contain this text.
+- `self.unread`: The smart folder shows only items you have not read yet.
+- `self.has_media`: The smart folder shows only items with a picture, video or audio attached.
+- `self.bookmarked`: The smart folder shows only items you have bookmarked.
 - `self.min_engagement`: Set a minimum total of replies, boosts and likes or zero for any total.
 #### SocialMenuMixin (`quill/apps/social/ui/frame_menu.py`)
 
@@ -3320,6 +3343,7 @@ Control coverage: 129 audited sites (129 helped).
 - `self.save_btn`: Save the settings for this notification category.
 #### PluginManagerDialog (`quill/apps/social/ui/manage.py`)
 
+- `self.safe_mode`: Turns off every third-party plugin at once, without uninstalling them. Use it when a plugin misbehaves; clear it to turn them back on.
 - `self.enable_btn`: Turn on the selected plugin.
 - `self.disable_btn`: Turn off the selected plugin.
 #### OutboxDialog (`quill/apps/social/ui/manage.py`)
@@ -3365,6 +3389,7 @@ Control coverage: 129 audited sites (129 helped).
 
 - `self.name`: Choose a name that identifies this filter.
 - `self.action`: Choose how Social handles matching items.
+- `self.enabled`: Turns this filter on. Clear it to keep the filter saved but stop it hiding or warning about anything until you turn it back on.
 #### SafetyCenterDialog (`quill/apps/social/ui/safety_dialogs.py`)
 
 - `self.add_btn`: Create a filter.
@@ -3412,7 +3437,7 @@ Control coverage: 129 audited sites (129 helped).
 
 ## GitHub Workbench
 
-Control coverage: 414 audited sites (414 helped).
+Control coverage: 449 audited sites (449 helped).
 
 ### Every window, and what it is for
 
@@ -5297,6 +5322,7 @@ Control coverage: 414 audited sites (414 helped).
 - `close_btn`: Close the commit comments.
 #### GitHubCompareBranchesDialog (`quill/ui/github_compare_branches_dialog.py`)
 
+- `notebook`: The comparison in pages: the commits each branch has that the other lacks, and the changed files. Press Ctrl+Tab to move between pages.
 - `self._commits_list`: The commits the second branch has that the first does not, newest first. GitHub gives at most 250; the tab says when there are more.
 - `self._behind_list`: The commits the first branch has that the second lacks, newest first: what it is behind by. GitHub gives at most 250; the tab says when there are more.
 - `self._files`: The changed files, one per row. Arrow to a file to read its changes below.
@@ -5653,8 +5679,10 @@ Control coverage: 414 audited sites (414 helped).
 #### BranchProtectionDialog (`quill/ui/github_repo_admin_dialogs.py`)
 
 - `self._branch_choice`: The branch these protection rules are for.
+- `self._remove_check`: Takes every protection rule off this branch when you press OK, instead of saving the rules below. Anyone with write access can then push to it.
 - `self._review_spin`: How many approving reviews a pull request needs before it can merge.
 - `self._checks_ctrl`: Checks that must pass before merging, separated by commas.
+- `self._enforce_admins_check`: Holds repository administrators to these rules as well. Clear it to let administrators bypass them, for example to push an urgent fix.
 - `ok_btn`: Do it on GitHub. This is the button that makes the change.
 - `cancel_button`: Close without changing anything. Escape does the same.
 #### GitHubRepoFilesDialog (`quill/ui/github_repo_files_dialog.py`)
@@ -5844,7 +5872,7 @@ Control coverage: 414 audited sites (414 helped).
 
 ## QUILL Lite
 
-Control coverage: 306 audited sites (306 helped).
+Control coverage: 375 audited sites (375 helped).
 
 ### Every window, and what it is for
 

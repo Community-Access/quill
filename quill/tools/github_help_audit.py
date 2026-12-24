@@ -28,6 +28,7 @@ from pathlib import Path
 
 from quill.tools.help_audit import (
     REPO_ROOT,
+    SELF_LABELLED_CLASSES,
     ControlSite,
     TitleViolation,
     build_snapshot,
@@ -181,6 +182,7 @@ def scan() -> tuple[list[ControlSite], list[TitleViolation]]:
         is_known_title=workbench_help.is_known_title,
         title_exempt=TITLE_EXEMPT,
         catalogue="quill/core/github/workbench_help.py",
+        extra_classes=SELF_LABELLED_CLASSES,
     )
     parked = _parked_modules()
     return sites, [v for v in violations if v.key.split("::", 1)[0] not in parked]

@@ -370,12 +370,23 @@ class PreferencesDialog(wx.Dialog):
         sizer.Add(self.verbosity, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.high_contrast = wx.CheckBox(self, label="High contrast")
         self.high_contrast.SetValue(settings.high_contrast)
+        self.high_contrast.SetHelpText(
+            "Draws Quill Social in strong, high-contrast colors that are easier to see."
+        )
         sizer.Add(self.high_contrast, 0, wx.ALL, 6)
         self.speak_network = wx.CheckBox(self, label="Speak network on each row")
         self.speak_network.SetValue(settings.speak_network_prefix)
+        self.speak_network.SetHelpText(
+            "Starts each timeline row with the network it came from, such as Mastodon "
+            "or Bluesky. Clear it to hear the post sooner when you follow one network."
+        )
         sizer.Add(self.speak_network, 0, wx.ALL, 6)
         self.speak_engagement = wx.CheckBox(self, label="Speak engagement counts on each row")
         self.speak_engagement.SetValue(settings.speak_engagement)
+        self.speak_engagement.SetHelpText(
+            "Adds the reply, boost and like counts to each timeline row. Clear it for "
+            "shorter rows; the counts stay available in the post's details."
+        )
         sizer.Add(self.speak_engagement, 0, wx.ALL, 6)
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
