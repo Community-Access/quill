@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-24T17:29:55Z",
+  "generated_at": "2026-12-24T17:44:42Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -11,7 +11,7 @@
       "lit": false,
       "missing_signs": [
         "held by its owner",
-        "a download on a signed update feed",
+        "a Stable release (only 1.0.0+1 on Beta)",
         "a What's New page for 1.0.0",
         "a screen-reader sign-off for 1.0.0"
       ],
@@ -36,7 +36,16 @@
       "min_quillville": "1.0.0",
       "supports_start_with_windows": false,
       "whats_new_from": "",
-      "release_notes": []
+      "release_notes": [
+        {
+          "version": "1.0.0",
+          "published_at": "2026-12-24T17:44:36Z",
+          "channels": [
+            "beta"
+          ],
+          "notes": "# QuillVille 1.0 Release Notes\n\n*Version 1.0.0 was released on 24 December 2026. Help > About QuillVille shows the exact build you have.*\n\nA friend tells you about the QUILL app that records podcasts. You go looking\nfor it, find a release page, wonder which file is the right one, and somewhere\nalong the way forget whether you already have Quill Radio, or which version of\nit. Every QUILL app used to start like that: as something you had to find on\nyour own.\n\nQuillVille is where that ends. It is one window that knows the whole QUILL\nfamily. It tells you which apps you have, which you do not, and which have\nsomething new, and it gets any of them for you with one key.\n\n## Start here\n\nOpen QuillVille and you land on a list of every app in the family, with the\nsearch box above it. Type what you want to do, select the app it finds, and\npress its main button: Open, Install or Update. That is the whole idea, and\nthe rest of these notes are the details that make it trustworthy.\n\n## Find the app for the job\n\nYou do not need to know that recording a podcast is Quill Studio or that\nreading a scanned letter is QUILL Scan. Type a few words such as \"record a\npodcast\" into the box called What do you want to do?, and the best match is\nselected, with a line explaining why it was chosen. Typing part of an app's\nname works too. It all happens on your computer, with no internet and no AI,\nand **Ctrl+F** brings you back to the box from anywhere.\n\n## One list you can believe\n\nEvery app in the family has a row that says Not installed, Installed, Update\navailable or Running, along with the version you have and the newest one\npublished. None of it is a guess. It is read from this computer and from the\npublished releases, and when QuillVille cannot tell, it says so instead of\npretending. The View menu narrows the list to the apps you have, the ones with\nupdates, or the ones you have not tried yet.\n\nWhen the family gains an app, your QuillVille shows it the next time it\nchecks, marked New, without you installing a new QuillVille.\n\nTwo more pages sit beside the list. The What's New page shows the new releases\nof the apps QuillVille offers, newest first, with the notes for each. The\nNotifications page carries the QUILL family's messages, its tab saying how many\nare new, with the full story one key away in your browser. A status bar along\nthe bottom, reached with F6, says the selected app's state, any download in\nprogress, the updates ready and the new messages.\n\n## Install, open and update in one place\n\nSelect an app and its main button does what that app needs most. Open starts\nit, or brings it to the front if it is already running. Install fetches it and\nsets it up. Update brings it up to date, and asks first if the app is open.\n\nWhen several apps have news at once, **Update All** (**Ctrl+Shift+U**) brings\nevery one up to date and finishes with a single sentence, such as \"Updated 3\napps.\" **Repair** reinstalls the version you already have, for the day an app\nwill not start. **Uninstall** names the app and asks before it removes\nanything. Your settings, documents and recordings are never touched by any of\nthese, and every question QuillVille asks answers No if you just press Enter.\n\nIf you would rather not think about updates at all, the Options menu can check\nfor them in the background and, if you turn it on, install them for apps that\nare not running.\n\n## Safe to trust\n\nA program that installs other programs has to earn your trust, so QuillVille\nkeeps a short list of promises. It ignores any list of apps that the family\ndid not sign. It downloads only the family's own release files, checks each\none before running it, and opens only programs it found inside the folder the\napp's own installer chose. Without a connection it still lists every app and\nopens the ones you have, and it tells you plainly that it could not check for\nupdates.\n\n## The whole family's settings, in one file\n\nMoving to a new computer used to mean setting up each app again. Now **Back Up"
+        }
+      ]
     },
     {
       "key": "quill",
@@ -790,5 +799,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "OCpy12DqGuvQCoSTZGJKB/32yz0QZB9DisC19qHg6BaR45F0zaOjkhCGasXpapMeBz0fnJcoWMO2cs2kR09MBg=="
+  "signature_ed25519": "KMXy3FkCmhLxfF/O7FtLmpHdRt35bBxenU/rxls9XZL+A8uMRm+oHCAJE+mGWGmppmPcwjMFyHCKr+4WhyEsDA=="
 }
