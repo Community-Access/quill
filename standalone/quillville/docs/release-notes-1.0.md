@@ -1,7 +1,7 @@
 # QuillVille 1.0 Release Notes
 
-*Version 1.0.0 is being prepared for release. Help > About QuillVille shows
-the exact build you have.*
+*Version 1.0.0 was released on 24 December 2026. Help > About QuillVille
+shows the exact build you have.*
 
 A friend tells you about the QUILL app that records podcasts. You go looking
 for it, find a release page, wonder which file is the right one, and somewhere

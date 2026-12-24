@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QuillVille Changelog</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quillville-changelog">QuillVille Changelog</h1>
+<p>All notable changes to QuillVille are recorded here, newest first.
+The release notes (<code>release-notes-1.0.md</code>) tell the same
+story as a narrative; this file is the itemized list.</p>
+<h2 id="100---unreleased">1.0.0 - unreleased</h2>
+<p>Build 1. QuillVille 1.0.0 is the first release, so everything here is
+new in it.</p>
+<h3 id="release-notes-button-clearer-help-2026-12-23">Release Notes
+button, clearer help (2026-12-23)</h3>
+<ul>
+<li><strong>Release Notes</strong> (Alt+R), a new button on the Apps
+page beside Open and User Guide, opens the same window as Update Notes
+for This App, so the notes are one Tab away instead of only on a
+menu.</li>
+<li><strong>The Update notes box says why it is empty.</strong> Instead
+of “No update is waiting”, it says the app is not on this computer (and
+that Release Notes lists every version), that it is up to date, that the
+only newer version is a Beta test build while the app follows Stable, or
+that a newer version is published but not offered here, with the
+reason.</li>
+<li><strong>Install with Installer</strong> is the new name for Install
+as Installed, on the Apps menu and the context menu; the key is still
+Ctrl+Shift+E.</li>
+<li><strong>F1 starts with the control you are on</strong>, then says
+what the window is for. This is the same in every QUILL app. On the app
+list, F1 also reads the selected app’s four columns and says what Enter
+will do; the page tabs and the What’s New and Notifications lists now
+say what their columns are.</li>
+</ul>
+<h3 id="emergency-removal-2026-12-23">Emergency Removal
+(2026-12-23)</h3>
+<ul>
+<li><strong>Tools &gt; Emergency Removal</strong> (Ctrl+Shift+X)
+explains the QUILL Emergency Removal Tool, for when an uninstall does
+not work or leaves things behind, and runs it: QuillVille checks that
+its copy is signed by the QUILL family, starts it in a PowerShell window
+of its own, and closes, because the tool can remove QuillVille too. Read
+the Guide opens its guide.</li>
+<li>Check the Family and the welcome point to it.</li>
+</ul>
+<h3 id="what-an-update-changes-before-you-update-2026-12-23">What an
+update changes, before you update (2026-12-23)</h3>
+<ul>
+<li><strong>Update notes on the Apps page.</strong> When the selected
+app has an update, the new Update notes box (Alt+E) shows what changed
+in every version newer than yours, newest first, each under a line such
+as “Version 3.2.0, released 23 December 2026”. A version whose notes
+were never published says so.</li>
+<li><strong>Update shows the notes first</strong>, with Update and
+Cancel, so you can read what changes before anything is downloaded.</li>
+<li><strong>Update Notes for This App</strong> (Ctrl+Shift+N, on the
+Apps menu) replaces What’s New for This App and shows the same notes in
+a window with Copy.</li>
+<li>The notes are the ones published with each app’s signed list of
+versions, so what you read is what the family published.</li>
+<li>An app QuillVille does not offer yet no longer reaches the
+Notifications page through a message meant for it, even when it is
+installed.</li>
+</ul>
+<h3 id="every-message-in-full-in-the-app-and-online-2026-12-23">Every
+message in full, in the app and online (2026-12-23)</h3>
+<ul>
+<li><strong>The whole message, not just its summary.</strong> The box
+below the Notifications list, Family News in every app, and the window a
+notice opens in show a message’s title, its date and then all of its
+text, to read with the arrow keys.</li>
+<li><strong>Every message has its own page</strong> on the QUILL
+website, with the same text. Open in Browser on the Notifications page,
+Open Details in Family News, and the new <strong>Read Online</strong> in
+a notice’s window all open it, and are always there.</li>
+<li><strong>More Information</strong>, when a message points somewhere
+else as well, such as an app’s page or a download. A message without
+such a link has no button.</li>
+<li><strong>Tips</strong>: a new kind of message, marked “Tip”. It is
+listed like news, but never counted as new and never shown to you
+unasked.</li>
+<li>A notice’s <strong>Close</strong> button now closes its window, as
+Escape always did.</li>
+</ul>
+<h3
+id="notifications-a-status-bar-and-focus-where-you-expect-it-2026-12-23">Notifications,
+a status bar, and focus where you expect it (2026-12-23)</h3>
+<ul>
+<li><strong>Focus lands on the app list</strong> every time the window
+opens: at start, when the welcome closes, and back from the notification
+area. The welcome’s first page starts in its read-only box.</li>
+<li><strong>A status bar</strong> like the other apps’: F6 moves into
+it, Left and Right move between its cells – the selected app and its
+state, a download in progress, the updates ready, the apps installed,
+the new messages and when the list was last checked – and Enter does
+each cell’s job. View &gt; Read Status Bar (Shift+F6) says it all at
+once; View &gt; Status Bar (Alt+Shift+B) hides it.</li>
+<li><strong>The News page is now Notifications</strong>, and its tab
+says how many messages are new: “Notifications (2 new)”. Help &gt;
+Notifications and Help &gt; Family News open it. Only messages written
+for QuillVille are shown there, so nothing from before QuillVille
+appears.</li>
+<li><strong>What’s New lists only the apps QuillVille offers</strong>,
+from the version each was first offered at, so older releases never
+appear as news.</li>
+</ul>
+<h3
+id="its-own-signed-update-list-and-installers-windows-has-checked-2026-12-23">Its
+own signed update list, and installers Windows has checked
+(2026-12-23)</h3>
+<ul>
+<li><strong>Help &gt; Check for Updates</strong> reads QuillVille’s own
+signed list of versions from the family’s website, as the other apps do,
+and Help &gt; Release Channel chooses Stable or Beta for QuillVille
+itself.</li>
+<li><strong>Before it runs an installer</strong>, QuillVille asks
+Windows who signed it. A download that is not signed by the family is
+deleted and nothing runs: “QUILL Scan was not installed: the download
+could not be verified. Nothing on your computer was changed.” An
+unsigned Beta still runs on its published checksum, because Beta builds
+are never signed.</li>
+</ul>
+<h3
+id="check-for-updates-reads-quillvilles-own-releases-2026-12-22">Check
+for Updates reads QuillVille’s own releases (2026-12-22)</h3>
+<ul>
+<li><strong>Help &gt; Check for Updates</strong> read the QUILL editor’s
+releases, so QuillVille could be offered QUILL’s installer. It now reads
+only QuillVille’s own downloads.</li>
+</ul>
+<h3 id="the-command-palette-key-2026-12-14">The Command Palette key
+(2026-12-14)</h3>
+<ul>
+<li><strong>Help &gt; Find a Setting or Command</strong> opens on
+Ctrl+Shift+P, the key that opens the Command Palette in every QUILL app.
+It was Ctrl+Alt+Shift+S.</li>
+</ul>
+<h3 id="the-app-list">The app list</h3>
+<ul>
+<li>One list of every QUILL app, read from a signed catalogue the family
+publishes, with the one it last verified and the one built into it as
+fallbacks, so it works offline and a new app needs no new
+QuillVille.</li>
+<li>Each app’s status (Not installed, Installed, Update available,
+Running, Working, Needs a newer QuillVille) and its installed and
+available versions, read from this computer and the published
+releases.</li>
+<li>A search box that finds the app for a task you describe, offline and
+without AI.</li>
+</ul>
+<h3 id="actions">Actions</h3>
+<ul>
+<li>Open, Install, Update, Update All, Repair and Uninstall, with
+progress in the row and the status bar and one sentence when each
+finishes.</li>
+<li>What’s New for the selected app, and its user guide in the
+browser.</li>
+<li>Start QuillVille with Windows, in the notification area, where it
+checks for updates in the background (every twelve hours, while Check
+for Updates Automatically is on) and can install them for apps that are
+not running.</li>
+</ul>
+<h3 id="family-tools">Family tools</h3>
+<ul>
+<li>Back Up Family Settings and Restore Family Settings.</li>
+<li>Check the Family, a copyable report for support.</li>
+<li>Open the Data Folder.</li>
+</ul>
+<h3 id="installing">Installing</h3>
+<ul>
+<li>An installer for the current user, on the shared QuillVille Runtime,
+and a portable zip that installs the portable copy of each app beside
+itself.</li>
+</ul>
+</main>
+</body>
+</html>
