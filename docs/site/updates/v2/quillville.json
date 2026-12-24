@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "quillville",
   "app_name": "QuillVille",
-  "sequence": 3,
-  "generated_at": "2026-12-24T22:57:58Z",
-  "expires_at": "2027-03-24T22:57:58Z",
+  "sequence": 4,
+  "generated_at": "2026-12-24T23:04:18Z",
+  "expires_at": "2027-03-24T23:04:18Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "1.0.0+1"
+      "current": "1.0.0+2"
     },
     "beta": {
       "current": "1.0.0+2"
@@ -19,6 +19,7 @@
       "version": "1.0.0+2",
       "tag": "quill-quillville-v1.0.0-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-24T22:57:58Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-24T23:04:18Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval (Jeff, 2026-12-24): QuillVille rollout bypasses Beta; build 2 fixes installing apps"
         }
       ],
       "published_at": "2026-12-24T22:57:58Z",
