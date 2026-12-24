@@ -206,11 +206,9 @@
     "weather": {
       "lit": true,
       "missing_signs": [],
-      "published": "3.1.1+1",
-      "version": "3.1.1",
-      "waived": [
-        "whats_new"
-      ]
+      "published": "3.2.0+1",
+      "version": "3.2.0",
+      "waived": []
     }
   }
 }
