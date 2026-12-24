@@ -23,6 +23,8 @@ from typing import Any
 
 import wx
 
+from quill.ui.menu_lifetime import pin_menu
+
 __all__ = [
     "APP_ROWS",
     "FILTER_ROWS",
@@ -331,7 +333,9 @@ def build_context_menu(host: Any, row: Any) -> Any:
         menu.Enable(item_id, enabled)
         handler = getattr(host, method)
         menu.Bind(wx.EVT_MENU, lambda _e, h=handler: wx.CallAfter(h), id=item_id)
-        host._keep_menu_ids(item_id)
+        # The popup owns its IDs (menu_lifetime.pin_menu): pinned on the frame,
+        # every right-click kept 13 of the ~30,000 the process has, for good.
+        pin_menu(menu, item_id)
     return menu
 
 
@@ -353,13 +357,13 @@ def build_tray_menu(host: Any, menu: Any) -> None:
         menu.Append(item_id, label)
         menu.Enable(item_id, enabled)
         menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(handler), id=item_id)
-        host._keep_menu_ids(item_id)
+        pin_menu(menu, item_id)  # released by the shell's destroy_menu
 
     ready = host.updates_ready()
     readout = wx.NewIdRef()
     menu.Append(readout, host.updates_cell())
     menu.Enable(readout, False)
-    host._keep_menu_ids(readout)
+    pin_menu(menu, readout)
     menu.AppendSeparator()
     add("&Refresh the App List", host.cmd_refresh)
     add("Update &All", host.cmd_update_all, enabled=ready > 0)

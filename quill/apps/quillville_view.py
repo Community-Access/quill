@@ -230,7 +230,7 @@ class QuillVilleViewMixin:
     def _build_releases_page(self, parent: Any) -> Any:
         page = wx.Panel(parent)
         root = wx.BoxSizer(wx.VERTICAL)
-        label = wx.StaticText(page, label="&Releases:")
+        label = wx.StaticText(page, label="Releases:")
         self._releases_list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         self._releases_list.SetName("Releases")
         self._releases_list.SetHelpText(
@@ -451,12 +451,13 @@ class QuillVilleViewMixin:
 
     def _on_list_context_menu(self, _event: Any) -> None:
         from quill.apps.quillville_menus import build_context_menu
+        from quill.ui.menu_lifetime import destroy_menu
 
         menu = build_context_menu(self, self.selected_row())
         try:
             self._list.PopupMenu(menu)
         finally:
-            menu.Destroy()
+            destroy_menu(menu)
 
     def _on_char_hook(self, event: Any) -> None:
         """Delete on the list, Escape in the search box: before the native control."""
