@@ -221,13 +221,13 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Press F1 wherever you are standing",
                 body=(
-                    "F1 answers for the control under focus: what this window is "
-                    "for, then what this control does and how to drive it, in a "
-                    "field you can arrow through and copy. Escape puts you back "
-                    "exactly where you were."
+                    "F1 answers for the control under focus: first what this "
+                    "control does and how to drive it, then what this window is "
+                    "for, in a field you can arrow through and copy. Escape puts "
+                    "you back exactly where you were."
                 ),
                 keys=("F1",),
-                hear="The window's purpose, then the control's own help.",
+                hear="The control's own help, then the window's purpose.",
             ),
             Step(
                 title="Stay current",
