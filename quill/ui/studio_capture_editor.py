@@ -58,93 +58,96 @@ class ScreenshotEditorDialog(wx.Dialog):
         advanced_panel = wx.Panel(panel)
         advanced_body = wx.BoxSizer(wx.VERTICAL)
 
-        def field(label, make, help_text, parent):
-            # The label first, then the control (make): a screen reader pairs
-            # them by creation order (check_dialog_zorder.py, A11Y-Z-ORDER).
+        def field(label, parent):
+            # The label first, then the control: a screen reader pairs them by
+            # creation order (check_dialog_zorder.py, A11Y-Z-ORDER), so each
+            # caller builds its control -- and writes its F1 help inline, where
+            # the help audit can see it -- only after this has added the label.
             container = advanced_body if parent is advanced_panel else body
             container.Add(wx.StaticText(parent, label=label), 0, wx.TOP, 6)
-            control = make()
-            set_accessible_name(control, label.replace("&", ""))
-            control.SetHelpText(help_text)
-            container.Add(control, 0, wx.EXPAND | wx.BOTTOM, 4)
-            return control
 
-        self.plan = field(
-            "Edit &plan and results",
-            lambda: wx.TextCtrl(
-                panel,
-                value=self.project.describe(simple=True),
-                style=wx.TE_MULTILINE | wx.TE_READONLY,
-                size=dip_size(panel, -1, 130),
-            ),
+            def put(control):
+                set_accessible_name(control, label.replace("&", ""))
+                container.Add(control, 0, wx.EXPAND | wx.BOTTOM, 4)
+
+            return put
+
+        put = field("Edit &plan and results", parent=panel)
+        self.plan = wx.TextCtrl(
+            panel,
+            value=self.project.describe(simple=True),
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
+            size=dip_size(panel, -1, 130),
+        )
+        self.plan.SetHelpText(
             "Read the original identity, edits and measured results. "
-            "This is the text alternative to the visual preview.",
-            panel,
+            "This is the text alternative to the visual preview."
         )
-        self.objects = field(
-            "&Objects and edit order",
-            lambda: wx.ListBox(advanced_panel),
+        put(self.plan)
+        put = field("&Objects and edit order", parent=advanced_panel)
+        self.objects = wx.ListBox(advanced_panel)
+        self.objects.SetHelpText(
             "Each operation is listed in render order. Select one to remove or move it. "
-            "Numbered annotations are identified by text as well as colour.",
-            advanced_panel,
+            "Numbered annotations are identified by text as well as colour."
         )
-        self.action = field(
-            "What would you like to &do?",
-            lambda: wx.Choice(panel, choices=list(ACTION_LABELS)),
+        put(self.objects)
+        put = field("What would you like to &do?", parent=panel)
+        self.action = wx.Choice(panel, choices=list(ACTION_LABELS))
+        self.action.SetHelpText(
             "Crop, redact with solid black, or add a numbered annotation. "
-            "The original is never overwritten. A redaction export does not include the original.",
-            panel,
+            "The original is never overwritten. A redaction export does not include the original."
         )
+        put(self.action)
         self.action.SetSelection(0)
-        self.region = field(
-            "&Area to change",
-            lambda: wx.Choice(panel, choices=list(self.anchors)),
+        put = field("&Area to change", parent=panel)
+        self.region = wx.Choice(panel, choices=list(self.anchors))
+        self.region.SetHelpText(
             "Start with a named area. Find text to select adds recognized text locations. "
-            "Choose an anchor before adding an operation. OCR can be wrong; review before sharing.",
-            panel,
+            "Choose an anchor before adding an operation. OCR can be wrong; review before sharing."
         )
+        put(self.region)
         self.region.SetSelection(0)
-        self.caption = field(
-            "&Label or callout text",
-            lambda: wx.TextCtrl(panel),
-            "Optional text for an annotation. A visible number is added automatically.",
-            panel,
+        put = field("&Label or callout text", parent=panel)
+        self.caption = wx.TextCtrl(panel)
+        self.caption.SetHelpText(
+            "Optional text for an annotation. A visible number is added automatically."
         )
-        self.position = field(
-            "E&xact percentages: left, top, width, height",
-            lambda: wx.TextCtrl(advanced_panel),
+        put(self.caption)
+        put = field("E&xact percentages: left, top, width, height", parent=advanced_panel)
+        self.position = wx.TextCtrl(advanced_panel)
+        self.position.SetHelpText(
             "Optional four comma-separated percentages, for example 0, 0, 100, 50. "
-            "Leave blank to use the named region. No pixel knowledge is needed.",
-            advanced_panel,
+            "Leave blank to use the named region. No pixel knowledge is needed."
         )
-        self.size = field(
-            "Resize as percentage of current &size",
-            lambda: wx.SpinCtrl(advanced_panel, min=10, max=400, initial=100),
+        put(self.position)
+        put = field("Resize as percentage of current &size", parent=advanced_panel)
+        self.size = wx.SpinCtrl(advanced_panel, min=10, max=400, initial=100)
+        self.size.SetHelpText(
             "Resize proportionally from 10 through 400 percent. "
-            "Dimensions are verified after export. Enlarging does not restore missing detail.",
-            advanced_panel,
+            "Dimensions are verified after export. Enlarging does not restore missing detail."
         )
-        self.zoom = field(
-            "Visual preview &zoom",
-            lambda: wx.Choice(advanced_panel, choices=["25%", "50%", "100%", "200%", "400%"]),
-            "Optional visual magnification. The text plan remains available without sight.",
-            advanced_panel,
+        put(self.size)
+        put = field("Visual preview &zoom", parent=advanced_panel)
+        self.zoom = wx.Choice(advanced_panel, choices=["25%", "50%", "100%", "200%", "400%"])
+        self.zoom.SetHelpText(
+            "Optional visual magnification. The text plan remains available without sight."
         )
+        put(self.zoom)
         self.zoom.SetSelection(2)
-        self.goal = field(
-            "Intended &use and description",
-            lambda: wx.TextCtrl(panel),
-            "Describe why you need this screenshot. Included in your evidence bundle.",
-            panel,
+        put = field("Intended &use and description", parent=panel)
+        self.goal = wx.TextCtrl(panel)
+        self.goal.SetHelpText(
+            "Describe why you need this screenshot. Included in your evidence bundle."
         )
-        self.steps = field(
-            "Steps to &reproduce",
-            lambda: wx.TextCtrl(
-                advanced_panel, style=wx.TE_MULTILINE, size=dip_size(advanced_panel, -1, 60)
-            ),
-            "Type the actions that produced the screen. Review this text for secrets.",
-            advanced_panel,
+        put(self.goal)
+        put = field("Steps to &reproduce", parent=advanced_panel)
+        self.steps = wx.TextCtrl(
+            advanced_panel, style=wx.TE_MULTILINE, size=dip_size(advanced_panel, -1, 60)
         )
+        self.steps.SetHelpText(
+            "Type the actions that produced the screen. Review this text for secrets."
+        )
+        put(self.steps)
         self.privacy = wx.CheckBox(
             advanced_panel, label="I reviewed the rendered export for private information"
         )
@@ -165,12 +168,12 @@ class ScreenshotEditorDialog(wx.Dialog):
             "Block bundle export until both reviews are acknowledged or a waiver is recorded."
         )
         advanced_body.Add(self.strict, 0, wx.TOP, 8)
-        self.waiver = field(
-            "Review &waiver and reason",
-            lambda: wx.TextCtrl(advanced_panel),
-            "Optional conscious exception to strict review. The reason is included in the bundle.",
-            advanced_panel,
+        put = field("Review &waiver and reason", parent=advanced_panel)
+        self.waiver = wx.TextCtrl(advanced_panel)
+        self.waiver.SetHelpText(
+            "Optional conscious exception to strict review. The reason is included in the bundle."
         )
+        put(self.waiver)
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         simple_buttons = wx.WrapSizer(wx.HORIZONTAL)
         actions = (
