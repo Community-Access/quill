@@ -147,6 +147,7 @@ class SessionLibraryDialog(wx.Dialog):
         self.folder_text.SetHelpText("The folder containing saved Scan sessions to search.")
         folder_row.Add(self.folder_text, 1, wx.EXPAND | wx.RIGHT, 8)
         self.choose_button = wx.Button(panel, label="Choose folder...")
+        self.choose_button.SetHelpText("Pick a different folder of saved Scan sessions to search.")
         folder_row.Add(self.choose_button, 0)
         layout.Add(folder_row, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -169,10 +170,18 @@ class SessionLibraryDialog(wx.Dialog):
         self.query_text.SetHelpText("Enter a word or phrase to find in corrected page text.")
         query_row.Add(self.query_text, 1, wx.EXPAND | wx.RIGHT, 8)
         self.search_button = wx.Button(panel, label="Search")
+        self.search_button.SetHelpText(
+            "Search the saved sessions for the words in Search text. Results appear in "
+            "Sessions found; pressing Enter in Search text does the same."
+        )
         query_row.Add(self.search_button, 0)
         self.list_button = wx.Button(panel, label="List all sessions")
+        self.list_button.SetHelpText("List every saved session in the folder, without searching.")
         query_row.Add(self.list_button, 0, wx.LEFT, 6)
         self.cancel_button = wx.Button(panel, label="Cancel search")
+        self.cancel_button.SetHelpText(
+            "Stop a search that is still running. What was found so far stays listed."
+        )
         self.cancel_button.Disable()
         query_row.Add(self.cancel_button, 0, wx.LEFT, 6)
         layout.Add(query_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -215,19 +224,21 @@ class SessionLibraryDialog(wx.Dialog):
         buttons.Add(self.library_restore_button, 0, wx.RIGHT, 8)
         self.empty_trash_button = wx.Button(panel, label="Empty trash...")
         buttons.Add(self.empty_trash_button, 0, wx.RIGHT, 8)
-        help_text = {
-            self.open_button: "Open the selected saved session after unsaved-work confirmation.",
-            self.backup_button: "Copy the selected session into the library backup folder.",
-            self.trash_button: "Move the selected session into reversible library trash.",
-            self.restore_button: "Choose and restore a session from library trash.",
-            self.index_button: "Rebuild and verify the local full-text session index.",
-            self.library_backup_button: "Create a verified ZIP backup of all library sessions.",
-            self.library_restore_button: "Restore valid sessions from a library backup.",
-            self.empty_trash_button: "Permanently remove sessions in library trash.",
-        }
-        for button, text in help_text.items():
-            button.SetHelpText(text)
+        # Each sentence is set by name, at its button: F1's audit reads it there.
+        self.open_button.SetHelpText(
+            "Open the selected saved session after unsaved-work confirmation."
+        )
+        self.backup_button.SetHelpText("Copy the selected session into the library backup folder.")
+        self.trash_button.SetHelpText("Move the selected session into reversible library trash.")
+        self.restore_button.SetHelpText("Choose and restore a session from library trash.")
+        self.index_button.SetHelpText("Rebuild and verify the local full-text session index.")
+        self.library_backup_button.SetHelpText(
+            "Create a verified ZIP backup of all library sessions."
+        )
+        self.library_restore_button.SetHelpText("Restore valid sessions from a library backup.")
+        self.empty_trash_button.SetHelpText("Permanently remove sessions in library trash.")
         self.close_button = wx.Button(panel, wx.ID_CANCEL, label="Close")
+        self.close_button.SetHelpText("Close the library and return to Scan.")
         buttons.Add(self.close_button, 0)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(layout)
