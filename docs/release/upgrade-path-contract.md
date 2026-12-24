@@ -28,6 +28,8 @@ version, is `tests/unit/release/fixtures/shipped_update_readers.json`.
 | Quill Weather 3.0.0 build 1 to 3.1.1 build 1 | `https://community-access.github.io/quill/updates/v2/weather.json` and `.sig`. Only on HTTP 404, the paged GitHub reader | Ed25519 over the exact bytes, under the one bundled key `qg3CgfxI…ywLY=` (key id `quill-feed-2026`); fail-closed; the sequence never goes down; refused once `expires_at` has passed | The highest version listed on its channel | The feed gives full URLs. They must be `https://github.com/.../releases/download/...`, with a 64-hex `sha256` and a `size` | Setup with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CHANNEL=<c> /LOG=...` (not elevated), then a 120-second health check; or a folder swap of the zip |
 | QUILL Scan 1.0.0-1.1.0 | Nothing: there is no update check | — | — | — | The person reinstalls by hand |
 | QUILL Scan 1.1.1-1.2.0 | GitHub releases API, `per_page=100`, up to 3 pages (300). It never reads a v2 feed | GitHub's per-asset SHA-256, required for Install and restart | The highest version visible on Stable | `QuillScan-Setup-<v>-x64os.exe`, `QuillScan-Portable-<v>-amd64.zip` | Setup quietly, or the zip |
+| Perspective Meetings 2.0.0, and 2.1.0 downloaded before its 2026-12-24 refresh | Nothing: there is no update check | — | — | — | The person reinstalls by hand |
+| Perspective Meetings 2.1.0 (released from its own repository) | `https://community-access.github.io/quill/updates/v2/perspectivemeetings.json` and `.sig`, redirecting only to `quillforall.org`. On 404 it says no list is published yet | Ed25519 over the exact bytes under the same pinned key (`quill-feed-2026`), checked with its own code; fail-closed; the sequence never goes down; refused once `expires_at` has passed; at most 1 MiB | The highest version on **Stable**, fixed in the build, with a file of its edition's kind; an entry is used only when `revoked` is exactly `false` | Full URLs from the feed, only under `https://github.com/Community-Access/perspective-meetings-windows/releases/download/<tag>/`, tag `v<number>`, with a 64-hex `sha256` and a `size`: `Perspective-Meetings-<v>-setup.exe`, `Perspective-Meetings-<v>-portable.zip` | Nothing: the verified file is saved in Downloads and the person runs it |
 | QUILL 0.1-0.9.0 Beta 3 (pre-releases) | `updates/.quill-update-feed-v1.json` (404 on the live site), then the GitHub releases API, first page only | The v1 manifest is HMAC/Ed25519 when served; nothing on the GitHub path | The highest `v<number>` tag of **any** app on the page; sibling tags read as 0.0.0 | Any `.exe` in that release | Runs the downloaded Setup |
 
 How each one ranks versions:
@@ -39,6 +41,9 @@ How each one ranks versions:
   `quill-radio-v3.2.0+1` reads as 0.0.0.
 - **Weather and Scan** use `quill.core.versioning`, which counts build
   numbers.
+- **Perspective Meetings 2.1.0** uses its own `version_key`, which orders
+  dev, alpha, beta, rc and final the same way and reads a plain `v` tag. Its
+  releases carry no build number.
 
 `quill/core/versioning.py`, `quill/core/release_tags.py`,
 `quill/core/updater/feed.py`, `quill/core/updater/policy.py` and
@@ -58,9 +63,16 @@ and the next release must be above it.
 
 There is no installed copy yet of QUILL Player, QuillVille, QUILL Cast, Quill
 Converter, QUILL Transcribe or QUILL Audio Studio. A Dev build in the rolling
-`dev-builds` release is a developer copy and is not covered. Perspective
-Meetings' own copies update from its own repository, which this contract does
-not cover. QUILL only lists that repository's releases in its feed.
+`dev-builds` release is a developer copy and is not covered.
+
+Perspective Meetings is released from its own repository
+(`Community-Access/perspective-meetings-windows`), and QUILL lists those
+releases in `updates/v2/perspectivemeetings.json` with
+`publish_release.py --existing`. Its 2.1.0 copies read that feed, so the feed,
+its key and the names it lists fall under this contract; its tags, installer and
+file names are that repository's. Its reader is not the v2 feed reader Weather
+runs: it is its own code, with a different download repository, tag shape, size
+limit and comparer, so it is frozen separately.
 
 ## The rules
 
@@ -336,7 +348,10 @@ and publish code:**
 `tests/unit/release/fixtures/shipped_update_readers.json` is the table above.
 `tests/unit/release/frozen_readers/` holds each reader as it shipped, copied
 from the tag named in its docstring. Only the network calls were taken out and
-the imports made local.
+the imports made local. Perspective Meetings' reader
+(`perspective_meetings_v2_1_0.py`, from tag `v2.1.0` of its own repository) is
+byte for byte below its header: it imports nothing of ours, and the gate calls
+only its offline half.
 
 For each row, the gate builds what today's tools would publish next and checks:
 
@@ -365,6 +380,11 @@ For each row, the gate builds what today's tools would publish next and checks:
     builds bundle, and lists a Stable build at or above theirs.
   - The format string, the feed base URL and the site copy step have not moved.
   - Every pinned key is still trusted.
+  - Perspective Meetings' frozen reader accepts what `publish_release.py
+    --existing` and `promote_release.py` write for its next release, signed
+    once or twice, and offers its own repository's file for each edition. The
+    bytes on the site pass it on Stable or, until a release reaches Stable,
+    on Beta.
 - **Installers.** Each shared-runtime `.iss` includes the runtime fragment, the
   fragment reads `/CHANNEL=` and infers Stable without it, and a final build's
   `AppVersion` has no `-`.

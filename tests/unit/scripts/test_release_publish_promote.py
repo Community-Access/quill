@@ -544,6 +544,70 @@ def test_feed_audit_fails_unsigned_and_warns_near_expiry(tmp_path: Path, key, mo
     assert "pass, with a warning" in text and "## Warnings" in text and "FAIL" not in text
 
 
+def test_feed_audit_allows_but_does_not_require_an_external_app_feed() -> None:
+    """Perspective Meetings is released from its own repository: its feed is
+    expected once its first release is listed (PR #5165), and never missing
+    before then -- the rule ``feed_tool verify`` already follows."""
+    from quill.tools import release_feed_audit
+
+    family = set(rf.APPS)
+    assert rf.EXTERNAL_APPS, "the test needs a feed-enabled external app"
+    external = next(iter(rf.EXTERNAL_APPS))
+    assert release_feed_audit.membership_problems(family) == []
+    assert release_feed_audit.membership_problems(family | {external}) == []
+    assert release_feed_audit.membership_problems(family | {"nosuchapp"}) == [
+        "unknown product feeds: nosuchapp"
+    ]
+    assert release_feed_audit.membership_problems((family - {"radio"}) | {external}) == [
+        "missing product feeds: radio"
+    ]
+
+
+def test_feed_audit_checks_an_external_app_feed_like_any_other(
+    tmp_path: Path, key, monkeypatch
+) -> None:
+    """Signature, listing rules and expiry apply to an external app's feed too."""
+    from quill.tools import release_feed_audit
+
+    name = "Perspective-Meetings-2.1.0-setup.exe"
+    feed = list_release(
+        new_feed("perspectivemeetings", "Perspective Meetings"),
+        version="2.1.0",
+        tag="v2.1.0",
+        channel="beta",
+        assets=[
+            FeedAsset(
+                kind="installer",
+                name=name,
+                url="https://github.com/Community-Access/perspective-meetings-windows"
+                f"/releases/download/v2.1.0/{name}",
+                size=10,
+                sha256="c" * 64,
+            )
+        ],
+        now=T0,
+    )
+    rf.write_feed(feed, seed=None, root=tmp_path)
+    folder = rf.feed_dir(tmp_path)
+    problems, _ = release_feed_audit.audit(folder, now=T0)
+    assert any(p.startswith("perspectivemeetings.json: unsigned") for p in problems)
+    rf.write_feed(feed, seed=bytes(key), root=tmp_path)
+    monkeypatch.setattr(
+        rf,
+        "feed_signature_ok",
+        lambda path, keys=None: rf.verify_feed_bytes(
+            path.read_bytes(),
+            path.with_name(path.name + ".sig").read_text("utf-8"),
+            [bytes(key.verify_key)],
+        ),
+    )
+    problems, warnings = release_feed_audit.audit(folder, now=T0 + timedelta(days=80))
+    assert problems == []
+    assert len(warnings) == 1 and "expires in 10 days" in warnings[0]
+    problems, _ = release_feed_audit.audit(folder, now=T0 + timedelta(days=200))
+    assert any(p.startswith("perspectivemeetings.json: expired on") for p in problems)
+
+
 def test_a_blank_signoff_line_does_not_borrow_the_next_line(tmp_path: Path) -> None:
     """An empty "Tester:" used to pass: the pattern's \s ran onto the next line."""
     from quill.tools import release_feed as rf
