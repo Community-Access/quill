@@ -2352,7 +2352,7 @@ Control coverage: 28 audited sites (28 helped).
 
 ## Quill Weather
 
-Control coverage: 134 audited sites (134 helped).
+Control coverage: 142 audited sites (142 helped).
 
 ### Every window, and what it is for
 
@@ -2451,6 +2451,7 @@ Control coverage: 134 audited sites (134 helped).
 - `close`: Close the browser and return to Weather. Escape does the same.
 #### AlertChoicesDialog (`quill/ui/weather/alert_choices_dialog.py`)
 
+- `self._book`: The four parts of your alert choices: Which alerts, Places, How you are told and Quiet hours. Ctrl+Tab and Ctrl+Shift+Tab move between them; Save keeps the choices on every page.
 - `ok`: Save these choices and close. A sentence then says what you chose.
 - `cancel`: Close without changing anything. Escape does the same.
 #### AlertChoicesPages (`quill/ui/weather/alert_choices_pages.py`)
@@ -2590,6 +2591,10 @@ Control coverage: 134 audited sites (134 helped).
 - `self._daily_detail`: The highlighted day's line as read-only, copyable text that wraps instead of scrolling off the edge. It follows the daily outlook's selection.
 - `self._status`: Where this report came from and how it is doing: the National Weather Service office and zone (or Open-Meteo, outside the United States), the observing station, and any note about data that could not be fetched. Read-only; it updates with every refresh.
 - `close_btn`: Close the Weather Center. Escape does the same, and alert monitoring keeps running without it.
+#### WeatherHomeMixin (`quill/apps/weather_home.py`)
+
+- `self._home_choice`: Which saved place the report below is for. Arrow to another place and its weather loads at once; the primary place, the one Quick Weather follows, does not change. Ctrl+Page Down and Ctrl+Page Up switch places from anywhere in the window, and Delete removes the chosen place after asking.
+- `self._home_report`: Read the weather for the chosen place line by line. Show weather switches between current conditions and forecast views. Active alerts open separately. F5 refreshes the weather.
 
 ## Quill Converter
 

@@ -124,7 +124,7 @@ APPS: tuple[AppConfig, ...] = (
         "Quill Weather",
         "quill.core.weather.surface_help",
         ("quill/ui/weather",),
-        ("quill/apps/weather.py",),
+        ("quill/apps/weather*.py",),
         "weather_help_inventory.json",
     ),
     AppConfig(

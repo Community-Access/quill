@@ -65,6 +65,26 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 #: with the accessible-name gate) plus the pressables it deliberately skips.
 _HELPABLE_CLASSES = frozenset(_LABELABLE_CLASSES) | {"Button", "ToggleButton"}
 
+#: Controls the base set leaves out because they label themselves, but which a
+#: person still presses F1 on: a check box or radio button whose label names
+#: the setting but not what it does, and a page set whose tabs say nothing of
+#: what is on them. An app's audit opts in with ``extra_classes=`` (2026-12-23,
+#: first for QuillVille, Weather, Radio, Cast, Scan and Player); the rest of
+#: the family follows app by app, because opting in surfaces every unhelped
+#: one at once as ``missing``.
+SELF_LABELLED_CLASSES = frozenset({
+    "CheckBox",
+    "RadioButton",
+    "RadioBox",
+    "Notebook",
+    "Listbook",
+    "Treebook",
+    "Choicebook",
+    "Simplebook",
+    "SpinButton",
+    "HyperlinkCtrl",
+})
+
 #: Base classes whose ``super().__init__(title=...)`` is a window title.
 _SURFACE_BASES = frozenset({"wx.Dialog", "wx.Frame"})
 #: Calls that wrap a title literal without changing which title it is.
@@ -127,8 +147,11 @@ def _helps_target_inline(scope: ast.AST, targets: list[str]) -> bool:
 class _HelpVisitor(ast.NodeVisitor):
     """Collect helpable-control sites and surface-title constructions."""
 
-    def __init__(self, module: str, tree: ast.Module) -> None:
+    def __init__(
+        self, module: str, tree: ast.Module, helpable: frozenset[str] = _HELPABLE_CLASSES
+    ) -> None:
         self._module = module
+        self._helpable = helpable
         self._parents = _build_parent_map(tree)
         self._scope: list[str] = []
         self._seen: dict[str, int] = {}
@@ -253,7 +276,7 @@ class _HelpVisitor(ast.NodeVisitor):
                     else:
                         for candidate in resolved:
                             self.titles.append((key, node.lineno, candidate))
-        if cls in _HELPABLE_CLASSES:
+        if cls in self._helpable:
             helped = any(kw.arg == "helpText" for kw in node.keywords)
             if not helped:
                 targets = _assignment_targets(self._parents, node)
@@ -282,8 +305,12 @@ def scan_paths(
     is_known_title: Callable[[str], bool],
     title_exempt: dict[str, str],
     catalogue: str,
+    extra_classes: frozenset[str] = frozenset(),
 ) -> tuple[list[ControlSite], list[TitleViolation]]:
     """Every helpable-control site, and every title with no purpose.
+
+    *extra_classes* widens the helpable set for one app's audit, usually to
+    :data:`SELF_LABELLED_CLASSES`.
 
     *catalogue* names the app's ``surface_help`` module in the failure text,
     so the message points at the file to edit rather than at this engine.
@@ -293,7 +320,7 @@ def scan_paths(
     for path in paths:
         module = path.relative_to(REPO_ROOT).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        visitor = _HelpVisitor(module, tree)
+        visitor = _HelpVisitor(module, tree, _HELPABLE_CLASSES | extra_classes)
         visitor.visit(tree)
         sites.extend(visitor.sites)
         for key, line, title in visitor.titles:
