@@ -5493,7 +5493,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 29 audited sites (29 helped).</p>
+<p>Control coverage: 32 audited sites (32 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -5680,6 +5680,10 @@ release, as its authors wrote it. Read it with the arrow keys.</li>
 <h4 id="welcomedialog-quillappsquillville_welcomepy">WelcomeDialog
 (<code>quill/apps/quillville_welcome.py</code>)</h4>
 <ul>
+<li><code>self.book</code>: The welcome’s four pages, one at a time:
+what QuillVille does, installed or portable, updates, and your first
+apps. Next and Back move between them; the window’s title says which
+page you are on.</li>
 <li><code>self.back</code>: Go back to the previous page. Your answers
 there are kept.</li>
 <li><code>self.next</code>: Go on to the next page.</li>

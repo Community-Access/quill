@@ -66,6 +66,11 @@ class WelcomeDialog(wx.Dialog):
         gap = dip(self, 10)
         root = wx.BoxSizer(wx.VERTICAL)
         self.book = wx.Simplebook(self)
+        self.book.SetHelpText(
+            "The welcome's four pages, one at a time: what QuillVille does, installed "
+            "or portable, updates, and your first apps. Next and Back move between "
+            "them; the window's title says which page you are on."
+        )
         self._first: list[Any] = []
         self._build_about()
         self._build_edition()

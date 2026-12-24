@@ -2259,7 +2259,7 @@ Control coverage: 47 audited sites (47 helped).
 
 ## QuillVille
 
-Control coverage: 29 audited sites (29 helped).
+Control coverage: 32 audited sites (32 helped).
 
 ### Every window, and what it is for
 
@@ -2340,6 +2340,7 @@ Control coverage: 29 audited sites (29 helped).
 - `self._release_notes`: What changed in the selected release, as its authors wrote it. Read it with the arrow keys.
 #### WelcomeDialog (`quill/apps/quillville_welcome.py`)
 
+- `self.book`: The welcome's four pages, one at a time: what QuillVille does, installed or portable, updates, and your first apps. Next and Back move between them; the window's title says which page you are on.
 - `self.back`: Go back to the previous page. Your answers there are kept.
 - `self.next`: Go on to the next page.
 - `self.finish`: Save these choices and install any app you checked. Every choice can be changed later.
