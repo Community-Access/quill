@@ -146,8 +146,9 @@ to need them, and the things you do most come first in each.
   (Alt+Shift+7, 8 and 9), Balance (Ctrl+Alt+Shift with Left, Right and Down,
   and Mono on Ctrl+Alt+Shift+M), Sound Effects (Night Mode On or Off on
   Shift+N, Effects Off, to Compare on Alt+Shift+0, Remember Sound for This
-  Item on Ctrl+Alt+Shift+E and Sound Presets on Ctrl+Alt+Shift+P) and Say
-  Equalizer and Effects (Ctrl+Shift+E).
+  Item on Ctrl+Alt+Shift+E, Sound Presets on Ctrl+Alt+Shift+P and Restore
+  Sound Defaults on Ctrl+Alt+Shift+0) and Say Equalizer and Effects
+  (Ctrl+Shift+E).
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy, and **Release Channel...**, where you choose which updates you
@@ -981,6 +982,17 @@ to hear what it does. Everything you choose is kept for next time.
   sound setup (the equalizer, Volume boost and every effect) under a name
   you choose, then load or delete it later. Balance and Mono stay as you have
   them.
+- **Back to the defaults** — **Sound > Sound Effects > Restore Sound
+  Defaults** (Ctrl+Alt+Shift+0), or the **Restore Defaults** button on the
+  Audio page, after Volume boost. Every equalizer band goes back to 0
+  decibels and the preset to Flat; Volume boost, Normalize loudness, Skip
+  silence, Stereo width and every effect on the Effects page go back to off
+  or as recorded, Effects off included, and you hear "Sound settings
+  restored to defaults." It asks nothing first, because nothing is lost:
+  your volume, Balance and Mono stay as they are, and what you remembered
+  for a book and your saved presets are not changed. If the sound playing
+  was one remembered for this book, it says so, and that setting loads
+  again the next time the book opens.
 - **What is on** — **Ctrl+Shift+E** names every effect that is on, in the
   order they are applied.
 
@@ -1507,11 +1519,19 @@ bookmarks are remembered automatically.
 
 ### Crossfading
 
-With **Crossfade between tracks** on, a track's sound fades out over its last
-seconds and the next track fades in over its first, so one runs into the next
-as a smooth dip rather than a cut. QUILL Player plays one track at a time, so
-the two never sound together as they would in a DJ mix: the end of one fades
-away, then the next rises. **Crossfade length** sets how long each fade takes.
+With **Crossfade between tracks** on, the next track starts while the one
+ending is still playing, and the two blend: over the last seconds of a track
+it fades out as the next one fades in, both heard together, as in a DJ mix.
+The blend keeps an even loudness all the way through, and your sound effects
+are on both tracks. **Crossfade length** sets how long the two overlap. The
+Deck and the window title move to the next track as it starts. There is no
+crossfade between the chapters of one file, or when the sleep timer or a stop
+marker is to stop at the end of the track.
+
+The blend needs the libmpv engine. On the Windows Media engine, which plays
+one track at a time, the end of the track fades away and then the next one
+rises, a smooth dip rather than a blend.
+
 A track you skip to with B, Z or Enter in the Playlist starts at full volume,
 unless you also check **Crossfade when I skip with B or Z too**; then it fades
 in, and the one you leave stops at once, because you asked to move now. Your

@@ -52,7 +52,13 @@ def band_spoken_name(hz: int) -> str:
 class AudioDspPanel(wx.Panel):
     """Equalizer + effects controls, reporting changes through ``on_change``."""
 
-    def __init__(self, parent: wx.Window, *, on_change: Callable[[DspSettings], None]) -> None:
+    def __init__(
+        self,
+        parent: wx.Window,
+        *,
+        on_change: Callable[[DspSettings], None],
+        on_restore: Callable[[], None] | None = None,
+    ) -> None:
         super().__init__(parent)
         self.SetName("Audio")
         self._on_change = on_change
@@ -117,6 +123,20 @@ class AudioDspPanel(wx.Panel):
         )
         self._boost.Bind(wx.EVT_CHOICE, self._fire)
         root.Add(self._boost, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        if on_restore is not None:
+            # No access key, for the reason Volume boost has none (GATE-14).
+            restore = wx.Button(self, label="Restore Defaults")
+            set_spoken_name(restore, "Restore Defaults")
+            restore.SetHelpText(
+                "Restore Defaults: every equalizer band back to 0 decibels, the "
+                "preset to Flat, Volume boost, Normalize and Skip silence off, "
+                "and every effect on the Effects page off, at once. Your volume, "
+                "Balance and Mono stay as they are, and nothing remembered for a "
+                "book or saved as a preset is changed. Ctrl+Alt+Shift+0 does the "
+                "same from anywhere." + _BACK
+            )
+            restore.Bind(wx.EVT_BUTTON, lambda _e: on_restore())
+            root.Add(restore, 0, wx.ALL, 6)
 
         self._normalize = wx.CheckBox(self, label="Normali&ze loudness")
         self._normalize.SetHelpText(

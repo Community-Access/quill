@@ -1519,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 65 audited sites (65 helped).
+Control coverage: 66 audited sites (66 helped).
 
 ### Every window, and what it is for
 

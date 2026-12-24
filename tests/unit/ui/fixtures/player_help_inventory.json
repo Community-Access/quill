@@ -8,6 +8,7 @@
   "quill/ui/media/arrange_position.py::choose_position::wx.Button#2": "helped",
   "quill/ui/media/arrange_position.py::choose_position::wx.Choice": "helped",
   "quill/ui/media/arrange_position.py::choose_position::wx.SpinCtrl": "helped",
+  "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.Button": "helped",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.CheckBox": "helped",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.CheckBox#2": "helped",
   "quill/ui/media/audio_dsp_panel.py::AudioDspPanel.__init__::wx.CheckBox#3": "helped",

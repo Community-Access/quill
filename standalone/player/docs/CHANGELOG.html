@@ -256,6 +256,27 @@ docs.</p>
 <h2 id="200---2026-12-23">2.0.0 - 2026-12-23</h2>
 <p>The first public release of QUILL Player. Everything since 1.0.0 is
 here, newest first.</p>
+<h3 id="fixes-2026-12-24">Fixes (2026-12-24)</h3>
+<ul>
+<li><strong>Left and Right no longer stop the track.</strong> Every seek
+on the Deck paused playback, so each arrow left the track silent; now a
+seek keeps playing, and a seek while paused stays paused.</li>
+<li><strong>X while playing restarts and keeps playing</strong>, in one
+press. It used to say “Playing from the start” and then wait for a
+second X.</li>
+<li><strong>Crossfade really blends the tracks.</strong> On the libmpv
+engine the next track now starts while the last seconds of the one
+ending are still playing, the first fading out as the second fades in on
+an equal-power curve, with your sound effects on both. It used to fade
+one out and then the next in, so the two were never heard together. On
+the Windows Media engine, which plays one track at a time, it is still a
+fade out and a fade in.</li>
+<li><strong>Restore Sound Defaults</strong> (Sound &gt; Sound Effects,
+Ctrl+Alt+Shift+0), and a <strong>Restore Defaults</strong> button on the
+Audio page: the equalizer flat and every effect off in one step, saying
+“Sound settings restored to defaults.” Your volume, Balance and Mono,
+remembered settings and presets are left alone.</li>
+</ul>
 <h3 id="sound-effects-2026-12-24">Sound effects (2026-12-24)</h3>
 <ul>
 <li><strong>An Effects page</strong>, after the Audio page, with every
@@ -412,9 +433,9 @@ change the volume (5 percent). The long jump is on
 <strong>Ctrl+Left</strong> and <strong>Ctrl+Right</strong>.</li>
 <li><strong>Crossfade between tracks</strong>, box
 <strong>Crossfade</strong>: off to start with, 4 seconds long, and
-optionally on skips too. The Player plays one track at a time, so this
-is a fade out of the ending track and a fade in of the next, not two
-tracks at once.</li>
+optionally on skips too. On libmpv the two tracks overlap and blend (see
+“Fixes” above); on Windows Media the ending track fades out and the next
+fades in.</li>
 <li><strong>What the keys say</strong>, one box in Preferences: the
 track name, Playing, Paused, Stopped, seek landings, jump landings, the
 volume and the speed can each be turned off. All start on; braille

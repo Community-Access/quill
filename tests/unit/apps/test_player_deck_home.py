@@ -347,6 +347,133 @@ def test_crossfade_fades_the_end_out_and_the_next_track_in(player: Any, tmp_path
     assert player._player.volume() == 80  # the listener's level never moved
 
 
+class _MpvLikeEngine(_FakeEngine):
+    """A fake that, like libmpv, takes audio filters: one a crossfade can overlap."""
+
+    def __init__(self, length_ms: int = 600_000) -> None:
+        super().__init__(length_ms)
+        self.chain = ""
+        self.rate = 1.0
+        self.closed = False
+
+    def set_audio_filters(self, chain: str) -> None:
+        self.chain = chain
+
+    def audio_filters(self) -> str:
+        return self.chain
+
+    def set_rate(self, rate: float) -> None:
+        self.rate = rate
+
+    def audio_device(self) -> str:
+        return ""
+
+    def load(self, path: str) -> bool:
+        self.playing = False  # an engine loads paused; autoplay starts it
+        return super().load(path)
+
+    def terminate(self) -> None:
+        self.closed = True
+        self.playing = False
+
+
+def _overlapping(player: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple:
+    """Bravo follows Alpha, with two seconds of a four-second crossfade left."""
+    from quill.core.media import deck_settings as ds
+    from quill.ui.audio import audio_engine
+
+    _set(ds.CROSSFADE_KEY, "on")
+    _set(ds.CROSSFADE_SECONDS_KEY, "4")
+    player._reload_crossfade()
+    _tracks(player, tmp_path)
+    tail = _MpvLikeEngine(100_000)
+    tail.chain = "lavfi=[equalizer=f=1000:t=q:w=1:g=3]"
+    fresh: list[_MpvLikeEngine] = []
+
+    def create_engine(*_a: Any, **_kw: Any) -> _MpvLikeEngine:
+        fresh.append(_MpvLikeEngine(200_000))
+        return fresh[-1]
+
+    monkeypatch.setattr(audio_engine, "create_engine", create_engine)
+    panel = player._player
+    panel._engine, panel._loaded, panel._length_ms = tail, True, 100_000
+    tail.position = 98_000
+    panel.set_volume(80)
+    return tail, fresh
+
+
+def test_crossfade_overlaps_the_two_tracks_on_an_equal_power_curve(
+    player: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tail, fresh = _overlapping(player, tmp_path, monkeypatch)
+    player._crossfade_step(0.0)  # two seconds left: Bravo starts beside Alpha
+    assert len(fresh) == 1
+    bravo = fresh[0]
+    assert player._player._engine is bravo and bravo.loaded[-1].endswith("Bravo.mp3")
+    assert player._playlist_index == 1
+    assert tail.playing and not tail.closed  # Alpha is still heard
+    assert bravo.chain == tail.chain  # the sound effects go with it
+    assert bravo.levels[-1] == 0  # Bravo starts silent
+    player._player._loaded = True  # Bravo has loaded and plays
+    bravo.playing = True
+    player._crossfade_step(1.0)  # first heard: the overlap is what is left of Alpha
+    assert player._overlap_ms == 2_000
+    player._crossfade_step(2.0)  # halfway: both at cos(45) = sin(45), cubed root for mpv
+    assert tail.levels[-1] == bravo.levels[-1] == 71
+    assert tail.playing and bravo.playing  # the two sound together
+    player._crossfade_step(3.0)
+    assert tail.closed and player._overlap is None
+    assert bravo.levels[-1] == 80 and player._player.volume() == 80
+
+
+def test_a_skip_during_the_overlap_stops_the_old_track_at_once(
+    player: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tail, _fresh = _overlapping(player, tmp_path, monkeypatch)
+    player._crossfade_step(0.0)
+    player._winamp_step(1)  # B: Charlie, now
+    assert tail.closed and player._overlap is None
+
+
+def test_no_overlap_when_nothing_follows_or_the_sleep_timer_stops_here(
+    player: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tail, fresh = _overlapping(player, tmp_path, monkeypatch)
+    player._sleep_eot = True  # Sleep: end of this track
+    player._crossfade_step(0.0)
+    assert fresh == [] and player._player._engine is tail
+    player._sleep_eot = False
+    player._replace_playlist(player._playlist[:1], whole_book=False, current=0)  # one file
+    player._player._engine = tail
+    player._crossfade_step(0.5)
+    assert fresh == [] and player._player._engine is tail
+
+
+def test_pausing_during_the_overlap_silences_the_old_track_too(
+    player: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tail, fresh = _overlapping(player, tmp_path, monkeypatch)
+    player._crossfade_step(0.0)
+    player._player._loaded = True
+    fresh[0].playing = False  # C, paused
+    player._crossfade_step(1.0)
+    assert tail.closed and player._overlap is None
+
+
+def test_the_equal_power_curves() -> None:
+    from quill.core.media.deck_settings import equal_power_gains, mpv_level_for_gain
+
+    assert equal_power_gains(0, 4_000) == (1.0, 0.0)
+    out_gain, in_gain = equal_power_gains(2_000, 4_000)
+    assert abs(out_gain - in_gain) < 1e-9
+    for elapsed in range(0, 4_001, 250):  # as loud all the way through
+        a, b = equal_power_gains(elapsed, 4_000)
+        assert abs(a * a + b * b - 1.0) < 1e-9
+    assert equal_power_gains(5_000, 4_000) == (0.0, 1.0)
+    assert mpv_level_for_gain(80, 1.0) == 80 and mpv_level_for_gain(80, 0.0) == 0
+    assert mpv_level_for_gain(100, 0.125) == 50  # mpv's volume is cubic
+
+
 def test_crossfade_off_never_touches_the_level(player: Any, tmp_path: Path) -> None:
     player._reload_crossfade()
     engine = _playing(player, length_ms=100_000, position_ms=99_000)
