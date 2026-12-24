@@ -2,10 +2,10 @@
 
 Split out of :mod:`quill.ui.workbench_frame` (GATE-11), provider-neutral:
 
-- **F1** (D3) says the window's purpose with the selected node's help (layers 1
-  and 2), then the focused control's own help, which follows the selection:
-  the tree's help is the node's, the list's is the node's plus what its rows
-  are and what Enter does (layers 3 and 4).
+- **F1** (D3) says the focused control's own help first, which follows the
+  selection: the tree's help is the node's, the list's is the node's plus what
+  its rows are and what Enter does (layers 3 and 4); then the window's purpose
+  with the selected node's help (layers 1 and 2).
 - **Shift+F1, What Can I Do Here?** (D5) lists every action for the selection
   from the same action table the menus use, in context-menu order, each with
   its key, and greyed ones with why. Enter runs it.
@@ -78,7 +78,7 @@ class WorkbenchHelpMixin:
         )
 
     def show_layered_help(self) -> None:
-        """F1: the window's purpose and this node, then the focused control."""
+        """F1: the focused control, then the window's purpose and this node."""
         walk = getattr(self, "walk", None)
         if walk is not None:  # during Walk Me Through It, F1 says the step again
             self._announce(walk.current())

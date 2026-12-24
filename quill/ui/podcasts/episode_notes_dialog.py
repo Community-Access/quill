@@ -68,6 +68,10 @@ class EpisodeNotesDialog:
         root.Add(wx.StaticText(self.dialog, label="&Notes"), 0, wx.LEFT | wx.TOP, 10)
         self._list = wx.ListBox(self.dialog)
         self._list.SetName("Your notes for this episode; select one and press Jump to go there")
+        self._list.SetHelpText(
+            "Your notes for this episode, each with the time it marks and its "
+            "first line. Press Enter on a note to jump to that moment in the episode."
+        )
         self._refresh_list()
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -76,6 +80,17 @@ class EpisodeNotesDialog:
         copy_btn = wx.Button(self.dialog, label="&Copy Note")
         delete_btn = wx.Button(self.dialog, label="&Delete Note")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        jump_btn.SetHelpText(
+            "Closes this window and moves playback to the moment the selected note marks."
+        )
+        copy_btn.SetHelpText(
+            "Copies the selected note to the clipboard together with the podcast, "
+            "the episode, the time and the audio link, so it makes sense pasted elsewhere."
+        )
+        delete_btn.SetHelpText(
+            "Deletes the selected note after you confirm. This cannot be undone."
+        )
+        close_btn.SetHelpText("Closes this window without moving playback.")
         btn_row.Add(jump_btn, 0, wx.RIGHT, 6)
         btn_row.Add(copy_btn, 0, wx.RIGHT, 6)
         btn_row.Add(delete_btn, 0, wx.RIGHT, 6)

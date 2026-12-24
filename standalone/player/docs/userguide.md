@@ -1154,7 +1154,7 @@ Inside the Scribe windows:
 | Documents in My Scribe Account list | Enter | Download Formats |
 | Convert dialog, What will be sent | Enter | Send and Convert |
 | Convert dialog, while a voice sample plays | Escape | Stops the sample |
-| Any Scribe window | F1 | What the window is for, then the control you are on |
+| Any Scribe window | F1 | The control you are on, then what the window is for |
 
 These keys are the same in QUILL Player, Quill Converter, QUILL
 Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite are

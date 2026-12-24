@@ -177,7 +177,7 @@ class WeatherAlertWindow:
             wx.AcceleratorTable([wx.AcceleratorEntry(wx.ACCEL_NORMAL, wx.WXK_ESCAPE, wx.ID_CANCEL)])
         )
         frame.Bind(wx.EVT_CLOSE, self._on_close)
-        install(frame, wx)  # F1: this window's purpose, then the focused control
+        install(frame, wx)  # F1: the focused control, then this window's purpose
         self._owner = owner
         if owner is not None:
             # Unowned so it shows from the tray, but it must not outlive the app.

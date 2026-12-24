@@ -64,12 +64,20 @@ def open_popup(host: Any, layout: go_to.GoToLayout) -> str | None:
     row_label = getattr(host, "_go_to_row_label", _row)
     listbox = wx.ListBox(dialog, choices=[row_label(i, d) for i, d in enumerate(entries)])
     listbox.SetName("Places, numbered. Press a number to go straight there.")
+    listbox.SetHelpText(
+        "Places in Quill Radio you can jump to. Press a place's number to go straight there, or "
+        "highlight one and press Enter."
+    )
     listbox.SetSelection(0)
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 10)
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     settings_btn = wx.Button(dialog, label="&Settings...")
     settings_btn.SetName("Choose which places are in this menu, and in what order")
+    settings_btn.SetHelpText(
+        "Opens Go To Settings, where you choose which places this list offers and in what order, "
+        "which also sets the number each one answers to."
+    )
     close_btn = wx.Button(dialog, wx.ID_CANCEL, "C&lose")
     close_btn.SetHelpText("Closes Go To and puts focus back exactly where it was.")
     bind_close_button(dialog, close_btn, modeless=False)

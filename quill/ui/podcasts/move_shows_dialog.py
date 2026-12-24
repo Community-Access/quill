@@ -80,11 +80,18 @@ class MoveShowsDialog:
             "Your podcasts. Arrow to move, Shift and arrow to extend the "
             "selection, Ctrl and Space to add or remove one."
         )
+        self._list.SetHelpText(
+            "Every podcast you follow. Select the ones to move: Shift with the "
+            "arrows extends the selection, and Ctrl+Space adds or removes the one "
+            "you are on. The line below says how many are selected."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
         select_row = wx.BoxSizer(wx.HORIZONTAL)
         all_btn = wx.Button(self.dialog, label="Select &All")
         none_btn = wx.Button(self.dialog, label="Select &None")
+        all_btn.SetHelpText("Selects every podcast in the list.")
+        none_btn.SetHelpText("Clears the selection so no podcast is chosen.")
         select_row.Add(all_btn, 0, wx.RIGHT, 6)
         select_row.Add(none_btn, 0)
         root.Add(select_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -96,8 +103,14 @@ class MoveShowsDialog:
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
         self._ok_btn = wx.Button(self.dialog, wx.ID_OK, "Choose &Folder...")
+        self._ok_btn.SetHelpText(
+            "Goes on to choose the folder the selected podcasts move to. Nothing "
+            "moves until you choose that folder."
+        )
+        cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        cancel_btn.SetHelpText("Closes this window without moving any podcast.")
         buttons.Add(self._ok_btn, 0, wx.RIGHT, 6)
-        buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, "Cancel"), 0)
+        buttons.Add(cancel_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)

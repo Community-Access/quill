@@ -233,11 +233,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Ask what you are standing on",
                 body=(
                     "F1 works everywhere: in your document, on a button, in any "
-                    "window. It tells you what the window is for, and then what "
-                    "the thing you are on does."
+                    "window. It tells you what the thing you are on does, and then "
+                    "what the window is for."
                 ),
                 keys=("F1",),
-                hear="The window's purpose, then the control's.",
+                hear="The control's help, then the window's purpose.",
             ),
             Step(
                 title="Ask what the facts are",

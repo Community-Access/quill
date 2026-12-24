@@ -327,7 +327,7 @@ def test_the_context_menu_has_every_command_with_its_key(make_frame, world) -> N
     finally:
         menu.Destroy()
     for label, key, enabled in (
-        ("Install as Installed", "Ctrl+Shift+E", True),
+        ("Install with Installer", "Ctrl+Shift+E", True),
         ("Install as Portable", "Ctrl+Shift+T", True),
         ("Release Channel for This App...", "Ctrl+Shift+C", True),
         ("Open Its Folder", "Ctrl+Shift+F", False),  # not installed: no folder

@@ -1,4 +1,4 @@
-"""What every Quill Radio window is *for* -- the F1 help's opening paragraph.
+"""What every Quill Radio window is *for* -- the F1 help's closing paragraph.
 
 QUILL's editor answers F1 with two things: what the window you are standing in
 is for, and what the control under focus does. Quill Radio models that here
@@ -513,8 +513,8 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     ),
     (
         "Help:",
-        "This is the help window itself: the purpose of the window you were "
-        "in, then the control you were on. Escape returns you to it.",
+        "This is the help window itself: the control you were on first, then "
+        "what the window you were in is for. Escape returns you to it.",
     ),
     (
         "Chapters",

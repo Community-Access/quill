@@ -250,8 +250,9 @@ class QuillVilleMessagesMixin(NotificationCenterMixin):
         self._news_list = wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
         self._news_list.SetName("Messages")
         self._news_list.SetHelpText(
-            "The QUILL family's messages for the apps on this computer, newest first: "
-            "news, tips, and notices or urgent messages; a tip, a notice or an urgent "
+            "The QUILL family's messages for the apps on this computer, newest first, in "
+            "two columns, Date and Title: news, tips, and notices or urgent messages; "
+            "selecting one shows it in full in Summary, below. A tip, a notice or an urgent "
             "message says so first. Reading one takes it off the count on this page's "
             "tab, and a tip is never counted. Enter opens its page on the QUILL website."
         )

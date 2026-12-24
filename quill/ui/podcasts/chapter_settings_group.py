@@ -58,6 +58,11 @@ class ChapterSettingsGroup:
             "chapter list is always shown whatever this says; this only governs "
             "the episodes that have none."
         )
+        self._auto.SetHelpText(
+            "Chooses when QUILL Cast works chapters out for itself: never, only "
+            "for episodes you have downloaded, or for every episode. Chapters a "
+            "podcast publishes are always shown, whatever you choose here."
+        )
         current = str(getattr(settings, "chapters_auto", "when_downloaded"))
         self._auto.SetSelection(_AUTO_VALUES.index(current) if current in _AUTO_VALUES else 1)
         grid.Add(self._auto, 1, wx.EXPAND)
@@ -69,6 +74,12 @@ class ChapterSettingsGroup:
             "here. Thorough fetches a published transcript and works the sections "
             "out of the words. Deep transcribes the episode on this machine, "
             "which takes minutes and can be cancelled."
+        )
+        self._effort.SetHelpText(
+            "Chooses how much work goes into finding chapters. Quick uses only "
+            "what is already here, Thorough also fetches a published transcript, "
+            "and Deep transcribes the episode on this computer, which takes "
+            "minutes. The line below says what the choice will do."
         )
         effort = str(getattr(settings, "chapters_effort", "thorough"))
         self._effort.SetSelection(BUDGETS.index(effort) if effort in BUDGETS else 1)
@@ -144,15 +155,21 @@ class ChapterSettingsGroup:
             "move. Both sides, because the question is whether the programme "
             "turns at that point, and that needs the end of what came before."
         )
+        self._preview.SetHelpText(
+            "How many seconds Preview in Review Chapters plays before a chapter "
+            "mark and again after it, from 3 to 60. Your place in the episode "
+            "does not move."
+        )
         preview_row.Add(self._preview, 0)
         box.Add(preview_row, 0, wx.ALL, 6)
 
         self.sizer = box
 
-    def _check(self, dialog: Any, box: Any, label: str, name: str, value: bool) -> Any:
+    def _check(self, dialog: Any, box: Any, label: str, help_text: str, value: bool) -> Any:
         wx = self._wx
         control = wx.CheckBox(dialog, label=label)
-        control.SetName(name)
+        control.SetName(help_text)
+        control.SetHelpText(help_text)
         control.SetValue(value)
         box.Add(control, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         return control

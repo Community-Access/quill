@@ -158,6 +158,10 @@ class NowPlayingDialog:
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._field.SetName("Now playing")
+        self._field.SetHelpText(
+            "The full text of what is playing, as the station sends it. It is read-only, but you "
+            "can arrow through it character by character and select part of it to copy."
+        )
         set_spoken_name(self._field, "Now playing")
         root.Add(self._field, 1, wx.EXPAND | wx.ALL, 8)
 

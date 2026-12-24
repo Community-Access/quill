@@ -73,6 +73,10 @@ class ExtraRules:
             if rules.match_mode in PLAYLIST_MATCH_MODES
             else 0,
             "Whether an episode has to satisfy every rule, or just one of them",
+            help_text=(
+                "Chooses whether an episode must meet every rule in this window "
+                "to be in the playlist, or just one of them."
+            ),
         )
         self._download = self._choice(
             dialog,
@@ -83,6 +87,10 @@ class ExtraRules:
             if rules.download_state in PLAYLIST_DOWNLOAD_MODES
             else 0,
             "Whether the episode has been downloaded to this computer",
+            help_text=(
+                "Limits the playlist to episodes downloaded to this computer, or "
+                "to ones that are not. Downloaded or not leaves this rule out."
+            ),
         )
         self._note = self._choice(
             dialog,
@@ -93,6 +101,11 @@ class ExtraRules:
             if rules.has_note in PLAYLIST_NOTE_MODES
             else 0,
             "Whether you have left a timestamped note on the episode",
+            help_text=(
+                "Limits the playlist to episodes you have left a timestamped note "
+                "on, or to ones without a note. With or without notes leaves this "
+                "rule out."
+            ),
         )
         self._progress = self._choice(
             dialog,
@@ -103,6 +116,11 @@ class ExtraRules:
             if rules.progress in PLAYLIST_PROGRESS_MODES
             else 0,
             "Where your playhead is in the episode. Not the same as the played mark",
+            help_text=(
+                "Limits the playlist by how far you have listened: not started, "
+                "started or finished. This follows your place in the episode, "
+                "not whether it is marked played. Anywhere leaves this rule out."
+            ),
         )
 
         grid.Add(
@@ -115,6 +133,11 @@ class ExtraRules:
             "Words to look for in the episode title or its show notes. Leave "
             "empty to match everything."
         )
+        self._text.SetHelpText(
+            "Type words to look for in each episode's title or show notes; only "
+            "episodes that contain them join the playlist. Leave it empty to "
+            "match every episode."
+        )
         grid.Add(self._text, 1, wx.EXPAND)
 
         grid.Add(
@@ -126,6 +149,10 @@ class ExtraRules:
         self._limit.SetName(
             "At most this many episodes, taken after sorting -- so ten, sorted "
             "newest first, is the ten newest."
+        )
+        self._limit.SetHelpText(
+            "The most episodes the playlist holds, counted after sorting, so 10 "
+            "with newest first gives the ten newest. 0 means no limit."
         )
         grid.Add(self._limit, 0)
         box.Add(grid, 0, wx.EXPAND | wx.ALL, 6)
@@ -143,11 +170,14 @@ class ExtraRules:
         choices: tuple[str, ...],
         selection: int,
         name: str,
+        *,
+        help_text: str,
     ) -> Any:
         wx = self._wx
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.Choice(dialog, choices=list(choices))
         control.SetName(name)
+        control.SetHelpText(help_text)
         control.SetSelection(selection)
         grid.Add(control, 1, wx.EXPAND)
         return control

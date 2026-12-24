@@ -120,14 +120,14 @@ def _compose_help_text(dialog_topic: HelpTopic | None, ctrl_topic: HelpTopic) ->
     Combining context and control help into ONE text block means the screen
     reader reads everything in a single pass when focus arrives on the
     TextCtrl at dialog open — no silent header elements above the fold.
+
+    **The focused control comes first.** F1 is asked about the control the
+    person is standing on, so that answer is the first thing heard; what the
+    whole window is for follows, under "In this window:", for whoever reads
+    on. Until 2026-12-23 the window led, and a listener heard a paragraph
+    about the window before a word about the field and took F1 for generic.
     """
     lines: list[str] = []
-    if dialog_topic is not None:
-        lines.append(f"In this dialog: {dialog_topic.title}")
-        lines.append(dialog_topic.body)
-        lines.append("")
-        lines.append("---")
-        lines.append("")
     lines.append(ctrl_topic.title)
     lines.append("")
     lines.append(ctrl_topic.body)
@@ -138,6 +138,12 @@ def _compose_help_text(dialog_topic: HelpTopic | None, ctrl_topic: HelpTopic) ->
     if ctrl_topic.see_also:
         lines.append("")
         lines.append(f"See also: {', '.join(ctrl_topic.see_also)}")
+    if dialog_topic is not None:
+        lines.append("")
+        lines.append("---")
+        lines.append("")
+        lines.append(f"In this window: {dialog_topic.title}")
+        lines.append(dialog_topic.body)
     return "\n".join(lines)
 
 
@@ -153,8 +159,8 @@ class ContextHelpDialog(wx.Dialog):
     Screen-reader experience on open:
       1. SR announces: "Help: <ctrl title>, dialog"
       2. Focus arrives on the TextCtrl
-      3. SR reads: "[In this dialog: <name>] <dialog desc>  ---  <ctrl title>
-                    <ctrl body>  Keyboard shortcuts: ..."
+      3. SR reads: "<ctrl title>  <ctrl body>  Keyboard shortcuts: ...  ---
+                    [In this window: <name>] <window desc>"
       4. Tab / Shift+Tab cycles to Close (and optional Open User Guide)
       5. Escape or Enter on Close dismisses
     """
@@ -228,7 +234,7 @@ class ContextHelpDialog(wx.Dialog):
 
 
 def quill_window_purpose(title: str) -> str:
-    """QUILL's F1 opening paragraph for a window it shares with its siblings.
+    """QUILL's F1 closing paragraph for a window it shares with its siblings.
 
     QUILL's own dialogs answer F1 from ``topics.json``; the windows it opens
     from shared modules -- Release Channel, the hosted AI, Windows dictation,

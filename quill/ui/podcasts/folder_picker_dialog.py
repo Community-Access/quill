@@ -118,6 +118,11 @@ class FolderPickerDialog:
         search_row.Add(search_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         self._search_ctrl = wx.TextCtrl(self.dialog, style=wx.TE_PROCESS_ENTER)
         self._search_ctrl.SetName("Find folders by name")
+        self._search_ctrl.SetHelpText(
+            "Type part of a folder's name to narrow the tree below to matching "
+            "folders, then press Enter to review the matches. Clear it to see "
+            "every folder and the top level again."
+        )
         search_row.Add(self._search_ctrl, 1, wx.EXPAND)
         root.Add(search_row, 0, wx.EXPAND | wx.ALL, 10)
         instructions = wx.StaticText(
@@ -145,17 +150,43 @@ class FolderPickerDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         new_folder_btn = wx.Button(self.dialog, label="&New Folder...")
         new_folder_btn.SetName("Create a new folder inside the selected folder")
+        new_folder_btn.SetHelpText(
+            "Asks for a name and creates a new folder inside the folder selected "
+            "in the tree, or at the top level if that is selected."
+        )
         self._rename_btn = wx.Button(self.dialog, label="&Rename...")
         self._rename_btn.SetName("Rename the selected folder")
+        self._rename_btn.SetHelpText(
+            "Asks for a new name for the folder selected in the tree. Unavailable "
+            "while the top level is selected."
+        )
         self._rename_btn.Enable(False)
         self._delete_btn = wx.Button(self.dialog, label="De&lete")
         self._delete_btn.SetName(
             "Delete the selected folder; whatever is inside moves up to its parent"
         )
+        self._delete_btn.SetHelpText(
+            "Deletes the folder selected in the tree after you confirm. Nothing "
+            "inside it is lost: its contents move up to the folder above."
+        )
         self._delete_btn.Enable(False)
         self._move_btn = wx.Button(self.dialog, wx.ID_OK, label=action_label)
         self._move_btn.SetDefault()
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, label="Cancel")
+        self._move_btn.SetHelpText(
+            (
+                "Copies the chosen items into the folder selected in the tree and "
+                "closes this window. The originals stay where they are."
+            )
+            if self._purpose == "Copy to Folder"
+            else (
+                "Puts the chosen items into the folder selected in the tree and closes this window."
+            )
+        )
+        cancel_btn.SetHelpText(
+            "Closes this window without moving anything. Folders you created, "
+            "renamed or deleted here stay that way."
+        )
         btn_row.Add(new_folder_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._rename_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._delete_btn, 0, wx.RIGHT, 6)

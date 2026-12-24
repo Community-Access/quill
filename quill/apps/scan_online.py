@@ -59,7 +59,8 @@ def review_dialog(
             bitmap.SetName("Preview of selected pixels")
             layout.Add(bitmap, 0, wx.ALL, 8)
         if comparison is not None:
-            for name, value in comparison:
+            # Each entry is (name, value, help): the caller knows what the text is.
+            for name, value, help_text in comparison:
                 layout.Add(wx.StaticText(dialog, label=name), 0, wx.LEFT, 8)
                 field = wx.TextCtrl(
                     dialog,
@@ -69,10 +70,16 @@ def review_dialog(
                     style=wx.TE_MULTILINE | wx.TE_READONLY,
                 )
                 field.SetName(name)
+                field.SetHelpText(help_text)
                 layout.Add(field, 0, wx.EXPAND | wx.ALL, 8)
         consent = None
         if raster is not None:
             consent = wx.CheckBox(dialog, label=consent_label)
+            consent.SetHelpText(
+                "Check this once you have decided the picture above may leave this "
+                "computer. The send button stays unavailable until you do, and Cancel "
+                "sends nothing."
+            )
             layout.Add(consent, 0, wx.ALL, 8)
         buttons = dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         layout.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
@@ -182,7 +189,14 @@ class OnlineOcrCommands:
                     f"using {route[2]}? A billing-enabled API key is required. Usage is separately "
                     "billable. Cancel keeps the page local.",
                     raster=raster,
-                    comparison=[("Existing local text", local)],
+                    comparison=[
+                        (
+                            "Existing local text",
+                            local,
+                            "The text Scan already read from these pixels on this computer, "
+                            "so you can judge whether an online reading is worth paying for.",
+                        )
+                    ],
                 ):
                     finish("Online OCR declined. No page sent.")
                     return
@@ -213,8 +227,18 @@ class OnlineOcrCommands:
                     "Compare online OCR",
                     label,
                     comparison=[
-                        ("Current local text", page.corrected if page else local_text),
-                        ("Online transcription", text),
+                        (
+                            "Current local text",
+                            page.corrected if page else local_text,
+                            "The page's text as it stands in Scan now, read on this computer "
+                            "and including your corrections.",
+                        ),
+                        (
+                            "Online transcription",
+                            text,
+                            "What the online service read from the same pixels. The button "
+                            "below uses it; Cancel keeps the text you already have.",
+                        ),
                     ],
                     replacement=page is not None,
                     # A PDF page has no page in Scan to replace: the paid
