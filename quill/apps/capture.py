@@ -104,8 +104,12 @@ class CaptureFrame(
         self._setup_menu()
         self._init_capture_accessibility()
         self._init_capture_save()
+        from quill.core import capture_surface_help
         from quill.ui import app_context_help
 
+        # F1: Capture's authored purposes lead every answer (GATE-CAPTURE-HELP);
+        # the shell activated the generic resolver.
+        app_context_help.activate(capture_surface_help.purpose_for_title)
         app_context_help.register_guide_route(
             lambda title: title.startswith(_TITLE),
             "Open QUILL Capture User Guide",

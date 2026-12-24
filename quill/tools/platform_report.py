@@ -192,6 +192,16 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.beacon_help_audit"),
     ),
     Gate(
+        "capture-help",
+        "GATE-CAPTURE-HELP: every QUILL Capture surface and control answers F1",
+        (sys.executable, "-m", "quill.tools.capture_help_audit"),
+    ),
+    Gate(
+        "quillpress-help",
+        "GATE-QUILLPRESS-HELP: every QuillPress surface and control answers F1",
+        (sys.executable, "-m", "quill.tools.quillpress_help_audit"),
+    ),
+    Gate(
         "github-context-menus",
         "GitHub tree actions, permissions, keyboard help and menu reference",
         (sys.executable, "-m", "quill.tools.github_context_menu_audit"),

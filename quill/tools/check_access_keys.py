@@ -31,14 +31,23 @@ Scoping, and why it is shaped this way:
   collisions surfaced the moment it landed, five of them in one window.
 
 * Common label-first builders and second-argument button helpers count,
-  including standalone dialogs with nested field builders. Other shapes
-  remain outside this scan. For example, a label
-  handed to a **helper** (``self._tag_field(grid, _("&Genre:"), ...)``) or
-  read from a **tuple table** the constructor loops over. Those are not
-  ``wx.<Control>(...)`` calls, so no amount of unwrapping reaches them, and
-  the Chapter Workbench builds most of its window that way. Attributing them
-  needs the gate to learn which argument of which helper is a label -- a
-  different design, not a bigger regex.
+  including standalone dialogs with nested field builders.
+
+* **Label tables and helpers** count too, since 2026-12-23. A label read
+  from a literal tuple or list the window loops over --
+  ``for label, handler, help in (("&Retry failed staging", ...), ...):
+  wx.Button(self, label=label)``, tuple unpacking, ``enumerate``, a
+  comprehension, or a module / class constant assigned once -- is attributed
+  to the loop's control, line by line. So is a label handed to a **helper**
+  defined in the same file (``self._tag_field(grid, _("&Genre:"), ...)``):
+  the scan learns which parameter of each function reaches a control's label
+  (to a fixed point, so helper-calls-helper works), keyed by the class that
+  defines it, because one module often has several ``_row`` methods with
+  different signatures. The blind spot was not hypothetical: Scan's watch
+  folder dialog built three buttons from a table, all three claimed Alt+R,
+  and this gate said every window was clean. Closing it found eighteen more.
+  Still invisible: labels computed at run time, and helpers imported from
+  another module that are not listed in ``_IMPORTED_HELPERS``.
 
 * Also invisible: a **wizard page and the wizard's own chrome** share one
   top-level window, so a page control and the ``&Next >`` button really do
@@ -82,12 +91,17 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.tools.access_key_labels import (  # noqa: F401 - mnemonic_of, _label_of re-exported
+    _index,
+    _label_of,
+    _labeled_constructions,
+    _learn_helpers,
+    mnemonic_of,
+)
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
 _SCAN_DIRS = ("quill/ui", "quill/apps", "quill/devtools")
-
-#: Constructions whose label plants a live mnemonic in the window.
-_LABELED_CONTROLS = frozenset({"Button", "ToggleButton", "CheckBox", "RadioButton", "StaticText"})
 
 #: Reviewed exceptions: ``"<path>::<scope>"`` -> reason. A scope is
 #: ``ClassName`` for window classes and ``ClassName.method`` for builder
@@ -114,56 +128,6 @@ class Collision:
         )
 
 
-def mnemonic_of(label: str) -> str:
-    """The Alt letter *label* claims, or "" (``&&`` escapes a literal &)."""
-    index = label.find("&")
-    while label[index : index + 2] == "&&":
-        index = label.find("&", index + 2)
-    if index == -1 or index + 1 >= len(label):
-        return ""
-    char = label[index + 1]
-    return char.upper() if char.isalnum() else ""
-
-
-def _string_within(node: ast.AST) -> str | None:
-    """The string literal *node* is, or the one a translation call wraps.
-
-    Labels are written three ways in this tree and all three plant the same
-    mnemonic in the same window::
-
-        wx.Button(self, label="&Save")
-        wx.Button(self, label=_("&Save"))
-        wx.Button(self, label=str(_("&Save")))
-
-    Only the first used to count. That is not a small gap: the modules that
-    translate their labels are whole windows, and the gate reported them as
-    clean because it could not read a single control in them. The Chapter
-    Workbench had five duplicated letters and passed.
-
-    Recursing through the call's arguments handles ``_``, ``str(_(...))``,
-    ``lazy_gettext`` and anything else shaped like a wrapper, without the gate
-    needing to know their names.
-    """
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if isinstance(node, ast.Call):
-        for argument in node.args:
-            found = _string_within(argument)
-            if found is not None:
-                return found
-    return None
-
-
-def _label_of(node: ast.Call) -> str | None:
-    for keyword in node.keywords:
-        if keyword.arg == "label":
-            return _string_within(keyword.value)
-    # wx.Button(parent, id, "label") / wx.StaticText(parent, id, "label")
-    if len(node.args) >= 3:
-        return _string_within(node.args[2])
-    return None
-
-
 def _is_window_class(cls: ast.ClassDef) -> bool:
     """True when *cls* subclasses a Dialog/Frame (one class, one window)."""
     for base in cls.bases:
@@ -171,30 +135,6 @@ def _is_window_class(cls: ast.ClassDef) -> bool:
         if isinstance(name, str) and ("Dialog" in name or "Frame" in name):
             return True
     return False
-
-
-def _labeled_constructions(scope: ast.AST) -> list[tuple[int, str, str]]:
-    """``(line, label, letter)`` for every mnemonic-bearing control in *scope*."""
-    out: list[tuple[int, str, str]] = []
-    for node in ast.walk(scope):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        if name in _LABELED_CONTROLS:
-            label = _label_of(node)
-        elif name in {"label", "labelled", "_add", "_add_field", "_add_detail_field"} and node.args:
-            label = _string_within(node.args[0])
-        elif name == "_button" and len(node.args) > 1:
-            label = _string_within(node.args[1])
-        else:
-            continue
-        if not label:
-            continue
-        letter = mnemonic_of(label)
-        if letter:
-            out.append((node.lineno, label, letter))
-    return out
 
 
 def _collisions_in_scope(
@@ -214,12 +154,21 @@ def _collisions_in_scope(
     return collisions
 
 
-def _check_file(path: Path) -> list[Collision]:
-    rel = path.relative_to(_REPO_ROOT).as_posix()
+def check_source(source: str, rel: str = "<source>") -> list[Collision]:
+    """Collisions in one module's *source* (the unit the tests drive)."""
+    if "&" not in source:  # no string in it can plant a mnemonic
+        return []
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        tree = ast.parse(source)
     except SyntaxError:
         return []
+    index = _index(tree)
+    helpers = _learn_helpers(index.functions)
+    tables = index.tables
+
+    def sites(scope: ast.AST, owner: str = "") -> list[tuple[int, str, str]]:
+        return _labeled_constructions(scope, helpers, tables, owner)
+
     collisions: list[Collision] = []
     for builder in tree.body:
         if (
@@ -237,9 +186,7 @@ def _check_file(path: Path) -> list[Collision]:
                 for node in ast.walk(builder)
             )
         ):
-            collisions.extend(
-                _collisions_in_scope(rel, builder.name, _labeled_constructions(builder))
-            )
+            collisions.extend(_collisions_in_scope(rel, builder.name, sites(builder)))
     for cls in ast.walk(tree):
         if not isinstance(cls, ast.ClassDef):
             continue
@@ -247,7 +194,7 @@ def _check_file(path: Path) -> list[Collision]:
             scope_name = cls.name
             if f"{rel}::{scope_name}" in _ALLOWLIST:
                 continue
-            collisions.extend(_collisions_in_scope(rel, scope_name, _labeled_constructions(cls)))
+            collisions.extend(_collisions_in_scope(rel, scope_name, sites(cls, cls.name)))
         else:
             for method in cls.body:
                 if not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -255,10 +202,13 @@ def _check_file(path: Path) -> list[Collision]:
                 scope_name = f"{cls.name}.{method.name}"
                 if f"{rel}::{scope_name}" in _ALLOWLIST:
                     continue
-                collisions.extend(
-                    _collisions_in_scope(rel, scope_name, _labeled_constructions(method))
-                )
+                collisions.extend(_collisions_in_scope(rel, scope_name, sites(method, cls.name)))
     return collisions
+
+
+def _check_file(path: Path) -> list[Collision]:
+    rel = path.relative_to(_REPO_ROOT).as_posix()
+    return check_source(path.read_text(encoding="utf-8", errors="replace"), rel)
 
 
 def scan() -> list[Collision]:

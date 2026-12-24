@@ -3760,6 +3760,266 @@ Control coverage: 142 audited sites (142 helped).
 - `save`: Save the trail with its steps in their shown order, and close.
 - `cancel`: Close without saving.
 
+## QUILL Capture
+
+Control coverage: 72 audited sites (72 helped).
+
+### Every window, and what it is for
+
+**AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
+
+**Ask.** A conversation with whichever AI is in use about the last recording's check: the recording mode, the check's results and which words were found go with every message, never the recording, a picture or a file path. Type in Your message and press Enter; the reply is read aloud and added above.
+
+**Broadcast live.** Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the sound quality, choose what goes into the stream, and whether to save a copy. Press Check; Go live is available when nothing stops it.
+
+**Capture Device Visibility.** Hide a microphone or camera you never use from Capture's lists, or show it again. This changes QUILL Capture only, never Windows or other apps; OK keeps the change and Cancel leaves the lists as they were.
+
+**Check camera framing.** The camera is open while this window is: Capture says whether your face is in view and centred, and which way to move. Face detection runs on this computer; nothing is recorded or saved.
+
+**Check for Updates.** Whether a newer signed QUILL Capture release is available, and what it brings. Nothing is downloaded until you say so.
+
+**Choose Your AI.** Choose where QUILL Capture's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
+
+**Family News.** Messages from the QUILL family about QUILL Capture: new releases, changes and notices. Read one with the arrow keys; nothing here changes your recordings.
+
+**Global Hotkeys.** The keys that work from anywhere in Windows while Capture is running, such as starting a checked setup; only this safe list can go global. Choose a command, then Assign or Clear its key, and Save.
+
+**Guided Setup.** Four short steps to a first recording: what to record, the apps and screen readers, the microphone, then a five-second test. Your choices apply to Capture's main window as you make them, and Close keeps them.
+
+**Live broadcast.** The show on air: its status, the now-playing title, Mute everything public (listeners hear silence at once) and Stop broadcasting. Closing this window hides it.
+
+**Microphone sound.** Shape how your microphone sounds in Capture's recordings and broadcasts: gain, rumble filter, gate, compressor and limiter. Changes are heard at once; OK keeps them and Cancel puts back what was there when this window opened.
+
+**QUILL Capture.** QUILL Capture records your screen, the apps you choose, your screen reader and your microphone, on this computer only. What to Record chooses the sources, Mix and Rehearse sets each one's level and lets you hear it first, Recordings holds the last result, and Options what you set once; Ctrl+Tab moves between the tabs. Check tests the sources, Record starts, and Stop and save writes the file.
+
+**QUILL Capture Keyboard Reference.** Every key QUILL Capture answers to, in the main window and from any program.
+
+**QUILL Capture Preferences.** Capture's settings, by category: choose a category in the list, then Tab to its settings, or press Ctrl+F to find one by name. Save applies the changes; Cancel leaves everything as it was.
+
+**QUILL Capture Release Notes.** What changed in each version of QUILL Capture.
+
+**QUILL Capture User Guide.** The QUILL Capture User Guide: every tab, command and choice, with what each one records. Read it with your screen reader's reading keys.
+
+**Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
+
+**Stereo position.** Place each source, or each track, between left and right in the recording. Choose whether you are moving one source or a whole track, set the position, and press OK; only the mode you chose is applied.
+
+**Stream a call.** Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual cable. Say which program is which, read what will happen, and follow the steps.
+
+**Use My ChatGPT Subscription.** Use your own ChatGPT plan for QUILL Capture's AI, including Ask About a Moment, which needs no API key on the plan.
+
+**Use My Own AI Key.** Use QUILL Capture's AI on your own account with an AI provider. Choose the provider, paste the key it gave you, and test it; Remove the Saved Key puts you back on the free service.
+
+**Windows titled "Assign hotkey: ...".** Press the key you want for this command, which then works from anywhere in Windows while Capture is running.
+
+**Windows titled "Check Last Recording...".** Did the last recording hold what it was set up to record? Read its check: the picture and sound streams, its length and sound levels, a few moments of the picture read on this computer, and whether the words you look for appear. Ask About This Moment is the only part that can send anything, and it asks first; the recording is never changed.
+
+**Windows titled "Effects for ...".** Effects for one source, before it is mixed with the others. Compression, gate, bass cut and limiter are heard while you rehearse; equalization, de-esser, noise reduction, hum removal and loudness are applied when the recording is saved. Cancel leaves the effects exactly as they were.
+
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
+
+**Windows titled "Windows from ...".** Choose which of this app's windows are recorded. A window you leave out is black in the recording whenever it is in front.
+
+### Every authored control help sentence
+
+#### (module level) (`quill/apps/capture_app_audio.py`)
+
+- `spin`: How loud this source is in the recording, in percent; 100 is as it comes in. Arrows change it by 5, Page Up and Page Down by 10, or type a number.
+#### CaptureAppAudio (`quill/apps/capture_app_audio.py`)
+
+- `self.app_audio`: Every app that has made sound and every running screen reader. Press Space to record the selected one, or to leave it out; the row says Recorded and its place in the order. Alt+Up and Alt+Down move it, Ctrl+I says the whole order, and the Applications key opens its menu: level, track, effects, start muted and stereo position. Mix and Rehearse lists what will be recorded, with each one's level, position, track and effects.
+- `self.system_audio`: Record playback across Windows, including possible screen-reader speech and notifications. Leave individual sources out first.
+- `self.app_filter`: All apps lists every source; Playing now, those making sound at the last refresh; Included, those that will be recorded. Typing recorded in Filter apps on What to Record does the same.
+#### CaptureAppMenu (`quill/apps/capture_app_menu.py`)
+
+- `self.app_find`: Type part of an app's name to show only the apps that match; the number that match is spoken when you pause. Type recorded to show only the apps that will be recorded, or playing for those making sound. Down Arrow goes to the list; Escape clears the filter.
+#### EffectsDialog (`quill/apps/capture_effects.py`)
+
+- `ok`: Keep these effects.
+- `cancel`: Leave the effects as they were.
+#### CaptureLayout (`quill/apps/capture_layout.py`)
+
+- `self.mode`: Use the arrow keys to choose whether to record sound, picture, or both.
+- `self.summary`: One line, always current: the screen, the apps, your screen reader and the microphone you chose. The Recordings tab has the full Recording details.
+- `self.target`: Choose a display, the full desktop, or no screen for camera-only video. Anything shown on the chosen display can be recorded.
+- `self.mic`: Off by default. Select to include sound picked up by your microphone.
+- `self.mic_device`: Choose a microphone, or Windows default microphone for whichever one Windows has as its default when you press Check. Capture never switches on its own.
+- `self.camera`: Off by default. Choose a camera for full video with no screen, or to add a presenter inset to a screen recording.
+- `self.details`: The last result, the selected sources and the live status, to read line by line with the arrow keys.
+- `self.new_windows`: Off by default. Only new windows in a reviewed app process can join. A new process must be reviewed separately.
+#### CaptureMicMonitor (`quill/apps/capture_mic_monitor.py`)
+
+- `self.hear_mic`: Off to begin with. Plays your microphone live to your playback device, so you can hear how it sounds while you test or rehearse. Use headphones: through speakers the microphone picks itself up and howls. Turns off when a full recording starts.
+#### CaptureMixList (`quill/apps/capture_mix_list.py`)
+
+- `self.mix_sources`: Everything that will be recorded: your microphone, then each recorded app and screen reader, with its level, stereo position, track and effects. Arrowing changes nothing. Enter goes to the selected source's Level; the Applications key opens its menu: Level, Stereo Position, Track, Effects and Remove from Recording.
+- `self.mix_pan`: Where the selected source sits between your ears in the recording: -100 is full left, 0 the center and 100 full right. Up and Down move it by 1, Page Up and Page Down by 10, Home is full left and End full right; once the keys rest the position is said in words.
+- `self.mix_track`: Which track the selected source is saved on. With one mixed track, everything is in the mix; choosing a numbered track also saves a file for each track, beside the recording, with the mixed track kept. Sources on the same number share a file.
+#### CapturePages (`quill/apps/capture_pages.py`)
+
+- `self.pages`: Capture's tabs: What to Record, Mix and Rehearse, Recordings and Options. Ctrl+Tab moves to the next tab and Ctrl+Shift+Tab to the previous one; Alt+O goes to Options.
+#### _PanDialog (`quill/apps/capture_pan.py`)
+
+- `self`: Choose a position for each source or move all sources on a track together. Only the selected mode applies when you press OK.
+- `self.target`: Choose whose position to adjust. Changes stay as you move.
+- `self.position`: Type a whole number, or use Up and Down to move by 1, Page Up and Page Down by 10, Home for full left and End for full right. Up and Page Up move right. After a key moves it, the position is said in words, such as 30% left.
+- `ok`: Use the selected mode and keep these positions.
+- `cancel`: Leave all positions unchanged.
+#### CaptureRehearsal (`quill/apps/capture_rehearsal.py`)
+
+- `self.kind`: Monitor approved inputs or play original offline samples instead. The combined option uses speech for the microphone and music for other sources.
+- `self.loop`: Off plays once. Changes take effect on the next sample playback.
+- `self.mono`: Check the rehearsal through both ears without changing the recording.
+- `self.volume`: How loud the rehearsal plays in your headphones, within the rehearsal volume cap. Recording levels are unchanged.
+#### RecordingReviewDialog (`quill/apps/capture_review.py`)
+
+- `self.result`: What the check found: the file's streams, length and sound, how many moments of the picture were blank, and which of your words were found and when.
+- `self.terms`: Type words you expect to see on screen, such as a window's name or a button, separated by commas. Then choose Look. Capture says at which moments each one was read. A word never found suggests the picture is not what you meant.
+- `self.look_btn`: Look for the words you typed in the moments already read.
+- `self.list`: Evenly spaced moments of the recording: the time, then whether the picture was blank or how many words were read. Choose one to ask about it.
+- `self.question`: Type what you want to know about the selected moment, for example whether the editor is visible or what the dialog says. Then choose Ask About This Moment.
+- `self.ask`: Review one request before it is sent: the provider, model, endpoint, the picture's fingerprint and your question. Use your ChatGPT plan or your own AI key.
+- `self.answer`: The provider's answer about the moment. It can be wrong; the moment itself is the better witness. It is not saved.
+- `self.copy`: Put the result, and any answer, on the clipboard.
+- `close`: Close. The recording stays as it was; the moments read for this check are deleted and the answer is not kept.
+#### CaptureSaveAs (`quill/apps/capture_save_as.py`)
+
+- `dialog`: One mixed file is everything together. A file per track saves each track on its own, all the same length and starting together, so they line up in a multitrack editor. Both saves all of them.
+#### CaptureSources (`quill/apps/capture_sources.py`)
+
+- `self.mic_channels`: For a two-input interface: record both inputs mixed, which is safe for most microphones, or only the input your microphone is plugged into.
+#### CaptureDevicesDialog (`quill/ui/capture_devices_dialog.py`)
+
+- `self._list`: Arrow through the devices. Space or the context menu changes visibility.
+- `self._toggle_button`: Hide the selected device from Capture's microphone and camera lists, or show it again. Windows and other apps still see it. OK keeps the change.
+#### GroupWindowsDialog (`quill/ui/capture_group_windows_dialog.py`)
+
+- `self`: Choose which of this app's windows are recorded. The windows left out are black in the recording while they are in front.
+- `self.recorded`: The windows of this app that are recorded, by title. Leave out, after the list, stops recording the selected one.
+- `self.leave_out`: Stop recording the selected window. At least one window stays recorded.
+- `self.skipped`: Windows of this app that are not recorded: each is black in the recording while it is in front. Include, after the list, records the selected one again.
+- `self.include`: Record the selected window again.
+- `ok`: Keep this choice for the recording.
+- `cancel`: Close without changing which windows are recorded.
+#### GuidedSetupDialog (`quill/ui/capture_guided_setup.py`)
+
+- `self`: Four short steps: what to record, the apps and screen readers, the microphone, then a test recording. Your choices apply as you make them.
+- `self.book`: Guided Setup's four steps, one at a time. Next and Back move between them, and your choices apply as you make them.
+- `self.mode`: Choose sound only, the screen only, or both. The next steps ask only about what this records.
+- `self.screen`: Choose the display to record, or no screen. Anything shown on the chosen display can be recorded.
+- `self.apps`: Every app that has made sound and every running screen reader. Press Space to record the selected one, or to leave it out; each row says whether it is recorded.
+- `self.mic`: Record what your microphone hears, beside the apps and screen readers you chose. Clear it to record without the microphone.
+- `self.mic_device`: Choose which microphone to record. Capture never switches microphones on its own.
+- `self.hear`: Play your microphone live so you can hear how it sounds. Use headphones: through speakers it howls.
+- `self.summary`: A one-line summary of your choices, to read with the arrow keys. Back returns to any step to change it.
+- `self.test`: Close this and record five seconds with these choices. Then use Play last file to hear it.
+- `self.back`: Go to the previous step.
+- `self.next`: Go to the next step.
+- `self.close`: Close Guided Setup. The choices you made stay.
+#### CapturePreferencesDialog (`quill/ui/capture_preferences_dialog.py`)
+
+- `self.dialog`: Find a setting with Control F, or Tab to Preferences categories and use the Up and Down arrows. Settings on each page follow the categories in Tab order. Save applies changes; Cancel leaves unsaved changes alone.
+- `self.sound_format`: The file an audio-only recording is saved as. M4A is small and plays almost anywhere; WAV and FLAC keep every detail; MP3 plays everywhere; Opus is smallest for speech. A recording with a picture is always MP4. The next recording uses the new choice, so Check again before a global Start.
+- `self.tracks`: One mixed track is a single file to play or share. Separate tracks also save each track as a WAV file beside the recording, all starting together and the same length, for editing in a multitrack editor; give each source a track number in the main window. Separate tracks on a sound-only recording keep only the tracks; a video always keeps its mixed sound.
+- `save`: Save any changes and close Preferences.
+- `cancel`: Close Preferences without saving changes to recording sounds, the file format or the tray.
+
+## QuillPress
+
+Control coverage: 12 audited sites (12 helped).
+
+### Every window, and what it is for
+
+**About QuillPress.** Which version of QuillPress this is.
+
+**Ask.** A conversation with whichever AI is in use about the document you are writing. Type in Your message and press Enter; the reply is read aloud and added above.
+
+**Check Before Publishing.** The automatic check found something to fix before this page goes out. Fix goes to the first issue, Publish Anyway goes on to the confirmation, and Cancel or Escape publishes nothing.
+
+**Check This Form.** What to fix in this form, most serious first. Go to It takes you to the line; Check Again after you change it.
+
+**Choose Your AI.** Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it.
+
+**Command Palette.** Find and run a QuillPress command by typing part of its name; the list narrows as you type, and Enter runs the selected command.
+
+**Connect a WordPress Site.** Connect QuillPress to a WordPress site so you can write, open and publish its pages and posts. You approve the connection in your browser, on the site itself; you can connect as many sites as you like.
+
+**Family News.** Messages from the QUILL family about QuillPress: new releases, changes and notices. Read one with the arrow keys.
+
+**Form Properties.** Everything about this form that is not a question.
+
+**Move to Trash.** Confirm moving the chosen page or post to its site's Trash. WordPress keeps trashed items for a while, and Restore as Draft brings one back.
+
+**New Form.** Start a form from a template. It is written as plain text in the QAF form language, saved and opened, and you can change anything afterwards.
+
+**Open Document as Page.** Turn a Word or Rich Text document into a draft page on one of your sites: choose the site, then the file. You are shown what the page will hold before anything is sent, and its pictures go to the Media Library.
+
+**Open Local Draft.** Your WordPress working copies on this computer, newest first. Open one to carry on where you left off; nothing is sent to the site by opening it.
+
+**Open Page or Post.** Choose what kind of item to open: posts are dated articles, pages are lasting pages such as About or Contact, and any other kinds are the site's own.
+
+**Open by Web Address.** Paste or type the address of any page or post on one of your connected sites to open it for editing.
+
+**Paste the Application Password.** WordPress is showing a new application password in your browser. Copy it there, come back, and paste it here to finish connecting the site.
+
+**Previous Versions.** Earlier versions of this document, newest first: the ones QuillPress kept and the site's own history. Each row says when, the title, and why it was kept.
+
+**QuillPress.** QuillPress writes and publishes WordPress pages and posts. Document holds the text you are working on, kept on this computer until you choose Save Draft to Site or Publish; the File and WordPress menus open, save and publish, and Forms builds forms. Waiting sends, when it shows, lists what is still to reach a site.
+
+**Restore as Draft.** Confirm bringing the chosen page or post back from the Trash as a draft, which only people who can edit the site see.
+
+**Save Draft to Site.** This item is already published. Update keeps it on the site with your changes; a draft takes it off the site, where only people who can edit it see it.
+
+**Schedule Publish.** Choose when this page or post publishes on its site. Nothing is sent until you confirm.
+
+**Undo Page Import.** Take back the draft page you just made from a document: it moves to the site's Trash. The pictures it uploaded stay in the Media Library.
+
+**Undo Publish.** Confirm taking back the publish you just made: an update puts the previous text back on the site, and a first publish returns the item to a draft.
+
+**Undo Publish Time.** How long after publishing Ctrl+Z undoes the publish in this window, rather than your typing. After that time, or with Off, Ctrl+Z always undoes text.
+
+**Undo Site Fix.** Fixes and replacements made across a site, newest first. Undo puts each page back as it was, except pages changed on the site since.
+
+**WordPress Sites.** Your connected WordPress sites. The default site is where New and Open start; every document stays with the site it came from.
+
+**Your WordPress Username.** The username you approved QuillPress with in the browser, so the connection signs in as you.
+
+**Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
+
+**Windows titled "New ...".** Start a new page or post: its title and the details WordPress keeps with it. Nothing is sent to the site until you choose Save Draft to Site or Publish.
+
+**Windows titled "Open from ...".** The pages and posts on this site. Filter by type and status, then press Enter on an item to open it; from here you can also move one to the Trash or restore it.
+
+**Windows titled "Picture: ...".** Everything about one picture on this page: what it says to someone who cannot see it, its caption, how wide it shows, and whether it represents the page.
+
+**Windows titled "Publish on ...".** Confirm publishing this page or post on the site named in the title, where everyone can see it.
+
+**Windows titled "Update on ...".** Confirm updating the published page or post on the site named in the title with your changes.
+
+**Windows titled "Upload: ...".** What the site's Media Library keeps with this file. Upload sends the file and these details; Cancel skips this file and the others carry on.
+
+**Windows titled "WordPress Workbench...".** The WordPress Workbench: every connected WordPress site in one window, with what waits on each, everything each holds, and what you can do with it. Alt+F1 explains the WordPress word for the selected row, Ctrl+F1 opens the guide at this place's chapter, Ctrl+Shift+F1 searches the help, and Shift+F9 explains the last thing the Workbench said.
+
+### Every authored control help sentence
+
+#### QuillPressFrame (`quill/apps/quillpress.py`)
+
+- `self.control`: The text of the WordPress page or post you are writing. QuillPress keeps it on this computer until you choose Save Draft to Site or Publish.
+- `self.waiting`: Drafts and publications still waiting to reach a site, for example while you are offline. Open Local Draft lets you review one.
+#### OpenDialog (`quill/ui/wordpress_press_open.py`)
+
+- `self`: Filter by type and status, then press Enter on an item to open it.
+- `self.kind`: Choose Posts, Pages or another writing type on this site; the list below shows only that type.
+- `self.status`: Show only items with this status. Choose Trash to find an item to restore as a draft.
+- `self.words`: Type words in the title or content and press Enter to search the site.
+- `self.items`: Enter opens, Delete moves to Trash and R restores from Trash after confirmation.
+- `self.previous`: Load the previous page of results.
+- `self.next_page`: Load the next page of results.
+- `self.open_button`: Open the selected document and close the list.
+- `self.trash`: Ask before moving the selected item to the site's Trash.
+- `self.restore`: Ask before restoring the selected item as a draft.
+- `close`: Close without opening an item. Escape also closes.
+
 ## QUILL Social
 
 Control coverage: 143 audited sites (143 helped).

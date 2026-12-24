@@ -465,7 +465,7 @@ connected site. Not document-only.</li>
 <li>What opens: a dialog titled “Connect a WordPress Site” (resizable).
 Controls in tab order:
 <ul>
-<li>“&amp;Problem:” read-only multi-line field, present only when
+<li>“P&amp;roblem:” read-only multi-line field, present only when
 re-shown after a failure; holds the reason.</li>
 <li>“&amp;Kind of site:” choice: “My own WordPress site (self-hosted)”
 (default) or “A WordPress.com site”. Choosing WordPress.com disables the
@@ -585,11 +585,12 @@ the clipboard before. The module docstring says it offers the value
 <li>Tier 2 asks for a username when it is empty and, if cancelled,
 reopens Connect with an empty password field, so the pasted password is
 lost.</li>
-<li>The Problem field’s “&amp;Problem:” and the password field’s
-“Application &amp;password:” both claim P whenever the error is shown,
-so Alt+P cycles between them instead of pressing (a GATE-14 duplicate
-that only exists on the retry, which is when a person is most likely to
-need it).</li>
+<li>Resolved 2026-12-23: the Problem field’s label was “&amp;Problem:”,
+which with the password field’s “Application &amp;password:” claimed P
+whenever the error was shown, so Alt+P cycled between them instead of
+pressing (a GATE-14 duplicate that only existed on the retry, which is
+when a person is most likely to need it). The Problem field is now
+“P&amp;roblem:” (Alt+R), and Alt+P reaches the password.</li>
 <li>WordPress.com is offered as a choice, its help says “you will sign
 in with your browser”, and the browser button’s help says “For
 WordPress.com this is how you sign in”; the result is a dead end

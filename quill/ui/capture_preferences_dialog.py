@@ -103,7 +103,7 @@ class CapturePreferencesDialog:
 
         self._track_keys = [key for key, _name in TRACK_CHOICES]
         self._initial_tracks = getattr(owner, "_capture_tracks", "mix")
-        tracks_label = wx.StaticText(recording, label="Sound &tracks:")
+        tracks_label = wx.StaticText(recording, label="Sound t&racks:")
         recording.GetSizer().Add(tracks_label, 0, wx.LEFT | wx.RIGHT, 8)
         self.tracks = wx.Choice(recording, choices=[name for _key, name in TRACK_CHOICES])
         set_spoken_name(self.tracks, "Sound tracks")

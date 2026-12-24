@@ -54,6 +54,8 @@ _AUDITS = {
     "QUILL Scan": "scan",
     "Quill Converter": "converter",
     "Quill Beacon": "beacon",
+    "QUILL Capture": "capture",
+    "QuillPress": "quillpress",
     "QUILL Social": "social",
     "QUILL Lite": "lite",
     "GitHub Workbench": "github",

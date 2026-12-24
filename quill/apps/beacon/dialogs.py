@@ -94,7 +94,7 @@ class QuickCaptureDialog(wx.Dialog):
             self.collection.AppendText("/".join(self._collections[:5]))
         self.tags = self._row(
             form,
-            "&Tags (comma separated):",
+            "Ta&gs (comma separated):",
             "",
             help_text=(
                 "Tags for the bookmark, separated by commas -- for example "
@@ -208,7 +208,7 @@ class BuildSearchDialog(wx.Dialog):
         )
         self.exclude = self._row(
             form,
-            "&Excludes words:",
+            "E&xcludes words:",
             "",
             help_text=(
                 "Words that must not appear; each one becomes a not: term in the built query."
@@ -232,7 +232,7 @@ class BuildSearchDialog(wx.Dialog):
         )
         self.tag = self._row(
             form,
-            "&Tag:",
+            "Ta&g:",
             "",
             help_text="Only bookmarks carrying this tag. Optional.",
         )
@@ -399,7 +399,7 @@ class CollectionEditorDialog(wx.Dialog):
         )
         self.sharing = self._combo(
             form,
-            "&Sharing:",
+            "S&haring:",
             ["private", "shared"],
             (collection.sharing if editing else "private"),
             help_text=(
@@ -752,7 +752,7 @@ class RadioProgramDialog(wx.Dialog):
         form.AddGrowableCol(1, proportion=1)
         self.station = self._row(
             form,
-            "&Station:",
+            "St&ation:",
             "",
             help_text=(
                 "The station's name. A station or a program name is "
@@ -773,7 +773,7 @@ class RadioProgramDialog(wx.Dialog):
         )
         self.start = self._row(
             form,
-            "&Start time (HH:MM, optional):",
+            "Start &time (HH:MM, optional):",
             "",
             help_text=(
                 "When the program starts, as 24-hour HH:MM -- 21:30, for "
@@ -1074,7 +1074,7 @@ class PreferencesDialog(wx.Dialog):
 
         form = wx.FlexGridSizer(cols=2, vgap=8, hgap=8)
         form.AddGrowableCol(1, proportion=1)
-        form.Add(self._label(p, "&Auto-sync interval:"))
+        form.Add(self._label(p, "Auto-s&ync interval:"))
         self.auto_sync = wx.ComboBox(
             p, choices=[label for label, _ in self._frame.AUTO_SYNC_CHOICES], style=wx.CB_READONLY
         )
@@ -1138,7 +1138,7 @@ class PreferencesDialog(wx.Dialog):
             "running) when the bridge is off."
         )
         form.Add(self.bridge_url, 1, wx.EXPAND)
-        form.Add(self._label(p, "&Token:"))
+        form.Add(self._label(p, "To&ken:"))
         self.bridge_token = wx.TextCtrl(p, value=token, style=wx.TE_READONLY)
         _name(self.bridge_token, "Capture bridge token")
         self.bridge_token.SetHelpText(
@@ -1148,7 +1148,7 @@ class PreferencesDialog(wx.Dialog):
         form.Add(self.bridge_token, 1, wx.EXPAND)
         v.Add(form, 0, wx.EXPAND | wx.BOTTOM, 10)
 
-        copy_btn = wx.Button(p, label="Copy &Token")
+        copy_btn = wx.Button(p, label="Copy T&oken")
         _name(copy_btn, "Copy bridge token")
         copy_btn.SetHelpText(
             "Copy the bridge token to the clipboard, ready to paste into the extension's options."
@@ -2444,9 +2444,9 @@ class SyncSettingsDialog(wx.Dialog):
         )
         vbox.Add(vform, 1, wx.EXPAND | wx.ALL, 4)
         vrow = wx.BoxSizer(wx.HORIZONTAL)
-        self.unlock_btn = wx.Button(vbox.GetStaticBox(), label="&Unlock")
+        self.unlock_btn = wx.Button(vbox.GetStaticBox(), label="Un&lock")
         self.setup_btn = wx.Button(vbox.GetStaticBox(), label="Set Up / &Re-key")
-        self.pair_btn = wx.Button(vbox.GetStaticBox(), label="&Pair Device...")
+        self.pair_btn = wx.Button(vbox.GetStaticBox(), label="P&air Device...")
         for b in (self.unlock_btn, self.setup_btn, self.pair_btn):
             _name(b, b.GetLabel().replace("&", ""))
             vrow.Add(b, 0, wx.RIGHT, 6)

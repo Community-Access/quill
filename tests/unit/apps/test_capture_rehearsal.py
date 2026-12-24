@@ -35,7 +35,7 @@ class _Control:
 @pytest.fixture
 def rig(monkeypatch):
     patch_call_after(monkeypatch)
-    for name in ("Choice", "CheckBox", "SpinCtrl"):
+    for name in ("Choice", "CheckBox", "SpinCtrl", "StaticText"):
         monkeypatch.setattr(wx, name, _Control)
     source = SoundSource(
         "application",
@@ -54,6 +54,9 @@ def rig(monkeypatch):
         _show_message_box=Mock(return_value=wx.YES),
         _announce=Mock(),
         frame=Mock(),
+        _caption=lambda _text: None,
+        _labelled=lambda ctrl: ctrl,
+        _captioned=lambda _caption, ctrl: ctrl,
         _focused_app=lambda: 0,
         app_audio=Mock(),
         _app_rows=[AppRow(source, included=True)],

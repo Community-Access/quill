@@ -48,6 +48,7 @@ class CapturePages:
         )
         self._page_panels: dict[str, tuple[ScrolledPanel, wx.BoxSizer]] = {}
         self._captions: dict[wx.Window, wx.Window] = {}
+        self._pending_caption: tuple[wx.Window, str] | None = None
         for name in PAGES:
             page = ScrolledPanel(self.pages)
             page.SetName(name)
@@ -109,9 +110,45 @@ class CapturePages:
         widget.SetHelpText(help_text)
         return self._place(widget)
 
+    def _caption(self, text: str) -> wx.Window:
+        """Place *text*'s caption on the current page; the page, to parent its control.
+
+        The inline form of :meth:`_label`, so F1's help is written where the
+        control is made (GATE-CAPTURE-HELP): ``ctrl = wx.Choice(self._caption(
+        "Camera"))``, ``ctrl.SetHelpText(...)``, then :meth:`_labelled`. The
+        argument is evaluated first, so the caption still precedes its control.
+        """
+        parent = self._page_panels[self._here][0]
+        self._pending_caption = (self._place(wx.StaticText(parent, label=text)), text)
+        return parent
+
+    def _labelled(self, widget: Any) -> Any:
+        """Pair *widget* with the caption :meth:`_caption` just made, name it, place it."""
+        if self._pending_caption is None:
+            raise RuntimeError("_labelled needs _caption first")
+        (caption, text), self._pending_caption = self._pending_caption, None
+        self._captions[widget] = caption
+        name = text.replace("&", "")
+        widget.SetName(name)
+        set_spoken_name(widget, name)
+        return self._place(widget)
+
+    def _captioned(self, caption: wx.StaticText, widget: Any) -> Any:
+        """Place *caption*, then the spin box *widget* built just after it.
+
+        A ``wx.SpinCtrl``'s edit is named only by the static text built right
+        before it, never by ``set_spoken_name`` (GATE-CTLLABEL), so the caller
+        builds both, in that order, and writes the help between.
+        """
+        self._place(caption)
+        self._captions[widget] = caption
+        widget.SetName(caption.GetLabel().replace("&", ""))
+        return self._place(widget)
+
     def _button(self, text: str, action: Callable[[], Any], help_text: str) -> wx.Button:
-        ctrl = self._place(wx.Button(self._page_panels[self._here][0], label=text))
+        ctrl = wx.Button(self._page_panels[self._here][0], label=text)
         ctrl.SetHelpText(help_text)
+        self._place(ctrl)
         ctrl.Bind(wx.EVT_BUTTON, lambda _evt: action())
         return ctrl
 

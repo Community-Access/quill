@@ -109,15 +109,15 @@ class CaptureMixList:
         self._mix_ids: list[str] = []
         self._mix_loading = False
         label = self._label  # type: ignore[attr-defined]
-        self.mix_sources = label(
-            "&Sources being recorded",
-            lambda page: wx.ListBox(page, style=wx.LB_SINGLE),
+        self.mix_sources = wx.ListBox(self._caption("&Sources being recorded"), style=wx.LB_SINGLE)  # type: ignore[attr-defined]
+        self.mix_sources.SetHelpText(
             "Everything that will be recorded: your microphone, then each recorded app "
             "and screen reader, with its level, stereo position, track and effects. "
             "Arrowing changes nothing. Enter goes to the selected source's Level; the "
             "Applications key opens its menu: Level, Stereo Position, Track, Effects and "
-            "Remove from Recording.",
+            "Remove from Recording."
         )
+        self._labelled(self.mix_sources)  # type: ignore[attr-defined]
         self.mix_level = label(
             "&Level, percent",
             lambda page: level_control(page, "Level, percent", self._mix_level_changed),
@@ -125,27 +125,29 @@ class CaptureMixList:
             "is as it plays. Arrows change it by 5, Page Up and Page Down by 10, or type a "
             "number. It changes the recording only, never what you hear.",
         )
-        self.mix_pan = label(
-            "Stereo &position, -100 left to 100 right",
-            lambda page: wx.SpinCtrl(page, min=-100, max=100, initial=0),
+        page = self._page(self._here)  # type: ignore[attr-defined]
+        caption = wx.StaticText(page, label="Stereo &position, -100 left to 100 right")
+        self.mix_pan = wx.SpinCtrl(page, min=-100, max=100, initial=0)
+        self.mix_pan.SetHelpText(
             "Where the selected source sits between your ears in the recording: -100 is "
             "full left, 0 the center and 100 full right. Up and Down move it by 1, Page Up "
             "and Page Down by 10, Home is full left and End full right; once the keys rest "
-            "the position is said in words.",
+            "the position is said in words."
         )
+        self._captioned(caption, self.mix_pan)  # type: ignore[attr-defined]
         self._mix_pan_keys = PanPositionKeys(self.mix_pan, self._announce)  # type: ignore[attr-defined]
         # Page Up, Page Down, Home and End set the box without an event: apply
         # the new position at once, not when the spoken position settles.
         self.mix_pan.Unbind(wx.EVT_CHAR_HOOK)
         self.mix_pan.Bind(wx.EVT_CHAR_HOOK, self._mix_pan_key)
-        self.mix_track = label(
-            "&Track",
-            lambda page: wx.Choice(page),
+        self.mix_track = wx.Choice(self._caption("&Track"))  # type: ignore[attr-defined]
+        self.mix_track.SetHelpText(
             "Which track the selected source is saved on. With one mixed track, everything "
             "is in the mix; choosing a numbered track also saves a file for each track, "
             "beside the recording, with the mixed track kept. Sources on the same number "
-            "share a file.",
+            "share a file."
         )
+        self._labelled(self.mix_track)  # type: ignore[attr-defined]
         self.mix_effects_btn = self._button(  # type: ignore[attr-defined]
             "&Effects…",
             self._edit_mix_effects,

@@ -258,7 +258,7 @@ class PictureMakerDialog(PictureKeepMixin, wx.Dialog):
         row = wx.WrapSizer(wx.HORIZONTAL)
         actions: list[tuple[str, str, Callable[[Path], None] | None]] = [
             (
-                "Describe &Image",
+                "Describe Ima&ge",
                 "A fresh, longer description of the chosen version from your chosen AI: subject, "
                 "arrangement, colours, any words, and problems.",
                 page.describe,

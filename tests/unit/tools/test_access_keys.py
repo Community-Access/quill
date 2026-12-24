@@ -78,8 +78,9 @@ def test_screenshot_inspector_export_and_edit_have_distinct_mnemonics() -> None:
 
 
 def test_screenshot_inspector_mnemonics_are_unique_across_the_window() -> None:
-    # The buttons are built from a label tuple the GATE-14 scan cannot see, so
-    # this checks every literal mnemonic in the one window by hand. Edit a copy
+    # The buttons are built from a label tuple, which the GATE-14 scan could not
+    # see until 2026-12-23; this hand check predates that and stays as a second
+    # reading of the one window. Edit a copy
     # once moved from E to Y and landed on Prompt style and Revise this copy
     # (#4712 row 20).
     import re
@@ -94,3 +95,199 @@ def test_screenshot_inspector_mnemonics_are_unique_across_the_window() -> None:
     ]
     duplicates = sorted({letter for letter in letters if letters.count(letter) > 1})
     assert duplicates == []
+
+
+# -- Label tables and helpers (2026-12-23) -----------------------------------
+#
+# Scan's watch folder dialog built three buttons from a tuple table, all three
+# claimed Alt+R, and the gate said every window was clean: a label reaching
+# ``wx.Button`` through a loop variable, or through a helper's parameter, was
+# not a ``label="..."`` literal, so it was not read at all. These fixtures pin
+# every shape the scan now follows, and the shapes that must stay quiet.
+
+
+def _letters(source: str) -> list[tuple[str, str]]:
+    return [(c.letter, c.label) for c in check_access_keys.check_source(source)]
+
+
+def test_a_tuple_table_with_unpacking_is_read() -> None:
+    """The ScanWatchDialog regression, verbatim in shape."""
+    source = """
+class ScanWatchDialog(wx.Dialog):
+    def __init__(self, parent):
+        for label, handler, help_text in (
+            ("&Retry failed staging", self._retry, "Retry."),
+            ("&Refresh", self._refresh, "Refresh."),
+            ("&Resume watching", self._resume, "Resume."),
+        ):
+            button = wx.Button(self, label=label)
+"""
+    assert _letters(source) == [("R", "&Refresh"), ("R", "&Resume watching")]
+
+
+def test_a_list_of_plain_strings_is_read() -> None:
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        for text in ["&Save", "&Send"]:
+            wx.Button(self, label=text)
+"""
+    assert _letters(source) == [("S", "&Send")]
+
+
+def test_a_table_collides_with_a_literal_elsewhere_in_the_window() -> None:
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        wx.StaticText(self, label="&Name:")
+        self._build()
+
+    def _build(self):
+        for label, handler in (("&New", None), ("&Delete", None)):
+            wx.Button(self, wx.ID_ANY, _(label))
+"""
+    assert _letters(source) == [("N", "&New")]
+
+
+def test_nested_unpacking_enumerate_and_translated_table_entries() -> None:
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        for index, (label, (help_text, handler)) in enumerate(
+            ((_("&Open"), ("Open it.", None)), ("&Overwrite", ("Overwrite it.", None)))
+        ):
+            wx.Button(self, label=label)
+"""
+    assert _letters(source) == [("O", "&Overwrite")]
+
+
+def test_a_table_assigned_to_a_module_or_class_constant_is_read() -> None:
+    source = """
+_ACTIONS = (("&Play", "play"), ("&Pause", "pause"))
+
+
+class D(wx.Dialog):
+    _MORE = ["&Stop", "&Skip"]
+
+    def __init__(self, parent):
+        for label, _name in _ACTIONS:
+            wx.Button(self, label=label)
+        for label in self._MORE:
+            wx.ToggleButton(self, label=label)
+"""
+    assert _letters(source) == [("P", "&Pause"), ("S", "&Skip")]
+
+
+def test_a_comprehension_over_a_table_is_read() -> None:
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        self.boxes = [wx.CheckBox(self, label=text) for text in ("&Bold", "&Blink")]
+"""
+    assert _letters(source) == [("B", "&Blink")]
+
+
+def test_a_helper_that_passes_its_label_to_a_control_is_read() -> None:
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        self._button("&Export", self._on_export)
+        self._button(label="&Edit", handler=self._on_edit)
+
+    def _button(self, label, handler):
+        button = wx.Button(self, label=label)
+        button.Bind(wx.EVT_BUTTON, handler)
+        return button
+"""
+    assert _letters(source) == [("E", "&Edit")]
+
+
+def test_a_helper_fed_from_a_table_and_a_helper_calling_a_helper() -> None:
+    source = """
+def _labelled(parent, sizer, text):
+    sizer.Add(wx.StaticText(parent, label=text))
+
+
+class D(wx.Dialog):
+    def __init__(self, parent):
+        for text, ctrl in (("&Host:", None), ("&Port:", None)):
+            self._row(text, ctrl)
+        self._row("&Password:", None)
+
+    def _row(self, caption, ctrl):
+        _labelled(self, self.sizer, caption)
+"""
+    assert _letters(source) == [("P", "&Password:")]
+
+
+def test_same_named_helpers_in_two_classes_keep_their_own_signatures() -> None:
+    """Beacon has six ``_row`` methods; one takes ``(parent, sizer, label)``.
+
+    Keyed by name alone, the last definition wins and every other class's
+    labels are read from the wrong argument -- missing real collisions.
+    """
+    source = """
+class A(wx.Dialog):
+    def __init__(self, parent):
+        self._row(self.sizer, "&Token:", None)
+        self._row(self.sizer, "&Text:", None)
+
+    def _row(self, sizer, label, value):
+        sizer.Add(wx.StaticText(self, label=label))
+
+
+class B(wx.Dialog):
+    def __init__(self, parent):
+        self._row(self, self.sizer, "&Unlock", None)
+        self._row(self, self.sizer, "Server &URL:", None)
+
+    def _row(self, parent, sizer, label, value):
+        sizer.Add(wx.StaticText(parent, label=label))
+"""
+    assert _letters(source) == [("T", "&Text:"), ("U", "Server &URL:")]
+
+
+def test_negative_cases_stay_quiet() -> None:
+    """Distinct letters, a loop variable that never reaches a label, a helper
+    that does not pass its parameter on, and two methods of a non-window
+    class (two windows) reusing one letter: none of these is a collision."""
+    source = """
+class D(wx.Dialog):
+    def __init__(self, parent):
+        for label, help_text in (("&Retry", "&Read this"), ("Re&fresh", "&Run")):
+            button = wx.Button(self, label=label)
+            button.SetHelpText(help_text)
+        for name in ("&Alpha", "&Again"):
+            self.announce(name)
+        self._note("&Keep", "&Kill")
+
+    def _note(self, first, second):
+        self.log(first, second)
+
+
+class Builders:
+    def build_one(self, parent):
+        for label in ("&Save",):
+            wx.Button(parent, label=label)
+
+    def build_two(self, parent):
+        for label in ("&Send",):
+            wx.Button(parent, label=label)
+"""
+    assert check_access_keys.check_source(source) == []
+
+
+def test_a_table_rebound_twice_is_not_guessed_at() -> None:
+    """A constant assigned more than once could be either table; skip it."""
+    source = """
+_ROWS = ("&Save",)
+_ROWS = ("&Send",)
+
+
+class D(wx.Dialog):
+    def __init__(self, parent):
+        wx.Button(self, label="&Stop")
+        for label in _ROWS:
+            wx.Button(self, label=label)
+"""
+    assert check_access_keys.check_source(source) == []
