@@ -68,6 +68,11 @@ class AlertChoicesDialog(AlertChoicesPages, AlertChoicesPlaces):
         root = wx.BoxSizer(wx.VERTICAL)
         self._book = wx.Notebook(self.dialog)
         set_accessible_name(self._book, "Alert choices sections")
+        self._book.SetHelpText(
+            "The four parts of your alert choices: Which alerts, Places, How you are "
+            "told and Quiet hours. Ctrl+Tab and Ctrl+Shift+Tab move between them; "
+            "Save keeps the choices on every page."
+        )
         self._book.AddPage(self._build_which(), "Which alerts")
         self._book.AddPage(self._build_places(), "Places")
         self._book.AddPage(self._build_how(), "How you are told")

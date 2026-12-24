@@ -25,6 +25,7 @@ from pathlib import Path
 
 from quill.tools.help_audit import (
     REPO_ROOT,
+    SELF_LABELLED_CLASSES,
     ControlSite,
     TitleViolation,
     build_snapshot,
@@ -44,7 +45,7 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "weather_help
 #: The weather UI surface -- the whole of Quill Weather, and the same windows
 #: QUILL itself and Quill Radio open for weather.
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/weather",)
-_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/weather.py",)
+_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/weather*.py",)
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.
@@ -60,6 +61,7 @@ def scan() -> tuple[list[ControlSite], list[TitleViolation]]:
         is_known_title=surface_help.is_known_title,
         title_exempt=TITLE_EXEMPT,
         catalogue="quill/core/weather/surface_help.py",
+        extra_classes=SELF_LABELLED_CLASSES,
     )
 
 

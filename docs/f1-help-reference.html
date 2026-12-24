@@ -5706,7 +5706,7 @@ have its own channel later.</li>
 <li><code>self.none_left</code>: Why no app is offered here.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 134 audited sites (134 helped).</p>
+<p>Control coverage: 142 audited sites (142 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5958,6 +5958,10 @@ does the same.</li>
 id="alertchoicesdialog-quilluiweatheralert_choices_dialogpy">AlertChoicesDialog
 (<code>quill/ui/weather/alert_choices_dialog.py</code>)</h4>
 <ul>
+<li><code>self._book</code>: The four parts of your alert choices: Which
+alerts, Places, How you are told and Quiet hours. Ctrl+Tab and
+Ctrl+Shift+Tab move between them; Save keeps the choices on every
+page.</li>
 <li><code>ok</code>: Save these choices and close. A sentence then says
 what you chose.</li>
 <li><code>cancel</code>: Close without changing anything. Escape does
@@ -6329,6 +6333,19 @@ data that could not be fetched. Read-only; it updates with every
 refresh.</li>
 <li><code>close_btn</code>: Close the Weather Center. Escape does the
 same, and alert monitoring keeps running without it.</li>
+</ul>
+<h4 id="weatherhomemixin-quillappsweather_homepy">WeatherHomeMixin
+(<code>quill/apps/weather_home.py</code>)</h4>
+<ul>
+<li><code>self._home_choice</code>: Which saved place the report below
+is for. Arrow to another place and its weather loads at once; the
+primary place, the one Quick Weather follows, does not change. Ctrl+Page
+Down and Ctrl+Page Up switch places from anywhere in the window, and
+Delete removes the chosen place after asking.</li>
+<li><code>self._home_report</code>: Read the weather for the chosen
+place line by line. Show weather switches between current conditions and
+forecast views. Active alerts open separately. F5 refreshes the
+weather.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
 <p>Control coverage: 127 audited sites (127 helped).</p>
