@@ -224,6 +224,23 @@
   F1 on Flatbed scanner explains which to choose, Scanner details names the interface, and the user guide has a new section, "My scanner is listed twice".
 - **A PEARL shows up once, the way that works.** With Freedom Scientific's Document Camera Driver installed, the camera list showed both "PEARL Proxy", which gives pictures, and Freedom Scientific's own "PEARL" device, which only OpenBook and JAWS may open, so choosing it gave no picture. Scan now leaves the private device out when PEARL Proxy is listed. Without the driver, the PEARL row says what to install: "PEARL (install Freedom Scientific's Document Camera Driver, 64-bit, to use it)".
 - **Scan > Scanners > Also list TWAIN drivers.** On by default, as before. Turn it off to use Windows scanning only: the TWAIN rows leave the list at once and Scan never starts a TWAIN driver, or its helper, until you turn it back on and press F4.
+- **F1 answers for every control in every window.** All 156 controls in
+  QUILL Scan's windows now have their own help. F1 reads the help for the
+  control you are on first, then what the window is for. Before, most
+  windows gave only a general paragraph.
+- **Watch folders: each button has its own access key.** In the watch-folders
+  window, Retry failed staging is now Alt+S and Refresh is Alt+E, so Alt+R
+  reaches Resume watching again. Before, three buttons shared Alt+R and
+  pressing it only moved between them.
+- **Updating from 1.2.0 with Install and restart now finishes cleanly.**
+  After Install and restart now, the update waits for the new version to say
+  it has started, and goes back if it never does. QUILL Scan 1.1.1 and 1.2.0
+  never said so, and used QUILL's own update records. So the update waited
+  two minutes for nothing, and on a computer where QUILL had updated itself
+  recently, it could then close Scan and reinstall QUILL's previous version.
+  QUILL Scan 1.3.0 says it has started as soon as it opens, so the wait ends
+  at once and nothing of QUILL's is touched. Its own later updates keep
+  Scan's records apart from QUILL's.
 - **Tested with simulated devices.** Scanner profiles, manual duplex, timed
   flatbed sequences and connected phone photos were tested with simulated
   scanners and devices, not yet with physical scanners or phones. Please tell us

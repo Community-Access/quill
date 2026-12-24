@@ -304,6 +304,25 @@ python scripts/promote_release.py --app player --version 2.0.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-player-2.0.0.md
 ```
 
+## QUILL Scan 1.3.0
+
+QUILL Scan 1.1.1 and 1.2.0 are on GitHub releases; 1.3.0 build 1 (`BUILD = 1`
+in `quill/apps/scan_version.py`) is for people on 1.2.0, so its notes cover
+1.3.0 only. Tag it `quill-quillscan-v1.3.0-build.1`: a 1.2.0 copy's Install and
+restart waits for `started-1.3.0-build.1.ok`, the version it reads off that tag,
+and 1.3.0 writes exactly that (`tests/unit/apps/test_scan_update_from_1_2_0.py`).
+It is `wave="held"` until its owner opens the wave. Promotion needs a sign-off
+sheet, `docs/qa/signoffs/quillscan-1.3.0.md`, not written yet.
+
+```powershell
+python scripts/publish_release.py --app quillscan --version 1.3.0 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.0.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.0 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.0.md
+python scripts/promote_release.py --app quillscan --version 1.3.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.0.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is
