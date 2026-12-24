@@ -110,6 +110,10 @@ class SearchEverywhereDialog:
         )
         search_row.Add(self._query_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         search_btn = wx.Button(self.dialog, label="&Search")
+        search_btn.SetHelpText(
+            "Finds what you typed and lists the matches below. Enter in the "
+            "box above does the same."
+        )
         search_row.Add(search_btn, 0)
         root.Add(search_row, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -129,6 +133,11 @@ class SearchEverywhereDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         go_btn = wx.Button(self.dialog, wx.ID_OK, "&Go To")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        go_btn.SetHelpText(
+            "Closes this window and takes you to the selected result where it "
+            "lives: the podcast, the episode or your note."
+        )
+        close_btn.SetHelpText("Closes this window without going anywhere.")
         btn_row.AddStretchSpacer()
         btn_row.Add(go_btn, 0, wx.RIGHT, 6)
         btn_row.Add(close_btn)

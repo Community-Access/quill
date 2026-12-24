@@ -65,22 +65,47 @@ class DirectoryCredentialsDialog:
         grid.Add(wx.StaticText(self.dialog, label="&Key:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._key = wx.TextCtrl(self.dialog, value=key)
         self._key.SetName("Your Podcast Index API key")
+        self._key.SetHelpText(
+            "Paste the API key Podcast Index gave you when you signed up at "
+            "api.podcastindex.org/signup. Leave it empty and finding podcasts uses "
+            "Apple Podcasts only."
+        )
         grid.Add(self._key, 1, wx.EXPAND)
         grid.Add(wx.StaticText(self.dialog, label="S&ecret:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._secret = wx.TextCtrl(self.dialog, value=secret, style=wx.TE_PASSWORD)
         self._secret.SetName("Your Podcast Index API secret. Press Alt+R to check its length.")
+        self._secret.SetHelpText(
+            "Paste the API secret that came with your key. It stays hidden, and "
+            "it is kept in the Windows credential store, never in a settings "
+            "file. Press Alt+R to hear how many characters it has."
+        )
         grid.Add(self._secret, 1, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         review_btn = wx.Button(self.dialog, label="&Review Secret Length")
         review_btn.SetName("Review secret length without revealing its value")
+        review_btn.SetHelpText(
+            "Says how many characters the secret has, without reading it out, so "
+            "you can check a paste arrived whole."
+        )
         clear_btn = wx.Button(self.dialog, label="&Forget These")
+        clear_btn.SetHelpText(
+            "Empties both boxes. Choose Save afterwards to remove the key and "
+            "secret from this computer."
+        )
         buttons.Add(review_btn, 0, wx.RIGHT, 6)
         buttons.Add(clear_btn, 0)
         buttons.AddStretchSpacer()
-        buttons.Add(wx.Button(self.dialog, wx.ID_OK, "&Save"), 0, wx.RIGHT, 6)
-        buttons.Add(wx.Button(self.dialog, wx.ID_CANCEL, "Cancel"), 0)
+        save_btn = wx.Button(self.dialog, wx.ID_OK, "&Save")
+        save_btn.SetHelpText(
+            "Stores the key and secret securely and closes this window. They "
+            "work in QUILL Cast and Quill Radio alike."
+        )
+        cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        cancel_btn.SetHelpText("Closes this window without changing the stored credentials.")
+        buttons.Add(save_btn, 0, wx.RIGHT, 6)
+        buttons.Add(cancel_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
         self.dialog.SetSizer(root)

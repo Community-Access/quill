@@ -26,7 +26,7 @@ def player(quill_data_dir: Path, wx_session_app):
         frame.frame.Close(force=True)
 
 
-def test_a_line_before_now_playing_names_what_begins_and_its_keys(player) -> None:
+def test_a_line_before_the_deck_names_what_begins_and_its_keys(player) -> None:
     line = player._first_task_line
     assert line.shown
     assert line.text == (
@@ -34,17 +34,19 @@ def test_a_line_before_now_playing_names_what_begins_and_its_keys(player) -> Non
         "(Shift+L) plays a folder in order."
     )
     assert player._now_playing.GetValue() == "Nothing open."
-    # first in the Tab order: made before Now Playing
-    children = list(player._now_playing.GetParent().GetChildren())
-    assert children.index(line.ctrl) < children.index(player._now_playing)
+    # first in the Tab order: made before the Deck, one Shift+Tab from it
+    children = list(player._deck.GetParent().GetChildren())
+    assert children.index(line.ctrl) < children.index(player._deck)
 
 
-def test_focus_lands_on_the_line_while_nothing_is_open(player, monkeypatch) -> None:
+def test_focus_starts_on_the_deck_even_while_nothing_is_open(player, monkeypatch) -> None:
+    """The Deck is home (owner, 2026-12-23), and its name says what begins."""
     focused: list[str] = []
     monkeypatch.setattr(player._first_task_line.ctrl, "SetFocus", lambda: focused.append("line"))
-    monkeypatch.setattr(player._player, "SetFocus", lambda: focused.append("transport"))
+    monkeypatch.setattr(player._deck, "SetFocus", lambda: focused.append("deck"))
     player._focus_initial_control()
-    assert focused == ["line"]
+    assert focused == ["deck"]
+    assert player._first_task_line.text in player._deck.describe()[0]
 
 
 def test_focus_goes_to_the_deck_once_something_is_open(player, monkeypatch) -> None:

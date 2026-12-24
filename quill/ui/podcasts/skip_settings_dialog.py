@@ -59,6 +59,7 @@ class SkipSettingsDialog:
         self._forward_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
         self._forward_ctrl.SetValue(skip_forward_seconds)
         self._forward_ctrl.SetName("Skip Forward seconds")
+        self._forward_ctrl.SetHelpText("How many seconds Skip Forward jumps ahead, from 1 to 600.")
         grid.Add(self._forward_ctrl, 0)
         grid.Add(
             wx.StaticText(self.dialog, label="Skip &Back seconds:"), 0, wx.ALIGN_CENTER_VERTICAL
@@ -66,6 +67,7 @@ class SkipSettingsDialog:
         self._back_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
         self._back_ctrl.SetValue(skip_back_seconds)
         self._back_ctrl.SetName("Skip Back seconds")
+        self._back_ctrl.SetHelpText("How many seconds Skip Back jumps back, from 1 to 600.")
         grid.Add(self._back_ctrl, 0)
 
         self._intro_ctrl: wx.SpinCtrl | None = None
@@ -82,6 +84,11 @@ class SkipSettingsDialog:
                 "Automatically skip this many seconds when an episode starts fresh -- "
                 "never applies when resuming a checkpointed position"
             )
+            self._intro_ctrl.SetHelpText(
+                "How many seconds to skip at the start of an episode played from "
+                "the beginning, to pass a recurring intro. It never applies when "
+                "you resume part way through. 0 turns it off."
+            )
             grid.Add(self._intro_ctrl, 0)
             grid.Add(
                 wx.StaticText(self.dialog, label="Auto-skip &outro (0 = off):"),
@@ -94,6 +101,11 @@ class SkipSettingsDialog:
                 "End the episode this many seconds before its own true end, "
                 "exactly as if it had finished naturally"
             )
+            self._outro_ctrl.SetHelpText(
+                "How many seconds before the real end an episode should stop, to "
+                "skip a recurring outro. The episode then counts as finished, as "
+                "if it had played to the end. 0 turns it off."
+            )
             grid.Add(self._outro_ctrl, 0)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -101,6 +113,8 @@ class SkipSettingsDialog:
         buttons.AddStretchSpacer()
         ok_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        ok_btn.SetHelpText(f"Saves these skip settings for {subject} and closes this window.")
+        cancel_btn.SetHelpText("Closes this window without changing the skip settings.")
         buttons.Add(ok_btn, 0, wx.RIGHT, 6)
         buttons.Add(cancel_btn)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)

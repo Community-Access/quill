@@ -137,12 +137,11 @@ def test_a_deck_key_announces_through_the_app_shell(player: Any) -> None:
 # -- 1: a read-only field does not swallow letters ----------------------------
 
 
-def test_l_on_the_read_only_now_playing_field_opens_a_file(
-    player: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_l_on_a_read_only_field_opens_a_file(player: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(player, "_on_open_file", lambda _e: opened.append("open"))
-    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: player._now_playing))
+    line = player._first_task_line.ctrl  # the read-only getting-started line
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: line))
     _key(player, ord("L"))
     assert opened == ["open"]
 
@@ -151,7 +150,8 @@ def test_arrows_on_a_read_only_field_still_move_through_its_text(
     player: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     engine = _playing(player)
-    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: player._now_playing))
+    line = player._first_task_line.ctrl
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: line))
     _key(player, wx.WXK_RIGHT)
     assert engine.seeks == []  # the caret's, not a seek
 
@@ -308,7 +308,8 @@ def test_home_and_end_on_the_deck_are_start_and_end(player: Any) -> None:
     player._deck_to_start()
     assert engine.position == 0 and player.spoken[-1].startswith("Start")
     player._deck_to_end()
-    assert engine.position == 590_000
+    # The end of the track, as the Position slider's End is (owner, 2026-12-23).
+    assert engine.position == 600_000 and player.spoken[-1].startswith("End")
 
 
 # -- 7: the minimal window -----------------------------------------------------

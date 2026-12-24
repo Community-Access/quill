@@ -141,6 +141,10 @@ class FavoritesManagerDialog:
             6,
         )
         self._search_ctrl = wx.TextCtrl(self._surface)
+        self._search_ctrl.SetHelpText(
+            "Type part of a name, country, tag or folder and the tree below shows only "
+            "the favorites that match. Clear the box to see them all again."
+        )
         self._search_ctrl.SetName(
             "Filter favorites as you type; matches names, countries, tags, and folders"
         )
@@ -160,6 +164,11 @@ class FavoritesManagerDialog:
             "Favorite stations, organized in folders; Enter plays, Delete removes, "
             "Shift+F10 opens all actions"
         )
+        self._tree.SetHelpText(
+            "Your favorite stations, grouped in folders. Right and Left open and close a "
+            "folder, Enter plays the highlighted station, and Shift+F10 lists everything "
+            "you can do with it."
+        )
         apply_readable_tree_colours(self._tree)  # low-vision legibility (#3)
         root.Add(self._tree, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
@@ -173,24 +182,46 @@ class FavoritesManagerDialog:
         favorites_details.build(self, self._surface, root)
 
         row1 = wx.BoxSizer(wx.HORIZONTAL)
-        self._play_btn = self._button(row1, "&Play", self._on_play, "Play the selected station")
+        self._play_btn = self._button(
+            row1,
+            "&Play",
+            self._on_play,
+            "Play the selected station",
+            help_text="Starts the highlighted station. Enter on the tree does the same.",
+        )
         self._remove_btn = self._button(
-            row1, "&Remove", self._on_remove, "Remove the selected station from favorites"
+            row1,
+            "&Remove",
+            self._on_remove,
+            "Remove the selected station from favorites",
+            help_text=(
+                "Takes the highlighted station out of your favorites. The station itself "
+                "is not affected; you can add it again from Browse."
+            ),
         )
         self._up_btn = self._button(
-            row1, "Move &Up", lambda: self._on_move(-1), "Move the station up within its folder"
+            row1,
+            "Move &Up",
+            lambda: self._on_move(-1),
+            "Move the station up within its folder",
+            help_text="Moves the highlighted station one place earlier in its folder.",
         )
         self._down_btn = self._button(
             row1,
             "Move &Down",
             lambda: self._on_move(1),
             "Move the station down within its folder",
+            help_text="Moves the highlighted station one place later in its folder.",
         )
         self._folder_btn = self._button(
             row1,
             "Move to F&older...",
             self._on_move_to_folder,
             "File the selected station into a folder; type / to nest folders",
+            help_text=(
+                "Asks which folder the highlighted station belongs in. Type a name such "
+                "as News/Local to file it in a folder inside another one."
+            ),
         )
         root.Add(row1, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
@@ -200,24 +231,40 @@ class FavoritesManagerDialog:
             "&Mark for Move",
             self._on_mark,
             "Mark the selected station, then Move Above or Move Below a destination",
+            help_text=(
+                "Remembers the highlighted station as the one to move. Then highlight where "
+                "it should go and press Move Above or Move Below."
+            ),
         )
         self._above_btn = self._button(
             row2,
             "Move &Above",
             lambda: self._on_move_marked(True),
             "Place the marked station directly above the selected one, joining its folder",
+            help_text=(
+                "Puts the station you marked just before the highlighted one, in the same "
+                "folder. Use Mark for Move first."
+            ),
         )
         self._below_btn = self._button(
             row2,
             "Move &Below",
             lambda: self._on_move_marked(False),
             "Place the marked station directly below the selected one, joining its folder",
+            help_text=(
+                "Puts the station you marked just after the highlighted one, in the same "
+                "folder. Use Mark for Move first."
+            ),
         )
         self._new_folder_btn = self._button(
             row2,
             "N&ew Folder...",
             self._on_new_folder,
             "Create a folder (Ctrl+Shift+E); you choose where it lives",
+            help_text=(
+                "Makes a new, empty folder for grouping favorites. You are asked for its "
+                "name and which folder, if any, it goes inside."
+            ),
         )
         self._rename_btn = self._button(
             row2,
@@ -225,18 +272,30 @@ class FavoritesManagerDialog:
             self._on_rename,
             "Rename the selected station or folder (F2); a blank station name "
             "restores the directory's own",
+            help_text=(
+                "Gives the highlighted station or folder a new name. Clearing a station's "
+                "name puts back the name the station directory uses."
+            ),
         )
         self._delete_folder_btn = self._button(
             row2,
             "De&lete Folder...",
             self._on_delete_folder,
             "Delete the selected folder; its stations return to the top level",
+            help_text=(
+                "Removes the highlighted folder but keeps every station that was in it; "
+                "they move to the top level of your favorites."
+            ),
         )
         self._remove_all_btn = self._button(
             row2,
             "Remo&ve All...",
             self._on_remove_all,
             "Remove every favorite (folders are kept); a backup is saved so it can be undone",
+            help_text=(
+                "Empties your favorites after asking you to confirm. A backup is saved "
+                "first, so the list can be restored."
+            ),
         )
         row2.AddStretchSpacer()
         if not self._modeless:
@@ -245,6 +304,9 @@ class FavoritesManagerDialog:
             close_btn = wx.Button(self._surface, wx.ID_CANCEL, "Close")
             bind_close_button(self._win, close_btn, modeless=False)
             close_btn.SetName("Close the favorites manager")
+            close_btn.SetHelpText(
+                "Closes Favorites. Your changes are already saved, and playback carries on."
+            )
             row2.Add(close_btn)
         root.Add(row2, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -267,10 +329,19 @@ class FavoritesManagerDialog:
 
     # -- construction helpers -------------------------------------------------
 
-    def _button(self, sizer: Any, label: str, handler: Callable[[], None], accessible: str) -> Any:
+    def _button(
+        self,
+        sizer: Any,
+        label: str,
+        handler: Callable[[], None],
+        accessible: str,
+        *,
+        help_text: str,
+    ) -> Any:
         wx = self._wx
         button = wx.Button(self._surface, label=label)
         button.SetName(accessible)
+        button.SetHelpText(help_text)
         button.Bind(wx.EVT_BUTTON, lambda _e: handler())
         sizer.Add(button, 0, wx.RIGHT, 6)
         return button

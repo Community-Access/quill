@@ -126,6 +126,10 @@ class PlaylistRulesWindow:
         for show in self._shows:
             check = wx.CheckBox(self._shows_scroll, label=show.title.replace("&", "&&"))
             check.SetValue(show.id in checked_ids)
+            check.SetHelpText(
+                "Check this to take episodes from this podcast. With no podcast "
+                "checked, the playlist draws on every podcast you follow."
+            )
             scroll_sizer.Add(check, 0, wx.ALL, 2)
             self._show_checks.append(check)
         self._shows_scroll.SetSizer(scroll_sizer)

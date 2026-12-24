@@ -62,12 +62,20 @@ class FeedCredentialsDialog:
             self.dialog, value=username, size=dip_size(self.dialog, 280, -1)
         )
         self._username_ctrl.SetName("The username this feed requires")
+        self._username_ctrl.SetHelpText(
+            "Type the username your podcast provider gave you for this private "
+            "feed. It is required."
+        )
         grid.Add(self._username_ctrl, 1, wx.EXPAND)
         grid.Add(wx.StaticText(self.dialog, label="&Password:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._password_ctrl = wx.TextCtrl(
             self.dialog, style=wx.TE_PASSWORD, size=dip_size(self.dialog, 280, -1)
         )
         self._password_ctrl.SetName("The password this feed requires")
+        self._password_ctrl.SetHelpText(
+            "Type the password for this feed; it stays hidden as you type and is "
+            "stored securely. If a password is already stored, leave this blank to keep it."
+        )
         grid.Add(self._password_ctrl, 1, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
@@ -82,11 +90,17 @@ class FeedCredentialsDialog:
         if allow_clear:
             clear_btn = wx.Button(self.dialog, label="C&lear Credentials")
             clear_btn.SetName("Remove the stored username and password for this feed")
+            clear_btn.SetHelpText(
+                "Removes the stored username and password for this feed and "
+                "closes this window. The feed will ask again if it still needs a sign-in."
+            )
             clear_btn.Bind(wx.EVT_BUTTON, self._on_clear)
             btn_row.Add(clear_btn, 0, wx.RIGHT, 6)
         btn_row.AddStretchSpacer()
         ok_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        ok_btn.SetHelpText("Saves the username and password for this feed and closes this window.")
+        cancel_btn.SetHelpText("Closes this window without changing the stored sign-in.")
         btn_row.Add(ok_btn, 0, wx.RIGHT, 6)
         btn_row.Add(cancel_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)

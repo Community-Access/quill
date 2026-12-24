@@ -86,6 +86,11 @@ class ChapterReviewDialog:
             "length, title, and how it was worked out. Press Preview to hear the "
             "moment either side of a mark."
         )
+        self._list.SetHelpText(
+            "The chapters found in this episode, in order. Each row gives the "
+            "start time, length, title and how the mark was found. Press Enter "
+            "to hear the moment around the selected mark."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
         # Preview first, and it is the default action: the whole point of the
@@ -96,7 +101,13 @@ class ChapterReviewDialog:
             f"Play {self._preview_seconds} seconds either side of the selected "
             "mark, then stop. Your place in the episode is not changed."
         )
+        self._preview_btn.SetHelpText(
+            f"Plays {self._preview_seconds} seconds either side of the selected "
+            "chapter mark, then stops, so you can hear whether the mark falls in "
+            "the right place. Your place in the episode does not change."
+        )
         stop_btn = wx.Button(self.dialog, label="&Stop Preview")
+        stop_btn.SetHelpText("Stops a preview that is still playing.")
         top_row.Add(self._preview_btn, 0, wx.RIGHT, 6)
         top_row.Add(stop_btn, 0, wx.RIGHT, 6)
         root.Add(top_row, 0, wx.LEFT | wx.RIGHT, 10)
@@ -106,6 +117,19 @@ class ChapterReviewDialog:
         time_btn = wx.Button(self.dialog, label="Set &Time...")
         back_btn = wx.Button(self.dialog, label="Nudge &Earlier")
         fwd_btn = wx.Button(self.dialog, label="Nudge &Later")
+        rename_btn.SetHelpText("Asks for a new title for the selected chapter.")
+        time_btn.SetHelpText(
+            "Asks for a new start time for the selected chapter, such as 12:34 "
+            "or 1:02:03. The list re-sorts if the chapter moves past another."
+        )
+        back_btn.SetHelpText(
+            f"Moves the selected chapter's start {NUDGE_MS // 1000} seconds "
+            "earlier, and says the new time."
+        )
+        fwd_btn.SetHelpText(
+            f"Moves the selected chapter's start {NUDGE_MS // 1000} seconds "
+            "later, and says the new time."
+        )
         for button in (rename_btn, time_btn, back_btn, fwd_btn):
             edit_row.Add(button, 0, wx.RIGHT, 6)
         root.Add(edit_row, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
@@ -113,11 +137,24 @@ class ChapterReviewDialog:
         add_row = wx.BoxSizer(wx.HORIZONTAL)
         add_btn = wx.Button(self.dialog, label="&Add Chapter Here...")
         delete_btn = wx.Button(self.dialog, label="&Delete Chapter")
+        add_btn.SetHelpText(
+            "Adds a new chapter. You are asked for its start time, suggested "
+            "from the selected chapter, and then for its title."
+        )
+        delete_btn.SetHelpText(
+            "Removes the selected chapter from the list. Nothing is saved until "
+            "you choose Save Chapters."
+        )
         add_row.Add(add_btn, 0, wx.RIGHT, 6)
         add_row.Add(delete_btn, 0, wx.RIGHT, 6)
         add_row.AddStretchSpacer()
         save_btn = wx.Button(self.dialog, wx.ID_OK, "Sa&ve Chapters")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        save_btn.SetHelpText("Keeps the chapters as they are in the list and closes this window.")
+        close_btn.SetHelpText(
+            "Closes this window and throws away every change made here; the "
+            "episode keeps the chapters it had."
+        )
         add_row.Add(save_btn, 0, wx.RIGHT, 6)
         add_row.Add(close_btn)
         root.Add(add_row, 0, wx.EXPAND | wx.ALL, 10)

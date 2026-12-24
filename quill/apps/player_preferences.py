@@ -9,10 +9,10 @@ It is honest about what lasts. Compact mode, Magical mode, Always on top and
 the sleep timer have always reset when the player closes, so they sit in a
 box labelled **This session only** rather than beside the output device,
 which is saved. Each row drives the same handler its menu row does, and the
-check marks are kept true. Three settings live only here: how long an item
-must be to count as a book (player.md 16.4) -- X leaves a playing book alone
-and restarts a playing song -- and, since 2.0.0, the keyboard's media keys and
-Windows' now-playing card (:mod:`quill.apps.player_media_keys`).
+check marks are kept true. Since 2.0.0 the keyboard's media keys and Windows'
+now-playing card live only here (:mod:`quill.apps.player_media_keys`), and so
+do the Deck's steps, the crossfade and what each kind of key says
+(:mod:`quill.apps.player_deck_prefs`).
 
 Since 2.0.0 it also holds Shift+V's fade (how long, and whether plain V fades
 too) and the **Winamp Keys** box: each key QUILL Player answers differently
@@ -86,8 +86,8 @@ def _sleep_minutes(host: Any) -> int:
 
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
+    from quill.apps.player_deck_prefs import apply_deck_rows, deck_rows
     from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label
-    from quill.core.media.player_playlist import BOOK_MINUTES_CHOICES
     from quill.ui import app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
         PreferenceAction,
@@ -99,8 +99,7 @@ def open_preferences(host: Any) -> None:
     before = [read(host) for _key, read, _handler in _TOGGLES]
     saved_before = [pref_on(key) for key, _setter in _SAVED_SWITCHES]
     minutes = _sleep_minutes(host)
-    book_minutes = host._book_minutes()
-    book_values = list(BOOK_MINUTES_CHOICES)
+    deck = deck_rows()
     sleep_values = [value for _label, value in _SLEEP_CHOICES]
     fade_values = list(FADE_SECONDS_CHOICES)
     fade_before, fade_on_stop_before = saved_fade_seconds(), saved_fade_on_stop()
@@ -181,6 +180,7 @@ def open_preferences(host: Any) -> None:
                 group=WINAMP_GROUP,
                 key="player.winamp_keys",
             ),
+            *deck.checkboxes,
         ],
         choices=[
             PreferenceChoice(
@@ -192,17 +192,6 @@ def open_preferences(host: Any) -> None:
                 sleep_values.index(minutes) if minutes in sleep_values else 0,
                 group=SESSION_GROUP,
                 key="player.sleep",
-            ),
-            PreferenceChoice(
-                "Treat items longer than this as &books:",
-                "Treat items longer than this as books: while a book plays, X "
-                "says Already playing instead of starting it again; a shorter "
-                "song starts again from the top, as in Winamp. Anything with "
-                "chapters, an M4B, a DAISY book or a folder opened as a book is "
-                "always a book. Saved for next time.",
-                [f"{value} minutes" for value in book_values],
-                book_values.index(book_minutes) if book_minutes in book_values else 1,
-                key="player.book_minutes",
             ),
             PreferenceChoice(
                 "Fade out when stopping with Shift+V:",
@@ -228,6 +217,7 @@ def open_preferences(host: Any) -> None:
                 )
                 for switch in SWITCHES
             ),
+            *deck.choices,
         ],
         announce_cb=host._announce,
         declared=list(PLAYER_SETTINGS),
@@ -236,11 +226,13 @@ def open_preferences(host: Any) -> None:
     result = dialog.show()
     if result is None:
         return
-    checks, (sleep_index, book_index, fade_index, *way_indexes), _texts = result
+    checks, (sleep_index, fade_index, *rest), _texts = result
+    way_indexes, deck_indexes = rest[: len(SWITCHES)], rest[len(SWITCHES) :]
     # Each handler says what changed, exactly as its menu row does.
     session_checks = checks[: len(_TOGGLES)]
     saved_checks = checks[len(_TOGGLES) : len(_TOGGLES) + len(_SAVED_SWITCHES)]
-    fade_on_stop, winamp_all = checks[len(_TOGGLES) + len(_SAVED_SWITCHES) :]
+    first_deck = len(_TOGGLES) + len(_SAVED_SWITCHES) + 2
+    fade_on_stop, winamp_all = checks[first_deck - 2 : first_deck]
     for (key, _read, handler), old, new in zip(_TOGGLES, before, session_checks, strict=True):
         if new != old:
             _toggle(host, key, handler, new)
@@ -250,11 +242,9 @@ def open_preferences(host: Any) -> None:
     chosen = sleep_values[max(0, sleep_index)]
     if chosen != minutes:
         _set_sleep(host, chosen)
-    new_book = book_values[max(0, book_index)]
-    if new_book != book_minutes:
-        host._set_book_minutes(new_book)
     host._set_fade_prefs(fade_values[max(0, fade_index)], bool(fade_on_stop))
     host._set_winamp_ways(_chosen_ways(way_indexes, all_winamp, bool(winamp_all)))
+    apply_deck_rows(host, list(checks[first_deck:]), list(deck_indexes))
 
 
 def _chosen_ways(way_indexes: list[int], all_before: bool, all_now: bool) -> frozenset[str]:

@@ -102,6 +102,10 @@ class DownloadQueueDialog:
         root.Add(wx.StaticText(self._surface, label="Dow&nloads:"), 0, wx.LEFT | wx.RIGHT, 10)
         self._list = wx.ListBox(self._surface, style=wx.LB_SINGLE)
         self._list.SetName("Everything queued for download, and where each one has got to")
+        self._list.SetHelpText(
+            "Every download waiting, running or finished, with how far each has got. Highlight "
+            "one to open its folder or act on it with the buttons below."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -138,6 +142,10 @@ class DownloadQueueDialog:
             # question occurs to people, so the door is here too.
             prefs_btn = wx.Button(self._surface, label="&Preferences...")
             prefs_btn.SetName("Download Preferences: folders, filing, and background downloads")
+            prefs_btn.SetHelpText(
+                "Opens Download Preferences, where you choose the downloads folder, how files are "
+                "filed, and whether downloads carry on in the background."
+            )
             prefs_btn.Bind(wx.EVT_BUTTON, lambda _e: open_preferences())
             buttons.Add(prefs_btn, 0, wx.RIGHT, 6)
         if not self._modeless:

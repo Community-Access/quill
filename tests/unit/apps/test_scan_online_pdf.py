@@ -188,7 +188,7 @@ def test_the_comparison_buttons_name_what_they_do(wx_app, monkeypatch):
             frame,
             "Compare online OCR",
             "PDF page 1",
-            comparison=[("Online transcription", "Dear Sam")],
+            comparison=[("Online transcription", "Dear Sam", "What the service read.")],
             accept_label="Add as a page",
             cancel_label="Copy text and close",
         )

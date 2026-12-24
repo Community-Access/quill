@@ -26,6 +26,7 @@ from pathlib import Path
 
 from quill.tools.help_audit import (
     REPO_ROOT,
+    SELF_LABELLED_CLASSES,
     ControlSite,
     TitleViolation,
     build_snapshot,
@@ -42,15 +43,12 @@ from quill.tools.help_audit import (
 
 SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "inkwell_help_inventory.json"
 
-#: Inkwell is a single-file app: the manager window and its panel live in
-#: ``quill/apps/inkwell.py``; the dialogs it opens (Manage Abbreviations,
+#: Inkwell's own windows live in ``quill/apps/inkwell*.py`` (the manager, its
+#: preferences, first task, AI and dictation modules); the dialogs it opens (Manage Abbreviations,
 #: Quick Insert, Fill In) are shared with QUILL and live under ``quill/ui``.
 _SCAN_DIRS: tuple[str, ...] = ()
 #: Suggest Abbreviations' review window is Inkwell's own (codex.md Phase 3).
-_SCAN_GLOBS: tuple[str, ...] = (
-    "quill/apps/inkwell.py",
-    "quill/apps/inkwell_suggest_dialog.py",
-)
+_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/inkwell*.py",)
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``.
@@ -66,6 +64,7 @@ def scan() -> tuple[list[ControlSite], list[TitleViolation]]:
         is_known_title=inkwell_surface_help.is_known_title,
         title_exempt=TITLE_EXEMPT,
         catalogue="quill/core/inkwell_surface_help.py",
+        extra_classes=SELF_LABELLED_CLASSES,
     )
 
 

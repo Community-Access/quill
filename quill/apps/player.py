@@ -30,6 +30,7 @@ from quill.apps import player_close, player_first_task
 from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
+from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_shown
@@ -37,6 +38,8 @@ from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
+from quill.apps.player_status import PlayerStatusMixin
+from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
 from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
@@ -44,8 +47,6 @@ from quill.core.media.daisy import contained_headings, resolve_within, unsupport
 from quill.core.media.folder_book import open_folder_book
 from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
-from quill.core.media.progress_words import percent_phrase
-from quill.core.podcasts.chapter_words import chapter_report_line
 from quill.core.speech.chapter_io import format_timestamp
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.app_shell import AppShellFrame
@@ -53,7 +54,6 @@ from quill.ui.dialog_contract import apply_listbox_activation
 from quill.ui.dpi import dip_size
 from quill.ui.media.listen_mixin import MediaListenMixin
 from quill.ui.media.note_cue_actions import NoteCuesMixin
-from quill.ui.media.now_playing_apps import refresh_player_card
 from quill.ui.media.winamp_classic import WinampClassicMixin
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
@@ -75,7 +75,10 @@ _OPEN_WILDCARD = (
 
 
 class QuillMediaPlayerFrame(
-    PlayerWinampSwitchesMixin,  # first: it answers X and Shift+V over the Deck's rule
+    PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
+    PlayerTransportMixin,  # the Deck as home: Escape, the keys window-wide, what is said
+    PlayerCrossfadeMixin,  # before the Winamp keys: it wraps the end of a track
+    PlayerStatusMixin,  # the status bar's fields, which F6 reads
     MediaPlayerMenuMixin,
     PlayerAddressMixin,
     PlayerBookmarksMixin,
@@ -93,8 +96,6 @@ class QuillMediaPlayerFrame(
     PlayerAiMixin,
 ):
     """A standalone, tray-resident media player window."""
-
-    _STATUS_LABELS = ("State", "Position", "Chapter", "Sleep", "Backend")
 
     def __init__(
         self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None
@@ -155,6 +156,7 @@ class QuillMediaPlayerFrame(
         # hands its own over through the same door.
         self._open_launch_arguments(str(raw) for raw in initial_paths or [])
         self._start_handover_poll()
+        self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
 
     # -- menu bar --------------------------------------------------------------
 
@@ -208,20 +210,19 @@ class QuillMediaPlayerFrame(
             labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
         )
         root.Add(self._player, 0, wx.EXPAND | wx.ALL, 8)
-        self._now_playing = wx.TextCtrl(
-            panel, style=wx.TE_READONLY | wx.TE_MULTILINE, size=dip_size(panel, -1, 44)
-        )
-        set_accessible_name(self._now_playing, "Now playing")
-        set_spoken_name(self._now_playing, "Now playing")
-        self._now_playing.SetHelpText(
-            "The title of the open book or file, as read-only text you can "
-            "arrow through and copy. It fills in when you open something; "
-            "nothing is typed here."
-        )
+        # The title is not a text field the arrows read through: it is the
+        # window title, the status bar's Title field and the Deck's name.
+        self._now_playing = NowPlayingTitle()
+        self._now_playing.subscribe(self._on_title_changed)
         player_first_task.attach(self)  # FUX-09: the first-task line follows it
-        root.Add(self._now_playing, 0, wx.EXPAND | wx.ALL, 8)
+        self._sync_chapter_buttons()  # hidden until an item has chapters
 
         notebook = wx.Notebook(panel)
+        set_spoken_name(notebook, "Chapters, Bookmarks and Audio")
+        notebook.SetHelpText(
+            "The tabs: Chapters, Bookmarks and Audio (the equalizer and effects). "
+            "Ctrl+Tab moves between them; Escape goes back to the Deck."
+        )
 
         # Chapters page -- a tree so multi-level (DAISY) headings keep their
         # hierarchy; flat MP3/M4B chapters render as a single level.
@@ -301,7 +302,7 @@ class QuillMediaPlayerFrame(
         # reviewable field-by-field with F6 (the QUILL status-bar pattern).
         status = self.frame.GetStatusBar() or self.frame.CreateStatusBar()
         status.SetFieldsCount(len(self._STATUS_LABELS))
-        self._status_field_index = 0
+        self._status_field_index = -1  # the first F6 reads the first field, Title
         self._status_timer = wx.Timer(self.frame)
         self.frame.Bind(wx.EVT_TIMER, lambda _e: self._update_status_line(), self._status_timer)
         self._status_timer.Start(1_000)
@@ -321,9 +322,13 @@ class QuillMediaPlayerFrame(
         event.Skip()
 
     def _apply_dsp(self, settings: DspSettings) -> None:
+        """Silent when it works: a slider's new value is the reader's to say
+        (GATE-13), and "effects applied" on every arrow buried it. Only the
+        engine that cannot apply effects is said, once (owner, 2026-12-23)."""
         if self._player.apply_audio_filters(build_audio_filters(settings)):
-            self._announce("Audio effects applied.")
-        else:
+            return
+        if not getattr(self, "_dsp_refusal_said", False):
+            self._dsp_refusal_said = True
             self._announce("Audio effects need the libmpv engine.")
 
     def _refresh_chapters(self) -> None:
@@ -344,33 +349,6 @@ class QuillMediaPlayerFrame(
                 del parents[deeper]
         tree.ExpandAll()
 
-    def _status_values(self) -> list[tuple[str, str]]:
-        """The (label, value) pair for each status field, in order."""
-        if self._book_path is None:
-            return [(label, "-") for label in self._STATUS_LABELS]
-        try:
-            playing = self._player.is_playing()
-        except Exception:  # noqa: BLE001
-            playing = False
-        position = self._player.playhead_ms()
-        length = self._player.length_ms()
-        pos_text = format_timestamp(position)
-        if length > 0:  # the percentage last, floored (core/media/progress_words.py)
-            pos_text += f" / {format_timestamp(length)}, {percent_phrase(position, length)}"
-        chapter_index = self._player.current_chapter_index()
-        if self._chapters and chapter_index >= 0:  # title first (chapter_words.py)
-            chapter = chapter_report_line(self._chapters, chapter_index)
-        else:
-            chapter = "-"
-        values = [
-            "Playing" if playing else "Paused",
-            pos_text,
-            chapter,
-            "On" if self._sleep_timer.IsRunning() else "Off",
-            "libmpv" if self._player.supports_dsp() else "wx.media",
-        ]
-        return list(zip(self._STATUS_LABELS, values, strict=False))
-
     def _update_status_line(self) -> None:
         try:
             status = self.frame.GetStatusBar()
@@ -380,6 +358,7 @@ class QuillMediaPlayerFrame(
             self._announce_reached_notes()
             self._refresh_playlist()
             self._refresh_deck()  # silent: the reader is never told the clock moved
+            self._sync_chapter_buttons()
             # End-of-chapter sleep: pause when we cross into the next chapter.
             if self._sleep_eoc and self._chapters:
                 current = self._player.current_chapter_index()
@@ -390,16 +369,6 @@ class QuillMediaPlayerFrame(
                     self._announce("End of chapter. Paused. Goodnight.")
         except Exception:  # noqa: BLE001 - a status update must never break playback
             pass
-
-    def _read_status_bar(self) -> None:
-        parts = [f"{label}: {value}" for label, value in self._status_values()]
-        self._announce(". ".join(parts))
-
-    def _review_next_field(self) -> None:
-        values = self._status_values()
-        self._status_field_index = (self._status_field_index + 1) % len(values)
-        label, value = values[self._status_field_index]
-        self._announce(f"{label}: {value}")
 
     # -- book loading ----------------------------------------------------------
 
@@ -473,8 +442,8 @@ class QuillMediaPlayerFrame(
         if not self._playlist:  # a one-file DAISY book is a Playlist of one book
             self._replace_playlist([(ncx.stem, ("track", (str(audio_path), 0)))], whole_book=True)
         self._remember_playlist_source(ncx)
-        self._now_playing.SetValue(ncx.stem)
-        refresh_player_card(self, title=ncx.stem)
+        self._now_playing.SetValue(ncx.stem)  # the window title follows (player_transport)
+        self._sync_chapter_buttons()
         self._refresh_chapters()
         self._refresh_bookmarks()
         self._set_status(f"DAISY book: {ncx.stem}")
@@ -541,9 +510,8 @@ class QuillMediaPlayerFrame(
         if not self._playlist:  # one file is a Playlist of one; a folder book adds more
             self._replace_playlist([track_item(path)], whole_book=False)
         self._remember_playlist_source(path)
-        self._now_playing.SetValue(path.stem)
-        # Windows' own now-playing card; silent by design (GATE-13).
-        refresh_player_card(self, title=path.stem)
+        self._now_playing.SetValue(path.stem)  # the window title follows (player_transport)
+        self._sync_chapter_buttons()
         self._refresh_chapters()
         self._refresh_bookmarks()
         self._set_status(f"Loaded {path.name}")
@@ -592,6 +560,10 @@ class QuillMediaPlayerFrame(
         path = payload_path(payload)
         if path and "://" not in path:  # a LibriVox address is not a file
             self._book_path = Path(path)
+        # B, Z, Enter in the Playlist and the next track: the title follows.
+        self._now_playing.SetValue(title)
+        self._sync_chapter_buttons()
+        self._crossfade_after_load()
         return True
 
     def _play_track_node(self, payload: tuple, title: str) -> None:
@@ -696,7 +668,6 @@ class QuillMediaPlayerFrame(
 
     def _on_toggle_compact(self, event: Any) -> None:
         self._compact = event.IsChecked()
-        self._now_playing.Show(not self._compact)
         self._notebook.Show(not self._compact and pane_shown(TABS_SHOWN_KEY))
         self._main_panel.Layout()
         self._announce("Compact mode on." if self._compact else "Compact mode off.")

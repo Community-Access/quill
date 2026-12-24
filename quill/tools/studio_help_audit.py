@@ -25,6 +25,7 @@ from pathlib import Path
 
 from quill.tools.help_audit import (
     REPO_ROOT,
+    SELF_LABELLED_CLASSES,
     ControlSite,
     TitleViolation,
     build_snapshot,
@@ -78,6 +79,7 @@ def scan() -> tuple[list[ControlSite], list[TitleViolation]]:
         is_known_title=surface_help.is_known_title,
         title_exempt=TITLE_EXEMPT,
         catalogue="quill/core/audio_studio/surface_help.py",
+        extra_classes=SELF_LABELLED_CLASSES,
     )
 
 

@@ -85,6 +85,11 @@ class AudioTrackDialog:
             self._dialog,
             choices=[row_label(t, current=t is current) for t in self._tracks],
         )
+        self._list.SetHelpText(
+            "The audio tracks this video offers, such as described audio or another language. "
+            "Highlight one and press Play This Track, or double-click it, to switch without "
+            "stopping."
+        )
         self._list.SetName(
             "Audio tracks for this video; a described track narrates what is on screen"
         )

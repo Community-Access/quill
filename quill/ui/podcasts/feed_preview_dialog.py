@@ -86,6 +86,11 @@ class FeedPreviewDialog:
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._description.SetName("The podcast's own description")
+        self._description.SetHelpText(
+            "The podcast's description in the publisher's own words, followed by "
+            "what its recent episodes offer, such as chapters or transcripts. "
+            "Read only; use the arrow keys to read it."
+        )
         root.Add(self._description, 1, wx.EXPAND | wx.ALL, 10)
 
         root.Add(wx.StaticText(self.dialog, label="&Recent episodes:"), 0, wx.LEFT | wx.RIGHT, 10)
@@ -93,6 +98,11 @@ class FeedPreviewDialog:
             self.dialog, choices=[_episode_label(row) for row in episodes[:PREVIEW_EPISODES]]
         )
         self._episodes.SetName("The ten most recent episodes")
+        self._episodes.SetHelpText(
+            "The podcast's most recent episodes. The box below describes the one "
+            "you select. Where Play Episode is offered, Enter plays the selected "
+            "episode without following the podcast."
+        )
         root.Add(self._episodes, 1, wx.EXPAND | wx.ALL, 10)
 
         # What each episode is about, before you follow (earshot.md E8): a
@@ -124,6 +134,11 @@ class FeedPreviewDialog:
             self._add_playback_buttons(buttons)
         subscribe_btn = wx.Button(self.dialog, wx.ID_OK, "&Follow")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
+        subscribe_btn.SetHelpText(
+            "Follows this podcast, so its new episodes arrive in your library, "
+            "and closes this window."
+        )
+        close_btn.SetHelpText("Closes this window without following the podcast.")
         buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)

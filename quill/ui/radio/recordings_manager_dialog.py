@@ -122,6 +122,11 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             "it, Alt+Shift+T splits it into songs. Winamp keys: X play, C pause, V stop, "
             "B next, Z previous, arrows seek, J jump to file"
         )
+        self._list.SetHelpText(
+            "Every recording you have made, are making, or have scheduled, with its status "
+            "in each row. Enter plays a finished recording, Delete removes it, and Shift+F10 "
+            "lists everything else you can do with the highlighted one."
+        )
         self._build_columns()
         root.Add(self._list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
 
@@ -130,12 +135,22 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         root.Add(self._status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self._play_btn = self._button(buttons, "&Play", self._on_play, "Play this recording")
+        self._play_btn = self._button(
+            buttons,
+            "&Play",
+            self._on_play,
+            "Play this recording",
+            help_text="Plays the highlighted finished recording. Enter on the list does the same.",
+        )
         self._stop_btn = self._button(
             buttons,
             "&Stop Recording",
             self._on_stop_recording,
             "Finish the selected recording being written right now",
+            help_text=(
+                "Ends the highlighted recording now and keeps everything captured so far "
+                "as a finished file. Other recordings keep going."
+            ),
         )
         # Stop All is only shown/enabled when two or more recordings are running
         # at once (concurrent recording) -- it stays out of the way for the
@@ -145,14 +160,41 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             "Stop A&ll Recordings",
             self._on_stop_all_recordings,
             "Finish every recording being written right now",
+            help_text=(
+                "Ends every recording that is running and keeps what each one captured. "
+                "It appears only when two or more are running at once."
+            ),
         )
         self._open_btn = self._button(
-            buttons, "&Open in Folder", self._on_open_in_folder, "Show this file in Explorer"
+            buttons,
+            "&Open in Folder",
+            self._on_open_in_folder,
+            "Show this file in Explorer",
+            help_text=(
+                "Opens File Explorer at the folder holding the highlighted recording, with "
+                "the file selected."
+            ),
         )
         self._remove_btn = self._button(
-            buttons, "&Remove...", self._on_remove, "Delete this recording file"
+            buttons,
+            "&Remove...",
+            self._on_remove,
+            "Delete this recording file",
+            help_text=(
+                "Deletes the highlighted recording, or every recording you have marked, "
+                "after asking you to confirm."
+            ),
         )
-        self._button(buttons, "Re&fresh", self._on_refresh_button, "Reload the recordings list now")
+        self._button(
+            buttons,
+            "Re&fresh",
+            self._on_refresh_button,
+            "Reload the recordings list now",
+            help_text=(
+                "Reads the recordings folder again, for files added or removed outside "
+                "Quill Radio. The highlighted row stays where it is."
+            ),
+        )
         buttons.AddStretchSpacer()
         if not self._modeless and not self._embedded:
             # Only the modal dialog carries a Close button: a real window
@@ -162,6 +204,10 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             close_btn = wx.Button(self._surface, wx.ID_CANCEL, "Close")
             bind_close_button(self._win, close_btn, modeless=False)
             close_btn.SetName("Close (recordings continue)")
+            close_btn.SetHelpText(
+                "Closes this window. Recordings that are running keep running, and "
+                "schedules still fire."
+            )
             buttons.Add(close_btn)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)
 
@@ -199,10 +245,19 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
 
         self._refresh()
 
-    def _button(self, sizer: Any, label: str, handler: Callable[[], None], name: str) -> Any:
+    def _button(
+        self,
+        sizer: Any,
+        label: str,
+        handler: Callable[[], None],
+        name: str,
+        *,
+        help_text: str,
+    ) -> Any:
         wx = self._wx
         button = wx.Button(self._surface, label=label)
         button.SetName(name)
+        button.SetHelpText(help_text)
         button.Bind(wx.EVT_BUTTON, lambda _e: handler())
         sizer.Add(button, 0, wx.RIGHT, 6)
         return button

@@ -161,6 +161,11 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
             6,
         )
         self._find_ctrl = wx.TextCtrl(self._surface, style=wx.TE_PROCESS_ENTER)
+        self._find_ctrl.SetHelpText(
+            "Type a station name or a word to look for, then press Enter to search the "
+            "highlighted folder and everything inside it. Escape clears the search and puts the "
+            "folder back."
+        )
         self._find_ctrl.SetName(
             "Find in the highlighted folder and everything below it. "
             "Enter searches; Escape clears the search and returns to the folder"
@@ -178,6 +183,11 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
             self._surface,
             style=wx.TR_HAS_BUTTONS | wx.TR_LINES_AT_ROOT | wx.TR_HIDE_ROOT | wx.BORDER_SIMPLE,
         )
+        self._tree.SetHelpText(
+            "Station sources, each a folder you can open with Right Arrow and close with Left "
+            "Arrow. Enter plays the highlighted station, and Shift+F10 lists everything else you "
+            "can do with it."
+        )
         self._tree.SetName(
             "Station sources; expand one to browse its stations, Enter plays, "
             "Shift+F10 opens all actions"
@@ -191,6 +201,10 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
             self._surface, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
         )
         self._details.SetName("Details of the highlighted station")
+        self._details.SetHelpText(
+            "Read-only facts about the station highlighted in the tree, such as its country, "
+            "format and tags. It changes as you move through the tree."
+        )
         set_spoken_name(self._details, "Details of the highlighted station")
         root.Add(self._details, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         if not show_details:
@@ -217,6 +231,10 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
         # this is the way to it. Volume stays above, because turning the sound
         # down is the one thing nobody should have to change windows for.
         self._player_btn = wx.Button(self._surface, label="&Go to Player")
+        self._player_btn.SetHelpText(
+            "Moves you to the player window, where every control for what is playing lives. This "
+            "window stays open behind it."
+        )
         go_to_player = transport_commands.command(transport_commands.GO_TO_PLAYER)
         self._player_btn.SetName(
             f"Go to the player window ({go_to_player.key})" if go_to_player else "Go to the player"
@@ -230,6 +248,10 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
         # Re&fresh: as the main view, Alt+R is the Record menu and wins.
         self._refresh_btn = wx.Button(self._surface, label="Re&fresh")
         self._refresh_btn.SetName("Reload the highlighted source from the internet")
+        self._refresh_btn.SetHelpText(
+            "Fetches the highlighted source again from the internet, for stations added or "
+            "changed since it was last read."
+        )
         btn_row.Add(self._player_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._favorite_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._refresh_btn, 0, wx.RIGHT, 6)
@@ -244,6 +266,7 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
             # seam anyway so both shapes stay honest.
             bind_close_button(self._win, close_btn, modeless=False)
             close_btn.SetName("Close (playback continues)")
+            close_btn.SetHelpText("Closes Browse Stations. Whatever is playing keeps playing.")
             btn_row.Add(close_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)
 

@@ -124,6 +124,51 @@ _TRANSPORT_HELP: dict[str, str] = {
 }
 
 
+#: What every other button in the grid does, for F1. Keyed by command, like
+#: :data:`BUTTONS`, so a new row without a sentence fails at construction
+#: rather than shipping silent.
+_BUTTON_HELP: dict[str, str] = {
+    **_TRANSPORT_HELP,
+    tc.SKIP_BACK: (
+        "Jumps back a few seconds in a podcast, recording or local file, to hear "
+        "something again. Live radio has nothing behind it to go back to."
+    ),
+    tc.SKIP_FORWARD: (
+        "Jumps ahead a few seconds in a podcast, recording or local file. Live "
+        "radio cannot be skipped ahead."
+    ),
+    tc.ANNOUNCE_POSITION: (
+        "Says how far into a podcast, recording or local file you are, and how "
+        "long it is altogether."
+    ),
+    tc.PREVIOUS_CHAPTER: (
+        "Goes to the start of the previous chapter, when what is playing has chapters."
+    ),
+    tc.NEXT_CHAPTER: "Goes to the start of the next chapter, when what is playing has chapters.",
+    tc.CHAPTER_LIST: ("Opens the list of chapters, so you can pick one and jump straight to it."),
+    tc.SPEED_DOWN: (
+        "Plays a little slower each time you press it. Speed applies to podcasts, "
+        "recordings and local files, not live radio."
+    ),
+    tc.SPEED_UP: (
+        "Plays a little faster each time you press it. Speed applies to podcasts, "
+        "recordings and local files, not live radio."
+    ),
+    tc.SPEED_RESET: "Puts playback back to normal speed, 1 times.",
+    tc.SET_SPEED: "Asks for an exact playback speed, such as 1.5, instead of stepping to it.",
+    tc.SKIP_SILENCE: (
+        "Turns skipping over long silences on or off, so the same hour takes less "
+        "time. It changes nothing in the file itself."
+    ),
+    tc.VOLUME_DOWN: "Turns Quill Radio's volume down one step. Windows' own volume is untouched.",
+    tc.VOLUME_UP: "Turns Quill Radio's volume up one step. Windows' own volume is untouched.",
+    tc.MUTE: (
+        "Silences Quill Radio, or brings the sound back. Playback carries on while "
+        "muted, so you do not lose your place."
+    ),
+}
+
+
 #: The modal panel currently on screen, if any.
 #:
 #: The transport keyboard is installed on this panel too, so a key does not stop
@@ -283,6 +328,10 @@ class PlayerPanel:
             size=readable_min_size(self._win),
         )
         self._status.SetName("Now playing")
+        self._status.SetHelpText(
+            "What is playing, from where, and at what speed. It is read-only and keeps "
+            "itself up to date; arrow through it to read it line by line."
+        )
         self._status.Bind(wx.EVT_KILL_FOCUS, lambda e: (wx.CallAfter(self._refresh), e.Skip()))
         set_spoken_name(self._status, "Now playing")
         root.Add(self._status, 0, wx.EXPAND | wx.ALL, 10)
@@ -293,6 +342,7 @@ class PlayerPanel:
         for command_id, label in BUTTONS:
             command = tc.command(command_id)
             button = wx.Button(self._surface, label=label)
+            button.SetHelpText(_BUTTON_HELP[command_id])
             if command is not None:
                 button.SetName(f"{label.replace('&', '')} ({command.key})")
             if command_id in TRANSPORT_SLOTS:

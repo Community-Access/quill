@@ -4,7 +4,7 @@ You open an audiobook and focus lands on the Deck, which says the title and wher
 
 ## The Deck and the Winamp keys
 
-The Deck is one control that is the player: its name is what is playing and its value is where you are. It never chatters while it plays. X plays, C pauses, V stops, Z and B change track, J jumps to a file, and Ctrl+G (or Ctrl+J) goes to a time you type. On the Deck, Up and Down are the volume, Space plays or pauses, Enter says where you are, Home goes to the start and End to the last ten seconds. The letters work from anywhere in the window, including Now Playing, where nothing can be typed. **Help > Winamp Keys...** (Ctrl+F1) lists every key.
+The Deck is home: the player opens on it, and Escape brings you back to it from anywhere in the window. It is only controls, with no text for the arrow keys to read: its name is what is playing, Enter says where you are, and Up and Down say only the new volume. X plays and restarts what is playing, C pauses, V stops, Z and B change track (and the window title follows), J jumps to a file, and Ctrl+G (or Ctrl+J) goes to a time you type. Left and Right seek, Ctrl+Left and Ctrl+Right make a long jump, Up and Down change the volume, and Home and End go to the start and the end of the track, all over the window except in a list, a slider or text. Preferences sets the steps, a crossfade between tracks, and what each kind of key says. **Help > Winamp Keys...** (Ctrl+F1) lists every key.
 
 ## A window that starts small
 

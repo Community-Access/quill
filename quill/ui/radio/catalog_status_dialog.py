@@ -103,6 +103,10 @@ def show_catalog_status(host: Any) -> None:
     root.Add(wx.StaticText(dialog, label="&Sources and what is stored:"), 0, wx.ALL, 8)
     listbox = wx.ListBox(dialog, choices=["Reading the station catalog..."], style=wx.LB_SINGLE)
     listbox.SetName("Each source, whether it is stored on this computer, and how fresh it is")
+    listbox.SetHelpText(
+        "One row per station source, saying whether a copy is stored on this computer and how old "
+        "it is. A stored copy is what lets browsing work offline."
+    )
     root.Add(listbox, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
     row = wx.BoxSizer(wx.HORIZONTAL)
@@ -112,6 +116,11 @@ def show_catalog_status(host: Any) -> None:
         "and says what changed when it finishes."
     )
     rebuild_btn = wx.Button(dialog, label="&Rebuild From Shipped Snapshot")
+    rebuild_btn.SetHelpText(
+        "Replaces the stored station catalog with the copy that came with this version, for when "
+        "the stored one seems damaged or wrong. Your favorites and custom stations are not "
+        "touched."
+    )
     rebuild_btn.SetName(
         "Rebuild the catalog from the copy that shipped with this version; "
         "your favorites and custom stations are untouched"

@@ -308,6 +308,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             wx.StaticText(self._surface, label="Station na&me:"), 0, wx.ALIGN_CENTER_VERTICAL
         )
         self._name_ctrl = wx.ComboBox(self._surface, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
+        self._name_ctrl.SetHelpText(
+            "Type all or part of a station's name and press Enter to search. Down Arrow lists "
+            "searches you have run before."
+        )
         self._name_ctrl.SetName(
             "Station name to search for; press Down arrow for searches you have already run"
         )
@@ -323,6 +327,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             wx.ALIGN_CENTER_VERTICAL,
         )
         self._tag_ctrl = wx.ComboBox(self._surface, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
+        self._tag_ctrl.SetHelpText(
+            "A genre or tag such as jazz or news, to narrow the search. Pick one from the list or "
+            "type your own, then press Enter."
+        )
         self._tag_ctrl.SetName(
             "Tag or genre to narrow the search; pick one from the list or type your own, e.g. jazz"
         )
@@ -332,6 +340,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             wx.StaticText(self._surface, label="C&ountry (optional):"), 0, wx.ALIGN_CENTER_VERTICAL
         )
         self._country_ctrl = wx.Choice(self._surface, choices=[_ANY_COUNTRY])
+        self._country_ctrl.SetHelpText(
+            "Limits the search to stations from one country. Leave it on Any country to search "
+            "everywhere."
+        )
         self._country_ctrl.SetName(
             "Country to narrow the search; choose from the list, or leave as Any country"
         )
@@ -341,6 +353,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         search_col = wx.BoxSizer(wx.VERTICAL)
         self._search_btn = wx.Button(self._surface, label="Go")
         self._search_btn.SetName("Search for stations matching these fields")
+        self._search_btn.SetHelpText(
+            "Searches for stations that match the name, tag and country you filled in; any field "
+            "left empty is not used. Results appear in the list under Search Results."
+        )
         # No alignment flag: vertical alignment flags assert-fail inside a
         # vertical sizer (wx 4.2+), which killed the dialog before it opened.
         search_col.Add(self._search_btn, 0)
@@ -351,6 +367,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         cat_col = wx.BoxSizer(wx.VERTICAL)
         cat_col.Add(wx.StaticText(self._surface, label="Categor&y"), 0, wx.BOTTOM, 4)
         self._category_list = wx.ListBox(self._surface, choices=list(_CATEGORIES))
+        self._category_list.SetHelpText(
+            "Where the stations in the list come from. Most categories show stations straight "
+            "away; Search Results fills when you search, and TuneIn opens as a folder tree."
+        )
         self._category_list.SetName(
             "Station category; Favorites, Popular Stations, ACB Media, "
             "TuneIn (a folder tree), Music Genres, and the Xiph Directory browse "
@@ -370,6 +390,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             4,
         )
         self._source_facet = wx.Choice(self._surface, choices=list(_SOURCE_FACETS))
+        self._source_facet.SetHelpText(
+            "Shows only the results that came from one directory, or from all of them. Your choice "
+            "is remembered for the next search."
+        )
         self._source_facet.SetName("Show only results from one source")
         # Re-apply the remembered facet: a filter you must re-pick on every
         # search is not a filter. An unknown stored value falls back to
@@ -385,12 +409,20 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         self._genre_label = wx.StaticText(self._surface, label="&Genre:")
         facet_row.Add(self._genre_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
         self._genre_ctrl = wx.Choice(self._surface, choices=[])
+        self._genre_ctrl.SetHelpText(
+            "The music genre to list stations for. It is available only when the Music Genres "
+            "category is chosen."
+        )
         self._genre_ctrl.SetName("Music genre to browse (Community M3U catalog)")
         self._genre_ctrl.Enable(False)
         self._genre_slugs: list[str] = []
         facet_row.Add(self._genre_ctrl, 0)
         results_col.Add(facet_row, 0, wx.BOTTOM, 4)
         self._results = wx.ListCtrl(self._surface, style=wx.LC_REPORT | wx.BORDER_SIMPLE)
+        self._results.SetHelpText(
+            "The stations in the chosen category. Arrow through them to hear each one's details, "
+            "press Enter to play, and use View, Choose Columns to change what each row says."
+        )
         self._results.SetName("Station results; arrow through to hear details of each")
         set_spoken_name(self._results, "Station results")
         # The columns are the listener's, not the author's: View > Choose
@@ -415,6 +447,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             self._surface,
             style=wx.TR_HAS_BUTTONS | wx.TR_LINES_AT_ROOT | wx.TR_HIDE_ROOT | wx.BORDER_SIMPLE,
         )
+        self._tunein_tree.SetHelpText(
+            "TuneIn's directory as folders. Press Enter on a folder to open it or on a station to "
+            "play it. It appears only when TuneIn is the chosen category."
+        )
         self._tunein_tree.SetName(
             "TuneIn categories; press Enter to open a folder or play a station"
         )
@@ -432,6 +468,10 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             size=readable_min_size(self._surface),
         )
         self._details.SetName("Read-only details of the selected station")
+        self._details.SetHelpText(
+            "Everything known about the highlighted station, such as its country, format, bitrate "
+            "and tags. It is read-only and changes as you move through the list."
+        )
         root.Add(self._details, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
         if not show_details:
             root.Hide(details_label)
@@ -449,6 +489,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
             name="Internet Radio's own volume, separate from your system volume and screen reader",
         )
         self._mute_btn = wx.ToggleButton(self._surface, label="Mute")
+        self._mute_btn.SetHelpText(
+            "Silences the radio, or brings the sound back. The station keeps playing while muted."
+        )
         self._mute_btn.SetName("Mute or unmute Internet Radio")
         volume_row.Add(self._mute_btn, 0)
         root.Add(volume_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 10)
@@ -456,18 +499,38 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._play_btn = wx.Button(self._surface, label="P&lay")
         self._play_btn.SetName("Play the selected station")
+        self._play_btn.SetHelpText(
+            "Plays the station highlighted in the results. Enter on the list does the same."
+        )
         self._play_btn.Enable(False)
         self._favorite_btn = wx.Button(self._surface, label="Add to &Favorites")
         self._favorite_btn.SetName("Add or remove the selected station from Favorites")
+        self._favorite_btn.SetHelpText(
+            "Saves the highlighted station to your favorites, or takes it out when it is already "
+            "there. The label says which it will do."
+        )
         self._favorite_btn.Enable(False)
         self._more_btn = wx.Button(self._surface, label="More Stations")
         self._more_btn.SetName("Load the next page of search results")
+        self._more_btn.SetHelpText("Adds the next page of results to the end of the list.")
         self._more_btn.Enable(False)
         add_custom_btn = wx.Button(self._surface, label="Add Custom Stat&ion...")
         add_custom_btn.SetName("Add a station by typing its own stream link")
+        add_custom_btn.SetHelpText(
+            "Opens Add Custom Station, for a station that is not in any directory but whose stream "
+            "link you have."
+        )
         link_finder_btn = wx.Button(self._surface, label="Find Streams from a We&bsite...")
         link_finder_btn.SetName("Scan a website you type in for stream links")
+        link_finder_btn.SetHelpText(
+            "Opens Find Streams, which reads a station's web page and lists the stream links on "
+            "it, for when you know the website but not the stream."
+        )
         self._refresh_btn = wx.Button(self._surface, label="Refresh")
+        self._refresh_btn.SetHelpText(
+            "Fetches the current category again from the internet, such as the genre list, for "
+            "stations added since it was last read."
+        )
         self._refresh_btn.SetName(
             "Refresh the active genre list or the iHeart directory if enabled in Search Sources"
         )

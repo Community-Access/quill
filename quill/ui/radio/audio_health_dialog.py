@@ -241,11 +241,20 @@ def show_audio_health(host: Any) -> None:
     )
     listbox = wx.ListBox(dialog, choices=[row.spoken() for row in report], style=wx.LB_SINGLE)
     listbox.SetName("Each part of the audio chain, and what it means when something is missing")
+    listbox.SetHelpText(
+        "One row for each part Quill Radio needs to play and record sound: the playback engine, "
+        "the converter and your output device. Arrow through to hear whether each one is working "
+        "and what to do if it is not."
+    )
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
 
     row_sizer = wx.BoxSizer(wx.HORIZONTAL)
     refresh_btn = wx.Button(dialog, label="&Check Again")
     refresh_btn.SetName("Re-read every row, after plugging in a device or reinstalling a tool")
+    refresh_btn.SetHelpText(
+        "Checks every part of the audio chain again. Use it after plugging in headphones or a "
+        "sound card, or after a repair."
+    )
     ffmpeg_btn = wx.Button(dialog, label="&Repair FFmpeg...")
     ffmpeg_btn.SetHelpText(
         "Emergency repair: downloads FFmpeg, the converter recording needs, "
@@ -254,6 +263,10 @@ def show_audio_health(host: Any) -> None:
     )
     mpv_btn = wx.Button(dialog, label="Repair &mpv...")
     mpv_btn.SetName("Download the mpv playback engine, which this installation is missing")
+    mpv_btn.SetHelpText(
+        "Downloads mpv, the engine Quill Radio plays through, when this installation is missing "
+        "it. You are asked before anything is downloaded."
+    )
     close_btn = wx.Button(dialog, wx.ID_CLOSE, label="C&lose")
     close_btn.SetHelpText(
         "Closes Audio Health. Nothing here changes anything until a Repair button runs."

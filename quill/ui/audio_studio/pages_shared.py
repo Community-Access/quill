@@ -59,6 +59,10 @@ class BookPage(BookLookupMixin, StudioPage):
 
         self.make_book = wx.CheckBox(self, label=_("Assemble the results into one audioboo&k"))
         self.make_book.SetValue(True if forced else defaults.make_book)
+        self.make_book.SetHelpText(
+            "Joins every result into one audiobook file with a chapter for each, using the "
+            "title, tags and format on this page. Clear it to keep separate audio files."
+        )
         self.make_book.Bind(wx.EVT_CHECKBOX, lambda _e: self.sync_enabled())
         if forced:
             self.make_book.Hide()
@@ -157,6 +161,10 @@ class BookPage(BookLookupMixin, StudioPage):
 
         self.acx = wx.CheckBox(self, label=_("Normalize the book to ACX (Audible) lou&dness"))
         self.acx.SetValue(defaults.book_acx_normalize)
+        self.acx.SetHelpText(
+            "Sets the finished book's loudness to the level ACX and Audible require for "
+            "submission. Leave it clear to keep the volume as recorded."
+        )
         self.sizer.Add(self.acx, 0, wx.LEFT | wx.TOP, 12)
 
         polish_grid = wx.FlexGridSizer(cols=2, vgap=4, hgap=8)
@@ -203,6 +211,10 @@ class BookPage(BookLookupMixin, StudioPage):
             self, label=_("Add spoken opening and closing &credits (uses the chosen voice)")
         )
         self.credits.SetValue(defaults.book_credits)
+        self.credits.SetHelpText(
+            "Adds a spoken opening credit with the title and author and a closing credit at the "
+            "end, read in the voice you chose."
+        )
         if forced:
             # The combine-audio journey has no narration voice to speak them with.
             self.credits.Hide()
@@ -212,6 +224,10 @@ class BookPage(BookLookupMixin, StudioPage):
             self, label=_("Review c&hapters (rename/reorder/merge) before building")
         )
         self.review.SetValue(True if forced else defaults.book_review_chapters)
+        self.review.SetHelpText(
+            "Shows the chapter list before the book is built, so you can rename, reorder or "
+            "merge chapters first."
+        )
         if forced:
             # The combine-audio journey always reviews; state it, don't offer it.
             self.review.Hide()

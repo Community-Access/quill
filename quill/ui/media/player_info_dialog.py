@@ -16,6 +16,7 @@ import wx
 from quill.core.media.player_info import PlayerInfo, player_info_text
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 
 class PlayerInfoDialog:
@@ -50,8 +51,10 @@ class PlayerInfoDialog:
             value=self._text,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
         )
-        self._field.SetName(
-            f"{field_label.replace('&', '').rstrip(':')}; review it with the arrow keys"
+        set_spoken_name(self._field, field_label)
+        self._field.SetHelpText(
+            "The report as read-only text: review it line by line with the "
+            "arrow keys, select any part, or Copy the whole of it."
         )
         root.Add(self._field, 1, wx.EXPAND | wx.ALL, 10)
 

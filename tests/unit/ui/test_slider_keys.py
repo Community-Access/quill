@@ -264,3 +264,27 @@ def test_an_unreadable_choice_is_the_default(tmp_path) -> None:
 
     (tmp_path / slider_key_layout.FILE_NAME).write_text("not json", encoding="utf-8")
     assert slider_key_layout.current(tmp_path) == slider_key_layout.UP_IS_MORE
+
+
+def test_home_is_lowest_gives_a_level_a_timelines_ends(
+    wx_app: wx.App, tmp_path, monkeypatch
+) -> None:
+    """QUILL Player's Volume slider: Home 0 and End 100, in either layout (2026-12-23)."""
+    from quill.core import slider_key_layout
+    from quill.ui import slider_keys
+
+    monkeypatch.setattr(slider_keys, "_data_dir", lambda: tmp_path)
+    frame = wx.Frame(None)
+    try:
+        slider = wx.Slider(frame, value=50, minValue=0, maxValue=100)
+        bind_up_means_more(slider, home_is_lowest=True)
+        for layout in (slider_key_layout.UP_IS_MORE, slider_key_layout.WINDOWS):
+            slider_key_layout.save(tmp_path, layout)
+            _press(slider, _Key(wx.WXK_HOME))
+            assert slider.GetValue() == 0
+            _press(slider, _Key(wx.WXK_END))
+            assert slider.GetValue() == 100
+        _press(slider, _Key(wx.WXK_UP))
+        assert slider.GetValue() == 99  # Windows layout: Up is less
+    finally:
+        frame.Destroy()
