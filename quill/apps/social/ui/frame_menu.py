@@ -142,7 +142,9 @@ class SocialMenuMixin:
                 append_release_channel_item(self, menu, "social", self._release_check_menu_id)
             bar.Append(menu, title)
 
-        self.SetMenuBar(bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self, bar)  # and destroy the old bar
 
     def _menu_label(self, title: str, command_id: str) -> str:
         """*title* with the key the keymap binds to *command_id*, if any."""

@@ -205,9 +205,10 @@ def _install(host: Any, window: Any) -> None:
     # Held for the window's life: a released NewIdRef hands its id to the next
     # menu built, and both would then answer the same key.
     window._peer_menu_ids = [close_id, *kept]
-    keep = getattr(host, "_keep_menu_ids", None)
-    if callable(keep):
-        keep(close_id, *kept)
+    from quill.ui.menu_lifetime import pin_window
+
+    # Released with the window, not kept on the app for every peer ever opened.
+    pin_window(frame, close_id, *kept)
 
     def _on_close(event: Any) -> None:
         if event.CanVeto():

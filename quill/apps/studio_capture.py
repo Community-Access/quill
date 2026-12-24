@@ -80,7 +80,9 @@ class StudioCaptureMixin(
                 lambda event, callback=action: (self._restore_from_tray(), callback()),
                 id=item_id,
             )
-            self._keep_menu_ids(item_id)
+            from quill.ui.menu_lifetime import pin_menu
+
+            pin_menu(menu, item_id)  # a tray row lives as long as the tray popup
 
     def _ensure_capture_lifetime(self):
         if hasattr(self, "_capture_lifetime"):

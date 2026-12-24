@@ -43,9 +43,11 @@ def _install_peer(host: Any, window: Any) -> None:
     if windows is not None:
         windows.install(frame, menu_bar)
     frame.SetMenuBar(menu_bar)
-    keep = getattr(host, "_keep_menu_ids", None)
-    if callable(keep):
-        keep(close_id, back_id, where_id, left_id)
+    from quill.ui.menu_lifetime import pin_window
+
+    # The window's own rows, released when it is destroyed. Kept on the app,
+    # every Now Playing window opened held its four IDs until Cast exited.
+    pin_window(frame, close_id, back_id, where_id, left_id)
     if windows is not None:
         # on_show: Ctrl+2, Ctrl+Tab and the Window menu show this hidden window
         # without its own show(), which is what loads the episode playing now

@@ -76,6 +76,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.dialog_inventory"),
     ),
     Gate(
+        "menu-id-lifetime",
+        "GATE-WXID: popups own their rows; a replaced menu bar is destroyed",
+        (sys.executable, "-m", "quill.tools.menu_id_lifetime_audit"),
+    ),
+    Gate(
         "dialog-buttons",
         "Close/Cancel buttons are bound (modeless-safe)",
         (sys.executable, "-m", "quill.tools.dialog_button_contract"),

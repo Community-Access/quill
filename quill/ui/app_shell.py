@@ -47,6 +47,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.keybinding_parse import KeybindingParseMixin
+from quill.ui.menu_lifetime import MenuLifetimeMixin
 from quill.ui.show_hide_key_picker import ShowHideKeyMixin
 
 
@@ -58,6 +59,7 @@ class AppShellFrame(
     KeybindingParseMixin,
     CommandAvailabilityMixin,
     ShowHideKeyMixin,
+    MenuLifetimeMixin,  # each bar build one ID generation; IDs freed with the frame
 ):
     """Mixin: implements the MainFrame host protocol for standalone apps.
 
@@ -137,7 +139,7 @@ class AppShellFrame(
         # in the companion apps too, and a safety advisory locks it everywhere.
         self.features = FeatureManager.load(persistent=not safe_mode)
         self._feature_locks = load_feature_locks()
-        self._menu_id_refs: list[object] = []
+        self._init_menu_lifetime()  # _menu_id_refs, released when the frame is destroyed
         self._announcement_engine = AnnouncementEngine(self.settings.announcement_backend)
         # #1283: the standalone apps braille their announcements too -- the bug
         # was reported against Quill Radio, which lives on this shell.
@@ -286,12 +288,6 @@ class AppShellFrame(
             return icon if icon.IsOk() else None
         except Exception:  # noqa: BLE001 - a bad icon must never block startup
             return None
-
-    def _keep_menu_ids(self, *refs: object) -> None:
-        """Reserve each ID as long as its binding, including during a bar replacement."""
-        from quill.ui.menu_lifetime import keep_ids
-
-        keep_ids(self, refs)
 
     def _apply_app_keymap(self, app_id: str) -> None:
         """Merge this app's own menu accelerators in as defaults (in memory).

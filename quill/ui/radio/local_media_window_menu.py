@@ -240,7 +240,9 @@ def install_menu_bar(window: Any, wx: Any, run: Callable[[str], None]) -> dict[s
         )
     )
     window._windows.install(window._win, menu_bar)
-    window._win.SetMenuBar(menu_bar)
+    from quill.ui.menu_lifetime import replace_menu_bar
+
+    replace_menu_bar(window._win, menu_bar)  # and destroy the old bar
     return items
 
 

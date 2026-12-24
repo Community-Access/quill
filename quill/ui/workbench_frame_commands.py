@@ -146,7 +146,9 @@ class WorkbenchCommandsMixin:
                 else:
                     self._append_row(menu, row, keys)
             bar.Append(menu, spec.title)
-        self.frame.SetMenuBar(bar)
+        from quill.ui.menu_lifetime import replace_menu_bar
+
+        replace_menu_bar(self.frame, bar)  # and destroy the old bar
         self.frame.Bind(wx.EVT_MENU_OPEN, self._on_menu_open)
 
     def _append_row(self, menu: Any, row: Any, keys: dict[str, str]) -> None:

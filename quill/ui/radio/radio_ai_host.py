@@ -245,7 +245,9 @@ def _install_peer(host: Any, frame: Any, windows: Any) -> None:
     menu_bar.Append(own, "&File")
     windows.install(frame, menu_bar)
     frame.SetMenuBar(menu_bar)
-    host._keep_menu_ids(close_id)
+    from quill.ui.menu_lifetime import pin_window
+
+    pin_window(frame, close_id)  # the AI window's own row, released with it
     try:
         from quill.ui.radio import transport_keys
 
