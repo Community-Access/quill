@@ -55,6 +55,26 @@ existing CI are untouched.
   name is a bug. `summarize()` produces diff-friendly lines suitable for
   snapshot baselines as coverage grows.
 
+## Held journeys
+
+Journeys for areas the owner has put on hold (decided 2026-12-22) are
+skipped, not deleted. `HELD_JOURNEYS` in `tests/uia/conftest.py` lists them:
+a whole file, or `file::test` (with its `[param]`) for one journey. The
+value names the held area, and the nightly report shows it as the skip
+reason. To reopen an area, delete its rows; the journeys then run exactly as
+written. `tests/unit/test_uia_held_journeys.py` fails on a row that names a
+journey that no longer exists.
+
+Held today: the QUILL editor's own journeys (app basics, core tasks, dialog
+accessibility, the editor's Audio Studio, and the Activity journey, which
+cannot reach Activity from the editor host) and QUILL Lite's journeys.
+
+Not held: journeys that drive a shared window from the editor host, because
+QUILL Transcribe, Studio, Cast and Converter open the same windows. These
+are Progress, Progress Settings, Set Up Cloud Transcription, Transcribe a
+Recording, the recording output choices and the transcript reader. A
+failure in one of them is a failure in an app that ships.
+
 ## Extending coverage
 
 Grow it dialog by dialog, keystroke path by keystroke path:
