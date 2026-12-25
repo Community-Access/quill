@@ -11,6 +11,9 @@ in it.
 
 ### Build 2: installing an app no longer stops halfway (2026-12-24)
 
+- **"Out of window IDs" no longer appears when QuillVille closes.** Each
+  right-click menu and tray menu kept its window IDs until QuillVille ended,
+  and a rebuilt menu bar kept the old one's. They are given back now.
 - **An app's installer that brings a newer QuillVille Runtime now finishes.**
   QuillVille runs on that runtime, so the installer has to close QuillVille to
   replace it. Build 1 started the installer in a way that closed it too, so

@@ -36,6 +36,9 @@ newest first.
   The default is saved for next time. Preferences (Ctrl+,) has a **Default
   volume** choice and a **Start at my default volume** check box, off to start
   with, in a new Volume box.
+- **Menus give their window IDs back.** Rebuilt menus, popup menus and the
+  windows the Player opens as you work now release their window IDs when they
+  close. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
 
 ### Sound effects (2026-12-24)
 

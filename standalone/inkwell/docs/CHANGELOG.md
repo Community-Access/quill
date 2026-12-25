@@ -6,6 +6,12 @@ Quill Inkwell 1.0.0 is its first public release, and it has not been published
 yet. The testing build is **1.0.0 (build 2)**. First, the work since the first
 build, grouped by subject; then the first build itself.
 
+### F1 answers in every window (2026-12-23)
+
+Every Quill Inkwell window now says what it is for when you press F1, and
+every control has help of its own. F1 reads the help for the control you are
+on first, then what the window is for.
+
 ### A portable copy is told when only the installer is new (2026-12-22)
 
 When a newer version had no portable download yet, **Help > Check for

@@ -8,6 +8,20 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+### F1 answers for every control (2026-12-23)
+
+Every control in every Quill Radio window, the Tutorials window included,
+now has F1 help of its own: check boxes, page tabs and each button of the
+player panel too. F1 reads the help for the control you are on first, then
+what the window is for. In Recording Settings and Download Preferences, F1
+says the same thing as the settings' own descriptions.
+
+### Menus give their window IDs back (2026-12-24)
+
+Rebuilt menus, popup menus and the windows Quill Radio opens as you work, such
+as the AI and YouTube comment windows, now give their window IDs back when they
+close. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### Night mode and Effects off in Recordings (2026-12-24)
 
 The Recordings player answers two more of the family's keys: **Shift+N** turns

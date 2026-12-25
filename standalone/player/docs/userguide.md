@@ -323,6 +323,11 @@ answer to — one shared map, so nothing has to be relearned per app.
 top, and you hear "Playing from the start". That includes a book, so press C
 (pause) rather than X when you only want to stop for a moment.
 
+**A seek keeps playing.** Left and Right, Home and End, and the digits move
+you through the track without stopping it: if it was playing, it keeps
+playing, and if it was paused, it stays paused. X starts the track again and
+plays it in one press.
+
 **B and Z** step through the Playlist, and you hear the title and where it
 sits, for example "Bravo, track 2 of 12". A book that is a *single* file with
 chapter marks has no tracks to step through, so they step by chapter instead.

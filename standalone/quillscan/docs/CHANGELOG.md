@@ -2,6 +2,7 @@
 
 ## 1.3.0
 
+- **Rebuilt menus give their window IDs back.** Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
 - **Acknowledgment of the Dotted Page work.** QUILL Scan gives special
   attribution to Stephen (Steve) Clower and the Dotted Page project for the
   behavioral comparison and design inspiration that informed this release.

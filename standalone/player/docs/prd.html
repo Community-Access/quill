@@ -331,14 +331,16 @@ first public release, on 2026-12-23; see the changelog
 the Book Library (LibriVox) and folders opened as books are built; the
 cross-source shelves are not. Phase 7 (protected BARD playback) waits on
 the BARD 2.0 contract, and protected BARD content is refused until then.
-Updated 2026-12-23 <strong>Owners:</strong> Community Access
-<strong>Date:</strong> 2026-08-04 <strong>Related:</strong>
-<code>bard.md</code> (BARD 2.0 integration + Secrets/Token Manager); the
-user guide alongside this PRD (<code>userguide.md</code>)
-<strong>Scope:</strong> One rich, accessible media and audiobook player
-inside the QUILL ecosystem — for local files, the QUILL library sources,
-podcasts, and BARD Digital Talking Books (see <code>bard.md</code> Part
-A, Service 3).</p>
+Section 9.0a records what was built after 2.0.0 build 1, on 2026-12-23
+and 2026-12-24: the Winamp screen reader keys, the 18 sound effects and
+the fixes that followed. Updated 2026-12-24 <strong>Owners:</strong>
+Community Access <strong>Date:</strong> 2026-08-04
+<strong>Related:</strong> <code>bard.md</code> (BARD 2.0 integration +
+Secrets/Token Manager); the user guide alongside this PRD
+(<code>userguide.md</code>) <strong>Scope:</strong> One rich, accessible
+media and audiobook player inside the QUILL ecosystem — for local files,
+the QUILL library sources, podcasts, and BARD Digital Talking Books (see
+<code>bard.md</code> Part A, Service 3).</p>
 <blockquote>
 <p><strong>Design stance:</strong> This is not a new player built from
 scratch. QUILL already has a mature, shared audio stack (engine layer,
@@ -648,7 +650,10 @@ normalization</h3>
 <code>book_prefs</code>). <strong>Volume boost</strong> and loudness
 <strong>normalization</strong> for quiet recordings via libmpv
 <code>dynaudnorm</code> / <code>loudnorm</code>. Boost is expressed in
-dB with a safe ceiling and clipping guard.</p>
+dB with a safe ceiling and clipping guard. <strong>Since built
+(9.0a):</strong> a default volume (Set Default Volume,
+Ctrl+Alt+Shift+Home; Return to Default Volume, Ctrl+0), volume presets,
+balance and mono, and Restore Sound Defaults (Ctrl+Alt+Shift+0).</p>
 <h3 id="75-equalizer-new">7.5 Equalizer (new)</h3>
 <p>A multi-band <strong>graphic EQ</strong> (10 bands, ±12 dB)
 implemented via the libmpv
@@ -659,7 +664,10 @@ and optionally <strong>per-book</strong>. Fully keyboard-operable: each
 band is a labeled slider with value announced in dB; presets are a
 combobox. When the active backend cannot do EQ (<code>wx.media</code>),
 the EQ controls are disabled with an announced, explained reason and a
-one-key offer to enable the mpv backend.</p>
+one-key offer to enable the mpv backend. <strong>Since built
+(9.0a):</strong> 39 presets in groups, bands named and spoken in words,
+the equalizer keys of the Audio page, and the equalizer as one stage of
+the sound-effects chain.</p>
 <h3 id="76-skip-silence-new">7.6 Skip silence (new)</h3>
 <p>Optional <strong>silence trimming</strong> (BookPlayer “Smart Speed”
 analog) via libmpv <code>silenceremove</code>, shortening long gaps.
@@ -849,7 +857,16 @@ default).</p>
 <h3 id="715-gapless-and-crossfade">7.15 Gapless and crossfade</h3>
 <p>Gapless playback across a book’s files (libmpv), with an optional
 short crossfade for music/mixed content. Falls back to sequential load
-on <code>wx.media</code>.</p>
+on <code>wx.media</code>. <strong>Crossfade (shipped
+2026-12-24).</strong> Preferences, box <strong>Crossfade</strong>:
+Crossfade between tracks (off by default), Crossfade length (4 seconds)
+and Crossfade when I skip with B or Z too (off). On libmpv the next
+track starts on a second player while the last seconds of the current
+one play, and both fade together on an equal-power curve, with the sound
+effects on both (<code>quill/apps/player_crossfade.py</code>). It never
+blends between the chapters of one file, at a sleep timer or at a stop
+marker. On the Windows Media engine, which plays one track at a time, it
+is a fade out and then a fade in.</p>
 <h3 id="716-bard-protected-playback">7.16 BARD protected playback</h3>
 <p>BARD Digital Talking Books play in this same player. Content
 protection is handled per the <strong>sanctioned</strong> mechanism
@@ -976,7 +993,257 @@ choice (<code>PlayerSpeedMixin.play_at</code>).</p>
 fade (the engine has no fade); the clip keys and skip-amount keys;
 Ctrl+Shift+T (it is Always on Top); per-item effects and speed; a Recent
 submenu; a Plugins menu; global keys; the resume half of the book
-threshold; keeping the Playlist across restarts; tag editing.</p>
+threshold; keeping the Playlist across restarts; tag editing. Of those,
+the Shift+V fade and per-item effects are now built (9.0a).</p>
+<h3
+id="90a-after-200-build-1-the-winamp-screen-reader-keys-the-sound-effects-and-the-2026-12-24-fixes-shipped">9.0a
+After 2.0.0 build 1: the Winamp screen reader keys, the sound effects
+and the 2026-12-24 fixes (shipped)</h3>
+<p>Built on 2026-12-23 and 2026-12-24, and listed in the changelog under
+2.0.0. The keys come from the screen reader scripts written for Winamp:
+Freedom Scientific’s JAWS scripts, NVDA’s Winamp support and the NVDA
+Extended Winamp add-on. Only their key maps, descriptions and spoken
+messages were read; no script code was copied. JAWS loads those scripts
+only for Winamp itself, so the Player provides the features on its
+own.</p>
+<p><strong>Rules for everything in this section.</strong></p>
+<ul>
+<li><strong>Family where it applies.</strong> A key goes in the shared
+map when the command makes sense in Quill Radio’s Recordings player and
+QUILL Cast’s Now Playing too: the time readouts, the play-order readout,
+the title, the volume presets, Jump By, end review, Night mode and
+Effects off. It stays Player-only when the command exists only here: the
+stop marker, the equalizer keys, Remember Sound and Sound Presets.</li>
+<li><strong>The command that has a key keeps it (family rule
+2).</strong> In Cast, Alt+Shift+T, R and S are transcript keys and
+Ctrl+Alt+Comma is Settings for This Podcast; in Radio, Alt+Shift+S is
+Show Hidden and Alt+Shift+4 is Scan Band. So the family readouts are on
+Alt+Shift and a digit, and the JAWS Winamp keys are aliases in the
+Player alone.</li>
+<li><strong>Chapters keep their keys.</strong> Ctrl+Alt+Left and Right
+stay the chapter keys, and Alt+C and Alt+X stay reserved for the chapter
+buttons; a test holds that no new key takes them. Anything that acts on
+“the end” (end review, the stop marker, the sleep timer) says whether it
+means the chapter or the track, and behaves correctly on a chaptered
+audiobook.</li>
+<li><strong>Every new key</strong> has a row in
+<code>quill/ui/media/winamp_classic_table.py</code> where it applies, a
+line in the user guide and the generated keyboard reference, F1 help,
+and passes the menu-accelerator and access-key gates.</li>
+<li><strong>What is spoken.</strong> A key pressed away from the control
+answers briefly; the control itself says nothing the screen reader
+already says (GATE-13). Each kind of answer can be turned off under
+Preferences &gt; <strong>What the keys say</strong>, and braille follows
+the same choices.</li>
+</ul>
+<p><strong>The Winamp screen reader keys (2026-12-23).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+Shift+1, 2, 3 (Player aliases Alt+Shift+T and R; Shift+T)</td>
+<td>The time elapsed, the time left and the length, whatever T
+shows</td>
+</tr>
+<tr>
+<td>Alt+Shift+5 (Player alias Alt+Shift+S)</td>
+<td>Shuffle, repeat, stop after this track, the stop marker, the sleep
+timer and the volume; changes nothing. Only the Player mentions the
+sleep timer, because Radio’s and Cast’s own timers cannot be read by the
+shared readout</td>
+</tr>
+<tr>
+<td>Alt+Shift+6</td>
+<td>The title, and which track of the Playlist it is</td>
+</tr>
+<tr>
+<td>B, Z, the next track starting by itself, Where am I</td>
+<td>“Bravo, track 2 of 12”; Where am I adds the volume</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Down</td>
+<td>Go to the playing track in the Playlist</td>
+</tr>
+<tr>
+<td>Shift+R</td>
+<td>Play the last 10 seconds of the chapter you are in, or of the track
+without chapters, and say which; never crosses into the chapter before.
+Preferences sets the length, 5 seconds to a minute</td>
+</tr>
+<tr>
+<td>Alt+Shift+J, Alt+J</td>
+<td>Jump By an amount typed as +5:00, -30 or back 2:30, and make the
+same jump again. Go to Position (Ctrl+G or Ctrl+J) takes amounts too,
+and says the length and the place as it opens</td>
+</tr>
+<tr>
+<td>Ctrl+V on another Playlist row</td>
+<td>A stop marker: playback stops when that track ends; Ctrl+V again
+clears it. After any stop, F12 or X continues with the next track</td>
+</tr>
+<tr>
+<td>Alt+Shift+7, 8, 9 (Player aliases Ctrl+Alt+Comma, Period and
+Slash)</td>
+<td>Volume 33, 66 and 100 percent. Home and End on a Volume slider are 0
+and 100 percent</td>
+</tr>
+<tr>
+<td>Sound &gt; Balance</td>
+<td>Ctrl+Alt+Shift+Left and Right move 10 percent, Ctrl+Alt+Shift+Page
+Up and Page Down 1 percent, Ctrl+Alt+Shift+Down centres;
+Ctrl+Alt+Shift+M is Mono. The Audio page has a Balance slider read in
+words (“20 percent left”) and a Mono check box. A recording that is
+already mono is reported. Both are kept</td>
+</tr>
+<tr>
+<td>N, Backquote, Shift+Backquote (Audio page)</td>
+<td>Equalizer off and on, keeping the bands; Volume boost up and down,
+Winamp’s preamp</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+E</td>
+<td>Say Equalizer and Effects: the preset, every band, the balance, Mono
+and every effect that is on, in chain order, from anywhere</td>
+</tr>
+<tr>
+<td>Alt+3</td>
+<td>File Info, with the bit rate, sample rate and channels</td>
+</tr>
+<tr>
+<td>Alt+Shift+Z</td>
+<td>The sleep timer: 15, 30, 45, 60 or 90 minutes, Custom Minutes, End
+of this chapter (refused in words without chapters) and End of this
+track. It fades out and then pauses, so the place is kept; the status
+bar shows the minutes left</td>
+</tr>
+<tr>
+<td>Ctrl+H</td>
+<td>Play History: the last fifty items, newest first. Enter resumes one
+where it was left; Delete and Clear History remove rows</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+I, Alt+Shift+Delete</td>
+<td>Import Bookmarks from a File; Remove All Bookmarks for This Item,
+which asks first with No as the default</td>
+</tr>
+</tbody>
+</table>
+<p>Shift+V fades out and stops (2 seconds by default, half a second to 5
+in Preferences), and <strong>Plain V fades out too</strong> makes V fade
+as well.</p>
+<p><strong>Not adopted from the scripts:</strong> window show and hide
+readouts and “which windows are open” (the Player has one window, which
+the screen reader announces); playlist to HTML (M3U8 is enough); the
+alarm and the Window-Eyes command layer, which would duplicate the sleep
+timer and the menus. <strong>Optional, not built:</strong> Shift+R
+cycling through review lengths, and a key that opens the Playlist on the
+playing row (Ctrl+Alt+Down already goes there).</p>
+<p><strong>The sound effects (2026-12-24).</strong> Eighteen effects,
+defined in <code>quill/core/media/sound_effects.py</code> and sent to
+libmpv as one <code>lavfi</code> graph. Every effect is a named control
+whose steps are words (Off, Light, Medium, Strong) on an
+<strong>Effects</strong> page after the Audio page; the numbers behind
+each word, and the chain playing now, are on an
+<strong>Advanced</strong> page. On an engine that cannot run filters,
+each effect says it needs the libmpv engine rather than silently doing
+nothing.</p>
+<ol type="1">
+<li><strong>Even loudness between tracks:</strong> Off, ReplayGain
+track, ReplayGain album or Measure; a track with no ReplayGain tags is
+measured.</li>
+<li><strong>Compressor:</strong> Off, Light, Medium or Strong.</li>
+<li><strong>Night mode:</strong> strong compression and a limiter, on
+Shift+N, which says “Night mode on” or “Night mode off”.</li>
+<li><strong>Automatic limiter:</strong> on by itself whenever Volume
+boost, an equalizer band, the Bass enhancer or Voice clarity raises the
+sound by 3 dB or more.</li>
+<li><strong>Voice clarity:</strong> a low cut, a presence lift and
+gentle compression, as one switch, separate from the Dialogue boost
+preset.</li>
+<li><strong>Hiss and noise reduction:</strong> Off, Light or
+Strong.</li>
+<li><strong>De-esser:</strong> Off, Light or Strong.</li>
+<li><strong>Low-cut</strong> for hum and rumble: Off, Light or
+Strong.</li>
+<li><strong>Crossfeed for headphones:</strong> Off, Light or
+Strong.</li>
+<li><strong>Stereo width:</strong> from mono to wide, beside Mono.</li>
+<li><strong>Swap left and right.</strong></li>
+<li><strong>Vocal reduction:</strong> works on many studio songs, not
+all, and its help says so.</li>
+<li><strong>Pitch:</strong> 6 semitones up or down, keeping the
+speed.</li>
+<li><strong>Bass enhancer:</strong> Off, Light or Strong, separate from
+the equalizer’s bass bands.</li>
+<li><strong>Remember Sound for This Item</strong> (Ctrl+Alt+Shift+E):
+for a book, a podcast show or a folder, like Winamp’s auto-load. “Your
+sound settings for this book loaded.” is spoken only when a remembered
+setting actually loads.</li>
+<li><strong>Effects off, to compare</strong> (Alt+Shift+0): every effect
+set aside, saying “Effects off”, and brought back unchanged with
+“Effects on”.</li>
+<li><strong>Say Equalizer and Effects</strong> (Ctrl+Shift+E, renamed
+from Say Equalizer Settings): names every effect that is on, in the
+order applied.</li>
+<li><strong>Sound Presets</strong> (Ctrl+Alt+Shift+P): the whole sound
+setup saved under a name of the listener’s own, not just the
+equalizer.</li>
+</ol>
+<p>The chain order is fixed: loudness gain, low-cut, noise reduction,
+the equalizer, bass enhancer, voice clarity, de-esser, compressor or
+Night mode, pitch, stereo (width, crossfeed, swap, vocal reduction,
+balance and mono), Volume boost, and the limiter, always last. All four
+keys are on <strong>Sound &gt; Sound Effects</strong>. Shift+N and
+Alt+Shift+0 are family keys
+(<code>quill/ui/media/family_sound.py</code>): in Radio and Cast,
+Shift+N turns their Sound Enhancements Night mode on or off and
+Alt+Shift+0 sets their Sound Enhancements aside. Inside a player,
+Alt+Shift+0 is Effects off; in the editor it stays Recent Documents.
+Ctrl+Alt+Shift+E and P are the Player’s alone. Three new switches were
+added under What the keys say. The Effects and Advanced pages carry no
+access keys, because no letters were free (GATE-14). Fixed with this
+round: libmpv refused a bare <code>pan</code>, so turning on Balance or
+Mono silently switched off the equalizer and every effect; the chain now
+reaches the engine as one piece.</p>
+<p><strong>The 2026-12-24 fixes.</strong></p>
+<ul>
+<li><strong>A seek keeps playing.</strong> Every seek used to pause
+afterwards, so the arrows, Home, End, the digits and X all left the
+track paused. A seek while playing now keeps playing, and a seek while
+paused stays paused.</li>
+<li><strong>X restarts in one press.</strong> X on something playing
+goes back to the start and keeps playing; it used to say “Playing from
+the start” and wait for a second X.</li>
+<li><strong>A true crossfade</strong>, described in 7.15.</li>
+<li><strong>Restore Sound Defaults</strong> (Sound &gt; Sound Effects,
+Ctrl+Alt+Shift+0), and a <strong>Restore Defaults</strong> button on the
+Audio page: the equalizer flat, and Volume boost, Normalize, Skip
+silence, Stereo width and every effect back to their defaults in one
+step, saying “Sound settings restored to defaults.” The volume, Balance
+and Mono, remembered settings and presets are left alone.</li>
+<li><strong>A default volume.</strong> Sound &gt; Set Default Volume
+(Ctrl+Alt+Shift+Home) keeps the current volume and says “Default volume
+set to 60 percent.” Sound &gt; Return to Default Volume (Ctrl+0) goes
+back to it from anywhere in the window; with no default set, Ctrl+0 goes
+to 100 percent and says so. The default is saved. Preferences has a
+<strong>Volume</strong> box with <strong>Default volume</strong> (Not
+set, then 5 to 100 percent) and <strong>Start at my default
+volume</strong> (off by default). The code is in
+<code>quill/core/media/default_volume.py</code> and
+<code>quill/apps/player_default_volume.py</code>.</li>
+<li><strong>Window IDs are given back.</strong> A rebuilt menu bar
+destroys the old one, and popup menus, the tray menu and windows opened
+per use release their window IDs when they close. A long session used to
+end with “Out of window IDs”. GATE-WXID
+(<code>quill.tools.menu_id_lifetime_audit</code>, in
+<code>platform_report</code>) fails the build if a menu holds on to its
+IDs again.</li>
+</ul>
 <h3 id="91-the-full-player-window">9.1 The full Player Window</h3>
 <p>The Player Window is a top-level
 <strong><code>wx.Frame</code></strong> (not a modal dialog) following

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- F1 answers for every control in the GitHub Workbench, including the Compare
+  Branches page tabs and the two branch-protection check boxes. F1 reads the
+  help for the control you are on first, then what the window is for.
+- Rebuilt menus give their window IDs back. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 - Browse issue plans with Right and Left in View > Show > As Tree.
   Switch back to As List for columns and edits.
 

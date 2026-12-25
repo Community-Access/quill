@@ -6,6 +6,15 @@ file is the itemized list.
 
 ## 1.0.0 - not yet released
 
+### F1 help and window IDs (2026-12-23 and 2026-12-24)
+
+- **F1 answers for every control.** All 49 controls in QUILL Transcribe's
+  windows, check boxes and radio buttons included, have F1 help of their own.
+  F1 reads the help for the control you are on first, then what the window is
+  for.
+- **The tray menu and the menu bar give their window IDs back** when they
+  close or are rebuilt. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### A portable copy is told when only the installer is new (2026-12-22)
 
 When a newer version had no portable download yet, **Help > Check for

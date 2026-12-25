@@ -15,6 +15,13 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### F1 answers for every control (2026-12-23)
+
+Every control in QUILL Cast's windows now has F1 help of its own, including
+the check boxes in Chapter Settings and Playlist Rules, "Don't ask me again"
+in Mark All as Played, and the content pane's page tabs. F1 reads the help for
+the control you are on first, then what the window is for.
+
 ### Night mode and Effects off on the family's keys (2026-12-24)
 
 In Now Playing, **Shift+N** turns Night mode on or off and says which, and

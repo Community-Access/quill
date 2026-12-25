@@ -2,6 +2,12 @@
 
 ## 0.1.0 (not yet released)
 
+- **F1 answers for every control** (2026-12-23). All 142 controls in QuillBeacon's windows have F1 help of their own, including Favorite, Has note, High contrast, Reduced motion, the attachment kinds and the sync transports. F1 reads the help for the control you are on first, then what the window is for.
+
+- **Every control has its own access key** (2026-12-23). Where two controls shared a letter, pressing it only moved between them. Quick Capture: Tags is Alt+G. Build Search: Tag is Alt+G and Excludes words is Alt+X. Collection Editor: Sharing is Alt+H. Radio Program: Station is Alt+A and Start time is Alt+T. Preferences: Auto-sync interval is Alt+Y, Token is Alt+K and Copy Token is Alt+O. Sync Settings: Unlock is Alt+L and Pair Device is Alt+A.
+
+- **Menus give their window IDs back** (2026-12-24). Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 - **Every sidebar destination shows what its name says** (2026-12-14). Home lists the bookmarks you saved or opened in the last 7 days; Collections, those in any collection; Smart Collections, those any smart collection finds; Listen Later, the Listen Later collection; Podcasts, podcast shows, episodes and chapters; Radio, stations, streams and programs; and Recent, what you opened in the last 30 days. Archive now lists the bookmarks you archived; before, it listed everything else, and the other seven showed the whole library. Choosing a destination says how many bookmarks it holds, once.
 
 - **The Trail Editor adds any bookmark, and edits the trail you chose** (2026-12-14). A Bookmark to add box lists your whole library (type part of a title to jump to one) beside Add Step, Up, Down and Remove, so a trail can have as many steps as you like; before, it could only add the bookmark that was selected when it opened. Trail Editor on a trail in the sidebar, or with one selected, opens that trail to change it, keeping completed steps; before, it always made a new trail.

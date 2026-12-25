@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- F1 in every window QuillPress opens says what the window is for, then what
+  the control you are on does. That covers Open from a site, Check Before
+  Publishing, Open Document as Page and the shared WordPress and Forms
+  windows, which now say the same thing in QuillPress and in QUILL. In Fill It
+  In Yourself, F1 on a field says whether it is required and what to enter,
+  then the form author's own help.
+- In Connect a Site, the Problem field is now Alt+R, so Alt+P reaches the
+  application password alone.
+- Rebuilt menus give their window IDs back. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 - Open a Word or Rich Text document as a page draft, review its pictures
   and undo the import before editing with Ctrl+Z.
 - Search pages and posts from Ctrl+O, filter by status, and move items to

@@ -33,6 +33,16 @@ everything new in it.
   builds could run out of window IDs during a long session. This change
   leaves the places you watch and their alerts alone.
 
+### Help
+
+- **F1 starts with the control you are on**, then says what the window is
+  for, the same in every QUILL app. Check boxes and page tabs have help of
+  their own too, in every Weather window.
+- **F1 on the page tabs in Alert Choices** explains the four pages (Which
+  alerts, Places, How you are told and Quiet hours), says Ctrl+Tab and
+  Ctrl+Shift+Tab move between them, and says Save keeps the choices from every
+  page.
+
 ## [3.1.1] - 2026-12-14
 
 Two fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.
