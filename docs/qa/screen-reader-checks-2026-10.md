@@ -2472,3 +2472,31 @@ an AI connection that runs tasks.
 - [ ] All seven with NVDA.
 - [ ] All seven with JAWS.
 - [ ] Checks 1, 2 and 7 with Narrator.
+
+## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
+
+In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
+
+1. **A long reply.** Ask for "a 300-word explanation of Markdown headings".
+   When the reply arrives you hear one sentence and "And N more words", once,
+   and it is on the braille display. The rest is not read. Alt+1 then reads
+   all of it.
+2. **A reply with code.** Ask for "a ten-line Python example". The code is not
+   read out; you hear "Code block, Python, 10 lines" (the count may differ).
+3. **Read in QUILL** (Alt+R; Read in QUILL Lite in QUILL Lite). Focus moves to
+   the editor, the reader says the document, and QUILL says "Opened for
+   reading, on the newest message. Escape goes back to the conversation."
+   H (or the editor's heading keys) moves by message. Typing changes nothing.
+   Escape puts focus back in Your message.
+4. **Messages** (Alt+G). Arrowing reads each whole message. Alt+F on a long
+   message says its first sentence and how many more words, and nothing else.
+
+5. **Links and Files** (Alt+K). Ask "Write the path C:\Windows\notepad.exe and
+   the link https://example.com on separate lines". Each row reads as name,
+   kind, folder. On notepad.exe, Open says it is a program and why, and no
+   question appears. On the link, Open asks with the whole address, and No is
+   the default button. Copy says "Copied."
+
+- [ ] Checks 1 to 5 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 5 with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1, 3 and 5 with Narrator.

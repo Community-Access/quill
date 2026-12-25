@@ -290,6 +290,42 @@ never starts a second voice over your screen reader.</p></li>
 is built. The 2.0.0 changes below are in development and are not part of
 this release.</p>
 <h2 id="200">2.0.0</h2>
+<h3
+id="ai-conversations-long-answers-links-asides-search-and-second-opinions-2026-12-25">AI
+conversations: long answers, links, asides, search and second opinions
+(2026-12-25)</h3>
+<ul>
+<li><strong>A long AI reply is no longer read out in full when it
+arrives.</strong> In the AI Conversation window, a reply of more than
+about 60 words is announced by its first sentence and its length, for
+example “The migration ran cleanly. And 412 more words.” The whole reply
+stays in the conversation, <strong>Alt+1</strong> still reads all of it,
+and a short reply is read aloud as before. An answer put at the cursor
+or on the clipboard follows the same rule. There is no setting.</li>
+<li><strong>Read in QUILL Lite.</strong> A new button in the AI
+Conversation window (<strong>Alt+R</strong>) opens the whole
+conversation as a read-only document with a heading for each message,
+the cursor on the newest one. Heading navigation, Find, bookmarks,
+braille and Read Aloud work there. <strong>Escape</strong> in that
+document goes back to the conversation.</li>
+<li><strong>Code blocks say what they are.</strong> Wherever an AI
+answer is spoken, a block of code is said as, for example, “Code block,
+Python, 14 lines” instead of “code block”.</li>
+<li><strong>The Messages list reads whole messages.</strong> Each row is
+now the whole message as words, so arrowing through the list reads each
+one; <strong>Hear First Sentence</strong> (<strong>Alt+F</strong>) says
+only how a message begins and how much more there is.</li>
+<li><strong>Links and Files in a reply.</strong> <strong>Links and
+Files…</strong> (<strong>Alt+K</strong>) in the AI Conversation window
+lists every file path and web link the AI’s replies named, with
+<strong>Open</strong>, <strong>Open Folder</strong> and
+<strong>Copy</strong>. Open always asks first and never runs anything: a
+document opens in QUILL Lite to read, a folder in File Explorer, a web
+link in your browser. Programs, scripts and shortcuts are never opened,
+and you hear why. Each item is checked again at the moment you press the
+button, a network path is not contacted until you ask, and a link to
+this computer or a private network is refused.</li>
+</ul>
 <h3 id="your-text-stays-where-you-put-it-2026-12-24">Your text stays
 where you put it (2026-12-24)</h3>
 <ul>

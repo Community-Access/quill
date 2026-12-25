@@ -1,0 +1,27 @@
+"""What the AI Conversation window's own windows are for: F1's closing paragraph.
+
+The windows opened from the second row of the AI Conversation window both
+editors share (``quill/ui/hosted_ai_chat_more.py``). Written once, here, and
+merged into the shared catalogue (:mod:`quill.core.editor_tools_surface_help`),
+so QUILL and QUILL Lite read the same paragraph. Keyed by window title; one to
+three sentences, to the listener, no key tours.
+
+wx-free.
+"""
+
+from __future__ import annotations
+
+__all__ = ["CONVERSATION_PURPOSES"]
+
+CONVERSATION_PURPOSES: dict[str, str] = {
+    "Links and Files in This Conversation": (
+        "Every file path and web link the AI named in this conversation, newest "
+        "reply first, each with what kind of thing it is. Open asks first and only "
+        "ever opens a document to read, a folder, or a web page; programs, scripts "
+        "and shortcuts are never opened, and nothing is ever run."
+    ),
+    "Open From an AI Reply": (
+        "Asks before anything named by the AI is opened, showing the whole path or "
+        "address. No is the default and opens nothing."
+    ),
+}

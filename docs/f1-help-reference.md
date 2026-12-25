@@ -6907,7 +6907,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 376 audited sites (376 helped).
+Control coverage: 383 audited sites (383 helped).
 
 ### Every window, and what it is for
 
@@ -7023,6 +7023,8 @@ Control coverage: 376 audited sites (376 helped).
 
 **Keyboard shortcuts.** Every key QUILL Lite binds, menu by menu. It is generated from the same table that builds the menus, so it cannot drift from what is actually bound. Read it with the arrow keys; Escape closes it.
 
+**Links and Files in This Conversation.** Every file path and web link the AI named in this conversation, newest reply first, each with what kind of thing it is. Open asks first and only ever opens a document to read, a folder, or a web page; programs, scripts and shortcuts are never opened, and nothing is ever run.
+
 **List.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
 **Manage Abbreviations.** Your abbreviations: type the short form and a space, and the long form appears. This is QUILL Lite's own list unless you asked it, in Preferences, to share the one QUILL and Quill Inkwell use.
@@ -7044,6 +7046,8 @@ Control coverage: 376 audited sites (376 helped).
 **New Prompt.** Write a prompt to keep: its name, its category and the instruction itself. Type {selection} where the text you run it on should go.
 
 **Next Paragraph.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Open From an AI Reply.** Asks before anything named by the AI is opened, showing the whole path or address. No is the default and opens nothing.
 
 **Open Project Folder.** Choose a folder to work on as a project. Your recent projects are listed first; Browse for a Folder picks any other.
 
@@ -7254,6 +7258,9 @@ Control coverage: 376 audited sites (376 helped).
 - `export`: Saves the whole conversation, every message with who said it, to a Word or text file you choose. Your document is not changed.
 - `saved`: Lists the conversations saved on this computer, newest first, so you can open one and carry on, or delete one.
 - `insert`: Puts the most recent reply into your document underneath the current paragraph. Control Z takes it back.
+#### ChatMoreMixin (`quill/ui/hosted_ai_chat_more.py`)
+
+- `found`: Lists every file path and web link the AI's replies named, so you can open one, open its folder, or copy it, without retyping it. Opening always asks first, and programs, scripts and shortcuts are never opened.
 #### ChatGptFrame (`quill/ui/hosted_ai_chatgpt.py`)
 
 - `cont`: Opens OpenAI's sign-in page in your browser. Sign in, allow this app to use your plan, and come back here; this window says when it is done.
@@ -7316,6 +7323,12 @@ Control coverage: 376 audited sites (376 helped).
 
 - `self.web`: When checked, the model may search the web through OpenAI to answer a question. Not checked, only what you send is used. Saved as soon as you change it.
 - `close`: Closes these options. Every choice is already saved.
+#### ReplyLinksDialog (`quill/ui/hosted_ai_reply_links.py`)
+
+- `self.list`: Every file path and web link the AI's replies named, newest reply first: its name, what kind of thing it is, and the folder it is in. Press Enter to open the chosen one; you are asked first, and programs, scripts and shortcuts are never opened.
+- `self._folder`: Shows the chosen file in File Explorer, selected in its folder. It does not open the file, so it is safe for a program or a script.
+- `self._copy`: Copies the chosen path or web address to the clipboard.
+- `close`: Closes this list and goes back to the conversation.
 #### AiResultFrame (`quill/ui/hosted_ai_result.py`)
 
 - `copy`: Puts the answer on the clipboard.

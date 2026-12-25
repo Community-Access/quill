@@ -55,9 +55,10 @@ from quill.ui.ai_conversation_tools import (
     export_conversation_to_file,
     show_message_list,
 )
+from quill.ui.hosted_ai_chat_more import ChatMoreMixin
 from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 from quill.ui.hosted_ai_choose_commands import choose_first
-from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
+from quill.ui.hosted_ai_dialogs import _PAD, _read_only, focus_on, show_problem
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 from quill.ui.update_apply import hold_chat_while_open
@@ -65,7 +66,7 @@ from quill.ui.update_apply import hold_chat_while_open
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
 
 
-class AiChatFrame(ChatRepliesMixin, wx.Frame):
+class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
     """A conversation with AI help."""
 
     def __init__(
@@ -79,8 +80,10 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
         first_message: str = "",
         store: Path | None = None,
         context: Callable[[], list[str]] | None = None,
+        tools: Any = None,
     ) -> None:
         super().__init__(parent, title="AI Conversation")
+        self._tools = tools  # what the editor lends: Read in QUILL (hosted_ai_chat_more)
         #: Ask's facts, read fresh for every turn (codex.md 10C.3), or None.
         self._context = context
         #: Told each reply as it is read aloud: dictation mutes its microphone.
@@ -116,8 +119,8 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
             sizer,
             "Conversation",
             self._conversation.transcript(),
-            "Everything said so far, newest at the end. Read-only -- each reply is "
-            "also read aloud as it arrives.",
+            "Everything said so far, newest at the end. Read-only. A short reply is read "
+            "aloud as it arrives; a long one by its first sentence and its length.",
             lines=10,
         )
 
@@ -178,7 +181,7 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
             )
             insert.Bind(wx.EVT_BUTTON, lambda _e: self._insert_last())
             extra.append(insert)
-        _close_row(self, sizer, *extra)
+        self._button_rows(panel, sizer, extra)
 
         self._status = _read_only(
             panel,
@@ -318,7 +321,7 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
         return int(self._service.limits.max_input_tokens)
 
     def _reply(self, message: str, text: str, quota: Any, dropped: int, asked: Any = None) -> None:
-        from quill.core.ai.spoken_answer import speakable_line
+        from quill.core.ai.spoken_answer import spoken_delivery
 
         asked = asked or self._asked()
         if self._gone() or not self._is_current(asked):
@@ -346,8 +349,8 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
             )
         self._status.SetValue(used)
         # The transcript keeps the reply as it came; the listener hears words,
-        # not Markdown symbols (quill/core/ai/spoken_answer.py).
-        spoken = speakable_line(text)
+        # not Markdown, and only the start of a long reply (spoken_answer.py).
+        spoken = spoken_delivery(text)
         if self._conversation.set_aside and not self._told_set_aside:
             self._told_set_aside = True
             spoken += " " + self._set_aside_sentence()
@@ -529,6 +532,7 @@ def open_for(
         first_message=first_message,
         store=_conversation_store(host),
         context=context,
+        tools=host._ai_chat_tools() if hasattr(host, "_ai_chat_tools") else None,
     )
     _talk_to_it(frame, host)
     host._after_agreement(lambda: host._show_ai_window(frame))

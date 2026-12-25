@@ -51,6 +51,36 @@
   your server's own limit arrives, and an answer for an account you have
   since moved away from is ignored.
 
+### AI conversations: long answers, links, asides, search and second opinions (2026-12-25)
+
+- **A long AI reply is no longer read out in full when it arrives.** In the
+  AI Conversation window, a reply of more than about 60 words is announced by
+  its first sentence and its length, for example "The migration ran cleanly.
+  And 412 more words." The whole reply stays in the conversation, `Alt+1`
+  still reads all of it, and a short reply is read aloud as before. An answer
+  put at the cursor or on the clipboard follows the same rule. There is no
+  setting. (#2530)
+- **Read in QUILL.** A new button in the AI Conversation window (`Alt+R`)
+  opens the whole conversation in the editor as a read-only document with a
+  heading for each message, the cursor on the newest one. Heading navigation,
+  Find, bookmarks, braille and Read Aloud work there. `Escape` in that
+  document goes back to the conversation. (#2530)
+- **Code blocks say what they are.** Wherever an AI answer is spoken, a block
+  of code is said as, for example, "Code block, Python, 14 lines" instead of
+  "code block". (#2530)
+- **The Messages list reads whole messages.** Each row is now the whole
+  message as words, so arrowing through the list reads each one; **Hear
+  First Sentence** (`Alt+F`) says only how a message begins and how much more
+  there is. (#2530)
+- **Links and Files in a reply.** **Links and Files...** (`Alt+K`) in the AI
+  Conversation window lists every file path and web link the AI's replies
+  named, with **Open**, **Open Folder** and **Copy**. Open always asks first
+  and never runs anything: a document opens in QUILL to read, a folder in
+  File Explorer, a web link in your browser. Programs, scripts and shortcuts
+  are never opened, and you hear why. Each item is checked again at the
+  moment you press the button, a network path is not contacted until you ask,
+  and a link to this computer or a private network is refused. (#2533)
+
 ### Updates that wait, and how speech reached you (2026-12-25)
 
 - **An update waits for unfinished AI work, and says so on screen.** If an

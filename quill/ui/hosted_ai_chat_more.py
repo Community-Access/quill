@@ -1,0 +1,156 @@
+"""The AI Conversation window's second row: what else can be done with a conversation.
+
+Mixed into :class:`quill.ui.hosted_ai_chat.AiChatFrame`, the one conversation
+window QUILL and QUILL Lite share, so both editors get every button here in the
+same change. Split from that module under GATE-11.
+
+The first row is the conversation itself: Send, New Conversation, Copy Last
+Reply, Messages, Export, Saved Conversations, Insert Last Reply Below. This row
+is everything that takes the conversation somewhere else, with Close last:
+
+* **Read in QUILL** (#2530) -- the whole conversation opened in the editor as a
+  read-only document, a heading per message, the caret on the newest message.
+  Heading navigation, Find, bookmarks, braille and read aloud all work there,
+  because it is an ordinary document. Escape in that document comes back here.
+* **Links and Files...** (#2533) -- every path and web link the replies named,
+  with Open, Open Folder and Copy, each asked about and checked again at the
+  moment of use (:mod:`quill.ui.hosted_ai_reply_links`). In every window,
+  editor or not: without an editor Open still opens folders and web links.
+
+What the editor lends the window is one object, :class:`ChatTools`. A window
+with no editor behind it (an app's Ask) is given none, and the buttons that
+need one are not built -- never built and disabled, because a disabled button
+is a row a listener has to hear on every pass and can do nothing about.
+
+Every control has its F1 sentence at construction.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import wx
+
+from quill.ui.hosted_ai_dialogs import _PAD, _close_row
+
+__all__ = ["ChatMoreMixin", "ChatTools", "NOTHING_TO_READ"]
+
+NOTHING_TO_READ = "There is nothing in this conversation to read yet."
+
+
+@dataclass(slots=True)
+class ChatTools:
+    """What the editor lends the conversation window.
+
+    *read_document* ``(window, title, markdown, caret)`` opens *markdown* in
+    the editor as a read-only document with the caret at *caret*, and returns
+    whether it did. *product* is the editor's name, for the button's label.
+    *open_file* opens a path as a document, and *base_folder* answers which
+    folder a relative path in a reply is read against (the open project, else
+    the document's folder), or ``None`` (#2533).
+    """
+
+    product: str = "QUILL"
+    read_document: Callable[[Any, str, str, int], bool] | None = None
+    open_file: Callable[[Path], None] | None = None
+    base_folder: Callable[[], Path | None] | None = None
+
+
+class ChatMoreMixin:
+    """The second button row, and what its buttons do."""
+
+    _tools: ChatTools | None
+    _announce: Callable[[str], None]
+    _session: Any
+
+    def _button_rows(self, panel: wx.Window, sizer: wx.Sizer, first: list[wx.Button]) -> None:
+        """Lay out the conversation's buttons: *first* on one row, then this
+        module's with Close last. With none of its own, one row as before."""
+        more = self._more_buttons(panel)
+        if not more:
+            _close_row(self, sizer, *first)  # type: ignore[arg-type]
+            return
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        row.AddStretchSpacer(1)  # never ALIGN_RIGHT: a narrow window clips it (A11Y-4)
+        for index, button in enumerate(first):
+            row.Add(button, 0, wx.RIGHT if index < len(first) - 1 else 0, _PAD)
+        sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+        _close_row(self, sizer, *more)  # type: ignore[arg-type]
+
+    def _more_buttons(self, panel: wx.Window) -> list[wx.Button]:
+        buttons: list[wx.Button] = []
+        tools = self._tools
+        if tools is not None and tools.read_document is not None:
+            read = wx.Button(panel, label=f"&Read in {tools.product}")
+            read.SetHelpText(
+                f"Opens this whole conversation in {tools.product} as a read-only document, "
+                "with a heading for each message and the cursor on the newest one, so you "
+                "can move by heading, use Find, set bookmarks and read it in braille. "
+                "Escape in that document comes back to this window. Nothing is sent."
+            )
+            read.Bind(wx.EVT_BUTTON, lambda _e: self._read_in_editor())
+            buttons.append(read)
+        found = wx.Button(panel, label="Lin&ks and Files...")
+        found.SetHelpText(
+            "Lists every file path and web link the AI's replies named, so you can open "
+            "one, open its folder, or copy it, without retyping it. Opening always asks "
+            "first, and programs, scripts and shortcuts are never opened."
+        )
+        found.Bind(wx.EVT_BUTTON, lambda _e: self._links_and_files())
+        buttons.append(found)
+        return buttons
+
+    # -- Read in QUILL (#2530) ---------------------------------------------- #
+
+    def _reading_title(self) -> str:
+        """What the reading copy is called: the saved conversation's title,
+        else how the conversation began."""
+        title = str(getattr(self._session, "title", "") or "").strip()
+        if title:
+            return title
+        for _speaker, text in self._pairs():  # type: ignore[attr-defined]
+            words = " ".join(text.split())
+            if words:
+                return words[:60].rstrip()
+        return "AI conversation"
+
+    def _read_in_editor(self) -> None:
+        from quill.core.ai.reading_copy import conversation_markdown, newest_reply_offset
+
+        tools = self._tools
+        if tools is None or tools.read_document is None:
+            return
+        pairs = self._pairs()  # type: ignore[attr-defined]
+        if not pairs:
+            self._announce(NOTHING_TO_READ)
+            return
+        title = self._reading_title()
+        markdown = conversation_markdown(pairs, title)
+        if not tools.read_document(self, title, markdown, newest_reply_offset(markdown)):
+            # Focus did not move, so nothing else says the press did nothing.
+            self._announce("The conversation could not be opened for reading.")
+
+    # -- Links and Files (#2533) --------------------------------------------- #
+
+    def _links_and_files(self) -> None:
+        from quill.core.ai.hosted_chat import TRANSCRIPT_SPEAKERS
+        from quill.ui.hosted_ai_reply_links import LinkActions, show_reply_links
+
+        tools = self._tools
+        ai = TRANSCRIPT_SPEAKERS["assistant"]
+        # Only what the AI wrote: a path the person typed is one they already have.
+        replies = [text for speaker, text in self._pairs() if speaker == ai]  # type: ignore[attr-defined]
+        base: Path | None = None
+        if tools is not None and tools.base_folder is not None:
+            try:
+                base = tools.base_folder()
+            except Exception:  # noqa: BLE001 - no folder means relative paths are not listed
+                base = None
+        actions = LinkActions(
+            product=tools.product if tools is not None else "QUILL",
+            open_document=tools.open_file if tools is not None else None,
+        )
+        show_reply_links(self, replies, actions, self._announce, base=base)  # type: ignore[arg-type]

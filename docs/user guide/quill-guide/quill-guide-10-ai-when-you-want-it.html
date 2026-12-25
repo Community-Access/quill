@@ -695,13 +695,15 @@ and each reply remembers what was said before.</p>
 <ol type="1">
 <li>Focus is in <strong>Your message</strong>. Type, then press
 <code>Enter</code>.</li>
-<li>Each reply is read aloud as it arrives and added to the
-<strong>Conversation</strong> above. Press <code>Shift+Tab</code> to
-reach it.</li>
+<li>Each reply is added to the <strong>Conversation</strong> above. A
+short reply is read aloud as it arrives; a long one is announced by its
+first sentence and its length (see <em>Long answers</em>, below). Press
+<code>Shift+Tab</code> to reach the conversation.</li>
 <li>Beside Send are <strong>Copy Last Reply</strong>, <strong>Insert
 Last Reply Below</strong>, <strong>New Conversation</strong>,
 <strong>Messages…</strong> and <strong>Export Conversation…</strong>
-(both described below).</li>
+(both described below). On a second row, before Close, are <strong>Read
+in QUILL</strong> and <strong>Links and Files…</strong>.</li>
 </ol>
 <p>If you started with a question about the document, each follow-up
 keeps sending the same passages, so you can keep asking about them.</p>
@@ -732,9 +734,13 @@ stays where it is. With fewer messages than the key asks for, you hear
 how many there are, for example “There are only 2 messages so far. Alt+2
 reads the oldest.”</li>
 <li><strong>Messages…</strong> lists every message, oldest first, one
-row each. Press <code>Enter</code> to open a message in a reading window
-where its headings and tables are real ones (in browse mode,
-<code>H</code> moves by heading and <code>T</code> by table), or
+row each. A row is the message’s place, its speaker and then the whole
+message, so arrowing to a row reads it all; press the arrow again when
+you have heard enough. <strong>Hear First Sentence</strong>
+(<code>Alt+F</code>) says only how the chosen message begins and how
+many more words it has. Press <code>Enter</code> to open a message in a
+reading window where its headings and tables are real ones (in browse
+mode, <code>H</code> moves by heading and <code>T</code> by table), or
 <strong>Read as Text</strong> to see it exactly as it arrived in a plain
 text box. Close it with <code>Escape</code> and you are back on the same
 row; the list opens on that row again next time.</li>
@@ -758,6 +764,92 @@ each under its own heading.</p>
 <p>These work the same on QUILL’s free AI, your own key, your ChatGPT
 plan and GitHub Copilot, and every one saves to the same <strong>Saved
 Conversations</strong>.</p>
+<h4 id="long-answers">Long answers</h4>
+<p>A long reply is not read out when it arrives. For a reply of more
+than about 60 words, QUILL says its first sentence and then how much
+more there is, for example “The migration ran cleanly. And 412 more
+words.” If the reply starts with a heading, you hear the heading and the
+sentence under it. The whole reply is in the
+<strong>Conversation</strong> box exactly as it arrived. There is no
+setting for this.</p>
+<p>A block of code is never read out as part of a reply. You hear what
+it is and how long it is, for example “Code block, Python, 14 lines”.
+The code itself is in the conversation, where you can read it line by
+line.</p>
+<p>To hear or read the rest:</p>
+<ul>
+<li><code>Alt+1</code> reads the whole newest message aloud.</li>
+<li><code>Shift+Tab</code> goes to the <strong>Conversation</strong>
+box, where you can read by line, word or character.</li>
+<li><strong>Read in QUILL</strong> (<code>Alt+R</code>) opens the whole
+conversation as a document in the editor. Each message is under its own
+level-2 heading, such as “Message 4 of 9, AI”, and a reply’s own
+headings sit beneath it, so heading navigation, Find, bookmarks, braille
+and Read Aloud all work. The cursor starts on the newest message. The
+document is a read-only copy kept in QUILL’s own data folder, so you
+cannot change the conversation by typing in it. Press
+<code>Escape</code> in that document to go back to the conversation
+window.</li>
+</ul>
+<p>The same rule applies to an answer put <strong>at the cursor</strong>
+or <strong>on the clipboard</strong>: a long one is announced by its
+first sentence and its length.</p>
+<p>Example: you ask for a migration plan and the reply is 600 words with
+three headings. You hear “Migration plan. Start by backing up the
+database. And 588 more words.” Press <code>Alt+R</code>, then move by
+heading to <strong>Rollback</strong>, and press <code>Escape</code> to
+return and ask your next question.</p>
+<h4 id="links-and-files-in-a-reply">Links and files in a reply</h4>
+<p>AI replies often name a file or a web address. <strong>Links and
+Files…</strong> (<code>Alt+K</code>) in the conversation window lists
+every one the AI’s replies have named, newest reply first, so you do not
+have to retype a path. Each row says the name, what kind of thing it is
+and the folder it is in, for example “notes.md, document, in C:\Work” or
+“setup.exe, program, in C:\Downloads”.</p>
+<p>Three buttons act on the chosen row:</p>
+<ul>
+<li><strong>Open</strong> (<code>Alt+O</code>, or <code>Enter</code> on
+the row) asks first, showing the whole path or address, with
+<strong>No</strong> as the default answer. A document opens in QUILL to
+read. A folder opens in File Explorer. A web link opens in your
+browser.</li>
+<li><strong>Open Folder</strong> (<code>Alt+F</code>) shows the file in
+File Explorer, selected in its folder. It does not open the file.</li>
+<li><strong>Copy</strong> (<code>Alt+C</code>) copies the path or the
+address.</li>
+</ul>
+<p>QUILL is careful with these, because a reply can contain any path the
+AI was led to write:</p>
+<ul>
+<li>Nothing in a reply opens by itself, and <strong>Open</strong> never
+runs anything.</li>
+<li><strong>Programs, scripts and shortcuts are never opened.</strong>
+For those, <strong>Open</strong> says why, and <strong>Open
+Folder</strong> and <strong>Copy</strong> still work. A script here
+means any file Windows can run, including <code>.bat</code>,
+<code>.ps1</code>, <code>.py</code> and <code>.js</code> files.</li>
+<li>The item is checked again at the moment you press the button. If the
+file was replaced after the list was made, you hear “It has changed
+since it was listed” and it is judged as what it is now. A program that
+has been renamed to look like a document is still refused.</li>
+<li>A path on the network is listed without being contacted. It is
+checked only when you ask to open it.</li>
+<li>A web link opens only if it starts with <code>http</code> or
+<code>https</code> and does not point at this computer or a private
+network. Other links can only be copied.</li>
+<li>A path that was not found, or that is not an ordinary file path, can
+only be copied.</li>
+</ul>
+<p>A path written without a drive, such as <code>src/readme.md</code>,
+is listed only when that file exists in the open project folder, or in
+the folder of the document you are working on.</p>
+<p>Example: the AI says it wrote its notes to
+<code>C:\Work\plan.md</code> and that you should run
+<code>C:\Work\install.bat</code>. Press <code>Alt+K</code>. On “plan.md,
+document”, press <code>Enter</code> and answer <strong>Yes</strong> to
+read it. On “install.bat, script”, <strong>Open</strong> says it is a
+script and will not be opened; <strong>Open Folder</strong> shows you
+where it is.</p>
 <p>On the free AI each message counts as one request, and conversations
 have a monthly share of 40 of your 100 requests. The conversation so far
 goes with each message only as far as the ordinary size limit allows, so

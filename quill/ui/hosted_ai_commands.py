@@ -45,6 +45,7 @@ from quill.ui.describe_screen_commands import DescribeScreenMixin
 from quill.ui.hosted_ai_answers import AiAnswersMixin
 from quill.ui.hosted_ai_chatgpt_commands import ChatGptAiMixin
 from quill.ui.hosted_ai_choose_commands import ChooseAiMixin
+from quill.ui.hosted_ai_conversation_tools import AiConversationToolsMixin
 from quill.ui.hosted_ai_service_access import HostedAiServiceMixin
 from quill.ui.project_task_commands import ProjectTaskMixin
 
@@ -56,6 +57,7 @@ class HostedAiMixin(
     DescribeScreenMixin,
     ProjectTaskMixin,
     ChooseAiMixin,
+    AiConversationToolsMixin,
     AiAnswersMixin,
     ChatGptAiMixin,
     HostedAiServiceMixin,

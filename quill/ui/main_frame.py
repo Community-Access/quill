@@ -2666,6 +2666,9 @@ class MainFrame(
             # there because this branch only ever looked at extend mode.
             if self.cancel_selection_anchor():
                 return
+            # Read in QUILL (#2530): Escape in a reading copy goes back to its conversation.
+            if self._ai_escape_to_conversation():
+                return
         # The mode itself is quill/ui/extend_selection_mode.py since 2026-09-17,
         # so QUILL Lite can have it too (bad.md P2.13) and the four movement bugs
         # were fixed once rather than twice (bad.md P1.2a).

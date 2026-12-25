@@ -15,8 +15,10 @@ Three things, all reached from buttons in each window and from keys:
   to Alt+0 for the tenth newest. Read aloud only: focus stays in the message
   box, and a reply arriving while one is being read changes nothing about
   where anybody is.
-* **Messages...** -- every message in a list, "Message 3 of 12, AI" and its
-  opening words. Enter opens one in a reading window where its headings and
+* **Messages...** -- every message in a list, "Message 3 of 12, AI" and then
+  the whole message as words, so arrowing to a row reads it all; **Hear First
+  Sentence** says only how it begins (#2530). Enter opens one in a reading
+  window where its headings and
   tables are real ones (browse mode: H for headings, T for tables, Ctrl+Alt
   and the arrows inside a table); **Read as Text** shows the same message as
   plain text in an edit field instead, for a reader or a moment when browse
@@ -43,6 +45,7 @@ import wx
 from quill.core.ai.chat_navigation import (
     RECENT_COUNT,
     ChatMessage,
+    first_line_sentence,
     message_view_html,
     number_messages,
     recent_message_sentence,
@@ -156,9 +159,11 @@ class MessageListDialog(wx.Dialog):
         start: int | None = None,
         view: Callable[[wx.Window, ChatMessage], None] | None = None,
         read: Callable[[wx.Window, ChatMessage], None] | None = None,
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent, title=LIST_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._messages = messages
+        self._announce = announce
         self._view = view or view_message
         self._read = read or read_message_as_text
 
@@ -168,8 +173,9 @@ class MessageListDialog(wx.Dialog):
         set_accessible_name(self.list, "Messages")
         self.list.SetHelpText(
             "Every message in this conversation, oldest first: its number, who said "
-            "it and its opening words. Press Enter to read one in full; closing it "
-            "brings you back to this row."
+            "it and then the whole message, so arrowing to a row reads it all. Hear "
+            "First Sentence says only how the message begins. Press Enter to open one "
+            "with its headings and tables; closing it brings you back to this row."
         )
         self.list.Set([row_label(message) for message in messages])
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
@@ -186,10 +192,17 @@ class MessageListDialog(wx.Dialog):
             "Shows the chosen message exactly as it arrived, in a plain text field "
             "you can arrow through, select and copy."
         )
+        self._first = wx.Button(self, label="Hear &First Sentence")
+        self._first.SetHelpText(
+            "Says only the first sentence of the chosen message and how many more "
+            "words it has, without leaving the list. For deciding whether a long "
+            "message is the one you want before hearing all of it."
+        )
         close = wx.Button(self, wx.ID_CANCEL, label="Close")
         close.SetHelpText("Closes the list and goes back to the conversation.")
         buttons.Add(self._open, 0, wx.RIGHT, 8)
         buttons.Add(self._text, 0, wx.RIGHT, 8)
+        buttons.Add(self._first, 0, wx.RIGHT, 8)
         buttons.AddStretchSpacer(1)
         buttons.Add(close, 0)
         sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
@@ -197,6 +210,7 @@ class MessageListDialog(wx.Dialog):
 
         self._open.Bind(wx.EVT_BUTTON, lambda _e: self.open_current())
         self._text.Bind(wx.EVT_BUTTON, lambda _e: self.read_current())
+        self._first.Bind(wx.EVT_BUTTON, lambda _e: self.hear_first_sentence())
         apply_listbox_activation(self.list, lambda _e: self.open_current())
         bind_close_button(self, close, modeless=False)
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
@@ -223,6 +237,20 @@ class MessageListDialog(wx.Dialog):
     def read_current(self) -> None:
         self._show(self._read)
 
+    def hear_first_sentence(self) -> str:
+        """Say how the chosen message begins and how much more there is (#2530).
+
+        Focus stays on the button: moving it back to the list would make the
+        reader read the whole row, which is what this was pressed to avoid.
+        """
+        message = self._current()
+        if message is None:
+            return ""
+        sentence = first_line_sentence(message)
+        if self._announce is not None:
+            self._announce(sentence)
+        return sentence
+
     def _show(self, how: Callable[[wx.Window, ChatMessage], None]) -> None:
         message = self._current()
         if message is None:
@@ -247,7 +275,7 @@ def show_message_list(
     if not messages:
         announce("No messages yet.")
         return start
-    dialog = MessageListDialog(parent, messages, start=start)
+    dialog = MessageListDialog(parent, messages, start=start, announce=announce)
     try:
         show_modal_dialog(dialog, LIST_TITLE)
         return dialog.position

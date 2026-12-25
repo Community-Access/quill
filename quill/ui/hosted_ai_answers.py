@@ -217,7 +217,7 @@ class AiAnswersMixin:
         (:mod:`quill.core.ai.spoken_answer`), so Markdown is heard as words.
         """
         from quill.core.ai.answer_delivery import CLIPBOARD, CURSOR
-        from quill.core.ai.spoken_answer import speakable_line
+        from quill.core.ai.spoken_answer import spoken_delivery  # #2530: a long one by its start
 
         mode = self._ai_delivery()
         if mode == CURSOR:
@@ -225,13 +225,13 @@ class AiAnswersMixin:
             where = control.GetInsertionPoint()
             replace_as_one_undo(control, where, where, text)
             self._announce(
-                f"Answer inserted at the cursor. Press Control Z to undo. {speakable_line(text)}"
+                f"Answer inserted at the cursor. Press Control Z to undo. {spoken_delivery(text)}"
             )
             return True
         if mode == CLIPBOARD:
             if not self._ai_copy_to_clipboard(text):
                 return False  # the clipboard is busy: the window still has Copy
-            self._announce(f"Answer copied to the clipboard. {speakable_line(text)}")
+            self._announce(f"Answer copied to the clipboard. {spoken_delivery(text)}")
             return True
         return False
 

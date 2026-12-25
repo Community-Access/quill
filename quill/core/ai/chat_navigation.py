@@ -39,6 +39,7 @@ from dataclasses import dataclass
 __all__ = [
     "RECENT_COUNT",
     "ChatMessage",
+    "first_line_sentence",
     "message_view_html",
     "nest_reply_headings",
     "number_messages",
@@ -53,7 +54,6 @@ RECENT_COUNT = 10
 
 _HEADING = re.compile(r"^(#{1,6})(\s+.*)$")
 _FENCE = re.compile(r"^\s*(```|~~~)")
-_ROW_WORDS = 80
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,11 +81,26 @@ def number_messages(pairs: Iterable[tuple[str, str]]) -> list[ChatMessage]:
 
 
 def row_label(message: ChatMessage) -> str:
-    """A list row: the position, then the message's opening words on one line."""
-    flat = " ".join(message.text.split())
-    if len(flat) > _ROW_WORDS:
-        flat = flat[:_ROW_WORDS].rstrip() + "..."
+    """A list row: the position, then the whole message as words, on one line.
+
+    The whole message (#2530): arrowing to a row reads it all, the way a chat
+    list built for a screen reader does, and the next arrow moves on when
+    enough has been heard. As words, not Markdown, with a code block said as
+    "Code block, Python, 14 lines". :func:`first_line_sentence` is the short
+    form, for hearing only how a message begins.
+    """
+    from quill.core.ai.spoken_answer import speakable_line
+
+    flat = speakable_line(message.text)
     return f"{message.position}: {flat}" if flat else f"{message.position}: (empty)"
+
+
+def first_line_sentence(message: ChatMessage) -> str:
+    """Only how *message* begins: its position, its first sentence, how much more."""
+    from quill.core.ai.spoken_answer import first_sentence_and_length
+
+    spoken = first_sentence_and_length(message.text) or "(empty)"
+    return f"{message.position}: {spoken}"
 
 
 def recent_key_label(n: int) -> str:

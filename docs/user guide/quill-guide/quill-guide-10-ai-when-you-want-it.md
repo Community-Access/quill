@@ -260,11 +260,14 @@ window, and the **AI Conversation** window opens. Here you can talk back and
 forth, and each reply remembers what was said before.
 
 1. Focus is in **Your message**. Type, then press `Enter`.
-2. Each reply is read aloud as it arrives and added to the **Conversation**
-   above. Press `Shift+Tab` to reach it.
+2. Each reply is added to the **Conversation** above. A short reply is read
+   aloud as it arrives; a long one is announced by its first sentence and its
+   length (see *Long answers*, below). Press `Shift+Tab` to reach the
+   conversation.
 3. Beside Send are **Copy Last Reply**, **Insert Last Reply Below**, **New
    Conversation**, **Messages...** and **Export Conversation...** (both
-   described below).
+   described below). On a second row, before Close, are **Read in QUILL**
+   and **Links and Files...**.
 
 If you started with a question about the document, each follow-up keeps
 sending the same passages, so you can keep asking about them.
@@ -292,7 +295,11 @@ find it again in **Saved Conversations**.
   where it is. With fewer messages than the key asks for, you hear how many
   there are, for example "There are only 2 messages so far. Alt+2 reads the
   oldest."
-- **Messages...** lists every message, oldest first, one row each. Press
+- **Messages...** lists every message, oldest first, one row each. A row is
+  the message's place, its speaker and then the whole message, so arrowing to
+  a row reads it all; press the arrow again when you have heard enough.
+  **Hear First Sentence** (`Alt+F`) says only how the chosen message begins
+  and how many more words it has. Press
   `Enter` to open a message in a reading window where its headings and
   tables are real ones (in browse mode, `H` moves by heading and `T` by
   table), or **Read as Text** to see it exactly as it arrived in a plain text
@@ -317,6 +324,86 @@ heading.
 
 These work the same on QUILL's free AI, your own key, your ChatGPT plan and
 GitHub Copilot, and every one saves to the same **Saved Conversations**.
+
+#### Long answers
+
+A long reply is not read out when it arrives. For a reply of more than about
+60 words, QUILL says its first sentence and then how much more there is, for
+example "The migration ran cleanly. And 412 more words." If the reply starts
+with a heading, you hear the heading and the sentence under it. The whole
+reply is in the **Conversation** box exactly as it arrived. There is no
+setting for this.
+
+A block of code is never read out as part of a reply. You hear what it is and
+how long it is, for example "Code block, Python, 14 lines". The code itself
+is in the conversation, where you can read it line by line.
+
+To hear or read the rest:
+
+- `Alt+1` reads the whole newest message aloud.
+- `Shift+Tab` goes to the **Conversation** box, where you can read by line,
+  word or character.
+- **Read in QUILL** (`Alt+R`) opens the whole conversation as a document in
+  the editor. Each message is under its own level-2 heading, such as "Message
+  4 of 9, AI", and a reply's own headings sit beneath it, so heading
+  navigation, Find, bookmarks, braille and Read Aloud all work. The cursor
+  starts on the newest message. The document is a read-only copy kept in
+  QUILL's own data folder, so you cannot change the conversation by typing in
+  it. Press `Escape` in that document to go back to the conversation window.
+
+The same rule applies to an answer put **at the cursor** or **on the
+clipboard**: a long one is announced by its first sentence and its length.
+
+Example: you ask for a migration plan and the reply is 600 words with three
+headings. You hear "Migration plan. Start by backing up the database. And 588
+more words." Press `Alt+R`, then move by heading to **Rollback**, and press
+`Escape` to return and ask your next question.
+
+#### Links and files in a reply
+
+AI replies often name a file or a web address. **Links and Files...**
+(`Alt+K`) in the conversation window lists every one the AI's replies
+have named, newest reply first, so you do not have to retype a path. Each row
+says the name, what kind of thing it is and the folder it is in, for example
+"notes.md, document, in C:\Work" or "setup.exe, program, in C:\Downloads".
+
+Three buttons act on the chosen row:
+
+- **Open** (`Alt+O`, or `Enter` on the row) asks first, showing the
+  whole path or address, with **No** as the default answer. A document opens
+  in QUILL to read. A folder opens in File Explorer. A web link opens in
+  your browser.
+- **Open Folder** (`Alt+F`) shows the file in File Explorer, selected in
+  its folder. It does not open the file.
+- **Copy** (`Alt+C`) copies the path or the address.
+
+QUILL is careful with these, because a reply can contain any path the AI
+was led to write:
+
+- Nothing in a reply opens by itself, and **Open** never runs anything.
+- **Programs, scripts and shortcuts are never opened.** For those, **Open**
+  says why, and **Open Folder** and **Copy** still work. A script here means
+  any file Windows can run, including `.bat`, `.ps1`, `.py` and `.js` files.
+- The item is checked again at the moment you press the button. If the file
+  was replaced after the list was made, you hear "It has changed since it was
+  listed" and it is judged as what it is now. A program that has been renamed
+  to look like a document is still refused.
+- A path on the network is listed without being contacted. It is checked only
+  when you ask to open it.
+- A web link opens only if it starts with `http` or `https` and does not point
+  at this computer or a private network. Other links can only be copied.
+- A path that was not found, or that is not an ordinary file path, can only be
+  copied.
+
+A path written without a drive, such as `src/readme.md`, is listed only when
+that file exists in the open project folder, or in the folder of the document
+you are working on.
+
+Example: the AI says it wrote its notes to `C:\Work\plan.md` and that you
+should run `C:\Work\install.bat`. Press `Alt+K`. On "plan.md,
+document", press `Enter` and answer **Yes** to read it. On "install.bat,
+script", **Open** says it is a script and will not be opened; **Open Folder**
+shows you where it is.
 
 On the free AI each message counts as one request, and conversations have a
 monthly share of 40 of your 100 requests. The conversation so far goes with

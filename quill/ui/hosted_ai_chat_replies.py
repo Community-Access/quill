@@ -127,7 +127,7 @@ class ChatRepliesMixin:
 
     def _late_reply(self, asked: Asked, message: str, text: str, *, closed: bool) -> None:
         """A reply arrived after its conversation was replaced or its window closed."""
-        from quill.core.ai.spoken_answer import speakable_line
+        from quill.core.ai.spoken_answer import spoken_delivery
 
         replaced = not self._is_current(asked)
         if replaced and not closed and self._same_saved(asked):
@@ -138,7 +138,7 @@ class ChatRepliesMixin:
             self._conversation.add("assistant", text)
             self._save_exchange(message, text)
             self._show_transcript()  # type: ignore[attr-defined]
-            self._announce(f"{LATE_SAME} {speakable_line(text)}")
+            self._announce(f"{LATE_SAME} {spoken_delivery(text)}")
             return
         asked.conversation.add("user", message)
         asked.conversation.add("assistant", text)
@@ -147,7 +147,7 @@ class ChatRepliesMixin:
         saved = self._store is not None and after is not None and after is not before
         if not replaced:
             self._session = after  # the window is gone, but keep one truth
-            self._announce(speakable_line(text))  # closed while waiting: still said, once
+            self._announce(spoken_delivery(text))  # closed while waiting: still said, once
         elif not closed:
             self._announce(LATE_SAVED if saved else LATE_NOT_KEPT)
 

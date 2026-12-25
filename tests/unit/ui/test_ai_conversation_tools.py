@@ -126,7 +126,7 @@ def test_the_list_opens_one_message_and_returns_to_its_row(wx_app) -> None:
     )
     try:
         assert dialog.list.GetCount() == 4
-        assert dialog.list.GetString(1).startswith("Message 2 of 4, AI: # Hi How can I help?")
+        assert dialog.list.GetString(1).startswith("Message 2 of 4, AI: Hi How can I help?")
         assert dialog.position == 1
         dialog.open_current()
         assert opened == ["Message 2 of 4, AI"]

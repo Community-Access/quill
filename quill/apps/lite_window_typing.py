@@ -206,6 +206,10 @@ class DocumentTypingMixin(DocumentAbbreviationsMixin, DocumentTypingAssistMixin)
         # they did.
         if code == wx.WXK_ESCAPE and self.cancel_extend_selection_mode():
             return
+        # Read in QUILL Lite (#2530): Escape in a reading copy of an AI
+        # conversation goes back to that conversation, as in QUILL.
+        if code == wx.WXK_ESCAPE and self._ai_escape_to_conversation():
+            return
         # Extend Selection Mode owns the navigation keys while it is on, and
         # must see them BEFORE the control does -- on wxMSW an arrow pressed
         # with text selected collapses the selection and stops, which is what

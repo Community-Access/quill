@@ -244,6 +244,21 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="seeing-what-the-ai-is-doing-2026-12-25">Seeing what the AI is
+doing (2026-12-25)</h3>
+<ul>
+<li><strong>What Shapes the AI.</strong> A new read-only window
+(Alt+Shift+4, in the AI menu after Choose Your AI) lists everything that
+changes what the AI does: the AI in use, custom instructions you
+changed, your writing instructions, saved prompts, skills and agents,
+and for an open project its agent instruction files, engine tools and
+commands that run without asking. A second list, kept apart, says what
+the current task’s latest turn was actually sent, so a file that exists
+and was not sent is easy to spot. Edit in Your Editor opens a row’s file
+as a document and Show in Folder finds it. The window changes nothing.
+Every task window has a Loaded button (Alt+D) that opens it on that
+task. The same window is in QUILL Lite on the same key.</li>
+</ul>
 <h3
 id="agent-tasks-queue-a-message-or-steer-without-stopping-2026-12-25">Agent
 tasks: queue a message, or steer without stopping (2026-12-25)</h3>
@@ -288,6 +303,42 @@ added.</li>
 <li><strong>The character counter appears at once.</strong> It shows the
 usual 500 until your server’s own limit arrives, and an answer for an
 account you have since moved away from is ignored.</li>
+</ul>
+<h3
+id="ai-conversations-long-answers-links-asides-search-and-second-opinions-2026-12-25">AI
+conversations: long answers, links, asides, search and second opinions
+(2026-12-25)</h3>
+<ul>
+<li><strong>A long AI reply is no longer read out in full when it
+arrives.</strong> In the AI Conversation window, a reply of more than
+about 60 words is announced by its first sentence and its length, for
+example “The migration ran cleanly. And 412 more words.” The whole reply
+stays in the conversation, <code>Alt+1</code> still reads all of it, and
+a short reply is read aloud as before. An answer put at the cursor or on
+the clipboard follows the same rule. There is no setting. (#2530)</li>
+<li><strong>Read in QUILL.</strong> A new button in the AI Conversation
+window (<code>Alt+R</code>) opens the whole conversation in the editor
+as a read-only document with a heading for each message, the cursor on
+the newest one. Heading navigation, Find, bookmarks, braille and Read
+Aloud work there. <code>Escape</code> in that document goes back to the
+conversation. (#2530)</li>
+<li><strong>Code blocks say what they are.</strong> Wherever an AI
+answer is spoken, a block of code is said as, for example, “Code block,
+Python, 14 lines” instead of “code block”. (#2530)</li>
+<li><strong>The Messages list reads whole messages.</strong> Each row is
+now the whole message as words, so arrowing through the list reads each
+one; <strong>Hear First Sentence</strong> (<code>Alt+F</code>) says only
+how a message begins and how much more there is. (#2530)</li>
+<li><strong>Links and Files in a reply.</strong> <strong>Links and
+Files…</strong> (<code>Alt+K</code>) in the AI Conversation window lists
+every file path and web link the AI’s replies named, with
+<strong>Open</strong>, <strong>Open Folder</strong> and
+<strong>Copy</strong>. Open always asks first and never runs anything: a
+document opens in QUILL to read, a folder in File Explorer, a web link
+in your browser. Programs, scripts and shortcuts are never opened, and
+you hear why. Each item is checked again at the moment you press the
+button, a network path is not contacted until you ask, and a link to
+this computer or a private network is refused. (#2533)</li>
 </ul>
 <h3 id="updates-that-wait-and-how-speech-reached-you-2026-12-25">Updates
 that wait, and how speech reached you (2026-12-25)</h3>

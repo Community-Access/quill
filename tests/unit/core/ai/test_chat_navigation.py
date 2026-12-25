@@ -71,10 +71,11 @@ def test_no_key_past_the_tenth() -> None:
 
 
 def test_a_row_is_one_line_with_the_position_first() -> None:
-    message = number_messages([("AI", "Line one\nline two " + "word " * 40)])[0]
+    message = number_messages([("AI", "Line one\nline two " + "word " * 40 + "end")])[0]
     label = row_label(message)
     assert label.startswith("Message 1 of 1, AI: Line one line two")
-    assert "\n" not in label and label.endswith("...")
+    # The whole message (#2530): arrowing to the row reads all of it.
+    assert "\n" not in label and label.endswith("word end")
 
 
 def test_reply_headings_nest_below_the_speaker_heading() -> None:

@@ -39,7 +39,8 @@ def test_speakable_answer_keeps_paragraphs_for_a_voice() -> None:
 
 
 def test_a_code_block_is_named_not_read() -> None:
-    assert speakable_line("Run this:\n```\nrm -rf build\n```") == "Run this: code block"
+    # What it is and how long it is (#2530), never the code itself.
+    assert speakable_line("Run this:\n```\nrm -rf build\n```") == "Run this: Code block, 1 line."
 
 
 # -- the free AI's answers, delivered to the cursor or the clipboard ---------- #
@@ -111,9 +112,23 @@ def test_an_answer_on_the_clipboard_is_copied_as_is_and_spoken_as_words(
 # -- a conversation reply -------------------------------------------------------- #
 
 
-class _ClosedChat:
-    """A conversation window closed while the reply was on its way."""
+def _closed_chat():  # noqa: ANN202 - a test stand-in
+    """A conversation window closed while the reply was on its way, with the
+    real reply-ownership rules (quill/ui/hosted_ai_chat_replies.py)."""
+    from quill.core.ai.hosted_chat import Conversation
+    from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 
+    class _ClosedChat(ChatRepliesMixin, _ClosedChatBase):
+        pass
+
+    chat = _ClosedChat()
+    chat._conversation = Conversation()
+    chat._session = None
+    chat._store = None
+    return chat
+
+
+class _ClosedChatBase:
     def __init__(self) -> None:
         self.said: list[str] = []
         self._busy = True
@@ -128,7 +143,7 @@ class _ClosedChat:
 def test_a_reply_to_a_closed_conversation_is_still_said_once_as_words() -> None:
     from quill.ui.hosted_ai_chat import AiChatFrame
 
-    chat = _ClosedChat()
+    chat = _closed_chat()
     AiChatFrame._reply(chat, "hi", ANSWER, None, 0)  # type: ignore[arg-type]
 
     assert len(chat.said) == 1 and _clean(chat.said[0])
@@ -143,6 +158,8 @@ def test_a_reply_goes_into_the_transcript_as_is_and_is_spoken_as_words() -> None
     chat._conversation = Conversation()
     chat._told_set_aside = False
     chat._message.GetValue.return_value = "hi"
+    chat._gone.return_value = False  # open, and still the conversation asked from
+    chat._is_current.return_value = True
     said: list[str] = []
     replies: list[str] = []
     chat._announce = said.append

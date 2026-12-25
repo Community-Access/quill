@@ -14,6 +14,7 @@ wx-free.
 
 from __future__ import annotations
 
+from quill.core.ai.conversation_surface_help import CONVERSATION_PURPOSES
 from quill.core.project_surface_help import PROJECT_PURPOSES
 
 __all__ = ["EDITOR_TOOL_PURPOSES", "SHARED_TOOL_PURPOSES"]
@@ -48,4 +49,8 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
 }
 
 #: Every shared window purpose QUILL Lite's catalogue merges in.
-SHARED_TOOL_PURPOSES: dict[str, str] = {**PROJECT_PURPOSES, **EDITOR_TOOL_PURPOSES}
+SHARED_TOOL_PURPOSES: dict[str, str] = {
+    **PROJECT_PURPOSES,
+    **EDITOR_TOOL_PURPOSES,
+    **CONVERSATION_PURPOSES,
+}
