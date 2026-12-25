@@ -6,6 +6,14 @@ Runs a multi-step agent loop:
 The loop is intentionally simple: one AI call per step, no branching tool calls.
 Each step may optionally emit a progress callback so the UI can update a gauge.
 All calls are blocking; run on a background thread with a stop event to cancel.
+
+**Nothing acts after Stop (#2622).** The stop event is read again after every
+model call, so an answer that arrives after Stop is dropped: the result comes
+back ``cancelled`` with no new output, and nothing is inserted. The tool-using
+tasks (Do a Document Task, Do a Project Task, an app's task) have the stronger
+form of the same rule in :mod:`quill.core.ai.stale_guard`: Stop and the turn's
+end close the task's generation, and a late tool call, approval request,
+proposed edit or follow-up is discarded and logged, never run, asked or shown.
 """
 
 from __future__ import annotations

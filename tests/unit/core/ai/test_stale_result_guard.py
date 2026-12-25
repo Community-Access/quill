@@ -264,3 +264,226 @@ def test_a_project_task_applies_nothing_after_stop(tmp_path: Path, stop_at: int)
     assert (ui.reviews > 0) is proposed_before_stop
     assert (root / "notes.txt").exists() is proposed_before_stop
     assert len(_stale(log)) == len(_PROJECT_SCRIPT) - stop_at
+
+
+# -- a document task: the same property, on the editor's own tools ---------------- #
+
+
+class _Editor:
+    """The editor host a document task changes: every write and preview is recorded."""
+
+    def __init__(self) -> None:
+        self.text = "Hello world."
+        self.previews = 0
+        self.commands: list[str] = []
+
+    def get_document(self) -> str:
+        return self.text
+
+    def get_selection(self) -> str:
+        return ""
+
+    def get_outline(self) -> list[str]:
+        return []
+
+    def get_file_type(self) -> str:
+        return "text"
+
+    def get_current_section(self) -> str:
+        return self.text
+
+    def create_undo_checkpoint(self, label: str) -> None:
+        pass
+
+    def apply_replacement(self, text: str) -> None:
+        self.text = text
+
+    def apply_insert(self, text: str) -> None:
+        self.text += text
+
+    def apply_document_text(self, text: str) -> None:
+        self.text = text
+
+    def run_command(self, command_id: str) -> None:
+        self.commands.append(command_id)
+
+    def confirm(self, message: str) -> bool:
+        return False
+
+    def preview_diff(self, review: Any) -> bool:
+        self.previews += 1
+        return True
+
+
+_DOCUMENT_SCRIPT = [
+    ("doc_run_command", {"command_id": "format.bold"}),
+    ("doc_apply_patch", {"original": "Hello world.", "proposed": "Hello, world."}),
+    ("doc_run_command", {"command_id": "format.italic"}),
+]
+
+
+@pytest.mark.parametrize("stop_at", range(len(_DOCUMENT_SCRIPT) + 1))
+def test_a_document_task_applies_nothing_after_stop(tmp_path: Path, stop_at: int) -> None:
+    from quill.core.ai.document_task import DocumentTaskRunner
+
+    editor = _Editor()
+    harness = _Harness(_DOCUMENT_SCRIPT, stop_at)
+    approver = _Approver()
+    log = ActivityLog(tmp_path / "activity.json")
+    runner = DocumentTaskRunner(
+        harness=harness,
+        host=editor,  # type: ignore[arg-type]
+        approver=approver,
+        broker=PermissionBroker(),
+        activity=log,
+    )
+    session = runner.start("Tidy it.")
+    harness.sessions[0].stop = runner.cancel
+    runner.finish(session.run())
+    expected = (["format.bold"] if stop_at >= 1 else []) + (
+        ["format.italic"] if stop_at >= 3 else []
+    )
+    assert editor.commands == expected
+    assert editor.previews == (1 if stop_at >= 2 else 0)  # a late edit is never reviewed
+    assert editor.text == ("Hello, world." if stop_at >= 2 else "Hello world.")
+    assert len(_stale(log)) == len(_DOCUMENT_SCRIPT) - stop_at
+    # After the turn's end, a late edit still reaches neither the review nor the text.
+    before = (editor.text, editor.previews)
+    late = harness.sessions[0].registry.call(
+        "doc_apply_patch", {"original": editor.text, "proposed": "LATE"}
+    )
+    assert not late.ok and (editor.text, editor.previews) == before
+
+
+# -- an approval that arrives after Stop, and a late steer ------------------------- #
+
+
+def test_an_approval_question_queued_before_stop_never_opens_after_it() -> None:
+    """The worker asked, the UI had not got to it yet, and Stop landed in between."""
+    import threading
+
+    from quill.core.ai.approvals import UiApprovalBridge
+
+    queued: list[Any] = []
+    opened: list[str] = []
+    bridge = UiApprovalBridge(post=queued.append, present=lambda r: opened.append(r.summary))
+    answers: list[ApprovalChoice] = []
+    worker = threading.Thread(
+        target=lambda: answers.append(bridge.ask(None, "Delete notes.txt")),  # type: ignore[arg-type]
+        daemon=True,
+    )
+    worker.start()
+    for _ in range(200):
+        if queued:
+            break
+        threading.Event().wait(0.01)
+    assert len(queued) == 1
+    bridge.cancel()  # Stop
+    worker.join(5)
+    assert answers == [ApprovalChoice.DENY]
+    queued[0]()  # the UI thread reaches the queued question only now
+    assert opened == []
+    # And one asked after Stop is never queued at all.
+    assert bridge.ask(None, "Delete more") is ApprovalChoice.DENY  # type: ignore[arg-type]
+    assert len(queued) == 1
+
+
+def test_an_approval_answered_after_stop_changes_nothing(tmp_path: Path) -> None:
+    """The dialog was open when Stop landed; the person then answers Allow."""
+    from quill.core.ai.approvals import ApprovalRequest
+
+    ran: list[str] = []
+    registry, log = _registry(tmp_path, ran)
+    requests: list[ApprovalRequest] = []
+
+    class _Open:
+        def ask(self, tool: Any, summary: str) -> ApprovalChoice:
+            request = ApprovalRequest(tool=tool, summary=summary)
+            requests.append(request)
+            registry.stop()  # Stop: every open question is answered Don't allow
+            request.answer(ApprovalChoice.DENY)
+            request.answer(ApprovalChoice.TASK)  # the late answer: ignored
+            return request._future.result()
+
+    registry.gate.begin_task(_Open())
+    result = registry.call("radio_schedule", {})
+    assert requests and not result.ok and ran == []
+    # "Allow for this task" answered late grants nothing to the next call either.
+    assert not registry.call("radio_schedule", {}).ok and ran == []
+
+
+class _Steered:
+    """An engine session that records every follow-up it is handed."""
+
+    session_id = "steered"
+
+    def __init__(self) -> None:
+        self.sent: list[str] = []
+
+    def run(self) -> HarnessResult:
+        return HarnessResult("completed", "Done.")
+
+    def send(self, text: str) -> None:
+        self.sent.append(text)
+
+    def cancel(self) -> None: ...
+
+    def end(self) -> None: ...
+
+
+class _SteeredHarness:
+    id = "copilot"
+
+    def __init__(self) -> None:
+        self.session = _Steered()
+
+    def capabilities(self) -> HarnessCapabilities:
+        return HarnessCapabilities(app_tools=True)
+
+    def start_tool_session(self, agent, ctx, tools, approver, emit, **_kw):
+        return self.session
+
+
+def _steered_runners(tmp_path: Path, log: ActivityLog) -> dict[str, Any]:
+    from quill.core.ai.document_task import DocumentTaskRunner
+
+    root = tmp_path / "proj"
+    root.mkdir()
+    spec = AppTaskSpec(app="radio", agent_id="radio-task", title="Record", instructions="Help.")
+    return {
+        "app": lambda h: AppTaskRunner(h, _Approver(), spec, tools=lambda: [], activity=log),
+        "document": lambda h: DocumentTaskRunner(
+            harness=h,
+            host=_Editor(),  # type: ignore[arg-type]
+            approver=_Approver(),
+            broker=PermissionBroker(),
+            activity=log,
+        ),
+        "project": lambda h: ProjectTaskRunner(
+            harness=h,
+            approver=_Approver(),
+            project=Project(root),
+            ui=_Ui(),
+            data_dir=tmp_path / "data",
+            activity=log,
+        ),
+    }
+
+
+@pytest.mark.parametrize("kind", ["app", "document", "project"])
+@pytest.mark.parametrize("ended_by", ["stop", "turn-end"])
+def test_a_late_steer_is_discarded_and_logged(tmp_path: Path, kind: str, ended_by: str) -> None:
+    log = ActivityLog(tmp_path / "activity.json")
+    harness = _SteeredHarness()
+    runner = _steered_runners(tmp_path, log)[kind](harness)
+    assert runner.send("Too early.") is False  # nothing is running yet
+    session = runner.start("Do the thing.")
+    assert runner.send("Also the title.") is True
+    assert harness.session.sent == ["Also the title."]
+    if ended_by == "stop":
+        runner.cancel()
+    else:
+        runner.finish(session.run())
+    assert runner.send("And one more thing.") is False
+    assert harness.session.sent == ["Also the title."]  # never reached the engine
+    assert _stale(log)[-1].startswith("Discarded a late follow-up for the task")

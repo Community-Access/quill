@@ -296,9 +296,14 @@ class DocumentTaskRunner:
         session = self.start(instruction, context_text)
         return self.finish(session.run())
 
-    def send(self, follow_up: str) -> None:
-        if self._session is not None:
-            self._session.send(follow_up)
+    def send(self, follow_up: str) -> bool:
+        """Steer the running turn; False, and logged, once it has stopped or ended (#2622)."""
+        if self._session is None or self._registry is None:
+            return False
+        if self._registry.guard.late("follow-up", "the task"):
+            return False
+        self._session.send(follow_up)
+        return True
 
     def end(self) -> None:
         if self._session is not None:

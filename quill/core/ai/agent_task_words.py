@@ -58,6 +58,10 @@ RESUMED = "Resumed at your request, from where the task paused."
 NOTHING_TO_RESUME = "There is no paused task to resume."
 HOLD_ENDED = "Stopped. The paused task will not resume."
 STOPPING = "Stopping."
+#: A follow-up typed as the task stopped or ended: never applied, never lost (#2622).
+NOT_SENT = (
+    "The task had already stopped, so that was not sent. It is still in the Instruction field."
+)
 NO_ENGINE = "Document tasks need an AI connection that can run tasks. Press Ctrl+4 to choose one."
 
 

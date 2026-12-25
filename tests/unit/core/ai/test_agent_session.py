@@ -158,6 +158,22 @@ def test_run_agent_cancelled_before_start(monkeypatch: pytest.MonkeyPatch) -> No
     assert not called  # AI was never called
 
 
+def test_an_answer_that_arrives_after_stop_is_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#2622: Stop lands while the model is answering; the late answer is not kept."""
+    import quill.core.ai.agent_session as ag
+
+    ev = threading.Event()
+
+    def late(*_a: object, **_k: object) -> tuple[str, None]:
+        ev.set()  # Stop is pressed while the request is out
+        return "a late draft", None
+
+    monkeypatch.setattr(ag, "generate_assistant_response", late)
+    result = run_agent(_make_ctx(stop_event=ev), refine=True)
+    assert result.cancelled is True and result.succeeded is False
+    assert result.final_output == "" and result.steps == []
+
+
 def test_run_agent_raises_auth_error(monkeypatch: pytest.MonkeyPatch) -> None:
     import quill.core.ai.agent_session as ag
 

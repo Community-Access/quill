@@ -322,6 +322,8 @@ class UiThreadBridge:
             self._pending.append((future, default))
 
         def _on_ui() -> None:
+            if future.done():
+                return  # Stop answered it while this was queued: it never opens (#2622)
             try:
                 present(future)
             except BaseException:  # noqa: BLE001 - a broken dialog answers the default

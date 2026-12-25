@@ -277,10 +277,12 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         text = self.instruction.GetValue().strip()
         if not text:
             return
+        if self._running and self._runner is not None and self._runner.send(text) is False:
+            self._hooks.announce(words.NOT_SENT)  # a late steer: kept, never applied (#2622)
+            return
         self.instruction.Clear()
         self._write(words.transcript_line("You", text))
         if self._running and self._runner is not None:
-            self._runner.send(text)
             return
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text

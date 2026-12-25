@@ -241,6 +241,50 @@ def test_typing_while_a_task_runs_sends_a_follow_up(world) -> None:
     assert len(harness.sessions) == 1
 
 
+def test_a_follow_up_typed_as_the_task_stops_is_kept_and_never_sent(world) -> None:
+    """#2622, the late steer: Stop was pressed, the worker has not come back yet."""
+    from quill.core.ai import agent_task_words as words
+
+    harness = _Harness([], block=threading.Event())
+    window = world.make(harness, submit=lambda *a, **k: None)
+    _type(window, "A long task.")
+    window.stop()
+
+    _type(window, "Also fix the title.")
+
+    assert harness.sessions[0].sent == []  # it never reached the engine
+    assert world.said[-1] == words.NOT_SENT
+    assert window.instruction.GetValue() == "Also fix the title."  # and is not lost
+    assert "Also fix the title." not in window.transcript.GetValue()
+
+
+def test_an_approval_queued_before_stop_never_opens_a_dialog(world) -> None:
+    """#2622: the worker asked, Stop landed before the UI thread reached the question."""
+    queue: list[Any] = []
+    harness = _Harness([], block=threading.Event())
+    window = world.make(harness, submit=lambda *a, **k: None)
+    _type(window, "A long task.")
+    window._approval.thread_bridge._post = queue.append  # the UI thread is busy
+    answers: list[ApprovalChoice] = []
+    worker = threading.Thread(
+        target=lambda: answers.append(window._approval.ask(None, "Delete the heading")),
+        daemon=True,
+    )
+    worker.start()
+    for _ in range(500):
+        if queue:
+            break
+        threading.Event().wait(0.01)
+    assert len(queue) == 1
+
+    window.stop()
+    worker.join(5)
+    queue[0]()  # the UI thread gets to the queued question only now
+
+    assert answers == [ApprovalChoice.DENY]
+    assert world.asked == []  # no dialog ever opened
+
+
 def test_an_edit_is_reviewed_before_it_is_applied_and_is_one_undo(world, monkeypatch) -> None:
     import quill.ui.ai_diff_review_dialog as review
 
