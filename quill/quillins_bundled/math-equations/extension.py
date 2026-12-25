@@ -128,7 +128,9 @@ def register(api):
             if chosen is None or chosen == _DONE_EXPLORING:
                 return
             if chosen == _READ_ALOUD:
-                ctx.announce(speech.speak(nav.current))
+                reading = speech.speak(nav.current)
+                notice = speech.engine_notice()  # a refused engine, said once
+                ctx.announce(f"{reading}. {notice}" if notice else reading)
                 continue
             if chosen == _BACK_UP:
                 nav.ascend()

@@ -620,6 +620,10 @@ def _verify_presence(component_id: str) -> VerifyResult:
         if version and version != "unknown":
             return VerifyResult(True, f"Installed and detected — LibLouis {version}.")
         return VerifyResult(True, "Installed and detected.")
+    if ok and component_id == "mathcat":
+        from quill.core.math import mathcat_engine
+
+        return VerifyResult(*mathcat_engine.self_test())  # present is not trusted
     return VerifyResult(
         ok, "Installed and detected." if ok else "Installed files were not detected."
     )

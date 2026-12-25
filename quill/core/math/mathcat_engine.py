@@ -23,22 +23,60 @@ corruption, confirmed by hand: STATUS_HEAP_CORRUPTION when this module
 first got this wrong). Every string-returning function is therefore
 declared ``c_void_p`` here; :func:`_read_and_free` casts that same address
 to read it, then frees that same address.
+
+Trust (#4714 row 35): this loads native code into QUILL's own process from a
+folder the user's account can write to, so the download being verified once is
+not enough. Before the DLL is loaded it must be the one QUILL installs
+(:data:`TRUSTED_DLL_IDENTITIES`), and the things it depends on are taken from
+Windows' own folder only -- never from beside it, the working folder or the
+search path. A file that fails is not loaded and nothing is loaded in its
+place: :class:`MathCatUntrusted` says so, the built-in reading is used, and
+Optional Components reports it.
 """
 
 from __future__ import annotations
 
 import ctypes
 import os
+import sys
 import threading
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
+from quill.core.pe_identity import content_sha256
+
+DLL_NAME = "libmathcat_c.dll"
+
+#: What ``libmathcat_c.dll`` must be: the SHA-256 of the file with any
+#: Authenticode signature left out (:mod:`quill.core.pe_identity`), so the
+#: download and the copy a signed Offline Edition ships are the same thing.
+#: One entry per engine version QUILL has published; add the new one when the
+#: ``mathcat`` pin in :mod:`quill.core.release_assets` moves.
+TRUSTED_DLL_IDENTITIES: frozenset[str] = frozenset({
+    # daisy/MathCATForC v0.7.6-beta.5, 64-bit Windows (mathcat-pack.zip 5ce409c8...).
+    "31b2bf3446f4686d8c7bf20f882124104a8de56dd3b99d88161beacb1ea6666b",
+})
+
+UNTRUSTED_MESSAGE = (
+    "The MathCAT math speech engine on this computer is not the file QUILL "
+    "installs, so QUILL did not load it and is using its built-in reading. "
+    "Download the MathCAT math speech engine again to replace it."
+)
+
+#: ``LOAD_LIBRARY_SEARCH_SYSTEM32``: what the DLL imports comes from Windows.
+_SYSTEM_ONLY = 0x00000800
 
 
 class MathCatUnavailable(CodedError):
     """Raised when the MathCAT engine pack is not installed."""
 
     code = "QUILL-MATH-MATHCAT-UNAVAILABLE"
+
+
+class MathCatUntrusted(MathCatUnavailable):
+    """The engine file is present but is not the one QUILL installs; not loaded."""
+
+    code = "QUILL-MATH-MATHCAT-UNVERIFIED"
 
 
 class MathCatError(CodedError):
@@ -49,6 +87,9 @@ class MathCatError(CodedError):
 
 _lock = threading.Lock()
 _dll: ctypes.CDLL | None = None
+#: The last file checked and what it turned out to be, so a 4 MB hash is paid
+#: once per file rather than once per equation.
+_checked: tuple[tuple[str, int, int], bool] | None = None
 
 
 def pack_dir() -> Path:
@@ -61,7 +102,7 @@ def pack_dir() -> Path:
     app_root = os.environ.get("QUILL_APP_ROOT", "").strip()
     if app_root:
         bundled = Path(app_root) / "tools" / "mathcat"
-        if (bundled / "libmathcat_c.dll").is_file() or (bundled / "Rules").is_dir():
+        if (bundled / DLL_NAME).is_file() or (bundled / "Rules").is_dir():
             return bundled
     from quill.core.speech.engine_install import engine_packs_dir
 
@@ -71,7 +112,48 @@ def pack_dir() -> Path:
 def is_available() -> bool:
     """Return True when the engine pack (DLL + Rules data) is present on disk."""
     pack = pack_dir()
-    return (pack / "libmathcat_c.dll").is_file() and (pack / "Rules").is_dir()
+    return (pack / DLL_NAME).is_file() and (pack / "Rules").is_dir()
+
+
+def _is_trusted(dll_path: Path) -> bool:
+    global _checked
+    try:
+        stat = dll_path.stat()
+        key = (str(dll_path), stat.st_size, stat.st_mtime_ns)
+        if _checked is not None and _checked[0] == key:
+            return _checked[1]
+        trusted = content_sha256(dll_path) in TRUSTED_DLL_IDENTITIES
+    except OSError:
+        return False  # a file that cannot be read cannot be vouched for
+    _checked = (key, trusted)
+    return trusted
+
+
+def verification_problem() -> str:
+    """Why the installed engine will not be loaded, or ``""``.
+
+    ``""`` also when no engine is installed: that is "not installed", which
+    :func:`is_available` already answers, not a failed check.
+    """
+    if not is_available():
+        return ""
+    return "" if _is_trusted(pack_dir() / DLL_NAME) else UNTRUSTED_MESSAGE
+
+
+def self_test() -> tuple[bool, str]:
+    """For Optional Components' Test: present is not the same as trusted, so it
+    says when the engine file is not QUILL's and is not being loaded."""
+    problem = verification_problem()
+    if problem:
+        return False, problem
+    return True, "Installed, and the engine file is the one QUILL installs."
+
+
+def _open_library(dll_path: Path) -> ctypes.CDLL:
+    """Load the verified DLL; its own imports resolve from Windows only."""
+    if sys.platform == "win32":
+        return ctypes.CDLL(str(dll_path), winmode=_SYSTEM_ONLY)
+    return ctypes.CDLL(str(dll_path))
 
 
 def _read_and_free(dll: ctypes.CDLL, raw_ptr: int | None) -> str:
@@ -93,12 +175,15 @@ def _load() -> ctypes.CDLL:
     if _dll is not None:
         return _dll
     pack = pack_dir()
-    dll_path = pack / "libmathcat_c.dll"
+    dll_path = pack / DLL_NAME
     rules_path = pack / "Rules"
     if not dll_path.is_file() or not rules_path.is_dir():
         raise MathCatUnavailable("MathCAT engine pack is not installed.")
+    if not _is_trusted(dll_path):
+        # Not loaded, and nothing else is looked for in its place.
+        raise MathCatUntrusted(UNTRUSTED_MESSAGE)
 
-    dll = ctypes.CDLL(str(dll_path))
+    dll = _open_library(dll_path)
     dll.GetError.restype = ctypes.c_void_p
     dll.FreeMathCATString.argtypes = [ctypes.c_void_p]
     dll.SetRulesDir.argtypes = [ctypes.c_char_p]

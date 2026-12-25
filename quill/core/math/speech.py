@@ -4,6 +4,10 @@ Tries the real MathCAT engine first (natural, screen-reader-grade output);
 falls back to :mod:`quill.core.math.navigator`'s template-based reading when
 MathCAT is not installed or fails on the given input. :func:`speak` never
 raises — a caller always gets a usable string.
+
+One failure is not kept quiet (#4714 row 35): an installed engine that is not
+the file QUILL installs is refused, and :func:`engine_notice` hands the caller
+the sentence that says so, once a session, to add to what it announces.
 """
 
 from __future__ import annotations
@@ -23,6 +27,20 @@ def mathcat_available() -> bool:
     return mathcat_engine.is_available()
 
 
+_notice = ""
+_notice_given = False
+
+
+def engine_notice() -> str:
+    """Why the installed MathCAT was not used, the first time it is asked; then ``""``."""
+    global _notice, _notice_given
+    if _notice_given or not _notice:
+        return ""
+    _notice_given = True
+    said, _notice = _notice, ""
+    return said
+
+
 def speak(element: ET.Element) -> str:
     """The best available plain-language reading of *element*.
 
@@ -35,6 +53,8 @@ def speak(element: ET.Element) -> str:
 
             mathml = f'<math xmlns="{MATHML_NS}">{ET.tostring(element, encoding="unicode")}</math>'
             return mathcat_engine.mathml_to_speech(mathml)
-        except Exception:  # noqa: BLE001 - any MathCAT failure falls back, never surfaces
-            pass
+        except Exception as error:  # noqa: BLE001 - any MathCAT failure falls back
+            global _notice
+            if getattr(error, "code", "") == "QUILL-MATH-MATHCAT-UNVERIFIED" and not _notice_given:
+                _notice = str(error.args[0]) if error.args else str(error)
     return _template_read_aloud(element)

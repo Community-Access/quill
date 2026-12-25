@@ -50,3 +50,29 @@ def test_real_mathcat_used_when_installed() -> None:
     # Confirms the real engine (not the template fallback) actually produced
     # this: MathCAT phrases the equals sign differently than the template.
     assert result != "a squared plus b squared equals c squared"
+
+
+def test_a_refused_engine_falls_back_and_is_said_once(
+    tmp_path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4714 row 35: the reading still comes, and the reason is not kept quiet."""
+    from quill.core.math import mathcat_engine
+
+    pack = tmp_path / "mathcat"
+    (pack / "Rules").mkdir(parents=True)
+    (pack / mathcat_engine.DLL_NAME).write_bytes(b"MZ not the engine QUILL installs")
+    loaded: list[object] = []
+    monkeypatch.setattr(mathcat_engine, "pack_dir", lambda: pack)
+    monkeypatch.setattr(mathcat_engine, "_dll", None)
+    monkeypatch.setattr(mathcat_engine, "_checked", None)
+    monkeypatch.setattr(mathcat_engine, "_open_library", lambda path: loaded.append(path))
+    monkeypatch.setattr(speech, "_notice", "")
+    monkeypatch.setattr(speech, "_notice_given", False)
+
+    nav = EquationNavigator(parse_equation("a^2 + b^2 = c^2"))
+    assert speech.speak(nav.current) == "a squared plus b squared equals c squared"
+    assert loaded == []
+    assert speech.engine_notice() == mathcat_engine.UNTRUSTED_MESSAGE
+    # Once a session: the next reading is just the reading.
+    assert speech.speak(nav.current) == "a squared plus b squared equals c squared"
+    assert speech.engine_notice() == ""

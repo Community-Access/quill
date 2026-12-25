@@ -159,6 +159,25 @@ def test_mathcat_detector_checks_the_engine_pack(tmp_path, monkeypatch) -> None:
     assert oc._mathcat_installed() is True
 
 
+def test_testing_mathcat_says_when_the_engine_file_is_not_quills(tmp_path, monkeypatch) -> None:
+    """#4714 row 35: present is not trusted, and Test reports the difference."""
+    from quill.core.math import mathcat_engine
+    from quill.core.pe_identity import content_sha256
+
+    pack = tmp_path / "mathcat"
+    (pack / "Rules").mkdir(parents=True)
+    dll = pack / "libmathcat_c.dll"
+    dll.write_bytes(b"MZ somebody else's file")
+    monkeypatch.setattr(mathcat_engine, "pack_dir", lambda: pack)
+    monkeypatch.setattr(mathcat_engine, "_checked", None)
+    result = oc.verify_component("mathcat")
+    assert result.ok is False
+    assert result.summary == mathcat_engine.UNTRUSTED_MESSAGE
+    monkeypatch.setattr(mathcat_engine, "TRUSTED_DLL_IDENTITIES", frozenset({content_sha256(dll)}))
+    monkeypatch.setattr(mathcat_engine, "_checked", None)
+    assert oc.verify_component("mathcat").ok is True
+
+
 def test_pdf_ocr_detector_reflects_module_availability(monkeypatch) -> None:
     import quill.core.pdf_ocr_install as pdf_ocr_install
 
