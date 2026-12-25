@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import bisect
 import subprocess
 import tempfile
 import threading
@@ -248,8 +249,11 @@ def _storage_to_markdown(storage: dict, archives_by_id: dict[str, list[dict]]) -
     # Walk paragraphs (split on \n) and prefix headings.
     lines: list[str] = []
     char_pos = 0
+    # Sorted once: looking each paragraph up by scanning the whole table made a
+    # long document quadratic (#4713 row 37).
+    style_starts = sorted(para_style)
     for para in raw_text.split("\n"):
-        style_name = _para_style_at(para_style, char_pos)
+        style_name = _para_style_at(para_style, char_pos, style_starts)
         prefix = _STYLE_HEADING_PREFIX.get(style_name.lower().strip(), "")
         lines.append(f"{prefix}{para}" if prefix and para.strip() else para)
         char_pos += len(para) + 1  # +1 for the \n separator
@@ -289,17 +293,20 @@ def _resolve_style_name(
     return ""
 
 
-def _para_style_at(para_style: dict[int, str], char_pos: int) -> str:
-    """Return the style name in effect at char_pos (closest entry ≤ char_pos)."""
+def _para_style_at(
+    para_style: dict[int, str], char_pos: int, starts: list[int] | None = None
+) -> str:
+    """Return the style name in effect at char_pos (closest entry ≤ char_pos).
+
+    *starts* is ``sorted(para_style)``; a caller asking many times passes it so
+    each lookup is a binary search rather than a scan of the whole table.
+    """
     if char_pos in para_style:
         return para_style[char_pos]
-    best_pos = -1
-    best_name = ""
-    for pos, name in para_style.items():
-        if pos <= char_pos and pos > best_pos:
-            best_pos = pos
-            best_name = name
-    return best_name
+    if starts is None:
+        starts = sorted(para_style)
+    index = bisect.bisect_right(starts, char_pos)
+    return para_style[starts[index - 1]] if index else ""
 
 
 def _read_pages_via_libreoffice(path: Path) -> Document:

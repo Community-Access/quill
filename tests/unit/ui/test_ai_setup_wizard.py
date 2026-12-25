@@ -41,6 +41,27 @@ def _isolated_data_dir(quill_data_dir):
     return quill_data_dir
 
 
+def _background_now(monkeypatch):
+    """Run the wizard's background checks at once, on this thread.
+
+    The Ollama checks (is the default connection running, which models are
+    installed) are asked off the UI thread (#3556); a test that reads their
+    result straight after a render makes them synchronous first.
+    """
+    import threading
+
+    class _SyncThread:
+        def __init__(self, target=None, **kw):
+            self._target = target
+
+        def start(self) -> None:
+            if self._target:
+                self._target()
+
+    monkeypatch.setattr(threading, "Thread", _SyncThread)
+    patch_call_after(monkeypatch, lambda fn, *a, **k: fn(*a, **k))
+
+
 def _wizard(wx_app):
     frame = wx.Frame(None)
     dlg = AISetupWizard(frame)
@@ -392,6 +413,7 @@ def test_ollama_host_field_enabled_only_for_local_and_is_verified_against(wx_app
 def test_pull_section_offers_only_uninstalled_recommendations(wx_app, monkeypatch):
     from quill.core.ai.providers import recommended_model_guidance
 
+    _background_now(monkeypatch)
     frame, dlg = _wizard(wx_app)
     guidance = recommended_model_guidance("ollama")
     assert len(guidance) >= 2  # the fixture below assumes at least two curated models
@@ -427,6 +449,7 @@ def _window_mnemonics(window):
 
 def test_model_step_access_keys_are_unique_with_the_pull_section(wx_app, monkeypatch):
     """#3553: Default provider and Pull a model both took P; List and Pull model both L."""
+    _background_now(monkeypatch)
     frame, dlg = _wizard(wx_app)
     monkeypatch.setattr(ob, "ollama_installed_models", lambda host="": [])
     try:
@@ -564,6 +587,7 @@ def test_reachable_ollama_default_is_primed_as_added(wx_app, monkeypatch):
         lambda: AssistantConnectionSettings(),
     )
     monkeypatch.setattr(ob, "ollama_status", lambda host: (True, "", "llama3.2:1b"))
+    _background_now(monkeypatch)
     frame, dlg = _wizard(wx_app)
     try:
         assert ("ollama", ob.ONDEVICE_PROVIDER_OPTION.name) in dlg._added

@@ -50,6 +50,9 @@ CUE_IDLE = "conversation_idle"
 CUE_TICK = "conversation_thinking_tick"
 CUE_ERROR = "conversation_error"
 
+#: Said when Cancel arrives after the command was already started.
+ALREADY_RUNNING_MESSAGE = "Too late to cancel. That is already running."
+
 
 @dataclass(frozen=True, slots=True)
 class Timing:
@@ -195,9 +198,19 @@ class ConversationController:
         return effects
 
     def on_cancel(self) -> list[Effect]:
-        """The user said a cancel phrase (or pressed Escape) mid-flight."""
+        """The user said a cancel phrase (or pressed Escape) mid-flight.
+
+        Only a command still in its review beat can be stopped. Once it has
+        been dispatched (BUSY) it is running and nothing here can call it
+        back, so "Cancelled." would be false (#3309). That case says so and
+        changes nothing else: the thinking tick keeps going, and when the
+        command finishes ``on_action_done`` still gives the ready cue and
+        opens the follow-up window.
+        """
         if self.state is State.OFF:
             return []
+        if self.state is State.BUSY:
+            return [_say(ALREADY_RUNNING_MESSAGE)]
         self._pending_command = ""
         return [
             Effect("cancel_timer", TIMER_REVIEW),

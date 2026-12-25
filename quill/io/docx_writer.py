@@ -30,6 +30,7 @@ from quill.io.docx_properties import (
     title_from_rich,
 )
 from quill.io.rtf_model import RichDocument, RichParagraph, markdown_to_rich
+from quill.io.text import _emit_save_warning
 from quill.io.xml_text import count_xml_incompatible, strip_xml_incompatible
 
 if TYPE_CHECKING:
@@ -162,6 +163,10 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
         )
     )
     batch = convert_equations(keys) if len(keys) > 1 else None
+    # One formula, however often it repeats, is asked for once per save: a
+    # conversion that fails is no longer remembered between saves (#2866), so
+    # without this a document repeating it would start Pandoc for every copy.
+    single: dict[tuple[str, bool], str | None] = {}
 
     def add_paragraph(paragraph: RichParagraph) -> None:
         para = out.add_paragraph()
@@ -188,11 +193,15 @@ def rich_to_docx(document: RichDocument, properties: DocxProperties | None = Non
             span_runs = []
             for segment in split_math_segments(span.text):
                 if segment.is_math:
-                    fragment = (
-                        batch.get((segment.content, segment.display))
-                        if batch is not None
-                        else omml_fragment_for_latex(segment.content, display=segment.display)
-                    )
+                    math_key = (segment.content, segment.display)
+                    if batch is not None:
+                        fragment = batch.get(math_key)
+                    else:
+                        if math_key not in single:
+                            single[math_key] = omml_fragment_for_latex(
+                                segment.content, display=segment.display
+                            )
+                        fragment = single[math_key]
                     if fragment is not None:
                         from docx.oxml import parse_xml
 
@@ -451,8 +460,6 @@ def write_docx(
     file name. Its language is the one its source declared, else *language*
     (the caller's spelling language), else en-US.
     """
-    import io
-
     from quill.core.storage import write_bytes_atomic
 
     # Counted here rather than threaded down through every run: one pass over
@@ -474,31 +481,50 @@ def write_docx(
         language=metadata_language(metadata) or docx_language(language),
     )
     built = rich_to_docx(rich, properties)
-    _maybe_apply_header_footer(built, document, target)
     # Atomic write: serialize to memory, then write the bytes via temp +
     # os.replace so a failure mid-serialize never destroys the previous file at
     # ``target``.
-    buffer = io.BytesIO()
-    built.save(buffer)
-    write_bytes_atomic(target, buffer.getvalue())
+    write_bytes_atomic(target, _docx_bytes_with_header_footer(built, document, target))
     return target
 
 
-def _maybe_apply_header_footer(built: Any, document: Document, target: Path) -> None:
-    """Apply the document's saved Header/Footer spec to the built docx, if any.
+def _saved_header_footer_spec(document: Document, target: Path) -> Any:
+    """The document's saved Header/Footer spec when it has content, else None."""
+    try:
+        from quill.core.header_footer_store import HeaderFooterStore, key_for
+        from quill.io.header_footer_export import spec_has_content
 
-    Best-effort by contract: the header/footer is presentation, and its export
-    must never be the reason a save fails.
+        spec = HeaderFooterStore.load().get(key_for(document.path or target))
+        return spec if spec is not None and spec_has_content(spec) else None
+    except Exception:  # noqa: BLE001 - never fail the save over a header
+        return None
+
+
+def _docx_bytes_with_header_footer(built: Any, document: Document, target: Path) -> bytes:
+    """*built* as ``.docx`` bytes, with the saved Header/Footer spec when it applies.
+
+    The header and footer are presentation, and their export must never be the
+    reason a save fails. It must not be the reason a save lies, either: when
+    writing them fails part-way, the file is saved from the copy made before
+    they were touched -- no half-written header -- and the person is told the
+    headers and footers are missing (#2866).
     """
+    import io
+
+    def serialise() -> bytes:
+        buffer = io.BytesIO()
+        built.save(buffer)
+        return buffer.getvalue()
+
+    spec = _saved_header_footer_spec(document, target)
+    if spec is None:
+        return serialise()
+    plain = serialise()
     try:
         import datetime
 
-        from quill.core.header_footer_store import HeaderFooterStore, key_for
-        from quill.io.header_footer_export import docx_apply_header_footer, spec_has_content
+        from quill.io.header_footer_export import docx_apply_header_footer
 
-        spec = HeaderFooterStore.load().get(key_for(document.path or target))
-        if not spec_has_content(spec) or spec is None:
-            return
         name = Path(target).name
         docx_apply_header_footer(
             built,
@@ -507,5 +533,11 @@ def _maybe_apply_header_footer(built: Any, document: Document, target: Path) -> 
             filename=name,
             date=datetime.date.today().isoformat(),
         )
+        return serialise()
     except Exception:  # noqa: BLE001 - never fail the save over a header
-        return
+        _LOG.warning("Header/footer export failed for %s", Path(target).name, exc_info=True)
+        _emit_save_warning(
+            f"{Path(target).name} was saved without its headers and footers, "
+            "because they could not be written. The text of the document is complete."
+        )
+        return plain

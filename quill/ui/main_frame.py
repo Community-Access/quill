@@ -10099,9 +10099,16 @@ class MainFrame(
     def _open_ask_quill(self, *, voice_mode: bool, initial_prompt: str = "") -> None:
         from quill.core.ai import chosen_route
         from quill.core.ai.model_manager import load_ai_enabled
-        from quill.core.ai.onboarding import active_connection_consented, ai_connection_ready
+        from quill.core.ai.onboarding import active_connection_consented
+        from quill.ui import ai_readiness
         from quill.ui.assistant_panel import AskQuillChatDialog
 
+        # Whether a local model answers is a network question: asked in the
+        # background, after which this runs again with the answer known (#3654).
+        if not chosen_route.active() and ai_readiness.defer_until_known(
+            self, lambda: self._open_ask_quill(voice_mode=voice_mode, initial_prompt=initial_prompt)
+        ):
+            return
         # Offer setup not only when AI is off, but also when it's on yet the connection
         # isn't usable (no provider/key) or the active provider has no standing share
         # consent. Without consent QUILL must not send anything, so route to setup (where
@@ -10111,7 +10118,7 @@ class MainFrame(
         if (
             chosen_route.active()
             or not load_ai_enabled()
-            or not ai_connection_ready()
+            or not ai_readiness.connection_ready(self)
             or not active_connection_consented()
         ):
             from quill.ui.ai_setup_wizard import maybe_offer_ai_setup
@@ -10977,6 +10984,7 @@ class MainFrame(
             show_modal_dialog=self._show_modal_dialog,
             on_insert_text=self._ai_insert_text,
             on_replace_selection=self._ai_replace_selection,
+            announce=self._announce,
         )
         dlg.show()
         self._set_status(f"{title}: done.")

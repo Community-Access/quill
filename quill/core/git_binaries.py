@@ -82,28 +82,33 @@ def _vendor_candidate(basename: str) -> Path:
     return _vendor_dir() / exe
 
 
-def resolve_git() -> Path | None:
-    """Return a usable ``git`` executable: system ``PATH`` first, then the
-    QUILL-managed vendor copy. ``None`` if neither is present."""
-    on_path = shutil.which("git")
-    if on_path:
-        return validate_executable(Path(on_path))
-    candidate = _vendor_candidate("git")
+def _first_usable(basename: str) -> Path | None:
+    """The first of ``PATH`` and the vendor copy that is a real git/gh executable.
+
+    ``shutil.which`` on Windows also answers for ``git.cmd`` or ``gh.bat`` (a
+    shim some package managers install). That is not a name QUILL runs, and it
+    used to raise out of the availability check instead of reading as "not
+    available" (#4714 row 18); now it is skipped and the vendor copy is tried.
+    """
+    on_path = shutil.which(basename)
+    if on_path and Path(on_path).name.lower() in _GIT_EXECUTABLE_BASENAMES:
+        return Path(on_path)
+    candidate = _vendor_candidate(basename)
     if candidate.exists():
         return validate_executable(candidate)
     return None
+
+
+def resolve_git() -> Path | None:
+    """Return a usable ``git`` executable: system ``PATH`` first, then the
+    QUILL-managed vendor copy. ``None`` if neither is present."""
+    return _first_usable("git")
 
 
 def resolve_gh() -> Path | None:
     """Return a usable ``gh`` executable: system ``PATH`` first, then the
     QUILL-managed vendor copy. ``None`` if neither is present."""
-    on_path = shutil.which("gh")
-    if on_path:
-        return validate_executable(Path(on_path))
-    candidate = _vendor_candidate("gh")
-    if candidate.exists():
-        return validate_executable(candidate)
-    return None
+    return _first_usable("gh")
 
 
 def _bundled_mingit() -> Path:

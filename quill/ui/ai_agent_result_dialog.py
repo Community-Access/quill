@@ -31,6 +31,10 @@ class AIAgentResultDialog:
         Optional callback to replace the current selection with the final text.
     on_rerun:
         Optional callback invoked when the user clicks Re-Run (no args).
+    announce:
+        Speaks (and brailles) one line. Copy uses it to say what happened:
+        pressing the button changes nothing on screen, so without it neither
+        a copy nor a failed copy could be told from a key that did nothing.
     """
 
     def __init__(
@@ -42,11 +46,13 @@ class AIAgentResultDialog:
         on_insert_text: Callable[[str], None] | None = None,
         on_replace_selection: Callable[[str], None] | None = None,
         on_rerun: Callable[[], None] | None = None,
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._result = result
+        self._announce = announce or (lambda _message: None)
         self._on_insert = on_insert_text
         self._on_replace = on_replace_selection
         self._on_rerun = on_rerun
@@ -159,11 +165,17 @@ class AIAgentResultDialog:
         self.dialog.EndModal(self._wx.ID_OK)
 
     def _on_copy(self, event: object) -> None:
-        wx = self._wx
+        from quill.ui.say_commands import set_clipboard_text
+
         text = self._result.final_output
-        if text and wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
+        if not text:
+            return
+        # One line either way, and the true one: the clipboard can be held by
+        # another program, and then nothing was copied (#4708 row 31).
+        if set_clipboard_text(text):
+            self._announce("Copied the result to the clipboard.")
+        else:
+            self._announce("Could not copy. The clipboard is in use by another program. Try again.")
 
     def _on_rerun_clicked(self, event: object) -> None:
         self.dialog.EndModal(self._wx.ID_RETRY)

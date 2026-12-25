@@ -29,7 +29,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
-from quill.core.vault.sync import Runner, detect_conflicts
+from quill.core.local_git_parse import CONFLICT_CODES as _CONFLICT_CODES
+from quill.core.local_git_parse import ConflictHunk as ConflictHunk
+from quill.core.local_git_parse import parse_conflict_hunks as parse_conflict_hunks
+from quill.core.local_git_parse import status_entries as _status_entries
+from quill.core.vault.sync import Runner
 
 _DEFAULT_TIMEOUT = 30.0
 
@@ -120,14 +124,13 @@ class RepoStatus:
 def get_status(root: str, *, runner: Runner) -> RepoStatus:
     """The working copy's current status: branch name, changed files, conflicts."""
     branch = _run_ok(root, runner, "rev-parse", "--abbrev-ref", "HEAD").strip()
-    porcelain = _run_ok(root, runner, "status", "--porcelain=v1")
-    conflicts = set(detect_conflicts(porcelain))
+    # -z: names arrive verbatim. Without it a name with a space or a
+    # non-ASCII letter is C-quoted and a rename reads "old -> new", and
+    # neither is a path the staging commands can use (#2692).
+    entries = _status_entries(_run_ok(root, runner, "status", "--porcelain=v1", "-z"))
+    conflicts = {path for code, path in entries if code in _CONFLICT_CODES}
     changes: list[FileChange] = []
-    for line in porcelain.splitlines():
-        if len(line) < 4:
-            continue
-        code = line[:2]
-        path = line[3:].strip()
+    for code, path in entries:
         staged, unstaged = code[0], code[1]
         changes.append(
             FileChange(
@@ -324,57 +327,6 @@ def _parse_bisect_output(output: str) -> BisectStatus:
 # ---------------------------------------------------------------------------
 # Merge conflicts: parse marker text into structured hunks a dialog can walk
 # ---------------------------------------------------------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class ConflictHunk:
-    """One ``<<<<<<<``/``=======``/``>>>>>>>`` block in a conflicted file."""
-
-    start_line: int  # 0-indexed line of the opening marker
-    end_line: int  # 0-indexed line of the closing marker (inclusive)
-    ours: tuple[str, ...]
-    theirs: tuple[str, ...]
-    ours_label: str = "yours"
-    theirs_label: str = "theirs"
-
-
-def parse_conflict_hunks(text: str) -> list[ConflictHunk]:
-    """Parse a conflicted file's raw text into structured hunks.
-
-    Pure string parsing, no git call -- callers read the file themselves
-    (it's already on disk, mid-conflict) and hand the text here.
-    """
-    lines = text.splitlines()
-    hunks: list[ConflictHunk] = []
-    i = 0
-    while i < len(lines):
-        if lines[i].startswith("<<<<<<<"):
-            ours_label = lines[i][len("<<<<<<<") :].strip() or "yours"
-            start = i
-            ours: list[str] = []
-            i += 1
-            while i < len(lines) and not lines[i].startswith("======="):
-                ours.append(lines[i])
-                i += 1
-            theirs: list[str] = []
-            i += 1  # skip =======
-            while i < len(lines) and not lines[i].startswith(">>>>>>>"):
-                theirs.append(lines[i])
-                i += 1
-            theirs_label = lines[i][len(">>>>>>>") :].strip() if i < len(lines) else "theirs"
-            end = i
-            hunks.append(
-                ConflictHunk(
-                    start_line=start,
-                    end_line=end,
-                    ours=tuple(ours),
-                    theirs=tuple(theirs),
-                    ours_label=ours_label or "yours",
-                    theirs_label=theirs_label or "theirs",
-                )
-            )
-        i += 1
-    return hunks
 
 
 #: ``"ours"``, ``"theirs"``, ``"both"``, or ``("manual", text)``. A bare string

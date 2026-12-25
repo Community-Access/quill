@@ -11,7 +11,6 @@ the whole docx write.
 
 from __future__ import annotations
 
-import functools
 import re
 import tempfile
 import xml.etree.ElementTree as ET
@@ -60,16 +59,40 @@ def split_math_segments(text: str) -> list[MathSegment]:
     return segments
 
 
-@functools.lru_cache(maxsize=256)
+#: Conversions that worked, newest last. Only successes are kept: a failure
+#: is often temporary (Pandoc not installed yet, one slow run), and remembering
+#: it left every such formula as plain text until QUILL restarted (#2866).
+_FRAGMENT_CACHE: dict[tuple[str, bool], str] = {}
+_FRAGMENT_CACHE_SIZE = 256
+
+
 def omml_fragment_for_latex(latex: str, *, display: bool) -> str | None:
     """Return an ``<m:oMath>``/``<m:oMathPara>`` XML fragment for *latex*, or None.
 
     Returns None (never raises) when Pandoc is unavailable, fails, or the
     conversion produces no math element — callers fall back to plain text.
-    Memoized: a document repeating the same formula (or Pandoc being simply
-    unavailable) should not spawn a Pandoc subprocess per occurrence.
+    A successful conversion is remembered, so a formula repeated across saves
+    costs one Pandoc run; a failed one is tried again next time it is asked for.
     """
-    return convert_equations([(latex, display)]).get((latex, display))
+    key = (latex, display)
+    cached = _FRAGMENT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    fragment = convert_equations([key]).get(key)
+    if fragment is not None:
+        if len(_FRAGMENT_CACHE) >= _FRAGMENT_CACHE_SIZE:
+            del _FRAGMENT_CACHE[next(iter(_FRAGMENT_CACHE))]
+        _FRAGMENT_CACHE[key] = fragment
+    return fragment
+
+
+def clear_fragment_cache() -> None:
+    """Forget every remembered conversion."""
+    _FRAGMENT_CACHE.clear()
+
+
+# Kept for callers written against the old ``functools.lru_cache`` wrapper.
+omml_fragment_for_latex.cache_clear = clear_fragment_cache  # type: ignore[attr-defined]
 
 
 def convert_equations(keys: list[tuple[str, bool]]) -> dict[tuple[str, bool], str]:

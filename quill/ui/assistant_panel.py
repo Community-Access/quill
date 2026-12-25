@@ -16,6 +16,7 @@ import time
 from quill.ui.assistant_conversation_tools import AssistantConversationToolsMixin
 from quill.ui.assistant_error_words import classify_assistant_error
 from quill.ui.assistant_reply_delivery import AssistantReplyDeliveryMixin
+from quill.ui.assistant_voice_question import AssistantVoiceQuestionMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.surface_lifetime import window_is_going
@@ -38,7 +39,9 @@ _PROVIDER_LABELS: dict[str, str] = {
 _PROVIDER_IDS: list[str] = list(_PROVIDER_LABELS)
 
 
-class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationToolsMixin):
+class AskQuillChatDialog(
+    AssistantReplyDeliveryMixin, AssistantVoiceQuestionMixin, AssistantConversationToolsMixin
+):
     def __init__(
         self,
         parent: object,
@@ -461,52 +464,6 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
             return
         event.Skip()
 
-    # -- Voice question (Ctrl+F9) ---------------------------------------------
-
-    def _toggle_voice_question(self) -> None:
-        if self._voice is None or not self._voice.input_available():
-            self._announce(
-                "Voice input is not available. Connect a microphone and install a "
-                "speech-to-text model in Speech settings."
-            )
-            return
-        if not self._recording:
-            try:
-                self._voice.start_recording()
-            except Exception as exc:  # noqa: BLE001
-                self._announce(f"Could not start recording: {exc}")
-                return
-            self._recording = True
-            self._announce("Recording. Press Control F9 again to stop and send.")
-            return
-
-        self._recording = False
-        self._announce("Transcribing your question")
-        self._set_busy(True)
-
-        def worker() -> None:
-            try:
-                text = self._voice.stop_and_transcribe()
-            except Exception as exc:  # noqa: BLE001
-                self._wx.CallAfter(self._on_voice_question, "", str(exc))
-                return
-            self._wx.CallAfter(self._on_voice_question, text, "")
-
-        threading.Thread(  # GATE-40-OK: STT worker; posts via CallAfter.
-            target=worker, daemon=True
-        ).start()
-
-    def _on_voice_question(self, text: str, error: str) -> None:
-        self._set_busy(False)
-        if error:
-            self._announce(f"Could not transcribe: {error}")
-            return
-        text = (text or "").strip()
-        if not text:
-            self._announce("I didn't catch that. Please try again.")
-            return
-        self._submit(text)
-
     # -- Fallback UI (no WebView) ---------------------------------------------
 
     def _build_fallback_input(self, outer) -> None:
@@ -622,6 +579,7 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
             return
         self._append("You", message)
         self._pending_user_message = message
+        self._turn_in_flight = True  # cleared when the reply is applied (#3576)
         if self.input is not None:
             self.input.SetValue("")
         if not self._first_done:
@@ -638,6 +596,9 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
         self._stream_buffer = ""
         self._stream_announced = 0
         self._stream_last = 0.0
+        # A voice that will speak the whole reply must not also have its
+        # sentences announced as they stream in (#4708 row 34).
+        self._stream_quiet = self._conversation is None and self._voice_reply_speaks()
 
         def worker() -> None:
             from quill.core.error_codes import user_facing_message
@@ -690,7 +651,7 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
             return
         self._stream_buffer += fragment
         now = time.monotonic()
-        if now - self._stream_last < 0.8:
+        if self._stream_quiet or now - self._stream_last < 0.8:
             return
         self._announce_stream_progress()
 
@@ -787,6 +748,7 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
     def _apply(self, action: str, text: str, tool: str, error: str) -> None:
         if getattr(self, "_closed", False) or window_is_going(getattr(self, "dialog", self)):
             return
+        self._turn_in_flight = False
         # Phase 4: after a connectivity failure, announce the consent-safe fallback
         # option (posted so it follows the error announcement below). Cleared once used.
         fallback_hint = getattr(self, "_pending_fallback_hint", "")
@@ -859,8 +821,9 @@ class AskQuillChatDialog(AssistantReplyDeliveryMixin, AssistantConversationTools
         else:
             self._last_response = text
             self._append("Quill", text or "(no response)")
-            if self._stream_active:
-                self._stream_active = False
+            streamed, self._stream_active = self._stream_active, False
+            if streamed:
+                self._deliver_streamed_reply(text or "No response")
             else:
                 self._deliver_reply(text or "No response")
             self._record_session_exchange(text)

@@ -78,3 +78,31 @@ def test_git_available_and_gh_available(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(git_binaries, "_vendor_dir", lambda: Path("/nonexistent"))
     assert git_binaries.git_available() is False
     assert git_binaries.gh_available() is False
+
+
+def test_a_batch_shim_on_path_reads_as_unavailable_not_an_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``git.cmd`` / ``gh.bat`` on PATH is not a tool QUILL runs (#4714 row 18)."""
+    shims = {"git": r"C:\tools\git.cmd", "gh": r"C:\tools\gh.bat"}
+    monkeypatch.setattr(git_binaries.shutil, "which", lambda name: shims[name])
+    monkeypatch.setattr(git_binaries, "_vendor_dir", lambda: tmp_path / "nope")
+
+    assert git_binaries.git_available() is False
+    assert git_binaries.gh_available() is False
+    assert resolve_git() is None
+    assert resolve_gh() is None
+
+
+def test_a_batch_shim_on_path_falls_back_to_the_vendor_copy(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(git_binaries.shutil, "which", lambda name: rf"C:\tools\{name}.cmd")
+    vendor = tmp_path / "vendor" / "git"
+    (vendor / "cmd").mkdir(parents=True)
+    exe_name = "git.exe" if git_binaries.sys.platform == "win32" else "git"
+    (vendor / "cmd" / exe_name).write_text("", encoding="utf-8")
+    monkeypatch.setattr(git_binaries, "_vendor_dir", lambda: vendor)
+
+    assert resolve_git() == vendor / "cmd" / exe_name
+    assert git_binaries.git_available() is True

@@ -8,6 +8,7 @@ from pathlib import Path
 # parse_first_date is imported (not just used) so callers may keep importing it
 # from format_ops alongside the sort helpers; the parser itself lives in date_parse.
 from quill.core.date_parse import parse_first_date
+from quill.core.line_statistics import compute_line_statistics as compute_line_statistics
 from quill.core.links import infer_markup_kind
 
 # Enter in a list moved to quill.core.list_continuation when QUILL Lite gained
@@ -252,42 +253,6 @@ def count_occurrences(text: str, needle: str, *, case_sensitive: bool = True) ->
     if case_sensitive:
         return text.count(needle)
     return text.lower().count(needle.lower())
-
-
-def compute_line_statistics(text: str) -> str:
-    """Render count/total/average/median/mode/standard deviation for numeric lines.
-
-    Non-numeric and blank lines are ignored. Designed to be read with a
-    screen reader: one labeled value per line.
-    """
-    import statistics
-
-    values: list[float] = []
-    for line in text.split("\n"):  # the document's lines (see _split_lines_keepends)
-        candidate = line.strip()
-        if not candidate:
-            continue
-        try:
-            values.append(float(candidate))
-        except ValueError:
-            continue
-    if not values:
-        return "No numeric lines were found."
-    lines = [
-        f"Numeric lines: {len(values)}",
-        f"Total: {sum(values):g}",
-        f"Average: {statistics.mean(values):g}",
-        f"Median: {statistics.median(values):g}",
-    ]
-    try:
-        lines.append(f"Mode: {statistics.mode(values):g}")
-    except statistics.StatisticsError:
-        lines.append("Mode: no unique mode")
-    if len(values) > 1:
-        lines.append(f"Standard deviation: {statistics.stdev(values):g}")
-    else:
-        lines.append("Standard deviation: not enough data")
-    return "\n".join(lines)
 
 
 def hex_dump(text: str, *, bytes_per_line: int = 16) -> str:

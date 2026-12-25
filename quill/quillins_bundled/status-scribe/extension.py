@@ -132,7 +132,10 @@ def _refresh_count(api) -> None:
     elif mode == "sentences":
         import re
 
-        _last_count = len(re.split(r"[.!?]+", text.strip())) if text.strip() else 0
+        # Count the pieces that hold something: splitting "One. Two." leaves
+        # an empty piece after the last full stop, which used to be counted as
+        # a third sentence.
+        _last_count = sum(1 for piece in re.split(r"[.!?]+", text) if piece.strip())
     else:
         _last_count = len(text.split())
     api.log(f"Status Scribe: count refreshed to {_last_count} ({mode})")

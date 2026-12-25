@@ -23,6 +23,7 @@ import wx
 
 from quill.core.ai import onboarding as ob
 from quill.ui.accessible_group import GroupedRadioBox, describe_group
+from quill.ui.ai_setup_ollama_checks import OllamaChecksMixin
 from quill.ui.ai_setup_probe import _probe_provider
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -35,7 +36,7 @@ _STEP_MODEL = 3  # cloud only: pick the model (default preselected, with reasons
 _STEP_DONE = 4
 
 
-class AISetupWizard:
+class AISetupWizard(OllamaChecksMixin):
     """The AI Setup Wizard dialog."""
 
     def __init__(
@@ -120,6 +121,7 @@ class AISetupWizard:
         self._next_btn.Bind(wx.EVT_BUTTON, lambda _e: self._go_next())
 
         self._render()
+        self._start_ollama_prime_check()  # off the UI thread (#3556)
 
     # -- lifecycle ------------------------------------------------------------
 
@@ -167,15 +169,13 @@ class AISetupWizard:
                 # Confirm a local server actually answers before treating it as already
                 # added; otherwise Ollama silently vanishes from the picker on every
                 # first run, leaving only key-requiring cloud providers to choose from.
+                # That is a network question, so it is only noted here and asked in
+                # the background once the window is up (_start_ollama_prime_check).
                 from quill.core.assistant_ai import load_assistant_connection_settings
 
                 conn = load_assistant_connection_settings()
                 if conn.provider.strip().lower() == "ollama":
-                    primed_host = conn.host or self._ollama_host
-                    reachable, _message, _model = ob.ollama_status(primed_host)
-                    if reachable:
-                        active_id, active_model = "ollama", conn.model.strip()
-                        self._ollama_host = primed_host
+                    self._ollama_prime = (conn.host or self._ollama_host, conn.model.strip())
             if active_id == "ollama":
                 entry = ("ollama", ob.ONDEVICE_PROVIDER_OPTION.name)
                 if entry not in self._added:
@@ -588,44 +588,6 @@ class AISetupWizard:
         if self._provider == "ollama":
             self._build_ollama_pull_section()
 
-    def _build_ollama_pull_section(self) -> None:
-        """Let a local-Ollama user pull a model right here, instead of a terminal.
-
-        Shows the curated recommendations (``recommended_model_guidance``) not yet
-        installed on the server at ``self._ollama_host``; picking one and clicking Pull
-        downloads it via Ollama's own streaming API (``ob.pull_ollama_model``) with live
-        progress, then rebuilds the step so the Model combo above offers it directly.
-        """
-        from quill.core.ai.providers import recommended_model_guidance
-
-        installed = set(ob.ollama_installed_models(self._ollama_host))
-        pullable = [g for g in recommended_model_guidance("ollama") if g.model not in installed]
-
-        self._body_sizer.Add(
-            wx.StaticText(self._body, label="&Pull a model (downloads it to this computer):"),
-            0,
-            wx.TOP | wx.BOTTOM,
-            2,
-        )
-        if not pullable:
-            self._add_text(
-                "Every recommended model is already installed."
-                if installed
-                else "Could not reach Ollama to check installed models.",
-                name="Pull a model",
-            )
-            return
-        self._pull_models = [g.model for g in pullable]
-        self._pull_choice = wx.Choice(
-            self._body, choices=[f"{g.model} — {g.framing}" for g in pullable]
-        )
-        self._pull_choice.SetName("Model to pull")
-        self._pull_choice.SetSelection(0)
-        self._body_sizer.Add(self._pull_choice, 0, wx.EXPAND | wx.BOTTOM, 4)
-        self._pull_btn = wx.Button(self._body, label="P&ull model")
-        self._body_sizer.Add(self._pull_btn, 0, wx.BOTTOM, 8)
-        self._pull_btn.Bind(wx.EVT_BUTTON, lambda _e: self._pull_selected_model())
-
     def _pull_selected_model(self) -> None:
         if self._busy:
             return
@@ -668,6 +630,7 @@ class AISetupWizard:
                 self._pull_btn.Enable(True)
             return
         self._model = model
+        self._note_model_pulled(self._ollama_host, model)
         self._render()  # rebuild: the pulled model is now installed and preselected
         # Announce after the rebuild so the success line is the last thing spoken.
         self._set_status(f"{model} is ready and selected.")
@@ -950,10 +913,11 @@ def maybe_offer_ai_setup(controller: Any, *, reason: str = "") -> bool:
     from quill.core.ai import chosen_route
     from quill.core.ai.model_manager import load_ai_enabled
     from quill.core.ai.onboarding import ai_connection_ready, ai_needs_setup
+    from quill.ui import ai_readiness
 
     if chosen_route.active() and callable(getattr(controller, "_ai_capable", None)):
         return bool(controller._ai_ready()) and bool(controller._ai_capable("text"))
-    if load_ai_enabled() and ai_connection_ready():
+    if load_ai_enabled() and ai_readiness.connection_ready(controller):
         return True
     # Don't nag a user who deliberately turned AI off and finished setup; but always offer
     # when AI is on yet unconfigured (they clicked an AI action and otherwise just fail).
@@ -972,6 +936,7 @@ def maybe_offer_ai_setup(controller: Any, *, reason: str = "") -> bool:
     if not yes:
         return False
     run_ai_setup_wizard(controller)
+    ai_readiness.forget(controller)  # the wizard may have changed the connection
     return load_ai_enabled() and ai_connection_ready()
 
 

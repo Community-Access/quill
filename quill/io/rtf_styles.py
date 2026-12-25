@@ -62,8 +62,16 @@ def escape_rtf_text(text: str) -> str:
             out.append("\\" + char)
         elif code < 128:
             out.append(char)
+        elif code > 0xFFFF:
+            # \\u takes a signed 16-bit number, so a character outside the
+            # Basic Multilingual Plane (an emoji) is written as its two UTF-16
+            # surrogates. The raw code point is not valid RTF and Word shows
+            # garbage for it (#2704).
+            offset = code - 0x10000
+            for unit in (0xD800 + (offset >> 10), 0xDC00 + (offset & 0x3FF)):
+                out.append(f"\\u{unit - 0x10000}?")
         else:
-            out.append(f"\\u{code}?")
+            out.append(f"\\u{code - 0x10000 if code > 0x7FFF else code}?")
     return "".join(out)
 
 

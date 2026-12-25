@@ -69,9 +69,10 @@ class _KeepPage(dict):
 def _substitute_static(template: str, *, title: str, filename: str, date: str) -> str:
     try:
         return template.format_map(_KeepPage(title=title, filename=filename, date=date))
-    except (ValueError, KeyError):
-        # A malformed template (stray brace) exports as literal text rather
-        # than failing the whole save.
+    except (ValueError, KeyError, IndexError, AttributeError, TypeError):
+        # A malformed template (a stray brace, or "{title[40]}" and
+        # "{title.x}", which index and look inside the value) exports as
+        # literal text rather than failing the whole save.
         return template
 
 

@@ -27,6 +27,9 @@ import re
 from dataclasses import dataclass, field
 from html import escape
 
+from quill.core.emmet_expand import MAX_EXPANDED_NODES as MAX_EXPANDED_NODES
+from quill.core.emmet_expand import expand_tree as expand_tree
+from quill.core.emmet_expand import multiplier_from_digits
 from quill.core.emmet_snippets import SNIPPETS as _SNIPPETS
 from quill.core.error_codes import CodedError
 from quill.core.tagging import VOID_HTML_TAGS
@@ -62,8 +65,6 @@ _DEFAULT_ATTRS_BY_TAG: dict[str, tuple[tuple[str, str | None], ...]] = {
     "textarea": (),
     "label": (),
 }
-
-_NUMBERING_RE = re.compile(r"\$+")
 
 #: Deepest nesting an abbreviation may ask for, counting both ``>`` children and
 #: ``(`` groups. Parsing, expansion and rendering all recurse once per level, so
@@ -199,7 +200,7 @@ class _Parser:
             self.pos += 1
         if self.pos == start:
             return 1
-        return int(self.text[start : self.pos])
+        return multiplier_from_digits(self.text[start : self.pos])
 
     def _parse_element(self, parent_tag: str | None) -> EmmetNode:
         tag_match = _TAG_CHARS.match(self.text, self.pos)
@@ -313,71 +314,6 @@ def extract_abbreviation_before_cursor(text: str, cursor: int) -> tuple[int, int
     if not match:
         return cursor, cursor
     return line_start + match.start(), cursor
-
-
-# ---------------------------------------------------------------------------
-# Expansion (multiplier + numbering resolution)
-# ---------------------------------------------------------------------------
-
-
-def _substitute_numbering(value: str, index: int, total: int) -> str:
-    def repl(match: re.Match[str]) -> str:
-        width = len(match.group(0))
-        return str(index).zfill(width) if width > 1 else str(index)
-
-    return _NUMBERING_RE.sub(repl, value)
-
-
-def _apply_numbering(node: EmmetNode, index: int, total: int) -> None:
-    if node.id is not None:
-        node.id = _substitute_numbering(node.id, index, total)
-    node.classes = [_substitute_numbering(c, index, total) for c in node.classes]
-    node.attrs = [
-        (name, _substitute_numbering(value, index, total) if value is not None else value)
-        for name, value in node.attrs
-    ]
-    if node.text is not None:
-        node.text = _substitute_numbering(node.text, index, total)
-
-
-def _expand_node(node: EmmetNode, ambient: tuple[int, int] = (1, 1)) -> list[EmmetNode]:
-    """Resolve one node's multiplier/numbering, propagating ``ambient`` (the
-    nearest enclosing repetition's index/total) to descendants that have no
-    multiplier of their own -- so ``li*3>span.label$`` numbers the span by
-    its enclosing ``li`` instance rather than always rendering ``label1``.
-    """
-    if node.is_fragment:
-        total = max(node.multiplier, 1)
-        result: list[EmmetNode] = []
-        for index in range(1, total + 1):
-            for template in node.children:
-                result.extend(_expand_node(template.clone(), ambient=(index, total)))
-        return result
-
-    total = max(node.multiplier, 1)
-    if total > 1:
-        result = []
-        for index in range(1, total + 1):
-            copy = node.clone()
-            copy.multiplier = 1
-            result.extend(_expand_node(copy, ambient=(index, total)))
-        return result
-
-    copy = node.clone()
-    _apply_numbering(copy, ambient[0], ambient[1])
-    expanded_children: list[EmmetNode] = []
-    for child in copy.children:
-        expanded_children.extend(_expand_node(child, ambient=ambient))
-    copy.children = expanded_children
-    return [copy]
-
-
-def expand_tree(roots: list[EmmetNode]) -> list[EmmetNode]:
-    """Resolve multipliers and ``$`` numbering, returning the final tree."""
-    expanded: list[EmmetNode] = []
-    for root in roots:
-        expanded.extend(_expand_node(root))
-    return expanded
 
 
 # ---------------------------------------------------------------------------

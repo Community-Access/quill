@@ -25,6 +25,10 @@ class AssistantReplyDeliveryMixin:
     by that panel.
     """
 
+    #: True while a streamed reply is to be read by a voice, so its sentences
+    #: are not announced as they arrive as well. Set per turn by the panel.
+    _stream_quiet = False
+
     def _deliver_reply(self, text: str) -> None:
         """Deliver a reply the way the user configured (Voice Reply settings).
 
@@ -33,28 +37,11 @@ class AssistantReplyDeliveryMixin:
         doing that -- entering voice mode and then being answered only in text
         would read as a regression. An explicit choice always wins.
         """
-        from dataclasses import replace
-
-        from quill.core.ai.voice_reply import plan_voice_reply
-
         settings = self._load_settings()
         if settings is None:
             self._announce_incoming(text)
             return
-        can_speak_locally = bool(self._open_speech_player)
-        if (
-            self._voice_mode
-            and can_speak_locally
-            and getattr(settings, "ai_voice_reply_mode", "announce") == "announce"
-        ):
-            settings = replace(settings, ai_voice_reply_mode="local_tts")
-
-        plan = plan_voice_reply(
-            text,
-            settings,
-            cloud_voice_available=self._cloud_voice_ready(settings),
-            local_tts_available=can_speak_locally,
-        )
+        plan = self._voice_reply_plan(text, settings)
         if plan.fallback_reason:
             self._announce(plan.fallback_reason)
         if plan.announce_text:
@@ -66,6 +53,59 @@ class AssistantReplyDeliveryMixin:
             return
         if plan.mode == "ai_voice":
             self._speak_with_ai_voice(plan.spoken_text, settings)
+
+    def _voice_reply_speaks(self) -> bool:
+        """Whether a reply will be read by a voice rather than only announced."""
+        settings = self._load_settings()
+        if settings is None:
+            return False
+        try:
+            return bool(self._voice_reply_plan("reply", settings).speaks)
+        except Exception:  # noqa: BLE001 - delivery must never break the chat
+            return False
+
+    def _deliver_streamed_reply(self, text: str) -> None:
+        """Finish a reply whose text arrived as a stream (#4708 row 34).
+
+        While it streamed, each completed sentence was announced -- unless a
+        voice is to speak the reply, in which case nothing was (``_stream_quiet``)
+        and the whole reply is delivered now, once, by that voice. Otherwise
+        only what the stream had not yet announced is spoken: the last
+        sentence, which no later fragment ever came along to flush, or the
+        whole of a reply too quick to have been announced at all.
+        """
+        from quill.core.ai.spoken_answer import speakable_line
+
+        buffer = str(getattr(self, "_stream_buffer", "") or "")
+        announced = int(getattr(self, "_stream_announced", 0) or 0)
+        if getattr(self, "_stream_quiet", False) or not buffer or announced <= 0:
+            self._deliver_reply(text)
+            return
+        self._stream_announced = len(buffer)
+        tail = speakable_line(buffer[announced:])
+        if tail:
+            self._announce(tail)
+
+    def _voice_reply_plan(self, text: str, settings: Any) -> Any:
+        """The plan for *text* under *settings*, with voice mode's own default."""
+        from dataclasses import replace
+
+        from quill.core.ai.voice_reply import plan_voice_reply
+
+        can_speak_locally = bool(self._open_speech_player)
+        if (
+            self._voice_mode
+            and can_speak_locally
+            and getattr(settings, "ai_voice_reply_mode", "announce") == "announce"
+        ):
+            settings = replace(settings, ai_voice_reply_mode="local_tts")
+
+        return plan_voice_reply(
+            text,
+            settings,
+            cloud_voice_available=self._cloud_voice_ready(settings),
+            local_tts_available=can_speak_locally,
+        )
 
     def _offer_backend_substitute(self) -> None:
         """Ask before answering from a cloud provider nobody chose (fallback plan).

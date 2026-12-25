@@ -179,29 +179,39 @@ def _flat_html(model: FlatList, cfg: StructuredListSettings) -> str:
         start_attr = f' start="{model.ordered_start}"'
 
     lines: list[str] = [f"<{container}{start_attr}>"]
-    # Build nesting from item levels using a stack of open container depths.
-    open_levels = [0]
+    ind = cfg.html_indent
+    inner = "ol" if model.list_type is ListType.ORDERED else "ul"
+    # A nested list is a child of the item above it, so that item's <li> stays
+    # open until the nested list closes. A list directly inside a list, and the
+    # stray </li> that came with it, is not HTML a browser or a screen reader
+    # reads as nesting (#2704). An item can be at most one level deeper than
+    # the one before it: there is no item for the levels in between to hang on.
+    levels: list[int] = []
+    for item in model.items:
+        deepest = levels[-1] + 1 if levels else 0
+        levels.append(min(max(0, item.level), deepest))
+
+    def close_one(depth: int) -> None:
+        lines.append(f"{ind * (2 * depth)}</{inner}>")
+        lines.append(f"{ind * (2 * depth - 1)}</li>")
+
+    depth = 0
     for index, item in enumerate(model.items):
-        level = max(0, item.level)
-        while level > open_levels[-1]:
-            # Open a nested list inside the previous <li> (no closing </li> yet).
-            inner = "ol" if model.list_type is ListType.ORDERED else "ul"
-            lines.append(f"{cfg.html_indent * len(open_levels)}<{inner}>")
-            open_levels.append(open_levels[-1] + 1)
-        while level < open_levels[-1]:
-            depth = len(open_levels) - 1
-            inner = "ol" if model.list_type is ListType.ORDERED else "ul"
-            lines.append(f"{cfg.html_indent * depth}</{inner}>")
-            lines.append(f"{cfg.html_indent * depth}</li>")
-            open_levels.pop()
-        indent = cfg.html_indent * len(open_levels)
-        lines.append(f"{indent}{_html_li(model, cfg, item, index)}")
-    while len(open_levels) > 1:
-        depth = len(open_levels) - 1
-        inner = "ol" if model.list_type is ListType.ORDERED else "ul"
-        lines.append(f"{cfg.html_indent * depth}</{inner}>")
-        lines.append(f"{cfg.html_indent * depth}</li>")
-        open_levels.pop()
+        level = levels[index]
+        while depth > level:
+            close_one(depth)
+            depth -= 1
+        entry = _html_li(model, cfg, item, index)
+        pad = ind * (2 * level + 1)
+        if index + 1 < len(levels) and levels[index + 1] > level:
+            lines.append(f"{pad}{entry.removesuffix('</li>')}")
+            lines.append(f"{ind * (2 * level + 2)}<{inner}>")
+            depth = level + 1
+        else:
+            lines.append(f"{pad}{entry}")
+    while depth > 0:
+        close_one(depth)
+        depth -= 1
     lines.append(f"</{container}>")
     return "\n".join(lines)
 

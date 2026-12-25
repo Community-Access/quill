@@ -28,6 +28,7 @@ wx-free.
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -42,6 +43,10 @@ class KeyHeldGate:
         self._controller = controller
         self._held = held
         self._waiting: list[Any] = []
+        # Phrases arrive on the recogniser's thread and the key comes up on
+        # the UI thread; without the lock a phrase appended during a release
+        # could be lost or written out of order (#2704).
+        self._lock = threading.Lock()
 
     @property
     def waiting(self) -> int:
@@ -50,7 +55,8 @@ class KeyHeldGate:
 
     def on_phrase(self, phrase: Any) -> None:
         if self._held():
-            self._waiting.append(phrase)
+            with self._lock:
+                self._waiting.append(phrase)
             return
         self.release()  # anything still waiting goes first, in order
         self._controller.on_phrase(phrase)
@@ -62,13 +68,15 @@ class KeyHeldGate:
 
     def release(self) -> None:
         """The key came up: write what was said while it was down."""
-        waiting, self._waiting = self._waiting, []
+        with self._lock:
+            waiting, self._waiting = self._waiting, []
         for phrase in waiting:
             self._controller.on_phrase(phrase)
 
     def drop(self) -> None:
         """The session is being thrown away (the app is closing)."""
-        self._waiting.clear()
+        with self._lock:
+            self._waiting.clear()
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._controller, name)
