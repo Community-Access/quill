@@ -419,7 +419,11 @@ was led to write:
 - Nothing in a reply opens by itself, and **Open** never runs anything.
 - **Programs, scripts and shortcuts are never opened.** For those, **Open**
   says why, and **Open Folder** and **Copy** still work. A script here means
-  any file Windows can run, including `.bat`, `.ps1`, `.py` and `.js` files.
+  a file Windows can run, such as a `.bat`, `.cmd`, `.ps1` or `.vbs` file.
+- **Python and JavaScript files open as text.** A `.py` or `.js` file is
+  source code you read, so **Open** asks first and then opens it in
+  QUILL Lite like any document. It is opened in the editor only and is never
+  run.
 - The item is checked again at the moment you press the button. If the file
   was replaced after the list was made, you hear "It has changed since it was
   listed" and it is judged as what it is now. A program that has been renamed

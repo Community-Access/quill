@@ -35,6 +35,15 @@ TOKEN = os.environ.get("ACCESS_TOKEN", "")
 HOME = Path(os.environ.get("CODEX_HOME", "."))
 
 
+#: A refused sign-in, in the pinned binary's own shape (recorded 2026-12-25,
+#: fixtures/codex_protocol.json): the HTTP status sits inside an object.
+UNAUTHORIZED = {
+    "message": "unexpected status 401 Unauthorized: Unauthorized",
+    "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": 401}},
+    "additionalDetails": None,
+}
+
+
 def record(entry: dict) -> None:
     if not LOG:
         return
@@ -109,10 +118,7 @@ def main() -> None:
                         "turn": {
                             "id": turn_id,
                             "status": "failed",
-                            "error": {
-                                "message": "401 Unauthorized",
-                                "codexErrorInfo": "unauthorized",
-                            },
+                            "error": UNAUTHORIZED,
                         },
                     },
                 })
@@ -273,15 +279,14 @@ def main() -> None:
                         "turn": {
                             "id": turn_id,
                             "status": "failed",
-                            "error": {
-                                "message": "401 Unauthorized",
-                                "codexErrorInfo": "unauthorized",
-                            },
+                            "error": UNAUTHORIZED,
                         },
                     },
                 })
             else:
                 finish_turn(thread_id, turn_id, "Hello")
+        elif method == "turn/steer":
+            send({"id": msg_id, "result": {"turnId": params.get("expectedTurnId")}})
         elif method == "turn/interrupt":
             send({"id": msg_id, "result": {}})
             send({

@@ -71,9 +71,27 @@ def test_a_program(tmp_path, name) -> None:
     assert classify_path(_make(tmp_path, name), drive_kind=_local) == PROGRAM
 
 
-@pytest.mark.parametrize("name", ["run.bat", "go.cmd", "x.ps1", "a.vbs", "cli.py", "app.js"])
+@pytest.mark.parametrize(
+    "name", ["run.bat", "go.cmd", "x.ps1", "a.vbs", "tool.pyw", "x.pyc", "app.mjs", "a.jse"]
+)
 def test_a_script(tmp_path, name) -> None:
     assert classify_path(_make(tmp_path, name), drive_kind=_local) == SCRIPT
+
+
+@pytest.mark.parametrize("name", ["cli.py", "app.js", "CLI.PY"])
+def test_python_and_javascript_source_opens_as_a_document(tmp_path, name) -> None:
+    """Owner decision 2026-12-25: .py and .js open in the editor as text. Open
+    still asks and re-checks, and nothing is run."""
+    path = _make(tmp_path, name, b"#!/usr/bin/env python3\nprint(1)\n")
+    assert classify_path(path, drive_kind=_local) == DOCUMENT
+    assert classify_path(path, sniff=True, drive_kind=_local) == DOCUMENT  # a #! line is source
+    assert OPEN in actions_for(ReplyTarget(name, DOCUMENT, path=path))
+
+
+@pytest.mark.parametrize("name", ["cli.py", "app.js"])
+def test_a_program_named_like_source_is_still_refused_at_the_moment_of_use(tmp_path, name) -> None:
+    path = _make(tmp_path, name, b"MZ\x90\x00a program wearing a source file's name")
+    assert classify_path(path, sniff=True, drive_kind=_local) == PROGRAM
 
 
 @pytest.mark.parametrize("name", ["Word.lnk", "site.url"])
@@ -282,7 +300,7 @@ def test_relative_paths_are_read_against_the_project_and_must_exist(tmp_path) ->
     _make(tmp_path, "README.md")
     text = "I edited src/cli.py and `README.md`; and/or see docs/missing.md and example.com/a.html."
     found = find_targets(text, base=tmp_path, drive_kind=_local)
-    assert [(t.text, t.kind) for t in found] == [("src/cli.py", SCRIPT), ("README.md", DOCUMENT)]
+    assert [(t.text, t.kind) for t in found] == [("src/cli.py", DOCUMENT), ("README.md", DOCUMENT)]
 
 
 def test_a_relative_path_that_climbs_out_of_the_project_is_not_followed(tmp_path) -> None:
