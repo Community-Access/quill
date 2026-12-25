@@ -38,6 +38,12 @@ The 2.0.0 changes below are in development and are not part of this release.
 - **Find in saved conversations.** **Find in Saved Conversations...** (**Alt+F**) in the AI Conversation window searches the text of every saved conversation, on every branch, for the words you remember. Each result is a sentence, for example "Build, yesterday 10:42, AI: ...the database migration ran...", and **Enter** opens that conversation on that message. The search runs in the background, says how far it has got every ten seconds, and stops on **Escape**. Results are kept for ten minutes. Nothing is sent anywhere. (#2535)
 - **Second opinion from a different AI.** **Second Opinion...** (**Alt+O**) in the AI Conversation window asks another AI you have set up to review the last answer and say where it disagrees. You choose which AI, and the window shows exactly what will be sent, your last question and the AI's last answer and nothing else, before anything is sent. The review is labelled with which AI wrote it and that it is not your words. It is not added to the conversation and is not sent to the first AI, and it can never answer or approve anything for you. If the chosen AI fails, nothing is tried anywhere else. (#2537)
 
+### Mastodon is in QUILL Lite (2026-12-25)
+
+- **QUILL's four Mastodon commands are on Tools > Share via Mastodon.** `Alt+T`, `V` opens the submenu: **Post to Mastodon...**, **Mastodon Accounts...**, **View Mastodon Profile...** and **Add a User to a Mastodon List...**. They are the same windows QUILL shows, and an account added in either editor is there in the other.
+- **Nothing is sent until you press Post.** Post to Mastodon takes your selection, or the whole document when nothing is selected, and opens the compose window first. Posting, following and signing in run in the background, so the keyboard and your screen reader keep working while the server answers.
+- **Your sign-in stays in the Windows Credential Manager.** QUILL Lite talks to your Mastodon server only when you use one of these commands.
+
 ### KNOBE files open with their provenance checked (2026-12-25)
 
 - **A `.knobe.md` file opens as its text, read-only, with one result.** A KNOBE file is a Markdown document that carries a sealed record of its contributors, license, privacy label and history. QUILL Lite shows only the text and says what the checks found as the file opens: "Metadata and document text verified", "Document text differs from its seal", "Metadata seal does not match" and so on. Bad news is always said.

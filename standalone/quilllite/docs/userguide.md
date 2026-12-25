@@ -202,6 +202,7 @@ explains how QUILL Lite sits beside QUILL, and what it is not.
 - [Where your files are kept](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#where-your-files-are-kept)
 - [Keeping QUILL Lite up to date](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#keeping-quill-lite-up-to-date)
 - [Release channels](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#release-channels)
+- [Mastodon](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#mastodon)
 - [What QUILL Lite is not](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#what-quill-lite-is-not)
 - [What you learned, and where to go next](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#what-you-learned-and-where-to-go-next)
 

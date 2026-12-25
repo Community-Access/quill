@@ -7614,52 +7614,6 @@ class MainFrame(
         sound_manager.on_settings_changed(self.settings)
         self._set_status("Sound scheme saved")
 
-    def post_to_mastodon(self) -> None:
-        """Compose and publish the selection (or the whole document) to Mastodon.
-
-        Grabs the editor selection if there is one, otherwise the whole document,
-        then opens the compose dialog. If no account is set up yet, the accounts
-        manager is offered first. Disabled in Safe Mode.
-        """
-        if self._safe_mode:
-            self._announce_result("Mastodon posting is disabled in Safe Mode.")
-            return
-        from quill.core.mastodon import accounts as _accounts
-        from quill.ui.mastodon_dialogs import (
-            MastodonAccountsDialog,
-            MastodonComposeDialog,
-        )
-
-        accounts = _accounts.list_accounts()
-        if not accounts:
-            self._announce_result("Add a Mastodon account to post.")
-            MastodonAccountsDialog(self.frame, announce=self._announce_result).show()
-            accounts = _accounts.list_accounts()
-            if not accounts:
-                return
-        editor = getattr(self, "editor", None)
-        if editor is None:
-            return
-        selected = editor.GetStringSelection()
-        text = selected if selected.strip() else editor.GetValue()
-        dialog = MastodonComposeDialog(
-            self.frame,
-            initial_text=text,
-            accounts=accounts,
-            default_account_id=_accounts.default_account_id(),
-            announce=self._announce_result,
-            spell_review=self._spell_review_textctrl,
-        )
-        if dialog.show() == self._wx.ID_OK:
-            url = dialog.posted_url or ""
-            self._announce_result("Posted to Mastodon." + (f" {url}" if url else ""))
-
-    def manage_mastodon_accounts(self) -> None:
-        """Open the Mastodon account manager (add, remove, set default)."""
-        from quill.ui.mastodon_dialogs import MastodonAccountsDialog
-
-        MastodonAccountsDialog(self.frame, announce=self._announce_result).show()
-
     def open_welcome_guide(self) -> None:
         self._create_document_tab(
             Document(text=build_welcome_guide(self.features), path=None, modified=False),

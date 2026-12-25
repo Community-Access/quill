@@ -272,6 +272,54 @@ done for QUILL Lite. And switching sends nothing about you: the only thing QUILL
 Lite ever sends when it checks for updates is a request for the list of
 versions.
 
+## Mastodon
+
+QUILL Lite has QUILL's Mastodon commands, on **Tools > Share via Mastodon** (Alt+T, V).
+They are the same windows QUILL shows, and an account you add in either editor
+is there in the other.
+
+### Post to Mastodon...
+
+1. Choose **Tools > Share via Mastodon > Post to Mastodon...**. QUILL Lite takes your
+   selection, or the whole document if nothing is selected, and opens a compose
+   window. Nothing is sent until you press **Post**.
+2. Edit the text if you like, pick the account to post from, and choose the
+   visibility: Public, Unlisted, Followers only, or Direct. A character count
+   keeps track as you type, using your own server's limit.
+3. Press **Post**. QUILL Lite says "Posting", then "Posted to Mastodon" and the
+   address of the post. If it fails, it says why and leaves the window open.
+
+### Mastodon Accounts...
+
+The first time you post, QUILL Lite offers to add an account. You can also
+open **Tools > Share via Mastodon > Mastodon Accounts...** at any time.
+
+1. Choose **Add Account...**, then enter your server (for example
+   `mastodon.social`) and a nickname for the account.
+2. Your browser opens. Sign in if needed, approve QUILL, and copy the
+   authorization code your server shows.
+3. Paste that code back. Your account is saved.
+
+You can add several accounts, set a default, or remove one, which deletes its
+saved sign-in from this computer. Your sign-in is kept in the Windows
+Credential Manager, never in a plain file. QUILL Lite talks to your Mastodon
+server only when you use one of these commands.
+
+### View Mastodon Profile...
+
+Choose **Tools > Share via Mastodon > View Mastodon Profile...** and type a handle such
+as `@name@server`. You get the account's name, whether each of you follows the
+other, a Follow or Unfollow button, the bio and the recent posts, all as plain
+text that reads well.
+
+### Add a User to a Mastodon List...
+
+Choose **Tools > Share via Mastodon > Add a User to a Mastodon List...**, type the
+handle, and choose one of your lists. QUILL Lite says "Added", the person and
+the list. Mastodon only lets you add someone you already follow.
+
+One thing stays in QUILL: checking the spelling of a post before it is sent.
+
 ## What QUILL Lite is not
 
 QUILL Lite is a companion to **QUILL for All**. It is not meant to replace it.
