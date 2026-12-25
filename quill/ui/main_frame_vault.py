@@ -20,19 +20,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from quill.ui.main_frame_vault_loading import VaultLoadingMixin, relative_note_path, vault_command
 
-def relative_note_path(vault_root: Path | None, doc_path: Path | None) -> str | None:
-    """Return ``doc_path`` relative to ``vault_root`` as POSIX, or None if outside."""
-    if vault_root is None or doc_path is None:
-        return None
-    try:
-        return doc_path.resolve().relative_to(vault_root.resolve()).as_posix()
-    except (ValueError, OSError):
-        return None
+__all__ = ["VaultMixin", "relative_note_path"]
 
 
-class VaultMixin:
-    """The ``vault.*`` command handlers."""
+class VaultMixin(VaultLoadingMixin):
+    """The ``vault.*`` command handlers; the scan and re-index run off the UI thread."""
 
     def open_vault(self) -> None:
         """Choose a vault folder, scan + index it, and remember it."""
@@ -53,67 +47,7 @@ class VaultMixin:
         from quill.core.settings import save_settings
 
         save_settings(self.settings)
-        self._vault = None  # force a reload
-        if self._ensure_vault() is None:
-            self._set_status("Could not open the vault")
-            return
-        notes = len(self._vault.notes)
-        links = sum(len(targets) for targets in self._vault_index.forward.values())
-        self._announce(f"Vault {Path(folder).name}: {notes} notes, {links} links.")
-
-    def _ensure_vault(self):
-        """Load and index the active vault on demand; cache it. Returns the Vault."""
-        if getattr(self, "_vault", None) is not None:
-            return self._vault
-        root = str(getattr(self.settings, "vault_root", "") or "").strip()
-        if not root or not Path(root).is_dir():
-            return None
-        from quill.core.vault import build_index, build_resolver, scan_vault
-
-        self._set_status("Scanning vault...")
-        try:
-            self._vault = scan_vault(Path(root))
-            self._vault_resolver = build_resolver(self._vault)
-            self._vault_index = build_index(self._vault, self._vault_resolver)
-        except OSError as error:
-            # Walking/reading the tree can fail (permissions, disappearing
-            # network folder); a broken scan must not crash the UI or leave a
-            # half-built cache behind (#788 review).
-            self._vault = None
-            self._vault_resolver = None
-            self._vault_index = None
-            self._set_status(f"Could not scan the vault: {error}")
-            return None
-        return self._vault
-
-    def _vault_root_path(self) -> Path | None:
-        root = str(getattr(self.settings, "vault_root", "") or "").strip()
-        return Path(root) if root and Path(root).is_dir() else None
-
-    def _vault_on_document_saved(self, path: Path | None) -> None:
-        """Incrementally re-index one saved note (Phase 0 background/incremental indexing).
-
-        Runs only when a vault is loaded and ``path`` is inside it: re-parses just that
-        note via ``apply_note_change`` (no full folder rescan) and rebuilds the resolver +
-        link index, so backlinks, search, tags, and the neighborhood reflect the save
-        right away. Silent and best-effort — never interferes with the save itself.
-        """
-        if getattr(self, "_vault", None) is None or not isinstance(path, Path):
-            return
-        root = self._vault_root_path()
-        rel = relative_note_path(root, path)
-        if root is None or rel is None:
-            return
-        try:
-            text: str | None = (root / rel).read_text(encoding="utf-8")
-        except OSError:
-            text = None
-        from quill.core.vault import build_index, build_resolver
-        from quill.core.vault.vault import apply_note_change
-
-        self._vault = apply_note_change(self._vault, rel, text)
-        self._vault_resolver = build_resolver(self._vault)
-        self._vault_index = build_index(self._vault, self._vault_resolver)
+        self._vault_open_folder(folder)  # scans on a worker, then says what is there
 
     def _vault_preview_text(self, text: str, kind: str, doc_path: Path | None) -> str:
         """Resolve `[[links]]`/`![[embeds]]` for previewing a note that is in the vault.
@@ -126,7 +60,7 @@ class VaultMixin:
         restart the vault root is remembered but nothing has scanned it yet, and the
         preview must still resolve links without requiring some other vault command first.
         """
-        if kind != "markdown" or self._ensure_vault() is None:
+        if kind != "markdown" or self._vault_for_preview() is None:
             return text
         rel = relative_note_path(self._vault_root_path(), doc_path)
         if rel is None or rel not in self._vault.notes:
@@ -138,6 +72,7 @@ class VaultMixin:
         except Exception:  # noqa: BLE001 - preview must never break on resolution
             return text
 
+    @vault_command
     def follow_wikilink(self) -> None:
         """Open the note the caret's ``[[link]]`` points to (Follow Link)."""
         from quill.core.vault import link_at_offset, resolve_link
@@ -162,6 +97,7 @@ class VaultMixin:
             return
         self._open_vault_note(target.path, target.offset)
 
+    @vault_command
     def show_backlinks(self) -> None:
         """List the notes that link to the current note (Backlinks)."""
         from quill.core.vault import backlinks
@@ -187,6 +123,7 @@ class VaultMixin:
         self._announce(f"{len(links)} notes link here.")
         self._show_vault_list(f"Backlinks to {self._vault.notes[rel].title}", items)
 
+    @vault_command
     def show_vault_explorer(self) -> None:
         """Open a keyboard tree of every note in the vault (Vault Explorer)."""
         from quill.core.vault.explorer import build_note_tree
@@ -219,6 +156,7 @@ class VaultMixin:
         finally:
             dialog.Destroy()
 
+    @vault_command
     def complete_at_cursor(self) -> None:
         """Complete a `[[note` or `#tag` at the caret from a spoken, filtered list."""
         from quill.core.vault.autocomplete import (
@@ -261,6 +199,7 @@ class VaultMixin:
             heading, prompt=prompt, provider=provider, on_activate=on_pick, count_verb=verb
         )
 
+    @vault_command
     def show_neighborhood(self) -> None:
         """List this note's outgoing links and backlinks together (traverse by ear)."""
         from quill.core.vault import neighborhood
@@ -287,6 +226,7 @@ class VaultMixin:
         self._announce(f"{len(hood.outgoing)} out, {len(hood.incoming)} in")
         self._show_vault_list(f"Neighborhood of {hood.title}", items)
 
+    @vault_command
     def show_unlinked_mentions(self) -> None:
         """List plain-text mentions of this note not yet linked (link-this-mention)."""
         from quill.core.vault import unlinked_mentions
@@ -309,6 +249,7 @@ class VaultMixin:
         self._announce(f"{len(mentions)} unlinked mention(s)")
         self._show_vault_list(f"Unlinked mentions of {self._vault.notes[rel].title}", items)
 
+    @vault_command
     def insert_wikilink(self) -> None:
         """Pick a note and insert a ``[[Title]]`` link at the cursor."""
         if self._ensure_vault() is None:
@@ -373,8 +314,7 @@ class VaultMixin:
         except OSError as error:
             self._set_status(f"Could not create note: {error}")
             return
-        self._vault = None  # re-index to include the new note
-        self._ensure_vault()
+        self._vault_notes_changed([path])  # index the new note, off the UI thread
         self.open_file(path)
         self._announce(f"Created and opened {clean}")
 
@@ -399,6 +339,7 @@ class VaultMixin:
 
         show_vault_list_modal(self, heading, items, on_activate)
 
+    @vault_command
     def quick_switch_note(self) -> None:
         """Jump to a note by name — a filter-as-you-type switcher (Go to Note)."""
         from quill.core.vault.search import quick_switch_matches
@@ -421,6 +362,7 @@ class VaultMixin:
             count_verb="matches",
         )
 
+    @vault_command
     def search_vault_notes(self) -> None:
         """Search every note; open a result at its matching line (vault-wide search)."""
         from quill.core.vault.search import search_vault
@@ -471,6 +413,7 @@ class VaultMixin:
 
     # --- Phase 4: tags ----------------------------------------------------
 
+    @vault_command
     def show_tags(self) -> None:
         """Open the spoken tag pane: filter tags, then list a tag's notes."""
         from quill.core.vault.tags import build_tag_index, notes_for_tag, tag_counts
@@ -544,6 +487,7 @@ class VaultMixin:
         )
         return link, title, content
 
+    @vault_command
     def speak_embed_at_cursor(self) -> None:
         """Read the content the caret's ``![[embed]]`` points to, without changing text."""
         found = self._embed_at_cursor()
@@ -552,6 +496,7 @@ class VaultMixin:
         _link, title, content = found
         self._announce(f"Embedded from {title}: {content}" if content else f"{title} is empty")
 
+    @vault_command
     def resolve_embed_inline(self) -> None:
         """Replace the caret's ``![[embed]]`` with its content as one undoable edit."""
         found = self._embed_at_cursor()
@@ -621,6 +566,7 @@ class VaultMixin:
         finally:
             dialog.Destroy()
 
+    @vault_command
     def rename_current_note(self) -> None:
         """Rename the current note and update every inbound `[[link]]` that named it."""
         from quill.ui.vault_note_rename import rename_note
@@ -713,13 +659,13 @@ class VaultMixin:
             except OSError as error:
                 self._set_status(f"Could not create the daily note: {error}")
                 return
-            self._vault = None
-            self._ensure_vault()
+            self._vault_notes_changed([path])
         self.open_file(path)
         self._announce(f"{day.isoformat()}: {'opened' if existed else 'created'}")
 
     # --- Phase 7: export site, sync, gated publish ------------------------
 
+    @vault_command
     def export_vault_site(self) -> None:
         """Export the whole vault as a static, linked HTML site (background)."""
         from quill.core.vault.site_export import build_site, write_site
@@ -784,6 +730,7 @@ class VaultMixin:
             )
         self._announce(result.message)
 
+    @vault_command
     def publish_current_note(self) -> None:
         """Publish the current note (GATED behind core.wordpress, the WordPress feature)."""
         from quill.core.vault.publish import prepare_note_publish

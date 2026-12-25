@@ -70,6 +70,18 @@ class RecentDocumentsMixin:
         if not self._menu_updates_allowed():  # type: ignore[attr-defined]
             self._request_menu_refresh()  # type: ignore[attr-defined]
             return
+        try:
+            self._recent_menu.GetMenuItemCount()
+        except RuntimeError:
+            # File is hidden in the Menu Editor: the build destroyed that menu
+            # and Open Recent with it, so there is nothing to refresh (#2700).
+            # Raising here failed every file open after the document had
+            # loaded, and skipped the rest of the pending menu refresh. The
+            # rows went with the menu; a later build makes a new submenu.
+            del self._recent_menu
+            self._recent_menu_ids.clear()
+            self._recent_menu_refs = []
+            return
         while self._recent_menu.GetMenuItemCount() > 0:
             item = self._recent_menu.FindItemByPosition(0)
             if item is None:

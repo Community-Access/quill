@@ -48,8 +48,30 @@ class VerbosityCommandsMixin:
                 history_limit=int(getattr(settings, "verbosity_history_limit", 100)),
                 mastery_enabled=bool(getattr(settings, "verbosity_mastery_enabled", True)),
             )
+            # The wording the user saved in Verbosity Preferences. Until #4702
+            # C102 nothing read this file back, so a saved announcement was
+            # kept and never spoken.
+            custom = self._load_verbosity_custom()
+            ctrl.apply_custom(
+                per_verb=custom.per_verb_overrides, per_chord=custom.per_chord_overrides
+            )
             self._verbosity_controller = ctrl
         return ctrl
+
+    def _load_verbosity_custom(self):
+        """The saved customizations; empty (never an exception) when unreadable."""
+        from quill.core.verbosity.storage import load_custom
+
+        return load_custom().data
+
+    def _save_verbosity_custom(self, data) -> None:
+        """Write the customizations and put them in force. Raises ``OSError``."""
+        from quill.core.verbosity.storage import save_custom
+
+        save_custom(data)
+        self.verbosity.apply_custom(
+            per_verb=data.per_verb_overrides, per_chord=data.per_chord_overrides
+        )
 
     def _route_verbosity_announcement(self, message: str) -> tuple[str, bool]:
         """Run ``message`` through the controller if it exists.
@@ -212,7 +234,18 @@ class VerbosityCommandsMixin:
         )
         dialog.SetMinSize(dip_size(dialog, 640, 560))
         sizer = wx.BoxSizer(wx.VERTICAL)
-        panel = VerbosityPrefsPanel(dialog, announce_cb=self._announce_text)
+        controller = self.verbosity
+        panel = VerbosityPrefsPanel(
+            dialog,
+            announce_cb=self._announce_text,
+            custom=self._load_verbosity_custom(),
+            save_cb=self._save_verbosity_custom,
+            history=controller.history,
+            profile=controller.profile,
+            profile_cb=controller.set_profile,
+            custom_disabled=controller.safe_mode.is_active,
+            custom_disabled_cb=controller.set_custom_disabled,
+        )
         sizer.Add(panel, 1, wx.EXPAND | wx.ALL, 8)
         button_row = wx.BoxSizer(wx.HORIZONTAL)
         button_row.AddStretchSpacer()

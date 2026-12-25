@@ -15,10 +15,90 @@ from quill.core.notebook_store import (
     load_notebook,
     save_notebook,
 )
+from quill.ui.background_route import run_off_ui_thread
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size, scale_factor
 from quill.ui.editor_splitters import entries_sash
 from quill.ui.notebook_navigator_page import _NotebookNode, build_notebook_nodes
+
+
+def notebook_heading_sources(nb: object) -> list[tuple[str, str]]:
+    """Each entry's title and stored path, read from *nb* on the UI thread."""
+    sources: list[tuple[str, str]] = []
+    for entry in getattr(nb, "entries", []):
+        path_str = getattr(entry, "path", "")
+        sources.append((getattr(entry, "title", None) or path_str, path_str))
+    return sources
+
+
+def scan_notebook_headings(
+    sources: list[tuple[str, str, Path | None]], problems: list[str] | None = None
+) -> list[_NotebookNode]:
+    """Read every entry file and return the heading tree. Safe on a worker thread.
+
+    One parent node per entry file; child nodes are the headings found inside
+    that file. An entry with no path (it points outside the notebook, #4711
+    B05) is never read, and one that cannot be read is skipped; the sentence
+    naming both is appended to *problems* for the caller to say.
+    """
+    from quill.core.notebook_entries import problems_sentence
+
+    nodes: list[_NotebookNode] = []
+    outside: list[str] = []
+    unreadable: list[str] = []
+    for title, path_str, full_path in sources:
+        if full_path is None:
+            outside.append(str(title))
+            continue
+        children: list[_NotebookNode] = []
+        try:
+            text = full_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            unreadable.append(str(title))
+            continue
+        pos = 0
+        for line in text.splitlines(keepends=True):
+            stripped = line.rstrip("\r\n")
+            if stripped.startswith("#"):
+                children.append(
+                    _NotebookNode(
+                        label=stripped.lstrip("#").strip(),
+                        preview=stripped,
+                        payload=(str(full_path), pos),
+                        action_label="Jump to Heading",
+                        children=[],
+                    )
+                )
+            pos += len(line)
+        if children:
+            nodes.append(
+                _NotebookNode(
+                    label=title,
+                    preview=path_str,
+                    payload=(str(full_path), 0),
+                    action_label="Open Entry",
+                    children=children,
+                )
+            )
+    if problems is not None and (sentence := problems_sentence(outside, unreadable)):
+        problems.append(sentence)
+    return nodes
+
+
+def read_notebook_headings(
+    nb: object, sources: list[tuple[str, str]]
+) -> tuple[list[_NotebookNode], str]:
+    """The heading tree of *nb*'s own entry files, and what was left out.
+
+    Runs on a worker: finding each file (only those inside the notebook's
+    folder, #4711 B05) and reading it both touch the disk.
+    """
+    from quill.core.notebook_entries import owned_entry_path
+
+    problems: list[str] = []
+    owned = [(title, path, owned_entry_path(nb, path)) for title, path in sources]
+    nodes = scan_notebook_headings(owned, problems)
+    return nodes, " ".join(problems)
 
 
 class NotebookUIMixin:
@@ -400,8 +480,37 @@ class NotebookUIMixin:
                 wx.OK | wx.ICON_INFORMATION,
             )
             return
-        nodes = self._build_notebook_heading_nodes(nb)
-        problems = self._notebook_heading_problems
+        # Every entry file is read to find its headings: on a big notebook, or
+        # one on a slow drive, that froze the window in silence (#4706 row 19).
+        # The reading runs on a worker; the tree opens when it is done.
+        if getattr(self, "_notebook_heading_scan", None) is nb:
+            self._set_status("Still reading the notebook's headings.")
+            return
+        self._notebook_heading_scan = nb
+        sources = notebook_heading_sources(nb)
+        self._set_status("Reading the notebook's headings...")
+        run_off_ui_thread(
+            self,
+            "notebook-headings",
+            lambda: read_notebook_headings(nb, sources),
+            lambda found: self._notebook_headings_ready(nb, *found),
+            lambda error: self._notebook_headings_failed(nb, error),
+        )
+
+    def _notebook_headings_failed(self, nb: object, error: BaseException) -> None:
+        if getattr(self, "_notebook_heading_scan", None) is nb:
+            self._notebook_heading_scan = None
+        if getattr(self, "_active_notebook", None) is nb:
+            self._set_status(f"Could not read the notebook's headings: {error}")
+
+    def _notebook_headings_ready(
+        self, nb: object, nodes: list[_NotebookNode], problems: str = ""
+    ) -> None:
+        wx = self._wx
+        if getattr(self, "_notebook_heading_scan", None) is nb:
+            self._notebook_heading_scan = None
+        if getattr(self, "_active_notebook", None) is not nb:
+            return  # closed or replaced while its entries were being read
         if not nodes:
             self._set_status(f"No headings found in notebook entries. {problems}".strip())
             return
@@ -456,55 +565,11 @@ class NotebookUIMixin:
     # ------------------------------------------------------------------
 
     def _build_notebook_heading_nodes(self, nb: object) -> list[_NotebookNode]:
-        """Scan the notebook's own entry files and return a heading tree.
+        """Scan the notebook's own entry files and return a heading tree (blocking).
 
-        One parent node per entry file; child nodes are the headings found
-        inside that file. Only entries that stay inside the notebook's folder
-        are read (#4711 B05): a hand-edited ``../`` or absolute entry used to
-        be read and offered like any other. What was refused or could not be
-        read is kept in ``_notebook_heading_problems`` for the caller to say.
+        What was refused or could not be read is kept in
+        ``_notebook_heading_problems`` (#4711 B05).
         """
-        from quill.core.notebook_entries import owned_entry_path, problems_sentence
-
-        nodes: list[_NotebookNode] = []
-        outside: list[str] = []
-        unreadable: list[str] = []
-        for entry in getattr(nb, "entries", []):
-            path_str = getattr(entry, "path", "")
-            title = getattr(entry, "title", None) or path_str
-            full_path = owned_entry_path(nb, path_str)
-            if full_path is None:
-                outside.append(str(title))
-                continue
-            children: list[_NotebookNode] = []
-            try:
-                text = full_path.read_text(encoding="utf-8", errors="ignore")
-            except OSError:
-                unreadable.append(str(title))
-                continue
-            pos = 0
-            for line in text.splitlines(keepends=True):
-                stripped = line.rstrip("\r\n")
-                if stripped.startswith("#"):
-                    children.append(
-                        _NotebookNode(
-                            label=stripped.lstrip("#").strip(),
-                            preview=stripped,
-                            payload=(str(full_path), pos),
-                            action_label="Jump to Heading",
-                            children=[],
-                        )
-                    )
-                pos += len(line)
-            if children:
-                nodes.append(
-                    _NotebookNode(
-                        label=title,
-                        preview=path_str,
-                        payload=(str(full_path), 0),
-                        action_label="Open Entry",
-                        children=children,
-                    )
-                )
-        self._notebook_heading_problems = problems_sentence(outside, unreadable)
+        nodes, problems = read_notebook_headings(nb, notebook_heading_sources(nb))
+        self._notebook_heading_problems = problems
         return nodes

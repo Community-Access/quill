@@ -59,7 +59,7 @@ class VerbosityTokenEditorDialog:
 
         self._view = GroupedRadioBox(
             self.dialog,
-            label="&View",
+            label="Vie&w",
             choices=["Simple", "Advanced"],
             style=wx.RA_SPECIFY_COLS,
         )

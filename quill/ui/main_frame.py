@@ -268,12 +268,6 @@ from quill.io.export import (
 )
 from quill.io.open_read import OFFICE_STREAM_SUFFIXES as _OFFICE_STREAM_SUFFIXES
 from quill.io.open_read import read_open_document
-from quill.io.pandoc import (
-    PandocConversionError,
-    PandocUnavailableError,
-    convert_document_with_pandoc,
-    convert_file_with_pandoc,
-)
 from quill.platform.announce_engine import AnnouncementEngine, prewarm_tts_engine
 from quill.platform.sr_announce import (
     announce,
@@ -294,7 +288,7 @@ from quill.stability.memory_watch import should_trace_memory, start_memory_traci
 from quill.stability.task_manager import TaskManager
 from quill.stability.ui_responsiveness import mark_wx_main_thread
 from quill.stability.wx_heartbeat import HeartbeatState, WxHeartbeatTimer, WxHeartbeatWatchdog
-from quill.ui import ai_late_results, modal_stack
+from quill.ui import ai_late_results, menu_lifetime, modal_stack
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import pin_macos_text_area_role
 from quill.ui.announce_commands import AnnounceCommandsMixin
@@ -399,6 +393,7 @@ from quill.ui.main_frame_onboarding_flow import OnboardingFlowMixin
 from quill.ui.main_frame_open_documents import OpenDocumentsFindMixin
 from quill.ui.main_frame_open_sources import OpenSourcesMixin
 from quill.ui.main_frame_palette_labels import PaletteToggleLabelsMixin
+from quill.ui.main_frame_pandoc_routes import PandocRoutesMixin
 from quill.ui.main_frame_pdf_open import PdfOpenOcrMixin
 from quill.ui.main_frame_podcasts import PodcastsMixin
 from quill.ui.main_frame_power_tools import PowerToolsActionsMixin
@@ -736,6 +731,7 @@ class MainFrame(
     InlineNotesMixin,
     RecordingChaptersMixin,
     ReviewToolsMixin,
+    PandocRoutesMixin,  # #4706 rows 1 and 22
     RestorePointsMixin,
     QuillinsMenuMixin,
     CommandRegistryMixin,
@@ -1691,12 +1687,9 @@ class MainFrame(
 
     def _on_menu_command_activity(self, event: object) -> None:
         command_id = None
-        command_by_menu_id = {
-            menu_id: cid for cid, menu_id in self._command_to_menu_id_map().items()
-        }
         get_id = getattr(event, "GetId", None)
-        if callable(get_id):
-            command_id = command_by_menu_id.get(get_id())
+        if callable(get_id):  # one map per bar, not one per click (#2737)
+            command_id = menu_lifetime.command_for_menu_id(self, get_id())
         if command_id is not None:
             if self._command_should_commit_extend_selection(command_id):
                 self._commit_pending_extend_selection()
@@ -2083,6 +2076,7 @@ class MainFrame(
                 wx, splitter, wx.TE_MULTILINE | border, emulate_system_edit=emulate
             )
         editor.SetName("Document")
+        self._theme_new_tab_editor(editor)  # #2676: before any text goes in
         if sys.platform == "darwin":
             self._pin_macos_editor_accessibility_role(editor)
         splitter.Initialize(editor)
@@ -3334,10 +3328,6 @@ class MainFrame(
         # Remember the active document's cursor position before we exit, so it is
         # restored next time that file is opened (last-position memory).
         self._remember_active_caret()
-        # Only on a real exit: in tray mode this path *hides* the window, and a
-        # goodbye for something that has not gone would be a lie told once a day.
-        if self._is_exiting or not getattr(self.settings, "tray_enabled", False):
-            self.cue_app_exiting()
         # Tray mode hides instead of closing -- but only for a plain close, and a
         # failure in the tray path must never trap the window open.
         if not self._is_exiting:
@@ -3390,6 +3380,12 @@ class MainFrame(
                     return
         except Exception:  # noqa: BLE001 - never trap the window open on a prompt bug
             log.warning("Busy-close prompt failed; closing anyway", exc_info=True)
+
+        # The goodbye, and only now (#2671): every veto is behind us -- the tray
+        # hide, a Cancel in the save prompt, a No in the busy-jobs prompt. Played
+        # any earlier it said "QUILL has gone" about a window that then stayed
+        # open, and held the UI thread for the length of the clip to say it.
+        self.cue_app_exiting()
 
         # #210: the close is committed. Arm the daemon hard-exit BEFORE any
         # cleanup so a blocking/throwing step -- or a wx main loop that never
@@ -3597,31 +3593,14 @@ class MainFrame(
 
     def _apply_theme(self, theme: str) -> None:
         wx = self._wx
-        if theme == "dark":
-            foreground = wx.Colour(230, 230, 230)
-            background = wx.Colour(30, 30, 30)
-            chrome_background = wx.Colour(45, 45, 45)
-        else:
-            # System colours, which under a Windows high contrast theme ARE that
-            # theme. This used to force black on white with a yellow frame
-            # whenever high contrast was on, which overrode a person who chose
-            # a dark high contrast theme (white or yellow on black) with the
-            # opposite of what they picked.
-            foreground = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
-            background = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-            chrome_background = wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DFACE)
+        foreground, background, chrome_background = self._theme_colours(theme)
         # #606: on a fresh install the default "Untitled" tab is deferred
-        # until the Setup Wizard returns, so self.editor may not exist when
-        # _apply_theme runs from __init__. Guard the editor writes with
-        # getattr() (the same pattern used in show() and _focus_editor()).
+        # until the Setup Wizard returns, so there may be no editor at all when
+        # _apply_theme runs from __init__; the loop is then over nothing.
         # The chrome + statusbar writes always apply, so the wizard still
         # sees the correct chrome even before the first document tab.
-        editor = getattr(self, "editor", None)
-        if editor is not None:
-            with self._rich_author_colours_kept(foreground):  # #4514: SCF_ALL otherwise
-                editor.SetForegroundColour(foreground)
-            editor.SetBackgroundColour(background)
-            editor.Refresh()
+        # Every tab's editor, not only the active one (#2676).
+        self._theme_tab_editors(foreground, background)
         # With the theme: a theme change rebuilds the control's appearance and
         # would otherwise drop the font back to wx's pick (bad.md P0.6a).
         self.apply_editor_font()
@@ -5213,46 +5192,8 @@ class MainFrame(
                 return
             source_path = Path(dialog.GetPath())
 
-        self._set_status(f"Importing {source_path.name} via Pandoc...")
-        try:
-            # Import always brings the file in as Markdown text (the editor's
-            # format). The output must be a text writer, not the *input* format
-            # -- passing format_name here made Pandoc try to write e.g. docx to
-            # stdout ("Cannot write docx output to terminal").
-            result = convert_document_with_pandoc(
-                source_path,
-                "markdown",
-                from_format=format_name,
-            )
-        except (PandocUnavailableError, PandocConversionError, ValueError) as error:
-            self._show_message_box(
-                f"Pandoc import failed: {error}",
-                "Import",
-                wx.ICON_ERROR | wx.OK,
-            )
-            self._set_status("Pandoc import failed")
-            return
-
-        document = Document(
-            text=result.text,
-            path=None,
-            modified=True,
-            encoding="utf-8",
-            line_ending="\n",
-        )
-        self._create_document_tab(document, select=True)
-        self._record_recent(source_path)
-        self._set_status_quiet(f"Imported {source_path.name}")
-        self._announce(f"Imported {source_path.name} as Markdown.")
-        # #187: the import file dialog's own close-out queues a CallAfter that
-        # restores focus to the *previous* tab's editor (captured before this
-        # new tab existed). Queue a second, correctly-bound CallAfter so it
-        # runs after that stale one and wins, landing focus on the new editor
-        # -- otherwise it never receives its first SetFocus and its content
-        # stays visually blank until the user manually tabs into it.
-        call_after = getattr(self._wx, "CallAfter", None)
-        if callable(call_after) and hasattr(self, "editor"):
-            call_after(self.editor.SetFocus)
+        # Pandoc runs on a worker; the tab opens when it answers (#4706 row 1).
+        self._start_pandoc_import(source_path, format_name)
 
     def import_document_other(self) -> None:
         """Prompt the user for an arbitrary Tier-1 format name and import.
@@ -5287,8 +5228,6 @@ class MainFrame(
         """
 
         from quill.core import pandoc_formats
-        from quill.io.export import pandoc_export_input
-        from quill.ui.single_convert_dialog import prompt_open_in_new_window
 
         wx = self._wx
         if not self.editor or not getattr(self, "document", None):
@@ -5326,39 +5265,8 @@ class MainFrame(
                 return
             target = Path(dialog.GetPath())
 
-        self._set_status(f"Exporting to {target.name} via Pandoc...")
-        try:
-            # hard_line_breaks: the editor is line-oriented (one editor line is
-            # one paragraph), so bare "gfm" — where a single newline is a soft
-            # wrap — would join the user's lines into one paragraph in every
-            # exported format.
-            # A Kindle book, PDF or EPUB: its text, not its file, in a temporary
-            # copy removed however the export ends (quill.io.export).
-            with pandoc_export_input(self.document) as source:
-                convert_file_with_pandoc(
-                    source, target, from_format="gfm+hard_line_breaks", to_format=format_name
-                )
-        except (PandocUnavailableError, PandocConversionError, ValueError) as error:
-            self._show_message_box(
-                f"Pandoc export failed: {error}",
-                "Export",
-                wx.ICON_ERROR | wx.OK,
-            )
-            self._set_status("Pandoc export failed")
-            return
-
-        self._record_recent(target)
-        self._report_written("Export", "Exported", target)  # and where (FUX-04)
-
-        if prompt_open_in_new_window(
-            self.frame,
-            output_path=target.name,
-            target_format=format_name,
-            show_modal_fn=self._show_modal_dialog,
-        ):
-            self.open_file(path=target)
-        else:
-            self._set_status(f"Exported to {target}")
+        # Pandoc runs on a worker; the result is said when it answers (#4706 row 1).
+        self._start_pandoc_export(target, format_name)
 
     def export_document_other(self) -> None:
         """Prompt the user for an arbitrary Tier-1 export format."""
@@ -5391,8 +5299,6 @@ class MainFrame(
         first. The result opens in DAISY readers and hardware players that read
         text-only books with their own text-to-speech.
         """
-        from quill.io.daisy import NCC_FILENAME, write_daisy_textonly
-
         wx = self._wx
         if not self.editor or not getattr(self, "document", None):
             self._show_message_box(
@@ -5438,19 +5344,7 @@ class MainFrame(
                 self._set_status("DAISY export cancelled")
                 return
 
-        try:
-            write_daisy_textonly(text, book_dir, title=title)
-        except OSError as error:
-            self._show_message_box(
-                f"DAISY export failed: {error}",
-                "Export",
-                wx.ICON_ERROR | wx.OK,
-            )
-            self._set_status("DAISY export failed")
-            return
-
-        self._report_written("Export", "Exported the DAISY talking book", book_dir)
-        self._set_status(f"Exported DAISY talking book to {book_dir / NCC_FILENAME}")
+        self._start_daisy_export(text, book_dir, title)  # on a worker (#4706 row 22)
 
     def run_batch_conversion_wizard(self) -> None:
         """Open the Batch Conversion wizard and submit the resulting plan."""
@@ -13646,6 +13540,7 @@ class MainFrame(
             announce_cb=self._announce,
             show_modal_fn=self._show_modal_dialog,
             open_ai_hub=self.open_ai_hub,
+            apply_keyboard_pack=self.apply_keyboard_pack,
         )
         if changed:
             # Apply Quillin profile from wizard intent choice

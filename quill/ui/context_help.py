@@ -331,6 +331,31 @@ class ContextHelpMixin:
         live = [format_binding_for_display(binding, prefix=prefix)] if binding else []
         return replace(topic, keystrokes=live)
 
+    def _open_guide_from_help(
+        self, user_guide_opener: Callable[..., None] | None, section: str | None
+    ) -> None:
+        """Open the guide **once**, after the help window has gone (#3672).
+
+        The dialog is given no opener of its own here: handed the same one, its
+        button opened the guide and then this side opened it again on seeing
+        ``ID_HELP`` -- two browser tabs and the outcome spoken twice. One side
+        owns the launch, and it is this one because the help window is already
+        destroyed, so the launch does not race a closing modal for focus.
+
+        The opener reports its own outcome (QUILL's goes through
+        ``_set_status``, which speaks and brailles). Only a launch that
+        *raises* is reported here, on that same path, so a failure is a
+        sentence rather than a silent return from F1.
+        """
+        if user_guide_opener is None:
+            return
+        try:
+            user_guide_opener(section)
+        except Exception as error:  # noqa: BLE001 - help must never fail unheard
+            report = getattr(self, "_set_status", None)
+            if callable(report):
+                report(f"Could not open user guide: {error}")
+
     def show_control_help(self, user_guide_opener: Callable[..., None] | None = None) -> None:
         """Show the F1 context-help dialog for the currently focused control.
 
@@ -345,13 +370,11 @@ class ContextHelpMixin:
             self._help_frame,
             dialog_topic=dialog_topic,
             ctrl_topic=ctrl_topic,
-            user_guide_opener=user_guide_opener,
         )
         result = self._show_modal_dialog(dlg, "Context Help")
         dlg.Destroy()
-        if result == wx.ID_HELP and user_guide_opener is not None:
-            section = ctrl_topic.user_guide_section
-            user_guide_opener(section)
+        if result == wx.ID_HELP:
+            self._open_guide_from_help(user_guide_opener, ctrl_topic.user_guide_section)
 
     def show_topic_help(
         self, topic_id: str, user_guide_opener: Callable[..., None] | None = None
@@ -370,9 +393,8 @@ class ContextHelpMixin:
             self._help_frame,
             dialog_topic=None,
             ctrl_topic=ctrl_topic,
-            user_guide_opener=user_guide_opener,
         )
         result = self._show_modal_dialog(dlg, "Context Help")
         dlg.Destroy()
-        if result == wx.ID_HELP and user_guide_opener is not None:
-            user_guide_opener(ctrl_topic.user_guide_section)
+        if result == wx.ID_HELP:
+            self._open_guide_from_help(user_guide_opener, ctrl_topic.user_guide_section)

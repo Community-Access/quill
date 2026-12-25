@@ -17,7 +17,31 @@ from quill.core.verbosity.import_export import ProfileImportError, from_json, to
 from quill.core.verbosity.profiles import CustomProfile
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 
-__all__ = ["VerbosityImportExportDialog"]
+__all__ = ["VerbosityImportExportDialog", "export_profile_with_picker"]
+
+
+def export_profile_with_picker(parent: object, current: CustomProfile) -> str | None:
+    """Ask where, write ``current`` there, and return the outcome sentence.
+
+    ``None`` means the user cancelled the file picker, so there is no outcome
+    to report. Shared with Safe Mode's "Export current settings first", which
+    used to announce an export whether or not one took place (#4702 C102).
+    """
+    with wx.FileDialog(
+        parent,
+        "Export verbosity profile",
+        defaultFile=f"{current.name}.quill-verbosity-profile.json",
+        wildcard="QUILL verbosity profile (*.json)|*.json",
+        style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+    ) as picker:
+        if picker.ShowModal() != wx.ID_OK:
+            return None
+        target = Path(picker.GetPath())
+    try:
+        target.write_text(to_json(current), encoding="utf-8", newline="\n")
+    except OSError as error:
+        return f"Export failed: {error}"
+    return f"Exported profile to {target.name}."
 
 
 class VerbosityImportExportDialog:
@@ -55,7 +79,7 @@ class VerbosityImportExportDialog:
         btns = wx.BoxSizer(wx.HORIZONTAL)
         self._export_btn = wx.Button(self.dialog, label="&Export...")
         self._import_btn = wx.Button(self.dialog, label="&Import...")
-        close_btn = wx.Button(self.dialog, id=wx.ID_CLOSE, label="C&lose")
+        close_btn = wx.Button(self.dialog, id=wx.ID_CLOSE, label="Close")
         btns.Add(self._export_btn, 0, wx.RIGHT, 6)
         btns.Add(self._import_btn, 0, wx.RIGHT, 6)
         btns.AddStretchSpacer()
@@ -76,22 +100,9 @@ class VerbosityImportExportDialog:
         self._announce(message)
 
     def _on_export(self) -> None:
-        with wx.FileDialog(
-            self.dialog,
-            "Export verbosity profile",
-            defaultFile=f"{self._current.name}.quill-verbosity-profile.json",
-            wildcard="QUILL verbosity profile (*.json)|*.json",
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-        ) as picker:
-            if picker.ShowModal() != wx.ID_OK:
-                return
-            target = Path(picker.GetPath())
-        try:
-            target.write_text(to_json(self._current), encoding="utf-8", newline="\n")
-        except OSError as error:
-            self._set_status(f"Export failed: {error}")
-            return
-        self._set_status(f"Exported profile to {target.name}.")
+        message = export_profile_with_picker(self.dialog, self._current)
+        if message:
+            self._set_status(message)
 
     def _on_import(self) -> None:
         with wx.FileDialog(
@@ -114,7 +125,8 @@ class VerbosityImportExportDialog:
             )
             self._set_status("Import failed.")
             return
-        self._set_status(f"Imported profile {self._imported.name}.")
+        # Not announced here: the dialog closes on this line, and the caller
+        # that adopts the profile says what is now in use.
         self.dialog.EndModal(wx.ID_OK)
 
     @property

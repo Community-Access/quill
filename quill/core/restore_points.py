@@ -32,6 +32,7 @@ from quill.core.storage import read_json, write_json_atomic
 __all__ = [
     "MAX_TEXT_BYTES",
     "RestorePoint",
+    "content_hash_of",
     "list_restore_points",
     "prune_restore_points",
     "read_restore_point",
@@ -116,6 +117,21 @@ def _entries(index: dict[str, object]) -> list[dict[str, object]]:
         return []
     # A non-object row is damage: dropping it here keeps ``.get`` safe for every caller.
     return [entry for entry in entries if isinstance(entry, dict)]
+
+
+def content_hash_of(text: str) -> str | None:
+    """The hash a restore point of ``text`` would carry, or ``None``.
+
+    Restore points are content-addressed, so this answers "is this version the
+    text I have now?" from the index alone -- no snapshot has to be read. That
+    is what lets Restore Previous Version open at once however many versions
+    there are (#4706 row 9). ``None`` for text that cannot be stored (it would
+    never have been recorded, so it matches nothing).
+    """
+    try:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    except UnicodeEncodeError:
+        return None
 
 
 def record_restore_point(path: Path, text: str, *, source: str = "save") -> RestorePoint | None:

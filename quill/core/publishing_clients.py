@@ -13,6 +13,7 @@ from typing import Protocol
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
 
+from quill.core import publishing_browse_scope as browse_scope
 from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.publishing_item_ids import INVALID_ITEM_ID, is_wordpress_item_id
@@ -190,52 +191,54 @@ class WordPressPublishingClient:
             return False, "Enter an application password before browsing publishing content.", []
         results: list[PublishingRemoteItemSummary] = []
         failures: list[str] = []
-        requested_statuses = _normalized_statuses(statuses)
+        partial: list[str] = []  # kinds whose list is not all the site holds (#4708 row 7)
+        requested_statuses = browse_scope.normalized_statuses(statuses)
+        if not requested_statuses:
+            return False, browse_scope.unsupported_statuses_message(statuses), []
+
+        def _cancelled() -> None:
+            raise PublishingOperationCancelled("Browse publishing content cancelled.")
+
         for content_kind in content_kinds:
             if is_cancelled is not None and is_cancelled():
-                raise PublishingOperationCancelled("Browse publishing content cancelled.")
-            endpoint = _wordpress_collection_endpoint(
-                site_url,
-                content_kind,
-                statuses=requested_statuses,
-            )
-            try:
+                _cancelled()
+            label = _content_kind_label(provider_id, content_kind)
+
+            def _page(page: int, kind: str = content_kind) -> tuple[object, dict[str, str]]:
+                headers: dict[str, str] = {}
                 payload = _request_json(
-                    endpoint,
+                    _wordpress_collection_endpoint(
+                        site_url, kind, statuses=requested_statuses, page=page
+                    ),
                     account_identifier=account_identifier,
                     secret=secret,
                     timeout_seconds=timeout_seconds,
+                    headers_out=headers,
+                )
+                return payload, headers
+
+            try:
+                listing = browse_scope.collect_pages(
+                    _page, is_cancelled=is_cancelled, on_cancel=_cancelled
                 )
             except _PublishingRequestError as exc:
-                failures.append(
-                    f"{_content_kind_label(provider_id, content_kind)}: {exc.message.rstrip('.')}"
-                )
+                failures.append(f"{label}: {exc.message.rstrip('.')}")
                 continue
-            if not isinstance(payload, list):
-                failures.append(
-                    f"{_content_kind_label(provider_id, content_kind)}: invalid response"
-                )
+            if not listing.valid:
+                failures.append(f"{label}: invalid response")
                 continue
-            for item in payload:
+            for item in listing.items:
                 summary = _wordpress_summary_from_payload(site_url, content_kind, item)
                 if summary is not None:
                     results.append(summary)
+            note = browse_scope.incomplete_note(label, listing)
+            if note:
+                partial.append(note)
         if failures and not results:
             return False, failures[0], []
         results.sort(key=lambda item: (item.updated_at, item.title.lower()), reverse=True)
-        host = _display_host(site_url)
-        if failures:
-            failed_scopes = "; ".join(failures)
-            return (
-                True,
-                (
-                    f"Loaded partial publishing content from {host}. "
-                    f"Some content could not be loaded: {failed_scopes}. "
-                    "Try again with a narrower content scope."
-                ),
-                results,
-            )
-        return True, f"Loaded publishing content from {host}.", results
+        message = browse_scope.loaded_message(_display_host(site_url), failures, partial)
+        return True, message, results
 
     def load_remote_item(
         self,
@@ -403,6 +406,7 @@ def _request_json(
     timeout_seconds: float,
     method: str = "GET",
     json_payload: object | None = None,
+    headers_out: dict[str, str] | None = None,
 ) -> object:
     body: bytes | None = None
     headers = {
@@ -420,6 +424,8 @@ def _request_json(
     )
     try:
         with urlopen(request, timeout=timeout_seconds, context=_context_for(endpoint)) as response:
+            if headers_out is not None:  # X-WP-Total, for the Browse total
+                headers_out.update(dict(getattr(response, "headers", None) or {}))
             return json.loads(read_capped(response).decode("utf-8", errors="replace"))
     except HTTPError as exc:
         if exc.code == 401:
@@ -463,10 +469,12 @@ def _wordpress_collection_endpoint(
     content_kind: str,
     *,
     statuses: tuple[str, ...],
+    page: int = 1,
 ) -> str:
     query = urlencode({
         "context": "edit",
-        "per_page": "50",
+        "per_page": str(browse_scope.PAGE_SIZE),
+        "page": str(page),
         "status": ",".join(statuses),
         "_fields": "id,link,title,status,modified_gmt,type",
     })
@@ -588,16 +596,6 @@ def _normalized_content_kind(value: object, *, fallback: str) -> str:
 
 def _wordpress_date_gmt(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S")
-
-
-def _normalized_statuses(statuses: tuple[str, ...]) -> tuple[str, ...]:
-    allowed = {"publish", "draft"}
-    normalized = tuple(
-        dict.fromkeys(
-            status.strip().lower() for status in statuses if status.strip().lower() in allowed
-        )
-    )
-    return normalized or ("publish", "draft")
 
 
 def _context_for(endpoint: str) -> ssl.SSLContext | None:

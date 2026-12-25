@@ -19,6 +19,11 @@ while the modal list is up (as the Uncommitted Changes dialog's stage/unstage
 already do), announced before and after so a slow ``git worktree add`` is
 never silent.
 
+Nothing git is asked on the UI thread before a dialog opens (#4706 row 15):
+the worktree list and the branch names are read together on a worker, and New
+Worktree uses what that read found. Only the reread after an action the user
+just took (and heard announced) is still inline.
+
 Depends on :class:`quill.ui.main_frame_local_git.LocalGitMixin` for the shared
 ``_local_git_ready`` / ``_local_git_repo_root`` / ``_local_git_runner``
 helpers; both mixins are in ``MainFrame``'s bases.
@@ -35,6 +40,25 @@ if TYPE_CHECKING:
     from quill.core.git_worktree import WorktreeEntry
 
 
+def read_worktree_state(runner: Any, root: str) -> tuple[Any, list[str]]:
+    """The worktree list and every local branch name, in one worker-thread read."""
+    from quill.core.git_worktree import list_worktrees
+    from quill.core.local_git import list_local_branches
+
+    result = list_worktrees(runner, root)
+    try:
+        names = [branch.name for branch in list_local_branches(root, runner=runner)]
+    except Exception:  # noqa: BLE001 - an empty chooser is better than no dialog
+        names = []
+    return result, names
+
+
+def free_branch_names(names: Sequence[str], entries: Sequence[Any]) -> list[str]:
+    """Branches that are not already checked out in a worktree."""
+    taken = {entry.branch for entry in entries if entry.branch}
+    return [name for name in names if name not in taken]
+
+
 class WorktreesMixin:
     """Adds the git worktree command surface to ``MainFrame``."""
 
@@ -49,13 +73,19 @@ class WorktreesMixin:
         if root is None:
             return
 
-        from quill.core.git_worktree import list_worktrees
+        runner = self._local_git_runner()
 
-        def work(_progress: object) -> object:
-            return list_worktrees(self._local_git_runner(), root)
+        def listed(found: Any) -> None:
+            result, names = found
+            # What New Worktree needs, read now so the button asks git nothing.
+            self._worktree_known = (root, list(names), list(result.worktrees))
+            try:
+                self._on_worktrees_listed(root, result)
+            finally:
+                self._worktree_known = None
 
         self._run_background_task(
-            "Loading worktrees", work, lambda result: self._on_worktrees_listed(root, result)
+            "Loading worktrees", lambda _progress: read_worktree_state(runner, root), listed
         )
 
     def local_git_new_worktree(self) -> None:
@@ -65,9 +95,29 @@ class WorktreesMixin:
         root = self._local_git_repo_root()
         if root is None:
             return
-        message = self._worktree_create(root)
-        if message:
-            self._set_status(message)
+        if getattr(self, "_worktree_new_pending", False):
+            self._set_status("Still reading the repository's branches.")
+            return
+        from quill.ui.background_route import run_off_ui_thread
+
+        runner = self._local_git_runner()
+        self._worktree_new_pending = True
+        self._set_status("Reading the repository's branches...")
+
+        def ready(found: Any) -> None:
+            self._worktree_new_pending = False
+            result, names = found
+            message = self._worktree_create_from(root, free_branch_names(names, result.worktrees))
+            if message:
+                self._set_status(message)
+
+        def failed(error: BaseException) -> None:
+            self._worktree_new_pending = False
+            self._set_status(f"Could not read the repository's branches: {error}")
+
+        run_off_ui_thread(
+            self, "worktree-branches", lambda: read_worktree_state(runner, root), ready, failed
+        )
 
     def _confirm_github_issue_worktree(self, parent: object, message: str) -> bool:
         wx = self._wx
@@ -103,17 +153,27 @@ class WorktreesMixin:
         from quill.core.git_worktree import list_worktrees
 
         result = list_worktrees(self._local_git_runner(), root)
-        return result.worktrees if result.ok else ()
+        entries = result.worktrees if result.ok else ()
+        known = getattr(self, "_worktree_known", None)
+        if known is not None and known[0] == root:
+            self._worktree_known = (root, known[1], list(entries))
+        return entries
 
     # ------------------------------------------------------------------
     # Actions
 
     def _worktree_create(self, root: str) -> str:
+        """New Worktree from the open list: the branches come from what was read."""
+        known = getattr(self, "_worktree_known", None)
+        if known is not None and known[0] == root:
+            return self._worktree_create_from(root, free_branch_names(known[1], known[2]))
+        return self._worktree_create_from(root, self._worktree_branch_names(root))
+
+    def _worktree_create_from(self, root: str, branches: list[str]) -> str:
         from quill.core.git_worktree import add_worktree
         from quill.ui.git_worktree_dialogs import NewWorktreeDialog
         from quill.ui.github_issue_worktree import default_worktree_path
 
-        branches = self._worktree_branch_names(root)
         request = NewWorktreeDialog(
             self.frame,
             branches,
@@ -132,6 +192,9 @@ class WorktreesMixin:
                 create_branch=request.create_branch,
                 from_ref=request.from_ref,
             )
+        known = getattr(self, "_worktree_known", None)
+        if known is not None and request.create_branch and request.branch not in known[1]:
+            known[1].append(request.branch)  # a later New knows the branch exists
         return str(result.message)
 
     def _worktree_branch_names(self, root: str) -> list[str]:

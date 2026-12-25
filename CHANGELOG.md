@@ -2,6 +2,68 @@
 
 ## 1.0.0
 
+### The editor stays responsive, and says what really happened (2026-12-25)
+
+- **Slow work no longer freezes the window.** Import and Export through
+  Pandoc, Export as HTML, the DAISY talking book export, braille Translate,
+  Translate Selection, Back-Translate and Convert BRF File, Open from Remote
+  and Save to Remote, the first vault command and the re-index after saving a
+  note, New Worktree and the worktree list, Notebook Go to Heading, and Apply
+  and Drop in Manage Stashes now run in the background. The window keeps
+  answering, and each one says its result, or why it failed, when it ends.
+- **Restore Previous Version opens at once.** It no longer reads every saved
+  version before the list appears; only the version you choose is read.
+- **Browse mode keys are quick in long documents.** M (next misspelling) and
+  the skip-list and skip-table keys no longer re-read the whole document on
+  every press, and still answer for the text as it is now.
+- **QUILL and QUILL Lite check for outside changes to a file in the
+  background**, and do not read the whole file again when its size and date
+  have not changed.
+- **Manage Stashes:** Drop asks first, with No as the default, and Apply and
+  Drop both say whether they worked, in git's own words when they did not.
+- **Quillins Manager:** the list and the details follow Enable, Disable,
+  Reload and Remove straight away, and the selection stays on the same
+  Quillin, or its neighbour when it has gone.
+- **The exit sound plays only when QUILL really closes.** Cancel in the save
+  prompt, or No when jobs are still running, no longer plays it.
+- **The dark theme reaches every tab**, including tabs that were in the
+  background when you changed it and tabs opened afterwards.
+- **Print and Print Studio with no printer** say "No printer is available, so
+  nothing was printed" instead of failing.
+- **Shift+Escape in Browse mode** says "QUILL browse cache refreshed" again.
+- **F1, Open User Guide** opens the guide once, not twice, and says so when
+  it cannot be opened.
+- **Fill In a Form:** when a required answer is missing, focus goes to that
+  question even when another question has the same name.
+- **Verbosity Preferences:** the Token Editor, History, Import and Export,
+  Safe Mode and pack preview now work on your current settings and keep or
+  discard their result as you chose. Speech, Sound, Safe Mode, Visual and
+  Validation each have an access key of their own.
+- **Keymap Manager** speaks the result of a shortcut lookup without moving
+  focus.
+- **Quillin Hub check:** the result says separately whether the local checks
+  passed and whether the artifact is signed, and always that nothing has been
+  submitted; an unsigned artifact is no longer reported as ready.
+- **Publishing Browse** asks only for statuses the site can list, and says
+  when a list is incomplete.
+- **Setup wizard keyboard packs:** the page lists the packs that exist, and
+  Finish puts the chosen pack's keys in force. Custom keys are left alone
+  unless you choose a different pack.
+- **Recent files:** hiding the File menu in Customize Menus no longer causes
+  an error when the recent list is refreshed, and choosing menu commands is
+  quicker in a long session.
+- **Safer when something cannot be read.** With SSH Trust on first use on, a
+  saved host key file that cannot be read stops the connection instead of
+  trusting every host. Damaged saved Quillin choices leave Quillins off
+  rather than turning them all on, and the damaged file is kept. A GitHub
+  administration change across repositories is not sent when the read it
+  depends on failed, and says nothing was applied. In the WordPress Workbench
+  sweep, a media file is reported as "Unknown", not unused, when part of the
+  site could not be read, and cannot go to the Trash until a refresh.
+- **Preview in Browser** keeps each document's page with its own tab, also
+  when tabs close or two documents share a name, and deletes the page when
+  the tab closes or QUILL exits.
+
 ### Your text, your tabs and what you saved (2026-12-25)
 
 - **Undo survives more commands.** Expanding a snippet, and the commands that

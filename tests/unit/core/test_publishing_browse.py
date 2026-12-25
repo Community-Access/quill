@@ -111,7 +111,7 @@ def test_browse_publishing_content_can_request_drafts_only(monkeypatch) -> None:
     assert ok is True
     assert [item.status for item in items] == ["draft"]
     assert calls == [
-        "https://example.com/wp-json/wp/v2/posts?context=edit&per_page=50&status=draft&_fields=id%2Clink%2Ctitle%2Cstatus%2Cmodified_gmt%2Ctype"
+        "https://example.com/wp-json/wp/v2/posts?context=edit&per_page=50&page=1&status=draft&_fields=id%2Clink%2Ctitle%2Cstatus%2Cmodified_gmt%2Ctype"
     ]
 
 

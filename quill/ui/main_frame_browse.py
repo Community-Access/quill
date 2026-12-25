@@ -24,7 +24,6 @@ from quill.core.browser_preview import guess_preview_kind
 from quill.core.links import infer_markup_kind
 from quill.core.markdown_sections import parse_heading_blocks
 from quill.core.marks import line_column_for_position
-from quill.core.selection import line_span
 from quill.core.text_units import native_offset, text_index
 from quill.ui.main_frame_browse_pages import BrowsePagesMixin
 
@@ -154,8 +153,20 @@ class BrowseModeMixin(BrowsePagesMixin):
         return cache
 
     def _refresh_browse_navigation_cache_now(self) -> None:
+        """Shift+Escape in browse mode: rebuild the cache and say it happened.
+
+        The confirmation is the whole visible result of the key -- nothing
+        moves and browse mode stays on -- and it was lost once, left behind as
+        unreachable lines under the ``return`` of the method below when that
+        method was added (#4691 row 18).
+        """
         self._browse_navigation_cache = None
         self._browse_navigation_context()
+        self._quill_feedback(
+            "QUILL browse cache refreshed",
+            status_message="QUILL browse cache refreshed",
+            sound_kind="move",
+        )
 
     def _quick_nav_panel_context(self) -> dict[str, object]:
         """Browse nav context plus the on-demand transient nav types for the
@@ -188,11 +199,6 @@ class BrowseModeMixin(BrowsePagesMixin):
             except Exception:  # noqa: BLE001 - never let a bad pattern break Quick Nav
                 context["search_hits"] = []
         return context
-        self._quill_feedback(
-            "QUILL browse cache refreshed",
-            status_message="QUILL browse cache refreshed",
-            sound_kind="move",
-        )
 
     def _schedule_browse_prewarm(self, *, force: bool = False, text: str | None = None) -> None:
         if not bool(getattr(self.settings, "browse_mode_preload_cache", True)):
@@ -400,81 +406,6 @@ class BrowseModeMixin(BrowsePagesMixin):
             )
             return
         self._browse_jump_to_positions(positions, "code block", reverse=reverse)
-
-    def _browse_skip_container(self, *, reverse: bool) -> None:
-        text = self.editor.GetValue()
-        cursor = self.editor.GetInsertionPoint()
-        line_start, _line_end = line_span(text, cursor)
-        starts: list[int] = [0]
-        for index, character in enumerate(text):
-            if character == "\n":
-                starts.append(index + 1)
-        current_index = 0
-        for index, start in enumerate(starts):
-            if start <= line_start:
-                current_index = index
-            else:
-                break
-
-        def line_text(line_index: int) -> str:
-            start = starts[line_index]
-            end = starts[line_index + 1] if line_index + 1 < len(starts) else len(text)
-            return text[start:end].rstrip("\r\n")
-
-        def container_kind(value: str) -> str | None:
-            if self._parse_list_manager_line(value) is not None:
-                return "list"
-            if bool(
-                re.match(r"^\s*\|.+\|\s*$", value)
-                or re.match(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$", value)
-            ):
-                return "table"
-            if bool(re.search(r"<li(?:\s+[^>]*)?>|<(?:ul|ol)(?:\s+[^>]*)?>", value, re.IGNORECASE)):
-                return "list"
-            if bool(re.search(r"<table(?:\s+[^>]*)?>", value, re.IGNORECASE)):
-                return "table"
-            return None
-
-        kind = container_kind(line_text(current_index))
-        if kind is None:
-            self._browse_not_found(
-                "list or table at cursor", guess_preview_kind(self.document.path, text)
-            )
-            return
-
-        def is_same_kind(line_index: int) -> bool:
-            return container_kind(line_text(line_index)) == kind
-
-        top = current_index
-        while top > 0 and is_same_kind(top - 1):
-            top -= 1
-        bottom = current_index
-        while bottom + 1 < len(starts) and is_same_kind(bottom + 1):
-            bottom += 1
-
-        if reverse:
-            if top == 0:
-                self._browse_not_found(
-                    "previous line before container", guess_preview_kind(self.document.path, text)
-                )
-                return
-            target = starts[top - 1]
-            label = "previous line before"
-        else:
-            if bottom + 1 >= len(starts):
-                self._browse_not_found(
-                    "next line after container", guess_preview_kind(self.document.path, text)
-                )
-                return
-            target = starts[bottom + 1]
-            label = "next line after"
-
-        self._record_location_before_jump()
-        self._move_point(target)
-        self.editor.SetFocus()
-        self._location_ring.record(target)
-        line, column = line_column_for_position(text, target)
-        self._browse_feedback_move(f"Moved to {label} {kind}", line, column)
 
     def _browse_paragraph(self, *, reverse: bool) -> None:
         positions = [start for start, _end in self._browse_navigation_context()["paragraph_spans"]]

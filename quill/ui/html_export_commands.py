@@ -14,6 +14,7 @@ QUILL Lite, which ships without Pandoc, always uses QUILL's own renderer.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.storage import write_text_atomic
@@ -59,24 +60,59 @@ class HtmlExportCommandsMixin(EditorHostMixin):
                 "Include them in the page, marked as notes?",
                 _TITLE,
             )
-        try:
-            self._write_html_export(target, text, kind, title, include)
-        except Exception as error:  # noqa: BLE001 - reported, never a crash
-            self._host_say(f"Could not export {target.name}: {error}")
-            return
-        # The page and its folder, and kept in Activity with Open Folder (FUX-04).
-        from quill.core.action_feedback import written_result
-        from quill.ui.outcome_report import keep_outcome
+        # Everything the writer needs is read here, on the UI thread: QUILL
+        # runs the write on a worker (#4706 row 1), and by then another tab
+        # may be in front.
+        context = (self._host_language(), path)
 
-        said = written_result("Exported", target)
-        self._host_say(said)
-        keep_outcome("Export as HTML", said, object_name=target.name, path=target)
+        def work() -> None:
+            self._write_html_export(target, text, kind, title, include, context=context)
+
+        def done(_result: object) -> None:
+            # The page and its folder, and kept in Activity with Open Folder (FUX-04).
+            from quill.core.action_feedback import written_result
+            from quill.ui.outcome_report import keep_outcome
+
+            said = written_result("Exported", target)
+            self._host_say(said)
+            keep_outcome("Export as HTML", said, object_name=target.name, path=target)
+
+        def failed(error: BaseException) -> None:
+            self._host_say(f"Could not export {target.name}: {error}")
+
+        self._run_html_export(target, work, done, failed)
+
+    def _run_html_export(
+        self,
+        target: Path,
+        work: Callable[[], None],
+        done: Callable[[object], None],
+        failed: Callable[[BaseException], None],
+    ) -> None:
+        """Write the page and report it. Here, at once; QUILL overrides this to
+        run *work* on a worker, because its Pandoc route can take a while."""
+        try:
+            work()
+        except Exception as error:  # noqa: BLE001 - reported, never a crash
+            failed(error)
+            return
+        done(None)
 
     def _write_html_export(
-        self, target: Path, text: str, kind: str, title: str, include_notes: bool
+        self,
+        target: Path,
+        text: str,
+        kind: str,
+        title: str,
+        include_notes: bool,
+        *,
+        context: tuple[str, Path | None] | None = None,
     ) -> None:
-        """QUILL's own renderer; QUILL overrides this to try Pandoc first."""
-        page = standalone_html(
-            text, kind, title, lang=self._host_language(), include_notes=include_notes
-        )
+        """QUILL's own renderer; QUILL overrides this to try Pandoc first.
+
+        *context* is the language and the document's path as they were when the
+        command ran; without it they are read from the host now.
+        """
+        lang = context[0] if context is not None else self._host_language()
+        page = standalone_html(text, kind, title, lang=lang, include_notes=include_notes)
         write_text_atomic(target, page)

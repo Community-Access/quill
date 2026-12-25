@@ -43,6 +43,7 @@ def run_setup_wizard(
     announce_cb: Callable[[str], None] | None = None,
     show_modal_fn: Callable[[Any, str], int] | None = None,
     open_ai_hub: Callable[[], None] | None = None,
+    apply_keyboard_pack: Callable[[str], None] | None = None,
 ) -> tuple[bool, bool]:
     """Open the setup wizard as a modal dialog.
 
@@ -57,8 +58,10 @@ def run_setup_wizard(
     dialog gets screen-reader enter/exit announcements and region tracking.
     Pass ``announce_cb`` to give the wizard access to the SR announcement channel.
     """
+    from quill.ui.setup_wizard_apply import pack_to_apply
     from quill.ui.setup_wizard_pages import SetupWizardDialog
 
+    pack_before = str(getattr(settings, "keyboard_pack", ""))
     dlg = SetupWizardDialog(
         parent, settings, feature_manager, announce_cb=announce_cb, open_ai_hub=open_ai_hub
     )
@@ -74,6 +77,12 @@ def run_setup_wizard(
         aborted = not completed
         if completed:
             settings.setup_wizard_completed = True
+            # The pack chosen on the Keyboard page becomes the keys in force
+            # (#4712 row 3). Storing its name alone left the summary saying
+            # one layout while the keyboard answered to another.
+            pack = pack_to_apply(pack_before, str(getattr(settings, "keyboard_pack", "")))
+            if pack is not None and apply_keyboard_pack is not None:
+                apply_keyboard_pack(pack)
         return completed, aborted
     finally:
         # The dialog can already be gone by now (Kelly Ford, 2026-12-07: Cancel

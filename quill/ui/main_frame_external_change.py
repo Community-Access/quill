@@ -37,6 +37,8 @@ from __future__ import annotations
 
 from quill.core.document import Document
 from quill.core.external_change import (
+    DiskLook,
+    DiskPoll,
     ExternalChangeWatcher,
     FileSnapshot,
     ReloadAction,
@@ -44,6 +46,7 @@ from quill.core.external_change import (
     decide_reload,
     forget_answers,
     forget_answers_sentence,
+    poll_disk,
     poll_interval_ms,
     remember_answer,
     remembered_for,
@@ -81,16 +84,57 @@ class ExternalChangeMixin:
 
         self._external_change_timer = ExternalChangeTimer(
             self.frame,
-            self._poll_external_change,
+            self._tick_external_change,
             interval=lambda: poll_interval_ms(self.settings),
         )
         self._external_change_timer.start()
 
+    def _tick_external_change(self) -> None:
+        """One tick of the clock: look at the disk off the UI thread (#4713 row 9).
+
+        The look is a stat, and a read when the stat moved. On a share that has
+        gone away either can take many seconds, and it used to take them on the
+        UI thread once a second. The result comes back through ``wx.CallAfter``
+        and is dropped if the tab, the baseline or the watcher moved on while
+        the look was out; whatever it saw is still on disk for the next tick.
+        """
+        watcher = self._external_change_watcher
+        if watcher is None:
+            return
+        look = getattr(self, "_external_change_look", None)
+        if look is None:
+            look = self._external_change_look = DiskLook()
+        baseline = watcher.last
+        path = watcher.path
+        wx = self._wx
+
+        def deliver(result: DiskPoll) -> None:
+            wx.CallAfter(self._finish_external_change_look, watcher, baseline, result)
+
+        look.start(lambda: poll_disk(path, baseline), deliver)
+
+    def _finish_external_change_look(
+        self, watcher: ExternalChangeWatcher, baseline: FileSnapshot, result: DiskPoll
+    ) -> None:
+        """Back on the UI thread: act on a look, unless the world moved on."""
+        if watcher is not self._external_change_watcher or watcher.last is not baseline:
+            return
+        from quill.ui.external_change_timer import modal_window_open
+
+        if modal_window_open(self.frame):
+            # A window opened while the look was out. Asking now would stack a
+            # question on it; nothing is adopted, so the next tick finds it again.
+            return
+        self._act_on_external_change(watcher.adopt(result))
+
     def _poll_external_change(self) -> None:
-        """One tick: what changed, and what the settings say to do about it."""
+        """Look now and act on it, on this thread: Check Now, and the tests."""
         if self._external_change_watcher is None:
             return
-        change = self._external_change_watcher.poll()
+        self._act_on_external_change(self._external_change_watcher.poll())
+
+    def _act_on_external_change(self, change: str) -> None:
+        """What the settings say to do about *change*."""
         if change == "none":
             return
         decision = decide_for(

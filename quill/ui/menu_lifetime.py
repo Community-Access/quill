@@ -169,12 +169,35 @@ def rebuilt_menu_bar(build: Callable[[Any], None]) -> Callable[[Any], None]:
             else:
                 host._building_menu_ids = None
                 host._bar_menu_ids = current
+                host.__dict__.pop("_menu_command_cache", None)  # new rows, new map
                 _unbind(frame, old, current + host._menu_id_refs)
                 # SetMenuBar detaches the previous bar. Some ports delete it too.
                 if previous and previous is not frame.GetMenuBar():
                     previous.Destroy()
 
     return replace
+
+
+def command_for_menu_id(host: Any, menu_id: object) -> str | None:
+    """The command a menu row runs, from a map built once per bar (#2737).
+
+    Every menu click used to rebuild the whole command-to-ID map (well over a
+    thousand entries, through some twenty mixin overrides) and invert it, only
+    to look up one number. The inverse is now kept for as long as the bar it
+    describes: ``rebuilt_menu_bar`` starts a new ``_bar_menu_ids`` list for each
+    bar, so a different list means different rows and the map is rebuilt. A
+    host with no bar generation (a bare test double) is never cached.
+    """
+    generation = host.__dict__.get("_bar_menu_ids")
+    cached = host.__dict__.get("_menu_command_cache")
+    if cached is None or generation is None or cached[0] is not generation:
+        mapping = {row: command for command, row in host._command_to_menu_id_map().items()}
+        if generation is None:
+            return mapping.get(menu_id)
+        cached = (generation, mapping)
+        host._menu_command_cache = cached
+    found: str | None = cached[1].get(menu_id)
+    return found
 
 
 def menu_generation(build: Callable[[Any], None]) -> Callable[[Any], None]:

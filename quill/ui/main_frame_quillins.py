@@ -72,6 +72,7 @@ from quill.ui.quillin_event_runner import (
     run_event_handler_async,
 )
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
+from quill.ui.quillins_manager_list import reread_installed
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 _QUILLINS_WIZARD_COMMAND = "tools.quillin_wizard"
@@ -832,6 +833,9 @@ class QuillinsMenuMixin:
             reload_button.Enable(has_item)
             remove_button.Enable(has_item)
 
+        def reread(keep_id: str | None) -> None:  # the held list goes stale (#4706 row 8)
+            reread_installed(self, chooser, installed, keep_id, refresh_details)
+
         def on_select(_event: object) -> None:
             refresh_details()
 
@@ -842,8 +846,8 @@ class QuillinsMenuMixin:
             set_enabled(item.id, True)
             self._register_quillin_contributions()
             self._build_menu()
+            reread(item.id)
             self._announce(f"Enabled {item.id}.")
-            refresh_details()
 
         def on_disable(_event: object) -> None:
             item = selected_extension()
@@ -852,12 +856,13 @@ class QuillinsMenuMixin:
             set_enabled(item.id, False)
             self._register_quillin_contributions()
             self._build_menu()
+            reread(item.id)
             self._announce(f"Disabled {item.id}.")
-            refresh_details()
 
         def on_reload(_event: object) -> None:
             self._register_quillin_contributions()
             self._build_menu()
+            reread(getattr(selected_extension(), "id", None))
             self._announce("Reloaded Quillins from disk.")
 
         def on_remove(_event: object) -> None:
@@ -892,6 +897,7 @@ class QuillinsMenuMixin:
                 removed = remove_extension(item.id)
                 self._register_quillin_contributions()
                 self._build_menu()
+                reread(item.id)
                 self._announce(f"Removed {item.id}." if removed else f"Could not remove {item.id}.")
 
         def on_install(_event: object) -> None:
@@ -911,14 +917,7 @@ class QuillinsMenuMixin:
                 ext_id = install_extension(Path(src_path))
                 self._register_quillin_contributions()
                 self._build_menu()
-                installed[:] = list(self._installed_quillins())
-                labels = [self._quillin_list_label(item) for item in installed] or [
-                    "(no Quillins installed)"
-                ]
-                chooser.Set(labels)
-                if installed:
-                    chooser.SetSelection(0)
-                refresh_details()
+                reread(ext_id)
                 self._announce(f"Installed {ext_id}.")
             except Exception as exc:
                 show_message_box(

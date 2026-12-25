@@ -76,6 +76,8 @@ class VerbosityController:
         self._history_enabled = history_enabled
         self.mastery = MasteryTracker(enabled=mastery_enabled)
         self.safe_mode = VerbositySafeMode()
+        self._custom_per_verb: dict[str, str] = {}
+        self._custom_per_chord: dict[str, str] = {}
         # Anti-spam for the spoken channel (repetition collapse + budget). Visual
         # output is never throttled, so nothing is hidden on the status bar.
         self.throttle = AnnouncementThrottle()
@@ -88,6 +90,38 @@ class VerbosityController:
 
     def set_profile(self, profile: VerbosityProfile) -> None:
         self._engine.set_profile(profile)
+
+    def apply_custom(
+        self,
+        *,
+        per_verb: dict[str, str] | None = None,
+        per_chord: dict[str, str] | None = None,
+    ) -> None:
+        """Adopt the user's saved wording (#4702 C102).
+
+        Remembered here as well as handed to the engine, because Safe Mode
+        takes the wording out of force without forgetting it: leaving Safe
+        Mode has to put back exactly what was there.
+        """
+        self._custom_per_verb = dict(per_verb or {})
+        self._custom_per_chord = dict(per_chord or {})
+        self._sync_custom()
+
+    def set_custom_disabled(self, disabled: bool) -> None:
+        """Enter or leave verbosity Safe Mode: built-in wording only while on."""
+        if disabled:
+            self.safe_mode.enter()
+        else:
+            self.safe_mode.exit()
+        self._sync_custom()
+
+    def _sync_custom(self) -> None:
+        if self.safe_mode.is_active:
+            self._engine.set_custom_templates()
+        else:
+            self._engine.set_custom_templates(
+                per_verb=self._custom_per_verb, per_chord=self._custom_per_chord
+            )
 
     def apply_settings(self, settings: Any) -> None:
         """Adopt the legacy ``announcement_verbosity`` knob as the active profile."""

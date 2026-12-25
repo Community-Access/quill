@@ -47,6 +47,7 @@ from quill.core.onboarding_profiles import (
 from quill.core.settings import Settings
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.setup_wizard_apply import canonical_pack_id, pack_label, wizard_pack_ids
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -614,18 +615,13 @@ class _KeyboardSoundPage(_WizardPage):
         grid.AddGrowableCol(1, 1)
 
         # Z-order: StaticText before control in every row
-        pack_label = wx.StaticText(self, label=_("Keyboard pack:"), name="wizard.kb_pack_label")
+        pack_caption = wx.StaticText(self, label=_("Keyboard pack:"), name="wizard.kb_pack_label")
         self._pack = wx.Choice(self, name="wizard.kb_pack_choice")
-        for label in (
-            _("QUILL Default"),
-            _("JAWS Compatible"),
-            _("NVDA Compatible"),
-            _("Narrator Compatible"),
-        ):
-            self._pack.Append(label)
-        idx = self._pack.FindString(settings.keyboard_pack)
-        self._pack.SetSelection(idx if idx != wx.NOT_FOUND else 0)
-        grid.Add(pack_label, flag=wx.ALIGN_CENTER_VERTICAL)
+        # Real packs, by stable id; only the label is translated (#4712 row 3).
+        self._pack_ids = wizard_pack_ids(settings.keyboard_pack)
+        self._pack.Set([pack_label(pack_id) for pack_id in self._pack_ids])
+        self._pack.SetSelection(self._pack_ids.index(canonical_pack_id(settings.keyboard_pack)))
+        grid.Add(pack_caption, flag=wx.ALIGN_CENTER_VERTICAL)
         grid.Add(self._pack, flag=wx.EXPAND)
 
         self._sound_enabled = wx.CheckBox(
@@ -704,7 +700,9 @@ class _KeyboardSoundPage(_WizardPage):
         self._apply_sound_enabled_state()
 
     def collect(self, settings: Settings, _overrides: dict) -> None:
-        settings.keyboard_pack = self._pack.GetStringSelection() or "QUILL Default"
+        index = self._pack.GetSelection()
+        if 0 <= index < len(self._pack_ids):  # the id, never the label shown
+            settings.keyboard_pack = self._pack_ids[index]
         settings.sound_enabled = self._sound_enabled.GetValue()
         pack_index = self._sound_pack_choice.GetSelection()
         if 0 <= pack_index < len(self._sound_pack_values):
@@ -908,7 +906,7 @@ class _SummaryPage(_WizardPage):
             lines.extend(extras)
 
         lines.append("")
-        lines.append(_("Keyboard pack: {pack}").format(pack=settings.keyboard_pack))
+        lines.append(_("Keyboard pack: {pack}").format(pack=pack_label(settings.keyboard_pack)))
         sound_on = bool(getattr(settings, "sound_enabled", True))
         lines.append(
             _("Sound notifications: {state}").format(state=_("On") if sound_on else _("Off"))

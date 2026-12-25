@@ -49,12 +49,80 @@ _WILDCARD = (
 )
 
 
-def _headline(status: str) -> str:
-    if status == "pass":
-        return "Passed. This artifact clears every check the Quillin Hub runs on submission."
+#: Said in every outcome. This dialog checks; it never sends. A report that
+#: reads "Passed" under the title "Submit to Quillin Hub" was heard as "it was
+#: submitted" (#4705 row 21), so the second fact is stated beside the first.
+NOT_SUBMITTED = "Nothing has been submitted."
+
+
+def _headline(status: str, *, signed: bool = True, verified: bool = True) -> str:
+    """Two facts in one line: did the local checks pass, and is it ready to submit.
+
+    The checks and the signature are separate answers. An artifact can clear
+    every content check and still be one the Hub rejects at the door, so
+    "passed" alone was true of the first and heard as the second.
+    """
     if status == "fail":
-        return "Needs work. Fix the errors below, then run this check again."
-    return "Not recognised. This file does not look like a shareable QUILL artifact."
+        return (
+            "Local checks failed. Fix the errors below, then run this check again. " + NOT_SUBMITTED
+        )
+    if status != "pass":
+        return (
+            "Not recognised. This file does not look like a shareable QUILL artifact. "
+            + NOT_SUBMITTED
+        )
+    if verified:
+        return "Local checks passed and the signature is verified. " + NOT_SUBMITTED
+    if signed:
+        return (
+            "Local checks passed, but the signature is invalid, so this is not ready "
+            "to submit. " + NOT_SUBMITTED
+        )
+    return (
+        "Local checks passed, but this artifact is not signed, so it is not ready "
+        "to submit. " + NOT_SUBMITTED
+    )
+
+
+def _next_step(*, ready: bool, hub_is_live: bool) -> str:
+    """What happens next, for an artifact whose local checks passed."""
+    if not ready:
+        return (
+            "Not ready to submit: the Hub rejects an artifact without a valid signature. "
+            "Sign it, keep the .minisig sidecar beside it, and run this check again."
+        )
+    if hub_is_live:
+        return (
+            "Next step: choose 'Open the Quillin Hub' to start your submission in your "
+            "browser. QUILL does not send the file: the Hub re-runs these same checks and "
+            "guides you through a GitHub pull request, and that is where it is submitted."
+        )
+    return (
+        "The Quillin Hub is not open yet, so there is nowhere to submit this "
+        "today. Nothing is wrong with your artifact -- it has passed every check "
+        "the Hub will run and its signature is verified, so it is ready for the day "
+        "it opens. Keep the file and its .minisig sidecar together."
+    )
+
+
+def _open_hub(announce: Any) -> bool:
+    """Open the Hub's submission page and say what actually happened."""
+    import webbrowser
+
+    try:
+        opened = bool(webbrowser.open(QUILLIN_HUB_SUBMIT_URL))
+    except Exception:  # noqa: BLE001 - webbrowser raises its own Error and OSError
+        opened = False
+    if opened:
+        announce(
+            "Opened the Quillin Hub in your browser. Your submission is made there; "
+            "nothing has been sent from QUILL."
+        )
+    else:
+        announce(
+            f"Could not open your browser. {NOT_SUBMITTED} The address is {QUILLIN_HUB_SUBMIT_URL}"
+        )
+    return opened
 
 
 def open_hub_submission(
@@ -87,13 +155,14 @@ def open_hub_submission(
 
     report = validate_artifact(target)
     passed = report["status"] == "pass"
-    headline = _headline(report["status"])
+    sig = signature_status(target)
+    ready = passed and bool(sig.verified)
+    headline = _headline(report["status"], signed=bool(sig.signed), verified=bool(sig.verified))
     body_text = headline + "\n\n" + render_report(report)
 
     # Signature status (always shown -- this is the user's only chance to
     # see whether their artifact is signed before they upload it to the
     # Hub, where unsigned submissions are now rejected).
-    sig = signature_status(target)
     if sig.verified:
         body_text += f"\n\nSignature: verified, signed by {sig.signer_key_id}."
     elif sig.signed:
@@ -108,19 +177,8 @@ def open_hub_submission(
             "upload the .minisig sidecar alongside."
         )
 
-    if passed and HUB_IS_LIVE:
-        body_text += (
-            "\n\nNext step: choose 'Open the Quillin Hub' to start your submission. "
-            "The Hub re-runs these same checks and guides you through a GitHub "
-            "pull request."
-        )
-    elif passed:
-        body_text += (
-            "\n\nThe Quillin Hub is not open yet, so there is nowhere to submit this "
-            "today. Nothing is wrong with your artifact -- it has passed every check "
-            "the Hub will run, so it is ready for the day it opens. Keep the file and "
-            "its .minisig sidecar together."
-        )
+    if passed:
+        body_text += "\n\n" + _next_step(ready=ready, hub_is_live=HUB_IS_LIVE)
 
     dialog = wx.Dialog(
         frame,
@@ -139,18 +197,12 @@ def open_hub_submission(
     sizer.Add(text, 1, wx.EXPAND | wx.ALL, 8)
 
     buttons = wx.BoxSizer(wx.HORIZONTAL)
-    if passed and sig.verified and HUB_IS_LIVE:
+    if ready and HUB_IS_LIVE:
         open_button = wx.Button(dialog, label="&Open the Quillin Hub")
-
-        def on_open_hub(_event: object) -> None:
-            import webbrowser
-
-            webbrowser.open(QUILLIN_HUB_SUBMIT_URL)
-            announce("Opened the Quillin Hub in your browser.")
-
-        open_button.Bind(wx.EVT_BUTTON, on_open_hub)
+        open_button.Bind(wx.EVT_BUTTON, lambda _event: _open_hub(announce))
         buttons.Add(open_button, 0, wx.RIGHT, 8)
-    close_button = wx.Button(dialog, wx.ID_OK, "&Close")
+    # No access key: Enter and Escape already press it (GATE-14).
+    close_button = wx.Button(dialog, wx.ID_OK, "Close")
     close_button.SetDefault()
     buttons.Add(close_button, 0)
     sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
@@ -159,7 +211,11 @@ def open_hub_submission(
     from quill.ui.dialog_contract import apply_modal_ids
 
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)
-    announce(headline)
+    # Focus lands on the results, whose first line is the headline, so the
+    # reader says it on arrival. It is not announced as well (GATE-13): the
+    # same sentence twice, once cut off by the other, is how the "but" half of
+    # "passed, but not signed" got lost.
+    text.SetFocus()
     try:
         show_modal_dialog(dialog, "Submit to Quillin Hub")
     finally:

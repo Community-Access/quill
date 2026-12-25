@@ -22,10 +22,17 @@ the UI thread; the decision functions are synchronous and side-effect free.
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Sequence
+import logging
+import threading
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+from typing import TypeVar
+
+logger = logging.getLogger(__name__)
+
+_T = TypeVar("_T")
 
 # Change classifications reported by the watcher.
 CHANGE_NONE = "none"
@@ -160,7 +167,16 @@ class ExternalChangeWatcher:
         takes), so the editor's poll on the UI thread no longer hashes a large
         file every second.
         """
-        result = poll_disk(self._path, self._last)
+        return self.adopt(poll_disk(self._path, self._last))
+
+    def adopt(self, result: DiskPoll) -> str:
+        """Take one look's *result* as reported, and return the change it found.
+
+        The look itself (:func:`poll_disk` against :attr:`last`) is pure, so the
+        editor takes it on a worker thread and hands the result here on the UI
+        thread: a stat of a file on a share that has gone away can block for
+        many seconds, and a frozen window is silent to a screen reader.
+        """
         if result.change == CHANGE_NONE:
             if result.current is not None:
                 # Touched, not changed: adopt it so the next tick is a stat again.
@@ -325,6 +341,51 @@ class DiskPoll:
 
     change: str
     current: FileSnapshot | None = None
+
+
+class DiskLook:
+    """One look at the disk at a time, off the caller's thread (#4713 row 9).
+
+    Both editors' watchers tick on the UI thread. The look a tick takes is a
+    stat, and a read of the bytes when the stat moved -- cheap on a local disk,
+    and many seconds on a network share that has gone away, during which the
+    window is frozen and the screen reader hears nothing. :meth:`start` runs
+    the look on a short-lived daemon thread and hands its result to *deliver*
+    **on that thread**; the caller's *deliver* marshals back to its UI thread.
+
+    A second :meth:`start` while a look is still out is refused, so a share
+    that never answers holds one thread, not one more every tick.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._in_flight = False
+
+    @property
+    def in_flight(self) -> bool:
+        with self._lock:
+            return self._in_flight
+
+    def start(self, look: Callable[[], _T], deliver: Callable[[_T], None]) -> bool:
+        """Run *look* in the background, then *deliver* its result. False if busy."""
+        with self._lock:
+            if self._in_flight:
+                return False
+            self._in_flight = True
+
+        def run() -> None:
+            try:
+                result = look()
+            except Exception:  # a look that failed found nothing; the next tick looks again
+                logger.exception("External-change look failed")
+                return
+            finally:
+                with self._lock:
+                    self._in_flight = False
+            deliver(result)
+
+        threading.Thread(target=run, name="quill-disk-look", daemon=True).start()
+        return True
 
 
 def _same_stat(snapshot: FileSnapshot, size: int, mtime_ns: int) -> bool:

@@ -14,6 +14,7 @@ from quill.core.error_codes import user_facing_message
 from quill.core.locations import LocationRing
 from quill.core.url_ops import format_content_length
 from quill.io.open_read import read_open_document
+from quill.ui.background_route import run_off_ui_thread
 from quill.ui.remote_working_copies import copies_of, discard_copy
 
 
@@ -142,50 +143,54 @@ class RemoteFilesMixin:
         """
         self._set_status(f"Downloading {remote_path} from {site.name}...")
         local_path = self._alloc_remote_temp_path(remote_path)
-        try:
-            self._run_remote_download(site, remote_path, local_path)
-        except Exception as exc:  # noqa: BLE001 - transport errors are surfaced
-            discard_copy(local_path)
-            self._show_message_box(
-                f"Could not download from {site.name}: {user_facing_message(exc)}",
-                "Open from Remote",
-                self._wx.ICON_ERROR | self._wx.OK,
-            )
-            return
         suffix = Path(remote_path).suffix.lower() or Path(local_path).suffix.lower()
         from quill.io.open_read import OFFICE_STREAM_SUFFIXES
 
         docx_engine = self._docx_read_engine() if suffix in OFFICE_STREAM_SUFFIXES else None
 
-        def read(_progress: object = None) -> tuple[object, BaseException | None]:
+        # The transfer and the read both run on a worker (#4706 row 10): a slow
+        # or dead server, or a large file, used to freeze the window in silence.
+        def work() -> tuple[str, object]:
+            try:
+                self._run_remote_download(site, remote_path, local_path)
+            except Exception as exc:  # noqa: BLE001 - transport errors are surfaced
+                return "download", exc
             try:
                 if docx_engine is not None:
-                    return read_open_document(
+                    return "ok", read_open_document(
                         Path(local_path), suffix, docx_engine=docx_engine
-                    ), None
-                return read_open_document(Path(local_path), suffix), None
+                    )
+                return "ok", read_open_document(Path(local_path), suffix)
             except Exception as exc:  # noqa: BLE001 - any unreadable file: one sentence
-                return None, exc
+                return "read", exc
 
-        def landed(outcome: object) -> None:
-            result, problem = outcome  # type: ignore[misc]
-            if problem is not None:
+        def unreadable(problem: BaseException) -> None:
+            discard_copy(local_path)
+            self._show_message_box(
+                f"{Path(remote_path).name} was downloaded from {site.name}, but QUILL "
+                f"could not read it as a document: {user_facing_message(problem).rstrip('.')}. "
+                "Nothing was opened.",
+                "Open from Remote",
+                self._wx.ICON_ERROR | self._wx.OK,
+            )
+            self._set_status(f"Could not open {remote_path} from {site.name}")
+
+        def landed(outcome: tuple[str, object]) -> None:
+            stage, result = outcome
+            if stage == "download":
                 discard_copy(local_path)
                 self._show_message_box(
-                    f"{Path(remote_path).name} was downloaded from {site.name}, but QUILL "
-                    f"could not read it as a document: {user_facing_message(problem).rstrip('.')}. "
-                    "Nothing was opened.",
+                    f"Could not download from {site.name}: {user_facing_message(result)}",
                     "Open from Remote",
                     self._wx.ICON_ERROR | self._wx.OK,
                 )
-                self._set_status(f"Could not open {remote_path} from {site.name}")
-                return
-            self._finish_remote_download(result, suffix, site, remote_path, local_path)
+                self._set_status(f"Could not download from {site.name}")
+            elif stage == "read":
+                unreadable(result)  # type: ignore[arg-type]
+            else:
+                self._finish_remote_download(result, suffix, site, remote_path, local_path)
 
-        if docx_engine is not None:
-            self._run_background_task(f"Opening {Path(remote_path).name}", read, landed)
-            return
-        landed(read())
+        run_off_ui_thread(self, "remote-download", work, landed, unreadable)
 
     def _finish_remote_download(
         self,
@@ -238,6 +243,8 @@ class RemoteFilesMixin:
         from quill.core.storage import write_text_atomic
         from quill.io.text import _normalize_line_endings
 
+        # The text is taken now, on the UI thread: what is uploaded is the
+        # document as it stood when Save was pressed, whatever is typed next.
         text = _normalize_line_endings(
             self.editor.GetValue(), str(getattr(self.document, "line_ending", "") or "\r\n")
         )
@@ -246,28 +253,56 @@ class RemoteFilesMixin:
             text.encode(encoding)
         except (UnicodeEncodeError, LookupError):
             encoding = "utf-8"
-        try:
-            write_text_atomic(Path(local_path), text, encoding=encoding, newline="")
-            password = load_password(site.id)
-            self._run_remote_upload(site, local_path, remote_path, password)
-        except Exception as exc:  # noqa: BLE001
+        password = load_password(site.id)
+        document_path = getattr(self.document, "path", None)
+        label = f"Saving {remote_path} to {site.name}"
+        self._set_status(f"{label}...")
+        job = self._remote_upload_started(label)
+
+        # The upload runs on a worker (#4706 row 10); the window keeps answering.
+        def work() -> None:
+            try:
+                write_text_atomic(Path(local_path), text, encoding=encoding, newline="")
+                self._run_remote_upload(site, local_path, remote_path, password)
+            finally:
+                # The upload's own scratch file: it used to stay in the temp
+                # folder for good, one more plain-text copy per Save to Remote
+                # (B06).
+                discard_copy(local_path)
+
+        def done(_result: object) -> None:
+            self._remote_upload_finished(job)
+            # The site now has what the working copy held, when this was a save
+            # back to where the document came from.
+            copies = copies_of(self)
+            copy = copies.get(document_path)
+            if copy is not None and copy.remote_key == _remote_key(site, remote_path):
+                copies.sent(copy.path)
+            self._set_status(f"Saved {remote_path} to {site.name}")
+
+        def failed(error: BaseException) -> None:
+            self._remote_upload_finished(job)
             self._show_message_box(
-                f"Could not save to {site.name}: {user_facing_message(exc)}",
+                f"Could not save to {site.name}: {user_facing_message(error)}",
                 "Save to Remote",
                 self._wx.ICON_ERROR | self._wx.OK,
             )
-            return
-        finally:
-            # The upload's own scratch file: it used to stay in the temp folder
-            # for good, one more plain-text copy per Save to Remote (B06).
-            discard_copy(local_path)
-        # The site now has what the working copy held, when this was a save
-        # back to where the document came from.
-        copies = copies_of(self)
-        copy = copies.get(getattr(self.document, "path", None))
-        if copy is not None and copy.remote_key == _remote_key(site, remote_path):
-            copies.sent(copy.path)
-        self._set_status(f"Saved {remote_path} to {site.name}")
+            self._set_status(f"Could not save {remote_path} to {site.name}")
+
+        run_off_ui_thread(self, "remote-upload", work, done, failed)
+
+    def _remote_upload_started(self, label: str) -> object:
+        """Name the upload in the close prompt: quitting mid-upload loses the save."""
+        jobs = getattr(self, "_protected_background_jobs", None)
+        if jobs is None:
+            jobs = {}
+            self._protected_background_jobs = jobs
+        job = object()
+        jobs[job] = label
+        return job
+
+    def _remote_upload_finished(self, job: object) -> None:
+        getattr(self, "_protected_background_jobs", {}).pop(job, None)
 
     def _release_remote_working_copy(self, tab: object) -> None:
         """The tab is closing: remove its working copy, or say why it was kept."""

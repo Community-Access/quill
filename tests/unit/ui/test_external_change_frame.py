@@ -162,6 +162,7 @@ class _PollHost:
     """The watcher tick, with every action it can take recorded."""
 
     _poll_external_change = MainFrame._poll_external_change
+    _act_on_external_change = MainFrame._act_on_external_change
     _report_failed_auto_reload = MainFrame._report_failed_auto_reload
     reload_ok = True
 

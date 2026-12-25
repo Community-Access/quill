@@ -233,10 +233,19 @@ class FillSession:
             if self.is_shown(i) and (i.get("type") in WORKED_OUT or i.get("calculation"))
         }
 
+    def missing_ids_here(self) -> list[str]:
+        """The required questions on this page that still need an answer, by id.
+
+        The id is the question; the name is only what it is called, and two
+        questions may be called the same thing (#3706).
+        """
+        here = {str(i.get("id")) for _d, i in self.page_items()}
+        return [i for i in self.state.missing_required if i in here]
+
     def missing_here(self) -> list[str]:
-        """The required questions on this page that still need an answer, by name."""
+        """The same questions by name, in the same order: what is said aloud."""
         here = {str(i.get("id")): fd.name_of(i) for _d, i in self.page_items()}
-        return [here[i] for i in self.state.missing_required if i in here]
+        return [here[i] for i in self.missing_ids_here()]
 
     def next(self) -> bool:
         """Go forward, following a skip rule; False on the last page."""

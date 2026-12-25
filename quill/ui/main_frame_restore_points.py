@@ -26,6 +26,7 @@ from typing import Any
 from quill.core.document import Document
 from quill.core.restore_points import (
     RestorePoint,
+    content_hash_of,
     list_restore_points,
     prune_restore_points,
     read_restore_point,
@@ -112,9 +113,13 @@ class RestorePointsMixin:
         points = list_restore_points(path)
         # The newest snapshot usually equals the file just saved; showing it as
         # a "previous version" would be confusing, so it is skipped when it
-        # matches the current editor text.
+        # matches the current editor text. Versions are content-addressed, so
+        # the match is one hash of the current text against the index: no
+        # snapshot is read until one is chosen. Reading every one of them first
+        # held the window silent before the list appeared (#4706 row 9).
         current = self.editor.GetValue()
-        candidates = [p for p in points if read_restore_point(path, p.content_hash) != current]
+        current_hash = content_hash_of(current)
+        candidates = [p for p in points if p.content_hash != current_hash]
         if not candidates:
             self._set_status("No earlier versions of this document yet")
             return

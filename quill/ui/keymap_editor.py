@@ -67,6 +67,8 @@ _QUICK_NAV_ACTIONS: tuple[tuple[str, str], ...] = (
 
 
 class KeymapEditorMixin:
+    _LOOKUP_ANNOUNCE_DELAY_MS = 700  # the pause in typing before a result is spoken
+
     def _quill_key_prefix(self) -> str:
         return str(getattr(self.settings, "quill_key_binding", "Ctrl+Shift+Grave"))
 
@@ -237,6 +239,31 @@ class KeymapEditorMixin:
                 target = keep if (keep is not None and 0 <= keep < len(filtered)) else 0
                 listbox.SetSelection(target)
 
+        # The result line is unfocused text the reader never says (#4705 row 4):
+        # announce it (speech and braille), leave focus alone, and wait for a
+        # pause in typing so a ten-key shortcut is one sentence and not ten.
+        spoken: dict[str, object] = {"timer": None, "last": ""}
+
+        def stop_lookup_timer() -> None:
+            stop = getattr(spoken["timer"], "Stop", None)
+            spoken["timer"] = None
+            if callable(stop):
+                stop()
+
+        def say_lookup(*, again: bool = False) -> None:
+            stop_lookup_timer()
+            message = feedback.GetLabel()
+            if message and (again or message != spoken["last"]):
+                spoken["last"] = message
+                self._announce(message, force=True)
+
+        def on_search_text(_event: object = None) -> None:
+            refresh_list()
+            stop_lookup_timer()
+            call_later = getattr(wx, "CallLater", None)
+            if callable(call_later):
+                spoken["timer"] = call_later(self._LOOKUP_ANNOUNCE_DELAY_MS, say_lookup)
+
         def edit_selected(_event: object = None) -> None:
             selected = listbox.GetSelection()
             if selected == wx.NOT_FOUND:
@@ -262,6 +289,7 @@ class KeymapEditorMixin:
                 search.SetValue(captured)
                 search.SetInsertionPointEnd()
                 refresh_list()
+                say_lookup(again=True)  # asked outright: answer now, even a repeat
 
         def run_diagnostics(_event: object = None) -> None:
             self._run_keymap_diagnostics(parent=dialog)
@@ -282,7 +310,7 @@ class KeymapEditorMixin:
         quill_key_button.Bind(wx.EVT_BUTTON, change_quill_key)
         record_button.Bind(wx.EVT_BUTTON, record_keys)
         listbox.Bind(wx.EVT_LISTBOX_DCLICK, edit_selected)
-        search.Bind(wx.EVT_TEXT, lambda _e: refresh_list())
+        search.Bind(wx.EVT_TEXT, on_search_text)
         search.Bind(wx.EVT_TEXT_ENTER, lambda _e: listbox.SetFocus())
         refresh_list(keep=0)
         call_after = getattr(wx, "CallAfter", None)
@@ -290,6 +318,7 @@ class KeymapEditorMixin:
             call_after(search.SetFocus)
 
         self._show_modal_dialog(dialog, "Keymap Editor")
+        stop_lookup_timer()  # a pending sentence must not outlive its window
         dialog.Destroy()
 
     def _apply_keymap_binding(

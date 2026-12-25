@@ -104,8 +104,33 @@ class PrintMixin:
             paper_rect=paper,
         )
 
-    def _compute_print_preview(self, text: str) -> object:
+    #: What both commands say when Windows has no printer to offer (#4691 row
+    #: 9). It names the cause and the remedy, because "Printing cancelled" --
+    #: what wx reports when the native dialog could not open -- blames a
+    #: choice the user never made.
+    _NO_PRINTER_MESSAGE = (
+        "No printer is available, so nothing was printed. "
+        "Add a printer in Windows Settings, then try again."
+    )
+
+    def _printer_dc(self) -> object | None:
+        """A usable ``wx.PrinterDC`` for the current print data, or ``None``.
+
+        With no printer installed (or the spooler stopped) wx still returns a
+        DC object, but one that is not ``IsOk()``: its size is zero and its
+        text metrics assert, which is how Print Studio used to fall over
+        before it had shown anything (#4691 row 9). Never raises.
+        """
+        try:
+            dc = self._wx.PrinterDC(self._print_data)
+            return dc if dc.IsOk() else None
+        except Exception:  # noqa: BLE001 - "no printer" must not be a traceback
+            return None
+
+    def _compute_print_preview(self, text: str) -> object | None:
         """A :class:`~quill.core.print_pagination.PrintPreview` for *text*.
+
+        ``None`` when there is no printer to measure against.
 
         Uses a throwaway ``wx.PrinterDC`` for realistic font-metric-based
         pagination without starting an actual print job -- the same DC type
@@ -114,8 +139,9 @@ class PrintMixin:
         """
         from quill.core.print_pagination import PrintPreview, margins_text, paper_name
 
-        wx = self._wx
-        dc = wx.PrinterDC(self._print_data)
+        dc = self._printer_dc()
+        if dc is None:
+            return None
         pages = self._paginate_for_dc(dc, text.splitlines() or [""])
         paper_id = self._page_setup_data.GetPaperId()
         top_left = tuple(self._page_setup_data.GetMarginTopLeft())
@@ -388,6 +414,15 @@ class PrintMixin:
 
         text = self._printable_text()
         preview = self._compute_print_preview(text)
+        if preview is None:
+            # A dialog, not a status line: the command was asked to open a
+            # window and is opening none, so the refusal is the only thing
+            # that happens and must not be missable.
+            self._show_message_box(
+                self._NO_PRINTER_MESSAGE, "Print Studio", self._wx.ICON_INFORMATION | self._wx.OK
+            )
+            self._set_status("No printer is available")
+            return
         dlg = PrintStudioDialog(self.frame, preview, announce_cb=self._announce)
         accepted = dlg.show()
         dlg.close()
@@ -423,12 +458,19 @@ class PrintMixin:
             last_error = read_last_error() if callable(read_last_error) else None
             cancelled_code = getattr(wx, "PRINTER_CANCELLED", None)
             no_error_code = getattr(wx, "PRINTER_NO_ERROR", None)
+            printout.Destroy()
+            if callable(getattr(wx, "PrinterDC", None)) and self._printer_dc() is None:
+                # wx reports a native print dialog that could not open as
+                # PRINTER_CANCELLED, so without this check a machine with no
+                # printer was told the user had cancelled (#4691 row 9).
+                # Windows has usually shown its own "install a printer" box
+                # by now; this is the outcome, said once, with no second box.
+                self._set_status(self._NO_PRINTER_MESSAGE)
+                return
             if last_error == cancelled_code or last_error in {None, no_error_code}:
                 self._set_status("Printing cancelled")
-                printout.Destroy()
                 return
             self._show_message_box("Printing failed.", "Print", wx.ICON_ERROR | wx.OK)
-            printout.Destroy()
             return
         self._print_data = printer.GetPrintDialogData().GetPrintData()
         printout.Destroy()

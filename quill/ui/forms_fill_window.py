@@ -271,9 +271,9 @@ class FillWindow(wx.Dialog):
 
     def go(self, step: int) -> None:
         if step > 0:
-            missing = self.session.missing_here()
+            missing = self.session.missing_ids_here()
             if missing:
-                self._say_missing(missing)
+                self._say_missing(self.session.missing_here(), missing)
                 return
             moved = self.session.next()
         else:
@@ -282,12 +282,20 @@ class FillWindow(wx.Dialog):
             self.build_page()
             self._announce(self.session.heading())
 
-    def _say_missing(self, missing: list[str]) -> None:
+    def _say_missing(self, missing: list[str], missing_ids: list[str]) -> None:
+        """Say which questions need an answer, and go to the first of them.
+
+        Said by name, found by id: the name is what the person knows the
+        question as, but two questions may share one ("Email" for you and
+        "Email" for your guest), and looking the control up by name put focus
+        on whichever came first on the page -- often one already answered
+        (#3706).
+        """
         count = "1 question needs" if len(missing) == 1 else f"{len(missing)} questions need"
         self._announce(f"{count} an answer: {', '.join(missing)}.")
-        for item_id, control in self.first.items():
-            item = M.find(self.session.model, item_id) or {}
-            if fd.name_of(item) == missing[0]:
+        for item_id in missing_ids:
+            control = self.first.get(item_id)
+            if control is not None:
                 control.SetFocus()
                 return
 

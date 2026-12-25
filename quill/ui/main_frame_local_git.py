@@ -23,9 +23,10 @@ from pathlib import Path
 from typing import Any
 
 from quill.ui.local_git_staging import run_change
+from quill.ui.main_frame_local_git_stash import LocalGitStashActionsMixin
 
 
-class LocalGitMixin:
+class LocalGitMixin(LocalGitStashActionsMixin):
     """Adds local git accessibility commands to ``MainFrame``."""
 
     # ------------------------------------------------------------------
@@ -264,28 +265,8 @@ class LocalGitMixin:
             if self._show_modal_dialog(dialog, "Manage Stashes") != wx.ID_OK:
                 return
             index = dialog.GetSelection()
-        chosen = stashes[index]
-        menu = wx.Menu()
-        apply_id, drop_id = wx.NewIdRef(), wx.NewIdRef()
-        menu.Append(apply_id, "Apply")
-        menu.Append(drop_id, "Drop")
-
-        def on_pick(event: object) -> None:
-            picked = int(event.GetId())
-            from quill.core.local_git import stash_apply, stash_drop
-
-            if picked == int(apply_id):
-                stash_apply(root, chosen.ref, runner=self._local_git_runner())
-                self._set_status(f"Applied {chosen.ref}")
-            elif picked == int(drop_id):
-                stash_drop(root, chosen.ref, runner=self._local_git_runner())
-                self._set_status(f"Dropped {chosen.ref}")
-
-        menu.Bind(wx.EVT_MENU, on_pick)
-        try:
-            self.frame.PopupMenu(menu)
-        finally:
-            menu.Destroy()
+        # Apply or Drop: confirmed, off the UI thread, and reported (#4706 row 6).
+        self._local_git_stash_menu(root, stashes[index])
 
     # ------------------------------------------------------------------
     # Blame

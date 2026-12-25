@@ -15,8 +15,10 @@ safe to invoke from the command palette at any time.
 
 from __future__ import annotations
 
+from quill.ui.main_frame_braille_translate import BrailleTranslateRouteMixin
 
-class BrailleCommandsMixin:
+
+class BrailleCommandsMixin(BrailleTranslateRouteMixin):
     """Phase 1 Braille command handlers (status, navigation, page tools)."""
 
     # The mixin relies on attributes/methods provided by MainFrame and its
@@ -764,19 +766,21 @@ class BrailleCommandsMixin:
         selection = editor.GetStringSelection()
         source = selection if selection.strip() else editor.GetValue()
         scope = "selection" if selection.strip() else "document"
-        detection = self._detect_braille_code(source)
-        if detection is None:
-            return
-        self._translate_and_open(
-            source=source,
-            table=detection.table,
-            draft=True,
-            label=lambda result: (
-                f"Detected {detection.label}. Back-translation draft from {scope}: "
-                f"{len(result.split())} words. Use Save As to export it as "
-                "Markdown, HTML, Word, or plain text."
-            ),
-        )
+
+        def detected(detection) -> None:
+            self._translate_and_open(
+                source=source,
+                table=detection.table,
+                draft=True,
+                announce_start=False,
+                label=lambda result: (
+                    f"Detected {detection.label}. Back-translation draft from {scope}: "
+                    f"{len(result.split())} words. Use Save As to export it as "
+                    "Markdown, HTML, Word, or plain text."
+                ),
+            )
+
+        self._detect_braille_code_then(source, detected)  # off the UI thread (#4706 row 3)
 
     def convert_brf_file(self) -> None:
         """One-shot: pick any .brf/.brl file, auto-detect its code, open as text.
@@ -797,48 +801,7 @@ class BrailleCommandsMixin:
             if self._show_modal_dialog(dialog, "Convert BRF File to Document") != wx.ID_OK:
                 return
             chosen = dialog.GetPath()
-        try:
-            # BRF is ASCII by definition; errors="replace" keeps a stray byte
-            # from failing the whole conversion.
-            text = Path(chosen).read_text(encoding="utf-8", errors="replace")
-        except OSError as error:
-            message = f"Could not read {Path(chosen).name}: {error}"
-            self._say(message)
-            self._show_message_box(message, "Convert BRF File", self._wx.ICON_ERROR | self._wx.OK)
-            return
-        detection = self._detect_braille_code(text)
-        if detection is None:
-            return
-        name = Path(chosen).name
-        self._translate_and_open(
-            source=text,
-            table=detection.table,
-            draft=True,
-            label=lambda result: (
-                f"Converted {name}. Detected {detection.label}: "
-                f"{len(result.split())} words. Use Save As to export it as "
-                "Markdown, HTML, Word, or plain text."
-            ),
-        )
-
-    def _detect_braille_code(self, source: str):
-        """Detect the braille code of *source*, or None after surfacing the error."""
-        from quill.core import braille_worker_client as worker
-        from quill.core.braille_detect import detect_braille_table
-
-        if not source.strip():
-            self._say("Nothing to translate.")
-            return None
-        self._say("Detecting braille code...")
-        try:
-            return detect_braille_table(source)
-        except worker.WorkerError as exc:
-            message = f"Could not detect the braille code: {exc}"
-            self._say(message)
-            self._show_message_box(
-                message, "Braille Translation", self._wx.ICON_ERROR | self._wx.OK
-            )
-            return None
+        self._convert_brf_path(Path(chosen))  # read, detect, translate: all off the UI thread
 
     def _convert_brf_file_request(self, request: object, target) -> None:
         """File > Convert File with a .brf/.brl source (auto-detected code).
@@ -916,46 +879,6 @@ class BrailleCommandsMixin:
                 f"Translated using {n}. {self._brf_page_count(result)} braille pages."
             ),
         )
-
-    def _translate_and_open(
-        self,
-        *,
-        source: str,
-        table: str,
-        label,
-        draft: bool = False,
-    ) -> None:
-        from quill.core import braille_worker_client as worker
-
-        if not source.strip():
-            self._say("Nothing to translate.")
-            return
-        try:
-            result = (
-                worker.back_translate(source, table=table)
-                if draft
-                else worker.forward_translate(source, table=table)
-            )
-        except worker.WorkerError as exc:
-            # A spoken-only failure (_say alone) is easy to miss entirely --
-            # a real dialog makes a specific failure (e.g. liblouis missing,
-            # or a launch failure) impossible to mistake for "nothing
-            # happened" when nothing was actually heard.
-            message = f"Translation failed: {exc}"
-            self._say(message)
-            style = self._wx.ICON_ERROR | self._wx.OK
-            self._show_message_box(message, "Braille Translation", style)
-            return
-        if not result:
-            message = "Translation failed: the worker returned an empty result."
-            self._say(message)
-            style = self._wx.ICON_ERROR | self._wx.OK
-            self._show_message_box(message, "Braille Translation", style)
-            return
-        from quill.core.document import Document
-
-        self._create_document_tab(Document(text=result), select=True)
-        self._say(label(result))
 
     def _brf_page_count(self, text: str) -> int:
         from quill.core.brf_document import BRFDocument

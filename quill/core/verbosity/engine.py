@@ -83,6 +83,16 @@ class VerbosityEngine:
     def set_profile(self, profile: VerbosityProfile) -> None:
         self._profile = profile
 
+    def set_custom_templates(
+        self,
+        *,
+        per_verb: dict[str, str] | None = None,
+        per_chord: dict[str, str] | None = None,
+    ) -> None:
+        """Replace the user's wording overrides; empty means built-ins only."""
+        self._per_verb = dict(per_verb or {})
+        self._per_chord = dict(per_chord or {})
+
     def _resolve_template(self, verb: VerbSpec, chord: str | None) -> _TemplateChoice:
         if chord is not None and chord in self._per_chord:
             return _TemplateChoice(self._per_chord[chord], "per_chord", None)
