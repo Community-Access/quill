@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T23:05:08Z",
+  "generated_at": "2026-12-25T23:11:00Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -649,7 +649,8 @@
           "version": "2.1.2",
           "published_at": "2026-12-25T23:05:07Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
           "notes": "# Perspective Meetings for Windows release notes\n\n## Perspective Meetings for Windows 2.1.2\n\n**Every program in the download is now signed.**\n\nThis is the same app as 2.1.1. There is nothing new to learn and nothing to\nset up again: your meetings, calendar, contacts and settings stay as they are.\n\n### Why a new number\n\nQuillVille checks every program inside a portable download before it installs\nit. In 2.1.1 only Perspective Meetings.exe was signed, so QuillVille refused\nthe portable edition with \"the download could not be verified\". In 2.1.2 every\n.exe and .dll in the portable ZIP and in the installer is signed, so QuillVille\ninstalls either edition.\n\n- **If QuillVille would not install the portable edition**, try again: it now\n  offers 2.1.2.\n- **If 2.1.1 is already working for you**, 2.1.2 changes nothing you will\n  notice. Installing it is optional.\n\n### Installing\n\nClose Perspective Meetings first, then run the installer. It installs over\n2.1.1 and keeps your data. For the portable edition, extract the new ZIP to a\nnew folder and copy your `data` folder into it.\n\n## Perspective Meetings for Windows 2.1.1\n\n**Build 2 of 2.1.0.**\n\nThis is the same app as the latest 2.1.0 download, with a new number. There is\nnothing new to learn and nothing to set up again: your meetings, calendar,\ncontacts and settings stay as they are.\n\n### Why a new number\n\n2.1.0 was published more than once. The latest download, from December 24,\ngives every control in every window its own F1 help. Every 2.1.0 download says\n\"2.1.0\", so a copy of an earlier one could not be told about the later one.\n2.1.1 gives that build its own number.\n\n- **If you installed 2.1.0 on December 23**, install 2.1.1 to get F1 help for\n  every control. Help > Check for Updates and QuillVille both offer it.\n- **If Help > Check for Updates says updates are not configured**, your copy\n  is one of the earliest 2.1.0 downloads. Install 2.1.1 from QuillVille or the\n  releases page, and update checks work from then on.\n- **If you installed 2.1.0 on December 24 or later**, 2.1.1 changes nothing\n  you will notice. Installing it is optional.\n\n### Installing\n\nClose Perspective Meetings first, then run the installer. It installs over\n2.1.0 and keeps your data. For the portable edition, extract the new ZIP to a\nnew folder and copy your `data` folder into it.\n\n## Perspective Meetings for Windows 2.1.0\n\n**Read first. Act when you are ready.**\n\nMany of the messages we heard after 2.0 came down to the same moment: you\npressed Down Arrow to look at something, and the app went and *did*\nsomething. It loaded a contact, reloaded the calendar or moved your focus\nsomewhere else. Version 2.1.0 changes that. Moving around is now always safe,\nand the app acts when you press Enter, Space, F2 or a shortcut.\n\n### What you will notice first\n\n- **Invitations, all at once.** Paste a complete Zoom or Microsoft Teams\n  invitation into a new meeting with **Paste invitation...**. Review the\n  title, choose a link and up to one date, and accept a clearly stated repeat\n  if you want it. After saving, you can open a matching local calendar event to\n  review.\n- **Contacts you can read.** Enter opens a contact as a read-only list of\n  details, one per line. F2 edits it on one page of clearly named sections,\n  where every email, phone and address says which one it is. Reorder entries,\n  choose the default, replace an iPhone photo or save it to a file, and edit\n  birthdays without a year and social profiles.\n- **A calendar with room to breathe.** About a dozen Tab stops, an event\n  editor in its own window, read-only event details that keep meeting links\n  and passcodes private, and one **Event actions** menu for everything else.\n- **Meeting folder sync.** Share your meeting library between Windows PCs\n  through a folder you choose. When two PCs disagree, nothing disappears: the\n  review explains the difference and recommends a choice for you to confirm.\n- **Speech that does not steal focus.** Results are spoken and b"
         },
@@ -875,5 +876,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "kui4NUn0CUe8Ncb2LZgkp9j4ABOelE+GbUCYL3b+vsFTPjciHX3iXSIl/ZL+6Bebq0kou2xZkywV7E/ibUE3Bw=="
+  "signature_ed25519": "DUprRY0KPs8ziz6eoK0kmVxYgyt1XyZGuK+xJ1N2pWcx5bY29dzV8pzYByh0ch1g/scEnCm2ffJvzpsJSuWrBg=="
 }

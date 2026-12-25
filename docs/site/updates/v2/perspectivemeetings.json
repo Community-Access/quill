@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "perspectivemeetings",
   "app_name": "Perspective Meetings",
-  "sequence": 5,
-  "generated_at": "2026-12-25T23:05:07Z",
-  "expires_at": "2027-03-25T23:05:07Z",
+  "sequence": 6,
+  "generated_at": "2026-12-25T23:10:58Z",
+  "expires_at": "2027-03-25T23:10:58Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "2.1.1"
+      "current": "2.1.2"
     },
     "beta": {
       "current": "2.1.2"
@@ -19,6 +19,7 @@
       "version": "2.1.2",
       "tag": "v2.1.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-25T23:05:07Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-25T23:10:58Z",
+          "by": "promote_release.py",
+          "reason": "urgent fix: every program in the portable download is now signed, so QuillVille can install it"
         }
       ],
       "published_at": "2026-12-25T23:05:07Z",
