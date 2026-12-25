@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "perspectivemeetings",
   "app_name": "Perspective Meetings",
-  "sequence": 3,
-  "generated_at": "2026-12-25T00:13:04Z",
-  "expires_at": "2027-03-25T00:13:04Z",
+  "sequence": 4,
+  "generated_at": "2026-12-25T00:26:16Z",
+  "expires_at": "2027-03-25T00:26:16Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "2.1.0"
+      "current": "2.1.1"
     },
     "beta": {
       "current": "2.1.1"
@@ -19,6 +19,7 @@
       "version": "2.1.1",
       "tag": "v2.1.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-25T00:13:04Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-25T00:26:16Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval (Jeff, 2026-12-24): build 2 of 2.1.0, same code with a new number"
         }
       ],
       "published_at": "2026-12-25T00:13:04Z",
