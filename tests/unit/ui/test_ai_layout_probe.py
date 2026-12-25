@@ -251,6 +251,51 @@ def _privacy() -> Any:
     return layout.capture_modal(lambda: ask_ai_privacy_agreement(None))()
 
 
+def _grants() -> Any:
+    from quill.core.ai.approvals import TaskGrant
+    from quill.ui.agent_grants_dialog import AgentGrantsDialog
+
+    now = 1_798_000_000.0
+    rows = [
+        TaskGrant("doc.apply_patch", LONG, now - 1800),
+        TaskGrant("doc.insert", "Insert a table of contents.", now - 60),
+    ]
+    gate = SimpleNamespace(grants=lambda: list(rows), revoke=lambda _name: True)
+    return AgentGrantsDialog(
+        None,
+        gate,
+        lambda _text: None,
+        rule_rows=["Always allowed: pytest -q in this project.", LONG],
+        clock=lambda: now,
+    )
+
+
+def _find_chats(tmp: Path) -> Any:
+    from quill.core.ai.session_search import ResultCache
+    from quill.ui.hosted_ai_find_chats import FindConversationsDialog
+
+    return FindConversationsDialog(
+        None, tmp, lambda _text: None, ResultCache(), run=lambda work, done: done(work())
+    )
+
+
+def _second_opinion() -> Any:
+    from quill.core.ai.second_opinion import Reviewer
+    from quill.ui.hosted_ai_second_opinion import SecondOpinionDialog
+
+    service = SimpleNamespace(
+        connection_rows=lambda: [],
+        unavailable_reason=lambda _feature="": "",
+        converse=lambda *_a, **_k: object(),
+        cancel=lambda _request: True,
+    )
+    choices = [
+        Reviewer("chatgpt", "My ChatGPT plan"),
+        Reviewer("anthropic", "Anthropic, billed to your own key"),
+    ]
+    return SecondOpinionDialog(None, service, LONG, "Done. " * 40, choices, lambda _t: None)
+
+
 def _in_tmp(build: Callable[[Path], Any]) -> Callable[[], Any]:
     import tempfile
 
@@ -329,6 +374,18 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
         "quill/ui/agent_validator_dialog.py::AgentValidatorDialog.__init__::wx.Dialog",
         _agent_validator,
     ),
+    "allowed-for-this-task": (
+        "quill/ui/agent_grants_dialog.py::AgentGrantsDialog::subclass:wx.Dialog",
+        _grants,
+    ),
+    "find-in-saved-conversations": (
+        "quill/ui/hosted_ai_find_chats.py::FindConversationsDialog::subclass:wx.Dialog",
+        _in_tmp(_find_chats),
+    ),
+    "second-opinion": (
+        "quill/ui/hosted_ai_second_opinion.py::SecondOpinionDialog::subclass:wx.Dialog",
+        _second_opinion,
+    ),
     "do-a-document-task": ("", _document_task),
     "do-a-project-task": ("", _project_task),
     "ai-usage": ("", _usage),
@@ -336,17 +393,7 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
 
 #: Inventory surfaces in the shared AI modules that the probe cannot build yet,
 #: each with why. May only shrink.
-NO_PROBE_YET: dict[str, str] = {
-    "quill/ui/agent_grants_dialog.py::AgentGrantsDialog::subclass:wx.Dialog": (
-        "Landed from another lane on 2026-12-25, after the probe was written; needs a grants store."
-    ),
-    "quill/ui/hosted_ai_find_chats.py::FindConversationsDialog::subclass:wx.Dialog": (
-        "Landed from another lane on 2026-12-25, after the probe was written; needs saved chats."
-    ),
-    "quill/ui/hosted_ai_second_opinion.py::SecondOpinionDialog::subclass:wx.Dialog": (
-        "Landed from another lane on 2026-12-25, after the probe was written; needs a service."
-    ),
-}
+NO_PROBE_YET: dict[str, str] = {}
 
 _SHARED = ("quill/ui/agent_", "quill/ui/project_", "quill/ui/hosted_ai_")
 _OLDER = ("quill/ui/ai_", "quill/ui/assistant_")
