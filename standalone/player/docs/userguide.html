@@ -2523,6 +2523,141 @@ rare system where libmpv can’t load, the player tells you, naming each
 effect that is not heard, and Shift+N and Alt+Shift+0 say that they need
 the libmpv playback engine — core playback still works.</p>
 <hr />
+<h2 id="8a-plugins">8a. Plugins</h2>
+<p>QUILL Player can play your audio through <strong>VST3
+plugins</strong>: the same kind of effect that music and podcast
+software uses, such as a reverb, a noise reducer, a headphone crossfeed
+or a detailed equalizer. Plugins are <strong>off</strong> until you turn
+them on, and while they are off Player plays exactly as it always
+has.</p>
+<p>Everything is on <strong>Sound &gt; Plugins</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use Plugins</td>
+<td>Ctrl+Alt+Shift+U</td>
+<td>Turns plugins on or off.</td>
+</tr>
+<tr>
+<td>Plugin Chain…</td>
+<td>Ctrl+Alt+G</td>
+<td>The plugins you play through, in order, and each one’s
+settings.</td>
+</tr>
+<tr>
+<td>Get Plugins…</td>
+<td>Ctrl+Alt+Shift+G</td>
+<td>Free plugins you can install.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="before-you-use-a-plugin">Before you use a plugin</h3>
+<p>A plugin is a program written by someone else. <strong>This plugin is
+native code from its author; it runs with your permissions</strong>: it
+can do anything a program you install can do, including reading your
+files. The first time you turn plugins on, Player says so and asks
+whether to go on.</p>
+<p>Player runs your plugins in a separate helper. If a plugin crashes or
+stops responding, Player goes on playing without it, from the same
+place, and tells you which plugin stopped working. That keeps a faulty
+plugin from taking Player down. It <strong>cannot</strong> stop a
+harmful plugin from doing harm, so only use plugins from authors you
+trust.</p>
+<p>Player also:</p>
+<ul>
+<li>loads plugins only from its own plugin folder, or from a folder you
+added in Plugin Chain;</li>
+<li>remembers each plugin you add, and asks again if its file changes,
+since an update can do that and so can something you did not
+install;</li>
+<li>turns plugins off in Safe Mode.</li>
+</ul>
+<h3 id="getting-plugins">Getting plugins</h3>
+<p><strong>Get Plugins</strong> (Ctrl+Alt+Shift+G) lists free plugins,
+each with one sentence on what it does. Arrow through the list; the
+Details box says who makes it, its licence, and how it works with a
+screen reader.</p>
+<ul>
+<li><strong>Download and Install</strong> is there for plugins whose
+licence lets anyone pass them on. Player asks first, naming the plugin,
+its size and the site it comes from, then downloads it from its author’s
+own release, checks that the download is exactly the expected file, and
+installs it. Then it offers to add it to your chain.</li>
+<li><strong>Open Download Page</strong> opens the author’s page in your
+browser. For plugins Player may not fetch for you, download them
+there.</li>
+<li><strong>Add a Plugin I Downloaded</strong> installs a plugin you
+downloaded yourself: choose its .vst3 file, or the zip it came in.
+Player keeps the 64-bit plugin and leaves out anything else in the
+zip.</li>
+</ul>
+<p>Nothing is downloaded until you choose Download and Install and
+answer Yes.</p>
+<h3 id="the-plugin-chain">The plugin chain</h3>
+<p><strong>Plugin Chain</strong> (Ctrl+Alt+G) shows the plugins you play
+through, top to bottom in the order the sound goes through them.</p>
+<ul>
+<li><strong>Use plugins</strong> turns them on or off, like
+Ctrl+Alt+Shift+U.</li>
+<li><strong>Add</strong> chooses an installed plugin;
+<strong>Remove</strong> (or Delete) takes it out.</li>
+<li><strong>Move Up</strong> and <strong>Move Down</strong> (or Alt+Up
+and Alt+Down) change the order.</li>
+<li><strong>Bypass</strong> lets the sound pass a plugin without
+removing it; the list says “bypassed” beside it.</li>
+<li><strong>Settings</strong> opens the plugin’s own settings.</li>
+<li><strong>Add a Plugin Folder</strong> lets Player load plugins from
+another folder, such as one where you already keep VST3 plugins.</li>
+</ul>
+<p>Your own equalizer and sound effects still work with plugins on. They
+come first, then your plugins, then Player’s safety limiter, which keeps
+a loud plugin from hurting your ears.</p>
+<h3 id="a-plugins-settings">A plugin’s settings</h3>
+<p>Most plugins draw their own window, which a screen reader often
+cannot read. Player does not use that window. <strong>Settings</strong>
+builds an ordinary window from the plugin’s own list of settings: a
+slider for each level, a check box for each switch, and a list for each
+choice, each named in the plugin’s own words and spoken with its own
+value and unit, such as “-6.0 dB”.</p>
+<ul>
+<li><strong>Filter</strong> narrows a long list to the settings whose
+names you type.</li>
+<li><strong>Show hidden settings</strong> shows the ones a plugin names
+only with a number.</li>
+<li>Ctrl+Tab and Ctrl+Shift+Tab move from one setting to the next.</li>
+<li><strong>Presets</strong> saves the plugin’s settings under a name,
+loads them again, or deletes them.</li>
+<li><strong>OK</strong> keeps your changes. <strong>Cancel</strong> or
+Escape puts back what was there.</li>
+</ul>
+<p>You hear a change as you make it, because the plugin is playing.</p>
+<h3 id="what-works-differently-with-plugins-on">What works differently
+with plugins on</h3>
+<p>This first version of plugins plays files from your computer through
+the plugin helper. A few things go back to normal playback, without your
+plugins, and Player says so once when it happens:</p>
+<ul>
+<li><strong>A speed other than normal.</strong> Back at normal speed,
+your plugins return.</li>
+<li><strong>Streams and podcast episodes played from the
+internet.</strong></li>
+<li><strong>Crossfade.</strong> With plugins on, the end of one track
+fades away and then the next rises, rather than the two blending.</li>
+<li><strong>A change of sound card.</strong> Turn plugins off and on
+again to use them on the new one.</li>
+</ul>
+<p>There is also a short pause between tracks while plugins are on,
+where normal playback has none. Player never loses your place: whenever
+it switches between the plugin helper and normal playback, it carries on
+from where you were.</p>
+<hr />
 <h2 id="9-sleep-timer">9. Sleep timer</h2>
 <p>Press <strong>Alt+Shift+Z</strong> from anywhere in the window, or
 open <strong>Play &gt; Sleep Timer</strong>, and choose when to

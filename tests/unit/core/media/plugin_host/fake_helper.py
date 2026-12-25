@@ -1,75 +1,103 @@
 """A stand-in helper process: speaks the protocol, plays nothing, loads nothing.
 
 Run as a script by ``test_session_router.py``; it imports nothing from QUILL so
-it starts fast and never touches pedalboard.
+it starts fast and never touches pedalboard. Like the real helper it sends a
+``pos`` four times a second with a callback count (``cb``) that keeps moving --
+until ``hang``, which stops the count the way a plugin stuck in the audio
+callback would, so the watchdog has something real to notice.
 """
 
 import json
 import sys
+import threading
+import time
+
+lock = threading.Lock()
+state = {"t": 0.0, "paused": True, "cb": 0, "hung": False, "since": 0}
 
 
 def send(message):
-    sys.stdout.write(json.dumps(message) + "\n")
-    sys.stdout.flush()
+    with lock:
+        sys.stdout.write(json.dumps(message) + "\n")
+        sys.stdout.flush()
 
 
-send({"ev": "ready", "rate": 48000, "blocksize": 480})
+def heartbeat():
+    while True:
+        time.sleep(0.05)
+        if not state["hung"]:
+            state["cb"] += 1
+        send({
+            "ev": "pos",
+            "t": state["t"],
+            "paused": state["paused"],
+            "cb": state["cb"],
+            "since": state["since"],
+        })
+
+
+def row(key, value):
+    return {
+        "key": key,
+        "name": "Mix",
+        "normalized": value,
+        "text": f"{value * 100:.0f}",
+        "label": "%",
+        "min": 0,
+        "max": 100,
+    }
+
+
+send({"ev": "ready", "rate": 48000, "blocksize": 480, "device_matched": True})
+threading.Thread(target=heartbeat, daemon=True).start()
 for line in sys.stdin:
     msg = json.loads(line)
     cmd, ident = msg["cmd"], msg.get("id", 0)
     if cmd == "quit":
         break
     if cmd == "chain":
-        send({"ev": "params", "id": ident, "slots": [{"name": "Fake", "params": []}]})
-    elif cmd == "open":
+        bad = [p for p in msg.get("plugins", []) if "broken" in p.get("path", "")]
+        if bad:
+            send({"ev": "error", "id": ident, "cmd": "chain", "path": bad[0]["path"], "msg": "no"})
+            continue
         send({
-            "ev": "pos",
-            "t": float(msg.get("start", 0.0)) + 12.5,
-            "paused": bool(msg.get("paused")),
+            "ev": "params",
+            "id": ident,
+            "slots": [{"name": "Fake", "params": []} for _ in msg.get("plugins", [])],
         })
+        continue
+    if cmd == "open":
+        state["t"] = float(msg.get("start", 0.0)) + 12.5
+        state["paused"] = bool(msg.get("paused"))
+        state["since"] = ident
+        if "missing" in msg.get("path", ""):
+            send({"ev": "error", "id": ident, "cmd": "open", "msg": "Could not open the file"})
+        else:
+            send({"ev": "opened", "id": ident, "duration": 600.0})
+    elif cmd == "seek":
+        state["t"] = float(msg["pos"])
+        state["since"] = ident
+    elif cmd == "play":
+        state["paused"] = False
+    elif cmd == "pause":
+        state["paused"] = True
     elif cmd == "describe":
         send({
             "ev": "params",
             "id": ident,
-            "slots": [
-                {
-                    "name": "Fake",
-                    "params": [
-                        {
-                            "key": "mix",
-                            "name": "Mix",
-                            "normalized": 0.5,
-                            "text": "50",
-                            "label": "%",
-                            "min": 0,
-                            "max": 100,
-                        }
-                    ],
-                }
-            ],
+            "slots": [{"name": "Fake", "params": [row("mix", 0.5)]}],
         })
+        continue
     elif cmd == "param":
         value = float(msg["value"])
         send({
             "ev": "params",
             "id": ident,
-            "slots": [
-                {
-                    "name": "Fake",
-                    "params": [
-                        {
-                            "key": msg["name"],
-                            "name": "Mix",
-                            "normalized": value,
-                            "text": f"{value * 100:.0f}",
-                            "label": "%",
-                            "min": 0,
-                            "max": 100,
-                        }
-                    ],
-                }
-            ],
+            "slots": [{"name": "Fake", "params": [row(msg["name"], value)]}],
         })
+        continue
+    elif cmd == "hang":
+        state["hung"] = True
     elif cmd == "crash":
         sys.exit(3)
-    send({"ev": "ack", "id": ident, "cmd": cmd, "heard_after_ms": 1.0})
+    send({"ev": "ack", "id": ident, "cmd": cmd})

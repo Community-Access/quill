@@ -7,6 +7,16 @@ one daemon thread; when that read hits end-of-file without :meth:`close`
 having been asked for, the helper is gone -- crashed, killed, or a plugin took
 it down -- and ``on_lost`` is called **once**, on that reader thread. The
 caller marshals to its UI thread (Player passes ``wx.CallAfter``).
+
+**The watchdog.** A plugin that *hangs* does not close the pipe: the audio
+callback simply stops. The helper's position thread keeps sending how many
+callbacks have run (``cb``), and the WASAPI callback runs even while paused, so
+a count that stops moving for :data:`STALL_SECONDS` means the audio is stuck --
+or the whole helper is (no ``pos`` at all). The watchdog then kills the helper;
+the pipe closes, and the loss is reported exactly as a crash is, with
+:attr:`PluginHostSession.stalled` set so the sentence can say "stopped
+responding". While a chain is loading (:meth:`PluginHostSession.loading`) the
+watchdog waits: a slow plugin load is answered by the request's own timeout.
 """
 
 from __future__ import annotations
@@ -16,7 +26,9 @@ import logging
 import os
 import sys
 import threading
-from collections.abc import Callable, Sequence
+import time
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from typing import IO, Any, Protocol
 
 from quill.core.media.plugin_host import protocol
@@ -25,6 +37,8 @@ from quill.core.media.plugin_host.errors import PluginHostError, ProtocolError
 _log = logging.getLogger(__name__)
 
 HELPER_MODULE = "quill.core.media.plugin_host.helper"
+#: No audio callback for this long means a plugin (or the helper) has hung.
+STALL_SECONDS = 2.0
 
 
 class HelperProcess(Protocol):
@@ -89,8 +103,12 @@ class PluginHostSession:
         on_event: Callable[[protocol.Message], None] | None = None,
         on_lost: Callable[[str], None] | None = None,
         spawn: Spawn | None = None,
+        stall_seconds: float = STALL_SECONDS,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._argv = list(argv)
+        self._stall_seconds = stall_seconds
+        self._clock = clock
         self._on_event = on_event
         self._on_lost = on_lost
         self._spawn = spawn or _default_spawn
@@ -104,6 +122,13 @@ class PluginHostSession:
         self.ready_info: protocol.Message = {}
         self.position = 0.0
         self.paused = True
+        #: When the last ``pos`` arrived, and the id of the open or seek it reflects.
+        self.position_at = 0.0
+        self.position_since = 0
+        self.stalled = False
+        self._callbacks = -1
+        self._progress_at = 0.0
+        self._loading = 0
 
     # -- lifecycle ------------------------------------------------------
     def start(self, *, timeout: float = 10.0) -> protocol.Message:
@@ -113,7 +138,39 @@ class PluginHostSession:
         if not self._ready.wait(timeout):
             self.close()
             raise PluginHostError("The plugin helper did not start.")
+        self._progress_at = self._clock()
+        threading.Thread(target=self._watch, name="plugin-host-watchdog", daemon=True).start()
         return self.ready_info
+
+    @contextmanager
+    def loading(self) -> Iterator[None]:
+        """Hold the watchdog off while a chain loads (its request has a timeout)."""
+        self._loading += 1
+        try:
+            yield
+        finally:
+            self._loading -= 1
+            self._progress_at = self._clock()
+
+    def kill(self) -> None:
+        """End the helper at once; the loss is reported as usual."""
+        process = self._process
+        if process is not None:
+            try:
+                process.kill()
+            except Exception:  # noqa: BLE001 - already gone
+                pass
+
+    def _watch(self) -> None:
+        while not self._closing and not self._lost:
+            time.sleep(min(0.25, self._stall_seconds / 4))
+            if self._closing or self._lost or self._loading:
+                continue
+            if self._clock() - self._progress_at > self._stall_seconds:
+                _log.warning("The plugin helper stopped responding; ending it.")
+                self.stalled = True
+                self.kill()
+                return
 
     @property
     def alive(self) -> bool:
@@ -189,7 +246,9 @@ class PluginHostSession:
                 exit_code = process.wait(timeout=1.0)
             except Exception:  # noqa: BLE001 - still running with its pipe closed
                 exit_code = process.poll()
-        if exit_code not in (None, 0):
+        if self.stalled:
+            reason = "The plugin helper stopped responding."
+        elif exit_code not in (None, 0):
             reason = f"The plugin helper stopped (exit code {exit_code})."
         self._lost = True
         for event, _box in list(self._waiters.values()):
@@ -207,6 +266,15 @@ class PluginHostSession:
             if isinstance(value, (int, float)):
                 self.position = float(value)
             self.paused = bool(message.get("paused", self.paused))
+            self.position_at = self._clock()
+            since = message.get("since")
+            if isinstance(since, int):
+                self.position_since = since
+            count = message.get("cb")
+            if not isinstance(count, int) or count != self._callbacks:
+                # Moving callbacks (or a helper too old to count them) is progress.
+                self._callbacks = count if isinstance(count, int) else -1
+                self._progress_at = self.position_at
         ident = message.get("id")
         if isinstance(ident, int) and ident in self._waiters:
             event, box = self._waiters[ident]
@@ -216,4 +284,4 @@ class PluginHostSession:
             self._on_event(message)
 
 
-__all__ = ["HELPER_MODULE", "HelperProcess", "PluginHostSession", "helper_argv"]
+__all__ = ["HELPER_MODULE", "STALL_SECONDS", "HelperProcess", "PluginHostSession", "helper_argv"]

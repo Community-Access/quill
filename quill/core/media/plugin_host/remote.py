@@ -36,5 +36,22 @@ class HelperParameterSource:
                 return row
         raise ProtocolError(f"The helper did not report {key} after setting it.")
 
+    def get_state(self) -> bytes:
+        """The plugin's own state blob (what parameters cannot carry), for a preset."""
+        import base64
+
+        reply = self._session.request("state", slot=self._slot)
+        state = reply.get("state")
+        if not isinstance(state, str):
+            raise ProtocolError("The helper sent no plugin state.")
+        return base64.b64decode(state)
+
+    def restore_state(self, state: bytes) -> list[ParameterInfo]:
+        """Put a preset's state blob back; return every parameter as it now is."""
+        import base64
+
+        encoded = base64.b64encode(state).decode("ascii")
+        return _rows(self._session.request("restore", slot=self._slot, state=encoded))
+
 
 __all__ = ["HelperParameterSource"]

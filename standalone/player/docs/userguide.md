@@ -1027,6 +1027,117 @@ playback still works.
 
 ---
 
+## 8a. Plugins
+
+QUILL Player can play your audio through **VST3 plugins**: the same kind of
+effect that music and podcast software uses, such as a reverb, a noise
+reducer, a headphone crossfeed or a detailed equalizer. Plugins are **off**
+until you turn them on, and while they are off Player plays exactly as it
+always has.
+
+Everything is on **Sound > Plugins**:
+
+| Command | Key | What it does |
+|---|---|---|
+| Use Plugins | Ctrl+Alt+Shift+U | Turns plugins on or off. |
+| Plugin Chain... | Ctrl+Alt+G | The plugins you play through, in order, and each one's settings. |
+| Get Plugins... | Ctrl+Alt+Shift+G | Free plugins you can install. |
+
+### Before you use a plugin
+
+A plugin is a program written by someone else. **This plugin is native code
+from its author; it runs with your permissions**: it can do anything a program
+you install can do, including reading your files. The first time you turn
+plugins on, Player says so and asks whether to go on.
+
+Player runs your plugins in a separate helper. If a plugin crashes or stops
+responding, Player goes on playing without it, from the same place, and tells
+you which plugin stopped working. That keeps a faulty plugin from taking
+Player down. It **cannot** stop a harmful plugin from doing harm, so only use
+plugins from authors you trust.
+
+Player also:
+
+- loads plugins only from its own plugin folder, or from a folder you added in
+  Plugin Chain;
+- remembers each plugin you add, and asks again if its file changes, since an
+  update can do that and so can something you did not install;
+- turns plugins off in Safe Mode.
+
+### Getting plugins
+
+**Get Plugins** (Ctrl+Alt+Shift+G) lists free plugins, each with one sentence
+on what it does. Arrow through the list; the Details box says who makes it,
+its licence, and how it works with a screen reader.
+
+- **Download and Install** is there for plugins whose licence lets anyone pass
+  them on. Player asks first, naming the plugin, its size and the site it comes
+  from, then downloads it from its author's own release, checks that the
+  download is exactly the expected file, and installs it. Then it offers to add
+  it to your chain.
+- **Open Download Page** opens the author's page in your browser. For plugins
+  Player may not fetch for you, download them there.
+- **Add a Plugin I Downloaded** installs a plugin you downloaded yourself:
+  choose its .vst3 file, or the zip it came in. Player keeps the 64-bit
+  plugin and leaves out anything else in the zip.
+
+Nothing is downloaded until you choose Download and Install and answer Yes.
+
+### The plugin chain
+
+**Plugin Chain** (Ctrl+Alt+G) shows the plugins you play through, top to
+bottom in the order the sound goes through them.
+
+- **Use plugins** turns them on or off, like Ctrl+Alt+Shift+U.
+- **Add** chooses an installed plugin; **Remove** (or Delete) takes it out.
+- **Move Up** and **Move Down** (or Alt+Up and Alt+Down) change the order.
+- **Bypass** lets the sound pass a plugin without removing it; the list says
+  "bypassed" beside it.
+- **Settings** opens the plugin's own settings.
+- **Add a Plugin Folder** lets Player load plugins from another folder, such
+  as one where you already keep VST3 plugins.
+
+Your own equalizer and sound effects still work with plugins on. They come
+first, then your plugins, then Player's safety limiter, which keeps a loud
+plugin from hurting your ears.
+
+### A plugin's settings
+
+Most plugins draw their own window, which a screen reader often cannot read.
+Player does not use that window. **Settings** builds an ordinary window from
+the plugin's own list of settings: a slider for each level, a check box for
+each switch, and a list for each choice, each named in the plugin's own words
+and spoken with its own value and unit, such as "-6.0 dB".
+
+- **Filter** narrows a long list to the settings whose names you type.
+- **Show hidden settings** shows the ones a plugin names only with a number.
+- Ctrl+Tab and Ctrl+Shift+Tab move from one setting to the next.
+- **Presets** saves the plugin's settings under a name, loads them again, or
+  deletes them.
+- **OK** keeps your changes. **Cancel** or Escape puts back what was there.
+
+You hear a change as you make it, because the plugin is playing.
+
+### What works differently with plugins on
+
+This first version of plugins plays files from your computer through the
+plugin helper. A few things go back to normal playback, without your plugins,
+and Player says so once when it happens:
+
+- **A speed other than normal.** Back at normal speed, your plugins return.
+- **Streams and podcast episodes played from the internet.**
+- **Crossfade.** With plugins on, the end of one track fades away and then the
+  next rises, rather than the two blending.
+- **A change of sound card.** Turn plugins off and on again to use them on the
+  new one.
+
+There is also a short pause between tracks while plugins are on, where
+normal playback has none. Player never loses your place: whenever it switches
+between the plugin helper and normal playback, it carries on from where you
+were.
+
+---
+
 ## 9. Sleep timer
 
 Press **Alt+Shift+Z** from anywhere in the window, or open **Play > Sleep

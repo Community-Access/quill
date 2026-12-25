@@ -11,6 +11,23 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+### Plugins (2026-12-24)
+
+- **VST3 plugins, off until you turn them on** (Sound > Plugins). Use Plugins
+  (Ctrl+Alt+Shift+U) turns them on, after a plain warning that a plugin is
+  native code from its author and runs with your permissions. Plugin Chain
+  (Ctrl+Alt+G) adds, removes, reorders and bypasses them. Get Plugins
+  (Ctrl+Alt+Shift+G) lists free plugins, each with what it does: Download and
+  Install where the licence allows it, checked against the expected file before
+  installing, Open Download Page for the rest, and Add a Plugin I Downloaded.
+- **A plugin's settings in an ordinary window**, built from the plugin's own
+  list of settings and spoken in its own words and units, with a filter,
+  hidden settings and presets.
+- **A plugin that crashes or hangs does not take Player down.** Player goes on
+  playing from the same place without it, and says which one stopped.
+- With plugins on, speed changes, streams, crossfade and a change of sound card
+  play without them for now, said once; there is a short pause between tracks.
+
 ### Fixes (2026-12-24)
 
 - **Left and Right no longer stop the track.** Every seek on the Deck paused

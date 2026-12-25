@@ -21,14 +21,19 @@ COMMANDS: Final = frozenset({
     "play",
     "pause",
     "seek",  # pos (seconds)
-    "chain",  # plugins: [{path, params: {name: normalized}}]
+    "chain",  # plugins: [{path, sha256, bypass, state (base64), params: {name: normalized}}]
+    "filters",  # filters: [ffmpeg filter, ...] -- Player's own effects, less the limiter
     "param",  # slot, name, value (normalized 0..1) or text
     "bypass",  # slot, on
     "describe",  # slot -> "params" event
     "state",  # slot -> "state" event (base64 plugin state)
+    "restore",  # slot, state (base64) -> "params" event
     "volume",  # gain (linear)
     "stats",  # -> "stats" event
     "quit",
+    # Only with QUILL_PLUGIN_HOST_DEBUG=1 (the tests): a plugin that hangs, or crashes.
+    "debug_stall",
+    "debug_crash",
 })
 
 #: Events the helper sends.

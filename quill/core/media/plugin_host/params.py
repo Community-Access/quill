@@ -236,6 +236,12 @@ class ParameterEditorModel:
                 skipped.append(key)
         return skipped
 
+    def refresh(self, rows: Iterable[ParameterInfo]) -> None:
+        """Take the plugin's word for every value in *rows* (after a state restore)."""
+        for row in rows:
+            if row.key in self._params:
+                self._params[row.key] = row
+
     def revert(self) -> None:
         """Escape: put back every value from when the editor opened."""
         for key, value in self._opened.items():

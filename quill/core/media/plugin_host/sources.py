@@ -1,17 +1,28 @@
-"""Where the helper's audio comes from: PyAV decoding, or (comparison only) a pipe.
+"""Where the helper's audio comes from: PyAV decoding, with Player's own effects.
 
 Runs only inside the helper process (:mod:`.helper` imports it); like the
 helper, it is never imported by Player.
+
+The decode thread resamples to the device rate and then runs Player's own
+filter chain (the equalizer, Volume boost and every effect, less the limiter;
+:mod:`.filters`) through a PyAV ``av.filter.Graph``, ahead of the audio
+callback, so the effects cost the callback nothing. Changing the effects
+rebuilds the graph and re-decodes from what is being heard, which is a seek's
+latency (about 20 ms), not the 200 ms lookahead.
 """
 
 from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
+
+from quill.core.media.plugin_host.filters import filter_name_and_args
 
 
 @dataclass
@@ -45,16 +56,68 @@ class Blocker:
         return blocks
 
 
-class Decoder(threading.Thread):
-    """PyAV decode + resample to the device rate, ahead of the callback."""
+def build_graph(filters: Sequence[str], rate: int) -> Any:
+    """A PyAV filter graph running *filters* on float stereo at *rate*, or None."""
+    if not filters:
+        return None
+    import av
 
-    def __init__(self, engine: Any, path: str, start: float) -> None:
+    graph = av.filter.Graph()
+    prev = graph.add_abuffer(
+        sample_rate=rate, format="flt", layout="stereo", time_base=Fraction(1, rate)
+    )
+    for spec in [*filters, f"aformat=sample_fmts=flt:channel_layouts=stereo:sample_rates={rate}"]:
+        name, args = filter_name_and_args(spec)
+        node = graph.add(name, args) if args else graph.add(name)
+        prev.link_to(node)
+        prev = node
+    sink = graph.add("abuffersink")
+    prev.link_to(sink)
+    graph.configure()
+    return graph
+
+
+def _pull_all(graph: Any) -> list[Any]:
+    import av
+
+    frames = []
+    while True:
+        try:
+            frames.append(graph.pull())
+        except (av.error.BlockingIOError, av.error.EOFError):
+            return frames
+
+
+class Decoder(threading.Thread):
+    """PyAV decode + resample to the device rate (+ Player's effects), ahead of the callback."""
+
+    def __init__(self, engine: Any, path: str, start: float, ident: int = 0) -> None:
         super().__init__(name="plugin-host-decoder", daemon=True)
         self.engine = engine
         self.path = path
+        self.command_id = ident
         self.seek_to: float | None = start if start > 0 else None
         self.lock = threading.Lock()
         self.stop = False
+        self.filter_error_said = False
+        self._graph_pts = 0
+
+    def refilter(self) -> None:
+        """The effects changed: decode again from what is being heard, through them."""
+        self.request_seek(self.engine.heard_pos)
+
+    def _graph(self) -> Any:
+        try:
+            return build_graph(list(self.engine.filters), self.engine.rate)
+        except Exception as error:  # noqa: BLE001 - play on without them, and say so once
+            if not self.filter_error_said:
+                self.filter_error_said = True
+                self.engine.out.send({
+                    "ev": "error",
+                    "cmd": "filters",
+                    "msg": f"Player's own effects could not run with plugins: {error}",
+                })
+            return None
 
     def request_seek(self, pos: float) -> None:
         with self.lock:
@@ -76,16 +139,23 @@ class Decoder(threading.Thread):
             stream: Any = container.streams.audio[0]
             stream.thread_type = "AUTO"
         except Exception as error:  # noqa: BLE001 - reported, not raised
-            engine.out.send({"ev": "error", "msg": f"Could not open the file: {error}"})
+            engine.out.send({
+                "ev": "error",
+                "id": self.command_id,
+                "cmd": "open",
+                "msg": f"Could not open the file: {error}",
+            })
             engine.source_done = True
             return
         self.duration = float(container.duration or 0) / 1_000_000
-        engine.out.send({"ev": "opened", "duration": self.duration})
+        engine.out.send({"ev": "opened", "id": self.command_id, "duration": self.duration})
         while not self.stop:
             with self.lock:
                 target, self.seek_to = self.seek_to, None
                 gen = engine.gen
             resampler = av.AudioResampler(format="flt", layout="stereo", rate=engine.rate)
+            graph = self._graph()
+            self._graph_pts = 0
             skip_until = 0.0
             if target is not None:
                 container.seek(
@@ -100,7 +170,7 @@ class Decoder(threading.Thread):
                     interrupted = True
                     break
                 frame_pos = float(frame.pts * stream.time_base) if frame.pts is not None else None
-                for out_frame in resampler.resample(frame):
+                for out_frame in self._through(graph, resampler.resample(frame)):
                     samples = out_frame.to_ndarray().reshape(-1, 2)
                     if first:
                         start = frame_pos if frame_pos is not None else 0.0
@@ -125,55 +195,18 @@ class Decoder(threading.Thread):
                     time.sleep(0.02)
         container.close()
 
-
-class PcmPipeSource(threading.Thread):
-    """Raw float32 stereo from ``mpv --ao=pcm`` through a named pipe (comparison only)."""
-
-    def __init__(self, engine: Any, pipe_name: str, pipe_bytes: int) -> None:
-        super().__init__(name="plugin-host-pcm", daemon=True)
-        self.engine = engine
-        self.pipe_name = pipe_name
-        self.pipe_bytes = pipe_bytes
-        self.frames_read = 0
-        self.stop = False
-
-    def run(self) -> None:
-        import ctypes
-        from ctypes import wintypes
-
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel32.CreateNamedPipeW.restype = wintypes.HANDLE
-        handle = kernel32.CreateNamedPipeW(
-            f"\\\\.\\pipe\\{self.pipe_name}",
-            0x00000001,  # PIPE_ACCESS_INBOUND
-            0x00000000,  # PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT
-            1,
-            self.pipe_bytes,
-            self.pipe_bytes,
-            0,
-            None,
-        )
-        engine = self.engine
-        engine.out.send({"ev": "pos", "t": 0.0, "pipe": self.pipe_name})
-        kernel32.ConnectNamedPipe(handle, None)
-        need = engine.blocksize * 2 * 4
-        buf = ctypes.create_string_buffer(need)
-        got = wintypes.DWORD(0)
-        pending = b""
-        while not self.stop:
-            ok = kernel32.ReadFile(handle, buf, need - len(pending), ctypes.byref(got), None)
-            if not ok or got.value == 0:
-                break
-            pending += buf.raw[: got.value]
-            if len(pending) < need:
-                continue
-            data = np.frombuffer(pending, dtype=np.float32).reshape(-1, 2).copy()
-            pending = b""
-            pos = self.frames_read / engine.rate
-            self.frames_read += engine.blocksize
-            engine.push(Block(data, pos, engine.gen))
-        engine.source_done = True
-        kernel32.CloseHandle(handle)
+    def _through(self, graph: Any, frames: Sequence[Any]) -> list[Any]:
+        """*frames* after Player's effects (unchanged when there are none)."""
+        if graph is None:
+            return list(frames)
+        out: list[Any] = []
+        for frame in frames:
+            frame.pts = self._graph_pts
+            frame.time_base = Fraction(1, self.engine.rate)
+            self._graph_pts += frame.samples
+            graph.push(frame)
+            out.extend(_pull_all(graph))
+        return out
 
 
-__all__ = ["Block", "Blocker", "Decoder", "PcmPipeSource"]
+__all__ = ["Block", "Blocker", "Decoder", "build_graph"]

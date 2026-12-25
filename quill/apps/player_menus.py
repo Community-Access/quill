@@ -236,6 +236,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         self._keep_menu_ids(app_sounds.append_menu_item(self, sound_menu))
         sound_menu.AppendSeparator()  # presets, balance and the EQ in words
         player_menus_listening.append_sound_rows(self, sound_menu)
+        self._append_plugin_rows(sound_menu)  # Use Plugins, Plugin Chain, Get Plugins
         self._keep_menu_ids(louder_id, quieter_id, mute_id, effects_id, device_id)
 
         # -- Playlist (player.md 4.3): the everyday edits first --------------

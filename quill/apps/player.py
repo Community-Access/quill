@@ -40,6 +40,7 @@ from quill.apps.player_listening import PlayerListeningMixin
 from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
+from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_sleep import PlayerSleepMixin
 from quill.apps.player_sound import PlayerSoundMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
@@ -82,6 +83,7 @@ _OPEN_WILDCARD = (
 class QuillMediaPlayerFrame(
     PlayerWinampSwitchesMixin,  # first: Preferences' Winamp keys run before the rest
     PlayerSoundMixin,  # the effects (part 4): before the readouts, whose keys it answers
+    PlayerPluginsMixin,  # VST3 plugins (winamp.md part 5): off until turned on
     PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
     PlayerSleepMixin,
     PlayerHistoryMixin,
@@ -166,6 +168,7 @@ class QuillMediaPlayerFrame(
         self._start_handover_poll()
         self._start_crossfade_clock()  # idle unless Preferences turns crossfade on
         self._restore_balance()  # the balance and Mono you left (player_listening)
+        wx.CallAfter(self._restore_plugins_at_start)
 
     # -- menu bar --------------------------------------------------------------
 

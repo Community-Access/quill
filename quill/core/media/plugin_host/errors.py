@@ -29,4 +29,29 @@ class ProtocolError(PluginHostError):
     code = "QUILL-MEDIA-PLUGINHOST-PROTOCOL"
 
 
-__all__ = ["PluginBundleError", "PluginHostError", "PluginPresetError", "ProtocolError"]
+class PluginInstallError(PluginHostError):
+    """A plugin could not be downloaded, verified or unpacked."""
+
+    code = "QUILL-MEDIA-PLUGINHOST-INSTALL"
+
+
+class PluginDirectoryError(PluginHostError):
+    """The plugin directory is damaged, or its signature does not verify."""
+
+    code = "QUILL-MEDIA-PLUGINHOST-DIRECTORY"
+
+
+def plain(error: BaseException) -> str:
+    """*error*'s sentence without its ``[QUILL-...]`` code, for speaking aloud."""
+    return BaseException.__str__(error) or type(error).__name__
+
+
+__all__ = [
+    "plain",
+    "PluginBundleError",
+    "PluginDirectoryError",
+    "PluginHostError",
+    "PluginInstallError",
+    "PluginPresetError",
+    "ProtocolError",
+]
