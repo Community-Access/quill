@@ -80,9 +80,11 @@ __all__ = [
     "StateMismatchError",
     "TokenResponseError",
     "WpcomTokens",
+    "AUTHORIZE_REFUSED",
     "authorize_url_from_index",
     "build_authorize_application_url",
     "build_wpcom_authorize_url",
+    "safe_authorize_url",
     "exchange_code",
     "looks_like_application_password",
     "new_state",
@@ -180,6 +182,43 @@ def authorize_url_from_index(index_json: Mapping[str, Any] | str | bytes) -> str
     if isinstance(url, str) and url.strip():
         return url.strip()
     return None
+
+
+def _host_of(url: str) -> str:
+    host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    return host.removeprefix("www.")
+
+
+def safe_authorize_url(authorize_url: str, site_url: str) -> str:
+    """*authorize_url* when it is the site's own sign-in screen, else ``""``.
+
+    The address comes from the site's public index, which anybody on the path
+    (or a compromised plugin) can write. It is where a person is about to type
+    their WordPress password, so it is opened only when it is a plain web
+    address on the site being connected -- the same host (``www.`` aside), or
+    one under it (``admin.example.org`` for ``example.org``) -- and not a step
+    down from https to http (#4702 C109).
+    """
+    from quill.core.url_guard import web_url
+
+    url = web_url(authorize_url)
+    site = web_url(site_url if "://" in site_url else f"https://{site_url}")
+    if not url or not site:
+        return ""
+    there, here = _host_of(url), _host_of(site)
+    if not here or not (there == here or there.endswith("." + here)):
+        return ""
+    if urlsplit(site).scheme.lower() == "https" and urlsplit(url).scheme.lower() != "https":
+        return ""
+    return url
+
+
+#: Said when the site's index points Authorize Application somewhere else.
+AUTHORIZE_REFUSED = (
+    "This site sends its sign-in to an address that is not the site's own, so QUILL did "
+    "not open it. Nothing was sent. Make an application password in your WordPress "
+    "profile and connect with that instead."
+)
 
 
 def build_authorize_application_url(

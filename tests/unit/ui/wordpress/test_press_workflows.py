@@ -198,3 +198,39 @@ def test_retry_keeps_confirmed_progress_and_checks_an_uncertain_middle_send(
     assert sent == ["First", "Second", "Third"]
     assert not wp.offline_queue().entries()
     assert wp.local.find("radio", "page", 2).title == "Second"
+
+
+def _index(authorization: str) -> dict:
+    return {
+        "name": "Radio",
+        "namespaces": ["wp/v2"],
+        "authentication": {
+            "application-passwords": {"endpoints": {"authorization": authorization}}
+        },
+    }
+
+
+def test_authorize_application_refuses_a_sign_in_address_that_is_not_the_sites(
+    wp, wp_dialogs, wp_site
+):
+    """#4702 C109: nothing opens in the browser, and the Connect window says why."""
+    wp_site.on("GET", "/wp-json/", _index("https://evil.example/wp-admin/authorize.php"))
+    answer = dlg.ConnectAnswer("self_hosted", "https://radio.example", "", use_browser=True)
+    wp.connect_flow._browser(answer)
+    assert wp.host.browsed == []
+    assert "not the site's own" in wp_dialogs.asked("ask_connect")[-1]["error"]
+
+
+def test_authorize_application_opens_the_sites_own_screen(wp, wp_dialogs, wp_site, monkeypatch):
+    from quill.core.wordpress import signin
+
+    monkeypatch.setattr(signin, "supports_loopback_success_url", lambda _version: False)
+    wp_site.on(
+        "GET", "/wp-json/", _index("https://radio.example/wp-admin/authorize-application.php")
+    )
+    answer = dlg.ConnectAnswer("self_hosted", "https://radio.example", "", use_browser=True)
+    wp.connect_flow._browser(answer)
+    assert len(wp.host.browsed) == 1
+    assert wp.host.browsed[0].startswith(
+        "https://radio.example/wp-admin/authorize-application.php?"
+    )

@@ -19,7 +19,6 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
-from quill.core.counted import plural
 from quill.core.wordpress import comments as cm
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_admin as sa
@@ -158,7 +157,7 @@ class WordPressAdminCommands(
                     return None
                 confirmed(
                     "moderating a comment",
-                    lambda: cm.set_status(api, c.id, new_status),
+                    lambda: cm.set_status(api, c.id, new_status, expected=c.status),
                     lambda _r: drop({c.id}),
                     lambda _r: f"Comment from {c.author_name} {said}.",
                 )
@@ -237,12 +236,13 @@ class WordPressAdminCommands(
                 yes_label=f"Approve {count}",
             ):
                 return None
-            ids = [c.id for c in live]
+            waiting = list(live)
+            # Each one's own outcome: only those approved leave the list (#4717 A07).
             confirmed(
                 "approving comments",
-                lambda: cm.set_many(api, ids, "approve"),
-                lambda _n: drop(set(ids)),
-                lambda n: f"{plural(n, 'comment')} approved on {profile.name}.",
+                lambda: cm.moderate_many(api, waiting, "approve"),
+                lambda outcome: drop(set(outcome.done)),
+                lambda outcome: outcome.sentence("approved", profile.name),
             )
             return None
 
@@ -297,7 +297,7 @@ class WordPressAdminCommands(
                     )
                 )
             if marks is not None:
-                actions.extend(marks.actions(rows, shown, _MODERATION[status]))
+                actions.extend(marks.actions(rows, shown, _MODERATION[status], holder))
         if status in ("hold", "approve"):
             actions.append(dlg.Action("Re&ply...", "Reply to the selected comment.", reply))
         if moderator:

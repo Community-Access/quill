@@ -766,3 +766,47 @@ def test_listener_survives_a_failing_callback() -> None:
 def test_listener_rejects_relative_path() -> None:
     with pytest.raises(ValueError):
         LoopbackListener("wordpress-done")
+
+
+# -- #4702 C109: Authorize Application opens only the site's own screen --------------------
+
+_OWN = "https://radio.example/wp-admin/authorize-application.php"
+
+
+@pytest.mark.parametrize(
+    ("authorize", "site"),
+    [
+        (_OWN, "https://radio.example"),
+        (_OWN, "https://www.radio.example/"),
+        ("https://www.radio.example/wp-admin/authorize-application.php", "radio.example"),
+        ("https://admin.radio.example/authorize-application.php", "https://radio.example"),
+        ("http://localhost:8881/wp-admin/authorize-application.php", "http://localhost:8881"),
+        ("https://radio.example/wp-admin/authorize-application.php", "http://radio.example"),
+    ],
+)
+def test_the_sites_own_authorize_screen_is_opened(authorize: str, site: str) -> None:
+    from quill.core.wordpress.signin import safe_authorize_url
+
+    assert safe_authorize_url(authorize, site) == authorize
+
+
+@pytest.mark.parametrize(
+    "authorize",
+    [
+        "https://evil.example/wp-admin/authorize-application.php",  # another site
+        "https://radio.example.evil.test/authorize-application.php",  # only starts the same
+        "https://notradio.example/authorize-application.php",  # only ends the same
+        "https://example/authorize-application.php",  # the parent, not the site
+        "http://radio.example/wp-admin/authorize-application.php",  # https stepped down
+        "https://radio.example@evil.test/authorize-application.php",  # a user name hides the host
+        "javascript:alert(1)",
+        "file://server/share/authorize.hta",
+        "//evil.example/x",
+        "",
+    ],
+)
+def test_any_other_authorize_address_is_refused(authorize: str) -> None:
+    from quill.core.wordpress.signin import AUTHORIZE_REFUSED, safe_authorize_url
+
+    assert safe_authorize_url(authorize, "https://radio.example") == ""
+    assert "did not open it" in AUTHORIZE_REFUSED and "Nothing was sent" in AUTHORIZE_REFUSED

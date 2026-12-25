@@ -155,7 +155,8 @@ def test_reply_sends_a_note_reply(wpx: Any, wp_site: Any, wp_dialogs: Any) -> No
     _shown(wpx, wp_site)
     wp_site.on("POST", f"{API}/comments", {"id": 20, "parent": 12})
     wp_dialogs.answer("ask_text", "Done now.")
-    rows = wp_dialogs.press("&Reply...", 0)
+    wp_dialogs.press("&Reply...", 0)
+    rows = wp_dialogs.window["rows"]
     body = wp_site.body(wp_site.sent("POST", f"{API}/comments")[0])
     assert body == {"post": 41, "parent": 12, "content": "Done now.", "type": "note"}
     assert rows[0].endswith("2 replies")
@@ -172,13 +173,15 @@ def test_resolve_then_reopen(wpx: Any, wp_site: Any, wp_dialogs: Any) -> None:
     _shown(wpx, wp_site)
     wp_site.on("POST", f"{API}/comments/12", {"id": 12})
     wp_site.on("POST", f"{API}/comments", {"id": 21})
-    rows = wp_dialogs.press("Re&solve or Reopen", 0)
+    wp_dialogs.press("Re&solve or Reopen", 0)
+    rows = wp_dialogs.window["rows"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/comments/12")[0]) == {"status": "hold"}
     marker = wp_site.body(wp_site.sent("POST", f"{API}/comments")[0])
     assert marker["meta"] == {"_wp_note_status": "resolved"} and marker["parent"] == 12
     assert rows[0].endswith("resolved")
     assert wpx.host.announced[-1] == "Sam's note resolved on Community Radio."
-    rows = wp_dialogs.press("Re&solve or Reopen", 0)
+    wp_dialogs.press("Re&solve or Reopen", 0)
+    rows = wp_dialogs.window["rows"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/comments/12")[1]) == {"status": "approve"}
     assert not rows[0].endswith("resolved")
     assert wpx.host.announced[-1] == "Sam's note reopened on Community Radio."
@@ -264,3 +267,18 @@ def test_add_note_on_an_old_site_explains_after_asking(
     wpx.cmd_add_note()
     assert "need WordPress 6.9" in wpx.host.announced[-1]
     assert "noteId" not in wpx.host.text.split("\n\n")[0]
+
+
+def test_a_refused_reply_or_resolve_leaves_the_note_as_it_is(
+    wpx: Any, wp_site: Any, wp_dialogs: Any
+) -> None:
+    """#4702 C110: no route answers, so the site refuses; the window must not pretend."""
+    _shown(wpx, wp_site)
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("ask_text", "Done now.")
+    assert wp_dialogs.press("&Reply...", 0) is None
+    assert wp_dialogs.window["rows"] == before
+    assert wpx.host.announced[-1].endswith("The list still shows the site as it is.")
+    assert wp_dialogs.press("Re&solve or Reopen", 0) is None
+    assert wp_dialogs.window["rows"] == before
+    assert wpx.host.announced[-1].endswith("The list still shows the site as it is.")

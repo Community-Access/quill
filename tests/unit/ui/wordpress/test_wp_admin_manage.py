@@ -136,7 +136,8 @@ def test_changing_a_text_setting_is_confirmed_by_name(wp, wp_site, wp_dialogs):
         "Change tagline on Community Radio from Your town, on air to Radio for everyone?"
     )
     wp_dialogs.answer("ask_text", "Radio for everyone").answer("confirm", True)
-    rows = wp_dialogs.press("Change...", 1)
+    wp_dialogs.press("Change...", 1)
+    rows = wp_dialogs.window["rows"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/settings")[0]) == {
         "description": "Radio for everyone"
     }
@@ -521,3 +522,29 @@ def test_patterns_need_edit_posts(wp, wp_site, wp_dialogs):
     assert wp.host.announced[-1] == (
         "Your account on Community Radio is a Subscriber, which cannot edit patterns."
     )
+
+
+def test_a_refused_setting_keeps_the_value_the_site_has(wp, wp_site, wp_dialogs):
+    """#4709 row 17: the row changes only when the save is confirmed."""
+    from urllib.error import HTTPError
+
+    _settings(wp_site)
+    wp.cmd_site_settings()
+    before = list(wp_dialogs.window["rows"])
+    wp_site.on("POST", f"{API}/settings", HTTPError("u", 403, "no", {}, None))
+    wp_dialogs.answer("ask_text", "Radio for everyone").answer("confirm", True)
+    assert wp_dialogs.press("Change...", 1) is None
+    assert len(wp_site.sent("POST", f"{API}/settings")) == 1
+    assert wp_dialogs.window["rows"] == before
+    assert "is now" not in wp.host.said
+    assert wp.host.announced[-1].endswith("The list still shows the site as it is.")
+
+
+def test_a_refused_plugin_delete_keeps_the_plugin_listed(wp, wp_site, wp_dialogs):
+    _plugins(wp_site)
+    wp.cmd_plugins()
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("confirm", True)
+    assert wp_dialogs.press("Delete...", 1) is None  # nothing answers the DELETE
+    assert wp_dialogs.window["rows"] == before and "deleted from" not in wp.host.said
+    assert wp.host.announced[-1].endswith("The list still shows the site as it is.")

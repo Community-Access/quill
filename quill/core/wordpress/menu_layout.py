@@ -14,7 +14,29 @@ import copy
 from quill.core.wordpress import navigation as nav
 from quill.core.wordpress.api import WordPressApi
 
-__all__ = ["restore", "snapshot"]
+__all__ = ["keep_shape", "put_shape", "restore", "snapshot"]
+
+#: A tree's shape with its own nodes in it: ``[(node, shape of its children), ...]``.
+Shape = list[tuple[nav.MenuNode, "Shape"]]
+
+
+def keep_shape(nodes: list[nav.MenuNode]) -> Shape:
+    """Where every node stands now, keeping the nodes themselves (not copies).
+
+    For taking back a change the site refused: the same objects go back where
+    they were, so anything already holding one of them (an Undo step) still
+    holds the live item.
+    """
+    return [(node, keep_shape(node.children)) for node in nodes]
+
+
+def put_shape(shape: Shape) -> list[nav.MenuNode]:
+    """The tree :func:`keep_shape` recorded, rebuilt from the same nodes."""
+    out: list[nav.MenuNode] = []
+    for node, children in shape:
+        node.children = put_shape(children)
+        out.append(node)
+    return out
 
 
 def snapshot(menu: nav.Menu) -> list[nav.MenuNode]:

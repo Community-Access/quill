@@ -15,6 +15,7 @@ from quill.core.wordpress import site_features as sf
 from quill.core.wordpress import site_styles as ss
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_api_site_base import WordPressApiSiteBase, plain_error, role_cannot
+from quill.ui.wordpress_confirmed import redraw
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -189,6 +190,8 @@ class WordPressLookCommands(WordPressApiSiteBase):
             return
         api = self.api(profile)  # type: ignore[attr-defined]
         live = {"user": user}
+        # A row shows the new value once the site has saved it (#4709 row 17).
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             background, text = ss.page_colours(base, live["user"])
@@ -223,7 +226,11 @@ class WordPressLookCommands(WordPressApiSiteBase):
                 return None
             before = dict(live["user"])
             settings = ss.changed_settings(base, before, entry, value)
-            live["user"] = {**before, "settings": settings}
+
+            def landed() -> None:
+                live["user"] = {**before, "settings": settings}
+                redraw(holder, rows)
+
             self._change_look(
                 profile,
                 api,
@@ -232,8 +239,9 @@ class WordPressLookCommands(WordPressApiSiteBase):
                 lambda: ss.save_user_styles(api, theme.styles_id, {"settings": settings}),
                 f"{entry.name} changed on {profile.name}.",
                 before=before,
+                landed=landed,
             )
-            return rows()
+            return None
 
         window = dlg.show_list_window(
             self.host.parent,
@@ -247,6 +255,7 @@ class WordPressLookCommands(WordPressApiSiteBase):
             list_label="&Styles:",
             list_help="Each colour with its contrast, then each font size.",
             rows=rows(),
+            window_holder=holder,
             actions=[
                 dlg.Action("&Change...", "Change the selected colour or font size.", change),
                 self._put_back_action(profile, api, theme.styles_id),
@@ -290,6 +299,7 @@ class WordPressLookCommands(WordPressApiSiteBase):
         said: str,
         *,
         before: dict[str, Any] | None = None,
+        landed: Any = None,
     ) -> None:
         root = self.local.root  # type: ignore[attr-defined]
 
@@ -298,7 +308,12 @@ class WordPressLookCommands(WordPressApiSiteBase):
             ss.keep_previous(root, profile.id, current, reason=doing)
             change()
 
-        self.background(doing, job, lambda _r: self.host.announce(said))  # type: ignore[attr-defined]
+        def done(_r: object) -> None:
+            if landed is not None:
+                landed()  # what the window shows changes only now
+            self.host.announce(said)
+
+        self.background(doing, job, done)  # type: ignore[attr-defined]
 
     def _put_back_action(self, profile: st.SiteProfile, api: Any, styles_id: int) -> dlg.Action:
         root = self.local.root  # type: ignore[attr-defined]

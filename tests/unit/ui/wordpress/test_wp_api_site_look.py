@@ -223,7 +223,8 @@ def test_changing_a_colour_says_its_contrast_before_saving_only_settings(site, w
     _styles(wp_site)
     wp_dialogs.answer("ask_text", "#1a4d2e").answer("confirm", True)
     site.cmd_site_styles()
-    rows = wp_dialogs.press("&Change...", 2)
+    wp_dialogs.press("&Change...", 2)
+    rows = wp_dialogs.window["rows"]
     message = wp_dialogs.asked("confirm")[0]["message"]
     assert "Change Accent on Community Radio from #ffee88 to #1a4d2e?" in message
     assert "on the page background, passes" in message
@@ -436,3 +437,18 @@ def wp_site_said(site: Any) -> str:
 @pytest.fixture(autouse=True)
 def _no_block_form(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bdlg, "ask_fields", lambda *a, **k: None)
+
+
+def test_a_refused_style_change_keeps_the_colour_the_site_has(site, wp_site, wp_dialogs):
+    """#4709 row 17: Site Styles shows the new colour only once it is saved."""
+    from urllib.error import HTTPError
+
+    _styles(wp_site)
+    wp_site.on("POST", f"{API}/global-styles/7", HTTPError("u", 500, "no", {}, None))
+    wp_dialogs.answer("ask_text", "#1a4d2e").answer("confirm", True)
+    site.cmd_site_styles()
+    before = list(wp_dialogs.window["rows"])
+    assert wp_dialogs.press("&Change...", 2) is None
+    assert len(wp_site.sent("POST", f"{API}/global-styles/7")) == 1
+    assert wp_dialogs.window["rows"] == before
+    assert "Accent changed" not in wp_site_said(site)

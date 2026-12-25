@@ -51,6 +51,8 @@ def _queries(wp_site, path):
 def _site(wp_site, account=ADMIN, comments=None):
     wp_site.on("GET", f"{API}/users/me", account)
     wp_site.on("GET", f"{API}/comments", comments if comments is not None else [])
+    for comment in comments or []:  # read again before it is moderated (#4717 A07)
+        wp_site.on("GET", f"{API}/comments/{comment['id']}", comment)
     wp_site.on("GET", f"{API}/posts", [{"id": 5, "title": {"rendered": "Spring Schedule"}}])
     wp_site.on("GET", f"{API}/pages", [])
 
@@ -460,3 +462,30 @@ def test_a_refused_approve_all_keeps_every_comment(wp, wp_site, wp_dialogs):
     wp.cmd_comments()
     assert wp_dialogs.press("Approve All...", None) is None
     assert len(wp_dialogs.window["rows"]) == 2
+
+
+def test_a_comment_somebody_else_already_moderated_is_not_moderated_again(wp, wp_site, wp_dialogs):
+    """#4717 A07: the list says Waiting, the site says Spam; Approve must not undo that."""
+    _site(wp_site, comments=[_comment(1)])
+    wp_site.on("GET", f"{API}/comments/1", _comment(1, status="spam"))
+    wp_site.on("POST", f"{API}/comments/1", _comment(1, status="approved"))
+    wp.cmd_comments()
+    assert wp_dialogs.press("&Approve", 0) is None
+    assert wp_site.sent("POST", f"{API}/comments/1") == []
+    assert len(wp_dialogs.window["rows"]) == 1
+    assert "Somebody else moved this comment to Spam" in wp.host.announced[-1]
+
+
+def test_approve_all_says_which_were_approved_when_one_is_refused(wp, wp_site, wp_dialogs):
+    """#4717 A07: a refusal part-way neither hides the ones done nor claims the rest."""
+    from urllib.error import HTTPError
+
+    _site(wp_site, comments=[_comment(1), _comment(2), _comment(3)])
+    wp_site.on("POST", f"{API}/comments/1", _comment(1, status="approved"))
+    wp_site.on("POST", f"{API}/comments/2", HTTPError("u", 403, "no", {}, None))
+    wp_site.on("POST", f"{API}/comments/3", _comment(3, status="approved"))
+    wp.cmd_comments()
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Approve All...", None)
+    assert len(wp_dialogs.window["rows"]) == 1 and "number 2" in wp_dialogs.window["rows"][0]
+    assert wp.host.announced[-1].startswith("2 comments approved on Community Radio. 1 was not: ")

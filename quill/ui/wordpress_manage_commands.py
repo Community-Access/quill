@@ -13,6 +13,7 @@ from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_admin as sa
 from quill.core.wordpress import site_media as wpm
 from quill.ui import wordpress_dialogs as dlg
+from quill.ui.wordpress_confirmed import confirmed_change, redraw
 from quill.ui.wordpress_design_commands import WordPressDesignCommands
 
 if TYPE_CHECKING:
@@ -86,6 +87,8 @@ class WordPressManageCommands(WordPressDesignCommands):
         pages: list[tuple[int, str]],
     ) -> None:
         page_names = dict(pages)
+        # A row shows a new value once the site has saved it (#4709 row 17).
+        holder: dict[str, Any] = {}
 
         def table() -> list[tuple[str, str, str]]:
             return sa.settings_rows(settings, page_names)
@@ -105,11 +108,14 @@ class WordPressManageCommands(WordPressDesignCommands):
                 yes_label=f"Change {label}",
             ):
                 return
-            settings[key] = value
-            self.site_job(
+            confirmed_change(
+                self.host,
                 f"saving {label.lower()}",
                 lambda: sa.save_setting(api, key, value),
+                lambda _r: settings.__setitem__(key, value),
                 lambda _r: f"{label} on {profile.name} is now {value_text}.",
+                holder=holder,
+                rows=rows,
             )
 
         def choose(label: str, options: list[tuple[Any, str]], current: Any) -> Any:
@@ -147,7 +153,7 @@ class WordPressManageCommands(WordPressDesignCommands):
                 if answer is None or answer[0] == current:
                     return None
                 save(key, label, answer[0], answer[1])
-                return rows()
+                return None
             text = dlg.ask_text(
                 self.host.parent,
                 self.host.show_modal,
@@ -165,7 +171,7 @@ class WordPressManageCommands(WordPressDesignCommands):
                     return None
                 value = int(value)
             save(key, label, value, str(value))
-            return rows()
+            return None
 
         window = dlg.show_list_window(
             self.host.parent,
@@ -179,6 +185,7 @@ class WordPressManageCommands(WordPressDesignCommands):
             list_label="&Settings:",
             list_help="Each setting and its value now. Change sets the selected one.",
             rows=rows(),
+            window_holder=holder,
             actions=[dlg.Action("&Change...", "Change the selected setting.", change)],
         )
         window.Destroy()
@@ -241,6 +248,8 @@ class WordPressManageCommands(WordPressDesignCommands):
         self, profile: st.SiteProfile, api: Any, account: wp.Account, plugins: list[sa.Plugin]
     ) -> None:
         live = list(plugins)
+        # A row changes or goes once the site has done it (#4709 row 17).
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             return [p.spoken() for p in live]
@@ -278,6 +287,7 @@ class WordPressManageCommands(WordPressDesignCommands):
             def done(updated: sa.Plugin) -> None:
                 if plugin in live:
                     live[live.index(plugin)] = updated
+                    redraw(holder, rows)
                 state = "active" if updated.active else "inactive"
                 self.host.announce(f"{updated.name} is now {state} on {profile.name}.")
 
@@ -336,13 +346,16 @@ class WordPressManageCommands(WordPressDesignCommands):
                 yes_label=f"Delete {plugin.name}",
             ):
                 return None
-            self.site_job(
+            confirmed_change(
+                self.host,
                 "deleting a plugin",
                 lambda: sa.delete_plugin(api, plugin),
+                lambda _r: live.remove(plugin) if plugin in live else None,
                 lambda _r: f"{plugin.name} deleted from {profile.name}.",
+                holder=holder,
+                rows=rows,
             )
-            live.remove(plugin)
-            return rows()
+            return None
 
         def dashboard(_index: int | None) -> object:
             self.host.open_in_browser(profile.site_url.rstrip("/") + "/wp-admin/plugins.php")
@@ -387,6 +400,7 @@ class WordPressManageCommands(WordPressDesignCommands):
             list_label="Pl&ugins:",
             list_help="Each plugin's name, version, whether it is active, and its author.",
             rows=rows(),
+            window_holder=holder,
             details=details,
             actions=actions,
         )

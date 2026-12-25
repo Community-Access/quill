@@ -334,6 +334,7 @@ def _comments(wpx: Any, wp_site: Any, caps: Any = None) -> None:
     wp_site.on("GET", f"{API}/comments", WAITING)
     for n in (1, 2, 3):
         wp_site.on("POST", f"{API}/comments/{n}", {"id": n})
+        wp_site.on("GET", f"{API}/comments/{n}", WAITING[n - 1])  # read again first (A07)
     wpx.cmd_comments()
 
 
@@ -344,7 +345,8 @@ def test_mark_then_moderate_together(wpx: Any, wp_site: Any, wp_dialogs: Any) ->
     assert rows[0].startswith("Marked, ") and rows[2].startswith("Marked, ")
     assert not rows[1].startswith("Marked")
     wp_dialogs.answer("ask_choice", 2).answer("confirm", True)
-    rows = wp_dialogs.press("&Do with Marked...", None)
+    wp_dialogs.press("&Do with Marked...", None)
+    rows = wp_dialogs.window["rows"]
     asked = wp_dialogs.asked("confirm")[-1]
     assert asked["yes_label"] == "Trash 2"
     assert asked["message"] == "Trash: 2 marked comments on Community Radio?"
@@ -580,3 +582,35 @@ def test_after_properties_a_post_with_only_other_plugins_fields_opens_nothing(
     assert form == []
     wpx.cmd_custom_fields()  # asked for, it offers the box
     assert [f.label for f in form[0]["fields"]] == ["&Show all fields, including 1 hidden"]
+
+
+def test_marked_comments_the_site_refuses_stay_listed_and_marked(
+    wpx: Any, wp_site: Any, wp_dialogs: Any
+) -> None:
+    """#4702 C110 / #4717 A07: one of two is refused; only the other leaves the list."""
+    from urllib.error import HTTPError
+
+    _comments(wpx, wp_site)
+    wp_site.on("POST", f"{API}/comments/3", HTTPError("u", 403, "no", {}, None))
+    wp_dialogs.press("Mar&k", 0)
+    wp_dialogs.press("Mar&k", 2)
+    wp_dialogs.answer("ask_choice", 2).answer("confirm", True)
+    assert wp_dialogs.press("&Do with Marked...", None) is None
+    rows = wp_dialogs.window["rows"]
+    assert len(rows) == 2 and "Bob" in rows[1]  # newest first: Cy, then Bob
+    assert rows[0].startswith("Marked, ") and "Cy" in rows[0]
+    said = wpx.host.announced[-1]
+    assert said.startswith("1 comment moved to the Trash on Community Radio. 1 was not: ")
+
+
+def test_a_marked_comment_somebody_else_moderated_is_left_alone(
+    wpx: Any, wp_site: Any, wp_dialogs: Any
+) -> None:
+    _comments(wpx, wp_site)
+    wp_site.on("GET", f"{API}/comments/1", {**WAITING[0], "status": "spam"})
+    wp_dialogs.press("Mar&k", 2)  # Ann's, the oldest
+    wp_dialogs.answer("ask_choice", 0).answer("confirm", True)  # Approve
+    wp_dialogs.press("&Do with Marked...", None)
+    assert wp_site.sent("POST", f"{API}/comments/1") == []
+    assert len(wp_dialogs.window["rows"]) == 3
+    assert "Somebody else moved this comment to Spam" in wpx.host.announced[-1]

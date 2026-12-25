@@ -110,7 +110,8 @@ def test_edit_and_change_role(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/users/9", USERS[1])
     wp.cmd_users()
     wp_dialogs.answer("ask_text", "Ann Lee", "ann@radio.example")
-    rows = wp_dialogs.press("Edit...", 1)
+    wp_dialogs.press("Edit...", 1)
+    rows = wp_dialogs.window["rows"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/users/9")[0]) == {"name": "Ann Lee"}
     assert rows[1].startswith("Ann Lee")
     wp_dialogs.answer("ask_choice", 3).answer("confirm", True)
@@ -184,7 +185,8 @@ def test_app_passwords_mark_this_computers_and_revoke_others(wp, wp_site, wp_dia
     wp_dialogs.press("Revoke...", 1)  # cancelled
     assert wp_site.sent("DELETE", f"{API}/users/me/application-passwords/o1") == []
     wp_dialogs.answer("confirm", True)
-    assert len(wp_dialogs.press("Revoke...", 1)) == 1
+    assert wp_dialogs.press("Revoke...", 1) is None  # the list waits for the site
+    assert len(wp_dialogs.window["rows"]) == 1
     assert wp.host.announced[-1] == "Old laptop revoked on Community Radio."
 
 
@@ -348,3 +350,33 @@ def test_a_small_site_has_no_note_and_no_more_button(wp, wp_site, wp_dialogs):
     wp.cmd_app_passwords()
     assert len(wp_dialogs.window["rows"]) == 2 + 3
     assert [a.label for a in wp_dialogs.window["actions"]] == ["&Revoke..."]
+
+
+def test_a_refused_user_change_leaves_the_row_as_the_site_has_it(wp, wp_site, wp_dialogs):
+    """#4702 C110: edit, role, delete: nothing answers the write, so nothing changes here."""
+    _site(wp_site)
+    wp_site.on("GET", f"{API}/posts", [])
+    wp.cmd_users()
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("ask_text", "Ann Lee", "ann@radio.example")
+    assert wp_dialogs.press("Edit...", 1) is None
+    assert wp_dialogs.window["rows"] == before
+    wp_dialogs.answer("ask_choice", 3).answer("confirm", True)
+    assert wp_dialogs.press("Change Role...", 1) is None
+    assert wp_dialogs.window["rows"] == before
+    assert "is now Editor" not in wp.host.said
+    wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
+    wp_dialogs.press("Delete...", 1)
+    assert wp_dialogs.window["rows"] == before
+    assert "deleted" not in wp.host.said
+    assert wp.host.announced[-1].endswith("The list still shows the site as it is.")
+
+
+def test_a_refused_revoke_keeps_the_password_in_the_list(wp, wp_site, wp_dialogs):
+    _passwords(wp_site)
+    wp.cmd_app_passwords()
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("confirm", True)
+    assert wp_dialogs.press("Revoke...", 1) is None
+    assert wp_dialogs.window["rows"] == before and "revoked" not in wp.host.said
+    assert wp.host.announced[-1].endswith("The list still shows the site as it is.")

@@ -15,7 +15,9 @@ from typing import TYPE_CHECKING, Any
 from quill.core.counted import plural
 from quill.core.wordpress import navigation as nav
 from quill.core.wordpress import site as wp
+from quill.core.wordpress.menu_layout import keep_shape, put_shape
 from quill.ui import wordpress_dialogs as dlg
+from quill.ui.wordpress_confirmed import redraw
 from quill.ui.wordpress_menu_steps import MenuSteps, Record
 from quill.ui.wordpress_widget_commands import WordPressWidgetCommands
 
@@ -139,9 +141,36 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
         record: Record | None = None,
     ) -> None:
         steps = MenuSteps(api, menu, record)  # Undo here, and in the Workbench (item 20)
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             return [r.spoken() for r in nav.rows(menu.nodes)]
+
+        def change(doing: str, work: Any, said: str, landed: Any = None, shape: Any = None) -> None:
+            """A change to the menu that the window shows once the site has it.
+
+            Refused, the tree goes back to *shape* (how it stood before) and the
+            window says so, and nothing is recorded for Undo (#4702 C110).
+            """
+            from quill.ui.wordpress_commands import failure_sentence
+
+            before = shape if shape is not None else keep_shape(menu.nodes)
+
+            def done(_result: object) -> None:
+                if landed is not None:
+                    landed()
+                redraw(holder, rows)
+                self.host.announce(said)
+
+            def failed(exc: BaseException) -> None:
+                menu.nodes = put_shape(before)
+                redraw(holder, rows)
+                self.host.announce(
+                    f"{failure_sentence(exc)} {menu.name} is shown as it was before. If the "
+                    "site kept part of the change, the next change you save here sets it right."
+                )
+
+            self.host.run_task(f"WordPress: {doing}", work, done, failed)
 
         def at(index: int | None) -> nav.MenuNode | None:
             found = nav.rows(menu.nodes)
@@ -157,9 +186,6 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                 )
             where = node.url or (f"{node.kind} {node.object_id}" if node.object_id else "")
             return f"Name: {node.title}\nKind: {nav.KIND_NAMES.get(node.kind)}\nGoes to: {where}"
-
-        def save(said: str) -> None:
-            self.site_job(f"saving {menu.name}", lambda: nav.save_menu(api, menu), lambda _n: said)
 
         def adder(kind: str, choices: list[tuple[int, str]]) -> Any:
             def run(_index: int | None) -> object:
@@ -178,12 +204,12 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                     return None
                 object_id, name = choices[picked]
                 node = nav.MenuNode(name, kind, object_id)
-                self.site_job(
+                change(
                     f"adding to {menu.name}",
                     lambda: nav.add_item(api, menu, node),
-                    lambda _n: f"{name} added to {menu.name}, at the end.",
+                    f"{name} added to {menu.name}, at the end.",
                 )
-                return rows()
+                return None
 
             return run
 
@@ -208,12 +234,12 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                 self.host.announce("A menu item needs a name, so nothing was added.")
                 return None
             node = nav.MenuNode(name.strip(), "link", url=url.strip())
-            self.site_job(
+            change(
                 f"adding to {menu.name}",
                 lambda: nav.add_item(api, menu, node),
-                lambda _n: f"{node.title} added to {menu.name}, at the end.",
+                f"{node.title} added to {menu.name}, at the end.",
             )
-            return rows()
+            return None
 
         def rename(index: int | None) -> object:
             node = at(index)
@@ -230,27 +256,41 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
             if not name or not name.strip() or name.strip() == node.title:
                 return None
             new, old = name.strip(), node.title
-            self.site_job(
+
+            def renaming() -> None:
+                try:
+                    nav.rename_item(api, menu, node, new)
+                except BaseException:
+                    node.title = old  # the site did not take it: the name it has stays
+                    raise
+
+            change(
                 f"saving {menu.name}",
-                lambda: nav.rename_item(api, menu, node, new),
-                lambda _n: f"Renamed to {new}.",
+                renaming,
+                f"Renamed to {new}.",
+                landed=lambda: steps.renamed(node, old, new),
             )
-            node.title = new
-            steps.renamed(node, old, new)
-            return rows()
+            return None
 
         def mover(how: Any) -> Any:
             def run(index: int | None) -> object:
                 node = at(index)
                 if node is None:
                     return None
-                before = steps.kept()
+                before, shape = steps.kept(), keep_shape(menu.nodes)
                 said = how(menu.nodes, node)
                 if not said:
                     self.host.announce(f"{node.title} cannot move that way.")
                     return None
-                save(said)
-                steps.moved(said, before)
+                # The row moves at once so the key can be pressed again; a refused
+                # save puts it back and says so.
+                change(
+                    f"saving {menu.name}",
+                    lambda: nav.save_menu(api, menu),
+                    said,
+                    landed=lambda: steps.moved(said, before),
+                    shape=shape,
+                )
                 return rows()
 
             return run
@@ -274,17 +314,47 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
             ):
                 return None
             before = steps.kept()
-            self.site_job(
+            change(
                 f"saving {menu.name}",
                 lambda: nav.remove_item(api, menu, node),
-                lambda _n: f"{node.title} removed from {menu.name}.",
+                f"{node.title} removed from {menu.name}.",
+                landed=lambda: steps.removed(node, before),
             )
-            steps.removed(node, before)
-            return rows()
+            return None
 
-        def undo(index: int | None) -> object:
-            self.host.announce(steps.undo(index))
-            return rows()
+        def undo(_index: int | None) -> object:
+            # Off the UI thread, and the step is kept until the site has taken the
+            # restore, so a failed Undo can be pressed again (#4709 row 18).
+            said, restore = steps.newest()
+            if restore is None:
+                self.host.announce(said)
+                return None
+            shape = keep_shape(menu.nodes)
+            done: list[str] = []
+
+            def restoring() -> None:
+                done.append(restore())
+
+            def landed() -> None:
+                steps.forget_newest()
+                self.host.announce(done[-1])
+
+            def refused(exc: BaseException) -> None:
+                from quill.ui.wordpress_commands import failure_sentence
+
+                menu.nodes = put_shape(shape)
+                redraw(holder, rows)
+                self.host.announce(
+                    f"{failure_sentence(exc)} Nothing was undone; Undo is still there to try again."
+                )
+
+            self.host.run_task(
+                "WordPress: undoing a menu change",
+                restoring,
+                lambda _r: (landed(), redraw(holder, rows)),
+                refused,
+            )
+            return None
 
         def locations(_index: int | None) -> object:
             if not data.locations:
@@ -307,15 +377,17 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
             slugs = [loc.slug for loc in data.locations if loc.menu == menu.id]
             leaving = chosen.slug in slugs
             slugs = [s for s in slugs if s != chosen.slug] if leaving else [*slugs, chosen.slug]
-            data.locations[picked] = nav.Location(
-                chosen.slug, chosen.name, 0 if leaving else menu.id
-            )
-            self.site_job(
-                "setting menu locations",
-                lambda: nav.set_locations(api, menu, slugs),
-                lambda _r: (
+
+            def placed(_r: object) -> None:
+                data.locations[picked] = nav.Location(
+                    chosen.slug, chosen.name, 0 if leaving else menu.id
+                )
+                self.host.announce(
                     f"{menu.name} {'taken out of' if leaving else 'now shows in'} {chosen.name}."
-                ),
+                )
+
+            self.background(  # type: ignore[attr-defined]
+                "setting menu locations", lambda: nav.set_locations(api, menu, slugs), placed
             )
             return None
 
@@ -429,6 +501,7 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                 "Each item's name, what it goes to, its level, and its place among its neighbours."
             ),
             rows=rows(),
+            window_holder=holder,
             details=details,
             actions=actions,
         )

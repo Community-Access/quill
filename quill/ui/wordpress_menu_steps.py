@@ -70,6 +70,27 @@ class MenuSteps:
 
         self._add(said, undo)
 
+    def newest(self) -> tuple[str, Callable[[], str] | None]:
+        """The newest step that can still be answered: what to say, and its undo.
+
+        A step nothing can take back is dropped here and said ("... cannot be
+        undone."); with no steps left the sentence says so. A step that *can*
+        be undone stays on the list until :meth:`forget_newest`, so an undo the
+        site refuses can be tried again (#4709 row 18).
+        """
+        if not self._undos:
+            return "Nothing to undo in this window.", None
+        said, undo = self._undos[-1]
+        if undo is None:
+            self._undos.pop()
+            return f"{said.rstrip('.')} cannot be undone.", None
+        return said, undo
+
+    def forget_newest(self) -> None:
+        """The newest step's undo has landed on the site: it is done with."""
+        if self._undos:
+            self._undos.pop()
+
     def undo(self, _index: int | None) -> str:
         """The window's Undo: the newest change made here, and what happened."""
         while self._undos:

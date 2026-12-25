@@ -231,12 +231,17 @@ class ConnectFlow:
                 answer=answer,
             )
             return
+        # Where the password is typed must be the site itself (#4702 C109).
+        authorize_url = signin.safe_authorize_url(info.authorize_url, answer.site_url)
+        if not authorize_url:
+            self.start(error=signin.AUTHORIZE_REFUSED, answer=answer)
+            return
         state = signin.new_state()
         if signin.supports_loopback_success_url(info.wp_version):
             listener = signin.LoopbackListener(timeout=300.0)
             redirect = listener.start()
             url = signin.build_authorize_application_url(
-                info.authorize_url,
+                authorize_url,
                 app_name=QUILL_APP_NAME,
                 app_id=QUILL_APP_ID,
                 success_url=redirect,
@@ -277,7 +282,7 @@ class ConnectFlow:
                 "and paste it here."
             )
         url = signin.build_authorize_application_url(
-            info.authorize_url,
+            authorize_url,
             app_name=QUILL_APP_NAME,
             app_id=QUILL_APP_ID,
             success_url=None,

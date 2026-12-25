@@ -120,7 +120,8 @@ def test_add_page_post_category_and_link(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/menu-items", {"id": 99})
     wp.cmd_menus()
     wp_dialogs.answer("ask_choice", 2)
-    rows = wp_dialogs.press("Add Page...", None)
+    wp_dialogs.press("Add Page...", None)
+    rows = wp_dialogs.window["rows"]
     assert rows[-1] == "Contact, page, level 1, 3 of 3"
     wp_dialogs.answer("ask_choice", 0)
     wp_dialogs.press("Add Post...", None)
@@ -149,7 +150,8 @@ def test_rename_sends_the_title(wp, wp_site, wp_dialogs):
     wp_site.on("POST", f"{API}/menu-items/12", {"id": 12})
     wp.cmd_menus()
     wp_dialogs.answer("ask_text", "Our Sessions")
-    rows = wp_dialogs.press("Rename...", 1)
+    wp_dialogs.press("Rename...", 1)
+    rows = wp_dialogs.window["rows"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/menu-items/12")[0]) == {
         "title": "Our Sessions"
     }
@@ -200,7 +202,8 @@ def test_remove_confirms_and_lifts_children(wp, wp_site, wp_dialogs):
     assert wp_dialogs.press("Remove...", 1) is None
     assert wp_site.sent("DELETE", f"{API}/menu-items/12") == []
     wp_dialogs.answer("confirm", True)
-    rows = wp_dialogs.press("Remove...", 1)
+    wp_dialogs.press("Remove...", 1)
+    rows = wp_dialogs.window["rows"]
     assert "Its 1 item moves up into its place." in wp_dialogs.asked("confirm")[-1]["message"]
     assert rows == ["Home, page, level 1, 1 of 2", "Spring, page, level 1, 2 of 2"]
     assert wp_site.body(wp_site.sent("POST", f"{API}/menu-items/13")[0]) == {
@@ -391,10 +394,66 @@ def test_undo_puts_a_move_and_a_rename_back_and_the_workbench_hears_each(wp, wp_
         "Renamed Sessions to Our Sessions in Main.",
     ]
     assert all(callable(undo) for _said, undo in steps)
-    rows = wp_dialogs.press("Undo", None)
+    wp_dialogs.press("Undo", None)
+    rows = wp_dialogs.window["rows"]
     assert wp.host.announced[-1] == "Our Sessions is called Sessions again in Main."
     assert rows[0].startswith("Sessions,")
-    rows = wp_dialogs.press("Undo", None)
+    wp_dialogs.press("Undo", None)
+    rows = wp_dialogs.window["rows"]
     assert rows[0].startswith("Home")  # the move, put back
     wp_dialogs.press("Undo", None)
     assert wp.host.announced[-1] == "Nothing to undo in this window."
+
+
+# -- #4702 C110 and #4709 row 18: the Menus window follows the site ----------------------
+
+
+def test_a_refused_rename_move_or_remove_puts_the_menu_back(wp, wp_site, wp_dialogs):
+    """Nothing answers the writes: each change is refused, and none is kept or undoable."""
+    _classic(wp_site)
+    steps: list[tuple[str, object]] = []
+    wp.cmd_menus(menu_id=3, record=lambda said, undo: steps.append((said, undo)))
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("ask_text", "Our Sessions")
+    assert wp_dialogs.press("Rename...", 1) is None
+    assert wp_dialogs.window["rows"] == before
+    wp_dialogs.press("Move Down", 0)
+    assert wp_dialogs.window["rows"] == before  # put back when the save was refused
+    assert "is shown as it was before" in wp.host.announced[-1]
+    wp_dialogs.answer("confirm", True)
+    assert wp_dialogs.press("Remove...", 1) is None
+    assert wp_dialogs.window["rows"] == before
+    assert steps == []  # nothing happened, so there is nothing to undo
+    wp_dialogs.press("Undo", None)
+    assert wp.host.announced[-1] == "Nothing to undo in this window."
+
+
+def test_a_refused_undo_keeps_the_step_so_it_can_be_tried_again(wp, wp_site, wp_dialogs):
+    from urllib.error import HTTPError
+
+    _classic(wp_site)
+    wp_site.on("POST", f"{API}/menu-items/12", {"id": 12})
+    wp.cmd_menus(menu_id=3)
+    wp_dialogs.answer("ask_text", "Our Sessions")
+    wp_dialogs.press("Rename...", 1)
+    assert wp_dialogs.window["rows"][1].startswith("Our Sessions")
+    wp_site.on("POST", f"{API}/menu-items/12", HTTPError("u", 500, "no", {}, None))
+    assert wp_dialogs.press("Undo", None) is None
+    assert "Nothing was undone; Undo is still there to try again." in wp.host.announced[-1]
+    wp_site.on("POST", f"{API}/menu-items/12", {"id": 12})
+    wp_dialogs.press("Undo", None)
+    assert wp.host.announced[-1] == "Our Sessions is called Sessions again in Main."
+    assert wp_dialogs.window["rows"][1].startswith("Sessions")
+    wp_dialogs.press("Undo", None)
+    assert wp.host.announced[-1] == "Nothing to undo in this window."
+
+
+def test_undo_runs_off_the_ui_thread(wp, wp_site, wp_dialogs):
+    _classic(wp_site)
+    wp_site.on("POST", f"{API}/menu-items/12", {"id": 12})
+    wp.cmd_menus(menu_id=3)
+    wp_dialogs.answer("ask_text", "Our Sessions")
+    wp_dialogs.press("Rename...", 1)
+    wp.host.tasks.clear()
+    wp_dialogs.press("Undo", None)
+    assert wp.host.tasks == ["WordPress: undoing a menu change"]

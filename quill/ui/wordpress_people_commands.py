@@ -20,6 +20,7 @@ from quill.core.wordpress.api import WordPressApiError
 from quill.core.wordpress.password_inventory import BATCH, PasswordInventory, read_more
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 
 class WordPressPeopleCommands(WordPressAdminBase):
@@ -87,9 +88,21 @@ class WordPressPeopleCommands(WordPressAdminBase):
         self, profile: st.SiteProfile, api: Any, account: wp.Account, users: list[sa.User]
     ) -> None:
         live = list(users)
+        # A row changes when the site has made the change, not when it was asked
+        # for; a refusal is said and the list stays true (#4702 C110).
+        holder: dict[str, Any] = {}
 
         def rows() -> list[str]:
             return [u.spoken() + (", you" if u.id == account.id else "") for u in live]
+
+        def confirmed(doing: str, work: Any, apply: Any, said: Any) -> None:
+            confirmed_change(self.host, doing, work, apply, said, holder=holder, rows=rows)
+
+        def swap(user: sa.User, new: sa.User | None) -> None:
+            for i, item in enumerate(live):
+                if item.id == user.id:
+                    live[i : i + 1] = [] if new is None else [new]
+                    return
 
         def at(index: int | None) -> sa.User | None:
             return live[index] if index is not None and index < len(live) else None
@@ -146,17 +159,14 @@ class WordPressPeopleCommands(WordPressAdminBase):
             ):
                 return None
 
-            def done(user: sa.User) -> None:
-                live.append(user)
-                self.host.announce(
-                    f"{user.name} added to {profile.name} as {role_name}. They choose their own "
-                    "password with Lost your password on the sign-in page."
-                )
-
-            self.background(  # type: ignore[attr-defined]
+            confirmed(
                 "adding a user",
                 lambda: sa.add_user(api, username=username, email=email, name=name, role=role),
-                done,
+                live.append,
+                lambda user: (
+                    f"{user.name} added to {profile.name} as {role_name}. They choose their own "
+                    "password with Lost your password on the sign-in page."
+                ),
             )
             return None
 
@@ -173,13 +183,13 @@ class WordPressPeopleCommands(WordPressAdminBase):
             changed = {k: v for k, v in (("name", name), ("email", email)) if v != getattr(user, k)}
             if not changed:
                 return None
-            self.site_job(
+            confirmed(
                 "saving a user",
                 lambda: sa.update_user(api, user.id, **changed),
+                lambda _u: swap(user, replace(user, name=name, email=email)),
                 lambda _u: f"{name} saved on {profile.name}.",
             )
-            live[live.index(user)] = replace(user, name=name, email=email)
-            return rows()
+            return None
 
         def change_role(index: int | None) -> object:
             user = at(index)
@@ -203,13 +213,13 @@ class WordPressPeopleCommands(WordPressAdminBase):
                 yes_label=f"Make {role_name}",
             ):
                 return None
-            self.site_job(
+            confirmed(
                 "changing a role",
                 lambda: sa.update_user(api, user.id, roles=[role]),
+                lambda _u: swap(user, replace(user, roles=(role,))),
                 lambda _u: f"{user.name} is now {role_name} on {profile.name}.",
             )
-            live[live.index(user)] = replace(user, roles=(role,))
-            return rows()
+            return None
 
         def delete(index: int | None) -> object:
             user = at(index)
@@ -247,13 +257,12 @@ class WordPressPeopleCommands(WordPressAdminBase):
                     yes_label=f"Delete {user.name}",
                 ):
                     return
-                self.site_job(
+                confirmed(
                     "deleting a user",
                     lambda: sa.delete_user(api, user.id, heir.id),
+                    lambda _r: swap(user, None),
                     lambda _r: f"{user.name} deleted; their posts are now {heir.name}'s.",
                 )
-                if user in live:
-                    live.remove(user)
 
             self.background(
                 "counting their posts", lambda: sa.post_count(api, user.id), confirm_delete
@@ -307,6 +316,7 @@ class WordPressPeopleCommands(WordPressAdminBase):
             list_label="&Users:",
             list_help="Each person's name, username, role and email.",
             rows=rows(),
+            window_holder=holder,
             actions=actions,
         )
         window.Destroy()
@@ -407,13 +417,16 @@ class WordPressPeopleCommands(WordPressAdminBase):
             ):
                 return None
             user = str(entry.user_id) if entry.user_id else "me"
-            self.site_job(
+            confirmed_change(
+                self.host,
                 "revoking a password",
                 lambda: sa.revoke_app_password(api, entry.uuid, user),
+                lambda _r: live.remove(entry) if entry in live else None,
                 lambda _r: f"{entry.name} revoked on {profile.name}.",
+                holder=holder,
+                rows=rows,
             )
-            live.remove(entry)
-            return rows()
+            return None
 
         window = dlg.show_list_window(
             self.host.parent,

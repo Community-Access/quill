@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Any
 
-from quill.core.wordpress.api import WordPressApi
+from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import friendly_date, plain_text, raw_text, rendered
 
 #: The statuses the window offers, in its order: (REST status, what a person calls it).
@@ -144,7 +144,33 @@ def waiting_sentence(site_name: str, count: int) -> str:
     return f"{site_name}: {count} {noun} waiting."
 
 
-def set_status(api: WordPressApi, comment_id: int, status: str) -> Comment:
+class CommentChanged(WordPressApiError):
+    """The comment is no longer as the list shows it, so it was not moderated."""
+
+    code = "QUILL-WORDPRESS-COMMENT-CHANGED"
+
+
+def _still(api: WordPressApi, comment_id: int, expected: str) -> None:
+    """Raise :class:`CommentChanged` unless the comment still has the status *expected*.
+
+    A Comments window can sit open while another moderator works. Acting on a
+    comment they already dealt with would undo their decision -- approving
+    what they marked as spam -- so it is read again first (#4717 A07).
+    """
+    now = api.get(f"wp/v2/comments/{comment_id}", context="edit", _fields="id,status")
+    status = str(now.get("status", "") or "") if isinstance(now, dict) else ""
+    if status != expected:
+        word = STATUS_NAMES.get("approve" if status == "approved" else status, status or "changed")
+        raise CommentChanged(
+            f"Somebody else moved this comment to {word} since this list was read, "
+            "so it was left alone. Refresh the list to see it as it is."
+        )
+
+
+def set_status(api: WordPressApi, comment_id: int, status: str, *, expected: str = "") -> Comment:
+    """Moderate one comment; with *expected* (its status in the list), only if still so."""
+    if expected:
+        _still(api, comment_id, expected)
     return comment_from_payload(
         api.post(f"wp/v2/comments/{comment_id}", {"status": status}, context="edit")
     )
@@ -176,3 +202,44 @@ def set_many(api: WordPressApi, ids: list[int], status: str) -> int:
     for comment_id in ids:
         api.post(f"wp/v2/comments/{comment_id}", {"status": status})
     return len(ids)
+
+
+@dataclass(frozen=True)
+class ManyOutcome:
+    """What moderating several comments did: which changed, and why each other did not."""
+
+    done: tuple[int, ...]
+    failed: tuple[tuple[int, str], ...]
+
+    def sentence(self, said: str, site: str) -> str:
+        """``3 comments approved on Radio. 1 was not: ...`` -- never all-or-nothing."""
+        count = len(self.done)
+        text = f"{count} {'comment' if count == 1 else 'comments'} {said} on {site}."
+        if self.failed:
+            missed = len(self.failed)
+            text += f" {missed} {'was' if missed == 1 else 'were'} not: {self.failed[0][1]}"
+            if missed > 1:
+                text += f" (and {missed - 1} more; refresh the list to see them as they are)"
+        return text
+
+
+def moderate_many(
+    api: WordPressApi, comments: Iterable[Comment], status: str, *, check: bool = True
+) -> ManyOutcome:
+    """Set *status* on each of *comments*, one request each, and say what happened to each.
+
+    One refusal does not stop the rest and does not hide the ones already
+    done: the outcome names both, so a window removes exactly the comments
+    that changed (#4717 A07). With *check*, a comment somebody else has since
+    moderated is left alone and counted as not done.
+    """
+    done: list[int] = []
+    failed: list[tuple[int, str]] = []
+    for comment in comments:
+        try:
+            set_status(api, comment.id, status, expected=comment.status if check else "")
+        except WordPressApiError as exc:
+            failed.append((comment.id, exc.plain or str(exc)))
+        else:
+            done.append(comment.id)
+    return ManyOutcome(tuple(done), tuple(failed))

@@ -17,6 +17,7 @@ from quill.core.wordpress import block_edit as be
 from quill.core.wordpress import block_notes as bn
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_api_base import WordPressApiBase
+from quill.ui.wordpress_confirmed import confirmed_change
 
 NOT_ON_SITE = (
     "This is not on {site} yet, so it has no notes. Save Draft to Site first, then notes can "
@@ -60,6 +61,8 @@ class WordPressNotesCommands(WordPressApiBase):
             return
         bn.locate(self.host.current_text(), doc.fmt, threads, doc.islands)
 
+        holder: dict[str, Any] = {}
+
         def rows() -> list[str]:
             return [t.spoken() for t in threads]
 
@@ -100,31 +103,45 @@ class WordPressNotesCommands(WordPressApiBase):
             if not text or not text.strip():
                 return None
             words = text.strip()
-            self.site_job(  # type: ignore[attr-defined]
+            # The reply shows once the site has it; a refusal leaves the note as it
+            # is and says so (#4702 C110).
+            confirmed_change(
+                self.host,
                 "replying to a note",
                 lambda: bn.reply(api, post_id, thread, words),
+                lambda _r: thread.replies.append(
+                    bn.Note(0, thread.root.id, "You", "", words, "approve")
+                ),
                 lambda _r: f"Reply to {thread.root.author_name}'s note saved on {site}.",
+                holder=holder,
+                rows=rows,
             )
-            thread.replies.append(bn.Note(0, thread.root.id, "You", "", words, "approve"))
-            return rows()
+            return None
 
         def resolve(index: int | None) -> object:
             thread = at(index)
             if thread is None:
                 return None
             resolving = not thread.resolved
-            self.site_job(  # type: ignore[attr-defined]
+
+            def mark(_r: object) -> None:
+                marker = "resolved" if resolving else "reopen"
+                thread.root = replace(thread.root, status="hold" if resolving else "approve")
+                thread.replies.append(bn.Note(0, thread.root.id, "You", "", "", "approve", marker))
+
+            confirmed_change(
+                self.host,
                 "resolving a note" if resolving else "reopening a note",
                 lambda: bn.set_resolved(api, post_id, thread, resolving),
+                mark,
                 lambda _r: (
                     f"{thread.root.author_name}'s note {'resolved' if resolving else 'reopened'}"
                     f" on {site}."
                 ),
+                holder=holder,
+                rows=rows,
             )
-            marker = "resolved" if resolving else "reopen"
-            thread.root = replace(thread.root, status="hold" if resolving else "approve")
-            thread.replies.append(bn.Note(0, thread.root.id, "You", "", "", "approve", marker))
-            return rows()
+            return None
 
         def add(_index: int | None) -> object:
             self.after_close(self.cmd_add_note)  # type: ignore[attr-defined]
@@ -146,6 +163,7 @@ class WordPressNotesCommands(WordPressApiBase):
                 "whether it is resolved. Enter goes to the block."
             ),
             rows=rows(),
+            window_holder=holder,
             details=lambda i: threads[i].details(),
             on_enter=go,
             actions=[

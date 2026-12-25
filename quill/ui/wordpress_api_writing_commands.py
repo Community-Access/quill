@@ -25,6 +25,7 @@ from quill.core.wordpress import custom_fields as cf
 from quill.core.wordpress import site_features as sf
 from quill.ui import wordpress_block_dialogs as bdlg
 from quill.ui import wordpress_dialogs as dlg
+from quill.ui.wordpress_confirmed import confirmed_change
 from quill.ui.wordpress_custom_field_lists import WordPressCustomFieldLists
 from quill.ui.wordpress_notes_commands import WordPressNotesCommands
 from quill.ui.wordpress_picture_edit_commands import WordPressPictureEditCommands
@@ -201,6 +202,7 @@ class CommentMarks:
         rows: Callable[[], list[str]],
         shown: Sequence[tuple[int, cm.Comment]],
         moderation: Sequence[Moderation],
+        holder: dict[str, Any] | None = None,
     ) -> list[dlg.Action]:
         host = self.owner.host
         site = self.profile.name
@@ -245,15 +247,24 @@ class CommentMarks:
                 yes_label=f"{verb} {count}",
             ):
                 return None
-            ids = [c.id for c in chosen]
-            self.owner.site_job(
+
+            def settle(outcome: cm.ManyOutcome) -> None:
+                # Only what the site changed leaves the list; what it refused stays,
+                # still marked, to be tried again (#4702 C110, #4717 A07).
+                gone = set(outcome.done)
+                self.live[:] = [c for c in self.live if c.id not in gone]
+                self.marked -= gone
+
+            confirmed_change(
+                host,
                 "moderating marked comments",
-                lambda: cm.set_many(self.api, ids, new_status),
-                lambda n: f"{n} {'comment' if n == 1 else 'comments'} {said} on {site}.",
+                lambda: cm.moderate_many(self.api, chosen, new_status),
+                settle,
+                lambda outcome: outcome.sentence(said, site),
+                holder=holder if holder is not None else {},
+                rows=rows,
             )
-            self.live[:] = [c for c in self.live if c.id not in self.marked]
-            self.marked.clear()
-            return rows()
+            return None
 
         return [
             dlg.Action("Mar&k", "Mark or unmark the selected comment.", mark),
