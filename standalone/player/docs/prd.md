@@ -701,6 +701,22 @@ Player can run VST3 effect plugins. They are off by default. While they are off,
 - The sound card: the helper names the device it is playing on. Choosing another output device, or Windows changing the default, reopens the helper's output on the new device, at the heard position and with the plugins kept. Only when reopening fails does Player fall back to libmpv and say so.
 - pedalboard is imported only by `quill/core/media/plugin_host/helper.py`, which runs only in its own process. A test enforces that boundary.
 
+**Where it lives (as built, 2026-12-24).**
+
+- Sound > Plugins has Use Plugins (Ctrl+Alt+Shift+U), Plugin Chain (Ctrl+Alt+G) and Get Plugins (Ctrl+Alt+Shift+G).
+- Preferences > Plugins reaches the same things. It is built through the `add_category` hook in `quill/apps/player_preference_pages.py` and shares one implementation with the Plugin Chain window (`ChainControls`). Its contents:
+  - Use plugins;
+  - the chain, with Add, Remove, Move Up, Move Down, Bypass and Settings;
+  - Get Plugins;
+  - Add a Plugin I Downloaded;
+  - Add a Plugin Folder;
+  - "Where plugins are heard", which names the card.
+- The Preferences page works on a staged copy, so OK keeps the changes and Cancel changes nothing. Two things cannot wait for OK and say so in their help: installing a plugin, and a plugin's own Settings window, which has its own OK and Cancel.
+- Following the sound card is in `quill/core/media/plugin_host/device.py`. The helper polls the Windows default through Core Audio once a second and reopens on a card that was lost. A plugin stuck inside a callback is left to the watchdog. On real hardware, moving between a headset, the built-in card and the default took about 0.4 s, with the plugin kept.
+- The directory is signed by the sign job of `release-feeds.yml`, in the `release-feed-signing` environment. Once it is signed, Player requires the signature to verify.
+- The portable support download is built in `quill/core/media/plugin_host/support.py`, with its manifest in `quill/data/player_plugins/support.json`. It installs per user, into a folder only the helper adds to its path, which keeps the GPL boundary. The download is pinned by SHA-256, comes from github.com only, is blocked in Safe Mode and has a row in the egress audit. Until the package is published, a copy without it says the download is not available yet.
+- Running from source needs pedalboard, av and sounddevice in the system Python. The `player-plugins` dependency group brings them in: `pip install -e ".[ui,dev,player-plugins]"`.
+
 **Why not the alternatives (measured in the Phase 0 spike).**
 
 - libmpv `--ao=pcm` into a pipe was rejected:
@@ -778,7 +794,9 @@ A plugin's own graphical window is never opened.
 - CLAP plugins.
 - A Job Object for the helper's process tree.
 - Effects Off (Alt+Shift+0) bypassing the chain.
-- The plugin support download for the portable zip (the package itself is a release step).
+- Building and publishing the plugin support package, then filling in `support.json`.
+- Running the directory signing for the first time.
+- Regenerating `uv.lock`, and checking faster-whisper against the bundled av 19.0.1.
 
 ### 9.1 The full Player Window
 
@@ -1083,6 +1101,18 @@ UX:
   **This book** (a per-book override — Section 10.3).
 - Changing a setting announces the new value; anything that needs the libmpv backend or an
   AI connection shows a spoken reason when unavailable, never a silent no-op.
+
+**As built (2.0.0 and later, 2026-12-24).** Preferences (Ctrl+, or Ctrl+P) uses the shared `PreferencesDialog`, with categories (`quill/ui/app_preferences_categories.py`). The pages are chosen in `quill/apps/player_preference_pages.py`, by each setting's index key:
+
+- **General**
+- **Playback**
+- **Volume**
+- **Sound and Effects**
+- **Speech and Feedback**
+- **Keyboard**
+- **Plugins**
+
+The category list is a `wx.Listbook` named "Preferences categories". Ctrl+Tab and Ctrl+Page Down move between categories from anywhere, and so do their Shift and Page Up partners; they wrap around and say nothing (GATE-13). The last category opened is remembered. Find a setting brings the right category forward before it focuses the control. A category with nothing on it is never drawn. Apply, Restore Defaults per category, and the per-book scope switch described above are not built.
 
 ### 10.2 Settings catalog (by category)
 
