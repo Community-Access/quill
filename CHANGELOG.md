@@ -166,6 +166,14 @@ Lite, and to the agent task in every other QuillVille app.
   saved conversation, and an aside cannot change anything. `Escape` stops a
   question that is still being answered. Asides are listed in that window
   until the conversation window closes. (#2534)
+- **Find in saved conversations.** **Find in Saved Conversations...**
+  (`Alt+F`) in the AI Conversation window searches the text of every saved
+  conversation, on every branch, for the words you remember. Each result is a
+  sentence, for example "Build, yesterday 10:42, AI: ...the database
+  migration ran...", and `Enter` opens that conversation on that message. The
+  search runs in the background, says how far it has got every ten seconds,
+  and stops on `Escape`. Results are kept for ten minutes. Nothing is sent
+  anywhere. (#2535)
 
 ### Updates that wait, and how speech reached you (2026-12-25)
 

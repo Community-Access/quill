@@ -196,6 +196,7 @@
   "quill.ui.hosted_ai_commands": "reachable",
   "quill.ui.hosted_ai_connections": "reachable",
   "quill.ui.hosted_ai_dialogs": "reachable",
+  "quill.ui.hosted_ai_find_chats": "reachable",
   "quill.ui.hosted_ai_image": "reachable",
   "quill.ui.hosted_ai_own_key": "reachable",
   "quill.ui.hosted_ai_pad": "reachable",

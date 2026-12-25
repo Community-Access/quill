@@ -20,6 +20,12 @@ CONVERSATION_PURPOSES: dict[str, str] = {
         "answer is shown and kept here only until the conversation window closes. "
         "Escape stops a question that is still being answered."
     ),
+    "Find in Saved Conversations": (
+        "Search the text of every saved AI conversation for words you remember. Each "
+        "result is a sentence: the conversation, when the message was said, and the "
+        "words around the match. Enter opens that conversation on that message. "
+        "Escape stops a search that is running, and results are kept for ten minutes."
+    ),
     "Links and Files in This Conversation": (
         "Every file path and web link the AI named in this conversation, newest "
         "reply first, each with what kind of thing it is. Open asks first and only "

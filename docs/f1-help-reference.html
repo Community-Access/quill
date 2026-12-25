@@ -13875,7 +13875,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 388 audited sites (388 helped).</p>
+<p>Control coverage: 393 audited sites (393 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14036,6 +14036,12 @@ next match and Shift Enter the previous one; the search wraps around the
 end and says so when it does. The window stays open while you work, so
 F3 and Shift F3 keep moving through the matches after you have gone back
 to the text.</p>
+<p><strong>Find in Saved Conversations.</strong> Search the text of
+every saved AI conversation for words you remember. Each result is a
+sentence: the conversation, when the message was said, and the words
+around the match. Enter opens that conversation on that message. Escape
+stops a search that is running, and results are kept for ten
+minutes.</p>
 <p><strong>Friendlier.</strong> What the AI sent back. It is read-only
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -14745,6 +14751,9 @@ shortcuts are never opened.</li>
 such as what was the second option again, and shows the answer in its
 own window. Neither the question nor the answer is added to the
 conversation, and an aside cannot change anything.</li>
+<li><code>find</code>: Searches the text of every saved conversation for
+words you remember, and opens the one you choose on the message that
+matched. Nothing is sent: the conversations are on this computer.</li>
 </ul>
 <h4 id="chatgptframe-quilluihosted_ai_chatgptpy">ChatGptFrame
 (<code>quill/ui/hosted_ai_chatgpt.py</code>)</h4>
@@ -14816,6 +14825,27 @@ here.</li>
 <li><code>copy</code>: Puts the code on the clipboard.</li>
 <li><code>retry</code>: Asks QUILL for a fresh code and tries
 again.</li>
+</ul>
+<h4
+id="findconversationsdialog-quilluihosted_ai_find_chatspy">FindConversationsDialog
+(<code>quill/ui/hosted_ai_find_chats.py</code>)</h4>
+<ul>
+<li><code>self.query</code>: Type the words you remember and press
+Enter. A message matches when it has every word, in any order; put words
+in double quotes to find them together. Every saved conversation is
+searched, on every branch.</li>
+<li><code>self.results</code>: The messages that matched, newest
+conversation first: the conversation, when the message was said, who
+said it, and the words around the match. Press Enter to open that
+conversation on that message.</li>
+<li><code>self._find</code>: Searches every saved conversation for the
+words in the box. While a search is running this button is Stop, and
+Escape stops it too; what was found so far is kept.</li>
+<li><code>self._open</code>: Opens the conversation the chosen result is
+in, on the message that matched, so you can read it and carry on from
+there.</li>
+<li><code>close</code>: Closes this window. The results are kept for ten
+minutes, so you can come back to them.</li>
 </ul>
 <h4 id="askimagedialog-quilluihosted_ai_imagepy">AskImageDialog
 (<code>quill/ui/hosted_ai_image.py</code>)</h4>

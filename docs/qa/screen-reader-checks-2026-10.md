@@ -2517,6 +2517,16 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    Ask another and press Escape at once: you hear "Stopped. Nothing was
    kept." and the window stays open.
 
+7. **Find in Saved Conversations** (Alt+F). With at least two saved
+   conversations, press Alt+F, type a word one of them contains and press
+   Enter. You hear "Searching N conversations." and then the number of
+   matches, once, and focus moves to Results, where each row reads as
+   conversation, when, who, and the words around the match. Enter on a row:
+   the conversation window shows that conversation, the reader reads the
+   matching message, and you hear "Opened ..., on message N of M." once.
+   Press Alt+F again within ten minutes: the words and results are still
+   there.
+
 - [ ] Checks 1 to 5 with NVDA, in QUILL and QUILL Lite.
 - [ ] Checks 1 to 5 with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1, 3 and 5 with Narrator.

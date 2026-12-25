@@ -20,6 +20,10 @@ is everything that takes the conversation somewhere else, with Close last:
   answered in its own window and is not added to the conversation, its
   transcript or the saved conversation (:mod:`quill.ui.hosted_ai_aside`). The
   asides asked from this window are kept here, in memory, until it closes.
+* **Find in Saved Conversations...** (#2535) -- search every saved
+  conversation, every branch, and open one on the message that matched
+  (:mod:`quill.ui.hosted_ai_find_chats`). Built only where conversations are
+  saved.
 
 What the editor lends the window is one object, :class:`ChatTools`. A window
 with no editor behind it (an app's Ask) is given none, and the buttons that
@@ -114,7 +118,57 @@ class ChatMoreMixin:
         )
         aside.Bind(wx.EVT_BUTTON, lambda _e: self._ask_aside())
         buttons.append(aside)
+        if getattr(self, "_store", None) is not None:
+            find = wx.Button(panel, label="&Find in Saved Conversations...")
+            find.SetHelpText(
+                "Searches the text of every saved conversation for words you remember, "
+                "and opens the one you choose on the message that matched. Nothing is "
+                "sent: the conversations are on this computer."
+            )
+            find.Bind(wx.EVT_BUTTON, lambda _e: self._find_in_saved())
+            buttons.append(find)
         return buttons
+
+    # -- Find in Saved Conversations (#2535) ---------------------------------- #
+
+    def _find_in_saved(self) -> None:
+        from quill.ui.hosted_ai_find_chats import cache_for, find_in_saved_conversations
+
+        directory = getattr(self, "_store", None)
+        if directory is None or getattr(self, "_busy", False):
+            return
+        found = find_in_saved_conversations(
+            self,  # type: ignore[arg-type]
+            directory,
+            self._announce,
+            cache_for(directory),
+        )
+        if found is not None:
+            self._open_at(*found)
+
+    def _open_at(self, session: Any, index: int) -> None:
+        """Show *session* with the caret, and focus, on message *index*."""
+        announce = self._announce
+        # load_session says "Opened ..., N messages"; here one sentence names
+        # the message instead, so the two are not both spoken.
+        self._announce = lambda _text: None
+        try:
+            self.load_session(session)  # type: ignore[attr-defined]
+        finally:
+            self._announce = announce
+        turns = self._conversation.turns  # type: ignore[attr-defined]
+        transcript = self._transcript  # type: ignore[attr-defined]
+        # Messages are a blank line apart; a message may itself run over lines.
+        line = sum(turn.text.count("\n") + 2 for turn in turns[:index])
+        position = transcript.XYToPosition(0, line)
+        if position >= 0:
+            transcript.SetInsertionPoint(position)
+            transcript.ShowPosition(position)
+        self._list_position = index  # type: ignore[attr-defined]
+        # Said before focus moves, so it does not cut off the reader reading the
+        # line the caret is on, which is the message that matched.
+        self._announce(f"Opened {session.title}, on message {index + 1} of {len(turns)}.")
+        transcript.SetFocus()
 
     # -- Ask Aside (#2534) ---------------------------------------------------- #
 

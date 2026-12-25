@@ -6907,7 +6907,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 388 audited sites (388 helped).
+Control coverage: 393 audited sites (393 helped).
 
 ### Every window, and what it is for
 
@@ -6990,6 +6990,8 @@ Control coverage: 388 audited sites (388 helped).
 **Fill In.** This text asks for something before it goes in. Fill in each box or choose from each list, then press Enter; Escape puts nothing in.
 
 **Find.** Find text in this document. Enter finds the next match and Shift Enter the previous one; the search wraps around the end and says so when it does. The window stays open while you work, so F3 and Shift F3 keep moving through the matches after you have gone back to the text.
+
+**Find in Saved Conversations.** Search the text of every saved AI conversation for words you remember. Each result is a sentence: the conversation, when the message was said, and the words around the match. Enter opens that conversation on that message. Escape stops a search that is running, and results are kept for ten minutes.
 
 **Friendlier.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
@@ -7270,6 +7272,7 @@ Control coverage: 388 audited sites (388 helped).
 
 - `found`: Lists every file path and web link the AI's replies named, so you can open one, open its folder, or copy it, without retyping it. Opening always asks first, and programs, scripts and shortcuts are never opened.
 - `aside`: Asks a side question about this conversation, such as what was the second option again, and shows the answer in its own window. Neither the question nor the answer is added to the conversation, and an aside cannot change anything.
+- `find`: Searches the text of every saved conversation for words you remember, and opens the one you choose on the message that matched. Nothing is sent: the conversations are on this computer.
 #### ChatGptFrame (`quill/ui/hosted_ai_chatgpt.py`)
 
 - `cont`: Opens OpenAI's sign-in page in your browser. Sign in, allow this app to use your plan, and come back here; this window says when it is done.
@@ -7302,6 +7305,13 @@ Control coverage: 388 audited sites (388 helped).
 - `say`: Reads the code out one character at a time.
 - `copy`: Puts the code on the clipboard.
 - `retry`: Asks QUILL for a fresh code and tries again.
+#### FindConversationsDialog (`quill/ui/hosted_ai_find_chats.py`)
+
+- `self.query`: Type the words you remember and press Enter. A message matches when it has every word, in any order; put words in double quotes to find them together. Every saved conversation is searched, on every branch.
+- `self.results`: The messages that matched, newest conversation first: the conversation, when the message was said, who said it, and the words around the match. Press Enter to open that conversation on that message.
+- `self._find`: Searches every saved conversation for the words in the box. While a search is running this button is Stop, and Escape stops it too; what was found so far is kept.
+- `self._open`: Opens the conversation the chosen result is in, on the message that matched, so you can read it and carry on from there.
+- `close`: Closes this window. The results are kept for ten minutes, so you can come back to them.
 #### AskImageDialog (`quill/ui/hosted_ai_image.py`)
 
 - `about_text`: Where the picture goes and what comes back. Read with the arrows.
