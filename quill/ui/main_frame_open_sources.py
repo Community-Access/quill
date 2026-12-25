@@ -152,6 +152,10 @@ class OpenSourcesMixin:
 
             discard_download(temp_path)
             tab.remote_temp_path = ""
+        # A working copy of a remote-site or SSH file ends with its tab too.
+        release = getattr(self, "_release_remote_working_copy", None)
+        if callable(release):
+            release(tab)
 
     # ------------------------------------------------------------------ #
     # Open from Clipboard and drag and drop

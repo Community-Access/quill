@@ -18,6 +18,7 @@ from quill.core.paths import app_data_dir
 from quill.core.ssh.client import SftpConnection, SshDependencyError, connect
 from quill.core.ssh.sites import AUTH_PASSWORD, SiteConfig
 from quill.core.ssh.transfer import editor_to_remote, remote_to_editor
+from quill.ui.remote_working_copies import ORPHAN_SAVE, copies_of, discard_copy, file_digest
 
 if TYPE_CHECKING:  # The SSH dialog module is imported lazily at open time
     # (only reachable through user-invoked SSH menu items); keep it and its
@@ -42,6 +43,15 @@ def remote_temp_path(base: Path, endpoint: str, remote_path: str) -> Path:
     """
     key = hashlib.sha256(f"{endpoint}\n{remote_path}".encode()).hexdigest()
     return base / key[:16] / (Path(remote_path).name or "remote-file")
+
+
+def _is_kept_ssh_copy(path: object) -> bool:
+    """True for a file inside QUILL's own folder of SSH working copies."""
+    try:
+        Path(str(path)).resolve().relative_to((app_data_dir() / "ssh-temp").resolve())
+    except (OSError, ValueError):
+        return False
+    return True
 
 
 class SshEditingMixin:
@@ -192,6 +202,21 @@ class SshEditingMixin:
         _connections, bindings = self._ssh_state()
         bindings[str(local_path)] = _RemoteBinding(connection, remote_path, newline)
         self.open_file(local_path)
+        find_tab = getattr(self, "_find_tab_index", None)
+        if callable(find_tab) and find_tab(local_path) < 0:
+            # The copy did not open (#4691 row 27): no binding is left to
+            # upload a file nobody is editing, and no plain-text copy stays.
+            bindings.pop(str(local_path), None)
+            discard_copy(local_path, own_folder=True)
+            return
+        # Removed when its tab closes, unless a save never reached the host
+        # (#4691 row 12, #4711 B06).
+        copies_of(self).register(
+            local_path,
+            f"{endpoint}:{remote_path}",
+            send_hint="Save again to retry the upload.",
+            own_folder=True,
+        )
         self._set_status_quiet(f"Editing {remote_path} (saves upload back over SSH)")
         self._announce(f"Opened remote file {Path(remote_path).name}")
 
@@ -202,8 +227,17 @@ class SshEditingMixin:
             return
         _connections, bindings = self._ssh_state()
         binding = bindings.get(str(path))
+        copies = copies_of(self)
         if binding is None:
+            # "Saved" alone would be untrue for a copy of a remote file: say
+            # that it went no further than this computer (#4691 row 12).
+            copy = copies.get(path)
+            if copy is not None:
+                self._set_status(copy.local_only_sentence())
+            elif _is_kept_ssh_copy(path):
+                self._set_status(ORPHAN_SAVE)
             return
+        saved_as = file_digest(path)  # a save made while this uploads stays unsent
         # Take the text now (the user may keep typing); the transfer runs on a worker.
         data = editor_to_remote(self.document.text, binding.newline)
         remote_path = binding.remote_path
@@ -221,8 +255,12 @@ class SshEditingMixin:
         def uploaded(outcome: object) -> None:
             backup, problem = outcome  # type: ignore[misc]
             if problem:
+                copy = copies.get(path)
+                if copy is not None and copy.closed:
+                    problem = f"{problem} {copy.kept_sentence()}"
                 self._ssh_error(problem)
                 return
+            copies.sent(path, saved_as)
             if backup:
                 message = f"Uploaded to {remote_path} (backup {Path(str(backup)).name})"
             else:
@@ -232,10 +270,21 @@ class SshEditingMixin:
         self._announce(f"Uploading to {remote_path}")
         self._run_background_task(f"Uploading to {remote_path}", work, uploaded)
 
+    def _ssh_forget_binding(self, path: object) -> None:
+        """The tab for *path* closed: a later save of it must not upload."""
+        _connections, bindings = self._ssh_state()
+        bindings.pop(str(path), None)
+
     def close_ssh_connections(self) -> None:
-        """Close any open SSH connections (best effort, e.g. on app shutdown)."""
+        """Close any open SSH connections (best effort, e.g. on app shutdown).
+
+        Also where remote working copies end: every copy the remote already
+        has in full is removed, and one holding an unsent save is left where
+        it is for the next session to find.
+        """
         connections, bindings = self._ssh_state()
         for connection in connections:
             connection.close()
         connections.clear()
         bindings.clear()
+        copies_of(self).release_all()

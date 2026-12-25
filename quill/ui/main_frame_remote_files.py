@@ -10,11 +10,15 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from quill.core.document import Document
 from quill.core.error_codes import user_facing_message
 from quill.core.locations import LocationRing
 from quill.core.url_ops import format_content_length
 from quill.io.open_read import read_open_document
+from quill.ui.remote_working_copies import copies_of, discard_copy
+
+
+def _remote_key(site: object, remote_path: str) -> str:
+    return f"{getattr(site, 'id', '')}\n{remote_path}"
 
 
 class RemoteFilesMixin:
@@ -127,12 +131,21 @@ class RemoteFilesMixin:
             self._show_modal_dialog(dialog, "Manage Remote Sites")
 
     def _download_remote_into_new_tab(self, site, remote_path: str) -> None:
+        """Download, read, and only then open a tab (#4691 row 27).
 
+        The tab used to be made first, empty and bound to the temp file, and
+        filled in later by position. A file QUILL could not read left that
+        empty tab behind, editable, and one Ctrl+S from being "saved"; a tab
+        closed or moved meanwhile sent the text into whichever tab had taken
+        its number. Now nothing is opened until there is a document to show,
+        and a failure removes the working copy and changes nothing.
+        """
         self._set_status(f"Downloading {remote_path} from {site.name}...")
         local_path = self._alloc_remote_temp_path(remote_path)
         try:
             self._run_remote_download(site, remote_path, local_path)
         except Exception as exc:  # noqa: BLE001 - transport errors are surfaced
+            discard_copy(local_path)
             self._show_message_box(
                 f"Could not download from {site.name}: {user_facing_message(exc)}",
                 "Open from Remote",
@@ -140,24 +153,39 @@ class RemoteFilesMixin:
             )
             return
         suffix = Path(remote_path).suffix.lower() or Path(local_path).suffix.lower()
-        self._create_document_tab(
-            Document(text="", path=Path(local_path), modified=False), select=True
-        )
-        existing_index = len(self._document_tabs) - 1
         from quill.io.open_read import OFFICE_STREAM_SUFFIXES
 
-        if suffix in OFFICE_STREAM_SUFFIXES:
-            docx_engine = self._docx_read_engine()
-            self._run_background_task(
-                f"Opening {Path(remote_path).name}",
-                lambda _p: read_open_document(Path(local_path), suffix, docx_engine=docx_engine),
-                lambda result: self._finish_remote_download(
-                    result, suffix, site, remote_path, existing_index
-                ),
-            )
+        docx_engine = self._docx_read_engine() if suffix in OFFICE_STREAM_SUFFIXES else None
+
+        def read(_progress: object = None) -> tuple[object, BaseException | None]:
+            try:
+                if docx_engine is not None:
+                    return read_open_document(
+                        Path(local_path), suffix, docx_engine=docx_engine
+                    ), None
+                return read_open_document(Path(local_path), suffix), None
+            except Exception as exc:  # noqa: BLE001 - any unreadable file: one sentence
+                return None, exc
+
+        def landed(outcome: object) -> None:
+            result, problem = outcome  # type: ignore[misc]
+            if problem is not None:
+                discard_copy(local_path)
+                self._show_message_box(
+                    f"{Path(remote_path).name} was downloaded from {site.name}, but QUILL "
+                    f"could not read it as a document: {user_facing_message(problem).rstrip('.')}. "
+                    "Nothing was opened.",
+                    "Open from Remote",
+                    self._wx.ICON_ERROR | self._wx.OK,
+                )
+                self._set_status(f"Could not open {remote_path} from {site.name}")
+                return
+            self._finish_remote_download(result, suffix, site, remote_path, local_path)
+
+        if docx_engine is not None:
+            self._run_background_task(f"Opening {Path(remote_path).name}", read, landed)
             return
-        result = read_open_document(Path(local_path), suffix)
-        self._finish_remote_download(result, suffix, site, remote_path, existing_index)
+        landed(read())
 
     def _finish_remote_download(
         self,
@@ -165,18 +193,25 @@ class RemoteFilesMixin:
         suffix: str,
         site,
         remote_path: str,
-        existing_index: int,
+        local_path: str,
     ) -> None:
         assert isinstance(result, tuple)
         loaded, epub_book = result
-        if 0 <= existing_index < len(self._document_tabs):
-            tab = self._document_tabs[existing_index]
-            tab.document = loaded
-            tab.editor.ChangeValue(loaded.text)
-            tab.source_label = f"from {site.name}:{remote_path}"
-            tab.read_only_remote = False
+        if getattr(loaded, "path", None) is None:
+            loaded.path = Path(local_path)
+        self._create_document_tab(loaded, select=True)
+        tab = self._document_tabs[-1]
+        tab.source_label = f"from {site.name}:{remote_path}"
+        tab.read_only_remote = False
+        # A working copy (#4691 row 12, #4711 B06): removed when its tab closes
+        # unless it holds a save that was never sent to the site.
+        copies_of(self).register(
+            loaded.path,
+            f"{site.name}:{remote_path}",
+            send_hint="Use Save to Remote to send it.",
+            remote_key=_remote_key(site, remote_path),
+        )
         self._epub_book = epub_book if suffix == ".epub" else None
-        self._select_tab(existing_index)
         self._refresh_title()
         self._set_status(f"Downloaded {remote_path} from {site.name}")
         # #187: the "Open from Remote" dialog's own close-out queues a
@@ -211,9 +246,9 @@ class RemoteFilesMixin:
             text.encode(encoding)
         except (UnicodeEncodeError, LookupError):
             encoding = "utf-8"
-        write_text_atomic(Path(local_path), text, encoding=encoding, newline="")
-        password = load_password(site.id)
         try:
+            write_text_atomic(Path(local_path), text, encoding=encoding, newline="")
+            password = load_password(site.id)
             self._run_remote_upload(site, local_path, remote_path, password)
         except Exception as exc:  # noqa: BLE001
             self._show_message_box(
@@ -222,7 +257,29 @@ class RemoteFilesMixin:
                 self._wx.ICON_ERROR | self._wx.OK,
             )
             return
+        finally:
+            # The upload's own scratch file: it used to stay in the temp folder
+            # for good, one more plain-text copy per Save to Remote (B06).
+            discard_copy(local_path)
+        # The site now has what the working copy held, when this was a save
+        # back to where the document came from.
+        copies = copies_of(self)
+        copy = copies.get(getattr(self.document, "path", None))
+        if copy is not None and copy.remote_key == _remote_key(site, remote_path):
+            copies.sent(copy.path)
         self._set_status(f"Saved {remote_path} to {site.name}")
+
+    def _release_remote_working_copy(self, tab: object) -> None:
+        """The tab is closing: remove its working copy, or say why it was kept."""
+        path = getattr(getattr(tab, "document", None), "path", None)
+        if path is None:
+            return
+        forget = getattr(self, "_ssh_forget_binding", None)
+        if callable(forget):
+            forget(path)
+        kept = copies_of(self).release(path)
+        if kept:
+            self._set_status(kept)
 
     def _alloc_remote_temp_path(self, remote_path: str) -> str:
         import tempfile
