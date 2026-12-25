@@ -381,6 +381,64 @@ project folder cannot carry its own allow list, so a project you clone
 or download can never approve its own commands. If a repository could
 ship a file saying “rm -rf is fine here”, the first person to open it
 would have agreed to that without knowing.</p>
+<h2 id="permission-rules-the-whole-list-as-one-document">Permission
+rules: the whole list as one document</h2>
+<p><strong>Edit as Text…</strong> (<code>Alt+T</code>) in Commands
+Allowed in This Project opens <strong>Permission Rules for This
+Project</strong>: everything the agent may do in this project, as lines
+of text you read and edit like any other text.</p>
+<p>A rule is one line with three parts: an action, what it applies to,
+and an effect.</p>
+<pre><code>run  pytest          allow
+run  pytest --pdb    ask
+run  docker *        deny
+tool project.run     ask</code></pre>
+<ul>
+<li>The action is <code>run</code> for a command, or <code>tool</code>
+for one of QUILL’s own tools.</li>
+<li>The effect is <code>allow</code> (run without asking),
+<code>ask</code> (show me first) or <code>deny</code> (never run it, and
+do not ask). A <code>tool</code> rule can be <code>ask</code> or
+<code>deny</code>.</li>
+<li>A <code>run</code> rule covers that exact command, or any command
+that starts with it and a space, as the list does. A star stands for
+anything, so <code>docker *</code> covers every docker command.</li>
+<li>A line that starts with <code>#</code> is a note to yourself. Empty
+lines are fine.</li>
+</ul>
+<p><strong>The last line that matches wins.</strong> So write the
+general rule first and the exception below it. In the example,
+<code>pytest -q</code> runs without asking, <code>pytest --pdb</code>
+asks, because its line comes later, and nothing that starts with
+<code>docker</code> runs at all. Anything no line mentions is asked
+about, as it always was.</p>
+<p>When one command line chains several commands, each part is checked,
+and the strictest answer counts: deny beats ask, and ask beats
+allow.</p>
+<p><strong>Save</strong> (<code>Alt+S</code>, or <code>Ctrl+S</code>
+anywhere in the window) checks every line first. If a line is not a
+rule, nothing is saved: a message names each such line by its number and
+says what is wrong, and the cursor is put on the first of them.
+<strong>Cancel</strong>, or Escape, keeps the rules as they were; if you
+have typed changes, QUILL asks before it throws them away. Typing
+<code>run * allow</code> asks you to confirm, exactly as checking
+<strong>Run commands without asking</strong> does.</p>
+<p>The list and the document are the same rules. A command you add in
+the list is an <code>allow</code> line here, <strong>Run commands
+without asking</strong> is the line <code>run * allow</code> at the top,
+and what you save here shows in the list.</p>
+<p>Rules do not loosen what QUILL keeps for you. A command QUILL warns
+about still asks every time, and the commands in “What QUILL never runs
+for an agent” are still never run, whatever a rule says.</p>
+<p>When you choose <strong>Always allow this command here</strong>,
+QUILL adds the narrowest rule it can, that exact command, and writes
+which rule it added into the conversation.</p>
+<p>If you used allowed commands before this, QUILL turned your list into
+rules that mean the same, once, and says so once: how many commands are
+allowed, and that nothing else changed.</p>
+<p>If your organization manages QUILL, its rules apply as well as yours,
+and can only make a rule stricter. They are shown below your own,
+read-only.</p>
 <h2 id="the-bypass-run-commands-without-asking">The bypass: Run commands
 without asking</h2>
 <p>The same window has a check box: <strong>Run commands without

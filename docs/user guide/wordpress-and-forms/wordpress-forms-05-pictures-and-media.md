@@ -195,7 +195,10 @@ wp-admin there. Replace the file in the browser, then come back and press F5.
    whether you can change your mind afterwards:
    - **Keep the old file in the library**, the safe choice;
    - **Delete the old file permanently once every use is moved (cannot be
-     undone)**. It is deleted only if every use really was moved.
+     undone)**. It is deleted only if every use really was moved. QUILL
+     reads the site again after moving them: if something still uses the
+     file, a list could not be read, or a custom field may hold the file's
+     number, the old file is kept and the closing sentence says why.
 3. The preview lists the old and new file, and then every item that will be
    changed. It also names anything it found but cannot change, such as a
    field that holds the file's number instead of its address. Its last line

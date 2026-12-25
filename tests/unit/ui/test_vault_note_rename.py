@@ -337,3 +337,79 @@ def test_a_failed_rename_says_what_happened_and_keeps_the_tab(
     assert _disk(root) == before and tab.document.path == root / "Plan.md"
     assert frame.statuses == ["Rename failed: access denied. Nothing was changed."]
     assert frame.spoken == []
+
+
+# ------------------------------------------------------ the index, afterwards
+
+
+class _Manager:
+    """The frame's task manager: keeps each job until the test runs it."""
+
+    def __init__(self) -> None:
+        self.jobs: list[tuple[str, Any, Any, Any]] = []
+
+    def submit(self, *, name: str, func: Any, on_success: Any, on_failure: Any) -> None:
+        self.jobs.append((name, func, on_success, on_failure))
+
+    def run_all(self) -> None:
+        while self.jobs:
+            name, func, on_success, _on_failure = self.jobs.pop(0)
+            on_success(name, func())
+
+
+def _loaded_frame(root: Path, new_name: str = "Roadmap") -> tuple[Any, _Manager]:
+    from quill.ui.main_frame_vault_loading import VaultLoadingMixin, scan_and_index
+
+    class _RealVaultFrame(_Frame):
+        _ensure_vault = VaultLoadingMixin._ensure_vault  # the real one, not the fake scan
+
+    frame = _RealVaultFrame(root, new_name=new_name)
+    frame._vault_install(scan_and_index(root))
+    manager = _Manager()
+    frame._task_manager = manager
+    return frame, manager
+
+
+def test_the_vault_is_not_scanned_again_on_the_ui_thread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rename Note forgot the vault and rescanned the whole folder before it spoke."""
+    from quill.ui import main_frame_vault_loading as loading
+
+    root = _vault(tmp_path, NOTES)
+    frame, manager = _loaded_frame(root)
+    frame.open("Plan.md")
+    before = frame._vault
+    scans: list[Path] = []
+    real_scan = loading.scan_and_index
+    monkeypatch.setattr(
+        loading, "scan_and_index", lambda folder: (scans.append(folder), real_scan(folder))[1]
+    )
+
+    frame.rename_current_note()
+
+    assert frame.spoken == ["Renamed to Roadmap. Updated 3 link(s) in 2 note(s)."]
+    assert scans == []  # nothing read the folder while the command ran
+    assert frame._vault is before  # the old index serves until the worker's arrives
+    assert [name for name, *_rest in manager.jobs] == ["vault-reindex"]
+
+    manager.run_all()
+
+    assert scans == []  # and the worker reads four notes, not the folder
+    assert sorted(frame._vault.notes) == ["A.md", "B.md", "C.md", "Roadmap.md"]
+    assert frame._vault.texts["A.md"] == "See [[Roadmap]] and [[Roadmap|the plan]].\n"
+    assert "Roadmap.md" in frame._vault_index.reverse
+    assert "Plan.md" not in frame._vault_index.reverse
+
+
+def test_a_change_of_letter_case_rescans_on_a_worker_and_keeps_one_note(tmp_path: Path) -> None:
+    root = _vault(tmp_path, {"plan.md": b"Body\n", "A.md": b"See [[plan]].\n"})
+    frame, manager = _loaded_frame(root, new_name="Plan")
+    frame.open("plan.md")
+
+    frame.rename_current_note()
+
+    assert frame._vault is None  # forgotten, and being read again off the UI thread
+    assert [name for name, *_rest in manager.jobs] == ["vault-scan"]
+    manager.run_all()
+    assert sorted(frame._vault.notes) == ["A.md", "Plan.md"]

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The sounds of an AI task</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="the-sounds-of-an-ai-task">The sounds of an AI task</h1>
+<p>This page is the design of record for the sounds an AI task makes in
+QUILL, QUILL Lite and every app with AI tasks (issue #2587). The cue
+table below is generated from the code
+(<code>quill/core/ai/agent_cues.py</code> and
+<code>quill/core/sound_design.py</code>), and a test fails when this
+page and the code disagree.</p>
+<h2 id="the-convention">The convention</h2>
+<p>One convention for the whole family:</p>
+<ul>
+<li>A <strong>rising</strong> cue means something started or
+arrived.</li>
+<li>A <strong>falling</strong> cue means something failed, stopped or
+was taken back.</li>
+<li>A <strong>repeated</strong> note means the app wants you.</li>
+</ul>
+<h2 id="how-two-cues-are-compared">How two cues are compared</h2>
+<p>Each cue’s notes are written down as data: the kind of sound, its
+pitch and its length, in order. Every pair of cues in a roster is
+compared, and a pair fails when all of these are true:</p>
+<ul>
+<li>Their shape is nearly the same: the same steps up and down, the same
+kinds of sound, and lengths within a third of each other.</li>
+<li>Both are short (350 ms or less).</li>
+<li>Both are soft (level 0.6 or less).</li>
+<li>They start within 7 semitones of each other.</li>
+</ul>
+<p>Rhythm and timbre count as well as pitch. Two ticks and a bell is not
+two bells.</p>
+<p>The comparison finds the two pairs that were once found by ear in the
+Ink pack: the first Question cue against Conversation Wake, and the
+first Task Complete cue against Conversation Review. Both were changed,
+and both now pass.</p>
+<p>One pair in the recipes still fails and is kept on purpose:</p>
+<ul>
+<li><strong>conversation_review and conversation_wake.</strong> Both are
+two bells rising, the same length, starting two semitones apart. They
+are told apart by the size of the rise (a third against a fifth) and by
+when they play: wake at the start of a conversation, review at its end.
+Neither is an AI task’s cue.</li>
+</ul>
+<p>That list may only shrink.</p>
+<h2 id="the-flood-rules">The flood rules</h2>
+<p>A busy turn can produce dozens of events in a few seconds. The task
+window applies four rules to its cues, in this order:</p>
+<ol type="1">
+<li>One per batch. Cues that arrive as one moment play as one cue, the
+most important.</li>
+<li>No event twice within one second.</li>
+<li>At most one cue every 0.2 seconds. A cue that arrives too soon
+waits.</li>
+<li>At most two cues wait. When a third arrives, the least important one
+waiting is dropped, the newest of those first.</li>
+</ol>
+<p>Waiting cues leave in order of importance: a cue that needs you, then
+a failure, then the end of the turn, then the rest.</p>
+<p>The rules decide only whether a cue plays. They change no volume and
+override no setting: a sound you switched off stays off. A cue never
+replaces words. Failures and counts are still spoken and shown in
+braille. Nothing loops while a task is thinking.</p>
+<p>The rules apply to AI task cues. Other sounds in the family keep
+their own timing.</p>
+<h2 id="the-cue-table">The cue table</h2>
+<p>Each AI task event plays the clip of a sound-scheme event that
+already exists, so every sound pack that has that event keeps one note
+identity, and switching that event off in Sound Scheme switches the task
+cue off too. No clip was generated or replaced for this work.</p>
+<h3 id="task-started">Task started</h3>
+<ul>
+<li>Meaning: A turn has begun.</li>
+<li>Tier: routine. In one turn: Once.</li>
+<li>The convention asks for: rising.</li>
+<li>Plays: the ai_thinking_started clip (AI family), which is
+rising.</li>
+<li>Notes: tone 440 Hz, 40 ms; tone 550 Hz, 40 ms; tone 660 Hz, 40 ms;
+tone 880 Hz, 50 ms.</li>
+<li>Level: 0.65. Length: 170 ms.</li>
+<li>Its shape avoids: Four notes up, so it is never a single message
+tone.</li>
+<li>Why: The AI family’s own start: four notes up.</li>
+</ul>
+<h3 id="needs-you">Needs you</h3>
+<ul>
+<li>Meaning: The task is waiting for an approval or an answer.</li>
+<li>Tier: needs you. In one turn: Once for each request.</li>
+<li>The convention asks for: repeated.</li>
+<li>Plays: the question clip (Message family), which is rising.</li>
+<li>Notes: bell 587 Hz, 95 ms; glide 659 to 988 Hz, 130 ms.</li>
+<li>Level: 0.44. Length: 225 ms.</li>
+<li>Its shape avoids: A bell then a rising glide. It was two bells, 587
+then 880, which is note for note what conversation_wake plays.</li>
+<li>Why: The message tone that already means an answer is needed. It
+rises rather than repeats: a repeated-note clip is a new sound, which is
+the pack owner’s to add. It outranks every other cue instead.</li>
+</ul>
+<h3 id="command-passed">Command passed</h3>
+<ul>
+<li>Meaning: A command the task ran succeeded.</li>
+<li>Tier: routine. In one turn: Once for each command; often many.</li>
+<li>The convention asks for: rising.</li>
+<li>Plays: nothing yet.</li>
+<li>Why: No clip yet. It is the most frequent event of a turn, and every
+free clip already means something else; Steps says it in words.</li>
+</ul>
+<h3 id="command-failed">Command failed</h3>
+<ul>
+<li>Meaning: A command the task ran failed; the task goes on.</li>
+<li>Tier: worth knowing. In one turn: Once for each failed command.</li>
+<li>The convention asks for: falling.</li>
+<li>Plays: the warning clip (Message family), which is falling.</li>
+<li>Notes: glide 440 to 300 Hz, 90 ms.</li>
+<li>Level: 0.6. Length: 90 ms.</li>
+<li>Its shape avoids: One falling glide, softer than the error
+buzz.</li>
+<li>Why: One soft falling glide: a step failed, the task did not.</li>
+</ul>
+<h3 id="plan-ready">Plan ready</h3>
+<ul>
+<li>Meaning: The task has written its plan.</li>
+<li>Tier: worth knowing. In one turn: Once, sometimes again when the
+plan changes.</li>
+<li>The convention asks for: rising.</li>
+<li>Plays: the information clip (Message family), which is level.</li>
+<li>Notes: bell 659 Hz, 170 ms.</li>
+<li>Level: 0.42. Length: 170 ms.</li>
+<li>Its shape avoids: One bell that does not move: it asks nothing.</li>
+<li>Why: The message tone for a fact. One bell that does not move, so it
+does not rise: nothing is asked and nothing has finished.</li>
+</ul>
+<h3 id="changes-ready">Changes ready</h3>
+<ul>
+<li>Meaning: Proposed changes are waiting for your review.</li>
+<li>Tier: needs you. In one turn: Once for each review.</li>
+<li>The convention asks for: repeated.</li>
+<li>Plays: the question clip (Message family), which is rising.</li>
+<li>Notes: bell 587 Hz, 95 ms; glide 659 to 988 Hz, 130 ms.</li>
+<li>Level: 0.44. Length: 225 ms.</li>
+<li>Its shape avoids: A bell then a rising glide. It was two bells, 587
+then 880, which is note for note what conversation_wake plays.</li>
+<li>Why: A review is a request for you, so it is the needs-you cue.</li>
+</ul>
+<h3 id="task-done">Task done</h3>
+<ul>
+<li>Meaning: The turn ended and did what it could.</li>
+<li>Tier: worth knowing. In one turn: Once.</li>
+<li>The convention asks for: rising.</li>
+<li>Plays: the task_complete clip (Message family), which is
+rising.</li>
+<li>Notes: tick 784 Hz, 26 ms; gap 26 ms; tick 784 Hz, 26 ms; gap 20 ms;
+bell 1319 Hz, 190 ms.</li>
+<li>Level: 0.5. Length: 288 ms.</li>
+<li>Its shape avoids: Two ticks then a bell. It was two bells, 659 then
+880, too close to conversation_review.</li>
+<li>Why: Two ticks and a bell above them: a job finishing, not an answer
+arriving.</li>
+</ul>
+<h3 id="stopped">Stopped</h3>
+<ul>
+<li>Meaning: You stopped the task.</li>
+<li>Tier: routine. In one turn: Once.</li>
+<li>The convention asks for: falling.</li>
+<li>Plays: nothing yet.</li>
+<li>Why: No clip yet. Stop is your own press and its result is spoken;
+no falling clip in today’s packs means taken back without also meaning
+failed.</li>
+</ul>
+<h3 id="error">Error</h3>
+<ul>
+<li>Meaning: The turn could not finish.</li>
+<li>Tier: worth knowing. In one turn: Once.</li>
+<li>The convention asks for: falling.</li>
+<li>Plays: the ai_error clip (AI family), which is falling.</li>
+<li>Notes: buzz 784 Hz, 55 ms; gap 8 ms; buzz 523 Hz, 55 ms; gap 8 ms;
+buzz 392 Hz, 80 ms.</li>
+<li>Level: 0.6. Length: 206 ms.</li>
+<li>Its shape avoids: Three notes down over a buzz: not the bright
+answer, not the plain error buzz.</li>
+<li>Why: The AI family’s failure: three notes down over a buzz.</li>
+</ul>
+<h2 id="open-decisions-for-the-owner">Open decisions for the owner</h2>
+<ul>
+<li><strong>Needs you</strong> and <strong>Changes ready</strong> rise;
+the convention asks for a repeated note. A repeated-note clip is a new
+sound for each pack.</li>
+<li><strong>Plan ready</strong> plays a bell that does not move; the
+convention asks for a rising cue.</li>
+<li><strong>Command passed</strong> and <strong>Stopped</strong> play
+nothing until a pack has clips for them.</li>
+<li>Third-party and custom packs are not judged by the comparison, and
+nothing here changes them.</li>
+</ul>
+</main>
+</body>
+</html>

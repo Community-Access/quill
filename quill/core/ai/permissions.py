@@ -8,6 +8,11 @@ This is wx-free core. The UI consumes a :class:`PermissionResult` and, when the
 decision is ``ASK`` or ``PREVIEW_REQUIRED``, renders the prompt / diff review;
 the broker itself never touches widgets and never performs the action.
 
+**The profiles are rule documents (#2616).** Each safety profile is a few lines
+of ``category  <name>  <effect>`` in the one rule shape the person's own
+permission rules use (:mod:`quill.core.ai.permission_rules`); the last matching
+line wins. :func:`profile_document` is the text.
+
 **Floor (non-negotiable):** ``run_quill_command`` may only target an id in
 :data:`quill.core.ai.agent.SAFE_TOOL_IDS`, regardless of profile. No profile can
 loosen that, and the broker enforces it before consulting the profile table.
@@ -17,8 +22,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cache
 
 from quill.core.ai.agent import SAFE_TOOL_IDS
+from quill.core.ai.permission_rules import ACTION_CATEGORY, Effect, Rule, evaluate, parse_strict
 
 __all__ = [
     "PermissionCategory",
@@ -28,6 +35,8 @@ __all__ = [
     "PermissionRequest",
     "PermissionResult",
     "PermissionBroker",
+    "profile_document",
+    "profile_rules",
 ]
 
 
@@ -37,6 +46,10 @@ class PermissionCategory(StrEnum):
     READ_SELECTION = "read_selection"
     READ_DOCUMENT = "read_document"
     READ_WORKSPACE = "read_workspace"
+    #: The person's library beyond the open document: clip history, saved
+    #: Beacon items, other documents (#2548). Denied in every profile; the
+    #: bounds any read must fit are :mod:`quill.core.ai.library_read`.
+    READ_LIBRARY = "read_library"
     MODIFY_SELECTION = "modify_selection"
     MODIFY_DOCUMENT = "modify_document"
     CREATE_FILE = "create_file"
@@ -100,76 +113,71 @@ def _stricter(a: Decision, b: Decision) -> Decision:
     return a if _STRICTNESS[a] >= _STRICTNESS[b] else b
 
 
-# Per-profile default decision per category. Balanced encodes the PRD §10
-# "Default" column; Careful tightens it; Power User loosens the low-risk reads
-# and selection edits; Locked Down denies everything that leaves the editor or
-# mutates the document without review.
-_PROFILE_DEFAULTS: dict[SafetyProfile, dict[PermissionCategory, Decision]] = {
-    SafetyProfile.CAREFUL: {
-        PermissionCategory.READ_SELECTION: Decision.ALLOW,
-        PermissionCategory.READ_DOCUMENT: Decision.ASK,
-        PermissionCategory.READ_WORKSPACE: Decision.ASK,
-        PermissionCategory.MODIFY_SELECTION: Decision.PREVIEW_REQUIRED,
-        PermissionCategory.MODIFY_DOCUMENT: Decision.PREVIEW_REQUIRED,
-        PermissionCategory.CREATE_FILE: Decision.ASK,
-        PermissionCategory.GITHUB: Decision.ASK,
-        PermissionCategory.TERMINAL: Decision.DENY,
-        PermissionCategory.WEB: Decision.ASK,
-        PermissionCategory.MEMORY: Decision.ASK,
-        PermissionCategory.RUN_COMMAND: Decision.ASK,
-        PermissionCategory.CAPTURE_SCREEN: Decision.ASK,
-        PermissionCategory.RECORD_AUDIO: Decision.ASK,
-        PermissionCategory.SCHEDULE: Decision.ASK,
-    },
-    SafetyProfile.BALANCED: {
-        PermissionCategory.READ_SELECTION: Decision.ALLOW,
-        PermissionCategory.READ_DOCUMENT: Decision.ASK,
-        PermissionCategory.READ_WORKSPACE: Decision.ASK,
-        PermissionCategory.MODIFY_SELECTION: Decision.PREVIEW_REQUIRED,
-        PermissionCategory.MODIFY_DOCUMENT: Decision.PREVIEW_REQUIRED,
-        PermissionCategory.CREATE_FILE: Decision.ASK,
-        PermissionCategory.GITHUB: Decision.ASK,
-        PermissionCategory.TERMINAL: Decision.ASK,
-        PermissionCategory.WEB: Decision.ASK,
-        PermissionCategory.MEMORY: Decision.ASK,
-        PermissionCategory.RUN_COMMAND: Decision.ASK,
-        PermissionCategory.CAPTURE_SCREEN: Decision.ASK,
-        PermissionCategory.RECORD_AUDIO: Decision.ASK,
-        PermissionCategory.SCHEDULE: Decision.ASK,
-    },
-    SafetyProfile.POWER_USER: {
-        PermissionCategory.READ_SELECTION: Decision.ALLOW,
-        PermissionCategory.READ_DOCUMENT: Decision.ALLOW,
-        PermissionCategory.READ_WORKSPACE: Decision.ASK,
-        PermissionCategory.MODIFY_SELECTION: Decision.ALLOW,
-        PermissionCategory.MODIFY_DOCUMENT: Decision.PREVIEW_REQUIRED,
-        PermissionCategory.CREATE_FILE: Decision.ASK,
-        PermissionCategory.GITHUB: Decision.ASK,
-        PermissionCategory.TERMINAL: Decision.ASK,
-        PermissionCategory.WEB: Decision.ALLOW,
-        PermissionCategory.MEMORY: Decision.ALLOW,
-        PermissionCategory.RUN_COMMAND: Decision.ALLOW,
-        PermissionCategory.CAPTURE_SCREEN: Decision.ASK,
-        PermissionCategory.RECORD_AUDIO: Decision.ASK,
-        PermissionCategory.SCHEDULE: Decision.ASK,
-    },
-    SafetyProfile.LOCKED_DOWN: {
-        PermissionCategory.READ_SELECTION: Decision.DENY,
-        PermissionCategory.READ_DOCUMENT: Decision.DENY,
-        PermissionCategory.READ_WORKSPACE: Decision.DENY,
-        PermissionCategory.MODIFY_SELECTION: Decision.DENY,
-        PermissionCategory.MODIFY_DOCUMENT: Decision.DENY,
-        PermissionCategory.CREATE_FILE: Decision.DENY,
-        PermissionCategory.GITHUB: Decision.DENY,
-        PermissionCategory.TERMINAL: Decision.DENY,
-        PermissionCategory.WEB: Decision.DENY,
-        PermissionCategory.MEMORY: Decision.DENY,
-        PermissionCategory.RUN_COMMAND: Decision.DENY,
-        PermissionCategory.CAPTURE_SCREEN: Decision.DENY,
-        PermissionCategory.RECORD_AUDIO: Decision.DENY,
-        PermissionCategory.SCHEDULE: Decision.DENY,
-    },
+# Each safety profile is one rule document (#2616,
+# :mod:`quill.core.ai.permission_rules`): ``category  <name>  <effect>``, the
+# last matching line winning. Balanced encodes the PRD §10 "Default" column;
+# Careful tightens it; Power User loosens the low-risk reads and selection
+# edits; Locked Down denies everything. Read top to bottom, a profile says
+# "everything asks" and then names its exceptions.
+_PROFILE_RULES: dict[SafetyProfile, str] = {
+    SafetyProfile.CAREFUL: """
+category  *               ask
+category  read_selection  allow
+category  terminal        deny
+category  read_library    deny
+""",
+    SafetyProfile.BALANCED: """
+category  *               ask
+category  read_selection  allow
+category  read_library    deny
+""",
+    SafetyProfile.POWER_USER: """
+category  *                 ask
+category  read_selection    allow
+category  read_document     allow
+category  modify_selection  allow
+category  web               allow
+category  memory            allow
+category  run_command       allow
+category  read_library      deny
+""",
+    SafetyProfile.LOCKED_DOWN: """
+category  *  deny
+""",
 }
+
+#: Categories whose "ask" is a reviewed preview: the person answers by reading
+#: the change in the diff review, not a yes-or-no question.
+_PREVIEWED: frozenset[PermissionCategory] = frozenset({
+    PermissionCategory.MODIFY_SELECTION,
+    PermissionCategory.MODIFY_DOCUMENT,
+})
+
+_EFFECT_DECISION: dict[Effect, Decision] = {
+    Effect.ALLOW: Decision.ALLOW,
+    Effect.ASK: Decision.ASK,
+    Effect.DENY: Decision.DENY,
+}
+
+
+def profile_document(profile: SafetyProfile) -> str:
+    """*profile* as its readable rule document."""
+    return _PROFILE_RULES[profile].strip() + "\n"
+
+
+@cache
+def profile_rules(profile: SafetyProfile) -> tuple[Rule, ...]:
+    """*profile*'s rules, parsed once. A profile with a bad line is a build error."""
+    return tuple(parse_strict(_PROFILE_RULES[profile]))
+
+
+def _profile_default(profile: SafetyProfile, category: PermissionCategory) -> Decision:
+    """What *profile* says about *category*: the last matching rule wins."""
+    effect = evaluate(profile_rules(profile), ACTION_CATEGORY, category.value).effect
+    if effect is Effect.ASK and category in _PREVIEWED:
+        return Decision.PREVIEW_REQUIRED
+    return _EFFECT_DECISION[effect]
+
 
 # Minimum strictness floor an agent's risk level imposes on every category. A
 # higher-risk agent can only make the profile default stricter, never looser.
@@ -249,7 +257,7 @@ class PermissionBroker:
                     ),
                 )
 
-        base = self._overrides.get(category) or _PROFILE_DEFAULTS[self._profile][category]
+        base = self._overrides.get(category) or _profile_default(self._profile, category)
         risk_floor = _RISK_FLOOR[request.agent_risk]
         decision = _stricter(base, risk_floor)
 

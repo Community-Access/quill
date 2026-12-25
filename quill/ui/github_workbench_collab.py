@@ -422,8 +422,7 @@ class GitHubWorkbenchCollabMixin:
                 self._say("That link could not be opened.")
 
         def copy(index: int) -> None:
-            if index >= 0:
-                self.frame.copy_text(links[index].url)
+            if index >= 0 and self.frame.copy_text(links[index].url, say_done=False):
                 self._say("Copied the link.")
 
         WorkbenchListDialog(

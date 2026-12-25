@@ -8,6 +8,9 @@ file named by ``FAKE_CODEX_LOG``. ``FAKE_CODEX_SCENARIO`` picks the turn:
 - ``answer``: streams two deltas, completes the message, reports usage.
 - ``tool``: calls ``FAKE_CODEX_TOOL`` through ``item/tool/call`` first.
 - ``approval``: asks for a built-in command approval first.
+- ``file_approval``: asks for a built-in file-change approval first.
+- ``elicitation``: sends an MCP-style elicitation form first.
+- ``user_input``: sends a list of questions with options first.
 - ``hang``: never finishes until ``turn/interrupt``.
 - ``unauthorized_once``: a turn on ``ACCESS_TOKEN == "old-token"`` fails 401.
 - ``tool_then_fail``: like ``tool``, but the turn fails (not 401) after the
@@ -176,7 +179,89 @@ def main() -> None:
                 send({
                     "id": "srv-approval",
                     "method": "item/commandExecution/requestApproval",
-                    "params": {"threadId": thread_id, "turnId": turn_id, "itemId": "c1"},
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "itemId": "c1",
+                        "command": "pytest -q",
+                    },
+                })
+            elif SCENARIO == "file_approval":
+                pending["srv-approval"] = (thread_id, turn_id)
+                # As the pinned binary does it: the files are on the item it
+                # starts first, and the approval names only that item.
+                send({
+                    "method": "item/started",
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "item": {
+                            "type": "fileChange",
+                            "id": "f1",
+                            "status": "inProgress",
+                            "changes": [
+                                {
+                                    "path": "notes.md",
+                                    "kind": {"type": "update"},
+                                    "diff": "+# Notes",
+                                },
+                                {"path": "new.md", "kind": {"type": "add"}, "diff": "hello"},
+                            ],
+                        },
+                    },
+                })
+                send({
+                    "id": "srv-approval",
+                    "method": "item/fileChange/requestApproval",
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "itemId": "f1",
+                        "reason": None,
+                    },
+                })
+            elif SCENARIO == "elicitation":
+                pending["srv-form"] = (thread_id, turn_id)
+                send({
+                    "id": "srv-form",
+                    "method": "mcpServer/elicitation/request",
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "serverName": "tickets",
+                        "mode": "form",
+                        "message": "Which ticket should I file this under?",
+                        "requestedSchema": {
+                            "type": "object",
+                            "properties": {
+                                "ticket": {"type": "string", "title": "Ticket", "maxLength": 12},
+                                "urgent": {"type": "boolean", "title": "Urgent"},
+                            },
+                            "required": ["ticket"],
+                        },
+                    },
+                })
+            elif SCENARIO == "user_input":
+                pending["srv-form"] = (thread_id, turn_id)
+                send({
+                    "id": "srv-form",
+                    "method": "item/tool/requestUserInput",
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "itemId": "q1",
+                        "questions": [
+                            {
+                                "id": "style",
+                                "header": "Style",
+                                "question": "Which heading style?",
+                                "options": [
+                                    {"label": "Title case", "description": "Each Word Capital"},
+                                    {"label": "Sentence case", "description": "First word only"},
+                                ],
+                            }
+                        ],
+                    },
                 })
             elif SCENARIO == "hang":
                 pass

@@ -5,6 +5,8 @@ document, app and project task window. One row of controls, above Send:
 
 * **Loaded** (Alt+D, #2538) opens What Shapes the AI on what this task's
   latest turn was actually sent.
+* **Activity** (Alt+V, #2576) opens Agent Activity on this task.
+* **Turn Status** (Alt+N) and **Spoken progress** (Alt+K), #2607.
 
 The row is built by :meth:`_add_insight_row`; the app's half of each control
 is ``hooks.insight`` (:class:`~quill.ui.agent_insight_commands.TaskInsight`).
@@ -17,6 +19,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.ui.agent_window_activity import AgentWindowActivityMixin
+from quill.ui.agent_window_narration import AgentWindowNarrationMixin
+
 __all__ = ["AgentWindowInsightMixin"]
 
 _PAD = 8
@@ -24,7 +29,7 @@ _PAD = 8
 NO_INSIGHT = "This window cannot show that here."
 
 
-class AgentWindowInsightMixin:
+class AgentWindowInsightMixin(AgentWindowNarrationMixin, AgentWindowActivityMixin):
     """The Loaded button, and what this window knows about its own task."""
 
     _hooks: Any
@@ -44,12 +49,21 @@ class AgentWindowInsightMixin:
         )
         self.loaded_button.Bind(wx.EVT_BUTTON, lambda _e: self.show_loaded())
         row.Add(self.loaded_button, 0, wx.RIGHT, _PAD)
+        self._add_activity_button(panel, row)  # quill/ui/agent_window_activity.py
+        self._add_narration_controls(panel, row)  # quill/ui/agent_window_narration.py
         self._insight_row = row
         sizer.Insert(sizer.GetItemCount() - 1, row, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         self._insight_tab_order()
+        self._bind_insight_keys()
 
     def _insight_controls(self) -> list[Any]:
-        return [self.loaded_button]
+        return [
+            self.loaded_button,
+            self.activity_button,
+            self.status_button,
+            self._narration_label,  # with its choice, or Alt+K lands elsewhere
+            self.narration_choice,
+        ]
 
     def _insight_tab_order(self) -> None:
         """The row reads before Send, as it sits above it."""

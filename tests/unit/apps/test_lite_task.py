@@ -210,3 +210,28 @@ def test_what_shapes_the_ai_opens_the_read_only_inventory(lite_window, monkeypat
     assert [row.sentence for row in made["hooks"].loaded()][0] == NO_TASK
     assert any(row.kind == "memory" for row in made["hooks"].available())
     assert win.announcements == []
+
+
+def test_answer_waiting_request_and_agent_activity_with_no_task_say_so(lite_window, monkeypatch):
+    """#2576: QUILL Lite reaches both shared handlers; with no task each says so once."""
+    from quill.core.ai.activity_stream import NOTHING_WAITING
+    from quill.ui.agent_insight_commands import NO_TASK_OPEN
+
+    win = lite_window("Some text.")
+    monkeypatch.setattr(win, "_ai_safe_mode", lambda: False)
+
+    (lambda w: w.cmd_ai_answer_waiting())(win)
+    (lambda w: w.cmd_ai_agent_activity())(win)
+
+    assert win.announcements == [NOTHING_WAITING, NO_TASK_OPEN]
+
+
+def test_turn_status_with_no_task_says_so(lite_window):
+    """#2607: QUILL Lite reaches the shared Turn Status; with no task it says so."""
+    from quill.ui.agent_insight_commands import NO_TASK_OPEN
+
+    win = lite_window("Some text.")
+
+    (lambda w: w.cmd_ai_turn_status())(win)
+
+    assert win.announcements == [NO_TASK_OPEN]

@@ -1146,7 +1146,7 @@ tools, available on Copilot, Codex, and supported providers selected in My own
 key. Controls: Conversation, Status,
 Instruction (focus starts here; Enter sends; Enter while a task runs queues
 the message for the turn's end and Ctrl+Shift+Enter steers the running turn,
-#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
+#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Resume, Ask First, Allowed for This Task (Alt+K, #2540: the gate's `grants()` as rows with their time, Remove and Remove All through `revoke`, counted from the next step; `quill/ui/agent_grants_dialog.py`), Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
 (read outline, section, selection and document; apply_patch; the
 accessibility audit; `run_command` limited to `SAFE_TOOL_IDS`). Every
 mutating step asks in Allow This Step? (Allow once, the default; Allow for
@@ -2346,6 +2346,17 @@ so the two editors cannot do them two ways. The plan of record is
 | Tools > AI | Do a &Project Task... | `cmd_project_task` |
 | Tools > AI | Explain Last Tu&rn | `cmd_explain_agent_turn` |
 | Tools > AI | &Engine Tools for This Project... | `cmd_project_engine_tools` |
+
+Commands Allowed in This Project has Edit as Text (Alt+T), which opens
+Permission Rules for This Project (#2616): the project's rules as one document,
+`action resource effect` to a line, last match wins, deny beats ask beats allow,
+validated on Save with bad lines named by number. It is the shared
+`quill/ui/permission_rules_dialog.py` over `quill/core/ai/permission_rules.py`,
+the same window and the same file QUILL uses (QUILL PRD R35a).
+
+Reading the person's library is denied in every safety profile in both
+editors (`PermissionCategory.READ_LIBRARY`, #2548); the template any future
+tool must fit is the shared `quill/core/ai/library_read.py` (QUILL PRD R35b).
 
 No row has a chord: none is free in both editors, Ctrl+3 (Do a Document Task)
 opens the project task whenever a project is open, and each row's reason is in

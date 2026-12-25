@@ -45,10 +45,10 @@ import wx
 from quill.core.ai import agent_task_words as words
 from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
-from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
@@ -105,6 +105,7 @@ class AgentTaskHooks:
 
 class AgentWindow(
     AgentQueueMixin,
+    AgentGrantsMixin,
     AgentWindowInsightMixin,
     AgentApprovalsMixin,
     AgentQuestionsMixin,
@@ -120,7 +121,7 @@ class AgentWindow(
         self._hooks = hooks
         self._approval = UiApprovalBridge(
             post=wx.CallAfter,
-            present=self._present,
+            present=self._present,  # the question, and its row in the queue (#2576)
             present_user_input=self._present_user_input,
         )
         self._runner: Any = None
@@ -128,7 +129,7 @@ class AgentWindow(
         self._running = False
         self._reply: list[str] = []
         self._replied = False
-        self._speech_budget = TaskAnnouncementBudget()
+        self._speech_budget = self._new_budget()
         #: The instruction last sent, and the one held at a provider's limit (#2617).
         self._last_instruction = ""
         self._held = ""
@@ -193,13 +194,7 @@ class AgentWindow(
         )
         self.resume_button.Bind(wx.EVT_BUTTON, lambda _e: self.resume())
         self.resume_button.Disable()
-        self.ask_first_button = wx.Button(panel, label="Ask &First")
-        self.ask_first_button.SetHelpText(
-            "Turns off every broader approval at once: steps allowed for this task, "
-            "and in a project, running commands without asking. Every step that "
-            "changes something asks first again."
-        )
-        self.ask_first_button.Bind(wx.EVT_BUTTON, lambda _e: self.ask_first())
+        ask_first, grants = self._build_grant_buttons(panel)  # Ask First, Allowed for This Task
         self.answer_button = wx.Button(panel, label="A&nswer Question")
         self.answer_button.SetHelpText(
             "Asks again the question you left for later. While it waits, nothing is "
@@ -214,7 +209,8 @@ class AgentWindow(
             self.steer_button,
             self.stop_button,
             self.resume_button,
-            self.ask_first_button,
+            ask_first,
+            grants,
             self.answer_button,
         )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
@@ -295,6 +291,7 @@ class AgentWindow(
         if not self._running or self._runner is None:
             return
         self._hold_queue()  # what is queued stays queued; Stop sends nothing
+        self._forget_cues()  # no cue that was waiting plays after Stop (#2587)
         self._halt()
         self._forget_questions()
         self._set_status(words.STOPPING)
@@ -336,10 +333,11 @@ class AgentWindow(
         self._runner = runner
         self._attach_queue(session)
         self._running = True
+        self._stream_begin(instruction)
         self._reply = []
         self._replied = False
         self._needs_you_told = False
-        self._speech_budget = TaskAnnouncementBudget()
+        self._speech_budget = self._new_budget()  # Outcomes, Steps or Quiet (#2607)
         self.stop_button.Enable()
         self._set_status(words.WORKING)
         submit = self._hooks.submit or _thread_submit
@@ -363,6 +361,7 @@ class AgentWindow(
         elif event.kind in _STEP_EVENTS and event.summary:
             self._flush_reply()
             self._write(event.summary)
+            self._stream_event(event)
             message = self._speech_budget.message(event)
             if message:
                 self._tell(message)
@@ -381,6 +380,7 @@ class AgentWindow(
         if not self:
             return
         self._forget_questions()
+        self._stream_outcome(outcome)
         self._flush_reply()
         if outcome.answer and not self._replied:  # an engine that sent no pieces
             self._reply = [str(outcome.answer)]
@@ -400,7 +400,9 @@ class AgentWindow(
         self.stop_button.Enable(paused)
         status_text = str(getattr(outcome, "status_text", "") or "")
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
-        self._tell(summary)  # the outcome: spoken and brailled once, in front
+        self._log_result(summary, failed=bool(outcome.error) or paused)  # for F9
+        # The outcome: spoken and brailled once, in front, as the mode allows.
+        self._tell(self._outcome_words(summary, outcome))
         # A turn held at a limit waits on Resume or Stop: that is needing you.
         if paused:
             self._notify(task_notify.EVENT_NEEDS_YOU)
@@ -417,6 +419,8 @@ class AgentWindow(
             self._write(said)
             self.stop_button.Disable()
             self._set_status("Stopped.")
+            self._stream_failed(said)
+            self._log_result(said, failed=True)
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
         self._after_turn(None)

@@ -47,6 +47,7 @@ menu row has an access letter.
 | `Alt+A` | Coach mode, a check box |
 | `Alt+W` | Allowed Commands... |
 | `Alt+L` | Engine Tools... |
+| `Alt+K` | Allowed for This Task...: what you allowed, with Remove and Remove All |
 | `Alt+T` | Stop |
 | `Alt+N` | Answer Question, when you left one for later |
 
@@ -92,8 +93,19 @@ The long-command question, Keep Waiting?, is Yes or No: No stops the command.
 | `Alt+N` | New command; Enter adds it |
 | `Alt+D` | Add |
 | `Alt+R` | Remove |
+| `Alt+T` | Edit as Text..., the same rules as one document |
 | `Alt+W` | Run commands without asking, a check box |
 | Escape | Close; every change is already saved |
+
+## Permission Rules for This Project
+
+| Key | What it does |
+|---|---|
+| `Alt+R` | Permission rules, the document |
+| `Ctrl+S` | Save |
+| `Alt+S` | Save; a line that is not a rule is named and nothing is saved |
+| `Alt+O` | Your organization's rules, when there are any |
+| Escape | Cancel; the rules stay as they were, and typed changes are asked about first |
 
 ## Open Project Folder
 

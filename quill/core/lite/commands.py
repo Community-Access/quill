@@ -138,6 +138,9 @@ COMMANDS: list[CommandRow] = [
     # "Not Now" at launch is deferrable rather than lost (rule 9: the F-keys
     # past F9 are where a once-in-a-while command goes).
     ("&File", "Reopen Last S&ession...", "Alt+Shift+F12", "cmd_reopen_last_session", ""),
+    # A KNOBE file's record (#4155), QUILL's window and words. No key, as in
+    # QUILL: it answers for one kind of file, and rule 9 asks for a way in.
+    ("&File", "Docu&ment Provenance...", "", "cmd_document_provenance", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check
@@ -866,6 +869,28 @@ COMMANDS: list[CommandRow] = [
     # in quill/ui/hosted_ai_commands.py's docstring.
     ("&Tools", "&AI", "", "", "sub"),
     ("&Tools", "Dictionar&y", "", "", "sub"),  # the AI dictionary (commands_words.py)
+    # Mastodon, QUILL's four commands and windows (quill/ui/mastodon_commands.py,
+    # owner decision 2026-12-25). Keyless here: QUILL's one chord for it is on its
+    # leader, which rule 6 keeps away from anything QUILL Lite reaches plainly,
+    # and rule 9 asks an occasional command for a way in -- Alt+T, V. Share is
+    # the name of QUILL's submenu for the same four rows.
+    ("&Tools", "Share &via Mastodon", "", "", "sub"),
+    ("&Tools|Share &via Mastodon", "&Post to Mastodon...", "", "cmd_post_to_mastodon", ""),
+    ("&Tools|Share &via Mastodon", "Mastodon &Accounts...", "", "cmd_mastodon_accounts", ""),
+    (
+        "&Tools|Share &via Mastodon",
+        "&View Mastodon Profile...",
+        "",
+        "cmd_view_mastodon_profile",
+        "",
+    ),
+    (
+        "&Tools|Share &via Mastodon",
+        "Add a User to a Mastodon &List...",
+        "",
+        "cmd_mastodon_add_user_to_list",
+        "",
+    ),
     ("&Tools", "&Dictation", "", "", "sub"),
     *NOTE_SUBMENU_ROWS,  # Tools > Inline Notes (commands_review.py)
     ("&Tools", "", "", "", "sep"),

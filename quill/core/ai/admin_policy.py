@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from quill.core.ai.permission_rules import Rule, parse
+
 __all__ = ["AdminPolicy", "is_provider_allowed", "filter_providers"]
 
 
@@ -32,6 +34,10 @@ class AdminPolicy:
     blocked_providers: frozenset[str] = frozenset()
     allow_user_api_keys: bool = True
     policy_notice_url: str = ""
+    #: The organization's permission rules (#2616), in the one rule shape
+    #: (``run npm * deny``). Evaluated beside the person's own rules, they can
+    #: only tighten: turn an allow into an ask or a deny, never the reverse.
+    permission_rules: tuple[Rule, ...] = ()
 
     @classmethod
     def from_dict(cls, data: object) -> AdminPolicy:
@@ -43,10 +49,23 @@ class AdminPolicy:
             blocked_providers=_str_set(data.get("blockedProviders")),
             allow_user_api_keys=bool(data.get("allowUserApiKeys", True)),
             policy_notice_url=str(data.get("policyNoticeUrl", "") or ""),
+            permission_rules=_rules(data.get("permissionRules")),
         )
 
     def is_allowed(self, provider_id: str) -> bool:
         return is_provider_allowed(self, provider_id)
+
+
+def _rules(value: object) -> tuple[Rule, ...]:
+    """Rule lines from managed settings; a line that is not a rule is dropped."""
+    if isinstance(value, str):
+        text = value
+    elif isinstance(value, (list, tuple)):
+        text = "\n".join(str(item) for item in value)
+    else:
+        return ()
+    rules, _problems = parse(text)
+    return tuple(rules)
 
 
 def _str_set(value: object) -> frozenset[str]:

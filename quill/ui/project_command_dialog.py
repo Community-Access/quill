@@ -222,8 +222,15 @@ class AllowedCommandsDialog(wx.Dialog):
         remove = wx.Button(self, label="&Remove")
         remove.SetHelpText("Removes the selected command from the list.")
         remove.Bind(wx.EVT_BUTTON, lambda _e: self.remove())
+        as_text = wx.Button(self, label="Edit as &Text...")
+        as_text.SetHelpText(
+            "Opens every permission rule for this project as one document you can "
+            "read and edit line by line, including rules that ask or deny."
+        )
+        as_text.Bind(wx.EVT_BUTTON, lambda _e: self.edit_as_text())
         buttons.Add(add, 0, wx.RIGHT, _PAD)
-        buttons.Add(remove, 0)
+        buttons.Add(remove, 0, wx.RIGHT, _PAD)
+        buttons.Add(as_text, 0)
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT, _PAD)
         self.bypass = wx.CheckBox(self, label="Run commands &without asking")
         self.bypass.SetValue(allow.bypass)
@@ -248,6 +255,15 @@ class AllowedCommandsDialog(wx.Dialog):
         self.SetInitialSize(dip_size(self, 560, 460))
         self.Centre()
         self.entries.SetFocus()
+        self._project = project
+
+    def edit_as_text(self) -> None:
+        """The same rules as one document (#2616); the list follows what was saved."""
+        from quill.ui.permission_rules_dialog import edit_permission_rules
+
+        if edit_permission_rules(self, self._allow, self._project):
+            self._reload()
+            self.bypass.SetValue(self._allow.bypass)
 
     def add(self) -> None:
         text = " ".join(self.new_entry.GetValue().split())

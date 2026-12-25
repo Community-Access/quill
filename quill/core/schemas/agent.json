@@ -74,6 +74,7 @@
           "read_selection",
           "read_document",
           "read_workspace",
+          "read_library",
           "modify_selection",
           "modify_document",
           "create_file",

@@ -256,4 +256,4 @@ def mpv_level_for_gain(level: int, gain: float) -> int:
     """
     level = max(0, min(100, int(level)))
     gain = max(0.0, min(1.0, float(gain)))
-    return round(level * gain ** (1.0 / 3.0))
+    return int(round(level * float(gain ** (1.0 / 3.0))))

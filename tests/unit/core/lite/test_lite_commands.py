@@ -181,6 +181,21 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "Alt+Shift+F4 closed a dialog or a separate window wherever Windows read it as "
     "Alt+F4, and rule 4 fixes destructive habits first. Rule 9: once a year needs a "
     "way in, not a short chord -- Alt+H, C, and the Preferences row.",
+    "cmd_document_provenance": "Reached another way, as in QUILL, where Document "
+    "Provenance has no key either: it answers only for a .knobe.md file, whose result is "
+    "said as the file opens. Rule 9 asks an occasional check for a way in -- Alt+F, M.",
+    **{
+        handler: "Reached another way: Tools > Share via Mastodon (Alt+T, V). QUILL's one chord "
+        "for Mastodon is on its leader (Ctrl+Shift+Grave, Shift+P), which rule 6 keeps "
+        "away from anything QUILL Lite reaches plainly, and rule 9 asks an occasional "
+        "command for a way in, not a chord."
+        for handler in (
+            "cmd_post_to_mastodon",
+            "cmd_mastodon_accounts",
+            "cmd_view_mastodon_profile",
+            "cmd_mastodon_add_user_to_list",
+        )
+    },
     "cmd_open_from_url": "Reached another way, as in QUILL, where Open from URL has "
     "no key either: a link usually arrives on the clipboard, and Open from Clipboard "
     "(Ctrl+Alt+Shift+Enter) opens it. This row is for typing an address -- Alt+F, F.",

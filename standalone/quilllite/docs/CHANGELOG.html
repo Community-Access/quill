@@ -247,6 +247,52 @@
 id="112--current-published-release-temporary-weather-release-hold">1.1.2
 — current published release (temporary Weather release hold)</h2>
 <ul>
+<li><p><strong>The sounds of an AI task.</strong> Every AI task window
+now marks the same moments with the same sounds: started, needs you,
+plan ready, changes ready, a failed command, done, and could not finish.
+Rising means started or arrived, falling means failed. In a busy turn at
+most one sound plays every fifth of a second, none repeats within a
+second, and the one that needs you goes first. The sounds come from your
+sound scheme, so your volume and your switches apply, and a sound never
+replaces the spoken result. The same as QUILL.</p></li>
+<li><p><strong>Outcomes, Steps or Quiet.</strong> One setting, Spoken
+progress of AI tasks, chooses how much an AI task says aloud. Outcomes,
+the default, says what each turn came to and each problem once. Steps
+also says each finished step and the size of each edit. Quiet says only
+failures, results that carry a count, and questions for you; no choice
+silences a failure. Change it in a task window with Spoken progress
+(Alt+K) or in Preferences. Turn Status (Alt+Shift+8, or Alt+N in a task
+window) says in one sentence whether the task is working, waiting,
+finished or stopped, only when you ask. Repeat Last Result (F9) now
+repeats a turn’s outcome, including one Quiet did not speak, and works
+inside the task window. The same as QUILL, on the same keys.</p></li>
+<li><p><strong>Agent Activity, and Answer Waiting Request.</strong>
+Agent Activity (Alt+Shift+7, or the Activity button in a task window)
+shows the current AI task as an outline, one sentence a row, and a
+second list of every approval and question the task asked. Enter opens
+one that is waiting, an answered one stays in its place, and the list
+never reorders. Open as Document turns the outline into a document with
+a heading for each turn. Answer Waiting Request (Alt+Shift+3) goes from
+any window to the oldest request a task is waiting on, and pressed again
+returns you to the exact place you were. It never answers for
+you.</p></li>
+<li><p><strong>Allowed for This Task.</strong> In Do a Document Task and
+Do a Project Task, Allowed for This Task… (Alt+K) lists what you allowed
+with Allow for this task, one row to each kind of step with the time you
+allowed it. Remove, or Delete in the list, takes one back and Remove All
+takes them all. A removal counts from the next step, and the window says
+so. In a project task it also lists the project’s permission rules that
+apply, for reading only.</p></li>
+<li><p><strong>Permission rules as one document.</strong> In Commands
+Allowed in This Project, Edit as Text… (Alt+T) opens every rule for the
+project as lines of text: an action, what it applies to, and an effect,
+such as <code>run pytest allow</code> or <code>run docker * deny</code>.
+The effect is allow, ask or deny, and the last line that matches wins.
+Save checks every line and names any that is not a rule by its line
+number. A deny line refuses a command or a tool without asking you.
+Always allow this command here now says which rule it added, and the
+allowed commands you already had carried over as rules that mean the
+same.</p></li>
 <li><p><strong>What Shapes the AI.</strong> A new read-only window
 (Alt+Shift+4, in Tools &gt; AI) lists everything that changes what the
 AI does: the AI in use, your saved prompts, and for an open project its
@@ -344,6 +390,53 @@ for the words you remember. Each result is a sentence, for example
 search runs in the background, says how far it has got every ten
 seconds, and stops on <strong>Escape</strong>. Results are kept for ten
 minutes. Nothing is sent anywhere. (#2535)</li>
+<li><strong>Second opinion from a different AI.</strong> <strong>Second
+Opinion…</strong> (<strong>Alt+O</strong>) in the AI Conversation window
+asks another AI you have set up to review the last answer and say where
+it disagrees. You choose which AI, and the window shows exactly what
+will be sent, your last question and the AI’s last answer and nothing
+else, before anything is sent. The review is labelled with which AI
+wrote it and that it is not your words. It is not added to the
+conversation and is not sent to the first AI, and it can never answer or
+approve anything for you. If the chosen AI fails, nothing is tried
+anywhere else. (#2537)</li>
+</ul>
+<h3 id="mastodon-is-in-quill-lite-2026-12-25">Mastodon is in QUILL Lite
+(2026-12-25)</h3>
+<ul>
+<li><strong>QUILL’s four Mastodon commands are on Tools &gt; Share via
+Mastodon.</strong> <code>Alt+T</code>, <code>V</code> opens the submenu:
+<strong>Post to Mastodon…</strong>, <strong>Mastodon Accounts…</strong>,
+<strong>View Mastodon Profile…</strong> and <strong>Add a User to a
+Mastodon List…</strong>. They are the same windows QUILL shows, and an
+account added in either editor is there in the other.</li>
+<li><strong>Nothing is sent until you press Post.</strong> Post to
+Mastodon takes your selection, or the whole document when nothing is
+selected, and opens the compose window first. Posting, following and
+signing in run in the background, so the keyboard and your screen reader
+keep working while the server answers.</li>
+<li><strong>Your sign-in stays in the Windows Credential
+Manager.</strong> QUILL Lite talks to your Mastodon server only when you
+use one of these commands.</li>
+</ul>
+<h3 id="knobe-files-open-with-their-provenance-checked-2026-12-25">KNOBE
+files open with their provenance checked (2026-12-25)</h3>
+<ul>
+<li><strong>A <code>.knobe.md</code> file opens as its text, read-only,
+with one result.</strong> A KNOBE file is a Markdown document that
+carries a sealed record of its contributors, license, privacy label and
+history. QUILL Lite shows only the text and says what the checks found
+as the file opens: “Metadata and document text verified”, “Document text
+differs from its seal”, “Metadata seal does not match” and so on. Bad
+news is always said.</li>
+<li><strong>File &gt; Document Provenance shows the whole
+record.</strong> <code>Alt+F</code>, <code>M</code> opens it in a box
+you read line by line, with buttons to open a source link in your
+browser, view the original file, or open the text as an editable copy
+that carries no record. The window and the words are QUILL’s.</li>
+<li><strong>A KNOBE file is never saved over.</strong>
+<code>Ctrl+S</code> says why and opens Save As, and a name ending in
+<code>.knobe.md</code> is refused there.</li>
 </ul>
 <h3 id="your-text-stays-where-you-put-it-2026-12-24">Your text stays
 where you put it (2026-12-24)</h3>
@@ -436,12 +529,6 @@ features.</strong> Test builds of 2.0.0 had a WordPress menu and
 Workbench, forms and form payments, and a GitHub Workbench. All of them
 were taken out on 2026-12-03, before release, so QUILL Lite stays a
 small editor. They are in QUILL.</li>
-<li><strong>Entries below that describe them are history.</strong> This
-list keeps what each test build changed, so entries dated before
-2026-12-03 still name WordPress, Forms and GitHub menus, keys and
-windows. None of those is in QUILL Lite now. The counts of feature areas
-in those entries are also from their day: QUILL Lite has 23 areas
-now.</li>
 <li><strong>The WordPress and Forms manual is no longer
 included,</strong> as the GitHub Guide already was not. Installing over
 an earlier version removes its pages. Both guides are part of QUILL, and
@@ -771,19 +858,6 @@ and a character the encoding cannot hold. The technical text is behind
 <strong>Show Details</strong>, which you can edit, and <strong>Copy
 Details</strong>, which copies it and sends nothing.</p>
 <h3
-id="find-a-person-or-organization-in-the-github-workbench-2026-11-27">Find
-a person or organization in the GitHub Workbench (2026-11-27)</h3>
-<p><strong>Find a Person or Organization…</strong>
-(<code>Ctrl+Alt+E</code>) in the GitHub Workbench searches GitHub as you
-type and says, for each match, whether it is a person or an
-organization, with the username, name, public repositories and
-description. From a match you can list its repositories, keep it in
-<strong>People &gt; Tracked Accounts</strong>, mark a local favorite,
-follow a person, star a repository or add it to a GitHub List. A
-favorite is a shortcut on this computer; a star and a follow are public,
-and QUILL says what GitHub reports afterward. Organizations open on
-GitHub to follow.</p>
-<h3
 id="the-recovery-window-says-how-each-copy-differs-from-its-file-2026-11-24">The
 recovery window says how each copy differs from its file
 (2026-11-24)</h3>
@@ -860,17 +934,6 @@ if it moved.</li>
 last session’s documents used to leave the last one in front; now it is
 the one you were working in.</li>
 </ul>
-<h3
-id="f8-moves-from-one-change-to-the-next-in-every-read-only-diff-2026-11-24">F8
-moves from one change to the next in every read-only diff
-(2026-11-24)</h3>
-<p>The differences of a file in a pull request, Compare Branches’
-Changed Files, Compare Configuration and <strong>File &gt; WordPress
-&gt; Compare with Site</strong> now answer <code>F8</code> and
-<code>Shift+F8</code>. The caret moves to where the next or previous
-change starts, and QUILL Lite says which one of how many it is, such as
-“Change 2 of 4. Lines 10 to 15:”. Compare Configuration now marks each
-line in words (“Added:”, “Removed:”) instead of a raw “+” and “-”.</p>
 <h3 id="an-empty-window-says-how-to-begin-2026-11-24">An empty window
 says how to begin (2026-11-24)</h3>
 <p>With every document closed, or when nothing opened at startup, the
@@ -993,69 +1056,6 @@ and DAISY in Quill Media Player. Next Steps offers Send to Media Player
 and Open in QUILL Lite.</li>
 </ul>
 <h3
-id="github-guide-every-chapter-is-about-the-workbench-with-walk-throughs-a-quill-lite-chapter-and-an-appendix-2026-11-20">GitHub
-Guide: every chapter is about the Workbench, with walk-throughs, a QUILL
-Lite chapter and an appendix (2026-11-20)</h3>
-<p>The GitHub Guide now reads like the WordPress and Forms guide, and
-matches what shipped.</p>
-<ul>
-<li><strong>Every chapter is about the GitHub Workbench.</strong>
-Chapters 1 to 11 still taught GitHub Items and Explore GitHub, which the
-Workbench replaced: their buttons, their keys and their views. They now
-give the place in the tree, the row on the menu or context menu, and its
-key.</li>
-<li><strong>Chapter 2 is a tour of the Workbench:</strong> the tree and
-the Go keys, lists, the filter, Properties, the context menu, how QUILL
-asks before it changes GitHub, Ctrl+Z and Change History, the status bar
-and the help keys.</li>
-<li><strong>Every chapter says why you are there, what you will do and
-what you will have at the end,</strong> and most end with a walk-through
-on your practice repository and the guided lesson that goes with
-it.</li>
-<li><strong>Chapter 10</strong> has the sentences QUILL says when
-something fails, in their real words, including Workbench levels, Dry
-Run, Act As, Enterprise Server and the permission GitHub names when it
-refuses.</li>
-<li><strong>Chapter 14, GitHub in QUILL Lite,</strong> lists what
-differs between the two editors. <strong>Appendix A</strong> says what
-GitHub needs for each part of the Workbench: your role, your sign-in’s
-permissions and the features a repository or organization must
-have.</li>
-<li><strong>Tutorials 8 and 11</strong> teach the Workbench too.</li>
-<li><strong>One book in both editors.</strong> QUILL Lite’s copy of the
-guide is now written from QUILL’s by
-<code>scripts/sync_lite_github_guide.py</code>, and a test fails when it
-falls behind. The two had drifted apart.</li>
-<li>The contents page links every section of every chapter, and Ctrl+F1
-in the Workbench lists all fourteen chapters.</li>
-</ul>
-<h3
-id="github-help-the-github-prd-and-the-release-notes-describe-the-workbench-2026-11-20">GitHub
-help, the GitHub PRD and the release notes describe the Workbench
-(2026-11-20)</h3>
-<ul>
-<li><strong>F1 on the editor’s GitHub commands</strong> describes the
-GitHub Workbench. 44 help topics still taught the GitHub Items and
-Explore GitHub windows, their buttons and their Alt keys. Each now says
-which Workbench place or window the command opens, its keys there, what
-it asks and what it says.</li>
-<li><strong>The Workbench’s own help</strong> no longer names GitHub
-Items, and says what three commands really do: Open GitHub Address
-(Ctrl+L) opens a repository or a compare link, not an issue by number; a
-snoozed notification is a note on this computer and stays in the list;
-and a change others will see is saved at once, with no option to ask
-first.</li>
-<li><strong>The GitHub PRD</strong> starts with where it stands on
-2026-11-20: what shipped, by area, what was taken out (features only
-GitHub Enterprise Cloud has), and what is left. Its features list and
-phases now match what was built.</li>
-<li><strong>The release notes, the announcements and What’s New</strong>
-in both editors describe the Workbench rather than GitHub Items, with
-corrected routes: QUILL Lite’s is File &gt; GitHub Workbench…, batches
-are Alt+Enter on several rows or Plain-Language Batch, and Ask Copilot
-to Review is on the pull request’s row.</li>
-</ul>
-<h3
 id="back-up-and-restore-settings-keep-this-computers-settings-2026-11-20">Back
 Up and Restore Settings keep this computer’s settings (2026-11-20)</h3>
 <p>The startup folder is no longer put in a backup; like recent files,
@@ -1087,112 +1087,6 @@ Recent Documents window, the Problems list and the recovery window keep
 your row, its place on the screen and focus when they refresh, and say
 nothing extra.</p>
 <h3
-id="wordpress-properties-keeps-your-edits-when-a-save-fails-2026-11-18">WordPress:
-Properties keeps your edits when a save fails (2026-11-18)</h3>
-<p>The WordPress Workbench’s Properties sheet closed on OK the moment it
-sent the change, so a refusal from the site, or Cancel on “Changed on
-the Site”, lost every edit on it (review item 32). Now OK and Apply grey
-out while the save is on its way, and the sheet closes only once the
-site has taken it; a failure, or declining to replace someone else’s
-change, leaves the sheet open with your edits.</p>
-<h3 id="forms-a-form-payments-switch-as-quill-has-2026-11-18">Forms: a
-Form Payments switch, as QUILL has (2026-11-18)</h3>
-<p>Tools &gt; Customize Features (Ctrl+Alt+F10) has a new area,
-<strong>Form Payments</strong>, off until you turn it on, as QUILL’s is.
-While it is off, Tools &gt; Forms has no payment commands. Every profile
-but Everything leaves it off, and it needs Forms on. The profiles now
-count 25 areas.</p>
-<h3
-id="forms-square-and-more-than-one-account-per-provider-2026-11-18">Forms:
-Square, and more than one account per provider (2026-11-18)</h3>
-<ul>
-<li>Square is a third payment provider beside Stripe and PayPal. Check
-This Form knows Square’s six currencies and its 20-character statement
-descriptor, Test on Site gives Square’s sandbox card, and payments say
-“Square”.</li>
-<li>A form can name the site’s payment <strong>connections</strong>,
-such as <code>stripe:events</code> or <code>square:downtown</code>, so
-different forms (or different answers) pay into different accounts. In
-Form Payments Setup, <strong>Pay with</strong> lists them for the person
-paying to choose from, and <strong>Choose by rule</strong> picks one
-from the answers: by amount, by a choice, by currency or by a date
-window, with an <code>otherwise</code> that is always required.</li>
-<li>Check This Form finds rules that can never take a payment and says
-why, and finds rules with no otherwise. Verify Payment Setup lists each
-connection, says whether it works, and says where this form sends the
-money. The WordPress Workbench’s site Properties have a new Payments
-page.</li>
-<li>Publishing refuses a form whose connection is missing on the site,
-not finished, or in the other of test and live mode.</li>
-<li>A response’s payment says which connection took it, and CSV exports
-gain two columns when any response has one.</li>
-<li>The plugin contract is now version 2
-(<code>docs/design/forms-payments-plugin-contract.md</code>). The QAF
-plugin’s side is in QAF itself.</li>
-</ul>
-<h3
-id="wordpress-it-asks-before-anything-leaves-for-an-ai-or-the-media-library-2026-11-18">WordPress:
-it asks before anything leaves for an AI or the Media Library
-(2026-11-18)</h3>
-<p>In Short now asks before it sends the page’s text to your AI, naming
-the AI and the number of words, as Visual Review always did. Ask the
-Site says, before an ability runs, that what it returns goes to your AI
-too. Make a Listening Version asks before it records and uploads the
-first time, and Publish a Document as a Page asks before it uploads the
-original: an uploaded file can be reached on the site before the page is
-published (review item 33).</p>
-<h3
-id="wordpress-the-wordpress-key-says-when-it-times-out-2026-11-18">WordPress:
-the WordPress key says when it times out (2026-11-18)</h3>
-<ul>
-<li>The WordPress key’s four-second wait now ends out loud: “WordPress
-keys timed out”, so you know the next key types into the document.</li>
-<li>Ctrl, Alt and Shift still held from the WordPress key no longer
-spoil the letter: Ctrl+Alt+Shift+O runs O’s command.</li>
-<li>With the WordPress area switched off, Tools &gt; Forms &gt;
-Responses no longer shows the WordPress key, which cannot work
-then.</li>
-<li>The Connect window offers WordPress.com only once QUILL can sign in
-to it.</li>
-</ul>
-<h3
-id="wordpress-five-ways-the-workbench-could-lose-your-work-closed-2026-11-18">WordPress:
-five ways the Workbench could lose your work, closed (2026-11-18)</h3>
-<p>The WordPress review of 14 November listed eleven ways the Workbench
-could change or lose something without warning. Checked again against
-today’s code, five were already fixed and one is half fixed. These are
-fixed now:</p>
-<ul>
-<li><strong>Send Back with a Note</strong> shows a preview first, and
-warns when a post is already published, because sending it back takes it
-off the site. Ctrl+Z now puts each post back as it was (your note
-stays).</li>
-<li><strong>Approve and Schedule</strong> warns when a post is already
-published, as Move to Another Day does: it is off the site until the new
-time.</li>
-<li><strong>A plugin’s Status on its Properties sheet</strong> gets the
-same checks as Deactivate: the plugin QUILL signs in through is refused,
-and any other asks first, with the “QUILL relies on this plugin” warning
-when there is one. Before, saving the sheet switched it off with no
-question.</li>
-<li><strong>Gravity Forms Spam and Not Spam</strong> read the entry
-fresh before changing it. Before, they sent the entry as it was when the
-list loaded, overwriting any answer changed since.</li>
-<li><strong>Replace File</strong> asks about the old file before the
-preview, so the preview can say whether Ctrl+Z will work. If the old
-file is deleted, Ctrl+Z says it cannot be undone, instead of pointing
-every page at a file that no longer exists.</li>
-<li><strong>Put Back from a Snapshot</strong> restores a post’s or
-page’s status, address, categories and tags, featured image, parent and
-order, not only its words, and a category’s address and parent. A
-deleted item still comes back as a draft, now with the rest as it
-was.</li>
-</ul>
-<p>Still open: some Workbench changes (Reply, Merge Into, the Empty
-commands, shop and event edits, among others) are not yet written to
-Change History, so Ctrl+Z straight after one undoes an older change
-instead.</p>
-<h3
 id="github-copilot-sdk-201-and-optional-agent-features-2026-11-18">GitHub
 Copilot SDK 2.0.1 and optional agent features (2026-11-18)</h3>
 <ul>
@@ -1215,1099 +1109,15 @@ destination before sending. A connectivity retry requires confirmation;
 agent tasks are never automatically retried. Explicitly selected
 providers do not switch.</li>
 </ul>
-<h3
-id="compare-with-site-marks-each-changed-line-from-kelly-ford-2026-11-18">Compare
-with Site marks each changed line, from Kelly Ford (2026-11-18)</h3>
-<p><strong>File &gt; WordPress &gt; Compare with Site</strong> now
-starts with a summary (“Comparing your copy with the copy on Community
-Radio: 1 line added, 3 removed, in 2 places”), then gives each change
-with where it is (“Lines 10 to 15:”), each line marked first: “Removed”
-is on the site, “Added” is yours, “Unchanged” is in both. A blank line
-reads “blank line”. The marks are one of Kelly Ford’s four styles from
-GHManage and The Chat Place (words, short words, diff symbols, or diff
-symbols with changed lines), the same saved choice QUILL uses everywhere
-it shows a difference; it is chosen in QUILL’s Compare Files or the
-GitHub Workbench. Before, the lines read “Site:” and “Yours:”.</p>
-<h3 id="what-is-left-for-github-settled-a-second-time-2026-11-18">What
-is left for GitHub, settled a second time (2026-11-18)</h3>
-<p>Every one of the 422 GitHub endpoints still planned was read again,
-by Jeff’s request, to ask whether it needs building at all.</p>
-<ul>
-<li><strong>6 were built and never counted:</strong> the pull request
-behind a line in the editor, the deployments list, clearing a
-repository’s interaction limit, an issue’s comments in Read as Document,
-your Following list and a person’s Followers.</li>
-<li><strong>26 need nothing:</strong> they read what QUILL already reads
-another way (a release’s assets come with the release), or replace a
-whole list QUILL changes one item at a time, so somebody else’s change
-is kept.</li>
-<li><strong>81 are out of scope, each with its reason:</strong> lists of
-everything on GitHub, routes only a GitHub App or a build tool can call,
-company administration and paid features, and Copilot Spaces, a preview
-Jeff chose to leave for now.</li>
-</ul>
-<p>Jeff then chose to build the Copilot coding agent and Sponsors as the
-one sponsored, and to leave GitHub Classroom and 32 preview features
-(issue artifacts and suggestions, stacked pull requests, pull request
-creation caps, code quality, planning statuses, concurrency groups) out
-of scope. That leaves 272, every one to build: Projects, issue relations
-and fields, organization roles, rulesets, teams and runners, the coding
-agent, Sponsors, Discussions, gists, commit comments, environment rules
-and more.</p>
-<h3 id="github-pages-turn-it-on-or-off-rebuild-check-2026-11-18">GitHub
-Pages: turn it on or off, rebuild, check (2026-11-18)</h3>
-<p>In a repository’s <strong>GitHub Pages</strong> in the GitHub
-Workbench:</p>
-<ul>
-<li><strong>Ctrl+N</strong> turns Pages on, publishing from a branch you
-name (from the top of it or its /docs folder) or by a GitHub Actions
-workflow, and says the site’s address.</li>
-<li>On the site’s row: <strong>Check Site</strong> says how the latest
-build went and whether the custom domain points at GitHub Pages and
-resolves; <strong>Rebuild</strong> asks for a fresh build; <strong>Turn
-Off Pages…</strong> stops publishing, after asking, and leaves the
-repository as it is.</li>
-</ul>
-<p>Pages deployments themselves are made by the actions/deploy-pages
-workflow step, which has its own identity token, so QUILL leaves them to
-it. Planned GitHub endpoints fall from 430 to 422.</p>
-<h3 id="reviews-already-on-a-pull-request-2026-11-18">Reviews already on
-a pull request (2026-11-18)</h3>
-<p><strong>Reviews…</strong> on a pull request in the GitHub Workbench
-lists its reviews (“sam approved on 2026-11-17: Looks good”). Choose
-one, then:</p>
-<ul>
-<li><strong>Read its comments…</strong>: each line comment, to read in a
-window, change or delete (your own).</li>
-<li><strong>Change its summary…</strong> of your review.</li>
-<li><strong>Dismiss it…</strong> for an approval or a request for
-changes, with the reason GitHub asks for.</li>
-<li><strong>Submit it…</strong> for your pending review: as a comment,
-an approval or a request for changes, with an optional summary; or
-<strong>Delete it…</strong>.</li>
-</ul>
-<p>A pull request’s commits, which File Differences already reads, are
-counted now. Merging with GitHub’s background merge route is left to
-Merge…, which does the same. Planned GitHub endpoints fall from 441 to
-430.</p>
-<h3
-id="environments-their-secrets-and-variables-and-some-routes-counted-2026-11-18">Environments,
-their secrets and variables, and some routes counted (2026-11-18)</h3>
-<ul>
-<li><strong>Settings &gt; Environments</strong> in each repository lists
-where its workflows deploy, each with its protection rules (“production:
-needs a reviewer, waits 5 minutes.”). On each one,
-<strong>Secrets…</strong> and <strong>Variables…</strong> list that
-environment’s own, with “Add a secret…” first; choosing one offers
-Change (for a variable) or Delete. A secret is typed into a password box
-and sealed with the environment’s own key. <strong>Delete…</strong> asks
-first, and says that its secrets, variables and rules go with it.
-Properties opens the Environment sheet.</li>
-<li><strong>Settings &gt; Organization Secrets Here</strong> and
-<strong>Organization Variables Here</strong> list what the organization
-shares with this repository.</li>
-<li>Several routes QUILL already used were never counted, and now are:
-your starred repositories, your activity feed, a repository’s
-stargazers, and, in the review window, the review comments, replying to
-one, and updating a pull request’s branch.</li>
-</ul>
-<p>Planned GitHub endpoints fall from 456 to 441.</p>
-<h3 id="more-on-a-workflow-run-2026-11-18">More on a workflow run
-(2026-11-18)</h3>
-<p>A workflow run’s row in the GitHub Workbench has six more
-commands:</p>
-<ul>
-<li><strong>Re-run One Job…</strong> picks one job, then re-runs it as
-it was or with debug logging.</li>
-<li><strong>Force Cancel…</strong>, after asking, for a run that Cancel
-did not stop. Its cleanup steps are skipped, which the question
-says.</li>
-<li><strong>Download Logs…</strong> saves every log of the run as a zip
-file.</li>
-<li><strong>Delete Logs…</strong>, after asking; the run itself is
-kept.</li>
-<li><strong>Approvals</strong> says who approved or rejected each of its
-deployments, and what they wrote.</li>
-<li><strong>Earlier Attempts…</strong>, on a run that was re-run, says
-how an earlier attempt went or downloads its logs.</li>
-</ul>
-<p>Planned GitHub endpoints fall from 467 to 456.</p>
-<h3 id="reacting-to-a-release-2026-11-18">Reacting to a release
-(2026-11-18)</h3>
-<p><strong>React…</strong> on a release in the GitHub Workbench adds or
-removes your reaction, from the same list of reactions as an issue’s,
-and says which. The reactions already offered in the GitHub Items window
-and the review window (on issues, pull requests and their comments) are
-now counted as built, which they were. Planned GitHub endpoints fall
-from 476 to 467.</p>
-<h3
-id="codespaces-make-one-start-stop-export-and-publish-2026-11-18">Codespaces:
-make one, start, stop, export and publish (2026-11-18)</h3>
-<p>A codespace is a computer GitHub runs in the cloud for one repository
-and branch. The GitHub Workbench now has <strong>Repositories &gt; My
-Codespaces</strong> for all of yours, and <strong>Code &gt;
-Codespaces</strong> in each repository for that repository’s.</p>
-<ul>
-<li><strong>Ctrl+N</strong> in a repository’s Codespaces makes one on
-the branch you name, with the machine and dev container you choose;
-GitHub’s own default dev container is picked for you when there is one.
-If the dev container asks for permissions you have not accepted, QUILL
-says to accept them on GitHub first.</li>
-<li>On each codespace: <strong>Start</strong>, <strong>Stop</strong>
-(its files are kept), <strong>Change Machine…</strong>, <strong>Export
-to a Branch</strong> (your unpushed changes, then whether it worked),
-<strong>Publish to a New Repository…</strong> for one made from a
-template, and <strong>Delete…</strong>, which asks first. Properties
-shows and renames it.</li>
-<li><strong>Open in a Codespace</strong> on an open pull request makes
-one on its branch.</li>
-</ul>
-<p>Codespaces can cost money; a used-up spending limit is said plainly.
-Planned GitHub endpoints fall from 492 to 476.</p>
-<h3
-id="package-versions-see-them-restore-one-and-other-peoples-packages-2026-11-18">Package
-versions: see them, restore one, and other people’s packages
-(2026-11-18)</h3>
-<ul>
-<li><strong>Show Versions</strong> on any package lists every version,
-newest first, with its tags, in a window you can read through.</li>
-<li><strong>Restore Package Version…</strong> on your own or your
-organization’s package lists the versions deleted in the last 30 days
-and brings back the one you choose.</li>
-<li><strong>People &gt;</strong> a person <strong>&gt; Packages</strong>
-lists that person’s public packages. Show Versions works on them;
-deleting and restoring do not, since only a package’s owner may change
-it.</li>
-</ul>
-<p>Planned GitHub endpoints fall from 503 to 492.</p>
-<h3
-id="copilot-autofix-every-place-an-alert-was-found-and-sarif-uploads-2026-11-18">Copilot
-Autofix, every place an alert was found, and SARIF uploads
-(2026-11-18)</h3>
-<p>Three more things to do with code scanning in the GitHub Workbench,
-beyond dismissing an alert:</p>
-<ul>
-<li><strong>Copilot Autofix…</strong> on a code scanning alert asks
-Copilot for a fix, says when one is still being made, and, once it is
-ready, commits it to the branch you name, with your message if you give
-one.</li>
-<li><strong>Show Every Place</strong> on a code scanning alert opens a
-window listing each place it was found: the file, the line, the branch,
-whether it is still open, and GitHub’s message.</li>
-<li><strong>Ctrl+N in Code Scanning Analyses</strong> uploads a SARIF
-file, the results file another scanning tool writes. QUILL compresses it
-as GitHub asks, sends it against the newest commit on the branch you
-name, and then says whether GitHub has processed it.</li>
-</ul>
-<p>Each repository also has <strong>Code Scanning Analyses</strong>
-(every upload of results, with Delete) and <strong>CodeQL
-Databases</strong> (one per language, with Delete), and each
-organization has <strong>Code Scanning Alerts</strong> across all its
-repositories. Planned GitHub endpoints fall from 517 to 503. Running
-CodeQL’s variant analysis across many repositories is left to VS Code
-and the CodeQL command-line tool, which build the query packs it
-needs.</p>
-<h3
-id="actions-rules-immutable-releases-and-code-scanning-on-properties-2026-11-18">Actions
-rules, immutable releases and code scanning on Properties
-(2026-11-18)</h3>
-<p><strong>Properties</strong> on a repository has two new pages:</p>
-<ul>
-<li><strong>Actions Rules:</strong> how many days Actions keeps
-artifacts and logs; which outside contributors need approval before
-their workflows run; when Allowed actions is set to selected, whether
-actions made by GitHub and by verified creators may run, and a list of
-other allowed actions; and, for a private repository, which other
-repositories may use its workflows.</li>
-<li><strong>Releases and Scanning:</strong> immutable releases, whose
-tag and files can no longer be changed once published, and code
-scanning’s default setup and which set of queries it runs.</li>
-</ul>
-<p>An organization’s Properties has the organization-wide Actions Rules
-(the same choices, plus the workflow token’s default permission, whether
-Actions may create and approve pull requests, and which repositories may
-use self-hosted runners) and a <strong>Safety</strong> page: a week-long
-interaction limit for every public repository, and which repositories
-must keep releases immutable. Choosing “none” lifts the limit. Each is
-saved, checked and undone like every other field on a sheet. Planned
-GitHub endpoints fall from 545 to 517.</p>
-<h3
-id="choosing-which-repositories-may-use-a-secret-variable-or-runner-group-2026-11-18">Choosing
-which repositories may use a secret, variable or runner group
-(2026-11-18)</h3>
-<p>An organization’s secrets and variables, its Copilot agent secrets
-and variables, its Codespaces and Dependabot secrets, its runner groups,
-and your own Codespaces secrets can each be limited to chosen
-repositories. In the GitHub Workbench, <strong>Repositories
-Allowed…</strong> on one of those rows opens a list of the
-organization’s repositories (or yours) with the ones allowed now already
-checked. Check or uncheck, press <code>Enter</code>, and QUILL says what
-changed: “Added 1 repository and removed 1 repository for TOKEN.” It
-adds and removes one repository at a time rather than replacing the
-list, so a change somebody else makes at the same moment is kept. A
-secret that is open to all repositories says to change its visibility to
-Selected repositories first. Planned GitHub endpoints fall from 577 to
-545.</p>
-<h3
-id="what-is-left-to-build-for-github-and-what-is-not-2026-11-18">What is
-left to build for GitHub, and what is not (2026-11-18)</h3>
-<p>The GitHub Workbench keeps a table of every GitHub endpoint and what
-QUILL does with each. A review of the 904 still marked as planned
-settled 327 of them:</p>
-<ul>
-<li><strong>120 need nothing:</strong> 90 only read one item that its
-list already shows in full, and 30 change one piece of branch
-protection, which the Workbench already reads and sets as a whole.</li>
-<li><strong>207 are out of scope, each with its reason written
-down:</strong> 51 need GitHub Enterprise Cloud, and 156 are company
-administration such as billing, Copilot seat management, private
-networking for runners, migrations and paid Advanced Security features.
-What a small organization uses stays in: members, teams, roles,
-webhooks, rulesets, custom properties, secrets and variables, runner
-groups and interaction limits.</li>
-</ul>
-<p>That leaves 577 to build, about two dozen batches of everyday
-features.</p>
-<h3
-id="thirty-four-lists-of-settings-in-one-place-each-2026-11-18">Thirty-four
-lists of settings, in one place each (2026-11-18)</h3>
-<p>Much of what GitHub keeps for a repository, an organization or your
-own account is a plain list: variables, secrets, members, invitations,
-blocked people, email addresses. The GitHub Workbench now has a node for
-each of 34 such lists, and every one works the same way. Rows read as
-sentences (“CHANNEL is beta, changed 2026-11-17.”), <code>Ctrl+N</code>
-adds one by asking a question at a time, <strong>Change…</strong> edits
-a row where GitHub allows it, and <strong>Delete…</strong> asks first. A
-secret is typed into a password box and sealed with GitHub’s key before
-it leaves your computer; it is never said, shown or kept.</p>
-<ul>
-<li><strong>A repository:</strong> Actions variables and secrets,
-Dependabot, Codespaces and agent secrets, agent variables, artifacts,
-invitations and issue types.</li>
-<li><strong>An organization:</strong> the same variables and secrets,
-runner groups, runners and GitHub-hosted runners, members, invitations,
-blocked people, outside collaborators, security managers, custom
-properties, issue types and roles.</li>
-<li><strong>Your account:</strong> Codespaces secrets, email addresses,
-social accounts, blocked people, followers, issue types and organization
-memberships.</li>
-</ul>
-<p>Behind this, the Workbench’s count of planned GitHub endpoints fell
-from 1,064 to 904. Eighty-five came from these lists. The other 75 were
-GraphQL twins of routes the Workbench already uses or has already ruled
-out, so they need no second route. F1 on each new node explains its
-list.</p>
-<h3
-id="adding-labelling-and-removing-a-self-hosted-runner-2026-11-18">Adding,
-labelling and removing a self-hosted runner (2026-11-18)</h3>
-<p><code>Ctrl+N</code> in <strong>Repository &gt; Actions &gt;
-Runners</strong> puts the commands that set up a new runner on the
-clipboard, for the machine’s system, with a one-hour token that is never
-said. <strong>Runner Labels…</strong> adds or removes a label, and
-<strong>Remove Runner…</strong> forgets a runner after asking. Chapter 6
-of the GitHub Guide has the details.</p>
-<h3 id="an-organizations-packages-and-restoring-a-package-2026-11-18">An
-organization’s packages, and restoring a package (2026-11-18)</h3>
-<p><strong>Organizations &gt;</strong> an organization <strong>&gt;
-Packages</strong> in the GitHub Workbench lists an organization’s
-packages with Delete Package Version and Delete Package, and
-<code>Ctrl+N</code> in either packages list brings back a package
-deleted in the last 30 days. Chapter 7 of the GitHub Guide has the
-details.</p>
-<h3 id="the-wiki-2026-11-18">The wiki (2026-11-18)</h3>
-<p><strong>Repository &gt; Wiki</strong> in the GitHub Workbench says
-whether a repository’s wiki is on and opens it on GitHub, and
-<strong>Clone Wiki…</strong> (<code>Ctrl+Alt+W</code>) copies its pages
-to a folder as Markdown files to edit in the editor and push back with
-git. GitHub has no API for wiki pages, so this is the way in. Chapter 7
-of the GitHub Guide has the details.</p>
-<h3 id="github-sponsors-2026-11-18">GitHub Sponsors (2026-11-18)</h3>
-<p><strong>People &gt; Sponsorships</strong> in the GitHub Workbench
-lists who you sponsor and who sponsors you, and <strong>Sponsor</strong>
-under any person lists their tiers with prices. <strong>Sponsor at This
-Tier…</strong> says the price and has you type their login before GitHub
-charges anything; <strong>Cancel Sponsorship…</strong> asks first.
-Chapter 12 of the GitHub Guide has the details.</p>
-<h3 id="an-organizations-webhooks-2026-11-18">An organization’s webhooks
-(2026-11-18)</h3>
-<p><strong>Organizations &gt;</strong> an organization <strong>&gt;
-Webhooks</strong> in the GitHub Workbench lists, adds, pings and deletes
-an organization’s webhooks, with Recent Deliveries and redelivery,
-exactly as a repository’s do. Sign In with GitHub asks for the
-<code>admin:org_hook</code> permission for it. Chapter 7 of the GitHub
-Guide has the details.</p>
-<h3 id="webhooks-deploy-keys-and-autolinks-2026-11-18">Webhooks, deploy
-keys and autolinks (2026-11-18)</h3>
-<p><strong>Repository &gt; Settings</strong> in the GitHub Workbench now
-has <strong>Webhooks</strong>, <strong>Deploy Keys</strong> and
-<strong>Autolinks</strong>, each a list of sentences with
-<code>Ctrl+N</code> to add one and Delete to remove one. A webhook also
-has Ping, Recent Deliveries with redelivery, and Change Address or
-Secret; its secret is typed in a password box and never shown, said or
-kept. Chapter 7 of the GitHub Guide has the details.</p>
-<h3 id="your-ssh-gpg-and-signing-keys-2026-11-18">Your SSH, GPG and
-signing keys (2026-11-18)</h3>
-<p><strong>People &gt; My Keys</strong> in the GitHub Workbench lists
-your SSH keys, GPG keys and SSH signing keys, each with the fingerprint
-<code>ssh-keygen -lf</code> prints, so you can tell which key is which.
-<code>Ctrl+N</code> adds one, read from a file or pasted, and refuses a
-private key before anything is sent; <strong>Delete Key…</strong> says
-what stops working first. Sign In with GitHub now asks for the three key
-permissions. Chapter 12 of the GitHub Guide has the details.</p>
-<h3
-id="security-policy-advisories-and-reporting-a-vulnerability-privately-2026-11-18">Security
-policy, advisories, and reporting a vulnerability privately
-(2026-11-18)</h3>
-<p><strong>Repository &gt; Security &gt; Policy</strong> in the GitHub
-Workbench says where a repository’s security policy is and whether
-vulnerabilities can be reported privately. <strong>Advisories</strong>
-lists its security advisories as sentences, and New Here there reports a
-vulnerability privately or drafts an advisory; <strong>Publish or Close
-Advisory…</strong> and <strong>Request CVE…</strong> are on each.
-<strong>Search &gt; Security Advisories</strong> searches GitHub’s
-Advisory Database by package, CVE or GHSA id. Chapter 8 of the GitHub
-Guide has the details.</p>
-<h3
-id="unlinking-a-branch-and-taking-back-duplicate-of-2026-11-18">Unlinking
-a branch, and taking back “duplicate of” (2026-11-18)</h3>
-<p><strong>Unlink Branch…</strong> on an issue takes a linked branch off
-its Development, leaving the branch, and <strong>Not a
-Duplicate…</strong> takes back “duplicate of #n” when an issue was
-closed against the wrong one. Chapter 4 of the GitHub Guide has the
-details.</p>
-<h3 id="profiles-as-sentences-2026-11-18">Profiles as sentences
-(2026-11-18)</h3>
-<p><strong>People &gt; My Profile</strong> in the GitHub Workbench, and
-<strong>Profile</strong> under any person, read a GitHub profile as
-rows: who they are, their bio and status, the year’s contributions by
-kind, the contribution calendar as numbers (the busiest day, the longest
-and current streak, and each month), and what they pinned. Chapter 12 of
-the GitHub Guide has the details.</p>
-<h3 id="star-lists-2026-11-18">Star lists (2026-11-18)</h3>
-<p><strong>Repositories &gt; Star Lists</strong> in the GitHub Workbench
-lists every repository on each of your GitHub star lists, the list’s
-name first. <code>Ctrl+N</code> there makes a list, <strong>Star
-Lists…</strong> on any repository chooses which lists it is on, and
-<strong>Rename or Delete Star List…</strong> changes or deletes a list.
-Chapter 7 of the GitHub Guide has the details.</p>
-<h3 id="my-packages-and-set-your-status-that-works-2026-11-18">My
-Packages, and Set Your Status that works (2026-11-18)</h3>
-<p><strong>Repositories &gt; My Packages</strong> in the GitHub
-Workbench lists your container images and npm, Maven, RubyGems and NuGet
-packages, each as one sentence, with <strong>Delete Package
-Version…</strong> and <strong>Delete Package…</strong> on each, both
-asking first. Sign In with GitHub now asks for the <code>user</code>
-permission instead of <code>user:follow</code>, because GitHub lets
-<strong>Set Your Status…</strong> change your status only with
-<code>user</code>, and for <code>read:packages</code> and
-<code>delete:packages</code>. If an account is missing a permission a
-command needs, QUILL now says to sign in again rather than repeating
-GitHub’s message alone. Chapters 1 and 7 of the GitHub Guide have the
-details.</p>
-<h3 id="commit-activity-as-tables-2026-11-18">Commit activity as tables
-(2026-11-18)</h3>
-<p><strong>Repository &gt; Insights &gt; Commit Activity</strong> in the
-GitHub Workbench reads GitHub’s Insights charts as rows: commits and
-lines added and removed each week, the ten busiest hours of the week,
-the last four weeks, and each contributor’s commits and lines, every row
-a whole sentence. Chapter 7 of the GitHub Guide has the details.</p>
-<h3
-id="annotated-tags-and-transferring-a-repository-2026-11-18">Annotated
-tags, and transferring a repository (2026-11-18)</h3>
-<p><strong>New Tag…</strong> in the GitHub Workbench’s Tags view now
-asks for a message too: give one and the tag is annotated, carrying the
-message, who made it and when, the way most projects tag a release.
-<strong>Read Tag Message</strong> on a tag says it. <strong>Transfer
-Repository…</strong> (<code>Ctrl+Alt+T</code>, on the Workbench’s
-Repository menu and on Repository Actions) moves a repository to another
-person or organization after you type its full name. Chapter 7 of the
-GitHub Guide has the details.</p>
-<h3
-id="self-hosted-runners-and-a-software-bill-of-materials-2026-11-18">Self-hosted
-runners, and a software bill of materials (2026-11-18)</h3>
-<p><strong>Repository &gt; Actions &gt; Runners</strong> in the GitHub
-Workbench lists the machines a repository brings to run its own jobs:
-online and idle, online and busy, or offline, with each one’s system and
-labels, so a job waiting forever has an answer. <strong>Export Software
-Bill of Materials…</strong> (<code>Ctrl+Alt+B</code>, on the Workbench’s
-Repository menu and on Repository Actions) saves every package the
-repository depends on as an SPDX (Software Package Data Exchange) file
-for a security review. Chapters 6 and 8 of the GitHub Guide have the
-details.</p>
-<h3 id="hiding-a-comment-and-a-commits-status-2026-11-18">Hiding a
-comment, and a commit’s status (2026-11-18)</h3>
-<p>An issue’s timeline has <strong>Hide or Show Comment…</strong>, which
-folds a comment away for everyone for a reason, spam or off topic,
-without deleting it, and shows it again. A commit’s context menu has
-<strong>Set Status…</strong>, which reports a check you ran yourself on
-that commit. Chapters 4 and 7 of the GitHub Guide have the details.</p>
-<h3 id="your-github-status-2026-11-18">Your GitHub status
-(2026-11-18)</h3>
-<p><strong>Set Your Status…</strong> on the GitHub Workbench’s Account
-menu reads the status beside your name and sets a new one, with an emoji
-by name, busy or not, and when it clears, or clears it. Chapter 13 of
-the GitHub Guide has the details.</p>
-<h3 id="tags-without-a-release-2026-11-18">Tags without a release
-(2026-11-18)</h3>
-<p>The GitHub Workbench’s Tags view can make a tag on its own, on any
-branch, tag or commit, and delete one, saying first when a release is
-built on it. Chapter 7 of the GitHub Guide has the details.</p>
-<h3
-id="invitations-and-turning-a-workflow-on-or-off-2026-11-18">Invitations,
-and turning a workflow on or off (2026-11-18)</h3>
-<p><strong>Needs My Attention &gt; Invitations</strong> in the GitHub
-Workbench lists the repositories you have been invited to, who invited
-you and with what access, and accepts or declines each after asking.
-<strong>Turn Workflow On or Off…</strong> on a workflow says whether it
-is on, or turned off and by whom, including GitHub’s own switch-off
-after sixty quiet days, and asks before changing it. Chapters 3 and 6 of
-the GitHub Guide have the details.</p>
-<h3 id="re-run-failed-jobs-pressed-twice-2026-11-18">Re-run Failed Jobs,
-pressed twice (2026-11-18)</h3>
-<p>Pressing <strong>Re-run Failed Jobs</strong> again before GitHub had
-answered the first press sent a second re-run. It now says the first is
-already on its way and sends nothing.</p>
-<h3 id="one-commit-at-a-time-and-whitespace-hidden-2026-11-18">One
-commit at a time, and whitespace hidden (2026-11-18)</h3>
-<p>The pull request diff window has <strong>Hide Whitespace
-Changes</strong>, which leaves out lines that changed only their spaces,
-tabs or blank lines, and <strong>Choose Commit…</strong>, which shows
-one commit of the pull request at a time, against the commit before it,
-with the whole pull request one choice away. Chapter 5 of the GitHub
-Guide has the details.</p>
-<h3 id="one-comment-window-everywhere-2026-11-18">One comment window
-everywhere (2026-11-18)</h3>
-<p>A reply to a discussion, and Reply to Thread in a pull request
-review, now open the same comment window as a comment in the GitHub
-Workbench, with mentions, references, emoji, saved replies, a preview
-and the check before posting. A line comment and the review message each
-have <strong>Comment Window…</strong> (<code>Alt+W</code>), which opens
-it with what you have written so far and brings the text back. Chapters
-5 and 8 of the GitHub Guide have the details.</p>
-<h3 id="load-more-on-every-list-2026-11-18">Load More, on every list
-(2026-11-18)</h3>
-<p><strong>Load More</strong>, on the GitHub Workbench’s View menu, now
-reads one more page of any list, and <strong>Load All</strong> reaches
-every list too: Notifications, My Work, discussions, labels, the merge
-queue and the rest, which used to stop at their first 50 rows whatever
-you asked. When a list holds only part of what GitHub has, the status
-bar says so and says how to read the rest. Chapter 13 of the GitHub
-Guide has the details.</p>
-<h3 id="dry-run-and-a-practice-repository-2026-11-18">Dry Run and a
-practice repository (2026-11-18)</h3>
-<p><strong>Dry Run</strong>, on the GitHub Workbench’s Tools menu, lets
-every command ask and preview as usual and then stop before sending
-anything to GitHub, saying exactly what it would have sent.
-<strong>Practice on GitHub…</strong>, on its Help menu, makes
-<code>quill-practice</code>, a private repository in your account with
-issues, labels, a pull request and a failing run to learn on, and
-deletes it or starts it over when you finish. Failures in the Workbench
-are now said without the support code in brackets. Chapter 12 of the
-GitHub Guide has the details.</p>
-<h3 id="emoji-by-name-2026-11-18">Emoji by name (2026-11-18)</h3>
-<p>In the GitHub Workbench’s details pane and in Read as Document, emoji
-shortcodes such as <code>:tada:</code> and <code>:+1:</code> are read by
-name, “party popper” and “thumbs up”, rather than spelled out;
-shortcodes in code are left alone. Chapter 12 of the GitHub Guide has
-the details.</p>
-<h3 id="inbox-rules-2026-11-18">Inbox rules (2026-11-18)</h3>
-<p><strong>Item &gt; Inbox Rules…</strong> (<code>Ctrl+Alt+N</code>) in
-the GitHub Workbench makes rules for notifications: mark done, mark read
-or move to the top whatever comes from a repository (with <code>*</code>
-for any part), for a reason, about a kind of thing, or with words in its
-title. Each new rule is read back and tried on the notifications loaded
-today before it is saved, and the rules run every time Notifications
-loads, saying what they did. Chapter 3 of the GitHub Guide has the
-details.</p>
-<h3 id="following-a-running-job-2026-11-18">Following a running job
-(2026-11-18)</h3>
-<p>The workflow jobs window has <strong>Follow This Job</strong>
-(<code>Alt+W</code>). Check it on a running job and you hear each step
-as it starts and as it finishes, and the job’s end, without watching the
-screen; following stops when the job does. <code>Alt+8</code> says how
-far along the selected job is at any time: the step it is on, how many
-are done, and any that have failed. Chapter 6 of the GitHub Guide has
-the details.</p>
-<h3 id="hearing-a-diff-2026-11-18">Hearing a diff (2026-11-18)</h3>
-<p>The pull request diff window has <strong>Changed Lines Only</strong>
-(<code>Alt+H</code>), which leaves the unchanged lines around each
-change out of the patch list so the arrows go from change to change,
-keeping each hunk’s heading. And arriving on an added or a removed line
-now plays a short sound of its own, two new moments in the Sound Scheme
-window that can be previewed, changed or switched off. The Ink scheme
-has new sounds for them, and the VS Code Signals scheme uses Visual
-Studio Code’s own diff sounds. Chapter 5 of the GitHub Guide has the
-details.</p>
-<h3
-id="why-a-pull-request-cannot-merge-and-merging-the-commit-you-checked-2026-11-17">Why
-a pull request cannot merge, and merging the commit you checked
-(2026-11-17)</h3>
-<p><strong>Why Can’t I Merge?</strong> on a pull request in the GitHub
-Workbench says whether it can merge, or each reason it cannot (draft,
-conflicts, behind its base, a review needed, required checks failed or
-running, a branch rule) with what to do, always naming the commit it is
-about. <strong>Merge…</strong> asks the same first, and merges only that
-commit: if somebody pushes in between, nothing is merged and you hear
-why. <strong>Auto-Merge…</strong> and <strong>Add to or Remove from
-Merge Queue…</strong> are on the pull request’s row, and a repository’s
-<strong>Merge Queue</strong> lists its queue in order. Chapter 5 of the
-GitHub Guide has the details.</p>
-<h3 id="a-pull-requests-patch-revert-and-conflicts-2026-11-17">A pull
-request’s patch, revert and conflicts (2026-11-17)</h3>
-<p>Three new rows on a pull request in the GitHub Workbench.
-<strong>Open Patch in Editor</strong> opens its whole change as one
-unified diff, every file in turn, with any file GitHub sends no text for
-(an image, a very large file) named on a line of its own. <strong>Revert
-Pull Request…</strong> opens a new pull request that undoes a merged
-one, asking its title and whether it is a draft. Resolving conflicts on
-your own computer needs local Git, so that one is in QUILL. Chapter 5 of
-the GitHub Guide has the details.</p>
-<h3 id="files-you-have-viewed-in-a-pull-request-review-2026-11-17">Files
-you have viewed, in a pull request review (2026-11-17)</h3>
-<p>The pull request review window now shows, for each changed file,
-whether you have viewed it, as GitHub keeps it for you: viewed, not
-viewed, or changed since you viewed it. A file’s context menu has
-<strong>Mark as Viewed</strong> (or <strong>Mark as Not
-Viewed</strong>), the same mark GitHub’s Files tab shows, and
-<strong>Show Only Files Not Viewed</strong>, so the outline holds only
-what is left to review. <strong>Comment on This File…</strong> comments
-on a whole file rather than a line, in the comment window with its
-mentions, preview and check. Chapter 5 of the GitHub Guide has the
-details.</p>
-<h3 id="writing-a-comment-with-help-2026-11-17">Writing a comment, with
-help (2026-11-17)</h3>
-<p><strong>Comment…</strong> in the GitHub Workbench now opens a comment
-window that does what GitHub’s own comment box does, by ear.
-<strong>Insert Mention…</strong> (<code>Alt+M</code>) lists the
-conversation’s people first; <strong>Insert Reference…</strong>
-(<code>Alt+R</code>) finds an issue or pull request by words in its
-title; <strong>Insert Emoji…</strong> (<code>Alt+E</code>) finds one by
-name; <strong>Insert Saved Reply…</strong> (<code>Alt+S</code>) uses the
-saved replies you keep on GitHub. <strong>Preview</strong>
-(<code>Alt+P</code>) reads the comment as GitHub will show it, saying
-what each line is and who will be notified. <strong>Check before
-posting</strong> (<code>Alt+H</code>), on to begin with, asks before
-sending a comment with an image that has no description, a “click here”
-link, a skipped heading level, a long run of capitals or only an emoji.
-Ctrl+Enter posts. <strong>Attach Files…</strong> says plainly that
-GitHub lets no other program attach a file, and what to do instead.</p>
-<h3 id="an-issues-reason-its-branch-and-its-task-list-2026-11-17">An
-issue’s reason, its branch and its task list (2026-11-17)</h3>
-<p>In the GitHub Workbench, closing an issue now asks why, as GitHub
-does: <strong>Completed</strong>, <strong>Not planned</strong>, or
-<strong>Duplicate of another issue…</strong>, which asks for the other
-issue’s number and records it on GitHub. Until now Close or Reopen…
-promised a reason and never asked. <strong>Create Branch for This
-Issue…</strong> makes a branch from the default branch, named as GitHub
-suggests (<code>7-fix-the-parser</code>), and links it to the issue, so
-it is the issue’s Development on GitHub; the issue’s properties list its
-<strong>Linked branches</strong>. <strong>Check or Uncheck a
-Task…</strong> turns over one item of the issue’s task list, and
-<strong>Convert Tasks to Sub-issues…</strong> makes each plain task an
-issue of its own and links its line to it. Both read the description
-again just before saving, and save nothing if somebody changed it
-meanwhile. Chapter 4 of the GitHub Guide has the details.</p>
-<h3
-id="many-issues-at-once-from-a-spreadsheet-or-from-lines-2026-11-17">Many
-issues at once, from a spreadsheet or from lines (2026-11-17)</h3>
-<p>The GitHub Workbench’s File menu gains two ways to make issues in
-bulk, each with a preview before anything is sent and a sentence for
-each issue after. <strong>Import Issues from a Spreadsheet…</strong>
-(<code>Ctrl+Alt+I</code>) reads a CSV file or an Excel workbook, matches
-its columns to title, body, labels, assignees, milestone and type by
-name, and skips, with the reason, any row that GitHub would refuse,
-numbering rows as your spreadsheet does. <strong>New Issues from
-Lines…</strong> (<code>Ctrl+Alt+L</code>) turns each line of your editor
-selection into an issue, list markers and check boxes taken off, and can
-make them sub-issues of an issue you name. The spreadsheet reader is the
-WordPress Workbench’s, now shared.</p>
 <h3 id="fixes-from-todays-reports-2026-11-17">Fixes from today’s reports
 (2026-11-17)</h3>
-<p>Two fixes in code QUILL Lite shares with QUILL:</p>
+<p>A fix in code QUILL Lite shares with QUILL:</p>
 <ul>
 <li><strong>Crash reports keep your Windows user name out.</strong> A
 report already replaced <code>C:\Users\&lt;your name&gt;</code> with
 <code>[PATH]</code>, but missed the same path written with doubled
 backslashes or forward slashes, which is how a report’s settings and
 some error messages write it. All three are replaced now.</li>
-<li><strong>Saving a GitHub secret no longer fails one time in
-64.</strong> In the GitHub Workbench, saving a repository secret could
-stop with “characters a GitHub path cannot hold”. The key GitHub gives
-QUILL Lite to seal the secret sometimes starts with a slash, and it was
-checked as if it were part of the address.</li>
-</ul>
-<h3 id="github-from-the-line-you-are-on-2026-11-17">GitHub from the line
-you are on (2026-11-17)</h3>
-<p>Most GitHub questions start in a file. Put your cursor on a line, or
-select a few, and eight new rows in the GitHub menu answer without
-leaving the editor. They sit between separators while workbench mode is
-on, and are in the Command Palette always. QUILL has the same eight, as
-GitHub &gt; From This Line.</p>
-<ul>
-<li><strong>Copy GitHub Link to This Line</strong> copies a link to
-these lines in the commit you have checked out, so it keeps showing the
-same text after the file changes. <strong>Open This Line on
-GitHub</strong> opens it in your browser. Both say when the commit is
-not on GitHub yet, or the file has uncommitted changes.</li>
-<li><strong>Who Changed This Line?</strong> says who last changed the
-line, when and why; press it again within ten seconds to open the pull
-request that brought it, or use <strong>Open the Pull Request for This
-Line</strong>. It is in every profile, as Local Git’s rows are in QUILL
-Lite.</li>
-<li><strong>New Issue from Selection…</strong> opens the Workbench’s New
-Issue window with the selection quoted as code under a link to it, and a
-preview before anything is sent.</li>
-<li><strong>Issues Mentioning This File</strong> opens the Workbench’s
-search on the file’s path.</li>
-<li><strong>Comment on This Line in the Open Pull Request…</strong>
-posts a review comment on these lines of the pull request for the branch
-you have checked out. It stops first, saying why, if your copy and the
-pull request are at different commits or the file has changes you have
-not committed.</li>
-<li><strong>Open the GitHub Reference at the Cursor</strong> opens the
-<code>#42</code>, <code>GH-42</code>, <code>owner/name#42</code> or
-commit hash you are on in the Workbench, narrowed to it, or an
-<code>@person</code>’s profile in your browser.</li>
-</ul>
-<p>All eight are refused in Safe Mode, need git, have no key out of the
-box, and can be reached from Say or Type a Command. The GitHub Guide’s
-Chapter 7 has the details.</p>
-<h3 id="export-any-github-workbench-list-2026-11-17">Export any GitHub
-Workbench list (2026-11-17)</h3>
-<p><strong>Export List…</strong> (<code>Ctrl+Shift+X</code>), on the
-GitHub Workbench’s own File menu, saves the list in front of you as it
-is shown, its columns, filter and rows, as an Excel workbook, a CSV file
-or a Markdown table. A Markdown table opens in the editor as a table if
-you like, where the table keys move cell by cell. It works on issues,
-pull requests, runs, alerts, people, Change History or any other list,
-and says how many rows it wrote and which hidden columns it left out. It
-is the WordPress Workbench’s Export List, now one command shared by
-both.</p>
-<h3 id="github-issue-forms-written-as-plain-text-2026-11-16">GitHub
-issue forms, written as plain text (2026-11-16)</h3>
-<p>A GitHub issue form is the form people fill in when they open an
-issue. In both QUILL and QUILL Lite, Tools &gt; Forms now has
-<strong>Save As GitHub Issue Form…</strong>, which saves the form you
-are writing as one, and <strong>Open GitHub Issue Form…</strong>, which
-reads one back so you can edit it as plain text in the form language.
-Before saving, a window lists what GitHub’s forms cannot hold, one line
-each, such as a signature question or a condition, and says if GitHub
-would refuse the result. Going the other way, what only GitHub has
-(labels, the issue title prefix, ids, an answer shown as code) is kept
-with the form and given back on the next save, so QUILL’s own five issue
-forms go to the form language and back unchanged. Nothing is sent
-anywhere, and both work in Safe Mode.</p>
-<h3
-id="properties-for-everything-in-the-github-workbench-2026-11-10">Properties
-for everything in the GitHub Workbench (2026-11-10)</h3>
-<ul>
-<li><strong>Alt+Enter shows everything about what is selected, and
-changes it.</strong> On an issue, a pull request, a repository, a label,
-a milestone, and every other kind of row the Workbench lists (branches,
-tags, commits, releases and their files, workflows, runs and jobs,
-environments, secrets and variables, people, organizations, teams,
-gists, Codespaces, security alerts, notifications, discussions,
-rulesets, projects and more), Alt+Enter opens a Properties sheet: pages
-you move through with Ctrl+Tab, every fact a box you can Tab to and
-read. Item, Properties… and the last row of every context menu open the
-same sheet. On a repository in the tree, Alt+Enter opens the
-repository’s own sheet.</li>
-<li><strong>Change it right there.</strong> A field you are allowed to
-change is a normal control; one you are not is read-only, and the line
-under it and F1 say why and who can change that (“changing labels needs
-triage access; you have read”). OK saves and closes, Apply (Ctrl+S)
-saves and stays, F5 loads it again. Labels, assignees, milestones,
-reviewers and your reactions are check boxes, and New Label… and New
-Milestone… make one and use it at once.</li>
-<li><strong>Nothing is claimed that did not happen.</strong> Before
-saving, the sheet checks whether somebody changed the same field on
-GitHub since you opened it, and asks you Keep Theirs or Use Mine. After
-saving, it reads the object again and says one sentence about what
-actually changed, such as “Issue #42: added bug, removed docs.” A change
-GitHub quietly ignored is named.</li>
-<li><strong>Several at once.</strong> Select several issues and press
-Alt+Enter: one sheet for all of them. A field that differs says Mixed
-and is left alone, a label on some of them is a check box in its third
-state (“bug, on 3 of 5”), and only what you touch is changed. You hear a
-preview first, then a result for every item, with Retry Failed. Batches
-pause a second between items so GitHub’s limits are not tripped.
-Removing is as easy as adding now.</li>
-<li><strong>Undo GitHub Change.</strong> Ctrl+Z in the list (not in a
-text box) undoes your last change on GitHub, where GitHub allows it, and
-Ctrl+Y does it again.</li>
-<li><strong>Rulesets and branch protection in plain words.</strong> A
-ruleset’s sheet has every rule as a check box with its settings, and a
-Summary page that reads the whole thing as sentences: “On the default
-branch: changes need a pull request with 2 approvals including a code
-owner; force pushes are blocked.”</li>
-<li><strong>Teams, end to end.</strong> A team’s sheet has its members
-and maintainers, its repositories and its role on each, its child teams
-and its code review assignment (round robin or load balance, how many
-reviewers).</li>
-<li><strong>The menus still name every change.</strong> Item, Labels…,
-Assignees… and Milestone… open the sheet at the right page. There are no
-separate keys for single properties; the sheet remembers the page you
-used last for each kind of thing.</li>
-</ul>
-<h3 id="filtering-on-every-attribute-2026-11-10">Filtering on every
-attribute (2026-11-10)</h3>
-<ul>
-<li><strong>View, Quick Filters:</strong> Assigned to Me, Assigned To…,
-Opened by Me, Mentions Me, Review Requested from Me, No Milestone, No
-Label, Drafts, Checks Failing, Updated This Week and more. Each is a
-checked row, they combine, and the window title says which are on. Clear
-These Filters turns them all off.</li>
-<li><strong>Show Only and Hide</strong> on the context menu of any row:
-“Show only label bug”, “Hide author dependabot”.</li>
-<li><strong>The Filter Builder</strong> (Ctrl+Alt+F): choose an
-attribute, an operator and a value picked from the repository’s own
-labels, milestones, people, teams and branches. The query appears in
-GitHub’s own syntax as you go, so you learn it by watching. Save as
-Search keeps it.</li>
-<li><strong>View, Show; Open or Closed; Sort By; Group By and
-Columns.</strong> Group By puts the groups in the tree as nodes: Issues,
-then one node per label with its count. Columns… chooses the list’s
-columns.</li>
-<li><strong>Honest about what it cannot ask GitHub.</strong> Has
-Conflicts is checked over the rows already loaded, and the Items cell of
-the status bar says so, with Load All (Ctrl+Shift+Page Down) to be
-sure.</li>
-<li><strong>Go, Next Unread</strong> (Ctrl+Period) and Previous Unread
-(Ctrl+Shift+Period), and Go has submenus for your pinned repositories,
-favorites and saved searches.</li>
-</ul>
-<h3 id="permissions-you-can-see-and-control-2026-11-10">Permissions you
-can see, and control (2026-11-10)</h3>
-<ul>
-<li><strong>Account, GitHub Permissions</strong> (Ctrl+Shift+P) lists
-every permission the Workbench can use, what each unlocks, and whether
-you have it. Add Permissions asks for all the missing ones in one
-sign-in; Copy Command gives the gh command, and there are steps for
-classic and fine-grained tokens. Check Again says what changed.</li>
-<li><strong>Account, Change History</strong> (Ctrl+Shift+H) lists every
-change the Workbench made on GitHub: what, when, before and after, and
-whether GitHub confirmed it, with Undo on any row GitHub allows. It
-stays on this computer for 90 days and never holds a secret’s
-value.</li>
-<li><strong>Previews in words.</strong> Changes to access and settings
-are read back to you before they happen; anything hard to reverse also
-asks you to type the name. Removing your own admin access, or the last
-owner, is refused, and the Workbench says who else could do it.</li>
-<li><strong>Read Only, Organize or Full, per account.</strong> Account,
-Roles and Access, Workbench Level sets what the Workbench may change
-with an account, whatever GitHub would allow; Safe Mode makes every
-account Read Only.</li>
-<li><strong>Access pages.</strong> A repository’s sheet lists its
-people, teams and pending invitations, and Add…, Change… and Remove act
-on them, previewed and recorded. Roles and Access also has My Access
-Here, View As Role, Compare Roles, Why Can’t They?, Access Review (every
-person and repository in an organization, copied as CSV) and Bulk Access
-Changes.</li>
-<li>A new chapter of the GitHub Guide, Chapter 13, covers Properties,
-editing, filtering and permissions.</li>
-</ul>
-<h3
-id="the-wordpress-workbench-is-where-tools--wordpress-leads-2026-11-10">The
-WordPress Workbench is where Tools &gt; WordPress leads
-(2026-11-10)</h3>
-<ul>
-<li><strong>The Workbench is the way in now.</strong> Every row of Tools
-&gt; WordPress that had its own window (Comments, Media Library,
-Categories and Tags, Menus, Site Check, Site Settings, Site Map, and
-Manage’s Users, Application Passwords, Plugins, Themes, Fonts, Synced
-Patterns, Widgets and AI Abilities) opens the Workbench at its place,
-and the new first row, Open WordPress Workbench, opens it from anywhere
-(the WordPress key, then H). For this release the old windows are still
-there: Workbench Options &gt; Use the classic WordPress windows brings
-them back.</li>
-<li><strong>Long lists, your way.</strong> Load More, on the Workbench’s
-View menu, reads three hundred more rows and Load All reads every one;
-the status bar says when a list stopped short. Columns chooses what a
-list shows, and Group By puts a node for each value (each status, each
-author) under the list’s Group branch.</li>
-<li><strong>New Here makes what the place holds:</strong> a draft post
-or page, an item of the site’s own content types, a category, tag or
-term, a menu, a person or an application password.</li>
-<li><strong>Terms and people.</strong> Merge Into folds one category or
-tag into another; Convert makes a tag a category or a category a tag,
-posts and all; both preview how many items move. Send Password Reset
-opens the person’s wp-admin screen, because WordPress keeps that out of
-its API, and Roles and What They May Do lists each role in plain
-words.</li>
-<li><strong>Spam.</strong> Empty Spam deletes every comment held as spam
-after you confirm; Not Spam, and Allow This Sender approves a comment
-and explains how the site treats that person from now on.</li>
-<li><strong>File &gt; WordPress &gt; Properties is the Workbench’s
-sheet,</strong> so the editor and the Workbench show the same fields for
-a post, and the format, parent, template and featured image now go with
-your copy too.</li>
-<li><strong>F1 on any place or row</strong> says what it is and what
-Enter does there.</li>
-<li><strong>Everything the site offers, accounted for.</strong> More
-from This Site lists each REST namespace with how many of its routes the
-Workbench reaches, and each namespace’s routes with their methods. The
-Content Model lists the site’s post types and taxonomies and who
-registered each. The site’s AI Abilities run as commands: their input is
-a sheet, and a preview comes before anything runs.</li>
-<li><strong>Site to site.</strong> Copy to Site sends posts, pages,
-terms, patterns, menus and forms to another of your sites, with pictures
-uploaded and links pointed at the new site, after a preview of every
-create and replace. Compare Sites lists what differs, and Take a
-Snapshot saves every post, page, term, menu, pattern and setting to this
-computer.</li>
-<li><strong>The calendar and the queue.</strong> Calendar lists each
-day’s scheduled and published posts across your sites. Waiting for
-review has Approve and Schedule, Send Back with a Note and Assign a
-Reviewer.</li>
-<li><strong>Read Site as Document</strong> opens the site’s pages as one
-document, a heading per page, ready for the editor’s exports to Word,
-EPUB or DAISY.</li>
-<li><strong>Lists in and out.</strong> Export List saves any list as
-Excel or CSV; Import Posts from a Spreadsheet makes drafts from rows,
-previewed one by one.</li>
-<li><strong>The REST Console</strong> sends any request to the site,
-with the routes it offers to choose from, the capability it needs, a
-preview before a write, and the answer as a tree.</li>
-<li><strong>Watches,</strong> turned on in Workbench Options, tell you
-about new comments, form responses, plugin updates and scheduled posts
-going live while QUILL Lite is open, checked at most every fifteen
-minutes.</li>
-<li><strong>By Name and Across Sites.</strong> Each site’s By Name
-branch lists every term, custom field value, author, file, pattern,
-link, block and form with where it is used. Across Sites shows tags and
-categories, plugins, themes, people and settings by name on all your
-sites, or on a Site Set you name, with how the copies differ and which
-sites lack them; Make Them the Same previews every site’s change first.
-Fleet reads every site in one list.</li>
-<li><strong>Looking after a site.</strong> Content Audit finds pages
-nobody links to, pages not changed in a year, duplicate titles, very
-long or short pages and headings that skip a level; Media &gt;
-Housekeeping finds files used nowhere, very large files, video without
-captions and audio without a transcript; Privacy Requests says where
-they are kept. A changed address offers a redirect on sites with the
-Redirection plugin.</li>
-<li><strong>A practice site, coming.</strong> The Workbench can start a
-WordPress site on your own computer with WordPress Playground, in builds
-that include its tool; this one does not yet.</li>
-</ul>
-<h3 id="the-github-workbench-is-the-github-window-now-2026-11-10">The
-GitHub Workbench is the GitHub window now (2026-11-10)</h3>
-<ul>
-<li><strong>One window for GitHub.</strong> Every door into GitHub, in
-the GitHub menu and in File and Tools, now opens the GitHub Workbench:
-one window with a tree of places, its own menus and keys, and help
-everywhere. Chapter 12 of the GitHub Guide walks through it.</li>
-<li><strong>The classic windows are still there, for one
-release.</strong> If you would rather keep GitHub Items and Explore
-GitHub for now, open the Workbench, then <strong>Workbench
-Options…</strong> on the GitHub Workbench window’s own Tools menu, and
-on the Privacy page check <strong>Use the classic GitHub
-windows</strong>. They will be retired in the release after this
-one.</li>
-<li>Inside the Workbench, an action it does not do itself yet still
-opens GitHub Items on that one item, so nothing you could do before is
-out of reach.</li>
-<li>QUILL has the same, and the same choice.</li>
-</ul>
-<h3 id="help-everywhere-in-the-github-workbench-2026-11-10">Help
-everywhere in the GitHub Workbench (2026-11-10)</h3>
-<ul>
-<li><strong>F1 knows where you are.</strong> In the Workbench, F1 says
-what the window is for and what the place you are on holds, then what
-the focused control does. On the list it adds what Enter does to a
-row.</li>
-<li><strong>Shift+F1, What Can I Do Here?</strong> Every action for the
-selected row, in the order of its context menu, each with its key. A
-greyed one says why, and Enter runs any of the others.</li>
-<li><strong>Alt+F1, What Is This?</strong> The GitHub word for the
-selected row (issue, run, release, fork and fifty others), explained in
-plain words with where you meet it.</li>
-<li><strong>Ctrl+F1</strong> opens the GitHub Guide at the chapter for
-where you are, and <strong>Ctrl+Shift+F1, Search Help</strong>, finds
-places, commands with their keys, GitHub words and tasks. Enter goes
-there, runs it or reads it.</li>
-<li><strong>Help and Learning</strong> is a branch of the tree: Do
-Something (tasks in plain words, with Take Me There), The Guide, Words,
-Keys, What Changed and Ask a Person.</li>
-<li><strong>Start Here</strong> teaches the five keys to learn first,
-and an empty list now says why it is empty and what would fill it.</li>
-<li><strong>A new chapter of the GitHub Guide,</strong> Chapter 12,
-walks through the Workbench place by place.</li>
-<li>QUILL has the same, from the same shared window and guide.</li>
-</ul>
-<h3 id="the-github-menu-becomes-a-short-list-of-doors-2026-11-10">The
-GitHub menu becomes a short list of doors (2026-11-10)</h3>
-<p>With GitHub Workbench Mode on, the GitHub menu now holds only the
-ways into the GitHub Workbench and the few things that belong to the
-editor.</p>
-<ul>
-<li><strong>The doors:</strong> Open GitHub Workbench, Inbox, This
-Repository’s Issues, This Repository’s Pull Requests and Actions Runs.
-Each opens the Workbench at that place.</li>
-<li><strong>Then the rest:</strong> Clone Repository, and in QUILL Open
-GitHub Address, Commit to GitHub, Sync Folder with GitHub and Local Git;
-then Manage GitHub Accounts and Open GitHub Guide.</li>
-<li><strong>Nothing is lost.</strong> My Work, Notifications, Releases,
-Repository Items and Explore GitHub left the menu but keep their
-commands, in the Command Palette and on any key you gave them, and each
-opens the Workbench at the matching place. Repository administration and
-Codespaces are on the Workbench’s own Repository menu, under Repository
-Actions.</li>
-<li><strong>This Repository’s Pull Requests</strong> is new: the
-Workbench’s Pull Requests node for the repository you are in.</li>
-<li>QUILL has the same menu with its own rows added, from the same
-table.</li>
-</ul>
-<h3
-id="the-github-workbench-gets-its-menus-its-keys-and-its-own-options-2026-11-10">The
-GitHub Workbench gets its menus, its keys and its own options
-(2026-11-10)</h3>
-<p>This step gives the GitHub Workbench window everything a window needs
-to be lived in.</p>
-<ul>
-<li><strong>A full menu bar.</strong> File, Edit, View, Go, Item,
-Repository, Account, Tools, Window and Help, each row showing its key. A
-row that does not apply here is greyed, and its help line says why.</li>
-<li><strong>Keys you can guess.</strong> <strong>Ctrl+1</strong> to
-<strong>Ctrl+9</strong> go to the big places (Inbox, your repository,
-Search, People, Gists, Projects, Watches, Saved Searches, Start Here),
-and <strong>Ctrl+Shift+1</strong> to <strong>Ctrl+Shift+0</strong> to
-the parts of the repository you are in: Issues, Pull Requests,
-Discussions, Actions, Files, Releases, Projects, Security, Settings and
-Insights. <strong>Alt+1</strong> to <strong>Alt+9</strong> say something
-without moving you: where you are, what is selected, the item’s state,
-the counts, your access, the rate limit, the filter, what is loading and
-your account. <strong>Alt+Enter</strong> is Properties,
-<strong>Ctrl+L</strong> opens a GitHub address, <strong>Ctrl+G</strong>
-goes to a number, <strong>Ctrl+E</strong> moves to the filter,
-<strong>F5</strong> refreshes, and <strong>F9</strong> says the last
-result again while <strong>Shift+F9</strong> explains it. Plain letters
-always jump to a name as you type.</li>
-<li><strong>Delete and Ctrl+N do the obvious thing here.</strong> Delete
-marks a notification done, removes a saved search, or closes an issue
-after asking; Ctrl+N makes something new where you are, such as an issue
-in Issues.</li>
-<li><strong>Every node loads.</strong> Files (folder by folder),
-Milestones, a repository’s Projects, Pinned, Favorites, Saved Searches,
-Organizations and the settings pages now fill their lists. Watches and
-Across Repositories say what they will hold.</li>
-<li><strong>Actions on the selection.</strong> Comment, close or reopen,
-re-run, mark read or done, star, favorites and pins work in the window
-itself. Repository Actions (<strong>Ctrl+Shift+G</strong>) lists
-everything else for the repository. What is not rebuilt yet, such as
-merging, opens GitHub Items on that one item.</li>
-<li><strong>It remembers where you were</strong>: the last node, the
-open branches and the repositories you visited, for each account.</li>
-<li><strong>Workbench Options</strong> (<strong>Tools</strong>,
-<strong>Ctrl+,</strong>) is where GitHub preferences live now: where the
-window opens, the default list, sort and state, how often notifications
-are checked, whether a check plays a sound or interrupts speech, pinned
-repositories and favorites, and privacy. The three GitHub check settings
-moved out of the main Options, and the choices you had made come with
-them.</li>
-<li>QUILL has the same, from the same shared window.</li>
-</ul>
-<h3 id="the-wordpress-workbench-for-trying-out-2026-11-09">The WordPress
-Workbench, for trying out (2026-11-09)</h3>
-<ul>
-<li><strong>One window for your WordPress sites.</strong> The WordPress
-Workbench is the same kind of window as the GitHub Workbench: a tree
-that says where you are, a list of what is there, the details of the
-selected one, and a status bar you reach with F6. It is still being
-built, so it is off unless you start QUILL with the developer setting
-<code>QUILL_WORDPRESS_WORKBENCH_WINDOW=1</code>. Then the Tools &gt;
-WordPress windows for Comments, Media Library, Categories and Tags,
-Menus, Site Check, Site Settings, Site Map, and under Manage, Users,
-Application Passwords, Plugins, Themes, Fonts, Synced Patterns, Widgets
-and AI Abilities open the Workbench at the right place instead. Without
-the setting nothing changes.</li>
-<li><strong>Needs My Attention, from every site at once:</strong>
-comments waiting, posts pending review, scheduled posts, your drafts,
-Site Health problems, form responses, and everything held as spam. A
-site that does not answer is one row saying so, and the rest still
-show.</li>
-<li><strong>Every part of a site has a place:</strong> Overview, Posts
-and Pages by status (pages as a tree under their parents), each of the
-site’s own content types and taxonomies (Events, Products, Genres),
-Media by kind and Without Alt Text, Comments by status, Categories,
-Tags, Menus, Appearance, Forms, People, Plugins, Settings, Site Health,
-Abilities, and every REST namespace the site offers.</li>
-<li><strong>Enter on a post or page opens it in the editor,</strong>
-where writing happens. Ctrl+Enter previews it on the site and
-Shift+Enter opens it there.</li>
-<li><strong>Alt+Enter is Properties on anything:</strong> a post’s
-General, Organize, Featured Image, Excerpt, Discussion and Meta pages; a
-picture’s alt text and caption; a comment, a category, a person, a
-plugin, a setting, the site itself; and, for anything a plugin adds, a
-sheet built from what the site says about it. Before a change is sent,
-QUILL checks nobody changed it on the site since you opened it, and
-afterwards it says if the site did not keep something. Select several
-and Alt+Enter changes them together, with a preview and a result for
-each.</li>
-<li><strong>Delete moves to the Trash,</strong> and Ctrl+Z puts the last
-change back. Shift+Delete deletes permanently, after you confirm by
-name.</li>
-<li><strong>Comments and spam:</strong> Ctrl+Shift+A approves, or on
-held spam says Not Spam; Ctrl+Shift+U unapproves; Ctrl+Shift+S marks as
-spam; Ctrl+Shift+M replies. Spam and Not Spam work on QUILL Accessible
-Forms entries too, and on Gravity Forms entries where the site has
-it.</li>
-<li><strong>Filters reach the whole site:</strong> type words, or
-<code>status:draft</code>, <code>category:news</code>,
-<code>-tag:old</code>, <code>after:2026-01-01</code>; Ctrl+Shift+F opens
-the Filter Builder, and Edit has Show Only Like This, Hide Like This and
-Only Mine.</li>
-<li><strong>Only what you may do is offered,</strong> with the reason:
-“Publishing pages needs the Editor role or higher. You are an Author on
-Community Radio.” Shift+F1 says what you can do here. Change a person’s
-role, remove someone with their posts given to another person, and make
-or revoke application passwords; QUILL never lets you remove your own
-Administrator role or the last Administrator. Site &gt; Workbench Access
-sets Read Only, Organize or Full for each site, and View As Role shows a
-site as another role would see it.</li>
-<li>QUILL has the same window, from the same shared code.</li>
-</ul>
-<h3
-id="wordpress-custom-fields-that-hold-lists-and-groups-2026-11-09">WordPress
-custom fields that hold lists and groups (2026-11-09)</h3>
-<ul>
-<li><strong>Lists and groups in Custom Fields.</strong> A site’s custom
-fields that hold a list (speakers, a schedule’s rows, picture numbers)
-or a group of fields (an address) used to be counted and left alone. Now
-<strong>Lists and Groups</strong> comes after the plain fields in File
-&gt; WordPress &gt; Custom Fields, and after Properties. Each row says
-what the field holds. Enter on a group opens one form; Enter on a list
-opens it with Add, Edit, Remove, Move Up, Move Down and Keep Changes.
-Changes go to the site with your next Save Draft to Site or Publish, and
-anything in a group QUILL does not show is kept as it was.</li>
-<li><strong>Categories of any kind, at their real address.</strong>
-QUILL now asks the site where each kind of category lives, such as
-product categories or event categories, instead of guessing from its
-name, so a plugin’s categories that live somewhere unexpected work.</li>
-<li>QUILL has the same, from the same shared code.</li>
-</ul>
-<h3 id="github-context-menus-put-first-things-first-2026-11-09">GitHub
-context menus put first things first (2026-11-09)</h3>
-<ul>
-<li><strong>The first row is what Enter does.</strong> In GitHub Items
-and Explore GitHub, the context menu (the Applications key or Shift+F10)
-now starts with the action Enter takes on that row: Open on GitHub for
-an issue, Commits for a branch, Assets for a release, Use Repository for
-a repository.</li>
-<li><strong>Shorter menus, with More.</strong> A menu keeps about eight
-rows; the rest sit under <strong>More</strong>, in the same order as
-before.</li>
-<li><strong>Only rows about the row.</strong> Open in GitHub Codespaces
-is offered on a pull request or a branch, not on issues, releases, tags
-or runs. Browse Repository Files, Milestones and the GitHub API rate
-limit left the item menus: they keep their buttons, and
-<strong>Ctrl+Shift+L</strong> still says the rate limit. In Explore
-GitHub, rows about the whole view, such as Refresh and Create Label, are
-under <strong>This View</strong> at the end when a result is
-selected.</li>
-<li><strong>F1 on every control.</strong> Every box, list and button in
-GitHub Items and Explore GitHub now has its own help line.</li>
-<li>QUILL has the same, from the same shared windows.</li>
 </ul>
 <h3 id="change-how-requests-are-understood-2026-11-09">Change how
 requests are understood (2026-11-09)</h3>
@@ -2324,16 +1134,6 @@ keeps it on Escape, and tells you where requests go now (#1819).</li>
 offered only when your own AI can be asked, not while QUILL’s free AI is
 the one in use.</li>
 <li>QUILL has the same, from the same shared code.</li>
-</ul>
-<h3 id="the-github-guide-has-its-own-folder-2026-11-09">The GitHub Guide
-has its own folder (2026-11-09)</h3>
-<ul>
-<li>The GitHub Guide’s pages moved from <code>docs\guide\</code>, where
-they sat among the user guide’s chapters, to their own folder,
-<code>docs\github-guide\</code>, as QUILL’s do. <strong>Help &gt; Open
-GitHub Guide</strong> and the Start menu’s GitHub Guide shortcut open it
-from there, and so does the website, at
-<code>docs/github-guide/lite-github-guide.html</code>.</li>
 </ul>
 <h3 id="say-or-type-a-command-jev-and-your-own-ai-2026-11-09">Say or
 Type a Command: Jev and your own AI (2026-11-09)</h3>
@@ -2367,24 +1167,6 @@ Reading Aloud.</li>
 The change is underneath: a control whose spoken name used to be set by
 a workaround now carries it the way Windows expects, so your screen
 reader reads it straight from the control.</li>
-</ul>
-<h3
-id="github-tokens-are-the-advanced-road-and-a-workbench-cell-2026-11-08">GitHub
-tokens are the advanced road, and a Workbench cell (2026-11-08)</h3>
-<ul>
-<li>The GitHub Guide teaches Sign In with GitHub; making and adding a
-token is in one place now, chapter 10’s “Advanced: using a token”.</li>
-<li>Accounts remember whether they were added by signing in or with a
-token. Manage GitHub Accounts suggests Sign In with GitHub once for a
-broad classic token, and No means no: the token keeps working and it
-never asks again.</li>
-<li>A token that expires within seven days, or already has, is mentioned
-once a day the first time the Workbench talks to GitHub, with a
-Notifications entry that opens Manage GitHub Accounts.</li>
-<li>With GitHub Workbench Mode on, the status bar has a Workbench cell,
-“Workbench: owner/name” or “Workbench”. F6 reaches it, it’s never read
-out on its own, and it leaves with the mode. QUILL has the same
-cell.</li>
 </ul>
 <h3 id="problems-word-prediction-and-indent-fixes-2026-11-09">Problems,
 Word Prediction and Indent: fixes (2026-11-09)</h3>
@@ -2449,23 +1231,9 @@ menu, with no key. Dictation keeps Ctrl+F11.</li>
 <li>QUILL Lite runs QUILL’s Command Key, from the same shared code, on
 the same keys.</li>
 </ul>
-<h3 id="github-workbench-mode-and-clone-repository-2026-11-08">GitHub
-Workbench Mode and Clone Repository (2026-11-08)</h3>
+<h3 id="sign-in-codes-say-dash-2026-11-08">Sign-in codes say “dash”
+(2026-11-08)</h3>
 <ul>
-<li>View &gt; GitHub Workbench Mode (Alt+V, then K) is a check item, per
-window. With it on, a GitHub menu (Alt+G) sits after Tools, File’s three
-GitHub rows move into it, and turning it off puts them back. It’s
-QUILL’s menu less QUILL’s own rows, built from the same table, so the
-letters match.</li>
-<li>The GitHub menu opens Inbox, My Work, Notifications, Issues and Pull
-Requests, Actions Runs, Releases and Explore GitHub in one step, and
-starts with Leave Workbench Mode. It works in the empty window too.</li>
-<li>File &gt; Clone Repository… (Alt+F, then Y) copies a repository to
-your computer with Git for Windows, using your signed-in account for a
-private one without writing the token anywhere. Afterwards it offers to
-open a file.</li>
-<li>Turning the mode on or off says one sentence, and nothing else in it
-speaks.</li>
 <li>The Copilot and free AI sign-in codes now say “dash” as a word.</li>
 </ul>
 <h3 id="the-problems-pane-lists-every-open-document-2026-11-08">The
@@ -2518,99 +1286,20 @@ on a row goes to the problem, Escape goes back and leaves the pane open,
 and the Show and Source choosers narrow the list.</li>
 <li>It’s QUILL’s pane, from the same shared code, on the same menu.</li>
 </ul>
-<h3 id="sign-in-with-github-2026-11-08">Sign In with GitHub
-(2026-11-08)</h3>
-<ul>
-<li>Manage GitHub Accounts (Alt+F, then H) has Sign In with GitHub… as
-its first button, and the default while no account is saved: a short
-code goes on the clipboard, github.com/login/device opens, you paste the
-code and approve QUILL Lite. No personal access token to make.</li>
-<li>A code that expires, a request declined on GitHub’s page, Cancel and
-a lost connection each end in one plain sentence, and nothing is
-saved.</li>
-<li>Add Account is now Add Token (Advanced)…, for fine-grained or
-limited tokens. It’s QUILL’s window and QUILL’s code, so both editors
-changed together.</li>
-</ul>
 <h3 id="the-guides-from-every-download-2026-11-08">The guides, from
 every download (2026-11-08)</h3>
 <ul>
 <li>Help &gt; Open User Guide (Ctrl+Shift+F1, the same key as in QUILL)
-opens this guide in your browser, and Help &gt; Open GitHub Guide
-(Alt+H, then I) opens the GitHub Guide. Both work with no document open
-too. Before this, no Help command opened either guide.</li>
-<li>Pressing F1 in GitHub Items, Explore GitHub or the review window
-offers an Open GitHub Guide button.</li>
+opens this guide in your browser. It works with no document open too.
+Before this, no Help command opened the guide.</li>
 <li>The Compact installation now includes the documentation, as the
-portable copy always has, and the Start menu has a QUILL Lite GitHub
-Guide shortcut.</li>
-<li>The download page lists the GitHub Guide beside the user guide.</li>
+portable copy always has.</li>
 </ul>
-<h3
-id="github-workbench-review-threads-explore-and-job-logs-2026-11-07">GitHub
-Workbench: review threads, Explore and job logs (2026-11-07)</h3>
-<p>QUILL Lite’s shared GitHub Items window now includes Explore, saved
-global searches, My Work, repository discovery, PR thread resolution and
-exact diff line targeting, and workflow job logs. The same keyboard and
-context-menu patterns are described in the QUILL <a
-href="https://www.quillforall.org/docs/workbench-reference.html">workbench
-reference</a>.</p>
-<h3
-id="github-copilot-commit-comments-gists-and-queue-summaries-2026-11-07">GitHub:
-Copilot, commit comments, gists and queue summaries (2026-11-07)</h3>
+<h3 id="export-as-html-has-no-access-letter-2026-11-07">Export as HTML
+has no access letter (2026-11-07)</h3>
 <ul>
-<li>The review window’s pull request context menu has Request Copilot
-Review, and an issue’s context menu in GitHub Items has Assign to
-Copilot, which checks first and says plainly when Copilot’s coding agent
-is not available.</li>
-<li>A commit’s context menu has Commit Comments: read them as author,
-date and text, and post one on the whole commit or on a file line.</li>
-<li>Explore’s My gists view has New Gist, starting from the document or
-its selection, Edit Gist, Star Gist, Unstar Gist and Delete Gist.</li>
-<li>The attention queue says where each pull request stands in one
-sentence, read for the whole queue in one request.</li>
-</ul>
-<h3 id="sign-in-to-github-from-quill-lite-2026-11-07">Sign in to GitHub
-from QUILL Lite (2026-11-07)</h3>
-<ul>
-<li>File &gt; Manage GitHub Accounts… (Alt+F, then H) adds, switches and
-removes GitHub accounts. It’s QUILL’s own window and QUILL’s own code,
-and the two editors share the accounts. Before this you could only sign
-in from QUILL.</li>
-<li>When no account is saved, the GitHub Workbench says so and offers
-Manage GitHub Accounts first. Continue as Guest still opens it for
-public repositories.</li>
 <li>Export as HTML has no access letter in the File menu any more; its
 key, Ctrl+Alt+Shift+End, is unchanged.</li>
-</ul>
-<h3 id="a-complete-github-guide-2026-11-07">A complete GitHub guide
-(2026-11-07)</h3>
-<ul>
-<li>The GitHub Guide for QUILL and QUILL Lite ships as chapters of the
-user guide (<code>guide/lite-github-guide*.md</code>): getting around
-the GitHub windows, issues, pull request review, what failed in a run,
-files, releases, discussions, security alerts, troubleshooting, and a
-keyboard reference for every window, with notes where QUILL Lite differs
-from QUILL.</li>
-<li>Chapter 3’s GitHub section is now a short summary that links to
-it.</li>
-</ul>
-<h3
-id="github-search-releases-housekeeping-and-rate-limits-2026-11-07">GitHub
-search, releases, housekeeping and rate limits (2026-11-07)</h3>
-<ul>
-<li>Explore searches code, commits and repositories, reads a
-repository’s Insights and community profile as sentences, and lists
-Actions caches and secret and variable names (never values).</li>
-<li>A Repository Actions submenu syncs a fork, sets topics, changes the
-watch level, archives, makes a repository from a template and deletes
-one once you type its name. People rows have Follow and Unfollow.</li>
-<li>Releases can be edited and published, and files uploaded (with
-progress at 25, 50 and 75 percent) or deleted.</li>
-<li>An issue’s Housekeeping submenu locks, transfers, pins, sets the
-issue type and reorders sub-issues (Alt+U, Alt+D).</li>
-<li>Ctrl+Shift+L says GitHub’s remaining allowance. Unchanged refreshes
-say so and cost nothing, and a request to slow down is said once.</li>
 </ul>
 <h3
 id="paste-copied-files-saved-replace-jobs-and-fields-in-abbreviations-2026-11-07">Paste
@@ -2635,66 +1324,6 @@ comes back the same as your text, instead of showing it as a
 translation.</li>
 <li>QUILL has all of these from the same code; QUILL also gains keys for
 What’s New and its keyboard reference.</li>
-</ul>
-<h3
-id="github-repository-files-milestones-discussions-and-security-triage-2026-11-07">GitHub
-repository files, milestones, discussions and security triage
-(2026-11-07)</h3>
-<ul>
-<li>Files… (Alt+F) in the GitHub Items viewer browses a repository at
-any branch, tag or commit, shows files and READMEs, and opens a file as
-a new untitled document. History and Blame (runs, with Alt+N and Alt+P)
-come with it.</li>
-<li>Milestones are listed in words and can be created, edited, closed
-and reopened; Batch… sets a milestone or adds assignees.</li>
-<li>Explore opens a discussion as a thread, with replies, answers and
-polls, and starts new discussions. Security alerts can be dismissed with
-GitHub’s own reasons and reopened.</li>
-</ul>
-<h3 id="github-pull-request-review-line-by-line-2026-11-07">GitHub pull
-request review, line by line (2026-11-07)</h3>
-<ul>
-<li>Review opens with the pull request in one sentence, said once, and
-never calls it ready on partial data.</li>
-<li>Diff lists Patch lines (Alt+P), marked with words or symbols
-(Alt+M). Comment on This Line (Alt+L) and Comment on Lines (Alt+S) add a
-comment to your review or post it now; Suggest a Change writes a
-suggestion block. Copy Diff (Alt+C) and Open Diff in Default App
-(Alt+O).</li>
-<li>Changed since my last review (Alt+L), Timeline (Alt+T) and reactions
-by name come from the same shared windows as QUILL.</li>
-</ul>
-<h3
-id="github-notifications-failed-runs-and-merge-automation-2026-11-07">GitHub
-notifications, failed runs and merge automation (2026-11-07)</h3>
-<ul>
-<li>The shared GitHub windows triage notifications: Explore’s
-notifications view says the unread count, says why each one arrived, and
-has Mark Done (Alt+D, or Delete), Unsubscribe (Alt+U), Mark All Read
-(Alt+A) and Include read notifications (Alt+I). Enter opens a pull
-request in Review or an issue in Items and marks it read.</li>
-<li>What Failed (Ctrl+Shift+W on a workflow run, Alt+F in Jobs and Logs)
-is one plain text of failed jobs, steps, annotations and last log
-lines.</li>
-<li>Workflow runs can re-run only failed jobs, be cancelled, deleted,
-approved from a fork, and have pending deployments approved or rejected.
-Jobs and Logs re-requests a check (Alt+C).</li>
-<li>Review’s Auto-Merge and Queue button (Alt+A) turns auto-merge on or
-off and adds a pull request to the merge queue or takes it out.</li>
-</ul>
-<h3 id="github-workbench-2026-11-05">GitHub workbench (2026-11-05)</h3>
-<ul>
-<li>File &gt; GitHub Workbench… (Alt+F, then G) opens the same GitHub
-Items viewer as QUILL, with the same consent, token store, and review
-actions.</li>
-<li>Pull requests have an expandable file, conversation, and checks
-outline. Ctrl+R replies to a selected thread; Shift+F10 opens
-node-specific actions.</li>
-<li>The Items list and details field have context menus for review,
-diff, comparison, copy, favorites, and relevant write actions.</li>
-<li>The complete interaction model is in the <a
-href="https://www.quillforall.org/docs/08-github-inside-quill.html">GitHub
-tutorial</a>.</li>
 </ul>
 <h3 id="hear-the-clipboard-the-time-and-what-is-open-2026-11-06">Hear
 the clipboard, the time and what is open (2026-11-06)</h3>
@@ -2759,15 +1388,6 @@ missing files in Markdown; unclosed and mismatched tags and duplicate
 ids in HTML. <strong>Next Problem</strong> (Ctrl+Alt+.) and
 <strong>Previous Problem</strong> (Ctrl+Alt+,) step through them and say
 each one. QUILL checks code and data files as well.</li>
-</ul>
-<h3 id="the-wordpress-key-on-every-keyboard-layout-2026-11-06">The
-WordPress key on every keyboard layout (2026-11-06)</h3>
-<ul>
-<li><code>Ctrl+Alt+Shift+Grave</code> now finds the grave key by where
-it sits, the key above Tab, not by the character it types. On a German,
-French or Nordic layout that key types <code>^</code>, <code>²</code> or
-<code>§</code>, and the WordPress key used to need a US layout there. It
-is the same shared check QUILL uses for its QUILL key (#1753).</li>
 </ul>
 <h3 id="document-statistics-pressed-twice-2026-11-06">Document
 Statistics, pressed twice (2026-11-06)</h3>
@@ -2846,354 +1466,19 @@ appears only on the first page or only on even pages is now listed as
 and the first save writes the backup. Before, the file opened without a
 word and the header was gone after saving (#1756).</li>
 </ul>
-<h3 id="taking-payments-with-your-forms-2026-11-07">Taking payments with
-your forms (2026-11-07)</h3>
-<ul>
-<li>Chapter 16 of the guide, “Taking payments with your forms”, goes
-through the whole process, from what you need to going live, including
-what the person paying hears with a screen reader. QUILL’s guide has the
-same chapter.</li>
-<li>Shared with QUILL: Insert Payment Field’s Amount help lists the
-form’s amount fields; amounts finer than their currency and statement
-descriptors the plugin would refuse are refused before publishing; Test
-on Site says the test card or sandbox account to use; Responses say
-payments in words.</li>
-</ul>
-<h3 id="form-payment-integration-2026-11-06">Form payment integration
-(2026-11-06)</h3>
-<ul>
-<li>Shared with QUILL: Insert Payment Field, Form Payments Setup and
-Verify Payment Setup, with Stripe default, optional PayPal, and test
-mode initially on.</li>
-<li>Publishing checks the site’s payment capability, provider/webhook
-readiness and matching mode. Test on Site refuses live-payment checkout.
-Responses display payment metadata, refresh site status on confirmation
-and export to CSV/Word. Credentials and charging remain in
-WordPress.</li>
-<li>Requires the separate QAF plugin to implement payment contract
-version 1; plugin deployment and live checkout acceptance are not part
-of this update.</li>
-</ul>
+<h3 id="what-is-new-since-112-by-subject">What is new since 1.1.2, by
+subject</h3>
 <p>Testing build: <strong>2.0.0 (build 1)</strong>. It has not been
 published yet; the last published version is 1.1.2.</p>
 <p>QUILL Lite 2.0.0 is the first release since 1.1.2, and it is a big
 one. Everything below is new or changed since 1.1.2, grouped by subject
-with the biggest first: WordPress, Forms, the Developer profile and
-project tasks, the Command Palette in every profile, page breaks on
-Ctrl+Enter, Choose Your AI with GitHub Copilot and Codex, AI help,
-tables in every kind of document, a thesaurus and two dictionaries,
-spell check that reads only what you wrote, Word documents and PDFs,
-Find in Open Documents and folder search, dictation and transcription,
-Activity and Repeat Last Result, and release channels.</p>
-<h3 id="wordpress">WordPress</h3>
-<p>If you look after a WordPress website, QUILL Lite now writes, opens,
-checks and publishes its pages and posts, and looks after the site
-itself. It is the <strong>WordPress</strong> area in Customize Features:
-on in Recommended, Everything and Developer, and off in WordPad and
-Notepad, which never had a way to publish to a website. QUILL has the
-same commands in the same places, from the same shared code. The
-WordPress and Forms guide covers every command step by step: <a
-href="https://www.quillforall.org/docs/wordpress-forms-guide.html">https://www.quillforall.org/docs/wordpress-forms-guide.html</a></p>
-<h4 id="connecting-your-sites">Connecting your sites</h4>
-<ul>
-<li><strong>As many sites as you look after</strong>, self-hosted or on
-WordPress.com. <strong>File &gt; WordPress &gt; Connect a Site…</strong>
-adds one, <strong>Sites…</strong> lists them and sets the default, and
-<strong>Switch Site…</strong> chooses the one you are working on.</li>
-<li><strong>Sign in through your browser.</strong> <strong>Get Password
-with My Browser</strong> opens your site’s own Authorize Application
-page. You approve QUILL there, and on a current WordPress the
-application password comes straight back to QUILL Lite. On an older
-site, WordPress shows the password with a Copy button, and QUILL Lite
-waits on one Paste field, offering the password when it is already on
-the clipboard. If the site has application passwords turned off, you are
-told so.</li>
-<li><strong>Or paste one yourself.</strong> Type the address, your
-username and an application password you made in WordPress. Either way,
-QUILL Lite checks the password with the site before saving it, so a
-wrong one is caught straight away, in words, and not at your first
-Publish.</li>
-<li><strong>Passwords are kept in Windows Credential Manager</strong>,
-never in a settings file. Sites says which password QUILL Lite uses for
-each site, and <strong>Sign Out This Site</strong> takes exactly that
-one away on the site itself.</li>
-<li><strong>WordPress.com.</strong> A WordPress.com plan that allows
-plugins connects with an application password at the site’s own address.
-The direct WordPress.com sign-in waits on QUILL’s registration with
-WordPress.com; until then, choosing it says so plainly.</li>
-<li><strong>Works with WordPress 7.1</strong>, which no longer gives its
-version in the REST index: QUILL Lite reads it from the site’s feed
-instead, so the password can still come back by itself when you
-connect.</li>
-<li><strong>Only sites you add, only over HTTPS.</strong> Every refusal
-from a site comes back as one sentence naming the site.</li>
-</ul>
-<h4 id="writing-and-publishing">Writing and publishing</h4>
-<ul>
-<li><strong>New Page, New Post, Open Page or Post, Open by Web Address
-and Open Local Draft</strong>, in File &gt; WordPress. Open lists your
-site’s own kinds too (events, recipes, or whatever your theme or plugins
-add) beside Posts and Pages, and Enter opens the selected one. Restore
-from Trash is in the Open list. Open by Web Address opens a page from
-its address, so you can fix a sentence you just read on the site.</li>
-<li><strong>Three saves, kept apart.</strong> <strong>Ctrl+S</strong>
-only ever saves on this computer. <strong>Save Draft to Site</strong>
-sends a draft nobody else can see. <strong>Publish or Update…</strong>
-runs <strong>Check Before Publishing</strong> first, for missing
-alternative text, vague links and skipped heading levels, and then asks,
-naming the site.</li>
-<li><strong>Nobody’s work is overwritten.</strong> If someone else
-changed the page while you worked, nothing is sent until you choose;
-<strong>Compare with Site</strong> shows the two side by side.</li>
-<li><strong>Scheduling.</strong> <strong>Schedule Publish…</strong> asks
-for a date, a time and a time zone, the site’s own first, and on a
-scheduled item offers Change the Schedule or Publish Now.</li>
-<li><strong>Autosaves and working offline.</strong> While a WordPress
-document is open it is autosaved every two minutes, on this computer and
-as your account’s autosave on the site, and Open offers an autosave
-newer than the site’s copy. A send that gets no answer re-reads the site
-before offering Try Again, so nothing is created twice. A site that
-cannot be reached gets your sends queued, retried every two minutes and
-announced when they go through.</li>
-<li><strong>Revisions.</strong> <strong>Previous Versions…</strong>
-lists the versions kept on this computer, the site’s own revisions and
-its autosaves, newest first; read one, copy from it, or restore it.
-<strong>Move to Trash…</strong> asks first, naming the page and the
-site.</li>
-<li><strong>Properties…</strong> holds the page’s details, such as its
-excerpt, categories and tags, a reading-level line, and the custom
-fields your site’s plugins register; <strong>Custom Fields…</strong> and
-<strong>Plugin Fields…</strong> open those on their own.</li>
-<li><strong>Send and Copy.</strong> File &gt; WordPress &gt; Send and
-Copy sends any document to WordPress, publishes to another of your
-sites, duplicates a page, sends a folder of documents as drafts, and
-downloads your writing.</li>
-<li><strong>After a new page is published</strong>, QUILL Lite offers
-once to add it to a menu.</li>
-<li><strong>Insert &gt; Link to a Page on This Site…</strong> Pick one
-of the site’s published pages or posts, and the link goes in, named by
-what you selected or by the page’s title.</li>
-<li><strong>Fixed before release: a new page lost track of itself when
-first sent.</strong> The first Save Draft to Site or Publish moved the
-page’s file out from under the window. It now stays where it is.</li>
-</ul>
-<h4 id="blocks-made-plain">Blocks, made plain</h4>
-<ul>
-<li><strong>A page reads as plain writing.</strong> Paragraphs,
-headings, lists, quotes, pictures, tables and code are ordinary
-Markdown. Buttons, columns, groups, details and embeds are short
-<code>:::</code> fence lines you can read and type, such as
-<code>::: button "Book a session"</code> followed by its address.</li>
-<li><strong>Anything else is an island.</strong> A plugin’s block, or
-anything QUILL Lite cannot turn into Markdown and back exactly, is one
-protected line that goes back to the site byte for byte. Opening a page
-and sending it back never changes a block you did not edit.</li>
-<li><strong>Insert &gt; WordPress Block…</strong> with your site’s
-patterns and synced patterns, WordPress.org’s free patterns, and a short
-form for each block.</li>
-<li><strong>Edit &gt; WordPress:</strong> Next Block, Previous Block and
-Where Am I say each block’s kind, place and first words; Hear Where a
-Link Goes and Fix Link Text work on the link at the caret.</li>
-<li><strong>View &gt; WordPress Blocks…</strong> moves, duplicates,
-removes, changes and groups blocks, one Undo step each, without touching
-the rest of the page. <strong>Preview Blocks</strong> reads what your
-site makes of its blocks without saving anything.</li>
-<li><strong>Format &gt; WordPress &gt; Block Settings…</strong> shows
-the theme’s own colours and sizes by name, with the contrast of each
-colour. Image Size and Mark Language are beside it.</li>
-<li><strong>Block notes.</strong> View &gt; Block Notes and Insert &gt;
-Note on This Block join in the block editor’s notes.</li>
-</ul>
-<h4 id="pictures-and-the-media-library">Pictures and the Media
-Library</h4>
-<ul>
-<li><strong>Tools &gt; WordPress &gt; Media Library…</strong> lists
-everything on the site, with Used In, Attach to This Page or Post, Set
-as Featured Image, Suggest Alt Text and Describe Image. Enter plays a
-sound or video file and inserts anything else. A suggestion only fills
-the field; you decide what is saved.</li>
-<li><strong>Insert &gt; Picture from the Media Library…</strong> and
-<strong>Picture from This Computer…</strong>, with the library’s own
-sizes offered.</li>
-<li><strong>Tools &gt; WordPress &gt; More Media:</strong> Upload Files
-(many at once, with duplicates caught first and progress spoken), Upload
-from Web Address, Paste Image (a picture on the clipboard is uploaded
-and inserted), Upload a Large File in pieces, Regenerate Sizes, Make a
-Smaller Copy (the original is never replaced), Edit a Picture on the
-Site (turn or crop it into a new one), Site Logo with a named
-confirmation and Restore Earlier, and Preview and Review, which tries a
-picture or logo width on a copy of the page.</li>
-<li><strong>Alt Text Review</strong> checks every picture in the page,
-and <strong>Alt Text for the Whole Library</strong> works through the
-whole site.</li>
-<li><strong>The Picture Maker</strong>, shared with QUILL Studio, makes
-a picture from a description, can suggest one from the page, and inserts
-it with an upload.</li>
-<li><strong>Media for listening.</strong> More Media has Captions for
-Video, Transcript for Audio, Make a Listening Version, Name Embeds, and
-Publish a Document as a Page for a PDF or Word file. Captions,
-transcripts and listening versions are made on this computer.</li>
-<li><strong>Listen and watch.</strong> Play a sound or video file
-straight from the Media Library, streamed from the site, with the same
-player keys as Quill Media Player and captions read on request. View
-&gt; Play Media Here plays the one at the caret, and Open in Quill Media
-Player hands it to the Player.</li>
-</ul>
-<h4 id="checking-a-page-the-visitors-way">Checking a page the visitor’s
-way</h4>
-<ul>
-<li><strong>Check This Page</strong> runs the published page through
-axe-core 4.14.0, which ships with QUILL Lite, in a hidden Edge or Chrome
-you already have. Each problem gets a plain explanation and Go to It,
-and dead links are found too. Nothing is downloaded.</li>
-<li><strong>Check the Whole Site…</strong> checks every page and post,
-groups the problems with counts, and offers Fix in Bulk for the safe
-fixes, with a preview, one confirmation and <strong>Undo Site
-Fix</strong>.</li>
-<li><strong>Contrast and readability.</strong> Palette Report checks
-every colour in the theme against every background, Style Variations
-gives each look’s colour check, Block Settings gives the contrast of
-each colour, and Properties has a reading-level line. <strong>In
-Short…</strong> writes a plain summary.</li>
-<li><strong>Visual Review…</strong> describes what a sighted visitor
-sees on the published page, on a desktop and a phone, and says what it
-will send to the AI before it sends it.</li>
-<li>Also in Tools &gt; WordPress: Site-wide Find and Replace, Write an
-Accessibility Statement, and Mark Language.</li>
-</ul>
-<h4 id="running-the-site">Running the site</h4>
-<ul>
-<li><strong>Comments…</strong> with every status, replies under the
-comment they answer, Edit, Approve All and many comments at once. The
-number waiting is spoken the first time you use a site in a
-session.</li>
-<li><strong>Categories and Tags…</strong>, which you can convert, tidy
-when unused, and make the default. The category and tag lists are
-separate check boxes, so your screen reader says whether each one is
-checked.</li>
-<li><strong>Menus…</strong> and Navigation as a readable tree, with
-<strong>Menu History</strong>.</li>
-<li><strong>Site Check</strong> runs every Site Health test;
-<strong>Site Settings…</strong> includes the site icon.</li>
-<li><strong>Tools &gt; WordPress &gt; Design:</strong> Style Variations
-and Site Styles.</li>
-<li><strong>Tools &gt; WordPress &gt; Manage:</strong> Users and
-Application Passwords; Plugins, Themes, Fonts and Synced Patterns;
-Widgets, Site Map and Template Outline; Bulk Edit with Undo, and Page
-Order; Previous Looks, Space Used and a copy of the site’s design; AI
-Abilities, off until you turn each one on; and Sign Out This Site.</li>
-<li><strong>Plugin Extras</strong> for The Events Calendar, WooCommerce
-and SEO plugins.</li>
-<li><strong>Your Sites:</strong> Coming Up and What Changed on My Sites,
-across every site.</li>
-<li><strong>Every window knows your role first.</strong> It says what it
-cannot do, instead of offering a button the site would refuse. Anything
-that changes many items is one confirmation naming the count and the
-site, and can be undone.</li>
-</ul>
-<h4 id="where-the-commands-are-and-their-keys">Where the commands are,
-and their keys</h4>
-<ul>
-<li><strong>Where Word keeps them.</strong> File &gt; WordPress holds
-what is about the whole page or the site. Inside a page, Insert, Format
-&gt; WordPress, View and Edit &gt; WordPress hold the page commands,
-which are dimmed unless a WordPress page or post is in front of you;
-reached another way, they say why. The checks and the site’s upkeep are
-in Tools &gt; WordPress.</li>
-<li><strong>The WordPress keys.</strong> Press
-<strong>Ctrl+Alt+Shift+Grave</strong> (Grave is the key below Escape),
-then one letter: <strong>O</strong> Open, <strong>P</strong> Publish or
-Update, <strong>D</strong> Save Draft to Site, <strong>M</strong> Media
-Library, <strong>S</strong> Switch Site, <strong>W</strong> Open by Web
-Address, <strong>K</strong> Check Before Publishing, <strong>U</strong>
-Upload Files, and the File &gt; WordPress letters for the rest. The
-menus show each key.</li>
-<li><strong>Alt+F, W opens File &gt; WordPress.</strong> Print Preview
-gave up its W and has no access letter now (every letter of its name is
-taken in File); its key, Ctrl+Alt+Shift+P, is unchanged.</li>
-<li><strong>Every WordPress field is read by its own label.</strong> The
-label used to come after its field, so a screen reader could read a
-field with the label meant for the next one.</li>
-<li><strong>Seven guided WordPress lessons</strong> in Help &gt;
-Tutorials: connecting your site, writing and publishing a post, opening
-a page by its web address to fix a sentence, pictures with alternative
-text, Check Before Publishing, previous versions, and comments.</li>
-<li><strong>QUILL Cast, QUILL Studio and Quill Converter</strong> can
-send episodes and files to your site through the same code.</li>
-</ul>
-<h3 id="forms">Forms</h3>
-<p>Write accessible forms (contact forms, sign-ups, surveys,
-registrations) as plain text, check them, try them yourself, and put
-them on your website or on paper. It is the <strong>Forms</strong> area
-in Customize Features: on in Recommended, Everything and Developer, off
-in WordPad and Notepad. QUILL has the same commands in the same places.
-The WordPress and Forms guide has the whole story: <a
-href="https://www.quillforall.org/docs/wordpress-forms-guide.html">https://www.quillforall.org/docs/wordpress-forms-guide.html</a></p>
-<ul>
-<li><strong>One form definition, shared with your site.</strong> A form
-is a JSON form model, the same one the <strong>QUILL Accessible
-Forms</strong> plugin for WordPress (formerly BITS Accessible Forms)
-keeps. In QUILL Lite you read and write it in its readable face, the
-<strong>QAF form language</strong>: one line per question, with its
-type, label and options in words. Forms are saved as <code>.qaf</code>
-files, and older <code>.bfl</code> files still open.</li>
-<li><strong>File &gt; New Form…</strong> starts from a template: Blank,
-Contact form, Event registration, Membership renewal, Survey,
-Accessibility feedback or Volunteer sign-up. Each question about a
-person already carries its autofill hint.</li>
-<li><strong>Insert &gt; Form Field…</strong> adds a question: you choose
-its type from a list, then give it a label and, where it has them, its
-choices.</li>
-<li><strong>View &gt; Form Outline…</strong> lists the form’s pages and
-questions, and moves or changes a question, one Undo step each.</li>
-<li><strong>Format &gt; Form Rules…</strong> reads every rule as a
-sentence, such as “Show Phone number when Contact me by is Phone”, and
-lets you add and change them. A rule’s answer matches however you type
-it: “Phone”, “phone” or “PHONE” all name the Phone choice.</li>
-<li><strong>Tools &gt; Forms &gt; Check This Form…</strong> says what to
-fix, one sentence each, with Go to It: what the form language could not
-read, what the form model does not allow, missing labels and autofill
-hints, long choice lists, and anything the plugin would read
-differently.</li>
-<li><strong>Fill It In Yourself…</strong> walks you through the form as
-a visitor would, in each of its languages, one page at a time, with the
-rules showing, hiding and working things out as you answer. Submit sends
-nothing; it says what would have been sent.</li>
-<li><strong>Form Properties…</strong> holds everything that is not a
-question: the title and description, the language, the submit button’s
-words, the message visitors read after sending (or an address to send
-them to instead), and whether visitors can save a long form and come
-back to it.</li>
-<li><strong>Forms on your site.</strong> With QUILL Accessible Forms on
-your WordPress site: <strong>Publish Form…</strong>, <strong>Insert Form
-Into Page…</strong>, <strong>Test on Site</strong> and
-<strong>Responses…</strong>, which reads what people sent, newest first,
-with Read, View, Find, Mark, Delete, and exports to CSV or Word.
-Responses are read only while the window is open and are never written
-to a log. A site without the plugin can still use a form saved as a web
-page.</li>
-<li><strong>Forms on paper and elsewhere.</strong> Save As Web Page (a
-standalone accessible page), Save As Word Document, Save As Large Print,
-and Save As Braille-Ready Text.</li>
-<li><strong>AI, if you want it.</strong> Draft a Form, Plain Language
-and Suggest Autofill Hints help with the wording, and Summarise
-Responses asks before it sends anything. Each uses the AI you chose in
-Choose Your AI.</li>
-<li><strong>Forms read back exactly as written.</strong> Very large and
-very small numbers in rules and calculations are written in plain
-digits, rounding matches the site to the last digit, and priced choices
-use the short form.</li>
-<li><strong>Nothing you add is lost.</strong> A question added at the
-top of a page is kept when the form is saved, and choice lists from a
-library show in Fill It In Yourself.</li>
-<li><strong>No keys yet</strong>, each command with its reason: writing
-a form is occasional, and no key is free in both editors. Every command
-has a menu letter, and every one is in the Command Palette
-(Ctrl+Shift+P).</li>
-<li><strong>Seven guided Forms lessons</strong> in Help &gt; Tutorials,
-from starting a form from a template to reading its responses on your
-site.</li>
-</ul>
+with the biggest first: the Developer profile and project tasks, the
+Command Palette in every profile, page breaks on Ctrl+Enter, Choose Your
+AI with GitHub Copilot and Codex, AI help, tables in every kind of
+document, a thesaurus and two dictionaries, spell check that reads only
+what you wrote, Word documents and PDFs, Find in Open Documents and
+folder search, dictation and transcription, Activity and Repeat Last
+Result, and release channels.</p>
 <h3 id="the-command-palette-in-every-profile-with-everything-in-it">The
 Command Palette in every profile, with everything in it</h3>
 <ul>
@@ -3206,9 +1491,8 @@ keeps 3.</li>
 already listed every command in QUILL Lite’s table, each with its key
 beside it. Now it also lists the rows the menus build as you work: each
 open window from the Window menu, and each file in Open Recent, named by
-the menus they sit in. The WordPress, Forms and project commands are all
-there, so a command with no key of its own is never more than a few
-letters away.</li>
+the menus they sit in. The project commands are all there, so a command
+with no key of its own is never more than a few letters away.</li>
 <li><strong>It only offers what will work.</strong> The list is built
 for the document in front of you, and every command runs through the
 same Read-Only Guard as its menu row and key.</li>

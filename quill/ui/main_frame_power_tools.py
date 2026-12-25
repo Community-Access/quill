@@ -55,6 +55,7 @@ from quill.core.regex_ops import RegexError, count_matches, extract_matches
 from quill.core.run_target import classify_target, is_dangerous_executable, target_at_cursor
 from quill.core.set_ops import format_lines, lines_common_to_both, lines_in_first_not_second
 from quill.ui.main_frame_clipboard_collector import ClipboardCollectorMixin
+from quill.ui.main_frame_knobe import KnobeProvenanceMixin
 from quill.ui.main_frame_line_break import LineBreakMixin
 from quill.ui.main_frame_read_only import ReadOnlyGuardMixin
 from quill.ui.main_frame_special_character import SpecialCharacterMixin
@@ -62,7 +63,11 @@ from quill.ui.rename_target import resolve_rename_target
 
 
 class PowerToolsActionsMixin(
-    ClipboardCollectorMixin, SpecialCharacterMixin, LineBreakMixin, ReadOnlyGuardMixin
+    ClipboardCollectorMixin,
+    SpecialCharacterMixin,
+    LineBreakMixin,
+    ReadOnlyGuardMixin,
+    KnobeProvenanceMixin,  # File > Document Provenance (#4155)
 ):
     """Editor power-tool conveniences mixed into :class:`MainFrame`."""
 

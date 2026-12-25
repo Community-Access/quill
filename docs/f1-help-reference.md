@@ -6917,7 +6917,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 393 audited sites (393 helped).
+Control coverage: 398 audited sites (398 helped).
 
 ### Every window, and what it is for
 
@@ -7113,6 +7113,8 @@ Control coverage: 393 audited sites (393 helped).
 
 **Saved AI Conversations.** Your saved AI conversations, newest first. Every conversation with the AI is saved on this computer as it goes. Press Enter on one to open it and carry on where it left off; Delete removes one after asking.
 
+**Second Opinion.** Ask a different AI you have set up to review the last answer. Choose the AI, read exactly what will be sent, then choose Send for Review; nothing is sent before that. The review is labelled with which AI wrote it, is shown only here, and is not added to the conversation or sent to the first AI.
+
 **Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7229,6 +7231,9 @@ Control coverage: 393 audited sites (393 helped).
 - `self.prompt`: On: when the file changes while you have unsaved edits, you choose Reload from Disk, Keep Mine or Save As, and a deleted file is reported once. Off: QUILL Lite says nothing in those cases and leaves your text alone.
 - `self.debounce`: How often QUILL Lite looks at your open files, so a program that writes a file in several steps is dealt with once. The default is 750.
 - `self.forget_button`: Takes back every Do not ask me again answer, so QUILL Lite asks again about every kind of file. Happens when you press OK.
+#### NotifyPrefs (`quill/apps/lite_preferences_notify.py`)
+
+- `self.narration`: How much an AI task says aloud while it works. Outcomes, the default, says what each turn came to and each problem once. Steps also says each finished step and the size of each edit. Quiet says only failures, results that carry a count, and questions for you. The task window has the same choice.
 #### ProfileRow (`quill/apps/lite_preferences_profile.py`)
 
 - `self.impact`: What the profile above would change: which parts of the app it keeps, which it removes, and anything else it sets.
@@ -7282,6 +7287,7 @@ Control coverage: 393 audited sites (393 helped).
 
 - `found`: Lists every file path and web link the AI's replies named, so you can open one, open its folder, or copy it, without retyping it. Opening always asks first, and programs, scripts and shortcuts are never opened.
 - `aside`: Asks a side question about this conversation, such as what was the second option again, and shows the answer in its own window. Neither the question nor the answer is added to the conversation, and an aside cannot change anything.
+- `opinion`: Asks a different AI you have set up to review the last answer and say where it disagrees. You choose which AI and read exactly what will be sent before anything is sent. The review is shown labelled as that AI's words and is not added to the conversation.
 - `find`: Searches the text of every saved conversation for words you remember, and opens the one you choose on the message that matched. Nothing is sent: the conversations are on this computer.
 #### ChatGptFrame (`quill/ui/hosted_ai_chatgpt.py`)
 
@@ -7373,6 +7379,11 @@ Control coverage: 393 audited sites (393 helped).
 - `self._open`: Opens the chosen conversation in the conversation window, so you can read it and carry on where it left off.
 - `self._delete`: Deletes the chosen conversation from this computer, after asking. It cannot be brought back.
 - `close`: Closes this window and leaves the conversation you had open.
+#### SecondOpinionDialog (`quill/ui/hosted_ai_second_opinion.py`)
+
+- `self.who`: The other AIs you have set up. Choose the one to ask for a review of the last answer. The AI that wrote the answer is not listed, and nothing is sent by choosing.
+- `self._send`: Sends the text in What will be sent to the AI chosen in the list, and to no other. The review appears in Second opinion. If that AI fails, nothing is tried anywhere else.
+- `close`: Closes this window and goes back to the conversation, which is as it was. The review is not kept.
 #### UsageFrame (`quill/ui/hosted_ai_usage.py`)
 
 - `self._list`: One sentence for each connection that is set up: how much has been used and whose count it is. A count kept on this computer is called a local count; a service's own number is named as the service's.
@@ -7389,6 +7400,7 @@ Control coverage: 393 audited sites (393 helped).
 - `self.new_entry`: Type a command or the start of one, such as pytest, then press Enter or Add to allow it.
 - `add`: Adds what you typed to the list.
 - `remove`: Removes the selected command from the list.
+- `as_text`: Opens every permission rule for this project as one document you can read and edit line by line, including rules that ask or deny.
 - `self.bypass`: When checked, the agent runs any command it chooses in this project without showing it to you first. QUILL still refuses the pushing, publishing and system-settings commands it recognizes, and still shows you a command it cannot read in full. Off unless you check it, and QUILL asks you to confirm. The task window's status line says so while it is on.
 - `close`: Closes this window. Every change here is already saved.
 #### CommandApprovalDialog (`quill/ui/project_command_dialog.py`)
@@ -7623,7 +7635,6 @@ Control coverage: 393 audited sites (393 helped).
 - `self.send_button`: Starts a task with what you typed. While a task runs, it queues your message to be sent when the turn ends.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
-- `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.
 - `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
 #### (module level) (`quill/ui/paste_file.py`)

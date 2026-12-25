@@ -189,6 +189,27 @@ class AiRequestMixin:
         _submit("quill-ai-ask", work, on_success=done, on_failure=failed)
         return stop
 
+    def _named_route(
+        self, connection: str, requires: tuple[str, ...], on_error: Callable[[str], None]
+    ) -> str:
+        """The route for a request addressed to *connection* by name, or "" (and
+        *on_error* is told) when that connection is not set up or cannot do it.
+        Never Auto, and never a different connection in its place."""
+        from quill.core.ai.connection_caps import AUTO, CONNECTIONS, CapabilityMissing, require
+        from quill.core.ai.connection_choice import request_route
+
+        self.release_facts()  # a request always reads this computer as it is now
+        usable = connection in CONNECTIONS and connection != AUTO
+        if not usable or not self._set_up(self.connection_facts(), connection):
+            on_error("That AI is not set up on this computer. Nothing was sent.")
+            return ""
+        try:
+            require(self.capability_record(connection), *requires)
+        except CapabilityMissing as missing:
+            on_error(str(missing.args[0]))
+            return ""
+        return request_route(connection)
+
     def cancel(self, request: threading.Event | None) -> bool:
         """Cancel only *request*, leaving requests from other windows untouched."""
         if request is None or request.is_set():
@@ -206,9 +227,15 @@ class AiRequestMixin:
         on_error: Callable[[str], None],
         requires: tuple[str, ...] = ("text",),
         notify: bool = True,
+        connection: str = "",
     ) -> threading.Event:
         """One conversation turn (:mod:`quill.core.ai.hosted_chat`). Returns at
         once; answers on the UI thread with ``(reply, quota, turns_dropped)``.
+
+        *connection* addresses the request to that one connection instead of
+        the one in use (Second Opinion, #2537, where the person picked it and
+        was told what goes to it). Such a request goes there or nowhere: it is
+        never routed by Auto and never retried on another connection.
 
         With an own key the history goes to OpenAI as it is -- the window has
         already trimmed it only as far as the model can read -- and nothing is
@@ -217,7 +244,15 @@ class AiRequestMixin:
         """
         on_done, on_error = self._notifying("Chat", notify, on_done, on_error)
         stop = threading.Event()
-        connection = self.request_connection(requires, lambda said: _call_after(on_error, said))
+        named = connection
+
+        def refuse(said: str) -> None:
+            _call_after(on_error, said)
+
+        if named:
+            connection = self._named_route(named, requires, refuse)
+        else:
+            connection = self.request_connection(requires, refuse)
         if not connection:
             return stop
 
@@ -275,7 +310,7 @@ class AiRequestMixin:
             def deliver() -> None:
                 if stop.is_set():
                     return
-                if self._auto_retry(
+                if not named and self._auto_retry(
                     error=error,
                     failed_connection=connection,
                     requires=requires,

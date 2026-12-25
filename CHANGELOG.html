@@ -244,6 +244,41 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="see-and-take-back-what-you-allowed-for-a-task-2026-12-25">See
+and take back what you allowed for a task (2026-12-25)</h3>
+<ul>
+<li><strong>Allowed for This Task.</strong> In Do a Document Task, Do a
+Project Task and every app task, <strong>Allowed for This Task…</strong>
+(<code>Alt+K</code>) lists what you allowed with Allow for this task,
+one row to each kind of step with the time you allowed it.
+<strong>Remove</strong>, or <code>Delete</code> in the list, takes one
+back and <strong>Remove All</strong> takes them all. A removal counts
+from the next step, and the window says so. In a project task it also
+lists the project’s permission rules that apply, for reading only.</li>
+</ul>
+<h3 id="agent-permissions-as-one-readable-document-2026-12-25">Agent
+permissions as one readable document (2026-12-25)</h3>
+<ul>
+<li><strong>Permission Rules for This Project.</strong> In Commands
+Allowed in This Project, <strong>Edit as Text…</strong>
+(<code>Alt+T</code>) opens every rule for the project as lines of text:
+an action, what it applies to, and an effect, such as
+<code>run pytest allow</code> or <code>run docker * deny</code>. The
+effect is allow, ask or deny, and the last line that matches wins, so an
+exception goes below its rule. Save checks every line and names any that
+is not a rule by its line number.</li>
+<li><strong>A rule can refuse, not only allow.</strong> A
+<code>deny</code> line stops a command, or one of QUILL’s tools, without
+asking you, and an <code>ask</code> line asks every time. Commands QUILL
+warns about still ask, and pushing, publishing and system changes are
+still never run, whatever a rule says.</li>
+<li><strong>Always allow says what it added.</strong> Always allow this
+command here adds the narrowest rule, that exact command, and the
+conversation names it.</li>
+<li><strong>Your allowed commands carried over.</strong> The list you
+already had became rules that mean the same, and QUILL says so
+once.</li>
+</ul>
 <h3 id="agent-tasks-you-can-trust-to-stop-wait-and-ask-2026-12-25">Agent
 tasks you can trust to stop, wait and ask (2026-12-25)</h3>
 <p>These apply to Do a Document Task and Do a Project Task in QUILL and
@@ -283,6 +318,103 @@ sentences say what to use by name (“Choose one in Choose Your AI”, “Each
 is one Undo”, “waiting for your answer, in its own window”) rather than
 a key, because keys can be rebound and differ between QUILL and QUILL
 Lite. Menus, F1 and the keyboard reference still give the key.</li>
+</ul>
+<h3
+id="wordpress-never-changes-a-live-site-the-wrong-way-2026-12-25">WordPress
+never changes a live site the wrong way (2026-12-25)</h3>
+<p>These apply to File &gt; WordPress in QUILL and QUILL Lite, and to
+the WordPress Workbench. The last four also apply to the GitHub
+Workbench.</p>
+<ul>
+<li><strong>A list shows a change only when the site has made
+it.</strong> Note replies and resolves, user edits, role changes,
+deleted users, revoked application passwords, Site Settings, deleted
+plugins, Site Styles, the Menus window and moderating marked comments
+used to change their row first and ask the site afterwards. A refusal
+left the window showing something that was not true. The row now changes
+when the site confirms; a refusal is spoken and the list stays as the
+site has it. In Menus, a refused rename, move, add or remove puts the
+menu back, and Undo keeps its step until the site has taken it.</li>
+<li><strong>Nothing is overwritten that changed while you were
+looking.</strong> Publish and the other changes to many rows, Change
+Many Products, Change Role and comment moderation read the row again
+first. A row somebody else changed since the list was read is left alone
+and named. Change Many Products sends only the products that are still
+as the preview showed them, and Undo puts back only the ones that
+changed.</li>
+<li><strong>Approve All and Do with Marked say what happened to each
+comment.</strong> If the site refuses one part-way, the comments that
+did change leave the list, the rest stay, and QUILL says how many of
+each.</li>
+<li><strong>Changing a role keeps a person’s other roles.</strong>
+Someone who is both an author and a shop manager keeps shop manager when
+you make them an editor, and the confirmation says so.</li>
+<li><strong>Uploads and restores are not sent twice.</strong> If a file
+reached the site but its title or alternative text did not save, QUILL
+says “do not upload the file again” instead of reporting a failure.
+Restoring from a snapshot no longer makes a second copy of a page that
+is in the Trash, and a scheduled post goes back scheduled, not
+published.</li>
+<li><strong>Make the Same never copies what makes a site
+itself.</strong> Its title, tagline, address, administrator email, logo,
+front page and default category are refused, with the reason.</li>
+<li><strong>Remove from Library deletes only after a proved
+copy.</strong> The copy saved under “Removed from WordPress” must be the
+whole file from a web address. A sign-in page, an error page or half a
+file is refused and nothing is removed.</li>
+<li><strong>Replace File keeps the old file when in doubt.</strong> With
+“delete the old file” chosen, the site is read again after every use is
+moved. A use added meanwhile, a list that could not be read or a number
+in a custom field keeps the old file, and QUILL says why.</li>
+<li><strong>Save Page Order changes only the pages you moved.</strong>
+Moving one page used to renumber every page on a site where they all had
+order 0, and gave parent “none” to a page whose parent was in the Trash.
+Such a page stays where it is and says why it cannot be moved up or
+down.</li>
+<li><strong>Undo for a test form entry removes only the test
+entry.</strong> If QUILL cannot single it out it says so, and Undo
+removes nothing.</li>
+<li><strong>Find and replace of links is exact.</strong>
+<code>example.org/a</code> no longer matches inside
+<code>example.org/about</code>.</li>
+<li><strong>Send to Another Site asks before taking pictures from
+outside the document’s folder.</strong> Leaving them out is the
+default.</li>
+<li><strong>Insert from Library writes names as text.</strong> A file’s
+title is never read as markup, and only a web address becomes a link or
+a player.</li>
+<li><strong>The spam key is kept if you decline the preview.</strong> In
+Form Spam Settings the OOPSpam key used to be cleared before the
+preview, so answering No meant typing it again. The preview still never
+shows it.</li>
+<li><strong>Authorize Application opens only the site’s own sign-in
+page</strong>, never an address on another host or a step down from
+https.</li>
+<li><strong>In Short stays with its page.</strong> If the summary
+arrives after you have moved to another document, nothing is changed and
+QUILL says so.</li>
+<li><strong>Smaller fixes.</strong> Mark Decorative says when the
+picture has moved or gone. Alt Text for the Whole Library saves one
+batch at a time and never marks newer words as saved; a failed save can
+be tried again with Save Now. A widget the site added without naming it
+gets no Undo. Replace File says when the chosen file cannot be read.
+Read Site as Document keeps its file inside its folder whatever the menu
+or category is called. Resetting the Practice Site no longer loses a
+site connected while it was resetting. A site you reconnect in the
+Workbench starts from a fresh reading.</li>
+<li><strong>Workbench: Open in Browser opens only web pages.</strong> A
+row whose address is anything else is refused and QUILL says so.</li>
+<li><strong>Workbench: the tree keeps loading during a long
+task.</strong> An export, import, archive or search no longer makes
+other nodes sit on “Loading” until it ends.</li>
+<li><strong>Workbench: Search Help goes to the right site or
+repository.</strong> A place that exists in each one opens in the one
+you are in; if QUILL cannot tell, it asks which. F1 says what the place
+is if its help window cannot open.</li>
+<li><strong>Workbench: one spoken result for a copy.</strong> Copying a
+runner’s setup commands or a link no longer says “Copied.” and then a
+second sentence, and never says it copied when the clipboard refused.
+Menus also open faster with a large selection.</li>
 </ul>
 <h3
 id="wordpress-lists-that-say-how-much-they-checked-2026-12-25">WordPress
@@ -346,6 +478,38 @@ and was not sent is easy to spot. Edit in Your Editor opens a row’s file
 as a document and Show in Folder finds it. The window changes nothing.
 Every task window has a Loaded button (Alt+D) that opens it on that
 task. The same window is in QUILL Lite on the same key.</li>
+<li><strong>Agent Activity, and Answer Waiting Request.</strong> Agent
+Activity (Alt+Shift+7, or the Activity button in a task window) shows
+the current AI task as an outline, one sentence a row: what you asked,
+the plan, each action, permission decision and changed file, the answer
+and how the turn ended. Open as Document turns it into a document with a
+heading for each turn. A second list holds every approval and question
+the task asked; Enter opens one that is waiting, an answered one stays
+in its place, and the list never reorders. Answer Waiting Request
+(Alt+Shift+3) goes from any window to the oldest request a task is
+waiting on, and pressed again returns you to the exact place you were.
+It never answers for you, and with nothing waiting it says so once. Both
+are in QUILL Lite on the same keys.</li>
+<li><strong>Outcomes, Steps or Quiet.</strong> One setting, Spoken
+progress of AI tasks, chooses how much an AI task says aloud. Outcomes,
+the default, says what each turn came to and each problem once. Steps
+also says each finished step and the size of each edit (“Changed cli.py:
+3 lines added, 1 line removed.”). Quiet says only failures, results that
+carry a count, and questions for you; no choice silences a failure.
+Change it in a task window with Spoken progress (Alt+K) or in Settings,
+AI and Assistant. Turn Status (Alt+Shift+8, or Alt+N in a task window)
+says in one sentence whether the task is working, waiting, finished or
+stopped, only when you ask. Repeat Last Result (F9) now repeats a turn’s
+outcome, including one Quiet did not speak, and works inside the task
+window. All of it is in QUILL Lite on the same keys.</li>
+<li><strong>The sounds of an AI task.</strong> Every AI task window now
+marks the same moments with the same sounds: started, needs you, plan
+ready, changes ready, a failed command, done, and could not finish.
+Rising means started or arrived, falling means failed. In a busy turn at
+most one sound plays every fifth of a second, none repeats within a
+second, and the one that needs you goes first. The sounds come from your
+sound scheme, so your volume and your switches apply, and a sound never
+replaces the spoken result. The same in QUILL Lite.</li>
 </ul>
 <h3
 id="agent-tasks-queue-a-message-or-steer-without-stopping-2026-12-25">Agent
@@ -367,6 +531,25 @@ hear “Steering taken in.” A note the turn ended before reading comes
 back to the instruction field. A steered note never answers an approval
 question. Codex, GitHub Copilot, Ollama and an AI on your own key can be
 steered; an AI that cannot queues the message and says so once.</li>
+</ul>
+<h3 id="knobe-files-open-with-their-provenance-checked-2026-12-25">KNOBE
+files open with their provenance checked (2026-12-25)</h3>
+<ul>
+<li><strong>A <code>.knobe.md</code> file opens as its text, read-only,
+with one result.</strong> A KNOBE file is a Markdown document that
+carries a sealed record of its contributors, license, privacy label and
+history. QUILL shows only the text and says what the checks found as the
+file opens: “Metadata and document text verified”, “Document text
+differs from its seal”, “Metadata seal does not match” and so on. Bad
+news is always said.</li>
+<li><strong>File &gt; Document Provenance shows the whole
+record.</strong> <code>Alt+F</code>, <code>M</code> opens it in a box
+you read line by line, with buttons to open a source link in your
+browser, view the original file, or open the text as an editable copy
+that carries no record.</li>
+<li><strong>A KNOBE file is never saved over.</strong>
+<code>Ctrl+S</code> says why and opens Save As, and a name ending in
+<code>.knobe.md</code> is refused there.</li>
 </ul>
 <h3
 id="mastodon-keeps-answering-while-a-server-thinks-2026-12-25">Mastodon
@@ -445,6 +628,16 @@ for the words you remember. Each result is a sentence, for example
 runs in the background, says how far it has got every ten seconds, and
 stops on <code>Escape</code>. Results are kept for ten minutes. Nothing
 is sent anywhere. (#2535)</li>
+<li><strong>Second opinion from a different AI.</strong> <strong>Second
+Opinion…</strong> (<code>Alt+O</code>) in the AI Conversation window
+asks another AI you have set up to review the last answer and say where
+it disagrees. You choose which AI, and the window shows exactly what
+will be sent, your last question and the AI’s last answer and nothing
+else, before anything is sent. The review is labelled with which AI
+wrote it and that it is not your words. It is not added to the
+conversation and is not sent to the first AI, and it can never answer or
+approve anything for you. If the chosen AI fails, nothing is tried
+anywhere else. (#2537)</li>
 </ul>
 <h3 id="updates-that-wait-and-how-speech-reached-you-2026-12-25">Updates
 that wait, and how speech reached you (2026-12-25)</h3>
@@ -481,10 +674,10 @@ editor stays responsive, and says what really happened (2026-12-25)</h3>
 Export through Pandoc, Export as HTML, the DAISY talking book export,
 braille Translate, Translate Selection, Back-Translate and Convert BRF
 File, Open from Remote and Save to Remote, the first vault command and
-the re-index after saving a note, New Worktree and the worktree list,
-Notebook Go to Heading, and Apply and Drop in Manage Stashes now run in
-the background. The window keeps answering, and each one says its
-result, or why it failed, when it ends.</li>
+the re-index after saving or renaming a note, New Worktree and the
+worktree list, Notebook Go to Heading, and Apply and Drop in Manage
+Stashes now run in the background. The window keeps answering, and each
+one says its result, or why it failed, when it ends.</li>
 <li><strong>Restore Previous Version opens at once.</strong> It no
 longer reads every saved version before the list appears; only the
 version you choose is read.</li>

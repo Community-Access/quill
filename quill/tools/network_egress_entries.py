@@ -136,6 +136,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "labels and help sentences for tools this build does not have built "
         "in, validated as remote input in core/ai/gateway_catalogue.py -- read "
         "from that same fetch, so the catalogue adds no call and sends nothing."
+        " Second Opinion (#2537) also travels this way when the person picks this "
+        "connection as the reviewer: one request with a fixed review instruction, "
+        "their last question and the last answer, and nothing else. The "
+        "window shows that exact text and names the destination before Send for "
+        "Review, the only thing that sends; never Auto, never retried elsewhere."
     ),
     "core/library/http.py::fetch_bytes": (
         "Single egress site for the accessible book libraries (Part 4): keyword "
@@ -466,6 +471,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "A picture goes as a validated data URL; web search is offered to the "
         "model only when the person has switched it on. Verified TLS, bearer "
         "token, nothing kept on OpenAI's side. Inert in Safe Mode."
+        " Second Opinion (#2537) also travels this way when the person picks this "
+        "connection as the reviewer: one request with a fixed review instruction, "
+        "their last question and the last answer, and nothing else. The "
+        "window shows that exact text and names the destination before Send for "
+        "Review, the only thing that sends; never Auto, never retried elsewhere."
     ),
     "core/ai/oauth_poster.py::_real_opener": (
         "OAuth 2.0 device-flow form POST (AI-19 accessible sign-in). Runs only "
@@ -525,6 +535,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "only runs against the user's explicitly configured, non-off provider on "
         "an explicit assistant action, with HTTPS enforced for cloud endpoints by "
         "_validate_endpoint_security and a verified TLS context."
+        " Second Opinion (#2537) also travels this way when the person picks this "
+        "connection as the reviewer: one request with a fixed review instruction, "
+        "their last question and the last answer, and nothing else. The "
+        "window shows that exact text and names the destination before Send for "
+        "Review, the only thing that sends; never Auto, never retried elsewhere."
     ),
     "core/speech/yt_dlp_update.py::_default_fetch": (
         "Repair YouTube Support (Quill Radio's Station menu, and the one-time offer "
@@ -703,6 +718,11 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "a verified TLS context (plain HTTP is refused except to loopback, which only "
         "tests use); the key travels in the x-goog-api-key header, never in the URL, "
         "and is scrubbed from every error sentence. Stoppable mid-stream."
+        " Second Opinion (#2537) also travels this way when the person picks this "
+        "connection as the reviewer: one request with a fixed review instruction, "
+        "their last question and the last answer, and nothing else. The "
+        "window shows that exact text and names the destination before Send for "
+        "Review, the only thing that sends; never Auto, never retried elsewhere."
     ),
     "core/ai/translation.py::_translate_libretranslate": (
         "LibreTranslate local/self-hosted translation. Triggered only when the user "
@@ -840,5 +860,10 @@ _NON_AST_EGRESS: dict[str, str] = {
         "My GitHub Copilot is the AI in use and the person runs an AI command, "
         "opens the model list or the Usage window; never in the background; "
         "refused in Safe Mode and on the UI thread."
+        " Second Opinion (#2537) also travels this way when the person picks this "
+        "connection as the reviewer: one request with a fixed review instruction, "
+        "their last question and the last answer, and nothing else. The "
+        "window shows that exact text and names the destination before Send for "
+        "Review, the only thing that sends; never Auto, never retried elsewhere."
     ),
 }

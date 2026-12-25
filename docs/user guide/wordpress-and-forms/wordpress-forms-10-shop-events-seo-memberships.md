@@ -61,7 +61,9 @@ section.
   status or the status, or add or remove a category. The preview names each
   product's old and new value, and each product the change leaves alone and
   why (a variable product's prices are on its variations; a stock count sets
-  its own status). Undo sends the old values back.
+  its own status). Before anything is sent, QUILL reads each product again:
+  one that changed on the site after the preview is left alone and named.
+  Undo sends the old values back, for the products that changed.
 - **Properties...** (`Alt+Enter`) on a product has every field WooCommerce
   lets you change: SKU, description and short description, sale dates,
   weight and dimensions, shipping and tax class, images, downloads, upsells

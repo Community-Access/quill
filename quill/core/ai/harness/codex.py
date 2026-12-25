@@ -68,6 +68,7 @@ from quill.core.ai.harness import (
 )
 from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT, turn_outcome
 from quill.core.ai.harness.codex_errors import SIGNED_OUT as _SIGNED_OUT
+from quill.core.ai.harness.codex_requests import approval_detail, refusal_words, remember_item
 from quill.core.ai.harness.codex_steer import CodexSteering
 from quill.core.error_codes import CodedError
 from quill.core.missing_parts import CODEX_MISSING
@@ -210,6 +211,7 @@ class CodexToolSession(CodexSteering):
         self._turn_done = threading.Event()
         self._turn_outcome, self._turn_message, self._turn_acted = "", "", False
         self._answer = ""
+        self._items: dict[str, str] = {}  # what each open file change touches (#2570)
         self._token = ""
         self._server: CodexAppServer | None = None
         self._thread_id = ""
@@ -425,6 +427,8 @@ class CodexToolSession(CodexSteering):
                 turn if isinstance(turn, dict) else {}, LIMIT_SENTENCE
             )
             self._turn_done.set()
+        elif method == "item/started":
+            remember_item(self._items, params)
         elif method == "thread/tokenUsage/updated":
             self._usage(params)
         elif method == "account/rateLimits/updated":
@@ -450,11 +454,11 @@ class CodexToolSession(CodexSteering):
         kind = _VENDOR_KINDS.get(method, "")
         if kind and kind in getattr(self._tools, "vendor_kinds", frozenset()):
             # Decision 4: a built-in the person turned on for this project still asks.
-            detail = str(params.get("command") or params.get("reason") or "")[:300]
+            detail = approval_detail(params, self._items)
             if self._tools.authorize_vendor(kind, detail):
                 return {"decision": "accept"}
             return {"decision": "decline"}
-        self._tools.record_defect(f"Codex sent {method}, which QUILL never allows; declined.")
+        self._tools.record_defect(*refusal_words(method))
         answer = _DECLINE_ANSWERS.get(method)
         if answer is not None:
             return dict(answer)

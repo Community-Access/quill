@@ -351,6 +351,41 @@ afterwards. Repeat the reading keys on a recording result with sections.
   "1 message was not sent, and still queued." Press Alt+Q and Enter: a new
   turn starts with that message.
 
+## Allowed for This Task (#2540, not run)
+
+- [ ] In QUILL and in QUILL Lite, in a document task choose Allow for this
+  task once, then press Alt+K. The reader says the title, then "Allowed for
+  this task, list" and the row: "Steps like", what you allowed, and when.
+- [ ] Press Delete. Hear "Removed. It asks again from the next step. Nothing
+  is allowed for this task now." once, in speech and braille. Focus is on
+  Close. Close the window: the status line no longer says "Some steps allowed
+  for this task", and the next step of that kind asks.
+- [ ] With two grants, Remove All says "Removed all 2." and what follows.
+- [ ] In a project task, Alt+P in the window reaches Project rules that
+  apply; each rule is one sentence and nothing there can be changed.
+- [ ] With nothing granted, Alt+K opens on About this list, which says
+  nothing is allowed; Remove and Remove All are unavailable.
+
+## Permission Rules for This Project (#2616, not run)
+
+- [ ] In QUILL and in QUILL Lite, with a project open, open Commands Allowed
+  in This Project and press Alt+T. The reader says the title, then
+  "Permission rules, edit, multi line" and the first line. Arrow down reads
+  one rule to a line.
+- [ ] Type a line that is not a rule, such as "run everything", and press
+  Ctrl+S. Rules Not Saved is read with the line number and the reason. Press
+  Enter: focus is back in Permission rules with the caret on that line, and
+  the reader reads the line when you press the read-current-line key.
+- [ ] Press Tab in the rules: focus moves to Save, it does not type a tab.
+  Shift+Tab goes back. Enter in the rules starts a new line.
+- [ ] Add "run docker * deny", save, and ask a project task to run a docker
+  command. No question opens; the conversation says "Not run, your permission
+  rules deny it" with the command.
+- [ ] In Run This Command? choose Always allow this command here. The
+  conversation says "Added to this project's permission rules" and the rule.
+- [ ] With an allow list from an earlier build, open the window once: hear
+  that the allowed commands are now permission rules and how many, once only.
+
 
 ## Updates wait for unfinished AI work, and the speech route (not run)
 

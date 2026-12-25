@@ -489,6 +489,23 @@ def test_dismissing_user_input_returns_no_answer(world, monkeypatch) -> None:
     assert prompt.destroyed
 
 
+def test_a_declined_engine_form_is_written_and_spoken_once_in_plain_words(world) -> None:
+    """#2546: the person hears that a question was declined, not a protocol name."""
+    from quill.core.ai.agent_task_words import form_declined
+
+    window = world.make(_Harness([]), connection="codex")
+    sentence = form_declined("Codex")
+    event = AgentEvent(AgentEventKind.WARNING, sentence, {"announce": "true"})
+
+    window._on_event(event)
+    window._on_event(event)  # a second form in the same turn
+
+    assert world.said == [sentence]  # through the announcement hook, once
+    shown = window.transcript.GetValue()
+    assert shown.count(sentence) == 2  # each one is on the record
+    assert "elicitation" not in shown and "mcpServer" not in shown
+
+
 def test_tagged_sdk_progress_is_written_but_quiet(world) -> None:
     window = world.make(_Harness([]))
     summary = "Copilot is starting doc read document."
@@ -642,6 +659,43 @@ def test_allow_for_this_task_is_named_shown_and_one_step_from_ask_first(world) -
     assert world.said[-1] == "Every step already asks first."
 
 
+def test_allowed_for_this_task_lists_the_grant_and_remove_takes_it_back(world, monkeypatch) -> None:
+    """#2540: the viewer reads the gate's grants; a removal asks again next step."""
+    world.answers.extend([ApprovalChoice.TASK, ApprovalChoice.ONCE])
+    jobs: list[Any] = []
+    harness = _Harness(_BOLD, block=threading.Event())
+    window = world.make(harness, submit=lambda name, work, **k: jobs.append((name, work, k)))
+    _type(window, "Bold it.")
+    session = harness.sessions[0]
+    session.tools.gate.begin_task(session.approver)
+    session.tools.call(*_BOLD[0])
+    assert window.grants_button.GetLabel() == "Allowed for This Tas&k..."
+    seen: dict[str, Any] = {}
+
+    def fake(parent, gate, announce, *, rule_rows=None, on_removed=None) -> None:
+        seen["rows"] = [g.tool_name for g in gate.grants()]
+        seen["rules"] = rule_rows
+        for grant in gate.grants():  # the person presses Remove
+            gate.revoke(grant.tool_name)
+            on_removed(grant)
+
+    monkeypatch.setattr("quill.ui.agent_grants_dialog.show_task_grants", fake)
+    asked = len(world.asked) if hasattr(world, "asked") else None
+
+    window.show_grants()
+
+    assert seen["rows"] == [_BOLD[0][0]]
+    assert seen["rules"] is None  # a document task has no project rules
+    assert "No longer allowed for this task:" in window.transcript.GetValue()
+    assert "allowed for this task" not in window.status.GetValue()
+    assert window._granted is False
+    assert not session.tools.gate.granted_for_task(_BOLD[0][0])
+    session.tools.call(*_BOLD[0])  # the next step asks again
+    assert not world.answers  # the second answer (Allow once) was used
+    if asked is not None:
+        assert len(world.asked) == asked + 1
+
+
 def test_a_grant_never_outlives_its_task_and_is_never_the_default(world) -> None:
     world.answers.append(ApprovalChoice.TASK)
     window = world.make(_Harness(_BOLD))
@@ -709,3 +763,20 @@ def test_decision_events_during_speech_are_logged_without_repeating(world) -> No
     window._on_event(reported)
     assert world.said == ["Problem requires review."]
     assert "Decision received" in window.transcript.GetValue()
+
+
+def test_a_turn_is_recorded_as_an_outline_and_its_approval_keeps_its_row(world) -> None:
+    """#2576: what was asked, each step, the decision, the answer and the outcome."""
+    world.answers.append(ApprovalChoice.ONCE)
+    window = world.make(_Harness(_BOLD))
+
+    _type(window, "Make the selection bold.")
+
+    rows = window.stream.rows()
+    assert rows[0] == "Turn 1. You asked: Make the selection bold."
+    assert any(row.startswith("Turn 1. Decision: ") and "Allowed once." in row for row in rows)
+    assert any(row.startswith("Turn 1. Answer: I bolded") for row in rows)
+    assert rows[-1].startswith("Turn 1. Outcome: ")
+    assert [item.state for item in window.pending.items()] == ["answered"]
+    assert window.pending.rows()[0].startswith("Answered: ")
+    assert window.turn_status().startswith("Turn 1 has ended.")

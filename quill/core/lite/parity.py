@@ -32,6 +32,7 @@ are right.
 
 from __future__ import annotations
 
+from quill.core.lite.commands_insight import INSIGHT_EQUIVALENTS
 from quill.core.lite.commands_scribe import SCRIBE_EQUIVALENTS
 
 __all__ = [
@@ -208,9 +209,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_ai_which": "tools.hosted_ai_which",
     "cmd_ai_choose": "tools.hosted_ai_choose",
     "cmd_ai_hub": "tools.ai_hub",
-    # Agent insight (2026-12-25): the shared mixin's
-    # (quill/ui/agent_insight_commands.py), the same Alt+Shift chords in both.
-    "cmd_ai_what_shapes": "tools.ai_what_shapes",
+    **INSIGHT_EQUIVALENTS,  # agent insight, the same Alt+Shift chords (commands_insight.py)
     # Do a Document Task (codex.md 6.2): the shared mixin's
     # (quill/ui/hosted_ai_task_commands.py), Ctrl+3 in both.
     "cmd_ai_task": "tools.hosted_ai_task",
@@ -428,6 +427,11 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_open": "file.open",
     "cmd_open_from_clipboard": "file.open_from_clipboard",
     "cmd_open_from_url": "file.open_url",
+    "cmd_post_to_mastodon": "tools.post_to_mastodon",
+    "cmd_mastodon_accounts": "tools.manage_mastodon_accounts",
+    "cmd_view_mastodon_profile": "tools.view_mastodon_profile",
+    "cmd_mastodon_add_user_to_list": "tools.mastodon_add_user_to_list",
+    "cmd_document_provenance": "power.document_provenance",  # no key in either (rule 9)
     "cmd_import_convert": "file.import_convert",  # no key in either (rule 9), 2026-10-17
     "cmd_open_review_buffer": "edit.open_review_buffer",
     "cmd_outdent": "format.outdent",

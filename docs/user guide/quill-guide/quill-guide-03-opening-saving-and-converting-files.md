@@ -627,6 +627,47 @@ QUILL-IO-MOBI-CORRUPT. For the compressed and newer books, the sentence says
 the way round: convert the book to Word with an e-book converter, then open
 that.
 
+### KNOBE files (.knobe.md)
+
+A KNOBE file is a Markdown document that carries a record of where it came
+from: who contributed to it, its license, its privacy label, what it was
+adapted from and what was changed. Its name ends in `.knobe.md`. The record is
+sealed, so a change made to it after it was sealed can be detected.
+
+Press **Ctrl+O** and choose the file. QUILL shows only the document text,
+read-only, and keeps the record out of the reading flow. As the file opens you
+hear one result:
+
+- "Metadata and document text verified": the record and the text are both as
+  they were sealed.
+- "Metadata verified. No document text seal": the record is intact, and the
+  file makes no claim about its text.
+- "Metadata verified. Document text differs from its seal": the text was
+  changed after the record was sealed.
+- "Metadata seal does not match": the record itself was changed. Nothing it
+  says is shown as verified.
+- "Nothing was verified": the file has no record QUILL can read.
+
+**File > Document Provenance...** (Alt+F, M) opens the whole record in a box you
+read with the arrow keys: the result first, then the title, contributors and
+sources, license, privacy label, limits and history, each marked as declared
+by the file. Three buttons work from there:
+
+- **Open Link in Browser** opens the source link chosen in the list. QUILL
+  never opens a link from a file by itself.
+- **View Original File** opens the whole file as a new untitled document, with
+  its record exactly as stored.
+- **Open Text as Editable Copy** opens the text as a new untitled document you
+  can change. The copy has no record, so nothing about it is verified.
+
+A verified result means the file has not changed since it was sealed. It does
+not prove who wrote it, that it is accurate, or that the license it states is
+the right one.
+
+A KNOBE file is never saved over. **Ctrl+S** says why and opens **Save As**,
+where you save your text as Markdown, Word, HTML, RTF or text; a name ending in `.knobe.md` is
+refused there, because the new file would claim a record it does not have.
+
 ### PowerPoint (.pptx and .ppt)
 
 QUILL keeps a presentation's structure when it brings it in. Every slide starts

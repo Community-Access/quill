@@ -6738,6 +6738,8 @@ class MainFrame(
             self.save_file_as()
             return
         path = self.document.path
+        if self._refuse_knobe_save(path):  # a sealed .knobe.md is never written over
+            return
         if path.suffix.lower() in EXPORT_ONLY_SUFFIXES:
             # e.g. an opened PDF: the buffer is extracted text. Writing it back
             # would destroy the binary original, so route to Save As instead.
@@ -6917,6 +6919,8 @@ class MainFrame(
             target = self._resolve_save_target(Path(dialog.GetPath()), chosen_filter)
             self._last_file_dir = str(target.parent)
 
+        if self._refuse_knobe_target(target):  # ordinary text never wears .knobe.md
+            return
         if target.suffix.lower() in EXPORT_ONLY_SUFFIXES:
             # A typed .pdf/.odt/.epub/... would otherwise write Markdown text
             # into a file other apps cannot open. Route Pandoc-capable targets
@@ -7609,52 +7613,6 @@ class MainFrame(
         save_settings(self.settings)
         sound_manager.on_settings_changed(self.settings)
         self._set_status("Sound scheme saved")
-
-    def post_to_mastodon(self) -> None:
-        """Compose and publish the selection (or the whole document) to Mastodon.
-
-        Grabs the editor selection if there is one, otherwise the whole document,
-        then opens the compose dialog. If no account is set up yet, the accounts
-        manager is offered first. Disabled in Safe Mode.
-        """
-        if self._safe_mode:
-            self._announce_result("Mastodon posting is disabled in Safe Mode.")
-            return
-        from quill.core.mastodon import accounts as _accounts
-        from quill.ui.mastodon_dialogs import (
-            MastodonAccountsDialog,
-            MastodonComposeDialog,
-        )
-
-        accounts = _accounts.list_accounts()
-        if not accounts:
-            self._announce_result("Add a Mastodon account to post.")
-            MastodonAccountsDialog(self.frame, announce=self._announce_result).show()
-            accounts = _accounts.list_accounts()
-            if not accounts:
-                return
-        editor = getattr(self, "editor", None)
-        if editor is None:
-            return
-        selected = editor.GetStringSelection()
-        text = selected if selected.strip() else editor.GetValue()
-        dialog = MastodonComposeDialog(
-            self.frame,
-            initial_text=text,
-            accounts=accounts,
-            default_account_id=_accounts.default_account_id(),
-            announce=self._announce_result,
-            spell_review=self._spell_review_textctrl,
-        )
-        if dialog.show() == self._wx.ID_OK:
-            url = dialog.posted_url or ""
-            self._announce_result("Posted to Mastodon." + (f" {url}" if url else ""))
-
-    def manage_mastodon_accounts(self) -> None:
-        """Open the Mastodon account manager (add, remove, set default)."""
-        from quill.ui.mastodon_dialogs import MastodonAccountsDialog
-
-        MastodonAccountsDialog(self.frame, announce=self._announce_result).show()
 
     def open_welcome_guide(self) -> None:
         self._create_document_tab(

@@ -125,7 +125,10 @@ sign-in page.
 On a person:
 
 - **Show Their Posts** lists what they wrote.
-- **Change Role...** gives them another role, after a preview.
+- **Change Role...** gives them another role, after a preview. If they have
+  more than one role, only the first changes: the others are kept, and the
+  preview names them. QUILL reads their roles again first, and changes
+  nothing if somebody else has changed them since the list was read.
 - **Alt+Enter** changes their name, email, website, biography and language,
   and shows how many posts they have written.
 - **Their Application Passwords...** lists the apps and computers signed in as

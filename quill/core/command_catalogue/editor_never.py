@@ -55,6 +55,14 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         group="File",
         where="File, Open a Web Address",
     ),
+    CommandSpec(
+        "power.document_provenance",
+        "Document Provenance",
+        aliases=("provenance", "knobe", "where this came from"),
+        risk=_N,
+        group="File",
+        where="File, Document Provenance",
+    ),
     *SCRIBE_ROWS,  # Scribe for Documents (editor_scribe.py)
     *INSIGHT_ROWS,  # seeing what an AI task is doing (editor_insight.py)
     CommandSpec(

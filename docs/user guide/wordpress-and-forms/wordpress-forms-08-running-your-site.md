@@ -276,7 +276,10 @@ block theme:
 - **Tools > WordPress > Manage > Site Map...** opens the Workbench at
   **Pages**, shown as a tree, each page under its parent.
 - **Tools > WordPress > Manage > Page Order...** shows your pages as a tree.
-  Moving one sets its parent and its place.
+  Moving one sets its parent and its place. Only the pages you move are
+  changed. A page whose parent is in the Trash is listed at the top level
+  and cannot be moved up or down, because its real place is under that
+  parent; QUILL says so.
 - **Tools > WordPress > Manage > Bulk Edit...** lists your posts or pages.
   Select the ones you want, then change their status, author, comments or
   parent, or add a category or tag. **Undo Bulk Edit** puts them back. The

@@ -14,6 +14,12 @@ from __future__ import annotations
 __all__ = ["CONVERSATION_PURPOSES"]
 
 CONVERSATION_PURPOSES: dict[str, str] = {
+    "Second Opinion": (
+        "Ask a different AI you have set up to review the last answer. Choose the AI, "
+        "read exactly what will be sent, then choose Send for Review; nothing is sent "
+        "before that. The review is labelled with which AI wrote it, is shown only "
+        "here, and is not added to the conversation or sent to the first AI."
+    ),
     "Ask Aside": (
         "Ask a side question about the conversation without adding it to the "
         "conversation. The question is sent with the conversation so far, and the "

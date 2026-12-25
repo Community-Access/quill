@@ -22,6 +22,8 @@ class EditorDictationSettings(DictationSettings):
     toasts_enabled: bool = True
     #: AI task notifications (#2559): off | needs_you | every_turn. Off by default.
     notify_ai_task: str = "off"
+    #: Spoken progress of AI tasks (#2607): outcomes | steps | quiet.
+    agent_narration: str = "outcomes"
 
 
 def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -30,7 +32,14 @@ def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
         "notify_transcription_finished": bool(data.get("notify_transcription_finished", True)),
         "toasts_enabled": bool(data.get("toasts_enabled", True)),
         "notify_ai_task": _ai_level(data.get("notify_ai_task")),
+        "agent_narration": _narration(data.get("agent_narration")),
     }
+
+
+def _narration(value: Any) -> str:
+    from quill.core.ai.agent_narration import normalize_mode
+
+    return normalize_mode(value)
 
 
 def _ai_level(value: Any) -> str:
@@ -41,9 +50,19 @@ def _ai_level(value: Any) -> str:
 
 def notification_specs(spec: type[SettingSpec]) -> tuple[SettingSpec, ...]:
     """Keep the preferences next to the defaults they edit."""
+    from quill.core.ai.agent_narration import NARRATION_HELP, NARRATION_LABELS, NARRATION_TITLE
     from quill.core.ai.task_notify import LEVEL_LABELS
 
     return (
+        spec(
+            "agent_narration",
+            NARRATION_TITLE,
+            "ai",
+            "choice",
+            NARRATION_HELP,
+            choices=tuple(NARRATION_LABELS.items()),
+            keywords=("AI", "task", "agent", "speech", "progress", "quiet", "steps", "verbosity"),
+        ),
         spec(
             "notify_transcription_finished",
             "Notify when a transcription or model download finishes",

@@ -427,7 +427,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # writes only the five stores listed in SHARED_CONTENT_STORES, and each of
     # those files is classified content on its own line above -- the merge adds
     # entries to an existing shape, it does not invent one.
-    "core/lite_bridge.py::merge_json_store": "content",
+    "core/lite_bridge.py::_merge_store": "content",
     # The same ask, QUILL Lite's half: flips the share-with-QUILL switches on in
     # QUILL Lite's settings.json so the two stop keeping separate copies. It
     # reads the raw file and writes it back with only those booleans changed,
@@ -524,7 +524,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # disappears when two machines run different builds).
     "core/expansion/settings.py::save_settings": "versioned",
     "core/quillin_settings.py::_edit": "versioned",
-    "core/quillins/loader.py::save_state": "versioned",
+    "core/quillins/state_store.py::save_state": "versioned",
     "core/remote_sites.py::save_sites": "versioned",
     "core/ssh/sites.py::save_sites": "versioned",
     "core/speech/models.py::save_installed_models": "versioned",

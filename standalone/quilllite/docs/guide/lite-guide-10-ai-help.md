@@ -405,13 +405,13 @@ says the name, what kind of thing it is and the folder it is in, for example
 
 Three buttons act on the chosen row:
 
-- **Open** (**Alt+O**, or **Enter** on the row) asks first, showing the
-  whole path or address, with **No** as the default answer. A document opens
+- The **Open** button (**Alt+O**, or **Enter** on the row) asks first,
+  showing the whole path or address, with **No** as the default answer. A document opens
   in QUILL Lite to read. A folder opens in File Explorer. A web link opens in
   your browser.
-- **Open Folder** (**Alt+F**) shows the file in File Explorer, selected in
-  its folder. It does not open the file.
-- **Copy** (**Alt+C**) copies the path or the address.
+- The **Open Folder** button (**Alt+F**) shows the file in File Explorer,
+  selected in its folder. It does not open the file.
+- The **Copy** button (**Alt+C**) copies the path or the address.
 
 QUILL Lite is careful with these, because a reply can contain any path the AI
 was led to write:
@@ -436,8 +436,8 @@ that file exists in the open project folder, or in the folder of the document
 you are working on.
 
 Example: the AI says it wrote its notes to `C:\Work\plan.md` and that you
-should run `C:\Work\install.bat`. Press **Alt+K**. On "plan.md,
-document", press **Enter** and answer **Yes** to read it. On "install.bat,
+should run `C:\Work\setup.vbs`. Press **Alt+K**. On "plan.md,
+document", press **Enter** and answer **Yes** to read it. On "setup.vbs,
 script", **Open** says it is a script and will not be opened; **Open Folder**
 shows you where it is.
 
@@ -495,6 +495,39 @@ something and come back, the same words and results are there.
 
 Nothing is sent anywhere by a search: saved conversations are on this
 computer.
+
+### Second opinion: ask another AI to review an answer
+
+If you have more than one AI set up in Choose Your AI, you can ask a second
+one to review what the first one said. **Second Opinion...** (**Alt+O**) in
+the conversation window opens a window for the last answer in the
+conversation.
+
+1. **Review with** lists the other AIs you have set up. The one that wrote the
+   answer is not listed, and Auto is never used here. Choose one.
+2. **Before you send** says what will go, how many words, and to which AI.
+   **What will be sent** holds the exact text, all of it: one instruction
+   asking for a review, your last question, and the AI's last answer.
+   Nothing else from the conversation and nothing from your document is sent.
+3. **Send for Review** is the next stop with **Tab** after those two, and has
+   no access key, so you pass what will be sent before you reach it. It
+   sends the text to the AI you chose, and only to
+   that one. Nothing is sent before you choose this button, and you hear where
+   it is going as it goes. It counts against that AI's own limits or cost,
+   like any other request to it.
+
+The review appears in **Second opinion**, under a line that says which AI
+wrote it and that these are not your words. It is announced when it arrives.
+**The first answer** is just above it, so you can read one and then the
+other.
+
+The review goes nowhere else. It is not added to the conversation, it is not
+sent back to the first AI, and it is not saved. If you want the first AI to
+see it, copy it and send it yourself. A review can never answer a question
+QUILL Lite asks you, and it can never approve anything on your behalf.
+
+If the AI you chose does not answer, you hear why, and nothing is tried with
+a different AI. **Escape** stops a review that is on its way.
 
 ### Long conversations on the free AI
 
@@ -691,6 +724,13 @@ refused, the task waits, and **Answer Question** (**Alt+N**) in the task
 window asks again. Every edit then opens **Review AI
 Changes**, so you accept or reject each change, and each one undoes with
 **Ctrl+Z**. The next task asks again.
+
+**Allowed for This Task...** (**Alt+K**) lists what you allowed with Allow for
+this task, one row to each kind of step with the time you allowed it.
+**Remove**, or **Delete** in the list, takes the selected one back, and
+**Remove All** takes them all. A removal counts from the next step: a step
+that is already running is not stopped. In a project task the same window
+lists the project's permission rules that apply, for reading only.
 
 When the task ends you hear its summary, such as "Done. 1 change applied:
 Changed the document. Each is one Undo." It is built from what
@@ -1386,6 +1426,59 @@ The last rows of the second list say how full the AI's context is and whether a 
 
 In a task window, **Loaded** (**Alt+D**) opens the same window on that task.
 
+## Agent Activity, and answering what is waiting
+
+A long AI task does many small things, and what you want to know is simple: is it working, waiting for you, done, or stopped? Two commands in **Tools > AI** answer that without your having to read the whole conversation.
+
+**Agent Activity** (**Alt+Shift+7**) opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
+
+- **Waiting for you** lists every approval and question the task has asked, oldest first, one sentence each. Press **Enter** on one that is waiting, or choose **Answer**, to open its own question with its own buttons. Nothing is allowed until you choose there. An answered request stays in its place and says "Answered", and a new one joins the end, so the list never moves under you.
+- **Activity** is the task as an outline, one sentence a row: what you asked, each plan item, each action, each permission decision, each question, each changed file, the answer and how the turn ended. New rows are added at the end.
+
+The buttons below the lists:
+
+- **Pending Decision** puts the cursor on the oldest request still waiting.
+- **Latest Answer** puts the cursor on the task's newest answer.
+- **Repeat Status** says in one sentence whether the task is working, waiting for you, finished or stopped.
+- **Open as Document** opens the whole outline as a document, with a heading for each turn and for each part of it, so your heading keys move through it.
+- **Stop** stops the task. **Redirect** goes to the task's instruction field, where what you type is sent to the task.
+
+**Answer Waiting Request** (**Alt+Shift+3**) works from any window. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Press **Alt+Shift+3** again there, or choose **Go Back**, to return to the exact place you were. If nothing is waiting, QUILL Lite says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
+
+## How much an AI task says aloud
+
+An AI task can take dozens of small steps. You choose how many of them QUILL Lite speaks, with one setting: **Spoken progress of AI tasks**.
+
+- **Outcomes** is the default. QUILL Lite says what each turn came to, once, and each problem once.
+- **Steps** also says each finished step as one sentence, and the size of each edit, for example "Changed cli.py: 3 lines added, 1 line removed."
+- **Quiet** says only what cannot be left unsaid.
+
+Three things are spoken whichever you choose: a failure, a result that carries a count (such as how many files changed), and a question for you, which opens in its own window. No choice can make a task that failed stay silent. Every step is still written in the conversation and in Agent Activity, so nothing is lost by choosing Quiet.
+
+Change it in the task window with **Spoken progress** (**Alt+K**). The change applies at once, to the turn that is running too, and is remembered. The same choice is in Preferences.
+
+Two commands say things again, only when you ask:
+
+- **Turn Status** (**Alt+Shift+8**, in the AI menu, or **Alt+N** in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL Lite knows.
+- **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** and **Alt+Shift+8** also work inside the task window.
+
+## The sounds of an AI task
+
+If sounds are on, an AI task marks its main moments with a short sound as well as with words. The sounds follow one rule you can learn once: a rising sound means something started or arrived, and a falling sound means something failed.
+
+- **Started**: four quick notes going up.
+- **Needs you**, and **changes ready to review**: a bell, then a note that slides up, like a question.
+- **Plan ready**: one soft bell.
+- **A command failed**: one soft note sliding down. The task goes on.
+- **Done**: two ticks and a high bell.
+- **The task could not finish**: three notes going down.
+
+A command that passes, and a task you stop yourself, have no sound yet.
+
+QUILL Lite never plays these on top of each other. In a busy turn it plays at most one sound every fifth of a second, never the same sound twice within a second, and a sound that needs you goes first. A sound never replaces words: failures and counts are still spoken and shown in braille.
+
+These are sounds from your sound scheme, so your volume and your choices apply. Switching off Question, for example, also switches off the needs-you sound.
+
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL Lite can tell you when the task needs you or is done. It is off until you turn it on.
@@ -1553,6 +1646,18 @@ own data, never in the project, so a project you download cannot approve its
 own commands. The same window has **Run commands without asking**. It is off
 until you check it, it asks you to confirm, and while it is on the task window's
 status line says so.
+
+**Edit as Text...** (`Alt+T`) in that window opens the same rules as one
+document, **Permission Rules for This Project**, with one rule to a line: an
+action, what it applies to, and an effect, such as `run pytest allow` or
+`run docker * deny`. The effect is `allow`, `ask` or `deny`, and the last line
+that matches wins, so an exception goes below its rule. Save checks every
+line, and a line that is not a rule is named by its number and nothing is
+saved. A `deny` line means the agent is refused without asking you. A command
+QUILL warns about still asks, and what QUILL never runs for an agent is still
+never run, whatever a rule says. Always allow this command here adds the
+narrowest rule, that exact command, and the conversation says which rule was
+added.
 
 ### Undo, Stop, and Explain
 

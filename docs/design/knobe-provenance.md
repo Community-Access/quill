@@ -18,6 +18,36 @@ One UI-independent package, `quill/core/knobe`, serves both editors:
 - `integrity_sentence(report)` and `provenance_text(report)` write every word
   either editor says or shows about a KNOBE, so the two cannot differ.
 
+## What each editor does with it
+
+Reading is in both editors and built once:
+
+- **Open.** `read_knobe(path)` (`quill/core/knobe/reader.py`) is called by
+  QUILL's `read_open_document` and by QUILL Lite's `open_prepare.prepare`. The
+  document holds only the Markdown body and is read-only. When the body is
+  ambiguous (several metadata blocks, or none) the whole file is shown, so a
+  reader is never shown less than is there. The result is said once, with
+  "Opened <name>".
+- **Document Provenance.** One command, keyless in both editors, on the File
+  menu (`power.document_provenance` in QUILL, `cmd_document_provenance` in
+  QUILL Lite). `quill/ui/knobe_provenance.py` runs it and
+  `quill/ui/knobe_provenance_dialog.py` is the one window: the record in a
+  plain read-only box, and three buttons. Open Link in Browser opens the
+  chosen source link, View Original File opens the stored file as a new
+  untitled document, and Open Text as Editable Copy opens the body as a new
+  untitled document with no record. The three are buttons in this window
+  rather than three more menu commands, so the file's record is in front of
+  the reader when one is chosen.
+- **Save.** A `.knobe.md` is never written by the ordinary save path, in
+  either editor: Save explains and opens Save As, a Save As name ending in
+  `.knobe.md` is refused, and `write_document_as` refuses the name as a last
+  line of defence.
+
+Not built yet, and planned for QUILL only in the first release: Export as
+KNOBE and Save as KNOBE Adaptation, the two commands that would call
+`create_knobe` and `derive_knobe`. The functions and their tests are in
+place; no command reaches them.
+
 ## Three results, never merged
 
 - **Metadata** (`integrity`): `verified`, `failed` or `unreadable`. Compares

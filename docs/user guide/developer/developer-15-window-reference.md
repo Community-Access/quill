@@ -60,6 +60,9 @@ the project's name is in the status line. Chapters 3, 7 and 9.
 - **Explain Last Turn** (button): asks what the last turn changed and why.
 - **Allowed Commands...** (button): Commands Allowed in This Project.
 - **Engine Tools...** (button): Engine Tools for This Project.
+- **Allowed for This Task...** (button): what Allow for this task granted,
+  each with when, with Remove and Remove All. A removal counts from the next
+  step. It also lists this project's permission rules, for reading only.
 - **Send** (button): starts a turn with what you typed, or sends it to the
   running one.
 - **Stop** (button): stops the task now, with any command it is running.
@@ -132,10 +135,27 @@ Commands... in the task window. Chapter 5.
 - **New command** (edit field): a command or the start of one. Enter adds it.
 - **Add** (button): adds what you typed.
 - **Remove** (button): removes the selected command.
+- **Edit as Text...** (button): opens Permission Rules for This Project.
 - **Run commands without asking** (check box): the bypass. Checking it asks
   you to confirm first.
 - **Close** (button): closes the window. Escape does the same. Every change is
   saved as you make it.
+
+## Permission Rules for This Project
+
+Opened by **Edit as Text...** in Commands Allowed in This Project. Chapter 5.
+
+- **About these rules** (read-only text): how a rule is written, and which
+  rule wins when two match.
+- **Permission rules** (edit field, many lines): one rule to a line. Focus
+  starts here, on the first line.
+- **Your organization's rules** (read-only text): only when your organization
+  set some. One sentence to a rule.
+- **Save** (button): checks every line and saves. If a line is not a rule,
+  the **Rules Not Saved** message names it by line number, nothing is saved,
+  and the caret goes to the first such line.
+- **Cancel** (button): closes the window and keeps the rules as they were.
+  Escape does the same. With typed changes, **Discard Changes?** asks first.
 
 ## Run Commands Without Asking?
 

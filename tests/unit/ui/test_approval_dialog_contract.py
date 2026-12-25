@@ -301,12 +301,18 @@ def test_answer_later_leaves_the_question_open_until_answer_question(
 
         window.answer_question()  # asked again, left for later again
         assert request.answers == [] and len(asked) == 2 and window.answer_button.IsEnabled()
+        # Its row in the queue of what is waiting is one row, still waiting (#2576).
+        assert [item.state for item in window.pending.items()] == ["waiting"]
+        replies.insert(0, LATER)
+        window.answer_pending(window.pending.items()[0])  # Agent Activity's Answer asks it again
+        assert len(asked) == 3 and request.answers == []
 
         window.answer_question()
-        assert request.answers == [ApprovalChoice.ONCE] and len(asked) == 3
+        assert request.answers == [ApprovalChoice.ONCE] and len(asked) == 4
+        assert [item.state for item in window.pending.items()] == ["answered"]
         assert not window.answer_button.IsEnabled()
         window.answer_question()
-        assert said[-1] == task_words.NO_QUESTION_WAITING and len(asked) == 3
+        assert said[-1] == task_words.NO_QUESTION_WAITING and len(asked) == 4
     finally:
         window._running = False
         window.Destroy()

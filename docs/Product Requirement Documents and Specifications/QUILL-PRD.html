@@ -11587,7 +11587,7 @@ tools, available on Copilot, Codex, and supported providers selected in My own
 key. Controls: Conversation, Status,
 Instruction (focus starts here; Enter sends; Enter while a task runs queues
 the message for the turn&#39;s end and Ctrl+Shift+Enter steers the running turn,
-#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
+#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Resume, Ask First, Allowed for This Task (Alt+K, #2540: the gate&#39;s `grants()` as rows with their time, Remove and Remove All through `revoke`, counted from the next step; `quill/ui/agent_grants_dialog.py`), Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
 (read outline, section, selection and document; apply_patch; the
 accessibility audit; `run_command` limited to `SAFE_TOOL_IDS`). Every
 mutating step asks in Allow This Step? (Allow once, the default; Allow for
@@ -22682,6 +22682,35 @@ waiting.</li>
 keyed by the project path, never in the repository. It matches exact
 text or a prefix the person typed, never a model’s pattern, and never a
 command with a warning.</li>
+<li><strong>R35a (#2616).</strong> The allow list is one rule document,
+<code>permission_rules.txt</code> beside it in app data: lines of
+<code>action resource effect</code> (<code>run</code>,
+<code>tool</code>; <code>allow</code>, <code>ask</code>,
+<code>deny</code>), parsed and evaluated by
+<code>quill/core/ai/permission_rules.py</code>. The last matching rule
+wins, silence asks, and across the parts of a chained command deny beats
+ask beats allow. A <code>tool</code> rule may only ask or deny. The
+safety profiles are the same rule shape
+(<code>permissions.profile_document</code>); the floor on
+<code>run_quill_command</code>, the never-list and the warnings stay
+code and no rule loosens them. <code>AdminPolicy.permission_rules</code>
+(<code>permissionRules</code>) only tightens. The old
+<code>allowed_commands.json</code> is migrated once into equivalent
+rules and the window says so once. Always allow writes the exact command
+as the narrowest rule and notes it (<code>always_rule_note</code>).
+Edited in Permission Rules for This Project
+(<code>quill/ui/permission_rules_dialog.py</code>), reached by Edit as
+Text (Alt+T) in Commands Allowed in This Project, in both editors; Save
+validates and names bad lines by number.</li>
+<li><strong>R35b (#2548).</strong> Reading the person’s library (clip
+history, saved Beacon items, other documents) is
+<code>PermissionCategory.READ_LIBRARY</code>, denied in every safety
+profile. No tool reads it yet. Any that does must fit the template in
+<code>quill/core/ai/library_read.py</code>: off until the person turns
+it on, bounds per profile (days, items, characters), secrets left out
+whole, results wrapped as untrusted data, a record sentence in the
+conversation, and the “not a sandbox” note. Design:
+<code>docs/design/agent-library-read.md</code>.</li>
 <li><strong>R36.</strong> Run commands without asking (decision 7) is
 stored with the allow list, off by default, confirmed with
 <code>BYPASS_CONFIRM</code> when turned on, shown in the status line as

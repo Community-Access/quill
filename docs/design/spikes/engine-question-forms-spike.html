@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Spike: questions and forms an engine asks in the middle of a
+task</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1
+id="spike-questions-and-forms-an-engine-asks-in-the-middle-of-a-task">Spike:
+questions and forms an engine asks in the middle of a task</h1>
+<p>Status: spike finished 2026-12-25 (issue #2546). It came from
+<code>kelly.md</code> item 35 and <code>codex.md</code> 2B.8,
+“Accessible interaction”.</p>
+<p><strong>Decision, 2026-12-25: a form QUILL cannot show is declined at
+once, and the person is told so in one plain sentence.</strong> QUILL
+does not open a window that offers only Decline or Answer Later for it.
+The reasons are in “Why decline without asking” below.</p>
+<h2 id="the-question">The question</h2>
+<p>An agent engine can stop in the middle of a turn and ask the person
+something. A question a screen reader can read and answer is fine. A
+form that cannot be shown to a screen reader is a trap: the task waits
+and the person does not know why. What do GitHub Copilot’s and Codex’s
+questions become in QUILL today, and what should happen to a form QUILL
+cannot show?</p>
+<h2 id="how-to-read-this-note">How to read this note</h2>
+<p>Every claim is marked:</p>
+<ul>
+<li><strong>Verified (ran)</strong>: a test in the tree runs it. The
+test is named.</li>
+<li><strong>Verified (read)</strong>: read in QUILL’s source.</li>
+<li><strong>Not checked</strong>: needs the real engine, which this
+spike did not run.</li>
+</ul>
+<p>No engine binary and no account was used. The Codex half runs against
+the hand-written fake app-server
+(<code>tests/unit/core/ai/codex_fake_app_server.py</code>).</p>
+<h2 id="short-answer">Short answer</h2>
+<ol type="1">
+<li><strong>GitHub Copilot’s questions are native dialogs.</strong> A
+question with choices opens a standard single-choice list. A question
+without choices opens a standard text box. Both go through
+<code>show_modal_dialog</code>.</li>
+<li><strong>Codex’s two question shapes are never shown.</strong> An
+MCP-style elicitation form is declined. A list of questions with options
+is answered “not offered”. In both cases the task goes on.</li>
+<li><strong>The person now hears a plain sentence</strong>, once in a
+turn: “Codex asked a question with a form QUILL cannot show yet. QUILL
+declined it, and the task goes on without that answer.” Before this
+spike the transcript showed the engine’s own method name, and nothing
+was spoken.</li>
+<li><strong>Forms are not supported, so there are no required fields or
+limits to speak.</strong> That part of the issue does not apply until a
+form window exists.</li>
+</ol>
+<h2 id="what-each-engine-sends-and-what-quill-does">What each engine
+sends, and what QUILL does</h2>
+<h3
+id="github-copilot-a-question-some-choices-and-whether-typing-is-allowed">GitHub
+Copilot: a question, some choices, and whether typing is allowed</h3>
+<p>Copilot’s SDK calls <code>on_user_input_request</code> with a
+question, a list of choice strings, and a flag saying whether a typed
+answer is allowed (<code>quill/ai_packs/copilot_tool_session.py</code>,
+<code>_on_user_input_request</code>). <strong>Verified
+(read).</strong></p>
+<ul>
+<li>The window that shows it is
+<code>quill/ui/agent_window_questions.py</code>. With choices it is a
+<code>wx.SingleChoiceDialog</code>, with an extra row “Enter a different
+answer” when typing is allowed. Without choices it is a
+<code>wx.TextEntryDialog</code>. The title names who is asking, for
+example “GitHub Copilot needs your answer”. Focus goes back to where it
+was. <strong>Verified (ran):</strong>
+<code>tests/unit/ui/test_agent_window.py</code>,
+<code>test_user_input_choice_uses_labeled_native_prompt_and_restores_focus</code>.</li>
+<li>Cancel is never turned into a guess. The engine is told “The user
+chose not to answer.” <strong>Verified (ran):</strong>
+<code>tests/unit/core/ai/test_copilot_tool_session.py</code>,
+<code>test_cancelling_user_input_is_explicit_and_never_becomes_a_guess</code>.</li>
+<li>A request with no question, with choices that are not text, or with
+a flag that is not true or false is refused with an error.
+<strong>Verified (ran):</strong>
+<code>test_user_input_rejects_malformed_requests</code>.</li>
+<li>A task with no window to ask in fails with a clear error instead of
+answering for the person. <strong>Verified (ran):</strong>
+<code>test_user_input_fails_explicitly_when_no_interaction_bridge_exists</code>.</li>
+</ul>
+<p>This shape has one field and no schema. There is nothing in it that
+QUILL cannot show, so there is nothing to decline.</p>
+<h3 id="codex-two-shapes-neither-shown">Codex: two shapes, neither
+shown</h3>
+<p>The Codex app-server can send two requests that ask the person
+something (<code>quill/core/ai/codex_app_server.py</code> lists the
+server’s requests). <strong>Verified (read).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>What it is</th>
+<th>What QUILL answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mcpServer/elicitation/request</code></td>
+<td>A connected tool server asks for a form to be filled in. The form is
+described by a schema: fields, types, which are required, length
+limits.</td>
+<td><code>{"action": "decline"}</code></td>
+</tr>
+<tr>
+<td><code>item/tool/requestUserInput</code></td>
+<td>The engine asks one or more questions, each with a list of
+options.</td>
+<td>A “method not found” error with the words “QUILL does not offer
+this.”</td>
+</tr>
+</tbody>
+</table>
+<p>Both are handled in <code>quill/core/ai/harness/codex.py</code>,
+<code>_on_request</code>. Both are written to the activity log as an
+engine defect with the method name, and both put the same plain sentence
+in the transcript. <strong>Verified (ran):</strong>
+<code>tests/unit/core/ai/test_engine_form_questions.py</code>. That file
+spells out both method names, so a rename fails a test.</p>
+<p><strong>The question list can really arrive.</strong> Run offline
+against the pinned binary on 2026-12-25
+(<code>scripts/record_codex_protocol.py</code>, issue #2570), the binary
+offered the model a <code>request_user_input</code> function in every
+thread, with QUILL’s switches as they are. So a model can ask this way
+today, and the plain sentence is what the person gets. <strong>Verified
+(ran).</strong> The elicitation form still needs a connected tool
+server, and QUILL connects none.</p>
+<p><strong>Not checked:</strong> the exact fields the pinned binary puts
+in either request, and what the model does after a decline. The fake
+sends a reasonable form, and QUILL reads none of its fields.</p>
+<h2 id="why-decline-without-asking">Why decline without asking</h2>
+<p>The issue suggested a window that says the form cannot be shown and
+offers only Decline or Answer Later. QUILL declines at once instead.
+Four reasons:</p>
+<ol type="1">
+<li><strong>The form should never arrive.</strong> QUILL starts every
+Codex thread with Codex’s apps, plugins and MCP apps turned off, and
+offers the model only QUILL’s own tools (<code>DISABLED_FEATURES</code>
+in <code>codex_app_server.py</code>). A form from a connected tool
+server means a server QUILL did not connect. That is a fault to log, not
+a question to put to the person.</li>
+<li><strong>A window with one real choice is an interruption with no
+decision in it.</strong> The person would stop, read, and press the only
+button that does anything.</li>
+<li><strong>Answer Later would have nothing to come back to.</strong>
+The approval window’s “answer later” works because the same question can
+be opened again and answered. With no form window, later is the same as
+never, and the turn would wait the whole time.</li>
+<li><strong>A refusal that says why is not a trap.</strong> The person
+hears what happened and that the task went on. They can then tell the
+engine the answer in their own words as a follow-up.</li>
+</ol>
+<h2 id="what-the-person-hears-and-reads">What the person hears and
+reads</h2>
+<ul>
+<li><strong>Sentence:</strong> “Codex asked a question with a form QUILL
+cannot show yet. QUILL declined it, and the task goes on without that
+answer.” (<code>form_declined</code> in
+<code>quill/core/ai/agent_task_words.py</code>.)</li>
+<li><strong>Tier:</strong> worth knowing. Not “needs you”, because
+nothing waits on the person.</li>
+<li><strong>How often:</strong> written to the transcript each time;
+spoken at most once in a turn, in every narration mode, through the task
+window’s announcement hook, so it is brailled as well.</li>
+<li><strong>No key is named</strong> in it.
+<code>tests/unit/core/ai/test_no_keys_in_spoken_results.py</code> runs
+it as a sample.</li>
+<li><strong>The raw record</strong> stays in the activity log: “Codex
+sent mcpServer/elicitation/request, which QUILL never allows;
+declined.”</li>
+</ul>
+<h2 id="what-is-still-open">What is still open</h2>
+<ul>
+<li><strong>Codex’s question list could be shown.</strong>
+<code>item/tool/requestUserInput</code> is close to Copilot’s shape: a
+question and some options. It could use the same two native dialogs, one
+question at a time. That needs the pinned binary to confirm the request
+and answer shapes first, because a wrong answer shape is worse than a
+refusal. It is not built.</li>
+<li><strong>A real form window.</strong> If QUILL ever connects tool
+servers for an engine, elicitation forms become legitimate. Then each
+field needs a labelled native control, required fields and limits spoken
+as part of the field’s name or help, and Decline and Answer Later as
+real choices. Until then the decline stands.</li>
+<li><strong>A screen-reader pass</strong> on the spoken sentence with
+NVDA, JAWS and Narrator, against a real Codex turn that triggers it.
+With Codex’s tool servers off this is hard to trigger on purpose; the
+fake is the only source today.</li>
+</ul>
+<h2 id="what-would-change-this-decision">What would change this
+decision</h2>
+<p>Any one of these reopens it:</p>
+<ul>
+<li>QUILL starts connecting MCP tool servers to an engine.</li>
+<li>An engine starts using elicitation for its own built-in
+questions.</li>
+<li>The activity log shows these declines happening in real use.</li>
+</ul>
+</main>
+</body>
+</html>

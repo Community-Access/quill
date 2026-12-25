@@ -32,6 +32,7 @@ __all__ = [
     "TITLE",
     "WORKING",
     "engine_name",
+    "form_declined",
     "no_engine",
     "status_line",
     "transcript_line",
@@ -103,6 +104,20 @@ def engine_name(connection: str) -> str:
     if connection == OWN_KEY:
         return "Your selected AI"
     return "GitHub Copilot"
+
+
+def form_declined(engine: str) -> str:
+    """An engine asked with a form QUILL has no accessible window for yet (#2546).
+
+    Written to the transcript and spoken once a turn (worth knowing). It names
+    who asked, what happened and that the task goes on; the engine's own name
+    for the request stays in the activity log, never in speech.
+    """
+    who = engine.strip() or "The engine"
+    return (
+        f"{who} asked a question with a form QUILL cannot show yet. "
+        "QUILL declined it, and the task goes on without that answer."
+    )
 
 
 def task_grant_note(summary: str) -> str:

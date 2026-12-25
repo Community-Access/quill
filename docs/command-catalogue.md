@@ -188,6 +188,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Copy a Diagnostic Summary: Help, Troubleshooting.
 - Copy to the Next Tray Slot: Edit, Copy Tray.
 - Dark Mode: View, Dark Mode.
+- Document Provenance: File, Document Provenance.
 - Documents in My Scribe Account: Tools, Scribe for Documents.
 - Documents in My Scribe Account (File): File.
 - Exit: File, Exit.
@@ -353,6 +354,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Convert This Document with Scribe: Tools, Scribe for Documents.
 - Copy to the Next Tray Slot: Edit, Copy Tray.
 - Dark Mode: View, Dark Mode.
+- Document Provenance: File, Document Provenance.
 - Documents in My Scribe Account: Tools, Scribe for Documents.
 - Exit: File, Exit.
 - Export with Scribe: File, Export.

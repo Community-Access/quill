@@ -83,6 +83,8 @@ _POWER_TOOLS_COMMAND_IDS = [
     # Send / Copy as Email (#900)
     "power.send_as_email",
     "power.copy_as_email_body",
+    # KNOBE provenance (#4155)
+    "power.document_provenance",
     # §4.22/§4.23 TextMonkey/EdSharp-parity additions
     "power.trim_blank_lines",
     # Its companion, added 2026-09-10 with the shared format_ops helper

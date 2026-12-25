@@ -93,6 +93,10 @@ class _Ui:
         self.plans: list[list[str]] = []
         self.done: list[str] = []
         self.changed: list[Path] = []
+        self.edits: list[str] = []
+
+    def edit_applied(self, sentence: str) -> None:
+        self.edits.append(sentence)
 
     def review(self, changes: ChangeSet) -> bool:
         self.reviews.append([f.row_text() for f in changes.files])
@@ -185,6 +189,8 @@ def test_a_whole_turn(project: Project, tmp_path: Path) -> None:
     assert "looks like a secret" in results[3].text
     assert "Nothing is written yet" in results[4].text
     assert ui.plans == [["Read cli.py", "Add the flag", "Add a test"]]
+    # Each applied change is reported with its size, from the diff (#2607).
+    assert ui.edits == ["Changed cli.py: 1 line added.", "Created tests/test_cli.py: 2 lines."]
     # The command made the change set go to review first, then ran.
     assert ui.reviews and ui.reviews[0][0].startswith("cli.py, changed, 1 change")
     assert "Accepted all 1 change in cli.py." in results[6].text
@@ -258,6 +264,46 @@ def test_always_allow_skips_the_question_next_time(project: Project, tmp_path: P
     runner.finish(runner.start("Run it.").run())
     runner.finish(runner.start("Run it again.").run())
     assert len(ui.questions) == 1
+
+
+def test_always_allow_writes_the_exact_rule_and_says_which(
+    project: Project, tmp_path: Path
+) -> None:
+    """#2616: a durable "always" is the narrowest rule, named in the conversation."""
+    command = _python("print(2)")
+    ui = _Ui(command="always")
+    runner, _harness = _runner(project, [("project_run", {"command": command})], ui, tmp_path)
+    runner.finish(runner.start("Run it.").run())
+    line = f"run  {' '.join(command.split())}  allow"
+    assert f"Added to this project's permission rules: {line}" in ui.notes
+    assert line in runner.allow_list.text()
+
+
+def test_a_deny_rule_refuses_the_command_without_asking(project: Project, tmp_path: Path) -> None:
+    """#2616: the person's deny is never asked about, and the agent is told."""
+    ui = _Ui()
+    runner, harness = _runner(
+        project, [("project_run", {"command": "docker system prune"})], ui, tmp_path
+    )
+    runner.allow_list.set_text("run * allow\nrun docker * deny\n")
+    runner.finish(runner.start("Clean up.").run())
+    assert ui.questions == [] and ui.done == []
+    assert "Not run, your permission rules deny it: docker system prune" in ui.notes
+    assert "permission rules do not allow this command" in harness.sessions[0].results[0].text
+
+
+def test_a_tool_deny_rule_reaches_every_tool_call_of_the_turn(
+    project: Project, tmp_path: Path
+) -> None:
+    """#2616: ``tool project.run deny`` refuses the tool itself, with no question."""
+    ui = _Ui()
+    runner, harness = _runner(
+        project, [("project_run", {"command": _python("print(1)")})], ui, tmp_path
+    )
+    runner.allow_list.set_text("tool project.run deny\n")
+    runner.finish(runner.start("Run it.").run())
+    assert ui.questions == [] and ui.done == []
+    assert not harness.sessions[0].results[0].ok
 
 
 def test_coach_mode_has_no_way_to_change_or_run(project: Project, tmp_path: Path) -> None:

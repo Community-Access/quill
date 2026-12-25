@@ -2484,6 +2484,79 @@ an AI connection that runs tasks.
 - [ ] All seven with JAWS.
 - [ ] Checks 1, 2 and 7 with Narrator.
 
+### Agent Activity and Answer Waiting Request (#2576)
+
+Use a project with Do a Project Task, and an instruction that runs a command,
+so the task asks before it runs.
+
+1. Send the instruction, then go to the document before the question opens.
+   The status bar's Project cell says waiting.
+2. Press Alt+Shift+3. Agent Activity opens and the reader says the list
+   **Waiting for you** and the request as one sentence. QUILL says nothing.
+3. Press Alt+Shift+3 again. Focus is back in the document, at the same place.
+4. Press Alt+Shift+3, then Enter on the request. Its own question opens with
+   its own buttons. Choose Allow once. The row now says Answered and has not
+   moved.
+5. Press Alt+Shift+3 with nothing waiting. QUILL says "Nothing is waiting for
+   you." once, and it is on the braille display.
+6. Press Alt+Shift+7. Arrow through **Activity**: each row is one sentence
+   beginning with its turn. A row added while you read does not move you.
+7. Choose **Repeat Status**. One sentence says working, waiting, ended or
+   stopped.
+8. Choose **Open as Document**. The outline opens as a document; heading keys
+   move by turn and by part.
+9. In the task window, press Alt+V. The same window opens on that task.
+
+- [ ] All nine with NVDA.
+- [ ] All nine with JAWS.
+- [ ] Checks 2, 5 and 7 with Narrator.
+
+### Spoken progress and Turn Status (#2607)
+
+Use Do a Project Task with an instruction that edits one file and runs a
+command.
+
+1. In the task window press Alt+K. The reader says **Spoken progress** and
+   its value, Outcomes. Arrow to Quiet: the reader says Quiet and QUILL says
+   nothing.
+2. Send the instruction in Quiet and accept the change. Nothing is spoken for
+   the plan or the steps. The closing sentence is spoken because it carries a
+   count of files changed.
+3. Press F9 in the task window. The closing sentence is said again, and is on
+   the braille display.
+4. Choose Steps and send again. Each finished command is said once, and the
+   edit is said with its size ("Changed ..., 1 line added.").
+5. While a turn runs, press Alt+N, then Alt+Shift+8 from the document. Each
+   says one sentence beginning "Working on turn", and nothing is said until
+   you press.
+6. In Quiet, send an instruction whose command fails. The failure is spoken.
+7. Close and reopen the task window. Spoken progress still shows your choice.
+
+- [ ] All seven with NVDA.
+- [ ] All seven with JAWS.
+- [ ] Checks 1, 3 and 5 with Narrator.
+
+### The sounds of an AI task (#2587)
+
+Sounds on, the Ink scheme. Use Do a Project Task with an instruction that runs
+several commands, one of which fails.
+
+1. Send the instruction. Four rising notes play once, and never loop while
+   the task works.
+2. When the task asks to run a command, the question sound plays once, and
+   the question is still read by the reader.
+3. When a command fails, one soft falling note plays and the failure is still
+   spoken and on the braille display.
+4. Several commands failing close together play one sound, not one each.
+5. At the end, two ticks and a high bell play once.
+6. Switch off Question in Sound Scheme and repeat check 2. No sound plays and
+   the question is still read.
+7. Listen for any two of these sounds you cannot tell apart. Note the pair.
+
+- [ ] All seven with NVDA.
+- [ ] All seven with JAWS.
+- [ ] Checks 2, 3 and 5 with Narrator.
+
 ## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
 
 In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
@@ -2527,6 +2600,17 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    Press Alt+F again within ten minutes: the words and results are still
    there.
 
-- [ ] Checks 1 to 5 with NVDA, in QUILL and QUILL Lite.
-- [ ] Checks 1 to 5 with JAWS, in QUILL and QUILL Lite.
-- [ ] Checks 1, 3 and 5 with Narrator.
+8. **Second Opinion** (Alt+O). Needs two AIs set up. After a reply, press
+   Alt+O. Focus is on Review with, which lists the other AI; nothing has been
+   sent. Tab to Before you send and What will be sent and read them: the AI
+   named is the one chosen, and the text is one instruction, your question
+   and the answer. Tab to Send for Review (it has no access key) and press Space: you hear "Sending the question and the answer to
+   ..." and then "Second opinion from ..." with the review, once, and it is
+   on the braille display. Second opinion starts with the line saying which
+   AI wrote it and that these are not your words. Close: the conversation
+   has not changed. With only one AI set up, Alt+O says no other AI is set up
+   and no window opens.
+
+- [ ] Checks 1 to 8 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 8 with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1, 3, 5, 6 and 8 with Narrator.

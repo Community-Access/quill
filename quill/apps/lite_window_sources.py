@@ -135,6 +135,37 @@ class DocumentSourcesMixin:
     # Open from Clipboard and drag and drop
     # ------------------------------------------------------------------ #
 
+    def cmd_document_provenance(self) -> None:
+        """File > Document Provenance: a KNOBE file's record (``lite_knobe``)."""
+        from quill.apps.lite_knobe import show_provenance
+
+        show_provenance(self)
+
+    # Mastodon: QUILL's commands over this window (``lite_mastodon``).
+    def cmd_post_to_mastodon(self) -> None:
+        """Tools > Share via Mastodon > Post to Mastodon: the selection, or the document."""
+        from quill.apps.lite_mastodon import LiteMastodon
+
+        LiteMastodon(self).post_to_mastodon()
+
+    def cmd_mastodon_accounts(self) -> None:
+        """Tools > Share via Mastodon > Mastodon Accounts: add, remove, set the default."""
+        from quill.apps.lite_mastodon import LiteMastodon
+
+        LiteMastodon(self).manage_mastodon_accounts()
+
+    def cmd_view_mastodon_profile(self) -> None:
+        """Tools > Share via Mastodon > View Mastodon Profile: who you are to each other."""
+        from quill.apps.lite_mastodon import LiteMastodon
+
+        LiteMastodon(self).view_mastodon_profile()
+
+    def cmd_mastodon_add_user_to_list(self) -> None:
+        """Tools > Share via Mastodon > Add a User to a Mastodon List."""
+        from quill.apps.lite_mastodon import LiteMastodon
+
+        LiteMastodon(self).mastodon_add_user_to_list()
+
     def cmd_open_from_clipboard(self) -> None:
         """Open what the clipboard holds: files, a path, or a link."""
         from quill.core.open_sources import FILES, NOTHING_TO_OPEN, URL, clipboard_sentence

@@ -25,8 +25,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.core.menu_text import escape_mnemonic
 from quill.ui.workbench_frame_actions import intercept_issue, issue_verdict
+from quill.ui.workbench_frame_dynamic_menus import WorkbenchDynamicMenusMixin
 
 __all__ = ["WorkbenchCommandsMixin", "bound_keys"]
 
@@ -96,7 +96,7 @@ def bound_keys(keymap_id: str, defaults: dict[str, str]) -> dict[str, str]:
     return keys
 
 
-class WorkbenchCommandsMixin:
+class WorkbenchCommandsMixin(WorkbenchDynamicMenusMixin):
     """Menu bar, keys and command routing for :class:`~quill.ui.workbench_frame.WorkbenchFrame`."""
 
     _wx: Any
@@ -124,7 +124,12 @@ class WorkbenchCommandsMixin:
         self._keys = keys
         self._menu_items: dict[str, Any] = {}
         self._dynamic_menus: dict[str, Any] = {}
-        self._dynamic_ids: list[int] = []
+        # Which menu holds each row and each dynamic submenu, so opening one menu
+        # works out only that menu (#4712 rows 10 and 11); and the one table the
+        # rebuilt rows are run from, so no handler is bound per row per opening.
+        self._item_menu: dict[str, Any] = {}
+        self._dynamic_parent: dict[str, Any] = {}
+        self._dynamic_actions: dict[int, Callable[[], None]] = {}
         bar = wx.MenuBar()
         for spec in self.provider.menu:
             menu = wx.Menu()
@@ -137,6 +142,7 @@ class WorkbenchCommandsMixin:
                     self.hear_greyed(sub)
                     if row.dynamic:
                         self._dynamic_menus[row.dynamic] = sub
+                        self._dynamic_parent[row.dynamic] = menu
                     for inner in row.rows:
                         if inner is None:
                             sub.AppendSeparator()
@@ -149,7 +155,10 @@ class WorkbenchCommandsMixin:
         from quill.ui.menu_lifetime import replace_menu_bar
 
         replace_menu_bar(self.frame, bar)  # and destroy the old bar
-        self.frame.Bind(wx.EVT_MENU_OPEN, self._on_menu_open)
+        if not getattr(self, "_menu_events_bound", False):  # once, however often the bar is rebuilt
+            self._menu_events_bound = True
+            self.frame.Bind(wx.EVT_MENU_OPEN, self._on_menu_open)
+            self.frame.Bind(wx.EVT_MENU, self._on_dynamic_row)
 
     def _append_row(self, menu: Any, row: Any, keys: dict[str, str]) -> None:
         wx = self._wx
@@ -158,28 +167,10 @@ class WorkbenchCommandsMixin:
         kind = wx.ITEM_CHECK if row.check else wx.ITEM_RADIO if row.radio else wx.ITEM_NORMAL
         item = menu.Append(wx.ID_ANY, label, row.help, kind)
         self._menu_items[row.command_id] = item
+        self._item_menu[row.command_id] = menu
         self._row_labels = getattr(self, "_row_labels", {})
         self._row_labels[row.command_id] = row.label
         self.frame.Bind(wx.EVT_MENU, lambda _e, c=row.command_id: self.run(c), item)
-
-    def fill_dynamic_menus(self) -> None:
-        """Fill each dynamic submenu (the person's pins, favorites, searches) afresh."""
-        wx = self._wx
-        hook = getattr(self.provider, "dynamic_menu", None)
-        for key, sub in getattr(self, "_dynamic_menus", {}).items():
-            for item in list(sub.GetMenuItems()):
-                sub.Delete(item)
-            if key == "row_actions":
-                self._fill_row_actions(sub)
-                continue
-            entries = list(hook(key)) if callable(hook) else []
-            if not entries:
-                empty = sub.Append(wx.ID_ANY, "(None yet)")
-                empty.Enable(False)
-                continue
-            for index, (label, action) in enumerate(entries[:9], start=1):
-                item = sub.Append(wx.ID_ANY, f"&{index} {escape_mnemonic(label)}")
-                self.frame.Bind(wx.EVT_MENU, lambda _e, a=action: a(), item)
 
     def hear_greyed(self, menu: Any) -> None:
         """Say why a dimmed row is dimmed when it is highlighted (review item 25).
@@ -203,47 +194,18 @@ class WorkbenchCommandsMixin:
 
         menu.Bind(wx.EVT_MENU_HIGHLIGHT, highlighted)
 
-    def _fill_row_actions(self, sub: Any) -> None:
-        """Item > Commands for This Row: all the context menu has, More included (item 31)."""
-        wx = self._wx
-        if getattr(self, "issue_context", None):
-            from quill.ui.github_workbench_context import fill, snapshot
-
-            resolved = snapshot(self)
-            if resolved is not None:
-                fill(self, sub, resolved, flat=True)
-                return
-        row = self.selected_row() if self.current is not None else None
-        if row is not None:
-            top, more = self.row_actions(row)
-        else:
-            top, more = self.provider.actions.menu_for("node")
-        from quill.core.workbench.menus import keep_access_key
-
-        used: set[str] = set()
-        rows = [*top, *more]
-        if not rows:
-            empty = sub.Append(wx.ID_ANY, "(Nothing for this row)")
-            empty.Enable(False)
-            return
-        for action in rows:
-            label = self.toggle_words(action.command_id, action.label)
-            letter = next((c for c in label.lower() if c.isalnum() and c not in used), "")
-            used.add(letter)
-            shown = keep_access_key(f"&{letter}", label) if letter else label
-            # No chord in the label: the bar's own row already claims it, and a second
-            # claim would be a key two items share. The access letter is the route.
-            item = sub.Append(wx.ID_ANY, shown, action.help)
-            able = self.can_run(action.command_id)
-            item.Enable(able)
-            if not able:
-                item.SetHelp(f"{self.reason(action.command_id)} {action.help}".strip())
-            self.frame.Bind(wx.EVT_MENU, lambda _e, c=action.command_id: self.run(c), item)
-
     def _on_menu_open(self, event: Any) -> None:
-        """Grey what does not apply here, with the reason as the row's help."""
+        """Grey what does not apply here, with the reason as the row's help.
+
+        Only the menu that opened is worked out. Every command used to be asked
+        on every opening, a submenu's included, and some answers read the
+        selection; a menu the bar does not own (a context menu) is none of ours.
+        """
+        opened = event.GetMenu() if hasattr(event, "GetMenu") else None
         checked = getattr(self.provider, "is_checked", None)
         for command_id, item in getattr(self, "_menu_items", {}).items():
+            if opened is not None and self._item_menu.get(command_id) is not opened:
+                continue
             self._name_toggle(command_id, item)
             able = self.can_run(command_id)
             item.Enable(able)
@@ -252,7 +214,7 @@ class WorkbenchCommandsMixin:
             item.SetHelp(f"{reason} {row_help}".strip() if reason else row_help)
             if item.IsCheckable() and callable(checked):
                 item.Check(bool(checked(command_id)))
-        self.fill_dynamic_menus()
+        self.fill_dynamic_menus(opened)
         event.Skip()
 
     def toggle_words(self, command_id: str, label: str) -> str:

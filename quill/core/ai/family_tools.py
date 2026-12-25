@@ -46,6 +46,7 @@ from quill.core.ai.agent import SAFE_TOOL_IDS
 from quill.core.ai.agent_tools import MUTATING_TOOL_NAMES, TOOL_DESCRIPTORS, execute_tool
 from quill.core.ai.approvals import ApprovalGate
 from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.core.ai.permission_rules import TOOL_DENIED, Effect
 from quill.core.ai.permissions import (
     Decision,
     PermissionBroker,
@@ -196,9 +197,8 @@ class FamilyToolRegistry:
         self._tools: dict[str, FamilyTool] = {}
         self._wire: dict[str, str] = {}
         self.calls: list[ToolCallRecord] = []
-        #: The engine's own tools the person turned on for this project
-        #: (decision 4, :mod:`quill.core.ai.vendor_tools`), their permission
-        #: kinds, and the folder they work in. Empty means QUILL's tools only.
+        #: The engine's own tools turned on for this project (decision 4, vendor_tools.py),
+        #: their permission kinds and their folder. Empty means QUILL's tools only.
         self.vendor_tools: frozenset[str] = frozenset()
         self.vendor_kinds: frozenset[str] = frozenset()
         self.vendor_cwd: str = ""
@@ -275,8 +275,8 @@ class FamilyToolRegistry:
         self._log("tool_call" if allowed else "tool_call_denied", tool, summary)
         return allowed
 
-    def record_defect(self, summary: str) -> None:
-        """Log an engine request that should never arrive (5.3): a defect."""
+    def record_defect(self, summary: str, said: str = "") -> None:
+        """Log an engine defect (5.3). *said* is read and spoken in its place (#2546)."""
         self._activity.append(
             ActivityEntry.now(
                 kind="engine_defect",
@@ -286,7 +286,8 @@ class FamilyToolRegistry:
                 detail={"category": "defect"},
             )
         )
-        self._emit(AgentEvent(AgentEventKind.WARNING, summary))
+        detail = {"announce": "true"} if said else {}
+        self._emit(AgentEvent(AgentEventKind.WARNING, said or summary, detail))
 
     # -- the stale-result guard (#2622) ---------------------------------------
 
@@ -354,6 +355,11 @@ class FamilyToolRegistry:
         return result
 
     def _call(self, tool: FamilyTool, args: dict[str, Any]) -> ToolCallResult:
+        ruled = self.gate.rule_effect(tool)  # permission rules (#2616)
+        if ruled is Effect.DENY:
+            self._log("tool_call_denied", tool, f"Denied {tool.name}: permission rules.")
+            self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Denied: {tool.name}."))
+            return ToolCallResult(text=TOOL_DENIED, ok=False)
         if tool.via_gateway:
             # The gateway does the broker, the log, the events and the review.
             return _gateway_result(tool, tool.handler(args))
@@ -362,7 +368,7 @@ class FamilyToolRegistry:
             self._log("tool_call_denied", tool, f"Denied {tool.name}: {verdict.reason}")
             self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Denied: {tool.name}."))
             return ToolCallResult(text=f"Not permitted: {verdict.reason}", ok=False)
-        if verdict.decision is not Decision.ALLOW and not tool.asks_itself:
+        if (verdict.decision is not Decision.ALLOW or ruled is Effect.ASK) and not tool.asks_itself:
             self._emit(AgentEvent(AgentEventKind.PERMISSION_REQUIRED, tool.summary_for(args)))
             if not self.gate.check(tool, tool.summary_for(args)):
                 self._log("tool_call_denied", tool, f"Declined {tool.name}.")

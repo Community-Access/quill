@@ -26,6 +26,7 @@ from quill.core.knobe.describe import (
     provenance_text,
     source_links,
 )
+from quill.core.knobe.reader import KnobeOpened, read_knobe
 from quill.core.knobe.verify import KnobeReport, inspect_bytes, safe_text
 
 __all__ = [
@@ -34,6 +35,7 @@ __all__ = [
     "WHAT_THE_CHECKS_COVER",
     "KnobeAuthoringError",
     "KnobeFile",
+    "KnobeOpened",
     "KnobeReport",
     "ambiguous_body_line",
     "create_knobe",
@@ -42,6 +44,7 @@ __all__ = [
     "integrity_sentence",
     "is_knobe_path",
     "provenance_text",
+    "read_knobe",
     "safe_text",
     "source_links",
     "source_needs_acknowledgement",

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from quill.core.document import Document
 from quill.core.error_codes import CodedError
+from quill.core.knobe import is_knobe_path, read_knobe
 from quill.io.mobi_open import MOBI_SUFFIXES
 from quill.io.text import read_text_document
 
@@ -85,6 +86,28 @@ _CSV_SUFFIXES: frozenset[str] = frozenset({".csv", ".tsv"})
 BRF_SUFFIXES: frozenset[str] = frozenset({".brf", ".brl", ".pef", ".ueb"})
 
 
+def read_knobe_document(path: Path) -> Document:
+    """A ``.knobe.md`` as a guarded document holding only its text.
+
+    The integrity result rides in ``open_note``, so it is said once with
+    "Opened <name>"; the guard keeps the sealed text from being typed over.
+    """
+    opened = read_knobe(path)
+    return Document(
+        text=opened.text,
+        path=path,
+        modified=False,
+        source_metadata={
+            "source_kind": "knobe",
+            "engine": "knobe",
+            "quality_score": 100,
+            "read_only_guard": True,
+            "open_note": opened.note,
+            "knobe_integrity": opened.report.integrity,
+        },
+    )
+
+
 def opened_sentence(name: str, metadata: dict[str, object]) -> str:
     """What is said as a file opens: "Opened <name>", and the reader's one note
     about it when it has one (a Kindle book's inferred headings), said once."""
@@ -116,6 +139,9 @@ def read_open_document(
     handler (#1423).
     """
     _require_readable(selected_path)
+    if is_knobe_path(selected_path):
+        # A KNOBE (.knobe.md): its text only, read-only, verified as it opens (#4155).
+        return read_knobe_document(selected_path), None
     if suffix in MOBI_SUFFIXES:
         # A Kindle book: Markdown with its pictures beside it (quill.io.mobi_open).
         from quill.io.mobi_open import read_mobi_document

@@ -1643,16 +1643,20 @@ key. Controls: Conversation, Status, Instruction (focus starts here;
 Enter sends; Enter while a task runs queues the message for the turn’s
 end and Ctrl+Shift+Enter steers the running turn, #2549), Queued
 messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop,
-Close. Tools are limited to <code>DOCUMENT_TASK_TOOLS</code> (read
-outline, section, selection and document; apply_patch; the accessibility
-audit; <code>run_command</code> limited to <code>SAFE_TOOL_IDS</code>).
-Every mutating step asks in Allow This Step? (Allow once, the default;
-Allow for this task; Don’t allow, Escape), every edit opens Review AI
-Changes, each applied change is one undo step, and nothing carries over
-between tasks. The closing summary is built from the registry’s record
-of calls, not the model’s claims, and is the only thing spoken. Engine
-folders are swept when the task ends, on Stop and before the next task
-(decision 4).</p>
+Resume, Ask First, Allowed for This Task (Alt+K, #2540: the gate’s
+<code>grants()</code> as rows with their time, Remove and Remove All
+through <code>revoke</code>, counted from the next step;
+<code>quill/ui/agent_grants_dialog.py</code>), Close. Tools are limited
+to <code>DOCUMENT_TASK_TOOLS</code> (read outline, section, selection
+and document; apply_patch; the accessibility audit;
+<code>run_command</code> limited to <code>SAFE_TOOL_IDS</code>). Every
+mutating step asks in Allow This Step? (Allow once, the default; Allow
+for this task; Don’t allow, Escape), every edit opens Review AI Changes,
+each applied change is one undo step, and nothing carries over between
+tasks. The closing summary is built from the registry’s record of calls,
+not the model’s claims, and is the only thing spoken. Engine folders are
+swept when the task ends, on Stop and before the next task (decision
+4).</p>
 <p><strong>One family prompt list (decision 18)</strong> at
 <code>&lt;app data&gt;/prompts.json</code>, with a run-once, off-thread
 migration (<code>quill/core/ai/family_prompt_migration.py</code>) from
@@ -3699,6 +3703,18 @@ hidden wherever it sits):</p>
 </tr>
 </tbody>
 </table>
+<p>Commands Allowed in This Project has Edit as Text (Alt+T), which
+opens Permission Rules for This Project (#2616): the project’s rules as
+one document, <code>action resource effect</code> to a line, last match
+wins, deny beats ask beats allow, validated on Save with bad lines named
+by number. It is the shared
+<code>quill/ui/permission_rules_dialog.py</code> over
+<code>quill/core/ai/permission_rules.py</code>, the same window and the
+same file QUILL uses (QUILL PRD R35a).</p>
+<p>Reading the person’s library is denied in every safety profile in
+both editors (<code>PermissionCategory.READ_LIBRARY</code>, #2548); the
+template any future tool must fit is the shared
+<code>quill/core/ai/library_read.py</code> (QUILL PRD R35b).</p>
 <p>No row has a chord: none is free in both editors, Ctrl+3 (Do a
 Document Task) opens the project task whenever a project is open, and
 each row’s reason is in <code>KEYLESS_WITH_REASON</code>. QUILL has the

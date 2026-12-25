@@ -61,4 +61,8 @@ AI_ENTRIES: dict[str, str] = {
     # picture consent (codex.md Phase 3), as Studio's studio-ai.json: names and
     # ids only, never a key or a token; no version stamp yet.
     "core/ai/app_ai_settings.py::save_app_ai_settings": "needs-versioning",
+    # AI task notifications: one level for each app (Off, only when a task needs me,
+    # every finished turn) in one small file. An unknown or missing value reads
+    # as Off, the default, so a lost file costs one visit to Preferences.
+    "core/ai/task_notify.py::save_level": "marker",
 }

@@ -843,6 +843,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "file.recent_documents": "Alt+Shift+0",  # beside Alt+Shift+1-9; free in both (rule 5)
     "file.open_from_clipboard": "Ctrl+Alt+Shift+Enter",  # Ctrl+V pastes (rule 1); rule 5
     "file.open_url": "",  # no key in either editor; rule 8 reason in the family gate
+    "power.document_provenance": "",  # KNOBE record (#4155): keyless in both, same gate
     "file.import_convert": "",  # as open_url: no key in either; the reason is in the family gate
     # The Say commands (ui/say_commands.py, shared; lite/commands_say.py says why these
     # four, measured 2026-11-06). Plain, not the leader: QUILL Lite reaches them plainly (rule 6).

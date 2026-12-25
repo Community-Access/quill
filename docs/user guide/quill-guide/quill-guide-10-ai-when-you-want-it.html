@@ -845,9 +845,9 @@ is listed only when that file exists in the open project folder, or in
 the folder of the document you are working on.</p>
 <p>Example: the AI says it wrote its notes to
 <code>C:\Work\plan.md</code> and that you should run
-<code>C:\Work\install.bat</code>. Press <code>Alt+K</code>. On “plan.md,
+<code>C:\Work\setup.vbs</code>. Press <code>Alt+K</code>. On “plan.md,
 document”, press <code>Enter</code> and answer <strong>Yes</strong> to
-read it. On “install.bat, script”, <strong>Open</strong> says it is a
+read it. On “setup.vbs, script”, <strong>Open</strong> says it is a
 script and will not be opened; <strong>Open Folder</strong> shows you
 where it is.</p>
 <p>On the free AI each message counts as one request, and conversations
@@ -907,6 +907,40 @@ message carries that conversation on.</p>
 something and come back, the same words and results are there.</p>
 <p>Nothing is sent anywhere by a search: saved conversations are on this
 computer.</p>
+<h4 id="second-opinion-ask-another-ai-to-review-an-answer">Second
+opinion: ask another AI to review an answer</h4>
+<p>If you have more than one AI set up in Choose Your AI, you can ask a
+second one to review what the first one said. <strong>Second
+Opinion…</strong> (<code>Alt+O</code>) in the conversation window opens
+a window for the last answer in the conversation.</p>
+<ol type="1">
+<li><strong>Review with</strong> lists the other AIs you have set up.
+The one that wrote the answer is not listed, and Auto is never used
+here. Choose one.</li>
+<li><strong>Before you send</strong> says what will go, how many words,
+and to which AI. <strong>What will be sent</strong> holds the exact
+text, all of it: one instruction asking for a review, your last
+question, and the AI’s last answer. Nothing else from the conversation
+and nothing from your document is sent.</li>
+<li><strong>Send for Review</strong> is the next stop with
+<code>Tab</code> after those two, and has no access key, so you pass
+what will be sent before you reach it. It sends the text to the AI you
+chose, and only to that one. Nothing is sent before you choose this
+button, and you hear where it is going as it goes. It counts against
+that AI’s own limits or cost, like any other request to it.</li>
+</ol>
+<p>The review appears in <strong>Second opinion</strong>, under a line
+that says which AI wrote it and that these are not your words. It is
+announced when it arrives. <strong>The first answer</strong> is just
+above it, so you can read one and then the other.</p>
+<p>The review goes nowhere else. It is not added to the conversation, it
+is not sent back to the first AI, and it is not saved. If you want the
+first AI to see it, copy it and send it yourself. A review can never
+answer a question QUILL asks you, and it can never approve anything on
+your behalf.</p>
+<p>If the AI you chose does not answer, you hear why, and nothing is
+tried with a different AI. <code>Escape</code> stops a review that is on
+its way.</p>
 <h3 id="nothing-is-sent-until-you-ask">Nothing is sent until you
 ask</h3>
 <p>The free AI makes no request when QUILL starts, while you type, when
@@ -1727,6 +1761,15 @@ until the task ends. In a project, Run commands without asking is noted
 at the start of every turn and stays in the status line. <strong>Ask
 First</strong> turns every one of them off at once, even while a task is
 running, and from then on each step asks again.</p>
+<p><strong>Allowed for This Task…</strong> (<code>Alt+K</code>) lists
+what you allowed with Allow for this task, one row to each kind of step
+with the time you allowed it, such as “Steps like: Replace the second
+section. Allowed at 2:05 PM, 12 minutes ago.” <strong>Remove</strong>,
+or Delete in the list, takes the selected one back, and <strong>Remove
+All</strong> takes them all. A removal counts from the next step: a step
+that is already running is not stopped. In a project task the same
+window lists the project’s permission rules that apply, for reading
+only. Everything in the list ends when the task ends.</p>
 <p><strong>What a task can use.</strong> By default, QUILL’s own
 document tools: reading the outline, a section, the selection or the
 whole document, checking accessibility, proposing an edit, and running a
@@ -1810,6 +1853,113 @@ services report how much they read and not how much they can hold, so
 the row says that it is not known.</p>
 <p>In a task window, <strong>Loaded</strong> (<strong>Alt+D</strong>)
 opens the same window on that task.</p>
+<h2 id="agent-activity-and-answering-what-is-waiting">Agent Activity,
+and answering what is waiting</h2>
+<p>A long AI task does many small things, and what you want to know is
+simple: is it working, waiting for you, done, or stopped? Two commands
+in the AI menu answer that without your having to read the whole
+conversation.</p>
+<p><strong>Agent Activity</strong> (<strong>Alt+Shift+7</strong>) opens
+the current task as two lists. In a task window, the
+<strong>Activity</strong> button (<strong>Alt+V</strong>) opens the same
+window.</p>
+<ul>
+<li><strong>Waiting for you</strong> lists every approval and question
+the task has asked, oldest first, one sentence each. Press
+<strong>Enter</strong> on one that is waiting, or choose
+<strong>Answer</strong>, to open its own question with its own buttons.
+Nothing is allowed until you choose there. An answered request stays in
+its place and says “Answered”, and a new one joins the end, so the list
+never moves under you.</li>
+<li><strong>Activity</strong> is the task as an outline, one sentence a
+row: what you asked, each plan item, each action, each permission
+decision, each question, each changed file, the answer and how the turn
+ended. New rows are added at the end.</li>
+</ul>
+<p>The buttons below the lists:</p>
+<ul>
+<li><strong>Pending Decision</strong> puts the cursor on the oldest
+request still waiting.</li>
+<li><strong>Latest Answer</strong> puts the cursor on the task’s newest
+answer.</li>
+<li><strong>Repeat Status</strong> says in one sentence whether the task
+is working, waiting for you, finished or stopped.</li>
+<li><strong>Open as Document</strong> opens the whole outline as a
+document, with a heading for each turn and for each part of it, so your
+heading keys move through it.</li>
+<li><strong>Stop</strong> stops the task. <strong>Redirect</strong> goes
+to the task’s instruction field, where what you type is sent to the
+task.</li>
+</ul>
+<p><strong>Answer Waiting Request</strong>
+(<strong>Alt+Shift+3</strong>) works from any window. If an AI task is
+waiting for you, it opens Agent Activity with the cursor on the oldest
+request, and your screen reader reads that request. Press
+<strong>Alt+Shift+3</strong> again there, or choose <strong>Go
+Back</strong>, to return to the exact place you were. If nothing is
+waiting, QUILL says “Nothing is waiting for you.” It never answers a
+request for you, and it does nothing in Safe Mode.</p>
+<h2 id="how-much-an-ai-task-says-aloud">How much an AI task says
+aloud</h2>
+<p>An AI task can take dozens of small steps. You choose how many of
+them QUILL speaks, with one setting: <strong>Spoken progress of AI
+tasks</strong>.</p>
+<ul>
+<li><strong>Outcomes</strong> is the default. QUILL says what each turn
+came to, once, and each problem once.</li>
+<li><strong>Steps</strong> also says each finished step as one sentence,
+and the size of each edit, for example “Changed cli.py: 3 lines added, 1
+line removed.”</li>
+<li><strong>Quiet</strong> says only what cannot be left unsaid.</li>
+</ul>
+<p>Three things are spoken whichever you choose: a failure, a result
+that carries a count (such as how many files changed), and a question
+for you, which opens in its own window. No choice can make a task that
+failed stay silent. Every step is still written in the conversation and
+in Agent Activity, so nothing is lost by choosing Quiet.</p>
+<p>Change it in the task window with <strong>Spoken progress</strong>
+(<strong>Alt+K</strong>). The change applies at once, to the turn that
+is running too, and is remembered. The same choice is in Settings, on
+the <strong>AI and Assistant</strong> page, as <strong>Spoken progress
+of AI tasks</strong> (<code>agent_narration</code>).</p>
+<p>Two commands say things again, only when you ask:</p>
+<ul>
+<li><strong>Turn Status</strong> (<strong>Alt+Shift+8</strong>, in the
+AI menu, or <strong>Alt+N</strong> in a task window) says in one
+sentence whether the current task is working, waiting for you, finished
+or stopped, with its last step. It says only what QUILL knows.</li>
+<li><strong>Repeat Last Result</strong> (<strong>F9</strong>) says the
+last result again. A turn’s outcome is kept for it even when Quiet did
+not speak it. <strong>F9</strong> and <strong>Alt+Shift+8</strong> also
+work inside the task window.</li>
+</ul>
+<h2 id="the-sounds-of-an-ai-task">The sounds of an AI task</h2>
+<p>If sounds are on, an AI task marks its main moments with a short
+sound as well as with words. The sounds follow one rule you can learn
+once: a rising sound means something started or arrived, and a falling
+sound means something failed.</p>
+<ul>
+<li><strong>Started</strong>: four quick notes going up.</li>
+<li><strong>Needs you</strong>, and <strong>changes ready to
+review</strong>: a bell, then a note that slides up, like a
+question.</li>
+<li><strong>Plan ready</strong>: one soft bell.</li>
+<li><strong>A command failed</strong>: one soft note sliding down. The
+task goes on.</li>
+<li><strong>Done</strong>: two ticks and a high bell.</li>
+<li><strong>The task could not finish</strong>: three notes going
+down.</li>
+</ul>
+<p>A command that passes, and a task you stop yourself, have no sound
+yet.</p>
+<p>QUILL never plays these on top of each other. In a busy turn it plays
+at most one sound every fifth of a second, never the same sound twice
+within a second, and a sound that needs you goes first. A sound never
+replaces words: failures and counts are still spoken and shown in
+braille.</p>
+<p>These are sounds from your sound scheme, so your volume and your
+choices apply. Switching off Question, for example, also switches off
+the needs-you sound.</p>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, QUILL can tell you when the task needs you or is done.
@@ -2080,6 +2230,19 @@ you can add your own: a command, or the start of one, such as
 <code>pytest</code>, which then allows <code>pytest -q tests</code> as
 well. Only what you typed or chose counts, never a pattern the AI
 suggests, and never a command with a warning.</p>
+<p><strong>Edit as Text…</strong> (<code>Alt+T</code>) in that window
+opens the same rules as one document, <strong>Permission Rules for This
+Project</strong>, with one rule to a line: an action, what it applies
+to, and an effect, such as <code>run pytest allow</code> or
+<code>run docker * deny</code>. The effect is <code>allow</code>,
+<code>ask</code> or <code>deny</code>, and the last line that matches
+wins, so an exception goes below its rule. Save checks every line, and a
+line that is not a rule is named by its number and nothing is saved. A
+<code>deny</code> line means the agent is refused without asking you. A
+command QUILL warns about still asks, and what QUILL never runs for an
+agent is still never run, whatever a rule says. Always allow this
+command here adds the narrowest rule, that exact command, and the
+conversation says which rule was added.</p>
 <p><strong>Run commands without asking</strong> is a check box in the
 same window. It is off by default. When you check it, QUILL asks you to
 confirm, and says plainly that the agent will then run any command it
