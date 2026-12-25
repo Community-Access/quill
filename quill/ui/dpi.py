@@ -65,6 +65,23 @@ def dip_size(window: Any, width: int, height: int) -> wx.Size:
     return wx.Size(_scale(width, factor), _scale(height, factor))
 
 
+def initial_size(window: Any, width: int, height: int) -> None:
+    """Open *window* at *width* by *height* DIPs, or taller when its content needs it.
+
+    A fixed height that is a little short squeezes the last row -- the buttons --
+    to a few pixels, which the layout probe found at 125 percent (#2590). Only
+    the height is raised: a long single-line label must not widen a window.
+    """
+    import wx
+
+    size = dip_size(window, width, height)
+    window.SetInitialSize(size)  # the width first: wrapped text sets its height from it
+    window.Layout()
+    best = window.GetBestSize()
+    if best.height > size.height:
+        window.SetInitialSize(wx.Size(size.width, best.height))
+
+
 Rect = tuple[int, int, int, int]
 
 

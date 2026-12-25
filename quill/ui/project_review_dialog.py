@@ -94,7 +94,7 @@ class ProjectReviewDialog(wx.Dialog):
         )
         sizer.Add(self.details, 2, wx.EXPAND | wx.ALL, _PAD)
 
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)  # a second line, never a clipped button (#2590)
         specs = (
             ("&Accept", "Takes the change shown.", lambda: self._mark(True)),
             (
@@ -125,7 +125,7 @@ class ProjectReviewDialog(wx.Dialog):
             button.SetHelpText(help_text)
             button.Bind(wx.EVT_BUTTON, lambda _e, run=action: run())
             row.Add(button, 0, wx.RIGHT, _PAD)
-        sizer.Add(row, 0, wx.LEFT | wx.RIGHT, _PAD)
+        sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
 
         end = wx.BoxSizer(wx.HORIZONTAL)
         end.AddStretchSpacer(1)

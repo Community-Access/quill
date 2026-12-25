@@ -70,6 +70,17 @@ Lite, and to the agent task in every other QuillVille app.
   something with a form that QUILL has no window for yet, QUILL declines it,
   the task goes on, and you hear and read one sentence saying so. The
   conversation used to show the engine's own technical name for the request.
+- **Buttons stay whole when Windows scales the text.** A new layout check
+  found four AI windows with clipped buttons at 125 percent and above: the
+  sign-in step that shows a code (its buttons were three pixels tall), Ask
+  About a Picture, Review Changes and Do a Project Task. The first two now
+  open tall enough; the other two wrap their buttons onto a second line.
+- **An app's agent task explains itself like the editors' do.** In Quill
+  Radio and the other apps, a task that failed said the engine's raw words.
+  It now says which part failed and what to do next, says "Declined" when
+  the AI refused, and pauses at a usage limit with the reset time when it is
+  known, waiting for Resume.
+
 ### WordPress never changes a live site the wrong way (2026-12-25)
 
 These apply to File > WordPress in QUILL and QUILL Lite, and to the WordPress

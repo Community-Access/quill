@@ -224,7 +224,10 @@ class AgentWindow(
         # An update must not restart under this window's unfinished work (#2560).
         hold_while_open(self, self._unfinished)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
-        self.SetInitialSize(dip_size(self, 640, 520))
+        size = dip_size(self, 780, 520)
+        # Never narrower than the button row: eight buttons were cut off (#2590).
+        needed = self.ClientToWindowSize(panel.GetBestSize()).width
+        self.SetInitialSize(wx.Size(max(size.width, needed), size.height))
         self.Centre()
         if hooks.starter:
             self.instruction.SetValue(hooks.starter)

@@ -3001,6 +3001,100 @@ Ollama on this computer with a tool-capable model. Note anything an
 engine did with its own tools that QUILL did not offer (it should be
 nothing unless Engine Tools was checked).</li>
 </ol>
+<h3
+id="agent-task-windows-braille-reading-while-it-works-closing-and-scaling-2026-12-25">Agent
+task windows: braille, reading while it works, closing and scaling
+(2026-12-25)</h3>
+<p>These follow the project-task check above and apply the same way to
+Do a Document Task, in QUILL and in QUILL Lite. The automated gates
+named with each item prove what code can; the items below are what only
+a person can see, hear or feel.</p>
+<p>Braille display (#2589). The gate
+<code>tests/unit/ui/test_braille_rows.py</code> proves every row is one
+line, that line numbers lead, and that no window uses a column list or
+colour. On a 40-cell display, with NVDA and then JAWS:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Review Changes, the file list: each
+row reads as one line that starts with the file’s name and ends “taken”,
+“not taken” or “1 of 3 taken”. Panning right reaches the end of the row;
+nothing is laid out in columns and no cell is used for
+padding.</label></li>
+<li><label><input type="checkbox" />Change details: every line of code
+starts with its line number and a colon (“41: indent 8, total +=
+value”). Indentation appears as the word “indent” and a count, never as
+blank cells. “Now:” and “Was:” are lines of their own.</label></li>
+<li><label><input type="checkbox" />The conversation in the task window:
+each step, command result and summary is one line; panning never lands
+on a row of blanks.</label></li>
+<li><label><input type="checkbox" />AI &gt; Accounts and Usage &gt;
+Usage: each connection is one sentence that starts with the connection’s
+name. No number sits in a column of its own.</label></li>
+<li><label><input type="checkbox" />A spoken result (“Change 1
+accepted.”, a command’s result, the turn’s summary) appears on the
+display as it is spoken.</label></li>
+</ul>
+<p>Reading while the task works (#2611). The gate
+<code>tests/unit/ui/test_transcript_append_gate.py</code> appends 200
+rows and proves the caret, the selection and the announcements do not
+change.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Start a task that runs several
+steps. Shift+Tab to Conversation and read upward with the arrow keys
+while steps are still arriving: the reader never jumps to the new text,
+never re-reads the line you are on, and the braille display stays on
+your line.</label></li>
+<li><label><input type="checkbox" />In Review Changes, read part way
+into Change details, then press Alt+R for Reject: “Change 1 rejected.”
+is said once and the cursor is still where you were
+reading.</label></li>
+</ul>
+<p>Nothing names a key (#2591). The gate
+<code>tests/unit/core/ai/test_no_keys_in_spoken_results.py</code> scans
+the sentences.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />With no agent connection, start a
+task: QUILL says “… Choose one in Choose Your AI.” and names no key.
+After a task with changes, the summary ends “Each is one
+Undo.”</label></li>
+</ul>
+<p>Closing (#2562). The gates
+<code>tests/unit/ui/test_task_window_close_kills_tree.py</code> and
+<code>tests/unit/core/ai/test_command_tree_on_close.py</code> prove that
+closing the window, closing the app and a crash leave no command
+running.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Start
+<code>python -c "import time; time.sleep(600)"</code> from a project
+task and allow it. Close QUILL with Alt+F4 and answer the prompt: within
+two seconds no <code>python.exe</code> started by the task is left in
+Task Manager.</label></li>
+<li><label><input type="checkbox" />Start the same command, then sign
+out of Windows (or restart) without closing QUILL. Sign in again: no
+<code>python.exe</code> from the task is running, and opening the
+project and starting a task says nothing about leftover work. This one
+cannot be automated.</label></li>
+</ul>
+<p>Scaling and High Contrast (#2590). The gate
+<code>tests/unit/ui/test_ai_layout_probe.py</code> lays every AI dialog
+out at 100, 150 and 200 percent and fails on a control that overlaps
+another, is cut off or falls outside its window; it also fails on a
+control that sets its own colours. It works on sizes only and draws
+nothing, so with a sighted helper or a magnifier:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />At 150 and at 200 percent (Settings
+&gt; Display &gt; Scale), open Allow This Step?, Run This Command? with
+a warning, Review Changes and Do a Project Task: every label and button
+is whole, nothing overlaps, and no button is below the bottom of the
+window.</label></li>
+<li><label><input type="checkbox" />Turn on a High Contrast theme (Left
+Alt+Left Shift+Print Screen) and open the same four: all text is
+readable against its background, the focused button is plainly marked,
+and a disabled button (Stop before a task starts) still reads as
+disabled.</label></li>
+<li><label><input type="checkbox" />Move the task window between two
+monitors at different scales: it redraws at the new scale and nothing is
+cut off.</label></li>
+</ul>
 <h2 id="quill-converters-auphonic-backlog-2026-10-17">Quill Converter’s
 Auphonic backlog (2026-10-17)</h2>
 <p>Production History, the account view, tags with cover art and chapter

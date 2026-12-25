@@ -2261,6 +2261,81 @@ Sign in to GitHub Copilot in Choose Your AI.
     this computer with a tool-capable model. Note anything an engine did
     with its own tools that QUILL did not offer (it should be nothing unless
     Engine Tools was checked).
+
+### Agent task windows: braille, reading while it works, closing and scaling (2026-12-25)
+
+These follow the project-task check above and apply the same way to Do a
+Document Task, in QUILL and in QUILL Lite. The automated gates named with each
+item prove what code can; the items below are what only a person can see,
+hear or feel.
+
+Braille display (#2589). The gate `tests/unit/ui/test_braille_rows.py` proves
+every row is one line, that line numbers lead, and that no window uses a
+column list or colour. On a 40-cell display, with NVDA and then JAWS:
+
+- [ ] Review Changes, the file list: each row reads as one line that starts
+  with the file's name and ends "taken", "not taken" or "1 of 3 taken".
+  Panning right reaches the end of the row; nothing is laid out in columns
+  and no cell is used for padding.
+- [ ] Change details: every line of code starts with its line number and a
+  colon ("41: indent 8, total += value"). Indentation appears as the word
+  "indent" and a count, never as blank cells. "Now:" and "Was:" are lines of
+  their own.
+- [ ] The conversation in the task window: each step, command result and
+  summary is one line; panning never lands on a row of blanks.
+- [ ] AI > Accounts and Usage > Usage: each connection is one sentence that
+  starts with the connection's name. No number sits in a column of its own.
+- [ ] A spoken result ("Change 1 accepted.", a command's result, the turn's
+  summary) appears on the display as it is spoken.
+
+Reading while the task works (#2611). The gate
+`tests/unit/ui/test_transcript_append_gate.py` appends 200 rows and proves the
+caret, the selection and the announcements do not change.
+
+- [ ] Start a task that runs several steps. Shift+Tab to Conversation and
+  read upward with the arrow keys while steps are still arriving: the reader
+  never jumps to the new text, never re-reads the line you are on, and the
+  braille display stays on your line.
+- [ ] In Review Changes, read part way into Change details, then press Alt+R
+  for Reject: "Change 1 rejected." is said once and
+  the cursor is still where you were reading.
+
+Nothing names a key (#2591). The gate
+`tests/unit/core/ai/test_no_keys_in_spoken_results.py` scans the sentences.
+
+- [ ] With no agent connection, start a task: QUILL says "... Choose one in
+  Choose Your AI." and names no key. After a task with changes, the summary
+  ends "Each is one Undo."
+
+Closing (#2562). The gates `tests/unit/ui/test_task_window_close_kills_tree.py`
+and `tests/unit/core/ai/test_command_tree_on_close.py` prove that closing the
+window, closing the app and a crash leave no command running.
+
+- [ ] Start `python -c "import time; time.sleep(600)"` from a project task
+  and allow it. Close QUILL with Alt+F4 and answer the prompt: within two
+  seconds no `python.exe` started by the task is left in Task Manager.
+- [ ] Start the same command, then sign out of Windows (or restart) without
+  closing QUILL. Sign in again: no `python.exe` from the task is running,
+  and opening the project and starting a task says nothing about leftover
+  work. This one cannot be automated.
+
+Scaling and High Contrast (#2590). The gate
+`tests/unit/ui/test_ai_layout_probe.py` lays every AI dialog out at 100, 150
+and 200 percent and fails on a control that overlaps another, is cut off or
+falls outside its window; it also fails on a control that sets its own
+colours. It works on sizes only and draws nothing, so with a sighted helper
+or a magnifier:
+
+- [ ] At 150 and at 200 percent (Settings > Display > Scale), open Allow This
+  Step?, Run This Command? with a warning, Review Changes and Do a Project
+  Task: every label and button is whole, nothing overlaps, and no button is
+  below the bottom of the window.
+- [ ] Turn on a High Contrast theme (Left Alt+Left Shift+Print Screen) and
+  open the same four: all text is readable against its background, the
+  focused button is plainly marked, and a disabled button (Stop before a
+  task starts) still reads as disabled.
+- [ ] Move the task window between two monitors at different scales: it
+  redraws at the new scale and nothing is cut off.
 ## Quill Converter's Auphonic backlog (2026-10-17)
 
 Production History, the account view, tags with cover art and chapter marks,

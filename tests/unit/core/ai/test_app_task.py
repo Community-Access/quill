@@ -151,3 +151,73 @@ def test_tools_are_built_afresh_for_each_task() -> None:
     runner.run("one")
     runner.run("two")
     assert len(built) == 2
+
+
+# -- how an app's task ends: a layer, a decline, a pause (#2612, #2617) ------------- #
+
+
+class _Ending(_Harness):
+    """A harness whose sessions end with the next scripted result."""
+
+    def __init__(self, results: list[HarnessResult]) -> None:
+        super().__init__([])
+        self.results = results
+
+    def start_tool_session(self, agent, ctx, tools, approver, emit, **_kw):
+        session = super().start_tool_session(agent, ctx, tools, approver, emit)
+        result = self.results.pop(0)
+        run = session.run
+
+        def _run() -> HarnessResult:
+            run()
+            return result
+
+        session.run = _run
+        return session
+
+
+def _end(result: HarnessResult) -> Any:
+    harness = _Ending([result])
+    runner = AppTaskRunner(harness, _Approver(ApprovalChoice.ONCE), _SPEC, tools=lambda: _tools([]))
+    outcome = runner.run("Record some jazz tonight")
+    assert len(harness.started) == 1  # one session, however it ended: never sent again
+    return outcome
+
+
+def test_an_app_task_that_fails_names_the_layer_and_keeps_the_raw_words_apart() -> None:
+    from quill.core.ai.copilot_chat_parts import CopilotSignInEnded
+
+    raw = str(CopilotSignInEnded("GitHub answered 401 for the token."))
+    outcome = _end(HarnessResult("error", error=raw))
+
+    assert outcome.status == "error"
+    assert outcome.summary == "The task could not finish. Nothing was changed."
+    assert "Your GitHub sign-in for Copilot has ended" in outcome.error  # the layer, plainly
+    assert "401" not in outcome.error and "QUILL-" not in outcome.error
+    assert outcome.detail == raw  # shown a line below, never spoken
+
+
+def test_an_app_task_the_ai_declined_is_declined_and_not_a_failure() -> None:
+    outcome = _end(HarnessResult("completed", "I'm sorry, but I can't help with that."))
+
+    assert outcome.status == "declined"
+    assert outcome.summary.startswith("Declined.")
+    assert "The AI declined this request." in outcome.error
+    assert outcome.detail == ""  # nothing failed, so there is no fault to show
+
+
+def test_an_app_task_at_a_limit_pauses_with_the_reset_time_when_one_is_known() -> None:
+    from quill.core.ai.copilot_chat_parts import CopilotLimitReached
+
+    raw = str(CopilotLimitReached("Quota spent."))
+    paused = _end(HarnessResult("error", error=raw, reset_at="2099-01-02T15:40:00+00:00"))
+
+    assert paused.status == "paused" and paused.paused
+    assert paused.summary.startswith("Paused.")
+    assert "Nothing was sent again" in paused.error
+    assert paused.status_text.startswith("Paused: your GitHub Copilot limit is reached")
+    assert "January 2" in paused.error or "2 January" in paused.error or "Jan" in paused.error
+
+    unknown = _end(HarnessResult("error", error=raw))  # no reset time was reported
+    assert unknown.status == "paused"
+    assert "QUILL cannot tell when" in unknown.error or "not say when" in unknown.error
