@@ -4,6 +4,10 @@
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Capture is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
+- **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QUILL Capture. A box says what is unfinished, and the update is installed when you close the app.
+
+- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and QUILL Capture cannot reach it, Notifications says so once, and QUILL Capture still never starts a second voice over your screen reader.
+
 - **F1 answers in every window.** Each window says what it is for, and all 72 controls have help of their own, including Guided Setup's pages, the device Hide button, the window chooser's lists and the level control. F1 reads the help for the control you are on first, then what the window is for. Before, F1 gave the same general paragraph everywhere.
 - **Preferences: Sound tracks is now Alt+R.** It shared its letter with another control, so pressing it only moved between the two.
 - **The tray menu and the menu bar give their window IDs back** when they close or are rebuilt. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".

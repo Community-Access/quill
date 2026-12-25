@@ -4,6 +4,10 @@
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QuillBeacon is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
+- **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QuillBeacon. A box says what is unfinished, and the update is installed when you close the app.
+
+- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and QuillBeacon cannot reach it, Notifications says so once, and QuillBeacon still never starts a second voice over your screen reader.
+
 - **F1 answers for every control** (2026-12-23). All 142 controls in QuillBeacon's windows have F1 help of their own, including Favorite, Has note, High contrast, Reduced motion, the attachment kinds and the sync transports. F1 reads the help for the control you are on first, then what the window is for.
 
 - **Every control has its own access key** (2026-12-23). Where two controls shared a letter, pressing it only moved between them. Quick Capture: Tags is Alt+G. Build Search: Tag is Alt+G and Excludes words is Alt+X. Collection Editor: Sharing is Alt+H. Radio Program: Station is Alt+A and Start time is Alt+T. Preferences: Auto-sync interval is Alt+Y, Token is Alt+K and Copy Token is Alt+O. Sync Settings: Unlock is Alt+L and Pair Device is Alt+A.

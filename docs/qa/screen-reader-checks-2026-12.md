@@ -328,6 +328,28 @@ afterwards. Repeat the reading keys on a recording result with sections.
   once, and the next such step asks. Check braille for each sentence.
 
 
+## Updates wait for unfinished AI work, and the speech route (not run)
+
+- [ ] In Radio, open Ask, type a message and do not send it. Check for
+  updates with one available and choose Install and restart now. A box
+  should say a message typed in the window has not been sent and that the
+  update will be installed when you close the app. Hear it once. Radio
+  stays open and the typed message is still there. Repeat in QUILL and
+  QUILL Lite with a reply still arriving.
+- [ ] Send or clear the message, close the app and start it again. Check
+  that the update was installed.
+- [ ] Open Help, Get Help from Support and press Send. In the message your
+  mail program opens, find the Speech route line. With JAWS or NVDA running
+  it should say the last announcement was spoken by the screen reader, and
+  "Windows voice over a running screen reader: never". It must not contain
+  any announced text.
+- [ ] With no screen reader running, repeat. The line should say a Windows
+  voice was used because no screen reader was running.
+- [ ] In QUILL, open Progress with Ctrl+Shift+PageUp, Tab to Settings and
+  press Space. Press Escape in Progress Settings. Focus should be on the
+  Settings button in Progress, not in the document.
+
+
 ### Arrange family: additional native verification (not run)
 
 - Cast: reset one named pin/hidden row/place label without resetting other customizations; remove one named layout explicitly.

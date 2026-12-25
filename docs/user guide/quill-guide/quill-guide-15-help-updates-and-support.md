@@ -343,6 +343,10 @@ the same form QUILL Lite and Quill Radio use, and it reaches a person at
 8. Below the fields, QUILL tells you what else is included: its version, your
    Windows version and, when this computer is connected to QUILL's free AI,
    your **QUILL AI support ID**. That is the number support asks for first.
+   The message also has a **Speech route** line. It says how QUILL's last
+   announcement reached you: through your screen reader, through a Windows
+   voice because no screen reader was running, or not spoken, and why. It
+   never includes what was said.
 9. Press **Send** (or Enter). Your own mail program opens with the whole
    message written and addressed to **support@community-access.org**.
    **Nothing is sent until you press Send in your mail program.** Read it
@@ -477,6 +481,16 @@ Installed copies keep getting the installer, which puts itself in place
 quietly. It doesn't ask for administrator permission, because QUILL is
 installed for you alone; if you installed it for everyone on the computer,
 Windows may ask for permission.
+
+### When AI work is unfinished
+
+QUILL does not restart for an update while AI work is unfinished: a reply
+that is still arriving, a change the AI proposed that is waiting for your
+answer, an AI task that is still running, or a message you have typed and
+not sent. If you choose **Install and restart now** then, a box names what
+is unfinished and says the update will be installed when you close QUILL.
+Finish or stop the work and close QUILL when you are ready. Nothing you
+typed is lost.
 
 ### Staying on a release channel
 

@@ -8,6 +8,10 @@ file is the itemized list.
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Transcribe is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
+- **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QUILL Transcribe. A box says what is unfinished, and the update is installed when you close the app.
+
+- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and QUILL Transcribe cannot reach it, Notifications says so once, and QUILL Transcribe still never starts a second voice over your screen reader.
+
 ### F1 help and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 answers for every control.** All 49 controls in QUILL Transcribe's

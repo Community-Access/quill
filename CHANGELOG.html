@@ -244,6 +244,108 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="updates-that-wait-and-how-speech-reached-you-2026-12-25">Updates
+that wait, and how speech reached you (2026-12-25)</h3>
+<ul>
+<li><strong>An update waits for unfinished AI work, and says so on
+screen.</strong> If an AI reply is still arriving, a change the AI
+proposed is waiting for your answer, or you have typed a message and not
+sent it, <strong>Install and restart now</strong> does not restart
+QUILL. A box names what is unfinished and says the update will be
+installed when you close the app. The two older routes that close QUILL
+to run an installer or open the download page ask the same question
+first and tell you to finish or stop that work, then try again. The same
+check is in QUILL Lite and every QuillVille app.</li>
+<li><strong>Your settings survive an older build.</strong> Saving
+settings no longer drops a setting written by a newer build, for example
+after an update is undone.</li>
+<li><strong>Get Help from Support says how speech reached you.</strong>
+The report has a new Speech route line: whether the last announcement
+went through your screen reader, through a Windows voice because no
+screen reader was running, or was not spoken and why. It never includes
+what was said. If a screen reader is running and QUILL cannot reach it,
+Notifications says so once. QUILL still never starts a second voice over
+your screen reader.</li>
+<li><strong>Closing a dialog opened from the Progress window returns you
+there.</strong> After Progress Settings or Set Up Cloud Transcription
+closed, focus went to the document while the Progress window was still
+in front. Focus now goes back to the Settings button.</li>
+</ul>
+<h3
+id="the-editor-stays-responsive-and-says-what-really-happened-2026-12-25">The
+editor stays responsive, and says what really happened (2026-12-25)</h3>
+<ul>
+<li><strong>Slow work no longer freezes the window.</strong> Import and
+Export through Pandoc, Export as HTML, the DAISY talking book export,
+braille Translate, Translate Selection, Back-Translate and Convert BRF
+File, Open from Remote and Save to Remote, the first vault command and
+the re-index after saving a note, New Worktree and the worktree list,
+Notebook Go to Heading, and Apply and Drop in Manage Stashes now run in
+the background. The window keeps answering, and each one says its
+result, or why it failed, when it ends.</li>
+<li><strong>Restore Previous Version opens at once.</strong> It no
+longer reads every saved version before the list appears; only the
+version you choose is read.</li>
+<li><strong>Browse mode keys are quick in long documents.</strong> M
+(next misspelling) and the skip-list and skip-table keys no longer
+re-read the whole document on every press, and still answer for the text
+as it is now.</li>
+<li><strong>QUILL checks for outside changes to a file in the
+background</strong>, and does not read the whole file again when its
+size and date have not changed.</li>
+<li><strong>Manage Stashes:</strong> Drop asks first, with No as the
+default, and Apply and Drop both say whether they worked, in git’s own
+words when they did not.</li>
+<li><strong>Quillins Manager:</strong> the list and the details follow
+Enable, Disable, Reload and Remove straight away, and the selection
+stays on the same Quillin, or its neighbour when it has gone.</li>
+<li><strong>The exit sound plays only when QUILL really closes.</strong>
+Cancel in the save prompt, or No when jobs are still running, no longer
+plays it.</li>
+<li><strong>The dark theme reaches every tab</strong>, including tabs
+that were in the background when you changed it and tabs opened
+afterwards.</li>
+<li><strong>Print and Print Studio with no printer</strong> say “No
+printer is available, so nothing was printed” instead of failing.</li>
+<li><strong>Shift+Escape in Browse mode</strong> says “QUILL browse
+cache refreshed” again.</li>
+<li><strong>F1, Open User Guide</strong> opens the guide once, not
+twice, and says so when it cannot be opened.</li>
+<li><strong>Fill In a Form:</strong> when a required answer is missing,
+focus goes to that question even when another question has the same
+name.</li>
+<li><strong>Verbosity Preferences:</strong> the Token Editor, History,
+Import and Export, Safe Mode and pack preview now work on your current
+settings and keep or discard their result as you chose. Speech, Sound,
+Safe Mode, Visual and Validation each have an access key of their
+own.</li>
+<li><strong>Keymap Manager</strong> speaks the result of a shortcut
+lookup without moving focus.</li>
+<li><strong>Quillin Hub check:</strong> the result says separately
+whether the local checks passed and whether the artifact is signed, and
+always that nothing has been submitted; an unsigned artifact is no
+longer reported as ready.</li>
+<li><strong>Publishing Browse</strong> asks only for statuses the site
+can list, and says when a list is incomplete.</li>
+<li><strong>Setup wizard keyboard packs:</strong> the page lists the
+packs that exist, and Finish puts the chosen pack’s keys in force.
+Custom keys are left alone unless you choose a different pack.</li>
+<li><strong>Recent files:</strong> hiding the File menu in Customize
+Menus no longer causes an error when the recent list is refreshed, and
+choosing menu commands is quicker in a long session.</li>
+<li><strong>Safer when something cannot be read.</strong> With SSH Trust
+on first use on, a saved host key file that cannot be read stops the
+connection instead of trusting every host. Damaged saved Quillin choices
+leave Quillins off rather than turning them all on, and the damaged file
+is kept. A GitHub administration change across repositories is not sent
+when the read it depends on failed, and says nothing was applied. In the
+WordPress Workbench sweep, a media file is reported as “Unknown”, not
+unused, when part of the site could not be read, and cannot go to the
+Trash until a refresh.</li>
+<li><strong>Preview in Browser</strong> keeps each document’s page with
+its own tab, also when tabs close or two documents share a name, and
+deletes the page when the tab closes or QUILL exits.</li>
+</ul>
 <h3 id="your-text-your-tabs-and-what-you-saved-2026-12-25">Your text,
 your tabs and what you saved (2026-12-25)</h3>
 <ul>

@@ -16,6 +16,10 @@ the launcher, installer, icon and these documents.
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill Converter is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Preferences, or in Choose Your AI.
 
+- **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart Quill Converter. A box says what is unfinished, and the update is installed when you close the app.
+
+- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and Quill Converter cannot reach it, Notifications says so once, and Quill Converter still never starts a second voice over your screen reader.
+
 The first public release of Quill Converter, for Windows x64: sound to sound,
 video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and

@@ -10,6 +10,10 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill Radio is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Preferences, or in Choose Your AI.
 
+- **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart Quill Radio. A box says what is unfinished, and the update is installed when you close the app.
+
+- **Get Help from Support says how speech reached you.** The report has a new Speech route line: whether the last announcement went through your screen reader, through a Windows voice because no screen reader was running, or was not spoken and why. It never includes what was said. If a screen reader is running and Quill Radio cannot reach it, Notifications says so once, and Quill Radio still never starts a second voice over your screen reader.
+
 ### F1 answers for every control (2026-12-23)
 
 Every control in every Quill Radio window, the Tutorials window included,

@@ -2,6 +2,29 @@
 
 ## 1.0.0
 
+### Updates that wait, and how speech reached you (2026-12-25)
+
+- **An update waits for unfinished AI work, and says so on screen.** If an
+  AI reply is still arriving, a change the AI proposed is waiting for your
+  answer, or you have typed a message and not sent it, **Install and restart
+  now** does not restart QUILL. A box names what is unfinished and says the
+  update will be installed when you close the app. The two older routes that
+  close QUILL to run an installer or open the download page ask the same
+  question first and tell you to finish or stop that work, then try again.
+  The same check is in QUILL Lite and every QuillVille app.
+- **Your settings survive an older build.** Saving settings no longer drops
+  a setting written by a newer build, for example after an update is undone.
+- **Get Help from Support says how speech reached you.** The report has a
+  new Speech route line: whether the last announcement went through your
+  screen reader, through a Windows voice because no screen reader was
+  running, or was not spoken and why. It never includes what was said. If a
+  screen reader is running and QUILL cannot reach it, Notifications says so
+  once. QUILL still never starts a second voice over your screen reader.
+- **Closing a dialog opened from the Progress window returns you there.**
+  After Progress Settings or Set Up Cloud Transcription closed, focus went
+  to the document while the Progress window was still in front. Focus now
+  goes back to the Settings button.
+
 ### The editor stays responsive, and says what really happened (2026-12-25)
 
 - **Slow work no longer freezes the window.** Import and Export through
