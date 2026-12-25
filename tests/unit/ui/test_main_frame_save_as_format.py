@@ -174,14 +174,58 @@ def test_save_as_plain_text_uses_the_default_document_folder() -> None:
     assert "defaultDir=self._file_dialog_default_dir()" in body
 
 
-def test_export_document_preserves_editor_line_breaks() -> None:
+def test_export_document_preserves_editor_line_breaks(monkeypatch) -> None:
     # The editor is line-oriented: one editor line is one paragraph. Bare "gfm"
     # treats a single newline as a soft wrap, which joined all of a user's lines
-    # into one long paragraph in every Pandoc export (Caroline's report).
-    start = _SOURCE.index("def export_document(")
-    body = _SOURCE[start : _SOURCE.index("\n    def ", start + 1)]
-    assert 'from_format="gfm+hard_line_breaks"' in body
-    assert 'from_format="gfm",' not in body
+    # into one long paragraph in every Pandoc export (Caroline's report). Since
+    # #4706 row 1 the conversion runs off the UI thread in
+    # PandocRoutesMixin._start_pandoc_export, so the call is checked there.
+    import contextlib
+
+    from quill.io import export as export_module
+    from quill.io import pandoc
+    from quill.ui import main_frame_pandoc_routes as routes
+
+    calls: list[dict[str, object]] = []
+
+    def fake_convert(source, target, *, from_format, to_format):
+        calls.append({"source": source, "target": target, "from": from_format, "to": to_format})
+
+    @contextlib.contextmanager
+    def fake_input(document):
+        yield Path("buffer.md")
+
+    def run_now(host, name, work, done, failed):
+        done(work())
+
+    monkeypatch.setattr(pandoc, "convert_file_with_pandoc", fake_convert)
+    monkeypatch.setattr(export_module, "pandoc_export_input", fake_input)
+    monkeypatch.setattr(routes, "run_off_ui_thread", run_now)
+
+    class _Host(routes.PandocRoutesMixin):
+        document = object()
+
+        def __init__(self) -> None:
+            self.status: list[str] = []
+            self.finished: list[tuple[Path, str]] = []
+
+        def _set_status(self, text: str) -> None:
+            self.status.append(text)
+
+        def _pandoc_export_finished(self, target: Path, format_name: str) -> None:
+            self.finished.append((target, format_name))
+
+    host = _Host()
+    host._start_pandoc_export(Path("out.docx"), "docx")
+    assert calls == [
+        {
+            "source": Path("buffer.md"),
+            "target": Path("out.docx"),
+            "from": "gfm+hard_line_breaks",
+            "to": "docx",
+        }
+    ]
+    assert host.finished == [(Path("out.docx"), "docx")]
 
 
 def test_reload_in_place_reads_before_closing() -> None:
