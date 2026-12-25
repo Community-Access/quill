@@ -46,6 +46,10 @@ class PermissionCategory(StrEnum):
     READ_SELECTION = "read_selection"
     READ_DOCUMENT = "read_document"
     READ_WORKSPACE = "read_workspace"
+    #: The person's library beyond the open document: clip history, saved
+    #: Beacon items, other documents (#2548). Denied in every profile; the
+    #: bounds any read must fit are :mod:`quill.core.ai.library_read`.
+    READ_LIBRARY = "read_library"
     MODIFY_SELECTION = "modify_selection"
     MODIFY_DOCUMENT = "modify_document"
     CREATE_FILE = "create_file"
@@ -120,10 +124,12 @@ _PROFILE_RULES: dict[SafetyProfile, str] = {
 category  *               ask
 category  read_selection  allow
 category  terminal        deny
+category  read_library    deny
 """,
     SafetyProfile.BALANCED: """
 category  *               ask
 category  read_selection  allow
+category  read_library    deny
 """,
     SafetyProfile.POWER_USER: """
 category  *                 ask
@@ -133,6 +139,7 @@ category  modify_selection  allow
 category  web               allow
 category  memory            allow
 category  run_command       allow
+category  read_library      deny
 """,
     SafetyProfile.LOCKED_DOWN: """
 category  *  deny

@@ -2354,6 +2354,10 @@ validated on Save with bad lines named by number. It is the shared
 `quill/ui/permission_rules_dialog.py` over `quill/core/ai/permission_rules.py`,
 the same window and the same file QUILL uses (QUILL PRD R35a).
 
+Reading the person's library is denied in every safety profile in both
+editors (`PermissionCategory.READ_LIBRARY`, #2548); the template any future
+tool must fit is the shared `quill/core/ai/library_read.py` (QUILL PRD R35b).
+
 No row has a chord: none is free in both editors, Ctrl+3 (Do a Document Task)
 opens the project task whenever a project is open, and each row's reason is in
 `KEYLESS_WITH_REASON`. QUILL has the same ten in the same menus.

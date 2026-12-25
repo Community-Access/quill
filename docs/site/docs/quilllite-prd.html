@@ -3711,6 +3711,10 @@ by number. It is the shared
 <code>quill/ui/permission_rules_dialog.py</code> over
 <code>quill/core/ai/permission_rules.py</code>, the same window and the
 same file QUILL uses (QUILL PRD R35a).</p>
+<p>Reading the person’s library is denied in every safety profile in
+both editors (<code>PermissionCategory.READ_LIBRARY</code>, #2548); the
+template any future tool must fit is the shared
+<code>quill/core/ai/library_read.py</code> (QUILL PRD R35b).</p>
 <p>No row has a chord: none is free in both editors, Ctrl+3 (Do a
 Document Task) opens the project task whenever a project is open, and
 each row’s reason is in <code>KEYLESS_WITH_REASON</code>. QUILL has the

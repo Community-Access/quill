@@ -12819,6 +12819,13 @@ in both editors (`PROJECT_ROWS`):
   Project (`quill/ui/permission_rules_dialog.py`), reached by Edit as Text
   (Alt+T) in Commands Allowed in This Project, in both editors; Save
   validates and names bad lines by number.
+- **R35b (#2548).** Reading the person's library (clip history, saved Beacon
+  items, other documents) is `PermissionCategory.READ_LIBRARY`, denied in
+  every safety profile. No tool reads it yet. Any that does must fit the
+  template in `quill/core/ai/library_read.py`: off until the person turns it
+  on, bounds per profile (days, items, characters), secrets left out whole,
+  results wrapped as untrusted data, a record sentence in the conversation,
+  and the "not a sandbox" note. Design: `docs/design/agent-library-read.md`.
 - **R36.** Run commands without asking (decision 7) is stored with the allow
   list, off by default, confirmed with `BYPASS_CONFIRM` when turned on, shown in
   the status line as "Commands run without asking", and each command it runs is

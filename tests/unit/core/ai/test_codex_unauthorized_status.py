@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from quill.core.ai.harness import codex
+from quill.core.ai.harness.codex_errors import turn_outcome
 
 
 def _turn(error: object) -> dict[str, object]:
@@ -23,7 +24,7 @@ def _turn(error: object) -> dict[str, object]:
     ],
 )
 def test_a_real_authorization_failure_asks_to_sign_in(error: object) -> None:
-    outcome, _message = codex._outcome(_turn(error))  # noqa: SLF001
+    outcome, _message = turn_outcome(_turn(error), codex.LIMIT_SENTENCE)
     assert outcome == "unauthorized"
 
 
@@ -36,6 +37,6 @@ def test_a_real_authorization_failure_asks_to_sign_in(error: object) -> None:
     ],
 )
 def test_an_unrelated_number_401_is_not_a_sign_in_problem(error: object) -> None:
-    outcome, message = codex._outcome(_turn(error))  # noqa: SLF001
+    outcome, message = turn_outcome(_turn(error), codex.LIMIT_SENTENCE)
     assert outcome == "failed"
     assert message == error["message"]  # type: ignore[index]
