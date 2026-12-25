@@ -60,6 +60,18 @@ FAMILY_ENTRIES: dict[str, str] = {
     # whole family (playback_speed.json): four small values, defaults when
     # unreadable.
     "core/media/speed_prefs.py::save": "marker",
+    # Quill Media Player's plugin settings (player-plugins.json): the switch, the
+    # consent, the folders and trusted binaries the user chose, and the chain.
+    # Real configuration under a "schema" stamp; a file of another schema reads
+    # as plugins off, so nothing untrusted loads from a file it cannot read.
+    "core/media/plugin_host/library.py::save_settings": "versioned",
+    # One plugin preset a file, saved by name on the user's ask: their own
+    # work, "schema" stamped, and a file that is not a preset is refused by name.
+    "core/media/plugin_host/presets.py::save_preset": "content",
+    # The sound each book or file was left with, and the user's named sound
+    # presets (Player): what they set by hand, keyed entries that only
+    # ever grow, the same reasoning as core/media/positions.py.
+    "core/media/sound_memory.py::_save": "content",
     # Saved find-and-replace jobs, in each editor's own data folder: lists the
     # user made, whose shape only ever grows (both editors, 2026-11-07).
     "core/replace_jobs.py::save_replace_jobs": "content",
