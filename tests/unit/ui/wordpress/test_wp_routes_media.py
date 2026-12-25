@@ -458,3 +458,82 @@ def test_menu_history_without_menus_route(wpr, wp_site) -> None:
     site(wp_site, routes={"/wp/v2/media": {}})
     wpr.cmd_menu_history()
     assert "does not offer its menus" in wpr.host.announced[-1]
+
+
+# --------------------------------------------------------------------------- #
+# #4709 row 20: the file is read off the UI thread, and a file that cannot be
+# read is said plainly
+
+
+def test_the_file_is_read_inside_the_background_task_not_before_it(
+    wpr, wp_site, monkeypatch, tmp_path
+) -> None:
+    from pathlib import Path
+
+    monkeypatch.setattr(bdlg, "ask_fields", lambda *_a, **_k: None)
+    clip = tmp_path / "clip.mp3"
+    clip.write_bytes(b"x" * 100)
+    monkeypatch.setattr(rdlg, "pick_file", lambda *_a, **_k: clip)
+    site(wp_site).on("POST", f"{API}/media", media())
+    in_task: list[bool] = []
+    reads: list[bool] = []
+    real_run, real_read = wpr.host.run_task, Path.read_bytes
+
+    def run_task(name, func, on_success, on_failure):
+        def inside():
+            in_task.append(True)
+            try:
+                return func()
+            finally:
+                in_task.pop()
+
+        return real_run(name, inside, on_success, on_failure)
+
+    def read_bytes(self):
+        if self == clip:
+            reads.append(bool(in_task))
+        return real_read(self)
+
+    monkeypatch.setattr(wpr.host, "run_task", run_task)
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    wpr.cmd_upload_large_file()
+    assert reads == [True]
+    assert len(wp_site.sent("POST", f"{API}/media")) == 1
+
+
+def test_a_chosen_file_that_is_gone_is_said_and_nothing_is_sent(
+    wpr, wp_site, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr(rdlg, "pick_file", lambda *_a, **_k: tmp_path / "gone.mp4")
+    site(wp_site)
+    wpr.cmd_upload_large_file()
+    assert wpr.host.announced[-1] == (
+        "gone.mp4 is no longer there. If it is on a drive that was removed, connect it. "
+        "Nothing was uploaded."
+    )
+    assert wp_site.sent("POST", f"{API}/media") == []
+
+
+def test_a_file_that_cannot_be_read_when_sending_is_said_and_nothing_is_sent(
+    wpr, wp_site, monkeypatch, tmp_path
+) -> None:
+    from pathlib import Path
+
+    clip = tmp_path / "locked.mp4"
+    clip.write_bytes(b"x" * 100)
+    monkeypatch.setattr(rdlg, "pick_file", lambda *_a, **_k: clip)
+    site(wp_site).on("POST", f"{API}/media", media())
+    real_read = Path.read_bytes
+
+    def read_bytes(self):
+        if self == clip:
+            raise PermissionError(13, "Permission denied")
+        return real_read(self)
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    wpr.cmd_upload_large_file()
+    assert wpr.host.announced[-1] == (
+        "locked.mp4 cannot be read. Close it in any other program, then try again. "
+        "Nothing was uploaded."
+    )
+    assert wp_site.sent("POST", f"{API}/media") == []

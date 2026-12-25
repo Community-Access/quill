@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 from quill.core.wordpress import media_pieces as mp
 from quill.core.wordpress import site_media as wpm
 from quill.core.wordpress import site_space as ss
+from quill.core.wordpress.api import WordPressApiError
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_route_dialogs as rdlg
 
@@ -33,6 +34,17 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from quill.core.wordpress import sites as st
+
+
+def _unreadable(path: Path, exc: BaseException) -> str:
+    """Why a chosen file cannot be sent, and what to do about it."""
+    if isinstance(exc, FileNotFoundError):
+        return f"{path.name} is no longer there. If it is on a drive that was removed, connect it."
+    if isinstance(exc, PermissionError):
+        return f"{path.name} cannot be read. Close it in any other program, then try again."
+    if isinstance(exc, MemoryError):
+        return f"{path.name} is too big for this computer's memory to send in one piece."
+    return f"{path.name} could not be read: {exc.strerror if isinstance(exc, OSError) else exc}."
 
 
 class WordPressRouteMedia:
@@ -53,9 +65,13 @@ class WordPressRouteMedia:
         )
         if path is None:
             return
-        size = path.stat().st_size
+        try:
+            size = path.stat().st_size
+        except OSError as exc:
+            self.host.announce(_unreadable(path, exc) + " Nothing was uploaded.")
+            return
         if size < mp.LARGE_FROM:
-            self._send_large(profile, path)
+            self._send_large(profile, path, size)
             return
         # A big file: the site's own measure of its space first (9.17, gap 3).
         self.with_route(  # type: ignore[attr-defined]
@@ -78,21 +94,30 @@ class WordPressRouteMedia:
         ):
             self.host.announce("Nothing was uploaded.")
             return
-        self._send_large(profile, path)
+        self._send_large(profile, path, size)
 
-    def _send_large(self, profile: st.SiteProfile, path: Path) -> None:
-        content = path.read_bytes()
+    def _send_large(self, profile: st.SiteProfile, path: Path, size: int) -> None:
         kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-        if len(content) >= mp.LARGE_FROM:
+        if size >= mp.LARGE_FROM:
             self.host.announce(
-                f"Uploading {path.name}, {ss.size_words(len(content))}, to {profile.name}. A file "
+                f"Uploading {path.name}, {ss.size_words(size)}, to {profile.name}. A file "
                 "this size can take a while; QUILL says when it is there."
             )
+
+        def send(api: Any) -> tuple[Any, wpm.MediaItem]:
+            # The file is read here, off the UI thread: reading two gigabytes of
+            # video in the window's own thread froze it before the upload began.
+            try:
+                content = path.read_bytes()
+            except (OSError, MemoryError) as exc:
+                raise WordPressApiError(_unreadable(path, exc) + " Nothing was uploaded.") from exc
+            return api, wpm.upload_media(api, path.name, content, kind)
+
         self.with_route(  # type: ignore[attr-defined]
             profile,
             "media",
             f"uploading {path.name} to {profile.name}",
-            lambda api: (api, wpm.upload_media(api, path.name, content, kind)),
+            send,
             lambda got: self._uploaded(profile, path, got[1], got[0]),
         )
 

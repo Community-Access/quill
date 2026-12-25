@@ -466,3 +466,103 @@ def test_the_fields_window_counts_and_says_when_a_field_goes_over(wx_session_app
         "SEO title is now over 60 characters.",
         "SEO title is back within 60 characters.",
     ]
+
+
+# --------------------------------------------------------------------------- #
+# #4705 row 34: Plugin Fields says no change, saved, or only part saved
+
+
+def _event_with_seo(wp_site: Any) -> None:
+    _index(wp_site, ["tribe/events/v1", "rankmath/v1"])
+    wp_site.on("GET", f"{TEC}/events/40", EVENT)
+    wp_site.on("GET", f"{TEC}/venues", {"venues": [{"id": 3, "venue": "Village Hall"}]})
+    wp_site.on(
+        "GET",
+        f"{API}/tribe_events/40",
+        {"meta": {"rank_math_title": "Old", "rank_math_description": ""}},
+    )
+
+
+def test_plugin_fields_saved_with_nothing_changed_sends_nothing_and_says_so(site, wp_site, fields):
+    _open(site, "tribe_events")
+    _event_with_seo(wp_site)
+    fields.append({
+        "start": "2026-11-21 10:00",
+        "end": "2026-11-21 16:00",
+        "venue": 3,
+        "rank_math_title": "Old",
+        "rank_math_description": "",
+    })
+    site.cmd_plugin_fields()
+    assert site.host.announced[-1] == (
+        "Nothing was changed, so nothing was sent to Community Radio."
+    )
+    assert not wp_site.sent("POST", f"{TEC}/events/40")
+    assert not wp_site.sent("POST", f"{API}/tribe_events/40")
+
+
+def test_plugin_fields_sends_only_the_part_that_changed(site, wp_site, fields):
+    _open(site, "tribe_events")
+    _event_with_seo(wp_site)
+    wp_site.on("POST", f"{API}/tribe_events/40", {"id": 40})
+    fields.append({
+        "start": "2026-11-21 10:00",
+        "end": "2026-11-21 16:00",
+        "venue": 3,
+        "rank_math_title": "Open Day at the Hall",
+        "rank_math_description": "",
+    })
+    site.cmd_plugin_fields()
+    assert not wp_site.sent("POST", f"{TEC}/events/40")
+    assert site.host.announced[-1] == "Saved to Community Radio: the SEO fields."
+
+
+def test_plugin_fields_names_the_part_the_site_refused(site, wp_site, fields):
+    _open(site, "tribe_events")
+    _event_with_seo(wp_site)
+    wp_site.on("POST", f"{TEC}/events/40", EVENT)  # the SEO write has no route: 404
+    fields.append({
+        "start": "2026-11-22 09:30",
+        "end": "2026-11-22 12:00",
+        "venue": 3,
+        "rank_math_title": "Open Day at the Hall",
+        "rank_math_description": "",
+    })
+    site.cmd_plugin_fields()
+    said = site.host.announced[-1]
+    assert said.startswith(
+        "Only part was saved to Community Radio: the event's dates and venue. "
+        "Not saved: the SEO fields. "
+    )
+    assert "Saved to Community Radio:" not in said
+
+
+def test_plugin_fields_says_when_nothing_at_all_was_saved(site, wp_site, fields):
+    _open(site, "tribe_events")
+    _event_with_seo(wp_site)  # neither write has a route
+    fields.append({
+        "start": "2026-11-22 09:30",
+        "end": "2026-11-22 12:00",
+        "venue": 3,
+        "rank_math_title": "Open Day at the Hall",
+        "rank_math_description": "",
+    })
+    site.cmd_plugin_fields()
+    said = site.host.announced[-1]
+    assert said.startswith(
+        "Nothing was saved to Community Radio. Not saved: the event's dates and venue. "
+    )
+    assert "Not saved: the SEO fields." in said
+
+
+def test_a_stock_change_alone_is_sent_without_asking_about_the_price(
+    site, wp_site, wp_dialogs, fields
+):
+    _open(site, "product")
+    _product(wp_site)
+    fields.append({"regular_price": "10", "sale_price": "", "stock": "9"})
+    site.cmd_plugin_fields()
+    assert wp_dialogs.asked("confirm") == []
+    body = wp_site.body(wp_site.sent("POST", f"{WC}/products/40")[0])
+    assert body["stock_quantity"] == 9
+    assert site.host.announced[-1] == "Saved to Community Radio: the price and stock."

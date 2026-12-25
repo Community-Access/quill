@@ -62,14 +62,30 @@ class WordPressMediaAi:
     def _ask_ai(self, path: Path, question: str, on_answer: Callable[[str], None]) -> None:
         ask = getattr(self.host, "ai_describe_image", None)
         if not callable(ask):
+            discard_temp_picture(path)
             self.host.announce("AI help is not available in this window.")
             return
 
+        # A copy QUILL made for the AI to look at goes when the AI is done with it:
+        # answered, failed, or never asked. The person's own file is never touched.
+        def answered(text: str) -> None:
+            try:
+                on_answer(text)
+            finally:
+                discard_temp_picture(path)
+
         def failed(said: str) -> None:
+            discard_temp_picture(path)
             reason = (said or "no reason was given").rstrip(".")
             self.host.announce(f"The AI did not answer: {reason}.")
 
-        ask(path, question, on_answer, failed)
+        try:
+            started = ask(path, question, answered, failed)
+        except BaseException:
+            discard_temp_picture(path)
+            raise
+        if started is False:  # AI is off, or the person said no to sending the picture
+            discard_temp_picture(path)
 
     def _suggest_alt(
         self,
@@ -132,9 +148,30 @@ def vars_of(context: ma.ImageContext) -> list[str]:
     return [context.heading, context.before, context.after, context.caption, context.link]
 
 
+def _temp_root() -> Path:
+    return Path(tempfile.gettempdir()) / _PICTURES
+
+
+def discard_temp_picture(path: Path) -> None:
+    """Remove a copy :func:`temp_picture` made, and its folder; anything else is left alone."""
+    try:
+        if path.parent.parent.resolve() != _temp_root().resolve():
+            return
+        path.unlink(missing_ok=True)
+        path.parent.rmdir()
+    except OSError:
+        pass  # still open in the AI's reader, or already gone: the system's own cleanup has it
+
+
 def temp_picture(name: str, content: bytes) -> Path:
-    folder = Path(tempfile.gettempdir()) / _PICTURES
-    folder.mkdir(parents=True, exist_ok=True)
+    """*content* as a file for the AI to read, in a folder of its own.
+
+    Its own folder, so two pictures with one name never share a file, and so
+    :func:`discard_temp_picture` can tell a copy QUILL made from a file of yours.
+    """
+    root = _temp_root()
+    root.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(dir=root))
     filename = mt.safe_filename(name or "picture", "picture")
     sniffed = mt.picture_extension(content)
     if sniffed and not filename.lower().endswith(("." + sniffed, ".jpeg")):

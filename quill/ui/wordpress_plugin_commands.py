@@ -225,8 +225,9 @@ class WordPressPluginCommands(WordPressApiSiteBase):
     def _save_extras(
         self, copy: lc.WorkingCopy, profile: st.SiteProfile, extras: Extras, answers: dict[str, Any]
     ) -> None:
-        jobs: list[Callable[[Any], None]] = []
-        said: list[str] = []
+        # Only what changed is sent, each part named, so the outcome can say which
+        # parts the site took and which it refused (#4705 row 34).
+        jobs: list[tuple[str, Callable[[Any], Any]]] = []
         try:
             if extras.event is not None:
                 start = ev.parse_when(str(answers["start"]), label="The start")
@@ -236,8 +237,12 @@ class WordPressPluginCommands(WordPressApiSiteBase):
                     return
                 venue = int(answers.get("venue") or 0)
                 event_id = extras.event.id or copy.remote_id
-                jobs.append(lambda api: ev.update_event(api, event_id, start, end, venue))
-                said.append("the event's dates and venue")
+                was = extras.event
+                if (start[:16], end[:16], venue) != (was.start[:16], was.end[:16], was.venue_id):
+                    jobs.append((
+                        "the event's dates and venue",
+                        lambda api: ev.update_event(api, event_id, start, end, venue),
+                    ))
             if extras.product is not None:
                 product = extras.product
                 regular = shop.check_price(str(answers["regular_price"]), label="The regular price")
@@ -255,17 +260,20 @@ class WordPressPluginCommands(WordPressApiSiteBase):
                         ),
                         yes_label="Change Price",
                     ):
+                        self.host.announce("Nothing was saved.")
                         return
-                jobs.append(
-                    lambda api: shop.update_product(
-                        api,
-                        product.id,
-                        regular_price=regular,
-                        sale_price=sale,
-                        stock_quantity=stock,
-                    )
-                )
-                said.append("the price and stock")
+                price = regular != product.regular_price or sale != product.sale_price
+                if price or (stock is not None and stock != (product.stock_quantity or 0)):
+                    jobs.append((
+                        "the price and stock",
+                        lambda api: shop.update_product(
+                            api,
+                            product.id,
+                            regular_price=regular,
+                            sale_price=sale,
+                            stock_quantity=stock,
+                        ),
+                    ))
         except ValueError as exc:
             self.host.announce(plain_error(exc) + " Nothing was saved.")
             return
@@ -275,18 +283,34 @@ class WordPressPluginCommands(WordPressApiSiteBase):
             if str(answers.get(key, "")) != value
         }
         if changed:
-            jobs.append(lambda api: shop.save_meta(api, copy.kind, copy.remote_id, changed))
-            said.append("the SEO fields")
+            jobs.append((
+                "the SEO fields",
+                lambda api: shop.save_meta(api, copy.kind, copy.remote_id, changed),
+            ))
+        if not jobs:
+            self.host.announce(f"Nothing was changed, so nothing was sent to {profile.name}.")
+            return
         api = self.api(profile)  # type: ignore[attr-defined]
 
-        def work() -> None:
-            for job in jobs:
-                job(api)
+        def work() -> tuple[list[str], list[tuple[str, str]]]:
+            saved: list[str] = []
+            refused: list[tuple[str, str]] = []
+            for part, job in jobs:
+                # One part failing must not hide that an earlier one is already live.
+                try:
+                    job(api)
+                except WordPressApiError as exc:
+                    refused.append((part, exc.plain or str(exc)))
+                except (OSError, ValueError) as exc:
+                    refused.append((part, plain_error(exc)))
+                else:
+                    saved.append(part)
+            return saved, refused
 
         self.background(  # type: ignore[attr-defined]
             f"saving plugin fields to {profile.name}",
             work,
-            lambda _r: self.host.announce(f"Saved to {profile.name}: {', '.join(said)}."),
+            lambda got: self.host.announce(save_outcome(profile.name, *got)),
         )
 
     # ------------------------------------------------------------------ #
@@ -404,6 +428,16 @@ class WordPressPluginCommands(WordPressApiSiteBase):
             lambda: ev.create_event(api, title, start, end, venue),
             done,
         )
+
+
+def save_outcome(site: str, saved: list[str], refused: list[tuple[str, str]]) -> str:
+    """What Save to Site did: all of it, part of it, or none of it."""
+    if not refused:
+        return f"Saved to {site}: {', '.join(saved)}."
+    not_saved = " ".join(f"Not saved: {part}. {reason}" for part, reason in refused)
+    if not saved:
+        return f"Nothing was saved to {site}. {not_saved}"
+    return f"Only part was saved to {site}: {', '.join(saved)}. {not_saved}"
 
 
 def _venues_or_none(api: Any) -> list[ev.Venue]:
