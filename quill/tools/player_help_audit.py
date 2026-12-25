@@ -57,7 +57,14 @@ _SCAN_GLOBS: tuple[str, ...] = ("quill/apps/player*.py",)
 #: (Go to Position, Book Library, Mini Player) are outside the title scan
 #: entirely, so their catalogue entries are pinned by
 #: ``test_player_help_audit`` instead.
-TITLE_EXEMPT: dict[str, str] = {}
+TITLE_EXEMPT: dict[str, str] = {
+    # Titled "<plugin> Settings" after the plugin it edits; the window's own
+    # SetHelpText (the plugin's name and how to move through its settings) is
+    # what F1 speaks as the purpose.
+    "quill/ui/media/plugin_params_dialog.py::PluginParamsDialog.__init__": (
+        "title is the plugin's own name; purpose is the window's SetHelpText"
+    ),
+}
 
 
 def scan() -> tuple[list[ControlSite], list[TitleViolation]]:

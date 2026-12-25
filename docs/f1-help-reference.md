@@ -1519,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 66 audited sites (66 helped).
+Control coverage: 92 audited sites (92 helped).
 
 ### Every window, and what it is for
 
@@ -1557,6 +1557,8 @@ Control coverage: 66 audited sites (66 helped).
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
+**Get Plugins.** Free plugins for QUILL Player, each with what it does. Download and Install fetches one from its author when its licence allows, after asking; Open Download Page opens the author's page for the rest; Add a Plugin I Downloaded installs one you fetched yourself.
+
 **Go to Position.** Jump to an exact place in the open file. The first line says how long the file is and where you are now. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields -- or an amount from where you are, such as +5:00 or -30. A position beyond the end is moved back to the end and announced, never refused.
 
 **Jump By.** Move by an amount from where you are, rather than to a time: +5:00 goes five minutes on, -30 thirty seconds back, and back 2:30 or forward 1:00:00 work too. Alt+J repeats the last jump without asking.
@@ -1572,6 +1574,8 @@ Control coverage: 66 audited sites (66 helped).
 **Play History.** The last 50 items you played, newest first, each with when it last played. Enter, or Play, opens the item again at the place it was left; Delete, or Remove, takes one row off, and Clear History empties the list. A file that has moved or been deleted is said, not skipped.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
+
+**Plugin Chain.** The VST3 plugins your sound plays through, top to bottom in the order it reaches them. Use plugins turns them on or off; Add, Remove, Move Up and Move Down edit the chain; Bypass lets the sound pass one by; Settings opens its settings as ordinary controls. A plugin that stops working is set aside and Player plays on without it.
 
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Nothing here needs an account, and playback stays on this computer.
 
@@ -1655,6 +1659,37 @@ Control coverage: 66 audited sites (66 helped).
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
+#### PluginChainDialog (`quill/ui/media/plugin_chain_dialog.py`)
+
+- `self._use`: Plugins on or off; Ctrl+Alt+Shift+U does the same from anywhere in Player. With plugins off, Player plays exactly as it does without any.
+- `add`: Add an installed plugin to the end of the chain.
+- `remove`: Take the chosen plugin out of the chain. It stays installed.
+- `up`: Move the chosen plugin earlier in the chain, so it sounds before the one above.
+- `down`: Move the chosen plugin later in the chain.
+- `bypass`: Set the chosen plugin aside without removing it, or put it back. The row says when it is bypassed.
+- `edit`: The chosen plugin's settings, in the plugin's own words. Plugins must be on, with something opened.
+- `get`: Free plugins, each with what it does; some Player can install for you.
+- `downloaded`: Install a plugin you downloaded yourself: choose its .vst3 file, or the zip it came in. Player copies it into its own plugin folder.
+- `folder`: Let Player use plugins from a folder you choose, such as the shared VST3 folder an installer put them in. Player loads plugins only from folders you chose.
+- `close`: Close the chain. Every change is already kept.
+- `dialog`: Every plugin installed in Player's folder or a folder you chose.
+#### PluginDirectoryDialog (`quill/ui/media/plugin_directory_dialog.py`)
+
+- `self`: Free plugins for QUILL Player, each with what it does. Player can install the ones whose licence allows it; for the others, open the author's page and then use Add a Plugin I Downloaded.
+- `self._list`: Each plugin with what it does, and whether Player can install it for you. The details below say more about the chosen one.
+- `self._details`: The chosen plugin's author, licence, formats, how it is installed, and a note on using it with a screen reader. Read it with the arrow keys.
+- `self._install`: Download the chosen plugin from its author, check it, and install it into Player's plugin folder. Player asks first. Only for plugins whose licence allows it.
+- `page`: Open the chosen plugin's download page in your web browser.
+- `downloaded`: Install a plugin you downloaded yourself: choose its .vst3 file, or the zip it came in.
+- `close`: Close the directory.
+#### PluginParamsDialog (`quill/ui/media/plugin_params_dialog.py`)
+
+- `self._filter`: Type part of a setting's name to show only the settings that match, such as band 2. Clear it to show them all.
+- `self._hidden`: Also show settings the plugin marks as not for automation, or that have no real name. Most listeners never need them.
+- `presets`: Save these settings under a name, or load or delete one you saved. Presets are kept for this plugin.
+- `ok`: Keep these settings and close.
+- `cancel`: Put back every setting from when this opened, and close.
+- `dialog`: Save the settings as they are now, or load or delete a preset.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
 - `self._context_choice`: Which list of actions to reorder. Each place keeps its own order; the list below shows this one's.

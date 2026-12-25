@@ -154,7 +154,7 @@ def test_the_chain_window_lists_the_chain(player: Any) -> None:
 
 
 def test_install_from_the_directory_says_the_outcome(
-    player: Any, monkeypatch: pytest.MonkeyPatch
+    player: Any, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
 ) -> None:
     from quill.core.media.plugin_host import directory as module
 
@@ -163,7 +163,7 @@ def test_install_from_the_directory_says_the_outcome(
     room = _install_fake_plugin("DragonflyRoomReverb")
     monkeypatch.setattr(module, "install_entry", lambda _entry, _root: [room])
     monkeypatch.setattr(player, "_run_plugin_work", lambda work: work())
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     arrived: list[list[Path]] = []
     player.install_from_directory(entry, arrived.append)
     assert player.said[-2:] == [

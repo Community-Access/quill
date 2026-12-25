@@ -138,6 +138,19 @@ PURPOSES: dict[str, str] = {
         "goes five minutes on, -30 thirty seconds back, and back 2:30 or "
         "forward 1:00:00 work too. Alt+J repeats the last jump without asking."
     ),
+    "Plugin Chain": (
+        "The VST3 plugins your sound plays through, top to bottom in the order "
+        "it reaches them. Use plugins turns them on or off; Add, Remove, Move Up "
+        "and Move Down edit the chain; Bypass lets the sound pass one by; "
+        "Settings opens its settings as ordinary controls. A plugin that stops "
+        "working is set aside and Player plays on without it."
+    ),
+    "Get Plugins": (
+        "Free plugins for QUILL Player, each with what it does. Download and "
+        "Install fetches one from its author when its licence allows, after "
+        "asking; Open Download Page opens the author's page for the rest; Add a "
+        "Plugin I Downloaded installs one you fetched yourself."
+    ),
     "Play History": (
         "The last 50 items you played, newest first, each with when it last "
         "played. Enter, or Play, opens the item again at the place it was "

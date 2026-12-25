@@ -3769,7 +3769,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 66 audited sites (66 helped).</p>
+<p>Control coverage: 92 audited sites (92 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3851,6 +3851,11 @@ this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
 menu would. An option says whether it is on, and doing it switches it
 and says the new state.</p>
+<p><strong>Get Plugins.</strong> Free plugins for QUILL Player, each
+with what it does. Download and Install fetches one from its author when
+its licence allows, after asking; Open Download Page opens the author’s
+page for the rest; Add a Plugin I Downloaded installs one you fetched
+yourself.</p>
 <p><strong>Go to Position.</strong> Jump to an exact place in the open
 file. The first line says how long the file is and where you are now.
 Give it hours, minutes and seconds, or type a single timecode such as
@@ -3885,6 +3890,12 @@ read-only report: title, position, chapter and the engine behind it.
 Arrow through it as many times as you like at your own pace – reviewing
 it never touches playback – and Copy takes the whole report to the
 clipboard.</p>
+<p><strong>Plugin Chain.</strong> The VST3 plugins your sound plays
+through, top to bottom in the order it reaches them. Use plugins turns
+them on or off; Add, Remove, Move Up and Move Down edit the chain;
+Bypass lets the sound pass one by; Settings opens its settings as
+ordinary controls. A plugin that stops working is set aside and Player
+plays on without it.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop, Z
@@ -4073,6 +4084,78 @@ Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a
 folder, as in Winamp. The Winamp letters work here too: X to play, B for
 the next track, R for repeat and S for shuffle. Escape goes back to the
 Deck, and Alt+E hides or shows the playlist.</li>
+</ul>
+<h4
+id="pluginchaindialog-quilluimediaplugin_chain_dialogpy">PluginChainDialog
+(<code>quill/ui/media/plugin_chain_dialog.py</code>)</h4>
+<ul>
+<li><code>self._use</code>: Plugins on or off; Ctrl+Alt+Shift+U does the
+same from anywhere in Player. With plugins off, Player plays exactly as
+it does without any.</li>
+<li><code>add</code>: Add an installed plugin to the end of the
+chain.</li>
+<li><code>remove</code>: Take the chosen plugin out of the chain. It
+stays installed.</li>
+<li><code>up</code>: Move the chosen plugin earlier in the chain, so it
+sounds before the one above.</li>
+<li><code>down</code>: Move the chosen plugin later in the chain.</li>
+<li><code>bypass</code>: Set the chosen plugin aside without removing
+it, or put it back. The row says when it is bypassed.</li>
+<li><code>edit</code>: The chosen plugin’s settings, in the plugin’s own
+words. Plugins must be on, with something opened.</li>
+<li><code>get</code>: Free plugins, each with what it does; some Player
+can install for you.</li>
+<li><code>downloaded</code>: Install a plugin you downloaded yourself:
+choose its .vst3 file, or the zip it came in. Player copies it into its
+own plugin folder.</li>
+<li><code>folder</code>: Let Player use plugins from a folder you
+choose, such as the shared VST3 folder an installer put them in. Player
+loads plugins only from folders you chose.</li>
+<li><code>close</code>: Close the chain. Every change is already
+kept.</li>
+<li><code>dialog</code>: Every plugin installed in Player’s folder or a
+folder you chose.</li>
+</ul>
+<h4
+id="plugindirectorydialog-quilluimediaplugin_directory_dialogpy">PluginDirectoryDialog
+(<code>quill/ui/media/plugin_directory_dialog.py</code>)</h4>
+<ul>
+<li><code>self</code>: Free plugins for QUILL Player, each with what it
+does. Player can install the ones whose licence allows it; for the
+others, open the author’s page and then use Add a Plugin I
+Downloaded.</li>
+<li><code>self._list</code>: Each plugin with what it does, and whether
+Player can install it for you. The details below say more about the
+chosen one.</li>
+<li><code>self._details</code>: The chosen plugin’s author, licence,
+formats, how it is installed, and a note on using it with a screen
+reader. Read it with the arrow keys.</li>
+<li><code>self._install</code>: Download the chosen plugin from its
+author, check it, and install it into Player’s plugin folder. Player
+asks first. Only for plugins whose licence allows it.</li>
+<li><code>page</code>: Open the chosen plugin’s download page in your
+web browser.</li>
+<li><code>downloaded</code>: Install a plugin you downloaded yourself:
+choose its .vst3 file, or the zip it came in.</li>
+<li><code>close</code>: Close the directory.</li>
+</ul>
+<h4
+id="pluginparamsdialog-quilluimediaplugin_params_dialogpy">PluginParamsDialog
+(<code>quill/ui/media/plugin_params_dialog.py</code>)</h4>
+<ul>
+<li><code>self._filter</code>: Type part of a setting’s name to show
+only the settings that match, such as band 2. Clear it to show them
+all.</li>
+<li><code>self._hidden</code>: Also show settings the plugin marks as
+not for automation, or that have no real name. Most listeners never need
+them.</li>
+<li><code>presets</code>: Save these settings under a name, or load or
+delete one you saved. Presets are kept for this plugin.</li>
+<li><code>ok</code>: Keep these settings and close.</li>
+<li><code>cancel</code>: Put back every setting from when this opened,
+and close.</li>
+<li><code>dialog</code>: Save the settings as they are now, or load or
+delete a preset.</li>
 </ul>
 <h4
 id="quickactionsdialog-quilluimediaquick_actions_dialogpy">QuickActionsDialog
