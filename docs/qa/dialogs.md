@@ -362,6 +362,10 @@ state and lists any installed Quillins read-only.
 These open only from inside another dialog or flow. Test each by reaching its
 parent first.
 
+- [ ] Recent Rain Details (from Quill Weather: choose Recent Rain in Show weather,
+      then Rain Details): 24-hour window-end choice, read-only details, Copy Rain
+      Details and Close; initial focus in details, copy keeps focus on Copy, Escape closes
+
 - [ ] Cast Notes Reader find prompt: Search in the Notes Reader window
 - [ ] Add or Edit Watch Profile (from Watch Folder Profiles)
 - [ ] Browse for folder (from Add or Edit Watch Profile)

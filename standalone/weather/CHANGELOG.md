@@ -11,6 +11,16 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 ## Unreleased
 
+## [3.2.1]
+
+- **Recent Rain is clearer and better labeled.** The summary now leads with the
+  place, amount, 24-hour window and local ending time. When available, it prefers
+  NOAA MRMS 24-hour gauge-informed Pass 2 estimates and clearly labels the
+  radar-only fallback, nearby time mismatches, missing values and unavailable
+  historical data. Recent Rain details show coordinates, source, product, raster
+  or item ID, valid times and raw units, and include keyboard-accessible Copy
+  Rain Details and 7 a.m. local-window selection.
+
 ## [3.2.0]
 
 Build 2 fixes an "Out of window IDs" error that could appear when closing

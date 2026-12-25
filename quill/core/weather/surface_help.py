@@ -114,6 +114,14 @@ PURPOSES: dict[str, str] = {
         "A check that failed is never the same as no alerts: alerts shown from before are "
         "marked last known. Copy puts the report on the clipboard."
     ),
+    "Recent Rain Details": (
+        "Review the source and exact evidence behind Recent Rain. The window-end "
+        "choice selects a 24-hour observation window, including 7 a.m. local time "
+        "for a common morning gauge reading. The read-only details name the place "
+        "and coordinate basis, sample point, NOAA source and product, raster or item "
+        "ID, accumulation window, local and UTC valid times, and raw and displayed "
+        "units. Copy Rain Details puts the same evidence on the clipboard."
+    ),
     "Weather Center": (
         "The full text weather report for one location at a time, in "
         "reading order: active alerts first, then current conditions, the "

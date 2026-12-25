@@ -38,6 +38,27 @@ class _FakeTaskManager:
         return None  # never actually run work in the build smoke
 
 
+def test_rain_details_dialog_has_keyboard_choices_copy_and_close(app) -> None:
+    from quill.ui.weather.rain_details_dialog import RainDetailsDialog
+
+    dialog = RainDetailsDialog(
+        None,
+        title="Recent Rain Details",
+        details="Asheville, NC. 24-hour estimate.",
+        announce=lambda _message: None,
+        on_end_selected=lambda _hour: "",
+    )
+    assert dialog.end_choice.GetStrings() == [
+        "Current latest available",
+        "12 AM local",
+        "7 AM local",
+        "10 AM local",
+    ]
+    assert dialog.copy_button.GetLabel() == "&Copy Rain Details"
+    assert dialog.details.IsEditable() is False
+    dialog.dialog.Destroy()
+
+
 # -- pure helpers -------------------------------------------------------------
 
 

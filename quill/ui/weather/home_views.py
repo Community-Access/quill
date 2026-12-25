@@ -47,6 +47,24 @@ def build(host: Any, panel: Any, root: Any, wx: Any) -> None:
     host._home_alert_button.Hide()
     host._home_alert_view = None
 
+    host._home_rain_details_text = ""
+    rain_row = wx.BoxSizer(wx.HORIZONTAL)
+    host._home_rain_details_button = wx.Button(panel, label="&Rain Details")
+    host._home_rain_details_button.SetHelpText(
+        "Open source, coordinate, timestamp, unit and raster details for Recent Rain."
+    )
+    host._home_rain_details_button.Bind(wx.EVT_BUTTON, lambda _event: open_rain_details(host))
+    rain_row.Add(host._home_rain_details_button, 0, wx.RIGHT, 6)
+    host._home_copy_rain_button = wx.Button(panel, label="&Copy Rain Details")
+    host._home_copy_rain_button.SetHelpText(
+        "Copy the Recent Rain summary and source details to the clipboard."
+    )
+    host._home_copy_rain_button.Bind(wx.EVT_BUTTON, lambda _event: copy_rain_details(host))
+    rain_row.Add(host._home_copy_rain_button, 0)
+    host._home_rain_details_button.Hide()
+    host._home_copy_rain_button.Hide()
+    root.Add(rain_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+
 
 def _place_alerts(host: Any) -> list[Any]:
     from quill.core.weather import render as weather_render
@@ -112,6 +130,7 @@ def render(host: Any, *, reset_caret: bool = False) -> None:
     alerts = _place_alerts(host)
     host._home_alert_ids = tuple(alert.id for alert in alerts)
     update_alert_button(host, alerts)
+    update_rain_buttons(host)
     view = selected_view(host)
     if view == "next_hour":
         render_next_hour(host, place, settings, fetch_if_needed=False)
@@ -146,6 +165,105 @@ def select_view(host: Any) -> None:
         render_next_hour(host, place, host._home_settings(), reset_caret=True)
     else:
         host._home_redraw(reset_caret=True)
+    update_rain_buttons(host)
+
+
+def update_rain_buttons(host: Any) -> None:
+    visible = selected_view(host) == "recent_rain"
+    details_button = getattr(host, "_home_rain_details_button", None)
+    copy_button = getattr(host, "_home_copy_rain_button", None)
+    if details_button is not None:
+        details_button.Show(visible)
+    if copy_button is not None:
+        copy_button.Show(visible)
+    panel = getattr(details_button, "GetParent", lambda: None)()
+    if panel is not None:
+        panel.Layout()
+
+
+def copy_rain_details(host: Any) -> None:
+    from quill.ui.say_commands import set_clipboard_text
+
+    text = getattr(host, "_home_rain_details_text", "")
+    if not text:
+        text = host._home_report.GetValue()
+    if set_clipboard_text(text):
+        host._announce("Rain details copied to the clipboard.")
+    else:
+        host._announce("Could not copy. The clipboard is in use by another program. Try again.")
+    host._home_copy_rain_button.SetFocus()
+
+
+def open_rain_details(host: Any) -> None:
+    from datetime import UTC, datetime
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    import wx
+
+    place = host._home_location()
+    if place is None:
+        host._announce("No weather location is selected.")
+        return
+    from quill.ui.weather.rain_details_dialog import RainDetailsDialog
+
+    report = host._home_result
+    time_zone = report.time_zone if report is not None else ""
+    details = getattr(host, "_home_rain_details_text", "") or host._home_report.GetValue()
+    holder: list[Any] = []
+
+    def on_end_selected(hour: int | None) -> str:
+        if hour is None:
+            end = None
+        else:
+            try:
+                zone = ZoneInfo(time_zone) if time_zone else UTC
+            except ZoneInfoNotFoundError:
+                zone = UTC
+            now = datetime.now(zone)
+            end = now.replace(hour=hour, minute=0, second=0, microsecond=0).astimezone(UTC)
+        from quill.core.weather.rain_recent import recent_rain_details
+
+        inches = host._home_settings().temperature_unit != "C"
+
+        def fetch() -> str:
+            return recent_rain_details(
+                place,
+                safe_mode=host._safe_mode,
+                inches=inches,
+                time_zone=time_zone,
+                end_utc=end,
+            )
+
+        def landed(text: str) -> None:
+            if holder:
+                dialog = holder[0]
+                dialog.set_details(text)
+
+        try:
+            host._task_manager.submit(
+                "weather-rain-details-end",
+                fetch,
+                on_success=lambda _op, text: wx.CallAfter(landed, text),
+                on_failure=lambda _op, _error: wx.CallAfter(
+                    landed, "Rain details could not be retrieved."
+                ),
+            )
+        except RuntimeError as error:
+            return f"Rain details could not be retrieved: {error}"
+        return ""
+
+    dialog = RainDetailsDialog(
+        host.frame,
+        title="Recent Rain Details",
+        details=details,
+        announce=host._announce,
+        on_end_selected=on_end_selected,
+    )
+    holder.append(dialog)
+    try:
+        dialog.show()
+    finally:
+        dialog.destroy()
 
 
 def render_next_hour(
