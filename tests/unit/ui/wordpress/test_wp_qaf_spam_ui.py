@@ -328,3 +328,19 @@ def test_spam_by_week_reads_the_weeks(bench) -> None:
     assert report["text"].startswith("This site runs QUILL Accessible Forms (qaf/v1).")
     assert "2026-W45: 9 asked, 0 answered, 2 answered wrongly" in report["text"]
     assert report["help_text"]
+
+
+def test_a_declined_preview_keeps_the_typed_key_for_another_try(bench) -> None:
+    """#4703 row 60: the key was wiped before the preview, so No meant typing it again."""
+    sheet = _open_spam_page(bench)
+    sheet.state.edited.update({"qaf_max_links": "5", "qaf_oopspam_key": KEY})
+    bench.answers.yes = False
+    assert sheet._on_save(sheet.state) is False
+    assert bench.api.sent == []
+    assert sheet.state.edited["qaf_oopspam_key"] == KEY
+    assert all(KEY not in line for line in bench.answers.previews[-1]["lines"])
+    bench.answers.yes = True
+    assert sheet._on_save(sheet.state) is True
+    posted = [s for s in bench.api.sent if s[1] == "qaf/v1/spam"]
+    assert posted[0][2]["oopspam_api_key"] == KEY
+    assert sheet.state.edited["qaf_oopspam_key"] == ""

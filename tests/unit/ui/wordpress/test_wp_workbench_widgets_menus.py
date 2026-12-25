@@ -307,3 +307,21 @@ def test_default_navigation_menu_asks_first_because_it_can_make_one(bench, monke
     assert bench.said[-1] == (
         f"Where a block theme has no menu chosen, {SITE} shows Main navigation, Navigation menu 88."
     )
+
+
+def test_a_widget_added_without_an_id_is_never_given_an_undo(bench, monkeypatch) -> None:
+    """#4705 row 36: with no id the undo would DELETE "wp/v2/widgets/", the whole collection."""
+    _previews(monkeypatch)
+    monkeypatch.setattr(dlg, "ask_choice", lambda *_a, **_k: 1)
+    monkeypatch.setattr(bdlg, "ask_fields", lambda *_a, **_k: {"widget-search[2][title]": "Look"})
+    plain_post = bench.api.post
+
+    def post(route: str, body: Any = None, **params: Any) -> Any:
+        made = plain_post(route, body, **params)
+        return {"sidebar": "footer"} if route == "wp/v2/widgets" else made
+
+    monkeypatch.setattr(bench.api, "post", post)
+    bench.provider.do_add_widget(None, _footer())
+    assert "Undo cannot remove it" in bench.said[-1]
+    bench.provider.do_undo(None, None)
+    assert [w for w in bench.api.writes if w[0] == "DELETE"] == []

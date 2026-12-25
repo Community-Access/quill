@@ -82,7 +82,16 @@ class WorkbenchMediaReplace:
         """Send *path* in place of *row*'s file; *after* runs once an in-place swap lands."""
         from quill.core.wordpress import media_tools as mt
 
-        size = path.stat().st_size if isinstance(path, Path) else len(path.getvalue())
+        try:
+            size = path.stat().st_size if isinstance(path, Path) else len(path.getvalue())
+        except OSError as exc:
+            # Gone, locked or on a drive that went away since it was chosen
+            # (#4709 row 39). Nothing was sent, so the site's file is untouched.
+            self.say(
+                f"QUILL could not read {path.name}: {exc.strerror or exc}. Nothing was sent, "
+                f"so {row.title} on {row.site} is unchanged."
+            )
+            return
         if size > mt.MAX_DOWNLOAD_BYTES:
             self.say(f"{path.name} is larger than the 64 MB QUILL sends in one file.")
             return

@@ -286,3 +286,48 @@ def test_suggest_fills_the_field_to_read_first(wpx: Any, wp_site: Any, wp_dialog
     )
     rows = wp_dialogs.press("&Write...", 1)  # cancelled; the rows still show the first
     assert rows is None
+
+
+def test_library_alt_saves_one_at_a_time_and_never_marks_newer_words_saved(
+    wpx: Any, wp_site: Any, wp_dialogs: Any
+) -> None:
+    """#4709 row 19: an older save's answer marked text written after it as saved."""
+    _library(wp_site)
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}]})
+    wpx.cmd_library_alt_text()
+    held: list[Any] = []
+    inline = wpx.host.run_task
+    wpx.host.run_task = lambda name, work, done, failed: held.append((work, done))
+    wp_dialogs.answer("ask_text", "Volunteers", "Volunteers at the fair")
+    wp_dialogs.press("&Write...", 0)
+    wp_dialogs.press("Save &Now", None)  # the first save is now in flight
+    wp_dialogs.press("&Write...", 0)  # and the words change under it
+    wp_dialogs.press("Save &Now", None)
+    assert len(held) == 1, "a second save must wait for the first"
+    assert "already on its way" in wpx.host.announced[-1]
+    wpx.host.run_task = inline
+    work, done = held[0]
+    done(work())  # the first save answers; the newer words go out after it
+    bodies = [
+        wp_site.body(r)["requests"][0]["body"] for r in wp_site.sent("POST", "/wp-json/batch/v1")
+    ]
+    assert bodies == [{"alt_text": "Volunteers"}, {"alt_text": "Volunteers at the fair"}]
+    wp_dialogs.press("Save &Now", None)
+    assert wpx.host.announced[-1] == "Nothing is waiting to be saved."
+
+
+def test_library_alt_a_save_that_fails_keeps_the_words_and_can_be_tried_again(
+    wpx: Any, wp_site: Any, wp_dialogs: Any
+) -> None:
+    from urllib.error import URLError
+
+    _library(wp_site)
+    wp_site.on("POST", "/wp-json/batch/v1", URLError("down"))
+    wpx.cmd_library_alt_text()
+    wp_dialogs.answer("ask_text", "Volunteers")
+    wp_dialogs.press("&Write...", 0)
+    wp_dialogs.press("Save &Now", None)
+    assert "choose Save Now to try again" in wpx.host.announced[-1]
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}]})
+    wp_dialogs.press("Save &Now", None)
+    assert wpx.host.announced[-1] == "1 description saved on Community Radio."

@@ -176,8 +176,19 @@ class WorkbenchWidgetCommands:
             return answer if isinstance(answer, dict) else {}
 
         def done(made: dict[str, Any]) -> None:
-            widget_id = str(made.get("id", ""))
+            widget_id = str(made.get("id", "") or "").strip()
             summary = f"Added {a_or_an(name)} widget to {row.title} on {row.site}."
+            if not widget_id:
+                # No id, no undo: "wp/v2/widgets/" with nothing after it is the
+                # whole collection, not this widget (#4705 row 36).
+                summary += (
+                    " The site did not say which widget it made, so Undo cannot remove it; "
+                    "remove it from the area's own list."
+                )
+                self.history.record(Change(summary, summary, undo=None))
+                self.say(summary)
+                self.refresh()
+                return
 
             def undo() -> str:
                 api.delete(f"wp/v2/widgets/{widget_id}", force=True)

@@ -181,7 +181,13 @@ class WordPressStructureCommands(WordPressAdminBase):
                 twin = next(n for _d, n, _s in ss.walk_pages(moved) if n.id == node.id)
                 said = ss.page_move(moved, twin, how)
                 if not said:
-                    self.host.announce(f"{node.title} cannot move that way.")
+                    why = (
+                        f" Its parent page is not in this list, so its place among that "
+                        f"page's children is left as {profile.name} has it."
+                        if ss.is_orphan(tree, node)
+                        else ""
+                    )
+                    self.host.announce(f"{node.title} cannot move that way.{why}")
                     return None
 
                 def adopt(_n: object) -> None:

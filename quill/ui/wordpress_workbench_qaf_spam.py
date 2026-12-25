@@ -120,9 +120,6 @@ class WorkbenchQafSpamCommands:
         except WordPressApiError as exc:
             self.say(f"{exc.plain} Nothing was changed.")
             return False
-        # The key leaves the sheet's values now, whatever happens next.
-        if sheet_state.edited.get("qaf_oopspam_key"):
-            sheet_state.edited["qaf_oopspam_key"] = ""
         if not body:
             return True  # only the page's read-only lines, or nothing, changed
         if not self._pl_preview(  # type: ignore[attr-defined]
@@ -131,7 +128,13 @@ class WorkbenchQafSpamCommands:
             edit.spam_preview(body, site),
             "Save Settings",
         ):
+            # Declined: the page stays open with everything typed, the key
+            # included, so it need not be typed again (#4703 row 60). The
+            # preview never shows the key itself.
             return False
+        # Sent from here on: the key leaves the sheet's values, whatever the site says.
+        if sheet_state.edited.get("qaf_oopspam_key"):
+            sheet_state.edited["qaf_oopspam_key"] = ""
         api = self.ctx(site).api
 
         def done(result: tuple[str, dict[str, Any]]) -> None:

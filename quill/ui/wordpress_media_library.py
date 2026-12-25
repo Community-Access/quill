@@ -19,6 +19,7 @@ from quill.core.wordpress import media_alt as ma
 from quill.core.wordpress import media_tools as mt
 from quill.core.wordpress import site_media as wpm
 from quill.core.wordpress.media_edit import dialog_sizes
+from quill.core.wordpress.media_markup import media_markup
 from quill.core.wordpress.site import human_size, plain_text
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_item_dialogs as idlg
@@ -581,17 +582,3 @@ class WordPressMediaLibrary:
             + "\n".join(p.spoken() for p in places),
             help_text="The pages and posts whose content links to this file.",
         )
-
-
-def media_markup(text_format: str, m: wpm.MediaItem) -> str:
-    """Sound, video and documents at the caret (6.4); pictures go through the image dialog."""
-    title = (m.title or m.filename).replace('"', "'")
-    if m.kind_label in ("audio", "video"):
-        tag = m.kind_label
-        return (
-            f'\n<figure class="wp-block-{tag}"><{tag} controls src="{m.source_url}">'
-            f"</{tag}></figure>\n"
-        )
-    if text_format == "markdown":
-        return f"[{title.replace('[', '(').replace(']', ')')}]({m.source_url})"
-    return f'<a href="{m.source_url}">{title}</a>'

@@ -207,6 +207,10 @@ class WordPressPictureEditCommands(WordPressApiBase):
             return
         written: dict[int, str] = {}
         saved: list[int] = []
+        # One save at a time, and a result marks saved only the text it sent
+        # (#4709 row 19): a second batch used to start beside the first, and an
+        # older answer then marked newer words as saved.
+        flight = {"busy": False, "again": False}
 
         def rows() -> list[str]:
             return [me.library_row(m, written, saved) for m in items]
@@ -221,8 +225,23 @@ class WordPressPictureEditCommands(WordPressApiBase):
                     self.host.announce("Nothing is waiting to be saved.")
                 return
 
+            if flight["busy"]:
+                flight["again"] = True  # goes when the save in flight has answered
+                if not quiet_when_none:
+                    self.host.announce(
+                        "A save is already on its way. The rest are saved when it finishes."
+                    )
+                return
+            flight["busy"] = True
+
+            def finished() -> None:
+                flight["busy"] = False
+                if flight["again"]:
+                    flight["again"] = False
+                    save()
+
             def done(ids: list[int]) -> None:
-                saved.extend(ids)
+                saved.extend(i for i in ids if i not in saved and written.get(i) == pending.get(i))
                 missed = len(pending) - len(ids)
                 extra = (
                     f" {missed} could not be saved; {site} refused them, so try those again."
@@ -231,11 +250,22 @@ class WordPressPictureEditCommands(WordPressApiBase):
                 )
                 noun = "description" if len(ids) == 1 else "descriptions"
                 self.host.announce(f"{len(ids)} {noun} saved on {site}.{extra}")
+                finished()
 
-            self.background(  # type: ignore[attr-defined]
-                f"saving alternative text on {site}",
+            def failed(error: BaseException) -> None:
+                from quill.ui.wordpress_commands import failure_sentence
+
+                flight["busy"] = flight["again"] = False
+                self.host.announce(
+                    f"{failure_sentence(error)} The descriptions are still written here; "
+                    "choose Save Now to try again."
+                )
+
+            self.host.run_task(
+                f"WordPress: saving alternative text on {site}",
                 lambda: me.save_alt_texts(api, pending, can_batch=can_batch),
                 done,
+                failed,
             )
 
         def keep(item: wpm.MediaItem, value: str | None) -> bool:

@@ -185,10 +185,24 @@ def _owner(nodes: list[PageNode], target: PageNode) -> tuple[list[PageNode], Pag
     raise ValueError("that page is not in the tree")
 
 
+def is_orphan(nodes: list[PageNode], node: PageNode) -> bool:
+    """A page listed at the top only because its parent is not in the list.
+
+    Its parent is in the Trash, or is one this account cannot read. It is still
+    that page's child on the site, so it is never renumbered or given parent 0
+    by a save it was not part of (#3277).
+    """
+    if not node.loaded_parent or node not in nodes:
+        return False
+    return node.loaded_parent not in {n.id for _d, n, _s in walk_pages(nodes)}
+
+
 def page_move(nodes: list[PageNode], node: PageNode, how: str) -> str:
     """Move a page: "up", "down", "in" or "out". The sentence to speak, or ""."""
     siblings, owner = _owner(nodes, node)
     i = siblings.index(node)
+    if how in ("up", "down") and is_orphan(nodes, node):
+        return ""  # its real siblings are under a parent this list does not have
     if how == "up" and i > 0:
         siblings[i - 1], siblings[i] = siblings[i], siblings[i - 1]
         return f"{node.title} moved up, {i} of {len(siblings)}."
@@ -209,13 +223,25 @@ def page_move(nodes: list[PageNode], node: PageNode, how: str) -> str:
 
 
 def page_order_changes(nodes: list[PageNode]) -> list[tuple[PageNode, int, int]]:
-    """``(page, parent, menu_order)`` for each page whose place changed."""
+    """``(page, parent, menu_order)`` for each page whose place changed.
+
+    Only a list of siblings that was actually rearranged is renumbered (#3277).
+    Comparing every page's position with its ``menu_order`` rewrote a whole
+    site of pages that all had order 0 the first time one of them moved, and
+    sent parent 0 for every page whose parent was not in the list.
+    """
     changed: list[tuple[PageNode, int, int]] = []
 
     def visit(items: list[PageNode], parent: int) -> None:
-        for order, node in enumerate(items):
-            if (node.loaded_parent, node.loaded_order) != (parent, order):
-                changed.append((node, parent, order))
+        mine = [n for n in items if not (parent == 0 and is_orphan(nodes, n))]
+        as_loaded = all(n.loaded_parent == parent for n in mine) and mine == sorted(
+            mine, key=lambda n: (n.loaded_order, n.title.lower())
+        )
+        if not as_loaded:
+            for order, node in enumerate(mine):
+                if (node.loaded_parent, node.loaded_order) != (parent, order):
+                    changed.append((node, parent, order))
+        for node in items:
             visit(node.children, node.id)
 
     visit(nodes, 0)

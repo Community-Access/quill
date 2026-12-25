@@ -323,3 +323,11 @@ def test_replace_file_is_on_a_media_rows_context_menu_with_help_and_a_reason() -
     (row,) = MEDIA_ROWS
     assert row.label == "Replace File..." and row.help and KEYLESS[row.command_id]
     assert row.command_id in {r.command_id for r in WORDPRESS_ACTIONS.rows_for("media")}
+
+
+def test_a_chosen_file_that_cannot_be_read_says_so_and_sends_nothing(bench, tmp_path) -> None:
+    """#4709 row 39: the file went away after it was chosen; stat() raised on the UI thread."""
+    bench.provider.replace_with(_media(), tmp_path / "gone.png")
+    assert bench.said[-1].startswith("QUILL could not read gone.png: ")
+    assert bench.said[-1].endswith("so Mic on Community Radio is unchanged.")
+    assert bench.api.uploads == []

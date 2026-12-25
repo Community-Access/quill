@@ -40,14 +40,18 @@ class WordPressImageCommands:
         return self.local.copy_for_path(self.host.current_path()) or copy
 
     def _same_image(self, image: DocImage) -> DocImage | None:
-        """*image* again in the text as it is now, or None when it has gone."""
-        for fresh in list_document_images(self.host.current_text()):
+        """*image* again in the text as it is now, or None when it cannot be told apart.
+
+        The same picture in the same place is it. Moved, it is still it when no
+        other picture has its address; with two that do, guessing would change
+        the wrong one, so that is None too (#4705 row 32).
+        """
+        now = list_document_images(self.host.current_text())
+        for fresh in now:
             if fresh.number == image.number and fresh.source == image.source:
                 return fresh
-        for fresh in list_document_images(self.host.current_text()):
-            if fresh.source == image.source:
-                return fresh
-        return None
+        same = [fresh for fresh in now if fresh.source == image.source]
+        return same[0] if len(same) == 1 else None
 
     def _put_source(self, image: DocImage, source: str, width: int) -> bool:
         fresh = self._same_image(image)
@@ -342,7 +346,12 @@ class WordPressImageCommands:
                 return None
             fresh = self._same_image(rows[index].image)
             if fresh is None:
-                return None
+                # Say so, and show the pictures as they are now (#4705 row 32).
+                self.host.announce(
+                    "That picture has moved or gone from the document, so nothing was "
+                    "marked. The list now shows the pictures as they are."
+                )
+                return refresh()
             self.host.replace_text(ma.mark_decorative(self.host.current_text(), fresh))
             return refresh()
 

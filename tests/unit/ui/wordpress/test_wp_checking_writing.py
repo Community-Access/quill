@@ -237,3 +237,21 @@ def test_reading_level_line_for_markdown_and_html() -> None:
     html = "<!-- wp:paragraph --><p>The cat sat.</p><!-- /wp:paragraph -->"
     assert wcc.reading_level_line(html).endswith("3 words per sentence")
     assert wcc.reading_level_line("") == "Reading level: not enough text to judge"
+
+
+def test_in_short_that_comes_back_to_another_document_changes_nothing(wp, wp_dialogs) -> None:
+    """#4709 row 16: the answer was written into whatever document was in front."""
+    _open_doc(wp, "The festival runs all weekend.\n")
+
+    class Late(FakeService):
+        def ask(self, feature, prompt, chunks, *, on_done, on_error, requires):
+            wp.host.path = wp.host.path.with_name("other.md")  # the user moved on
+            wp.host.text = "Somebody else's page.\n"
+            on_done(self.answer, None)
+
+    wp.host.ai_editor = lambda: FakeEditor(Late())
+    wp_dialogs.answer("confirm", True)
+    wp.cmd_in_short()
+    assert wp.host.text == "Somebody else's page.\n"
+    assert "nothing was changed" in wp.host.announced[-1]
+    assert "Festival" in wp.host.announced[-1]

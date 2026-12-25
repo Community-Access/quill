@@ -298,15 +298,18 @@ class WorkbenchPracticeCommands(WorkbenchPracticeRun):
             return
 
         def reset_practice() -> None:
-            reset(folder)
+            reset(folder)  # only the folder: the sites file is not this thread's to write
+
+        def reset_done(_result: None) -> None:
+            # The sites store is read fresh and written here, on the UI thread
+            # that owns it (#4709 row 38): written from the worker, a site added
+            # or renamed while the folder was being emptied was lost.
             store = self.commands.sites()
             profile = self.practice_profile(store)
             if profile is not None:
                 st.forget_secret(profile.id)
                 store.remove(profile.id)
                 st.save_sites(store, self._data_dir)
-
-        def reset_done(_result: None) -> None:
             self._contexts.clear()  # type: ignore[attr-defined]
             self.reload_profiles()  # type: ignore[attr-defined]
             self.frame.rebuild_tree()

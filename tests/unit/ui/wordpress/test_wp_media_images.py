@@ -276,3 +276,28 @@ def test_alt_text_review_suggest_for_a_picture_that_is_nowhere(wp, wp_dialogs):
     wp.cmd_alt_text_review()
     wp_dialogs.press("&Suggest...", 0)
     assert "where.png is not on this computer, so the AI cannot look at it." in wp.host.said
+
+
+def test_decorative_on_a_picture_that_has_gone_says_so_and_changes_nothing(wp, wp_dialogs):
+    """#4705 row 32: the picture was deleted behind the window; the button was silent."""
+    open_document(wp, REVIEW, 0)
+    wp.cmd_alt_text_review()
+    gone = REVIEW.replace(f'<img src="{UPLOADS}/door.jpg" alt=""/>\n', "")
+    wp.host.text = gone
+    rows = wp_dialogs.press("Mark Decorati&ve", 1)
+    assert wp.host.text == gone
+    assert "nothing was marked" in wp.host.announced[-1]
+    assert len(rows) == 3 and all("door.jpg" not in row for row in rows)
+
+
+def test_decorative_never_guesses_between_two_copies_of_a_moved_picture(wp, wp_dialogs):
+    twice = f'<p>a</p>\n<img src="{UPLOADS}/door.jpg" alt=""/>\n'
+    open_document(wp, twice, 0)
+    wp.cmd_alt_text_review()
+    # A picture goes in above and the same door is used again below: number 1 is
+    # now something else, and two pictures have the door's address.
+    moved = f'<img src="{UPLOADS}/new.jpg" alt="New"/>\n' + twice + twice
+    wp.host.text = moved
+    wp_dialogs.press("Mark Decorati&ve", 0)
+    assert wp.host.text == moved
+    assert "nothing was marked" in wp.host.announced[-1]

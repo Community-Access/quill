@@ -507,9 +507,21 @@ class WordPressCheckCommands(WordPressFindReplaceCommands):
             self.host.announce("Nothing was sent.")
             return
 
+        origin = self.host.current_path()
+
         def answered(summary: str) -> None:
             if not summary.strip():
                 self.host.announce("The AI sent back nothing to use. Nothing was changed.")
+                return
+            # The answer is for the page it was asked about. If another document
+            # is in front by now, that one was never sent and must not be changed
+            # (#4709 row 16).
+            if self.host.current_path() != origin:
+                self.host.announce(
+                    f"The summary of {copy.title or 'that page'} came back after you moved to "
+                    "another document, so nothing was changed. Go back to the page and run "
+                    "In Short again."
+                )
                 return
             current = self.host.current_text()
             self.local.add_version(copy, lc.REASON_BEFORE_AI, text=current, title=copy.title)
