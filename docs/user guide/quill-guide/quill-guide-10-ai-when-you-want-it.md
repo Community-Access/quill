@@ -400,8 +400,8 @@ that file exists in the open project folder, or in the folder of the document
 you are working on.
 
 Example: the AI says it wrote its notes to `C:\Work\plan.md` and that you
-should run `C:\Work\install.bat`. Press `Alt+K`. On "plan.md,
-document", press `Enter` and answer **Yes** to read it. On "install.bat,
+should run `C:\Work\setup.vbs`. Press `Alt+K`. On "plan.md,
+document", press `Enter` and answer **Yes** to read it. On "setup.vbs,
 script", **Open** says it is a script and will not be opened; **Open Folder**
 shows you where it is.
 

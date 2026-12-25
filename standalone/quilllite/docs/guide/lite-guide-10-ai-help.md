@@ -405,13 +405,13 @@ says the name, what kind of thing it is and the folder it is in, for example
 
 Three buttons act on the chosen row:
 
-- **Open** (**Alt+O**, or **Enter** on the row) asks first, showing the
-  whole path or address, with **No** as the default answer. A document opens
+- The **Open** button (**Alt+O**, or **Enter** on the row) asks first,
+  showing the whole path or address, with **No** as the default answer. A document opens
   in QUILL Lite to read. A folder opens in File Explorer. A web link opens in
   your browser.
-- **Open Folder** (**Alt+F**) shows the file in File Explorer, selected in
-  its folder. It does not open the file.
-- **Copy** (**Alt+C**) copies the path or the address.
+- The **Open Folder** button (**Alt+F**) shows the file in File Explorer,
+  selected in its folder. It does not open the file.
+- The **Copy** button (**Alt+C**) copies the path or the address.
 
 QUILL Lite is careful with these, because a reply can contain any path the AI
 was led to write:
@@ -436,8 +436,8 @@ that file exists in the open project folder, or in the folder of the document
 you are working on.
 
 Example: the AI says it wrote its notes to `C:\Work\plan.md` and that you
-should run `C:\Work\install.bat`. Press **Alt+K**. On "plan.md,
-document", press **Enter** and answer **Yes** to read it. On "install.bat,
+should run `C:\Work\setup.vbs`. Press **Alt+K**. On "plan.md,
+document", press **Enter** and answer **Yes** to read it. On "setup.vbs,
 script", **Open** says it is a script and will not be opened; **Open Folder**
 shows you where it is.
 
