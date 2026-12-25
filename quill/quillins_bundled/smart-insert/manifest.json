@@ -11,6 +11,7 @@
   "capabilities": [
     "editor.write",
     "ui.announce",
+    "ui.choices",
     "ui.command",
     "settings.own.read",
     "settings.own.write"
@@ -237,7 +238,7 @@
                     "default": 50,
                     "minimum": 1,
                     "maximum": 1000,
-                    "description": "Ask for confirmation when inserting this many paragraphs or more."
+                    "description": "Ask for confirmation when inserting this many paragraphs or to-do items, or more."
                   },
                   {
                     "key": "default_todo_count",

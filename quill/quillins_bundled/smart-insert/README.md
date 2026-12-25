@@ -46,6 +46,7 @@ Configure from **Preferences** (Ctrl+Comma) → **Smart Insert**:
 
 - `editor.write` — inserts text at the cursor
 - `ui.announce` — speaks the result of every action
+- `ui.choices` — asks before a large insertion (at or above your threshold)
 - `ui.command` — registers Python handlers
 - `settings.own.read` / `settings.own.write` — reads and writes its own settings
 

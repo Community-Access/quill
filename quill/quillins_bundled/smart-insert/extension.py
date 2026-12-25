@@ -57,6 +57,40 @@ def _int_arg(event: object, index: int, default: int) -> int:
         return default
 
 
+_YES = "Yes, insert"
+_NO = "No, cancel"
+
+
+def _confirmed(api: object, count: int, what: str) -> bool:
+    """Whether a large insertion may go ahead; says why when it may not.
+
+    Asks only at the person's own threshold ("this many or more"), through
+    ``show_choices`` -- the ``ui.choices`` capability the manifest declares.
+    Anything but a plain yes inserts nothing: no, Escape, and a question that
+    could not be asked at all, which is said as that rather than as a cancel
+    (#4714 row 46: the capability was not declared, so the question failed and
+    =rand(100) did nothing and said nothing).
+    """
+    try:
+        wanted = bool(_get(api, "confirm_large_insertions", True))
+        threshold = max(1, int(_get(api, "large_insert_threshold", 50)))  # type: ignore[call-overload]
+    except (TypeError, ValueError):
+        wanted, threshold = True, 50
+    if not wanted or count < threshold:
+        return True
+    try:
+        choice = api.show_choices(f"Insert {count} {what}?", [_YES, _NO])  # type: ignore[attr-defined]
+    except Exception:
+        api.announce(  # type: ignore[attr-defined]
+            f"Smart Insert could not ask before inserting {count} {what}, so nothing was inserted."
+        )
+        return False
+    if choice != _YES:
+        api.announce("Smart Insert canceled. Nothing was inserted.")  # type: ignore[attr-defined]
+        return False
+    return True
+
+
 # ---------------------------------------------------------------------------
 # Template builders
 # ---------------------------------------------------------------------------
@@ -158,6 +192,8 @@ def insert_todo(api: object, event: object = None) -> None:
     default_count = int(_get(api, "default_todo_count", 5))
     count = _int_arg(event, 0, default_count)
     count = max(1, min(count, 100))
+    if not _confirmed(api, count, "to-do items"):
+        return
     text = _todo_template(count)
     api.insert_text(text)  # type: ignore[union-attr]
     api.announce(f"Inserted to-do list with {count} items.")  # type: ignore[union-attr]
@@ -193,16 +229,8 @@ def register(api) -> None:
 def insert_rand(api: object, event: object = None) -> None:
     paragraphs = max(1, min(_int_arg(event, 0, 3), 500))
     lines = max(1, min(_int_arg(event, 1, 3), 500))
-    threshold = int(_get(api, "large_insert_threshold", 50))
-    confirm = bool(_get(api, "confirm_large_insertions", True))
-    if confirm and paragraphs > threshold:
-        choice = api.show_choices(  # type: ignore[union-attr]
-            f"Insert {paragraphs} paragraphs of sample text?",
-            ["Yes, insert", "No, cancel"],
-        )
-        if choice != "Yes, insert":
-            api.announce("Smart Insert canceled.")  # type: ignore[union-attr]
-            return
+    if not _confirmed(api, paragraphs, "paragraphs of sample text"):
+        return
     text = _rand_text(paragraphs, lines)
     api.insert_text(text)  # type: ignore[union-attr]
     api.announce(f"Inserted {paragraphs} paragraphs of sample text.")  # type: ignore[union-attr]
