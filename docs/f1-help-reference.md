@@ -7259,7 +7259,7 @@ Control coverage: 376 audited sites (376 helped).
 - `cont`: Opens OpenAI's sign-in page in your browser. Sign in, allow this app to use your plan, and come back here; this window says when it is done.
 - `cancel`: Stops waiting for the browser. Nothing is changed; you can try again.
 - `self._copy_url`: Puts the sign-in address on the clipboard, for a browser that did not open on its own.
-- `self._model`: Which model answers, from the list your ChatGPT plan offers. The choice is saved as soon as you make it.
+- `self._model`: Which model answers, from the list your ChatGPT plan offers. The choice is saved when you leave this list.
 - `self._web`: When checked, the model may search the web through OpenAI to answer a question. Off, only what you send is used. Saved as soon as you change it.
 - `usage`: Opens ChatGPT's own usage page in your browser, where your plan's limits and what is left are shown.
 - `refresh`: Asks your ChatGPT plan for its model list again.
@@ -7270,7 +7270,7 @@ Control coverage: 376 audited sites (376 helped).
 #### ChooseAiFrame (`quill/ui/hosted_ai_connections.py`)
 
 - `self._list`: Where your AI comes from. Each row says its name and whether it is in use, signed in or not set up. Enter uses the row, or signs in to it; Delete on a signed-in row signs it out after asking.
-- `self._model`: The model this connection answers with, from the service's own list. The first is the service's recommendation. Your choice is saved at once.
+- `self._model`: The model this connection answers with, from the service's own list. The first is the service's recommendation. Saved when you leave this list.
 - `self._action`: Does what the selected row needs: Use This makes a signed-in row the one in use, Sign In opens its sign-in step, and Sign Out signs out of the row in use.
 - `self._options`: Shown while your ChatGPT plan, or Codex on it, is selected and signed in: whether the model may search the web, and Forget on This Computer.
 #### (module level) (`quill/ui/hosted_ai_dialogs.py`)

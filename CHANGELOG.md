@@ -20,6 +20,42 @@
 - **The clipboard collector leaves the cursor at the end** in a document that
   holds emoji.
 
+### AI answers, conversations and RTF files (2026-12-25)
+
+- **An answer goes back to the document you asked from.** With **Put the
+  answer in** set to **My document, at the cursor**, an answer that arrived
+  after you closed the document or moved to another tab used to be put into whatever was in front. It now opens in
+  the AI Result window instead and QUILL says why. **Replace My Selection** and
+  **Review Changes** check the document again when you press them.
+- **A reply stays with its conversation.** Pressing **New Conversation**, or
+  opening a saved conversation, while a reply was on its way used to add that
+  reply to the new conversation. It is now saved with the conversation it
+  answers, and QUILL says so in one sentence. A reply that arrives after you
+  close the window is read aloud once, as before, and is now saved as well.
+- **Arrowing through the Model list changes nothing.** In Choose Your AI and
+  in the ChatGPT account window, each arrow used to save the model and
+  rebuild the AI menus. Your choice is now saved when you leave the list or
+  close the window.
+- **Signing in survives a dropped connection.** While you type the sign-in
+  code on another device, one failed check used to end the sign-in. QUILL now
+  tries again, and gives up only after several failures in a row.
+- **The AI menu opens faster.** It reads your sign-ins once each time it is
+  built, not once for every row.
+- **Opening a damaged RTF file no longer freezes.** A file with many
+  unfinished links could keep QUILL busy for a long time. It now opens
+  promptly, and the unfinished links stay as ordinary text.
+- **The formatting at the cursor is the right one.** In a Markdown document
+  with more than one line, the formatting QUILL reported could belong to a
+  character further along the line. It is now the character before the
+  cursor, and at the start of a heading it says heading.
+- **Indent, Outdent and Toggle Comment keep to the document's lines.** A line
+  that held a page break character or a Unicode line separator was treated as
+  two lines, so the indent or comment mark was written into the middle of it.
+  The non-ASCII report now lists those separator characters and gives the
+  same line numbers as Go to Line.
+- **The dictation commands list shows the vertical bar.** The rows for
+  "vertical bar" and "pipe symbol" showed a stray mark in place of the bar.
+
 ### AI task notifications (2026-12-24)
 
 - **Hear about an AI task while you are in another program.** Settings, AI

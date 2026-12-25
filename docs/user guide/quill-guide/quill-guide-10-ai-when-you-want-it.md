@@ -104,7 +104,9 @@ The pad has a list called **Put the answer in**, with three choices:
   Try Again or Follow Up.
 - **My document, at the cursor.** The answer goes straight into your document
   where the cursor is, as one edit `Ctrl+Z` takes back, and QUILL reads it
-  aloud.
+  aloud. It only ever goes into the document you asked from. If you closed
+  that document or moved to another tab while the answer was on its way, the
+  answer opens in the AI Result window instead, and QUILL says why.
 - **The clipboard.** The answer goes on the clipboard and QUILL reads it aloud.
   Your document does not change.
 
@@ -273,6 +275,13 @@ Quill keeps its sessions, so **AI Session Branches** shows them too. Press
 first. Press `Enter` on one to open it and carry on where it left off, or
 **Delete** to remove it (QUILL asks first). **New Conversation** starts a new
 saved conversation; the old one stays saved.
+
+A reply always stays with the conversation it answers. If you press **New
+Conversation**, or open a saved one, while a reply is still on its way, the
+reply is saved with the earlier conversation and QUILL says so in one
+sentence; it is not added to the conversation in front of you. If you close
+the window while waiting, the reply is read aloud once and saved, so you can
+find it again in **Saved Conversations**.
 
 **Going back over the conversation.** In the conversation window:
 
@@ -827,7 +836,8 @@ one in use, and the window has five things in it, in Tab order:
 - **Model**, the models that connection offers, from its own list. The first
   one is the service's recommendation and says "(recommended)". The free AI
   says "QUILL chooses the model", and a row you have not signed in to says
-  "Sign in to see the models".
+  "Sign in to see the models". Arrow through the list to hear what is there;
+  your choice is saved when you leave the list with `Tab` or close the window.
 - **One button that follows the row.** **Use This** on a row you are signed in
   to, **Sign In...** on one that is not set up, and **Sign Out** on the one in
   use.

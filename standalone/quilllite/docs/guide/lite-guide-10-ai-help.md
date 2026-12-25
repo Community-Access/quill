@@ -191,7 +191,10 @@ The pad's **Put the answer in** list has three choices:
 - **The AI Result window.** The starting choice: you read the answer first,
   then choose what to do with it, as above.
 - **My document, at the cursor.** The answer goes straight in where the cursor
-  is, as one edit **Ctrl+Z** takes back, and QUILL Lite reads it aloud.
+  is, as one edit **Ctrl+Z** takes back, and QUILL Lite reads it aloud. It
+  only ever goes into the document you asked from. If you opened another file
+  in the window while the answer was on its way, the answer opens in the AI
+  Result window instead, and QUILL Lite says why.
 - **The clipboard.** The answer goes on the clipboard and is read aloud. Your
   document does not change.
 
@@ -307,6 +310,13 @@ used. Press **Enter** on one to open it and carry on where it left off, or
 **Delete** to remove it; QUILL Lite asks first. **New Conversation** starts a
 new saved conversation and keeps the old one.
 
+A reply always stays with the conversation it answers. If you press **New
+Conversation**, or open a saved one, while a reply is still on its way, the
+reply is saved with the earlier conversation and QUILL Lite says so in one
+sentence; it is not added to the conversation in front of you. If you close
+the window while waiting, the reply is read aloud once and saved, so you can
+find it again in **Saved Conversations**.
+
 ### Going back over a conversation
 
 In the conversation window:
@@ -374,7 +384,9 @@ in use. There are five things in the window, in Tab order:
 - **About this connection**, one short line: what it can do, who gets your text
   and what it costs.
 - **Model**, that connection's own models, the recommended one first. The free
-  AI says "QUILL chooses the model".
+  AI says "QUILL chooses the model". Arrow through the list to hear what is
+  there; your choice is saved when you leave the list with **Tab** or close
+  the window.
 - **One button** that follows the row: **Use This**, **Sign In...** or **Sign
   Out**.
 - **Close**, or press **Escape**.
