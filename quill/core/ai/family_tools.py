@@ -197,9 +197,8 @@ class FamilyToolRegistry:
         self._tools: dict[str, FamilyTool] = {}
         self._wire: dict[str, str] = {}
         self.calls: list[ToolCallRecord] = []
-        #: The engine's own tools the person turned on for this project
-        #: (decision 4, :mod:`quill.core.ai.vendor_tools`), their permission
-        #: kinds, and the folder they work in. Empty means QUILL's tools only.
+        #: The engine's own tools turned on for this project (decision 4, vendor_tools.py),
+        #: their permission kinds and their folder. Empty means QUILL's tools only.
         self.vendor_tools: frozenset[str] = frozenset()
         self.vendor_kinds: frozenset[str] = frozenset()
         self.vendor_cwd: str = ""
@@ -276,8 +275,8 @@ class FamilyToolRegistry:
         self._log("tool_call" if allowed else "tool_call_denied", tool, summary)
         return allowed
 
-    def record_defect(self, summary: str) -> None:
-        """Log an engine request that should never arrive (5.3): a defect."""
+    def record_defect(self, summary: str, said: str = "") -> None:
+        """Log an engine defect (5.3). *said* is read and spoken in its place (#2546)."""
         self._activity.append(
             ActivityEntry.now(
                 kind="engine_defect",
@@ -287,7 +286,8 @@ class FamilyToolRegistry:
                 detail={"category": "defect"},
             )
         )
-        self._emit(AgentEvent(AgentEventKind.WARNING, summary))
+        detail = {"announce": "true"} if said else {}
+        self._emit(AgentEvent(AgentEventKind.WARNING, said or summary, detail))
 
     # -- the stale-result guard (#2622) ---------------------------------------
 

@@ -66,6 +66,10 @@ Lite, and to the agent task in every other QuillVille app.
   your answer, in its own window") rather than a key, because keys can be
   rebound and differ between QUILL and QUILL Lite. Menus, F1 and the keyboard
   reference still give the key.
+- **A question QUILL cannot show is declined in plain words.** If Codex asks
+  something with a form that QUILL has no window for yet, QUILL declines it,
+  the task goes on, and you hear and read one sentence saying so. The
+  conversation used to show the engine's own technical name for the request.
 ### WordPress never changes a live site the wrong way (2026-12-25)
 
 These apply to File > WordPress in QUILL and QUILL Lite, and to the WordPress

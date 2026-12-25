@@ -150,7 +150,8 @@ def test_an_mcp_request_is_refused_even_with_every_copilot_tool_on(
 #: ``(tool id, permission kind, fake scenario, what the request says it wants)``.
 CODEX_CASES = [
     ("commandExecution", "shell", "approval", "pytest -q"),
-    ("fileChange", "write", "file_approval", "Add a heading to notes.md"),
+    # The approval itself names no file; the files come from the item before it.
+    ("fileChange", "write", "file_approval", "change notes.md; new file new.md"),
 ]
 
 

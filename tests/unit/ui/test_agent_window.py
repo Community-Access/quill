@@ -489,6 +489,23 @@ def test_dismissing_user_input_returns_no_answer(world, monkeypatch) -> None:
     assert prompt.destroyed
 
 
+def test_a_declined_engine_form_is_written_and_spoken_once_in_plain_words(world) -> None:
+    """#2546: the person hears that a question was declined, not a protocol name."""
+    from quill.core.ai.agent_task_words import form_declined
+
+    window = world.make(_Harness([]), connection="codex")
+    sentence = form_declined("Codex")
+    event = AgentEvent(AgentEventKind.WARNING, sentence, {"announce": "true"})
+
+    window._on_event(event)
+    window._on_event(event)  # a second form in the same turn
+
+    assert world.said == [sentence]  # through the announcement hook, once
+    shown = window.transcript.GetValue()
+    assert shown.count(sentence) == 2  # each one is on the record
+    assert "elicitation" not in shown and "mcpServer" not in shown
+
+
 def test_tagged_sdk_progress_is_written_but_quiet(world) -> None:
     window = world.make(_Harness([]))
     summary = "Copilot is starting doc read document."

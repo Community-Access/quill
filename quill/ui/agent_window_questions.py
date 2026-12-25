@@ -1,10 +1,12 @@
 """The agent window's questions from the engine: a choice, or a typed answer.
 
 Mixed into :class:`~quill.ui.agent_window.AgentWindow`. An engine may ask the
-person something in the middle of a turn (GitHub Copilot's ``ask_user``,
-Codex's request for input). Each is a native wx prompt through
-``show_modal_dialog``, titled with the connection actually asking, and a
-dismissed prompt is "chose not to answer", never a guess.
+person something in the middle of a turn (GitHub Copilot's ``ask_user``).
+Each is a native wx prompt through ``show_modal_dialog``, titled with the
+connection actually asking, and a dismissed prompt is "chose not to answer",
+never a guess. Codex's two question shapes (an elicitation form, a list of
+questions) have no window here yet: the Codex engine declines them and says
+so in one plain sentence (#2546, ``agent_task_words.form_declined``).
 
 Moved out of ``agent_window.py`` unchanged on 2026-12-25 (GATE-11), so the
 window keeps room for the calls that record its activity (#2576).

@@ -45,6 +45,7 @@ SENTENCE_MODULES = (
     "quill.core.ai.stale_guard",
     "quill.core.ai.project_transcript",
     "quill.core.ai.harness.codex_errors",
+    "quill.core.ai.harness.codex_requests",
 )
 #: The windows themselves: their literal strings, other than help and labels.
 WINDOW_MODULES = (
@@ -231,6 +232,7 @@ def _samples() -> list[str]:
         value for name, value in vars(task).items() if name.isupper() and isinstance(value, str)
     ]
     out += [task.no_engine(), task.task_grant_note("Run the tests"), task.details_line("raw")]
+    out += [task.form_declined("Codex"), task.form_declined("")]  # #2546
     for connection in ("copilot", "codex", "own_key", "none"):
         out += [task.status_line(connection, task.WORKING), task.engine_name(connection)]
         out.append(project.status_line(connection, "proj", "Working"))
