@@ -440,6 +440,33 @@ release cut. The Ed25519 publisher signature gate
 fail-closed hook) and the deployment runbook
 (<code>docs/release/quillin-hub-deployment.md</code>) are in; the
 protocol is documented in <code>docs/signing.md</code>.</p></li>
+<li><p><strong>AI engine terms re-read.</strong> Only for a release that
+ships an AI engine (GitHub Copilot or Codex). A person using a screen
+reader learns that a vendor changed its terms or a package name only
+when a sign-in breaks. So read each source below by hand before the tag,
+and write the date you read it in its “Last checked” line, in this file
+(issue #2572).</p>
+<ul>
+<li><strong>The Microsoft Copilot SDK transition notice.</strong>
+<code>github.blog/changelog/2026-10-28-github-copilot-sdk-is-becoming-microsoft-copilot-sdk</code>,
+and any newer notice on <code>github.blog/changelog</code>. Look for a
+new package name, a change to sign-in, or a change to billing.
+<strong>Last checked:</strong> 2026-11-02.</li>
+<li><strong>The Sign in with ChatGPT terms.</strong>
+<code>openai.com/policies/sign-in-with-chatgpt-terms/</code>. Open the
+live page in a browser: it refuses automated reads, and the text QUILL
+relies on was quoted from an archive copy of 2026-10-21. Look for any
+change to what an app may do with the plan. <strong>Last
+checked:</strong> 2026-10-31, from the archive copy. The live page has
+not yet been read by hand.</li>
+<li><strong>The GitHub Copilot product terms for individuals.</strong>
+They are linked from GitHub’s terms of service pages. Read them in full,
+which has never been done, then look for anything that limits using
+Copilot from another app. <strong>Last checked:</strong> never read in
+full.</li>
+</ul>
+<p>If a source changed, write what changed in an issue before tagging,
+and decide there whether the release can go.</p></li>
 </ol>
 <h2 id="tag-time-flip">Tag-time flip</h2>
 <ol start="7" type="1">

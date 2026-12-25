@@ -113,6 +113,31 @@ PRs: WinGet accepts one package version per manifest-only pull request.
    the Submission Forge fail-closed hook) and the deployment
    runbook (`docs/release/quillin-hub-deployment.md`) are in; the
    protocol is documented in `docs/signing.md`.
+8. **AI engine terms re-read.** Only for a release that ships an AI engine
+   (GitHub Copilot or Codex). A person using a screen reader learns that a
+   vendor changed its terms or a package name only when a sign-in breaks. So
+   read each source below by hand before the tag, and write the date you read
+   it in its "Last checked" line, in this file (issue #2572).
+   - **The Microsoft Copilot SDK transition notice.**
+     `github.blog/changelog/2026-10-28-github-copilot-sdk-is-becoming-microsoft-copilot-sdk`,
+     and any newer notice on `github.blog/changelog`. Look for a new package
+     name, a change to sign-in, or a change to billing.
+     **Last checked:** 2026-11-02.
+   - **The Sign in with ChatGPT terms.**
+     `openai.com/policies/sign-in-with-chatgpt-terms/`. Open the live page in
+     a browser: it refuses automated reads, and the text QUILL relies on was
+     quoted from an archive copy of 2026-10-21. Look for any change to what an
+     app may do with the plan.
+     **Last checked:** 2026-10-31, from the archive copy. The live page has not
+     yet been read by hand.
+   - **The GitHub Copilot product terms for individuals.** They are linked
+     from GitHub's terms of service pages. Read them in full, which has never
+     been done, then look for anything that limits using Copilot from another
+     app.
+     **Last checked:** never read in full.
+
+   If a source changed, write what changed in an issue before tagging, and
+   decide there whether the release can go.
 
 ## Tag-time flip
 
