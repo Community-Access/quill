@@ -127,9 +127,10 @@ def catalogue_for(app_id: str) -> TutorialSet:
 
         return WEATHER
     if app_id == "quill":
-        from quill.core.quill_tutorials import CATALOGUE as QUILL
+        from quill.core.quill_tutorials import shipped_catalogue
 
-        return QUILL
+        # Only what a public build shows: no WordPress, Forms or GitHub lesson.
+        return shipped_catalogue()
     if app_id == "quilllite":
         from quill.core.lite.tutorials import CATALOGUE as LITE
 

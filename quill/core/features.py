@@ -65,6 +65,8 @@ _QUILLLITE_OFF: tuple[str, ...] = (
     "core.developer_console.typescript",
     "core.dictation",
     "core.emmet",
+    "core.forms",
+    "core.forms_payments",
     "core.github_remote",
     "core.glow",
     "core.hygiene",
@@ -286,8 +288,8 @@ PROFILE_DEFINITIONS: dict[str, FeatureProfile] = {
         name=lazy_gettext("Developer"),
         description=lazy_gettext(
             "Tools for writing code: project tasks with an AI, running commands "
-            "and tests, and undo for every change an AI makes, with local Git, "
-            "GitHub and the Developer Console. Also regular expressions, cleanup, "
+            "and tests, and undo for every change an AI makes, with local Git "
+            "and the Developer Console. Also regular expressions, cleanup, "
             "inspection and document analysis."
         ),
         states={
@@ -455,6 +457,8 @@ def feature_for_command(command_id: str) -> str:
         return "core.shell"
     if command_id.startswith("tools."):
         return "core.help"
+    if command_id.startswith("github."):
+        return "core.github_remote"
     if command_id.startswith("wordpress."):
         return "core.wordpress"
     if command_id.startswith("forms."):
@@ -535,6 +539,13 @@ class FeatureManager:
     #: after a successful redemption; an unlocked id escapes its definition's
     #: ``locked_off`` gate -- that override is the entire point of a code.
     unlocked_feature_ids: frozenset[str] = frozenset()
+    #: What a companion app *is* (:meth:`grant_product_features`). On in that
+    #: process whatever the profile says: the profile is the editor's, shared
+    #: on disk, and a writer who turned remote files off in QUILL has not asked
+    #: Quill GitHub to stop being GitHub.
+    _product_feature_ids: frozenset[str] = field(
+        default=frozenset(), init=False, repr=False, compare=False
+    )
     #: features.json could not be read at load, so save() must not replace it (#2643).
     _store_unreadable: bool = field(default=False, init=False, repr=False, compare=False)
 
@@ -587,8 +598,16 @@ class FeatureManager:
         every palette command in public builds. In-memory only: ``save()``
         never persists this, and safety locks (``feature_lock``) still apply
         on top.
+
+        Since 2026-12-25 the grant also outranks the profile, because Quill
+        GitHub and QuillPress read the same ``features.json`` QUILL writes: a
+        profile that turns GitHub or remote files off must not empty their
+        palettes. Name a feature's dependencies in the grant where a profile
+        can turn those off too.
         """
-        self.unlocked_feature_ids = frozenset(self.unlocked_feature_ids | set(feature_ids))
+        granted = frozenset(feature_ids)
+        self.unlocked_feature_ids = frozenset(self.unlocked_feature_ids | granted)
+        self._product_feature_ids = frozenset(self._product_feature_ids | granted)
 
     def save(self) -> None:
         if self._store_unreadable:
@@ -641,7 +660,7 @@ class FeatureManager:
         definition = FEATURE_DEFINITIONS.get(feature_id)
         if definition is None:
             return FEATURE_STATE_OFF
-        if definition.locked_on:
+        if definition.locked_on or feature_id in self._product_feature_ids:
             return FEATURE_STATE_ON
         if definition.is_locked_off:
             # ``is_locked_off`` covers both a permanently locked feature and one
@@ -669,6 +688,15 @@ class FeatureManager:
             if definition.is_locked_off and candidate not in self.unlocked_feature_ids:
                 return False
         return True
+
+    def is_withheld(self, feature_id: str) -> bool:
+        """Whether this build holds ``feature_id`` back altogether.
+
+        True when it, or anything it depends on, is locked off or unreleased
+        and no unlock code or product grant has opened it. An id the catalogue
+        does not define is not withheld: it is somebody else's, a Quillin's.
+        """
+        return feature_id in FEATURE_DEFINITIONS and not self.is_available(feature_id)
 
     def state_for_command(self, command_id: str) -> str:
         return self.state_for(feature_for_command(command_id))

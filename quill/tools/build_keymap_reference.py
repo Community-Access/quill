@@ -71,8 +71,9 @@ _APP_DISPLAY = {
     "beacon": "QuillBeacon",
     "scan": "QUILL Scan",
     "capture": "QUILL Capture",
-    "github_workbench": "GitHub Workbench",
-    "wordpress_workbench": "WordPress Workbench",
+    "quillpress": "QuillPress",
+    "github_workbench": "Quill GitHub: the GitHub Workbench",
+    "wordpress_workbench": "QuillPress: the WordPress Workbench",
 }
 
 
@@ -218,10 +219,26 @@ def _table(rows: list[tuple[str, str, str]]) -> list[str]:
     return lines
 
 
+def _in_public_editor(command_id: str) -> bool:
+    """Whether the public QUILL editor has *command_id* at all.
+
+    A command of an unreleased feature is not in it: GitHub, WordPress and
+    Forms moved to Quill GitHub and QuillPress on 2026-12-25, and their keys
+    are listed under those apps below, not under the editor.
+    """
+    from quill.core.feature_catalog import FEATURE_DEFINITIONS
+    from quill.core.features import feature_for_command
+
+    definition = FEATURE_DEFINITIONS.get(feature_for_command(command_id))
+    return definition is None or definition.released
+
+
 def _editor_rows(titles: dict[str, str]) -> list[tuple[str, list[tuple[str, str, str]]]]:
     grouped: dict[str, list[tuple[str, str, str]]] = {label: [] for _, label in _EDITOR_SECTIONS}
     grouped["Everything else"] = []
     for command_id, binding in DEFAULT_KEYMAP.items():
+        if not _in_public_editor(command_id):
+            continue
         label = next(
             (name for prefix, name in _EDITOR_SECTIONS if command_id.startswith(prefix)),
             "Everything else",
@@ -261,7 +278,8 @@ def generate() -> str:
         "binding here is a *default* -- the in-app reference (Help > Open",
         "Keyboard Reference) always shows your own customised keymap.",
         "",
-        f"Editor commands with default bindings: {len(DEFAULT_KEYMAP)}.",
+        "Editor commands with default bindings: "
+        f"{sum(1 for command_id in DEFAULT_KEYMAP if _in_public_editor(command_id))}.",
         "",
         "## The QUILL editor",
         "",

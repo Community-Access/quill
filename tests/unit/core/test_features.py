@@ -443,12 +443,20 @@ def test_unreleased_features_are_the_ones_deliberately_held_back() -> None:
     # Connect YouTube Account (OAuth), waits on a different external gate: this
     # build's Google OAuth consent screen must pass Google's own verification
     # (or the signer be listed as a test user) before sign-in works for anyone.
+    #
+    # Four more left QUILL on 2026-12-25 (owner decision): everything GitHub
+    # belongs to Quill GitHub, and WordPress, Forms and Form Payments belong to
+    # QuillPress. Each app grants its own to itself (grant_product_features).
     assert UNRELEASED_FEATURE_IDS == frozenset({
         "core.podcasts",
         "core.radio",
         "core.library",
         "future.quillins_menu",
         "future.youtube_oauth",
+        "core.github_remote",
+        "core.wordpress",
+        "core.forms",
+        "core.forms_payments",
     })
     assert FEATURE_DEFINITIONS["core.podcasts"].released is False
     assert FEATURE_DEFINITIONS["core.radio"].released is False
@@ -896,3 +904,102 @@ def test_the_retired_duplicate_cancel_token_module_is_gone() -> None:
     import importlib.util
 
     assert importlib.util.find_spec("quill.core.events") is None
+
+
+# -- GitHub, WordPress and Forms left QUILL (owner decision, 2026-12-25) ------
+
+_PULLED_OUT = ("core.github_remote", "core.wordpress", "core.forms", "core.forms_payments")
+
+
+@pytest.mark.parametrize("feature_id", _PULLED_OUT)
+def test_a_pulled_out_feature_is_off_in_every_profile_of_a_public_build(
+    feature_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.feature_catalog import FEATURE_DEFINITIONS
+
+    assert FEATURE_DEFINITIONS[feature_id].released is False
+    _public_build(monkeypatch)
+    for profile_id in PROFILE_DEFINITIONS:
+        manager = FeatureManager(active_profile_id=profile_id)
+        assert manager.is_enabled(feature_id) is False, profile_id
+        assert manager.is_visible(feature_id) is False, profile_id
+        assert manager.is_withheld(feature_id) is True, profile_id
+        assert manager.enable_feature(feature_id) == [], profile_id
+        manager.overrides[feature_id] = FEATURE_STATE_ON
+        assert manager.state_for(feature_id) == FEATURE_STATE_OFF, profile_id
+
+
+@pytest.mark.parametrize("feature_id", _PULLED_OUT)
+def test_a_developer_build_still_has_the_pulled_out_feature(
+    feature_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _developer_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_FULL_QUILL)
+    assert manager.is_enabled(feature_id) is True
+    assert manager.is_withheld(feature_id) is False
+
+
+def test_every_github_wordpress_and_forms_command_maps_to_a_pulled_out_feature() -> None:
+    """A command that fell through to ``core.app`` would stay in the palette."""
+    from quill.core.features import feature_for_command
+    from quill.core.forms.menu import all_rows as forms_rows
+    from quill.core.github import workbench_menu as table
+    from quill.core.wordpress.menu import all_rows as wordpress_rows
+
+    github = {
+        *table.command_ids(),
+        *table.command_ids(table.NORMAL_REMOTE_ROWS),
+        *table.command_ids(table.MOVED_OUT_ROWS),
+        "sync.sync_folder",
+        "help.github_guide",
+        "github.anything_added_later",
+    }
+    for command_id in sorted(github):
+        expected = "core.developer" if command_id.startswith("localgit.") else "core.github_remote"
+        assert feature_for_command(command_id) == expected, command_id
+    for _path, row in wordpress_rows():
+        assert feature_for_command(row[0]) == "core.wordpress", row[0]
+    for _path, row in forms_rows():
+        assert feature_for_command(row[0]) in _PULLED_OUT, row[0]
+
+
+def test_an_id_the_catalogue_does_not_define_is_not_withheld(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A Quillin's own feature id must not be refused by the build gate."""
+    _public_build(monkeypatch)
+    manager = FeatureManager()
+    assert manager.is_withheld("quillin.somebody.feature") is False
+    assert manager.is_withheld("core.editor") is False
+    assert manager.is_withheld("core.radio") is True
+    # Form Payments is withheld through what it depends on, too.
+    assert manager.is_withheld("core.forms_payments") is True
+
+
+def test_a_product_grant_opens_the_feature_whatever_the_profile_says(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Quill GitHub and QuillPress read the features.json QUILL writes."""
+    for build in (_public_build, _developer_build):
+        build(monkeypatch)
+        for profile_id in PROFILE_DEFINITIONS:
+            manager = FeatureManager(active_profile_id=profile_id)
+            manager.overrides["core.wordpress"] = FEATURE_STATE_OFF
+            manager.grant_product_features({"core.github_remote", "core.remote"})
+            manager.grant_product_features({"core.wordpress", "core.forms", "core.forms_payments"})
+            for feature_id in (*_PULLED_OUT, "core.remote"):
+                assert manager.is_visible(feature_id) is True, (profile_id, feature_id)
+                assert manager.is_withheld(feature_id) is False, (profile_id, feature_id)
+            # The grant opens what it names and nothing else.
+            if build is _public_build:
+                assert manager.is_enabled("core.radio") is False
+
+
+def test_the_quill_lite_profile_leaves_forms_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    """QUILL Lite has no Forms, so the profile that makes QUILL like it has none."""
+    from quill.core.features import PROFILE_QUILLLITE
+
+    _developer_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_QUILLLITE)
+    for feature_id in _PULLED_OUT:
+        assert manager.is_enabled(feature_id) is False, feature_id

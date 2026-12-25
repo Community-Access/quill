@@ -198,17 +198,17 @@ def app() -> Any:
 def open_tutorials(host: Any, *, slug: str = "") -> None:
     """Help > Tutorials...: open (or raise) QUILL's lessons.
 
-    The Coding lesson is the Developer profile's (code.md 6.4): left out unless
-    ``core.developer`` is on.
+    A track that belongs to a feature is left out unless the feature is on
+    (``quill_tutorials.TRACK_FEATURES``): the Coding lesson is the Developer
+    profile's (code.md 6.4), and the WordPress, Forms and GitHub lessons are
+    QuillPress's and Quill GitHub's, so a public build of QUILL shows none.
     """
     from dataclasses import replace
 
-    from quill.core.tutorials.coding_lessons import CODING_TRACK_ID
-    from quill.core.tutorials.model import without_track
+    from quill.core.quill_tutorials import catalogue_where
     from quill.ui.tutorials_window import open_tutorials as _open
 
-    chosen = app()
     features = getattr(host, "features", None)
-    if not bool(getattr(features, "is_enabled", lambda _f: False)("core.developer")):
-        chosen = replace(chosen, catalogue=without_track(chosen.catalogue, CODING_TRACK_ID))
+    enabled = getattr(features, "is_enabled", lambda _f: False)
+    chosen = replace(app(), catalogue=catalogue_where(lambda f: bool(enabled(f))))
     _open(host, chosen, slug=slug)

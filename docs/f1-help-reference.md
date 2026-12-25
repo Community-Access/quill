@@ -4051,7 +4051,7 @@ Control coverage: 12 audited sites (12 helped).
 - `self.restore`: Ask before restoring the selected item as a draft.
 - `close`: Close without opening an item. Escape also closes.
 
-## WordPress and Forms
+## WordPress and Forms (QuillPress)
 
 Control coverage: 87 audited sites (87 helped).
 
@@ -4480,7 +4480,7 @@ Control coverage: 143 audited sites (143 helped).
 - `self.changes_btn`: Return the request for changes.
 - `close_btn`: Close the approvals window.
 
-## GitHub Workbench
+## GitHub Workbench (Quill GitHub)
 
 Control coverage: 449 audited sites (449 helped).
 

@@ -73,11 +73,16 @@ class KeymapEditorMixin:
         return str(getattr(self.settings, "quill_key_binding", "Ctrl+Shift+Grave"))
 
     def _keymap_editor_entries(self) -> list[tuple[str, str]]:
-        """All editable (title, command_id) pairs, registry plus quick-nav."""
+        """All editable (title, command_id) pairs, registry plus quick-nav.
+
+        A command this build holds back is not listed: a key given to one
+        would never fire (main_frame_withheld.py).
+        """
+        withheld = getattr(self, "_command_withheld", lambda _command_id: False)
         entries: list[tuple[str, str]] = [
             (command.title, command.id)
             for command in self.commands.list()
-            if not command.id.startswith("tools.keymap_editor")
+            if not command.id.startswith("tools.keymap_editor") and not withheld(command.id)
         ]
         entries.extend(_QUICK_NAV_ACTIONS)
         return entries

@@ -26,7 +26,10 @@ _DEVELOPER_FEATURES = (
 )
 
 
-def test_the_github_workbench_is_not_a_developer_feature() -> None:
+def test_the_github_workbench_is_not_a_developer_feature(monkeypatch) -> None:
+    # GitHub is Quill GitHub's since 2026-12-25; QUILL has it in a developer
+    # build only, and there it is still not the Developer profile's.
+    monkeypatch.setenv("QUILL_DEV_BUILD", "1")
     manager = FeatureManager(active_profile_id="essential")
     assert manager.is_enabled("core.github_remote")
     assert manager.is_enabled(feature_for_command("file.open_github_items"))

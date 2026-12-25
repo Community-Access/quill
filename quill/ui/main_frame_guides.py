@@ -33,6 +33,8 @@ class GuidesMenuMixin:
             host._id_open_user_guide,
             host._menu_label(_("Open User &Guide"), "help.open_user_guide"),
         )
+        if not host._feature_enabled("core.github_remote"):
+            return  # the GitHub Guide is Quill GitHub's book (2026-12-25)
         self.commands.try_register(
             "help.github_guide",
             "Open GitHub Guide",

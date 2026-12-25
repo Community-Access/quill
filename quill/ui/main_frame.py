@@ -453,6 +453,7 @@ from quill.ui.main_frame_verbosity import VerbosityCommandsMixin
 from quill.ui.main_frame_voice_preview import VoicePreviewMixin
 from quill.ui.main_frame_watch_folder import WatchFolderRuntimeMixin
 from quill.ui.main_frame_watch_profile import WatchProfileDialogMixin
+from quill.ui.main_frame_withheld import WithheldCommandsMixin
 from quill.ui.main_frame_wordpress import WordPressMenuMixin
 from quill.ui.main_frame_work_persona import WorkPersonaMixin
 from quill.ui.main_frame_worktrees import WorktreesMixin
@@ -605,6 +606,7 @@ _DIGIT_KEY_CODES: dict[int, int] = {ord(str(digit)): digit for digit in range(10
 
 
 class MainFrame(
+    WithheldCommandsMixin,  # first: it filters every other mixin's command map
     # Moved whole out of this class on 2026-10-17; listed first to keep their old precedence.
     ExternalToolsDialogMixin,  # moved out with #3044's background probe, 2026-12-18
     BookmarksFoldsMixin,
@@ -1178,11 +1180,11 @@ class MainFrame(
         self.commands.set_run_listener(self._on_command_run)
         # Kill switch: block remotely-locked commands at the single dispatch
         # chokepoint, so keybindings and the palette obey uniformly.
-        self.commands.set_run_gate(self._command_allowed_by_locks)
+        self.commands.set_run_gate(self._command_run_gate)  # main_frame_withheld.py
         self.commands.set_read_only_refusal(lambda: self._set_status(READ_ONLY_REFUSAL))
         # Error specificity: the palette asks this probe *why* a command is
         # unavailable so it can display and speak the reason, not just refuse.
-        self.commands.set_availability_probe(self._command_unavailable_reason)
+        self.commands.set_availability_probe(self._command_reason_probe)
         # The repeat-count arming command must never multiply itself when a count
         # is already pending (it would otherwise prompt once per pending count).
         self.commands.register_non_repeatable("edit.repeat_command")

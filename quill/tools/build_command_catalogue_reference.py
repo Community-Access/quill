@@ -26,8 +26,8 @@ _APP_NAMES = {
     "quill": "QUILL",
     "lite": "QUILL Lite",
     "radio": "Quill Radio",
-    "github_workbench": "The GitHub Workbench",
-    "wordpress_workbench": "The WordPress Workbench",
+    "github_workbench": "The GitHub Workbench (Quill GitHub)",
+    "wordpress_workbench": "The WordPress Workbench (QuillPress)",
 }
 
 
@@ -83,8 +83,24 @@ def _entry(spec: CommandSpec, key: str) -> list[str]:
     return lines
 
 
+def _in_public_build(spec: CommandSpec) -> bool:
+    """Whether a public build of the editor has this command at all.
+
+    GitHub, WordPress and Forms moved to Quill GitHub and QuillPress on
+    2026-12-25; the editor keeps their rows for a developer build, and this
+    page says what the shipped editor answers to.
+    """
+    from quill.core.feature_catalog import FEATURE_DEFINITIONS
+    from quill.core.features import feature_for_command
+
+    definition = FEATURE_DEFINITIONS.get(feature_for_command(spec.id))
+    return definition is None or definition.released
+
+
 def _app_section(app: str) -> list[str]:
     rows = rows_for_app(app)
+    if app == "quill":
+        rows = tuple(spec for spec in rows if _in_public_build(spec))
     key_for = _KEYS[app]
     offered = [spec for spec in rows if spec.offered]
     never = [spec for spec in rows if not spec.offered]

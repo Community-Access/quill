@@ -324,7 +324,7 @@ INTENT_PROFILES: list[IntentProfile] = [
             "  - Smart Insert templates and abbreviation expansion\n"
             "  - Markdown, HTML, text, and line tools\n"
             "  - Character picker and encoding tools\n"
-            "  - GitHub remote file access\n"
+            "  - Local Git for a project folder\n"
             "  - Developer Console\n"
             "  - Watch Folder automation\n"
             "  - Keymap Editor and keyboard pack import/export\n"

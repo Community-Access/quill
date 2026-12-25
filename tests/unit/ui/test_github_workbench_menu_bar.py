@@ -28,8 +28,21 @@ pytestmark = pytest.mark.machine_global
 _ROOT = Path(__file__).resolve().parents[3]
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _developer_build():
+    """GitHub is Quill GitHub's since 2026-12-25. QUILL still carries Workbench
+    Mode where the feature is unlocked, and that is what this file is about;
+    what a public build has instead is test_quill_has_no_pulled_out_features.py."""
+    from tests.pulled_out_features import GITHUB_ONLY, unlock_pulled_out_features
+
+    mp = pytest.MonkeyPatch()
+    unlock_pulled_out_features(mp, GITHUB_ONLY)
+    yield
+    mp.undo()
+
+
 @pytest.fixture(scope="module")
-def frame(tmp_path_factory):
+def frame(tmp_path_factory, _developer_build):
     app = shared_wx_app()
     from quill.ui.dialog_contract import set_transition_announcement_policy
     from quill.ui.main_frame import MainFrame

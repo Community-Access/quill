@@ -252,7 +252,7 @@ some of the ways you might ask for it. The Command Palette
 (Ctrl+Shift+P) finds a command by these words as well as by its name.
 Commands that change or lose something ask first.</p>
 <h2 id="quill">QUILL</h2>
-<p>68 commands can be asked for in a sentence here.</p>
+<p>58 commands can be asked for in a sentence here.</p>
 <h3 id="quill-ai">QUILL: AI</h3>
 <ul>
 <li><strong>Set Up Cloud Transcription.</strong> Open the window for
@@ -301,10 +301,6 @@ my documents”; “save every file”; “save everything that is open”.</li>
 <li><strong>Save As (Ctrl+Shift+S).</strong> Save a copy of this
 document under a new name or in another place. Say: “save this under a
 new name”; “save a copy”; “save it somewhere else”.</li>
-<li><strong>This Post in the Workbench (Ctrl+Alt+Shift+Grave,
-Shift+H).</strong> Open the WordPress Workbench with this document’s
-post selected. Say: “show this post in the wordpress workbench”; “find
-this post in the workbench”; “where is this post on my site”.</li>
 </ul>
 <h3 id="quill-format">QUILL: Format</h3>
 <ul>
@@ -337,40 +333,6 @@ word”; “turn it into a title”.</li>
 capital letters. Say: “make this all capitals”; “change it to upper
 case”; “shout this part”.</li>
 </ul>
-<h3 id="quill-github">QUILL: GitHub</h3>
-<ul>
-<li><strong>Comment on This Line in the Open Pull Request.</strong>
-Leave a review comment on this line in the pull request for this branch.
-It asks before it does it. Say: “comment on this line in the pull
-request”; “leave a review comment on these lines”; “add a pr comment
-here”.</li>
-<li><strong>Copy GitHub Link to This Line.</strong> Copy a link to this
-line on GitHub that keeps pointing at the same text. Say: “copy the
-github link to this line”; “give me a permalink for these lines”; “copy
-a link to this line on github”.</li>
-<li><strong>GitHub Issues Mentioning This File.</strong> List the GitHub
-issues that mention this file. Say: “which issues mention this file”;
-“show github issues about this file”; “find issues that talk about this
-file”.</li>
-<li><strong>New GitHub Issue from Selection.</strong> Start a GitHub
-issue that quotes the selected text and links to it. Say: “file an issue
-about the selected code”; “make a github issue from this selection”;
-“open an issue quoting these lines”.</li>
-<li><strong>Open the GitHub Reference at the Cursor.</strong> Open the
-issue, pull request, person or commit written where the cursor is. Say:
-“open the issue the cursor is on”; “open this github reference”; “go to
-the pull request mentioned here”.</li>
-<li><strong>Open the Pull Request for This Line.</strong> Open the pull
-request that brought this line’s last change. Say: “open the pull
-request that changed this line”; “which pull request brought this line”;
-“show the pr for this line”.</li>
-<li><strong>Open This Line on GitHub.</strong> Open this line on GitHub
-in your browser. Say: “open this line on github”; “show me this line on
-github”; “view these lines on the github website”.</li>
-<li><strong>Who Changed This Line?.</strong> Say who last changed this
-line, when, and why. Say: “who changed this line”; “who last edited this
-line and when”; “blame this line”.</li>
-</ul>
 <h3 id="quill-help">QUILL: Help</h3>
 <ul>
 <li><strong>Command Palette (Ctrl+Shift+P).</strong> Show every command,
@@ -386,6 +348,12 @@ running in the background”.</li>
 <li><strong>What Can I Say Here (Ctrl+Alt+Shift+F1).</strong> List what
 you can say or do in this window. Say: “what can I do in this window”;
 “list what I can say here”; “what are my options”.</li>
+</ul>
+<h3 id="quill-local-git">QUILL: Local Git</h3>
+<ul>
+<li><strong>Who Changed This Line?.</strong> Say who last changed this
+line, when, and why. Say: “who changed this line”; “who last edited this
+line and when”; “blame this line”.</li>
 </ul>
 <h3 id="quill-navigate">QUILL: Navigate</h3>
 <ul>
@@ -424,17 +392,9 @@ this document”; “tell me where I am”.</li>
 </ul>
 <h3 id="quill-tools">QUILL: Tools</h3>
 <ul>
-<li><strong>Form Responses (Ctrl+Alt+Shift+Grave, F).</strong> Read the
-responses people sent to a form on your WordPress site. Say: “show my
-form responses”; “who filled in the contact form”; “read the newest form
-entries”.</li>
 <li><strong>Next Misspelling (Ctrl+F7).</strong> Move to the next
 misspelled word. Say: “go to the next spelling mistake”; “find the next
 typo”; “next misspelled word”.</li>
-<li><strong>Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).</strong>
-Open the window for your WordPress sites. Say: “open the wordpress
-workbench”; “show me my wordpress sites”; “what needs me on my
-sites”.</li>
 <li><strong>Progress (Ctrl+Shift+PageUp).</strong> Open the Progress
 window: transcriptions and model downloads in the background. Say: “show
 the transcription queue”; “what recordings are being transcribed”; “open
@@ -526,7 +486,6 @@ key.</p>
 <li>Replace with Finished Document: Tools, Scribe for Documents.</li>
 <li>Report the Editor Surface: Help, Troubleshooting.</li>
 <li>Restore a Backup: File, Restore a Backup.</li>
-<li>Save to GitHub: the GitHub menu.</li>
 <li>Save to Remote: File, Save to Remote.</li>
 <li>Say or Type a Command: F11.</li>
 <li>Scribe Options: Tools, Scribe for Documents.</li>
@@ -938,9 +897,11 @@ Dial.</li>
 Dial.</li>
 <li>Update the Station Catalogue: the Stations menu.</li>
 </ul>
-<h2 id="the-github-workbench">The GitHub Workbench</h2>
+<h2 id="the-github-workbench-quill-github">The GitHub Workbench (Quill
+GitHub)</h2>
 <p>21 commands can be asked for in a sentence here.</p>
-<h3 id="the-github-workbench-account">The GitHub Workbench: Account</h3>
+<h3 id="the-github-workbench-quill-github-account">The GitHub Workbench
+(Quill GitHub): Account</h3>
 <ul>
 <li><strong>Change History (Ctrl+Shift+H).</strong> See every change I
 made from the Workbench. Say: “show change history”; “what did i
@@ -952,13 +913,15 @@ the rate limit”; “am i near the api limit”.</li>
 GitHub sign-in may do. Say: “what permissions do i have”; “show my token
 scopes”; “github permissions”.</li>
 </ul>
-<h3 id="the-github-workbench-file">The GitHub Workbench: File</h3>
+<h3 id="the-github-workbench-quill-github-file">The GitHub Workbench
+(Quill GitHub): File</h3>
 <ul>
 <li><strong>New Here (Ctrl+N).</strong> Make something new where I am,
 such as an issue in Issues; nothing is sent until I press OK. Say: “new
 issue”; “file a bug”; “make something new here”.</li>
 </ul>
-<h3 id="the-github-workbench-go">The GitHub Workbench: Go</h3>
+<h3 id="the-github-workbench-quill-github-go">The GitHub Workbench
+(Quill GitHub): Go</h3>
 <ul>
 <li><strong>Actions Runs (Ctrl+Shift+4).</strong> List this repository’s
 workflow runs. Say: “show the workflow runs”; “list the actions runs”;
@@ -980,19 +943,22 @@ requests”; “go to pull requests”.</li>
 <li><strong>Search (Ctrl+3).</strong> Search all of GitHub. Say: “search
 github”; “go to search”; “look for something on github”.</li>
 </ul>
-<h3 id="the-github-workbench-help">The GitHub Workbench: Help</h3>
+<h3 id="the-github-workbench-quill-github-help">The GitHub Workbench
+(Quill GitHub): Help</h3>
 <ul>
 <li><strong>Tutorials (Ctrl+F2).</strong> Learn GitHub with a short
 lesson. Say: “open the tutorials”; “show me the lessons”; “teach me
 github”.</li>
 </ul>
-<h3 id="the-github-workbench-item">The GitHub Workbench: Item</h3>
+<h3 id="the-github-workbench-quill-github-item">The GitHub Workbench
+(Quill GitHub): Item</h3>
 <ul>
 <li><strong>What Failed (Ctrl+Shift+W).</strong> Read why the selected
 run failed. Say: “what failed”; “why did the run fail”; “show me the
 failure”.</li>
 </ul>
-<h3 id="the-github-workbench-tools">The GitHub Workbench: Tools</h3>
+<h3 id="the-github-workbench-quill-github-tools">The GitHub Workbench
+(Quill GitHub): Tools</h3>
 <ul>
 <li><strong>Dry Run (Ctrl+Alt+D).</strong> Practise a change without
 sending it to GitHub. Say: “turn dry run on or off”; “practice without
@@ -1008,7 +974,8 @@ issues or pull requests by saying it in words, checked before it is
 sent. Say: “plain language batch”; “change many issues in words”; “do a
 batch change by sentence”.</li>
 </ul>
-<h3 id="the-github-workbench-view">The GitHub Workbench: View</h3>
+<h3 id="the-github-workbench-quill-github-view">The GitHub Workbench
+(Quill GitHub): View</h3>
 <ul>
 <li><strong>Refresh (F5).</strong> Get the latest from GitHub for this
 list. Say: “refresh”; “reload this list”; “get the latest”.</li>
@@ -1018,21 +985,25 @@ has. Say: “how many are there”; “say the counts”; “count the rows”.<
 Workbench. Say: “where am i”; “say where i am”; “what place is
 this”.</li>
 </ul>
-<h3 id="the-github-workbench-window">The GitHub Workbench: Window</h3>
+<h3 id="the-github-workbench-quill-github-window">The GitHub Workbench
+(Quill GitHub): Window</h3>
 <ul>
 <li><strong>Switch to Editor (Ctrl+Shift+E).</strong> Go back to my
 document. Say: “back to the editor”; “switch to my document”; “go to the
 editor”.</li>
 </ul>
-<h2 id="the-wordpress-workbench">The WordPress Workbench</h2>
+<h2 id="the-wordpress-workbench-quillpress">The WordPress Workbench
+(QuillPress)</h2>
 <p>14 commands can be asked for in a sentence here.</p>
-<h3 id="the-wordpress-workbench-edit">The WordPress Workbench: Edit</h3>
+<h3 id="the-wordpress-workbench-quillpress-edit">The WordPress Workbench
+(QuillPress): Edit</h3>
 <ul>
 <li><strong>Change History (Ctrl+Shift+H).</strong> See every change I
 made from the Workbench. Say: “show change history”; “what did i
 change”; “list my changes”.</li>
 </ul>
-<h3 id="the-wordpress-workbench-go">The WordPress Workbench: Go</h3>
+<h3 id="the-wordpress-workbench-quillpress-go">The WordPress Workbench
+(QuillPress): Go</h3>
 <ul>
 <li><strong>Comments (Ctrl+Shift+4).</strong> List this site’s comments.
 Say: “show the comments”; “list comments”; “go to comments”.</li>
@@ -1051,8 +1022,8 @@ waiting”; “go to needs my attention”.</li>
 this site. Say: “show site health”; “is the site healthy”; “go to site
 health”.</li>
 </ul>
-<h3 id="the-wordpress-workbench-tools">The WordPress Workbench:
-Tools</h3>
+<h3 id="the-wordpress-workbench-quillpress-tools">The WordPress
+Workbench (QuillPress): Tools</h3>
 <ul>
 <li><strong>List Speech Templates (Ctrl+Alt+Shift+V).</strong> Choose
 which fields a list row says, and in what order. Say: “edit list speech
@@ -1065,7 +1036,8 @@ by sentence”.</li>
 its REST API answers. Say: “open the rest console”; “make a rest
 request”; “wordpress rest console”.</li>
 </ul>
-<h3 id="the-wordpress-workbench-view">The WordPress Workbench: View</h3>
+<h3 id="the-wordpress-workbench-quillpress-view">The WordPress Workbench
+(QuillPress): View</h3>
 <ul>
 <li><strong>Refresh (F5).</strong> Get the latest from the site for this
 list. Say: “refresh”; “reload this list”; “get the latest”.</li>
@@ -1073,8 +1045,8 @@ list. Say: “refresh”; “reload this list”; “get the latest”.</li>
 Workbench. Say: “where am i”; “say where i am”; “what place is
 this”.</li>
 </ul>
-<h3 id="the-wordpress-workbench-window">The WordPress Workbench:
-Window</h3>
+<h3 id="the-wordpress-workbench-quillpress-window">The WordPress
+Workbench (QuillPress): Window</h3>
 <ul>
 <li><strong>Switch to Editor (Ctrl+Shift+E).</strong> Go back to my
 document. Say: “back to the editor”; “switch to my document”; “go to the

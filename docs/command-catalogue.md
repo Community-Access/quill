@@ -6,7 +6,7 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-68 commands can be asked for in a sentence here.
+58 commands can be asked for in a sentence here.
 
 ### QUILL: AI
 
@@ -46,8 +46,6 @@ Each command has a name, its key when it has one, what it does, and some of the 
   Say: "save all my documents"; "save every file"; "save everything that is open".
 - **Save As (Ctrl+Shift+S).** Save a copy of this document under a new name or in another place.
   Say: "save this under a new name"; "save a copy"; "save it somewhere else".
-- **This Post in the Workbench (Ctrl+Alt+Shift+Grave, Shift+H).** Open the WordPress Workbench with this document's post selected.
-  Say: "show this post in the wordpress workbench"; "find this post in the workbench"; "where is this post on my site".
 
 ### QUILL: Format
 
@@ -72,25 +70,6 @@ Each command has a name, its key when it has one, what it does, and some of the 
 - **Upper Case (Ctrl+Shift+U).** Change the selection to capital letters.
   Say: "make this all capitals"; "change it to upper case"; "shout this part".
 
-### QUILL: GitHub
-
-- **Comment on This Line in the Open Pull Request.** Leave a review comment on this line in the pull request for this branch. It asks before it does it.
-  Say: "comment on this line in the pull request"; "leave a review comment on these lines"; "add a pr comment here".
-- **Copy GitHub Link to This Line.** Copy a link to this line on GitHub that keeps pointing at the same text.
-  Say: "copy the github link to this line"; "give me a permalink for these lines"; "copy a link to this line on github".
-- **GitHub Issues Mentioning This File.** List the GitHub issues that mention this file.
-  Say: "which issues mention this file"; "show github issues about this file"; "find issues that talk about this file".
-- **New GitHub Issue from Selection.** Start a GitHub issue that quotes the selected text and links to it.
-  Say: "file an issue about the selected code"; "make a github issue from this selection"; "open an issue quoting these lines".
-- **Open the GitHub Reference at the Cursor.** Open the issue, pull request, person or commit written where the cursor is.
-  Say: "open the issue the cursor is on"; "open this github reference"; "go to the pull request mentioned here".
-- **Open the Pull Request for This Line.** Open the pull request that brought this line's last change.
-  Say: "open the pull request that changed this line"; "which pull request brought this line"; "show the pr for this line".
-- **Open This Line on GitHub.** Open this line on GitHub in your browser.
-  Say: "open this line on github"; "show me this line on github"; "view these lines on the github website".
-- **Who Changed This Line?.** Say who last changed this line, when, and why.
-  Say: "who changed this line"; "who last edited this line and when"; "blame this line".
-
 ### QUILL: Help
 
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
@@ -101,6 +80,11 @@ Each command has a name, its key when it has one, what it does, and some of the 
   Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 - **What Can I Say Here (Ctrl+Alt+Shift+F1).** List what you can say or do in this window.
   Say: "what can I do in this window"; "list what I can say here"; "what are my options".
+
+### QUILL: Local Git
+
+- **Who Changed This Line?.** Say who last changed this line, when, and why.
+  Say: "who changed this line"; "who last edited this line and when"; "blame this line".
 
 ### QUILL: Navigate
 
@@ -129,12 +113,8 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ### QUILL: Tools
 
-- **Form Responses (Ctrl+Alt+Shift+Grave, F).** Read the responses people sent to a form on your WordPress site.
-  Say: "show my form responses"; "who filled in the contact form"; "read the newest form entries".
 - **Next Misspelling (Ctrl+F7).** Move to the next misspelled word.
   Say: "go to the next spelling mistake"; "find the next typo"; "next misspelled word".
-- **Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).** Open the window for your WordPress sites.
-  Say: "open the wordpress workbench"; "show me my wordpress sites"; "what needs me on my sites".
 - **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
   Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
 - **Read Aloud (Ctrl+Shift+Grave, R).** Read the document aloud, or pause reading.
@@ -206,7 +186,6 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
-- Save to GitHub: the GitHub menu.
 - Save to Remote: File, Save to Remote.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.
@@ -530,11 +509,11 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Tune Receiver Up by a Big Step: the Station menu, Receiver Dial.
 - Update the Station Catalogue: the Stations menu.
 
-## The GitHub Workbench
+## The GitHub Workbench (Quill GitHub)
 
 21 commands can be asked for in a sentence here.
 
-### The GitHub Workbench: Account
+### The GitHub Workbench (Quill GitHub): Account
 
 - **Change History (Ctrl+Shift+H).** See every change I made from the Workbench.
   Say: "show change history"; "what did i change"; "list my changes".
@@ -543,12 +522,12 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **GitHub Permissions (Ctrl+Shift+P).** See what my GitHub sign-in may do.
   Say: "what permissions do i have"; "show my token scopes"; "github permissions".
 
-### The GitHub Workbench: File
+### The GitHub Workbench (Quill GitHub): File
 
 - **New Here (Ctrl+N).** Make something new where I am, such as an issue in Issues; nothing is sent until I press OK.
   Say: "new issue"; "file a bug"; "make something new here".
 
-### The GitHub Workbench: Go
+### The GitHub Workbench (Quill GitHub): Go
 
 - **Actions Runs (Ctrl+Shift+4).** List this repository's workflow runs.
   Say: "show the workflow runs"; "list the actions runs"; "go to runs".
@@ -565,17 +544,17 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **Search (Ctrl+3).** Search all of GitHub.
   Say: "search github"; "go to search"; "look for something on github".
 
-### The GitHub Workbench: Help
+### The GitHub Workbench (Quill GitHub): Help
 
 - **Tutorials (Ctrl+F2).** Learn GitHub with a short lesson.
   Say: "open the tutorials"; "show me the lessons"; "teach me github".
 
-### The GitHub Workbench: Item
+### The GitHub Workbench (Quill GitHub): Item
 
 - **What Failed (Ctrl+Shift+W).** Read why the selected run failed.
   Say: "what failed"; "why did the run fail"; "show me the failure".
 
-### The GitHub Workbench: Tools
+### The GitHub Workbench (Quill GitHub): Tools
 
 - **Dry Run (Ctrl+Alt+D).** Practise a change without sending it to GitHub.
   Say: "turn dry run on or off"; "practice without sending"; "toggle dry run".
@@ -586,7 +565,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **Plain-Language Batch (Ctrl+Shift+S).** Change many issues or pull requests by saying it in words, checked before it is sent.
   Say: "plain language batch"; "change many issues in words"; "do a batch change by sentence".
 
-### The GitHub Workbench: View
+### The GitHub Workbench (Quill GitHub): View
 
 - **Refresh (F5).** Get the latest from GitHub for this list.
   Say: "refresh"; "reload this list"; "get the latest".
@@ -595,21 +574,21 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **Where Am I (Alt+1).** Hear where I am in the Workbench.
   Say: "where am i"; "say where i am"; "what place is this".
 
-### The GitHub Workbench: Window
+### The GitHub Workbench (Quill GitHub): Window
 
 - **Switch to Editor (Ctrl+Shift+E).** Go back to my document.
   Say: "back to the editor"; "switch to my document"; "go to the editor".
 
-## The WordPress Workbench
+## The WordPress Workbench (QuillPress)
 
 14 commands can be asked for in a sentence here.
 
-### The WordPress Workbench: Edit
+### The WordPress Workbench (QuillPress): Edit
 
 - **Change History (Ctrl+Shift+H).** See every change I made from the Workbench.
   Say: "show change history"; "what did i change"; "list my changes".
 
-### The WordPress Workbench: Go
+### The WordPress Workbench (QuillPress): Go
 
 - **Comments (Ctrl+Shift+4).** List this site's comments.
   Say: "show the comments"; "list comments"; "go to comments".
@@ -626,7 +605,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **Site Health (Ctrl+Shift+9).** See what is wrong with this site.
   Say: "show site health"; "is the site healthy"; "go to site health".
 
-### The WordPress Workbench: Tools
+### The WordPress Workbench (QuillPress): Tools
 
 - **List Speech Templates (Ctrl+Alt+Shift+V).** Choose which fields a list row says, and in what order.
   Say: "edit list speech templates"; "change how rows are read"; "set what a row says".
@@ -635,14 +614,14 @@ These are never done from a sentence, because they send, delete, sign in, change
 - **REST Console (Ctrl+Shift+T).** Ask the site anything its REST API answers.
   Say: "open the rest console"; "make a rest request"; "wordpress rest console".
 
-### The WordPress Workbench: View
+### The WordPress Workbench (QuillPress): View
 
 - **Refresh (F5).** Get the latest from the site for this list.
   Say: "refresh"; "reload this list"; "get the latest".
 - **Where Am I (Alt+1).** Hear where I am in the Workbench.
   Say: "where am i"; "say where i am"; "what place is this".
 
-### The WordPress Workbench: Window
+### The WordPress Workbench (QuillPress): Window
 
 - **Switch to Editor (Ctrl+Shift+E).** Go back to my document.
   Say: "back to the editor"; "switch to my document"; "go to the editor".

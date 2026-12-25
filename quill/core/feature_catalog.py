@@ -324,17 +324,19 @@ FEATURE_DEFINITIONS: dict[str, FeatureDefinition] = {
         "GitHub Remote Access",
         aliases=("github", "github remote", "open from github"),
         description=(
-            "Browse GitHub repositories, open remote files, and commit changes "
-            "back to GitHub (File > Open Remote > GitHub). Requires PyGithub "
-            "(pip install quill[github]). Disabling this hides the GitHub items "
-            "in the Open from Remote submenu."
+            "Everything GitHub: repositories, issues, pull requests, Actions, "
+            "releases, remote files and saving back, the Workbench, and Sync "
+            "Folder with GitHub. This is the Quill GitHub app. The editor does "
+            "not offer it: there it shows only in a developer build."
         ),
         category="core",
         privacy="network after confirmation",
-        # Not core.developer since 2026-11-08: reading issues and reviewing pull
-        # requests is not coding, and QUILL Lite has the Workbench in every
-        # profile, so QUILL had to as well. Local Git stays a developer feature.
+        # Not core.developer: reading issues and reviewing pull requests is not
+        # coding. Local Git is not GitHub and stays a developer feature.
         dependencies=("core.remote",),
+        # Owner decision 2026-12-25: all of GitHub is pulled out of QUILL and
+        # belongs to Quill GitHub, which grants this to itself.
+        released=False,
     ),
     "core.developer": FeatureDefinition(
         "core.developer",
@@ -342,8 +344,8 @@ FEATURE_DEFINITIONS: dict[str, FeatureDefinition] = {
         aliases=("developer", "developer tools", "coding", "project task", "git"),
         description=(
             "Tools for writing code: Do a Project Task with an AI, reviewing its "
-            "changes, running commands and tests, Undo Last Turn, local Git and "
-            "GitHub, the Developer Console, word prediction and the agent "
+            "changes, running commands and tests, Undo Last Turn, local Git, "
+            "the Developer Console, word prediction and the agent "
             "validator. On in the Developer profile and Full Quill only; every "
             "developer feature depends on this one."
         ),
@@ -459,13 +461,16 @@ FEATURE_DEFINITIONS: dict[str, FeatureDefinition] = {
         description=(
             "Write, open, edit and publish WordPress pages and posts on as many sites as "
             "you like, self-hosted or WordPress.com, and manage their Media Library, "
-            "comments, categories and tags, from File > WordPress. Nothing reaches a "
-            "site without Save Draft to Site or Publish. Replaces the older Publishing "
-            "features. On by default in every profile except Essential."
+            "comments, categories and tags. Nothing reaches a site without Save "
+            "Draft to Site or Publish. This is the QuillPress app. The editor "
+            "does not offer it: there it shows only in a developer build."
         ),
         maturity="advanced",
         privacy="network after confirmation",
         category="writing",
+        # Owner decision 2026-12-25: WordPress and Forms are pulled out of QUILL
+        # and belong to QuillPress, which grants all three to itself.
+        released=False,
     ),
     "core.forms": FeatureDefinition(
         "core.forms",
@@ -474,12 +479,12 @@ FEATURE_DEFINITIONS: dict[str, FeatureDefinition] = {
         description=(
             "Write accessible forms -- contact forms, sign-ups, surveys -- as plain text "
             "in the QAF form language, check them, and fill them in yourself "
-            "with your screen reader before anyone else sees them: File > New Form, "
-            "Insert > Form Field, View > Form Outline, Format > Form Rules and "
-            "Tools > Forms. Runs on this computer. On by default in every profile "
-            "except Essential."
+            "with your screen reader before anyone else sees them. Runs on this "
+            "computer. Part of the QuillPress app. The editor does not offer it: "
+            "there it shows only in a developer build."
         ),
         category="writing",
+        released=False,  # with core.wordpress, 2026-12-25
     ),
     "core.forms_payments": FeatureDefinition(
         "core.forms_payments",
@@ -489,17 +494,17 @@ FEATURE_DEFINITIONS: dict[str, FeatureDefinition] = {
             "Configure a published form to take payment -- an order, a donation, a "
             "registration fee -- through Stripe, PayPal or Square on the WordPress site "
             "that hosts it, with a compatible QAF payment plugin "
-            "(Tools > Forms > Form Payments Setup). QUILL writes "
+            "(Tools > Forms > Form Payments Setup). QuillPress writes "
             "the configuration and reads payment status; cards are entered on "
             "the site, inside the provider's own accessible checkout, and money "
             "moves only there. Payment readiness and status requests confirm "
-            "the destination site; provider credentials stay in WordPress. "
-            "Off in the Essential profile."
+            "the destination site; provider credentials stay in WordPress."
         ),
         maturity="advanced",
         privacy="network after confirmation",
         category="writing",
         dependencies=("core.forms", "core.wordpress"),
+        released=False,  # with core.wordpress, 2026-12-25
     ),
     "future.youtube_oauth": FeatureDefinition(
         "future.youtube_oauth",

@@ -46,7 +46,7 @@ GITHUB_LINE_ROWS: tuple[CommandSpec, ...] = (
         ),
         risk=Risk.SAFE,
         kind=Kind.READOUT,
-        group="GitHub",
+        group="Local Git",  # git blame: it stays in QUILL without GitHub
         announces_itself=True,
         where=_WHERE,
     ),

@@ -70,6 +70,8 @@ _EXISTING_IDS: dict[str, str] = {
     "help.github_guide": "_id_open_github_guide",
 }
 
+_BLAME = "localgit.blame_at_cursor"
+
 #: The new commands' titles in the command registry and the palette.
 _NEW_TITLES: dict[str, str] = {
     table.TOGGLE_COMMAND_ID: "GitHub Workbench Mode",
@@ -238,16 +240,32 @@ class GitHubWorkbenchMenuMixin(GitHubAdminDoorsMixin, GitHubLineCommandsMixin):
         # whichever mode is on, so it must exist either way.
         self.__dict__["_github_new_ids"] = {}
         self._id_github_reference = self._wx.NewIdRef()
-        if self._github_workbench_mode:
-            return
+        if self._github_workbench_mode or not self._github_workbench_available():
+            return  # moved into the GitHub menu, or GitHub is not in this build
         remote_menu.AppendSeparator()
         self._github_fill(remote_menu, table.NORMAL_REMOTE_ROWS)
 
     def _append_git_family_menu(self, tools_menu: Any) -> None:
-        """Tools > Git and GitHub (GitHub, Local Git), while the mode is off."""
+        """Tools > Git and GitHub (GitHub, Local Git), while the mode is off.
+
+        Without GitHub -- every public build of QUILL since 2026-12-25, when it
+        moved to Quill GitHub -- Local Git has Tools to itself, and only where
+        the Developer profile turns it on: it is a coding feature, not GitHub.
+        """
         if self._github_workbench_mode:
             return
         wx = self._wx
+        if not self._github_workbench_available():
+            if self._feature_enabled("core.developer"):
+                alone = wx.Menu()
+                self._github_fill(alone, table.LOCAL_GIT_ROWS)
+                # The twelfth Local Git command sits in GitHub's From This Line
+                # menu, which is not here; it is git blame, and needs no GitHub.
+                blame = next(r for r in table.LINE_ROWS if r and r.command_id == _BLAME)
+                alone.AppendSeparator()
+                self._github_append_row(alone, blame)
+                tools_menu.AppendSubMenu(alone, _("Local &Git"))
+            return
         git_family = wx.Menu()
         repository = wx.Menu()
         self._github_fill(repository, table.REPOSITORY_ROWS)

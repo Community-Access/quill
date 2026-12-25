@@ -10,10 +10,18 @@ the app says, the assistant, the parts you meet in the second week, WordPress,
 a new site owner's first week, the Workbench on the Practice Site, Break It on
 Purpose, and Forms. The menus and the command
 palette cover the rest, and the user guide covers the rest of the rest.
+
+Seven of the tracks belong to a feature, and a track is shown only while its
+feature is on (:data:`TRACK_FEATURES`). WordPress, Forms and GitHub moved to
+QuillPress and Quill GitHub on 2026-12-25, so in a public build QUILL shows
+none of their lessons and its book (:func:`shipped_catalogue`) prints none.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from quill.core.feature_catalog import FEATURE_DEFINITIONS
 from quill.core.quill_tutorials import (
     first_hour,
     living_with_it,
@@ -161,3 +169,34 @@ CATALOGUE: TutorialSet = build(
         surfaces=("QUILL",),
     ),
 )
+
+#: The feature each gated track belongs to. A track that is not here is always
+#: shown; one that is here is shown only while its feature is on.
+TRACK_FEATURES: dict[str, str] = {
+    "wordpress": "core.wordpress",
+    FIRST_WEEK_TRACK.id: "core.wordpress",
+    PRACTICE_TRACK.id: "core.wordpress",
+    BREAK_TRACK.id: "core.wordpress",
+    "forms": "core.forms",
+    GITHUB_TRACK.id: "core.github_remote",
+    CODING_TRACK.id: "core.developer",
+}
+
+
+def catalogue_where(enabled: Callable[[str], bool]) -> TutorialSet:
+    """:data:`CATALOGUE` without the tracks whose feature *enabled* refuses."""
+    out = {track for track, feature in TRACK_FEATURES.items() if not enabled(feature)}
+    return TutorialSet(
+        app_id=CATALOGUE.app_id,
+        tracks=tuple(t for t in CATALOGUE.tracks if t.id not in out),
+        tutorials=tuple(t for t in CATALOGUE.tutorials if t.track not in out),
+    )
+
+
+def shipped_catalogue() -> TutorialSet:
+    """The lessons a public build can show: none from an unreleased feature.
+
+    What QUILL's tutorial book is printed from, so the document never teaches
+    a lesson the shipped window does not have.
+    """
+    return catalogue_where(lambda feature: FEATURE_DEFINITIONS[feature].released)

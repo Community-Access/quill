@@ -94,14 +94,20 @@ def _mnemonic(title: str) -> str:
         return title[index + 1].upper()
 
 
-@pytest.fixture(scope="module", params=["normal", "workbench", "wordpress"])
+@pytest.fixture(scope="module", params=["normal", "localgit", "workbench", "wordpress"])
 def quill_menu_bar(tmp_path_factory, request):
     """QUILL's bar, in every arrangement: GitHub Workbench Mode moves rows between
     menus and adds one (quill/core/github/workbench_menu.py), and the WordPress
     and Forms switches add rows to File, Edit, View, Insert, Format and Tools
     (quill/core/wordpress/menu.py), so every rule here has to hold in each. The
     WordPress rows were never in this bar before: the test profile has the
-    switch off, so a letter they took twice went unseen (how.md review 13)."""
+    switch off, so a letter they took twice went unseen (how.md review 13).
+
+    Since 2026-12-25 GitHub, WordPress and Forms are Quill GitHub's and
+    QuillPress's: a public build of QUILL has none of their rows, so
+    ``workbench`` and ``wordpress`` are built with those features unlocked
+    (tests/pulled_out_features.py). ``normal`` is the bar the public gets. ``localgit`` is
+    that bar with coding on, which is the only place Tools > Local Git shows."""
     app = shared_wx_app()
     from unittest.mock import patch
 
@@ -121,11 +127,25 @@ def quill_menu_bar(tmp_path_factory, request):
     data = str(tmp_path_factory.mktemp("menu-bar-data"))
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("QUILL_DATA_DIR", data)
+        mp.delenv("QUILL_DEV_BUILD", raising=False)
+        if request.param in ("workbench", "wordpress"):
+            from tests.pulled_out_features import (
+                GITHUB_ONLY,
+                PULLED_OUT_FEATURES,
+                unlock_pulled_out_features,
+            )
+
+            unlock_pulled_out_features(
+                mp, GITHUB_ONLY if request.param == "workbench" else PULLED_OUT_FEATURES
+            )
         enabled = MainFrame._feature_enabled
         wordpress = request.param == "wordpress"
+        localgit = request.param == "localgit"
 
         def feature_enabled(self, feature_id: str) -> bool:
             if wordpress and feature_id in ("core.wordpress", "core.forms"):
+                return True
+            if localgit and feature_id == "core.developer":
                 return True
             return enabled(self, feature_id)
 
@@ -140,6 +160,13 @@ def quill_menu_bar(tmp_path_factory, request):
     bar = frame.frame.GetMenuBar()
     if request.param == "workbench":
         assert bar.FindMenu("GitHub") != -1
+    else:
+        assert bar.FindMenu("GitHub") == -1
+    if request.param in ("normal", "localgit"):
+        # Tools > Local Git, on its own, only where coding is on.
+        tools = bar.GetMenu(bar.FindMenu("Tools"))
+        assert (tools.FindItem("Local Git") != wx.NOT_FOUND) is localgit
+        assert tools.FindItem("Git and GitHub") == wx.NOT_FOUND
     if wordpress:
         insert = bar.GetMenu(bar.FindMenu("Insert"))
         rows = [item.GetItemLabelText() for item in insert.GetMenuItems()]

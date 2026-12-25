@@ -72,6 +72,10 @@ COMMAND_FEATURE_MAP: dict[str, str] = {
     "github.issues_mentioning_file": "core.github_remote",
     "github.comment_on_line": "core.github_remote",
     "github.open_reference_at_cursor": "core.github_remote",
+    # Out of QUILL with GitHub (2026-12-25): the sync is to GitHub, and the
+    # guide is Quill GitHub's book.
+    "sync.sync_folder": "core.github_remote",
+    "help.github_guide": "core.github_remote",
     "braille.read_status": "core.braille",
     "braille.read_detailed_status": "core.braille",
     "braille.read_line_and_cell": "core.braille",

@@ -30,6 +30,14 @@ from quill.ui.wordpress_press_workflows import start_home, waiting_rows, workflo
 from quill.ui.wordpress_workbench_window import open_workbench
 
 _TITLE = "QuillPress"
+
+#: What this app is, granted to itself at start. Form Payments depends on the
+#: other two, so all three are named.
+PRODUCT_FEATURES: frozenset[str] = frozenset({
+    "core.wordpress",
+    "core.forms",
+    "core.forms_payments",
+})
 _VERSION = "1.0.0"
 _BUILD = 1
 _REPO = "Community-Access/quill"
@@ -187,6 +195,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
             size=dip_size(None, 980, 720),
             app_id="quillpress",
         )
+        # This app IS WordPress and Forms: the editor's release gate on them
+        # (pulled out of QUILL on 2026-12-25) must not apply here, nor a
+        # profile that turned one off. Safety locks still apply.
+        self.features.grant_product_features(PRODUCT_FEATURES)
         self.path: Path | None = None
         # F1: QuillPress's authored purposes lead every answer
         # (GATE-QUILLPRESS-HELP); the shell activated the generic resolver.

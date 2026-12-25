@@ -35,6 +35,16 @@ from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.palette import CommandPaletteDialog
 
 _TITLE = "Quill GitHub"
+
+#: The editor commands the Workbench may ask its opener for, and this app's own
+#: handler for each. Account > Manage GitHub Accounts is the one this app has;
+#: the Repository Actions that live in QUILL's menus are not here yet, and the
+#: Workbench says why for each of those.
+_WORKBENCH_EDITOR_COMMANDS: dict[str, str] = {"file.github_manage_accounts": "manage_accounts"}
+
+#: What this app is, granted to itself at start: GitHub, and the remote-file
+#: feature GitHub depends on, which three of QUILL's profiles turn off.
+PRODUCT_FEATURES: frozenset[str] = frozenset({"core.github_remote", "core.remote"})
 _VERSION = "1.0.0"
 _BUILD = 1
 _REPO = "Community-Access/quill"
@@ -54,6 +64,10 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
             size=dip_size(None, 980, 680),
             app_id="quillgithub",
         )
+        # This app IS GitHub: the editor's release gate on core.github_remote
+        # (pulled out of QUILL on 2026-12-25) must not apply here, nor a
+        # profile that turned remote files off. Safety locks still apply.
+        self.features.grant_product_features(PRODUCT_FEATURES)
         panel = wx.Panel(self.frame)
         panel.SetName("Quill GitHub content")
         # The label is built immediately before the control: on wxMSW that is
@@ -152,7 +166,8 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
             ("github.save_as", "Save As", self.save_as),
             ("github.palette", "Command Palette", self.open_palette),
         ):
-            self.commands.try_register(command_id, title, handler, feature_id="core.github")
+            # "core.github" was never a feature, so the palette listed nothing.
+            self.commands.try_register(command_id, title, handler, feature_id="core.github_remote")
 
     def open_palette(self) -> None:
         dialog = CommandPaletteDialog(
@@ -216,7 +231,9 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
         self.open_github_url(url)
 
     def open_github_url(self, url: str) -> None:
-        self.open_workbench(repository=self._repository_from_url(url), node="")
+        # open_workbench takes no node: passing one raised TypeError, so Open
+        # by URL never opened anything (found 2026-12-25).
+        self.open_workbench(repository=self._repository_from_url(url))
 
     def _repository_from_url(self, url: str) -> str:
         import re
@@ -278,7 +295,21 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
             guide_product="quill",
             open_document=self.open_document,
             open_file_url=self.open_github_file_url,
+            editor_command=self._workbench_editor_command,
+            editor_command_available=self._workbench_editor_has,
         )
+
+    def _workbench_editor_has(self, command_id: str) -> bool:
+        """Whether this app can do one of the editor commands the Workbench asks for."""
+        return command_id in _WORKBENCH_EDITOR_COMMANDS
+
+    def _workbench_editor_command(self, command_id: str) -> bool:
+        """Run it, after the Workbench's menu has closed. False when this app has none."""
+        name = _WORKBENCH_EDITOR_COMMANDS.get(command_id)
+        if name is None:
+            return False
+        wx.CallAfter(getattr(self, name))
+        return True
 
     def open_document(self, path: Path) -> None:
         try:

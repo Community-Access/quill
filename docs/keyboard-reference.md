@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 630.
+Editor commands with default bindings: 566.
 
 ## The QUILL editor
 
@@ -19,14 +19,9 @@ Editor commands with default bindings: 630.
 
 | Key | Command | Command id |
 | --- | --- | --- |
-| (unbound by default) | Manage GitHub Accounts... | `file.github_manage_accounts` |
-| (unbound by default) | Commit to GitHub... | `file.github_save_back` |
 | (unbound by default) | Import / Convert Document (OCR) | `file.import_convert` |
 | (unbound by default) | Manage Remote Sites... | `file.manage_remote_sites` |
 | (unbound by default) | Open from Remote... | `file.open_from_remote` |
-| (unbound by default) | Open Remote GitHub File URL... | `file.open_github_file_url` |
-| (unbound by default) | Open GitHub Workbench... | `file.open_github_items` |
-| (unbound by default) | Open Remote GitHub Repository... | `file.open_github_repository` |
 | (unbound by default) | Open from URL... | `file.open_url` |
 | (unbound by default) | Save to Remote | `file.save_to_remote` |
 | Alt+Shift+0 | Recent Documents | `file.recent_documents` |
@@ -282,7 +277,6 @@ Editor commands with default bindings: 630.
 
 | Key | Command | Command id |
 | --- | --- | --- |
-| (unbound by default) | Github workbench mode | `view.github_workbench_mode` |
 | (unbound by default) | Problems: All Open Files | `view.problems_all_files` |
 | (unbound by default) | Problems Pane | `view.problems_pane` |
 | (unbound by default) | Problems: This File Only | `view.problems_this_file` |
@@ -465,7 +459,6 @@ Editor commands with default bindings: 630.
 | Key | Command | Command id |
 | --- | --- | --- |
 | (unbound by default) | Copy Log | `help.copy_log` |
-| (unbound by default) | Open GitHub Guide | `help.github_guide` |
 | (unbound by default) | Release Channel... | `help.release_channel` |
 | Alt+F1 | Why Is This Unavailable? | `help.why_unavailable` |
 | Alt+Shift+/ or Ctrl+F1 | Key Cheatsheet | `help.key_cheatsheet` |
@@ -484,37 +477,6 @@ Editor commands with default bindings: 630.
 
 | Key | Command | Command id |
 | --- | --- | --- |
-| (unbound by default) | GitHub: Browse Organization Repositories... | `github.browse_organization` |
-| (unbound by default) | GitHub: Change Default Branch... | `github.change_default_branch` |
-| (unbound by default) | GitHub: Change Repository Visibility... | `github.change_repository_visibility` |
-| (unbound by default) | Clone Repository... | `github.clone_repository` |
-| (unbound by default) | Comment on line | `github.comment_on_line` |
-| (unbound by default) | GitHub: Commit Multiple Files... | `github.commit_multiple_files` |
-| (unbound by default) | GitHub: Configure Branch Protection... | `github.configure_branch_protection` |
-| (unbound by default) | Copy line link | `github.copy_line_link` |
-| (unbound by default) | GitHub: Create Codespace... | `github.create_codespace` |
-| (unbound by default) | GitHub: Create Release... | `github.create_release` |
-| (unbound by default) | GitHub: Create Repository... | `github.create_repository` |
-| (unbound by default) | GitHub: Delete Branch... | `github.delete_branch` |
-| (unbound by default) | GitHub: Dispatch Workflow... | `github.dispatch_workflow` |
-| (unbound by default) | GitHub: Fork Repository... | `github.fork_repository` |
-| (unbound by default) | Issue from selection | `github.issue_from_selection` |
-| (unbound by default) | Issues mentioning file | `github.issues_mentioning_file` |
-| (unbound by default) | GitHub: Codespaces... | `github.list_codespaces` |
-| (unbound by default) | Open line | `github.open_line` |
-| (unbound by default) | Open line pull | `github.open_line_pull` |
-| (unbound by default) | Open reference at cursor | `github.open_reference_at_cursor` |
-| (unbound by default) | GitHub: Rename Repository... | `github.rename_repository` |
-| (unbound by default) | GitHub: Notifications... | `github.view_notifications` |
-| (unbound by default) | GitHub: Security Alerts... | `github.view_security_alerts` |
-| (unbound by default) | Workbench actions runs | `github.workbench_actions_runs` |
-| (unbound by default) | Workbench explore | `github.workbench_explore` |
-| (unbound by default) | Workbench inbox | `github.workbench_inbox` |
-| (unbound by default) | Workbench issues | `github.workbench_issues` |
-| (unbound by default) | Workbench my github | `github.workbench_my_github` |
-| (unbound by default) | Workbench my work | `github.workbench_my_work` |
-| (unbound by default) | Workbench pulls | `github.workbench_pulls` |
-| (unbound by default) | Workbench releases | `github.workbench_releases` |
 | (unbound by default) | Local Git: End Bisect | `localgit.bisect_reset` |
 | (unbound by default) | Local Git: Start Bisect... | `localgit.bisect_start` |
 | (unbound by default) | Who Changed This Line? | `localgit.blame_at_cursor` |
@@ -570,7 +532,6 @@ Editor commands with default bindings: 630.
 | (unbound by default) | Scribe Status | `scribe.status` |
 | (unbound by default) | Conversions on This Computer | `scribe.window` |
 | (unbound by default) | Story Studio... | `story.open_studio` |
-| (unbound by default) | Sync Folder with GitHub... | `sync.sync_folder` |
 | (unbound by default) | Delete Column | `table.delete_column` |
 | (unbound by default) | Delete Row | `table.delete_row` |
 | (unbound by default) | Insert Column Right | `table.insert_column_right` |
@@ -631,31 +592,6 @@ Editor commands with default bindings: 630.
 | Ctrl+Alt+Shift+Backspace | Delete paragraph | `power.delete_paragraph` |
 | Ctrl+Alt+Shift+Delete | Delete to line end | `power.delete_to_line_end` |
 | Ctrl+Alt+Shift+F3 | Count occurrences | `power.count_occurrences` |
-| Ctrl+Alt+Shift+Grave, A | Connect a Site... | `wordpress.connect` |
-| Ctrl+Alt+Shift+Grave, B | WordPress Blocks... | `wordpress.blocks` |
-| Ctrl+Alt+Shift+Grave, C | Compare with Site | `wordpress.compare` |
-| Ctrl+Alt+Shift+Grave, D | Save Draft to Site | `wordpress.save_draft` |
-| Ctrl+Alt+Shift+Grave, E | Schedule Publish... | `wordpress.schedule` |
-| Ctrl+Alt+Shift+Grave, F | Responses | `forms.responses` |
-| Ctrl+Alt+Shift+Grave, G | New Page... | `wordpress.new_page` |
-| Ctrl+Alt+Shift+Grave, H | Open WordPress Workbench... | `wordpress.workbench` |
-| Ctrl+Alt+Shift+Grave, I | Open on Site | `wordpress.open_on_site` |
-| Ctrl+Alt+Shift+Grave, K | Check Before Publishing... | `wordpress.check` |
-| Ctrl+Alt+Shift+Grave, L | Open Local Draft... | `wordpress.open_local_draft` |
-| Ctrl+Alt+Shift+Grave, M | Media Library... | `wordpress.media_library` |
-| Ctrl+Alt+Shift+Grave, N | New Post... | `wordpress.new_post` |
-| Ctrl+Alt+Shift+Grave, O | Open Page or Post... | `wordpress.open` |
-| Ctrl+Alt+Shift+Grave, P | Publish or Update... | `wordpress.publish` |
-| Ctrl+Alt+Shift+Grave, R | Properties... | `wordpress.properties` |
-| Ctrl+Alt+Shift+Grave, S | Switch Site... | `wordpress.switch_site` |
-| Ctrl+Alt+Shift+Grave, Shift+H | This Post in the Workbench | `wordpress.this_post_in_workbench` |
-| Ctrl+Alt+Shift+Grave, Shift+S | Sites... | `wordpress.sites` |
-| Ctrl+Alt+Shift+Grave, T | Move to Trash... | `wordpress.trash` |
-| Ctrl+Alt+Shift+Grave, U | Upload Files... | `wordpress.upload_files` |
-| Ctrl+Alt+Shift+Grave, V | Previous Versions... | `wordpress.versions` |
-| Ctrl+Alt+Shift+Grave, W | Open by Web Address... | `wordpress.open_by_address` |
-| Ctrl+Alt+Shift+Grave, X | Alt Text Review... | `wordpress.alt_text_review` |
-| Ctrl+Alt+Shift+Grave, Y | Copy Address | `wordpress.copy_address` |
 | Ctrl+Alt+Up | Table: Cell Above | `table.cell_above` |
 | Ctrl+Alt+W | Compute line statistics | `power.compute_line_statistics` |
 | Ctrl+Shift+Backspace | Delete to line start | `power.delete_to_line_start` |
@@ -1206,7 +1142,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
 | Ctrl+Shift+S | Save as | `capture.save_as` |
 
-## Quillpress (app keys)
+## QuillPress (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
 
@@ -1228,7 +1164,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+Y | Copy Address | `wordpress.copy_address` |
 | Ctrl+Z | Undo | `press.undo` |
 
-## GitHub Workbench (app keys)
+## Quill GitHub: the GitHub Workbench (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
 
@@ -1351,7 +1287,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Shift+F6 | Previous Pane | `github.workbench.previous_pane` |
 | Shift+F9 | Explain That | `github.workbench.explain_result` |
 
-## WordPress Workbench (app keys)
+## QuillPress: the WordPress Workbench (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
 

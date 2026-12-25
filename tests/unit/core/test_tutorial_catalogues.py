@@ -73,7 +73,42 @@ def _probe(app_id: str) -> object:
 
 
 def _catalogue(app_id: str) -> TutorialSet:
+    if app_id == "quill":
+        # Every lesson QUILL carries, not only the ones a public build shows:
+        # the WordPress, Forms and GitHub tracks are held back with their
+        # features (2026-12-25) and are still held to every rule below.
+        from quill.core.quill_tutorials import CATALOGUE
+
+        return CATALOGUE
     return catalogue_for(app_id)
+
+
+def test_quills_book_and_public_window_leave_out_the_held_back_tracks() -> None:
+    """The book is printed from what a public build shows (GATE-TUTDOC)."""
+    from quill.core.quill_tutorials import CATALOGUE, TRACK_FEATURES, shipped_catalogue
+
+    shipped = catalogue_for("quill")
+    assert shipped == shipped_catalogue()
+    assert [t.id for t in shipped.tracks] == [
+        "first-hour",
+        "writing",
+        "reading",
+        "voice",
+        "ai",
+        "living",
+        "coding",
+    ]
+    held = {t.id for t in CATALOGUE.tracks} - {t.id for t in shipped.tracks}
+    assert held == {
+        "wordpress",
+        "wordpress-first-week",
+        "wordpress-practice",
+        "wordpress-break-it",
+        "forms",
+        "github",
+    }
+    assert held < set(TRACK_FEATURES)
+    assert not [t.slug for t in shipped.tutorials if t.track in held]
 
 
 def _known_command_ids(app_id: str) -> set[str]:
@@ -251,7 +286,7 @@ def test_generated_book_matches_the_catalogue(app_id: str) -> None:
 
 
 def test_quill_lite_excludes_wordpress_lessons() -> None:
-    """WordPress is removed from QUILL Lite and remains a QUILL feature."""
+    """QUILL Lite has no WordPress lessons; QUILL carries them for a developer build."""
     quill = [t for t in _catalogue("quill").tutorials if t.track == "wordpress"]
     lite = [t for t in _catalogue("quilllite").tutorials if t.track == "wordpress"]
     assert len(quill) == 7
@@ -271,7 +306,7 @@ def test_wordpress_lessons_hold_no_password() -> None:
 
 
 def test_quill_lite_excludes_forms_lessons() -> None:
-    """Forms authoring is removed from QUILL Lite and remains a QUILL feature."""
+    """QUILL Lite has no Forms lessons; QUILL carries them for a developer build."""
     quill = [t for t in _catalogue("quill").tutorials if t.track == "forms"]
     lite = [t for t in _catalogue("quilllite").tutorials if t.track == "forms"]
     assert len(quill) == 7

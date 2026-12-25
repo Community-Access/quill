@@ -120,7 +120,9 @@ def test_non_object_is_invalid() -> None:
     assert validate_agent([1, 2, 3]) == ["Agent spec must be a JSON object."]
 
 
-def test_bundled_catalog_loads_clean() -> None:
+def test_bundled_catalog_loads_clean(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A developer build: the GitHub Maintainer is held back from a public one.
+    monkeypatch.setenv("QUILL_DEV_BUILD", "1")
     result = load_catalog()
     assert result.errors == ()
     ids = set(result.ids())
@@ -139,6 +141,24 @@ def test_bundled_catalog_loads_clean() -> None:
         "quill-concierge",
     }:
         assert expected in ids
+
+
+def test_a_public_build_holds_back_the_bundled_github_agent_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """GitHub moved to Quill GitHub (2026-12-25). An agent a user saved under
+    the same id is theirs and is still loaded."""
+    from quill.core.ai.agent_catalog import BUNDLED_AGENT_FEATURES, bundled_agents_dir
+
+    monkeypatch.delenv("QUILL_DEV_BUILD", raising=False)
+    assert BUNDLED_AGENT_FEATURES == {"github-maintainer": "core.github_remote"}
+    public = load_catalog()
+    assert public.errors == ()
+    assert "github-maintainer" not in public.ids()
+    assert "writing-companion" in public.ids()
+    own = dict(_GOOD, id="github-maintainer")
+    (tmp_path / "mine.json").write_text(json.dumps(own), encoding="utf-8")
+    assert "github-maintainer" in load_catalog(bundled_agents_dir(), tmp_path).ids()
 
 
 def test_load_catalog_skips_bad_file_without_aborting(tmp_path: Path) -> None:

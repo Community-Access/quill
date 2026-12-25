@@ -71,13 +71,23 @@ def test_suggest_selection_agents_target_palette_commands() -> None:
     assert all(s.target.startswith("tools.run_agent.") for s in agent_suggestions)
 
 
-def test_suggest_surfaces_github_maintainer_in_a_repo_without_duplicates() -> None:
+def test_suggest_surfaces_github_maintainer_in_a_repo_without_duplicates(monkeypatch) -> None:
+    # The GitHub Maintainer is held back with GitHub (2026-12-25): a developer
+    # build offers it, and that is where this suggestion can still be made.
+    monkeypatch.setenv("QUILL_DEV_BUILD", "1")
     ctx = ConciergeContext(file_type="md", has_selection=False, in_git_repo=True)
-    out = suggest(ctx, list(AGENTS), limit=12)
+    out = suggest(ctx, list(load_catalog().agents), limit=12)
     gh_target = "tools.run_agent.github_maintainer"
     gh = [s for s in out if s.target == gh_target]
     assert len(gh) == 1  # surfaced once, not duplicated by the recommend loop
     assert "git repository" in gh[0].reason
+
+
+def test_a_public_build_never_suggests_the_github_maintainer(monkeypatch) -> None:
+    monkeypatch.delenv("QUILL_DEV_BUILD", raising=False)
+    ctx = ConciergeContext(file_type="md", has_selection=False, in_git_repo=True)
+    out = suggest(ctx, list(load_catalog().agents), limit=50)
+    assert not [s for s in out if "github" in s.target.lower() or "GitHub" in s.label]
 
 
 def test_suggest_respects_limit() -> None:

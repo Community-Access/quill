@@ -357,6 +357,20 @@ def save_user_agent(markdown: str) -> AgentSpec:
     return spec
 
 
+#: Bundled agents that belong to a feature. Where the build holds the feature
+#: back, the agent is not offered: GitHub moved to Quill GitHub on 2026-12-25,
+#: so neither QUILL nor QUILL Lite lists the GitHub Maintainer in a public
+#: build. Only the bundled copy is held back; an agent a user saved is theirs.
+BUNDLED_AGENT_FEATURES: dict[str, str] = {"github-maintainer": "core.github_remote"}
+
+
+def _bundled_agent_withheld(agent_id: str) -> bool:
+    from quill.core.feature_catalog import FEATURE_DEFINITIONS
+
+    definition = FEATURE_DEFINITIONS.get(BUNDLED_AGENT_FEATURES.get(agent_id, ""))
+    return definition is not None and definition.is_locked_off
+
+
 def load_catalog(*dirs: Path) -> CatalogLoadResult:
     """Load every ``*.md`` and ``*.json`` agent file under ``dirs``.
 
@@ -365,7 +379,8 @@ def load_catalog(*dirs: Path) -> CatalogLoadResult:
     override earlier ids (user/extension agents can shadow bundled ones); within a
     directory, files are loaded in name order.
     """
-    search = list(dirs) or [bundled_agents_dir()]
+    bundled = bundled_agents_dir()
+    search = list(dirs) or [bundled]
     specs: dict[str, AgentSpec] = {}
     errors: list[tuple[str, str]] = []
 
@@ -390,6 +405,8 @@ def load_catalog(*dirs: Path) -> CatalogLoadResult:
                 errors.extend((str(path), p) for p in problems)
                 continue
             spec = parse_agent(raw)
+            if directory == bundled and _bundled_agent_withheld(spec.id):
+                continue
             specs[spec.id] = spec
 
     return CatalogLoadResult(agents=tuple(specs.values()), errors=tuple(errors))
