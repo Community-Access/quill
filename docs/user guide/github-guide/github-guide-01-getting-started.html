@@ -248,10 +248,10 @@
 without fighting the website: read issues, review pull requests, find
 out why a build failed, and answer what needs you. QUILL does all of
 that in one window, the GitHub Workbench.</p>
-<p>In this chapter you open the Workbench in QUILL or QUILL Lite, answer
-the one question QUILL asks before it connects, sign in, and add a
-second account if you have one. You also choose how much the Workbench
-may change for each account, and learn what Safe Mode does.</p>
+<p>In this chapter you open the Workbench in QUILL, answer the one
+question QUILL asks before it connects, sign in, and add a second
+account if you have one. You also choose how much the Workbench may
+change for each account, and learn what Safe Mode does.</p>
 <p>By the end you will be signed in, with the Workbench open on your
 Inbox, and you will know how to get back to it from the editor.</p>
 <h2 id="what-the-github-workbench-is">What the GitHub Workbench is</h2>
@@ -270,11 +270,6 @@ talks to GitHub directly. A few jobs open a window of their own in front
 of the Workbench, such as a pull request review, the log of a failed
 job, or a discussion thread. They block only the Workbench, never the
 editor.</p>
-<p>The same Workbench ships in QUILL and in QUILL Lite, and so does this
-book. Where the two differ, a short paragraph starting <strong>In QUILL
-Lite</strong> says how, and <a
-href="github-guide-14-quill-lite.html">Chapter 14</a> puts every
-difference in one place.</p>
 <h2 id="three-promises">Three promises</h2>
 <ul>
 <li><strong>Reading never changes anything.</strong> Moving through a
@@ -326,15 +321,6 @@ the File and Tools menus, turn it on in <strong>Tools &gt; Customize and
 Support &gt; Profiles and Features…</strong>, or press
 <code>Alt+Shift+P</code> and choose a profile that has it. The Local Git
 commands belong to the Developer profile.</p>
-<h3 id="in-quill-lite">In QUILL Lite</h3>
-<p>Choose <strong>File &gt; GitHub Workbench…</strong>: press
-<code>Alt+F</code>, then <code>G</code>. <strong>File &gt; Clone
-Repository…</strong> (<code>Alt+F</code>, then <code>Y</code>) copies a
-repository to your computer, and <strong>File &gt; Manage GitHub
-Accounts…</strong> (<code>Alt+F</code>, then <code>H</code>) signs you
-in. QUILL Lite has <strong>View &gt; GitHub Workbench Mode</strong> too,
-with a shorter GitHub menu: the same rows, less the ones about the copy
-on your computer.</p>
 <h3 id="where-you-land">Where you land</h3>
 <p>Until you have signed in, the Workbench opens on <strong>Start
 Here</strong>, which says what the window is and the five keys to learn
@@ -368,8 +354,7 @@ QUILL never sees your GitHub password.</p>
 <h3 id="signing-in-with-github">Signing in with GitHub</h3>
 <ol type="1">
 <li>Open <strong>Manage GitHub Accounts…</strong>. In QUILL it is in
-<strong>File &gt; Open from Remote</strong>; in QUILL Lite, press
-<code>Alt+F</code>, then <code>H</code>; in the Workbench, choose
+<strong>File &gt; Open from Remote</strong>; in the Workbench, choose
 <strong>Account &gt; Manage GitHub Accounts…</strong>
 (<code>Ctrl+Shift+K</code>).</li>
 <li>Choose <strong>Sign In with GitHub…</strong>, the first button.
@@ -383,8 +368,8 @@ the code out a character at a time. You hear “The code is on the
 clipboard. GitHub’s page is opening in your browser.”</li>
 <li>In the browser, sign in to GitHub if it asks, paste the code and
 choose <strong>Continue</strong>.</li>
-<li>GitHub shows what QUILL is asking for, under the name QUILL, or
-QUILL Lite if you started there. Choose <strong>Authorize</strong>.</li>
+<li>GitHub shows what QUILL is asking for, under the name QUILL. Choose
+<strong>Authorize</strong>.</li>
 <li>Come back to QUILL. The window closes by itself, QUILL checks with
 GitHub whose account it is, and you hear “Added and switched to GitHub
 account” and your username.</li>
@@ -449,14 +434,6 @@ artifact, QUILL fetches that without it.</p>
 <p>The Workbench’s sign-in is separate from My GitHub Copilot’s, even
 though both go through GitHub’s page under the same name. Signing out of
 one leaves the other alone.</p>
-<h3 id="in-quill-lite-1">In QUILL Lite</h3>
-<p>QUILL Lite signs in the same way, and the two editors share your
-accounts: an account you add in either is there in both. If you open the
-Workbench before you have signed in, QUILL Lite says “You are not signed
-in to GitHub” and offers three buttons. <strong>Manage GitHub
-Accounts…</strong> is the default: sign in there, and the Workbench
-opens signed in. <strong>Continue as Guest</strong> opens it to read
-public repositories. <strong>Cancel</strong> opens nothing.</p>
 <h2 id="more-than-one-account">More than one account</h2>
 <p>If you have a personal account and a work account, keep both.
 <strong>Manage GitHub Accounts…</strong> shows the active account at the
@@ -540,18 +517,17 @@ and compares it with QUILL’s. If they differ, QUILL stops and names
 both, so you never make a codespace on the wrong account by accident.
 Chapter 9 covers this.</p>
 <h2 id="safe-mode">Safe Mode</h2>
-<p>When QUILL or QUILL Lite starts in Safe Mode, the Workbench stays
-closed. Opening it says “GitHub item browsing is disabled in Safe Mode.
-Restart QUILL normally to browse a repository.” The repository commands
-on QUILL’s Tools menu and the GitHub CLI commands are off too, and every
-account counts as Read Only. Start normally to use them again.</p>
+<p>When QUILL starts in Safe Mode, the Workbench stays closed. Opening
+it says “GitHub item browsing is disabled in Safe Mode. Restart QUILL
+normally to browse a repository.” The repository commands on QUILL’s
+Tools menu and the GitHub CLI commands are off too, and every account
+counts as Read Only. Start normally to use them again.</p>
 <h2 id="a-two-minute-tour">A two-minute tour</h2>
 <p>This tour reads a public repository, so you can do it before you sign
 in.</p>
 <ol type="1">
-<li>Open the Workbench: in QUILL, <strong>File &gt; Open from Remote
-&gt; GitHub Items…</strong>; in QUILL Lite, <code>Alt+F</code>, then
-<code>G</code>.</li>
+<li>Open the Workbench: <strong>File &gt; Open from Remote &gt; GitHub
+Items…</strong>.</li>
 <li>If this is the first time, press <strong>Continue</strong> in the
 GitHub Access window. You land on Start Here, with its details in the
 details pane.</li>
@@ -576,11 +552,11 @@ where you left it.</li>
 <h2 id="learn-it-with-a-guided-lesson">Learn it with a guided
 lesson</h2>
 <p><strong>Help &gt; Tutorials</strong> (<code>Ctrl+F2</code> in the
-Workbench) has the GitHub lessons, in both editors. “Make a repository
-to practise on” makes <code>quill-practice</code>, a private repository
-of your own with issues, a pull request and a failing run to learn on,
-and walks you round it. Each step says what to press and what you should
-hear. Chapter 12 says more about the practice repository.</p>
+Workbench) has the GitHub lessons. “Make a repository to practise on”
+makes <code>quill-practice</code>, a private repository of your own with
+issues, a pull request and a failing run to learn on, and walks you
+round it. Each step says what to press and what you should hear. Chapter
+12 says more about the practice repository.</p>
 <hr />
 <ul>
 <li>Next: <a href="github-guide-02-getting-around.html">Chapter 2: A

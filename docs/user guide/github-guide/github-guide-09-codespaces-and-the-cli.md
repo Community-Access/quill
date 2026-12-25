@@ -149,9 +149,6 @@ branch, which you can leave empty for the default branch. It checks the CLI's
 account, then asks you to confirm in a window whose title says it uses paid
 GitHub compute. You hear "Created codespace" with its name and state.
 
-**In QUILL Lite**, which has neither command, use the Workbench's own
-Codespaces places above. They do not need the GitHub CLI.
-
 ## Other things that use Git or the CLI
 
 **Sync Folder with GitHub...**, on the same QUILL menu, keeps a folder on your

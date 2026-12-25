@@ -497,9 +497,8 @@ Change History, so undoing it there takes it away too.
 
 ### The Practice Site lessons
 
-**Help > Tutorials** has these lessons in both QUILL and QUILL Lite, because
-both open the same Workbench. They all work on the Practice Site and never send
-anything to a real site.
+**Help > Tutorials** has these lessons. They all work on the Practice Site and
+never send anything to a real site.
 
 The WordPress Workbench, on the Practice Site:
 
@@ -523,9 +522,8 @@ Break It on Purpose, on the Practice Site:
 - Fix a plugin conflict
 - Fix a wrong address
 
-In QUILL, a lesson notices when you have made the fix, because it watches the
-Workbench for a change on the Practice Site, and moves you on. In QUILL Lite
-you move on yourself.
+A lesson notices when you have made the fix, because it watches the
+Workbench for a change on the Practice Site, and moves you on.
 
 Start Here, at the top of the Workbench's tree, points to these and to Your
 first week with a site, the seven short lessons for a new site owner.

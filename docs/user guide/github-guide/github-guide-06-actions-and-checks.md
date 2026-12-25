@@ -196,7 +196,7 @@ accepted it and that its run appears in Runs shortly. QUILL asks only for the
 branch, not for a workflow's other inputs; a workflow that needs those before
 it can start has to be run from GitHub's own page.
 
-It works the same in QUILL and QUILL Lite. QUILL's editor also has
+QUILL's editor also has
 **Dispatch Workflow...**, in the Workbench's **Repository Actions...**
 (`Ctrl+Shift+G`) and in **Tools > Git and GitHub > GitHub**, which asks for the
 repository and the workflow's file name as well.

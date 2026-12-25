@@ -713,6 +713,12 @@ QUILL Lite tells you what it does now, for example "Ctrl+S is File > Save", or
 tells you it is free. That is much quicker than reading through two hundred
 rows.
 
+While Record a Key is on, every key you press in the search box is looked up
+instead of typed. To stop, press **Escape** or **Tab**, or press **Record a
+Key** again. Escape keeps the Keyboard Manager open and says "Recording off.
+No key was changed." Tab moves to the next control and says "Recording off."
+Neither one changes any key.
+
 ### When a key is taken
 
 If you choose a key another command already uses, QUILL Lite tells you which

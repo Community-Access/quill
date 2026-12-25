@@ -150,5 +150,5 @@ Chapter 10 has the full list of what goes over the network.
 
 ---
 
-- Previous: [Chapter 14: GitHub in QUILL Lite](github-guide-14-quill-lite.html)
+- Previous: [Chapter 14: QUILL Lite has no GitHub features](github-guide-14-quill-lite.html)
 - [Contents](github-guide.html)

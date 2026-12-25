@@ -1485,7 +1485,7 @@ Settings. Leave it off unless you have a reason.
 QUILL can browse GitHub repositories, open files from them and save your
 changes back, and it has a whole workbench for issues, pull requests, workflow
 runs and notifications, all without Git or a browser. Everything about it is
-in its own book, [The GitHub Guide for QUILL and QUILL Lite](../github-guide/github-guide.html).
+in its own book, [The GitHub Guide for QUILL](../github-guide/github-guide.html).
 This section is a short map of what is there, so that F1 and the contents can
 point you to the right chapter.
 

@@ -188,6 +188,9 @@ Type: files; Name: "{autodesktop}\QuillLite.lnk"
 Type: files; Name: "{group}\{#AppName} GitHub Guide.lnk"
 Type: filesandordirs; Name: "{app}\docs\github-guide"
 Type: files; Name: "{app}\docs\lite-github-guide-book.*"
+; The same for its copy of the WordPress and Forms manual (2026-12-25): QUILL
+; Lite has no WordPress or Forms either (#3986).
+Type: filesandordirs; Name: "{app}\docs\wordpress-and-forms"
 
 [Icons]
 ; There is no [Tasks] section and no postinstall [Run] entry, on purpose.

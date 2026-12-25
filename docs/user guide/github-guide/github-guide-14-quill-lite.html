@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Chapter 14: GitHub in QUILL Lite</title>
+  <title>Chapter 14: QUILL Lite has no GitHub features</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,151 +242,37 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="chapter-14-github-in-quill-lite">Chapter 14: GitHub in QUILL
-Lite</h1>
+<h1 id="chapter-14-quill-lite-has-no-github-features">Chapter 14: QUILL
+Lite has no GitHub features</h1>
 <h2 id="what-this-chapter-covers">What this chapter covers</h2>
-<p>You use QUILL Lite, or both editors, and want to know what is
-different about GitHub. Very little is. The GitHub Workbench is one
-piece of shared code that both editors open, so every place, menu, key
-and sheet in this book works the same in QUILL Lite.</p>
-<p>This short chapter lists the few places where the two differ: how you
-open the Workbench, the GitHub menu, the handful of rows that need
-something only QUILL has, and the guide and lessons. Read it once and
-you can move between the two editors without thinking about it.</p>
-<h2 id="one-workbench-two-editors">One Workbench, two editors</h2>
+<p>QUILL Lite has no GitHub features. Nothing in this book applies to
+it. This short chapter says what QUILL Lite does not have, and where to
+go instead.</p>
+<h2 id="what-quill-lite-does-not-have">What QUILL Lite does not
+have</h2>
+<p>QUILL Lite has none of these:</p>
 <ul>
-<li>The Workbench is the same window in both, with the same tree, menus,
-keys, Properties sheets and help.</li>
-<li>Your accounts are shared: one you add in either editor is there in
-both.</li>
-<li>GitHub is in every QUILL Lite profile, WordPad and Notepad included.
-Tools &gt; Customize Features has no switch for it.</li>
+<li>The GitHub Workbench.</li>
+<li>The GitHub menu, or GitHub Workbench Mode on the View menu.</li>
+<li>Clone Repository.</li>
+<li>GitHub sign-in, or Manage GitHub Accounts.</li>
+<li>The GitHub lessons in Help &gt; Tutorials.</li>
 </ul>
-<h2 id="opening-it">Opening it</h2>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>QUILL</th>
-<th>QUILL Lite</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The Workbench</td>
-<td>File &gt; Open from Remote &gt; GitHub Workbench…</td>
-<td>File &gt; GitHub Workbench… (<code>Alt+F</code>, then
-<code>G</code>)</td>
-</tr>
-<tr>
-<td>Clone a repository</td>
-<td>File &gt; Open from Remote &gt; Clone Repository…</td>
-<td>File &gt; Clone Repository… (<code>Alt+F</code>, then
-<code>Y</code>)</td>
-</tr>
-<tr>
-<td>Sign in</td>
-<td>File &gt; Open from Remote &gt; Manage GitHub Accounts…</td>
-<td>File &gt; Manage GitHub Accounts… (<code>Alt+F</code>, then
-<code>H</code>)</td>
-</tr>
-<tr>
-<td>This guide</td>
-<td>Help &gt; Open GitHub Guide</td>
-<td>Help &gt; Open GitHub Guide</td>
-</tr>
-<tr>
-<td>A pasted link</td>
-<td>File &gt; Open from Remote &gt; Open GitHub Reference…</td>
-<td><code>Ctrl+L</code> in the Workbench</td>
-</tr>
-</tbody>
-</table>
-<p>Inside the Workbench, <strong>Account &gt; Manage GitHub
-Accounts…</strong> (<code>Ctrl+Shift+K</code>) works in both.</p>
-<p>If you open the Workbench in QUILL Lite before you have signed in, it
-says “You are not signed in to GitHub” and offers <strong>Manage GitHub
-Accounts…</strong>, <strong>Continue as Guest</strong> and
-<strong>Cancel</strong>. QUILL opens straight on Start Here instead, and
-Start Here says how to sign in.</p>
-<h2 id="the-github-menu">The GitHub menu</h2>
-<p><strong>View &gt; GitHub Workbench Mode</strong> works in both, and
-adds a GitHub menu after Tools. QUILL Lite’s GitHub menu is QUILL’s with
-QUILL’s own rows left out, so the letters are the same:</p>
-<ul>
-<li><strong>In both:</strong> Leave Workbench Mode, Open GitHub
-Workbench, Inbox, This Repository’s Issues, This Repository’s Pull
-Requests, Actions Runs, the From This Line rows, Clone Repository…,
-Manage GitHub Accounts… and Open GitHub Guide.</li>
-<li><strong>QUILL only:</strong> Open GitHub Address…, Commit to
-GitHub…, Sync Folder with GitHub… and the Local Git submenu, because
-they are about a copy of the repository on your computer that QUILL
-looks after.</li>
-</ul>
-<p>From This Line is a submenu in QUILL and rows in the menu itself in
-QUILL Lite, with the same letters either way.</p>
-<p>In QUILL Lite, the mode works in the empty window too, the one left
-when you close every document. With the mode on there, that window is a
-GitHub launcher with nothing to write in.</p>
-<h2 id="rows-that-need-something-only-quill-has">Rows that need
-something only QUILL has</h2>
-<p>A few Workbench rows lean on the editor that opened the Workbench.
-QUILL Lite does not give the Workbench those things, so these rows are
-greyed there, and <code>Shift+F1</code> says why:</p>
-<ul>
-<li><strong>Summarize Discussion</strong>, and the diff window’s AI
-explanation, use QUILL’s AI connection.</li>
-<li><strong>Start in Local Worktree…</strong> and <strong>Resolve
-Conflicts in a Worktree…</strong> use QUILL’s local Git.</li>
-<li><strong>Run Workflow on Branch…</strong> (<code>Ctrl+Shift+R</code>)
-hands over to QUILL’s Dispatch Workflow command.</li>
-<li>Some rows of <strong>Repository &gt; Repository Actions…</strong>
-(<code>Ctrl+Shift+G</code>) run one of QUILL’s own repository commands,
-such as Create Release or the GitHub CLI’s Codespaces commands. QUILL
-Lite has no such command, so the row is greyed. The Workbench’s own
-places do the same jobs where they can: a repository’s Releases place
-makes a release, and Code &gt; Codespaces starts one.</li>
-</ul>
-<p>Everything else, every write included, works the same in QUILL Lite
-once you are signed in.</p>
-<h2 id="files-from-github">Files from GitHub</h2>
-<p><strong>Open in Editor</strong> (<code>Ctrl+Enter</code>) on a file,
-and a pasted link to a file, open the file’s text in a new untitled
-document in QUILL Lite, because QUILL Lite does not commit back to
-GitHub. <strong>Save As</strong> keeps a copy on your computer. In
-QUILL, the file opens as itself, and <strong>Commit to GitHub…</strong>
-saves it back.</p>
-<p><strong>Read as Document…</strong> (<code>Ctrl+Shift+I</code>) works
-in both: it opens an issue, pull request or discussion in the editor as
-one document, a heading per post.</p>
-<h2 id="the-guide-and-the-lessons">The guide and the lessons</h2>
-<p><strong>Help &gt; Open GitHub Guide</strong> in QUILL Lite opens this
-book, as QUILL Lite’s own copy. <code>Ctrl+F1</code> in the Workbench
-opens it at the chapter for where you are, in whichever editor opened
-the window.</p>
-<p><strong>Help &gt; Tutorials</strong> (<code>Ctrl+F2</code> in the
-Workbench) goes to Tutorials, under Help and Learning. QUILL has the
-GitHub lessons in its own Tutorials window too, and a lesson there
-notices when you have done each step. QUILL Lite has no GitHub lessons
-of its own, so Enter on a lesson walks it in the Workbench instead, one
-step at a time, and you move on yourself.</p>
-<h2 id="a-walk-through-the-same-job-in-both-editors">A walk-through: the
-same job in both editors</h2>
-<ol type="1">
-<li>In QUILL Lite, press <code>Alt+F</code>, then <code>G</code>. The
-Workbench opens on Inbox.</li>
-<li>Press <code>Ctrl+L</code>, type <code>community-access/quill</code>,
-and press Enter.</li>
-<li>Press <code>Ctrl+Shift+1</code> for its Issues, <code>F6</code> to
-the list, and arrow to an issue.</li>
-<li>Press <code>Ctrl+Shift+I</code>. The issue opens in QUILL Lite as a
-document, a heading per post. Close it without saving.</li>
-<li>Back in the Workbench, press <code>Shift+F1</code> on the issue.
-Summarize Discussion is listed as greyed, with the reason. Press
-Escape.</li>
-<li>Open QUILL, and its Workbench. You are signed in with the same
-account.</li>
-</ol>
+<p>Earlier test builds of QUILL Lite 2.0.0 had them. They were taken out
+before release. If you used one of those builds, the commands and keys
+you learned there are gone from QUILL Lite.</p>
+<h2 id="use-quill-for-github">Use QUILL for GitHub</h2>
+<p>To work with GitHub, use QUILL. Everything in this book is there.
+Chapter 1 shows how to open the Workbench and sign in.</p>
+<p>The GitHub accounts you add in QUILL stay in QUILL. QUILL Lite does
+not see them or use them.</p>
+<h2 id="github-copilot-as-an-ai-in-quill-lite">GitHub Copilot as an AI
+in QUILL Lite</h2>
+<p>One thing in QUILL Lite still has GitHub in its name. You can choose
+GitHub Copilot as your AI in <strong>Choose Your AI</strong>
+(<code>Ctrl+4</code>). That is a separate sign-in. It does not open the
+Workbench or sign you in to anything in this book. QUILL Lite’s own user
+guide covers it.</p>
 <hr />
 <ul>
 <li>Previous: <a

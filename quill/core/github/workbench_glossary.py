@@ -398,7 +398,7 @@ GUIDE_CHAPTERS: tuple[tuple[str, str], ...] = (
     ("11", "Keyboard reference"),
     ("12", "The GitHub Workbench, place by place"),
     ("13", "Properties, filters and permissions"),
-    ("14", "GitHub in QUILL Lite"),
+    ("14", "QUILL Lite has no GitHub features"),
 )
 
 _CHAPTER_FOR: dict[str, str] = {

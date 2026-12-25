@@ -37,8 +37,7 @@ Workbench itself is the exception: Escape never closes it, and `Alt+F4` does.
 
 GitHub Workbench Mode is **View > GitHub Workbench Mode**: `Alt+V`, then `K`.
 While it is on, `Alt+G` opens the GitHub menu, and these letters choose a row
-in it. They are the same in both apps; the rows marked QUILL only are not in
-QUILL Lite's menu.
+in it.
 
 | Letter | Row |
 | --- | --- |
@@ -48,12 +47,12 @@ QUILL Lite's menu.
 | `S` | This Repository's Issues |
 | `P` | This Repository's Pull Requests |
 | `A` | Actions Runs |
-| `R` | From This Line submenu (in QUILL Lite, its rows are in the menu itself) |
-| `D` | Open GitHub Address... (QUILL only) |
+| `R` | From This Line submenu |
+| `D` | Open GitHub Address... |
 | `C` | Clone Repository... |
-| `M` | Commit to GitHub... (QUILL only) |
-| `Y` | Sync Folder with GitHub... (QUILL only) |
-| `L` | Local Git submenu (QUILL only) |
+| `M` | Commit to GitHub... |
+| `Y` | Sync Folder with GitHub... |
+| `L` | Local Git submenu |
 | `G` | Manage GitHub Accounts... |
 | `H` | Open GitHub Guide |
 
@@ -62,9 +61,9 @@ you give one in the Keymap Editor works in both modes.
 
 ### From This Line
 
-The line or lines you are on, on GitHub (Chapter 7). In QUILL it is a submenu
-of the GitHub menu (`R`), and of **Tools > Git and GitHub > GitHub** (`L`) when
-workbench mode is off; in QUILL Lite its rows are in the GitHub menu itself.
+The line or lines you are on, on GitHub (Chapter 7). It is a submenu of the
+GitHub menu (`R`), and of **Tools > Git and GitHub > GitHub** (`L`) when
+workbench mode is off.
 
 | Letter | Row |
 | --- | --- |
@@ -139,7 +138,7 @@ no AI menu, so here they belong to the Go row.
 | `Ctrl+B` | Compare the selected branch, tag, release or commit with the default branch |
 | `Alt+Shift+B` | Compare a tag or release with the one before it, or a commit with its parent |
 | `Ctrl+Shift+A` | Assign an issue to Copilot |
-| `Ctrl+Shift+T` | Start an issue or pull request in a local worktree (QUILL only) |
+| `Ctrl+Shift+T` | Start an issue or pull request in a local worktree |
 | `Ctrl+Shift+W` | What failed in a run |
 | `Ctrl+Shift+F5` | Re-run a run's failed jobs only |
 | `Ctrl+Cancel` (the Ctrl+Break key) | Cancel the selected run, after asking (in the list) |

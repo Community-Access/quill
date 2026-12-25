@@ -23,11 +23,6 @@ issue needs a signed-in account, and the access GitHub gives you on that
 repository: commenting needs only a sign-in, labels, assignees and milestones
 need triage, and locking needs write.
 
-**In QUILL Lite**, everything here works the same, except two commands that
-need the editor's own connections: **Summarize Discussion** needs QUILL's AI
-connection, and **Start in Local Worktree...** needs QUILL's local Git. In
-QUILL Lite both are greyed, and `Shift+F1` says why.
-
 ## Finding an issue
 
 A repository's issues are in its **Issues** place in the tree. `Ctrl+Shift+1`
@@ -597,8 +592,6 @@ second folder for the same repository, on a branch of its own.
 4. It asks you to confirm. Nothing is fetched and nothing is sent to GitHub.
 5. You choose where the new folder goes. QUILL suggests one beside the
    existing checkout.
-
-**In QUILL Lite**, this command is greyed, because it needs QUILL's local Git.
 
 ## A walk-through: one issue, from open to closed
 

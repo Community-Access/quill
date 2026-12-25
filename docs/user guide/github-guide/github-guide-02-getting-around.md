@@ -57,14 +57,13 @@ From the top:
   document's repository.
 - **From This Line** (`R`): what GitHub knows about the line you are on: a
   link to it, who changed it, the pull request that brought it, a new issue
-  quoting it, and more. Chapter 7 covers it. In QUILL Lite its rows are in
-  the menu itself, with the same letters.
-- **Open GitHub Address...** (`D`), in QUILL only: a pasted link, `owner/name`
+  quoting it, and more. Chapter 7 covers it.
+- **Open GitHub Address...** (`D`): a pasted link, `owner/name`
   or `owner/name#42`, opened at the right place.
 - **Clone Repository...** (`C`).
-- In QUILL only: **Commit to GitHub...** (`M`), **Sync Folder with GitHub...**
-  (`Y`) and the **Local Git** submenu (`L`), because they are about the copy
-  on your computer rather than about GitHub.
+- **Commit to GitHub...** (`M`), **Sync Folder with GitHub...** (`Y`) and the
+  **Local Git** submenu (`L`), which are about the copy on your computer
+  rather than about GitHub.
 - **Manage GitHub Accounts...** (`G`) and **Open GitHub Guide** (`H`), last.
 
 Everything else is in the Workbench. The editor's older GitHub commands, such
@@ -74,10 +73,6 @@ at the matching place.
 
 To leave, choose **GitHub > Leave Workbench Mode** (`Alt+G`, then `V`), or
 uncheck **View > GitHub Workbench Mode**. QUILL says "Workbench mode off."
-
-**In QUILL Lite**, the mode works in the empty window too, the one left when
-you close every document. With the mode on there, that window is a GitHub
-launcher with nothing to write in.
 
 ## Opening the Workbench
 
@@ -347,9 +342,6 @@ plain address.
 
 Inside the Workbench, `Ctrl+L` does the repository part of this, as **The Go
 keys** above says.
-
-**In QUILL Lite**, open the Workbench and use `Ctrl+L`. A file link opens the
-file's text as a new untitled document.
 
 ## Rate limits and the readout
 

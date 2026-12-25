@@ -258,9 +258,8 @@ contract version 1. An older plugin can still host ordinary forms; paid-form
 publication will ask you to update it. QUILL configures the form and reads
 entry status. The site handles checkout and keeps provider credentials.
 
-Payments are off until you turn them on: in QUILL, **Form Payments** in
-Features; in QUILL Lite, the **Form Payments** area in Tools > Customize
-Features (Ctrl+Alt+F10), which also needs Forms on. Until then the payment commands say "Turn on Form Payments in
+Payments are off until you turn them on: **Form Payments** in
+Features. Until then the payment commands say "Turn on Form Payments in
 Features before using this command." and do nothing.
 
 1. Open a form and choose **Tools > Forms > Insert Payment Field...**.
@@ -294,14 +293,13 @@ republish. QUILL asks you to confirm real-money mode. Refunds and manual
 capture take place in the provider dashboard. Status depends on the site's
 webhook processing. Fill It In Yourself and saved static web pages do not
 process payments. Safe Mode blocks payment network operations while allowing
-local authoring. The same commands and behavior are available in QUILL Lite.
+local authoring.
 
 The whole process, including what the person paying hears with a screen
-reader, receipts, reporting and going live, is a chapter of its own in each
-user guide: "Taking payments with your forms", Chapter 18 in QUILL's and
-Chapter 16 in QUILL Lite's. The site owner's side (keys, webhooks, test and
-live mode) is in the plugin's guide, *Taking payments: a guide for site
-owners*.
+reader, receipts, reporting and going live, is a chapter of its own in
+QUILL's user guide: "Taking payments with your forms", Chapter 18. The site
+owner's side (keys, webhooks, test and live mode) is in the plugin's guide,
+*Taking payments: a guide for site owners*.
 
 ## Where to next
 

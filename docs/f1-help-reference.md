@@ -7177,7 +7177,7 @@ Control coverage: 376 audited sites (376 helped).
 
 - `self.listbox`: Every command QUILL Lite has, with the key it answers to. Press Enter on one to give it a different key.
 - `self.search`: Type part of a command's name, or of the menu it is in. Press Down to move into the list.
-- `self.record`: Turn this on and press a key combination. QUILL Lite says what that key does today, so you can find a free one without reading the whole list.
+- `self.record`: Turn this on and press a key combination. QUILL Lite says what that key does today, so you can find a free one without reading the whole list. Escape or Tab turns recording off again, and changes no key.
 #### (module level) (`quill/apps/lite_preferences.py`)
 
 - `mode_choice`: What Control N creates. New Plain Text and New Rich Text ignore this.

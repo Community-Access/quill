@@ -12,8 +12,7 @@ only ever saves on your computer.
 
 This chapter is the short version: a guided first run, and where to find the
 rest. Everything else is in the
-[WordPress and Forms manual](../wordpress-and-forms/wordpress-forms-guide.html),
-which QUILL and QUILL Lite share.
+[WordPress and Forms manual](../wordpress-and-forms/wordpress-forms-guide.html).
 
 **Turning it on.** WordPress is on in every feature profile except Essential.
 If you do not see **File > WordPress**, choose another profile, or switch on

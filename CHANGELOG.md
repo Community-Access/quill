@@ -112,6 +112,15 @@
 - **The dictation commands list shows the vertical bar.** The rows for
   "vertical bar" and "pipe symbol" showed a stray mark in place of the bar.
 
+### Printing: Page Setup's margins and the size of the text (2026-12-25)
+
+- **Page Setup's margins are the margins on paper.** A plain text document
+  printed about 13 mm from every edge, whatever Page Setup said. It now
+  prints inside the margins you set, the ones Print Studio reads out, and the
+  header and footer line up with the text.
+- **Plain text prints at the size of your font.** On a high-resolution
+  printer it could come out far smaller than the size you chose.
+
 ### AI task notifications (2026-12-24)
 
 - **Hear about an AI task while you are in another program.** Settings, AI

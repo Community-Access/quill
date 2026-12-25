@@ -16,7 +16,7 @@ people meet most. By the end you should be back at work.
 Most problems are one of these:
 
 1. **Is the feature on?** If File > WordPress or File > New Form is missing,
-   switch the feature on (Chapter 1, or Chapter 14 for QUILL Lite).
+   switch the feature on (Chapter 1).
 2. **Are you in Safe Mode?** Every WordPress command says "WordPress is off
    in Safe Mode. Start the app normally to use it." Restart QUILL normally.
 3. **Is a WordPress page in front of you?** The page commands are dimmed
@@ -252,6 +252,6 @@ and saving to paper still work in Safe Mode.
 
 ## Where to next
 
-- Previous: [Chapter 14: QUILL Lite](wordpress-forms-14-quill-lite.html)
+- Previous: [Chapter 14: QUILL Lite has no WordPress or Forms](wordpress-forms-14-quill-lite.html)
 - Next: [Chapter 16: Every WordPress and Forms key](wordpress-forms-16-keys.html)
 - [Contents](wordpress-forms-guide.html)

@@ -18,8 +18,7 @@ role on it.
 If you look after a WordPress website, QUILL can write its pages and posts,
 open the ones already there, and publish your changes. You do it in the same
 editor you use for everything else, with Find, spelling, dictation, Read
-Aloud, bookmarks and all your usual keys. Everything in this manual works the
-same way in QUILL Lite.
+Aloud, bookmarks and all your usual keys.
 
 Three promises run through the whole feature:
 
@@ -42,16 +41,10 @@ the site (Chapter 12 explains why).
 WordPress and Forms are two separate features, and each can be switched on
 or off on its own.
 
-**In QUILL,** both are on in every feature profile except Essential. If you
+Both are on in every feature profile except Essential. If you
 do not see **File > WordPress**, choose another profile in **Profiles and
 Features...**, or switch on WordPress by itself there. Forms works the same
 way.
-
-**In QUILL Lite,** WordPress and Forms are areas. Both are on in the
-Recommended, Everything and Developer profiles, and off in WordPad and
-Notepad, because neither of those programs ever published to a website or
-made a form. To turn one on without changing profile, check it in
-**Tools > Customize Features**.
 
 **Safe Mode** turns WordPress off, along with the other features that use
 the network. If you started QUILL in Safe Mode, every WordPress command says
@@ -98,7 +91,7 @@ than one.
 
 **The Command Palette** (Ctrl+Shift+P) lists every WordPress command. Type
 "WordPress", or part of a command's name, and press Enter. It is in the
-Tools menu in both editors.
+Tools menu.
 
 **The WordPress keys.** The everyday commands also have a key each: press
 Ctrl+Alt+Shift+Grave, let go, and press one letter. Chapter 16 has the whole
@@ -289,13 +282,13 @@ saved passwords, and documents you opened from a site stay linked to it.
 
 ## Learn it with a guided lesson
 
-**Help > Tutorials** has a WordPress track in both editors, seven lessons
+**Help > Tutorials** has a WordPress track, seven lessons
 that use a real test site. The first, Connect your WordPress site, walks
 through everything in this chapter step by step and tells you what you
 should hear at each step.
 
 If the site is new to you, try **Your first week with a site**, also in Help >
-Tutorials in both editors: one short lesson a day for seven days, on your own
+Tutorials: one short lesson a day for seven days, on your own
 site. Day 1 connects it, then you save a draft, describe a picture, fix one
 thing a check finds, answer a comment, look after your menu, and on day 7
 publish the draft if you are ready. Each day ends with something real on your

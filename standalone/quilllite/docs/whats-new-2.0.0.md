@@ -22,9 +22,9 @@ Got an interview or a lecture? **Transcribe a Recording** (Shift+F5) writes it o
 
 You know what you want, even when you do not know where it lives. Press F11 for **Say or Type a Command** and type it the way you would say it, such as "go to line 120". AI help starts off, and none of your text goes to an AI until you turn it on in **Customize Features** (Ctrl+Alt+F10). Then **Choose Your AI** (Ctrl+4) lines up the free AI QUILL hosts, your ChatGPT plan, your own key and more, each saying where your text goes. **Which AI Am I Using** (Ctrl+8) answers in one line, and **Do a Document Task** (Ctrl+3) hands an AI a whole job and shows you each change before it is made.
 
-## Write, check and publish
+## Write and check
 
-Word documents open and save as Word, and PDFs open as text you can search, with text recognition on your own computer when a page is only a picture. **Page Break** (Ctrl+Enter) works as it does in Word, **Table** (Ctrl+Alt+T) works in every kind of document, and **Thesaurus** (Shift+F7) finds the word you are on. Look after a WordPress site? Write and publish its pages from here; Ctrl+S only ever saves on this computer, and publishing is a separate step. **File > New Form** lets you build an accessible form and try it yourself first.
+Word documents open and save as Word, and PDFs open as text you can search, with text recognition on your own computer when a page is only a picture. **Page Break** (Ctrl+Enter) works as it does in Word, **Table** (Ctrl+Alt+T) works in every kind of document, and **Thesaurus** (Shift+F7) finds the word you are on.
 
 ## Never miss a thing
 

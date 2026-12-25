@@ -1,16 +1,15 @@
-# The GitHub Guide for QUILL and QUILL Lite
+# The GitHub Guide for QUILL
 
-This is the book on doing GitHub work with a screen reader in QUILL and QUILL
-Lite: answering what needs you, reading and triaging issues, reviewing pull
+This is the book on doing GitHub work with a screen reader in QUILL:
+answering what needs you, reading and triaging issues, reviewing pull
 requests line by line, finding out why a build failed, browsing code, and
 looking after repositories, teams and access. It is a book of its own, beside
-each editor's user guide, because there is a lot to say and you may only need
+QUILL's user guide, because there is a lot to say and you may only need
 part of it.
 
 You write in the editor, and you do GitHub work in the GitHub Workbench, one
-window for everything GitHub. The same Workbench ships in both editors, and so
-does this book. Where the two differ, a short paragraph starting **In QUILL
-Lite** says how, and Chapter 14 lists every difference.
+window for everything GitHub. The Workbench is in QUILL. QUILL Lite has no
+GitHub features, and Chapter 14 says so in full.
 
 ## How to read this book
 
@@ -37,10 +36,9 @@ either side and back to these contents.
 
 ## Keys at a glance
 
-- **Opening the Workbench.** In QUILL, **File > Open from Remote > GitHub
-  Items...**. In QUILL Lite, **File > GitHub Workbench...**: `Alt+F`, then
-  `G`. In either, **View > GitHub Workbench Mode** adds a GitHub menu
-  (`Alt+G`) with the doors in.
+- **Opening the Workbench.** **File > Open from Remote > GitHub Items...**.
+  **View > GitHub Workbench Mode** adds a GitHub menu (`Alt+G`) with the
+  doors in.
 - **`F6`** moves between the tree, the filter, the list, the details and the
   status bar.
 - **Enter** does the obvious thing, **Backspace** comes back out, and
@@ -65,7 +63,7 @@ either side and back to these contents.
 
 ### [Chapter 1: Getting started](github-guide-01-getting-started.html)
 
-What the Workbench is, opening it in each editor, the one question QUILL asks
+What the Workbench is, opening it, the one question QUILL asks
 before it connects, signing in with GitHub, keeping more than one account, an
 Enterprise Server, how much the Workbench may change, and Safe Mode. It ends
 with a two-minute tour.
@@ -333,17 +331,13 @@ Workbench levels, and who else has access.
 - [A walk-through: labelling two issues, then taking it back](github-guide-13-properties-filters-permissions.html#a-walk-through-labelling-two-issues-then-taking-it-back)
 - [Learn it with a guided lesson](github-guide-13-properties-filters-permissions.html#learn-it-with-a-guided-lesson)
 
-### [Chapter 14: GitHub in QUILL Lite](github-guide-14-quill-lite.html)
+### [Chapter 14: QUILL Lite has no GitHub features](github-guide-14-quill-lite.html)
 
-What is the same in QUILL Lite, and the few things that differ.
+QUILL Lite has no GitHub features. Use QUILL for everything in this book.
 
-- [One Workbench, two editors](github-guide-14-quill-lite.html#one-workbench-two-editors)
-- [Opening it](github-guide-14-quill-lite.html#opening-it)
-- [The GitHub menu](github-guide-14-quill-lite.html#the-github-menu)
-- [Rows that need something only QUILL has](github-guide-14-quill-lite.html#rows-that-need-something-only-quill-has)
-- [Files from GitHub](github-guide-14-quill-lite.html#files-from-github)
-- [The guide and the lessons](github-guide-14-quill-lite.html#the-guide-and-the-lessons)
-- [A walk-through: the same job in both editors](github-guide-14-quill-lite.html#a-walk-through-the-same-job-in-both-editors)
+- [What QUILL Lite does not have](github-guide-14-quill-lite.html#what-quill-lite-does-not-have)
+- [Use QUILL for GitHub](github-guide-14-quill-lite.html#use-quill-for-github)
+- [GitHub Copilot as an AI in QUILL Lite](github-guide-14-quill-lite.html#github-copilot-as-an-ai-in-quill-lite)
 
 ### [Appendix A: What GitHub needs for each part of the Workbench](github-guide-appendix-a-features.html)
 

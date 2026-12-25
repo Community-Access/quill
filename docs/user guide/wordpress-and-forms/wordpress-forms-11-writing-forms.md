@@ -33,10 +33,8 @@ before anyone else sees it. When it is right, you can publish it to your
 site, save it as a web page, or print it.
 
 **Turning it on.** Forms is on in every QUILL feature profile except
-Essential, and in QUILL Lite's Recommended, Everything and Developer
-profiles. If you do not see **File > New Form...**, switch Forms on in
-**Profiles and Features...** in QUILL, or check it in **Tools > Customize
-Features** in QUILL Lite.
+Essential. If you do not see **File > New Form...**, switch Forms on in
+**Profiles and Features...**.
 
 ## Where everything is
 

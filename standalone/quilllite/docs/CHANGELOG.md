@@ -77,6 +77,58 @@ The 2.0.0 changes below are in development and are not part of this release.
 - **The dictation commands list shows the vertical bar.** The rows for
   "vertical bar" and "pipe symbol" showed a stray mark in place of the bar.
 
+### WordPress, Forms and GitHub are not in QUILL Lite (2026-12-25)
+
+- **QUILL Lite 2.0.0 has no WordPress, Forms or GitHub features.** Test
+  builds of 2.0.0 had a WordPress menu and Workbench, forms and form
+  payments, and a GitHub Workbench. All of them were taken out on 2026-12-03,
+  before release, so QUILL Lite stays a small editor. They are in QUILL.
+- **Entries below that describe them are history.** This list keeps what
+  each test build changed, so entries dated before 2026-12-03 still name
+  WordPress, Forms and GitHub menus, keys and windows. None of those is in
+  QUILL Lite now. The counts of feature areas in those entries are also from
+  their day: QUILL Lite has 23 areas now.
+- **The WordPress and Forms manual is no longer included,** as the GitHub
+  Guide already was not. Installing over an earlier version removes its
+  pages. Both guides are part of QUILL, and ship with it.
+- **What's New no longer mentions WordPress or forms.**
+- **Unchanged:** GitHub Copilot is still one of the choices in **Choose Your
+  AI** (**Ctrl+4**). That is a sign-in for AI only.
+
+### Printing, the Keyboard Manager and files changed by another program (2026-12-25)
+
+- **Page Setup's margins are the margins on paper.** A plain text or Markdown
+  document printed about 13 mm from every edge, whatever Page Setup said. It
+  now prints inside the margins you set, which are the ones Print Preview
+  reads out. The page number is in the same place on every page.
+- **Plain text prints at the size of your font.** On a high-resolution
+  printer it could come out far smaller than the size you chose.
+- **A word wider than the page stays on the page.** A long web address, for
+  example, now carries on to the next line instead of running off the edge.
+- **Print Preview counts a rich text document's real pages.** It said one
+  page for every rich text document. It also said "No printer is available"
+  on computers that have one; it now says that only when there is none.
+- **Keyboard Manager: Escape and Tab leave Record a Key.** While Record a Key
+  was on, Escape closed the whole Keyboard Manager and threw away every key
+  you had changed, and Tab moved on with recording still on. Now Escape turns
+  recording off, keeps the window and your changes, and says "Recording off.
+  No key was changed." Tab turns recording off, moves to the next control and
+  says "Recording off." Press Escape again to close the window.
+- **The default document folder's Choose button starts in Documents** when
+  the box is empty, not in whatever folder QUILL Lite was started from.
+- **A file changed by another program: large files no longer freeze the
+  window.** Checking and reloading a large file, a Word document or a file on
+  a network share now happens in the background. If you type while it is
+  being read, your text is kept and QUILL Lite asks you about the change.
+  After a reload, QUILL Lite no longer asks again about a change it has
+  already loaded.
+- **Check for Updates answers even if you closed the document you asked
+  from.** The answer appears over the document you are in now.
+- **Opening files from Explorer while QUILL Lite is busy:** one file that
+  cannot be opened no longer stops the files sent after it.
+- **Select and Mark commands are quicker in long documents**, and so are
+  Next and Previous Misspelling.
+
 ### F1 help and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 help is checked on check boxes, radio buttons and page tabs too.** Every

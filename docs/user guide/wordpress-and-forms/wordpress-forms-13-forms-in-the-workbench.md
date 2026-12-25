@@ -266,5 +266,5 @@ test entry to the Trash.
 ## Where to next
 
 - Previous: [Chapter 12: Forms on your site, on the web and on paper](wordpress-forms-12-forms-on-the-web-and-paper.html)
-- Next: [Chapter 14: QUILL Lite](wordpress-forms-14-quill-lite.html)
+- Next: [Chapter 14: QUILL Lite has no WordPress or Forms](wordpress-forms-14-quill-lite.html)
 - [Contents](wordpress-forms-guide.html)

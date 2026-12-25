@@ -2,6 +2,11 @@
 
 ## GitHub workbench parity (2026-11-05)
 
+> **Removed on 2026-12-03 (#3986).** QUILL Lite 2.0.0 has no GitHub, WordPress or
+> Forms features: no menus, keys, windows, areas or lessons for them. This
+> section is kept as the record of what test builds had and why. It describes
+> nothing QUILL Lite has now. The features are QUILL's.
+
 QUILL Lite must expose each GitHub workbench capability shipped in QUILL unless
 this PRD records an explicit exception. The shared Items viewer is reached at
 File > GitHub Workbench... (Alt+F, then G). Its native PR outline,
@@ -2162,6 +2167,11 @@ ahead (section 2.2).
 
 ## WordPress (2026-11-04)
 
+> **Removed on 2026-12-03 (#3986).** QUILL Lite 2.0.0 has no GitHub, WordPress or
+> Forms features: no menus, keys, windows, areas or lessons for them. This
+> section is kept as the record of what test builds had and why. It describes
+> nothing QUILL Lite has now. The features are QUILL's.
+
 **What it is.** A person who looks after a WordPress website writes, opens,
 checks and publishes its pages and posts in the editor they already use, and
 looks after the site itself (media, comments, menus, settings, users) through
@@ -2354,6 +2364,11 @@ opens the project task whenever a project is open, and each row's reason is in
 - PT-L6. Every handler has a behavioural test (`test_lite_project_task.py`).
 
 ## Forms (2026-11-05)
+
+> **Removed on 2026-12-03 (#3986).** QUILL Lite 2.0.0 has no GitHub, WordPress or
+> Forms features: no menus, keys, windows, areas or lessons for them. This
+> section is kept as the record of what test builds had and why. It describes
+> nothing QUILL Lite has now. The features are QUILL's.
 
 The plan of record is `wordpress.md` section 17a. QUILL's PRD carries the same
 requirements; QUILL Lite reaches every one of them through the shared code, and
@@ -2731,6 +2746,11 @@ The working plan, its decisions and its progress log are `docs/design/command-ke
 
 ## GitHub from the editor (2026-11-17)
 
+> **Removed on 2026-12-03 (#3986).** QUILL Lite 2.0.0 has no GitHub, WordPress or
+> Forms features: no menus, keys, windows, areas or lessons for them. This
+> section is kept as the record of what test builds had and why. It describes
+> nothing QUILL Lite has now. The features are QUILL's.
+
 GitHub PRD 22.3, in both editors from one table (`LINE_ROWS` in
 `quill/core/github/workbench_menu.py`) and one implementation
 (`quill/ui/github_editor_line.py`, wx-free core in
@@ -2762,6 +2782,11 @@ area is QUILL's `project.*` commands and nothing else
 `localgit.blame_at_cursor`'s Developer-profile gate.
 
 ## Export and import in the GitHub Workbench (2026-11-17)
+
+> **Removed on 2026-12-03 (#3986).** QUILL Lite 2.0.0 has no GitHub, WordPress or
+> Forms features: no menus, keys, windows, areas or lessons for them. This
+> section is kept as the record of what test builds had and why. It describes
+> nothing QUILL Lite has now. The features are QUILL's.
 
 GitHub PRD 22.7. QUILL Lite opens the same GitHub Workbench window as QUILL, so
 it has these without commands of its own: **Export List...** (Ctrl+Shift+X)

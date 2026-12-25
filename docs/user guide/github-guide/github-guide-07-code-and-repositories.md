@@ -20,10 +20,6 @@ key reaches it, and which ones ask before they change anything.
 Reading a public repository works signed out. Anything that changes GitHub
 needs a signed-in account, and blame and code search need one too.
 
-**In QUILL Lite**, the Workbench is the same. QUILL Lite cannot send a file
-back to GitHub from the editor, and it has no Local Git or Tools menu rows;
-each section says where that matters.
-
 ## Browsing a repository's files
 
 **Code > Files** under a repository (`Ctrl+Shift+5`) lists the default
@@ -60,10 +56,6 @@ GitHub instead"), a binary file, or one that is not UTF-8 text.
 **Open in Editor** opens the file in QUILL's editor, through the same path as
 a GitHub file link. Change it, then send it back with **Commit to GitHub...**
 (see [Opening and saving files in QUILL](#opening-and-saving-files-in-quill)).
-
-**In QUILL Lite**, Open in Editor opens the file's text as a new untitled
-document, and you hear the file's name "from GitHub, opened as a new untitled
-document. Save As keeps a copy." QUILL Lite cannot commit back to GitHub.
 
 ## Blame and file history
 
@@ -133,10 +125,6 @@ copy. Safe Mode turns them off. A private repository needs a signed-in account
 to open its pull requests or to comment. None of the rows has a key out of the
 box; give the ones you use a key in the Keymap Editor.
 
-**In QUILL Lite** the eight rows sit straight in the GitHub menu, between
-separators, with the same letters, because QUILL Lite's GitHub menu has no
-submenus. With workbench mode off, they are in the Command Palette.
-
 ## Opening and saving files in QUILL
 
 QUILL has three more ways in, on **File > Open from Remote**. They are
@@ -166,12 +154,10 @@ are under Repository Actions. Chapter 2 lists the whole menu.
 ## Cloning a repository
 
 Cloning copies a whole repository to your computer, with its history, so you
-can work on it in a folder of your own. Both editors can do it:
+can work on it in a folder of your own. There are three ways to start:
 
-- In QUILL, **File > Open from Remote > Clone Repository...**.
-- In QUILL Lite, **File > Clone Repository...**: `Alt+F`, then `Y`.
-- In workbench mode, in either editor, **GitHub > Clone Repository...**:
-  `Alt+G`, then `C`.
+- **File > Open from Remote > Clone Repository...**.
+- In workbench mode, **GitHub > Clone Repository...**: `Alt+G`, then `C`.
 - In the Workbench, **Clone...** on a repository row, or **Clone
   Repository...** in Repository Actions.
 
@@ -355,9 +341,6 @@ asks for the repository, a tag, an optional title, whether GitHub should
 write the notes from the merged pull requests or you will, and whether to
 save it as a draft. You hear "Created draft release" or "Created published
 release", with its tag and address.
-
-**In QUILL Lite**, Create Release is not there: make the tag in Tags, then
-publish the release on GitHub with **Open on GitHub**.
 
 ### Release evidence and attestations
 

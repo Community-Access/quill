@@ -1,9 +1,9 @@
-# WordPress and Forms in QUILL and QUILL Lite
+# WordPress and Forms in QUILL
 
-This is the manual for two things QUILL and QUILL Lite share: looking after
-WordPress websites, and writing accessible forms. Everything in it works the
-same way in both editors. It is a book of its own, beside each editor's user
-guide, because there is a lot to say and you may only need part of it.
+This is the manual for two things QUILL does: looking after WordPress
+websites, and writing accessible forms. It is a book of its own, beside
+QUILL's user guide, because there is a lot to say and you may only need part
+of it.
 
 You write in the editor, and you look after your sites in the WordPress
 Workbench, a window of its own for every site you have connected. The
@@ -33,8 +33,8 @@ back to these contents. Headings are real headings, so your screen reader's
 heading keys move through each chapter.
 
 Throughout the manual, "Community Radio" stands for your own site's name,
-which QUILL says in its place. The guided lessons in **Help > Tutorials**,
-in both editors, walk through the commonest tasks on a test site, and tell
+which QUILL says in its place. The guided lessons in **Help > Tutorials**
+walk through the commonest tasks on a test site, and tell
 you what you should hear at each step.
 
 ## Keys at a glance
@@ -291,17 +291,14 @@ settings, and building, testing and copying Gravity Forms forms in QUILL.
 - [QUILL Accessible Forms](wordpress-forms-13-forms-in-the-workbench.html#quill-accessible-forms)
 - [Gravity Forms](wordpress-forms-13-forms-in-the-workbench.html#gravity-forms)
 
-### [Chapter 14: QUILL Lite](wordpress-forms-14-quill-lite.html)
+### [Chapter 14: QUILL Lite has no WordPress or Forms](wordpress-forms-14-quill-lite.html)
 
-Why everything works the same in QUILL Lite, and the few differences:
-turning the features on, access letters, and the QUILL key.
+QUILL Lite has no WordPress or Forms features, so nothing in this manual
+applies to it. Use QUILL for both.
 
-- [One set of commands, two editors](wordpress-forms-14-quill-lite.html#one-set-of-commands-two-editors)
-- [Turning the features on](wordpress-forms-14-quill-lite.html#turning-the-features-on)
-- [Menu access letters](wordpress-forms-14-quill-lite.html#menu-access-letters)
-- [The Command Palette](wordpress-forms-14-quill-lite.html#the-command-palette)
-- [The WordPress keys and the QUILL key](wordpress-forms-14-quill-lite.html#the-wordpress-keys-and-the-quill-key)
-- [Old Publish connections](wordpress-forms-14-quill-lite.html#old-publish-connections)
+- [What QUILL Lite does not have](wordpress-forms-14-quill-lite.html#what-quill-lite-does-not-have)
+- [Use QUILL instead](wordpress-forms-14-quill-lite.html#use-quill-instead)
+- [Files you saved](wordpress-forms-14-quill-lite.html#files-you-saved)
 
 ### [Chapter 15: Troubleshooting](wordpress-forms-15-troubleshooting.html)
 

@@ -685,5 +685,5 @@ before step 6: you hear what would have been sent, and nothing is.
 ---
 
 - Previous: [Chapter 12: The GitHub Workbench, place by place](github-guide-12-the-workbench.html)
-- Next: [Chapter 14: GitHub in QUILL Lite](github-guide-14-quill-lite.html)
+- Next: [Chapter 14: QUILL Lite has no GitHub features](github-guide-14-quill-lite.html)
 - [Contents](github-guide.html)

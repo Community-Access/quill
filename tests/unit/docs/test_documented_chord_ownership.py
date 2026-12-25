@@ -46,7 +46,7 @@ import pytest
 
 from quill.core.lite.commands import COMMANDS, plain_label
 from quill.core.lite.keymap import DEFAULT_ALIASES, chord_identity
-from quill.core.user_guide_files import guide_files, manual_files
+from quill.core.user_guide_files import guide_files
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -63,9 +63,12 @@ DOCUMENTS: tuple[Path, ...] = (
     _ROOT / "standalone" / "quilllite" / "docs" / "CHANGELOG.md",
     _ROOT / "standalone" / "quilllite" / "docs" / "prd.md",
     _ROOT / "docs" / "qa" / "quilllite-signoff.md",
-    # The WordPress and Forms manual, shared with QUILL; QUILL Lite's guide
-    # sends its readers there for everything WordPress and Forms.
-    *manual_files(),
+    # What's New and the coming release's notes pair names with keys too, and
+    # were outside this gate until 2026-12-25. The WordPress and Forms manual
+    # was in it and is not now: QUILL Lite has had no WordPress or Forms since
+    # #3986, so that manual is QUILL's alone and says nothing about these keys.
+    _ROOT / "standalone" / "quilllite" / "docs" / "whats-new-2.0.0.md",
+    _ROOT / "standalone" / "quilllite" / "docs" / "release-notes-2.0.md",
 )
 
 #: A chord as any of these documents spells one. The trailing class is wide

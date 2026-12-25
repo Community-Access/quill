@@ -2,7 +2,7 @@
 
 ## What this chapter covers
 
-You want the keys, all in one place. QUILL and QUILL Lite use the same ones.
+You want the keys, all in one place.
 
 This chapter explains the WordPress keys and gives the whole table of
 letters, then the keys that work inside the WordPress and Forms windows and
@@ -93,17 +93,16 @@ WordPress page; their key then says why, as the menu row does.
 
 In QUILL, Ctrl+Shift+Grave, the same key without Alt, is the QUILL key,
 which starts QUILL's own layer of commands. The two never clash: one has
-Alt and one does not. QUILL Lite has no QUILL key, so in QUILL Lite the
-WordPress key is the only one of its kind.
+Alt and one does not.
 
 ## Commands without a key
 
 Every other WordPress command, and every Forms command but Responses, has
-no key of its own. No sensible key is free in both editors and in every other
+no key of its own. No sensible key is free in QUILL and in every other
 QUILL app, and these are commands you use now and then. Reach them by:
 
-- **the menus.** File > WordPress opens with Alt+F, then W, in both editors.
-- **the Command Palette,** Ctrl+Shift+P, in both editors. Type "WordPress"
+- **the menus.** File > WordPress opens with Alt+F, then W.
+- **the Command Palette,** Ctrl+Shift+P. Type "WordPress"
   or "form", or part of a command's name, and press Enter.
 
 ## Keys you already know

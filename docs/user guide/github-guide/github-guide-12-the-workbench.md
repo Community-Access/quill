@@ -34,7 +34,7 @@ Every later section assumes three things, so here they are first.
 
 ## Opening it
 
-In either editor, turn on **View > GitHub Workbench Mode** (`Alt+V`, then
+Turn on **View > GitHub Workbench Mode** (`Alt+V`, then
 `K`), and the GitHub menu (`Alt+G`) has the doors in: the Workbench itself,
 Inbox, this repository's issues, its pull requests and its Actions runs. Each
 door opens the window at that place. If the window is already open, the door
@@ -1088,8 +1088,7 @@ The last place in the tree is help you can walk through like any other list.
 - **Tutorials** lists the GitHub lessons, each with where you are in it
   ("done", "step 3 of 7"), and says how many you have done. Enter opens the
   lesson in the editor's Tutorials window. Walk Me Through It, on the context
-  menu, says it here instead, one step at a time, with your keys. In QUILL
-  Lite, which has no GitHub lessons of its own, Enter walks it here too.
+  menu, says it here instead, one step at a time, with your keys.
   **Help > Tutorials** (`Ctrl+F2`) goes straight there.
 - **What Changed** says what is new.
 - **Tips** holds QUILLBert's tips, one short thing worth trying in each.
@@ -1142,7 +1141,7 @@ menu, and a table of keys with column headers), and a braille-ready text file
 laid out 40 cells by 25 lines a page, with a form feed between pages, for
 QUILL's Braille Mode or a braille translator to make the BRF. It writes only
 to your computer and sends nothing. It says the folder and both file names
-when it is done. QUILL and QUILL Lite make the same card, and the committed
+when it is done. The committed
 copies are `docs/github/key-card.html` and `docs/github/key-card-braille-ready.txt`.
 The whole of this guide is also one book, `github-guide-book.epub`, beside
 these pages.

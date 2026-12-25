@@ -1255,8 +1255,12 @@ Press **Ctrl+P** to print. Press **Ctrl+Alt+P** for Page Setup. What you set
 there (paper size, orientation and all four margins) is remembered for next
 time.
 
+The text prints inside the margins you set in Page Setup, at the size of the
+font you chose.
+
 Long lines are wrapped to fit the page, whatever your Word Wrap setting says, so
-nothing runs off the edge of the paper.
+nothing runs off the edge of the paper. A single word that is wider than the
+page, such as a long web address, carries on to the next line.
 
 **Rich text prints as rich text.** A heading comes out as a heading, and a bold
 word comes out bold.

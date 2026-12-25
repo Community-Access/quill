@@ -211,7 +211,7 @@ missing or refused, even though you are a member.
 
 The fix is a one-time approval of QUILL for that organization. On GitHub,
 open your settings, then **Applications**, then **Authorized OAuth Apps**,
-then QUILL (or QUILL Lite). Beside the organization, choose **Request**.
+then QUILL. Beside the organization, choose **Request**.
 GitHub emails the organization's owners, and once one of them approves, the
 repositories appear the next time you refresh. If you are an owner yourself,
 the button says **Grant** and works at once. You only ask once per app and
@@ -227,7 +227,7 @@ comment you need a signed-in GitHub account" instead. You are working as a
 guest, so the Workbench only reads. Sign in with **Manage GitHub
 Accounts...** (Chapter 1): in the Workbench it is **Account > Manage GitHub
 Accounts...** (`Ctrl+Shift+K`); in QUILL it is also on **File > Open from
-Remote**, and in QUILL Lite on **File** (`Alt+F`, then `H`).
+Remote**.
 
 ### The GitHub menus are missing in QUILL
 
@@ -438,8 +438,6 @@ it's said at most once a day, and it also goes into **Notifications**, where
 opening it takes you to Manage GitHub Accounts. From there, sign in with
 GitHub, or add a new token.
 
-QUILL Lite does all of this the same way.
-
 ## Privacy: what goes over the network
 
 The Workbench talks to GitHub, and only when you ask it to. Two other
@@ -490,7 +488,7 @@ replies by email. Nothing you send is posted on GitHub or anywhere else in
 public.
 
 The quickest way to write is **Help > Get Help from Support...**
-(`Ctrl+Alt+F2`), in both editors. It fills in your app's version and your
+(`Ctrl+Alt+F2`). It fills in your app's version and your
 screen reader for you, and opens your own mail program with the message
 written. Nothing is sent until you send it from there.
 

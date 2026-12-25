@@ -443,8 +443,7 @@ same WordPress code and the same saved sites:
 
 Cast and Studio write a local WordPress draft and open QUILL with it, so you
 can read it over before sending. If QUILL cannot start, the draft waits for
-you, in QUILL and in QUILL Lite, under **File > WordPress > Open Local
-Draft...**.
+you under **File > WordPress > Open Local Draft...**.
 
 ## Where to next
 

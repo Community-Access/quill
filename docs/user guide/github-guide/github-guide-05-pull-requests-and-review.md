@@ -18,9 +18,6 @@ Reading works signed out. Everything that writes needs a signed-in account.
 Merging, re-running and the other changes also need your account's Workbench
 level to allow them: Organize or Full. Chapter 13 explains the levels.
 
-**In QUILL Lite**, which works as a guest, you can read every part of a
-review. The commands that write say they need a signed-in account.
-
 ## Finding the pull requests that need you
 
 Pull requests live in three places in the GitHub Workbench's tree:
@@ -655,9 +652,6 @@ A pull request from a fork is the exception: its branch lives in the fork,
 not in the repository, so QUILL says so and leaves it to a checkout of the
 fork, or to its author. If the base merges with no conflicts, QUILL says that
 instead, and the merge is left staged, not committed.
-
-This one is QUILL's alone. **In QUILL Lite**, which has no Local Git, the row
-is greyed and says why.
 
 ## Dependabot's pull requests
 

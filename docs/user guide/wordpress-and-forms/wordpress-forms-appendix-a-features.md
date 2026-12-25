@@ -9,16 +9,15 @@ you.
 QUILL talks to your site through WordPress's own REST API, which a site
 offers as a set of routes: one for posts, one for the Media Library, and so
 on. This appendix lists every group of routes QUILL uses, what it uses it
-for, where you reach that in QUILL and QUILL Lite, its WordPress key if it
+for, where you reach that in QUILL, its WordPress key if it
 has one, and what happens on a site that does not offer it. Most rows of
 Tools > WordPress open the WordPress Workbench, so "the Workbench" below
 means its place for that job.
 
 ## How to read it
 
-- **Where** is the same in QUILL and QUILL Lite: both editors build their
-  menus from one table. The Command Palette (Ctrl+Shift+P) reaches every row
-  in both.
+- **Where** is the command's place in QUILL's menus. The Command Palette
+  (Ctrl+Shift+P) reaches every row too.
 - **Key** is the letter after Ctrl+Alt+Shift+Grave (Chapter 16). A dash
   means the command is reached from its menu or the Command Palette.
 - **When the site lacks it.** QUILL reads each site's list of routes once a

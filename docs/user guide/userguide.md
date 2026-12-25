@@ -377,10 +377,10 @@ with thanks to the editors that came before it.
 
 ## Books of their own
 
-Two subjects have whole books beside this guide, shared by QUILL and QUILL
-Lite, because there is too much to say in a chapter.
+Two subjects have whole books beside this guide, because there is too much
+to say in a chapter.
 
-### [The GitHub Guide for QUILL and QUILL Lite](./github-guide/github-guide.html)
+### [The GitHub Guide for QUILL](./github-guide/github-guide.html)
 
 Doing GitHub work with a screen reader, in the GitHub Workbench: your inbox,
 issues, pull request review line by line, what failed in a workflow run,
@@ -401,7 +401,7 @@ section is a short map of it.
 - [Chapter 11: Keyboard reference](./github-guide/github-guide-11-keyboard-reference.html)
 - [Chapter 12: The GitHub Workbench, place by place](./github-guide/github-guide-12-the-workbench.html)
 - [Chapter 13: Properties, filters and permissions](./github-guide/github-guide-13-properties-filters-permissions.html)
-- [Chapter 14: GitHub in QUILL Lite](./github-guide/github-guide-14-quill-lite.html)
+- [Chapter 14: QUILL Lite has no GitHub features](./github-guide/github-guide-14-quill-lite.html)
 - [Appendix A: What GitHub needs for each part of the Workbench](./github-guide/github-guide-appendix-a-features.html)
 
 Help > Open GitHub Guide opens it from inside QUILL.
