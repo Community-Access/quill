@@ -3769,7 +3769,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 93 audited sites (93 helped).</p>
+<p>Control coverage: 97 audited sites (97 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -3811,6 +3811,11 @@ Delete signs a signed-in one out.</p>
 straight at a file Scribe for Documents can take. Choose one and press
 OK; the Convert dialog then says what will be sent before anything
 goes.</p>
+<p><strong>Closing QUILL Player.</strong> What closing the window should
+do while something is playing: exit, saving your place, or keep playing
+with QUILL Player tucked into the system tray. Cancel leaves everything
+as it was. Don’t ask me again remembers your answer, and Preferences
+&gt; General can set it back to asking.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -4061,6 +4066,23 @@ itself is untouched.</li>
 <li><code>clear</code>: Take every row off the history. No file is
 touched.</li>
 <li><code>close</code>: Close the history without playing anything.</li>
+</ul>
+<h4
+id="playercloseconfirmdialog-quilluimediaplayer_close_confirm_dialogpy">PlayerCloseConfirmDialog
+(<code>quill/ui/media/player_close_confirm_dialog.py</code>)</h4>
+<ul>
+<li><code>self.dialog</code>: What closing the window should do while
+something is playing: exit, or keep playing with QUILL Player in the
+system tray.</li>
+<li><code>self._dont_ask_check</code>: Stops this question appearing and
+always does what you choose here. Preferences &gt; General can set it
+back to Ask every time.</li>
+<li><code>exit_btn</code>: Quits QUILL Player. Your place is saved, so
+the book resumes where you left it.</li>
+<li><code>minimize_btn</code>: Keeps playing with the window tucked into
+the system tray; the tray icon brings it back.</li>
+<li><code>cancel_btn</code>: Returns to QUILL Player with everything as
+it was.</li>
 </ul>
 <h4
 id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog

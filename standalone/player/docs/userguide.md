@@ -1095,8 +1095,11 @@ its licence, and how it works with a screen reader.
 - **Download and Install** is there for plugins whose licence lets anyone pass
   them on. Player asks first, naming the plugin, its size and the site it comes
   from, then downloads it from its author's own release, checks that the
-  download is exactly the expected file, and installs it. Then it offers to add
-  it to your chain.
+  download is exactly the expected file, and installs it. Then it asks whether
+  to add it to your chain; after you answer, you are back on the same plugin in
+  the list. Its row now ends with "Installed.", the Details box says so, and
+  Download and Install is dimmed for it. Download and Install is also dimmed
+  for a plugin Player may not fetch for you.
 - **Open Download Page** opens the author's page in your browser. For plugins
   Player may not fetch for you, download them there.
 - **Add a Plugin I Downloaded** installs a plugin you downloaded yourself:
@@ -1113,6 +1116,12 @@ bottom in the order the sound goes through them.
 - **Use plugins** turns them on or off, like Ctrl+Alt+Shift+U.
 - **Add** chooses an installed plugin; **Remove** (or Delete) takes it out.
 - **Move Up** and **Move Down** (or Alt+Up and Alt+Down) change the order.
+
+A button with nothing to act on is dimmed, and your screen reader says it is
+unavailable: Remove, Bypass and Settings when the chain is empty, Move Up on
+the first plugin and Move Down on the last. If the button you are on dims --
+Move Up taking a plugin to the top, say -- the focus goes to the list, which
+reads the plugin in its new place.
 - **Bypass** lets the sound pass a plugin without removing it; the list says
   "bypassed" beside it.
 - **Settings** opens the plugin's own settings.
@@ -1273,10 +1282,10 @@ On Windows, the player lives in the **notification-area tray**:
   QUILL Player** and **Exit QUILL Player**. Playback commands are
   not on the tray menu yet; use the window.
 - **File > Minimize to Tray** (Ctrl+W) tucks the window into the tray and
-  playback carries on. Closing the window saves your place; there is no
-  setting yet to choose between asking, going to the tray and exiting when you
-  close it, so use Minimize to Tray when you want to keep listening. A
-  deliberate **Exit** (Ctrl+Q) always quits.
+  playback carries on. What closing the window (Alt+F4) does is up to you:
+  **When closing the window**, in Preferences > General, is Exit to start
+  with, or Minimize to Tray, or Ask every time (see Section 14). Exiting saves
+  your place. A deliberate **Exit** (Ctrl+Q) always quits.
 
 Because the tray icon and its menu are historically hard for screen readers, the
 tray is a convenience, never the only way: everything is in the window and its
@@ -1637,8 +1646,10 @@ on:
 
 **File > Preferences...** (Ctrl+, or Ctrl+P, as in Winamp) gathers the
 player's settings in one window, sorted into categories. The window opens with
-focus on the **Preferences categories** list: arrow up or down to choose a
-category, and its settings appear beside the list; Tab moves into them.
+focus in the **Find a setting** box at the top, so you can type the name of a
+setting straight away (see below). Tab moves on to the **Preferences
+categories** list: arrow up or down to choose a category, and its settings
+appear beside the list; Tab moves into them.
 **Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and **Ctrl+Page
 Up**) move to the next or previous category from anywhere in the window, and
 the focus lands on that page's first setting. Next time, Preferences opens on
@@ -1648,7 +1659,14 @@ leaves them all. Every setting is kept for next time except the ones in the
 
 The categories, and what is in each:
 
-- **General.** **Show what is playing in Windows** (on to start with; see
+- **General.** **When closing the window** (Exit to start with): what Alt+F4
+  and the title bar's X do. **Exit** quits, saving your place. **Minimize to
+  Tray** hides the window in the system tray and keeps playing; the tray icon
+  brings it back. **Ask every time** asks, while something is playing, whether
+  to exit or minimize, with **Don't ask me again** to remember the answer; when
+  nothing is playing it just exits. The same three answers as Quill Radio and
+  QUILL Cast. **File > Exit** and the tray's Exit always quit.
+  **Show what is playing in Windows** (on to start with; see
   Section 12), and a box labelled **This session only** with Compact mode,
   Magical mode, Always on top and the Sleep timer, which reset when the player
   closes. Each does exactly what its menu row does.

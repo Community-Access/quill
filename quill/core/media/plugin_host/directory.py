@@ -105,7 +105,16 @@ class DirectoryEntry:
     @property
     def summary(self) -> str:
         """The list row: the name, then what it does, then how it is installed."""
-        how = "Player can download and install it" if self.can_install else "From its author's page"
+        return self.row(installed=False)
+
+    def row(self, *, installed: bool) -> str:
+        """The list row; once installed, it says so instead of how to get it."""
+        if installed:
+            how = "Installed"
+        elif self.can_install:
+            how = "Player can download and install it"
+        else:
+            how = "From its author's page"
         extra = f" {self.account_note}" if self.account_note else ""
         return f"{self.name}: {self.description} {how}.{extra}"
 
@@ -395,6 +404,23 @@ def install_entry(
         return unpack_bundles(archive, direct.bundles, root)
 
 
+def installed_paths(entry: DirectoryEntry, root: Path) -> list[Path]:
+    """Where *entry* sits in *root* once Player installed it; [] when it is not there.
+
+    Known only for a plugin Player downloads itself (its bundle names are in the
+    directory); one fetched from its author's page could be named anything.
+    """
+    direct = entry.direct
+    if direct is None:
+        return []
+    if direct.kind == "vst3":
+        names = [PurePosixPath(urlparse(direct.url).path).name]
+    else:
+        names = [PurePosixPath(bundle).name for bundle in direct.bundles]
+    paths = [root / name for name in names if name]
+    return paths if paths and all(path.exists() for path in paths) else []
+
+
 def is_64bit_pe(head: bytes) -> bool:
     """True when *head* (a file's first bytes) is a 64-bit x64 Windows binary."""
     if len(head) < 64 or head[:2] != b"MZ":
@@ -468,6 +494,7 @@ __all__ = [
     "bundled_directory_path",
     "install_downloaded",
     "install_entry",
+    "installed_paths",
     "is_64bit_pe",
     "load_bundled_directory",
     "parse_directory",

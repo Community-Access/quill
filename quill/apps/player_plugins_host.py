@@ -45,6 +45,37 @@ class PlayerPluginHostMixin:
     _plugins_off: Callable[[], None]
     _run_plugin_work: Callable[[Callable[[], None]], None]
 
+    # -- whose window a question belongs to ---------------------------------------
+
+    def _plugin_dialog_parent(self, explicit: Any = None) -> Any:
+        """The window a plugin question or window should belong to: the one in front.
+
+        The plugin windows are modal, and a box raised while one is open --
+        "Add Surge XT Effects to the plugin chain?" after a download, the consent
+        question, the trust question -- used to be owned by the disabled main
+        window behind it. On wxMSW that box can open behind the dialog, take
+        keystrokes meant for it, and hand focus back to the wrong window (Jeff,
+        2026-12-24: the answer never took effect). *explicit* wins; then the
+        innermost dialog shown through ``_show_modal_dialog``; then the active
+        dialog (Preferences shows itself without that funnel); then the frame.
+        """
+        import wx
+
+        if explicit is not None:
+            return explicit
+        from quill.ui import modal_stack
+
+        top = modal_stack.stack_of(self).top()
+        if top is not None and top.IsShown():
+            return top
+        try:
+            active = wx.GetActiveWindow()
+        except Exception:  # noqa: BLE001 - the frame, then
+            active = None
+        if isinstance(active, wx.Dialog) and active.IsShown():
+            return active
+        return self.frame
+
     # -- what the chain dialog asks of the Player ----------------------------------
 
     def plugin_chain_rows(self) -> list[str]:
@@ -156,7 +187,7 @@ class PlayerPluginHostMixin:
             self._announce(f"{slot.name}'s settings could not be read: {plain(error)}")
             return
         dialog = PluginParamsDialog(
-            self.frame,
+            self._plugin_dialog_parent(),
             model,
             source,
             announce=self._announce,
@@ -218,7 +249,10 @@ class PlayerPluginHostMixin:
             "folder; nothing about you is sent."
         )
         with wx.MessageDialog(
-            self.frame, question, "Plugin Support", wx.YES_NO | wx.YES_DEFAULT | wx.ICON_QUESTION
+            self._plugin_dialog_parent(),
+            question,
+            "Plugin Support",
+            wx.YES_NO | wx.YES_DEFAULT | wx.ICON_QUESTION,
         ) as dialog:
             if self._show_modal_dialog(dialog, "Plugin Support") != wx.ID_YES:  # type: ignore[attr-defined]
                 return
@@ -289,13 +323,16 @@ class PlayerPluginHostMixin:
         self,
         installed: list[Path],
         *,
+        parent: Any = None,
         add: Callable[[Path], int] | None = None,
         turn_on: Callable[[], object] | None = None,
     ) -> None:
         """After an install: ask to add what arrived to the chain, then turn plugins on.
 
         *add* and *turn_on* default to the live chain; Preferences > Plugins
-        passes its own, kept only on OK.
+        passes its own, kept only on OK. *parent* is the window that asked (Get
+        Plugins, Plugin Chain, Preferences); the question belongs to it, not to
+        the main window behind it.
         """
         if not installed:
             return
@@ -303,7 +340,7 @@ class PlayerPluginHostMixin:
 
         names = ", ".join(p.stem for p in installed)
         with wx.MessageDialog(
-            self.frame,
+            self._plugin_dialog_parent(parent),
             f"Add {names} to the plugin chain? Each is native code from its author, and "
             "runs with your permissions.",
             "Add to Plugin Chain",

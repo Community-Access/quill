@@ -292,6 +292,12 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         aliases=("media keys", "play pause key", "keyboard", "global", "hotkeys", "tray"),
     ),
     SettingEntry(
+        "player.close_action",
+        "When closing the window",
+        description="Exit, Minimize to Tray, or Ask every time: what Alt+F4 does.",
+        aliases=("close", "alt+f4", "tray", "minimize", "exit", "keep playing"),
+    ),
+    SettingEntry(
         "player.now_playing_card",
         "Show what is playing in Windows",
         description="The title on the volume flyout and the lock screen.",

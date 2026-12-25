@@ -187,7 +187,10 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         import wx
 
         with wx.MessageDialog(
-            self.frame, CONSENT_TEXT, "Use Plugins", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
+            self._plugin_dialog_parent(),
+            CONSENT_TEXT,
+            "Use Plugins",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
         ) as dialog:
             answer = self._show_modal_dialog(dialog, "Use Plugins")  # type: ignore[attr-defined]
         if answer != wx.ID_YES:
@@ -268,7 +271,7 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         import wx
 
         with wx.MessageDialog(
-            self.frame,
+            self._plugin_dialog_parent(),
             trust_question(pending),
             "Load Plugins",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
@@ -406,7 +409,7 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         """Ctrl+Alt+G: the plugin chain."""
         from quill.ui.media.plugin_chain_dialog import PluginChainDialog
 
-        dialog = PluginChainDialog(self.frame, self)
+        dialog = PluginChainDialog(self._plugin_dialog_parent(), self)
         try:
             self._show_modal_dialog(dialog, "Plugin Chain")  # type: ignore[attr-defined]
         finally:
@@ -423,7 +426,8 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         except PluginDirectoryError as error:
             self._announce(f"The plugin directory could not be read. {plain(error)}")
             return
-        dialog = PluginDirectoryDialog(self.frame, host or self, directory)
+        # From Preferences > Plugins the window belongs to Preferences, not the frame.
+        dialog = PluginDirectoryDialog(self._plugin_dialog_parent(), host or self, directory)
         try:
             self._show_modal_dialog(dialog, "Get Plugins")  # type: ignore[attr-defined]
         finally:

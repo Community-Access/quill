@@ -147,10 +147,123 @@ def test_the_chain_window_lists_the_chain(player: Any) -> None:
         assert dialog._list.GetStrings() == ["Alpha, bypassed"]
         assert player.said[-1] == "Alpha bypassed."
         dialog._remove()
-        assert player.said[-1] == "Removed. The chain is empty."
-        assert not dialog._list.IsEnabled()
+        assert player.said[-1] == "Alpha bypassed."  # the list says it is empty
+        # The list stays enabled -- it is where focus goes -- and says what to do.
+        assert dialog._list.IsEnabled()
+        assert dialog._list.GetStrings() == [
+            "No plugins yet: Get Plugins finds some, and Add puts one here."
+        ]
     finally:
         dialog.Destroy()
+
+
+def _enabled(controls: Any) -> dict[str, bool]:
+    return {
+        "remove": controls._remove_button.IsEnabled(),
+        "bypass": controls._bypass_button.IsEnabled(),
+        "settings": controls._edit_button.IsEnabled(),
+        "up": controls._up_button.IsEnabled(),
+        "down": controls._down_button.IsEnabled(),
+    }
+
+
+def _pick(controls: Any, index: int) -> None:
+    """Choose a row as the arrow keys do: the selection, then its event."""
+    controls.list.SetSelection(index)
+    event = wx.CommandEvent(wx.wxEVT_LISTBOX, controls.list.GetId())
+    event.SetInt(index)
+    event.SetEventObject(controls.list)
+    controls.list.ProcessWindowEvent(event)
+
+
+def test_the_chain_buttons_dim_when_there_is_nothing_to_act_on(player: Any) -> None:
+    from quill.ui.media.plugin_chain_dialog import PluginChainDialog
+
+    dialog = PluginChainDialog(player.frame, player)
+    try:
+        controls = dialog.controls
+        # Opened empty: nothing to remove, bypass, open or move.
+        assert not any(_enabled(controls).values())
+        player.add_to_chain(_install_fake_plugin("Alpha"))
+        controls.refresh(0)
+        # One plugin: it can be removed, bypassed and opened, but not moved.
+        assert _enabled(controls) == {
+            "remove": True,
+            "bypass": True,
+            "settings": True,
+            "up": False,
+            "down": False,
+        }
+        player.add_to_chain(_install_fake_plugin("Bravo"))
+        player.add_to_chain(_install_fake_plugin("Charlie"))
+        controls.refresh(0)
+        assert (_enabled(controls)["up"], _enabled(controls)["down"]) == (False, True)
+        _pick(controls, 1)  # every selection change updates them
+        assert (_enabled(controls)["up"], _enabled(controls)["down"]) == (True, True)
+        _pick(controls, 2)
+        assert (_enabled(controls)["up"], _enabled(controls)["down"]) == (True, False)
+        controls._bypass()
+        assert _enabled(controls)["bypass"]  # a bypassed plugin can be put back
+        controls._move(-1)  # after a move, from where it landed
+        assert controls.list.GetSelection() == 1
+        assert (_enabled(controls)["up"], _enabled(controls)["down"]) == (True, True)
+        for _ in range(3):
+            controls._remove()
+        assert not any(_enabled(controls).values())  # after a remove, too
+        assert not [s for s in player.said if "unavailable" in s.lower()]  # GATE-13
+    finally:
+        dialog.Destroy()
+
+
+def test_focus_goes_to_the_list_when_its_button_dims(player: Any) -> None:
+    """Move Up reaching the top dims it; focus must not be left on it (silence)."""
+    from quill.ui.media.plugin_chain_dialog import PluginChainDialog
+
+    for name in ("Alpha", "Bravo"):
+        player.add_to_chain(_install_fake_plugin(name))
+    dialog = PluginChainDialog(player.frame, player)
+    dialog.Show()
+    try:
+        controls = dialog.controls
+        _pick(controls, 1)
+        up = controls._up_button
+        up.SetFocus()
+        wx.Yield()
+        if wx.Window.FindFocus() is not up:
+            pytest.skip("this desktop does not give focus to a window (no interactive session)")
+        up.ProcessWindowEvent(wx.CommandEvent(wx.wxEVT_BUTTON, up.GetId()))
+        assert player.plugin_chain_rows() == ["Bravo", "Alpha"]
+        assert not up.IsEnabled()
+        assert wx.Window.FindFocus() is controls.list
+        assert controls.list.GetSelection() == 0  # the list reads its new place
+        # The same for a selection change while a button that stays enabled has focus:
+        down = controls._down_button
+        down.SetFocus()
+        wx.Yield()
+        controls.list.SetSelection(1)
+        controls.update_buttons()
+        assert not down.IsEnabled()
+        assert wx.Window.FindFocus() is controls.list
+    finally:
+        dialog.Destroy()
+
+
+def test_the_plugins_page_dims_the_same_buttons(player: Any) -> None:
+    player.add_to_chain(_install_fake_plugin("Alpha"))
+    page, _keep = _plugins_page(player)
+    try:
+        controls = page.plugin_controls
+        assert _enabled(controls) == {
+            "remove": True,
+            "bypass": True,
+            "settings": True,
+            "up": False,
+            "down": False,
+        }
+        controls._remove()
+        assert not any(_enabled(controls).values())
+    finally:
+        page.Destroy()
 
 
 def test_install_from_the_directory_says_the_outcome(
@@ -191,6 +304,7 @@ def test_the_directory_window_says_what_each_plugin_does(player: Any) -> None:
         dialog._list.SetSelection(dragonfly)
         dialog._show_details()
         assert dialog._install.IsEnabled()
+        assert dialog._page.IsEnabled()
     finally:
         dialog.Destroy()
     entry = directory.get("dragonfly-reverb")
@@ -200,6 +314,95 @@ def test_the_directory_window_says_what_each_plugin_does(player: Any) -> None:
     assert (
         "This plugin is native code from Michael Willis; it runs with your permissions." in question
     )
+
+
+def test_after_a_download_the_question_belongs_to_get_plugins_and_yes_is_kept(
+    player: Any, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    """Jeff, 2026-12-24: after Download and Install, "Add ... to the plugin chain?"
+    left focus somewhere odd and nothing was kept. The question was owned by the
+    disabled main window behind the open Get Plugins window."""
+    from quill.apps import player_plugins
+    from quill.core.media.plugin_host import directory as module
+    from quill.core.media.plugin_host.library import load_settings, settings_path
+    from quill.ui import modal_stack
+    from quill.ui.media.plugin_directory_dialog import PluginDirectoryDialog
+
+    directory = module.load_bundled_directory()
+    entry = directory.get("dragonfly-reverb")
+    assert entry is not None
+    index = [e.id for e in directory.entries].index("dragonfly-reverb")
+    names = [Path(b).name for b in entry.direct.bundles]  # type: ignore[union-attr]
+
+    def fake_install(_entry: Any, root: Path) -> list[Path]:
+        return [_install_fake_plugin(Path(name).stem) for name in names]
+
+    monkeypatch.setattr(module, "install_entry", fake_install)
+    monkeypatch.setattr(player, "_run_plugin_work", lambda work: work())
+    monkeypatch.setattr(player_plugins, "plugins_available", lambda: "")
+    monkeypatch.setattr(player, "_plugins_refusal", lambda: "")
+    asked: list[tuple[str, Any]] = []
+    real_message_dialog = wx.MessageDialog
+
+    class Recorded(real_message_dialog):  # type: ignore[misc, valid-type]
+        """wxMSW's message box has no wx parent to read back, so keep the one given."""
+
+        def __init__(self, parent: Any, *args: Any, **kwargs: Any) -> None:
+            super().__init__(parent, *args, **kwargs)
+            self.given_parent = parent
+
+    monkeypatch.setattr(wx, "MessageDialog", Recorded)
+
+    def answer(dialog: Any, title: str) -> int:
+        asked.append((title, getattr(dialog, "given_parent", None)))
+        return wx.ID_YES
+
+    monkeypatch.setattr(player, "_show_modal_dialog", answer)
+    wx_call_after()
+    dialog = PluginDirectoryDialog(player.frame, player, directory)
+    dialog.Show()  # it is in front while its questions are asked
+    stack = modal_stack.stack_of(player)
+    stack.push(dialog)  # as _show_modal_dialog does while Get Plugins is open
+    try:
+        dialog._list.SetSelection(index)
+        dialog._show_details()
+        assert dialog._install.IsEnabled()
+        dialog._download()
+        titles = [title for title, _parent in asked]
+        assert titles[:3] == ["Download and Install", "Add to Plugin Chain", "Use Plugins"]
+        # Every question belonged to the window in front, not the main window.
+        assert all(parent is dialog for _title, parent in asked), asked
+        saved = load_settings()
+        assert settings_path().is_file()
+        assert [slot.name for slot in saved.chain] == [Path(n).stem for n in names]
+        assert saved.consented and saved.enabled
+        # The row and Details say it is installed, and there is nothing left to download.
+        row = dialog._list.GetString(index)
+        assert row.endswith("Installed.") and "download and install" not in row
+        assert dialog._details.GetValue().startswith("Installed in Player's plugin folder.")
+        assert not dialog._install.IsEnabled()
+        assert dialog._list.GetSelection() == index  # back on the same row
+        assert wx.Window.FindFocus() in (dialog._list, None)  # None: no desktop session
+    finally:
+        stack.pop(dialog)
+        dialog.Destroy()
+
+
+def test_a_plugin_question_belongs_to_the_window_in_front(player: Any) -> None:
+    from quill.ui import modal_stack
+
+    assert player._plugin_dialog_parent() is player.frame
+    front = wx.Dialog(player.frame, title="Get Plugins")
+    stack = modal_stack.stack_of(player)
+    stack.push(front)
+    try:
+        front.Show()
+        assert player._plugin_dialog_parent() is front
+        other = object()
+        assert player._plugin_dialog_parent(other) is other  # a caller's own wins
+    finally:
+        stack.pop(front)
+        front.Destroy()
 
 
 class FakeSource:

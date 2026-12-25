@@ -68,6 +68,12 @@ PURPOSES: dict[str, str] = {
         "as you listen, so a book resumes where you left it. Nothing here "
         "needs an account, and playback stays on this computer."
     ),
+    "Closing QUILL Player": (
+        "What closing the window should do while something is playing: exit, "
+        "saving your place, or keep playing with QUILL Player tucked into the "
+        "system tray. Cancel leaves everything as it was. Don't ask me again "
+        "remembers your answer, and Preferences > General can set it back to asking."
+    ),
     "Open Location": (
         "Play a file or a stream from the web. Type or paste its address, "
         "which must start with https; an https link on the clipboard is "

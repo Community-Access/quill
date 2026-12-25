@@ -14,12 +14,19 @@ takes effect at once and is kept. The window says only what the
 screen reader cannot see (GATE-13): a row that moved is focused and read by the
 reader itself, so nothing is announced for it.
 
+A button with nothing to act on is dimmed: Remove, Bypass and Settings with no
+plugin chosen (or none in the chain), Move Up on the first row and Move Down on
+the last. The reader says "unavailable" itself. When the focused button is the
+one dimmed -- Move Up reaching the top -- focus moves to the list first, so it
+never lands nowhere (:func:`enable_keeping_focus`).
+
 The host (the Player's :class:`~quill.apps.player_plugins.PlayerPluginsMixin`)
 does the work; this window only asks for it.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -30,13 +37,30 @@ from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 
-__all__ = ["ChainControls", "PluginChainDialog"]
+__all__ = ["ChainControls", "PluginChainDialog", "enable_keeping_focus"]
 
 _HELP = (
     "Your plugins, in the order they sound: after Player's own effects and before "
     "the limiter. Up and Down Arrow choose one; the buttons change it. A bypassed "
     "plugin stays in the chain but is not heard."
 )
+_EMPTY_ROW = "No plugins yet: Get Plugins finds some, and Add puts one here."
+
+
+def enable_keeping_focus(states: Sequence[tuple[wx.Window, bool]], home: wx.Window) -> None:
+    """Enable or dim each control in *states*, never stranding the focus.
+
+    A focused control that is dimmed leaves focus nowhere, and the screen
+    reader goes silent. So when the focused one is about to be dimmed, focus
+    moves to *home* (the list) first, and the reader reads the list's row --
+    the plugin in its new place. Nothing is announced (GATE-13).
+    """
+    focus = wx.Window.FindFocus()
+    if any(control is focus and not on for control, on in states):
+        home.SetFocus()
+    for control, on in states:
+        if control.IsEnabled() != on:
+            control.Enable(on)
 
 
 class PluginChainDialog(wx.Dialog):
@@ -133,6 +157,9 @@ class ChainControls:
         edit.Bind(wx.EVT_BUTTON, lambda _e: self._edit())
         for button in (add, remove, up, down, bypass, edit):
             side.Add(button, 0, wx.EXPAND | wx.BOTTOM, 6)
+        self._remove_button, self._bypass_button, self._edit_button = remove, bypass, edit
+        self._up_button, self._down_button = up, down
+        self._list.Bind(wx.EVT_LISTBOX, lambda _e: self.update_buttons())
         row.Add(side, 0)
         sizer.Add(row, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -174,12 +201,34 @@ class ChainControls:
 
     def refresh(self, select: int) -> None:
         rows = self._host.plugin_chain_rows()
-        self._list.Set(rows or ["No plugins yet: Add puts one here."])
-        self._list.Enable(bool(rows))
-        if rows:
-            self._list.SetSelection(max(0, min(select, len(rows) - 1)))
+        # The list stays enabled when empty: it is where focus goes when a button
+        # dims, and its one row says what to do. Nothing acts on that row.
+        self._list.Set(rows or [_EMPTY_ROW])
+        self._list.SetSelection(max(0, min(select, len(rows) - 1)) if rows else 0)
         self._use.SetValue(bool(self._host.plugins_enabled()))
         self._where.SetValue(self._host.plugin_device_words())
+        self.update_buttons()
+
+    def update_buttons(self) -> None:
+        """Dim each button with nothing to act on; on every change and at open.
+
+        Remove, Bypass and Settings need a chosen plugin; Move Up is dim on the
+        first row and Move Down on the last. Nothing is announced (GATE-13): the
+        reader says a dimmed button as unavailable when it gets there.
+        """
+        count = len(self._host.plugin_chain_rows())
+        index = int(self._list.GetSelection()) if count else -1
+        chosen = 0 <= index < count
+        enable_keeping_focus(
+            [
+                (self._remove_button, chosen),
+                (self._bypass_button, chosen),
+                (self._edit_button, chosen),
+                (self._up_button, chosen and index > 0),
+                (self._down_button, chosen and index < count - 1),
+            ],
+            self._list,
+        )
 
     def _chosen(self) -> int:
         if not self._host.plugin_chain_rows():
@@ -230,8 +279,8 @@ class ChainControls:
             return
         self._host.remove_from_chain(index)
         self.refresh(index)
-        if not self._host.plugin_chain_rows():
-            self._host._announce("Removed. The chain is empty.")
+        # Nothing is said: the focused list reads the row now chosen, or, when the
+        # chain is empty, the row that says so (GATE-13).
         self._list.SetFocus()
 
     def _move(self, delta: int) -> None:
@@ -282,7 +331,7 @@ class ChainControls:
             return
         count = len(installed)
         self._host._announce(f"Installed: {count} plugin{'s' if count != 1 else ''}.")
-        self._host.offer_to_chain(installed)
+        self._host.offer_to_chain(installed, parent=wx.GetTopLevelParent(self._parent))
         self._use.SetValue(bool(self._host.plugins_enabled()))
         self.refresh(len(self._host.plugin_chain_rows()) - 1)
 

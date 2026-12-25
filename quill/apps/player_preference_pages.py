@@ -6,8 +6,8 @@ rows in one window. It is now a category list on the left and one page beside
 it -- the family's pattern (Weather's settings, Capture's Preferences), drawn
 by :class:`quill.ui.app_preferences_dialog.PreferenceCategory`:
 
-* **General** -- Show what is playing in Windows, and the box of settings that
-  last only until the Player closes (Compact mode, Magical mode, Always on
+* **General** -- When closing the window, Show what is playing in Windows, and
+  the box of settings that last only until the Player closes (Compact mode, Magical mode, Always on
   top, the sleep timer).
 * **Playback** -- the seek, jump and review steps, Speed Steps and Fastest
   Speed, the crossfade, and how stopping fades.
@@ -90,9 +90,9 @@ SOUND_GROUP = "Equalizer and effects"
 CATEGORIES: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         GENERAL,
-        "General: whether Windows shows what is playing, and the settings that "
-        "last only until the Player closes -- Compact mode, Magical mode, Always "
-        "on top and the sleep timer.",
+        "General: what closing the window does, whether Windows shows what is "
+        "playing, and the settings that last only until the Player closes -- "
+        "Compact mode, Magical mode, Always on top and the sleep timer.",
         (),
     ),
     (
@@ -137,6 +137,7 @@ _KEYS: dict[str, tuple[str, ...]] = {
         "player.on_top",
         "player.sleep",
         "player.now_playing_card",
+        "player.close_action",
     ),
     PLAYBACK: (
         "player.seek_step",
