@@ -724,7 +724,9 @@ closes it without saving them. Routing rules, and the buttons that act at once
 accessibility settings on their own:
 
 - **Announcement verbosity**: minimal, normal or verbose. Minimal says the
-  least; verbose adds detail such as the capture bridge starting.
+  least; verbose adds detail such as the capture bridge starting. A failure
+  is announced at every level. Braille, sounds and which messages interrupt
+  speech follow the announcement settings shared by the QuillVille apps.
 - **High contrast**
 - **Text scale**
 - **Reduced motion**

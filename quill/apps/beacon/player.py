@@ -250,7 +250,7 @@ class PlayerFrame(wx.Frame):
     def _chapters_failed(self, _error) -> None:
         if not self:  # the window closed before the answer came back
             return
-        self.announcer.say("Could not load this episode's chapters.", "normal")
+        self.announcer.say("Could not load this episode's chapters.", problem="error")
 
     def _refresh_chapter_list(self) -> None:
         self.chapter_list.Clear()
@@ -261,7 +261,7 @@ class PlayerFrame(wx.Frame):
 
     def _on_play(self, _e=None) -> None:
         if not self.engine:
-            self.announcer.say("Media backend unavailable")
+            self.announcer.say("Media backend unavailable", problem="error")
             return
         if self.engine.is_playing():
             self.engine.pause()
@@ -300,7 +300,7 @@ class PlayerFrame(wx.Frame):
     def _step_chapter(self, direction: int) -> None:
         """Next or Previous Chapter, said once with its place (FUX-14)."""
         if not self.engine:
-            self.announcer.say("Media backend unavailable")
+            self.announcer.say("Media backend unavailable", problem="error")
             return
         if not self.chapters:
             self.announcer.say("This episode has no chapters.")

@@ -814,12 +814,12 @@ class BeaconFrame(
             if ss is None:
                 self._results_cache = []
                 self.results.SetItemCount(0)
-                self.announcer.say("Smart collection not found")
+                self.announcer.say("Smart collection not found", problem="warning")
                 return ""
             try:
                 results = search.evaluate_saved_search(self.store, ss, limit=2000)
             except Exception as ex:
-                self.announcer.say(f"Smart collection error: {ex}")
+                self.announcer.say(f"Smart collection error: {ex}", problem="error")
                 results = []
             return results_follow.show(self, results, say_count=say_count, filtered=True)
 
@@ -827,7 +827,7 @@ class BeaconFrame(
         try:
             results = destinations.results(self.store, scope, query, self.current_sort)
         except Exception as ex:  # never let a bad query crash the UI
-            self.announcer.say(f"Search error: {ex}")
+            self.announcer.say(f"Search error: {ex}", problem="error")
             results = []
         filtered = destinations.is_filtered(scope, query)
         return results_follow.show(self, results, say_count=say_count, filtered=filtered)
@@ -1281,7 +1281,7 @@ class BeaconFrame(
         except OSError as ex:
             # strerror, not str(ex): the latter reads the whole path aloud again.
             why = ex.strerror or str(ex)
-            self.announcer.say(f"Could not export to {place_of(path)}: {why}.", "minimal")
+            self.announcer.say(f"Could not export to {place_of(path)}: {why}.", problem="error")
             return False
         label = "plain text" if label == "Plain text" else label
         self.announcer.say(written_result(f"Exported your library as {label}", path))
@@ -1479,7 +1479,7 @@ class BeaconFrame(
                 _show, new = feeds_mod.refresh(self.store, res.primary_uri)
                 total_new += new
             except Exception as ex:
-                self.announcer.say(f"Refresh failed for {b.title}: {ex}")
+                self.announcer.say(f"Refresh failed for {b.title}: {ex}", problem="error")
         self._refresh_results()
         self.announcer.say(f"Refreshed. {total_new} new episode(s).")
 
@@ -1536,7 +1536,7 @@ class BeaconFrame(
             self.store.record_open(b.beacon_id)
             self.announcer.say(res2.get("message", "Opened in external player"))
         else:
-            self.announcer.say(res2.get("message", "Could not open external player"))
+            self.announcer.fail(res2.get("message", "Could not open external player"))
 
     def _on_external_player(self, _e) -> None:
         """Configure the external media player (path + per-type defaults)."""

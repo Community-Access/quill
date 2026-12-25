@@ -231,6 +231,10 @@ def build_announcement_service(host: Any) -> AnnouncementService:
     settings = getattr(host, "settings", None)
     service = AnnouncementService(policy=policy_from_settings(settings))
 
+    # The earcon sink is installed first because sinks deliver in the order
+    # they were added: until 2026-12-25 it sat behind speech and braille, so the
+    # cue this docstring promises to lead with arrived after the words.
+    _install_sound(service, host)
     engine = getattr(host, "_announcement_engine", None)
     if engine is not None:
         _install_speech_and_braille(service, engine, settings, host)
@@ -281,12 +285,15 @@ def _install_speech_and_braille(
     )
 
 
-def _install_optional(service: AnnouncementService, host: Any) -> None:
-    """Install every other channel the host can actually serve."""
+def _install_sound(service: AnnouncementService, host: Any) -> None:
+    """The earcon channel, when this app has a sound stack."""
     play = _sound_player(host)
     if play is not None:
         service.add_sink(SoundSink(play, is_enabled=_sound_enabled_check(host)))
 
+
+def _install_optional(service: AnnouncementService, host: Any) -> None:
+    """Install every other channel the host can actually serve."""
     # The status sink must be a QUIET status write. MainFrame._set_status
     # speaks (it routes back into sr_announce, whose handler is _announce),
     # so wiring it here closes an announce -> status -> announce cycle that

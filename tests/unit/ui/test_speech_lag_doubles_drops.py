@@ -9,7 +9,7 @@ from quill.core.announce.message import Announcement, Severity
 from quill.platform.windows import sr_announce
 from quill.ui.announce_wiring import (
     CoalescingBrailleWriter,
-    _install_optional,
+    _install_sound,
     _install_speech_and_braille,
     _sound_enabled_check,
     build_announcement_service,
@@ -137,7 +137,7 @@ def test_sound_sink_is_installed_even_when_sounds_start_off() -> None:
     host = SimpleNamespace(settings=SimpleNamespace(announcement_sounds_in_apps=False))
     sinks: list = []
     service = SimpleNamespace(add_sink=sinks.append)
-    _install_optional(service, host)
+    _install_sound(service, host)
     assert any(type(s).__name__ == "SoundSink" for s in sinks)
 
 

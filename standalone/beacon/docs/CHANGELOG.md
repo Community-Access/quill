@@ -2,6 +2,8 @@
 
 ## 0.1.0 (not yet released)
 
+- **Announcements follow your QuillVille settings** (2026-12-25). QuillBeacon now uses the announcement settings the rest of the family shares: whether messages go to your braille display, the braille style, sounds, and which messages may interrupt speech. A change made in another app applies without restarting QuillBeacon. The same message sent twice within a second is spoken once, a quick run of messages settles on the braille display instead of flashing past, and a sound is heard before the words it confirms. A failure, such as a search or sync that did not work, is always announced, whatever the verbosity, and stays on the braille display.
+
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QuillBeacon is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
 - **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QuillBeacon. A box says what is unfinished, and the update is installed when you close the app.

@@ -211,7 +211,7 @@ class BeaconScribeMixin(AppScribeMixin):
             return
         if res.type in ("file", "folder", "document") and not uri.startswith(("http:", "https:")):
             if not Path(uri).exists():
-                self.announcer.say("File or folder not found. Marked as broken.")  # type: ignore[attr-defined]
+                self.announcer.say("File or folder not found. Marked as broken.", problem="warning")  # type: ignore[attr-defined]
                 self.store.conn.execute(  # type: ignore[attr-defined]
                     "UPDATE beacons SET health=? WHERE beacon_id=?", (HEALTH_BROKEN, b.beacon_id)
                 )

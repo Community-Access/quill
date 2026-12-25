@@ -64,7 +64,7 @@ def tick(frame: Any) -> None:
         return  # the backup and sync would change what the dialog shows
     res = frame.sync.sync_now()
     if "error" in res:
-        frame.announcer.say(f"Auto-sync failed: {res['error']}", "minimal")
+        frame.announcer.say(f"Auto-sync failed: {res['error']}", "minimal", problem="error")
         return
     pushed, pulled = res.get("pushed", 0), res.get("pulled", 0)
     conflicts = res.get("conflicts") or []
