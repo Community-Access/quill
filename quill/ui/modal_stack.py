@@ -118,6 +118,15 @@ def parent_window(host: Any) -> Any:
     return getattr(host, "frame", None)
 
 
+def _same_window(one: Any, other: Any) -> bool:
+    """Two wrappers of one native window (a wrapper is not always reused)."""
+    try:
+        handle = one.GetHandle()
+        return bool(handle) and handle == other.GetHandle()
+    except Exception:  # noqa: BLE001 - no handle to compare: not known to be the same
+        return False
+
+
 def owned_by(dialog: Any, frame: Any) -> bool:
     """Whether *dialog* belongs to *frame* itself, not to another window of the app.
 
@@ -132,7 +141,7 @@ def owned_by(dialog: Any, frame: Any) -> bool:
     try:
         parent = dialog.GetParent()
         while parent is not None:
-            if parent is frame:
+            if parent is frame or _same_window(parent, frame):
                 return True
             if parent.IsTopLevel():
                 return False

@@ -244,6 +244,9 @@ def test_a_modal_owned_by_a_modeless_window_leaves_focus_with_that_window() -> N
     assert owned_by(_Window(parent=_Window(parent=frame)), frame)
     assert not owned_by(_Window(parent=progress), frame)
     assert not owned_by(_Window(parent=button_panel), frame)
+    twin = _Window(top=True)  # a second wrapper of the main frame
+    twin.GetHandle = frame.GetHandle = lambda: 4242
+    assert owned_by(_Window(parent=twin), frame)
     assert owned_by(_Window(), frame), "no parent: the old behaviour"
     assert owned_by(object(), frame), "an owner nobody can tell: the old behaviour"
 
