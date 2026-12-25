@@ -175,6 +175,8 @@ EXCLUDED_GROUPS: dict[str, str] = {
     "barcodes, the camera tone). QUILL Lite reads scanned pages with Windows OCR, "
     "or a Tesseract already installed (quill/io/docconvert_windows.py), and takes "
     "only that half, ocr-windows (Jeff, 2026-12-15).",
+    "player-plugins": "QUILL Player's VST3 plugin helper (pedalboard and PyAV); "
+    "QUILL Lite plays no media.",
 }
 
 #: Runtime tools QUILL Lite does not use, and why.

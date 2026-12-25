@@ -14,13 +14,13 @@ from __future__ import annotations
 import itertools
 import logging
 import os
-import sys
 import threading
 from collections.abc import Callable, Sequence
 from typing import IO, Any, Protocol
 
 from quill.core.media.plugin_host import protocol
 from quill.core.media.plugin_host.errors import PluginHostError, ProtocolError
+from quill.core.media.plugin_host.launch import helper_python
 
 _log = logging.getLogger(__name__)
 
@@ -51,9 +51,15 @@ def helper_argv(
     queue_ms: float = 200.0,
     extra: Sequence[str] = (),
 ) -> list[str]:
-    """The helper's command line: this interpreter, ``-m``, the helper module."""
+    """The helper's command line: this interpreter, ``-m``, the helper module.
+
+    The interpreter is :func:`quill.core.media.plugin_host.launch.helper_python`
+    unless *python* names one: ``sys.executable`` from source, a portable
+    bundle or ``quill.exe``, and ``QuillVilleRuntime.exe`` (whose launcher
+    implements ``-m``) in the installed runtime.
+    """
     return [
-        python or sys.executable,
+        python or helper_python(),
         "-m",
         HELPER_MODULE,
         "--blocksize",

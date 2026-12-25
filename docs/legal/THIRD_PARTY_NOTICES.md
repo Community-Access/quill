@@ -29,15 +29,15 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 ## Summary by licence
 
 - MIT License: 81 components
-- BSD 3-Clause License: 25 components
+- BSD 3-Clause License: 26 components
 - Apache License, version 2.0: 22 components
-- GNU General Public License, version 2: 10 components
-- GNU General Public License, version 3: 7 components
-- GNU Lesser General Public License, version 2.1: 6 components
+- GNU General Public License, version 2: 11 components
+- GNU General Public License, version 3: 8 components
+- GNU Lesser General Public License, version 2.1: 7 components
 - Python Software Foundation License, version 2: 6 components
+- GNU Lesser General Public License, version 3: 5 components
 - Mozilla Public License, version 2.0: 5 components
 - BSD 2-Clause License: 4 components
-- GNU Lesser General Public License, version 3: 4 components
 - The Unlicense (public domain dedication): 4 components
 - Public domain: 3 components
 - No single licence: 3 components
@@ -566,7 +566,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 
 - **What it is:** Runtime libraries that two of the compiled libraries were built against.
 - **Included in:** Every product in the family.
-- **Version:** as bundled by pillow-heif and PyEnchant
+- **Version:** as bundled by pillow-heif, PyEnchant and PyAV
 - **Licence:** GPL-3.0 with GCC Runtime Library Exception 3.1 (libgcc and libstdc++); MIT and BSD (libwinpthread)
 - **Copyright:** Copyright (C) Free Software Foundation, Inc.; MinGW-w64 project contributors
 - **Upstream:** https://www.mingw-w64.org/
@@ -660,6 +660,17 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **Upstream:** https://github.com/jsvine/pdfplumber
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### Pedalboard (with JUCE, Rubber Band and LAME)
+
+- **What it is:** Hosts VST3 audio plugins for QUILL Player's effects. It runs only in Player's plugin helper, a separate process, and is never loaded into an app.
+- **Included in:** QUILL Player, QuillVille Runtime.
+- **Version:** 0.9.26
+- **Licence:** GPL-3.0. It is built on JUCE 6 (GPL-3.0), which carries Steinberg's VST3 SDK under GPL-3.0, and compiles in Rubber Band (GPL-2.0-or-later), LAME (LGPL-2.0-or-later) and libgsm (a permissive licence)
+- **Copyright:** Copyright 2021-2026 Spotify AB; JUCE: Copyright (C) Raw Material Software Limited; VST3 SDK: Copyright (C) Steinberg Media Technologies GmbH; Rubber Band: Copyright (C) Particular Programs Ltd; LAME: Copyright (C) the LAME project
+- **Upstream:** https://github.com/spotify/pedalboard
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the GPL-3.0 text. pedalboard is imported only by QUILL Player's plugin helper, a separate process that talks to Player over pipes, so that helper is distributed as a GPL-3.0 combined work and QUILL's own files stay MIT. pedalboard publishes no source archive on PyPI: its exact source is its v0.9.26 tag together with the JUCE, Rubber Band, LAME, libgsm and pybind11 submodules at the commits that tag pins. It is published with each release, in the copyleft source manifest and the archives it names.
 
 ### Pillow
 
@@ -871,6 +882,17 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 - **Upstream:** https://github.com/pyreadline3/pyreadline3
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
+
+### PyAV (with its bundled FFmpeg libraries)
+
+- **What it is:** Decodes audio for QUILL Player's plugin helper, and runs Player's sound filters there. It runs only in that separate process.
+- **Included in:** QUILL Player, QuillVille Runtime.
+- **Version:** 19.0.1
+- **Licence:** BSD-3-Clause for PyAV's own source. The Windows wheel as a whole is GPL-2.0-or-later: its FFmpeg 9.0.2 libraries (in av.libs) report LGPL-3.0-or-later, but they are linked with x264 and x265 (GPL-2.0-or-later), which PyAV's FFmpeg build moves off FFmpeg's GPL list with a patch to configure. libiconv is LGPL-2.1-or-later
+- **Copyright:** Copyright retained by the PyAV contributors; FFmpeg: Copyright (c) 2000-2026 the FFmpeg developers; x264: Copyright (C) the x264 project; x265: Copyright (C) MulticoreWare, Inc.
+- **Upstream:** https://github.com/PyAV-Org/PyAV
+- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **What the licence asks of us:** Ship the BSD-3-Clause, LGPL-3.0, GPL-2.0 and LGPL-2.1 texts. The FFmpeg libraries are separate, replaceable DLLs, loaded only by QUILL Player's plugin helper, which is already a GPL-3.0 combined work because of pedalboard. They also carry libiconv (LGPL-2.1-or-later), LAME through the lamer fork (LGPL), Opus, dav1d, SVT-AV1, libvpx, libwebp, VMAF, oneVPL and zlib (permissive licences) and the MinGW-w64 runtime. The exact source of FFmpeg, x264, x265 and the rest, as pinned by PyAV's pyav-ffmpeg build 9.0.2-1, is published with each release, in the copyleft source manifest and the archives it names.
 
 ### Python (CPython)
 
@@ -2956,7 +2978,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### BSD 3-Clause License
 
-Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug, Segno, Shapely.
+Used by: Click, colorama, cryptography, httpcore, httpx, httpcore2, httpx2, idna, isodate, lxml, MarkupSafe, NumPy, pillow-heif, psutil, pycparser, pypdf, pypdfium2 (with PDFium), pyreadline3, PyAV (with its bundled FFmpeg libraries), python-dateutil, python-soundfile (with libsndfile), python-zstandard, websockets, Werkzeug, Segno, Shapely.
 
 What it asks of us: Keep the copyright notice, the conditions and the disclaimer in the documentation that ships with the binary. Do not use the authors' names to promote the product without permission.
 
@@ -3430,7 +3452,7 @@ GitHub Copilot CLI License
 
 ### GNU General Public License, version 2
 
-Used by: Git for Windows (MinGit) and GitHub CLI, mutagen, Pandoc, pillow-heif, English thesaurus (th_en_US_v2, MyThes format), Pandoc (documentation build), PyInstaller, WordPress Playground CLI and npm dependencies, PHP 8.3 WebAssembly runtime (@php-wasm/node-8-3), WordPress core for the Practice Site.
+Used by: Git for Windows (MinGit) and GitHub CLI, mutagen, Pandoc, pillow-heif, PyAV (with its bundled FFmpeg libraries), English thesaurus (th_en_US_v2, MyThes format), Pandoc (documentation build), PyInstaller, WordPress Playground CLI and npm dependencies, PHP 8.3 WebAssembly runtime (@php-wasm/node-8-3), WordPress core for the Practice Site.
 
 What it asks of us: Ship the licence text. Provide the complete corresponding source of the component, either alongside it or by a written offer valid for at least three years. Any program that is a derivative work must also be offered under GPL-2.0-compatible terms.
 
@@ -3778,7 +3800,7 @@ Public License instead of this License.
 
 ### GNU General Public License, version 3
 
-Used by: MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), FFmpeg (ffmpeg.exe and ffprobe.exe), libmpv (libmpv-2.dll), eSpeak NG, Kokoro-82M voices and kokoro-onnx, Hunspell dictionaries, liblouis (QUILL Braille Pack).
+Used by: MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), Pedalboard (with JUCE, Rubber Band and LAME), FFmpeg (ffmpeg.exe and ffprobe.exe), libmpv (libmpv-2.dll), eSpeak NG, Kokoro-82M voices and kokoro-onnx, Hunspell dictionaries, liblouis (QUILL Braille Pack).
 
 What it asks of us: Ship the licence text. Provide the complete corresponding source of the component, or a written offer for it, for as long as we distribute it (and at least three years). Any program that is a derivative work must also be offered under GPL-3.0-compatible terms.
 
@@ -4555,7 +4577,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ### GNU Lesser General Public License, version 2.1
 
-Used by: Prism (prismatoid), PyEnchant, python-soundfile (with libsndfile), pywin32, liblouis (QUILL Braille Pack), Shapely.
+Used by: Prism (prismatoid), PyEnchant, PyAV (with its bundled FFmpeg libraries), python-soundfile (with libsndfile), pywin32, liblouis (QUILL Braille Pack), Shapely.
 
 What it asks of us: Ship the licence text. Keep the library a separate, replaceable file (all are shipped as separate DLLs or modules). Offer the library's source, or point to the exact upstream source of the version we ship.
 
@@ -5068,7 +5090,7 @@ That's all there is to it!
 
 ### GNU Lesser General Public License, version 3
 
-Used by: pillow-heif, python-bidi, PyGithub, Hunspell dictionaries.
+Used by: pillow-heif, python-bidi, PyGithub, PyAV (with its bundled FFmpeg libraries), Hunspell dictionaries.
 
 What it asks of us: Ship the LGPL-3.0 and GPL-3.0 texts. Keep the library replaceable. Offer the library's source, or point to the exact upstream source of the version we ship.
 

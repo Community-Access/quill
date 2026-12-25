@@ -105,6 +105,9 @@ Get-ChildItem $internal -Recurse -Include *.chm, *.pdb -ErrorAction SilentlyCont
 # libx265 is the H.265 VIDEO encoder that ffmpeg's shared build links; these are
 # audio/text apps, so ~22 MB of video encoder is dead weight. (Kept as a
 # standalone DLL, so PyInstaller `excludes` can't drop it.)
+# Top level only, never -Recurse (2026-12-24): PyAV's own libx265 lives in
+# _internal\av.libs, and avcodec there imports it, so removing that copy would
+# break `import av` and with it QUILL Player's plugin helper.
 Get-ChildItem $internal -Filter "libx265*.dll" -ErrorAction SilentlyContinue |
     ForEach-Object { Remove-Item -Force $_.FullName; Write-Host "pruned $($_.Name)" }
 # h2's metadata without h2 itself (the spec excludes it): urllib3.http2 calls

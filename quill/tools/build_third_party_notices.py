@@ -89,6 +89,10 @@ _ALIASES = {
     # olefile also installs its old name as a top-level compatibility module.
     "olefileio_pl.py": "olefile",
     "shapely.libs": "shapely",
+    # QUILL Player's plugin helper: PyAV's FFmpeg DLLs sit beside it in av.libs,
+    # and pedalboard's JUCE build is one top-level pedalboard_native .pyd.
+    "av.libs": "pyav",
+    "pedalboard-native": "pedalboard",
     # The Microsoft Copilot SDK imports as ``copilot`` (its package data folder).
     "copilot": "microsoft-copilot-sdk",
     "nacl": "pynacl",
