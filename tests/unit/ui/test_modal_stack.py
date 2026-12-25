@@ -193,3 +193,69 @@ def test_closing_an_inner_modal_does_not_pull_focus_to_the_editor() -> None:
         assert host.editor.focused == 1
     finally:
         mf.show_modal_dialog = original
+
+
+def test_a_modal_owned_by_a_modeless_window_leaves_focus_with_that_window() -> None:
+    """Closing Progress Settings pulled focus to the document (UIA nightly, 2026-12-24).
+
+    The picker belongs to the Progress window, which is modeless and so is not
+    on the modal stack; with the stack empty the editor took the focus back.
+    """
+    from quill.ui import main_frame as mf
+    from quill.ui.modal_stack import owned_by
+
+    class _Window:
+        def __init__(self, parent=None, top=False) -> None:
+            self.parent, self.top = parent, top
+
+        def GetParent(self):
+            return self.parent
+
+        def IsTopLevel(self) -> bool:
+            return self.top
+
+    class _Editor:
+        focused = 0
+
+        def SetFocus(self) -> None:
+            self.focused += 1
+
+    class _Wx:
+        @staticmethod
+        def CallAfter(fn) -> None:
+            fn()
+
+    class _Tracker:
+        def enter(self, name) -> None:
+            pass
+
+        def exit(self, name) -> None:
+            pass
+
+    class _Host:
+        _wx = _Wx
+        settings = None
+        _region_tracker = _Tracker()
+
+    frame = _Window(top=True)
+    progress = _Window(parent=frame, top=True)
+    button_panel = _Window(parent=progress)
+    assert owned_by(_Window(parent=frame), frame)
+    assert owned_by(_Window(parent=_Window(parent=frame)), frame)
+    assert not owned_by(_Window(parent=progress), frame)
+    assert not owned_by(_Window(parent=button_panel), frame)
+    assert owned_by(_Window(), frame), "no parent: the old behaviour"
+    assert owned_by(object(), frame), "an owner nobody can tell: the old behaviour"
+
+    host = _Host()
+    host.editor = _Editor()
+    host.frame = frame
+    original = mf.show_modal_dialog
+    mf.show_modal_dialog = lambda *_a, **_k: 0
+    try:
+        mf.MainFrame._show_modal_dialog(host, _Window(parent=progress), "Progress Settings")
+        assert host.editor.focused == 0, "focus belongs to the Progress window"
+        mf.MainFrame._show_modal_dialog(host, _Window(parent=frame), "Go To Line")
+        assert host.editor.focused == 1
+    finally:
+        mf.show_modal_dialog = original

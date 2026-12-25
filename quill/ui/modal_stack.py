@@ -118,4 +118,28 @@ def parent_window(host: Any) -> Any:
     return getattr(host, "frame", None)
 
 
-__all__ = ["ModalStack", "parent_window"]
+def owned_by(dialog: Any, frame: Any) -> bool:
+    """Whether *dialog* belongs to *frame* itself, not to another window of the app.
+
+    A modal opened from a modeless window (Progress, Activity, a reader) hands
+    focus back to that window when it closes. The editor host used to pull
+    focus to the document after every modal, so closing Progress Settings left
+    the listener in the editor with the Progress window still in front of them.
+
+    True when the owner cannot be told (no parent, a test double, a window
+    already torn down): that is the behaviour every existing caller relies on.
+    """
+    try:
+        parent = dialog.GetParent()
+        while parent is not None:
+            if parent is frame:
+                return True
+            if parent.IsTopLevel():
+                return False
+            parent = parent.GetParent()
+    except Exception:  # noqa: BLE001 - an unknown owner keeps the old behaviour
+        return True
+    return True
+
+
+__all__ = ["ModalStack", "owned_by", "parent_window"]

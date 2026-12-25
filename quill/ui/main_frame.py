@@ -4783,7 +4783,9 @@ class MainFrame(
             stack.pop(dialog)
         # #2726: only when no other modal is still open -- otherwise the editor
         # steals focus from the outer dialog the listener is working in.
-        if restore_editor_focus and not len(stack):
+        # A modal owned by a modeless window (Progress) returns focus there.
+        owned = modal_stack.owned_by(dialog, getattr(self, "frame", None))
+        if restore_editor_focus and not len(stack) and owned:
             editor = getattr(self, "editor", None)
             if editor is not None and hasattr(editor, "SetFocus"):
 
