@@ -7361,6 +7361,7 @@ Control coverage: 388 audited sites (388 helped).
 
 - `self.once`: Runs this command now. The next command asks again.
 - `self.deny`: Does not run it. The agent is told, and carries on without it.
+- `self.later`: Closes this question without answering it. The command does not run and is not refused; the task waits, and Answer Question in the task window asks again. Escape does the same.
 #### AllowedCommandsDialog (`quill/ui/project_command_dialog.py`)
 
 - `about`: What this list does, and what it never does.
@@ -7393,7 +7394,8 @@ Control coverage: 388 audited sites (388 helped).
 - `self.files`: Every file this turn would change, each row saying whether it is taken. Space takes or leaves the whole file. Enter moves to the file's changes.
 - `self.details`: The change shown now: where it is, what it does, and each line with its line number first. Indentation is said as a count when it changes. Read it with the arrow keys.
 - `self.apply_button`: Writes every accepted change at once, after QUILL has kept a copy for Undo Last Turn. Rejected changes are never written.
-- `self.reject_button`: Writes nothing from this turn. Escape does the same.
+- `self.reject_button`: Writes nothing from this turn.
+- `self.later_button`: Closes this review without deciding. Nothing is written and nothing is rejected; your marks are kept, the task waits, and Answer Question in the task window opens the review again. Escape does the same.
 #### ProjectTaskWindow (`quill/ui/project_task_window.py`)
 
 - `self.instruction`: Type what you want done in this project, then press Enter: a change, a question about the code, or what to test. While a task runs, Enter queues what you type for when the turn ends, and Control Shift Enter steers the running turn with it.
@@ -7594,12 +7596,6 @@ Control coverage: 388 audited sites (388 helped).
 - `self.toggle_button`: Stop the correction you are on from happening, without deleting it, or start a stopped one again. Use this when a correction keeps changing a word you meant to type.
 - `self.remove_button`: Delete a correction of yours, or put a built-in one back the way it shipped after you changed or stopped it. A built-in correction cannot be deleted; Remove on one turns it off instead.
 - `close`: Close this window. Your changes are already kept.
-#### ApprovalDialog (`quill/ui/agent_window.py`)
-
-- `self.summary`: What the task wants to do next, in one sentence. Enter allows it once; Escape does not allow it.
-- `self.once`: Lets this one step happen. The next step asks again.
-- `self.task`: Lets steps like this one happen until this task ends, without asking again. The next task asks afresh.
-- `self.deny`: Stops this step. The task carries on without it, or ends.
 #### AgentWindow (`quill/ui/agent_window.py`)
 
 - `self.transcript`: Everything said in this task: what you asked, each step taken, and the summary at the end. Read it with the arrow keys.
@@ -7608,6 +7604,7 @@ Control coverage: 388 audited sites (388 helped).
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
 - `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.
+- `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
 #### (module level) (`quill/ui/paste_file.py`)
 

@@ -1629,22 +1629,27 @@ running.</li>
 </ul>
 <p>Nothing changes without you. Before a step that changes something, a
 small window, <strong>Allow This Step?</strong>, says in one sentence
-what will happen. Press <code>Enter</code> for <strong>Allow
-once</strong>, choose <strong>Allow for this task</strong> to stop being
-asked about that kind of step until this task ends, or press
-<code>Escape</code> for <strong>Don’t allow</strong>. Every edit to your
-document then opens <strong>Review AI Changes</strong>, the same review
-you already know, so you can accept or reject each change. Nothing
-carries over to the next task: it asks again.</p>
+what will happen. Choose <strong>Allow once</strong>
+(<code>Alt+O</code>), <strong>Allow for this task</strong>
+(<code>Alt+T</code>) to stop being asked about that kind of step until
+this task ends, or <strong>Don’t allow</strong> (<code>Alt+D</code>).
+<code>Enter</code> on the sentence answers nothing, so reading it can
+never allow a step by accident. <code>Escape</code> is <strong>Answer
+later</strong>: nothing is allowed or refused, the task waits, and
+<strong>Answer Question</strong> (<code>Alt+N</code>) in the task window
+asks again. Every edit to your document then opens <strong>Review AI
+Changes</strong>, the same review you already know, so you can accept or
+reject each change. Nothing carries over to the next task: it asks
+again.</p>
 <p>QUILL says only what your screen reader cannot know. When the task
 ends, you hear its summary, for example “Done. 2 changes applied:
-Changed the document; Ran a command. Each can be undone with Control Z.”
-The summary is built from what actually happened, not from what the AI
-says it did, and it also tells you how many changes you declined. A task
-you stop starts “Stopped.”; one that could not finish starts “The task
-could not finish.” The AI’s own short summary follows in the
-conversation. The conversation and status fill in quietly;
-<code>Shift+Tab</code> takes you to them.</p>
+Changed the document; Ran a command. Each is one Undo.” The summary is
+built from what actually happened, not from what the AI says it did, and
+it also tells you how many changes you declined. A task you stop starts
+“Stopped.”; one that could not finish starts “The task could not
+finish.” The AI’s own short summary follows in the conversation. The
+conversation and status fill in quietly; <code>Shift+Tab</code> takes
+you to them.</p>
 <p><strong>Queue a message, or steer the running task.</strong> You do
 not have to stop a task to change its direction, and nothing you type is
 lost.</p>
@@ -1923,6 +1928,8 @@ document.</li>
 <li><code>Alt+W</code> Allowed Commands.</li>
 <li><code>Alt+L</code> Engine Tools.</li>
 <li><code>Alt+T</code> Stop.</li>
+<li><code>Alt+N</code> Answer Question, when you left a question for
+later with <code>Escape</code>.</li>
 </ul>
 <p>The status line says which AI is working, the project, and what is
 happening: working, waiting for you, coach mode, or “Commands run
@@ -1933,10 +1940,10 @@ stopped or done. The conversation fills in quietly. No streaming text is
 read at you.</p>
 <p>If you are working in another document when the task needs you,
 nothing pops up over your typing. You hear “The project task is waiting
-for you. Press Ctrl+3 to answer.” once, and <code>Ctrl+3</code> brings
-the window back with the question open. If QUILL is not the window in
-front, it says nothing at all; the Project cell tells you when you come
-back.</p>
+for your answer, in its own window.” once, and <code>Ctrl+3</code>
+brings the window back with the question open. If QUILL is not the
+window in front, it says nothing at all; the Project cell tells you when
+you come back.</p>
 <h3 id="the-plan">The plan</h3>
 <p>Before it changes anything, the agent writes its plan as numbered
 steps in plain words, under a Plan heading in the conversation. You hear
@@ -1970,10 +1977,13 @@ Accepted.” The buttons:</p>
 <li><code>Alt+W</code> Why This Change? reads you the agent’s reason for
 it.</li>
 </ul>
-<p><code>Enter</code> on the default button, <strong>Apply Accepted
-Changes</strong>, writes everything you accepted at once, after QUILL
-has kept a copy of the project for Undo Last Turn. <code>Escape</code>
-is <strong>Reject All</strong>, and nothing is written.</p>
+<p><strong>Apply Accepted Changes</strong> (<code>Alt+Y</code>) writes
+everything you accepted at once, after QUILL has kept a copy of the
+project for Undo Last Turn. <strong>Reject All</strong>
+(<code>Alt+J</code>) writes nothing. <code>Escape</code> is
+<strong>Answer later</strong>: nothing is written or rejected, your
+marks are kept, and <strong>Answer Question</strong>
+(<code>Alt+N</code>) in the task window opens the review again.</p>
 <h3 id="files-you-have-open">Files you have open</h3>
 <p>When a turn changes a file you have open in QUILL, the open copy is
 reloaded in place, with your cursor where it was, and you hear one line,
@@ -2000,10 +2010,14 @@ such as <code>pip install</code>, <code>npm install</code> and
 <li>“This runs outside the project.” for a path that leaves the project
 folder.</li>
 </ul>
-<p>The buttons are <strong>Allow once</strong> (<code>Enter</code>),
-<strong>Always allow this command here</strong>, and <strong>Don’t
-allow</strong> (<code>Escape</code>). Always allow is only offered when
-there is no warning.</p>
+<p>The buttons are <strong>Allow once</strong> (<code>Alt+O</code>),
+<strong>Always allow this command here</strong> (<code>Alt+A</code>),
+<strong>Don’t allow</strong> (<code>Alt+D</code>) and <strong>Answer
+later</strong> (<code>Escape</code>). Always allow is only offered when
+there is no warning. <code>Enter</code> in a read-only field answers
+nothing, and Answer later leaves the command neither run nor refused
+until you choose <strong>Answer Question</strong> in the task
+window.</p>
 <p>Some things QUILL never runs for an agent, whatever you have
 allowed:</p>
 <ul>

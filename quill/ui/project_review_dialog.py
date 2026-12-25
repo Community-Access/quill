@@ -13,8 +13,12 @@ the one readers handle well: a list, then detail.
   line. Accept and Reject act on the change shown; Next and Previous move
   between changes and on to the next file.
 - **Why This Change?** says the reason the agent gave with the change.
-- **Apply Accepted Changes** (Enter on the button, the default) writes every
-  accepted change at once; **Reject All** (Escape) writes nothing.
+- **Apply Accepted Changes** writes every accepted change at once; **Reject
+  All** writes nothing; **Answer later** (Escape, or closing the window)
+  decides nothing and keeps every mark, and Answer Question in the task window
+  opens the review again. Enter in the read-only details answers nothing, and
+  no button is the default (the approval contract, #2541,
+  :mod:`quill.ui.agent_approval`).
 
 Nothing here writes a file: the dialog only marks the
 :class:`~quill.core.ai.change_set.ChangeSet`, and the task applies it after the
@@ -37,6 +41,7 @@ from quill.core.ai import project_task_words as words
 from quill.core.ai.change_set import ChangeKind, ChangeSet, FileChange
 from quill.core.ai.code_diff import describe_file, describe_hunk
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_approval import LATER, guard_read_only_enter
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
@@ -124,24 +129,33 @@ class ProjectReviewDialog(wx.Dialog):
 
         end = wx.BoxSizer(wx.HORIZONTAL)
         end.AddStretchSpacer(1)
-        self.apply_button = wx.Button(self, wx.ID_OK, "Apply Accepted Changes")
+        self.apply_button = wx.Button(self, wx.ID_OK, "Appl&y Accepted Changes")
         self.apply_button.SetHelpText(
             "Writes every accepted change at once, after QUILL has kept a copy for "
             "Undo Last Turn. Rejected changes are never written."
         )
-        self.reject_button = wx.Button(self, wx.ID_CANCEL, "Reject All")
-        self.reject_button.SetHelpText("Writes nothing from this turn. Escape does the same.")
+        self.reject_button = wx.Button(self, wx.ID_NO, "Re&ject All")
+        self.reject_button.SetHelpText("Writes nothing from this turn.")
+        self.reject_button.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_NO))
+        self.later_button = wx.Button(self, wx.ID_CANCEL, "Answer la&ter")
+        self.later_button.SetHelpText(
+            "Closes this review without deciding. Nothing is written and nothing is "
+            "rejected; your marks are kept, the task waits, and Answer Question in "
+            "the task window opens the review again. Escape does the same."
+        )
         end.Add(self.apply_button, 0, wx.RIGHT, _PAD)
-        end.Add(self.reject_button, 0)
+        end.Add(self.reject_button, 0, wx.RIGHT, _PAD)
+        end.Add(self.later_button, 0)
         sizer.Add(end, 0, wx.EXPAND | wx.ALL, _PAD)
-        self.apply_button.SetDefault()
+        # No default button: Apply happens only on its own button (#2541).
         apply_modal_ids(
             self,
             affirmative_id=wx.ID_OK,
-            affirmative_label="Apply Accepted Changes",
+            affirmative_label="Appl&y Accepted Changes",
             cancel_id=wx.ID_CANCEL,
-            cancel_label="Reject All",
+            cancel_label="Answer la&ter",
         )
+        guard_read_only_enter(self, words.REVIEW_ENTER_HINT, self._announce)
         if changes.files:
             self.files.SetSelection(0)
             self._select_file(0)
@@ -163,7 +177,8 @@ class ProjectReviewDialog(wx.Dialog):
         self._hunk = 0
         self._show()
 
-    def _show(self) -> None:
+    def _show(self, *, keep_caret: bool = False) -> None:
+        """Show the current change; a mark keeps the caret where it is being read (#2611)."""
         change = self.current
         if change is None:
             self.details.SetValue(words.NO_CHANGES)
@@ -172,12 +187,16 @@ class ProjectReviewDialog(wx.Dialog):
             said = describe_hunk(change, self._hunk)
         else:
             said = describe_file(change)
+        caret = self.details.GetInsertionPoint() if keep_caret else 0
         self.details.SetValue(f"{change.path}. {said.heading}\n{said.body}")
-        self.details.SetInsertionPoint(0)
+        self.details.SetInsertionPoint(min(caret, self.details.GetLastPosition()))
 
     def _refresh_rows(self) -> None:
+        """Rewrite only the rows whose words changed, never an unchanged one (#2611)."""
         for index, change in enumerate(self._changes.files):
-            self.files.SetString(index, change.row_text())
+            text = change.row_text()
+            if self.files.GetString(index) != text:
+                self.files.SetString(index, text)
 
     # -- what the person does ---------------------------------------------------- #
 
@@ -192,7 +211,7 @@ class ProjectReviewDialog(wx.Dialog):
             change.set_all(accepted)
             said = words.file_marked(change.path, accepted)
         self._refresh_rows()
-        self._show()
+        self._show(keep_caret=True)
         self._announce(said)  # the row it changed is not where focus is
 
     def _mark_file(self, accepted: bool) -> None:
@@ -201,7 +220,7 @@ class ProjectReviewDialog(wx.Dialog):
             return
         change.set_all(accepted)
         self._refresh_rows()
-        self._show()
+        self._show(keep_caret=True)
         self._announce(words.file_marked(change.path, accepted))
 
     def toggle_file(self) -> None:
@@ -248,18 +267,22 @@ class ProjectReviewDialog(wx.Dialog):
 
 def review_project_changes(
     parent: Any, changes: ChangeSet, announce: Callable[[str], None] | None = None
-) -> bool:
-    """Show the review; True when the person chose Apply Accepted Changes.
+) -> bool | str:
+    """Show the review: True for Apply Accepted Changes, False for Reject All.
 
-    Escape, Reject All or closing the window marks every change rejected, so a
-    caller that ignores the answer still writes nothing.
+    Reject All marks every change rejected, so a caller that ignores the answer
+    still writes nothing. Escape, Answer later or closing the window returns
+    :data:`~quill.ui.agent_approval.LATER`: nothing is decided and every mark
+    is kept for when the review is opened again.
     """
     dialog = ProjectReviewDialog(parent, changes, announce)
     try:
         result = show_modal_dialog(dialog, words.REVIEW_TITLE)
     finally:
         dialog.Destroy()
-    if result != wx.ID_OK:
+    if result == wx.ID_OK:
+        return True
+    if result == wx.ID_NO:
         changes.reject_all()
         return False
-    return True
+    return LATER

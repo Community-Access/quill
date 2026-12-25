@@ -2222,16 +2222,27 @@ Sign in to GitHub Copilot in Choose Your AI.
 5. Review Changes: each row is one sentence ending "taken" or "not taken".
    Space changes it and the row is re-read; Enter moves to Change details,
    which leads with line numbers and says indentation as a count. Accept and
-   Reject say "Change 1 accepted" or "rejected". Apply Accepted Changes is
-   the default; Escape writes nothing.
+   Reject say "Change 1 accepted" or "rejected". No button is the default.
+   Enter in Change details writes nothing and says "Tab to Accept or Reject,
+   or on to Apply Accepted Changes. Escape answers later." Escape closes the
+   review with your marks kept: QUILL says "Not answered. Nothing was allowed
+   or refused, and the task is waiting..." once, the status line ends
+   "Waiting for your answer", and Alt+N (Answer Question) opens the review
+   again with the same marks.
 6. Run This Command?: focus is on the sentence; Tab reaches the exact command,
    which arrows character by character. For `pip install x` a Warning field
    says "This may reach the internet." and there is no Always allow button.
-   Allow once: the result is spoken, such as "Tests: 1 passed."
+   Enter on the sentence, on Command and on Warning runs nothing and says
+   "Tab to Allow once or Don't allow. Escape answers later." once, with no
+   second announcement from the reader. The reader names Don't allow as the
+   default button. Escape: nothing runs, the kept-for-later sentence is said
+   once, and Alt+N asks again. Alt+O, Allow once: the result is spoken, such
+   as "Tests: 1 passed." Then repeat, answer later, and press Stop: the task
+   stops and no question opens afterwards.
 7. Alt+O opens the full output as a document; Alt+R opens the transcript with
    a heading per turn, and H moves between turns.
 8. Switch to the editor while a question is pending: QUILL says once "The
-   project task is waiting for you. Press Ctrl+3 to answer." The Project cell
+   project task is waiting for your answer, in its own window." The Project cell
    adds "waiting for you". Ctrl+3 brings the window back and the question
    opens.
 9. Edit > Agent Work > Undo Last Agent Turn: "Undid turn 1" and the files are

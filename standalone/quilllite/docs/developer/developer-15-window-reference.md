@@ -64,6 +64,8 @@ the project's name is in the status line. Chapters 3, 7 and 9.
   running one.
 - **Stop** (button): stops the task now, with any command it is running.
   Unavailable while nothing runs.
+- **Answer Question** (button): asks again a question you left for later
+  with Escape. Unavailable when no question is waiting.
 - **Close** (button): closes the window, stopping a task that is still
   running.
 
@@ -85,10 +87,12 @@ turn ends. Chapter 7.
 - **Accept All in File** (button): takes every change in this file.
 - **Reject All in File** (button): leaves every change in this file out.
 - **Why This Change?** (button): says the agent's reason.
-- **Apply Accepted Changes** (button, the default): writes every accepted
-  change at once, after QUILL has kept its copy for undo.
-- **Reject All** (button): writes nothing. Escape, or closing the window,
-  does the same.
+- **Apply Accepted Changes** (button): writes every accepted change at once,
+  after QUILL has kept its copy for undo.
+- **Reject All** (button): writes nothing.
+- **Answer later** (button): decides nothing and keeps your marks; Answer
+  Question in the task window opens the review again. Escape, or closing the
+  window, does the same.
 
 ## Run This Command?
 
@@ -98,10 +102,12 @@ Opened when the agent asks to run a command. Chapter 6.
   Focus starts here.
 - **Command** (read-only text): the exact command.
 - **Warning** (read-only text): only when QUILL found a risk.
-- **Allow once** (button, the default): runs it now.
+- **Allow once** (button): runs it now.
 - **Always allow this command here** (button): only when there is no
   warning. Runs it and adds it to the project's list.
-- **Don't allow** (button): does not run it. Escape does the same.
+- **Don't allow** (button, the default): does not run it.
+- **Answer later** (button): closes the question without answering it. The
+  command does not run and is not refused. Escape does the same.
 
 ## Keep Waiting?
 
@@ -158,10 +164,12 @@ Opened when an engine wants to use one of its own tools that you checked.
 
 - **What will happen** (read-only text): "The engine's own shell tool:" and
   what it wants to do.
-- **Allow once** (button, the default): lets this one step happen.
+- **Allow once** (button): lets this one step happen.
 - **Allow for this task** (button): lets steps like this one happen until the
   task ends. The next task asks afresh.
-- **Don't allow** (button): stops this step. Escape does the same.
+- **Don't allow** (button, the default): stops this step.
+- **Answer later** (button): closes the question without answering it.
+  Nothing is allowed or refused. Escape does the same.
 
 ## Undo Last Agent Turn (when undo refuses)
 

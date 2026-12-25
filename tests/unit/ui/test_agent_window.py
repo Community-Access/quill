@@ -177,9 +177,7 @@ def test_allow_once_runs_the_step_and_the_summary_is_spoken_once(world) -> None:
 
     assert world.asked and "format.bold" in world.asked[0]
     assert world.commands == ["format.bold"]
-    assert world.said == [
-        "Done. 1 change applied: Ran a command. Each can be undone with Control Z."
-    ]
+    assert world.said == ["Done. 1 change applied: Ran a command. Each is one Undo."]
     transcript = window.transcript.GetValue()
     assert "You: Bold the selection." in transcript
     assert "GitHub Copilot: I bolded the selection." in transcript

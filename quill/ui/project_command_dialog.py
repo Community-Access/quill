@@ -3,10 +3,11 @@
 **Run This Command?** One sentence on what will run, where, and the agent's
 reason; then the exact command in a read-only field the person can arrow
 through and braille character by character; then, only when QUILL found one,
-the warning lines ("This may reach the internet."). Allow once is the default
-(Enter), Don't allow is Escape, and **Always allow this command here** is
-offered only for a command with no warning line, because a command QUILL warns
-about is one somebody should look at every time.
+the warning lines ("This may reach the internet."). Each answer is on its own
+button; Enter in a read-only field answers nothing and Escape answers later
+(the approval contract, :mod:`quill.ui.agent_approval`, #2541). **Always allow
+this command here** is offered only for a command with no warning line, because
+a command QUILL warns about is one somebody should look at every time.
 
 **Commands Allowed in This Project** is the person's own list, kept in QUILL's
 app data and never in the repository: a cloned project cannot pre-approve its
@@ -23,9 +24,11 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.command_runner import AllowList, CommandAssessment
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_approval import LATER, guard_read_only_enter
 from quill.ui.dialog_contract import (
     apply_modal_ids,
     bind_close_button,
@@ -59,7 +62,13 @@ def _field(parent: wx.Window, sizer: wx.Sizer, label: str, value: str, help_text
 class CommandApprovalDialog(wx.Dialog):
     """What will run, the exact text, any warning, and three answers."""
 
-    def __init__(self, parent: Any, assessment: CommandAssessment, question: str) -> None:
+    def __init__(
+        self,
+        parent: Any,
+        assessment: CommandAssessment,
+        question: str,
+        announce: Any = None,
+    ) -> None:
         super().__init__(parent, title="Run This Command?")  # words.COMMAND_APPROVAL_TITLE
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(sizer)
@@ -69,7 +78,8 @@ class CommandApprovalDialog(wx.Dialog):
             "What will run",
             question,
             "What the agent wants to run, where, and why, in one sentence. Enter "
-            "allows it once; Escape does not allow it.",
+            "here answers nothing: Tab to the answer you want. Escape leaves the "
+            "question for later.",
         )
         self.command = _field(
             self,
@@ -108,26 +118,35 @@ class CommandApprovalDialog(wx.Dialog):
             )
             self.always.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(_ALWAYS))
             row.Add(self.always, 0, wx.LEFT, _PAD)
-        self.deny = wx.Button(self, wx.ID_CANCEL, "&Don't allow")
+        self.deny = wx.Button(self, wx.ID_NO, "&Don't allow")
         self.deny.SetHelpText("Does not run it. The agent is told, and carries on without it.")
+        self.deny.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_NO))
         row.Add(self.deny, 0, wx.LEFT, _PAD)
+        self.later = wx.Button(self, wx.ID_CANCEL, "Answer &later")
+        self.later.SetHelpText(
+            "Closes this question without answering it. The command does not run "
+            "and is not refused; the task waits, and Answer Question in the task "
+            "window asks again. Escape does the same."
+        )
+        row.Add(self.later, 0, wx.LEFT, _PAD)
         sizer.Add(row, 0, wx.EXPAND | wx.ALL, _PAD)
-        self.once.SetDefault()
+        self.deny.SetDefault()  # the default is never an Allow (#2541)
         apply_modal_ids(
             self,
             affirmative_id=wx.ID_OK,
             affirmative_label="Allow &once",
             cancel_id=wx.ID_CANCEL,
-            cancel_label="&Don't allow",
+            cancel_label="Answer &later",
         )
-        self.SetInitialSize(dip_size(self, 620, 260 if self.warnings is None else 320))
+        guard_read_only_enter(self, task_words.APPROVAL_ENTER_HINT, announce)
+        self.SetInitialSize(dip_size(self, 760, 260 if self.warnings is None else 320))
         self.Centre()
         self.question.SetFocus()
 
 
 def ask_command(parent: Any, assessment: CommandAssessment, question: str) -> str:
-    """``"once"``, ``"always"`` or ``"deny"``."""
-    dialog = CommandApprovalDialog(parent, assessment, question)
+    """``"once"``, ``"always"``, ``"deny"``, or ``LATER`` when it was left unanswered."""
+    dialog = CommandApprovalDialog(parent, assessment, question, getattr(parent, "announce", None))
     try:
         result = show_modal_dialog(dialog, words.COMMAND_APPROVAL_TITLE)
     finally:
@@ -136,7 +155,9 @@ def ask_command(parent: Any, assessment: CommandAssessment, question: str) -> st
         return "once"
     if result == _ALWAYS and assessment.may_always_allow:
         return "always"
-    return "deny"
+    if result in (wx.ID_NO, _ALWAYS):
+        return "deny"
+    return LATER  # Escape, the close box, Answer later: no answer at all
 
 
 def ask_keep_waiting(parent: Any, seconds: float) -> bool:

@@ -460,7 +460,7 @@ Open a small project, ask for one change, review it, let the agent run the tests
 4. **Read the plan.** Press Alt+P in the task window to put the cursor on the plan, and read it with the arrow keys. Nothing has changed yet.
    - Keys: Alt+P
 
-5. **Review the change.** When the agent has an edit, Review Changes opens on a list of files. Press Enter on a file, read the change with its line numbers, and Accept or Reject it. Apply Accepted Changes writes what you accepted; Reject All writes nothing.
+5. **Review the change.** When the agent has an edit, Review Changes opens on a list of files. Press Enter on a file, read the change with its line numbers, and Accept or Reject it. Apply Accepted Changes writes what you accepted; Reject All writes nothing; Escape decides nothing yet, and Answer Question in the task window opens the review again.
    - You should hear: The window's own title and the first file's row.
 
 6. **Allow the test command.** Run This Command? shows the exact command. Arrow through it, then Allow once. A warning line appears only when QUILL sees a risk, such as reaching the internet.

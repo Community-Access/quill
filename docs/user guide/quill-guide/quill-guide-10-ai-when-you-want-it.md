@@ -1147,16 +1147,18 @@ The window has these things in it, in Tab order:
 - **Close**, which also stops a task that is still running.
 
 Nothing changes without you. Before a step that changes something, a small
-window, **Allow This Step?**, says in one sentence what will happen. Press
-`Enter` for **Allow once**, choose **Allow for this task** to stop being asked
-about that kind of step until this task ends, or press `Escape` for **Don't
-allow**. Every edit to your document then opens **Review AI Changes**, the same
+window, **Allow This Step?**, says in one sentence what will happen. Choose
+**Allow once** (`Alt+O`), **Allow for this task** (`Alt+T`) to stop being asked
+about that kind of step until this task ends, or **Don't allow** (`Alt+D`).
+`Enter` on the sentence answers nothing, so reading it can never allow a step
+by accident. `Escape` is **Answer later**: nothing is allowed or refused, the
+task waits, and **Answer Question** (`Alt+N`) in the task window asks again. Every edit to your document then opens **Review AI Changes**, the same
 review you already know, so you can accept or reject each change. Nothing
 carries over to the next task: it asks again.
 
 QUILL says only what your screen reader cannot know. When the task ends, you
 hear its summary, for example "Done. 2 changes applied: Changed the document;
-Ran a command. Each can be undone with Control Z." The summary is built from
+Ran a command. Each is one Undo." The summary is built from
 what actually happened, not from what the AI says it did, and it also tells you
 how many changes you declined. A task you stop starts "Stopped."; one that
 could not finish starts "The task could not finish." The AI's own short
@@ -1398,6 +1400,7 @@ The window's keys:
 - `Alt+W` Allowed Commands.
 - `Alt+L` Engine Tools.
 - `Alt+T` Stop.
+- `Alt+N` Answer Question, when you left a question for later with `Escape`.
 
 The status line says which AI is working, the project, and what is happening:
 working, waiting for you, coach mode, or "Commands run without asking" when you
@@ -1408,8 +1411,7 @@ task needs you, a command's result, a turn applied, undone, stopped or done.
 The conversation fills in quietly. No streaming text is read at you.
 
 If you are working in another document when the task needs you, nothing pops
-up over your typing. You hear "The project task is waiting for you. Press
-Ctrl+3 to answer." once, and `Ctrl+3` brings the window back with the question
+up over your typing. You hear "The project task is waiting for your answer, in its own window." once, and `Ctrl+3` brings the window back with the question
 open. If QUILL is not the window in front, it says nothing at all; the Project
 cell tells you when you come back.
 
@@ -1448,9 +1450,11 @@ to 44, in parse_args. Accepted." The buttons:
 - `Alt+L` Reject All in File.
 - `Alt+W` Why This Change? reads you the agent's reason for it.
 
-`Enter` on the default button, **Apply Accepted Changes**, writes everything
-you accepted at once, after QUILL has kept a copy of the project for Undo Last
-Turn. `Escape` is **Reject All**, and nothing is written.
+**Apply Accepted Changes** (`Alt+Y`) writes everything you accepted at once,
+after QUILL has kept a copy of the project for Undo Last Turn. **Reject All**
+(`Alt+J`) writes nothing. `Escape` is **Answer later**: nothing is written or
+rejected, your marks are kept, and **Answer Question** (`Alt+N`) in the task
+window opens the review again.
 
 ### Files you have open
 
@@ -1478,9 +1482,11 @@ these applies:
 - "This deletes files." for `del`, `rm`, `Remove-Item` and the like.
 - "This runs outside the project." for a path that leaves the project folder.
 
-The buttons are **Allow once** (`Enter`), **Always allow this command here**,
-and **Don't allow** (`Escape`). Always allow is only offered when there is no
-warning.
+The buttons are **Allow once** (`Alt+O`), **Always allow this command here**
+(`Alt+A`), **Don't allow** (`Alt+D`) and **Answer later** (`Escape`). Always
+allow is only offered when there is no warning. `Enter` in a read-only field
+answers nothing, and Answer later leaves the command neither run nor refused
+until you choose **Answer Question** in the task window.
 
 Some things QUILL never runs for an agent, whatever you have allowed:
 

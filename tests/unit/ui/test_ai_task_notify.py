@@ -106,6 +106,7 @@ def _hooks(notifier: Any, said: list[str], **extra: Any) -> Any:
 
 class _Request:
     summary = "Replace the selection with a heading."
+    answered = False  # as ApprovalRequest: Stop has not answered it
 
     def __init__(self) -> None:
         self.answers: list[Any] = []

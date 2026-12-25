@@ -86,7 +86,7 @@ _GENERIC: dict[AgentEventKind, str] = {
     AgentEventKind.TOOL_CALL_DENIED: "Tool denied.",
     AgentEventKind.TOOL_CALL_COMPLETED: "Tool completed.",
     AgentEventKind.PATCH_PROPOSED: "Changes proposed.",
-    AgentEventKind.PATCH_APPLIED: "Changes applied. Press Control Z to undo.",
+    AgentEventKind.PATCH_APPLIED: "Changes applied. Undo takes them back.",
     AgentEventKind.PERMISSION_REQUIRED: "The agent needs your permission.",
     AgentEventKind.WARNING: "Warning.",
     AgentEventKind.ERROR: "The agent encountered an error.",

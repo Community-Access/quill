@@ -652,14 +652,18 @@ message still queued stays in the list, and QUILL Lite tells you how many
 were not sent.
 
 Nothing changes without you. Before a step that changes something, **Allow This
-Step?** says in one sentence what will happen: **Enter** is **Allow once**,
-**Allow for this task** stops it asking about that kind of step until the task
-ends, and **Escape** is **Don't allow**. Every edit then opens **Review AI
+Step?** says in one sentence what will happen. Choose **Allow once**
+(**Alt+O**), **Allow for this task** (**Alt+T**), which stops it asking about
+that kind of step until the task ends, or **Don't allow** (**Alt+D**).
+**Enter** on the sentence answers nothing, so reading it can never allow a
+step by accident. **Escape** is **Answer later**: nothing is allowed or
+refused, the task waits, and **Answer Question** (**Alt+N**) in the task
+window asks again. Every edit then opens **Review AI
 Changes**, so you accept or reject each change, and each one undoes with
 **Ctrl+Z**. The next task asks again.
 
 When the task ends you hear its summary, such as "Done. 1 change applied:
-Changed the document. Each can be undone with Control Z." It is built from what
+Changed the document. Each is one Undo." It is built from what
 really happened and says how many changes you declined; the AI's own summary
 follows in the conversation. Nothing else is spoken; the conversation fills in
 quietly, one **Shift+Tab** away.
@@ -1457,7 +1461,7 @@ Enter. The conversation fills in silently. QUILL Lite speaks only when something
 happens that you would want to know: "The plan is ready", with the number of
 steps; a command's result; the turn's closing summary. If you are in another
 window of QUILL Lite when the task needs an answer, it says once "The project
-task is waiting for you. Press Ctrl+3 to answer." and waits.
+task is waiting for your answer, in its own window." and waits.
 
 ### Reviewing changes
 
@@ -1473,8 +1477,11 @@ whether the file is taken, so there is no check box to listen for.
 - **Accept** and **Reject** act on the change shown; **Next Change** and
   **Previous Change** move on and back, into the next file too.
 - **Why This Change?** says the reason the agent gave.
-- **Apply Accepted Changes** writes everything you accepted at once.
-  **Reject All**, or Escape, writes nothing.
+- **Apply Accepted Changes** (**Alt+Y**) writes everything you accepted at
+  once. **Reject All** (**Alt+J**) writes nothing.
+- **Escape** is **Answer later**: nothing is written or rejected, your marks
+  are kept, and **Answer Question** (**Alt+N**) in the task window opens the
+  review again. Stopping the task rejects them all.
 
 When a file you have open is changed, it reloads in place with your cursor
 where it was, and QUILL Lite says so once. A document with unsaved edits, or
@@ -1487,10 +1494,15 @@ on what, where and why, then the exact command, which you can arrow through.
 When QUILL Lite sees a risk it adds a warning: "This may reach the internet.",
 "This deletes files." or "This runs outside the project."
 
-- **Allow once** runs it. Enter does the same.
+- **Allow once** (**Alt+O**) runs it.
 - **Always allow this command here** runs it and adds it to this project's
   list. It is only offered when there is no warning.
-- **Don't allow**, or Escape, does not.
+- **Don't allow** (**Alt+D**) does not.
+- **Answer later**, or Escape, neither runs nor refuses it. The task waits,
+  and **Answer Question** (**Alt+N**) in the task window asks again.
+
+**Enter** in a read-only field answers nothing, so reading a command can never
+run it by accident.
 
 Some things are never run for the agent: pushing, publishing a package,
 forcing a remote, and changing system settings. The agent is told to ask you

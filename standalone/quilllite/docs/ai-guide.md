@@ -922,14 +922,18 @@ starts; **Send**; **Stop**; and **Close**. Type what you want done and press
 **Stop** ends it at once, and **Close** stops a task that is still running.
 
 Nothing changes without you. Before a step that changes something, **Allow This
-Step?** says in one sentence what will happen. **Enter** is **Allow once**;
-**Allow for this task** stops it asking about that kind of step until the task
-ends; **Escape** is **Don't allow**. Every edit then opens **Review AI
+Step?** says in one sentence what will happen. Choose **Allow once**
+(**Alt+O**), **Allow for this task** (**Alt+T**), which stops it asking about
+that kind of step until the task ends, or **Don't allow** (**Alt+D**).
+**Enter** on the sentence answers nothing, so reading it can never allow a
+step by accident. **Escape** is **Answer later**: nothing is allowed or
+refused, the task waits, and **Answer Question** (**Alt+N**) in the task
+window asks again. Every edit then opens **Review AI
 Changes**, so you accept or reject each change, and each one undoes with
 **Ctrl+Z**. The next task asks again.
 
 When the task ends you hear its summary, such as "Done. 1 change applied:
-Changed the document. Each can be undone with Control Z." It is built from
+Changed the document. Each is one Undo." It is built from
 what really happened and also says how many changes you declined. The AI's own
 summary is in the conversation, one **Shift+Tab** away.
 

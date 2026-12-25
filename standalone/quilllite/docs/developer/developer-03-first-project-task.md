@@ -110,8 +110,8 @@ one sentence:
 > Run python -m unittest in your project folder cli-tool, to check the fix.
 
 Tab once to **Command** and arrow through the exact text. Nothing here reaches
-the internet or deletes anything, so there is no Warning line. Press Enter for
-**Allow once**.
+the internet or deletes anything, so there is no Warning line. Press `Alt+O` for
+**Allow once**, or Tab to it and press Enter.
 
 When the command finishes, you hear the result in one sentence: "Tests: 1
 passed." The full output is one key away: `Alt+O`.
@@ -151,8 +151,8 @@ Agent**; in QUILL that is also `Ctrl+Shift+Grave, K`.
 ## If you are elsewhere when the task needs you
 
 Nothing pops up over your typing. If you are in another QUILL window when the
-task has a question, you hear once "The project task is waiting for you.
-Press Ctrl+3 to answer." and the Project part of the status bar adds ",
+task has a question, you hear once "The project task is waiting for your answer,
+in its own window." and the Project part of the status bar adds ",
 waiting for you". Press `Ctrl+3` and the question opens. If QUILL is not the
 window in front at all, it says nothing.
 

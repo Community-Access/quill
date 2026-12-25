@@ -274,7 +274,7 @@ chosen:</p>
 <li>“cli.py, changed, 3 changes, 2 of 3 taken”</li>
 </ul>
 <p>Every proposed change starts out taken, so if the agent got it right,
-Enter on Apply Accepted Changes is all you need.</p>
+Apply Accepted Changes (<code>Alt+Y</code>) is all you need.</p>
 <p>The row says its state in words rather than with a check box, because
 a check-list box’s state is not read as you arrow through it.</p>
 <ul>
@@ -331,13 +331,17 @@ change in the file you are on.</li>
 <li><strong>Why This Change?</strong> (<code>Alt+W</code>) says the
 reason the agent gave: “The agent’s reason: …” or “The agent gave no
 reason for this change to cli.py.”</li>
-<li><strong>Apply Accepted Changes,</strong> the default: Enter writes
+<li><strong>Apply Accepted Changes</strong> (<code>Alt+Y</code>) writes
 every accepted change at once.</li>
-<li><strong>Reject All:</strong> Escape writes nothing from this
-turn.</li>
+<li><strong>Reject All</strong> (<code>Alt+J</code>) writes nothing from
+this turn.</li>
+<li><strong>Answer later:</strong> Escape, or closing the window.
+Nothing is written and nothing is rejected. Your marks are kept, the
+task waits, and <strong>Answer Question</strong> (<code>Alt+N</code>) in
+the task window opens the review again.</li>
 </ul>
-<p>Closing the window any other way counts as Reject All, so nothing is
-ever written by accident.</p>
+<p>No button here is the default, and Enter in Change details writes
+nothing, so nothing is ever written by accident.</p>
 <h2 id="applying">Applying</h2>
 <p>Apply Accepted Changes writes everything you accepted together, and
 only after QUILL has kept its copy of the project for Undo Last Turn. If

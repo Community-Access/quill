@@ -12753,7 +12753,7 @@ in both editors (`PROJECT_ROWS`):
   service, so it is brailled (GATE-BRAILLE). No streaming text is spoken.
 - **R23.** Focus (code.md 5.3): a question opens only while the task window is
   active. Elsewhere in QUILL, `WAITING_ELSEWHERE` is said once ("The project
-  task is waiting for you. Press Ctrl+3 to answer.") and the Project cell says
+  task is waiting for your answer, in its own window.") and the Project cell says
   waiting. With QUILL in the background nothing is said.
 - **R24.** The closing summary is `turn_summary`, built from what happened,
   not from the model's claims, including how many commands ran and the last

@@ -41,14 +41,25 @@ and which you left.
 ## Commands ask
 
 Every command the agent wants to run opens **Run This Command?** first.
-Chapter 6 covers that window and running commands in full. Your three answers:
+Chapter 6 covers that window and running commands in full. Your answers, each
+on its own button:
 
-- **Allow once** (Enter): run it now. The next command asks again.
+- **Allow once** (`Alt+O`): run it now. The next command asks again.
 - **Always allow this command here:** run it now, and add it to this
   project's allow list, so next time it runs without asking. Offered only
   when QUILL found no warning.
-- **Don't allow** (Escape): do not run it. The agent is told, and carries on
+- **Don't allow** (`Alt+D`): do not run it. The agent is told, and carries on
   without it.
+- **Answer later** (Escape): decide nothing yet. The command does not run and
+  is not refused; the task waits until you choose **Answer Question** in the
+  task window.
+
+Enter on a read-only field answers nothing: QUILL says "Tab to Allow once or
+Don't allow. Escape answers later." So reading with Enter can never allow a
+step by accident. **Answer later** (Escape, or closing the question) decides
+nothing: nothing is allowed and nothing is refused, the task waits, and
+**Answer Question** (`Alt+N`) in the task window asks again when you are
+ready. Stop answers every waiting question Don't allow.
 
 ## What QUILL never runs for an agent
 
@@ -125,9 +136,9 @@ Uncheck it to go back to asking.
 ## Engine tools ask too
 
 If you checked any of an engine's own tools (Chapter 4), each use asks you in
-**Allow This Step?**. It has three answers: **Allow once**, **Allow for this
+**Allow This Step?**. It has four answers: **Allow once**, **Allow for this
 task** (steps like this one until the task ends; the next task asks afresh),
-and **Don't allow**. A tool you did not check is refused without a question.
+**Don't allow**, and **Answer later** (Escape), which decides nothing yet. A tool you did not check is refused without a question.
 
 ## What QUILL cannot stop on Windows
 

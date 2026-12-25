@@ -43,9 +43,10 @@ says in its place.
   Escape) then K stops the agent from any window, and then U undoes the last
   agent turn. In QUILL Lite these are Edit > Agent Work.
 - **In Review Changes:** Space takes or leaves a file, Enter moves to its
-  changes, Alt+A and Alt+R accept and reject, Alt+N and Alt+P move, and Enter
-  on Apply Accepted Changes writes what you accepted. Escape writes nothing.
-- **In Run This Command?:** Enter allows once, Escape does not allow.
+  changes, Alt+A and Alt+R accept and reject, Alt+N and Alt+P move, and Alt+Y,
+  Apply Accepted Changes, writes what you accepted. Escape answers later.
+- **In Run This Command?:** Alt+O allows once, Alt+D does not allow, and
+  Escape answers later.
 - **Ctrl+Shift+P**, the Command Palette, finds every developer command by
   name.
 - **F1** on any control says what it is for.

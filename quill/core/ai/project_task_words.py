@@ -48,7 +48,7 @@ NEEDS_DEVELOPER = (
     "Project tasks are part of the Developer profile. Choose the Developer profile, "
     "or turn on Developer Tools in Customize Features."
 )
-WAITING_ELSEWHERE = "The project task is waiting for you. Press Ctrl+3 to answer."
+WAITING_ELSEWHERE = "The project task is waiting for your answer, in its own window."
 NOTHING_TO_UNDO = "There is no agent turn to undo in this project."
 NO_OUTPUT = "No command has run in this task yet."
 NO_CHANGES = "There are no changes to review."
@@ -84,6 +84,10 @@ NOTHING_TO_EXPLAIN = "There is no turn to explain yet."
 EXPLAIN_REQUEST = "Explain the last turn."
 UNDO_WHILE_RUNNING = "Stop the task, or let the turn finish, before undoing it."
 WAITING_STATUS = "Waiting for you"
+#: Enter in Review Changes' read-only details answers nothing (#2541).
+REVIEW_ENTER_HINT = (
+    "Tab to Accept or Reject, or on to Apply Accepted Changes. Escape answers later."
+)
 COACH_STATUS = "Coach mode"
 NO_PLAN_YET = "There is no plan yet in this task."
 NO_CHANGES_YET = "No changes have been made in this task yet."

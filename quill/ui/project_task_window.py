@@ -23,8 +23,8 @@ last.
 
 **Focus (5.3).** Nothing here moves focus except a question the person is
 waiting on in this window. When the task needs an answer while the person is
-elsewhere in QUILL, it says once "The project task is waiting for you. Press
-Ctrl+3 to answer." and waits; the question opens when the window is active
+elsewhere in QUILL, it says once "The project task is waiting for your answer,
+in its own window." and waits; the question opens when the window is active
 again. When QUILL itself is in the background, nothing is spoken at all: the
 opt-in AI task notification is the telling (#2559, :mod:`quill.ui.ai_task_notify`),
 and coming back to QUILL says the waiting sentence once.
@@ -49,6 +49,7 @@ import wx
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
+from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -139,9 +140,12 @@ class ProjectWindowUi:
         from quill.ui.project_review_dialog import review_project_changes
 
         window = self._window
-        return bool(
+        accepted = bool(
             self._ask(lambda: review_project_changes(window, changes, window.announce), False)
         )
+        if not accepted:
+            changes.reject_all()  # Reject All, or Stop while it waited: nothing is written
+        return accepted
 
     def approve_command(self, assessment: Any, question: str) -> str:
         from quill.ui.project_command_dialog import ask_command
@@ -422,10 +426,14 @@ class ProjectTaskWindow(AgentWindow):
         try:
             value = waiting.ask()
         finally:
-            waiting.answer(value)
-            self._notice_answered()  # its notice is no longer New (#2559)
-            if self and self._running:
-                self._set_status(task_words.WORKING)
+            if isinstance(value, str) and value == LATER and self and self._running:
+                # Answered "later" (#2541): nothing allowed, nothing refused.
+                self._park(lambda: self._ask_now(waiting))
+            else:
+                waiting.answer(waiting.default if value == LATER else value)
+                self._notice_answered()  # its notice is no longer New (#2559)
+                if self and self._running:
+                    self._set_status(task_words.WORKING)
 
     def _on_activate(self, event: Any) -> None:
         event.Skip()

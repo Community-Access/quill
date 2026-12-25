@@ -192,7 +192,7 @@ def summarize_outcome(result: HarnessResult, registry: FamilyToolRegistry) -> Do
     if changes:
         count = len(changes)
         what = f"{count} change applied" if count == 1 else f"{count} changes applied"
-        body = f" {what}: {'; '.join(changes)}. Each can be undone with Control Z."
+        body = f" {what}: {'; '.join(changes)}. Each is one Undo."
     else:
         body = " No changes were made to the document."
     if declined:

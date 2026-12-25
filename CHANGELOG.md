@@ -2,6 +2,43 @@
 
 ## 1.0.0
 
+### Agent tasks you can trust to stop, wait and ask (2026-12-25)
+
+These apply to Do a Document Task and Do a Project Task in QUILL and QUILL
+Lite, and to the agent task in every other QuillVille app.
+
+- **Enter never approves by accident.** In Allow This Step?, Run This Command?
+  and Review Changes, Enter in a read-only field answers nothing: QUILL says
+  where the answers are. Each answer is on its own button with its own key,
+  and the default button is Don't allow.
+- **Escape means answer later.** Escape, or closing the question, no longer
+  refuses the step. Nothing is allowed and nothing is refused: the task waits,
+  its status line says "Waiting for your answer", and the new **Answer
+  Question** button (`Alt+N`) in the task window asks again. In Review Changes
+  your marks are kept. Stop still answers every waiting question Don't allow.
+- **Review Changes opens again in a project task.** A fault stopped the review
+  from opening, so a turn's changes were dropped unseen. It opens as the guide
+  describes.
+- **Closing QUILL stops a running task.** If the editor closed with a task
+  window still open, the task was not told to stop, and a command it had
+  started could run on for a few seconds. It now stops at once, with every
+  program that command started.
+- **Nothing appears after Stop.** A question the task had just asked could
+  still open after you pressed Stop. It no longer does. A follow-up typed
+  while the task is stopping is not sent and not lost: QUILL says so and
+  leaves it in the Instruction field.
+- **Codex never runs a step twice.** If your ChatGPT sign-in stopped being
+  accepted after a step had already run, Codex renewed it and sent the turn
+  again, which could repeat the step. The task now ends and says the steps
+  already taken were not run again.
+- **Marking a change keeps your place.** In Review Changes, Accept and Reject
+  no longer send the caret back to the top of the change you are reading, and
+  only the row whose words changed is rewritten.
+- **Spoken results no longer name a key.** A task's sentences say what to use
+  by name ("Choose one in Choose Your AI", "Each is one Undo", "waiting for
+  your answer, in its own window") rather than a key, because keys can be
+  rebound and differ between QUILL and QUILL Lite. Menus, F1 and the keyboard
+  reference still give the key.
 ### Seeing what the AI is doing (2026-12-25)
 
 - **What Shapes the AI.** A new read-only window (Alt+Shift+4, in the AI

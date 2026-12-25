@@ -304,16 +304,26 @@ you took and which you left.</p>
 <h2 id="commands-ask">Commands ask</h2>
 <p>Every command the agent wants to run opens <strong>Run This
 Command?</strong> first. Chapter 6 covers that window and running
-commands in full. Your three answers:</p>
+commands in full. Your answers, each on its own button:</p>
 <ul>
-<li><strong>Allow once</strong> (Enter): run it now. The next command
-asks again.</li>
+<li><strong>Allow once</strong> (<code>Alt+O</code>): run it now. The
+next command asks again.</li>
 <li><strong>Always allow this command here:</strong> run it now, and add
 it to this project’s allow list, so next time it runs without asking.
 Offered only when QUILL found no warning.</li>
-<li><strong>Don’t allow</strong> (Escape): do not run it. The agent is
-told, and carries on without it.</li>
+<li><strong>Don’t allow</strong> (<code>Alt+D</code>): do not run it.
+The agent is told, and carries on without it.</li>
+<li><strong>Answer later</strong> (Escape): decide nothing yet. The
+command does not run and is not refused; the task waits until you choose
+<strong>Answer Question</strong> in the task window.</li>
 </ul>
+<p>Enter on a read-only field answers nothing: QUILL says “Tab to Allow
+once or Don’t allow. Escape answers later.” So reading with Enter can
+never allow a step by accident. <strong>Answer later</strong> (Escape,
+or closing the question) decides nothing: nothing is allowed and nothing
+is refused, the task waits, and <strong>Answer Question</strong>
+(<code>Alt+N</code>) in the task window asks again when you are ready.
+Stop answers every waiting question Don’t allow.</p>
 <h2 id="what-quill-never-runs-for-an-agent">What QUILL never runs for an
 agent</h2>
 <p>Some things QUILL keeps for you, whatever you have allowed and even
@@ -395,10 +405,11 @@ asking, as this project allows: …”;</li>
 <p>Uncheck it to go back to asking.</p>
 <h2 id="engine-tools-ask-too">Engine tools ask too</h2>
 <p>If you checked any of an engine’s own tools (Chapter 4), each use
-asks you in <strong>Allow This Step?</strong>. It has three answers:
+asks you in <strong>Allow This Step?</strong>. It has four answers:
 <strong>Allow once</strong>, <strong>Allow for this task</strong> (steps
-like this one until the task ends; the next task asks afresh), and
-<strong>Don’t allow</strong>. A tool you did not check is refused
+like this one until the task ends; the next task asks afresh),
+<strong>Don’t allow</strong>, and <strong>Answer later</strong>
+(Escape), which decides nothing yet. A tool you did not check is refused
 without a question.</p>
 <h2 id="what-quill-cannot-stop-on-windows">What QUILL cannot stop on
 Windows</h2>

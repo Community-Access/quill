@@ -17,6 +17,7 @@
   "quill.ui.accessible_group": "reachable",
   "quill.ui.action_builder_dialog": "reachable",
   "quill.ui.activity_window": "reachable",
+  "quill.ui.agent_approval": "reachable",
   "quill.ui.agent_validator_dialog": "reachable",
   "quill.ui.agent_window": "reachable",
   "quill.ui.ai_agent_result_dialog": "reachable",

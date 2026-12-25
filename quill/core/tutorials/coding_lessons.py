@@ -91,7 +91,9 @@ def coding_lessons(ids: Mapping[str, str], *, surfaces: tuple[str, ...]) -> tupl
                         "When the agent has an edit, Review Changes opens on a list of "
                         "files. Press Enter on a file, read the change with its line "
                         "numbers, and Accept or Reject it. Apply Accepted Changes writes "
-                        "what you accepted; Reject All writes nothing."
+                        "what you accepted; Reject All writes nothing; Escape decides "
+                        "nothing yet, and Answer Question in the task window opens the "
+                        "review again."
                     ),
                     hear="The window's own title and the first file's row.",
                 ),

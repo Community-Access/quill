@@ -14962,6 +14962,9 @@ id="commandapprovaldialog-quilluiproject_command_dialogpy">CommandApprovalDialog
 again.</li>
 <li><code>self.deny</code>: Does not run it. The agent is told, and
 carries on without it.</li>
+<li><code>self.later</code>: Closes this question without answering it.
+The command does not run and is not refused; the task waits, and Answer
+Question in the task window asks again. Escape does the same.</li>
 </ul>
 <h4
 id="allowedcommandsdialog-quilluiproject_command_dialogpy">AllowedCommandsDialog
@@ -15039,8 +15042,11 @@ as a count when it changes. Read it with the arrow keys.</li>
 <li><code>self.apply_button</code>: Writes every accepted change at
 once, after QUILL has kept a copy for Undo Last Turn. Rejected changes
 are never written.</li>
-<li><code>self.reject_button</code>: Writes nothing from this turn.
-Escape does the same.</li>
+<li><code>self.reject_button</code>: Writes nothing from this turn.</li>
+<li><code>self.later_button</code>: Closes this review without deciding.
+Nothing is written and nothing is rejected; your marks are kept, the
+task waits, and Answer Question in the task window opens the review
+again. Escape does the same.</li>
 </ul>
 <h4
 id="projecttaskwindow-quilluiproject_task_windowpy">ProjectTaskWindow
@@ -15700,18 +15706,6 @@ instead.</li>
 <li><code>close</code>: Close this window. Your changes are already
 kept.</li>
 </ul>
-<h4 id="approvaldialog-quilluiagent_windowpy">ApprovalDialog
-(<code>quill/ui/agent_window.py</code>)</h4>
-<ul>
-<li><code>self.summary</code>: What the task wants to do next, in one
-sentence. Enter allows it once; Escape does not allow it.</li>
-<li><code>self.once</code>: Lets this one step happen. The next step
-asks again.</li>
-<li><code>self.task</code>: Lets steps like this one happen until this
-task ends, without asking again. The next task asks afresh.</li>
-<li><code>self.deny</code>: Stops this step. The task carries on without
-it, or ends.</li>
-</ul>
 <h4 id="agentwindow-quilluiagent_windowpy">AgentWindow
 (<code>quill/ui/agent_window.py</code>)</h4>
 <ul>
@@ -15733,6 +15727,9 @@ until you press it.</li>
 <li><code>self.ask_first_button</code>: Turns off every broader approval
 at once: steps allowed for this task, and in a project, running commands
 without asking. Every step that changes something asks first again.</li>
+<li><code>self.answer_button</code>: Asks again the question you left
+for later. While it waits, nothing is allowed or refused, and the task
+does not go on.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
 </ul>

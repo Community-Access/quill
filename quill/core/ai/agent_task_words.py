@@ -53,6 +53,15 @@ GRANTS_STATUS = "Some steps allowed for this task"
 ASK_FIRST_DONE = "Asking first again. Every step that changes something asks before it happens."
 ALREADY_ASKING = "Every step already asks first."
 
+# -- the approval contract (#2541, quill/ui/agent_approval.py) --------------------- #
+APPROVAL_ENTER_HINT = "Tab to Allow once or Don't allow. Escape answers later."
+QUESTION_WAITING_STATUS = "Waiting for your answer."
+QUESTION_KEPT = (
+    "Not answered. Nothing was allowed or refused, and the task is waiting. Choose "
+    "Answer Question when you are ready, or Stop to end the task."
+)
+NO_QUESTION_WAITING = "No question is waiting for an answer."
+
 # -- a task held at a provider's limit (#2617) ------------------------------------ #
 RESUMED = "Resumed at your request, from where the task paused."
 NOTHING_TO_RESUME = "There is no paused task to resume."
@@ -62,13 +71,18 @@ STOPPING = "Stopping."
 NOT_SENT = (
     "The task had already stopped, so that was not sent. It is still in the Instruction field."
 )
-NO_ENGINE = "Document tasks need an AI connection that can run tasks. Press Ctrl+4 to choose one."
+#: No key is named: a key can be rebound, and the two editors differ (#2591).
+NO_ENGINE = "Document tasks need an AI connection that can run tasks. Choose one in Choose Your AI."
 
 
-def no_engine(choose_key: str = "Ctrl+4") -> str:
-    """Why a task could not start, naming this app's Choose Your AI key."""
-    where = f"Press {choose_key} to choose one." if choose_key else "Choose one in Choose Your AI."
-    return f"Agent tasks need an AI connection that can run tasks. {where}"
+def no_engine(choose_key: str = "") -> str:
+    """Why a task could not start, naming the command to use and never its key (#2591).
+
+    *choose_key* is accepted for the callers that still pass one and is not
+    spoken: the menu row and F1 say the key, and they follow a rebinding.
+    """
+    del choose_key
+    return "Agent tasks need an AI connection that can run tasks. Choose one in Choose Your AI."
 
 
 def status_line(connection: str, state: str = "") -> str:

@@ -32,8 +32,8 @@ The last words say what you have chosen:
 - "util.py, renamed to helpers/util.py, not taken"
 - "cli.py, changed, 3 changes, 2 of 3 taken"
 
-Every proposed change starts out taken, so if the agent got it right, Enter on
-Apply Accepted Changes is all you need.
+Every proposed change starts out taken, so if the agent got it right, Apply
+Accepted Changes (`Alt+Y`) is all you need.
 
 The row says its state in words rather than with a check box, because a
 check-list box's state is not read as you arrow through it.
@@ -81,12 +81,14 @@ for their functions and classes.
   every change in the file you are on.
 - **Why This Change?** (`Alt+W`) says the reason the agent gave: "The agent's
   reason: ..." or "The agent gave no reason for this change to cli.py."
-- **Apply Accepted Changes,** the default: Enter writes every accepted change
-  at once.
-- **Reject All:** Escape writes nothing from this turn.
+- **Apply Accepted Changes** (`Alt+Y`) writes every accepted change at once.
+- **Reject All** (`Alt+J`) writes nothing from this turn.
+- **Answer later:** Escape, or closing the window. Nothing is written and
+  nothing is rejected. Your marks are kept, the task waits, and **Answer
+  Question** (`Alt+N`) in the task window opens the review again.
 
-Closing the window any other way counts as Reject All, so nothing is ever
-written by accident.
+No button here is the default, and Enter in Change details writes nothing, so
+nothing is ever written by accident.
 
 ## Applying
 

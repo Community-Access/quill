@@ -992,19 +992,23 @@ removes it; the <strong>Applications</strong> key shows the same three
 choices. <strong>Stop</strong> sends nothing: a message still queued
 stays in the list, and QUILL Lite tells you how many were not sent.</p>
 <p>Nothing changes without you. Before a step that changes something,
-<strong>Allow This Step?</strong> says in one sentence what will happen:
-<strong>Enter</strong> is <strong>Allow once</strong>, <strong>Allow for
-this task</strong> stops it asking about that kind of step until the
-task ends, and <strong>Escape</strong> is <strong>Don’t allow</strong>.
-Every edit then opens <strong>Review AI Changes</strong>, so you accept
-or reject each change, and each one undoes with <strong>Ctrl+Z</strong>.
-The next task asks again.</p>
+<strong>Allow This Step?</strong> says in one sentence what will happen.
+Choose <strong>Allow once</strong> (<strong>Alt+O</strong>),
+<strong>Allow for this task</strong> (<strong>Alt+T</strong>), which
+stops it asking about that kind of step until the task ends, or
+<strong>Don’t allow</strong> (<strong>Alt+D</strong>).
+<strong>Enter</strong> on the sentence answers nothing, so reading it
+can never allow a step by accident. <strong>Escape</strong> is
+<strong>Answer later</strong>: nothing is allowed or refused, the task
+waits, and <strong>Answer Question</strong> (<strong>Alt+N</strong>) in
+the task window asks again. Every edit then opens <strong>Review AI
+Changes</strong>, so you accept or reject each change, and each one
+undoes with <strong>Ctrl+Z</strong>. The next task asks again.</p>
 <p>When the task ends you hear its summary, such as “Done. 1 change
-applied: Changed the document. Each can be undone with Control Z.” It is
-built from what really happened and says how many changes you declined;
-the AI’s own summary follows in the conversation. Nothing else is
-spoken; the conversation fills in quietly, one
-<strong>Shift+Tab</strong> away.</p>
+applied: Changed the document. Each is one Undo.” It is built from what
+really happened and says how many changes you declined; the AI’s own
+summary follows in the conversation. Nothing else is spoken; the
+conversation fills in quietly, one <strong>Shift+Tab</strong> away.</p>
 <p>By default, the task uses QUILL Lite’s document tools: read the
 outline, sections, selection or whole document; check accessibility;
 propose an edit; and run a short list of safe QUILL Lite commands.
@@ -1950,8 +1954,8 @@ and press Enter. The conversation fills in silently. QUILL Lite speaks
 only when something happens that you would want to know: “The plan is
 ready”, with the number of steps; a command’s result; the turn’s closing
 summary. If you are in another window of QUILL Lite when the task needs
-an answer, it says once “The project task is waiting for you. Press
-Ctrl+3 to answer.” and waits.</p>
+an answer, it says once “The project task is waiting for your answer, in
+its own window.” and waits.</p>
 <h3 id="reviewing-changes">Reviewing changes</h3>
 <p>When the agent has edits, <strong>Review Changes</strong> opens. The
 list has one row per file, as a whole sentence: “cli.py, changed, 3
@@ -1968,9 +1972,13 @@ change shown; <strong>Next Change</strong> and <strong>Previous
 Change</strong> move on and back, into the next file too.</li>
 <li><strong>Why This Change?</strong> says the reason the agent
 gave.</li>
-<li><strong>Apply Accepted Changes</strong> writes everything you
-accepted at once. <strong>Reject All</strong>, or Escape, writes
-nothing.</li>
+<li><strong>Apply Accepted Changes</strong> (<strong>Alt+Y</strong>)
+writes everything you accepted at once. <strong>Reject All</strong>
+(<strong>Alt+J</strong>) writes nothing.</li>
+<li><strong>Escape</strong> is <strong>Answer later</strong>: nothing is
+written or rejected, your marks are kept, and <strong>Answer
+Question</strong> (<strong>Alt+N</strong>) in the task window opens the
+review again. Stopping the task rejects them all.</li>
 </ul>
 <p>When a file you have open is changed, it reloads in place with your
 cursor where it was, and QUILL Lite says so once. A document with
@@ -1983,12 +1991,17 @@ exact command, which you can arrow through. When QUILL Lite sees a risk
 it adds a warning: “This may reach the internet.”, “This deletes files.”
 or “This runs outside the project.”</p>
 <ul>
-<li><strong>Allow once</strong> runs it. Enter does the same.</li>
+<li><strong>Allow once</strong> (<strong>Alt+O</strong>) runs it.</li>
 <li><strong>Always allow this command here</strong> runs it and adds it
 to this project’s list. It is only offered when there is no
 warning.</li>
-<li><strong>Don’t allow</strong>, or Escape, does not.</li>
+<li><strong>Don’t allow</strong> (<strong>Alt+D</strong>) does not.</li>
+<li><strong>Answer later</strong>, or Escape, neither runs nor refuses
+it. The task waits, and <strong>Answer Question</strong>
+(<strong>Alt+N</strong>) in the task window asks again.</li>
 </ul>
+<p><strong>Enter</strong> in a read-only field answers nothing, so
+reading a command can never run it by accident.</p>
 <p>Some things are never run for the agent: pushing, publishing a
 package, forcing a remote, and changing system settings. The agent is
 told to ask you to do those yourself.</p>

@@ -244,6 +244,46 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="agent-tasks-you-can-trust-to-stop-wait-and-ask-2026-12-25">Agent
+tasks you can trust to stop, wait and ask (2026-12-25)</h3>
+<p>These apply to Do a Document Task and Do a Project Task in QUILL and
+QUILL Lite, and to the agent task in every other QuillVille app.</p>
+<ul>
+<li><strong>Enter never approves by accident.</strong> In Allow This
+Step?, Run This Command? and Review Changes, Enter in a read-only field
+answers nothing: QUILL says where the answers are. Each answer is on its
+own button with its own key, and the default button is Don’t allow.</li>
+<li><strong>Escape means answer later.</strong> Escape, or closing the
+question, no longer refuses the step. Nothing is allowed and nothing is
+refused: the task waits, its status line says “Waiting for your answer”,
+and the new <strong>Answer Question</strong> button (<code>Alt+N</code>)
+in the task window asks again. In Review Changes your marks are kept.
+Stop still answers every waiting question Don’t allow.</li>
+<li><strong>Review Changes opens again in a project task.</strong> A
+fault stopped the review from opening, so a turn’s changes were dropped
+unseen. It opens as the guide describes.</li>
+<li><strong>Closing QUILL stops a running task.</strong> If the editor
+closed with a task window still open, the task was not told to stop, and
+a command it had started could run on for a few seconds. It now stops at
+once, with every program that command started.</li>
+<li><strong>Nothing appears after Stop.</strong> A question the task had
+just asked could still open after you pressed Stop. It no longer does. A
+follow-up typed while the task is stopping is not sent and not lost:
+QUILL says so and leaves it in the Instruction field.</li>
+<li><strong>Codex never runs a step twice.</strong> If your ChatGPT
+sign-in stopped being accepted after a step had already run, Codex
+renewed it and sent the turn again, which could repeat the step. The
+task now ends and says the steps already taken were not run again.</li>
+<li><strong>Marking a change keeps your place.</strong> In Review
+Changes, Accept and Reject no longer send the caret back to the top of
+the change you are reading, and only the row whose words changed is
+rewritten.</li>
+<li><strong>Spoken results no longer name a key.</strong> A task’s
+sentences say what to use by name (“Choose one in Choose Your AI”, “Each
+is one Undo”, “waiting for your answer, in its own window”) rather than
+a key, because keys can be rebound and differ between QUILL and QUILL
+Lite. Menus, F1 and the keyboard reference still give the key.</li>
+</ul>
 <h3 id="seeing-what-the-ai-is-doing-2026-12-25">Seeing what the AI is
 doing (2026-12-25)</h3>
 <ul>

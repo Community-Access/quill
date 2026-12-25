@@ -24,14 +24,21 @@ display. This is the text that runs, so it is the text to check.
 
 If QUILL found a risk, a third field, **Warning**, follows. Then the buttons:
 
-- **Allow once**, the default: Enter runs it.
+- **Allow once** (`Alt+O`): runs it now.
 - **Always allow this command here,** only when there is no warning: runs it
   and adds it to the project's allow list.
-- **Don't allow:** Escape. The agent is told, and carries on without it.
+- **Don't allow** (`Alt+D`): the agent is told, and carries on without it.
+- **Answer later:** Escape. Nothing runs and nothing is refused. The task
+  waits, its status line says "Waiting for your answer", and **Answer
+  Question** (`Alt+N`) in the task window opens the question again.
+
+Enter in any of the read-only fields answers nothing; QUILL says where the
+answers are instead. An answer is only ever given on its own button, and the
+default button is Don't allow.
 
 The question only opens while you are in the task window. If you are
-somewhere else in QUILL, you hear once "The project task is waiting for you.
-Press Ctrl+3 to answer." and the question waits for you.
+somewhere else in QUILL, you hear once "The project task is waiting for your answer,
+in its own window." and the question waits for you.
 
 ## The three warnings
 

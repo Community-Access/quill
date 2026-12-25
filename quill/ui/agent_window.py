@@ -14,12 +14,13 @@ or send now -- while Steer adds it to the running turn without stopping it
 (#2549, :mod:`quill.ui.agent_window_queue`). Stop ends the task within a second,
 releasing any question still on screen. Close stops a running task, too.
 
-**Approvals (5.3).** A step that changes something asks first, in one small
-dialog through ``show_modal_dialog``: one sentence on what will happen, then
-Allow once (the default, Enter), Allow for this task, and Don't allow
-(Escape). An edit is then shown in Review AI Changes before anything is
-applied, and every applied change is one Control Z. Nothing carries over
-between tasks.
+**Approvals (5.3, #2541).** A step that changes something asks first, in one
+small dialog through ``show_modal_dialog``: one sentence on what will happen,
+then Allow once, Allow for this task, Don't allow and Answer later, each on its
+own button. Enter on the sentence answers nothing and Escape answers later
+(:mod:`quill.ui.agent_approval` has the contract); Answer Question asks again.
+An edit is then shown in Review AI Changes before anything is applied, and
+every applied change is one Control Z. Nothing carries over between tasks.
 
 **What is spoken (GATE-13).** Only distinct problems and outcomes: the task's closing text summary
 (decision 13), or why it could not start. The transcript and status line fill
@@ -43,19 +44,15 @@ import wx
 
 from quill.core.ai import agent_task_words as words
 from quill.core.ai import task_notify
-from quill.core.ai.approvals import (
-    ApprovalChoice,
-    ApprovalRequest,
-    UiApprovalBridge,
-)
+from quill.core.ai.approvals import UiApprovalBridge
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
-from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 
@@ -106,68 +103,13 @@ class AgentTaskHooks:
     insight: Any = None
 
 
-class ApprovalDialog(wx.Dialog):
-    """One step, one sentence, three answers (codex.md 5.3)."""
-
-    def __init__(self, parent: Any, summary: str) -> None:
-        super().__init__(parent, title="Allow This Step?")  # words.APPROVAL_TITLE
-        sizer = wx.BoxSizer(wx.VERTICAL)
-        self.SetSizer(sizer)
-        label = wx.StaticText(self, label="What will happen")
-        # Single-line and read-only: the reader says the sentence as focus lands
-        # here, and Enter still presses the default button, Allow once.
-        self.summary = wx.TextCtrl(self, value=summary, style=wx.TE_READONLY)
-        set_accessible_name(self.summary, "What will happen")
-        self.summary.SetHelpText(
-            "What the task wants to do next, in one sentence. Enter allows it once; "
-            "Escape does not allow it."
-        )
-        sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        sizer.Add(self.summary, 0, wx.EXPAND | wx.ALL, _PAD)
-        row = wx.BoxSizer(wx.HORIZONTAL)
-        row.AddStretchSpacer(1)
-        self.once = wx.Button(self, wx.ID_OK, "Allow &once")
-        self.once.SetHelpText("Lets this one step happen. The next step asks again.")
-        self.task = wx.Button(self, wx.ID_YES, "Allow for this &task")
-        self.task.SetHelpText(
-            "Lets steps like this one happen until this task ends, without asking "
-            "again. The next task asks afresh."
-        )
-        self.task.Bind(wx.EVT_BUTTON, lambda _e: self.EndModal(wx.ID_YES))
-        self.deny = wx.Button(self, wx.ID_CANCEL, "&Don't allow")
-        self.deny.SetHelpText("Stops this step. The task carries on without it, or ends.")
-        for button in (self.once, self.task, self.deny):
-            row.Add(button, 0, wx.LEFT, _PAD)
-        sizer.Add(row, 0, wx.EXPAND | wx.ALL, _PAD)
-        self.once.SetDefault()
-        apply_modal_ids(
-            self,
-            affirmative_id=wx.ID_OK,
-            affirmative_label="Allow &once",
-            cancel_id=wx.ID_CANCEL,
-            cancel_label="&Don't allow",
-        )
-        self.SetInitialSize(dip_size(self, 560, 160))
-        self.Centre()
-        self.summary.SetFocus()
-
-
-def ask_approval(parent: Any, summary: str) -> ApprovalChoice:
-    """Show :class:`ApprovalDialog` and say which answer was chosen."""
-    dialog = ApprovalDialog(parent, summary)
-    try:
-        result = show_modal_dialog(dialog, words.APPROVAL_TITLE)
-    finally:
-        dialog.Destroy()
-    if result == wx.ID_OK:
-        return ApprovalChoice.ONCE
-    if result == wx.ID_YES:
-        return ApprovalChoice.TASK
-    return ApprovalChoice.DENY
-
-
 class AgentWindow(
-    AgentQueueMixin, AgentWindowInsightMixin, AgentQuestionsMixin, AgentNoticesMixin, wx.Frame
+    AgentQueueMixin,
+    AgentWindowInsightMixin,
+    AgentApprovalsMixin,
+    AgentQuestionsMixin,
+    AgentNoticesMixin,
+    wx.Frame,
 ):
     """The conversation, the status line, the instruction, Send, Stop and Close."""
 
@@ -192,6 +134,7 @@ class AgentWindow(
         self._held = ""
         #: Whether "Allow for this task" was chosen in the task running now (#2578).
         self._granted = False
+        self._parked: list[Callable[[], None]] = []
         #: Whether this turn has already raised its one "needs you" notice (#2559).
         self._needs_you_told = False
 
@@ -257,6 +200,13 @@ class AgentWindow(
             "changes something asks first again."
         )
         self.ask_first_button.Bind(wx.EVT_BUTTON, lambda _e: self.ask_first())
+        self.answer_button = wx.Button(panel, label="A&nswer Question")
+        self.answer_button.SetHelpText(
+            "Asks again the question you left for later. While it waits, nothing is "
+            "allowed or refused, and the task does not go on."
+        )
+        self.answer_button.Bind(wx.EVT_BUTTON, lambda _e: self.answer_question())
+        self.answer_button.Disable()
         close = _close_row(
             self,
             sizer,
@@ -265,6 +215,7 @@ class AgentWindow(
             self.stop_button,
             self.resume_button,
             self.ask_first_button,
+            self.answer_button,
         )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
         self._add_insight_row(panel, sizer)  # quill/ui/agent_window_insight.py
@@ -343,12 +294,14 @@ class AgentWindow(
         self._close_notice()  # a stopped task's question no longer needs an answer
         if not self._running or self._runner is None:
             return
-        self._set_status(words.STOPPING)
         self._hold_queue()  # what is queued stays queued; Stop sends nothing
         self._halt()
+        self._forget_questions()
+        self._set_status(words.STOPPING)
 
     def _halt(self) -> None:
         """End the task touching no control: Stop's work, and a window destroyed under it."""
+        self._parked = []  # each is answered Don't allow just below
         self._approval.cancel()
         if self._host_bridge is not None:
             self._host_bridge.cancel()  # a worker waiting on the editor is released too
@@ -427,6 +380,7 @@ class AgentWindow(
         self._running = False
         if not self:
             return
+        self._forget_questions()
         self._flush_reply()
         if outcome.answer and not self._replied:  # an engine that sent no pieces
             self._reply = [str(outcome.answer)]
@@ -459,30 +413,13 @@ class AgentWindow(
         self._granted = False
         said = str(getattr(error, "sentence", "") or error) or "The task could not finish."
         if self:
+            self._forget_questions()
             self._write(said)
             self.stop_button.Disable()
             self._set_status("Stopped.")
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
         self._after_turn(None)
-
-    # -- the approval question ------------------------------------------------ #
-
-    def _present(self, request: ApprovalRequest) -> None:
-        """On the UI thread: ask, and answer the waiting worker whatever happens."""
-        choice = ApprovalChoice.DENY
-        try:
-            if self:
-                self._notify_needs_you()
-                choice = ask_approval(self, request.summary)
-        finally:
-            request.answer(choice)
-            self._notice_answered()
-        if choice is ApprovalChoice.TASK and self:
-            # A broader mode names its scope and stays in sight all turn (#2578).
-            self._granted = True
-            self._write(words.task_grant_note(request.summary))
-            self._set_status(words.WORKING)
 
     # -- plumbing ---------------------------------------------------------------- #
 

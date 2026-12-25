@@ -48,6 +48,7 @@ menu row has an access letter.
 | `Alt+W` | Allowed Commands... |
 | `Alt+L` | Engine Tools... |
 | `Alt+T` | Stop |
+| `Alt+N` | Answer Question, when you left one for later |
 
 ## Review Changes
 
@@ -64,8 +65,9 @@ menu row has an access letter.
 | `Alt+I` | Accept All in File |
 | `Alt+L` | Reject All in File |
 | `Alt+W` | Why This Change? |
-| Enter | Apply Accepted Changes |
-| Escape | Reject All: write nothing |
+| `Alt+Y` | Apply Accepted Changes |
+| `Alt+J` | Reject All: write nothing |
+| Escape | Answer later: decide nothing yet |
 
 ## Run This Command?
 
@@ -73,9 +75,11 @@ menu row has an access letter.
 |---|---|
 | `Alt+C` | Command, the exact text |
 | `Alt+W` | Warning, when there is one |
-| Enter, or `Alt+O` | Allow once |
+| `Alt+O` | Allow once |
 | `Alt+A` | Always allow this command here, when offered |
-| Escape, or `Alt+D` | Don't allow |
+| `Alt+D` | Don't allow |
+| Escape, or `Alt+L` | Answer later: decide nothing yet |
+| Enter in a read-only field | Answers nothing; says where the answers are |
 
 The long-command question, Keep Waiting?, is Yes or No: No stops the command.
 
@@ -120,9 +124,11 @@ Used for an engine's own tools, when you have checked any.
 
 | Key | What it does |
 |---|---|
-| Enter, or `Alt+O` | Allow once |
+| `Alt+O` | Allow once |
 | `Alt+T` | Allow for this task |
-| Escape, or `Alt+D` | Don't allow |
+| `Alt+D` | Don't allow |
+| Escape, or `Alt+L` | Answer later: decide nothing yet |
+| Enter in the read-only field | Answers nothing; says where the answers are |
 
 ## Code editing keys
 

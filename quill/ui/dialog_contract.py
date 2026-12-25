@@ -536,6 +536,14 @@ def show_message_box(
     return result
 
 
+# The approval clause (#2541). A dialog that asks whether an agent task may do
+# something keeps four more rules, written in full and enforced from
+# quill/ui/agent_approval.py: Enter in a read-only field never answers (it says
+# where to go); Escape, the close box and Answer later leave the question open
+# and neither allow nor refuse; the default button is never an Allow; and every
+# answer has its own access key. tests/unit/ui/test_approval_dialog_contract.py.
+
+
 def bind_close_button(window: object, button: object, *, modeless: bool) -> None:
     """Make a Close/Cancel *button* actually close its *window*, either shape.
 
