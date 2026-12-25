@@ -2,8 +2,8 @@
 
 This is the technical reference: what each window does and which part of
 GitHub it calls. For a book on doing the work, written for screen-reader
-users, read [The GitHub Guide for QUILL](https://www.quillforall.org/docs/github-guide.html),
-which ships with QUILL.
+users, read [The Quill GitHub Guide](https://www.quillforall.org/docs/github-guide.html),
+which ships with Quill GitHub.
 
 **QUILL Lite no longer has the Workbench.** Every GitHub feature was taken out
 of QUILL Lite on 2026-12-03 (#3986). Where this reference says what QUILL Lite
@@ -524,7 +524,7 @@ acceptance matrix.
 
 For a guided walkthrough, read [Tutorial 8](../tutorials/08-github-inside-quill.md).
 For every window, key and refusal in plain words, read
-[The GitHub Guide for QUILL](https://www.quillforall.org/docs/github-guide.html).
+[The Quill GitHub Guide](https://www.quillforall.org/docs/github-guide.html).
 
 <!-- BEGIN GENERATED: python -m quill.tools.build_workbench_reference --write -->
 

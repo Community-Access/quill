@@ -18,40 +18,40 @@ Each of these shows beside its row in the menu.
 
 File menu:
 
-- **Ctrl+N:** New Post.
-- **Ctrl+O:** Open Page or Post.
-- **Ctrl+Alt+Shift+D:** Open Document as Page.
-- **Ctrl+S:** Save Local As. It saves on this computer, and never sends
+- **Ctrl+N**: New Post.
+- **Ctrl+O**: Open Page or Post.
+- **Ctrl+Alt+Shift+D**: Open Document as Page.
+- **Ctrl+S**: Save Local As. It saves on this computer, and never sends
   anything.
-- **Ctrl+Q:** Exit.
+- **Ctrl+Q**: Exit.
 
 Edit menu:
 
-- **Ctrl+Z:** Undo Publish, for a few minutes after you publish. At any
+- **Ctrl+Z**: Undo Publish, for a few minutes after you publish. At any
   other time it undoes typing.
-- **Ctrl+Alt+Shift+U:** Undo Publish Time.
+- **Ctrl+Alt+Shift+U**: Undo Publish Time.
 
 WordPress menu:
 
-- **Ctrl+Shift+O:** Open by Web Address.
-- **Ctrl+Shift+Delete:** Move to Trash.
-- **Ctrl+Shift+K:** Check Before Publishing.
-- **Ctrl+Shift+Y:** Copy Address.
-- **Ctrl+Shift+I:** Open on Site.
-- **Ctrl+Alt+Shift+K:** Check Automatically Before Publishing, on or off.
-- **Ctrl+Alt+Shift+Y:** Copy Link After Publishing, on or off.
-- **Ctrl+Shift+D:** Open Local Draft.
-- **Ctrl+Shift+H:** Site-wide Find and Replace.
-- **Ctrl+Alt+Shift+F:** Undo Site Fix.
-- **Ctrl+Shift+T:** Sites.
+- **Ctrl+Shift+O**: Open by Web Address.
+- **Ctrl+Shift+Delete**: Move to Trash.
+- **Ctrl+Shift+K**: Check Before Publishing.
+- **Ctrl+Shift+Y**: Copy Address.
+- **Ctrl+Shift+I**: Open on Site.
+- **Ctrl+Alt+Shift+K**: Check Automatically Before Publishing, on or off.
+- **Ctrl+Alt+Shift+Y**: Copy Link After Publishing, on or off.
+- **Ctrl+Shift+D**: Open Local Draft.
+- **Ctrl+Shift+H**: Site-wide Find and Replace.
+- **Ctrl+Alt+Shift+F**: Undo Site Fix.
+- **Ctrl+Shift+T**: Sites.
 
 View, AI and Help menus:
 
-- **Ctrl+Shift+P:** Command Palette.
-- **Ctrl+Alt+Z:** Ask About This Document.
-- **Ctrl+4:** Choose Your AI.
-- **Ctrl+F1:** QuillPress Guide, which opens this manual in your browser.
-- **Alt+F1:** About.
+- **Ctrl+Shift+P**: Command Palette.
+- **Ctrl+Alt+Z**: Ask About This Document.
+- **Ctrl+4**: Choose Your AI.
+- **Ctrl+F1**: QuillPress Guide, which opens this manual in your browser.
+- **Alt+F1**: About.
 - **F1** on any control says what it is for.
 
 ## Commands without a key
