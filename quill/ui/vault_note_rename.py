@@ -180,6 +180,27 @@ def _show_rewritten_notes(frame: Any, rewritten: list[Path]) -> None:
         frame._remember_disk_baseline(tab)
 
 
+def _reindex_after_rename(
+    frame: Any, old_path: Path, new_path: Path, rewritten: list[Path]
+) -> None:
+    """Bring the vault's index up to date without reading the folder on the UI thread.
+
+    Rename Note used to forget the vault and scan the whole folder again before
+    it said "Renamed", which on a large or synced vault was a silent freeze.
+    Only the notes the rename touched are read again now, on a worker, through
+    the frame's own re-index queue.
+    """
+    if os.path.normcase(str(old_path)) == os.path.normcase(str(new_path)):
+        # Only the letter case changed, and on Windows the old spelling still
+        # opens the file, so re-reading it would keep the note under both
+        # names. Scan the folder again instead, also on a worker.
+        frame._vault_forget()
+        if not frame._vault_load_then(None, any_document=True):
+            frame._ensure_vault()  # a host with no task manager
+        return
+    frame._vault_notes_changed([old_path, new_path, *rewritten])
+
+
 def rename_note(frame: Any, root: Path, rel: str, old_title: str, new_title: str) -> None:
     """Everything Rename Note does once it has a new title."""
     wx = frame._wx
@@ -243,8 +264,7 @@ def rename_note(frame: Any, root: Path, rel: str, old_title: str, new_title: str
         frame._start_external_change_watcher()
         frame._record_recent(new_path)
         frame._refresh_title()
-    frame._vault = None
-    frame._ensure_vault()
+    _reindex_after_rename(frame, old_path, new_path, result.rewritten)
     frame._announce(
         f"Renamed to {new_title}. Updated {result.links} link(s) in {result.notes} note(s)."
     )
