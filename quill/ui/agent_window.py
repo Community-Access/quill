@@ -47,13 +47,13 @@ from quill.core.ai.approvals import (
     ApprovalChoice,
     ApprovalRequest,
     UiApprovalBridge,
-    UserInputAnswer,
 )
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
+from quill.ui.agent_window_questions import AgentQuestionsMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
@@ -166,7 +166,9 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice:
     return ApprovalChoice.DENY
 
 
-class AgentWindow(AgentQueueMixin, AgentWindowInsightMixin, AgentNoticesMixin, wx.Frame):
+class AgentWindow(
+    AgentQueueMixin, AgentWindowInsightMixin, AgentQuestionsMixin, AgentNoticesMixin, wx.Frame
+):
     """The conversation, the status line, the instruction, Send, Stop and Close."""
 
     def __init__(self, parent: Any, hooks: AgentTaskHooks) -> None:
@@ -481,89 +483,6 @@ class AgentWindow(AgentQueueMixin, AgentWindowInsightMixin, AgentNoticesMixin, w
             self._granted = True
             self._write(words.task_grant_note(request.summary))
             self._set_status(words.WORKING)
-
-    def _present_user_input(
-        self, question: str, choices: tuple[str, ...], allow_freeform: bool
-    ) -> UserInputAnswer | None:
-        """Use native wx prompts for agent questions; never guess on dismissal.
-
-        The title names the connection actually asking -- GitHub Copilot, Codex
-        or the person's own AI -- not always Copilot (#3511).
-        """
-        asker = words.engine_name(self._hooks.connection)
-        title = f"{asker} needs your answer"
-        launcher = wx.Window.FindFocus()
-        if launcher is None or not self.IsDescendant(launcher):
-            launcher = self.instruction
-        self._notify_needs_you()
-        try:
-            if choices:
-                options = list(choices)
-                other_index = len(options) if allow_freeform else None
-                if allow_freeform:
-                    options.append("Enter a different answer")
-                dialog = wx.SingleChoiceDialog(self, question, title, options)
-                answer: UserInputAnswer | None = None
-                choose_freeform = False
-                try:
-                    apply_modal_ids(
-                        dialog,
-                        affirmative_id=wx.ID_OK,
-                        affirmative_label="Choose answer",
-                        cancel_id=wx.ID_CANCEL,
-                        cancel_label="Cancel",
-                    )
-                    ok_button = dialog.FindWindow(wx.ID_OK)
-                    if ok_button is not None:
-                        ok_button.SetDefault()
-                    result = show_modal_dialog(dialog, title, announce=self._say_in_front)
-                    if result != wx.ID_OK:
-                        return None
-                    selection = dialog.GetSelection()
-                    if selection < 0:
-                        raise RuntimeError(f"The {asker} answer choice was not selected.")
-                    if selection == other_index:
-                        choose_freeform = True
-                    else:
-                        answer = UserInputAnswer(options[selection], was_freeform=False)
-                finally:
-                    dialog.Destroy()
-                if choose_freeform:
-                    return self._present_text_answer(question, title, asker)
-                return answer
-            if not allow_freeform:
-                raise ValueError(f"{asker} requested input without choices or freeform answers.")
-            return self._present_text_answer(question, title, asker)
-        finally:
-            self._notice_answered()
-            if self and not self.IsBeingDeleted():
-                focus_on(self, launcher)
-                if self.IsShown() and launcher and launcher.IsEnabled():
-                    launcher.SetFocus()
-
-    def _present_text_answer(self, question: str, title: str, asker: str) -> UserInputAnswer | None:
-        dialog = wx.TextEntryDialog(self, question, title)
-        try:
-            apply_modal_ids(
-                dialog,
-                affirmative_id=wx.ID_OK,
-                affirmative_label="Submit answer",
-                cancel_id=wx.ID_CANCEL,
-                cancel_label="Cancel",
-            )
-            text = dialog.GetTextCtrl()
-            if text is not None:
-                text.SetHelpText(f"Type your answer. Cancel tells {asker} you chose not to answer.")
-                text.SetFocus()
-            ok_button = dialog.FindWindow(wx.ID_OK)
-            if ok_button is not None:
-                ok_button.SetDefault()
-            result = show_modal_dialog(dialog, title, announce=self._say_in_front)
-            if result != wx.ID_OK:
-                return None
-            return UserInputAnswer(dialog.GetValue(), was_freeform=True)
-        finally:
-            dialog.Destroy()
 
     # -- plumbing ---------------------------------------------------------------- #
 

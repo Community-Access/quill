@@ -23,6 +23,7 @@ from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.harness import HarnessCapabilities, HarnessResult
 from quill.core.ai.permissions import PermissionBroker
 from quill.ui import agent_window as module
+from quill.ui import agent_window_questions as questions
 from quill.ui.agent_task_host import AgentTaskHost
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
@@ -400,7 +401,7 @@ def test_user_input_choice_uses_labeled_native_prompt_and_restores_focus(
         lambda _parent, _question, _title, _choices: prompt,
     )
     monkeypatch.setattr(
-        module,
+        questions,
         "show_modal_dialog",
         lambda dialog, title, **_kwargs: shown.append((dialog, title)) or wx.ID_OK,
     )
@@ -434,7 +435,7 @@ def test_user_input_names_the_selected_connection(
     monkeypatch.setattr(module.wx, "SingleChoiceDialog", lambda *_args: choice)
     monkeypatch.setattr(module.wx, "TextEntryDialog", lambda *_args: text)
     monkeypatch.setattr(
-        module,
+        questions,
         "show_modal_dialog",
         lambda _dialog, title, **_kwargs: shown.append(title) or wx.ID_OK,
     )
@@ -465,7 +466,7 @@ def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypa
         lambda *_args: prompts.append(choice) or choice,
     )
     monkeypatch.setattr(module.wx, "TextEntryDialog", make_text)
-    monkeypatch.setattr(module, "show_modal_dialog", lambda *_args, **_kwargs: wx.ID_OK)
+    monkeypatch.setattr(questions, "show_modal_dialog", lambda *_args, **_kwargs: wx.ID_OK)
     window = world.make(_Harness([]))
 
     answer = window._present_user_input("Choose one", ("First",), True)
@@ -483,7 +484,7 @@ def test_user_input_closes_choice_prompt_before_opening_freeform(world, monkeypa
 def test_dismissing_user_input_returns_no_answer(world, monkeypatch) -> None:
     prompt = _FakeChoicePrompt(selection=0)
     monkeypatch.setattr(module.wx, "SingleChoiceDialog", lambda *_args: prompt)
-    monkeypatch.setattr(module, "show_modal_dialog", lambda *_args, **_kwargs: wx.ID_CANCEL)
+    monkeypatch.setattr(questions, "show_modal_dialog", lambda *_args, **_kwargs: wx.ID_CANCEL)
     window = world.make(_Harness([]))
 
     assert window._present_user_input("Choose one", ("Only choice",), False) is None
