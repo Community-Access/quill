@@ -64,3 +64,9 @@ docs/site/tools/QuillRemovalTool.ps1.sha256 -text
 # (scripts/quillville_offer.py), and test_quillville_roster_data checks the
 # committed bytes; a Windows runner's autocrlf checkout made it CRLF.
 quill/core/quillville/offered.json text eol=lf
+
+# KNOBE files and the upstream test vectors are byte-exact (#4155): the payload
+# markers must end in a bare line feed, and a converted line ending makes the
+# file unreadable or changes the body it seals.
+*.knobe.md -text
+tests/unit/core/fixtures/knobe/** -text

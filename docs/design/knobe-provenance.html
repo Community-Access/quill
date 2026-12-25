@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>KNOBE document provenance in QUILL and QUILL Lite</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="knobe-document-provenance-in-quill-and-quill-lite">KNOBE
+document provenance in QUILL and QUILL Lite</h1>
+<p>Design and compatibility record for issue #4155. A KNOBE is a single
+<code>.knobe.md</code> file holding YAML frontmatter, a Markdown body
+and a sealed, Base64-encoded record of where the document came from and
+how it may be used (KNOBE Protocol v1, David Kyle, University of
+California, Davis).</p>
+<h2 id="what-is-shared">What is shared</h2>
+<p>One UI-independent package, <code>quill/core/knobe</code>, serves
+both editors:</p>
+<ul>
+<li><code>inspect_bytes(data)</code> verifies a file’s bytes and returns
+a <code>KnobeReport</code>. It never raises and never opens a file,
+follows a link or uses the network.</li>
+<li><code>create_knobe(fields, body)</code> builds a new v1 file and
+verifies it before returning it.</li>
+<li><code>derive_knobe(source, fields, body, ...)</code> builds a
+separate, linked adaptation of a verified source.</li>
+<li><code>integrity_sentence(report)</code> and
+<code>provenance_text(report)</code> write every word either editor says
+or shows about a KNOBE, so the two cannot differ.</li>
+</ul>
+<h2 id="three-results-never-merged">Three results, never merged</h2>
+<ul>
+<li><strong>Metadata</strong> (<code>integrity</code>):
+<code>verified</code>, <code>failed</code> or <code>unreadable</code>.
+Compares the record with the seal stored inside it.</li>
+<li><strong>Document text</strong> (<code>body</code>):
+<code>match</code>, <code>mismatch</code>, <code>no_seal</code> or
+<code>unchecked</code>, with a reason. Compares the Markdown body with
+the record’s optional second seal.</li>
+<li><strong>File format</strong> (<code>conformance</code>):
+<code>valid</code>, <code>warnings</code> or <code>invalid</code>, with
+the field-level issues.</li>
+</ul>
+<p>A match means the file is consistent with its seal. Authorship,
+accuracy and license remain the author’s declarations, and the editors
+label them so.</p>
+<p>What the reader hears, by result:</p>
+<ul>
+<li>Metadata and text match: “Metadata and document text verified.”</li>
+<li>Metadata matches, no text seal: “Metadata verified. No document text
+seal.”</li>
+<li>Metadata matches, text differs: “Metadata verified. Document text
+differs from its seal.”</li>
+<li>Several metadata blocks: “Multiple metadata blocks. Checked block N
+of N. Metadata verified. Document text unchecked.” The last block is
+evaluated and the body is not shown as authoritative; the original view
+is used.</li>
+<li>Metadata seal fails: “Metadata seal does not match. Document text
+unchecked.” The record is shown marked UNVERIFIED.</li>
+<li>Seal matches but the record is malformed: “Metadata seal matches.
+File format is invalid.” followed by the text result. Linked adaptation
+is unavailable.</li>
+<li>Unreadable or an unsupported version: “Metadata could not be read.
+Nothing was verified.” or the version by name. The original stays
+readable.</li>
+</ul>
+<h2 id="upstream-pin">Upstream pin</h2>
+<ul>
+<li>Repository: <a
+href="https://github.com/KnobeOne/knobe-protocol">https://github.com/KnobeOne/knobe-protocol</a></li>
+<li>Commit: <code>61c36b2a4212622973e7da81de0ec7c70148a7e6</code>
+(2026-11-21)</li>
+<li>Reference used: <code>lens.py</code> (Apache-2.0).
+<code>quill/core/knobe/verify.py</code>, <code>canonical.py</code> and
+<code>conformance.py</code> are adapted from it; each file says what
+changed. The JavaScript engine and the MCP package are not
+packaged.</li>
+<li>Vectors: <code>tests/unit/core/fixtures/knobe/vectors</code> is
+upstream <code>test-vectors/</code> (CC0-1.0), byte for byte: 9 core, 17
+adversarial and 7 interpretation files.
+<code>tests/unit/core/test_knobe_vectors.py</code> asserts every
+published verdict.</li>
+<li>Python 3.14 with Unicode database 16.0.0 when the tests were
+written. On the day of the pin, QUILL’s verifier and
+<code>lens.py</code> agreed on status, body result, conformance,
+computed hash, block count and issue count for all 123
+<code>.knobe.md</code> files in the upstream repository.</li>
+<li>Not yet done: a cross-runtime run against <code>knobe-core.js</code>
+under Node. No Node runtime is part of QUILL’s test environment; the
+JavaScript engine’s results reach the tests only through the published
+vector verdicts, which both upstream engines produced.</li>
+</ul>
+<h2 id="compatibility-matrix">Compatibility matrix</h2>
+<p>Each row is an upstream question, what QUILL does, and the test that
+holds it.</p>
+<ul>
+<li><strong>Unicode key ordering (upstream issue #53).</strong> Keys
+sort by code point, as Python’s <code>sort_keys</code> does, not by
+UTF-16 unit. Test:
+<code>test_keys_sort_by_code_point_not_utf16_unit</code>.</li>
+<li><strong>Unicode database differences (upstream issue #33).</strong>
+NFC depends on the Unicode tables. When creating a file, QUILL refuses
+text containing a code point its Unicode version does not define, so a
+later version cannot change the seal. Reading is unchanged. Tests:
+<code>test_the_unicode_database_version_is_recorded</code>,
+<code>test_an_undefined_character_is_refused</code>.</li>
+<li><strong>CRLF at the payload markers (upstream issue #32).</strong>
+The reference requires a bare line feed after each marker. QUILL reads a
+CRLF-marked file as the reference does: no metadata block, unreadable,
+original still viewable. QUILL always writes LF around the block.
+<code>.gitattributes</code> marks <code>*.knobe.md</code> as
+<code>-text</code> so Git never converts one. Test:
+<code>test_crlf_at_the_payload_markers_is_not_a_block</code>.</li>
+<li><strong>Proposed errata E13 and E14 (upstream PR #52).</strong> Not
+adopted. The adopted rules are E1 to E12 and the pinned vectors. Test:
+<code>test_proposed_e13_e14_are_not_adopted</code> fails when the vector
+folder is re-pinned to a larger corpus, which is the moment to read new
+rulings.</li>
+<li><strong>Nested <code>payload_hash</code> (upstream issue
+#23).</strong> Only the top-level field is left out of the hash. Vector:
+<code>adversarial/nested-payload-hash</code>.</li>
+<li><strong><code>permits()</code> (upstream issues #42 and #44, PR
+#47).</strong> Not used. License and use conditions are displayed as
+declarations; QUILL gives no automated permission verdict.</li>
+</ul>
+<h2 id="where-quill-differs-from-the-upstream-helpers-on-purpose">Where
+QUILL differs from the upstream helpers on purpose</h2>
+<ul>
+<li><code>createKnobe</code> defaults the license to CC BY 4.0 and the
+privacy level to public. QUILL defaults neither: a missing license,
+privacy level, title, summary or contributor is an error the author must
+resolve.</li>
+<li>The body is sealed even when it is empty.</li>
+<li>The body is written exactly as given; normalization is used only to
+compute its hash.</li>
+<li>A body containing a line that is exactly a payload marker is
+refused, with the line number.</li>
+<li>An adaptation links only to a source whose metadata verified and
+whose format is not invalid. A source whose text is modified, unsealed
+or unchecked needs the author’s explicit acknowledgement. Only the
+source’s title, identifier and address cross into the parent entry; its
+license, privacy level and attribution are not copied.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<p>File 32 MB, decoded record 1 MB, nesting 64 levels, each diagnostic
+300 characters. Values from a file are escaped before display (control
+characters, bidirectional overrides, line separators), and only
+<code>http</code> and <code>https</code> links are offered, for explicit
+opening.</p>
+<h2 id="outside-the-first-release">Outside the first release</h2>
+<p>Accounts, hosted registries, signing, MCP integration, automated
+capture of AI provenance, PDF embedding and caption sealing.</p>
+</main>
+</body>
+</html>

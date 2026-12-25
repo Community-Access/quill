@@ -16,7 +16,7 @@ Summary by licence
 
   MIT License: 59 components
   BSD 3-Clause License: 24 components
-  Apache License, version 2.0: 11 components
+  Apache License, version 2.0: 12 components
   Python Software Foundation License, version 2: 6 components
   GNU Lesser General Public License, version 2.1: 5 components
   BSD 2-Clause License: 4 components
@@ -150,6 +150,17 @@ Copyright: Copyright (c) 2012 Christopher Toth
 Upstream: https://github.com/accessibleapps/app_updater
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
+
+KNOBE Protocol reference verifier (adapted)
+-------------------------------------------
+
+What it is: Checks the seal on a KNOBE document (.knobe.md) and reads its provenance. QUILL's verifier in quill/core/knobe is adapted from the KNOBE project's reference verifier; what was changed is stated at the top of each file.
+Version: adapted from lens.py at commit 61c36b2a4212622973e7da81de0ec7c70148a7e6
+Licence: Apache-2.0
+Copyright: Copyright (c) 2026 David Kyle, University of California, Davis
+Upstream: https://github.com/KnobeOne/knobe-protocol
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
 Brotli
 ------
@@ -2123,7 +2134,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime).
+Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime).
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

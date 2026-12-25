@@ -451,6 +451,23 @@
       "delivery": "bundled"
     },
     {
+      "id": "knobe-lens",
+      "name": "KNOBE Protocol reference verifier (adapted)",
+      "group": "runtime",
+      "version": "adapted from lens.py at commit 61c36b2a4212622973e7da81de0ec7c70148a7e6",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright (c) 2026 David Kyle, University of California, Davis",
+      "homepage": "https://github.com/KnobeOne/knobe-protocol",
+      "what": "Checks the seal on a KNOBE document (.knobe.md) and reads its provenance. QUILL's verifier in quill/core/knobe is adapted from the KNOBE project's reference verifier; what was changed is stated at the top of each file.",
+      "products": [
+        "all"
+      ],
+      "delivery": "bundled"
+    },
+    {
       "id": "brotli",
       "name": "Brotli",
       "group": "runtime",
