@@ -1244,6 +1244,234 @@ end with “Out of window IDs”. GATE-WXID
 <code>platform_report</code>) fails the build if a menu holds on to its
 IDs again.</li>
 </ul>
+<h3
+id="90b-plugins-vst3-effects-in-a-helper-process-design-of-record-2026-12-24">9.0b
+Plugins: VST3 effects in a helper process (design of record,
+2026-12-24)</h3>
+<p>Player can run VST3 effect plugins. They are off by default. While
+they are off, Player plays through libmpv exactly as before and never
+starts the helper, so plugins cost nothing to someone who does not use
+them. How to use them is in the user guide, section 8a; this section
+records why it is built this way.</p>
+<p><strong>Owner decisions (Jeff, 2026-12-24).</strong></p>
+<ol type="1">
+<li>Pedalboard (GPLv3) may be used, but only inside a separate helper
+process, with its source obligations met the way ffmpeg’s are
+(<code>scripts/collect_copyleft_sources.py</code>).</li>
+<li>Free plugins whose authors ask for an account may be listed, and the
+directory says so plainly.</li>
+<li>Plugins run in their own process. A full sandbox is not possible on
+Windows for an audio plugin. Isolation in a separate process, a hash
+checked before every load, plugins only from folders the listener chose,
+and a plain warning are the mitigations.</li>
+<li>The helper is started as the runtime’s own Python with
+<code>-m quill.core.media.plugin_host.helper</code>. No new program file
+is shipped, and the external-engine allowlist is not widened, because
+the helper never goes through it.</li>
+<li>The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That
+adds about 76 MB to every app, measured at 75.1 MB in
+<code>_internal</code>, so plugins work with no extra download.</li>
+<li>In the first version, Player switches back to libmpv, at the heard
+position, and says so once, for a speed other than normal, a stream or
+private feed, and a crossfade overlap. Speed inside the helper is the
+first follow-up.</li>
+<li>The consent wording is: “This plugin is native code from <author>;
+it runs with your permissions.”</li>
+<li>The first version has a short pause between tracks while plugins are
+on. True gapless follows later.</li>
+<li>Not decided yet: whether streams and private feeds can wait until
+someone asks for plugins on them.</li>
+<li>The plugin directory is signed with the project’s feed key, in CI,
+and once signed Player requires the signature to verify.</li>
+<li>The licence wording is confirmed: the helper process is a GPL-3.0
+combined work, Player’s process and QUILL’s files stay MIT, and PyAV’s
+FFmpeg is GPL-2.0-or-later as shipped.</li>
+<li>Airwindows stays link-only.</li>
+<li>The portable Player zip does not carry the plugin packages; a copy
+without them offers a consented, SHA-256-pinned download of the plugin
+support package when plugins are turned on.</li>
+</ol>
+<p><strong>Architecture: while plugins are on, the helper is the audio
+engine.</strong></p>
+<ul>
+<li>The helper decodes with PyAV and runs Player’s own equalizer and
+effects through <code>av.filter.Graph</code>, using the same filter list
+as <code>sound_effects.py</code>. It then runs the plugin chain
+(pedalboard), the volume and a safety limiter, and plays through
+sounddevice on WASAPI.</li>
+<li>The plugins run inside the WASAPI callback, one 10 ms block at a
+time. Every control (pause, play, a parameter, bypass, volume) is queued
+for the start of the next block, so no second buffer ever has to be
+flushed.</li>
+<li>The decoder reads up to 200 ms ahead, and a seek flushes only that.
+The audio thread never writes to the pipe; a sender thread does. A chain
+is loaded on its own thread and swapped in at a block boundary.</li>
+<li>Every switch between libmpv and the helper carries on from the heard
+position. A crash (the helper exits) or a hang (the callback count stops
+for 2 s) hands playback back to libmpv. Player then says “<name> stopped
+working; playing without it.”, and that plugin is not reloaded in a
+loop.</li>
+<li>The sound card: the helper names the device it is playing on.
+Choosing another output device, or Windows changing the default, reopens
+the helper’s output on the new device, at the heard position and with
+the plugins kept. Only when reopening fails does Player fall back to
+libmpv and say so.</li>
+<li>pedalboard is imported only by
+<code>quill/core/media/plugin_host/helper.py</code>, which runs only in
+its own process. A test enforces that boundary.</li>
+</ul>
+<p><strong>Why not the alternatives (measured in the Phase 0
+spike).</strong></p>
+<ul>
+<li>libmpv <code>--ao=pcm</code> into a pipe was rejected:
+<ul>
+<li>a pause kept about 2.3 s of audio coming, because
+<code>ao_pcm</code> cannot pause;</li>
+<li>a seek took 3.4 s median (8.8 s worst) before mpv reported
+playing;</li>
+<li><code>audio-buffer=0.02</code> changed neither.</li>
+</ul></li>
+<li>Restarting <code>ffmpeg.exe</code> for each seek takes 141 ms
+median, against about 10 ms for a PyAV seek inside the process.</li>
+<li>pedalboard’s own file reader cannot open m4b, m4a or opus, so it is
+unusable for audiobooks.</li>
+</ul>
+<p><strong>Measured latency.</strong> “Heard after” runs from the helper
+receiving a command to the first block carrying the change, plus the
+device’s 10 ms. Each row is 10 runs.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Heard after, median</th>
+<th>Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pause or play</td>
+<td>14 to 19 ms</td>
+<td>21 ms</td>
+</tr>
+<tr>
+<td>Volume, a parameter, bypass</td>
+<td>16 to 20 ms</td>
+<td>21 ms</td>
+</tr>
+<tr>
+<td>Seek</td>
+<td>19 to 21 ms</td>
+<td>29 ms</td>
+</tr>
+<tr>
+<td>Open, then the first audio (warm)</td>
+<td>18 to 37 ms</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The pipe’s round trip is 5 to 11 ms.</li>
+<li>Four minutes with three plugins gave 0 underflows; the callback used
+0.28 ms of its 10 ms budget on average, 1.18 ms at worst, and about 6
+percent of one core.</li>
+<li>The helper’s cold start is 1.4 to 2.3 s. libmpv keeps playing
+meanwhile.</li>
+<li>Loading a chain takes 150 to 480 ms.</li>
+</ul>
+<p><strong>Licensing.</strong></p>
+<ul>
+<li>QUILL is MIT. The VST3 SDK has been MIT since VST 3.8.0 (October
+2025). The “VST” name and logo follow Steinberg’s trademark guidelines,
+so Player says “VST3 plugins” and uses no logo. CLAP is MIT.</li>
+<li>pedalboard is GPLv3, because of JUCE 6 and the VST3 SDK as JUCE
+bundles it. The helper process is therefore a GPLv3 combined work, while
+Player’s process and QUILL’s own files stay MIT.</li>
+<li>PyAV is BSD-3. Its bundled FFmpeg is GPL-2.0-or-later as shipped,
+because it links x264 and x265.</li>
+<li>Both have rows in
+<code>quill/data/third_party/components.json</code> and the notice
+catalogue, and <code>collect_copyleft_sources.py</code> collects their
+sources.</li>
+<li>Not used: VST2 in any form, and JUCE 8, which is AGPLv3 or
+commercial.</li>
+</ul>
+<p><strong>The plugin directory.</strong></p>
+<ul>
+<li>A JSON list ships inside Player, so browsing needs no network. Each
+entry has:
+<ul>
+<li>the name, the author and one plain sentence about what it does;</li>
+<li>the licence and whether it may be passed on;</li>
+<li>the author’s page;</li>
+<li>for plugins whose licence allows it, a pinned download URL, size and
+SHA-256.</li>
+</ul></li>
+<li>Download and Install is offered only for redistributable plugins:
+Dragonfly Reverb, RNNoise noise suppression, Surge XT Effects and Xfeed.
+The download is checked against its pinned size and SHA-256 before it is
+unpacked, the unpacking is guarded against zip-slip, and only the named
+bundles are unpacked. Each download needs the listener’s confirmation
+and has a row in the network egress audit.</li>
+<li>The others (Airwindows Consolidated, TDR Nova, MeldaProduction’s
+free bundle, Voxengo, Kilohearts Essentials) get Open Download Page.
+Kilohearts is marked as needing an account. Airwindows stays link-only,
+because its release file changes in place and cannot be pinned.</li>
+<li>Add a Plugin I Downloaded takes a .vst3 file, a bundle or a zip, and
+keeps only 64-bit binaries.</li>
+<li>Plugins install into a per-user folder, with no administrator rights
+needed.</li>
+<li>Left out of the directory: ReaPlugs (VST2 only), LSP (its Windows
+builds are not free), and x42, Calf and Chow (no Windows VST3).</li>
+</ul>
+<p><strong>What the suggested plugins do, in plain terms.</strong></p>
+<ul>
+<li><strong>Airwindows Consolidated:</strong> hundreds of small, simple
+effects that warm, smooth or widen the sound.</li>
+<li><strong>TDR Nova:</strong> an equalizer that can also cut a sound
+only when it jumps out, such as harsh S sounds or booming bass.</li>
+<li><strong>Dragonfly Reverb:</strong> the sound of a room, a hall or a
+church.</li>
+<li><strong>RNNoise noise suppression:</strong> removes steady
+background noise from speech.</li>
+<li><strong>Surge XT Effects:</strong> an all-in-one toolbox of
+equalizers, compressors, reverbs, delays and wideners.</li>
+<li><strong>MeldaProduction’s free bundle:</strong> about 30 well-made
+effects, many with lots of settings.</li>
+<li><strong>Voxengo’s free plugins:</strong> small measuring and stereo
+tools.</li>
+<li><strong>Xfeed:</strong> blends a little of each headphone side into
+the other, so long listening is easier on the ears.</li>
+<li><strong>Kilohearts Essentials:</strong> simple one-job effects, but
+the author asks for a free account first.</li>
+</ul>
+<p><strong>Settings are accessible without the plugin’s own
+window.</strong> Player builds a slider, check box or choice for each
+parameter, in the plugin’s own words and value text. The settings window
+has:</p>
+<ul>
+<li>a filter;</li>
+<li>hidden settings;</li>
+<li>presets;</li>
+<li>Ctrl+Tab between settings;</li>
+<li>OK, which keeps changes, and Cancel, which reverts them.</li>
+</ul>
+<p>A plugin’s own graphical window is never opened.</p>
+<p><strong>Still to do</strong> (tracked in the open list, not
+built):</p>
+<ul>
+<li>Speed inside the helper (first).</li>
+<li>Gapless playback and crossfade through the helper.</li>
+<li>Streams and private feeds (decision 9).</li>
+<li>ReplayGain in the helper.</li>
+<li>A plugin’s factory programs.</li>
+<li>Refreshing the directory from the network.</li>
+<li>CLAP plugins.</li>
+<li>A Job Object for the helper’s process tree.</li>
+<li>Effects Off (Alt+Shift+0) bypassing the chain.</li>
+<li>The plugin support download for the portable zip (the package itself
+is a release step).</li>
+</ul>
 <h3 id="91-the-full-player-window">9.1 The full Player Window</h3>
 <p>The Player Window is a top-level
 <strong><code>wx.Frame</code></strong> (not a modal dialog) following
