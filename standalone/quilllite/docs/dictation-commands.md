@@ -145,8 +145,8 @@ Everything QUILL Lite and QUILL's Live Dictation understand, generated from the 
 | triple backtick | a code fence (three backticks) on a line of its own |
 | code fence | a code fence (three backticks) on a line of its own |
 | tilde | `~` |
-| vertical bar | `|` |
-| pipe symbol | `|` |
+| vertical bar | &#124; |
+| pipe symbol | &#124; |
 | caret | `^` |
 | greater than sign | `>` |
 | less than sign | `<` |

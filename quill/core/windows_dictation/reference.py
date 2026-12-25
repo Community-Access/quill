@@ -18,6 +18,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from quill.core.windows_dictation.command_mode import DEFAULT_COMMAND_PREFIX
+from quill.core.windows_dictation.reference_examples import table_cell
 from quill.core.windows_dictation.vocabulary import (
     COMMAND_HELP,
     DASH_STYLES,
@@ -28,7 +29,7 @@ from quill.core.windows_dictation.vocabulary import (
 )
 from quill.core.windows_dictation.wake import DEFAULT_STOP_PHRASE, DEFAULT_WAKE_PHRASE
 
-__all__ = ["commands_reference"]
+__all__ = ["commands_reference", "table_cell"]
 
 _SHOWN = {
     "\n": "a line break",
@@ -250,7 +251,7 @@ def commands_reference(
 
     def row(said: str, does: str) -> None:
         if markdown:
-            lines.append(f"| {said} | {does} |")
+            lines.append(f"| {table_cell(said)} | {table_cell(does)} |")
         else:
             lines.append(f"{said}: {does}")
 
@@ -334,9 +335,10 @@ def commands_reference(
         table_head("Say", "Writes")
         for mark in marks:
             shows = _shows(mark, dash)
-            if markdown and shows == mark.text:
+            if markdown and shows == mark.text and "|" not in shows:
                 # In a code span, so a backslash or a bracket is shown as itself
-                # instead of being read as Markdown.
+                # instead of being read as Markdown. Not a vertical bar: a code
+                # span does not protect it from the table (see table_cell).
                 fence = "``" if "`" in shows else "`"
                 shows = f"{fence} {shows} {fence}" if fence == "``" else f"`{shows}`"
             row(" ".join(mark.phrase), shows)

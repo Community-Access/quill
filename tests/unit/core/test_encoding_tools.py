@@ -172,3 +172,45 @@ class TestDescribeMinimumEncoding:
         summary = describe_minimum_encoding("a—b", "latin-1")
         assert "cannot be saved as ISO-8859-1 / Latin-1" in summary
         assert "Minimum required encoding: Windows-1252 / MS-ANSI." in summary
+
+
+class TestDocumentLines:
+    """#3041 / #2956: one line model. A line ends at a newline and nowhere else,
+    as the editor, Go to Line and the status bar count them."""
+
+    def test_separator_characters_are_reported_not_consumed(self) -> None:
+        text = "one\u2028two\u0085three\u2029four\n"
+        found = {occ.codepoint: occ for occ in find_non_ascii(text)}
+
+        assert set(found) == {0x2028, 0x0085, 0x2029}
+        # All on the document's first line, at the columns they really occupy.
+        assert [(o.line, o.column) for o in find_non_ascii(text)] == [(1, 4), (1, 8), (1, 14)]
+
+    def test_line_numbers_after_a_separator_match_the_document(self) -> None:
+        text = "caf\u2028e\nline two\x0cstill two\nna\u00efve\n"
+        occurrences = find_non_ascii(text)
+
+        assert [(o.char, o.line) for o in occurrences] == [("\u2028", 1), ("\u00ef", 3)]
+        # The line the report names is the line Go to Line lands on.
+        lines = text.split("\n")
+        for occ in occurrences:
+            assert lines[occ.line - 1][occ.column - 1] == occ.char
+
+    def test_the_report_lists_a_line_separator_as_non_printing(self) -> None:
+        report = summarize_non_ascii("a\u2028b\n")
+
+        assert "Found 1 non-ASCII character(s)." in report
+        assert "1:2\t(non-printing)\tU+2028" in report
+        assert "LINE SEPARATOR" in report
+
+    def test_windows_line_endings_do_not_move_columns(self) -> None:
+        occ = find_non_ascii("abc\r\nx\u00e9z\r\n")
+
+        assert [(o.line, o.column) for o in occ] == [(2, 2)]
+
+    def test_conversion_keeps_every_separator(self) -> None:
+        text = "a\u2028b\u0085c\x0cd\n"
+
+        assert encode_non_ascii_to_entities(text) == "a&#8232;b&#133;c\x0cd\n"
+        assert reencode_text(text, "utf-8").decode("utf-8") == text
+        assert reencode_text(text, "ascii") == b"a&#8232;b&#133;c\x0cd\n"

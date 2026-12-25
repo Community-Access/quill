@@ -464,3 +464,63 @@ def test_describe_indent_depth_is_line_local() -> None:
 def test_describe_indent_depth_clamps_out_of_range_caret() -> None:
     assert describe_indent_depth("    x", 999) == "4 spaces"
     assert describe_indent_depth("    x", -5) == "4 spaces"
+
+
+# --------------------------------------------------------------------------- #
+# #3041 / #2956: one line model for the line-editing tools. A line ends at a
+# newline and nowhere else; a form feed, U+0085, U+2028 or U+2029 inside a line
+# is part of that line, kept, and never a place to write a prefix.
+# --------------------------------------------------------------------------- #
+
+_ODD_LINES = "alpha\x0cbeta\u2028gamma\u0085delta\u2029end\nsecond\n"
+
+
+def test_indent_writes_one_prefix_per_document_line() -> None:
+    merged, _start, _end = indent_lines(_ODD_LINES, 0, len(_ODD_LINES) - 1)
+
+    assert merged == "    alpha\x0cbeta\u2028gamma\u0085delta\u2029end\n    second\n"
+
+
+def test_outdent_takes_one_indent_per_document_line_and_keeps_separators() -> None:
+    indented = "    alpha\x0c    beta\u2028    gamma\n    second\n"
+
+    merged, _start, _end = outdent_lines(indented, 0, len(indented) - 1)
+
+    # The indentation after the form feed and the separator is text, not a line start.
+    assert merged == "alpha\x0c    beta\u2028    gamma\nsecond\n"
+
+
+def test_indent_then_outdent_is_the_text_it_started_with() -> None:
+    merged, start, end = indent_lines(_ODD_LINES, 0, len(_ODD_LINES) - 1)
+    back, _s, _e = outdent_lines(merged, start, end - 1)
+
+    assert back == _ODD_LINES
+
+
+def test_toggle_comment_comments_document_lines_and_round_trips() -> None:
+    from quill.core.format_ops import toggle_line_comment
+
+    text = "x = 1\x0cy = 2\u2028z = 3\nlast = 4\n"
+    path = Path("script.py")
+
+    commented, start, end = toggle_line_comment(text, 0, len(text) - 1, path)
+    assert commented == "# x = 1\x0cy = 2\u2028z = 3\n# last = 4\n"
+
+    back, _s, _e = toggle_line_comment(commented, start, end - 1, path)
+    assert back == text
+
+
+def test_line_statistics_counts_document_lines() -> None:
+    # "3\x0c4" is one line of the document and is not a number; the old split
+    # read it as two numeric lines and reported four values.
+    report = compute_line_statistics("1\n2\n3\x0c4\n")
+
+    assert "Numeric lines: 2" in report
+
+
+def test_an_ordinary_selection_is_unchanged_by_the_line_model() -> None:
+    text = "one\ntwo\nthree"
+
+    assert indent_lines(text, 0, len(text))[0] == "    one\n    two\n    three"
+    assert indent_lines("", 0, 0)[0] == "    "
+    assert outdent_lines("    one\n\n    two\n", 0, 14)[0] == "one\n\ntwo\n"

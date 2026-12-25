@@ -50,6 +50,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from quill.core.heading_styles import _ALLOWED_TEXT_ALIGN
+from quill.io import rtf_offsets
 from quill.io.rtf import markdown_to_rtf, rtf_to_markdown
 
 __all__ = [
@@ -645,14 +646,37 @@ class MarkdownAnalysis:
         return seg.heading_level if seg is not None else 0
 
     def _segment_at_plain(self, plain_offset: int) -> MarkdownSegment | None:
-        if not self.segments:
-            return None
-        index = min(max(plain_offset, 0), len(self.segments) - 1)
-        return self.segments[index]
+        # Not ``segments[plain_offset]``: a line break has no segment (#4713 row 40).
+        index = rtf_offsets.segment_index_at_plain(self.segments, plain_offset)
+        return self.segments[index] if index >= 0 else None
+
+
+def _line_prefix(line: str) -> tuple[str, int, bool, int, str]:
+    """``(style, heading level, bullet, content offset, content)`` of one line."""
+    heading = _HEADING_RE.match(line)
+    if heading:
+        return "heading", len(heading.group(1)), False, heading.start(2), heading.group(2)
+    item = _LIST_RE.match(line)
+    if item:
+        return "bullet", 0, True, item.start(1), item.group(1)
+    ordered = _ORDERED_RE.match(line)
+    if ordered:
+        return "numbered", 0, True, ordered.start(2), ordered.group(2)
+    return "paragraph", 0, False, 0, line
 
 
 def analyze_markdown(markdown: str) -> MarkdownAnalysis:
     """Build the full mapping between a markup string and its visible text.
+
+    The last analysis is kept and returned while the text is the same, so the
+    queries between two edits share one parse (:mod:`quill.io.rtf_offsets`).
+    Treat the result as read-only.
+    """
+    return rtf_offsets.analysis_for(markdown, lambda text: _analyze_markdown(text))
+
+
+def _analyze_markdown(markdown: str) -> MarkdownAnalysis:
+    """The parse behind :func:`analyze_markdown`.
 
     ``md_to_plain`` has one entry per markup character (plus a trailing entry for
     the end-of-string caret position) giving the visible offset that character maps
@@ -685,31 +709,7 @@ def analyze_markdown(markdown: str) -> MarkdownAnalysis:
             plain_parts.append("\n")
             plain_cursor += 1
 
-        style = "paragraph"
-        level = 0
-        bullet = False
-        content_offset = 0
-        content = line
-        heading = _HEADING_RE.match(line)
-        if heading:
-            style = "heading"
-            level = len(heading.group(1))
-            content_offset = heading.start(2)
-            content = heading.group(2)
-        else:
-            item = _LIST_RE.match(line)
-            ordered = _ORDERED_RE.match(line)
-            if item:
-                style = "bullet"
-                bullet = True
-                content_offset = item.start(1)
-                content = item.group(1)
-            elif ordered:
-                style = "numbered"
-                bullet = True
-                content_offset = ordered.start(2)
-                content = ordered.group(2)
-
+        style, level, bullet, content_offset, content = _line_prefix(line)
         chars: list[str] = []
         rel_md: list[int] = []
         attrs: list[_Attrs] = []
@@ -765,58 +765,22 @@ def analyze_markdown(markdown: str) -> MarkdownAnalysis:
 
 def markdown_offset_to_plain_offset(markdown: str, offset: int) -> int:
     """Map a caret offset in the markup string to the visible-text offset."""
-    analysis = analyze_markdown(markdown)
-    clamped = min(max(offset, 0), len(markdown))
-    return analysis.md_to_plain[clamped]
+    return rtf_offsets.markdown_to_plain(markdown, offset)
 
 
 def plain_offset_to_markdown_offset(markdown: str, plain_offset: int) -> int:
     """Map a visible-text caret offset back to the markup string."""
-    analysis = analyze_markdown(markdown)
-    target = min(max(plain_offset, 0), len(analysis.plain_text))
-    for segment in analysis.segments:
-        if segment.plain_offset == target:
-            return segment.md_offset
-    return len(markdown)
+    return rtf_offsets.plain_to_markdown(markdown, plain_offset)
 
 
 def format_at_markdown_offset(markdown: str, offset: int) -> InlineFormat:
     """Return the :class:`InlineFormat` in effect at a markup caret offset.
 
-    The caret reports the formatting of the character to its left (the run it is
-    extending), matching how screen readers describe the caret context.
+    The caret reports the formatting of the character to its left on its line
+    (the run it is extending), matching how screen readers describe the caret
+    context. Reads one line, not the document (:func:`quill.io.rtf_offsets.format_at`).
     """
-    analysis = analyze_markdown(markdown)
-    if not analysis.segments:
-        return InlineFormat()
-    plain_offset = analysis.md_to_plain[min(max(offset, 0), len(markdown))]
-    index = plain_offset - 1
-    if index < 0:
-        index = 0
-    index = min(index, len(analysis.segments) - 1)
-    segment = analysis.segments[index]
-    return InlineFormat(
-        bold=segment.bold,
-        italic=segment.italic,
-        href=segment.href,
-        heading_level=segment.heading_level,
-        bullet=segment.bullet,
-        underline=segment.underline,
-        strike=segment.strike,
-        superscript=segment.superscript,
-        subscript=segment.subscript,
-        font_family=segment.font_family,
-        font_size_pt=segment.font_size_pt,
-        color=segment.color,
-        highlight=segment.highlight,
-        align=segment.align,
-        named_style=segment.named_style,
-        line_spacing=segment.line_spacing,
-        space_before=segment.space_before,
-        space_after=segment.space_after,
-        indent=segment.indent,
-        first_line_indent=segment.first_line_indent,
-    )
+    return rtf_offsets.format_at(markdown, offset)
 
 
 # --------------------------------------------------------------------------- #

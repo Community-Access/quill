@@ -263,7 +263,7 @@ def compute_line_statistics(text: str) -> str:
     import statistics
 
     values: list[float] = []
-    for line in text.splitlines():
+    for line in text.split("\n"):  # the document's lines (see _split_lines_keepends)
         candidate = line.strip()
         if not candidate:
             continue
@@ -475,8 +475,8 @@ def _line_bounds(text: str, start: int, end: int) -> tuple[int, int]:
 
 
 def _split_lines_keepends(text: str) -> list[str]:
-    lines = text.splitlines(keepends=True)
-    return lines or [text]
+    # The document's lines: only "\n" ends one (not FF, U+0085, U+2028/9; #3041, #2956).
+    return re.findall(r"[^\n]*\n|[^\n]+", text) or [text]
 
 
 def _split_lines(text: str) -> list[str]:

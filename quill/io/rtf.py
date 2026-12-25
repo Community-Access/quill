@@ -19,6 +19,7 @@ from quill.core.document import Document
 from quill.core.heading_ladder import HEADING_POINT_SIZES
 from quill.core.inline_markup import normalize_inline_markup
 from quill.io.rtf_chars import EXTRA_SKIP_DESTINATIONS, single_byte_codec, utf16_unit
+from quill.io.rtf_links import replace_hyperlink_fields
 from quill.io.rtf_safety import RtfSafetyReport, scan_rtf_safety
 from quill.io.rtf_styles import (
     DEFAULT_HALF_POINTS,
@@ -70,10 +71,6 @@ _LINE_SPACING_CONTROL = {
     "2": "\\sl480\\slmult1",
 }
 
-_FIELD_RE = re.compile(
-    r'\{\\field\{\\\*\\fldinst\s*HYPERLINK\s*"([^"]*)"\s*\}\{\\fldrslt\s*(.*?)\}\}',
-    re.DOTALL,
-)
 _SENTINEL_RE = re.compile(f"{_LINK_OPEN}(.*?){_LINK_SEP}(.*?){_LINK_CLOSE}", re.DOTALL)
 
 #: ``{onttbl{0 Calibri;}{1 Arial;}}`` -- scanned up front rather than
@@ -739,11 +736,12 @@ class _RtfReader:
 
 def rtf_to_markdown(rtf: str) -> str:
     """Convert an RTF document string to QUILL Markdown-style markup."""
-    pre = _FIELD_RE.sub(
-        lambda m: (
-            f"{_LINK_OPEN}{m.group(1)}{_LINK_SEP}{_strip_rtf_inline(m.group(2))}{_LINK_CLOSE}"
-        ),
+    # One pass, however many fields are opened and never closed (#4713 row 39).
+    pre = replace_hyperlink_fields(
         rtf,
+        lambda address, result: (
+            f"{_LINK_OPEN}{address}{_LINK_SEP}{_strip_rtf_inline(result)}{_LINK_CLOSE}"
+        ),
     )
     return _RtfReader(pre).parse()
 

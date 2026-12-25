@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["examples_section"]
+__all__ = ["examples_section", "table_cell"]
 
 #: ``(what you have, what you say, what you get)``, in the order a person meets them.
 _EXAMPLES: tuple[tuple[str, str, str], ...] = (
@@ -137,6 +137,19 @@ _LIMITS: tuple[str, ...] = (
 )
 
 
+def table_cell(text: str) -> str:
+    """*text* as one cell of a Markdown pipe table (#4689 row 44).
+
+    A vertical bar ends a cell wherever it stands: a code span does not
+    protect it, and a backslash before it is honoured by some renderers and
+    shown by others. Its character reference is the bar in all of them, so
+    "vertical bar" writes a two-cell row like every other mark instead of a
+    three-cell one that drops the mark it is documenting. A line break would
+    end the row, so it becomes a space.
+    """
+    return " ".join(text.replace("|", "&#124;").splitlines()) if text else text
+
+
 def examples_section(heading: Any, lines: list[str], md: bool) -> None:
     """The worked examples -- a table in the guide, three lines each in the
     in-app list -- and then the limits."""
@@ -149,7 +162,7 @@ def examples_section(heading: Any, lines: list[str], md: bool) -> None:
         lines.extend(("", "| You have | You say | You get |", "|---|---|---|"))
     for have, say, get in _EXAMPLES:
         if md:
-            lines.append(f"| {have} | {say} | {get} |")
+            lines.append(f"| {table_cell(have)} | {table_cell(say)} | {table_cell(get)} |")
         else:  # the in-app list is plain text: no code marks
             get = get.replace("`", "")
             lines.extend((f"You have: {have}", f"You say: {say}", f"You get: {get}"))

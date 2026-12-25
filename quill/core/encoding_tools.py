@@ -57,9 +57,17 @@ class NonAsciiOccurrence:
 
 
 def find_non_ascii(text: str) -> list[NonAsciiOccurrence]:
-    """Return every character above U+007F, in document order."""
+    """Return every character above U+007F, in document order.
+
+    Lines are the document's lines: a line ends at ``\n`` and nowhere else.
+    ``str.splitlines`` also breaks at U+0085, U+2028, U+2029 and four control
+    characters, which the editor shows on one line -- so every line number
+    after one disagreed with Go to Line, and those three characters, which are
+    non-ASCII and are what this report exists to find, were consumed as line
+    ends and never listed (#3041, #2956).
+    """
     out: list[NonAsciiOccurrence] = []
-    for line_no, line in enumerate(text.splitlines(), start=1):
+    for line_no, line in enumerate(text.split("\n"), start=1):
         for col, ch in enumerate(line, start=1):
             cp = ord(ch)
             if cp < 0x80:
