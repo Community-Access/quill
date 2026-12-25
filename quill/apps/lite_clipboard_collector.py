@@ -9,9 +9,17 @@ and this is QUILL's collector, on QUILL's key (Alt+Shift+S, rule 2).
 
 The same rules as QUILL's (ui/main_frame_clipboard_collector), and its pieces:
 the OS clipboard change counter, so a tick that finds nothing new never opens
-the clipboard; ``append_collected`` with QUILL's divider; each distinct copy
-once. One window collects at a time, across the app, and the collector stops
-when that window closes.
+the clipboard; QUILL's divider; each distinct copy once. One window collects at
+a time, across the app, and the collector stops when that window closes.
+
+**Each distinct copy once** means exactly this, and no more: the same text
+arriving twice *in a row* is one copy (Windows counts a clipboard change for
+things that are not a new copy, and an editor's own cut can tick it twice), so
+it is collected once. The same text copied again *after something else* is a
+new copy and is collected again -- the collector is a record of what was
+copied, in order, not a set. Turning the collector on starts a new record, so
+the first thing copied is collected even if it was the last thing collected
+before. A copy its owner marked private is never collected, as in QUILL.
 
 And QUILL's setting, ``clipboard_collector_saves`` (2026-10-15, on by default):
 a window with a file name is saved quietly after each clip and says one
@@ -74,6 +82,10 @@ class DocumentClipboardCollectorMixin:
 
         self.app._collector_window = self
         self._collector_seq = _clipboard_change_counter()
+        # A new record: "already the last thing collected" is about this run.
+        # Kept across a stop, it silently refused the first copy of a new run
+        # whenever that happened to be the last thing the old one took.
+        self._collector_last = None
         timer = getattr(self, "_collector_timer", None)
         if timer is None:
             timer = wx.Timer(self)
@@ -125,21 +137,34 @@ class DocumentClipboardCollectorMixin:
 
     def _collect_clipboard(self) -> bool:
         """Append what is on the clipboard to the end of this window, then maybe save it."""
-        from quill.core.clipboard_collector import append_collected
+        from quill.core.clipboard_collector import NOT_COLLECTED, collected_addition
         from quill.ui.atomic_edit import replace_as_one_undo
+        from quill.ui.main_frame_clipboard_collector import _clipboard_is_private
 
         editable = getattr(self.control, "IsEditable", lambda: True)()
         if not editable:
             return False
+        if _clipboard_is_private():
+            # A password manager's copy: QUILL has refused these since #2647,
+            # and with saving on, collecting one writes a secret to disk.
+            return False
         clip = self._clipboard_text()  # type: ignore[attr-defined]
         if not clip or clip == getattr(self, "_collector_last", None):
             return False
+        # The end as the control counts it. ``len(GetValue())`` is the end as
+        # Python counts it, and they part company at the first emoji: one
+        # character, two positions. Every clip after one went in that many
+        # characters *before* the end -- inside the last thing collected.
+        end = self.control.GetLastPosition()
+        replace_as_one_undo(self.control, end, end, collected_addition(end == 0, clip))
+        final = self.control.GetLastPosition()
+        if final <= end:
+            # The control did not take it. Not remembered as collected, so the
+            # same text copied again is tried again; and said, because a clip
+            # that is not here is the one outcome nobody can check by listening.
+            self._announce(NOT_COLLECTED)
+            return False
         self._collector_last = clip
-        before = self.control.GetValue()
-        updated = append_collected(before, clip)
-        end = len(before)
-        replace_as_one_undo(self.control, end, end, updated[end:])
-        final = len(self.control.GetValue())
         self.control.SetSelection(final, final)
         set_modified = getattr(self, "_set_modified", None)
         if callable(set_modified):

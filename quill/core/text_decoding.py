@@ -51,6 +51,7 @@ __all__ = [
     "DecodedBytes",
     "decode_as",
     "decode_bytes",
+    "decode_keeping",
     "encoding_display_name",
     "is_utf8_family",
     "open_notice",
@@ -187,6 +188,36 @@ def decode_as(raw: bytes, codec: str) -> DecodedBytes:
             return DecodedBytes(raw.decode("utf-16"), "utf-16")
         return DecodedBytes(raw.decode("utf-16-le"), "utf-16-le")
     return DecodedBytes(raw.decode(codec), codec)
+
+
+def decode_keeping(raw: bytes, codec: str) -> DecodedBytes:
+    """Decode a file being **read again** into a document already open as *codec*.
+
+    For a reload nobody chose a code page for -- another program, or an AI
+    task, changed a file that is open. The bytes are believed first: a byte
+    order mark or strict UTF-8 is what they say they are. When they say
+    nothing (a legacy code page looks like any other), the document's own
+    *codec* is tried strictly before the family's fallbacks, so a file opened
+    as Windows-1250 or DOS 850 is read back as that and not as Windows-1252.
+    UTF-16 with no mark is only ever recognisable by the document saying so.
+
+    The result's ``text`` has no byte order mark in it and keeps the file's
+    line endings. Its ``encoding`` is what the bytes were; a caller preserving
+    the open document's own codec simply does not take it. Never raises.
+    """
+    folded = codec.replace("_", "-").lower()
+    if folded in {"utf-16-le", "utf-16-be"} and b"\x00" in raw and _decode_bom(raw) is None:
+        try:
+            return decode_as(raw, codec)
+        except (UnicodeDecodeError, LookupError):
+            pass
+    found = decode_bytes(raw)
+    if not found.fallback:
+        return found
+    try:
+        return decode_as(raw, codec)
+    except (UnicodeDecodeError, LookupError):
+        return found
 
 
 def encoding_display_name(codec: str) -> str:

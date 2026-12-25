@@ -101,7 +101,12 @@ def _edit_collection(control: Any) -> Any:
 
 
 def apply_text_edits(
-    control: Any, text: str, edits: list[tuple[int, int, str]], *, keep_caret: bool = False
+    control: Any,
+    text: str,
+    edits: list[tuple[int, int, str]],
+    *,
+    keep_caret: bool = False,
+    select: tuple[int, int] | None = None,
 ) -> bool:
     """Make *edits* -- ``(start, end, replacement)`` as **indices into** *text* -- as one undo step.
 
@@ -114,8 +119,11 @@ def apply_text_edits(
     (#3544, #4499).
 
     With *keep_caret* the caret (or selection) stays on the same text it was
-    on, shifted by whatever the edits before it added or removed. Returns
-    False, touching nothing, when there is nothing to do.
+    on, shifted by whatever the edits before it added or removed. *select* is
+    for a caller that knows where the selection belongs afterwards: two
+    **indices into the text after the edits**, converted here like the rest
+    (the same index twice is a caret, and is set as one).
+    Returns False, touching nothing, when there is nothing to do.
     """
     from quill.core.text_units import native_offset, text_index
 
@@ -128,10 +136,13 @@ def apply_text_edits(
         selection = (text_index(text, int(start)), text_index(text, int(end)))
     native = [(native_offset(text, s), native_offset(text, e), r) for s, e, r in edits]
     edits_as_one_undo(control, native)
-    if selection is not None:
+    if selection is not None or select is not None:
         after = control.GetValue()
-        anchor, caret = (shift_index(i, edits) for i in selection)
-        control.SetSelection(native_offset(after, anchor), native_offset(after, caret))
+        anchor, caret = select or tuple(shift_index(i, edits) for i in selection or ())
+        if select is not None and anchor == caret:
+            control.SetInsertionPoint(native_offset(after, caret))
+        else:
+            control.SetSelection(native_offset(after, anchor), native_offset(after, caret))
     return True
 
 
@@ -150,7 +161,12 @@ def shift_index(index: int, edits: list[tuple[int, int, str]]) -> int:
 
 
 def replace_changed_text(
-    control: Any, before: str, after: str, *, keep_caret: bool = False
+    control: Any,
+    before: str,
+    after: str,
+    *,
+    keep_caret: bool = False,
+    select: tuple[int, int] | None = None,
 ) -> bool:
     """Turn the control's text *before* into *after* by rewriting only what differs.
 
@@ -163,4 +179,6 @@ def replace_changed_text(
     start, end, replacement = changed_span(before, after)
     if (start, end, replacement) == (0, 0, ""):
         return False
-    return apply_text_edits(control, before, [(start, end, replacement)], keep_caret=keep_caret)
+    return apply_text_edits(
+        control, before, [(start, end, replacement)], keep_caret=keep_caret, select=select
+    )

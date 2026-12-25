@@ -22,6 +22,7 @@ from quill.core.bookmarks import (
 )
 from quill.core.code_folding import (
     FoldableRegion,
+    FoldSet,
     extract_foldable_regions,
     next_region_boundary,
     previous_region_boundary,
@@ -280,8 +281,21 @@ class BookmarksFoldsMixin:
     # if it weren't folded -- nothing reachable is ever silently skipped.
 
     def _current_foldable_regions(self) -> list[FoldableRegion]:
-        markup_kind = self._effective_markup_kind()
-        return extract_foldable_regions(self.editor.GetValue(), markup_kind)
+        text = self.editor.GetValue()
+        regions = extract_foldable_regions(text, self._effective_markup_kind())
+        self._fold_set().sync(text, regions)
+        return regions
+
+    def _fold_set(self) -> FoldSet:
+        """This tab's folds as the shared :class:`FoldSet`, re-found in the text after
+        an edit (#3223); adopts the plain set a tab starts with, on the tab as well."""
+        folds = self._folded_regions
+        if not isinstance(folds, FoldSet):
+            folds = self._folded_regions = FoldSet(folds)
+            tab = tab() if callable(tab := getattr(self, "_current_tab", None)) else tab
+            if tab is not None and hasattr(tab, "folded_regions"):
+                tab.folded_regions = folds
+        return folds
 
     def toggle_fold(self) -> None:
         """Fold or unfold the smallest foldable region containing the caret."""
@@ -299,6 +313,7 @@ class BookmarksFoldsMixin:
             self._set_status(f'Unfolded: "{region.label}"')
         else:
             self._folded_regions.add(key)
+            self._fold_set().sync(text, regions)  # remember its section
             self._set_status(f'Folded: {lines} lines under "{region.label}"')
 
     def next_fold(self) -> None:

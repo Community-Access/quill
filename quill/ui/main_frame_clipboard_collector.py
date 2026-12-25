@@ -218,7 +218,11 @@ class ClipboardCollectorMixin:
         updated = append_collected(self.editor.GetValue(), clip)
         self._replace_document_text(updated)
         self.document.set_text(updated)
-        end = len(updated)
+        # The end as the control counts it: an emoji is one character and two
+        # positions, and ``len`` left the caret short of the end by one a piece.
+        from quill.core.text_units import native_offset
+
+        end = native_offset(updated, len(updated))
         self.editor.SetInsertionPoint(end)
         self.editor.SetSelection(end, end)
         self._announce(self._collector_save())

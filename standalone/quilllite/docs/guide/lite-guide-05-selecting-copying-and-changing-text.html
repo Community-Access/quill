@@ -653,7 +653,9 @@ program, it is added to the end of that window, with a short line of
 dashes between pieces. If the window already has a file name, it is
 saved straight away and you hear “Collected and saved.” If it has never
 been saved, you hear “Collected clipboard text.” Copying the same thing
-twice in a row adds it only once.</li>
+twice in a row adds it only once. Copy it again after something else and
+it is added again, so the window keeps what you copied in the order you
+copied it.</li>
 <li>Press <strong>Alt+Shift+S</strong> again in that window to stop. You
 hear “Clipboard collector off.”</li>
 </ol>
@@ -677,6 +679,11 @@ window that is collecting.</li>
 <li><strong>It stops when that window closes.</strong></li>
 <li><strong>It only takes text.</strong> Pictures and files on the
 clipboard are left alone. A read-only window never collects.</li>
+<li><strong>It leaves private copies alone.</strong> A copy that a
+password manager marks as private is never added.</li>
+<li><strong>It tells you if a copy did not go in.</strong> You hear
+“Could not add that copy to this document. It is still on the
+clipboard.”</li>
 <li><strong>Each piece can be undone.</strong> <strong>Ctrl+Z</strong>
 takes back the last piece collected.</li>
 </ul>

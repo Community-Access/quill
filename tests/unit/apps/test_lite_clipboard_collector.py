@@ -36,6 +36,9 @@ class _Control:
     def IsEditable(self) -> bool:
         return self.editable
 
+    def GetLastPosition(self) -> int:
+        return len(self.text)
+
     def SetSelection(self, start: int, end: int) -> None:
         self.sel = (start, end)
 

@@ -13,9 +13,20 @@ from typing import Any
 
 
 def _width_at(control: Any, start: int) -> int:
-    """How many positions the character at *start* takes: 2 for a surrogate pair."""
+    """How many positions the character at *start* takes: 2 for a surrogate pair.
+
+    ``GetRange`` hands the pair back as the **one** character it is, so the test
+    is on that character and not on a count of two: asking for two halves found
+    none, and Delete went on removing half an emoji (#3195).
+    """
+    from quill.core.text_units import native_length
+
     pair = control.GetRange(start, start + 2)
-    return 2 if len(pair) >= 2 and 0xD800 <= ord(pair[0]) <= 0xDBFF else 1
+    if not pair:
+        return 1
+    if 0xD800 <= ord(pair[0]) <= 0xDBFF:  # a control that answers in raw units
+        return 2
+    return max(1, native_length(pair[0]))
 
 
 def delete_selection_or_next(window: Any) -> None:

@@ -31,6 +31,7 @@ import wx
 
 from quill.apps.lite_window_insert_table import DocumentTableMixin
 from quill.core import table_edit, table_nav
+from quill.core.text_units import native_offset, text_index
 from quill.ui import richedit_tables
 from quill.ui.atomic_edit import replace_as_one_undo
 
@@ -78,14 +79,19 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
 
     def _table_move(self, action: str) -> None:
         """Move to the *action* cell of the table at the caret, and say where."""
-        caret = self.control.GetInsertionPoint()
-        grid = table_nav.find_table_at(self.doc_text.text, caret)
+        # ``table_nav`` counts characters and the control counts UTF-16 units,
+        # so the caret goes in as an index and the cell comes back as a
+        # position. Raw, one emoji above the table moved every landing a
+        # character to the left, into the pipe or the cell before (#3252).
+        text = self.doc_text.text
+        caret = text_index(text, self.control.GetInsertionPoint())
+        grid = table_nav.find_table_at(text, caret)
         if grid is None:
             self._announce("Not in a table")
             return
         result = table_nav.move(grid, caret, action)
         if result.offset is not None:
-            self._go_to(result.offset)
+            self._go_to(native_offset(text, result.offset))
         self._announce(result.announcement)
 
     # -- editing the table (quill.core.table_edit), 2026-10-25 ----------------- #
@@ -111,7 +117,10 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
         The read-only guard sits in front of these handlers already (they are in
         ``TEXT_CHANGING_HANDLERS``), so this only ever runs on editable text.
         """
-        text, caret = self.doc_text.text, self.control.GetInsertionPoint()
+        # The control's own text, not the display mirror: these offsets are
+        # written back. And the caret as an index into it (#3252).
+        text = self.control.GetValue()
+        caret = text_index(text, self.control.GetInsertionPoint())
         native = richedit_tables.native_edit(self.control, text, caret, edit_for.__name__)
         if native is not None:  # a real table in rich text: rebuilt in place
             if native.replacement is not None:
@@ -122,9 +131,15 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
             return
         edit = edit_for(text, caret)
         if edit.replacement is not None:
-            replace_as_one_undo(self.control, edit.start, edit.end, edit.replacement)
+            replace_as_one_undo(
+                self.control,
+                native_offset(text, edit.start),
+                native_offset(text, edit.end),
+                edit.replacement,
+            )
             self.doc_text.invalidate()  # as every rewrite here does: no stale snapshot
-            self.control.SetInsertionPoint(edit.caret)
+            after = text[: edit.start] + edit.replacement + text[edit.end :]
+            self.control.SetInsertionPoint(native_offset(after, edit.caret))
             self._set_modified(True)
             self._touch_status()
         self._announce(edit.announcement)
@@ -147,10 +162,11 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
         start, end = self.control.GetSelection()
         if start != end:
             return False
-        step = table_nav.arrow_move(self.doc_text.text, start, key)
+        text = self.doc_text.text
+        step = table_nav.arrow_move(text, text_index(text, start), key)
         if step is None or step.offset is None:
             return False
-        self.control.SetInsertionPoint(step.offset)
+        self.control.SetInsertionPoint(native_offset(text, step.offset))
         # The caret crossed into the table on our say-so, and the sentence
         # already gave its shape: the structure cue must not say it again.
         sync = getattr(self, "sync_structure_announcer", None)
@@ -165,8 +181,9 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
         Tab in the very last cell adds a row, as in Word -- unless the document
         is guarded read-only, where it says the table ends instead of typing.
         """
-        caret = self.control.GetInsertionPoint()
-        step = table_nav.tab_move(self.doc_text.text, caret, backwards=backwards)
+        text = self.doc_text.text
+        caret = text_index(text, self.control.GetInsertionPoint())
+        step = table_nav.tab_move(text, caret, backwards=backwards)
         if step is None:
             return False
         if (step.insert is not None or step.add_row) and self.read_only_active():
@@ -179,13 +196,18 @@ class DocumentTableNavMixin(DocumentTableMixin):  # and Insert > Table, its own 
             self._touch_status()
             if landing is not None:
                 self.control.SetInsertionPoint(landing)
+        after = text
         if step.insert is not None:
-            position, text = step.insert
-            replace_as_one_undo(self.control, position, position, text)
+            position, added = step.insert
+            at = native_offset(text, position)
+            replace_as_one_undo(self.control, at, at, added)
+            after = text[:position] + added + text[position:]
             self.doc_text.invalidate()
             self._set_modified(True)
             self._touch_status()
-        if step.offset is not None:
+        if step.offset is not None and not step.add_row:
+            self.control.SetInsertionPoint(native_offset(after, step.offset))
+        elif step.offset is not None:
             self.control.SetInsertionPoint(step.offset)
         self._announce(step.announcement)
         return True

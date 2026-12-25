@@ -2,6 +2,24 @@
 
 ## 1.0.0
 
+### Folds, reloads and bringing your QUILL Lite setup over (2026-12-24)
+
+- **Folded sections stay folded.** A fold now follows its section when you add
+  or remove text above it or edit inside it. If you delete a folded section,
+  the section that takes its place is not folded by mistake. Renaming the
+  heading unfolds the section. QUILL Lite has the same fix.
+- **Reloading a file a project task changed keeps its encoding.** The file
+  keeps its encoding, its byte order mark and its line endings. Before, a
+  UTF-8 file with a byte order mark gained a stray character at the top, and a
+  Windows-1252 file was not reloaded at all.
+- **Bring my QUILL Lite settings never writes from a file it could not read.**
+  If one of QUILL's own files, or one of QUILL Lite's, is locked or damaged
+  when you bring your setup over, that one is left exactly as it is and QUILL
+  names it. Before, QUILL could replace its own abbreviations or dictionary
+  with QUILL Lite's alone, or reset QUILL Lite's settings.
+- **The clipboard collector leaves the cursor at the end** in a document that
+  holds emoji.
+
 ### AI task notifications (2026-12-24)
 
 - **Hear about an AI task while you are in another program.** Settings, AI

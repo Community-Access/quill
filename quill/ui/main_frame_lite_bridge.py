@@ -115,7 +115,11 @@ class LiteBridgeMixin:
             self._set_status("Left QUILL's own settings as they are.")
             return False
 
-        from quill.core.lite_bridge import apply_bring_plan, enable_lite_sharing
+        from quill.core.lite_bridge import (
+            apply_bring_plan,
+            describe_not_merged,
+            enable_lite_sharing,
+        )
         from quill.core.paths import app_data_dir
 
         for field_name, value in plan.settings.items():
@@ -137,6 +141,8 @@ class LiteBridgeMixin:
                 if switches
                 else ""
             )
+            # A store left alone is a failure, and failures are always said.
+            + describe_not_merged(plan)
             + "Restart QUILL to see every change."
         )
         return True

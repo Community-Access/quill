@@ -67,12 +67,13 @@ and return to them.
 **What you type in Replace with is what goes in.** A backslash is just a
 backslash. Replace a folder name with `C:\new\reports` and that is exactly
 what lands in every match, and `\1` goes in as the two characters you typed.
-Only one thing reads the box differently: **Replace all** with the **Regular
-expression** search mode. There, `\1` puts back the first part of the match
-you wrapped in brackets and `\2` the second, so searching for `(\w+), (\w+)`
-and replacing all with `\2 \1` turns "Bishop, Jeff" into "Jeff Bishop". If the
-box names a part the search does not have, such as `\3` when there are only
-two, nothing is changed and you hear "Nothing replaced", with the reason.
+Only one thing reads the box differently: the **Regular expression** search
+mode. There, **Replace** and **Replace all** both read `\1` as the first part
+of the match you wrapped in brackets and `\2` as the second, so searching for
+`(\w+), (\w+)` and replacing with `\2 \1` turns "Bishop, Jeff" into "Jeff
+Bishop". **Replace** uses the parts of the match you are on. If the box names
+a part the search does not have, such as `\3` when there are only two, nothing
+is changed and you hear "Nothing replaced", with the reason.
 
 ### Saved replace jobs
 

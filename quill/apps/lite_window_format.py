@@ -39,7 +39,8 @@ from quill.core.heading_levels import LevelResult, adjust_heading_level
 from quill.core.list_style import LIST_STYLES, cycle_list_style
 from quill.core.lite.filetypes import language_label
 from quill.core.lite.keymap import spoken_key_for
-from quill.ui.atomic_edit import replace_as_one_undo
+from quill.core.text_units import text_index
+from quill.ui.atomic_edit import apply_text_edits, replace_changed_text
 from quill.ui.richedit_editing import (
     LINE_SPACING_DOUBLE,
     LINE_SPACING_ONE_AND_A_HALF,
@@ -250,9 +251,9 @@ class DocumentFormatCommandsMixin:
         if not surface:
             self._announce(self._no_formatting_here())
             return
-        change = adjust_heading_level(
-            text, self.control.GetInsertionPoint(), delta, markup_kind=surface
-        )
+        # As an index: the control counts an emoji as two positions (#3252).
+        caret = text_index(text, self.control.GetInsertionPoint())
+        change = adjust_heading_level(text, caret, delta, markup_kind=surface)
         if change.result is LevelResult.NO_MARKUP:
             self._announce(self._no_formatting_here())
             return
@@ -265,12 +266,12 @@ class DocumentFormatCommandsMixin:
         if change.result is LevelResult.AT_BOTTOM:
             self._announce("Already Heading 6")
             return
-        caret = self.control.GetInsertionPoint()
-        replace_as_one_undo(self.control, change.start, change.end, change.replacement)
         # Hold the caret's place in the line rather than in the document: the
         # line just grew or shrank by one hash in front of it.
         moved = len(change.replacement) - (change.end - change.start)
-        self.control.SetInsertionPoint(max(change.start, min(caret + moved, len(text) + moved)))
+        at = max(change.start, min(caret + moved, len(text) + moved))
+        edit = (change.start, change.end, change.replacement)
+        apply_text_edits(self.control, text, [edit], select=(at, at))
         self._set_modified(True)
         self._touch_status()
         self._announce(f"Heading {change.new_level}")
@@ -377,10 +378,10 @@ class DocumentFormatCommandsMixin:
             self._announce(self._no_formatting_here())
             return
         text = self.control.GetValue()
-        start, end = self.control.GetSelection()
+        start, end = (text_index(text, int(p)) for p in self.control.GetSelection())
         updated, style, span_start, span_end = cycle_list_style(text, start, end)
-        replace_as_one_undo(self.control, 0, self.control.GetLastPosition(), updated)
-        self.control.SetSelection(span_start, span_end)
+        # Only the changed lines are written, not the document (#4713 row 4).
+        replace_changed_text(self.control, text, updated, select=(span_start, span_end))
         self._set_modified(True)
         self._touch_status()
         self._announce(self._LIST_STYLE_WORDS[style])

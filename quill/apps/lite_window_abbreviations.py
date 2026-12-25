@@ -231,8 +231,11 @@ class DocumentAbbreviationsMixin:
             # honours it -- a snippet that puts the caret in the wrong place
             # through one route and the right place through the other is two
             # features wearing one name. Counted back from the end of what was
-            # written, which is where WriteText leaves the caret.
-            back = len(text) - offset
+            # written, which is where WriteText leaves the caret -- in the
+            # control's units, so an emoji after the placeholder (two positions,
+            # one character) does not leave the caret a step short of it, or
+            # inside the emoji itself.
+            back = native_length(text[offset:])
             self.control.SetInsertionPoint(max(0, self.control.GetInsertionPoint() - back))
         self._set_modified(True)
         self._touch_status()

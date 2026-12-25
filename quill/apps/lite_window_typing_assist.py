@@ -32,7 +32,7 @@ from typing import Any
 
 from quill.core.abbreviations import AbbreviationLibrary
 from quill.core.sound_events import SoundEvent
-from quill.core.text_units import text_index
+from quill.core.text_units import native_offset, text_index
 from quill.ui.atomic_edit import replace_as_one_undo
 from quill.ui.richedit_editing import RICH
 
@@ -81,14 +81,19 @@ class DocumentTypingAssistMixin:
         from quill.core.selection import changed_span
 
         text = self.control.GetValue()
-        result = continue_markdown_list(text, caret)
+        # The list engine counts characters and the control counts UTF-16
+        # units: after an emoji the raw caret pointed one character past the
+        # place Enter was pressed, and the new marker split a word (#3252).
+        result = continue_markdown_list(text, text_index(text, caret))
         if result is None:
             return False
         low, high, replacement = changed_span(text, result.text)
         # The changed span only, as one undo step: Ctrl+Z takes back the new
         # line, its marker and any renumbering together.
-        replace_as_one_undo(self.control, low, high, replacement)
-        self.control.SetInsertionPoint(result.caret)
+        replace_as_one_undo(
+            self.control, native_offset(text, low), native_offset(text, high), replacement
+        )
+        self.control.SetInsertionPoint(native_offset(result.text, result.caret))
         self._set_modified(True)
         self._touch_status()
         self._announce(continuation_message(result))

@@ -324,6 +324,75 @@ class FakeControl:
         self._sel = (low, high) if high > low else (self._cursor, self._cursor)
 
 
+class Utf16Control(FakeControl):
+    """``FakeControl`` counting positions the way a Windows edit control does.
+
+    The plain stand-in counts code points, so it cannot see the one class of
+    bug a real Rich Edit has and Python does not: an emoji is one character in
+    ``GetValue()`` and **two** positions in the control. Every position in and
+    out of this one is in UTF-16 code units, and a position that lands between
+    the two halves of a pair fails loudly -- the real control would accept it
+    and cut the character in two.
+    """
+
+    def _index(self, position: int) -> int:
+        from quill.core.text_units import native_offset, text_index
+
+        position = max(0, int(position))
+        last = native_offset(self._text, len(self._text), platform="win32")
+        if position >= last:
+            return len(self._text)
+        index = text_index(self._text, position, platform="win32")
+        if native_offset(self._text, index, platform="win32") != position:
+            raise AssertionError(f"position {position} splits a surrogate pair")
+        return index
+
+    def _native(self, index: int) -> int:
+        from quill.core.text_units import native_offset
+
+        return native_offset(self._text, int(index), platform="win32")
+
+    def GetRange(self, start: int, end: int) -> str:  # noqa: N802 - wx API shape
+        return super().GetRange(self._index(start), self._index(end))
+
+    def GetLastPosition(self) -> int:
+        return self._native(len(self._text))
+
+    def Replace(self, start: int, end: int, text: str) -> None:
+        super().Replace(self._index(start), self._index(end), text)
+
+    def WriteText(self, text: str) -> None:
+        # The parent's own arithmetic, in its own units: it never crosses the seam.
+        start, end = self._sel
+        at = (start, end) if end > start else (self._cursor, self._cursor)
+        FakeControl.Replace(self, at[0], at[1], text)
+
+    def GetInsertionPoint(self) -> int:
+        return self._native(super().GetInsertionPoint())
+
+    def SetInsertionPoint(self, position: int) -> None:
+        super().SetInsertionPoint(self._index(position))
+
+    def GetSelection(self) -> tuple[int, int]:
+        start, end = super().GetSelection()
+        return self._native(start), self._native(end)
+
+    def SetSelection(self, start: int, end: int) -> None:
+        super().SetSelection(self._index(start), self._index(end))
+
+    def ShowPosition(self, position: int) -> None:
+        self._index(position)
+        self.shown_positions.append(int(position))
+
+    def selected_text(self) -> str:
+        start, end = self._sel
+        return self._text[start:end]
+
+    def caret_index(self) -> int:
+        """The caret as an index into the text, for an assertion to read."""
+        return FakeControl.GetInsertionPoint(self)
+
+
 class FakeEditor:
     """The rich-text surface, recording what was asked of it.
 
@@ -1276,6 +1345,32 @@ def lite_window(tmp_path, lite_settings):
             # be testing the fall-through as if it were the normal case.
             "spelling_alert",
         })
+        return window
+
+    return make
+
+
+@pytest.fixture
+def lite_window_utf16(lite_window, monkeypatch):
+    """``lite_window`` over a control that counts as Windows counts: UTF-16 units.
+
+    *cursor* is still an index into the text, so a test says where it means in
+    the terms it can read. ``text_units`` is pinned to Windows so the test
+    means the same thing on every platform it runs on.
+    """
+    from types import SimpleNamespace
+
+    from quill.core import text_units
+
+    monkeypatch.setattr(text_units, "sys", SimpleNamespace(platform="win32"))
+
+    def make(text: str = "", cursor: int = 0, mode: str = "plain", name: str | None = None) -> Any:
+        window = lite_window(text, 0, mode, name)
+        control = Utf16Control(text, cursor)
+        control.clipboard_handlers = window.control.clipboard_handlers
+        window.control = control
+        window.editor.control = control
+        window.doc_text.invalidate()
         return window
 
     return make

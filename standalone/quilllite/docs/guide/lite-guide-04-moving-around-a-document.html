@@ -345,14 +345,16 @@ document and return to them.</p>
 backslash is just a backslash. Replace a folder name with
 <code>C:\new\reports</code> and that is exactly what lands in every
 match, and <code>\1</code> goes in as the two characters you typed. Only
-one thing reads the box differently: <strong>Replace all</strong> with
-the <strong>Regular expression</strong> search mode. There,
-<code>\1</code> puts back the first part of the match you wrapped in
-brackets and <code>\2</code> the second, so searching for
-<code>(\w+), (\w+)</code> and replacing all with <code>\2 \1</code>
-turns “Bishop, Jeff” into “Jeff Bishop”. If the box names a part the
-search does not have, such as <code>\3</code> when there are only two,
-nothing is changed and you hear “Nothing replaced”, with the reason.</p>
+one thing reads the box differently: the <strong>Regular
+expression</strong> search mode. There, <strong>Replace</strong> and
+<strong>Replace all</strong> both read <code>\1</code> as the first part
+of the match you wrapped in brackets and <code>\2</code> as the second,
+so searching for <code>(\w+), (\w+)</code> and replacing with
+<code>\2 \1</code> turns “Bishop, Jeff” into “Jeff Bishop”.
+<strong>Replace</strong> uses the parts of the match you are on. If the
+box names a part the search does not have, such as <code>\3</code> when
+there are only two, nothing is changed and you hear “Nothing replaced”,
+with the reason.</p>
 <h3 id="saved-replace-jobs">Saved replace jobs</h3>
 <p>Some clean-ups are the same every time: the same six replacements on
 every transcript you export, the same curly quotes straightened in every

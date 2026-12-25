@@ -83,6 +83,114 @@ def _fence_regions(text: str) -> list[FoldableRegion]:
     return regions
 
 
+@dataclass(frozen=True, slots=True)
+class _FoldAnchor:
+    """What a fold remembers about its section besides two numbers."""
+
+    level: int
+    #: The section's first line: the heading itself, or the fence's opening line.
+    head: str
+    #: ``hash()`` of the whole section. Process-local, which is all a
+    #: session-only fold needs; the text itself is not kept.
+    body: int
+    #: Which of the sections sharing this head and level it was, and how many
+    #: there were: what tells two ``## Notes`` apart when neither has changed.
+    ordinal: int
+    siblings: int
+
+
+def _head(text: str, region: FoldableRegion) -> str:
+    stop = text.find("\n", region.start, region.end)
+    return text[region.start : region.end if stop == -1 else stop]
+
+
+class FoldSet(set[tuple[int, int]]):
+    """The folded regions of one document, which follow their text through an edit.
+
+    A fold used to be nothing but ``(start, end)``. Type one character above a
+    folded section and those two numbers named a span no region has any more,
+    so the section read as expanded; delete a section of the right length and
+    they named a *different* section, which read as folded though nobody had
+    folded it (#3223). Both editors kept folds this way.
+
+    Still a set of ``(start, end)`` -- every reader of the old shape works
+    unchanged -- but each member also remembers its section's heading line,
+    its contents and which of several same-named sections it was.
+    :meth:`sync` re-finds each one in the document as it is now and rewrites
+    its key. A fold whose section cannot be told apart any longer is dropped:
+    an expanded section is the truth about a section nobody is sure they
+    folded, and a wrong "folded" is not.
+
+    Call :meth:`sync` with the current text and regions before reading, and
+    again after ``add``, which is what records a new member's section.
+    """
+
+    def __init__(self, *args: object) -> None:
+        super().__init__(*args)  # type: ignore[arg-type]
+        self._anchors: dict[tuple[int, int], _FoldAnchor] = {}
+
+    def sync(self, text: str, regions: list[FoldableRegion]) -> int:
+        """Re-find every fold in *text*; returns how many could not be found."""
+        if not self:
+            self._anchors.clear()
+            return 0
+        by_key = {(region.start, region.end): region for region in regions}
+        families: dict[tuple[int, str], list[FoldableRegion]] = {}
+        for region in regions:
+            families.setdefault((region.level, _head(text, region)), []).append(region)
+        kept: set[tuple[int, int]] = set()
+        lost = 0
+        for key in list(self):
+            anchor = self._anchors.get(key)
+            if anchor is None:
+                # Just added by the caller, from these very regions.
+                if key in by_key:
+                    kept.add(key)
+                else:
+                    lost += 1
+                continue
+            found = self._find(text, anchor, families.get((anchor.level, anchor.head), []))
+            if found is None:
+                lost += 1
+            else:
+                kept.add((found.start, found.end))
+        anchors: dict[tuple[int, int], _FoldAnchor] = {}
+        for key in kept:
+            region = by_key[key]
+            head = _head(text, region)
+            family = families[(region.level, head)]
+            anchors[key] = _FoldAnchor(
+                level=region.level,
+                head=head,
+                body=hash(text[region.start : region.end]),
+                ordinal=family.index(region),
+                siblings=len(family),
+            )
+        super().clear()
+        super().update(kept)
+        self._anchors = anchors
+        return lost
+
+    @staticmethod
+    def _find(
+        text: str, anchor: _FoldAnchor, family: list[FoldableRegion]
+    ) -> FoldableRegion | None:
+        if not family:
+            return None  # the heading was retitled or removed
+        same = [r for r in family if hash(text[r.start : r.end]) == anchor.body]
+        if len(same) == 1:
+            return same[0]
+        if len(family) == anchor.siblings and anchor.ordinal < len(family):
+            # As many same-named sections as before: it is the one in its old
+            # place among them, edited inside or not.
+            return family[anchor.ordinal]
+        return None
+
+    def clear(self) -> None:
+        super().clear()
+        self._anchors.clear()
+
+
 def region_line_count(text: str, region: FoldableRegion) -> int:
     """Number of lines spanned by *region* within *text* (for announcements).
 

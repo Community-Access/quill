@@ -474,6 +474,37 @@ def replace_next(
     return new_text, match, wrapped
 
 
+def match_at(compiled: CompiledQuery, text: str, start: int, end: int) -> re.Match[str] | None:
+    r"""The match that is exactly ``text[start:end]`` *where it stands*, or ``None``.
+
+    For Replace: "is the selection the match I found?" has to be asked of the
+    document, not of the selected words on their own. Asked of the words alone
+    a lookbehind, a ``\b`` or a ``^`` is judged against the edges of the
+    selection, so ``cat`` selected inside ``concatenate`` passed a whole-word
+    test, and ``(?<=Mr )Smith`` -- which the search had just found -- failed its
+    own Replace (#3218). The match is returned whole, groups and all, because a
+    regular-expression replacement is written in terms of them.
+    """
+    pattern = compiled.pattern
+    if pattern is None or not 0 <= start < end <= len(text):
+        return None
+    found = pattern.match(text, start)
+    return found if found is not None and found.end() == end else None
+
+
+def expand_replacement(compiled: CompiledQuery, found: re.Match[str], replacement: str) -> str:
+    r"""What *found* is replaced with: a template in regex mode, the text as typed otherwise.
+
+    Only a regular-expression search reads ``\1`` and ``\g<name>``; in the
+    other two modes ``C:\new`` is a path, not a line break. Raises
+    ``re.error`` for a template naming a group the pattern does not have, so
+    the caller can say so before anything is changed.
+    """
+    if compiled.query.mode != "regex":
+        return replacement
+    return found.expand(replacement)
+
+
 def replace_all(compiled: CompiledQuery, text: str, replacement: str) -> tuple[str, int]:
     """Replace every match with the literal ``replacement`` in a single pass."""
     if compiled.pattern is None:

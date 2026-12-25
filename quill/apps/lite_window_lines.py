@@ -28,6 +28,12 @@ Two rules the whole module keeps:
   whole move rather than an insertion and a deletion that have to be undone
   separately. This used to say "the control's own ``Replace``", which is
   exactly the call that splits the edit in two (bad.md C6).
+* **Only the lines that change are written** (#4713 row 4). Every command
+  here used to select the whole document and type the new one over it to move
+  one line. That is still one undo step, but it is a rewrite of every line
+  nobody asked to touch: the view jumped, Ctrl+Z put the caret at the top of
+  the file rather than back on the line, and anything the control keeps per
+  character went with it. Now the changed span goes in and nothing else.
 * **Say what happened.** A line move produces no sound of its own and the
   reader announces nothing for a caret that lands where it already was, so each
   command announces its own outcome -- including the refusals, because "nothing
@@ -42,7 +48,9 @@ from quill.apps.lite_dialogs import choose_from_rows
 from quill.core import line_ops
 from quill.core.deletion_ring import DeletionRing, removed_span
 from quill.core.format_ops import toggle_line_comment
-from quill.ui.atomic_edit import replace_as_one_undo
+from quill.core.selection import changed_span
+from quill.core.text_units import native_length, native_offset, text_index
+from quill.ui.atomic_edit import apply_text_edits, replace_as_one_undo, replace_changed_text
 from quill.ui.richedit_editing import RICH
 
 #: ``(text, cursor) -> (text, cursor)`` -- the shape every whole-document line
@@ -72,17 +80,21 @@ class DocumentLineMixin:
             self._announce("Line commands work in plain text documents")
             return
         text = self.control.GetValue()
-        cursor = self.control.GetInsertionPoint()
+        # ``line_ops`` counts characters; the control counts UTF-16 units, so
+        # the caret is converted on the way in and on the way out. Raw, every
+        # emoji above the caret moved "the caret's line" towards the line
+        # before it, and that is the line that was deleted (#3252).
+        cursor = text_index(text, self.control.GetInsertionPoint())
         changed, new_cursor = op(text, cursor)
         if changed == text:
             self._announce(refusal)
             return
         removed = self._record_removal(text, changed)
-        # One undo step for the whole move: select the document and write over
-        # it. Replace records a delete and an insert, and SetValue would clear
-        # the undo history entirely (bad.md C6).
-        replace_as_one_undo(self.control, 0, self.control.GetLastPosition(), changed)
-        self.control.SetInsertionPoint(min(new_cursor, self.control.GetLastPosition()))
+        # One undo step, and only the span that differs: the two lines of a
+        # move, the one line of a delete. Replace records a delete and an
+        # insert, and SetValue would clear the undo history entirely (C6).
+        replace_changed_text(self.control, text, changed)
+        self.control.SetInsertionPoint(native_offset(changed, min(new_cursor, len(changed))))
         self._set_modified(True)
         self._touch_status()
         self._announce(done if not removed else f"{done}: {self._preview(removed)}")
@@ -225,7 +237,7 @@ class DocumentLineMixin:
     def _restore_deleted(self, restored: str) -> None:
         at = self.control.GetInsertionPoint()
         replace_as_one_undo(self.control, at, at, restored)
-        self.control.SetInsertionPoint(at + len(restored))
+        self.control.SetInsertionPoint(at + native_length(restored))
         self._set_modified(True)
         self._touch_status()
         self._announce(f"Restored {len(restored)} characters: {self._preview(restored)}")
@@ -254,7 +266,7 @@ class DocumentLineMixin:
             self._announce("Commenting out lines works in plain text documents")
             return
         text = self.control.GetValue()
-        start, end = self.control.GetSelection()
+        start, end = (text_index(text, int(p)) for p in self.control.GetSelection())
         updated, span_start, span_end = toggle_line_comment(text, start, end, self.path)
         if updated == text:
             self._announce("Nothing to comment")
@@ -264,13 +276,35 @@ class DocumentLineMixin:
         # many, and whether a blank line inside a selection takes a marker
         # depends on the comment style. A count that is sometimes wrong is
         # worse than no count at all (the same rule as the collector's, C7).
-        before_lines = text[span_start:span_end].split("\n")
+        #
+        # The same lines on both sides: ``span_end`` is where they end in the
+        # *new* text, and they ended ``len(updated) - len(text)`` earlier in
+        # the old one. Sliced by the new end, the old side ran on into lines
+        # that were never selected -- or stopped short -- and the count with it.
+        before_end = span_end - (len(updated) - len(text))
+        before_lines = text[span_start:before_end].split("\n")
         after_lines = updated[span_start:span_end].split("\n")
         count = sum(
             1 for pair in zip(before_lines, after_lines, strict=False) if pair[0] != pair[1]
         )
-        replace_as_one_undo(self.control, 0, self.control.GetLastPosition(), updated)
-        self.control.SetSelection(span_start, span_end)
+        # The markers go in and nothing else does (#4713 row 4): one small
+        # edit a changed line, grouped as one undo step. A selection of forty
+        # lines used to be forty lines retyped inside a document retyped whole.
+        edits: list[tuple[int, int, str]] = []
+        if len(before_lines) == len(after_lines):
+            at = span_start
+            for old, new in zip(before_lines, after_lines, strict=True):
+                if old != new:
+                    low, high, replacement = changed_span(old, new)
+                    edits.append((at + low, at + high, replacement))
+                at += len(old) + 1
+        if edits:
+            apply_text_edits(self.control, text, edits)
+        else:  # a comment style that changed the number of lines: one span
+            replace_changed_text(self.control, text, updated)
+        self.control.SetSelection(
+            native_offset(updated, span_start), native_offset(updated, span_end)
+        )
         self._set_modified(True)
         self._touch_status()
         commented = len(updated) > len(text)

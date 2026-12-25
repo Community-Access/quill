@@ -9,6 +9,40 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Your text stays where you put it (2026-12-24)
+
+- **Replace uses the match you are on.** In a regular-expression search,
+  **Replace** now fills in groups such as `\1` from the match it replaces, the
+  way **Replace All** already did. It also checks the match where it stands in
+  the document, so a search that depends on the text before or after it, or on
+  whole words, replaces exactly what Find Next found. A replacement that names
+  a group the search does not have changes nothing and says so.
+- **Emoji no longer shift what a command acts on.** After an emoji, Find,
+  Replace, Delete, Select Word, Line and Paragraph, Expand Selection, Describe
+  Character, bookmarks, the line commands, comment and list markers, heading
+  levels, Enter in a list, case changes, the Snippets list, table moves and
+  table edits all land where the cursor is. Before, each emoji earlier in the
+  document moved them one character to the left, and Delete could remove half
+  of an emoji.
+- **Folded sections stay folded.** A fold now follows its section when you add
+  or remove text above it or edit inside it. If you delete a folded section,
+  the section that takes its place is not folded by mistake. Renaming the
+  heading unfolds the section.
+- **Line commands change only the lines they name.** Move Line Up and Down,
+  Duplicate, Join, the Delete Line commands, Comment and the Markdown list
+  marker used to rewrite the whole document to change one line. They now write
+  only what changed, so Undo puts the cursor back on the line, and Uncomment
+  counts the lines it changed correctly.
+- **Reloading a file an AI task changed keeps its encoding.** The file keeps
+  its encoding, its byte order mark and its line endings. Before, a UTF-8 file
+  with a byte order mark gained a stray character at the top, and a
+  Windows-1252 or UTF-16 file was not reloaded at all.
+- **The clipboard collector puts each copy at the end.** In a document that
+  holds emoji, a new copy could land inside the previous one. The collector
+  also skips a copy that a password manager marked private, collects the first
+  copy after you turn it on again even if it matches the last one, and tells
+  you if a copy could not be added.
+
 ### F1 help and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 help is checked on check boxes, radio buttons and page tabs too.** Every

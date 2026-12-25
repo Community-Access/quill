@@ -57,6 +57,7 @@ from quill.core.resume_place import (
     resume_place,
 )
 from quill.core.selection import expand_selection, line_span, paragraph_span, word_span
+from quill.core.text_units import native_offset, text_index
 
 __all__ = ["DocumentMarksMixin"]
 
@@ -84,10 +85,15 @@ class DocumentMarksMixin:
         were the three ``Ctrl+Shift+F8`` could not put back (bad.md L5).
         """
         text = self.control.GetValue()
-        start, end = _SPANS[kind](text, self.control.GetInsertionPoint())
+        # The span is found in the text (one emoji, one character) and selected
+        # in the control (one emoji, two positions). Used raw, every emoji
+        # above the caret moved the selection a character to the left of the
+        # word it was asked for -- and Ctrl+X then cut that (#3252).
+        start, end = _SPANS[kind](text, text_index(text, self.control.GetInsertionPoint()))
         if end <= start:
             self._announce(f"No {kind} at the cursor")
             return
+        start, end = native_offset(text, start), native_offset(text, end)
         self.control.SetSelection(start, end)
         self.control.ShowPosition(start)
         self._last_selection = (start, end)
@@ -114,11 +120,12 @@ class DocumentMarksMixin:
         start, end = self.control.GetSelection()
         if end <= start:
             start = end = self.control.GetInsertionPoint()
-        grown = expand_selection(text, start, end)
+        grown = expand_selection(text, text_index(text, start), text_index(text, end))
         if grown is None:
             self._announce("The whole document is selected")
             return
         new_start, new_end, scope = grown
+        new_start, new_end = native_offset(text, new_start), native_offset(text, new_end)
         self.control.SetSelection(new_start, new_end)
         self.control.ShowPosition(new_start)
         self._last_selection = (new_start, new_end)
@@ -137,12 +144,16 @@ class DocumentMarksMixin:
         character does to a search -- goes to the status bar's message cell, so
         it can be read again without opening anything.
         """
-        description = describe_character(self.control.GetValue(), self.control.GetInsertionPoint())
-        self._announce(description.summary)
+        self._announce(self._character_at_caret().summary)
+
+    def _character_at_caret(self) -> Any:
+        """The character the caret is on -- the one *after* any emoji before it."""
+        text = self.control.GetValue()
+        return describe_character(text, text_index(text, self.control.GetInsertionPoint()))
 
     def cmd_describe_character_detail(self) -> None:
         """The full character description, in a window that can be read line by line."""
-        description = describe_character(self.control.GetValue(), self.control.GetInsertionPoint())
+        description = self._character_at_caret()
         show_text_window(self, "Character at the cursor", description.detail)
         self.control.SetFocus()
 
@@ -150,8 +161,18 @@ class DocumentMarksMixin:
     # Bookmarks
     # ------------------------------------------------------------------ #
 
+    def _caret_index(self) -> int:
+        """The caret as an index into the text.
+
+        A bookmark's position is an index: that is what re-anchoring leaves in
+        it, and what its label and anchor are taken at. The control counts an
+        emoji as two positions, so the two are converted here and in
+        :meth:`_go_to_bookmark` and nowhere else.
+        """
+        return text_index(self.doc_text.text, int(self.control.GetInsertionPoint()))
+
     def _set_bookmark(self, number: int) -> None:
-        position = self.control.GetInsertionPoint()
+        position = self._caret_index()
         text = self.doc_text.text
         # The anchor is the whole of L9's fix: a bookmark that remembers the
         # text around it can be *found* again after an edit, where one that
@@ -194,18 +215,19 @@ class DocumentMarksMixin:
         self._set_bookmark(9)
 
     def _go_to_bookmark(self, mark: Any) -> None:
-        self._go_to(min(mark.position, self.control.GetLastPosition()))
+        position = native_offset(self.doc_text.text, mark.position)
+        self._go_to(min(position, self.control.GetLastPosition()))
         self._announce(f"Bookmark {mark.number}: {mark.label}")
 
     def cmd_next_bookmark(self) -> None:
-        mark = self.reanchored_bookmarks().next_after(self.control.GetInsertionPoint())
+        mark = self.reanchored_bookmarks().next_after(self._caret_index())
         if mark is None:
             self._announce("No bookmarks in this document")
             return
         self._go_to_bookmark(mark)
 
     def cmd_previous_bookmark(self) -> None:
-        mark = self.reanchored_bookmarks().previous_before(self.control.GetInsertionPoint())
+        mark = self.reanchored_bookmarks().previous_before(self._caret_index())
         if mark is None:
             self._announce("No bookmarks in this document")
             return
@@ -331,8 +353,11 @@ class DocumentMarksMixin:
         text = self.control.GetValue()
         place = resume_place(text, last if isinstance(last, int) else None, anchor)
         if place is not None:
-            self.control.SetInsertionPoint(place.position)
-            self.control.ShowPosition(place.position)
+            # An index into the text, as it was stored; the control's own
+            # position for it is one further on for every emoji before it.
+            position = native_offset(text, place.position)
+            self.control.SetInsertionPoint(position)
+            self.control.ShowPosition(position)
             self._place_on_arrival = lost_place_sentence(text, place.position) if place.lost else ""
             if getattr(self.app, "active_frame", None) is self:  # loaded after arriving
                 self.on_window_activated()
@@ -426,8 +451,9 @@ class DocumentMarksMixin:
         text, saved = self.control.GetValue(), getattr(self, "_clean_text", None)
         if saved is not None and text != saved:
             return
-        anchor = anchor_if_saved(text, saved, position)
-        self.app.document_memory.set_last_position(key, position, anchor=anchor)
+        index = text_index(text, position)
+        anchor = anchor_if_saved(text, saved, index)
+        self.app.document_memory.set_last_position(key, index, anchor=anchor)
         self._remembered_caret = position
 
     # ------------------------------------------------------------------ #

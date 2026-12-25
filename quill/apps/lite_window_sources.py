@@ -220,7 +220,7 @@ class DocumentSourcesMixin:
             self._loading = False
             self.doc_text.invalidate()
         self.encoding, self.newline = decoded.encoding, newline
-        self.control.SetInsertionPoint(max(0, min(caret, len(text))))
+        self.control.SetInsertionPoint(max(0, min(caret, self.control.GetLastPosition())))
         self._set_modified(False)
         self._remember_disk_baseline()
         self._update_title()
@@ -270,8 +270,17 @@ class DocumentSourcesMixin:
         Called by the shared project task (quill/ui/project_task_commands.py).
         A window with unsaved edits, or in rich text, is left alone and named:
         overwriting someone's typing is worse than a stale view.
+
+        The document keeps its own encoding, byte order mark and line endings
+        (#3233). This read the file as UTF-8 and nothing else: a UTF-8 file
+        with a mark came back with the mark as its first *character*, and the
+        next save wrote two; a Windows-1252 or UTF-16 file was never reloaded
+        at all; and a lone carriage return was left in the text. The bytes are
+        now read the way Open reads them, and what the document is saved as
+        stays what the person opened it as.
         """
         from quill.core.ai import project_task_words as words
+        from quill.core.text_decoding import decode_keeping
         from quill.ui.richedit_editing import RICH
 
         wanted = {Path(p).resolve() for p in paths}
@@ -286,10 +295,12 @@ class DocumentSourcesMixin:
                 kept.append(name)
                 continue
             try:
-                text = Path(path).read_text("utf-8").replace("\r\n", "\n")
-            except (OSError, UnicodeDecodeError):
+                raw = Path(path).read_bytes()
+            except OSError:
                 kept.append(name)
                 continue
+            decoded = decode_keeping(raw, str(getattr(frame, "encoding", "") or "utf-8"))
+            text = decoded.text.replace("\r\n", "\n").replace("\r", "\n")
             caret = frame.control.GetInsertionPoint()
             frame._loading = True
             try:
@@ -297,7 +308,8 @@ class DocumentSourcesMixin:
             finally:
                 frame._loading = False
                 frame.doc_text.invalidate()
-            frame.control.SetInsertionPoint(max(0, min(caret, len(text))))
+            # In the control's own units: its last position, not ``len(text)``.
+            frame.control.SetInsertionPoint(max(0, min(caret, frame.control.GetLastPosition())))
             frame._set_modified(False)
             frame._remember_disk_baseline()
             updated.append(name)

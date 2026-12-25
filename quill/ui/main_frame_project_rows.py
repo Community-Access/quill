@@ -176,10 +176,18 @@ class ProjectRowsMixin:
                 kept.append(name)
                 continue
             try:
-                text = Path(path).read_text("utf-8")
-            except (OSError, UnicodeDecodeError):
+                raw = Path(path).read_bytes()
+            except OSError:
                 kept.append(name)
                 continue
+            # Read as the document was opened, not as UTF-8 and nothing else
+            # (#3233, shared with QUILL Lite): a byte order mark stays out of
+            # the text, a legacy code page is reloaded instead of left stale,
+            # and the document keeps the encoding and line endings it saves as.
+            from quill.core.text_decoding import decode_keeping
+
+            encoding = str(getattr(tab.document, "encoding", "") or "utf-8")
+            text = decode_keeping(raw, encoding).text.replace("\r\n", "\n").replace("\r", "\n")
             editor = tab.editor
             caret = editor.GetInsertionPoint()
             tab.document.set_text(text)

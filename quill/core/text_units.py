@@ -58,7 +58,8 @@ def text_index(text: str, position: int, *, platform: str | None = None) -> int:
     should never report) maps to the character after it.
     """
     position = max(0, position)
-    if (platform or sys.platform) != "win32":
+    if (platform or sys.platform) != "win32" or text.isascii():
+        # ASCII is the common document and needs no scan: one unit a character.
         return min(position, len(text))
     index = units = 0
     for match in _ASTRAL.finditer(text):

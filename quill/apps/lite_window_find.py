@@ -43,9 +43,12 @@ from quill.core.find_model import (
     compile_query,
     context_sentence,
     count_matches,
+    expand_replacement,
     find_next,
+    match_at,
 )
 from quill.core.lite import APP_NAME
+from quill.core.text_units import native_offset, text_index
 from quill.ui.atomic_edit import replace_as_one_undo
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.richedit_editing import RICH
@@ -210,7 +213,11 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
             return False
         self._find_options = dict(options)
         text = self.control.GetValue()
-        start, end = self.control.GetSelection()
+        # The control counts an emoji as two positions and the text counts it
+        # as one, so every offset crosses that seam in a named direction. Used
+        # raw, each emoji above a match moved the selection one character to
+        # the left of it -- and Replace then wrote over the wrong text (#3195).
+        start, end = (text_index(text, int(p)) for p in self.control.GetSelection())
         from_pos = start if reverse else (end if end > start else start)
         match, wrapped = find_next(compiled, text, from_pos=from_pos, backwards=reverse)
         from quill.core.sound_events import SoundEvent
@@ -224,8 +231,9 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
         # A search hit is a jump like any other, and the one people most often
         # want to come back from: F3 walks you away from what you were writing.
         self._record_location()
-        self.control.SetSelection(match.start, match.end)
-        self.control.ShowPosition(match.start)
+        at = native_offset(text, match.start)
+        self.control.SetSelection(at, at + native_offset(match.text, len(match.text)))
+        self.control.ShowPosition(at)
         self.control.SetFocus()
         self._touch_status()
         # Wrapping is its own cue, not "found" twice: going past the end and
@@ -326,8 +334,10 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
         # for, and for Ctrl+X is the wrong text.
         lengths = {match.start: len(match.text) for match in matches}
         self._record_location()
-        self.control.SetSelection(chosen, chosen + lengths.get(chosen, 0))
-        self.control.ShowPosition(chosen)
+        at = native_offset(text, chosen)
+        end = native_offset(text, chosen + lengths.get(chosen, 0))
+        self.control.SetSelection(at, end)
+        self.control.ShowPosition(at)
         self.control.SetFocus()
         self._touch_status()
 
@@ -353,12 +363,29 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
             if not str(options.get("needle", "")):
                 self._announce("Type something to find")
             return
-        pattern = compiled.pattern
         start, end = self.control.GetSelection()
-        selected = self.control.GetRange(start, end)
-        if pattern is not None and end > start and pattern.fullmatch(selected):
-            replace_as_one_undo(self.control, start, end, str(options.get("replacement", "")))
-            self._set_modified(True)
+        if end > start:
+            # Judged in the document, not on the selected words alone: the
+            # match is the one the search found, with the text around it and
+            # the groups it captured (#3218). ``fullmatch`` on the selection saw
+            # neither -- a lookbehind or a word boundary was tested against the
+            # selection's own edges, and ``\1`` went into the document as a
+            # backslash and a one.
+            text = self.control.GetValue()
+            found = match_at(compiled, text, text_index(text, start), text_index(text, end))
+            if found is not None:
+                try:
+                    replacement = expand_replacement(
+                        compiled, found, str(options.get("replacement", ""))
+                    )
+                except (re.error, IndexError) as error:
+                    # A replacement naming a group the pattern does not have.
+                    # Nothing has changed, and the search does not move on as
+                    # though something had.
+                    self._announce(f"Nothing replaced: {error}")
+                    return
+                replace_as_one_undo(self.control, start, end, replacement)
+                self._set_modified(True)
         self._do_find(options, False)
 
     def _do_replace_all(self, options: dict[str, Any]) -> None:
@@ -389,7 +416,7 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
                 self._replace_every_match(
                     pattern, replacement, text, as_template=compiled.query.mode == "regex"
                 )
-            except re.error as error:
+            except (re.error, IndexError) as error:
                 # A regular-expression replacement can name a group the pattern
                 # does not have (``\3`` with two). Nothing has changed yet: the
                 # whole new text is built before the one edit is made.
@@ -422,8 +449,20 @@ class DocumentFindMixin(DocumentFileSearchMixin):  # and across a folder of file
         offsets of a later one.
         """
         if self.editor.mode == RICH:
-            for match in reversed(list(pattern.finditer(text))):
-                replace_as_one_undo(self.control, match.start(), match.end(), replacement)
+            # Every replacement is worked out before the first is written, so a
+            # template naming a missing group changes nothing at all -- and each
+            # match is replaced with its *own* groups, which the literal string
+            # this loop used to write never had.
+            edits = [
+                (
+                    native_offset(text, match.start()),
+                    native_offset(text, match.end()),
+                    match.expand(replacement) if as_template else replacement,
+                )
+                for match in pattern.finditer(text)
+            ]
+            for start, end, new in reversed(edits):
+                replace_as_one_undo(self.control, start, end, new)
             return
         # Only a regular-expression search reads the replacement as a template
         # (``\1``, ``\g<name>``). Otherwise it is exactly what was typed: handed

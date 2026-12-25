@@ -26,12 +26,14 @@ from __future__ import annotations
 
 from quill.core.code_folding import (
     FoldableRegion,
+    FoldSet,
     extract_foldable_regions,
     next_region_boundary,
     previous_region_boundary,
     region_line_count,
     smallest_region_containing,
 )
+from quill.core.text_units import native_offset, text_index
 
 __all__ = ["DocumentFoldingMixin"]
 
@@ -44,13 +46,30 @@ class DocumentFoldingMixin:
         #: and gone when it closes: it is a reading aid for this afternoon, not
         #: a property of the file, and one written to disk would be a view state
         #: somebody else opening the document would inherit without asking.
-        self._folded_regions: set[tuple[int, int]] = set()
+        #:
+        #: A :class:`~quill.core.code_folding.FoldSet`, shared with QUILL: each
+        #: fold remembers its section, so typing above one does not unfold it
+        #: and deleting a section does not hand its fold to the next (#3223).
+        self._folded_regions: FoldSet = FoldSet()
 
     def _foldable_regions(self) -> list[FoldableRegion]:
+        """Every region in the document as it is now, with the folds re-found in it.
+
+        Every fold command starts here, which is what makes it the one place
+        the folds are brought up to date: after it, a region's ``(start, end)``
+        is in the set exactly when *that section* is folded.
+        """
         surface = self.markup_surface()
         if surface is None:
             return []
-        return extract_foldable_regions(self.doc_text.text, surface)
+        text = self.doc_text.text
+        regions = extract_foldable_regions(text, surface)
+        self._folded_regions.sync(text, regions)
+        return regions
+
+    def _caret_index(self) -> int:
+        """The caret as an index into the text: an emoji is two control positions."""
+        return text_index(self.doc_text.text, int(self.control.GetInsertionPoint()))
 
     def cmd_toggle_fold(self) -> None:
         """Ctrl+Shift+Minus: fold or unfold the section the caret is in.
@@ -63,7 +82,7 @@ class DocumentFoldingMixin:
         if not regions:
             self._announce("Nothing to fold in this document")
             return
-        region = smallest_region_containing(regions, int(self.control.GetInsertionPoint()))
+        region = smallest_region_containing(regions, self._caret_index())
         if region is None:
             self._announce("No foldable section at the cursor")
             return
@@ -74,6 +93,8 @@ class DocumentFoldingMixin:
             self._announce(f'Unfolded: "{region.label}"')
             return
         self._folded_regions.add(key)
+        # Records the section this fold belongs to, so it can be found again.
+        self._folded_regions.sync(self.doc_text.text, regions)
         self._announce(f'Folded: {lines} lines under "{region.label}"')
 
     def cmd_next_fold(self) -> None:
@@ -89,7 +110,7 @@ class DocumentFoldingMixin:
         if not regions:
             self._announce("No foldable sections in this document")
             return
-        caret = int(self.control.GetInsertionPoint())
+        caret = self._caret_index()
         finder = next_region_boundary if forward else previous_region_boundary
         region = finder(regions, caret)
         if region is None:
@@ -97,13 +118,14 @@ class DocumentFoldingMixin:
             return
         # Through ``_go_to`` so Alt+Left undoes it, like every other jump in the
         # app (bad.md L8).
-        self._go_to(region.start)
+        self._go_to(native_offset(self.doc_text.text, region.start))
         state = "folded" if (region.start, region.end) in self._folded_regions else "expanded"
         lines = region_line_count(self.doc_text.text, region)
         self._announce(f'"{region.label}", {state}, {lines} lines')
 
     def cmd_unfold_all(self) -> None:
         """Ctrl+Shift+Equals: expand everything, and say how much that was."""
+        self._foldable_regions()  # count the folds that still have a section
         count = len(self._folded_regions)
         if not count:
             self._announce("Nothing is folded")

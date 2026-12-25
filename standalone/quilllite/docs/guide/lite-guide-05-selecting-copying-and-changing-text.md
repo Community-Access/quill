@@ -312,7 +312,8 @@ you copy it in. It is the same collector QUILL has, and it works the same way.
    pieces. If the window already has a file name, it is saved straight away
    and you hear "Collected and saved." If it has never been saved, you hear
    "Collected clipboard text." Copying the same thing twice in a row adds it
-   only once.
+   only once. Copy it again after something else and it is added again, so
+   the window keeps what you copied in the order you copied it.
 4. Press **Alt+Shift+S** again in that window to stop. You hear "Clipboard
    collector off."
 
@@ -333,6 +334,10 @@ A few things worth knowing:
 - **It stops when that window closes.**
 - **It only takes text.** Pictures and files on the clipboard are left alone.
   A read-only window never collects.
+- **It leaves private copies alone.** A copy that a password manager marks as
+  private is never added.
+- **It tells you if a copy did not go in.** You hear "Could not add that copy
+  to this document. It is still on the clipboard."
 - **Each piece can be undone.** **Ctrl+Z** takes back the last piece collected.
 
 ### The clip library: things you want to keep

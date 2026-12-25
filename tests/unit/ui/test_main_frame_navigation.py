@@ -1416,6 +1416,37 @@ def test_list_folds_with_no_regions_announces() -> None:
     assert frame._status_message == "No foldable regions in this document"
 
 
+def test_a_fold_follows_its_section_when_text_is_added_above_it() -> None:
+    """#3223: the fold is the section's, not two offsets' (shared with QUILL Lite)."""
+    text = "# One\nAAA\n# Two\nBBB\n"
+    frame = _build_frame(text, insertion_point=text.index("BBB"))
+    frame._folded_regions = set()
+    frame.toggle_fold()
+    assert frame._status_message == 'Folded: 2 lines under "Two"'
+
+    edited = "A new first paragraph.\n\n" + text
+    frame.editor = _Editor(text=edited, insertion_point=edited.index("# One"))
+    frame.next_fold()
+
+    assert frame._status_message == '"Two", folded, 2 lines'
+
+
+def test_deleting_a_section_does_not_fold_the_one_that_took_its_place() -> None:
+    text = "# Aaa\nxxxx\n# Bbb\nyyyy\n# Ccc\nzzzz\n"
+    frame = _build_frame(text, insertion_point=0)
+    frame._folded_regions = set()
+    frame.toggle_fold()
+    assert frame._status_message == 'Folded: 2 lines under "Aaa"'
+
+    edited = text[len("# Aaa\nxxxx\n") :]
+    frame.editor = _Editor(text=edited, insertion_point=len(edited))
+    frame.previous_fold()
+    frame.previous_fold()
+
+    assert frame._status_message == '"Bbb", expanded, 2 lines'
+    assert frame._folded_regions == set()
+
+
 def test_selection_action_specs_adapt_to_scope() -> None:
     frame = _build_frame("alpha beta gamma", insertion_point=0)
 

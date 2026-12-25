@@ -27,7 +27,9 @@ __all__ = [
     "COLLECTED",
     "COLLECTED_AND_SAVED",
     "DEFAULT_DIVIDER",
+    "NOT_COLLECTED",
     "append_collected",
+    "collected_addition",
     "collected_but_not_saved",
     "disk_changed_reason",
     "encoding_reason",
@@ -40,6 +42,23 @@ DEFAULT_DIVIDER = "\n\n----\n\n"
 COLLECTED = "Collected clipboard text"
 #: A clip collected into a named document, which was then saved quietly.
 COLLECTED_AND_SAVED = "Collected and saved"
+#: The document did not take the clip. A failure, so it is always spoken: the
+#: copy is still on the clipboard and the person should know it is not here.
+NOT_COLLECTED = "Could not add that copy to this document. It is still on the clipboard."
+
+
+def collected_addition(
+    document_is_empty: bool, clip_text: str, *, divider: str = DEFAULT_DIVIDER
+) -> str:
+    """What goes on the end of the document for *clip_text*: the clip, behind a divider.
+
+    No divider in front of the first clip in an empty document, and nothing at
+    all for an empty clip. Its own function so an editor can append without
+    reading the whole document first just to learn whether it is empty.
+    """
+    if not clip_text:
+        return ""
+    return clip_text if document_is_empty else divider + clip_text
 
 
 def append_collected(document_text: str, clip_text: str, *, divider: str = DEFAULT_DIVIDER) -> str:
@@ -48,11 +67,7 @@ def append_collected(document_text: str, clip_text: str, *, divider: str = DEFAU
     An empty ``clip_text`` leaves the document unchanged. When the document is
     empty the clip is used as-is, with no leading divider.
     """
-    if not clip_text:
-        return document_text
-    if not document_text:
-        return clip_text
-    return document_text + divider + clip_text
+    return document_text + collected_addition(not document_text, clip_text, divider=divider)
 
 
 def saves_after_collect(setting_on: object, has_file_name: bool) -> bool:

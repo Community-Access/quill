@@ -199,8 +199,12 @@ class DocumentToolsMixin(
         if end > start:
             self._apply_tool(tool, unit="character", verb="Changed")
             return
-        text = self.doc_text.text
-        word_start, word_end = word_span(text, self.control.GetInsertionPoint())
+        # Read from the control, not the display mirror: this is an edit, and
+        # the offsets below are written back. The caret is the control's (an
+        # emoji is two of its positions) and the word is found in the text (one
+        # character), so each crosses the seam once, by name (#3252).
+        text = self.control.GetValue()
+        word_start, word_end = word_span(text, text_index(text, self.control.GetInsertionPoint()))
         word = text[word_start:word_end]
         # ``strip()``, not ``word_end > word_start``: the span helper answers
         # with the run it found, and a caret sitting in three spaces gets three
@@ -212,8 +216,9 @@ class DocumentToolsMixin(
         if changed == word:
             self._announce(f"{word} is already like that")
             return
-        replace_as_one_undo(self.control, word_start, word_end, changed)
-        self.control.SetSelection(word_start, word_start + native_length(changed))
+        at = native_offset(text, word_start)
+        replace_as_one_undo(self.control, at, at + native_length(word), changed)
+        self.control.SetSelection(at, at + native_length(changed))
         self._set_modified(True)
         self._touch_status()
         self._announce(f"Changed to {changed}")

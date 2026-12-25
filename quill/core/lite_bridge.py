@@ -48,6 +48,7 @@ __all__ = [
     "BringPlan",
     "SharedStore",
     "apply_bring_plan",
+    "describe_not_merged",
     "describe_plan",
     "enable_lite_sharing",
     "lite_data_dir",
@@ -155,6 +156,14 @@ class BringPlan:
     #: Fields found in QUILL Lite's settings that QUILL has no home for, so the
     #: report can say what is being left behind rather than implying it came.
     skipped: tuple[str, ...] = ()
+    #: QUILL Lite files that are there but could not be read while planning
+    #: (``settings.json``, ``keymap.json``). Nothing was taken from them and
+    #: nothing is written to them; the report names them.
+    unreadable: tuple[str, ...] = ()
+    #: ``store key -> the reason`` for each store :func:`apply_bring_plan` could
+    #: not merge. Both files are exactly as they were, and QUILL Lite is not
+    #: pointed at QUILL's copy of a store its own entries never reached.
+    not_merged: dict[str, str] = field(default_factory=dict)
 
     @property
     def is_empty(self) -> bool:
@@ -246,19 +255,31 @@ def plan_bring_from_lite(lite_dir: Path | None = None) -> BringPlan:
     unreasonable thing to do on a guess, and somebody who cannot see the result
     needs to be told what it would be before it happens.
     """
-    from quill.core.storage import read_json
+    from quill.core.storage import StoreUnreadableError, read_json_strict
 
     directory = lite_dir if lite_dir is not None else lite_data_dir()
     if directory is None:
         return BringPlan()
 
-    raw_settings = read_json(directory / "settings.json", default={})
+    # Strict reads (#4714 row 24): a file that is there but locked or damaged
+    # is *named* in the report, not read as "no settings" -- which is how a
+    # half-brought setup used to be announced as a whole one.
+    unreadable: list[str] = []
     settings: dict[str, object] = {}
     skipped: tuple[str, ...] = ()
+    raw_settings: object = None
+    try:
+        raw_settings = read_json_strict(directory / "settings.json", default={})
+    except StoreUnreadableError:
+        unreadable.append("settings.json")
     if isinstance(raw_settings, dict):
         settings, skipped = translate_lite_settings(raw_settings)
 
-    raw_keymap = read_json(directory / "keymap.json", default={})
+    raw_keymap: object = None
+    try:
+        raw_keymap = read_json_strict(directory / "keymap.json", default={})
+    except StoreUnreadableError:
+        unreadable.append("keymap.json")
     keymap = translate_lite_keymap(raw_keymap) if isinstance(raw_keymap, dict) else {}
 
     shared = tuple(
@@ -270,6 +291,7 @@ def plan_bring_from_lite(lite_dir: Path | None = None) -> BringPlan:
         keymap=keymap,
         shared=shared,
         skipped=skipped,
+        unreadable=tuple(unreadable),
     )
 
 
@@ -282,26 +304,52 @@ def merge_json_store(lite_path: Path, quill_path: Path) -> int:
     rule, and the rule is the same for all of them -- **nothing already in QUILL
     is replaced**, and anything QUILL Lite has that QUILL does not is added.
 
-    Returns 0 and writes nothing when there is nothing to add, when either file
-    cannot be read, or when the two are different shapes. A merge that cannot be
-    done safely is a merge that is not done: these files are the user's work.
-    """
-    from quill.core.storage import read_json, write_json_atomic
+    Returns 0 and writes nothing when there is nothing to add or when the two
+    are different shapes. A merge that cannot be done safely is a merge that is
+    not done: these files are the user's work.
 
-    lite_data = read_json(lite_path, default=None)
-    if lite_data is None:
-        return 0
-    quill_data = read_json(quill_path, default=None)
+    Raises :class:`~quill.core.storage.StoreUnreadableError`, having written
+    nothing, when either file is there but cannot be read. That used to be read
+    as "empty" (#4714 row 24): a QUILL store that was locked or cut short for
+    one moment was then *replaced* by QUILL Lite's entries alone, and everything
+    QUILL had held was gone. Only a file that does not exist is empty.
+    """
+    added, problem = _merge_store(lite_path, quill_path)
+    if added < 0:
+        from quill.core.storage import StoreUnreadableError
+
+        raise StoreUnreadableError(problem)
+    return added
+
+
+def _merge_store(lite_path: Path, quill_path: Path) -> tuple[int, str]:
+    """``(entries added, problem)``; ``added`` is -1 when a file could not be read.
+
+    *problem* is ``""`` for a merge that was done (or had nothing to do), and
+    one plain sentence when it was not: an unreadable file on either side, or
+    two files of different shapes. Either way nothing was written.
+    """
+    from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
+
+    try:
+        lite_data = read_json_strict(lite_path, default=None)
+        if lite_data is None:
+            return 0, ""
+        quill_data = read_json_strict(quill_path, default=None)
+    except StoreUnreadableError as error:
+        return -1, str(error)
     if quill_data is None:
         quill_data = [] if isinstance(lite_data, list) else {}
     if type(lite_data) is not type(quill_data):
-        return 0
+        return 0, (
+            f"{quill_path.name} is laid out differently in the two editors; it was left as it is."
+        )
 
     if isinstance(lite_data, list):
         merged, added = _merge_lists(lite_data, list(quill_data))
         if added:
             write_json_atomic(quill_path, merged)
-        return added
+        return added, ""
 
     if isinstance(lite_data, dict):
         result = dict(quill_data)
@@ -318,8 +366,8 @@ def merge_json_store(lite_path: Path, quill_path: Path) -> int:
             added += 1
         if added:
             write_json_atomic(quill_path, result)
-        return added
-    return 0
+        return added, ""
+    return 0, ""
 
 
 def _merge_lists(incoming: list[object], existing: list[object]) -> tuple[list[object], int]:
@@ -357,15 +405,26 @@ def apply_bring_plan(plan: BringPlan, quill_dir: Path) -> dict[str, int]:
     The settings and the keymap are the caller's to apply -- they live on objects
     the UI owns. Only the files are done here, because only the files can be done
     without wx.
+
+    A store that could not be merged -- either file unreadable, the two laid
+    out differently, or the write refused -- is recorded in ``plan.not_merged``
+    with its reason and the rest carry on. Both of its files are as they were:
+    the write is atomic, and nothing is written from a read that failed.
     """
     if plan.lite_dir is None:
         return {}
     added: dict[str, int] = {}
+    plan.not_merged.clear()
     for store in plan.shared:
         target = quill_dir / store.quill_file
-        target.parent.mkdir(parents=True, exist_ok=True)
-        gained = merge_json_store(plan.lite_dir / store.lite_file, target)
-        if gained:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            gained, problem = _merge_store(plan.lite_dir / store.lite_file, target)
+        except OSError as error:
+            gained, problem = 0, f"{target.name} could not be written ({error.strerror or error})."
+        if problem:
+            plan.not_merged[store.key] = problem
+        elif gained:
             added[store.key] = gained
     return added
 
@@ -380,16 +439,30 @@ def enable_lite_sharing(plan: BringPlan) -> tuple[str, ...]:
     shape that makes a "shared" store look broken.
 
     Returns the switches it turned on. Silent when QUILL Lite is not installed.
+
+    Two things it will not do (#4714 row 24). It never turns on the switch for
+    a store in ``plan.not_merged``: QUILL Lite would then read QUILL's copy,
+    which its own entries never reached, and they would vanish from the editor
+    that wrote them. And it never writes over a ``settings.json`` it could not
+    read: that file used to be read as empty and saved back holding the
+    switches alone, which cost QUILL Lite every preference it had.
     """
-    from quill.core.storage import read_json, write_json_atomic
+    from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 
     if plan.lite_dir is None:
         return ()
-    fields = tuple(store.lite_share_field for store in plan.shared if store.lite_share_field)
+    fields = tuple(
+        store.lite_share_field
+        for store in plan.shared
+        if store.lite_share_field and store.key not in plan.not_merged
+    )
     if not fields:
         return ()
     path = plan.lite_dir / "settings.json"
-    raw = read_json(path, default={})
+    try:
+        raw = read_json_strict(path, default={})
+    except StoreUnreadableError:
+        return ()
     if not isinstance(raw, dict):
         return ()
     changed = [name for name in fields if not raw.get(name, False)]
@@ -411,7 +484,16 @@ def describe_plan(plan: BringPlan) -> str:
     """
     if plan.lite_dir is None:
         return "QUILL Lite has not been run on this computer, so there is nothing to bring."
+    unread = (
+        "Could not be read, so nothing was taken from it: "
+        + ", ".join(plan.unreadable)
+        + ". QUILL Lite's own copy is left exactly as it is."
+        if plan.unreadable
+        else ""
+    )
     if plan.is_empty:
+        if unread:
+            return f"QUILL Lite's folder is here ({plan.lite_dir}). {unread}"
         return (
             f"QUILL Lite's folder is here ({plan.lite_dir}) but holds nothing to bring: "
             "no changed settings, no rebound keys, and none of the shared stores."
@@ -434,4 +516,22 @@ def describe_plan(plan: BringPlan) -> str:
             + ", ".join(plan.skipped)
             + ". These describe QUILL Lite or this computer rather than a preference."
         )
+    if unread:
+        lines.append(unread)
     return "\n".join(lines)
+
+
+def describe_not_merged(plan: BringPlan) -> str:
+    """One sentence naming the stores :func:`apply_bring_plan` left alone, or ``""``.
+
+    Said after the import, because "added 12 entries to 2 stores" with a third
+    store silently skipped reads as everything having come across.
+    """
+    if not plan.not_merged:
+        return ""
+    names = {store.key: store.label.split(" -- ")[0] for store in SHARED_CONTENT_STORES}
+    listed = ", ".join(names.get(key, key) for key in plan.not_merged)
+    return (
+        f"Not brought: {listed}. A file could not be read or merged safely, so both "
+        "copies are exactly as they were and QUILL Lite keeps using its own. "
+    )
