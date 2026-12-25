@@ -955,6 +955,17 @@ def test_a_session_error_ends_the_task_as_an_error(rec: Rec, tmp_path: Path) -> 
     assert result.status == "error" and result.error == "Rate limited."
 
 
+def test_a_copilot_task_that_acted_then_failed_is_sent_once(rec: Rec, tmp_path: Path) -> None:
+    """#2527: a step ran, then the session broke: one client, one send, one step."""
+    host = FakeHost()
+    registry, _gw = _registry(tmp_path, host)
+    rec.turns = [[("tool", "doc_read_document", {}), ("error", "The model is overloaded.")]]
+    result = _session(tmp_path, registry, ScriptedApprover()).run()
+    assert result.status == "error" and result.error == "The model is overloaded."
+    assert rec.clients_made == 1 and len(rec.sent) == 1
+    assert len(rec.tool_results) == 1  # the step ran exactly once
+
+
 def test_a_tool_can_hand_the_model_a_picture(rec: Rec, tmp_path: Path) -> None:
     registry, _gw = _registry(tmp_path, FakeHost())
     registry.register(

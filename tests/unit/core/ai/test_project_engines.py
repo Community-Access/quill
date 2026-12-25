@@ -87,6 +87,36 @@ def test_the_loop_runs_each_tool_through_the_registry_and_ends_on_text() -> None
     assert sent[0][0] == {"role": "system", "content": "Be careful."}
 
 
+def test_a_loop_task_that_acted_then_failed_makes_no_request_twice() -> None:
+    """#2527: the loop engines (own key, Ollama) never repeat a request or a step.
+
+    One request per step: the tool call, then the request that failed. The
+    failure ends the task with one error event; the approved step ran once.
+    """
+    from quill.core.ai.events import AgentEventKind
+
+    seen: list[dict[str, Any]] = []
+    registry = _registry(seen)
+    asked: list[int] = []
+
+    def chat(messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ChatStep:
+        asked.append(len(messages))
+        if len(asked) == 1:
+            return ChatStep(tool_calls=(("c1", "project_read", {"path": "cli.py"}),))
+        raise ConnectionError("The connection was reset.")
+
+    events: list[Any] = []
+    session = LoopToolSession(
+        _AGENT, AIContext(prompt="What does cli.py do?"), registry, _Approver(), events.append, chat
+    )
+    result = session.run()
+    assert result.status == "error" and result.error == "The connection was reset."
+    assert len(asked) == 2 and seen == [{"path": "cli.py"}]
+    assert [e.summary for e in events if e.kind is AgentEventKind.ERROR] == [
+        "The connection was reset."
+    ]
+
+
 def test_stop_ends_the_loop_before_the_next_request() -> None:
     registry = _registry([])
     calls = 0

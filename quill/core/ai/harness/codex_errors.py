@@ -10,6 +10,15 @@ SIGNED_OUT = (
     "Sign in again in Choose Your AI."
 )
 
+#: The sign-in stopped being accepted after a step had already run. The turn is
+#: never sent again -- that would run the step a second time (#2527) -- so the
+#: sentence cannot say "Nothing was sent".
+ACTED_THEN_SIGNED_OUT = (
+    "Your Codex sign-in (ChatGPT plan) stopped being accepted part way through the "
+    "task. The steps already taken were not run again. Sign in again in Choose Your "
+    "AI if it asks, then send what is left of the task."
+)
+
 _HTTP_401 = re.compile(r"\b(?:http|status|code)\b[^0-9\n]{0,12}\b401\b")
 _STATUS_KEYS = ("status", "statuscode", "status_code", "httpstatuscode", "http_status", "code")
 

@@ -436,6 +436,37 @@ def test_a_task_that_acted_then_failed_is_never_restarted(tmp_path: Path) -> Non
     ]
 
 
+def test_a_sign_in_lost_after_a_step_ran_never_sends_the_turn_again(tmp_path: Path) -> None:
+    """#2527: a renewed token must not re-run a turn whose approved step already ran.
+
+    A 401 before anything ran is renewed and sent once more (nothing was sent the
+    first time). A 401 *after* a tool answered is different: sending the turn
+    again would run the step twice, so the task ends and says so.
+    """
+    from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT
+    from quill.core.ai.task_failures import Layer, explain
+
+    calls: list[dict[str, Any]] = []
+    registry = _registry(tmp_path, [_levels_tool(calls)])
+    child = Child(tmp_path, "tool_then_unauthorized", tool="studio_read_levels")
+    events: list[AgentEvent] = []
+    session, _folders = _session(
+        tmp_path,
+        child,
+        registry=registry,
+        events=events,
+        tokens=["old-token", "old-token", "new-token"],  # a renewal is on offer
+    )
+    result = session.run()
+    assert calls == [{"what": "levels"}]  # the approved step ran exactly once
+    assert len(child.received("turn/start")) == 1
+    assert len(child.launches) == 1 and session.restarts == 0
+    assert result.status == "error" and result.error == ACTED_THEN_SIGNED_OUT
+    assert "Nothing was sent" not in result.error  # something was
+    assert [e.summary for e in events if e.kind is AgentEventKind.ERROR] == [ACTED_THEN_SIGNED_OUT]
+    assert explain(result.error).layer is Layer.SIGN_IN
+
+
 def test_thread_files_are_swept_at_start_and_cleared_at_end(tmp_path: Path) -> None:
     child = Child(tmp_path)
     session, folders = _session(tmp_path, child)

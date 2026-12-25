@@ -12,7 +12,7 @@ How a task runs (codex.md 2, 5.2, 5.3, 5.4, 8, decisions 4 and 21):
   task starts and again before every turn. A different token means the
   account renewed it: the child restarts with the new one and the thread is
   resumed (``thread/resume``), serialized, so the conversation carries on
-  (G2). An ``unauthorized`` turn gets one renewal and one retry, never a loop.
+  (G2). An ``unauthorized`` turn that ran no step gets one renewal and retry (#2527).
 - **Only our tools (G3).** ``thread/start`` carries the registry's
   ``dynamicTools`` and nothing else; the launch switches and the ``config``
   map turn Codex's own tools off; ``sandbox`` is ``read-only`` and
@@ -66,8 +66,8 @@ from quill.core.ai.harness import (
     HarnessResult,
     TurnUsage,
 )
+from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT, is_unauthorized
 from quill.core.ai.harness.codex_errors import SIGNED_OUT as _SIGNED_OUT
-from quill.core.ai.harness.codex_errors import is_unauthorized
 from quill.core.error_codes import CodedError
 from quill.core.missing_parts import CODEX_MISSING
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -219,8 +219,7 @@ class CodexToolSession:
         self._tool_lock = threading.Lock()
         self._wake = threading.Event()
         self._turn_done = threading.Event()
-        self._turn_outcome = ""
-        self._turn_message = ""
+        self._turn_outcome, self._turn_message, self._turn_acted = "", "", False
         self._answer = ""
         self._token = ""
         self._server: CodexAppServer | None = None
@@ -310,8 +309,11 @@ class CodexToolSession:
         while prompt is not None:
             self._refresh(only_if_renewed=True)
             outcome = self._run_turn(prompt)
-            if outcome == "unauthorized" and not self._cancelled and self._refresh():
-                outcome = self._run_turn(prompt)
+            if outcome == "unauthorized" and not self._cancelled:
+                if self._turn_acted:  # a step already ran: it is never run twice (#2527)
+                    self._turn_message = ACTED_THEN_SIGNED_OUT
+                elif self._refresh():
+                    outcome = self._run_turn(prompt)
             if self._cancelled:
                 return self._cancelled_result()
             if outcome != "completed":
@@ -352,8 +354,7 @@ class CodexToolSession:
         server = self._server
         assert server is not None
         self._turn_done.clear()
-        self._turn_outcome = ""
-        self._turn_message = ""
+        self._turn_outcome, self._turn_message, self._turn_acted = "", "", False
         if self._cancelled:
             return "cancelled"
         turn_id = server.turn_start(self._thread_id, prompt)
@@ -477,6 +478,7 @@ class CodexToolSession:
         if self._tools.get(name) is None:
             self._tools.record_defect(f"Codex asked to run a tool QUILL does not offer: {name}.")
         with self._tool_lock:
+            self._turn_acted = True
             result = self._tools.call(name, args if isinstance(args, dict) else {}, call_id)
         return codex_tool_response(result)
 

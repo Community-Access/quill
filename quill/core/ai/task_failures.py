@@ -372,7 +372,10 @@ def _known_sentence_code(text: str) -> str:
 
     if text == codex.LIMIT_SENTENCE:
         return CODEX_LIMIT
-    if text == codex._SIGNED_OUT:  # noqa: SLF001 - its one sentence, matched not copied
+    from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT
+
+    # Its sentences, matched not copied.
+    if text in (codex._SIGNED_OUT, ACTED_THEN_SIGNED_OUT):  # noqa: SLF001
         return CODEX_SIGNED_OUT
     return ""
 
