@@ -277,6 +277,7 @@
   "quill.ui.main_frame_notebook": "reachable",
   "quill.ui.main_frame_onboarding_flow": "reachable",
   "quill.ui.main_frame_open_documents": "reachable",
+  "quill.ui.main_frame_pandoc_routes": "reachable",
   "quill.ui.main_frame_podcast_dialogs": "reachable",
   "quill.ui.main_frame_podcast_session": "reachable",
   "quill.ui.main_frame_podcasts": "reachable",
