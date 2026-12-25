@@ -56,3 +56,19 @@ def screen_reader_support_facts(selected: str) -> dict[str, str]:
         if any(item.get("nvda_api_connected") for item in matches):
             facts["NVDA Controller Client"] = "Connected"
     return facts
+
+
+def speech_route_fact() -> dict[str, str]:
+    """How this app's last announcement was spoken (#2588), for every report.
+
+    The route and the reason only, never what was said. Empty off Windows,
+    where the record is not kept, and whenever it cannot be read.
+    """
+    if sys.platform != "win32":
+        return {}
+    try:
+        from quill.platform.windows.speech_route import support_sentence
+
+        return {"Speech route": support_sentence()}
+    except Exception:  # noqa: BLE001 - a failed probe must not block a ticket
+        return {}

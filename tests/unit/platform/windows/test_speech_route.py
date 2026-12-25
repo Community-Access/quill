@@ -203,3 +203,219 @@ def test_the_route_line_never_carries_what_was_announced(monkeypatch, caplog) ->
     assert "confidential" not in caplog.text
     assert "confidential" not in repr(engine.diagnostics_environment())
     assert "Speech route: status_bar_only" in caplog.text
+
+
+# -- #2588: the person is told once, and the report says how it was spoken -------- #
+
+
+def test_an_unreachable_reader_is_explained_once_in_notifications(monkeypatch) -> None:
+    """Shown, with the reason, once: never one notice per announcement."""
+    from quill.core.notifications import load_notifications
+
+    monkeypatch.setattr(speech_route, "_reader_name", lambda: "JAWS")
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: False)
+    for text in ("Reply ready", "Saved", "Dear Sam, the diagnosis is confidential"):
+        engine.announce(text)
+
+    notices = [n for n in load_notifications() if n.title == speech_route.UNREACHABLE_TITLE]
+    assert len(notices) == 1
+    body = notices[0].body
+    assert body.startswith("JAWS is running, but this app could not hand it announcements")
+    assert "never used over a running screen reader" in body
+    assert "confidential" not in body and "Reply ready" not in body
+
+
+def test_a_reached_reader_posts_no_notice(monkeypatch) -> None:
+    from quill.core.notifications import load_notifications
+
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: True)
+    engine.announce("Saved")
+    assert load_notifications() == []
+
+
+def test_a_notice_that_cannot_be_written_does_not_cost_the_announcement(monkeypatch) -> None:
+    import quill.core.notifications as notifications
+
+    def boom(**_kw):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(notifications, "add_notice", boom)
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: False)
+    assert engine.announce("Saved") is None
+    assert speech_route.diagnostics_block()["speech_route_last_route"] == "status_bar_only"
+
+
+@pytest.mark.parametrize(
+    ("route", "why", "said"),
+    [
+        (
+            "prism:NVDA",
+            "live reader bridge",
+            "Last announcement: by the screen reader, through Prism (NVDA). "
+            "Windows voice over a running screen reader: never.",
+        ),
+        (
+            "uia_notification",
+            "reader detected, no bridge",
+            "Last announcement: by the screen reader, through a UI Automation notification. "
+            "Windows voice over a running screen reader: never.",
+        ),
+        (
+            "sapi_self_voice",
+            "no screen reader detected",
+            "Last announcement: by a Windows voice, because no screen reader was running. "
+            "Windows voice over a running screen reader: never.",
+        ),
+        (
+            "status_bar_only",
+            "reader detected, UIA failed",
+            "Last announcement: not spoken: a screen reader was running and could not be "
+            "reached, so the text went to the status bar only. "
+            "Windows voice over a running screen reader: never.",
+        ),
+    ],
+)
+def test_the_support_sentence_names_the_route_in_plain_words(route, why, said) -> None:
+    speech_route.record(route, why)
+    assert speech_route.support_sentence() == said
+
+
+def test_the_support_sentence_before_anything_is_said_and_after_an_overlap() -> None:
+    assert speech_route.support_sentence() == (
+        "Last announcement: nothing has been announced this session. "
+        "Windows voice over a running screen reader: never."
+    )
+    speech_route.note_self_voice(True)
+    assert speech_route.support_sentence().endswith("running screen reader: 1 time.")
+    speech_route.note_self_voice(True)
+    assert speech_route.support_sentence().endswith("running screen reader: 2 times.")
+
+
+def test_every_app_s_support_report_carries_the_route_and_not_the_words(monkeypatch) -> None:
+    """Help > Get Help from Support is one form for the whole family."""
+    from quill.core.support_message import SupportMessage, build_body
+    from quill.core.support_screen_reader import speech_route_fact
+
+    engine = _engine(monkeypatch, reader=True)
+    monkeypatch.setattr(narrator_announce, "announce", lambda *a, **k: False)
+    engine.announce("Dear Sam, the diagnosis is confidential")
+    fact = speech_route_fact()
+    assert list(fact) == ["Speech route"]
+    body = build_body(SupportMessage(product="Quill Radio", summary="s", message="m", extra=fact))
+    assert "Speech route: Last announcement: not spoken: a screen reader was running" in body
+    assert "confidential" not in body
+
+
+def test_the_support_form_adds_the_route_to_what_it_sends() -> None:
+    """The form itself asks for it: a fact nobody collects is not in the report."""
+    import ast
+    from pathlib import Path
+
+    import quill.ui.support_dialog as support_dialog
+
+    tree = ast.parse(Path(support_dialog.__file__).read_text(encoding="utf-8"))
+    build = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef) and node.name == "_message_from_fields"
+    )
+    called = {
+        getattr(call.func, "id", getattr(call.func, "attr", ""))
+        for call in ast.walk(build)
+        if isinstance(call, ast.Call)
+    }
+    assert "speech_route_fact" in called
+
+
+# -- #2588: nothing but the bridge may start a live voice -------------------------- #
+
+#: Every module that creates a live Windows or macOS voice, and why it may.
+#: This list may only shrink: a new entry is a second voice until somebody shows
+#: it checks for a running screen reader first, or is content the person asked
+#: to hear on a separate audio path.
+_LIVE_VOICE_SITES = {
+    "quill/platform/windows/sapi5.py": "the engine itself: builds the voice others ask for",
+    "quill/platform/windows/prism_bridge.py": (
+        "announcements: queued only when no reader runs, re-checked before each Speak"
+    ),
+    "quill/platform/macos/tts.py": "the macOS engine itself",
+    "quill/apps/social/services/tts_player.py": (
+        "the listen queue: articles the person chose to hear, not announcements"
+    ),
+}
+
+_LIVE_VOICE_MARKS = ("SAPI.SpVoice", "create_voice(", "NSSpeechSynthesizer.alloc", "pyttsx3.init")
+
+
+def test_only_the_reviewed_modules_create_a_live_voice() -> None:
+    import subprocess
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[4]
+    command = ["git", "grep", "-l", "-F"]
+    for mark in _LIVE_VOICE_MARKS:
+        command += ["-e", mark]
+    listed = subprocess.run(  # noqa: S603 - the tracked sources, which is what ships
+        [*command, "--", "quill/*.py"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.split()
+    found: set[str] = set()
+    for name in listed:
+        code = "\n".join(
+            "" if line.lstrip().startswith("#") else line
+            for line in (repo / name).read_text(encoding="utf-8").splitlines()
+        )
+        code = _strip_docstrings(code)
+        if any(mark in code for mark in _LIVE_VOICE_MARKS):
+            found.add(name)
+    assert found, "the scan found no voice at all, so it is not looking"
+    assert found <= set(_LIVE_VOICE_SITES), (
+        f"new live-voice site(s): {sorted(found - set(_LIVE_VOICE_SITES))}. Announcements go "
+        "through AnnouncementEngine.announce, which never speaks over a running reader."
+    )
+    assert set(_LIVE_VOICE_SITES) <= found, "an entry no longer creates a voice: remove it"
+
+
+def _strip_docstrings(code: str) -> str:
+    """*code* with string-only statements (docstrings) blanked, so prose is not a hit."""
+    import ast
+
+    lines = code.splitlines()
+    for node in ast.walk(ast.parse(code)):
+        if (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            for index in range(node.lineno - 1, node.end_lineno or node.lineno):
+                lines[index] = ""
+    return "\n".join(lines)
+
+
+def test_the_announcement_voice_is_only_queued_where_no_reader_runs() -> None:
+    """The one queueing call sits behind the reader check, in the source itself."""
+    import ast
+    from pathlib import Path
+
+    tree = ast.parse(Path(prism_bridge.__file__).read_text(encoding="utf-8"))
+
+    def queues(node: ast.AST) -> bool:
+        return any(
+            isinstance(call, ast.Call) and getattr(call.func, "id", "") == "_enqueue_tts"
+            for call in ast.walk(node)
+        )
+
+    assert sum(queues(call) for call in ast.walk(tree) if isinstance(call, ast.Call)) == 1
+    around = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.If) and any(queues(stmt) for stmt in node.body)
+    ]
+    innermost = max(around, key=lambda node: node.lineno)
+    assert "not _screen_reader_active()" in ast.unparse(innermost.test)

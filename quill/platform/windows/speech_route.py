@@ -14,6 +14,11 @@ by the screen reader, by a Windows voice because none runs, or why nothing
 spoke -- without one line per announcement. Neither the log line nor the
 diagnostics block ever holds what was announced: only the route and the reason.
 
+The same record is one plain sentence in Help > Get Help from Support, in every
+app (:func:`support_sentence`), and the first time a running reader cannot be
+reached at all the person is told once, in Notifications, why nothing is being
+spoken -- never by a Windows voice talking over the reader.
+
 wx-free, never raises, safe to call from the SAPI worker thread.
 """
 
@@ -35,6 +40,11 @@ _why = _NO_REASON
 _self_voice_with_reader = 0
 _self_voice_total = 0
 _logged: set[tuple[str, str]] = set()
+_told_unreachable = False
+
+#: The route that means a reader runs and nothing could hand it the message.
+UNREACHABLE = "status_bar_only"
+UNREACHABLE_TITLE = "Announcements are not being spoken"
 
 
 def record(route: str, why: str) -> None:
@@ -52,6 +62,77 @@ def record(route: str, why: str) -> None:
             _logged.add((route, why))
     if first:
         logger.info("Speech route: %s (%s).", route, why)
+    if route == UNREACHABLE:
+        _tell_unreachable_once()
+
+
+def _reader_name() -> str:
+    try:
+        from quill.platform.windows.sr_detect import detect_screen_reader
+
+        found = detect_screen_reader()
+        return str(found.name) if found.detected else ""
+    except Exception:  # noqa: BLE001 - the sentence works without a name
+        return ""
+
+
+def unreachable_notice(reader: str) -> str:
+    """Why nothing is spoken while *reader* runs and cannot be reached."""
+    who = reader or "A screen reader"
+    return (
+        f"{who} is running, but this app could not hand it announcements, so they are "
+        "shown in the status bar and not spoken. A Windows voice is never used over a "
+        "running screen reader. Help, Get Help from Support includes this in a report."
+    )
+
+
+def _tell_unreachable_once() -> None:
+    """Post the reason to Notifications, once per session (#2588). Never raises."""
+    global _told_unreachable
+    with _lock:
+        if _told_unreachable:
+            return
+        _told_unreachable = True
+    try:
+        from quill.core.notifications import add_notice
+
+        add_notice(
+            app="",
+            title=UNREACHABLE_TITLE,
+            body=unreachable_notice(_reader_name()),
+            category="speech",
+        )
+    except Exception:  # noqa: BLE001 - a notice must never cost an announcement
+        logger.debug("Could not post the unreachable-reader notice", exc_info=True)
+
+
+_ROUTE_WORDS = {
+    "accessible_output2": "by the screen reader, through the accessible_output2 bridge",
+    "uia_notification": "by the screen reader, through a UI Automation notification",
+    "sapi_self_voice": "by a Windows voice, because no screen reader was running",
+    UNREACHABLE: (
+        "not spoken: a screen reader was running and could not be reached, so the "
+        "text went to the status bar only"
+    ),
+}
+
+
+def support_sentence() -> str:
+    """How the last announcement was spoken, for a support report.
+
+    One sentence built from the route and the reason alone -- never from what
+    was announced -- ending with the count that must stay 0.
+    """
+    with _lock:
+        route, overlap = _route, _self_voice_with_reader
+    if route == _NO_ROUTE:
+        spoken = "nothing has been announced this session"
+    elif route.startswith("prism:"):
+        spoken = f"by the screen reader, through Prism ({route[6:] or 'unnamed backend'})"
+    else:
+        spoken = _ROUTE_WORDS.get(route, route)
+    times = "never" if overlap == 0 else f"{overlap} time{'' if overlap == 1 else 's'}"
+    return f"Last announcement: {spoken}. Windows voice over a running screen reader: {times}."
 
 
 def note_self_voice(reader_detected: bool) -> None:
@@ -68,12 +149,13 @@ def note_self_voice(reader_detected: bool) -> None:
 
 
 def reset_for_tests() -> None:
-    global _route, _why, _self_voice_with_reader, _self_voice_total
+    global _route, _why, _self_voice_with_reader, _self_voice_total, _told_unreachable
     with _lock:
         _route = _NO_ROUTE
         _why = _NO_REASON
         _self_voice_with_reader = 0
         _self_voice_total = 0
+        _told_unreachable = False
         _logged.clear()
 
 

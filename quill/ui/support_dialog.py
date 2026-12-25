@@ -271,10 +271,11 @@ class _SupportDialog:
 
     def _message_from_fields(self) -> SupportMessage:
         reader = self._reader.GetStringSelection()
-        from quill.core.support_screen_reader import screen_reader_support_facts
+        from quill.core.support_screen_reader import screen_reader_support_facts, speech_route_fact
 
         facts = dict(getattr(self, "_extra", {}))
         facts.update(screen_reader_support_facts(reader))
+        facts.update(speech_route_fact())  # how announcements were spoken (#2588)
         return SupportMessage(
             product=self._product,
             summary=self._summary.GetValue().strip(),
