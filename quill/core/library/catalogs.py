@@ -108,12 +108,20 @@ class Catalog:
             id=catalog_id,
             name=str(data.get("name", "")).strip() or catalog_id,
             url=url,
-            enabled=bool(data.get("enabled", True)),
+            enabled=_flag(data.get("enabled", True)),
             # A record saved before the opt-in existed was added knowing the row
             # said "not an encrypted connection"; keep it working. address_problem
             # still refuses a public host or embedded credentials at search time.
-            allow_http=bool(data.get("allow_http", url.lower().startswith("http://"))),
+            allow_http=_flag(data.get("allow_http", url.lower().startswith("http://"))),
         )
+
+
+def _flag(value: object) -> bool:
+    """A stored yes/no. ``bool("false")`` is True, so a hand-edited or imported
+    file that said no to plain http was read as the opt-in (#4699 D111)."""
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "yes", "on", "1")
+    return value is True or (isinstance(value, int) and value == 1)
 
 
 def is_supported_url(url: str) -> bool:

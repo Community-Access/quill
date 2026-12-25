@@ -94,3 +94,94 @@ def test_opds_entries_without_an_id_do_not_share_one() -> None:
     two = opds._entry_to_book(entry("/b.epub"), "https://lib.example/")
     assert one is not None and two is not None
     assert one.book_id != two.book_id
+
+
+# --- the secure catalogue policy at the fetch (D111) ----------------------------
+
+
+def _answering(monkeypatch, pages: dict[str, tuple[int, str, bytes]]) -> list[str]:
+    """Serve *pages* (url -> status, Location, body) with no network; return the visits."""
+    import email.message
+    import io
+    import urllib.request
+    import urllib.response
+
+    visited: list[str] = []
+
+    def respond(request):
+        url = request.full_url
+        visited.append(url)
+        status, location, body = pages[url]
+        headers = email.message.Message()
+        if location:
+            headers["Location"] = location
+        response = urllib.response.addinfourl(io.BytesIO(body), headers, url, status)
+        response.msg = "Found" if location else "OK"
+        return response
+
+    monkeypatch.setattr(urllib.request.HTTPSHandler, "https_open", lambda self, req: respond(req))
+    monkeypatch.setattr(urllib.request.HTTPHandler, "http_open", lambda self, req: respond(req))
+    return visited
+
+
+def test_a_catalogue_that_redirects_to_plain_http_is_not_followed(monkeypatch) -> None:
+    """The address was checked as https; a redirect used to take the request off it."""
+    from quill.core.library.http import fetch_bytes
+    from quill.core.library.model import LibraryHTTPError
+
+    visited = _answering(
+        monkeypatch,
+        {
+            "https://books.example/opds": (302, "http://books.example/opds", b""),
+            "http://books.example/opds": (200, "", b"<feed/>"),
+        },
+    )
+    with pytest.raises(LibraryHTTPError) as caught:
+        fetch_bytes("https://books.example/opds")
+    assert visited == ["https://books.example/opds"]  # the http address was never asked
+    assert "not https://" in str(caught.value)
+
+
+def test_a_redirect_that_stays_on_https_is_still_followed(monkeypatch) -> None:
+    from quill.core.library.http import fetch_bytes
+
+    visited = _answering(
+        monkeypatch,
+        {
+            "https://books.example/opds": (301, "https://cdn.books.example/opds.xml", b""),
+            "https://cdn.books.example/opds.xml": (200, "", b"<feed/>"),
+        },
+    )
+    assert fetch_bytes("https://books.example/opds") == b"<feed/>"
+    assert visited == ["https://books.example/opds", "https://cdn.books.example/opds.xml"]
+
+
+@pytest.mark.parametrize("saved", ["false", "no", 0, None, "0"])
+def test_a_stored_http_opt_in_is_only_a_plain_yes(saved: object) -> None:
+    """bool("false") is True: a file that said no was read as the opt-in."""
+    from quill.core.library.catalogs import Catalog
+
+    record = {"id": "home", "name": "Home", "url": "http://192.168.1.20/opds", "allow_http": saved}
+    catalog = Catalog.from_dict(record)
+    assert catalog is not None
+    assert catalog.allow_http is False
+    assert catalog.is_permitted is False
+
+
+def test_a_stored_http_opt_in_that_says_yes_still_holds() -> None:
+    from quill.core.library.catalogs import Catalog
+
+    record = {"id": "home", "name": "Home", "url": "http://192.168.1.20/opds", "allow_http": True}
+    catalog = Catalog.from_dict(record)
+    assert catalog is not None and catalog.is_permitted is True
+    # A record from before the opt-in existed has no key at all, and keeps working.
+    legacy = Catalog.from_dict({"id": "old", "name": "Old", "url": "http://192.168.1.20/opds"})
+    assert legacy is not None and legacy.allow_http is True
+    # Switched off is switched off, however it was written.
+    off = Catalog.from_dict({
+        "id": "x",
+        "name": "X",
+        "url": "https://a.example/o",
+        "enabled": "false",
+    })
+    assert off is not None and off.enabled is False

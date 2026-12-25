@@ -358,7 +358,7 @@ def test_fetch_bytes_raises_instead_of_truncating_an_over_cap_book(monkeypatch):
 
     monkeypatch.setattr(library_http, "_MAX_BYTES", 10)
     monkeypatch.setattr(
-        library_http.urllib.request, "urlopen", lambda *a, **k: _CappedResponse(b"x" * 50)
+        library_http, "no_downgrade_urlopen", lambda *a, **k: _CappedResponse(b"x" * 50)
     )
     with pytest.raises(LibraryHTTPError):
         fetch_bytes("https://example.org/book.epub")
@@ -368,8 +368,8 @@ def test_fetch_bytes_raises_on_a_short_body(monkeypatch):
     from quill.core.library import http as library_http
 
     monkeypatch.setattr(
-        library_http.urllib.request,
-        "urlopen",
+        library_http,
+        "no_downgrade_urlopen",
         lambda *a, **k: _CappedResponse(b"abc", declared=100),
     )
     with pytest.raises(LibraryHTTPError):

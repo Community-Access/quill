@@ -1,8 +1,11 @@
 """The single network egress site for the library layer (GATE-9).
 
 HTTPS-only over a verified TLS context, with a bounded timeout, a size cap, and an
-identifying User-Agent. Reached only by an explicit user action (searching a
-catalogue or downloading a book) and disabled in Safe Mode. Every catalogue and
+identifying User-Agent. HTTPS-only includes where a redirect leads: a catalogue or
+a book link that answers "moved to http://..." is refused rather than followed, so
+an address that was checked as encrypted cannot be read in clear (#4699 D111).
+Reached only by an explicit user action (searching a catalogue or downloading a
+book) and disabled in Safe Mode. Every catalogue and
 download call funnels through :func:`fetch_bytes` so there is exactly one
 reviewable outbound site; it is registered in
 ``quill.tools.network_egress_audit._REVIEWED_EGRESS``.
@@ -17,6 +20,7 @@ from quill.core import http_client
 from quill.core.download import DownloadError, read_bounded
 from quill.core.library.model import LibraryHTTPError
 from quill.core.net import verified_ssl_context
+from quill.core.safe_redirect import no_downgrade_urlopen
 
 _TIMEOUT_S = 20.0
 # Books (EPUB/PDF) are larger than feeds; cap generously but bounded.
@@ -55,9 +59,14 @@ def fetch_bytes(
     request = urllib.request.Request(url, data=body, headers=headers)
     context = verified_ssl_context()
     try:
-        with urllib.request.urlopen(request, timeout=timeout_s, context=context) as response:
+        with no_downgrade_urlopen(request, timeout=timeout_s, context=context) as response:
             return read_bounded(response, _MAX_BYTES)
     except urllib.error.HTTPError as exc:
+        if 300 <= exc.code < 400:
+            # Only a refused redirect reaches here: followed ones never raise.
+            raise LibraryHTTPError(
+                f"{url} redirects to an address that is not https://, so it was not followed."
+            ) from exc
         raise LibraryHTTPError(f"{exc.code} fetching {url}") from exc
     except DownloadError as exc:
         # Over the cap or cut short: say so rather than hand back a truncated book.
