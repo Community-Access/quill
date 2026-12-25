@@ -24,9 +24,13 @@ class MastodonProfileDialog:
     """Show one account: its name, your relationship both ways, a Follow/Unfollow
     button, and (optionally) the accounts who favourited or boosted a post.
 
-    ``on_toggle_follow(follow: bool) -> Relationship | None`` performs the
-    follow/unfollow (the host runs it, refreshes the relationship, and returns
-    the new one, or None on failure); the dialog updates its label and button.
+    ``on_toggle_follow(follow: bool, finish)`` starts the follow/unfollow and
+    returns at once: the host runs the request off the UI thread and later calls
+    ``finish(relationship)`` on it, or ``finish(None)`` after announcing a
+    failure. The dialog then updates its label and button. Until ``finish`` is
+    called a second press only says the first is still going, so one press is
+    one request; the button stays enabled because disabling the focused control
+    would strand the keyboard.
     """
 
     def __init__(
@@ -48,6 +52,8 @@ class MastodonProfileDialog:
         self._relationship = relationship
         self._on_toggle_follow = on_toggle_follow
         self._announce = announce or (lambda _m: None)
+        self._pending = False
+        self._closed = False
 
         self.dialog = wx.Dialog(
             parent,
@@ -120,19 +126,32 @@ class MastodonProfileDialog:
         return "Un&follow" if self._relationship.following else "&Follow"
 
     def _on_follow(self, _event: object) -> None:
-        want_follow = not self._relationship.following
-        result = self._on_toggle_follow(want_follow)
+        if getattr(self, "_pending", False):
+            self._announce("Still working on the last change.")
+            return
+        self._pending = True
+        self._on_toggle_follow(not self._relationship.following, self._follow_finished)
+
+    def _follow_finished(self, result: Relationship | None) -> None:
+        """The host's answer, on the UI thread: the new relationship, or None."""
+        self._pending = False
         if result is None:
             return  # the host announced the failure
         self._relationship = result
+        if getattr(self, "_closed", False):
+            # The window closed while the server answered. The change still
+            # happened, so it is still reported; there is no control to update.
+            self._announce(self._outcome(result))
+            return
         self._relationship_text.SetLabel(result.summary())
         self._follow_btn.SetLabel(self._follow_label())
         set_accessible_name(self._follow_btn, self._follow_label())
-        self._announce(
-            f"Now following {self._account.label}."
-            if result.following
-            else f"No longer following {self._account.label}."
-        )
+        self._announce(self._outcome(result))
+
+    def _outcome(self, result: Relationship) -> str:
+        if result.following:
+            return f"Now following {self._account.label}."
+        return f"No longer following {self._account.label}."
 
     def show(self) -> None:
         wx = self._wx
@@ -140,6 +159,7 @@ class MastodonProfileDialog:
         try:
             show_modal_dialog(self.dialog, "Mastodon Profile", announce=self._announce)
         finally:
+            self._closed = True
             self.dialog.Destroy()
 
 

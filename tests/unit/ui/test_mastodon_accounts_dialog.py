@@ -32,7 +32,7 @@ def _add(name: str) -> accounts.MastodonAccount:
 def test_actions_keep_the_selection_on_the_intended_account(wx_session_app, store, monkeypatch):
     import wx
 
-    from quill.ui import mastodon_dialogs
+    from quill.ui import mastodon_accounts_dialog, mastodon_dialogs
 
     first, second, third = _add("one"), _add("two"), _add("three")
     dialog = mastodon_dialogs.MastodonAccountsDialog(None)
@@ -46,7 +46,9 @@ def test_actions_keep_the_selection_on_the_intended_account(wx_session_app, stor
         dialog._refresh()
         assert dialog._selected_id() == ids[2]
 
-        monkeypatch.setattr(mastodon_dialogs, "show_modal_dialog", lambda *_a, **_k: wx.ID_YES)
+        monkeypatch.setattr(
+            mastodon_accounts_dialog, "show_modal_dialog", lambda *_a, **_k: wx.ID_YES
+        )
         dialog._list.SetSelection(1)
         dialog._on_remove()  # removing the middle row lands on the row that took its place
         assert dialog._account_ids == [ids[0], ids[2]]

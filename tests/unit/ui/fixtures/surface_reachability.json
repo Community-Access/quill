@@ -318,6 +318,7 @@
   "quill.ui.main_frame_work_persona": "reachable",
   "quill.ui.main_frame_worktrees": "reachable",
   "quill.ui.main_frame_write_safety": "reachable",
+  "quill.ui.mastodon_accounts_dialog": "reachable",
   "quill.ui.mastodon_dialogs": "reachable",
   "quill.ui.mastodon_social_dialogs": "reachable",
   "quill.ui.media.arrange_position": "reachable",

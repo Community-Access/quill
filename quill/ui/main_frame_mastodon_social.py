@@ -1,15 +1,20 @@
 """Mastodon read/interact commands: view a profile (follow/unfollow + who you
 are to each other) and add a user to one of your lists.
 
-Thin wx wiring over :mod:`quill.core.mastodon.social`. Network fetches run on the
-task manager; the follow/unfollow toggle runs under a busy cursor from the
-profile dialog's button. Disabled in Safe Mode. Host provides ``frame``, ``_wx``,
+Thin wx wiring over :mod:`quill.core.mastodon.social`. Every network call -- the
+lookups, the follow/unfollow toggle and the list change -- runs on the task
+manager through ``run_off_thread``, and every one reports its failure: a lookup
+that raised something other than a Mastodon error used to end in silence
+(#4706 row 7). Disabled in Safe Mode. Host provides ``frame``, ``_wx``,
 ``_safe_mode``, ``_task_manager``, ``_announce_result``.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
+
+from quill.ui.off_thread import run_off_thread
 
 
 class MastodonSocialMixin:
@@ -19,6 +24,23 @@ class MastodonSocialMixin:
     _task_manager: Any
 
     def _announce_result(self, message: str) -> None: ...  # provided by host
+
+    def _mastodon_off_thread(
+        self,
+        name: str,
+        work: Callable[[], Any],
+        done: Callable[[Any], None],
+        failed: Callable[[BaseException], None],
+    ) -> None:
+        """Run one Mastodon request on the host's task manager."""
+        run_off_thread(
+            work,
+            done,
+            failed=failed,
+            name=name,
+            submit=self._task_manager.submit,
+            call_after=self._wx.CallAfter,
+        )
 
     def _mastodon_creds(self) -> tuple[Any, str] | None:
         """The default account and its access token, or None (announcing why)."""
@@ -64,12 +86,9 @@ class MastodonSocialMixin:
 
         self._announce_result(f"Looking up {handle}...")
 
-        def _work(**_kw: object) -> object:
-            try:
-                who = social.lookup_account(account.instance_url, token, handle)
-                rel = social.relationship(account.instance_url, token, who.id)
-            except social.MastodonError as exc:
-                return exc
+        def _work() -> object:
+            who = social.lookup_account(account.instance_url, token, handle)
+            rel = social.relationship(account.instance_url, token, who.id)
             # Recent posts are a bonus, not the point of the dialog: a private
             # account or an instance that refuses the endpoint must still open a
             # profile, so this failure is swallowed and the list is simply absent.
@@ -79,27 +98,34 @@ class MastodonSocialMixin:
                 posts = []
             return (who, rel, posts)
 
-        def _done(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._open_profile_dialog, account, token, result)
-
-        self._task_manager.submit("mastodon-profile", _work, on_success=_done, on_failure=None)
+        self._mastodon_off_thread(
+            "mastodon-profile",
+            _work,
+            lambda result: self._open_profile_dialog(account, token, result),
+            lambda error: self._open_profile_dialog(account, token, error),
+        )
 
     def _open_profile_dialog(self, account: Any, token: str, result: object) -> None:
         from quill.core.mastodon import social
         from quill.ui.mastodon_social_dialogs import MastodonProfileDialog
 
-        if isinstance(result, Exception):
+        if isinstance(result, BaseException):
             self._announce_result(f"Could not open the profile: {result}")
             return
         who, rel, posts = result  # type: ignore[misc]
 
-        def _toggle(follow: bool) -> object:
-            try:
-                with self._wx.BusyCursor():
-                    return social.set_following(account.instance_url, token, who.id, follow=follow)
-            except social.MastodonError as exc:
-                self._announce_result(f"Could not update: {exc}")
-                return None
+        def _toggle(follow: bool, finish: Callable[[Any], None]) -> None:
+            def _failed(error: BaseException) -> None:
+                verb = "follow" if follow else "unfollow"
+                self._announce_result(f"Could not {verb} {who.label}: {error}")
+                finish(None)
+
+            self._mastodon_off_thread(
+                "mastodon-follow",
+                lambda: social.set_following(account.instance_url, token, who.id, follow=follow),
+                finish,
+                _failed,
+            )
 
         MastodonProfileDialog(
             self.frame,
@@ -124,24 +150,22 @@ class MastodonSocialMixin:
 
         self._announce_result(f"Looking up {handle} and your lists...")
 
-        def _work(**_kw: object) -> object:
-            try:
-                who = social.lookup_account(account.instance_url, token, handle)
-                lists = social.get_lists(account.instance_url, token)
-                return (who, lists)
-            except social.MastodonError as exc:
-                return exc
+        def _work() -> object:
+            who = social.lookup_account(account.instance_url, token, handle)
+            return (who, social.get_lists(account.instance_url, token))
 
-        def _done(_op: str, result: object) -> None:
-            self._wx.CallAfter(self._finish_add_to_list, account, token, result)
-
-        self._task_manager.submit("mastodon-add-list", _work, on_success=_done, on_failure=None)
+        self._mastodon_off_thread(
+            "mastodon-add-list",
+            _work,
+            lambda result: self._finish_add_to_list(account, token, result),
+            lambda error: self._finish_add_to_list(account, token, error),
+        )
 
     def _finish_add_to_list(self, account: Any, token: str, result: object) -> None:
         from quill.core.mastodon import social
         from quill.ui.mastodon_social_dialogs import choose_from_list
 
-        if isinstance(result, Exception):
+        if isinstance(result, BaseException):
             self._announce_result(f"Could not load your lists: {result}")
             return
         who, lists = result  # type: ignore[misc]
@@ -151,10 +175,11 @@ class MastodonSocialMixin:
         chosen = choose_from_list(self.frame, lists=lists, announce=self._announce_result)
         if chosen is None:
             return
-        try:
-            with self._wx.BusyCursor():
-                social.add_to_list(account.instance_url, token, chosen.id, [who.id])
-        except social.MastodonError as exc:
-            self._announce_result(str(exc))
-            return
-        self._announce_result(f"Added {who.label} to {chosen.title}.")
+        self._mastodon_off_thread(
+            "mastodon-list-change",
+            lambda: social.add_to_list(account.instance_url, token, chosen.id, [who.id]),
+            lambda _result: self._announce_result(f"Added {who.label} to {chosen.title}."),
+            lambda error: self._announce_result(
+                f"Could not add {who.label} to {chosen.title}: {error}"
+            ),
+        )

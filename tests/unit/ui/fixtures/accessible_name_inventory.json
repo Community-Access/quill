@@ -1058,7 +1058,7 @@
   "quill/ui/main_frame_watch_profile.py::WatchProfileDialogMixin._edit_watch_profile::wx.TextCtrl#7": "named",
   "quill/ui/main_frame_watch_profile.py::WatchProfileDialogMixin._edit_watch_profile::wx.TextCtrl#8": "named",
   "quill/ui/main_frame_watch_profile.py::WatchProfileDialogMixin._edit_watch_profile::wx.TextCtrl#9": "named",
-  "quill/ui/mastodon_dialogs.py::MastodonAccountsDialog.__init__::wx.ListBox": "named",
+  "quill/ui/mastodon_accounts_dialog.py::MastodonAccountsDialog.__init__::wx.ListBox": "named",
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.Choice": "named",
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.Choice#2": "named",
   "quill/ui/mastodon_dialogs.py::MastodonComposeDialog.__init__::wx.Choice#3": "named",
