@@ -63,7 +63,7 @@ class RainDetailsDialog:
         buttons = wx.StdDialogButtonSizer()
         self.copy_button = wx.Button(panel, label="&Copy Rain Details")
         self.copy_button.SetHelpText("Copy the complete rain details to the clipboard.")
-        close_button = wx.Button(panel, wx.ID_CLOSE, label="&Close")
+        close_button = wx.Button(panel, wx.ID_CLOSE, label="C&lose")
         close_button.SetHelpText("Close Rain Details and return to the Recent Rain view.")
         bind_close_button(self.dialog, close_button, modeless=False)
         buttons.AddButton(self.copy_button)
