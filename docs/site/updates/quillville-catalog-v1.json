@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T00:49:52Z",
+  "generated_at": "2026-12-25T00:51:17Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -776,6 +776,21 @@
   ],
   "news": [
     {
+      "id": "2026-12-24-weather-3-2-build-2",
+      "kind": "news",
+      "date": "2026-12-24",
+      "title": "Quill Weather 3.2 build 2 fixes closing after a long session",
+      "summary": "Quill Weather 3.2 build 2 fixes an \"Out of window IDs\" message that could appear when closing it after a long session. QuillVille and Check for Updates offer it now.",
+      "url": "https://community-access.github.io/quill/news/2026-12-24-weather-3-2-build-2.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Quill Weather 3.2 build 2 is a small fix release. Closing Quill Weather after a long session could show an \"Out of window IDs\" message; that no longer happens. Quill Weather also opens again reliably after Install and restart now when the update brings a newer QuillVille Runtime.\n\nTo get it, press F5 in QuillVille and update Quill Weather, or choose Check for Updates in Quill Weather's Help menu. Your places and settings stay as they are.",
+      "more_url": "https://www.quillforall.org/weather",
+      "more_label": "Quill Weather"
+    },
+    {
       "id": "2026-12-24-perspective-meetings-moves-in",
       "kind": "news",
       "date": "2026-12-24",
@@ -851,6 +866,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "rTJ2qV60sl4mFGetp+L8QUdO5YhW/oA9MaFuPR1X3WqwYym7PKdLqKH+ijaQfXxNDpq15vDOWrAo81UkCfVuDw=="
+  ]
 }

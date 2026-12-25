@@ -91,8 +91,10 @@ def test_quillville_offers_only_its_owners_roster() -> None:
     with Weather only right now ... The others will come". This narrowed the
     2026-12-23 roster (Perspective Meetings, Weather and QUILL Player). The rest
     are added one by one, after he has tested each, by adding a key to OFFERED;
-    every other app says it is held."""
-    assert OFFERED == {"weather"}
+    every other app says it is held. Perspective Meetings was added the same
+    day, once its 2.1.0 sign-off was written ("get it added to quillvillle
+    for perspective meetings")."""
+    assert OFFERED == {"weather", "perspectivemeetings"}
     for item in read_all_signs():
         if item.key not in OFFERED:
             assert not item.lit, item.key
