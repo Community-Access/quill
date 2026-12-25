@@ -62,6 +62,12 @@ import zipfile
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from quill.platform.windows.authenticode import SignatureCheck as SignatureCheckLike
+else:
+    SignatureCheckLike = Any
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -660,28 +666,117 @@ def has_embedded_signature(data: bytes) -> bool:
         return False
 
 
-def asset_is_signed(path: Path) -> bool:
-    """True when a release file is Authenticode-signed throughout.
+def _embedded_signature_blob(data: bytes) -> bytes | None:
+    """The PKCS#7 ``SignedData`` a PE image embeds, trimmed to its DER length; else None."""
+    if not has_embedded_signature(data):
+        return None
+    e_lfanew = int.from_bytes(data[0x3C:0x40], "little")
+    opt = e_lfanew + 24
+    magic = int.from_bytes(data[opt : opt + 2], "little")
+    cert = opt + (112 if magic == 0x20B else 96) + 4 * 8
+    offset = int.from_bytes(data[cert : cert + 4], "little")
+    length = int.from_bytes(data[offset : offset + 4], "little")
+    blob = data[offset + 8 : offset + length]
+    if len(blob) >= 4 and blob[0] == 0x30 and blob[1] == 0x82:  # drop the 8-byte padding
+        blob = blob[: 4 + int.from_bytes(blob[2:4], "big")]
+    return blob
 
-    An ``.exe`` (an installer) must carry a signature -- and, where signtool is
-    available (Windows), a valid one. A ``.zip`` (a portable build) must hold at
-    least one ``.exe`` and every ``.exe`` in it must carry one. Anything else is
-    not signed.
+
+def embedded_signature_check(path: Path) -> SignatureCheckLike:
+    """Who signed *path*, read from the file itself: the release tools' check off Windows.
+
+    The promote workflow runs on Linux, where ``WinVerifyTrust`` is not there to
+    ask. This reads the embedded Authenticode certificates and names the code
+    signing certificate's subject (its CN), so the shared rule
+    (:mod:`quill.core.updater.signature_policy`) judges the same signer names
+    QuillVille does. It cannot check the chain or the file's digest, so a
+    signature it finds is reported ``valid``; the digest the feed carries is
+    what ties the bytes to the release, and on Windows :func:`release_verifier`
+    asks Windows instead. Unreadable certificates are ``invalid``.
     """
+    from quill.platform.windows.authenticode import SignatureCheck
+
+    try:
+        data = Path(path).read_bytes()
+    except OSError as exc:
+        return SignatureCheck("unavailable", detail=repr(exc))
+    blob = _embedded_signature_blob(data)
+    if blob is None:
+        return SignatureCheck("unsigned")
+    try:
+        from cryptography import x509
+        from cryptography.hazmat.primitives.serialization import pkcs7
+        from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+
+        certificates = pkcs7.load_der_pkcs7_certificates(blob)
+    except Exception as exc:  # noqa: BLE001 - certificates that cannot be read are not a pass
+        return SignatureCheck("invalid", detail=f"unreadable certificates: {exc}")
+    for certificate in certificates:
+        try:
+            usages = certificate.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
+        except x509.ExtensionNotFound:
+            continue
+        if ExtendedKeyUsageOID.CODE_SIGNING not in usages:
+            continue
+        names = certificate.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+        signer = str(names[0].value) if names else ""
+        return SignatureCheck("valid", signer=signer, detail="read from the file")
+    return SignatureCheck("invalid", detail="no code-signing certificate")
+
+
+def release_verifier() -> Callable[[Path], SignatureCheckLike]:
+    """Windows' own answer where there is one (``WinVerifyTrust``), else the file's."""
+    from quill.core.updater.signature_policy import default_verify
+
+    return default_verify if sys.platform == "win32" else embedded_signature_check
+
+
+def asset_problem(
+    path: Path,
+    app_key: str = "",
+    *,
+    verify: Callable[[Path], SignatureCheckLike] | None = None,
+) -> str:
+    """Why a release file may not be Stable, by the rule QuillVille installs by; "" when fine.
+
+    The same :func:`quill.core.updater.signature_policy.download_problem` that
+    QuillVille, Check for Updates and a companion install ask, with the
+    publisher the app's signs name and, for an app released from its own
+    repository, its libraries judged as their makers shipped them. So a file
+    QuillVille would refuse is never promoted, and one it would install is never
+    held back (qv2.md: the two rules once disagreed, and Perspective Meetings
+    2.1.1's portable zip reached Stable and then could not be installed).
+    """
+    _quill_importable()
+    from quill.core.quillville.signs import FAMILY_PUBLISHER, publisher_for
+    from quill.core.updater.signature_policy import built_by_family, download_problem
+
     suffix = path.suffix.lower()
-    if suffix == ".exe":
-        if not has_embedded_signature(path.read_bytes()):
-            return False
-        if sys.platform == "win32" and find_signtool() is not None:
-            return verify_file(path)
-        return True
-    if suffix == ".zip":
-        if not zipfile.is_zipfile(path):
-            return False
-        with zipfile.ZipFile(path) as archive:
-            exes = [n for n in archive.namelist() if n.lower().endswith(".exe")]
-            return bool(exes) and all(has_embedded_signature(archive.read(n)) for n in exes)
-    return False
+    if suffix not in (".exe", ".zip"):
+        return f"{path.name}: not an installer or a portable zip"
+    if suffix == ".zip" and not zipfile.is_zipfile(path):
+        return f"{path.name}: not a zip"
+    publisher = publisher_for(app_key) if app_key else FAMILY_PUBLISHER
+    return download_problem(
+        path,
+        publisher,
+        prerelease=False,
+        verify=verify or release_verifier(),
+        own_build=built_by_family(app_key),
+    )
+
+
+def asset_is_signed(path: Path, app_key: str = "") -> bool:
+    """True when a release file passes :func:`asset_problem` (publish and promotion checks)."""
+    problem = asset_problem(path, app_key)
+    if problem:
+        print(f"[sign] {path.name}: {problem}")
+    return not problem
+
+
+def _quill_importable() -> None:
+    if str(_REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(_REPO_ROOT))
 
 
 # -- CLI ----------------------------------------------------------------------

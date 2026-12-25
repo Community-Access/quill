@@ -221,24 +221,74 @@ class QuillVilleActionsMixin:
         if not row.status.can_install or row.latest is None:
             self._announce(row.status.status)  # type: ignore[attr-defined]
             return
-        from quill.core.quillville.actions import install_app
-
         if self._join_beta_if_unset(row.key):  # type: ignore[attr-defined]  # the welcome's Beta
             self._rebuild(select_key=row.key)  # type: ignore[attr-defined]
             row = self.selected_row() or row  # type: ignore[attr-defined]
         release = self._release_for(row)
         if release is None:
-            self._announce(row.status.status)  # type: ignore[attr-defined]
+            if not self._offer_installer_instead(row, missing=True):
+                self._announce(row.status.status)  # type: ignore[attr-defined]
             return
+        self._install_release(row, release)
+
+    def _install_release(self, row: AppRow, release: Any) -> None:
+        from quill.core.quillville.actions import install_app
+        from quill.core.quillville.edition_fallback import was_refused
+
         recording = self._recording_env("install", [(row.app, release)])  # type: ignore[attr-defined]
         env = self._local_env  # type: ignore[attr-defined]
+
+        def offer_installer(result: ActionResult) -> bool:
+            """A refused portable zip: ask whether to use the installer (qv2.md)."""
+            if release.kind != "portable" or not was_refused(row.app.name, result.message):
+                return False
+            wx.CallAfter(self._after_portable_refused, row.key, result.message)
+            return True
+
         self._run(
             row,
             "install",
             lambda progress: install_app(
                 row.app, release, local_env=env, env=recording, progress=progress
             ),
+            after=offer_installer,
         )
+
+    def _after_portable_refused(self, key: str, refusal: str) -> None:
+        row = next((item for item in self._rows if item.key == key), None)  # type: ignore[attr-defined]
+        if row is None or not self._offer_installer_instead(row, missing=False):
+            self._finish(key, refusal)
+
+    def _offer_installer_instead(self, row: AppRow, *, missing: bool) -> bool:
+        """Ask to install with the installer when the portable edition cannot be had.
+
+        True when the question was asked (and answered); False when there is no
+        installer to offer, so the caller says what it would have said anyway.
+        """
+        from quill.core.quillville.edition_fallback import (
+            installer_instead,
+            missing_question,
+            refused_question,
+        )
+
+        if self._payload is None:  # type: ignore[attr-defined]
+            return False
+        installer = installer_instead(
+            row.app,
+            self._apps(),
+            self._payload,  # type: ignore[attr-defined]
+            row.local,
+            self._local_env,  # type: ignore[attr-defined]
+            include_prereleases=row.prereleases,
+        )
+        if installer is None:
+            return False
+        question = (missing_question if missing else refused_question)(row.app.name)
+        if self._ask(question, f"Install {row.app.name}"):
+            self._install_release(row, installer)
+        else:
+            self._finish(row.key, f"{row.app.name} was not installed.")
+        return True
 
     def _release_for(self, row: AppRow, *, version: str = "") -> Any:
         """The release this app's own edition takes: the newest, or *version*."""

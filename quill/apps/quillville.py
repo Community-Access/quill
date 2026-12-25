@@ -59,7 +59,7 @@ from quill.ui.dpi import dip_size
 
 _TITLE = "QuillVille"
 _VERSION = "1.0.0"
-_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_BUILD = 3  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "quillville"
 _DOC_REPO = "quill-quillville"

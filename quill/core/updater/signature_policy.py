@@ -32,8 +32,21 @@ a tampered one does not:
   the signer: unsigned is expected, and a signature it does carry (the Python
   Software Foundation's, Intel's) must be valid. The zip's digest is what ties
   those bytes to the release;
-* at least one ``.exe`` is the publisher's, as ``asset_is_signed`` asks of a
-  Stable zip.
+* at least one ``.exe`` is the publisher's.
+
+**An app released from its own repository** (``own_build=False``: an
+:data:`quill.core.release_catalog_external.EXTERNAL_BY_KEY` app, a catalogue
+entry with a ``release_repo``) is built by a signer that signs its own
+launcher and leaves the libraries beside it as their makers shipped them: the
+Visual C++ runtime, the Python Software Foundation's DLLs, wx. So for one of
+those a ``.dll`` is judged like a ``.pyd``: unsigned, or validly signed by
+whoever made it. A broken or uncheckable signature is still refused, every
+``.exe`` is still the publisher's, and at least one must be (qv2.md, Fix 1:
+Perspective Meetings 2.1.1's portable zip carried 22 such DLLs and was refused).
+
+The release tools' Stable check (``scripts/code_signing.py``,
+``asset_problem``) asks this same module, so a zip QuillVille would refuse can
+never be promoted, and one it would install is never held back.
 
 **Beta and Dev** builds are never signed (``signing_refused``), so an unsigned
 file in one runs on its digest alone, as before; any signature such a build
@@ -60,6 +73,7 @@ __all__ = [
     "SIGNED_SUFFIXES",
     "VENDOR_SIGNED_TOOL_DIRS",
     "Verifier",
+    "built_by_family",
     "archive_problem",
     "default_verify",
     "download_problem",
@@ -80,7 +94,20 @@ SIGNED_SUFFIXES: tuple[str, ...] = (".exe", ".dll")
 #: ``tools/<name>`` folders the signer never re-signs (``code_signing.VENDOR_SIGNED_TOOL_DIRS``).
 VENDOR_SIGNED_TOOL_DIRS: tuple[str, ...] = ("copilot", "codex", "nodejs")
 #: A DLL may still carry Microsoft's own signature (the Visual C++ runtime).
-RUNTIME_SIGNERS: tuple[str, ...] = ("Microsoft Corporation", "Microsoft Windows")
+#: "Microsoft Windows Software Compatibility Publisher" is the name Microsoft signs
+#: MSVCP140 and VCRUNTIME140 under in the redistributable PyInstaller copies.
+RUNTIME_SIGNERS: tuple[str, ...] = (
+    "Microsoft Corporation",
+    "Microsoft Windows",
+    "Microsoft Windows Software Compatibility Publisher",
+)
+
+
+def built_by_family(app_key: str) -> bool:
+    """False for an app released from a repository of its own (its signer leaves DLLs as is)."""
+    from quill.core.release_catalog_external import EXTERNAL_BY_KEY
+
+    return app_key not in EXTERNAL_BY_KEY
 
 
 def default_verify(path: Path) -> SignatureCheck:
@@ -129,20 +156,32 @@ def _vendor_signed(relative: PurePath) -> bool:
     )
 
 
+def _signer_signs(relative: PurePath, own_build: bool) -> bool:
+    """Whether the publisher's signer signs this file: an ``.exe`` always, a family ``.dll``."""
+    suffix = relative.suffix.lower()
+    if suffix == ".dll" and not own_build:
+        return False
+    return suffix in SIGNED_SUFFIXES
+
+
 def file_problem(
-    relative: PurePath, check: SignatureCheck, publisher: str, *, prerelease: bool
+    relative: PurePath,
+    check: SignatureCheck,
+    publisher: str,
+    *,
+    prerelease: bool,
+    own_build: bool = True,
 ) -> str:
     """Why one program unpacked from a portable zip may not run; "" when it may."""
     if check.status in ("invalid", "unavailable"):
         return f"{relative}: {_broken(check)}"
-    if check.status == "unsigned" and (
-        prerelease or relative.suffix.lower() not in SIGNED_SUFFIXES
-    ):
+    signed_by_signer = _signer_signs(relative, own_build)
+    if check.status == "unsigned" and (prerelease or not signed_by_signer):
         return ""  # never signed by the signer, or a Beta or Dev build
     if check.status == "unsigned":
         return f"{relative}: not signed"
     # A valid signature from here on.
-    if prerelease or relative.suffix.lower() not in SIGNED_SUFFIXES or _vendor_signed(relative):
+    if prerelease or not signed_by_signer or _vendor_signed(relative):
         return ""
     if check.signed_by(publisher):
         return ""
@@ -171,14 +210,22 @@ def zip_programs(archive: zipfile.ZipFile) -> list[str]:
 
 
 def programs_problem(
-    root: Path, names: Iterable[str], publisher: str, *, prerelease: bool, verify: Verifier
+    root: Path,
+    names: Iterable[str],
+    publisher: str,
+    *,
+    prerelease: bool,
+    verify: Verifier,
+    own_build: bool = True,
 ) -> str:
     """Why the programs *names* (zip member names), unpacked under *root*, may not run."""
     publishers_exe = False
     for name in names:
         relative = PurePath(name)
         check = verify(root / relative)
-        if problem := file_problem(relative, check, publisher, prerelease=prerelease):
+        if problem := file_problem(
+            relative, check, publisher, prerelease=prerelease, own_build=own_build
+        ):
             return problem
         if relative.suffix.lower() == ".exe" and check.signed_by(publisher):
             publishers_exe = True
@@ -195,7 +242,13 @@ def _open_update_zip(archive: Path) -> AbstractContextManager[zipfile.ZipFile]:
 
 
 def unpacked_problem(
-    archive: Path, root: Path, publisher: str, *, prerelease: bool, verify: Verifier
+    archive: Path,
+    root: Path,
+    publisher: str,
+    *,
+    prerelease: bool,
+    verify: Verifier,
+    own_build: bool = True,
 ) -> str:
     """Why the zip *archive*, already unpacked at *root*, may not run; "" when it may."""
     try:
@@ -203,11 +256,19 @@ def unpacked_problem(
             names = zip_programs(opened)
     except Exception as exc:  # noqa: BLE001 - a zip that cannot be read is not verified
         return f"could not be read to check: {exc}"
-    return programs_problem(root, names, publisher, prerelease=prerelease, verify=verify)
+    return programs_problem(
+        root, names, publisher, prerelease=prerelease, verify=verify, own_build=own_build
+    )
 
 
 def archive_problem(
-    archive: Path, publisher: str, *, prerelease: bool, verify: Verifier, staging: Path
+    archive: Path,
+    publisher: str,
+    *,
+    prerelease: bool,
+    verify: Verifier,
+    staging: Path,
+    own_build: bool = True,
 ) -> str:
     """Unpack *archive*'s programs into *staging*, judge each, and remove *staging* again."""
     from quill.core.safe_paths import safe_extract_zip
@@ -218,7 +279,9 @@ def archive_problem(
         with _open_update_zip(archive) as opened:
             names = zip_programs(opened)
             safe_extract_zip(opened, staging, members=names, max_total=UPDATE_MAX_UNCOMPRESSED)
-        return programs_problem(staging, names, publisher, prerelease=prerelease, verify=verify)
+        return programs_problem(
+            staging, names, publisher, prerelease=prerelease, verify=verify, own_build=own_build
+        )
     except Exception as exc:  # noqa: BLE001 - a zip that cannot be unpacked is not verified
         return f"could not be unpacked to check: {exc}"
     finally:
@@ -232,11 +295,13 @@ def download_problem(
     prerelease: bool,
     verify: Verifier | None = None,
     staging: Path | None = None,
+    own_build: bool = True,
 ) -> str:
     """Why the downloaded file at *path* may not run; "" when it may.
 
     A ``.zip``'s programs are unpacked into *staging* (default: beside it) and
-    each judged; anything else is an installer.
+    each judged; anything else is an installer. *own_build* False is an app
+    released from its own repository (see the module docstring).
     """
     verify = verify or default_verify
     if path.suffix.lower() != ".zip":
@@ -247,4 +312,5 @@ def download_problem(
         prerelease=prerelease,
         verify=verify,
         staging=staging or path.with_name(f"{path.stem}-check"),
+        own_build=own_build,
     )

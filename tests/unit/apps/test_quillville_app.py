@@ -1449,3 +1449,82 @@ def test_the_same_dark_app_is_listed_with_its_missing_signs_in_a_development_bui
     row = _select(frame, "lantern")
     assert row.dark == "not released"
     assert "Missing: a download on a signed update feed." in row.status.status
+
+
+# -- the portable edition refused or missing: offer the installer (qv2.md) ----------- #
+
+
+def _portable_world(world: World) -> World:
+    import dataclasses
+
+    plain = world.local_env
+
+    def portable_env() -> LocalEnvironment:
+        return dataclasses.replace(plain(), portable=True)  # a portable QuillVille
+
+    world.local_env = portable_env  # type: ignore[method-assign]
+    return world
+
+
+def test_a_missing_portable_edition_offers_the_installer_and_no_installs_nothing(
+    make_frame, world, harness
+) -> None:
+    frame = make_frame(_portable_world(world))
+    _select(frame, "studio")
+    frame.cmd_install_app()
+    assert harness.asked == [
+        (
+            "Install QUILL Studio",
+            "QUILL Studio has no portable edition to download; install it with its "
+            "installer instead?",
+        )
+    ]
+    assert world.downloads == []
+    assert harness.said[-1] == "QUILL Studio was not installed."
+
+
+def test_yes_installs_with_the_installer_instead(make_frame, world, harness) -> None:
+    frame = make_frame(_portable_world(world))
+    harness.answers = [wx.YES]
+    _select(frame, "studio")
+    frame.cmd_install_app()
+    assert world.downloads == ["QUILL-Studio-Setup-Shared-2.0.0.exe"]
+    assert harness.said[-1] == "QUILL Studio 2.0.0 is installed."
+
+
+def test_a_refused_portable_zip_asks_before_using_the_installer(make_frame, world, harness) -> None:
+    # Studio publishes both editions; its portable zip will not pass the check
+    # (the fake download leaves no file to unpack, so it cannot be verified).
+    studio = next(r for r in world.payload if r["tag_name"] == "quill-studio-v2.0.0")  # type: ignore[index, union-attr]
+    studio["assets"].append(_asset("QUILL-Studio-Portable-2.0.0.zip"))  # type: ignore[index]
+    frame = make_frame(_portable_world(world))
+    harness.answers = [wx.YES]
+    _select(frame, "studio")
+    frame.cmd_install_app()
+    assert world.downloads == [
+        "QUILL-Studio-Portable-2.0.0.zip",
+        "QUILL-Studio-Setup-Shared-2.0.0.exe",
+    ]
+    assert harness.asked == [
+        (
+            "Install QUILL Studio",
+            "The portable edition of QUILL Studio could not be verified, so nothing was "
+            "changed; install QUILL Studio with its installer instead?",
+        )
+    ]
+    assert [path.name for path in world.installed] == ["QUILL-Studio-Setup-Shared-2.0.0.exe"]
+    assert harness.said[-1] == "QUILL Studio 2.0.0 is installed."
+
+
+def test_no_to_the_installer_after_a_refusal_says_nothing_was_installed(
+    make_frame, world, harness
+) -> None:
+    studio = next(r for r in world.payload if r["tag_name"] == "quill-studio-v2.0.0")  # type: ignore[index, union-attr]
+    studio["assets"].append(_asset("QUILL-Studio-Portable-2.0.0.zip"))  # type: ignore[index]
+    frame = make_frame(_portable_world(world))
+    _select(frame, "studio")
+    frame.cmd_install_app()
+    assert world.downloads == ["QUILL-Studio-Portable-2.0.0.zip"]
+    assert world.installed == []
+    assert harness.said[-1] == "QUILL Studio was not installed."
+    assert frame._working == {}

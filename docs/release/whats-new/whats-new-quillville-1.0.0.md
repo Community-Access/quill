@@ -6,6 +6,10 @@ A friend tells you about a QUILL app, and you no longer have to hunt for the rig
 
 The Apps page lists the QUILL apps with the search box above it. Each row says whether you have the app, which version, and whether something newer is waiting. **Release Notes** (Alt+R) opens an app's notes, and **Update Notes for This App** tells you what an update brings before you take it, or why there is nothing to update.
 
+## Build 3
+
+An app released from its own home, such as Perspective Meetings, now installs as a portable copy too: its libraries may carry their makers' signatures, and a damaged one is still refused. If a portable copy cannot be installed and the app has an installer, QuillVille asks whether to use it. Get Help from Support always puts the message and the address on your clipboard, and Copy Message and Address copies them without opening anything.
+
 ## Build 2
 
 Installing an app now finishes even when its installer brings a newer QuillVille Runtime and has to close QuillVille: QuillVille opens again when it is done and says what was installed. Install also works straight after QuillVille starts, without pressing F5 first.

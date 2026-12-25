@@ -1,7 +1,32 @@
 # QuillVille 1.0 Release Notes
 
 *Version 1.0.0 was released on 24 December 2026; build 2 followed the same
-day. Help > About QuillVille shows the exact build you have.*
+day, and build 3 on 25 December. Help > About QuillVille shows the exact build
+you have.*
+
+## Build 3: Perspective Meetings installs as a portable copy
+
+If you chose portable copies, build 2 could not install Perspective Meetings:
+it said the download could not be verified. Perspective Meetings is made
+outside the QUILL family's own build, and its portable copy carries libraries
+as their makers shipped them, some signed by Microsoft or the Python Software
+Foundation and some not signed at all. Build 2 expected every one of them to
+carry the family's signature. Build 3 accepts, for an app released from its own
+repository, a library that is unsigned or properly signed by its maker. A
+damaged signature is still refused, and the app's own program must still carry
+the family's signature. Apps the family builds are checked as strictly as
+before.
+
+When a portable copy cannot be installed, or an app publishes none, and the app
+has an installer, QuillVille now asks whether to install it with its installer
+instead. Nothing else happens unless you say yes.
+
+Get Help from Support now puts the address, the subject and your whole message
+on the clipboard every time, before it asks Windows to open your mail program,
+and tells you so. If no mail program opens, paste them into any email or
+webmail. **Copy Message and Address** (Alt+C) copies them and opens nothing.
+
+Help > Check for Updates offers build 3 to builds 1 and 2.
 
 ## Build 2: installing an app finishes
 

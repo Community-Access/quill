@@ -43,7 +43,7 @@ KIND_MISSING = "Choose what it is first: a radio station or a podcast."
 
 #: Said when the mail program opens. Plain about what happened and what is
 #: left to do, because the suggestion has not been sent yet.
-OPENED = "Your mail program has opened with your suggestion written. Press Send there."
+OPENED = "Your mail program should open with your suggestion written; press Send there."
 
 
 def open_suggest_dialog(host: Any) -> None:

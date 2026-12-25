@@ -340,19 +340,26 @@ the same form QUILL Lite and Quill Radio use, and it reaches a person at
    announcement reached you: through your screen reader, through a Windows
    voice because no screen reader was running, or not spoken, and why. It
    never includes what was said.
-9. Press **Send** (or Enter). Your own mail program opens with the whole
-   message written and addressed to **support@community-access.org**.
+9. Press **Send** (or Enter). QUILL first puts the address, the subject and
+   the whole message on your clipboard, then your own mail program opens with
+   the message written and addressed to **support@community-access.org**.
    **Nothing is sent until you press Send in your mail program.** Read it
    over, attach a diagnostics bundle if you like, or close it if you change
    your mind. Pressing Escape in the form cancels without writing anything.
+10. Or press **Copy Message and Address** (Alt+C) instead. It puts the same
+   things on your clipboard and opens nothing, for when you write email in a
+   browser or in a mail program Windows does not know about.
 
 ### If something gets in the way
 
 - If a required field is empty, QUILL tells you which one and leaves you in
   the form.
 - If the message is too long for a mail link, your mail program opens with the
-  start of it. QUILL puts the complete text on your clipboard and tells you to
-  paste it in with Control V.
+  start of it. The complete text is on your clipboard; paste it over what the
+  mail program shows.
+- If no mail program opens, even though QUILL said it should, Windows may
+  still be set to a mail program that is no longer there. The message and the
+  address are already on your clipboard: paste them into any email or webmail.
 - If this computer has no mail program set up (you only use webmail, say),
   QUILL shows you the address and puts the whole message on your clipboard,
   so nothing you typed is lost.

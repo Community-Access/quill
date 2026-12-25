@@ -20,8 +20,9 @@ buttons cover the three outcomes:
   :func:`quill.ui.support_dialog.send_by_mail`). Nothing is sent
   until the user sends it there; with no mail program the report
   goes to the clipboard and the dialog says where to write.
-- **Copy to clipboard** -- leave the local crash file in place but
-  put the redacted report on the system clipboard.
+- **Copy message and address** -- leave the local crash file in place
+  but put the support address, a subject and the redacted report on
+  the clipboard, and open nothing.
 - **Don't send** -- cancel; the local crash file is preserved.
 
 Until 2026-09-26 "Send report" filed a public GitHub issue with a
@@ -45,6 +46,7 @@ from typing import Literal
 import wx
 
 from quill.core.i18n import _
+from quill.core.mail_handoff import COPY_BUTTON_HELP
 from quill.stability.crash_submit import (
     CrashReportPayload,
     redact_user_description,
@@ -199,8 +201,10 @@ class CrashReportDialog:
         self._btn_send = wx.Button(self.dialog, wx.ID_OK, label=_("&Email support"))
         self._btn_send.SetName("Email support")
 
-        self._btn_copy = wx.Button(self.dialog, self._ID_COPY, label=_("&Copy to clipboard"))
-        self._btn_copy.SetName("Copy to clipboard")
+        # The family's mail handoff choice (quill.ui.mail_handoff): opens nothing.
+        self._btn_copy = wx.Button(self.dialog, self._ID_COPY, label=_("&Copy message and address"))
+        self._btn_copy.SetName("Copy message and address")
+        self._btn_copy.SetHelpText(COPY_BUTTON_HELP)
 
         self._btn_cancel = wx.Button(self.dialog, wx.ID_CANCEL, label=_("&Don't send"))
         self._btn_cancel.SetName("Don't send")

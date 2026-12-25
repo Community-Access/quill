@@ -162,13 +162,14 @@ def fetch_companion_asset(
 
 def _signature_problem(asset: CompanionAsset, local: Path) -> str:
     from quill.core.quillville.signs import publisher_for
-    from quill.core.updater.signature_policy import download_problem
+    from quill.core.updater.signature_policy import built_by_family, download_problem
 
     return download_problem(
         local,
         publisher_for(asset.app_key),
         prerelease=asset.prerelease,
         staging=local.with_name(f"{local.stem}-check"),
+        own_build=built_by_family(asset.app_key),
     )
 
 

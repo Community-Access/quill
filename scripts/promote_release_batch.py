@@ -375,7 +375,7 @@ def _run_dry_checks(
     reason: str,
     seed_reader: Callable[[Path | None], bytes],
     docs_gate: DocsGate,
-    authenticode: publish_release.Authenticode,
+    authenticode: publish_release.Authenticode | None,
     out: Callable[[str], None],
 ) -> tuple[list[AuditRow], bool]:
     rows: list[AuditRow] = []
@@ -441,7 +441,7 @@ def _run_promotions(
     reason: str,
     seed_reader: Callable[[Path | None], bytes],
     docs_gate: DocsGate,
-    authenticode: publish_release.Authenticode,
+    authenticode: publish_release.Authenticode | None,
     out: Callable[[str], None],
 ) -> tuple[list[AuditRow], bool]:
     rows = _pending_rows(builds)
@@ -507,7 +507,7 @@ def run(
     seed_reader: Callable[[Path | None], bytes] = rf.read_seed,
     docs_gate: DocsGate = promote_release._docs_gate,
     out: Callable[[str], None] = print,
-    authenticode: publish_release.Authenticode = publish_release._asset_is_signed,
+    authenticode: publish_release.Authenticode | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
     source_sha = normalize_sha(args.sha)

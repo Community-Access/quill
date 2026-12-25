@@ -12,6 +12,11 @@ whole message already written**. Nothing is sent until you press Send there,
 which is said out loud, because a form that claims to have sent something it
 has not is worse than a form that asks for one more keypress.
 
+The handoff itself is the family's one (:mod:`quill.ui.mail_handoff`): the
+address, subject and message go on the clipboard *before* the mail program is
+asked, because Windows can say a mail program answered when none did (qv2.md),
+and **Copy message and address** copies them and opens nothing.
+
 One transport: **the reader's own mail program**, addressed to
 ``support@community-access.org``. No credential, no server, no account.
 Until 2026-09-26 a feedback-hub dialog was tried first, for a submission
@@ -28,6 +33,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.mail_handoff import COPY_BUTTON_HELP, MailDraft
 from quill.core.support_message import (
     SUPPORT_EMAIL,
     SUPPORT_MENU_TITLE,
@@ -37,6 +43,7 @@ from quill.core.support_message import (
     build_subject,
     validate,
 )
+from quill.ui import mail_handoff
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip
 
@@ -128,7 +135,8 @@ class _SupportDialog:
                 self.dialog,
                 label=(
                     f"Write to {SUPPORT_EMAIL}. Your own mail program opens with "
-                    "this message ready; nothing is sent until you send it there."
+                    "this message ready, and the message and the address are also "
+                    "put on your clipboard; nothing is sent until you send it there."
                 ),
             ),
             0,
@@ -199,15 +207,20 @@ class _SupportDialog:
         root.Add(included, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        # No mnemonic on either: Enter and Escape already reach them, and every
-        # letter they give up is one fewer collision in a dense dialog (GATE-14).
+        # C is free in this window (GATE-14): it copies and opens nothing.
+        self._copy_button = wx.Button(self.dialog, label="&Copy message and address")
+        self._copy_button.SetHelpText(COPY_BUTTON_HELP)
+        # No mnemonic on Send or Cancel: Enter and Escape already reach them, and
+        # every letter they give up is one fewer collision in a dense dialog (GATE-14).
         self._send = wx.Button(self.dialog, wx.ID_OK, "Send")
         self._send.SetHelpText(
-            "Opens your mail program with this message written out. "
-            "Nothing leaves your machine until you send it there."
+            "Puts the message and the address on your clipboard, then opens your mail "
+            "program with this message written out. Nothing leaves your computer until "
+            "you send it there."
         )
         cancel = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
         cancel.SetHelpText("Closes without writing anything.")
+        buttons.Add(self._copy_button, 0)
         buttons.AddStretchSpacer()
         buttons.Add(self._send, 0, wx.RIGHT, 6)
         buttons.Add(cancel, 0)
@@ -216,6 +229,7 @@ class _SupportDialog:
         self._prefill()
         self.dialog.SetSizerAndFit(root)
         self._send.Bind(wx.EVT_BUTTON, lambda _e: self._submit())
+        self._copy_button.Bind(wx.EVT_BUTTON, lambda _e: self._copy_only())
         bind_close_button(self.dialog, cancel, modeless=False)
         apply_modal_ids(self.dialog, affirmative_id=self._send.GetId(), escape_id=cancel.GetId())
         try:
@@ -301,8 +315,24 @@ class _SupportDialog:
         if send_by_mail(self._host, message):
             self.dialog.EndModal(self._wx.ID_OK)
 
+    def _copy_only(self) -> None:
+        """Copy message and address: whatever is written so far, and nothing opened."""
+        copy_by_mail(self._host, self._message_from_fields())
+
 
 # -- the mail handoff -----------------------------------------------------------
+
+
+def mail_draft(message: SupportMessage) -> MailDraft:
+    """*message* as the family's mail handoff takes it: to support, cut to fit a link."""
+    url, shortened = build_mailto_url(message)
+    return MailDraft(
+        to=SUPPORT_EMAIL,
+        subject=build_subject(message),
+        body=build_body(message),
+        url=url,
+        shortened=shortened,
+    )
 
 
 def send_by_mail(
@@ -310,83 +340,46 @@ def send_by_mail(
     message: SupportMessage,
     *,
     title: str = TITLE,
-    opened: str = (
-        "Your mail program is opening with the message ready. "
-        "Nothing is sent until you send it there."
-    ),
+    opened: str = "Your mail program should open with the message ready.",
 ) -> bool:
     """Hand *message* to the mail program. True when one answered.
 
-    Shared since 2026-09-26 so Suggest a Station or Podcast reaches support by
-    exactly this route -- the same length cut, the same clipboard copy, the
-    same "no mail program" answer -- rather than a second copy of it that
-    drifts. *opened* is what is said when the mail program opens; *title*
-    captions the message box when none does. False leaves the caller's window
-    open, so what was typed is still there to copy.
+    Shared since 2026-09-26 so Suggest a Station or Podcast and the crash report
+    reach support by exactly this route. Since 2026-12-25 it is the family's one
+    mail handoff (:func:`quill.ui.mail_handoff.send_mail`): the message and the
+    address go on the clipboard first, every time, and *opened* is followed by a
+    sentence saying so. *title* captions the message box when no mail program
+    answers. False leaves the caller's window open, so what was typed is still
+    there to copy.
     """
-    url, shortened = build_mailto_url(message)
-    full_text = f"To: {SUPPORT_EMAIL}\nSubject: {build_subject(message)}\n\n{build_body(message)}"
-    if shortened:
-        _copy(host, full_text)
-    if _launch(url):
-        tail = (
-            " It was too long for your mail program, so the complete text is on "
-            "your clipboard -- paste it in with Control V."
-            if shortened
-            else ""
-        )
-        _announce(host, opened + tail)
-        return True
-    _offer_clipboard(host, full_text, title=title)
-    return False
-
-
-def _offer_clipboard(host: Any, full_text: str, *, title: str = TITLE) -> None:
-    """No mail program answered. Say so, and hand over the whole message."""
-    copied = _copy(host, full_text)
-    where = (
-        "The whole message is on your clipboard."
-        if copied
-        else "Copy what you typed before closing this."
-    )
-    _message_box(
+    return mail_handoff.send_mail(
         host,
-        "This machine has no mail program set up to answer, so nothing was "
-        f"opened.\n\nWrite to {SUPPORT_EMAIL} however you normally send "
-        f"email -- webmail is fine. {where}",
+        mail_draft(message),
+        opened=opened,
         title=title,
+        launch=lambda url: _launch(url),
+        show_box=lambda shown_on, text, caption: _message_box(shown_on, text, title=caption),
     )
-    _announce(host, f"No mail program answered. Write to {SUPPORT_EMAIL}. {where}")
+
+
+def copy_by_mail(host: Any, message: SupportMessage) -> bool:
+    """Copy message and address: *message* on the clipboard, nothing opened."""
+    return mail_handoff.copy_mail(host, mail_draft(message))
 
 
 # -- host plumbing --------------------------------------------------------------
 #
-# Every app reaches this surface, and they do not all have the same shell:
-# QUILL and the AppShellFrame apps carry _show_modal_dialog/_announce, while
-# QuillBeacon and QUILL Lite are plain frames. So each helper asks the host for
-# the method and falls back to the shared contract rather than requiring one
-# shape -- which is what lets one dialog serve all ten surfaces.
+# Every app reaches this surface, and they do not all have the same shell; the
+# fallbacks are the mail handoff's (quill.ui.mail_handoff), which is what lets
+# one dialog serve all ten surfaces.
 
 
 def _parent(host: Any) -> Any:
-    return getattr(host, "frame", host)
+    return mail_handoff.parent_of(host)
 
 
 def _announce(host: Any, text: str) -> None:
-    speak = getattr(host, "_announce", None)
-    if not callable(speak):
-        # QuillBeacon speaks through an Announcer rather than the shell's
-        # method name. Without this branch its support form would show every
-        # message and say none of them -- silent exactly where the app is
-        # telling you something the screen reader cannot know.
-        announcer = getattr(host, "announcer", None)
-        say = getattr(announcer, "say", None)
-        speak = (lambda message: say(message, "normal")) if callable(say) else None
-    if callable(speak):
-        try:
-            speak(text)
-        except Exception:  # noqa: BLE001 - speech must never break the flow
-            pass
+    mail_handoff.announce(host, text)
 
 
 def _show_modal_dialog(host: Any, dialog: Any, label: str) -> int:
@@ -406,66 +399,12 @@ def _show_modal_dialog(host: Any, dialog: Any, label: str) -> int:
 
 
 def _message_box(host: Any, text: str, *, title: str = TITLE) -> None:
-    import wx
-
-    box = getattr(host, "_show_message_box", None)
-    if callable(box):
-        box(text, title, wx.OK | wx.ICON_INFORMATION)
-        return
-    from quill.ui.dialog_contract import show_message_box
-
-    show_message_box(
-        text,
-        title,
-        wx.OK | wx.ICON_INFORMATION,
-        _parent(host),
-        announce=getattr(host, "_announce", None),
-    )
-
-
-def _copy(host: Any, text: str) -> bool:
-    copy = getattr(host, "_copy_to_clipboard", None)
-    if callable(copy):
-        try:
-            return bool(copy(text))
-        except Exception:  # noqa: BLE001 - a clipboard failure is never fatal
-            return False
-    import wx
-
-    try:
-        if wx.TheClipboard.Open():
-            try:
-                wx.TheClipboard.SetData(wx.TextDataObject(text))
-            finally:
-                wx.TheClipboard.Close()
-            return True
-    except Exception:  # noqa: BLE001 - a clipboard failure is never fatal
-        pass
-    return False
+    mail_handoff.message_box(host, text, title=title)
 
 
 def _launch(url: str) -> bool:
-    """Hand *url* to the OS. False when nothing answered.
-
-    The stdlib goes first on purpose. ``webbrowser.open`` reaches
-    ``os.startfile`` on Windows, which is ShellExecute -- the call that knows
-    what a ``mailto:`` is. ``wx.LaunchDefaultBrowser`` is documented for web
-    addresses, and a wx build that quietly hands a mailto to a browser would
-    look like it worked while the message went nowhere.
-    """
-    try:
-        import webbrowser
-
-        if bool(webbrowser.open(url)):
-            return True
-    except Exception:  # noqa: BLE001 - fall through to wx
-        pass
-    try:
-        import wx
-
-        return bool(wx.LaunchDefaultBrowser(url))
-    except Exception:  # noqa: BLE001 - no handler is a normal outcome here
-        return False
+    """Hand *url* to Windows (:func:`quill.ui.mail_handoff.launch_address`); tests replace it."""
+    return mail_handoff.launch_address(url)
 
 
 def _platform_label() -> str:

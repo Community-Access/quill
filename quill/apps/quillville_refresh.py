@@ -245,6 +245,12 @@ class QuillVilleRefreshMixin:
                     releases[app.key] = app_releases(
                         app, self._catalogue.apps, self._payload, portable=own
                     )
+                if own and not local.installed and not releases.get(app.key):
+                    # No portable edition to take: list the installer, which Install
+                    # offers only by asking first (edition_fallback, qv2.md).
+                    releases[app.key] = app_releases(
+                        app, self._catalogue.apps, self._payload, portable=False
+                    )
         services = self._services  # type: ignore[attr-defined]
         unread = unread_app_keys(self._catalogue.apps, self._payload)
         self._rows = build_rows(

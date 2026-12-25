@@ -42,6 +42,12 @@ def _publisher() -> str:
     return publisher_for(running_app_key())
 
 
+def _built_by_family() -> bool:
+    from quill.core.self_update import running_app_key
+
+    return signature_policy.built_by_family(running_app_key())
+
+
 def verified_update(
     download: Path,
     updates_dir: Path,
@@ -68,7 +74,12 @@ def verified_update(
     if portable:
         source = stage_portable_update(download, staging, exe_name=exe_path.name)
         problem = signature_policy.unpacked_problem(
-            download, staging, publisher, prerelease=pre, verify=verify
+            download,
+            staging,
+            publisher,
+            prerelease=pre,
+            verify=verify,
+            own_build=_built_by_family(),
         )
     else:
         problem = signature_policy.signature_problem(verify(download), publisher, prerelease=pre)

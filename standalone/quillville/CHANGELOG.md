@@ -5,6 +5,16 @@ in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
 ## 1.0.0 - unreleased
 
+Build 3 (2026-12-25) installs Perspective Meetings, and any app released from
+its own repository, as a portable copy: its libraries may now carry their
+makers' signatures or none, while a broken signature is still refused and its
+program must still be signed by the family. When the portable copy cannot be
+installed and the app has an installer, QuillVille asks whether to use the
+installer instead. Get Help from Support always puts the address, subject and
+message on the clipboard before it opens your mail program, and has a new Copy
+Message and Address button. The release checks now use the same signature rule
+as QuillVille's installs. Details are in `docs/CHANGELOG.md`.
+
 Build 2 (2026-12-24) fixes installing an app from QuillVille: an installer
 that brings a newer QuillVille Runtime now finishes, and QuillVille opens again
 when it is done and says what was installed; installers run one at a time; an

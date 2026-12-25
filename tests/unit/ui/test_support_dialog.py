@@ -103,9 +103,55 @@ def test_sending_hands_the_message_to_the_mail_program_and_says_it_is_not_sent(
 
     assert launched and launched[0].startswith("mailto:")
     assert SUPPORT_EMAIL in launched[0]
-    spoken = " ".join(host.spoken)
-    assert "Nothing is sent until you send it there" in spoken
+    assert host.spoken == [
+        "Your mail program should open with the message ready. The message and the "
+        "address are also on your clipboard; if no mail program opens, paste them into "
+        "any email."
+    ]
     assert dialog.ended == [_FakeWx.ID_OK]
+
+
+def test_send_copies_the_address_and_message_before_the_mail_program_is_asked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """qv2.md: Windows said a mail program answered when none did, and the message
+    went nowhere. The clipboard copy now comes first, every time."""
+    host = _Host()
+    order: list[str] = []
+    copy = host._copy_to_clipboard
+
+    def recorded_copy(text: str) -> bool:
+        order.append("copy")
+        return copy(text)
+
+    host._copy_to_clipboard = recorded_copy  # type: ignore[method-assign]
+    monkeypatch.setattr(support_dialog, "_launch", lambda _url: order.append("launch") or True)
+
+    _dialog(host)._submit()
+
+    assert order == ["copy", "launch"]
+    text = host.clipboard[0]
+    assert text.startswith(f"To: {SUPPORT_EMAIL}\nSubject: ")
+    assert "Stream stops" in text.splitlines()[1]
+    assert "It stops after a second." in text
+
+
+def test_copy_message_and_address_opens_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    launched: list[str] = []
+    monkeypatch.setattr(support_dialog, "_launch", lambda url: launched.append(url) or True)
+
+    host = _Host()
+    dialog = _dialog(host)
+    dialog._copy_only()
+
+    assert launched == []
+    assert host.clipboard and host.clipboard[0].startswith(f"To: {SUPPORT_EMAIL}")
+    assert "It stops after a second." in host.clipboard[0]
+    assert host.spoken == [
+        "The message and the address are on your clipboard; paste them into any email "
+        f"to {SUPPORT_EMAIL}."
+    ]
+    assert dialog.ended == []  # the window stays open
 
 
 def test_send_includes_selected_reader_version_in_the_mail_body(
@@ -163,6 +209,7 @@ def test_an_app_with_an_announcer_instead_of_a_shell_still_speaks(
     said: list[tuple[str, str]] = []
 
     class _Beaconish:
+        _copy_to_clipboard = staticmethod(lambda _text: True)
         announcer = type(
             "A", (), {"say": staticmethod(lambda text, level: said.append((text, level)))}
         )()
@@ -171,7 +218,7 @@ def test_an_app_with_an_announcer_instead_of_a_shell_still_speaks(
     dialog._host = _Beaconish()
     dialog._submit()
 
-    assert said and "Nothing is sent until you send it there" in said[0][0]
+    assert said and "on your clipboard" in said[0][0]
 
 
 def test_support_never_goes_through_feedback_hub() -> None:

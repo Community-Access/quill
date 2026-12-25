@@ -6,8 +6,33 @@ the itemized list.
 
 ## 1.0.0 - unreleased
 
-Builds 1 and 2. QuillVille 1.0.0 is the first release, so everything here is new
-in it.
+Builds 1, 2 and 3. QuillVille 1.0.0 is the first release, so everything here is
+new in it.
+
+### Build 3: Perspective Meetings installs as a portable copy (2026-12-25)
+
+- **Perspective Meetings installs as a portable copy.** Build 2 said
+  "Perspective Meetings was not installed: the download could not be
+  verified" when you chose portable copies. Perspective Meetings is built
+  outside the QUILL family's own build, and its portable copy carries
+  libraries exactly as their makers shipped them: some signed by Microsoft or
+  the Python Software Foundation, some not signed at all. For an app released
+  from its own repository, QuillVille now accepts a library that is unsigned or
+  validly signed by its maker. A damaged or unreadable signature is still
+  refused, and the app's own program must still carry the family's signature.
+  Apps built by the family are checked as strictly as before.
+- **QuillVille offers the installer when a portable copy cannot be had.** If
+  the portable copy is refused, or the app publishes none, and the app has an
+  installer, QuillVille asks whether to install it with its installer instead.
+  No leaves everything as it was.
+- **Get Help from Support always copies the message.** Before it opens your
+  mail program, it puts the address, the subject and the whole message on your
+  clipboard, and says so, because Windows can report that a mail program
+  opened when none did. The new **Copy Message and Address** button (Alt+C)
+  copies them and opens nothing. The crash report's Copy button does the same.
+- **The release checks agree with QuillVille.** The check that lets a release
+  reach Stable now uses the same signature rule as QuillVille's installs, so a
+  download QuillVille would refuse is never offered on Stable.
 
 ### Build 2: installing an app no longer stops halfway (2026-12-24)
 

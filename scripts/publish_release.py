@@ -111,10 +111,17 @@ Authenticode = Callable[[Path], bool]
 FeedPreview = Callable[[ReleaseFeed], None]
 
 
-def _asset_is_signed(path: Path) -> bool:
+def _asset_is_signed(path: Path, app_key: str = "") -> bool:
     from scripts.code_signing import asset_is_signed
 
-    return asset_is_signed(path)
+    return asset_is_signed(path, app_key)
+
+
+def _check_for(app_key: str, authenticode: Authenticode | None) -> Authenticode:
+    """The check a caller passed, else the shared rule told whose files these are."""
+    if authenticode is not None:
+        return authenticode
+    return lambda path: _asset_is_signed(path, app_key)
 
 
 def signing_problems(files: list[Path], version: ReleaseVersion, signed: Authenticode) -> list[str]:
@@ -226,10 +233,11 @@ def run(
     now: datetime | None = None,
     seed_reader: Callable[[Path | None], bytes] = rf.read_seed,
     out: Callable[[str], None] = print,
-    authenticode: Authenticode = _asset_is_signed,
+    authenticode: Authenticode | None = None,
     feed_preview: FeedPreview | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
+    signed = _check_for(args.app, authenticode)
     moment = now or datetime.now(UTC)
     parsed = ReleaseVersion.try_parse(args.version)
     if parsed is None:
@@ -244,7 +252,7 @@ def run(
             now=moment,
             seed_reader=seed_reader,
             out=out,
-            authenticode=authenticode,
+            authenticode=signed,
             feed_preview=feed_preview,
         )
     repo = args.repo or rf.MAIN_REPO
@@ -313,7 +321,7 @@ def run(
         else:
             files = rf.dist_files(args.dist, args.app, version)
         assets = rf.assets_from_files(files, repo=repo, tag=source_tag)
-        refused = signing_problems(list(files), ReleaseVersion.parse(version), authenticode)
+        refused = signing_problems(list(files), ReleaseVersion.parse(version), signed)
     if refused:
         for line in refused:
             out(f"Refused: {line}")

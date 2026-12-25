@@ -260,7 +260,8 @@ def install_app(
         env.download_dir.mkdir(parents=True, exist_ok=True)
         local_file = env.download_dir / name
         env.download(release.url, local_file, progress, release.digest)
-        problem = download_problem(env, app.key, local_file, release)  # a zip: every program
+        own = not app.release_repo  # an app from its own repository may leave DLLs as made
+        problem = download_problem(env, app.key, local_file, release, own_build=own)
         if problem:
             _quietly(env.unlink, local_file)
             return _fail(action, app, not_verified_sentence(app.name, verb), problem)

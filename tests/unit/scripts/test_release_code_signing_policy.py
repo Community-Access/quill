@@ -255,9 +255,10 @@ def test_an_embedded_signature_is_found_structurally() -> None:
     assert not cs.has_embedded_signature(_pe(signed=True)[:0x380])  # cut off: points past EOF
 
 
-def test_a_portable_zip_is_signed_only_when_every_program_is(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_the_release_check_is_the_install_check(tmp_path: Path) -> None:
+    """asset_problem asks signature_policy itself (qv2.md: the two once disagreed)."""
+    from quill.platform.windows.authenticode import SignatureCheck
+
     def zipped(name: str, members: dict[str, bytes]) -> Path:
         path = tmp_path / name
         with zipfile.ZipFile(path, "w") as archive:
@@ -265,18 +266,45 @@ def test_a_portable_zip_is_signed_only_when_every_program_is(
                 archive.writestr(member, data)
         return path
 
-    good = zipped("good.zip", {"app.exe": _pe(signed=True), "readme.txt": b"x"})
+    ours = SignatureCheck("valid", signer="Jeffrey Bishop")
+    answers = {"app.exe": ours, "helper.exe": SignatureCheck("unsigned"), "lib.dll": ours}
+
+    def verify(path: Path) -> SignatureCheck:
+        return answers[path.name]
+
+    good = zipped("good.zip", {"app.exe": _pe(signed=True), "lib.dll": b"MZ", "readme.txt": b"x"})
     mixed = zipped("mixed.zip", {"app.exe": _pe(signed=True), "helper.exe": _pe(signed=False)})
     empty = zipped("empty.zip", {"readme.txt": b"x"})
-    assert cs.asset_is_signed(good)
-    assert not cs.asset_is_signed(mixed)
-    assert not cs.asset_is_signed(empty)
-    monkeypatch.setattr(cs, "find_signtool", lambda: None)  # the Linux promote runner
+    assert cs.asset_problem(good, "weather", verify=verify) == ""
+    assert "helper.exe: not signed" in cs.asset_problem(mixed, "weather", verify=verify)
+    assert "no program signed by" in cs.asset_problem(empty, "weather", verify=verify)
     exe = tmp_path / "Setup.exe"
     exe.write_bytes(_pe(signed=True))
-    assert cs.asset_is_signed(exe)
+    answers["Setup.exe"] = ours
+    assert cs.asset_problem(exe, "weather", verify=verify) == ""
+    answers["Setup.exe"] = SignatureCheck("unsigned")
+    assert cs.asset_problem(exe, "weather", verify=verify)
+
+
+def test_off_windows_the_signer_is_read_from_the_file(tmp_path: Path) -> None:
+    exe = tmp_path / "x.exe"
     exe.write_bytes(_pe(signed=False))
-    assert not cs.asset_is_signed(exe)
+    assert cs.embedded_signature_check(exe).status == "unsigned"
+    exe.write_bytes(_pe(signed=True))  # a certificate table holding no certificates
+    assert cs.embedded_signature_check(exe).status == "invalid"
+
+
+_PYTHON_EXE = Path(sys.base_prefix) / "python.exe"
+
+
+@pytest.mark.skipif(
+    not (_PYTHON_EXE.is_file() and cs.has_embedded_signature(_PYTHON_EXE.read_bytes())),
+    reason="no signed python.exe here",
+)
+def test_off_windows_a_real_signer_is_named_like_windows_names_it() -> None:
+    check = cs.embedded_signature_check(_PYTHON_EXE)
+    assert check.status == "valid"
+    assert check.signer == "Python Software Foundation"
 
 
 # -- publish and promotion: Stable is never unsigned -----------------------------------

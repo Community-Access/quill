@@ -117,8 +117,10 @@ def test_send_opens_a_support_mail_with_the_suggestion(
     assert "Talk and folk." in body
     assert "Run by blind volunteers." in body
     assert "github" not in launched[0].lower()
-    assert host.spoken == [suggest_pick_dialog.OPENED]
-    assert "Press Send there" in host.spoken[0]
+    from quill.core.mail_handoff import CLIPBOARD_SENTENCE
+
+    assert host.spoken == [f"{suggest_pick_dialog.OPENED} {CLIPBOARD_SENTENCE}"]
+    assert "press Send there" in host.spoken[0]
     assert dialog.ended == [_FakeWx.ID_OK]
 
 
@@ -148,7 +150,7 @@ def test_a_too_long_suggestion_is_cut_and_the_whole_text_copied(
     _dialog(host, why="Worth it. " * 400)._submit()
 
     assert host.clipboard and "Worth it. " * 50 in host.clipboard[0]
-    assert "complete text is on your clipboard" in host.spoken[0]
+    assert "paste the complete text from your clipboard" in host.spoken[0]
 
 
 def test_a_duplicate_is_refused_before_any_mail_is_written(

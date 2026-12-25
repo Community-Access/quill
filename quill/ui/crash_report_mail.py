@@ -9,6 +9,9 @@ redacted report addressed to ``support@community-access.org`` through
 path in the family shares, so the length cut, the clipboard copy and the "no
 mail program" answer are the same code. No GitHub, no token, no network call
 by QUILL: nothing is sent until the user sends it from their mail program.
+Since 2026-12-25 that handoff (:mod:`quill.ui.mail_handoff`) always puts the
+address, subject and report on the clipboard first, and "Copy" copies all
+three, so a mail program that never opens loses nothing.
 """
 
 from __future__ import annotations
@@ -51,14 +54,6 @@ def act_on_crash_choice(
     # Redacted here as well as in the dialog: this text goes straight to the
     # clipboard on Copy, and nothing downstream of the clipboard scrubs it.
     merged = redact_text_for_bundle(merge_user_context_into_body(payload.body, result))
-    if act == "copy":
-        copy(merged)
-        notify(
-            "The crash report was copied to your clipboard. Paste it into an "
-            "email to support@community-access.org to send it."
-        )
-        return "copied"
-
     import platform as platform_module
 
     crash_host = host if host is not None else _CrashReportHost(find_window(), copy)
@@ -79,14 +74,18 @@ def act_on_crash_choice(
         screen_reader_name=str(payload.metadata.get("screen_reader", "") or ""),
         extra=extra if isinstance(extra, dict) else {},
     )
+    if act == "copy":  # Copy message and address: the family's mail handoff, nothing opened
+        from quill.core.mail_handoff import clipboard_text, copied_sentence
+
+        draft = support_dialog.mail_draft(message)
+        copy(clipboard_text(draft))
+        notify(copied_sentence(draft))
+        return "copied"
     if support_dialog.send_by_mail(
         crash_host,
         message,
         title="Report Crash",
-        opened=(
-            "Your mail program is opening with the crash report ready. "
-            "Nothing is sent until you send it there."
-        ),
+        opened="Your mail program should open with the crash report ready.",
     ):
         return "mailed"
     return "clipboard"

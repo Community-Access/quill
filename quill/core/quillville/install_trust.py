@@ -22,7 +22,9 @@ A portable ``.zip`` has no Authenticode signature of its own, so it is unpacked
 into a staging folder beside the download and every program in it is asked
 the same question before anything is put in place
 (:func:`quill.core.updater.signature_policy.programs_problem`, which has the
-rule file by file).
+rule file by file). An app released from a repository of its own
+(``AppEntry.release_repo``) is judged with ``own_build=False``: its libraries
+may carry their makers' signatures, or none, and a broken one is still refused.
 
 The policy itself is :mod:`quill.core.updater.signature_policy`, shared with
 every app's own Check for Updates; this module is QuillVille's door to it.
@@ -80,6 +82,8 @@ def installer_problem(
     app_key: str,
     path: Path,
     release: _Release,
+    *,
+    own_build: bool = True,
 ) -> str:
     """Why the download at *path* may not run or be unpacked; "" when it may.
 
@@ -92,9 +96,14 @@ def installer_problem(
         publisher_for(app_key),
         prerelease=release.prerelease,
         verify=verify,
+        own_build=own_build,
     )
 
 
-def download_problem(env: _Environment, app_key: str, path: Path, release: _Release) -> str:
+def download_problem(
+    env: _Environment, app_key: str, path: Path, release: _Release, *, own_build: bool = True
+) -> str:
     """:func:`installer_problem` with the action environment's own verifier."""
-    return installer_problem(env.verify_signature, env.publisher_for, app_key, path, release)
+    return installer_problem(
+        env.verify_signature, env.publisher_for, app_key, path, release, own_build=own_build
+    )

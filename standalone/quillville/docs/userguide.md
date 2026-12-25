@@ -7,7 +7,7 @@ this computer, whether it is running, and whether a newer version is out. From
 the same window you can find an app by saying what you want to do, install it,
 open it, update it, repair it or remove it, and read what changed.
 
-Version 1.0.0 (build 1), not yet released. Help > About QuillVille shows the
+Version 1.0.0 (build 3). Help > About QuillVille shows the
 exact build you have.
 
 ## What it promises
@@ -119,10 +119,14 @@ download is checked against the family's signed update list before anything
 runs, and Install, Update, Uninstall, Open Its Folder and Copy Its Download
 Link all work as they do for a family app.
 
-Two things differ. Release Channel says the app has no release channels yet,
-because it publishes only one kind of release. And QuillVille is where you
+Three things differ. Release Channel says the app has no release channels yet,
+because it publishes only one kind of release. QuillVille is where you
 update it: its own Check for Updates is not yet connected to the family's
-signed list, and QuillVille never changes its files while it is running.
+signed list, and QuillVille never changes its files while it is running. And
+its portable copy may carry libraries exactly as their makers shipped them,
+signed by their makers or not signed at all; QuillVille accepts those, still
+refuses any damaged signature, and still requires the app's own program to
+carry the family's signature.
 
 ### The Apps page
 
@@ -272,6 +276,10 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   finish. The install still completes, QuillVille opens again when it is done,
   and it tells you what was installed. Any other app you checked in the
   welcome is installed after it.
+  If you chose portable copies and an app's portable copy cannot be
+  installed -- it could not be verified, or the app does not publish one --
+  but the app has an installer, QuillVille asks whether to install it with
+  its installer instead. Yes installs it that way; No changes nothing.
 - **Update** (**Ctrl+U**) does the same for a newer version. First it shows
   what the update changes -- the same notes as the Apps page, in a box you
   read with the arrow keys -- with **Update** and **Cancel**: Enter or Alt+U
@@ -482,6 +490,18 @@ to support.
 
 Press F1 anywhere in QuillVille to hear what the focused control does and
 then what the window is for. On the app list, F1 also reads the selected app's
-four columns and says what Enter will do for it. Help > Get Help from Support writes to the QUILL support
-team; Help > About QuillVille shows the version, the support address, and the
-licences.
+four columns and says what Enter will do for it. Help > About QuillVille
+shows the version, the support address, and the licences.
+
+Help > Get Help from Support (**Ctrl+Alt+F2**) writes to the QUILL support
+team at support@community-access.org. Fill in the form, then choose one of
+two buttons:
+
+- **Send** puts the address, the subject and your whole message on your
+  clipboard, then asks Windows to open your mail program with the message
+  written out. Nothing is sent until you press Send in your mail program. If
+  no mail program opens -- Windows sometimes says one did when it did not --
+  paste the message into any email or webmail and send it to the address.
+- **Copy Message and Address** (**Alt+C**) puts the same things on your
+  clipboard and opens nothing. Use it when you write email in a browser or in
+  a mail program Windows does not know about.

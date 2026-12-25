@@ -247,8 +247,38 @@
 The release notes (<code>release-notes-1.0.md</code>) tell the same
 story as a narrative; this file is the itemized list.</p>
 <h2 id="100---unreleased">1.0.0 - unreleased</h2>
-<p>Builds 1 and 2. QuillVille 1.0.0 is the first release, so everything
-here is new in it.</p>
+<p>Builds 1, 2 and 3. QuillVille 1.0.0 is the first release, so
+everything here is new in it.</p>
+<h3
+id="build-3-perspective-meetings-installs-as-a-portable-copy-2026-12-25">Build
+3: Perspective Meetings installs as a portable copy (2026-12-25)</h3>
+<ul>
+<li><strong>Perspective Meetings installs as a portable copy.</strong>
+Build 2 said “Perspective Meetings was not installed: the download could
+not be verified” when you chose portable copies. Perspective Meetings is
+built outside the QUILL family’s own build, and its portable copy
+carries libraries exactly as their makers shipped them: some signed by
+Microsoft or the Python Software Foundation, some not signed at all. For
+an app released from its own repository, QuillVille now accepts a
+library that is unsigned or validly signed by its maker. A damaged or
+unreadable signature is still refused, and the app’s own program must
+still carry the family’s signature. Apps built by the family are checked
+as strictly as before.</li>
+<li><strong>QuillVille offers the installer when a portable copy cannot
+be had.</strong> If the portable copy is refused, or the app publishes
+none, and the app has an installer, QuillVille asks whether to install
+it with its installer instead. No leaves everything as it was.</li>
+<li><strong>Get Help from Support always copies the message.</strong>
+Before it opens your mail program, it puts the address, the subject and
+the whole message on your clipboard, and says so, because Windows can
+report that a mail program opened when none did. The new <strong>Copy
+Message and Address</strong> button (Alt+C) copies them and opens
+nothing. The crash report’s Copy button does the same.</li>
+<li><strong>The release checks agree with QuillVille.</strong> The check
+that lets a release reach Stable now uses the same signature rule as
+QuillVille’s installs, so a download QuillVille would refuse is never
+offered on Stable.</li>
+</ul>
 <h3
 id="build-2-installing-an-app-no-longer-stops-halfway-2026-12-24">Build
 2: installing an app no longer stops halfway (2026-12-24)</h3>

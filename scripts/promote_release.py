@@ -78,10 +78,17 @@ Authenticode = Callable[[Path], bool]
 FeedPreview = Callable[[ReleaseFeed], None]
 
 
-def _asset_is_signed(path: Path) -> bool:
+def _asset_is_signed(path: Path, app_key: str = "") -> bool:
     from scripts.code_signing import asset_is_signed
 
-    return asset_is_signed(path)
+    return asset_is_signed(path, app_key)
+
+
+def _check_for(app_key: str, authenticode: Authenticode | None) -> Authenticode:
+    """The check a caller passed, else the shared rule told whose files these are."""
+    if authenticode is not None:
+        return authenticode
+    return lambda path: _asset_is_signed(path, app_key)
 
 
 def _docs_gate() -> bool:
@@ -114,7 +121,7 @@ def gather_checks(
     root: Path,
     now: datetime,
     docs_gate: DocsGate,
-    authenticode: Authenticode = _asset_is_signed,
+    authenticode: Authenticode | None = None,
     feed_override: ReleaseFeed | None = None,
 ) -> tuple[ReleaseFeed, list[Check]]:
     feed = feed_override or rf.load_feed(args.app, root)
@@ -161,7 +168,8 @@ def gather_checks(
             if size != asset.size or sha != asset.sha256:
                 mismatched.append(f"{asset.name} does not match the feed")
         if args.to == "stable":
-            checks.append(_authenticode(Path(scratch), release.assets, authenticode))
+            signed = _check_for(args.app, authenticode)
+            checks.append(_authenticode(Path(scratch), release.assets, signed))
         else:
             checks.append(Check("P5", "Authenticode", True, "only Stable must be signed"))
     checks.append(Check("P2", "every file matches the feed", not mismatched, "; ".join(mismatched)))
@@ -241,7 +249,7 @@ def run(
     seed_reader: Callable[[Path | None], bytes] = rf.read_seed,
     docs_gate: DocsGate = _docs_gate,
     out: Callable[[str], None] = print,
-    authenticode: Authenticode = _asset_is_signed,
+    authenticode: Authenticode | None = None,
     feed_override: ReleaseFeed | None = None,
     feed_preview: FeedPreview | None = None,
 ) -> int:
