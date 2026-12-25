@@ -29,11 +29,13 @@ from quill.core.remote_sites import (
     PROTOCOL_S3,
     PROTOCOL_SFTP,
     PROTOCOL_WEBDAV,
+    RemoteSecretError,
     RemoteSite,
-    default_port,
     delete_site,
+    edited_extra,
     load_password,
     load_sites,
+    port_from_text,
     save_site_with_password,
 )
 from quill.core.storage import StoreUnreadableError
@@ -342,7 +344,12 @@ class RemoteSitesDialog(wx.Dialog):
         with _SiteEditorDialog(self, site=current) as editor:
             if editor.ShowModal() == wx.ID_OK and editor.site is not None:
                 if self._store_changed(
-                    lambda: save_site_with_password(editor.site, editor.password, previous=current)
+                    lambda: save_site_with_password(
+                        editor.site,
+                        editor.password,
+                        previous=current,
+                        forget_password=editor.password_cleared,
+                    )
                 ):
                     self._refresh_sites()
 
@@ -363,10 +370,22 @@ class RemoteSitesDialog(wx.Dialog):
     def _store_changed(self, change: Callable[[], object]) -> bool:
         """Run one change to the saved sites; False (and say why) when refused.
 
-        A sites file that could not be read is never rewritten (#2764).
+        A sites file that could not be read is never rewritten (#2764). A
+        password that protected storage would not take is not kept anywhere
+        else: the site is saved without it, and the person is told (#4711 B01).
         """
         try:
             change()
+        except RemoteSecretError as error:
+            show_message_box(
+                f"{error.args[0]} Nothing was stored unprotected. QUILL will connect "
+                "to this site without a saved password until you edit the site and "
+                "enter it again.",
+                self.GetTitle(),
+                wx.ICON_WARNING | wx.OK,
+                self,
+            )
+            return True  # the site itself was saved: show it
         except StoreUnreadableError as error:
             show_message_box(
                 f"{error.args[0]} Nothing was changed.",
@@ -418,6 +437,8 @@ class _SiteEditorDialog(wx.Dialog):
         )
         self._site = site
         self.password: str = ""
+        self.password_cleared = False
+        self._stored_password = ""
         self.site: RemoteSite | None = None
         self._build_ui()
         apply_modal_ids(
@@ -473,7 +494,8 @@ class _SiteEditorDialog(wx.Dialog):
         self._password_ctrl = wx.TextCtrl(panel, style=wx.TE_PASSWORD)
         self._password_ctrl.SetName("Password")
         if self._site is not None:
-            self._password_ctrl.SetValue(load_password(self._site.id))
+            self._stored_password = load_password(self._site.id)
+            self._password_ctrl.SetValue(self._stored_password)
         grid.Add(self._password_ctrl, 1, wx.EXPAND)
 
         grid.Add(wx.StaticText(panel, label="&Root directory:"))
@@ -519,19 +541,22 @@ class _SiteEditorDialog(wx.Dialog):
         protocol = self._protocol_ctrl.GetStringSelection() or PROTOCOL_FTP
         host = self._host_ctrl.GetValue().strip()
         port_text = self._port_ctrl.GetValue().strip()
-        try:
-            port = int(port_text) if port_text else default_port(protocol)
-        except ValueError:
-            port = default_port(protocol)
+        port = port_from_text(port_text, protocol)
+        if port is None:
+            show_message_box(
+                "The port must be a number from 1 to 65535, or empty for the "
+                "protocol's usual port.",
+                self.GetTitle(),
+                wx.ICON_WARNING | wx.OK,
+                self,
+            )
+            self._port_ctrl.SetFocus()
+            return
         username = self._username_ctrl.GetValue().strip()
         root_dir = self._root_ctrl.GetValue().strip()
         password = self._password_ctrl.GetValue()
         extra_value = self._extra_ctrl.GetValue().strip()
-        extra: dict[str, str] = {}
-        if protocol == PROTOCOL_S3 and extra_value:
-            extra["s3_bucket"] = extra_value
-        elif protocol == PROTOCOL_WEBDAV and extra_value:
-            extra["webdav_base"] = extra_value
+        extra = edited_extra(self._site, protocol, extra_value)
         if not name or not host:
             show_message_box(
                 "Name and host are required.", self.GetTitle(), wx.ICON_WARNING | wx.OK, self
@@ -550,4 +575,6 @@ class _SiteEditorDialog(wx.Dialog):
             extra=extra,
         )
         self.password = password
+        # Emptying the box of a site that had a password means forget it.
+        self.password_cleared = bool(self._stored_password) and not password
         self.EndModal(wx.ID_OK)

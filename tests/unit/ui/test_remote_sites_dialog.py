@@ -54,3 +54,60 @@ def test_module_calls_focus_primary_control() -> None:
     src = _read_source()
     # The dialog contract requires deterministic initial focus.
     assert "focus_primary_control" in src
+
+
+# --- behaviour (#4711 B01) -----------------------------------------------------
+
+
+def test_an_edit_keeps_the_options_the_editor_does_not_show() -> None:
+    """Renaming an S3 site used to drop its endpoint and region."""
+    from quill.core.remote_sites import PROTOCOL_S3, PROTOCOL_WEBDAV, RemoteSite, edited_extra
+
+    site = RemoteSite(
+        id="s",
+        name="S",
+        protocol=PROTOCOL_S3,
+        host="h",
+        extra={"s3_bucket": "old", "s3_endpoint": "https://minio.example", "s3_region": "eu"},
+    )
+    assert edited_extra(site, PROTOCOL_S3, "new") == {
+        "s3_bucket": "new",
+        "s3_endpoint": "https://minio.example",
+        "s3_region": "eu",
+    }
+    assert "s3_bucket" not in edited_extra(site, PROTOCOL_S3, "")
+    # Moved to another protocol, the S3 options do not follow it.
+    assert edited_extra(site, PROTOCOL_WEBDAV, "/dav") == {"webdav_base": "/dav"}
+    assert edited_extra(None, PROTOCOL_S3, "b") == {"s3_bucket": "b"}
+
+
+def test_a_port_that_is_not_a_port_is_refused_not_replaced() -> None:
+    from quill.core.remote_sites import port_from_text
+
+    assert port_from_text("", "sftp") == 22
+    assert port_from_text(" 2222 ", "sftp") == 2222
+    for wrong in ("abc", "22a", "0", "70000", "-1", "2.5"):
+        assert port_from_text(wrong, "sftp") is None
+
+
+def test_a_password_that_could_not_be_stored_is_said_and_the_site_is_listed(
+    monkeypatch,
+) -> None:
+    """The error used to escape the button handler: no message, a stale list."""
+    from quill.core.remote_sites import RemoteSecretError
+    from quill.ui import remote_sites_dialog as module
+
+    said: list[str] = []
+    monkeypatch.setattr(module, "show_message_box", lambda text, *a, **k: said.append(text))
+
+    class _Dialog:
+        def GetTitle(self) -> str:
+            return "Manage Remote Sites"
+
+    def change() -> None:
+        raise RemoteSecretError("The password could not be put in protected storage.")
+
+    assert module.RemoteSitesDialog._store_changed(_Dialog(), change) is True
+    assert len(said) == 1
+    assert "could not be put in protected storage" in said[0]
+    assert "Nothing was stored unprotected" in said[0]

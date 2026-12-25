@@ -136,7 +136,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/assistant_ai.py::save_assistant_api_key": "secret",
     "platform/windows/credential_store.py::_write_store": "secret",
     "core/remote_sites.py::save_password": "secret",
-    "core/remote_sites.py::delete_password": "secret",
+    "core/remote_sites.py::_forget_file_secret": "secret",
     "core/publishing.py::save_publishing_secret": "secret",
     # --- cache / recency / log (regenerable) ---
     # Audio Studio: saved SFTP destinations and the folder feed's show settings

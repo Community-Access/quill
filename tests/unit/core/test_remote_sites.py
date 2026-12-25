@@ -199,19 +199,213 @@ def test_editing_without_host_change_keeps_password() -> None:
         delete_password("keep-pw-3796")
 
 
-def test_one_bad_port_skips_its_row_not_the_list(tmp_path: Path) -> None:
-    """#2764: port "abc" or 1e999 used to break the whole Open from Remote list."""
+def test_a_bad_port_loads_on_the_usual_port_and_hides_no_site(tmp_path: Path) -> None:
+    """#2764 kept the list; #4714 row 29 keeps the row too, so a save cannot drop it."""
     (tmp_path / "remote-sites.json").write_text(
         json.dumps({
             "sites": [
-                {"id": "bad", "name": "Bad", "port": "abc"},
+                {"id": "bad", "name": "Bad", "protocol": "sftp", "port": "abc"},
                 {"id": "huge", "name": "Huge", "port": 1e999},
+                {"id": "far", "name": "Far", "port": 70000},
+                {"id": "flag", "name": "Flag", "protocol": "sftp", "port": True},
+                {"id": "text", "name": "Text", "port": " 2222 "},
+                {"id": 7, "name": 12, "host": None, "extra": {"s3_region": None}},
                 {"id": "ok", "name": "Ok", "host": "a.example"},
             ]
         }),
         encoding="utf-8",
     )
-    assert [site.id for site in load_sites()] == ["ok"]
+    ports = {site.id: site.port for site in load_sites()}
+    assert ports == {
+        "bad": 22,
+        "huge": 21,
+        "far": 21,
+        "flag": 22,
+        "text": 2222,
+        "7": 21,
+        "ok": 21,
+    }
+    # A save made from this list keeps every one of them.
+    upsert_site(RemoteSite(id="new", name="New", protocol=PROTOCOL_FTP, host="b.example"))
+    assert {site.id for site in load_sites()} == {*ports, "new"}
+
+
+@pytest.mark.parametrize(
+    ("saved", "trusted"),
+    [
+        (True, True),
+        ("true", True),
+        (1, True),
+        (False, False),
+        ("false", False),
+        ("False", False),
+        ("no", False),
+        ("0", False),
+        (0, False),
+        (None, False),
+        ("", False),
+        ([1], False),
+        ({"a": 1}, False),
+        (2, False),
+    ],
+)
+def test_trust_first_use_is_only_on_when_the_file_plainly_says_so(
+    tmp_path: Path, saved: object, trusted: bool
+) -> None:
+    """#4714 row 29: bool("false") is True, so "false" used to trust a new host key."""
+    (tmp_path / "remote-sites.json").write_text(
+        json.dumps({
+            "sites": [
+                {"id": "s", "name": "S", "protocol": "sftp", "host": "h", "trust_first_use": saved}
+            ]
+        }),
+        encoding="utf-8",
+    )
+    (site,) = load_sites()
+    assert site.trust_first_use is trusted
+    # And it stays that way through a save.
+    upsert_site(site)
+    stored = json.loads((tmp_path / "remote-sites.json").read_text(encoding="utf-8"))
+    assert stored["sites"][0]["trust_first_use"] is trusted
+
+
+class _FakeManager:
+    """Windows Credential Manager, in memory, that can be told to refuse."""
+
+    def __init__(self) -> None:
+        self.items: dict[str, str] = {}
+        self.refuse_save = False
+
+    def credential_manager_available(self) -> bool:
+        return True
+
+    def save_generic_credential(self, target: str, secret: str, *, user_name: str) -> None:
+        if self.refuse_save:
+            raise OSError(5, "CredWriteW failed")
+        self.items[target] = secret
+
+    def load_generic_credential(self, target: str):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(secret=self.items[target]) if target in self.items else None
+
+    def delete_generic_credential(self, target: str) -> bool:
+        return self.items.pop(target, None) is not None
+
+
+@pytest.fixture
+def stores(monkeypatch: pytest.MonkeyPatch):
+    """Both password stores faked: no real Credential Manager, no real DPAPI."""
+    from types import SimpleNamespace
+
+    manager = _FakeManager()
+    state = SimpleNamespace(manager=manager, dpapi_works=True, started=[])
+
+    def protect(secret: str) -> str:
+        if not state.dpapi_works:
+            raise OSError("CryptProtectData failed")
+        return "enc:" + secret[::-1]
+
+    def unprotect(encoded: str) -> str:
+        if not state.dpapi_works or not encoded.startswith("enc:"):
+            raise OSError("CryptUnprotectData failed")
+        return encoded[4:][::-1]
+
+    monkeypatch.setattr(remote_sites, "_credential_manager", lambda: state.manager)
+    monkeypatch.setattr(remote_sites, "_protector", lambda: (protect, unprotect))
+    return state
+
+
+def test_a_password_the_first_store_refuses_is_found_again_in_the_second(
+    stores, tmp_path: Path
+) -> None:
+    """#4711 B01: it was saved to the encrypted file and then looked for only in
+    Credential Manager, so the site came back with no password."""
+    stores.manager.refuse_save = True
+    save_password("site-x", "s3cret")
+    assert stores.manager.items == {}
+    assert "s3cret" not in (tmp_path / "remote-site-secrets.json").read_text(encoding="utf-8")
+    assert load_password("site-x") == "s3cret"
+    # Saved again once the first store works: one copy, and delete removes it.
+    stores.manager.refuse_save = False
+    save_password("site-x", "newer")
+    assert load_password("site-x") == "newer"
+    assert json.loads((tmp_path / "remote-site-secrets.json").read_text(encoding="utf-8")) == {}
+    assert delete_password("site-x") is True
+    assert load_password("site-x") == ""
+
+
+def test_no_protected_store_means_no_password_saved_anywhere(
+    stores, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#4711 B01: a Windows failure fell through to the macOS store, which starts
+    a program with the password on its command line."""
+    import subprocess
+
+    started: list[object] = []
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: started.append(a))
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: started.append(a))
+    stores.manager.refuse_save = True
+    stores.dpapi_works = False
+    site = RemoteSite(id="np", name="NP", protocol=PROTOCOL_SFTP, host="h.example")
+    with pytest.raises(remote_sites.RemoteSecretError) as caught:
+        remote_sites.save_site_with_password(site, "hunter2")
+    assert caught.value.code == "QUILL-REMOTE-SECRET-STORE"
+    assert started == []
+    assert load_password("np") == ""
+    assert [s.id for s in load_sites()] == ["np"]  # the site itself was saved
+    for path in tmp_path.iterdir():
+        assert "hunter2" not in path.read_text(encoding="utf-8", errors="replace")
+
+
+def test_the_macos_store_is_never_reached_on_windows(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    protect, unprotect = remote_sites._protector()
+    assert protect.__module__ == "quill.platform.windows.dpapi"
+    assert unprotect.__module__ == "quill.platform.windows.dpapi"
+    monkeypatch.setattr(sys, "platform", "darwin")
+    protect, _unprotect = remote_sites._protector()
+    assert protect.__module__ == "quill.platform.macos.keychain"
+
+
+def test_a_damaged_secrets_file_is_not_written_over(stores, tmp_path: Path) -> None:
+    """Other sites' passwords live in that file; a save must not replace it."""
+    stores.manager = None
+    path = tmp_path / "remote-site-secrets.json"
+    path.write_text("{ not json", encoding="utf-8")
+    with pytest.raises(remote_sites.RemoteSecretError):
+        save_password("site-y", "pw")
+    assert path.read_text(encoding="utf-8") == "{ not json"
+
+
+def test_emptying_the_password_box_forgets_the_password(stores) -> None:
+    old = RemoteSite(id="clr", name="C", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(old, "pw")
+    same = RemoteSite(id="clr", name="C", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(same, "", previous=old)
+    assert load_password("clr") == "pw"  # an unread box is not a cleared one
+    remote_sites.save_site_with_password(same, "", previous=old, forget_password=True)
+    assert load_password("clr") == ""
+
+
+def test_a_new_site_does_not_inherit_a_password_a_deleted_site_left(stores) -> None:
+    stores.manager.items["QUILL:remote-site:Ghost"] = "left-behind"
+    site = RemoteSite(id="Ghost", name="Ghost", protocol=PROTOCOL_FTP, host="new.example")
+    saved = remote_sites.save_site_with_password(site, "")
+    assert load_password(saved.id) == ""
+
+
+def test_a_password_that_cannot_be_removed_is_reported_not_sent_to_the_new_host(
+    stores,
+) -> None:
+    old = RemoteSite(id="stuck", name="S", protocol=PROTOCOL_FTP, host="a.example")
+    remote_sites.save_site_with_password(old, "pw")
+    stores.manager.delete_generic_credential = lambda target: False
+    moved = RemoteSite(id="stuck", name="S", protocol=PROTOCOL_FTP, host="b.example")
+    with pytest.raises(remote_sites.RemoteSecretError):
+        remote_sites.save_site_with_password(moved, "", previous=old)
 
 
 @pytest.mark.parametrize(
