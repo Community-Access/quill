@@ -16,9 +16,9 @@
 - **Browse mode keys are quick in long documents.** M (next misspelling) and
   the skip-list and skip-table keys no longer re-read the whole document on
   every press, and still answer for the text as it is now.
-- **QUILL and QUILL Lite check for outside changes to a file in the
-  background**, and do not read the whole file again when its size and date
-  have not changed.
+- **QUILL checks for outside changes to a file in the background**, and
+  does not read the whole file again when its size and date have not
+  changed.
 - **Manage Stashes:** Drop asks first, with No as the default, and Apply and
   Drop both say whether they worked, in git's own words when they did not.
 - **Quillins Manager:** the list and the details follow Enable, Disable,
