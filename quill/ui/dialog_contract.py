@@ -117,6 +117,7 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
     import wx
 
     from quill.core.type_ahead import TypeAheadBuffer
+    from quill.ui.listbox_selection import current_row, move_to_row  # extended lists too (#3660)
 
     listbox.Bind(wx.EVT_LISTBOX_DCLICK, handler)
     # Typing a name moves to the row; Space opens it only when none is being typed.
@@ -128,7 +129,7 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
             event.Skip()  # part of the name: EVT_CHAR carries it to _on_char
             return
         marking = code == wx.WXK_SPACE and event.HasAnyModifiers()  # Ctrl/Shift+Space marks rows
-        has_selection = listbox.GetSelection() != wx.NOT_FOUND and not marking
+        has_selection = current_row(listbox) != wx.NOT_FOUND and not marking
         if has_selection and code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
             typing.reset()
             handler(event)
@@ -145,7 +146,7 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
         if key == 32 and not typing.typing(time.monotonic()):
             event.Skip()  # a space that starts nothing is the list's own business
             return
-        current = listbox.GetSelection()
+        current = current_row(listbox)
         result = typing.press(chr(key), list(get_strings()), current, time.monotonic())
         found = result.index
         if result.failed:
@@ -153,7 +154,7 @@ def apply_listbox_activation(listbox: object, handler: Callable[[object], None])
 
             announce(f"No match for {result.query}")
         elif found >= 0 and found != current:
-            listbox.SetSelection(found)
+            move_to_row(listbox, found)
             # What a click or an arrow key raises, so a details pane follows.
             moved = wx.CommandEvent(wx.wxEVT_LISTBOX, listbox.GetId())
             moved.SetEventObject(listbox)

@@ -213,7 +213,21 @@ class CompareMixin(CompareOptionsMixin):
             if self._show_modal_dialog(dialog, "Compare with file") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        other_document = read_text_document(target)
+        try:
+            other_document = read_text_document(target)
+        except Exception as exc:  # noqa: BLE001 - any unreadable file: one sentence
+            # Nothing has been touched yet (#4691 row 19): the comparison that
+            # was running, the caret and the focus all stay as they were.
+            from quill.core.error_codes import user_facing_message
+
+            reason = user_facing_message(exc).rstrip(".")
+            kept = (
+                " The current comparison is unchanged."
+                if getattr(self, "_compare_session", None)
+                else ""
+            )
+            self._set_status(f"Cannot read {target.name}: {reason}.{kept}")
+            return
         source_documents = [
             (self.document.name, self.editor.GetValue()),
             (target.name, other_document.text),

@@ -33,6 +33,7 @@ class _FakeDocument:
 class _FakeEditor:
     def __init__(self, text: str = "") -> None:
         self._text = text
+        self._selection = (len(text), len(text))
 
     def GetValue(self) -> str:  # noqa: N802
         return self._text
@@ -43,14 +44,22 @@ class _FakeEditor:
     def GetStringSelection(self) -> str:  # noqa: N802
         return ""
 
+    def SetSelection(self, start: int, end: int) -> None:  # noqa: N802
+        self._selection = (start, end)
+
     def WriteText(self, text: str) -> None:  # noqa: N802
-        self._text += text
+        start, end = self._selection
+        self._text = self._text[:start] + text + self._text[end:]
+        self._selection = (start + len(text), start + len(text))
 
 
 class _FakeFrame(DevToolsMixin):
     def __init__(self, *, path: Path | None) -> None:
         self.editor = _FakeEditor()
         self.document = _FakeDocument(path)
+
+    def _refuse_edit_if_read_only(self) -> None:
+        """The host's Read-Only Guard (ReadOnlyMixin on MainFrame): nothing guarded here."""
 
 
 def test_console_get_document_name_returns_basename() -> None:

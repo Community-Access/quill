@@ -21,7 +21,12 @@ from quill.core.list_speech import editor_state as es
 from quill.core.list_speech.catalog import LIST_TYPES
 from quill.core.list_speech.store import load_library, save_library
 from quill.core.list_speech.template import SEPARATOR_CHOICES
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
+from quill.ui.dialog_contract import (
+    apply_modal_ids,
+    bind_close_button,
+    show_message_box,
+    show_modal_dialog,
+)
 from quill.ui.dpi import dip_size
 from quill.ui.list_speech_transfer import export_to_file, import_from_file
 
@@ -351,8 +356,24 @@ class ListSpeechDialog:
                 return None
             return str(ask.GetValue())
 
-    def _commit(self) -> None:
-        save_library(self._state.library)
+    def _commit(self, state: es.EditorState, message: str, select: int = -1) -> bool:
+        """Write *state*'s library, then show it. False when the file refused.
+
+        The file first (#4705 row 16): the window used to move on to the new
+        state and then save, so a failed write left it showing templates the
+        disk did not have, and the next good save made the loss real. Now a
+        failed write changes nothing here either, and says so.
+        """
+        try:
+            save_library(state.library)
+        except Exception as exc:  # noqa: BLE001 - any failed write is the same answer
+            reason = str(exc).strip().rstrip(".") or exc.__class__.__name__
+            self._say(f"Could not save the templates: {reason}. Nothing was changed.")
+            return False
+        self._state = state
+        self._refresh(select)
+        self._say(message)
+        return True
 
     def _save_as(self) -> None:
         name = self._ask_name(
@@ -361,35 +382,42 @@ class ListSpeechDialog:
         )
         if name is None:
             return
-        self._state, message = es.save_draft(self._state, name)
-        self._commit()
-        self._refresh()
-        self._say(message)
+        self._commit(*es.save_draft(self._state, name))
 
     def _rename_saved(self) -> None:
         name = self._ask_name("Rename Template", self._state.draft.name)
         if name is None:
             return
-        self._state, message = es.rename_saved(self._state, name)
-        self._commit()
-        self._refresh()
-        self._say(message)
+        self._commit(*es.rename_saved(self._state, name))
 
     def _delete_saved(self) -> None:
-        self._state, message = es.delete_saved(self._state)
-        self._commit()
-        self._refresh()
-        self._say(message)
+        state, message = es.delete_saved(self._state)
+        if state is self._state:
+            self._say(message)  # nothing saved is chosen: said, and nothing to ask
+            return
+        wx = self._wx
+        # Asked first: a deleted template cannot be brought back, and Delete
+        # sits one Tab from Rename.
+        if (
+            show_message_box(
+                f'Delete the saved template "{self._state.draft.name}"? This cannot be undone.',
+                "Delete Template",
+                wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
+                self.dialog,
+            )
+            != wx.YES
+        ):
+            self._say("Nothing was deleted.")
+            return
+        self._commit(state, message)
 
     def _import_file(self) -> None:
         library, message = import_from_file(
             self._wx, self.dialog, self._state.library, self._announce
         )
         if library is not self._state.library:
-            self._state = replace(self._state, library=library)
-            self._commit()
-            self._refresh(self._selected_field())
-        if message:
+            self._commit(replace(self._state, library=library), message, self._selected_field())
+        elif message:
             self._say(message)
 
     def _export_file(self) -> None:
@@ -398,10 +426,8 @@ class ListSpeechDialog:
             self._say(message)
 
     def _use_it(self, similar: bool) -> None:
-        self._state, message = es.assign_current(self._state, similar)
-        self._commit()
-        self._refresh(self._selected_field())
-        self._say(message)
+        state, message = es.assign_current(self._state, similar)
+        self._commit(state, message, self._selected_field())
 
 
 def show_list_speech_editor(

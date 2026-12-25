@@ -401,9 +401,12 @@ class NotebookUIMixin:
             )
             return
         nodes = self._build_notebook_heading_nodes(nb)
+        problems = self._notebook_heading_problems
         if not nodes:
-            self._set_status("No headings found in notebook entries.")
+            self._set_status(f"No headings found in notebook entries. {problems}".strip())
             return
+        if problems:
+            self._set_status(problems)  # said before the list opens, not lost behind it
         payload = self._show_tree_navigator(
             title="Headings in Notebook",
             root_label=getattr(nb, "name", "Notebook"),
@@ -413,10 +416,12 @@ class NotebookUIMixin:
             return
         file_path, char_pos = payload
         p = Path(file_path)
-        if p.exists():
-            self.open_file(p)
-            if char_pos > 0:
-                wx.CallAfter(self._jump_to, char_pos, "Jumped to heading")
+        if not p.exists():
+            self._set_status(f"Entry file not found: {p.name}")
+            return
+        self.open_file(p)
+        if char_pos > 0:
+            wx.CallAfter(self._jump_to, char_pos, "Jumped to heading")
 
     def go_to_bookmark_in_notebook(self) -> None:
         wx = self._wx
@@ -451,38 +456,46 @@ class NotebookUIMixin:
     # ------------------------------------------------------------------
 
     def _build_notebook_heading_nodes(self, nb: object) -> list[_NotebookNode]:
-        """Scan all notebook entry files and return a heading tree.
+        """Scan the notebook's own entry files and return a heading tree.
 
         One parent node per entry file; child nodes are the headings found
-        inside that file.  Files that cannot be read or have no headings are
-        silently skipped.
+        inside that file. Only entries that stay inside the notebook's folder
+        are read (#4711 B05): a hand-edited ``../`` or absolute entry used to
+        be read and offered like any other. What was refused or could not be
+        read is kept in ``_notebook_heading_problems`` for the caller to say.
         """
-        root_dir = getattr(nb, "root_dir", None)
+        from quill.core.notebook_entries import owned_entry_path, problems_sentence
+
         nodes: list[_NotebookNode] = []
+        outside: list[str] = []
+        unreadable: list[str] = []
         for entry in getattr(nb, "entries", []):
             path_str = getattr(entry, "path", "")
             title = getattr(entry, "title", None) or path_str
-            full_path = (Path(root_dir) / path_str) if root_dir else Path(path_str)
+            full_path = owned_entry_path(nb, path_str)
+            if full_path is None:
+                outside.append(str(title))
+                continue
             children: list[_NotebookNode] = []
             try:
                 text = full_path.read_text(encoding="utf-8", errors="ignore")
-                pos = 0
-                for line in text.splitlines(keepends=True):
-                    stripped = line.rstrip("\r\n")
-                    if stripped.startswith("#"):
-                        heading_text = stripped.lstrip("#").strip()
-                        children.append(
-                            _NotebookNode(
-                                label=heading_text,
-                                preview=stripped,
-                                payload=(str(full_path), pos),
-                                action_label="Jump to Heading",
-                                children=[],
-                            )
-                        )
-                    pos += len(line)
             except OSError:
-                pass
+                unreadable.append(str(title))
+                continue
+            pos = 0
+            for line in text.splitlines(keepends=True):
+                stripped = line.rstrip("\r\n")
+                if stripped.startswith("#"):
+                    children.append(
+                        _NotebookNode(
+                            label=stripped.lstrip("#").strip(),
+                            preview=stripped,
+                            payload=(str(full_path), pos),
+                            action_label="Jump to Heading",
+                            children=[],
+                        )
+                    )
+                pos += len(line)
             if children:
                 nodes.append(
                     _NotebookNode(
@@ -493,4 +506,5 @@ class NotebookUIMixin:
                         children=children,
                     )
                 )
+        self._notebook_heading_problems = problems_sentence(outside, unreadable)
         return nodes

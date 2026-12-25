@@ -137,6 +137,7 @@ class ChangeWatchController:
         self._on_end: Callable[[], None] | None = None
         self._bound = False
         self._window_gone = False
+        self._closing = False
         #: Asks this window has made (each is also counted by the connection).
         self.asks_sent = 0
 
@@ -280,6 +281,32 @@ class ChangeWatchController:
             watch.window_closed()
         self._end()
 
+    def close_requested(self) -> None:
+        """Close was asked for; whether the window really goes is settled next.
+
+        The app may veto the close or hide to the tray instead (#4708 row 35).
+        Ending the watch here ended it on a window that then stayed, and said
+        nothing. So nothing new is looked at while the answer is pending; once
+        the close handlers have run the watch ends if the window is going and
+        carries on, still watching, if it stayed.
+        """
+        if self._window_gone:
+            return
+        self._closing = True
+        self._later(self._close_settled)
+
+    def _close_settled(self) -> None:
+        self._closing = False
+        if self._window_gone:
+            return
+        frame = getattr(self._host, "frame", None)
+        try:
+            going = frame is not None and (not frame or bool(frame.IsBeingDeleted()))
+        except Exception:  # noqa: BLE001 - a window that cannot answer is a dead one
+            going = True
+        if going:
+            self.window_closed()
+
     def _bind_close(self) -> None:
         if self._bound:
             return
@@ -289,7 +316,7 @@ class ChangeWatchController:
         import wx
 
         def closing(event: Any) -> None:
-            self.window_closed()
+            self.close_requested()
             event.Skip()
 
         def destroyed(event: Any) -> None:
@@ -330,6 +357,8 @@ class ChangeWatchController:
         watch = self._watch
         if watch is None or not watch.watching or self._busy or self._window_gone:
             return
+        if self._closing:
+            return  # a close is being decided: look again once it is
         reason = self._available() if self._available is not None else ""
         if reason:
             self._end(reason)
@@ -368,6 +397,11 @@ class ChangeWatchController:
     def _deliver(self, generation: int, report: Any, error: BaseException | None) -> None:
         if generation != self._generation:
             return  # stopped, closed or restarted while it looked: say nothing
+        if self._closing:
+            # Queued behind the close decision: dropped if the window went,
+            # spoken as usual if the close was vetoed.
+            self._later(self._deliver, generation, report, error)
+            return
         self._busy = False
         watch = self._watch
         if error is not None:

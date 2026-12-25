@@ -372,22 +372,36 @@ class StickyNotesVaultDialog:
         updated = save_sticky_note(body, note_id=note.id)
         self._refresh(select_note_id=updated.id)
 
+    def _say(self, message: str) -> None:
+        """One sentence about an outcome only this window knows (#4705 row 27)."""
+        from quill.platform.sr_announce import announce
+
+        announce(message)
+
     def _copy_selected(self) -> None:
         note = self._selected_note()
         if note is None:
+            self._say("No sticky note is selected.")
             return
         clipboard = self._wx.TheClipboard
         if not clipboard.Open():
+            self._say("Could not copy: the clipboard is in use. Try again.")
             return
         try:
-            clipboard.SetData(self._wx.TextDataObject(note.body))
+            copied = bool(clipboard.SetData(self._wx.TextDataObject(note.body)))
         finally:
             clipboard.Close()
+        if copied:
+            self._say(f'Copied sticky note "{note.title}".')
+        else:
+            self._say("Could not copy the sticky note to the clipboard.")
 
     def _delete_selected(self) -> None:
         note = self._selected_note()
         if note is None:
+            self._say("No sticky note is selected.")
             return
+        index = self.list.GetFirstSelected()
         if (
             show_message_box(
                 f'Delete sticky note "{note.title}"?',
@@ -397,6 +411,28 @@ class StickyNotesVaultDialog:
             )
             != self._wx.YES
         ):
+            self._say("Nothing was deleted.")
             return
-        if delete_sticky_note(note.id):
-            self._refresh()
+        if not delete_sticky_note(note.id):
+            self._say(f'Could not delete sticky note "{note.title}". It is still here.')
+            return
+        # Stay where the deleted note was -- the next one down, or the new last
+        # row -- rather than jumping back to the top of a long list.
+        self._refresh()
+        remaining = len(self._notes)
+        if remaining:
+            self._select_row(min(index, remaining - 1))
+        self._say(
+            f'Deleted sticky note "{note.title}". '
+            + (f"{remaining} left." if remaining else "No sticky notes left.")
+        )
+
+    def _select_row(self, index: int) -> None:
+        wx = self._wx
+        state = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+        current = self.list.GetFirstSelected()
+        if current not in (-1, index):
+            self.list.SetItemState(current, 0, state)
+        self.list.SetItemState(index, state, state)
+        self.list.EnsureVisible(index)
+        self._update_preview()

@@ -245,6 +245,7 @@ from quill.core.tagging import (
     search_html_tag_choices,
     search_markdown_tag_choices,
 )
+from quill.core.text_units import text_index
 from quill.core.token_nav import classify_token, next_token_position, prev_token_position
 from quill.core.transforms import to_lower, to_sentence_case, to_title, to_toggle_case, to_upper
 from quill.core.trust import is_trusted_location, load_trusted_locations, save_trusted_locations
@@ -293,7 +294,7 @@ from quill.stability.memory_watch import should_trace_memory, start_memory_traci
 from quill.stability.task_manager import TaskManager
 from quill.stability.ui_responsiveness import mark_wx_main_thread
 from quill.stability.wx_heartbeat import HeartbeatState, WxHeartbeatTimer, WxHeartbeatWatchdog
-from quill.ui import modal_stack
+from quill.ui import ai_late_results, modal_stack
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import pin_macos_text_area_role
 from quill.ui.announce_commands import AnnounceCommandsMixin
@@ -2426,7 +2427,7 @@ class MainFrame(
             return False
         if text is None:  # #1346: reuse the caller's buffer read when it has one.
             text = self.editor.GetValue()
-        caret = self.editor.GetInsertionPoint()
+        caret = text_index(text, self.editor.GetInsertionPoint())  # an emoji is two positions
         if caret <= 0 or caret > len(text):
             return False
         delimiter = text[caret - 1]
@@ -2460,14 +2461,11 @@ class MainFrame(
             new_caret = 0
         if new_caret > len(new_text):
             new_caret = len(new_text)
-        self._snippet_expansion_guard = True
-        try:
-            self.editor.ChangeValue(new_text)
-            self.editor.SetInsertionPoint(new_caret)
-            self.editor.SetSelection(new_caret, new_caret)
-        finally:
-            self._snippet_expansion_guard = False
-        self.document.set_text(new_text)
+        # Only the trigger is rewritten, as one undo step (#4691 row 1): a whole
+        # buffer ChangeValue dropped native Undo and the other runs' formatting.
+        from quill.ui.abbreviation_expansion_apply import rewrite_editor_text
+
+        rewrite_editor_text(self, new_text, new_caret, before=text)
         if not self._suspend_persistent_undo:
             self._record_persistent_undo_state(new_text)
         self._maybe_autosave()
@@ -3300,10 +3298,14 @@ class MainFrame(
         self._reveal_in_explorer(diagnostics_path)
 
     def _apply_editor_text(self, text: str, status: str) -> None:
-        if text == self.editor.GetValue():
+        current = self.editor.GetValue()
+        if text == current:
             self._set_status(status)
             return
-        self.editor.ChangeValue(text)
+        # One narrow undoable edit (#4691 row 1): ChangeValue dropped native
+        # Undo and, on the rich surface, formatting outside the changed part.
+        self._refuse_edit_if_read_only()
+        replace_changed_text(self.editor, current, text)
         self.document.set_text(text)
         if not self._suspend_persistent_undo:
             self._record_persistent_undo_state(text)
@@ -5413,9 +5415,16 @@ class MainFrame(
                 return
             book_dir = Path(dialog.GetPath())
 
-        # The picker hands back a file-style path; treat it as the book folder.
-        if book_dir.suffix:
-            book_dir = book_dir.with_suffix("")
+        # The chosen name *is* the book folder, dots and all (#4691 row 17):
+        # stripping a "suffix" turned "Report v1.2 (DAISY)" into "Report v1".
+        if book_dir.is_file():
+            self._show_message_box(
+                f"{book_dir.name} is a file. Choose a new name for the book's folder.",
+                "Export",
+                wx.ICON_INFORMATION | wx.OK,
+            )
+            self._set_status("DAISY export cancelled")
+            return
         if book_dir.exists() and any(book_dir.iterdir()):
             confirm = self._show_message_box(
                 f"The folder {book_dir.name} already exists and is not empty. "
@@ -5975,6 +5984,16 @@ class MainFrame(
                 incorrect=encrypted_retry,
             )
             return
+        if existing_index >= 0:
+            # The index was taken before the read (#4706 row 16). The tab may
+            # have closed or moved since: find the document again by what it
+            # is, and never install into whichever tab now holds that number.
+            existing_index = self._find_tab_index(selected_path)
+            if existing_index < 0:
+                self._set_status(
+                    f"{selected_path.name} was closed before the reload finished; nothing changed"
+                )
+                return
         self._remember_open_folder(selected_path)
         illuminated = self._maybe_apply_illumination(loaded, selected_path, suffix)
         self._epub_book = epub_book if suffix == ".epub" else None
@@ -10432,13 +10451,17 @@ class MainFrame(
             except Exception as exc:  # noqa: BLE001
                 _wx.CallAfter(self._set_status, f"AI spell check failed: {exc}")
                 return
-            _wx.CallAfter(self._show_ai_spell_check_dialog, text, corrections)
+            _wx.CallAfter(self._show_ai_spell_check_dialog, text, corrections, editor)
 
+        editor = self.editor  # the answer belongs to this tab only (#4691 row 2)
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
-    def _show_ai_spell_check_dialog(self, text: str, corrections: list) -> None:
+    def _show_ai_spell_check_dialog(self, text: str, corrections: list, editor=None) -> None:
         if not corrections:
             self._set_status("AI spell check: no issues found.")
+            return
+        if not ai_late_results.still_in_front(self, editor):
+            self._set_status(ai_late_results.moved_message("AI spell check"))
             return
         from quill.ui.ai_spell_check_dialog import AISpellCheckDialog, apply_corrections_to_editor
 
@@ -10510,22 +10533,32 @@ class MainFrame(
             except Exception as exc:  # noqa: BLE001
                 _wx.CallAfter(self._set_status, f"AI grammar check failed: {exc}")
                 return
-            _wx.CallAfter(self._show_ai_grammar_dialog, text, issues)
+            _wx.CallAfter(self._show_ai_grammar_dialog, text, issues, editor)
 
+        editor = self.editor  # the answer belongs to this tab only (#4691 row 2)
         threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: AI bg thread
 
-    def _show_ai_grammar_dialog(self, text: str, issues: list) -> None:
+    def _show_ai_grammar_dialog(self, text: str, issues: list, editor=None) -> None:
         if not issues:
             self._set_status("AI grammar check: no issues found.")
+            return
+        # Only onto the text it was checked against, in the tab it was asked in:
+        # positions from a stale copy would rewrite whatever now sits there
+        # (#3544's grammar sibling), and saying so beats "no fixes applied".
+        if not ai_late_results.still_in_front(self, editor):
+            self._set_status(ai_late_results.moved_message("AI grammar check"))
+            return
+        if self.editor.GetValue() != text:
+            self._set_status(ai_late_results.changed_message("AI grammar check"))
             return
         from quill.ui.ai_grammar_check_dialog import AIGrammarCheckDialog
 
         dlg = AIGrammarCheckDialog(self.frame, text, issues, self._show_modal_dialog)
         new_text, count = dlg.show()
-        # Only onto the text it was checked against: positions from a stale copy
-        # would rewrite whatever now sits there (#3544's grammar sibling).
         current = self.editor.GetValue()
-        if count > 0 and current == text and replace_changed_text(self.editor, text, new_text):
+        if count > 0 and current != text:
+            self._set_status(ai_late_results.changed_message("AI grammar check"))
+        elif count > 0 and replace_changed_text(self.editor, text, new_text):
             self._set_status(f"AI grammar check: {count} fix(es) applied.")
         else:
             self._set_status("AI grammar check: no fixes applied.")
@@ -10562,14 +10595,15 @@ class MainFrame(
                 t, lang, conn, api_key, provider, lt_url, markdown=markdown, source_language=source
             )
 
+        editor = self.editor
+
         def _on_replace(new_text: str) -> None:
-            if selection_only:
-                start, end = self.editor.GetSelection()
-                if start != end:
-                    self.editor.Replace(start, end, new_text)
-            else:
-                replace_changed_text(self.editor, self.editor.GetValue(), new_text)
-            self._set_status("Translation applied.")
+            # Only where the translated text still is (#4691 row 2), one undo step.
+            self._set_status(
+                ai_late_results.apply_translation(
+                    self, editor, text, new_text, selection_only=selection_only
+                )
+            )
 
         def _on_new_doc(new_text: str, lang_name: str) -> None:
             self._power_tools_open_text_in_new_buffer(

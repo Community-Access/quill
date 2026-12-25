@@ -33,7 +33,7 @@ from typing import Any
 
 from quill.core import bookmark_anchors, bookmark_ops
 from quill.core.media.bookmarks import BookmarkStore, MediaBookmark, bookmarks_to_markdown
-from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
+from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
 
 TITLE = "Bookmarks"
@@ -226,12 +226,33 @@ def show_bookmarks(host: Any, *, store: BookmarkStore | None = None, anchor: str
         if not chosen:
             host._announce("No bookmark is selected.")
             return
+        # One row goes at once, as it always has; several are asked about
+        # first, because Shift+arrow then Delete is one slip from losing a
+        # season of marks and nothing here can put them back (#3660).
+        if len(chosen) > 1 and (
+            show_message_box(
+                f"Delete {len(chosen)} bookmarks? This cannot be undone.",
+                "Delete Bookmarks",
+                wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
+                dialog,
+            )
+            != wx.YES
+        ):
+            host._announce("No bookmarks were deleted.")
+            return
         index = min(sorted(listbox.GetSelections()) or [0])
         removed = sum(1 for anchor, mark in chosen if store.remove(anchor, mark.position_ms))
         _refresh(index)
         host._announce(
             Counted(done=removed, _eligible=len(chosen)).sentence("Removed", noun="bookmark")
         )
+
+    def _on_list_key(event: Any) -> None:
+        # The list's name promises Delete; this is the key keeping the promise.
+        if event.GetKeyCode() in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
+            _on_delete(event)
+            return
+        event.Skip()
 
     def _on_export(_event: Any) -> None:
         if not rows:
@@ -261,6 +282,7 @@ def show_bookmarks(host: Any, *, store: BookmarkStore | None = None, anchor: str
     export_btn.Bind(wx.EVT_BUTTON, _on_export)
     close_btn.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_CLOSE))
     listbox.Bind(wx.EVT_LISTBOX, lambda _e: _sync())
+    listbox.Bind(wx.EVT_KEY_DOWN, _on_list_key)
     apply_listbox_activation(listbox, _on_jump)
     _refresh()
     wx.CallAfter(listbox.SetFocus)

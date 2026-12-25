@@ -23,6 +23,7 @@ from quill.devtools import history as _history
 from quill.devtools.console_window import ConsoleWindow
 from quill.devtools.python_console import PythonConsole
 from quill.devtools.ts_console import TypeScriptConsole, TypeScriptConsoleError
+from quill.ui.atomic_edit import replace_changed_text
 from quill.ui.editor_surface import surface_kind
 
 _CONSENT_TEXT = (
@@ -85,8 +86,9 @@ class DevToolsMixin:
             return ""
 
     def console_set_editor_text(self, text: str) -> None:
-        with suppress(Exception):
-            self.editor.SetValue(text)
+        self._refuse_edit_if_read_only()  # raised to the script, not swallowed (#4691 row 21)
+        with suppress(Exception):  # one narrow undo step: SetValue dropped the Undo history
+            replace_changed_text(self.editor, str(self.editor.GetValue()), text)
 
     def console_get_selected_text(self) -> str:
         try:
@@ -95,6 +97,7 @@ class DevToolsMixin:
             return ""
 
     def console_replace_selection(self, text: str) -> None:
+        self._refuse_edit_if_read_only()
         with suppress(Exception):
             self.editor.WriteText(text)
 

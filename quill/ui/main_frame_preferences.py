@@ -41,6 +41,7 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip_size
 from quill.ui.preferences_search import registry_page_index
 from quill.ui.preferences_search_registry import declare_hub_settings, declare_settings_pages
+from quill.ui.settings_export_file import write_settings_export
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
@@ -1176,7 +1177,8 @@ class PreferencesMixin:
                             payload, report = registry.export_portable_settings_with_report(
                                 self.settings
                             )
-                            target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+                            if not write_settings_export(target, payload, self._set_status):
+                                return  # said; the file that was there is untouched
                             note = f"Exported {report.carried} settings to {target.name}"
                             if report.local:
                                 count = len(report.local)

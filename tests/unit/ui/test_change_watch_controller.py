@@ -42,7 +42,7 @@ class _Service:
         self.sent: list[tuple[str, str, tuple]] = []
         self.sizes: list[tuple[int, int]] = []
 
-    def describe_image(self, path, question, *, on_done, on_error, requires):
+    def describe_image(self, path, question, *, on_done, on_error, requires, notify=True):
         with Image.open(path) as picture:
             self.sizes.append(picture.size)
         self.sent.append((str(path), question, requires))
