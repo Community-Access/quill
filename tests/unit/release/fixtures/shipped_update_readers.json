@@ -311,12 +311,13 @@
       "app": "perspectivemeetings",
       "repo": "Community-Access/perspective-meetings-windows",
       "versions": [
-        "2.1.0"
+        "2.1.0",
+        "2.1.1"
       ],
       "reader": "perspective-meetings-v2-feed",
       "asset_prefix": "Perspective-Meetings",
       "channel": "stable",
-      "reports_up_to": "2.1.0",
+      "reports_up_to": "2.1.1",
       "reports_note": "__version__ in perspective_meetings/__init__.py, its own build's constant; no shared runtime can move it",
       "installer": {
         "name": "Perspective-Meetings-{version}-setup.exe",
