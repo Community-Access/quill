@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T00:26:18Z",
+  "generated_at": "2026-12-25T00:51:17Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -217,12 +217,12 @@
       "release_notes": [
         {
           "version": "3.2.0",
-          "published_at": "2026-12-24T17:21:59Z",
+          "published_at": "2026-12-25T00:44:01Z",
           "channels": [
             "beta",
             "stable"
           ],
-          "notes": "What's new since 3.1.1\n----------------------\n\n- Browse Weather Alerts by region or by searching for a place. Filter by\n  severity, hazard category, event, area, or issuer, save filter defaults, open a\n  hazard digest, and read or copy the official warning and instructions.\n- Browse Countries offers bundled cities in Add Location. Duplicate saved\n  places are detected, and Move This Place Earlier and **Move This Place\n  Later** save a new order while keeping your current place selected.\n- Compact Report applies to hourly and daily outlooks, Weather Center\n  details, past-date reports and copies, and Weather Around Me.\n- Missing wind speed, incomplete precipitation coverage, and unavailable alert\n  data have distinct messages. The alert browser identifies the source and check\n  time and labels earlier results retained after a failed refresh.\n\nTray menu\n---------\n\n- You can open the Weather tray menu and check Watched Places many\n  times. Closing the menu now releases its temporary commands. Earlier\n  builds could run out of window IDs during a long session. This change\n  leaves the places you watch and their alerts alone."
+          "notes": "## Quill Weather 3.2.0 build 2\n\n- Fixes an \"Out of window IDs\" error that could appear when closing Quill Weather after a long session.\n- After **Install and restart now**, Quill Weather opens again reliably when the update also brings a newer QuillVille Runtime."
         },
         {
           "version": "3.1.1",
@@ -776,6 +776,21 @@
   ],
   "news": [
     {
+      "id": "2026-12-24-weather-3-2-build-2",
+      "kind": "news",
+      "date": "2026-12-24",
+      "title": "Quill Weather 3.2 build 2 fixes closing after a long session",
+      "summary": "Quill Weather 3.2 build 2 fixes an \"Out of window IDs\" message that could appear when closing it after a long session. QuillVille and Check for Updates offer it now.",
+      "url": "https://community-access.github.io/quill/news/2026-12-24-weather-3-2-build-2.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Quill Weather 3.2 build 2 is a small fix release. Closing Quill Weather after a long session could show an \"Out of window IDs\" message; that no longer happens. Quill Weather also opens again reliably after Install and restart now when the update brings a newer QuillVille Runtime.\n\nTo get it, press F5 in QuillVille and update Quill Weather, or choose Check for Updates in Quill Weather's Help menu. Your places and settings stay as they are.",
+      "more_url": "https://www.quillforall.org/weather",
+      "more_label": "Quill Weather"
+    },
+    {
       "id": "2026-12-24-perspective-meetings-moves-in",
       "kind": "news",
       "date": "2026-12-24",
@@ -851,6 +866,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "BN1QGlj8fATAVTqsOVf7dp/u6/dk6wXKWi5faGTTrLFubQgEGagOcJ7IPtfqhlnniTJSFtDTFlaItFkLR2CxCA=="
+  ]
 }

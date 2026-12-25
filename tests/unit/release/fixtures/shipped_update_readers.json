@@ -148,12 +148,13 @@
         "3.0.3+1",
         "3.1.0+1",
         "3.1.1+1",
-        "3.2.0+1"
+        "3.2.0+1",
+        "3.2.0+2"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-Weather",
       "channel": "stable",
-      "reports_up_to": "3.2.0+1",
+      "reports_up_to": "3.2.0+2",
       "reports_note": "quill-app-version.ini [app] version/version_build, else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-Weather-Setup-Shared-{version}.exe",
@@ -172,7 +173,7 @@
       ],
       "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
       "versions_note": "3.0.0+1 was a Beta whose GitHub release is gone; the feed still lists it on Beta",
-      "rebuild_note": "3.2.0+2 (2026-12-24) is a same-number rebuild that carries the menu ID leak fix (GATE-WXID) and the update helper's DLL-folder fix: append it to versions and reports_up_to when it is published. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 3.2.0+1 is offered it under the same file names"
+      "rebuild_note": "3.2.0+2 (2026-12-24) is a same-number rebuild that carries the menu ID leak fix (GATE-WXID) and the update helper's DLL-folder fix, published to Stable the same day. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 3.2.0+1 is offered it under the same file names"
     },
     {
       "app": "quillville",
