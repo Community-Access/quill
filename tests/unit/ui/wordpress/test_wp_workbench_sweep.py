@@ -336,6 +336,30 @@ def test_media_is_never_deleted_for_good_from_housekeeping(bench, monkeypatch) -
     assert "keeps no Trash for media, so logo.png was not deleted" in bench.said[-1]
 
 
+def test_a_file_whose_use_is_unknown_is_not_offered_the_trash(bench, monkeypatch) -> None:
+    """#4717 A06: an inconclusive usage check asks nothing and deletes nothing."""
+    asked: list[Any] = []
+    monkeypatch.setattr(wdlg, "ask_preview", lambda *a, **k: (asked.append(k), True)[1])
+    row = WbRow(
+        "finding",
+        SITE,
+        "10:unknown",
+        {"problem": "Use unknown"},
+        "",
+        raw={
+            "route": "wp/v2/media/10",
+            "title": "logo.png",
+            "media": True,
+            "places": [],
+            "usage_unknown": ["pages"],
+        },
+    )
+    bench.provider.do_trash_finding(None, row)
+    assert asked == [] and bench.api.writes == []
+    assert "logo.png was not moved to the Trash" in bench.said[-1]
+    assert "unknown" in bench.said[-1]
+
+
 class _NoGroupApi(RedirectApi):
     """A site whose Redirection setup never ran: no group until one is made."""
 

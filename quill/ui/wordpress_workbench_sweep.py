@@ -56,6 +56,7 @@ from quill.core.wordpress.workbench_sweep import (
     redirect_body,
     redirect_offered,
     trash_preview,
+    usage_unknown,
 )
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_workbench_dialogs as wdlg
@@ -224,6 +225,8 @@ class WorkbenchSweepCommands(WorkbenchRedirectGroup):
         if row is None or row.kind != "finding" or not row.raw.get("route"):
             self.say("Move to Trash here works on a Content Audit or Housekeeping row.")
             return
+        if refusal := usage_unknown(row):  # an inconclusive check deletes nothing (#4717 A06)
+            return self.say(refusal)
         summary, lines = trash_preview(row)
         name = str(row.raw.get("title") or row.title)
         if not wdlg.ask_preview(

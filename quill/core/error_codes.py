@@ -60,6 +60,10 @@ USER_HINTS: dict[str, str] = {
         "SSH support is not installed in this build; reinstall QUILL or add the "
         "paramiko package to enable it."
     ),
+    "QUILL-SSH-CLIENT-HOSTKEYS-UNREADABLE": (
+        "Repair or remove the host keys file named above, or turn off Trust on "
+        "first use for this connection."
+    ),
     "QUILL-RELEASE-ASSET-FAILED": (
         "Check your internet connection, then retry the download from "
         "Help > Download Optional Components."

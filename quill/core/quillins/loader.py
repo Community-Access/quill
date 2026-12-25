@@ -29,18 +29,26 @@ import ast
 import json
 import re
 import shutil
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
-from quill.core.paths import app_data_dir
 from quill.core.quillins.model import (
     CONSENT_GATED_CAPABILITIES,
     DEFAULT_TARGETS,
     ExtensionManifest,
 )
+from quill.core.quillins.state_store import (
+    STATE_SCHEMA_VERSION,  # noqa: F401 - re-exported: the store moved, its callers did not
+    ExtensionState,
+    _ExtensionStateEntry,
+    _load_state_for_change,
+    extensions_root,
+    load_state,
+    save_state,
+    state_problem,  # noqa: F401 - re-exported
+)
 from quill.core.quillins.trust import bundled_ids, collision_errors, copy_then_swap
 from quill.core.quillins.validation import parse_manifest
-from quill.core.storage import read_json, write_json_atomic
 from quill.plugins import third_party_plugins_enabled
 
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)")
@@ -105,9 +113,7 @@ def _check_requires_errors(
     return tuple(errors)
 
 
-STATE_SCHEMA_VERSION = 1
 _MANIFEST_FILENAME = "manifest.json"
-_STATE_FILENAME = "state.json"
 
 #: The implicit app id of the editor. Every discovery/load call defaults to it,
 #: so the editor's existing (targets-less, ``["quill"]`` by default) Quillins are
@@ -150,97 +156,6 @@ class InstalledExtension:
     @property
     def is_valid(self) -> bool:
         return self.manifest is not None and not self.errors
-
-
-@dataclass(slots=True)
-class _ExtensionStateEntry:
-    # None: no choice saved (a grant or event toggle made the entry); third-party
-    # reads it as off, bundled as on, so only a real Disable stops one (#2706).
-    enabled: bool | None = None
-    # Set only by ``set_enabled``: older builds wrote ``enabled: false`` on any
-    # event or grant toggle, so a bundled Quillin obeys only a marked choice.
-    enabled_explicit: bool = False
-    granted_capabilities: tuple[str, ...] = ()
-    # Events the user has explicitly disabled for this Quillin. Checked
-    # at dispatch time; ``enabled_by_default: false`` starts events here.
-    disabled_events: frozenset[str] = field(default_factory=frozenset)
-
-
-@dataclass(slots=True)
-class ExtensionState:
-    """Per-extension enablement and granted capabilities."""
-
-    entries: dict[str, _ExtensionStateEntry] = field(default_factory=dict)
-
-    def entry(self, extension_id: str) -> _ExtensionStateEntry:
-        return self.entries.get(extension_id, _ExtensionStateEntry())
-
-    def to_dict(self) -> dict[str, object]:
-        extensions: dict[str, object] = {}
-        for extension_id, entry in sorted(self.entries.items()):
-            record: dict[str, object] = {}
-            if entry.enabled is not None:
-                record["enabled"] = entry.enabled
-            if entry.enabled_explicit:
-                record["enabled_explicit"] = True
-            record["granted_capabilities"] = list(entry.granted_capabilities)
-            record["disabled_events"] = sorted(entry.disabled_events)
-            extensions[extension_id] = record
-        return {"schema_version": STATE_SCHEMA_VERSION, "extensions": extensions}
-
-
-def extensions_root(*, root: Path | None = None) -> Path:
-    """Return the directory that holds installed Quillins."""
-
-    base = root if root is not None else app_data_dir()
-    return base / "extensions"
-
-
-def _state_path(*, root: Path | None = None) -> Path:
-    return extensions_root(root=root) / _STATE_FILENAME
-
-
-def load_state(*, root: Path | None = None) -> ExtensionState:
-    """Read the enablement state store, tolerating a missing or partial file."""
-
-    raw = read_json(_state_path(root=root), default=None)
-    state = ExtensionState()
-    if not isinstance(raw, dict):
-        return state
-    extensions = raw.get("extensions")
-    if not isinstance(extensions, dict):
-        return state
-    for extension_id, value in extensions.items():
-        if not isinstance(extension_id, str) or not isinstance(value, dict):
-            continue
-        raw_enabled = value.get("enabled")
-        enabled = None if raw_enabled is None else bool(raw_enabled)
-        raw_caps = value.get("granted_capabilities", [])
-        caps = (
-            tuple(item for item in raw_caps if isinstance(item, str))
-            if isinstance(raw_caps, list)
-            else ()
-        )
-        raw_disabled = value.get("disabled_events", [])
-        disabled_events = (
-            frozenset(item for item in raw_disabled if isinstance(item, str))
-            if isinstance(raw_disabled, list)
-            else frozenset()
-        )
-        state.entries[extension_id] = _ExtensionStateEntry(
-            enabled=enabled,
-            enabled_explicit=enabled is not None and value.get("enabled_explicit") is True,
-            granted_capabilities=caps,
-            disabled_events=disabled_events,
-        )
-    return state
-
-
-def save_state(state: ExtensionState, *, root: Path | None = None) -> None:
-    """Persist the enablement state store atomically."""
-
-    base = root if root is not None else app_data_dir()
-    write_json_atomic(_state_path(root=root), state.to_dict(), base=base)
 
 
 def _check_main_has_register(directory: Path, manifest: ExtensionManifest) -> str | None:
@@ -370,7 +285,7 @@ def load_enabled_manifests(
 def set_enabled(extension_id: str, enabled: bool, *, root: Path | None = None) -> ExtensionState:
     """Enable or disable a Quillin and persist the change."""
 
-    state = load_state(root=root)
+    state = _load_state_for_change(root=root)
     entry = state.entries.get(extension_id, _ExtensionStateEntry())
     entry.enabled = enabled
     entry.enabled_explicit = True
@@ -384,7 +299,7 @@ def grant_capabilities(
 ) -> ExtensionState:
     """Record the capabilities a user has granted a Quillin and persist."""
 
-    state = load_state(root=root)
+    state = _load_state_for_change(root=root)
     entry = state.entries.get(extension_id, _ExtensionStateEntry())
     entry.granted_capabilities = tuple(dict.fromkeys(capabilities))
     state.entries[extension_id] = entry
@@ -402,7 +317,7 @@ def set_event_enabled(
     When ``True``, it is removed (restoring default behaviour).
     """
 
-    state = load_state(root=root)
+    state = _load_state_for_change(root=root)
     entry = state.entries.get(extension_id, _ExtensionStateEntry())
     if enabled:
         entry.disabled_events = entry.disabled_events - {event_name}
@@ -439,7 +354,8 @@ def remove_extension(extension_id: str, *, root: Path | None = None) -> bool:
         removed = True
 
     state = load_state(root=root)
-    if extension_id in state.entries:
+    # An unreadable store has no entry to forget, and is not written over.
+    if not state.unreadable and extension_id in state.entries:
         del state.entries[extension_id]
         save_state(state, root=root)
     return removed
@@ -569,7 +485,8 @@ def discover_bundled_extensions(
                 directory=child,
                 manifest=manifest,
                 # An unmarked legacy ``enabled: false`` is ambiguous: keep it on.
-                enabled=bool(entry.enabled) if entry.enabled_explicit else True,
+                # ...unless the choices were lost: then nothing returns unasked (A02).
+                enabled=bool(entry.enabled) if entry.enabled_explicit else not state.held,
                 granted_capabilities=granted,
                 errors=errors,
                 bundled=True,

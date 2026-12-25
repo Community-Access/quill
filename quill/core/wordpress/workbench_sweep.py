@@ -313,6 +313,9 @@ def media_housekeeping(scan: SiteScan) -> list[WbRow]:
         featured[int(item.get("featured_media", 0) or 0)].append(_title(item))
     seen: dict[tuple[str, str], str] = {}
     sizes: dict[tuple[int, str], str] = {}
+    # Posts or pages the site refused, or gave only the first part of. A file
+    # found in none of what was read may be used in what was not (#4717 A06).
+    gaps = _usage_gaps(scan)
     for media in scan.media:
         url = str(media.get("source_url", "") or "")
         name = url.rsplit("/", 1)[-1] or f"media {media.get('id')}"
@@ -339,10 +342,20 @@ def media_housekeeping(scan: SiteScan) -> list[WbRow]:
             "places_are": "uses it",
             "media": True,
         }
+        nowhere_found = not places and not media.get("post")
+        if nowhere_found and gaps:
+            raw["usage_unknown"] = gaps
 
         add = partial(_finding, rows, scan.site, str(ident), name, url, raw)
 
-        if not places and not media.get("post"):
+        if nowhere_found and gaps:
+            add(
+                "unknown",
+                "Use unknown",
+                f"{name} is not in the posts and pages QUILL read, but {_and(gaps)} "
+                "could not be read in full, so whether anything uses it is unknown.",
+            )
+        elif nowhere_found:
             add(
                 "unused",
                 "Used nowhere",
@@ -383,6 +396,39 @@ def media_housekeeping(scan: SiteScan) -> list[WbRow]:
     return rows
 
 
+def _usage_gaps(scan: SiteScan) -> list[str]:
+    """The post and page lists *scan* does not hold whole, as a listener would name them."""
+    gaps: list[str] = []
+    for entry in scan.unread:
+        route = entry.partition(": ")[0].strip()
+        if route in ("wp/v2/posts", "wp/v2/pages"):
+            name = route.rsplit("/", 1)[-1]
+            if name not in gaps:
+                gaps.append(name)
+    return gaps
+
+
+def _and(names: Sequence[str]) -> str:
+    return " and ".join(names)
+
+
+def usage_unknown(row: WbRow) -> str:
+    """Why this finding's item may not go to the Trash, or "" when its use is known.
+
+    "Not found in what was read" is not "unused" when part of the site was not
+    read. A destructive choice is not offered on an inconclusive check (#4717 A06).
+    """
+    gaps = [str(g) for g in row.raw.get("usage_unknown") or []]
+    if not gaps:
+        return ""
+    title = str(row.raw.get("title", "") or row.title)
+    return (
+        f"{title} was not moved to the Trash. QUILL could not read all of the {_and(gaps)} "
+        f"on {row.site}, so whether anything uses it is unknown. Nothing was changed. "
+        "Refresh to read the site again."
+    )
+
+
 def trash_preview(row: WbRow) -> tuple[str, list[str]]:
     """What Move to Trash will do to a finding's item, with where it is used, before anything."""
     title = str(row.raw.get("title", "") or row.title)
@@ -396,8 +442,14 @@ def trash_preview(row: WbRow) -> tuple[str, list[str]]:
         )
     else:
         summary = f"Move {title} on {row.site} to the Trash, where Restore brings it back."
+    gaps = [str(g) for g in row.raw.get("usage_unknown") or []]
     if places:
         lines = [f"{p} {are}" for p in places]
+    elif gaps:
+        lines = [
+            f"Unknown: nothing in the posts and pages read {are}, "
+            f"but the {_and(gaps)} could not be read in full."
+        ]
     else:
         lines = [f"Nothing in the posts and pages read {are}."]
     return summary, lines

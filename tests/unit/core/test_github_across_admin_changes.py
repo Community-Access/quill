@@ -180,6 +180,62 @@ def test_rulesets_and_protection_are_made_the_same_and_unprotecting_is_refused()
     assert any(r.ok for r in done)
 
 
+def test_a_target_whose_protection_cannot_be_read_is_left_alone_and_says_so() -> None:
+    """#4717 A01: the PUT replaces protection whole, so a failed read sends nothing."""
+    api = _rules_api()
+    found = survey(api, "rules", ["org/one", "org/two", "me/three"])
+    protection = found.row("Branch protection on main")
+    assert protection is not None
+    strict = next(p for p, repos in protection.variants() if repos == ["org/one"])
+    plan = plan_rules_same(found, protection, strict)
+    # GitHub stops answering for the target between the survey and the write.
+    api.answers[("GET", "/repos/me/three/branches/main/protection")] = RuntimeError(
+        "502 Bad Gateway"
+    )
+    done = apply_admin(api, plan)
+    three = next(r for r in done if r.repository == "me/three")
+    assert not three.ok
+    assert "could not be read" in three.said and "nothing was changed" in three.said
+    assert ("PUT", "/repos/me/three/branches/main/protection") not in {
+        (m, p) for m, p, _b in api.sent
+    }
+
+
+def test_a_target_read_that_fails_only_at_the_write_still_sends_nothing() -> None:
+    """The check before the write passed; the write's own read is what failed."""
+    api = _rules_api()
+    found = survey(api, "rules", ["org/one", "org/two", "me/three"])
+    protection = found.row("Branch protection on main")
+    assert protection is not None
+    strict = next(p for p, repos in protection.variants() if repos == ["org/one"])
+    plan = plan_rules_same(found, protection, strict)
+    target = ("GET", "/repos/me/three/branches/main/protection")
+    good, reads = api.answers[target], []
+
+    def flaky(_query: Any) -> Any:
+        reads.append(1)
+        return good if len(reads) == 1 else RuntimeError("403 Forbidden")
+
+    api.answers[target] = flaky
+    done = apply_admin(api, plan)
+    three = next(r for r in done if r.repository == "me/three")
+    assert not three.ok and "nothing was changed" in three.said
+    assert not [p for m, p, _b in api.sent if m == "PUT" and p.startswith("/repos/me/three")]
+
+
+def test_a_source_that_answers_with_nothing_is_not_copied_as_no_protection() -> None:
+    api = _rules_api()
+    found = survey(api, "rules", ["org/one", "org/two", "me/three"])
+    protection = found.row("Branch protection on main")
+    assert protection is not None
+    strict = next(p for p, repos in protection.variants() if repos == ["org/one"])
+    plan = plan_rules_same(found, protection, strict)
+    api.answers[("GET", "/repos/org/one/branches/main/protection")] = []
+    done = apply_admin(api, plan)
+    assert not any(r.ok and "made the same" in r.said for r in done)
+    assert not [p for m, p, _b in api.sent if m == "PUT"]
+
+
 def test_promote_creates_the_organization_ruleset_before_deleting_copies() -> None:
     api = _rules_api()
     found = survey(api, "rules", ["org/one", "org/two", "me/three"])

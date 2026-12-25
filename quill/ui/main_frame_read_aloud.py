@@ -236,6 +236,8 @@ class ReadAloudMixin:
         from quill.core.browser_reader import remove_reader_pages
 
         remove_reader_pages(app_data_dir() / "browser-reader")
+        # Preview in Browser's pages hold document text too (#4717 A12).
+        self._cleanup_browser_preview_files()
 
     def generate_speech_audio(self) -> None:  # noqa: PLR0912,PLR0915
         wx = self._wx

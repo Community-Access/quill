@@ -8,10 +8,13 @@ surface uses it. (A second, dead definition of it was removed in the move.)
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from quill.core.browser_preview import (
     browser_choice_label_for_value,
@@ -27,7 +30,7 @@ from quill.core.paths import app_data_dir
 
 @dataclass(slots=True)
 class _BrowserPreviewSession:
-    tab_index: int
+    tab: Any  # the document tab itself; a position stops naming it when tabs close
     preview_path: Path
     browser_choice: str
     title: str
@@ -195,11 +198,48 @@ class PreviewMixin:
                         continue
         return False
 
-    def _refresh_browser_preview(self) -> None:
+    def _browser_preview_tab(self) -> Any:
+        """The tab the browser preview belongs to, while that tab is still open.
+
+        The session used to remember a tab *position*. Close a tab to the left
+        and the position named a different document, whose text then went into
+        the page the browser was showing (#4717 A12). It remembers the tab
+        itself now, and a preview whose tab has closed is ended here: its file,
+        which holds the document's text, is deleted.
+        """
         session = self._browser_preview_session
         if session is None:
+            return None
+        if any(tab is session.tab for tab in self._document_tabs):
+            return session.tab
+        self._end_browser_preview()
+        return None
+
+    def _end_browser_preview(self) -> None:
+        """Forget the browser preview and delete its page from disk."""
+        session, self._browser_preview_session = self._browser_preview_session, None
+        timer = getattr(self, "_browser_preview_timer", None)
+        self._browser_preview_timer = None
+        if timer is not None and timer.IsRunning():
+            timer.Stop()
+        if session is not None:
+            for stale in (session.preview_path, session.preview_path.with_suffix(".tmp")):
+                with contextlib.suppress(OSError):
+                    stale.unlink()
+
+    def _browser_preview_is_in_front(self) -> bool:
+        tab = self._browser_preview_tab()
+        index = self._active_tab_index
+        return (
+            tab is not None
+            and 0 <= index < len(self._document_tabs)
+            and self._document_tabs[index] is tab
+        )
+
+    def _refresh_browser_preview(self) -> None:
+        if self._browser_preview_session is None:
             return
-        if session.tab_index != self._active_tab_index:
+        if not self._browser_preview_is_in_front():
             return
         # Debounce like the side preview: re-navigating the external browser on
         # every keystroke flickered the page and re-announced from the top for a
@@ -213,34 +253,37 @@ class PreviewMixin:
         self._browser_preview_timer = self._wx.CallLater(400, self._do_refresh_browser_preview)
 
     def _do_refresh_browser_preview(self) -> None:
+        # The tab may have closed, or another come to the front, during the pause.
+        if self._browser_preview_session is None or not self._browser_preview_is_in_front():
+            return
         session = self._browser_preview_session
-        if session is None or session.tab_index != self._active_tab_index:
-            return
-        if session.tab_index < 0 or session.tab_index >= len(self._document_tabs):
-            return
         # Rewrite the file only; never open the browser from the typing path
         # (that spawned a new tab on every pause — #780 review finding).
-        self._write_browser_preview(session.tab_index)
+        self._write_browser_preview(session.tab, session.preview_path)
 
-    def _write_browser_preview(self, tab_index: int) -> tuple[Path, str]:
-        """Render the tab's preview HTML to its stable on-disk path.
+    def _write_browser_preview(
+        self, tab: Any, preview_path: Path | None = None
+    ) -> tuple[Path, str]:
+        """Render *tab*'s preview HTML to *preview_path*, or to a new page of its own.
 
         Shared by the explicit Preview in Browser command and the silent
         keep-fresh path; only the explicit command opens the browser.
         Returns the file path and the page title.
         """
-        tab = self._document_tabs[tab_index]
         text = tab.editor.GetValue()
         kind = guess_preview_kind(tab.document.path, text)
         anchor = preview_anchor_for_text(text, tab.editor.GetInsertionPoint(), kind)
         text = self._vault_preview_text(text, kind, tab.document.path)
         title = f"{tab.document.name or 'Preview'} - Browser Preview"
-        preview_dir = app_data_dir() / "browser-preview"
-        preview_dir.mkdir(parents=True, exist_ok=True)
-        safe_name = (
-            re.sub(r"[^a-zA-Z0-9]+", "-", tab.document.name or "preview").strip("-") or "preview"
-        )
-        preview_path = preview_dir / f"{tab_index}-{safe_name}.html"
+        if preview_path is None:
+            preview_dir = app_data_dir() / "browser-preview"
+            safe_name = (
+                re.sub(r"[^a-zA-Z0-9]+", "-", tab.document.name or "preview").strip("-")
+                or "preview"
+            )
+            # A name of its own, so two documents called README never share a page.
+            preview_path = preview_dir / f"{safe_name}-{uuid.uuid4().hex[:8]}.html"
+        preview_path.parent.mkdir(parents=True, exist_ok=True)
         payload = render_preview_html(title, text, kind, anchor)
         temp_path = preview_path.with_suffix(".tmp")
         temp_path.write_text(payload, encoding="utf-8")
@@ -257,28 +300,41 @@ class PreviewMixin:
         if tab_index < 0 or tab_index >= len(self._document_tabs):
             self._set_status("No document open")
             return
-        preview_path, title = self._write_browser_preview(tab_index)
+        tab = self._document_tabs[tab_index]
         browser_choice = normalize_browser_choice(self.settings.preview_browser)
         session = self._browser_preview_session
-        is_new = (
-            session is None
-            or session.tab_index != tab_index
-            or session.preview_path != preview_path
-            or session.browser_choice != browser_choice
+        same_page = (
+            session is not None
+            and self._browser_preview_tab() is tab
+            and session.title == f"{tab.document.name or 'Preview'} - Browser Preview"
         )
+        if not same_page:
+            # Another document, or this one renamed: the old page is finished with.
+            self._end_browser_preview()
+        preview_path, title = self._write_browser_preview(
+            tab, session.preview_path if same_page and session is not None else None
+        )
+        is_new = not same_page or session is None or session.browser_choice != browser_choice
         # Opening the browser happens ONLY here, on the explicit user command.
         # The keep-fresh path (_do_refresh_browser_preview) rewrites the file so
         # a reload in the browser shows current text, but never opens a tab —
         # re-opening on every typing pause spammed new tabs (#780 review).
         open_preview_url(preview_path.as_uri(), browser_choice)
         self._browser_preview_session = _BrowserPreviewSession(
-            tab_index=tab_index,
+            tab=tab,
             preview_path=preview_path,
             browser_choice=browser_choice,
             title=title,
         )
         opened = f"Opened browser preview in {browser_choice_label_for_value(browser_choice)}"
         self._set_status(opened if is_new else "Refreshed browser preview")
+
+    def _cleanup_browser_preview_files(self) -> None:
+        """On exit: delete every browser preview page, which hold document text."""
+        from quill.core.browser_reader import remove_reader_pages
+
+        self._end_browser_preview()
+        remove_reader_pages(app_data_dir() / "browser-preview")
 
     def preview_in_app(self) -> None:
         if not self._document_tabs:

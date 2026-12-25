@@ -185,9 +185,17 @@ def plan_rules_add_missing(
 _RULESET_KEYS = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 
 
+def _nothing_applied(what: str) -> ValueError:
+    """A read a change depends on failed, so the change is not sent (#4717 A01)."""
+    return ValueError(f"{what}, so nothing was changed")
+
+
 def _ruleset_body(api: Any, body: Mapping[str, str]) -> dict[str, object]:
     answer = api.rest("GET", f"/repos/{body['source_repo']}/rulesets/{seg(body['source_id'])}")
-    data = answer.data if isinstance(answer.data, Mapping) else {}
+    if not isinstance(answer.data, Mapping) or not answer.data.get("name"):
+        # A PUT built from nothing would empty the target's ruleset (#4717 A01).
+        raise _nothing_applied(f"the ruleset on {body['source_repo']} could not be read")
+    data = answer.data
     return {k: data[k] for k in _RULESET_KEYS if data.get(k) is not None}
 
 
@@ -204,7 +212,9 @@ def _protection_body(
 
     path = f"/repos/{body['source_repo']}/branches/{seg(body['source_id'])}/protection"
     data = api.rest("GET", path).data
-    data = data if isinstance(data, Mapping) else {}
+    if not isinstance(data, Mapping):
+        # Reading nothing as "no approvals, no checks" would weaken the target (#4717 A01).
+        raise _nothing_applied(f"the branch protection on {body['source_repo']} could not be read")
     checks = data.get("required_status_checks")
     reviews = data.get("required_pull_request_reviews")
     admins = data.get("enforce_admins")
@@ -247,7 +257,10 @@ def _check(api: Any, plan: Plan, step: Step) -> str:
         reason = why_failed(exc)
         if "not found" in reason and copy.prop("protected") == "no":
             return ""
-        return "it was deleted on GitHub since you looked" if "not found" in reason else ""
+        if "not found" in reason:
+            return "it was deleted on GitHub since you looked"
+        # Not known to be unchanged, so not written over (#4717 A01).
+        return f"its current settings could not be read ({reason}), so nothing was changed"
     return "" if now == copy.props else "it was changed on GitHub since you looked"
 
 
@@ -261,8 +274,16 @@ def _run_admin(api: Any, plan: Plan, step: Step) -> Outcome:
             path = f"/repos/{repo}/branches/{seg(step.copy.ident)}/protection"
             try:
                 now = api.rest("GET", path).data
-            except Exception:  # noqa: BLE001 - an unprotected target has nothing to keep
-                now = {}
+            except Exception as exc:  # noqa: BLE001
+                reason = why_failed(exc)
+                if "not found" not in reason or step.copy.prop("protected") != "no":
+                    # GitHub replaces protection whole on PUT. Writing without the
+                    # target's own settings would drop every one the survey does
+                    # not compare, and report success (#4717 A01).
+                    raise _nothing_applied(
+                        f"its branch protection could not be read ({reason})"
+                    ) from exc
+                now = {}  # an unprotected target has nothing to keep
             api.rest(
                 "PUT",
                 path,

@@ -28,6 +28,19 @@ class _StubSSHClient:
     def set_missing_host_key_policy(self, policy: object) -> None:
         self.chosen_policy_cls = type(policy)
 
+    # The pinned keys load: since #4717 A02 a failure here stops trust on first
+    # use instead of being swallowed, so the stand-in has to answer.
+    def get_host_keys(self) -> Any:
+        from types import SimpleNamespace
+
+        return SimpleNamespace(load=lambda _filename: None)
+
+    def load_host_keys(self, _filename: str) -> None:
+        return None
+
+    def close(self) -> None:
+        return None
+
     def connect(self, **kwargs: Any) -> None:
         self.connect_called = True
         self.connected = dict(kwargs)

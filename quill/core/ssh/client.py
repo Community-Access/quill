@@ -56,6 +56,12 @@ class SshDependencyError(CodedError):
     code = "QUILL-SSH-CLIENT-NO-PARAMIKO"
 
 
+class SshHostKeysUnreadableError(CodedError):
+    """Trust on first use is on, and the host keys already pinned cannot be read."""
+
+    code = "QUILL-SSH-CLIENT-HOSTKEYS-UNREADABLE"
+
+
 @dataclass(slots=True)
 class RemoteEntry:
     """One entry in a remote directory listing."""
@@ -233,8 +239,12 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
     if user_known_hosts.is_file():
         try:
             client.get_host_keys().load(str(user_known_hosts))
-        except Exception:  # noqa: BLE001 - a malformed user file must not block connect
-            pass
+        except Exception as exc:  # noqa: BLE001
+            # With unknown hosts rejected, an unread file only refuses more.
+            # With trust on first use it would accept a new key for a host
+            # this file had pinned, so the connection stops here (#4717 A02).
+            if writable:
+                raise SshHostKeysUnreadableError(_unreadable(user_known_hosts)) from exc
     if not writable:
         return
     managed = _managed_known_hosts_path()
@@ -244,8 +254,18 @@ def _load_pinned_host_keys(client: Any, *, writable: bool) -> None:
             managed.touch()
         # Sets the save target so trust_on_first_use_policy writes accepted keys back.
         client.load_host_keys(str(managed))
-    except Exception:  # noqa: BLE001 - fall back to in-memory-only if the store is unusable
-        pass
+    except Exception as exc:  # noqa: BLE001
+        # The keys QUILL pinned are unknown, so "first use" cannot be told from
+        # "changed", and a key accepted now could not be saved either.
+        raise SshHostKeysUnreadableError(_unreadable(managed)) from exc
+
+
+def _unreadable(path: Path) -> str:
+    return (
+        f"The saved host keys in {path} could not be read, so no host was trusted "
+        "and nothing was connected. Repair or remove that file, or turn off "
+        "Trust on first use, then connect again."
+    )
 
 
 def trust_on_first_use_policy(paramiko: Any) -> Any:

@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+import pytest
+
 from quill.core.wordpress.workbench_across import SiteScan
 from quill.core.wordpress.workbench_actions import WORDPRESS_ACTIONS
 from quill.core.wordpress.workbench_coverage import (
@@ -29,6 +31,7 @@ from quill.core.wordpress.workbench_sweep import (
     privacy_rows,
     privacy_screens,
     trash_preview,
+    usage_unknown,
 )
 from quill.core.wordpress.workbench_sweep_places import KEYLESS, SWEEP_ROW_HELP
 from quill.core.wordpress.workbench_upkeep import (
@@ -275,6 +278,71 @@ def test_housekeeping_finds_copies_and_previews_usage_before_the_trash() -> None
     assert lines == ["Nothing in the posts and pages read uses it."]
     used = next(r for r in media_housekeeping(scan) if r.raw["item_id"] == 10)
     assert used.raw["places"] == ["Home"]
+
+
+def _scan_with_an_orphan_file() -> SiteScan:
+    scan = SiteScan("Radio")
+    scan.items = [
+        {"id": 1, "title": {"raw": "Home"}, "content": {"raw": "<p>Hi</p>"}, "featured_media": 0}
+    ]
+    scan.media = [
+        {
+            "id": 11,
+            "source_url": "https://r.example/u/poster.png",
+            "mime_type": "image/png",
+            "media_details": {"filesize": 3 * 1024 * 1024},
+        }
+    ]
+    return scan
+
+
+def test_a_file_found_nowhere_in_a_whole_scan_is_unused_and_may_be_trashed() -> None:
+    rows = {r.key: r for r in media_housekeeping(_scan_with_an_orphan_file())}
+    assert rows["11:unused"].cell("problem") == "Used nowhere"
+    assert "11:unknown" not in rows
+    assert usage_unknown(rows["11:unused"]) == ""
+
+
+@pytest.mark.parametrize(
+    "unread",
+    [
+        ["wp/v2/pages: Sorry, you are not allowed to do that."],
+        ["wp/v2/posts: only the first 1000 rows were read, a limit QUILL sets"],
+    ],
+)
+def test_an_incomplete_scan_says_unknown_not_unused_and_offers_no_trash(
+    unread: list[str],
+) -> None:
+    """#4717 A06: not found in what was read is not unused when part was not read."""
+    scan = _scan_with_an_orphan_file()
+    scan.unread = unread
+    rows = {r.key: r for r in media_housekeeping(scan)}
+    assert "11:unused" not in rows
+    unknown = rows["11:unknown"]
+    assert unknown.cell("problem") == "Use unknown"
+    assert "unknown" in unknown.detail and "could not be read in full" in unknown.detail
+    # Every finding about that file refuses the Trash, not only the usage row.
+    for key in ("11:unknown", "11:large"):
+        refusal = usage_unknown(rows[key])
+        assert "was not moved to the Trash" in refusal and "Nothing was changed" in refusal
+        _summary, lines = trash_preview(rows[key])
+        assert lines[0].startswith("Unknown:")
+
+
+def test_a_list_that_cannot_hide_a_use_does_not_make_usage_unknown() -> None:
+    scan = _scan_with_an_orphan_file()
+    scan.unread = ["wp/v2/users: Sorry, you are not allowed to list users."]
+    rows = {r.key: r for r in media_housekeeping(scan)}
+    assert "11:unused" in rows and "11:unknown" not in rows
+
+
+def test_a_file_seen_in_use_is_known_even_when_the_scan_is_incomplete() -> None:
+    scan = _scan_with_an_orphan_file()
+    scan.items[0]["content"] = {"raw": '<img src="https://r.example/u/poster.png">'}
+    scan.unread = ["wp/v2/pages: refused"]
+    rows = {r.key: r for r in media_housekeeping(scan)}
+    assert "11:unknown" not in rows and "11:unused" not in rows
+    assert usage_unknown(rows["11:large"]) == ""
 
 
 # -- upkeep -------------------------------------------------------------------------
