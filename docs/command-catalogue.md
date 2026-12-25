@@ -176,7 +176,9 @@ Each command has a name, its key when it has one, what it does, and some of the 
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - About Scribe for Documents: Tools, Scribe for Documents.
+- Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
+- Answer Waiting Request: AI, Answer Waiting Request.
 - Check for Updates: Help, Check for Updates.
 - Check What QUILL Says: Command Palette.
 - Compare Braille Surfaces: Help, Troubleshooting.
@@ -193,6 +195,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Documents in My Scribe Account (File): File.
 - Exit: File, Exit.
 - Export with Scribe: File, Export.
+- Find in Saved Conversations: AI, Find in Saved Conversations.
 - Import with Scribe: File, Import.
 - Language Servers: Navigate, Code, Language Servers.
 - Open a Web Address: File, Open a Web Address.
@@ -214,6 +217,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Sign Out of Scribe: Tools, Scribe for Documents.
 - Speech and Braille Self-Test: Help, Troubleshooting.
 - Translate with Scribe: Tools, Braille.
+- Turn Status: AI, Turn Status.
+- What Shapes the AI: AI, What Shapes the AI.
 - Where Am I, in Detail: Navigate, Where Am I.
 
 ## QUILL Lite
@@ -345,7 +350,9 @@ These are never done from a sentence, because they send, delete, sign in, change
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - About Scribe for Documents: Tools, Scribe for Documents.
+- Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
+- Answer Waiting Request: AI, Answer Waiting Request.
 - Check for Updates: Help, Check for Updates.
 - Conversions on This Computer: Tools, Scribe for Documents.
 - Conversions on This Computer (Window): Window.
@@ -358,6 +365,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Documents in My Scribe Account: Tools, Scribe for Documents.
 - Exit: File, Exit.
 - Export with Scribe: File, Export.
+- Find in Saved Conversations: AI, Find in Saved Conversations.
 - Language Servers: Navigate, Code, Language Servers.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
@@ -368,6 +376,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
 - Sign Out of Scribe: Tools, Scribe for Documents.
+- Turn Status: AI, Turn Status.
+- What Shapes the AI: AI, What Shapes the AI.
 
 ## Quill Radio
 

@@ -547,8 +547,10 @@ def test_the_chatgpt_rows_join_the_accelerator_map() -> None:
         # The four Describe rows (#2282, 2026-12-09).
         "tools.describe_window",
         "tools.describe_clipboard_picture",
+        # Find in Saved Conversations (#2535, 2026-12-25).
+        "tools.hosted_ai_find_conversations",
     }
-    assert len({int(v) for v in mapping.values()}) == len(mapping) == 39
+    assert len({int(v) for v in mapping.values()}) == len(mapping) == 40
 
 
 # --------------------------------------------------------------------------- #

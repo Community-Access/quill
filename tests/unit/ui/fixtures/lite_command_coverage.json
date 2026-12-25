@@ -11,6 +11,7 @@
   "cmd_ai_chat_key": "covered",
   "cmd_ai_chatgpt": "covered",
   "cmd_ai_choose": "covered",
+  "cmd_ai_find_conversations": "covered",
   "cmd_ai_hub": "covered",
   "cmd_ai_image": "covered",
   "cmd_ai_own_key": "covered",

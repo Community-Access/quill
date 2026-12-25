@@ -65,6 +65,16 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
     ),
     *SCRIBE_ROWS,  # Scribe for Documents (editor_scribe.py)
     *INSIGHT_ROWS,  # seeing what an AI task is doing (editor_insight.py)
+    # Find in Saved Conversations (#2535): a search window the person types in,
+    # opened by their own key or menu choice like the conversation window itself.
+    CommandSpec(
+        "tools.hosted_ai_find_conversations",
+        "Find in Saved Conversations",
+        aliases=("find in saved conversations", "search my conversations", "old ai answers"),
+        risk=_N,
+        group="AI",
+        where="AI, Find in Saved Conversations",
+    ),
     CommandSpec(
         "app.preferences",
         "Settings",

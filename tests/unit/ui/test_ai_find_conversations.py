@@ -298,3 +298,93 @@ def test_a_window_with_no_store_has_no_find_button(wx_app) -> None:
         assert not any("Find in Saved" in label for label in labels)
     finally:
         frame.Destroy()
+
+
+# -- from the AI menu, in either editor (2026-12-25) ------------------------------- #
+
+
+def test_the_menu_command_opens_a_new_window_on_the_found_message(
+    wx_app, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    """QUILL's route: the shared command through QUILL's adapter, with the real
+    conversation window. QUILL Lite's is tests/unit/apps/test_lite_find_conversations.py."""
+    from quill.ui import hosted_ai_chat, hosted_ai_find_chats
+    from quill.ui.main_frame_hosted_ai import HostedAiCommandsMixin
+
+    store_dir = tmp_path / store.SESSIONS_FOLDER
+    session = _saved(store_dir, ("First", "First answer"), ("Second", "The needle is here."))
+    shown: list[Any] = []
+
+    class _Quill(HostedAiCommandsMixin):
+        def __init__(self) -> None:
+            self.frame = None
+            self.said: list[str] = []
+            self._quill_ai_host = SimpleNamespace(data_dir=tmp_path, ai_agent_name="QUILL")
+
+        def _ai_choose_first(self) -> bool:
+            return False
+
+        def _ai_ready(self) -> bool:
+            return True
+
+        def _ai_service(self) -> Any:
+            service = _Service()
+            service.signed_in = True
+            service.refresh_limits = lambda on_done=None: None
+            return service
+
+        def _announce(self, text: str) -> None:
+            self.said.append(text)
+
+        def _insert_below(self, _text: str) -> None:
+            pass
+
+        def _show_ai_window(self, frame: Any) -> None:
+            shown.append(frame)
+
+    def pick(dialog: Any, _title: str) -> int:
+        dialog._run = _now
+        dialog.query.SetValue("needle")
+        dialog.find()
+        dialog.EndModal = lambda _code: None
+        dialog.open_current()
+        return wx.ID_OK
+
+    monkeypatch.setattr(hosted_ai_find_chats, "show_modal_dialog", pick)
+    monkeypatch.setattr(hosted_ai_chat, "choose_first", lambda _host: False)
+    monkeypatch.setattr(hosted_ai_chat, "_talk_to_it", lambda _frame, _host: None)
+    wx_call_after()  # inline
+    quill = _Quill()
+
+    quill.cmd_ai_find_conversations()
+
+    (frame,) = shown
+    try:
+        assert frame._session.session_id == session.session_id
+        control = frame._transcript
+        _ok, column, line = control.PositionToXY(control.GetInsertionPoint())
+        assert column == 0 and control.GetLineText(line) == "AI: The needle is here."
+        assert frame._focus_target is control  # the match, not the message box
+        opened = [text for text in quill.said if text.startswith("Opened")]
+        assert opened == [f"Opened {session.title}, on message 4 of 4."]
+        assert frame._store == store_dir
+    finally:
+        frame.Destroy()
+
+
+def test_quill_has_the_command_in_its_ai_menu_and_no_second_implementation() -> None:
+    from quill.core.keymap import DEFAULT_KEYMAP
+    from quill.core.quill_key_help import _CHORD_COMMAND_TITLES
+    from quill.ui.hosted_ai_conversation_tools import AiConversationToolsMixin
+    from quill.ui.main_frame_hosted_ai import HostedAiCommandsMixin
+
+    command = "tools.hosted_ai_find_conversations"
+    assert DEFAULT_KEYMAP[command] == "Alt+Shift+\\"
+    assert HostedAiCommandsMixin._HOSTED_ROWS[command] == (
+        "Find in Saved Conversations...",
+        "cmd_ai_find_conversations",
+    )
+    assert _CHORD_COMMAND_TITLES[command] == "Find in Saved Conversations"
+    # One implementation: the adapter adds no command of its own.
+    assert "cmd_ai_find_conversations" not in vars(HostedAiCommandsMixin)
+    assert "cmd_ai_find_conversations" in vars(AiConversationToolsMixin)

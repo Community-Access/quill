@@ -282,6 +282,8 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # 2026-10-15, QUILL Lite's chords (rule 2); core/lite/commands_ai.py says why.
     "tools.hosted_ai_chat_key": "Ctrl+6",
     "tools.hosted_ai_prompt_library": "Ctrl+7",
+    # Find in Saved Conversations (#2535): rules 2 and 9; lite/commands_ai.py says why.
+    "tools.hosted_ai_find_conversations": "Alt+Shift+\\",
     "tools.hosted_ai_web_searches": "Ctrl+9",  # rule 9 wanted longer; none was free
     # Choose Your AI (codex.md 10A.9, 2026-10-31): QUILL Lite's chords (rule 2);
     # core/lite/commands_ai.py explains them. Free in DEFAULT_ALIASES, every

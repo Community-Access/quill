@@ -344,14 +344,17 @@ Workbench. The last four also apply to the GitHub Workbench.
   saved conversation, and an aside cannot change anything. `Escape` stops a
   question that is still being answered. Asides are listed in that window
   until the conversation window closes. (#2534)
-- **Find in saved conversations.** **Find in Saved Conversations...**
-  (`Alt+F`) in the AI Conversation window searches the text of every saved
-  conversation, on every branch, for the words you remember. Each result is a
+- **Find in saved conversations.** **Find in Saved Conversations...** is a
+  button in the AI Conversation window (`Alt+F`) and a command in the AI
+  menu (`Alt+Shift+\`). It searches the text of every saved conversation, on
+  every branch, for the words you remember. Each result is a
   sentence, for example "Build, yesterday 10:42, AI: ...the database
   migration ran...", and `Enter` opens that conversation on that message. The
   search runs in the background, says how far it has got every ten seconds,
   and stops on `Escape`. Results are kept for ten minutes. Nothing is sent
-  anywhere. (#2535)
+  anywhere. From the menu you can search from your document without opening
+  a conversation first; the conversation you choose opens in a conversation
+  window on that message. (#2535)
 - **Second opinion from a different AI.** **Second Opinion...** (`Alt+O`) in
   the AI Conversation window asks another AI you have set up to review the
   last answer and say where it disagrees. You choose which AI, and the window

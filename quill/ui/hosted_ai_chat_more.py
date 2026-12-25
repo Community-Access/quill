@@ -173,6 +173,14 @@ class ChatMoreMixin:
 
     def _open_at(self, session: Any, index: int) -> None:
         """Show *session* with the caret, and focus, on message *index*."""
+        # Said before focus moves, so it does not cut off the reader reading the
+        # line the caret is on, which is the message that matched.
+        self._announce(self._place_at(session, index))
+        self._transcript.SetFocus()  # type: ignore[attr-defined]
+
+    def _place_at(self, session: Any, index: int) -> str:
+        """Load *session* with the caret on message *index*, saying nothing;
+        returns the sentence that says where that is."""
         announce = self._announce
         # load_session says "Opened ..., N messages"; here one sentence names
         # the message instead, so the two are not both spoken.
@@ -190,10 +198,7 @@ class ChatMoreMixin:
             transcript.SetInsertionPoint(position)
             transcript.ShowPosition(position)
         self._list_position = index  # type: ignore[attr-defined]
-        # Said before focus moves, so it does not cut off the reader reading the
-        # line the caret is on, which is the message that matched.
-        self._announce(f"Opened {session.title}, on message {index + 1} of {len(turns)}.")
-        transcript.SetFocus()
+        return f"Opened {session.title}, on message {index + 1} of {len(turns)}."
 
     # -- Ask Aside (#2534) ---------------------------------------------------- #
 

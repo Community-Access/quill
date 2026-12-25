@@ -2690,7 +2690,9 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
 5. **Links and Files** (Alt+K). Ask "Write the path C:\Windows\notepad.exe and
    the link https://example.com on separate lines". Each row reads as name,
    kind, folder. On notepad.exe, Open says it is a program and why, and no
-   question appears. On the link, Open asks with the whole address, and No is
+   question appears. A reply that names an existing .py or .js file lists it
+   as a document: Open asks, and Yes opens it in the editor as text; nothing
+   runs. On the link, Open asks with the whole address, and No is
    the default button. Copy says "Copied."
 
 6. **Ask Aside** (Alt+A). In a conversation with at least one reply, press
@@ -2723,6 +2725,14 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    has not changed. With only one AI set up, Alt+O says no other AI is set up
    and no window opens.
 
-- [ ] Checks 1 to 8 with NVDA, in QUILL and QUILL Lite.
-- [ ] Checks 1 to 8 with JAWS, in QUILL and QUILL Lite.
+9. **Find in Saved Conversations from the AI menu** (Alt+Shift+\).
+   With the caret in a document and no conversation window open, press the
+   key (it is also in the AI menu, with its key in the label). The same find
+   window opens. Search and press Enter on a row: a conversation window
+   opens, the reader says the window and then the matching message, not the
+   message box, and you hear "Opened ..., on message N of M." once. Escape
+   in the find window returns to the document and says nothing.
+
+- [ ] Checks 1 to 9 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 9 with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1, 3, 5, 6 and 8 with Narrator.

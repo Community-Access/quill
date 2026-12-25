@@ -254,6 +254,7 @@ _CHORD_COMMAND_TITLES: dict[str, str] = {
     "tools.ai_answer_waiting": "Answer Waiting Request",
     "tools.ai_agent_activity": "Agent Activity",
     "tools.ai_turn_status": "Turn Status",
+    "tools.hosted_ai_find_conversations": "Find in Saved Conversations",
     # The Say commands (quill/ui/say_commands.py), by their menu names, so the
     # Key Describer says what the menu says rather than a name made from the id.
     "edit.say_clipboard": "Say Clipboard",

@@ -503,14 +503,14 @@ def open_for(
     first_message: str = "",
     seed: Conversation | None = None,
     context: Callable[[], list[str]] | None = None,
+    shown: Callable[[AiChatFrame], None] | None = None,
 ) -> None:
     """Open the AI Conversation window from either editor's HostedAiMixin.
 
-    Reached from the pad's **Have a conversation** row, from **Follow Up** in a
-    result window, and as **Ask** on Ctrl+6, which passes *context* -- the
-    editor's facts for each turn -- so the window is about this document. The
-    same readiness rules as the pad: the free AI not connected opens Choose
-    Your AI (before the agreement), then the agreement, then a connection.
+    Reached from the pad's **Have a conversation** row, **Follow Up** in a
+    result window, **Ask** on Ctrl+6 (*context* is the editor's facts for each
+    turn) and the AI menu's Find (*shown* runs once the window is up). Readiness
+    is the pad's: Choose Your AI when not connected, then the agreement.
     """
     if choose_first(host) or not host._ai_ready():
         return
@@ -535,7 +535,13 @@ def open_for(
         tools=host._ai_chat_tools() if hasattr(host, "_ai_chat_tools") else None,
     )
     _talk_to_it(frame, host)
-    host._after_agreement(lambda: host._show_ai_window(frame))
+
+    def show() -> None:
+        host._show_ai_window(frame)
+        if shown is not None:  # Find in Saved Conversations, from the AI menu (#2535)
+            shown(frame)
+
+    host._after_agreement(show)
 
 
 def _conversation_store(host: Any) -> Path | None:

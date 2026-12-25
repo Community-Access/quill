@@ -71,7 +71,12 @@ class AiMenuMixin:
         )
         self._append_hosted_rows(  # quill/ui/main_frame_hosted_ai.py
             ai_menu,
-            ("tools.hosted_ai_chat_key", "tools.hosted_ai_prompt_library", "tools.hosted_ai_image"),
+            (
+                "tools.hosted_ai_chat_key",
+                "tools.hosted_ai_prompt_library",
+                "tools.hosted_ai_image",
+                "tools.hosted_ai_find_conversations",  # #2535
+            ),
         )
         self._append_describe_rows(ai_menu)  # quill/ui/main_frame_describe.py (#2282)
         # -- What the AI does to the document --------------------------------------

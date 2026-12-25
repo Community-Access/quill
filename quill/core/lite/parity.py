@@ -204,6 +204,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_ai_chat_key": "tools.hosted_ai_chat_key",
     "cmd_ai_prompt_library": "tools.hosted_ai_prompt_library",
     "cmd_ai_web_searches": "tools.hosted_ai_web_searches",
+    "cmd_ai_find_conversations": "tools.hosted_ai_find_conversations",  # #2535
     # Choose Your AI (codex.md 10A.14, 2026-10-31): the shared mixin's
     # (quill/ui/hosted_ai_choose_commands.py), Ctrl+8 and Ctrl+4 in both.
     "cmd_ai_which": "tools.hosted_ai_which",

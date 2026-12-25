@@ -33,6 +33,7 @@ from typing import Any
 __all__ = ["READING_OPENED", "AiConversationToolsMixin"]
 
 READING_OPENED = "Opened for reading, on the newest message. Escape goes back to the conversation."
+NO_SAVED_CONVERSATIONS = "Saved conversations are not kept here, so there is nothing to search."
 
 
 class AiConversationToolsMixin:
@@ -146,6 +147,59 @@ class AiConversationToolsMixin:
         window.Raise()
         take_focus(window)
         return True
+
+    # -- Find in Saved Conversations, from the AI menu (#2535) -------------- #
+
+    def cmd_ai_find_conversations(self) -> None:
+        """Find in Saved Conversations: search them from the editor, and open
+        the one chosen in the AI Conversation window, on the message that matched.
+
+        The same window and the same kept results as the button in the AI
+        Conversation window. The search reads this computer's own files and
+        sends nothing. The AI is checked first because the match opens in the
+        conversation window, which needs it.
+        """
+        from quill.ui.hosted_ai_chat import _conversation_store, open_for
+        from quill.ui.hosted_ai_dialogs import focus_on
+        from quill.ui.hosted_ai_find_chats import cache_for, find_in_saved_conversations
+
+        if self._ai_choose_first() or not self._ai_ready():  # type: ignore[attr-defined]
+            return
+        directory = _conversation_store(self)
+        if directory is None:
+            self._announce(NO_SAVED_CONVERSATIONS)  # type: ignore[attr-defined]
+            return
+        found = find_in_saved_conversations(
+            self._ai_parent(),  # type: ignore[attr-defined]
+            directory,
+            self._announce,  # type: ignore[attr-defined]
+            cache_for(directory),
+        )
+        if found is None:
+            return
+
+        def on_shown(frame: Any) -> None:
+            sentence = frame._place_at(*found)
+            focus_on(frame, frame._transcript)  # the message that matched, not the box
+            # After focus lands: the reader says the window and the line, and
+            # only the app knows which conversation and which message it is.
+            _after_focus(self._announce, sentence)  # type: ignore[attr-defined]
+
+        # The find window is a modal dialog that closed in this turn of the
+        # event loop, so the conversation window waits a turn for the same
+        # reason it does after the agreement (HostedAiMixin._after_agreement).
+        self._ai_agreement_just_asked = True
+        open_for(self, shown=on_shown)
+
+
+def _after_focus(call: Any, *args: Any) -> None:
+    """Run *call* after the focus the window was just given has landed."""
+    import wx
+
+    if wx.GetApp() is not None:
+        wx.CallAfter(call, *args)
+    else:
+        call(*args)
 
 
 def _document_path(editor: Any) -> Any:

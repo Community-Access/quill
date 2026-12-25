@@ -33,6 +33,7 @@ key wherever it sits.
 | `Ctrl+6` | Ask AI a Question... | Ask: a conversation about this document, with the AI in use |
 | `Ctrl+7` | Prompt Library... | Run one of your saved prompts on the selection, on the AI in use |
 | `Ctrl+F5` | Ask About an Image... | A picture described, on any AI in use that can see pictures |
+| `Alt+Shift+\` | Find in Saved Conversations... | Search the text of every saved conversation, and open the one you choose on the message that matched |
 
 **Work on your document:**
 
@@ -449,8 +450,10 @@ from it. With no question on its way, `Escape` closes the window.
 #### Find in saved conversations
 
 When you remember "the answer about the regex" but not which conversation it
-was in, **Find in Saved Conversations...** (`Alt+F`) in the conversation
-window searches the text of every saved conversation.
+was in, **Find in Saved Conversations...** searches the text of every saved
+conversation. It is in the **AI** menu (`Alt+Shift+\`), so you can search
+straight from your document, and it is a button in the conversation window
+(`Alt+F`).
 
 Type the words you remember and press `Enter`. A message matches when it
 contains every word, in any order and in capitals or not. Put words in double
@@ -468,7 +471,7 @@ said it, and the words around the match, for example "Build, yesterday 10:42,
 AI: ...the database migration ran...". `Enter` on a result opens that
 conversation in the conversation window with the cursor on that message, so
 your screen reader reads it, and your next message carries that conversation
-on.
+on. When you searched from the AI menu, a conversation window opens for it.
 
 The results are kept for ten minutes. If you close the window to read
 something and come back, the same words and results are there.

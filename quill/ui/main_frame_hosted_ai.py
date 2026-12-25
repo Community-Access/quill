@@ -218,6 +218,13 @@ class HostedAiCommandsMixin(
         ("tools.hosted_ai_chat_key", "Ask AI a Question...", "cmd_ai_chat_key"),
         ("tools.hosted_ai_prompt_library", "Prompt Library...", "cmd_ai_prompt_library"),
         ("tools.hosted_ai_web_searches", "Web Searches Left", "cmd_ai_web_searches"),
+        # Find in Saved Conversations (#2535, 2026-12-25): the shared command
+        # (quill/ui/hosted_ai_conversation_tools.py) on QUILL Lite's chord.
+        (
+            "tools.hosted_ai_find_conversations",
+            "Find in Saved Conversations...",
+            "cmd_ai_find_conversations",
+        ),
     )
 
     def _answer_menu_ids(self) -> dict[str, Any]:

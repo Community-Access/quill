@@ -24,6 +24,9 @@ seventeen things, and two keys open it:
   the title and the headings, read fresh every time, and never the whole file.
 - **Prompt Library** (**Ctrl+7**) runs one of your saved prompts on the
   selection. See *Your saved prompts*, below.
+- **Find in Saved Conversations** (`Alt+Shift+\`) searches the text of every
+  saved conversation and opens the one you choose on the message that
+  matched. See *Find in saved conversations*, below.
 
 There are also twelve questions you can ask about the word you are on, under
 **Tools > Dictionary**. They are explained in *Dictionary*, in Chapter 7.
@@ -35,7 +38,8 @@ other app in the family, and every command keeps its key wherever it sits:
 
 1. **Ask:** Ask AI a Question (**Ctrl+6**), Ask About This Document
    (**Ctrl+Alt+Z**), Ask About an Image (**Ctrl+F5**), AI Assistant
-   (**Ctrl+Alt+G**) and Prompt Library (**Ctrl+7**).
+   (**Ctrl+Alt+G**), Prompt Library (**Ctrl+7**) and Find in Saved
+   Conversations (`Alt+Shift+\`).
 2. **Work on your document:** Do a Document Task (**Ctrl+3**), Propose Alt Text
    and Tidy Dictated Text (**Ctrl+F3**).
 3. **Which AI:** Which AI Am I Using (**Ctrl+8**) and Choose Your AI
@@ -473,8 +477,10 @@ from it. With no question on its way, **Escape** closes the window.
 ### Find in saved conversations
 
 When you remember "the answer about the regex" but not which conversation it
-was in, **Find in Saved Conversations...** (**Alt+F**) in the conversation
-window searches the text of every saved conversation.
+was in, **Find in Saved Conversations...** searches the text of every saved
+conversation. It is in **Tools > AI** (`Alt+Shift+\`), so you can search
+straight from your document, and it is a button in the conversation window
+(**Alt+F**).
 
 Type the words you remember and press **Enter**. A message matches when it
 contains every word, in any order and in capitals or not. Put words in double
@@ -492,7 +498,7 @@ said it, and the words around the match, for example "Build, yesterday 10:42,
 AI: ...the database migration ran...". **Enter** on a result opens that
 conversation in the conversation window with the cursor on that message, so
 your screen reader reads it, and your next message carries that conversation
-on.
+on. When you searched from the menu, a conversation window opens for it.
 
 The results are kept for ten minutes. If you close the window to read
 something and come back, the same words and results are there.
