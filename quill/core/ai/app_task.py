@@ -119,15 +119,27 @@ def _done(spec: AppTaskSpec, name: str) -> str:
 def summarize_app_outcome(
     result: HarnessResult, registry: FamilyToolRegistry, spec: AppTaskSpec
 ) -> DocumentTaskOutcome:
-    """The closing text summary (decision 13), from what actually happened."""
+    """The closing text summary (decision 13), from what actually happened.
+
+    Settled the way a document or project task is (#2612, #2617): a failure
+    says which layer failed and what to do next, a refusal is "Declined" and
+    never a fault, and a usage limit pauses the task for Resume instead of
+    ending it. Before 2026-12-25 an app's task said the engine's raw words.
+    """
+    from quill.core.ai.document_task import _LEADS
+    from quill.core.ai.task_failures import settle
+
     done = tuple(_done(spec, r.name) for r in registry.calls if r.mutating and r.ok)
     declined = sum(1 for r in registry.calls if r.mutating and not r.ok)
-    if result.status == "cancelled":
-        lead = "Stopped."
-    elif result.status == "error":
-        lead = "The task could not finish."
-    else:
-        lead = "Done."
+    settled = settle(
+        result.status,
+        result.error,
+        result.error_code,
+        result.final_text,
+        acted=bool(done),
+        reset_at=result.reset_at,
+    )
+    lead = _LEADS.get(settled.status, "Done.")
     if done:
         noun = spec.noun if len(done) == 1 else f"{spec.noun}s"
         body = f" {len(done)} {noun} made: {'; '.join(done)}."
@@ -140,12 +152,14 @@ def summarize_app_outcome(
             else f" {declined} proposed steps were not taken."
         )
     return DocumentTaskOutcome(
-        status=result.status,
+        status=settled.status,
         summary=(lead + body).strip(),
         answer=result.final_text.strip(),
         changes=done,
         declined=declined,
-        error=result.error,
+        error=settled.said or result.error,
+        detail=settled.detail,
+        status_text=settled.status_text,
     )
 
 

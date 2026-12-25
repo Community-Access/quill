@@ -239,7 +239,7 @@ class ProjectTaskWindow(AgentWindow):
             "the change yourself. Good for learning."
         )
         sizer.Insert(sizer.GetItemCount() - 1, self.coach, 0, wx.LEFT | wx.RIGHT, _PAD)
-        row = wx.BoxSizer(wx.HORIZONTAL)
+        row = wx.WrapSizer(wx.HORIZONTAL)  # eight buttons: a second line, never clipped (#2590)
         specs = (
             ("&Plan", "Puts the cursor on the latest plan in the conversation.", self.go_to_plan),
             (
@@ -286,7 +286,9 @@ class ProjectTaskWindow(AgentWindow):
             button.Bind(wx.EVT_BUTTON, lambda _e, run=action: run())
             row.Add(button, 0, wx.RIGHT, _PAD)
             self.project_buttons[label.replace("&", "").rstrip(".")] = button
-        sizer.Insert(sizer.GetItemCount() - 1, row, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+        sizer.Insert(
+            sizer.GetItemCount() - 1, row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD
+        )
         panel.Layout()
 
     # -- the task ------------------------------------------------------------------ #

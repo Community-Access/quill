@@ -23,7 +23,7 @@ import wx
 from quill.core.ai.chatgpt_client import IMAGE_SUFFIXES
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip_size, initial_size
 
 __all__ = ["TITLE", "AskImageDialog", "image_wildcard"]
 
@@ -112,7 +112,7 @@ class AskImageDialog(wx.Dialog):
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, _PAD)
 
         self.SetSizer(root)
-        self.SetInitialSize(dip_size(self, 560, 360))
+        initial_size(self, 560, 360)  # taller when the destination line is shown (#2590)
         self.Centre()
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)

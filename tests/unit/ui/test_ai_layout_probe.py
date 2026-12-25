@@ -1,0 +1,490 @@
+"""GATE-LAYOUT: every AI dialog lays out whole at 100, 150 and 200 percent (#2590).
+
+The probe (:mod:`tests.unit.ui.ai_layout_probe`) builds each AI window on
+made-up data, records every control's rectangle as JSON, and this gate fails on
+a control that overlaps another, is cut off, or lies outside its window -- at
+each scale -- and on a control that set its own colours, which a High Contrast
+theme cannot repaint.
+
+**Hooked to the dialog inventory.** Every custom dialog the inventory
+(``quill/tools/dialog_inventory.py``) finds in the AI program's shared modules
+-- ``quill/ui/agent_*``, ``quill/ui/project_*`` and ``quill/ui/hosted_ai_*``,
+which QUILL and QUILL Lite both open -- must have a probe surface here. A new
+dialog with none fails the build until somebody gives the probe made-up data
+to build it with. The older QUILL-only AI dialogs (``ai_*``, ``assistant_*``)
+are a backlog that may only shrink: ``OLDER_BACKLOG`` counts them, and a
+new one there fails too.
+
+Set ``QUILL_LAYOUT_PROBE_OUT`` to a folder to keep the geometry JSON.
+
+What a probe cannot see is a written check for a person, in
+``docs/qa/screen-reader-checks-2026-10.md``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from collections.abc import Callable
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+wx = pytest.importorskip("wx")
+
+from quill.tools import dialog_inventory  # noqa: E402
+from tests.unit.ui import ai_layout_probe as layout  # noqa: E402
+
+LONG = (
+    "Replace the selection in Quarterly Report.docx with a second-level heading, "
+    "then renumber every heading that follows it."
+)
+
+
+def _changes() -> Any:
+    from quill.core.ai.change_set import ChangeSet
+
+    changes = ChangeSet()
+    old = "".join(f"    value_{n} = {n}\n" for n in range(1, 41))
+    changes.propose_edit(
+        "src/package/deeply/nested/a_long_module_name.py",
+        old,
+        old.replace("value_7 = 7", "value_7 = 70"),
+        "The total was wrong.",
+    )
+    changes.propose_create("docs/new_notes.md", "# Notes\n", "Notes were asked for.")
+    changes.propose_delete("old/unused.py", "print('x')\n", "Nothing imports it.")
+    return changes
+
+
+def _hooks(kind: Any, **extra: Any) -> Any:
+    return kind(
+        announce=lambda _text: None,
+        connection="copilot",
+        make_runner=lambda _a, _h: None,
+        make_host=lambda _b, _n: None,
+        **extra,
+    )
+
+
+def _approval() -> Any:
+    from quill.ui.agent_approval import ApprovalDialog
+
+    return ApprovalDialog(None, LONG)
+
+
+def _command(command: str) -> Callable[[], Any]:
+    def build() -> Any:
+        from quill.core.ai.command_runner import assess_command
+        from quill.ui.project_command_dialog import CommandApprovalDialog
+
+        return CommandApprovalDialog(None, assess_command(command, Path.cwd()), LONG)
+
+    return build
+
+
+def _allowed_commands(tmp: Path) -> Any:
+    from quill.core.ai.command_runner import AllowList
+    from quill.ui.project_command_dialog import AllowedCommandsDialog
+
+    allow = AllowList(tmp, "probe")
+    return AllowedCommandsDialog(None, allow, "a-project-with-a-long-name")
+
+
+def _review() -> Any:
+    from quill.ui.project_review_dialog import ProjectReviewDialog
+
+    return ProjectReviewDialog(None, _changes(), lambda _text: None)
+
+
+def _open_project() -> Any:
+    from quill.ui.project_open_dialog import OpenProjectDialog
+
+    return OpenProjectDialog(None, [Path("C:/work/one"), Path("C:/work/a much longer name")])
+
+
+def _instruction_files() -> Any:
+    from quill.ui.project_open_dialog import InstructionFilesDialog
+
+    return InstructionFilesDialog(None, ["AGENTS.md", "CLAUDE.md"], lambda: "Notes.\n" * 30)
+
+
+def _engine_tools() -> Any:
+    from quill.ui.project_open_dialog import EngineToolsDialog
+
+    tools = [
+        SimpleNamespace(id=f"t{n}", label=f"Engine tool number {n}", description="Does a thing.")
+        for n in range(6)
+    ]
+    return EngineToolsDialog(None, "GitHub Copilot", tools, frozenset({"t1"}))
+
+
+def _document_task() -> Any:
+    from quill.ui.agent_window import AgentTaskHooks, AgentWindow
+
+    return AgentWindow(None, _hooks(AgentTaskHooks))
+
+
+def _project_task() -> Any:
+    from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
+
+    return ProjectTaskWindow(None, _hooks(ProjectTaskHooks, project="a-project"))
+
+
+def _sign_in_step() -> Any:
+    from quill.ui.hosted_ai_connections import SignInStep
+
+    return SignInStep(None, "Your browser will open. Sign in there.", lambda _d: None)
+
+
+def _sign_in_code() -> Any:
+    from quill.ui.hosted_ai_connections import SignInStep
+
+    return SignInStep(None, "Enter this code on the page.", lambda _d: None, with_code=True)
+
+
+def _ask_image() -> Any:
+    from quill.ui.hosted_ai_image import AskImageDialog
+
+    return AskImageDialog(None, destination="Google, billed to your own key")
+
+
+def _saved_chats(tmp: Path) -> Any:
+    from quill.ui.hosted_ai_saved_chats import SavedConversationsDialog
+
+    return SavedConversationsDialog(None, tmp, lambda _text: None)
+
+
+def _usage() -> Any:
+    from quill.ui.hosted_ai_usage import UsageFrame
+
+    rows = [
+        SimpleNamespace(
+            connection="chatgpt",
+            sentence="My ChatGPT plan: 3 requests today from QUILL, counted on this computer.",
+            detail="This week, 9 requests.",
+            manage_url="https://example.invalid/usage",
+        )
+    ]
+    service = SimpleNamespace(
+        usage_rows=lambda _quota=None: rows,
+        connection_in_use="chatgpt",
+        fetch_quota=lambda **_k: None,
+    )
+    return UsageFrame(None, service, lambda _text: None)
+
+
+def _reply_links() -> Any:
+    from quill.core.ai import reply_links as links
+    from quill.core.ai.reply_links import ReplyTarget
+    from quill.ui.hosted_ai_reply_links import LinkActions, ReplyLinksDialog
+
+    targets = [
+        ReplyTarget(r"C:\work\notes.md", links.DOCUMENT, path=r"C:\work\notes.md"),
+        ReplyTarget("https://example.invalid/a", links.WEB, url="https://example.invalid/a"),
+    ]
+    actions = LinkActions(
+        product="QUILL",
+        open_document=lambda _p: None,
+        open_url=lambda _u: True,
+        reveal=lambda _p: None,
+        show_folder=lambda _p: None,
+        copy=lambda _t: True,
+        ask=lambda *_a, **_k: False,
+        recheck=lambda target: target,
+    )
+    return ReplyLinksDialog(None, targets, actions, lambda _text: None)
+
+
+def _plan_options() -> Any:
+    from quill.ui.hosted_ai_plan_options import PlanOptionsDialog
+
+    account = SimpleNamespace(
+        signed_in=True, model="", web_search=False, set_web_search=lambda _a: None
+    )
+    return PlanOptionsDialog(None, account, "QUILL Lite")
+
+
+def _aside() -> Any:
+    from quill.core.ai.aside import AsideHistory
+    from quill.core.ai.gateway_client import GatewayLimits
+    from quill.core.ai.hosted_chat import Conversation
+    from quill.ui.hosted_ai_aside import AsideDialog
+
+    service = SimpleNamespace(
+        own_key_active=False,
+        limits=GatewayLimits(max_input_tokens=3000),
+        unavailable_reason=lambda _feature="": "",
+        converse=lambda *_a, **_k: object(),
+        cancel=lambda _request: True,
+    )
+    conversation = Conversation(excerpts=["An excerpt."])
+    conversation.add("user", "Refactor cli.py")
+    conversation.add("assistant", "Done. I changed the parser.")
+    return AsideDialog(
+        None, service, conversation, AsideHistory(), lambda _text: None, ceiling=3000
+    )
+
+
+def _own_key() -> Any:
+    import quill.ui.hosted_ai_own_key as module
+
+    real = module.has_own_key
+    module.has_own_key = lambda *_a: False  # never read this computer's stored keys
+    try:
+        return module.OwnKeyDialog(None, SimpleNamespace(ai_own_key_model=""))
+    finally:
+        module.has_own_key = real
+
+
+def _agent_validator() -> Any:
+    from quill.ui.agent_validator_dialog import AgentValidatorDialog
+
+    return AgentValidatorDialog(None, lambda _dialog, _title: wx.ID_CANCEL).dialog
+
+
+def _privacy() -> Any:
+    from quill.ui.hosted_ai_dialogs import ask_ai_privacy_agreement
+
+    return layout.capture_modal(lambda: ask_ai_privacy_agreement(None))()
+
+
+def _in_tmp(build: Callable[[Path], Any]) -> Callable[[], Any]:
+    import tempfile
+
+    def run() -> Any:
+        return build(Path(tempfile.mkdtemp(prefix="quill-probe-")))
+
+    return run
+
+
+#: Every probe surface: the inventory key it covers ("" for a frame, which the
+#: dialog inventory does not list), and how to build it on made-up data.
+SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
+    "allow-this-step": (
+        "quill/ui/agent_approval.py::ApprovalDialog::subclass:wx.Dialog",
+        _approval,
+    ),
+    "run-this-command": (
+        "quill/ui/project_command_dialog.py::CommandApprovalDialog::subclass:wx.Dialog",
+        _command("pytest -q tests/unit/core/ai/test_a_rather_long_test_module_name.py"),
+    ),
+    "run-this-command-warned": (
+        "quill/ui/project_command_dialog.py::CommandApprovalDialog::subclass:wx.Dialog",
+        _command("pip install requests"),
+    ),
+    "allowed-commands": (
+        "quill/ui/project_command_dialog.py::AllowedCommandsDialog::subclass:wx.Dialog",
+        _in_tmp(_allowed_commands),
+    ),
+    "review-changes": (
+        "quill/ui/project_review_dialog.py::ProjectReviewDialog::subclass:wx.Dialog",
+        _review,
+    ),
+    "open-project": (
+        "quill/ui/project_open_dialog.py::OpenProjectDialog::subclass:wx.Dialog",
+        _open_project,
+    ),
+    "agent-notes": (
+        "quill/ui/project_open_dialog.py::InstructionFilesDialog::subclass:wx.Dialog",
+        _instruction_files,
+    ),
+    "engine-tools": (
+        "quill/ui/project_open_dialog.py::EngineToolsDialog::subclass:wx.Dialog",
+        _engine_tools,
+    ),
+    "sign-in-step": (
+        "quill/ui/hosted_ai_connections.py::SignInStep::subclass:wx.Dialog",
+        _sign_in_step,
+    ),
+    "sign-in-step-code": (
+        "quill/ui/hosted_ai_connections.py::SignInStep::subclass:wx.Dialog",
+        _sign_in_code,
+    ),
+    "ask-about-a-picture": (
+        "quill/ui/hosted_ai_image.py::AskImageDialog::subclass:wx.Dialog",
+        _ask_image,
+    ),
+    "saved-conversations": (
+        "quill/ui/hosted_ai_saved_chats.py::SavedConversationsDialog::subclass:wx.Dialog",
+        _in_tmp(_saved_chats),
+    ),
+    "reply-links": (
+        "quill/ui/hosted_ai_reply_links.py::ReplyLinksDialog::subclass:wx.Dialog",
+        _reply_links,
+    ),
+    "plan-options": (
+        "quill/ui/hosted_ai_plan_options.py::PlanOptionsDialog::subclass:wx.Dialog",
+        _plan_options,
+    ),
+    "privacy-agreement": (
+        "quill/ui/hosted_ai_dialogs.py::ask_ai_privacy_agreement::wx.Dialog",
+        _privacy,
+    ),
+    "side-question": ("quill/ui/hosted_ai_aside.py::AsideDialog::subclass:wx.Dialog", _aside),
+    "my-own-key": ("quill/ui/hosted_ai_own_key.py::OwnKeyDialog::subclass:wx.Dialog", _own_key),
+    "agent-validator": (
+        "quill/ui/agent_validator_dialog.py::AgentValidatorDialog.__init__::wx.Dialog",
+        _agent_validator,
+    ),
+    "do-a-document-task": ("", _document_task),
+    "do-a-project-task": ("", _project_task),
+    "ai-usage": ("", _usage),
+}
+
+#: Inventory surfaces in the shared AI modules that the probe cannot build yet,
+#: each with why. May only shrink.
+NO_PROBE_YET: dict[str, str] = {}
+
+_SHARED = ("quill/ui/agent_", "quill/ui/project_", "quill/ui/hosted_ai_")
+_OLDER = ("quill/ui/ai_", "quill/ui/assistant_")
+
+
+def _custom(prefixes: tuple[str, ...]) -> list[str]:
+    snapshot = dialog_inventory.load_snapshot()
+    return sorted(
+        key
+        for key, kind in snapshot.items()
+        if kind == dialog_inventory.HARDENED_CUSTOM and key.startswith(prefixes)
+    )
+
+
+def _keep(report: dict[str, Any], folder: Path) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    name = f"{report['surface']}-{round(report['scale'] * 100)}.json"
+    path = folder / name
+    path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def out_folder(tmp_path: Path) -> Path:
+    chosen = os.environ.get("QUILL_LAYOUT_PROBE_OUT", "")
+    return Path(chosen) if chosen else tmp_path / "layout"
+
+
+@pytest.mark.parametrize("surface", sorted(SURFACES))
+@pytest.mark.parametrize("scale", layout.SCALES, ids=lambda s: f"{round(s * 100)}pct")
+def test_every_control_is_whole_at_every_scale(
+    wx_session_app: Any, out_folder: Path, surface: str, scale: float
+) -> None:
+    report = layout.probe(SURFACES[surface][1], surface, scale)
+    saved = _keep(report, out_folder)
+    assert json.loads(saved.read_text(encoding="utf-8"))["controls"]  # geometry, as JSON
+    assert report["client"][0] > 0 and report["client"][1] > 0
+    assert layout.problems(report) == []
+
+
+@pytest.mark.parametrize("surface", sorted(SURFACES))
+def test_no_control_chooses_its_own_colours_so_high_contrast_can_repaint(
+    wx_session_app: Any, surface: str
+) -> None:
+    report = layout.probe(SURFACES[surface][1], surface, 1.0)
+    assert layout.contrast_problems(report) == []
+
+
+def test_a_larger_scale_makes_a_larger_window_with_the_same_controls(wx_session_app: Any) -> None:
+    reports = [layout.probe(_approval, "allow-this-step", scale) for scale in layout.SCALES]
+    widths = [report["client"][0] for report in reports]
+    assert widths[0] < widths[1] < widths[2]  # the scale really reached the layout
+    names = [[c["name"] for c in report["controls"]] for report in reports]
+    assert names[0] == names[1] == names[2]
+    heights = [
+        next(c["rect"][3] for c in report["controls"] if c["name"] == "Allow once")
+        for report in reports
+    ]
+    assert heights[0] < heights[1] < heights[2]  # and the text grew with it
+
+
+# -- the hook to the dialog inventory ------------------------------------------------- #
+
+
+def test_every_shared_ai_dialog_in_the_inventory_has_a_probe_surface() -> None:
+    probed = {key for key, _build in SURFACES.values() if key}
+    listed = set(_custom(_SHARED))
+    missing = sorted(listed - probed - set(NO_PROBE_YET))
+    assert not missing, (
+        "an AI dialog has no layout probe surface; add one to SURFACES in "
+        "tests/unit/ui/test_ai_layout_probe.py:\n" + "\n".join(missing)
+    )
+    stale = sorted((probed | set(NO_PROBE_YET)) - listed)
+    assert not stale, "no longer in the dialog inventory:\n" + "\n".join(stale)
+    assert all(len(reason) > 30 for reason in NO_PROBE_YET.values())
+
+
+def test_the_older_ai_dialogs_are_a_backlog_that_only_shrinks() -> None:
+    older = _custom(_OLDER)
+    assert len(older) <= OLDER_BACKLOG, (
+        "a new dialog in quill/ui/ai_* or assistant_* has no layout probe surface; "
+        "give it one in SURFACES rather than raising the ceiling:\n" + "\n".join(older)
+    )
+    assert len(older) == OLDER_BACKLOG, "the backlog shrank: lower OLDER_BACKLOG to match"
+
+
+#: How many older QUILL-only AI dialogs have no probe surface yet (2026-12-25).
+OLDER_BACKLOG = 25
+
+
+# -- the probe catches what it is for -------------------------------------------------- #
+
+
+def _broken(kind: str) -> Callable[[], Any]:
+    def build() -> Any:
+        dialog = wx.Dialog(None, title="Broken on purpose")
+        dialog.SetClientSize(wx.Size(300, 120))
+        wx.StaticText(dialog, label=".", pos=wx.Point(2, 100))  # a lone child would fill
+        if kind == "overlap":
+            wx.Button(dialog, label="One", pos=wx.Point(10, 10), size=wx.Size(120, 40))
+            wx.Button(dialog, label="Two", pos=wx.Point(60, 20), size=wx.Size(120, 40))
+        elif kind == "cut-off":
+            wx.Button(
+                dialog,
+                label="A label far too long for its button",
+                pos=wx.Point(10, 10),
+                size=wx.Size(40, 12),
+            )
+        elif kind == "off-window":
+            wx.Button(dialog, label="Gone", pos=wx.Point(280, 100), size=wx.Size(120, 40))
+        elif kind == "colour":
+            text = wx.StaticText(dialog, label="Red means stop", pos=wx.Point(10, 10))
+            text.SetForegroundColour(wx.Colour(200, 0, 0))
+        return dialog
+
+    return build
+
+
+@pytest.mark.parametrize(
+    ("kind", "words"),
+    [("overlap", "overlaps"), ("cut-off", "is cut off"), ("off-window", "outside the window")],
+)
+def test_the_probe_reports_each_kind_of_broken_layout(
+    wx_session_app: Any, kind: str, words: str
+) -> None:
+    report = layout.probe(_broken(kind), kind, 1.0)
+    found = layout.problems(report)
+    assert any(words in line for line in found), found
+    assert all(line.startswith(f"{kind} at 100 percent: ") for line in found)
+
+
+def test_the_probe_reports_a_control_with_its_own_colours(wx_session_app: Any) -> None:
+    report = layout.probe(_broken("colour"), "colour", 1.0)
+    assert layout.contrast_problems(report) == [
+        "colour: StaticText 'Red means stop' sets its own colours"
+    ]
+    assert layout.problems(report) == []  # colour is not a layout fault
+
+
+def test_a_fixed_pixel_size_is_caught_at_200_percent(wx_session_app: Any) -> None:
+    """Why GATE-DPI and this gate need each other: a raw size does not grow with the text."""
+
+    def build() -> Any:
+        dialog = wx.Dialog(None, title="Raw pixels")
+        dialog.SetClientSize(wx.Size(260, 60))
+        wx.StaticText(dialog, label=".", pos=wx.Point(2, 44))  # a lone child would fill
+        wx.Button(dialog, label="Allow for this task", pos=wx.Point(10, 10), size=wx.Size(150, 30))
+        return dialog
+
+    assert layout.problems(layout.probe(build, "raw", 1.0)) == []
+    assert any("is cut off" in line for line in layout.problems(layout.probe(build, "raw", 2.0)))

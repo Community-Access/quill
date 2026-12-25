@@ -41,7 +41,7 @@ from quill.core.ai.copilot_chat_parts import AUTO_MODEL
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.ai_task_notify import add_level_choice
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, show_modal_dialog
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip_size, initial_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, commit_on_leave, focus_on
 from quill.ui.hosted_ai_plan_options_action import PlanOptionsActionMixin
 
@@ -134,7 +134,7 @@ class SignInStep(wx.Dialog):
         row.Add(cancel, 0)
         sizer.Add(row, 0, wx.EXPAND | wx.ALL, _PAD)
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, cancel_label="Cancel")
-        self.SetInitialSize(dip_size(self, 520, 240))
+        initial_size(self, 520, 240)  # taller with a code: its buttons stay whole (#2590)
         self.Centre()
         self.open_button.SetFocus()
 
