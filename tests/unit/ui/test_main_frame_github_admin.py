@@ -38,6 +38,8 @@ class _Host(GitHubAdminMixin):
         self._token = token
         self._ready = True
         self._signin_offered_and_accepted = False
+        self.sign_in_approved = True
+        self.after_sign_in: Any = None
 
     # -- fakes standing in for methods contributed by other mixins/MainFrame --
     def _binding_for(self, _command_id: str) -> str:
@@ -62,10 +64,12 @@ class _Host(GitHubAdminMixin):
     def _github_items_initial_repo(self) -> str:
         return "owner/repo"
 
-    def _github_sign_in(self) -> None:
+    def _github_sign_in(self, then: Any = None) -> bool:
         # The offer opens Sign In with GitHub (the device flow), not Add Token.
         self._signin_offered_and_accepted = True
         self._token = "new-token"
+        self.after_sign_in = then
+        return self.sign_in_approved
 
     def _github_add_token(self) -> None:
         self._signin_offered_and_accepted = True
@@ -126,6 +130,155 @@ def test_declining_sign_in_stops_the_command(monkeypatch: pytest.MonkeyPatch) ->
     result = host._gh_admin_ready()
     assert result is None
     assert host._signin_offered_and_accepted is False
+
+
+def test_declining_sign_in_says_why_nothing_happened(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_token_store(monkeypatch, None)
+    host = _Host()
+    host._gh_admin_confirm = lambda message, title: False
+    host.github_delete_branch()
+    assert host.statuses == ["You are not signed in to GitHub, so nothing was done."]
+    assert host.background_tasks == []
+
+
+def test_a_sign_in_that_was_not_approved_says_why_nothing_happened(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake_token_store(monkeypatch, None)
+    host = _Host()
+    host.sign_in_approved = False  # the device step was closed
+    host._gh_admin_confirm = lambda message, title: True
+    host.github_rename_repository()
+    assert host.statuses == ["You are not signed in to GitHub, so nothing was done."]
+    assert host.background_tasks == []
+
+
+def test_signing_in_for_a_command_runs_it_once_the_account_is_saved(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#4691 row 4: the sign-in is checked and saved after its window closes, so
+    the command read no token, stopped, and said nothing. It now waits, says it
+    is waiting, and runs as the account that was just added."""
+    store: dict[str, str | None] = {"token": None}
+    monkeypatch.setattr(
+        "quill.ui.main_frame_github_admin.load_github_token", lambda: store["token"]
+    )
+    host = _Host()
+    host._gh_admin_confirm = lambda message, title: True
+    host._gh_admin_prompt_repo = lambda title: "owner/repo"
+    host._gh_admin_prompt_single = lambda title, label, value="": "new-name"
+    host._gh_admin_typed_confirm = lambda **kwargs: True
+    used: list[str] = []
+    renamed = RemoteRepository(provider="github", full_name="owner/new-name")
+    monkeypatch.setattr(
+        "quill.ui.main_frame_github_admin.GitHubRepoAdminProvider",
+        lambda token: SimpleNamespace(
+            rename_repository=lambda full, new: used.append(token) or renamed,
+            close=lambda: None,
+        ),
+    )
+
+    host.github_rename_repository()
+
+    # Not yet: the account is still being checked. Nothing was written, and
+    # the person was told what is happening rather than nothing at all.
+    assert used == []
+    assert host.statuses == [
+        "Checking your GitHub sign-in. This continues when the account is added."
+    ]
+    # The check finishes and the account is saved: the flow calls back.
+    store["token"] = "gho_fresh"
+    host.after_sign_in()
+    assert used == ["gho_fresh"]
+    assert host.statuses[-1] == "Renamed to owner/new-name"
+    # A second callback (another sign-in later) does not run the command again.
+    host.after_sign_in()
+    assert used == ["gho_fresh"]
+
+
+def test_a_sign_in_that_finishes_at_once_does_not_run_the_command_twice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store: dict[str, str | None] = {"token": None}
+    monkeypatch.setattr(
+        "quill.ui.main_frame_github_admin.load_github_token", lambda: store["token"]
+    )
+    host = _Host()
+    host._gh_admin_confirm = lambda message, title: True
+    runs: list[str] = []
+
+    def sign_in(then: Any = None) -> bool:
+        store["token"] = "gho_now"
+        then()  # saved before the sign-in call even returned
+        return True
+
+    host._github_sign_in = sign_in
+    assert host._gh_admin_ready(lambda: runs.append("again")) == "gho_now"
+    assert runs == []
+
+
+@pytest.mark.parametrize("now", [None, "someone-else"])
+def test_a_write_is_not_made_once_the_account_has_changed(
+    monkeypatch: pytest.MonkeyPatch, now: str | None
+) -> None:
+    """Signed out, or switched account, while the confirmation was open."""
+    store: dict[str, str | None] = {"token": "tok"}
+    monkeypatch.setattr(
+        "quill.ui.main_frame_github_admin.load_github_token", lambda: store["token"]
+    )
+    host = _Host()
+    host._gh_admin_prompt_repo = lambda title: "owner/repo"
+    current = RemoteRepository(provider="github", full_name="owner/repo", is_private=True)
+    monkeypatch.setattr(
+        "quill.core.github.github_provider.GitHubRemoteProvider",
+        lambda token: SimpleNamespace(get_repository=lambda name: current, close=lambda: None),
+    )
+
+    def confirm(**_kwargs: Any) -> bool:
+        store["token"] = now
+        return True
+
+    host._gh_admin_typed_confirm = confirm
+    writes: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.main_frame_github_admin.GitHubRepoAdminProvider",
+        lambda token: SimpleNamespace(
+            set_visibility=lambda full, *, private: writes.append(token), close=lambda: None
+        ),
+    )
+    host.github_change_repository_visibility()
+    assert writes == []
+    assert host.statuses == [
+        "The GitHub account changed while this was open, so nothing was done. "
+        "Choose the command again."
+    ]
+
+
+def test_every_admin_command_hands_itself_to_the_gate_and_names_its_account() -> None:
+    """A command that forgets either goes back to stopping without a word."""
+    import ast
+    import inspect
+
+    from quill.ui import main_frame_github_admin as module
+
+    tree = ast.parse(inspect.getsource(module))
+    gates: dict[str, str] = {}
+    runs_without_token: list[int] = []
+    for function in ast.walk(tree):
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        for call in ast.walk(function):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+                continue
+            if call.func.attr == "_gh_admin_ready":
+                gates[function.name] = ast.unparse(call.args[0]) if call.args else ""
+            if call.func.attr == "_gh_admin_run" and not any(
+                keyword.arg == "token" for keyword in call.keywords
+            ):
+                runs_without_token.append(call.lineno)
+    assert len(gates) == 8
+    assert all(resume == f"self.{name}" for name, resume in gates.items()), gates
+    assert runs_without_token == []
 
 
 # ---------------------------------------------------------------------------

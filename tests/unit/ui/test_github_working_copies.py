@@ -110,7 +110,7 @@ def test_commit_preview_resolves_every_destination(same, tmp_path):
     paths = [tmp_path / "one" / "a.txt", tmp_path / "two" / ("a.txt" if same else "b.txt")]
     ui._wx.FileDialog.return_value.__enter__.return_value.GetPaths.return_value = paths
     ui._show_modal_dialog = lambda *_: 1
-    ui._gh_admin_ready = lambda: "placeholder"
+    ui._gh_admin_ready = lambda *_: "placeholder"
     ui._gh_admin_prompt_repo = lambda *_: "a/b"
     ui._gh_admin_prompt_single = lambda *a: a[-1]
     ui._gh_admin_confirm = Mock(return_value=True)

@@ -297,8 +297,14 @@ class GitHubAccountsFlow:
 
     # -- Sign In with GitHub ---------------------------------------------- #
 
-    def sign_in(self) -> None:
-        """UI thread: the device-code step, then the same check a pasted token gets."""
+    def sign_in(self) -> bool:
+        """UI thread: the device-code step, then the same check a pasted token gets.
+
+        True when a sign-in was approved and is now being checked: the token is
+        saved, and *on_signed_in* called, only after that check, so a caller
+        that reads the token store as soon as this returns finds nothing yet
+        (#4691 row 4). False when nothing was approved.
+        """
         from quill.ui.github_device_sign_in import sign_in_with_github
         from quill.ui.update_download import thread_submit
 
@@ -310,9 +316,10 @@ class GitHubAccountsFlow:
             call_after=self.host.call_after,
         )
         if not token:
-            return
+            return False
         self.host.set_status_quiet("Checking the GitHub account...")
         self.host.run_in_background(lambda: self.verify_new_token(token, ADDED_BY_SIGN_IN))
+        return True
 
     # -- adding a token --------------------------------------------------- #
 

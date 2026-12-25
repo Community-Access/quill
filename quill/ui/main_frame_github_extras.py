@@ -35,7 +35,7 @@ class GitHubExtrasMixin:
 
     def github_browse_organization(self) -> None:
         """Tools > GitHub > Browse Organization Repositories..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_browse_organization)
         if token is None:
             return
 
@@ -93,7 +93,7 @@ class GitHubExtrasMixin:
 
     def github_create_release(self) -> None:
         """Tools > GitHub > Create Release..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_create_release)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Create Release")
@@ -137,7 +137,7 @@ class GitHubExtrasMixin:
 
     def github_dispatch_workflow(self) -> None:
         """Tools > GitHub > Dispatch Workflow..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_dispatch_workflow)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Dispatch Workflow")
@@ -206,7 +206,7 @@ class GitHubExtrasMixin:
 
     def github_view_security_alerts(self) -> None:
         """Tools > GitHub > Security Alerts..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_view_security_alerts)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Security Alerts")

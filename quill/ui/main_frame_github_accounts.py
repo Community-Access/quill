@@ -32,7 +32,9 @@ __all__ = ["GitHubAccountsMixin"]
 class GitHubAccountsMixin:
     """The frame's adapter onto :class:`~quill.ui.github_accounts_flow.GitHubAccountsFlow`."""
 
-    def _github_accounts_flow(self) -> GitHubAccountsFlow:
+    def _github_accounts_flow(
+        self, on_signed_in: Callable[[], None] | None = None
+    ) -> GitHubAccountsFlow:
         def in_background(work: Callable[[], None]) -> None:
             threading.Thread(  # GATE-40-OK: one-shot read-only identity check; abandon-safe
                 target=work, daemon=True
@@ -48,7 +50,8 @@ class GitHubAccountsMixin:
                 call_after=self._wx.CallAfter,
                 app_name="QUILL",
                 submit=getattr(getattr(self, "_task_manager", None), "submit", None),
-            )
+            ),
+            on_signed_in=on_signed_in,
         )
 
     def manage_github_accounts(self) -> None:
@@ -58,8 +61,14 @@ class GitHubAccountsMixin:
     def _github_add_token(self) -> None:
         self._github_accounts_flow().add_token()
 
-    def _github_sign_in(self) -> None:
-        self._github_accounts_flow().sign_in()
+    def _github_sign_in(self, then: Callable[[], None] | None = None) -> bool:
+        """Sign in with GitHub. True when a sign-in was approved and is being checked.
+
+        *then* runs on the UI thread once that account is verified and saved,
+        which is after this returns: the command that offered the sign-in
+        passes itself, so it carries on as the account just added.
+        """
+        return bool(self._github_accounts_flow(on_signed_in=then).sign_in())
 
     def open_github_accounts_notice(self) -> None:
         """A token-expiry entry in Notifications: Manage GitHub Accounts."""

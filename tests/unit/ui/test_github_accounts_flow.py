@@ -178,9 +178,25 @@ def test_a_sign_in_that_returns_no_token_saves_nothing(host, monkeypatch) -> Non
     )
     monkeypatch.setattr(f"{_FLOW}.save_github_account", lambda *_a: pytest.fail("nothing to save"))
 
-    GitHubAccountsFlow(host.host).sign_in()
+    # False: nothing was approved, so a caller waiting on it knows not to (#4691 row 4).
+    assert GitHubAccountsFlow(host.host).sign_in() is False
 
     assert host.quiet == [] and host.said == []
+
+
+def test_an_approved_sign_in_says_it_is_still_being_checked(host, monkeypatch) -> None:
+    """True means "approved, not saved yet": the token store is empty until the
+    check comes back, which is what a command offered after sign-in has to know."""
+    monkeypatch.setattr(
+        "quill.ui.github_device_sign_in.sign_in_with_github", lambda *_a, **_k: "gho_new"
+    )
+    pending: list[object] = []
+    host.host.run_in_background = pending.append
+    signed_in: list[str] = []
+    flow = GitHubAccountsFlow(host.host, on_signed_in=lambda: signed_in.append("yes"))
+
+    assert flow.sign_in() is True
+    assert len(pending) == 1 and signed_in == []
 
 
 def test_quill_waits_for_github_on_its_task_manager() -> None:

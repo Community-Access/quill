@@ -12,6 +12,9 @@ GitHub, so each one follows the same shape:
    consent + PyGithub being installed.
 3. A signed-in token is required -- these are not available anonymously.
    A missing token offers to sign in on the spot rather than just refusing.
+   The command is run again once that account is in place, and the write at
+   the end is made only as the account the command started with
+   (:mod:`quill.ui.github_admin_gate`, #4691 row 4).
 4. The repository field prefills from the current document's GitHub origin
    or local git checkout, same as the items viewer (:meth:`_github_items_initial_repo`).
 5. The four highest-consequence actions (rename, delete a branch, merge --
@@ -31,12 +34,14 @@ described in ``docs/planning/github.md`` section 4.
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from quill.core.github.repo_admin import GitHubRepoAdminError, GitHubRepoAdminProvider
 from quill.core.github.repo_create import create
 from quill.core.github.token_store import load_github_token
+from quill.ui.github_admin_gate import signed_in_token, still_the_same_account
 
 
 class GitHubAdminMixin:
@@ -45,28 +50,22 @@ class GitHubAdminMixin:
     # ------------------------------------------------------------------
     # Shared gating + small prompt helpers
 
-    def _gh_admin_ready(self) -> str | None:
+    def _gh_admin_ready(self, resume: Callable[[], None] | None = None) -> str | None:
         """Return a usable token, or None after handling refusal/sign-in.
 
         Centralizes the four gates every command in this mixin needs: Safe
         Mode, consent + PyGithub, and a signed-in token (offering to sign in
         on the spot rather than just refusing, per "hold the user's hand").
+
+        *resume* is the command itself, run again once a sign-in made here is
+        in place (:mod:`quill.ui.github_admin_gate`). A None is always explained.
         """
         if os.environ.get("QUILL_SAFE_MODE") == "1":
             self._set_status("GitHub repository actions are disabled in Safe Mode")
             return None
         if not self._ensure_github_ready():
             return None
-        token = load_github_token()
-        if token:
-            return token
-        if self._gh_admin_confirm(
-            "This action needs a signed-in GitHub account. Sign in now?",
-            "GitHub Sign In",
-        ):
-            self._github_sign_in()
-            token = load_github_token()
-        return token or None
+        return signed_in_token(self, load_github_token, resume)
 
     def _gh_admin_prompt_repo(self, title: str) -> str | None:
         default = self._github_items_initial_repo()
@@ -98,11 +97,20 @@ class GitHubAdminMixin:
         ).show()
 
     def _gh_admin_run(
-        self, label: str, work: Any, on_done: Any, *, error_title: str = "GitHub"
+        self,
+        label: str,
+        work: Any,
+        on_done: Any,
+        *,
+        error_title: str = "GitHub",
+        token: str | None = None,
     ) -> None:
         """Run *work* in the background, translating ``GitHubRepoAdminError``
         into a status message (already spoken by ``_set_status``) instead of
-        letting it crash the worker thread."""
+        letting it crash the worker thread. *token* is the one the command
+        started with: nothing runs once that is no longer the current account."""
+        if not still_the_same_account(self, load_github_token, token):
+            return
 
         def guarded(progress: object) -> object:
             try:
@@ -123,7 +131,7 @@ class GitHubAdminMixin:
 
     def github_create_repository(self) -> None:
         """Tools > GitHub > Create Repository..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_create_repository)
         if token is None:
             return
         from quill.ui.github_repo_admin_dialogs import CreateRepositoryDialog
@@ -136,6 +144,7 @@ class GitHubAdminMixin:
             f"Creating {result.name}",
             lambda _progress: create(token, result.new),
             self._on_github_repo_created,
+            token=token,
         )
 
     def _on_github_repo_created(self, repo: Any) -> None:
@@ -172,7 +181,7 @@ class GitHubAdminMixin:
 
     def github_fork_repository(self) -> None:
         """Tools > GitHub > Fork Repository..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_fork_repository)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Fork Repository")
@@ -190,14 +199,14 @@ class GitHubAdminMixin:
             finally:
                 provider.close()
 
-        self._gh_admin_run(f"Forking {full_name}", work, self._on_github_repo_created)
+        self._gh_admin_run(f"Forking {full_name}", work, self._on_github_repo_created, token=token)
 
     # ------------------------------------------------------------------
     # Rename repository
 
     def github_rename_repository(self) -> None:
         """Tools > GitHub > Rename Repository..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_rename_repository)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Rename Repository")
@@ -228,14 +237,14 @@ class GitHubAdminMixin:
         def on_done(repo: Any) -> None:
             self._set_status(f"Renamed to {repo.full_name}")
 
-        self._gh_admin_run(f"Renaming {full_name}", work, on_done)
+        self._gh_admin_run(f"Renaming {full_name}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Change visibility
 
     def github_change_repository_visibility(self) -> None:
         """Tools > GitHub > Change Repository Visibility..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_change_repository_visibility)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Change Repository Visibility")
@@ -285,14 +294,14 @@ class GitHubAdminMixin:
             state = "private" if updated.is_private else "public"
             self._set_status(f"{updated.full_name} is now {state}")
 
-        self._gh_admin_run(f"Updating {full_name}", work, on_done)
+        self._gh_admin_run(f"Updating {full_name}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Change default branch
 
     def github_change_default_branch(self) -> None:
         """Tools > GitHub > Change Default Branch..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_change_default_branch)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Change Default Branch")
@@ -337,14 +346,14 @@ class GitHubAdminMixin:
         def on_done(repo: Any) -> None:
             self._set_status(f"{repo.full_name}'s default branch is now {repo.default_branch}")
 
-        self._gh_admin_run(f"Updating {full_name}", work, on_done)
+        self._gh_admin_run(f"Updating {full_name}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Branch protection
 
     def github_configure_branch_protection(self) -> None:
         """Tools > GitHub > Configure Branch Protection..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_configure_branch_protection)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Configure Branch Protection")
@@ -413,14 +422,14 @@ class GitHubAdminMixin:
             verb = "Removed protection from" if result.remove else "Protected"
             self._set_status(f"{verb} {branch} in {full_name}")
 
-        self._gh_admin_run(f"Updating {full_name}", work, on_done)
+        self._gh_admin_run(f"Updating {full_name}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Delete branch
 
     def github_delete_branch(self) -> None:
         """Tools > GitHub > Delete Branch..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_delete_branch)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Delete Branch")
@@ -480,14 +489,14 @@ class GitHubAdminMixin:
         def on_done(deleted: Any) -> None:
             self._set_status(f"Deleted branch {deleted} from {full_name}")
 
-        self._gh_admin_run(f"Deleting {branch}", work, on_done)
+        self._gh_admin_run(f"Deleting {branch}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Multi-file commit
 
     def github_commit_multiple_files(self) -> None:
         """Tools > GitHub > Commit Multiple Files..."""
-        token = self._gh_admin_ready()
+        token = self._gh_admin_ready(self.github_commit_multiple_files)
         if token is None:
             return
         full_name = self._gh_admin_prompt_repo("Commit Multiple Files")
@@ -538,7 +547,7 @@ class GitHubAdminMixin:
         def on_done(sha: Any) -> None:
             self._set_status(f"Committed {len(local_paths)} file(s) to {full_name} ({sha[:7]})")
 
-        self._gh_admin_run(f"Committing to {full_name}", work, on_done)
+        self._gh_admin_run(f"Committing to {full_name}", work, on_done, token=token)
 
     # ------------------------------------------------------------------
     # Command palette registration
