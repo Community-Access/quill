@@ -348,8 +348,8 @@ Workbench. The last four also apply to the GitHub Workbench.
 - **Slow work no longer freezes the window.** Import and Export through
   Pandoc, Export as HTML, the DAISY talking book export, braille Translate,
   Translate Selection, Back-Translate and Convert BRF File, Open from Remote
-  and Save to Remote, the first vault command and the re-index after saving a
-  note, New Worktree and the worktree list, Notebook Go to Heading, and Apply
+  and Save to Remote, the first vault command and the re-index after saving or
+  renaming a note, New Worktree and the worktree list, Notebook Go to Heading, and Apply
   and Drop in Manage Stashes now run in the background. The window keeps
   answering, and each one says its result, or why it failed, when it ends.
 - **Restore Previous Version opens at once.** It no longer reads every saved
