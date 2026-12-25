@@ -536,6 +536,16 @@ downloads the file into a <code>github-temp</code> subdirectory of the
 app-data folder. When you exit QUILL, it deletes every file there that
 is not still open in a tab. The directory is local to your machine and
 is not shared or uploaded.</p>
+<h3 id="working-copies-of-remote-files">Working copies of remote
+files</h3>
+<p>When you open a file over SSH or from a remote site, QUILL edits a
+copy of it on this computer: in an <code>ssh-temp</code> subdirectory of
+the app-data folder for SSH, and in your temporary folder for remote
+sites. QUILL deletes the copy when you close its tab, and at the latest
+when you exit QUILL. The one exception is a copy holding a save that
+never reached the server. QUILL keeps that copy, and tells you where it
+is, so your changes are not lost; delete it yourself once you no longer
+need it.</p>
 <h3 id="read-document-in-browser-experimental">Read Document in Browser
 (experimental)</h3>
 <p>The optional <strong>Read Document in Browser</strong> feature (off

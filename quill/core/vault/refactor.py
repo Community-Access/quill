@@ -73,6 +73,25 @@ def plan_note_rename(vault: Vault, old_title: str, new_title: str) -> list[NoteE
     return edits
 
 
+def retarget_links(text: str, old_title: str, new_title: str) -> tuple[str, int]:
+    """Retarget the links in *text* as it is now: ``(new text, links changed)``.
+
+    The same rule as :func:`plan_note_rename`, applied to one note's current
+    text rather than to the vault's index of it, so a note that changed on disk
+    since it was indexed is edited by where its links are today, not by offsets
+    from an older copy. Every character outside a rewritten link is untouched.
+    """
+    if _norm(old_title) == _norm(new_title) or not new_title.strip():
+        return text, 0
+    target_norm = _norm(old_title)
+    reps = tuple(
+        Replacement(link.start, link.end, _rebuild(link, new_title))
+        for link in parse_links(text)
+        if not link.embed and _norm(link.target) == target_norm
+    )
+    return (apply_replacements(text, reps), len(reps)) if reps else (text, 0)
+
+
 def apply_replacements(text: str, replacements: tuple[Replacement, ...]) -> str:
     """Apply ``replacements`` to ``text`` (last-first so earlier offsets stay valid)."""
     result = text
@@ -93,5 +112,8 @@ def retitle_heading(text: str, old_title: str, new_title: str) -> str:
     Keeps a note whose title comes from its H1 consistent after a rename. Notes titled by
     filename (or front matter) have no matching H1 and are returned unchanged.
     """
-    pattern = re.compile(rf"^#[ \t]+{re.escape(old_title)}[ \t]*$", re.MULTILINE)
-    return pattern.sub(f"# {new_title}", text, count=1)
+    # ``(?=\r?$)``: a CRLF note's heading ends in a carriage return before the
+    # line end, and a bare ``$`` never matched it, so those notes kept their old
+    # title. The replacement is a function so a title with a backslash is literal.
+    pattern = re.compile(rf"^#[ \t]+{re.escape(old_title)}[ \t]*(?=\r?$)", re.MULTILINE)
+    return pattern.sub(lambda _match: f"# {new_title}", text, count=1)

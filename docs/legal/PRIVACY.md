@@ -187,6 +187,10 @@ If you believe sensitive data was stored before the redaction layer was active, 
 
 When you open a file from a GitHub repository using **File > Open from Remote** (GitHub Repository or GitHub File URL), QUILL downloads the file into a `github-temp` subdirectory of the app-data folder. When you exit QUILL, it deletes every file there that is not still open in a tab. The directory is local to your machine and is not shared or uploaded.
 
+### Working copies of remote files
+
+When you open a file over SSH or from a remote site, QUILL edits a copy of it on this computer: in an `ssh-temp` subdirectory of the app-data folder for SSH, and in your temporary folder for remote sites. QUILL deletes the copy when you close its tab, and at the latest when you exit QUILL. The one exception is a copy holding a save that never reached the server. QUILL keeps that copy, and tells you where it is, so your changes are not lost; delete it yourself once you no longer need it.
+
 ### Read Document in Browser (experimental)
 
 The optional **Read Document in Browser** feature (off by default, under **Settings > Experimental**) writes a self-contained reader page containing your document text to a `browser-reader` subdirectory of the app-data folder and opens it in your web browser. QUILL itself makes no network request for this feature, and the page is deleted when you close QUILL so no plaintext copy is left behind.

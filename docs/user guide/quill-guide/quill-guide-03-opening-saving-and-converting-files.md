@@ -1406,13 +1406,18 @@ you confirm. The commands are on **File > Open from Remote**:
 - **Open from Remote...** lists every site you have saved, lets you look around
   a folder on the server, and downloads the file you choose. QUILL tells you the
   host and the expected size, saves the download to a temporary file, and opens
-  it in a normal tab whose title ends with `(from site:path)`. The document is
-  **read-only** until you save it back with **Save Copy to Remote...** or copy
-  it to your own computer.
+  it in a normal tab whose title ends with `(from site:path)`. That temporary
+  file is a working copy on this computer. Pressing `Ctrl+S` saves the
+  working copy only, and QUILL says that it has not been sent to the site;
+  **Save to Remote** sends it. If the download fails, or QUILL cannot read
+  the file as a document, QUILL says so and opens nothing.
 - **Save to Remote** writes the current document to a path you choose on one of
   your saved sites, and keeps a tilde backup next to the original.
 - **Save Copy to Remote...** writes a copy to the server and leaves your local
   file as it is.
+- When you close the tab, QUILL removes the working copy. If it holds a save
+  that was never sent to the site, QUILL keeps it instead and tells you where
+  it is, so nothing you chose to keep is lost.
 - **Manage Remote Sites...** adds, edits and deletes saved sites for all five
   kinds of server. Each site's password goes into **Windows Credential Manager**
   when it is available, or otherwise into a file protected by Windows (DPAPI).
@@ -1454,6 +1459,12 @@ The file opens in a normal tab, and the status bar says that saving uploads it
 back. Press `Ctrl+S` as usual, and QUILL sends your changes to the server,
 keeps a backup copy of the old version next to it with a tilde on the end of
 its name, and keeps the line endings the file already had.
+
+While you edit, the file is a working copy on this computer. QUILL removes it
+when you close the tab, once the server has your last save. If an upload
+failed, QUILL keeps the copy and tells you where it is. Opened again in a
+later session, a kept copy saves on this computer only, and QUILL says so:
+open the file over SSH again to send changes to the server.
 
 If you connect to the same server often, save it once in **File > Open over
 SSH > Site Manager...**. The **SSH Site Manager** window lists your **Saved

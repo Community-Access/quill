@@ -239,7 +239,11 @@ palette, and you can give any of them a key in the Keymap Editor.
   how many links in how many other notes point to it, and asks you to
   confirm. Then it updates all of those `[[links]]`, renames the file, and
   fixes the note's own top heading, so nothing breaks. Nothing changes until
-  you say yes, and QUILL stops if a note with the new name already exists.
+  you say yes, and QUILL stops if a note with the new name already exists. It
+  also stops, and names the note, if a note that links to this one is open
+  with unsaved changes: save or close that note and rename again. If a file
+  cannot be written part of the way through, QUILL puts back what it had
+  changed and tells you. The renamed note stays open in its own tab.
 - **Vault Explorer...** is a tree of every note, grouped by folder. Arrow
   through it and press Enter on a note to open it.
 - **Complete Link or Tag...** Start typing `[[` (for a note) or `#` (for a

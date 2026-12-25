@@ -1369,7 +1369,11 @@ Then:
 
 - **Apply Now** switches your feature profile, changes your working folder,
   reopens your favourite files and applies the keymap, all in the current
-  session. Keymap changes take effect the next time you start QUILL.
+  session. Keymap changes take effect the next time you start QUILL. If you
+  have set keyboard shortcuts of your own, QUILL asks before the persona's
+  keymap replaces them, and first saves them as `keymap-before-persona.json`
+  in your QUILL data folder. **Import Keymap** brings them back. Answer No
+  and the rest of the persona is applied with your shortcuts left alone.
 - **Generate Shortcut...** makes a launcher you can double-click to open
   QUILL straight into that persona, even when QUILL is not running. On Windows
   it is a real shortcut where possible, or a `.bat` file otherwise. On macOS

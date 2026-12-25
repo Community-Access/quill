@@ -2008,7 +2008,11 @@ your favourite files and, if you want, choose a keymap profile.</li>
 <li><strong>Apply Now</strong> switches your feature profile, changes
 your working folder, reopens your favourite files and applies the
 keymap, all in the current session. Keymap changes take effect the next
-time you start QUILL.</li>
+time you start QUILL. If you have set keyboard shortcuts of your own,
+QUILL asks before the persona’s keymap replaces them, and first saves
+them as <code>keymap-before-persona.json</code> in your QUILL data
+folder. <strong>Import Keymap</strong> brings them back. Answer No and
+the rest of the persona is applied with your shortcuts left alone.</li>
 <li><strong>Generate Shortcut…</strong> makes a launcher you can
 double-click to open QUILL straight into that persona, even when QUILL
 is not running. On Windows it is a real shortcut where possible, or a

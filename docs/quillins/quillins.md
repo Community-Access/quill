@@ -3089,9 +3089,9 @@ A Quillin can now respond to the things that happen to a document over its lifet
 | --- | --- |
 | `document.opened` | A file was read from disk and loaded into an editor tab |
 | `document.activated` | The user switched focus to this document tab |
-| `document.before_save` | Immediately before a save; the document is still writable |
+| `document.before_save` | Immediately before a save, and finished before the file is written; what the handler changes is what is saved |
 | `document.after_save` | After a successful save; the file is on disk |
-| `document.before_close` | Before the tab is removed; the user can still cancel |
+| `document.before_close` | When a tab is closing; the handler reads the closing document as it was |
 | `document.after_close` | After the tab is gone; use for cleanup only |
 | `document.created` | A new, empty document was created (not opened from disk) |
 | `document.loaded_from_session` | A document was restored from a crash or session file |
@@ -3193,7 +3193,11 @@ def my_handler(api, event):
     ...
 ```
 
-For `document.before_save`, the handler may return `{"cancel": True, "reason": "..."}` to abort the save and show the reason in a notification. For all other events, the return value is ignored.
+The return value of an event handler is ignored. A handler cannot cancel a save or a close: a Quillin must never be the reason a document was not saved.
+
+`document.before_save` is the one event QUILL waits for. It runs before the file is written, so a change the handler makes with `api.set_text()` is in the saved file. It has five seconds to load and five to run; a handler that fails or runs out of time is reported in the status line and the save goes on without it. Keep it short.
+
+`document.before_close` does not hold the close up. Its handler runs against a snapshot of the closing document: `api.get_text()`, `api.get_selection()` and the cursor calls answer from the document as it was when Close was pressed, whichever document is in front by then. Calls that change text are ignored, because the document they were meant for has closed.
 
 For `smart_trigger.entered`, `event` additionally contains `"trigger"` (the trigger name, without `=`) and `"args"` (a list of string arguments).
 
@@ -3231,7 +3235,7 @@ Four events fire outside the document lifecycle and let a Quillin manage its own
 - Handlers must not block the UI thread. If a handler needs to do real work, use `api.run_in_background()` and announce the result on completion.
 - Handlers that produce screen-reader output must call `api.announce()`. Silent mutations are confusing.
 - Handlers that modify the document must call `api.announce()` describing the change so the user knows what happened without having to check.
-- `document.before_save` handlers that cancel a save must provide a clear `"reason"` the user will understand.
+- `document.before_save` handlers run while the save waits. Do only what must be in the saved file, and nothing slow.
 - `document.activated` handlers must be fast and nearly silent; re-announcing the document title is the host's job, not the Quillin's.
 - `quillin.enabled` / `quillin.disabled` handlers should use `priority="quiet"` when announcing activation to avoid interrupting the user's workflow.
 

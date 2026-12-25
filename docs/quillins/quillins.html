@@ -4620,7 +4620,8 @@ one lifecycle event and one Python handler function.</p>
 </tr>
 <tr>
 <td><code>document.before_save</code></td>
-<td>Immediately before a save; the document is still writable</td>
+<td>Immediately before a save, and finished before the file is written;
+what the handler changes is what is saved</td>
 </tr>
 <tr>
 <td><code>document.after_save</code></td>
@@ -4628,7 +4629,8 @@ one lifecycle event and one Python handler function.</p>
 </tr>
 <tr>
 <td><code>document.before_close</code></td>
-<td>Before the tab is removed; the user can still cancel</td>
+<td>When a tab is closing; the handler reads the closing document as it
+was</td>
 </tr>
 <tr>
 <td><code>document.after_close</code></td>
@@ -4761,10 +4763,21 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb58-1"><a h
 <span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   event[&quot;file_path&quot;] — absolute path, or &quot;&quot; for unsaved documents</span></span>
 <span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">#   event[&quot;title&quot;] — display title of the document tab</span></span>
 <span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div>
-<p>For <code>document.before_save</code>, the handler may return
-<code>{"cancel": True, "reason": "..."}</code> to abort the save and
-show the reason in a notification. For all other events, the return
-value is ignored.</p>
+<p>The return value of an event handler is ignored. A handler cannot
+cancel a save or a close: a Quillin must never be the reason a document
+was not saved.</p>
+<p><code>document.before_save</code> is the one event QUILL waits for.
+It runs before the file is written, so a change the handler makes with
+<code>api.set_text()</code> is in the saved file. It has five seconds to
+load and five to run; a handler that fails or runs out of time is
+reported in the status line and the save goes on without it. Keep it
+short.</p>
+<p><code>document.before_close</code> does not hold the close up. Its
+handler runs against a snapshot of the closing document:
+<code>api.get_text()</code>, <code>api.get_selection()</code> and the
+cursor calls answer from the document as it was when Close was pressed,
+whichever document is in front by then. Calls that change text are
+ignored, because the document they were meant for has closed.</p>
 <p>For <code>smart_trigger.entered</code>, <code>event</code>
 additionally contains <code>"trigger"</code> (the trigger name, without
 <code>=</code>) and <code>"args"</code> (a list of string
@@ -4871,8 +4884,8 @@ on completion.</li>
 <li>Handlers that modify the document must call
 <code>api.announce()</code> describing the change so the user knows what
 happened without having to check.</li>
-<li><code>document.before_save</code> handlers that cancel a save must
-provide a clear <code>"reason"</code> the user will understand.</li>
+<li><code>document.before_save</code> handlers run while the save waits.
+Do only what must be in the saved file, and nothing slow.</li>
 <li><code>document.activated</code> handlers must be fast and nearly
 silent; re-announcing the document title is the host’s job, not the
 Quillin’s.</li>

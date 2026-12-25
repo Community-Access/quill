@@ -2,6 +2,62 @@
 
 ## 1.0.0
 
+### Your text, your tabs and what you saved (2026-12-25)
+
+- **Undo survives more commands.** Expanding a snippet, and the commands that
+  rewrite a document's text for you, are now one Undo step that changes only
+  what they changed. The Undo history from before is kept, and so is the
+  formatting in the rest of the document. A snippet trigger typed after an
+  emoji is found where it really is.
+- **A late AI answer never overwrites newer typing.** AI Spell Check, AI
+  Grammar Check and Translate change the document only in the tab that asked,
+  and only while the text they worked from is still there. If you moved to
+  another document or kept typing, nothing is changed and QUILL says why.
+- **Rename Note is safe with open notes.** If a note that links to the one
+  you are renaming is open with unsaved changes, QUILL stops before changing
+  anything and names it, so you can save or close it first. If a file cannot
+  be written part of the way through, QUILL puts back what it had changed and
+  says so. Open notes whose links changed show the new links, the renamed
+  note stays in its own tab, and each note keeps the line endings it had.
+- **Files from a server leave no copies behind.** A file opened over SSH or
+  from a remote site is edited as a copy on this computer. That copy is now
+  removed when you close its tab, and at the latest when you close QUILL. A
+  copy holding a save that never reached the server is kept, and QUILL says
+  where it is. Pressing Ctrl+S on a copy from a remote site now says that the
+  save stayed on this computer and that Save to Remote sends it.
+- **Open from Remote opens nothing it could not read.** A download that fails,
+  or a file QUILL cannot read as a document, no longer leaves an empty tab
+  that looks ready to edit.
+- **Document Guardian's Updated stamp works.** A Quillin that asks to run
+  before a save now really runs before the file is written, so the stamp is
+  in the saved file. A Quillin that warns before a close now hears the
+  document being closed, not the one left in front.
+- **A reload that finishes late changes nothing.** If you close or move a tab
+  while its file is being read again, the result is dropped instead of
+  landing in another tab.
+- **Tell me when this changes keeps watching** when a close is cancelled or
+  QUILL hides to the notification area.
+- **DAISY Talking Book export keeps dots in the folder name.** "Report v1.2"
+  is no longer shortened to "Report v1".
+- **Compare with File** says when the other file cannot be read, and leaves
+  the comparison you had open as it was.
+- **The Developer Console respects Read-Only** and keeps Undo when a script
+  changes the document.
+- **Go to Heading in Notebook** reads only files inside the notebook, and
+  names any entry it skipped or could not read.
+- **A Work Persona asks before it replaces your shortcuts.** If you have set
+  shortcuts of your own, QUILL asks first and saves them as
+  `keymap-before-persona.json` in your QUILL data folder. Import Keymap
+  brings them back.
+- **Export Settings says when the file could not be written**, and leaves the
+  file that was there untouched.
+- **Bookmarks.** The Delete key deletes the selected bookmark, as the list
+  says it does. Deleting several at once asks first.
+- **List Speech Templates.** Deleting a saved template asks first. If the
+  templates cannot be saved, nothing changes and QUILL says so.
+- **Sticky Notes.** Copy and Delete say what happened, and after a delete the
+  selection stays where it was instead of jumping to the top.
+
 ### Folds, reloads and bringing your QUILL Lite setup over (2026-12-24)
 
 - **Folded sections stay folded.** A fold now follows its section when you add
