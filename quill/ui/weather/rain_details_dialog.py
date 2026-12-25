@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.weather import reading_box
 
 
 class RainDetailsDialog:
@@ -50,8 +51,7 @@ class RainDetailsDialog:
         panel_root.Add(wx.StaticText(panel, label="&Rain details:"), 0, wx.LEFT | wx.RIGHT, 8)
         self.details = wx.TextCtrl(
             panel,
-            value=details,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP,
+            style=reading_box.style(wx),
         )
         set_accessible_name(self.details, "Rain details")
         self.details.SetHelpText(
@@ -88,13 +88,14 @@ class RainDetailsDialog:
         self.copy_button.Bind(wx.EVT_BUTTON, lambda _e: self._copy())
         close_button.Bind(wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
         self.end_choice.SetSelection(0)
+        self.set_details(details)
         self.details.SetFocus()
         self._announce = announce
 
     def set_details(self, details: str) -> None:
         if hasattr(self.dialog, "IsBeingDeleted") and self.dialog.IsBeingDeleted():
             return
-        self.details.SetValue(details)
+        self.details.ChangeValue(details)
         self.details.SetInsertionPoint(0)
 
     def destroy(self) -> None:
