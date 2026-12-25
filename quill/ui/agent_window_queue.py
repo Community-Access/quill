@@ -88,8 +88,20 @@ class AgentQueueMixin:
 
     # -- queueing ---------------------------------------------------------------- #
 
+    def _send_while_running(self, text: str) -> None:
+        """Send, pressed while a turn runs: the message waits its turn.
+
+        Queued in the window, never handed to the engine mid-turn: it asks for
+        the next message when its turn ends. Once Stop was pressed the message
+        stays in the field instead (#2622). Nothing typed is lost either way.
+        """
+        if self._turn_is_stopping():
+            self._hooks.announce(words.NOT_SENT)
+            return
+        self.instruction.Clear()
+        self._queue_message(text)
+
     def _queue_message(self, text: str) -> None:
-        """Send, pressed while a turn runs: the message waits its turn."""
         if self._queue.add(text) is None:
             return
         self._write(messages.queued_row(text))  # type: ignore[attr-defined]

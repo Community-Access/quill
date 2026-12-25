@@ -285,13 +285,7 @@ class AgentWindow(AgentQueueMixin, AgentNoticesMixin, wx.Frame):
         if not text:
             return
         if self._running and self._runner is not None:
-            if self._turn_is_stopping():
-                self._hooks.announce(words.NOT_SENT)  # kept in the field (#2622)
-                return
-            # Queued in the window, never handed to the engine mid-turn: it asks
-            # for the next message when its turn ends (#2549). Nothing is lost.
-            self.instruction.Clear()
-            self._queue_message(text)
+            self._send_while_running(text)  # queued, or kept (#2549, #2622)
             return
         self.instruction.Clear()
         self._write(words.transcript_line("You", text))
