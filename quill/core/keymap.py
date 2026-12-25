@@ -7,6 +7,7 @@ from pathlib import Path
 
 from quill.core.describe_screen import default_bindings as describe_key_bindings
 from quill.core.github.workbench_menu import line_key_bindings as github_line_bindings
+from quill.core.keymap_agent_insight import default_bindings as agent_insight_bindings
 from quill.core.keymap_clears import clears_after_save, explicit_clears
 from quill.core.keymap_darwin import (
     apply_darwin_pack_overrides,
@@ -283,16 +284,15 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.hosted_ai_prompt_library": "Ctrl+7",
     "tools.hosted_ai_web_searches": "Ctrl+9",  # rule 9 wanted longer; none was free
     # Choose Your AI (codex.md 10A.9, 2026-10-31): QUILL Lite's chords (rule 2);
-    # core/lite/commands_ai.py explains them. Checked free in DEFAULT_ALIASES,
-    # every APP_KEYMAPS app, and system-wide keys. Radio/Cast use Ctrl+F8,
-    # Ctrl+Shift+F8 and Ctrl+Shift+8 because their Window menu owns Ctrl+1 to
-    # Ctrl+9 (codex.md Phase 3; app_keymaps.py and app_ai_keys.APP_AI_DIVERGENCES,
-    # rule 11).
+    # core/lite/commands_ai.py explains them. Free in DEFAULT_ALIASES, every
+    # APP_KEYMAPS app and system-wide. Radio/Cast use Ctrl+F8, Ctrl+Shift+F8 and
+    # Ctrl+Shift+8: their Window menu owns Ctrl+1 to Ctrl+9 (codex.md Phase 3;
+    # app_keymaps.py and app_ai_keys.APP_AI_DIVERGENCES, rule 11).
     "tools.hosted_ai_which": "Ctrl+8",
     "tools.hosted_ai_choose": "Ctrl+4",
     "tools.ai_hub": "Ctrl+Alt+Shift+?",  # Question mark is free in both editors.
-    # Do a Document Task (codex.md 6.2): the last plain chord 10A.9 found free in
-    # both editors and every APP_KEYMAPS app; core/lite/commands_ai.py says why.
+    **agent_insight_bindings(),  # Alt+Shift+digit, both editors (keymap_agent_insight.py)
+    # Do a Document Task (codex.md 6.2): the last free plain chord; lite/commands_ai.py says why.
     "tools.hosted_ai_task": "Ctrl+3",
     # Propose Alt Text (codex.md 6.4), Set Up Cloud Transcription: no key; rule 8 in the gate.
     "tools.hosted_ai_alt_text": "",

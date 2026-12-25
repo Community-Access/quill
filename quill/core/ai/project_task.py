@@ -127,6 +127,10 @@ class ProjectTaskRunner:
     _steps: int = field(default=0, init=False, repr=False)
     _step_refused: bool = field(default=False, init=False, repr=False)
     _last_output: Path | None = field(default=None, init=False, repr=False)
+    #: The instruction files the latest turn was sent, and how many earlier
+    #: turns it was told about: what was loaded, not what was available (#2538).
+    loaded_notes: list[Any] = field(default_factory=list, init=False, repr=False)
+    loaded_earlier_turns: int = field(default=0, init=False, repr=False)
 
     def __post_init__(self) -> None:
         folder = project_data_dir(self.data_dir, self.project)
@@ -459,14 +463,18 @@ class ProjectTaskRunner:
                 parts.append(branch)
             except Exception:  # noqa: BLE001 - git is a help, never a blocker
                 pass
+        sent: list[Any] = []
         if instruction_choice(self.data_dir, self.project) == "yes":
-            notes = instructions_text(self.project, find_instruction_files(self.project))
+            notes = instructions_text(self.project, find_instruction_files(self.project), sent)
             if notes:
                 parts.append(notes)
         earlier = [line for turn in self.turns[:-1] for line in turn.context_lines()]
         if earlier:
             text = "\n".join(earlier)
             parts.append("Earlier in this task:\n" + text[-8000:])
+        # What this turn was actually given, for What Shapes the AI (#2538).
+        self.loaded_notes = sent
+        self.loaded_earlier_turns = len(self.turns) - 1 if earlier else 0
         return "\n\n".join(parts)
 
     def save_history(self) -> None:

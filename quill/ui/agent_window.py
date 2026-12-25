@@ -52,6 +52,7 @@ from quill.core.ai.approvals import (
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
@@ -100,6 +101,9 @@ class AgentTaskHooks:
     #: opt-in Windows notification when the task needs you or ends while the
     #: app is in the background (#2559). ``None`` tells nothing.
     notifier: Any = None
+    #: The app's :class:`~quill.ui.agent_insight_commands.TaskInsight`: what the
+    #: window's own insight controls ask of the app (#2538).
+    insight: Any = None
 
 
 class ApprovalDialog(wx.Dialog):
@@ -162,7 +166,7 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice:
     return ApprovalChoice.DENY
 
 
-class AgentWindow(AgentQueueMixin, AgentNoticesMixin, wx.Frame):
+class AgentWindow(AgentQueueMixin, AgentWindowInsightMixin, AgentNoticesMixin, wx.Frame):
     """The conversation, the status line, the instruction, Send, Stop and Close."""
 
     def __init__(self, parent: Any, hooks: AgentTaskHooks) -> None:
@@ -261,6 +265,7 @@ class AgentWindow(AgentQueueMixin, AgentNoticesMixin, wx.Frame):
             self.ask_first_button,
         )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
+        self._add_insight_row(panel, sizer)  # quill/ui/agent_window_insight.py
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_ACTIVATE, self._on_notice_activate)

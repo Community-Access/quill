@@ -14,8 +14,10 @@ summarizer (normally the on-device assistant) and the budget.
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 
 # Conservative average of characters per token for English prose. Real
 # tokenizers vary, so we deliberately under-estimate capacity (treat text as
@@ -102,3 +104,46 @@ def compact_conversation(
 
     summary_message = Message(SUMMARY_SPEAKER, f"(Earlier conversation summarized)\n{summary_text}")
     return CompactionResult((summary_message, *tail), compacted=True, summarized_count=len(head))
+
+
+# -- the record of what was condensed (#2538) ---------------------------------- #
+
+
+@dataclass(frozen=True, slots=True)
+class CompactionEvent:
+    """One compaction that happened in this session: when, and how many turns."""
+
+    when: datetime
+    summarized_count: int
+
+    @property
+    def sentence(self) -> str:
+        turns = (
+            "1 earlier turn"
+            if self.summarized_count == 1
+            else (f"{self.summarized_count} earlier turns")
+        )
+        return f"At {self.when:%H:%M}, {turns} became one summary."
+
+
+#: The compactions of this session, oldest first. In memory only, and bounded:
+#: it is a record for What Shapes the AI to show, never a second announcement
+#: (the conversation already said "Summarized earlier turns" once).
+_HISTORY: deque[CompactionEvent] = deque(maxlen=50)
+
+
+def note_compaction(summarized_count: int, when: datetime | None = None) -> CompactionEvent:
+    """Record that *summarized_count* turns were condensed. Says nothing."""
+    event = CompactionEvent(when or datetime.now(), max(0, int(summarized_count)))
+    _HISTORY.append(event)
+    return event
+
+
+def compaction_history() -> tuple[CompactionEvent, ...]:
+    """Every compaction recorded in this session, oldest first."""
+    return tuple(_HISTORY)
+
+
+def clear_compaction_history() -> None:
+    """Forget the record (tests, and a session that starts over)."""
+    _HISTORY.clear()

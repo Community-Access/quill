@@ -1225,6 +1225,21 @@ are left this month and when they start again. If the service is not offering
 web search at the moment, Ctrl+9 says that instead. On your ChatGPT plan, use
 **Allow web search** above instead; with your own key there is no web search.
 
+## What Shapes the AI
+
+**What Shapes the AI** (**Alt+Shift+4**), in **Tools > AI**, opens one read-only list of everything that changes what the AI does. Use it when the AI did something you did not expect and you want to know why. It changes nothing and sends nothing.
+
+The window has two lists, and they are kept apart on purpose:
+
+- **Set up on this computer** lists what exists: the AI in use and its model, any custom instruction you changed, your writing instructions, your saved prompts, skills and agents, and what QUILL Lite remembers between tasks (nothing). When a project is open it also lists each of the project's agent instruction files, such as `AGENTS.md` or `.github/copilot-instructions.md`, which files each one is for, whether you chose to use them, which engine tools are turned on, and which commands run without asking.
+- **Loaded by the current task** lists what the latest turn of the open task was actually sent. If an instruction file is in the first list and not in the second, the task was not sent it. That happens when you chose not to use the project's notes, when you have not been asked yet, or when the notes were too long and the later files did not fit. A file that was cut short says so.
+
+Each row is one sentence. **Details** below the lists has more about the row you last selected, such as the start of an instruction file's text. **Edit in Your Editor** opens that row's file as a document so you can read all of it or change it, and **Show in Folder** shows it in File Explorer. Both are dimmed for a row that is a setting and not a file. Press **Refresh** after you edit a file or send another instruction.
+
+The last rows of the second list say how full the AI's context is and whether a long conversation was condensed, with the time. QUILL Lite only says how full the context is when the AI service reports it. Today the services report how much they read and not how much they can hold, so the row says that it is not known.
+
+In a task window, **Loaded** (**Alt+D**) opens the same window on that task.
+
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL Lite can tell you when the task needs you or is done. It is off until you turn it on.

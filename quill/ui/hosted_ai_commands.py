@@ -39,6 +39,7 @@ from typing import Any
 
 import wx
 
+from quill.ui.agent_insight_commands import AgentInsightCommandsMixin
 from quill.ui.atomic_edit import replace_as_one_undo
 from quill.ui.describe_screen_commands import DescribeScreenMixin
 from quill.ui.hosted_ai_answers import AiAnswersMixin
@@ -51,6 +52,7 @@ __all__ = ["HostedAiMixin"]
 
 
 class HostedAiMixin(
+    AgentInsightCommandsMixin,
     DescribeScreenMixin,
     ProjectTaskMixin,
     ChooseAiMixin,

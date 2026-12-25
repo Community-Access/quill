@@ -90,6 +90,7 @@ class AgentTaskMixin:
             make_host=self._ai_task_host,
             starter=starter,
             notifier=self._ai_task_notifier(),
+            insight=self._ai_task_insight_for_window(),
         )
         self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
 
@@ -131,9 +132,15 @@ class AgentTaskMixin:
             instruction_help=instruction_help,
             starter=starter,
             notifier=self._ai_task_notifier(),
+            insight=self._ai_task_insight_for_window(),
         )
         name = f"{_TASK_WINDOW}:{spec.agent_id}"
         self._open_ai_window(name, lambda: AgentWindow(self._ai_parent(), hooks))
+
+    def _ai_task_insight_for_window(self) -> Any:
+        """This app's :class:`TaskInsight` (#2538), when the app has the insight commands."""
+        make = getattr(self, "_ai_insight", None)
+        return make() if callable(make) else None
 
     def _ai_task_notifier(self) -> Any:
         """This app's AI task notifier (#2559), shared by every task window and request."""

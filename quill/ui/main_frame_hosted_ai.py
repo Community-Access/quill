@@ -38,6 +38,7 @@ import logging
 from typing import Any
 
 from quill.ui.hosted_ai_commands import HostedAiMixin
+from quill.ui.main_frame_agent_insight import AgentInsightRowsMixin
 from quill.ui.main_frame_describe import DescribeRowsMixin
 from quill.ui.main_frame_project_rows import ProjectRowsMixin
 
@@ -162,7 +163,9 @@ class QuillAiHost:
                 _log.debug("Could not announce the failed AI menu rebuild", exc_info=True)
 
 
-class HostedAiCommandsMixin(DescribeRowsMixin, ProjectRowsMixin, HostedAiMixin):
+class HostedAiCommandsMixin(
+    AgentInsightRowsMixin, DescribeRowsMixin, ProjectRowsMixin, HostedAiMixin
+):
     """The shared hosted-AI commands, wired to QUILL's frame, editor and settings.
 
     Three overrides and no commands. That is the whole point: QUILL and QUILL Lite

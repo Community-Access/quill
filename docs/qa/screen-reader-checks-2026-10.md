@@ -2446,3 +2446,29 @@ the reader stopping halfway or spelling anything out.
 - [ ] All seventeen with NVDA.
 - [ ] All seventeen with JAWS.
 - [ ] Checks 4, 7, 12 and 15 with Narrator.
+
+## Seeing what an AI task is doing (2026-12-25)
+
+Checks for the agent visibility features, in QUILL and QUILL Lite. Each needs
+an AI connection that runs tasks.
+
+### What Shapes the AI (#2538)
+
+1. Press Alt+Shift+4. The reader says the window title and the first list,
+   **Set up on this computer**, with its first row. QUILL says nothing itself.
+2. Arrow down the list. Each row is read as one whole sentence.
+3. Tab to **Loaded by the current task**. With no task open the one row says
+   that nothing has been loaded.
+4. Tab to **Details**. It holds the text for the row last selected and reads
+   by line with the arrow keys.
+5. On a row that is a setting, **Edit in Your Editor** and **Show in Folder**
+   are announced as unavailable.
+6. Open a project with an `AGENTS.md`, start Do a Project Task, answer Yes to
+   using the notes, send an instruction, then press Alt+D (**Loaded**) in the
+   task window. The second list has focus and names `AGENTS.md` as sent.
+7. Press **Refresh**. QUILL says "Refreshed" and the two counts, once, and it
+   is on the braille display.
+
+- [ ] All seven with NVDA.
+- [ ] All seven with JAWS.
+- [ ] Checks 1, 2 and 7 with Narrator.

@@ -19,7 +19,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
-from quill.core.ai.compaction import SUMMARY_SPEAKER, Message, compact_conversation
+from quill.core.ai.compaction import (
+    SUMMARY_SPEAKER,
+    Message,
+    compact_conversation,
+    note_compaction,
+)
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.error_codes import CodedError
 
@@ -153,6 +158,7 @@ class ChatSession:
         )
         if not result.compacted:
             return
+        note_compaction(result.summarized_count)  # the record, never a second telling (#2538)
         self._emit(AgentEvent(AgentEventKind.AGENT_THINKING_SUMMARY, "Summarized earlier turns."))
         rebuilt = list(system)
         for message in result.messages:

@@ -1,0 +1,29 @@
+"""QUILL's agent-insight rows: NEVER, named so the palette finds them.
+
+The windows that show what an AI task is doing (What Shapes the AI and the
+ones beside it) are opened by a person's own key or menu choice, never by a
+sentence: a sentence that opened one would take focus somewhere the person
+did not ask to go. They have rows so the palette's aliases and a refusal's
+"It's in AI, What Shapes the AI" can find them.
+"""
+
+from __future__ import annotations
+
+from quill.core.command_catalogue.spec import CommandSpec, Risk
+
+__all__ = ["INSIGHT_ROWS"]
+
+#: (command id, title, aliases, where)
+_TABLE: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
+    (
+        "tools.ai_what_shapes",
+        "What Shapes the AI",
+        ("what shapes the ai", "ai instructions", "what the ai loaded"),
+        "AI, What Shapes the AI",
+    ),
+)
+
+INSIGHT_ROWS: tuple[CommandSpec, ...] = tuple(
+    CommandSpec(command, title, aliases=aliases, risk=Risk.NEVER, group="AI", where=where)
+    for command, title, aliases, where in _TABLE
+)

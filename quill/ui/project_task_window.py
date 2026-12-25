@@ -441,6 +441,9 @@ class ProjectTaskWindow(AgentWindow):
     def _notice_is_project(self) -> bool:
         return True
 
+    def _task_kind(self) -> str:
+        return "project"
+
     def show_plan(self, steps: list[str]) -> None:
         if not self:
             return

@@ -185,3 +185,28 @@ def test_propose_alt_text_on_the_free_ai_sends_nothing(lite_window, agent_window
     assert agent_window.last is None
     label = win._ai_gated_label("cmd_ai_alt_text", "Propose Alt &Text...")
     assert label == "Propose Alt &Text (needs an AI that runs tasks)..."
+
+
+def test_what_shapes_the_ai_opens_the_read_only_inventory(lite_window, monkeypatch):
+    """#2538: QUILL Lite reaches the shared handler; nothing is spoken on open."""
+    import quill.ui.ai_shaping_window as module
+
+    made: dict = {}
+
+    class _Frame(_Window):
+        def __init__(self, parent: Any, hooks: Any, *, start: str = "") -> None:
+            made.update(hooks=hooks, start=start)
+
+    monkeypatch.setattr(module, "ShapingFrame", _Frame)
+    win = lite_window("Some text.")
+    monkeypatch.setattr(win, "_ai_switched_on", lambda: True)
+    monkeypatch.setattr(win, "_open_ai_window", lambda _name, build: build())
+
+    (lambda w: w.cmd_ai_what_shapes())(win)
+
+    from quill.core.ai.shaping_inventory import NO_TASK
+
+    assert made["start"] == ""
+    assert [row.sentence for row in made["hooks"].loaded()][0] == NO_TASK
+    assert any(row.kind == "memory" for row in made["hooks"].available())
+    assert win.announcements == []

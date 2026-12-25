@@ -85,6 +85,7 @@ class AiMenuMixin:
         # -- Which AI (codex.md 10A.9) -----------------------------------------------
         ai_menu.AppendSeparator()
         self._append_hosted_rows(ai_menu, ("tools.hosted_ai_which", "tools.hosted_ai_choose"))
+        self._append_insight_rows(ai_menu)  # quill/ui/main_frame_agent_insight.py
         # -- Accounts and Usage: the once-a-year windows, every one on its own key --
         ai_menu.AppendSeparator()
         accounts = wx.Menu()

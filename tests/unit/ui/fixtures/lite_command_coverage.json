@@ -18,6 +18,7 @@
   "cmd_ai_task": "covered",
   "cmd_ai_usage": "covered",
   "cmd_ai_web_searches": "covered",
+  "cmd_ai_what_shapes": "covered",
   "cmd_ai_which": "covered",
   "cmd_align_center": "covered",
   "cmd_align_justify": "covered",

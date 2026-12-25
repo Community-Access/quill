@@ -2,6 +2,20 @@
 
 ## 1.0.0
 
+### Seeing what the AI is doing (2026-12-25)
+
+- **What Shapes the AI.** A new read-only window (Alt+Shift+4, in the AI
+  menu after Choose Your AI) lists everything that changes what the AI does:
+  the AI in use, custom instructions you changed, your writing instructions,
+  saved prompts, skills and agents, and for an open project its agent
+  instruction files, engine tools and commands that run without asking. A
+  second list, kept apart, says what the current task's latest turn was
+  actually sent, so a file that exists and was not sent is easy to spot.
+  Edit in Your Editor opens a row's file as a document and Show in Folder
+  finds it. The window changes nothing. Every task window has a Loaded
+  button (Alt+D) that opens it on that task. The same window is in QUILL
+  Lite on the same key.
+
 ### Agent tasks: queue a message, or steer without stopping (2026-12-25)
 
 - **A message typed while a task runs is queued, where you can see it.** In

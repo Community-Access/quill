@@ -17,6 +17,7 @@ Everything is stored per project under ``<data>/ai/projects/<project key>``.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.ai.project import Project, scrub
@@ -27,10 +28,12 @@ __all__ = [
     "INSTRUCTION_FOLDERS",
     "instruction_scope",
     "InstructionChoice",
+    "InstructionPart",
     "RecentProjects",
     "find_instruction_files",
     "git_status_text",
     "instruction_choice",
+    "instruction_parts",
     "instructions_text",
     "project_data_dir",
     "set_instruction_choice",
@@ -152,9 +155,29 @@ def set_instruction_choice(data_dir: Path, project: Project, use: bool) -> None:
     )
 
 
-def instructions_text(project: Project, files: list[str]) -> str:
-    """The files' text for the engine, scrubbed, capped, and marked as data."""
-    parts: list[str] = []
+@dataclass(frozen=True, slots=True)
+class InstructionPart:
+    """One instruction file as it was sent with a task (#2538).
+
+    ``sent`` is how many characters went to the engine and ``cut`` whether the
+    file was longer than what was left of :data:`MAX_INSTRUCTION_CHARS`.
+    """
+
+    rel: str
+    scope: str
+    sent: int
+    cut: bool
+
+
+def instruction_parts(project: Project, files: list[str]) -> list[tuple[InstructionPart, str]]:
+    """Each file that fits, with the text sent for it, in the order it is sent.
+
+    The one reading both :func:`instructions_text` and What Shapes the AI use,
+    so the list of what a turn loaded is the list of what was actually sent,
+    never a second guess at it. A file that cannot be read, and every file
+    after the cap is spent, is left out of both.
+    """
+    parts: list[tuple[InstructionPart, str]] = []
     budget = MAX_INSTRUCTION_CHARS
     for rel in files:
         try:
@@ -162,12 +185,28 @@ def instructions_text(project: Project, files: list[str]) -> str:
         except Exception:  # noqa: BLE001 - an unreadable file is simply left out
             continue
         scope = instruction_scope(rel, text)
-        text = scrub(text)[:budget]
+        whole = scrub(text)
+        text = whole[:budget]
         budget -= len(text)
-        where = f" (applies to {scope})" if scope else ""
-        parts.append(f"--- {rel}{where} ---\n{text}")
+        parts.append((InstructionPart(rel, scope, len(text), len(text) < len(whole)), text))
         if budget <= 0:
             break
+    return parts
+
+
+def instructions_text(
+    project: Project, files: list[str], sent: list[InstructionPart] | None = None
+) -> str:
+    """The files' text for the engine, scrubbed, capped, and marked as data.
+
+    *sent*, when given, is filled with what went into the text (#2538).
+    """
+    parts: list[str] = []
+    for part, text in instruction_parts(project, files):
+        where = f" (applies to {part.scope})" if part.scope else ""
+        parts.append(f"--- {part.rel}{where} ---\n{text}")
+        if sent is not None:
+            sent.append(part)
     if not parts:
         return ""
     return (

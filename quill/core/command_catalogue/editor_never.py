@@ -7,6 +7,7 @@ is ("It's in File, Exit").
 
 from __future__ import annotations
 
+from quill.core.command_catalogue.editor_insight import INSIGHT_ROWS
 from quill.core.command_catalogue.editor_scribe import SCRIBE_ROWS
 from quill.core.command_catalogue.spec import CommandSpec, Risk
 
@@ -55,6 +56,7 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         where="File, Open a Web Address",
     ),
     *SCRIBE_ROWS,  # Scribe for Documents (editor_scribe.py)
+    *INSIGHT_ROWS,  # seeing what an AI task is doing (editor_insight.py)
     CommandSpec(
         "app.preferences",
         "Settings",

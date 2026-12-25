@@ -360,6 +360,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             edit_engine_tools=lambda _runner: self.cmd_project_engine_tools(),
             undo_refused=lambda report: self._offer_undo_comparison(project, report),
             notifier=self._ai_task_notifier(),
+            insight=self._ai_task_insight_for_window(),
         )
         window = ProjectTaskWindow(self._ai_parent(), hooks)  # type: ignore[attr-defined]
         host = self._ai_host()  # type: ignore[attr-defined]

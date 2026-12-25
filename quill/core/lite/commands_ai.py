@@ -109,6 +109,8 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "W&hich AI Am I Using", "Ctrl+8", "cmd_ai_which", ""),
     (_AI, "Choose &Your AI...", "Ctrl+4", "cmd_ai_choose", ""),
     (_AI, "AI Hu&b...", "Ctrl+Alt+Shift+?", "cmd_ai_hub", ""),
+    # What Shapes the AI (#2538): the read-only inventory, beside Choose Your AI.
+    (_AI, "What &Shapes the AI...", "Alt+Shift+4", "cmd_ai_what_shapes", ""),
     _SEP,
     # -- Accounts and Usage: the once-a-year windows, every one on its own key --
     (_AI, ACCOUNTS_TITLE, "", "", "sub"),
