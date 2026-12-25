@@ -109,19 +109,16 @@ def _workbench() -> list[MenuItem]:
     return _items(lite_arrange(rows, workbench=True))
 
 
-#: #3986 took GitHub, WordPress and Forms out of QUILL Lite. One document still
-#: says where those rows were: the changelog, which is history and rightly keeps
-#: saying so. The GitHub guide run Lite's guide used to carry was removed on
-#: 2026-12-23, and the guides' chapters get no such pass: they teach the app as
-#: it is now.
+#: #3986 took GitHub, WordPress and Forms out of QUILL Lite. Until 2026-12-25
+#: the changelog kept its entries about them as history, and this gate let any
+#: changelog finding that named one of those areas pass. Owner decision (Jeff,
+#: 2026-12-25): those entries are deleted, because QUILL Lite has none of those
+#: features and a changelog that lists them promises what is not there. So the
+#: changelog gets no pass now, the same as the guides: a new entry that names a
+#: GitHub, WordPress or Forms menu fails here like any other missing row.
 _REMOVED_AREAS = re.compile(
-    r"github|wordpress|form|block notes|note on this block|media library|"
-    r"play media here|clone repository|picture from the media"
+    r"github (workbench|guide|menu|items)|explore github|wordpress|\bforms\b|media library"
 )
-
-
-def _is_history_of_a_removed_area(finding: str) -> bool:
-    return finding.startswith("CHANGELOG.md:") and bool(_REMOVED_AREAS.search(finding))
 
 
 def _aliases() -> dict[str, str]:
@@ -143,7 +140,6 @@ def test_every_documented_menu_path_and_command_is_on_a_new_install_menu() -> No
             OptIn(_workbench(), ("workbench mode",)),
         ],
     )
-    findings = [f for f in findings if not _is_history_of_a_removed_area(f)]
     assert not findings, (
         "QUILL Lite's documents promise menu paths or commands a new install "
         "does not show (fix the document, the menu, or say how to switch the "
@@ -189,3 +185,25 @@ def test_the_wider_searches_are_rows_of_edit_itself() -> None:
     edit = [item.path[-1] for item in _new_install() if item.path[:1] == ("&Edit",)]
     for title in ("F&ind in Open Documents...", "&Search in Files...", "Replace Across Files..."):
         assert title in edit, f"{title} is not a row of Edit in a new install"
+
+
+def test_the_changelog_keeps_no_entry_for_an_area_quill_lite_does_not_have() -> None:
+    """Owner decision, 2026-12-25: the removed areas' entries are gone, not kept as history.
+
+    Sentences that say the areas were taken out are the only ones that may name
+    them, and they live under the two headings that announce the removal.
+    """
+    allowed_heading = re.compile(r"are not in QUILL Lite|is no longer included")
+    heading = ""
+    left: list[str] = []
+    for number, line in enumerate(
+        (_DOCS / "CHANGELOG.md").read_text(encoding="utf-8").splitlines(), start=1
+    ):
+        if line.startswith("#"):
+            heading = line
+        if _REMOVED_AREAS.search(line.lower()) and not allowed_heading.search(heading):
+            left.append(f"CHANGELOG.md:{number}: {line.strip()}")
+    assert not left, (
+        "QUILL Lite's changelog describes GitHub, WordPress or Forms features, "
+        "which QUILL Lite does not have (#3986):\n  " + "\n  ".join(left)
+    )
