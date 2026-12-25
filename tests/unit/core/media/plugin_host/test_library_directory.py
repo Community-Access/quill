@@ -358,3 +358,90 @@ def test_add_a_plugin_i_downloaded_refuses_32_bit_and_other_files(tmp_path: Path
 
 def test_pe_check() -> None:
     assert is_64bit_pe(X64) and not is_64bit_pe(X86) and not is_64bit_pe(b"not a binary")
+
+
+# -- signing is required once it has happened -----------------------------------
+
+
+def test_a_signed_bundled_directory_turns_the_requirement_on() -> None:
+    from quill.core.media.plugin_host import directory as module
+
+    payload = _payload()
+    if payload.get(SIGNATURE_FIELD):
+        assert module.BUNDLED_SIGNATURE_REQUIRED, (
+            "directory.json is signed: set BUNDLED_SIGNATURE_REQUIRED = True "
+            "(scripts/sign_plugin_directory.py --require does it)"
+        )
+
+
+def test_once_required_an_unsigned_bundled_copy_is_refused(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core.media.plugin_host import directory as module
+
+    monkeypatch.setattr(module, "BUNDLED_SIGNATURE_REQUIRED", True)
+    text = json.dumps({k: v for k, v in _payload().items() if k != SIGNATURE_FIELD})
+    with pytest.raises(PluginDirectoryError, match="not signed"):
+        verify_directory_text(text, bundled=True)
+
+
+# -- the plugin support download (the portable Player) -----------------------------
+
+
+def test_the_support_manifest_is_a_placeholder_until_published() -> None:
+    from quill.core.media.plugin_host.support import bundled_manifest_path, parse_manifest
+
+    packages = parse_manifest(json.loads(bundled_manifest_path().read_text(encoding="utf-8")))
+    assert packages and all(p.provides == ("pedalboard", "av") for p in packages)
+    assert all(p.published or p.url == "" for p in packages)
+
+
+def test_support_download_must_be_pinned_and_from_github() -> None:
+    from quill.core.media.plugin_host.support import MANIFEST_SCHEMA, parse_manifest
+
+    def row(**changes: object) -> dict[str, object]:
+        base: dict[str, object] = {
+            "python": "3.13",
+            "platform": "win_amd64",
+            "url": "https://github.com/Community-Access/quill/releases/download/x/s.zip",
+            "sha256": "a" * 64,
+            "size": 10,
+        }
+        base.update(changes)
+        return {"schema": MANIFEST_SCHEMA, "packages": [base]}
+
+    assert parse_manifest(row())[0].published
+    with pytest.raises(PluginInstallError, match="github.com"):
+        parse_manifest(row(url="https://example.com/s.zip"))
+    with pytest.raises(PluginInstallError, match="SHA-256"):
+        parse_manifest(row(sha256="nope"))
+
+
+def test_support_installs_into_its_folder_and_is_found_there(tmp_path: Path) -> None:
+    from quill.core.media.plugin_host.support import SupportPackage, install_support, missing
+
+    archive = _zip({
+        "fakeplug/__init__.py": b"",
+        "fakeplug-1.dist-info/METADATA": b"Name: fakeplug",
+        "../escaped.py": b"x",
+    })
+    package = SupportPackage(
+        python="3.13",
+        platform="win_amd64",
+        version="1",
+        url="https://github.com/a/b/releases/download/v1/support.zip",
+        sha256=hashlib.sha256(archive).hexdigest(),
+        size=len(archive),
+        provides=("fakeplug",),
+    )
+    root = tmp_path / "support"
+    assert missing(root, ["fakeplug"]) == ["fakeplug"]
+    install_support(package, root, download=_fake_download(archive))
+    assert (root / "fakeplug" / "__init__.py").is_file()
+    assert not (tmp_path / "escaped.py").exists()
+    assert missing(root, ["fakeplug"]) == []
+    with pytest.raises(PluginInstallError, match="checksum"):
+        install_support(package, root, download=_fake_download(archive + b"x"))
+    unpublished = SupportPackage("3.13", "win_amd64", "1", "", "", 0, ())
+    with pytest.raises(PluginInstallError, match="not available"):
+        install_support(unpublished, root)

@@ -54,10 +54,7 @@ FALLBACK_WORDS: dict[str, str] = {
     ),
     "crossfade": "While plugins are on, tracks fade out and in rather than overlapping.",
     "open": "Plugins could not play this file; playing it without them.",
-    "device": (
-        "Plugins are not used after a change of sound card yet; playing without them. "
-        "Turn plugins off and on again to use them on the new one."
-    ),
+    "device": "Plugins could not open the sound card; playing without them.",
 }
 
 
@@ -191,6 +188,7 @@ class PluginRoute:
         on_finished: Callable[[], None],
         on_error: Callable[[str], None],
         on_lost: Callable[[str, list[str]], None] | None = None,
+        device_for: Callable[[str], str] | None = None,
     ) -> None:
         self.direct = direct
         self._make_session = make_session
@@ -201,6 +199,8 @@ class PluginRoute:
         self._on_finished = on_finished
         self._on_error = on_error
         self._on_lost_cb = on_lost
+        #: libmpv's name for a card (``wasapi/{guid}``, "auto") -> the helper's.
+        self._device_for = device_for or (lambda name: "" if name in ("", "auto") else name)
         self.helper: HelperEngine | None = None
         self.on_helper = False  # is the current item playing through the helper?
         self.chain: list[ChainEntry] = []
@@ -314,11 +314,12 @@ class PluginRoute:
             on_done("")
             return
         specs = [c.wire() for c in self.chain]
+        pipe = helper.session  # the helper's stdin and stdout: no network
 
         def work() -> None:
             try:
-                with helper.session.loading():
-                    reply = helper.session.request("chain", plugins=specs, timeout=30.0)
+                with pipe.loading():
+                    reply = pipe.request("chain", plugins=specs, timeout=30.0)
                 reason = self._chain_error_words(reply) if reply.get("ev") == "error" else ""
             except PluginHostError as error:
                 reason = plain(error)
@@ -451,12 +452,30 @@ class PluginRoute:
         return self._filters
 
     def set_audio_device(self, name: str) -> None:
-        """A new sound card: libmpv takes it; the helper keeps the old one, so
-        playback goes back to libmpv until plugins are turned on again (said once)."""
+        """A new sound card: libmpv takes it, and the helper reopens on it at the
+        heard place with the plugins kept -- nothing is said, the listener chose it.
+        Only a card the helper cannot open falls back to libmpv (said once)."""
         self.direct.set_audio_device(name)
         if name.strip() == self._device_mpv:
             return
         self._device_mpv = name.strip()
+        self._device = self._device_for(self._device_mpv)
+        session = self.session
+        if session is None:
+            return
+        try:
+            session.send("device", name=self._device)
+        except PluginHostError:
+            pass  # a helper already gone is reported by its loss
+
+    @property
+    def device_name(self) -> str:
+        """The card the helper plays on ("" with no helper)."""
+        session = self.session
+        return session.device_name if session is not None else ""
+
+    def _device_failed(self) -> None:
+        """The helper could not open a card: libmpv plays on, said once."""
         helper = self.helper
         if helper is None:
             return
@@ -510,6 +529,8 @@ class PluginRoute:
         elif kind == "error" and message.get("cmd") == "open":
             ident = message.get("id")
             self._call_soon(lambda: self._helper_open_failed(ident))
+        elif kind == "error" and message.get("cmd") == "device":
+            self._call_soon(self._device_failed)
         elif kind == "error" and message.get("cmd") == "process":
             path = str(message.get("path") or "")
             self._call_soon(lambda: self._plugin_failed(path))

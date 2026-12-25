@@ -23,6 +23,7 @@ COMMANDS: Final = frozenset({
     "seek",  # pos (seconds)
     "chain",  # plugins: [{path, sha256, bypass, state (base64), params: {name: normalized}}]
     "filters",  # filters: [ffmpeg filter, ...] -- Player's own effects, less the limiter
+    "device",  # name: the sound card to reopen on ("" = Windows' default), plugins kept
     "param",  # slot, name, value (normalized 0..1) or text
     "bypass",  # slot, on
     "describe",  # slot -> "params" event
@@ -47,6 +48,8 @@ EVENTS: Final = frozenset({
     "state",
     "stats",
     "error",
+    "switching",  # reopening the sound card (reason); the watchdog waits
+    "device",  # now on this card (device, rate, reason)
 })
 
 Message = dict[str, object]

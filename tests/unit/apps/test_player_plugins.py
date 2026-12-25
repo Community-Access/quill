@@ -267,3 +267,98 @@ def _checked(value: bool) -> Any:
     event = wx.CommandEvent(wx.wxEVT_CHECKBOX)
     event.SetInt(1 if value else 0)
     return event
+
+
+# -- Preferences > Plugins ------------------------------------------------------
+
+
+def _plugins_page(player: Any) -> tuple[Any, Any]:
+    from quill.apps.player_plugins_prefs import build_page
+
+    page = wx.Panel(player.frame)
+    sizer = wx.BoxSizer(wx.VERTICAL)
+    keep = build_page(player, page, sizer)
+    page.SetSizer(sizer)
+    return page, keep
+
+
+def test_preferences_has_a_plugins_page(player: Any) -> None:
+    from quill.apps.player_preference_pages import dialog_categories
+
+    names = [page.name for page in dialog_categories(player, [])]
+    assert "Plugins" in names
+
+
+def test_the_plugins_page_shows_the_chain_and_keeps_changes_only_on_ok(player: Any) -> None:
+    alpha, bravo = _install_fake_plugin("Alpha"), _install_fake_plugin("Bravo")
+    player.add_to_chain(alpha)
+    page, keep = _plugins_page(player)
+    try:
+        controls = page.plugin_controls
+        assert controls.list.GetStrings() == ["Alpha"]
+        assert controls._where.GetValue() == "Plugins are off."
+        staged = page.plugin_staged
+        staged.add_to_chain(bravo)
+        staged.toggle_bypass(0)
+        controls.refresh(1)
+        assert controls.list.GetStrings() == ["Alpha, bypassed", "Bravo"]
+        # Cancel: nothing was kept.
+        assert player.plugin_chain_rows() == ["Alpha"]
+    finally:
+        page.Destroy()
+    page, keep = _plugins_page(player)
+    try:
+        page.plugin_staged.remove_from_chain(0)
+        keep()  # OK
+        assert player.plugin_chain_rows() == []
+    finally:
+        page.Destroy()
+
+
+def test_settings_on_the_plugins_page_opens_the_plugins_editor(
+    player: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    player.add_to_chain(_install_fake_plugin("Alpha"))
+    opened: list[int] = []
+    monkeypatch.setattr(player, "edit_plugin", opened.append)
+    page, _keep = _plugins_page(player)
+    try:
+        page.plugin_controls._edit()
+        assert opened == [0]
+        page.plugin_staged.add_to_chain(_install_fake_plugin("Bravo"))
+        page.plugin_controls.refresh(0)
+        page.plugin_controls._edit()
+        assert opened == [0]  # the chain differs from the playing one: OK first
+        assert "Press OK" in player.said[-1]
+    finally:
+        page.Destroy()
+
+
+def test_the_where_line_names_the_card(player: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import replace
+
+    player._save_plugin_settings(replace(player._plugin_settings(), enabled=True))
+    assert player.plugin_device_words() == (
+        "Plugins are on; they start with the next thing you play."
+    )
+
+    class Route:
+        helper = object()
+        device_name = "Headphones (USB)"
+
+    monkeypatch.setattr(player, "_plugin_route", Route())
+    assert player.plugin_device_words() == "Plugins are playing on Headphones (USB)."
+
+
+def test_a_copy_without_plugin_support_says_so(
+    player: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.media.plugin_host import support
+
+    monkeypatch.setattr(support, "missing", lambda *_a, **_k: ["pedalboard", "av"])
+    player._on_toggle_plugins()
+    assert player.said[-1] == (
+        "Plugins need the plugin support download, which is not available for this "
+        "copy of QUILL Player yet."
+    )
+    assert not player._plugin_settings().enabled

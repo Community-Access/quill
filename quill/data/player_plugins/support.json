@@ -1,0 +1,15 @@
+{
+  "schema": "quill.player.plugin-support/1",
+  "note": "The plugin support download for copies of QUILL Player without pedalboard and PyAV (the portable zip). One zip per Python and platform, holding what pip installs for pedalboard 0.9.26 and av 19.0.1, published as a QUILL GitHub release asset. url, sha256 and size are filled in when it is published; until then url is empty and Player says the download is not ready.",
+  "packages": [
+    {
+      "python": "3.13",
+      "platform": "win_amd64",
+      "version": "1",
+      "url": "",
+      "sha256": "",
+      "size": 0,
+      "provides": ["pedalboard", "av"]
+    }
+  ]
+}

@@ -2563,6 +2563,24 @@ settings.</td>
 </tr>
 </tbody>
 </table>
+<p>All of it is also on <strong>Preferences &gt; Plugins</strong>
+(Ctrl+, then the Plugins page): Use plugins, the chain and its buttons,
+a plugin’s Settings, Get Plugins, Add a Plugin I Downloaded and Add a
+Plugin Folder. There, changes are kept when you press OK, and Cancel
+leaves everything as it was; on Sound &gt; Plugins they take effect at
+once. Installing a plugin is done when it is done either way, and a
+plugin’s own Settings have their own OK and Cancel. Find a setting finds
+them.</p>
+<h3 id="plugin-support-in-the-portable-player">Plugin support in the
+portable Player</h3>
+<p>The installed Player has everything plugins need. The portable zip
+does not, to keep it small: the first time you turn plugins on there,
+Player offers the <strong>plugin support download</strong>, naming its
+size and the site it comes from (QUILL’s own releases on github.com). It
+is checked against the expected file and kept in your own folder. Until
+it is installed, Player says that plugins need the plugin support
+download. If that download is not available yet for your copy, Player
+says so.</p>
 <h3 id="before-you-use-a-plugin">Before you use a plugin</h3>
 <p>A plugin is a program written by someone else. <strong>This plugin is
 native code from its author; it runs with your permissions</strong>: it
@@ -2655,9 +2673,17 @@ your plugins return.</li>
 internet.</strong></li>
 <li><strong>Crossfade.</strong> With plugins on, the end of one track
 fades away and then the next rises, rather than the two blending.</li>
-<li><strong>A change of sound card.</strong> Turn plugins off and on
-again to use them on the new one.</li>
 </ul>
+<p><strong>Changing the sound card keeps your plugins.</strong> When you
+choose another Audio Output Device, plugins move to it at the place you
+were, without a word, since you chose it. When Player uses Windows’
+default device and Windows changes it, or the card you are using is
+unplugged, plugins move to the new default the same way. A card that
+runs at a different rate is opened at its own rate. Only if the new card
+cannot be opened does Player play on without plugins, and say so once.
+<strong>Where plugins are heard</strong>, at the bottom of Plugin Chain
+and of Preferences &gt; Plugins, names the card plugins are playing
+on.</p>
 <p>There is also a short pause between tracks while plugins are on,
 where normal playback has none. Player never loses your place: whenever
 it switches between the plugin helper and normal playback, it carries on

@@ -48,7 +48,13 @@ def row(key, value):
     }
 
 
-send({"ev": "ready", "rate": 48000, "blocksize": 480, "device_matched": True})
+send({
+    "ev": "ready",
+    "device": "Speakers (Fake)",
+    "rate": 48000,
+    "blocksize": 480,
+    "device_matched": True,
+})
 threading.Thread(target=heartbeat, daemon=True).start()
 for line in sys.stdin:
     msg = json.loads(line)
@@ -95,6 +101,14 @@ for line in sys.stdin:
             "id": ident,
             "slots": [{"name": "Fake", "params": [row(msg["name"], value)]}],
         })
+        continue
+    elif cmd == "device":
+        name = msg.get("name", "")
+        send({"ev": "switching", "reason": "chosen"})
+        if "broken" in name:
+            send({"ev": "error", "cmd": "device", "msg": "no such card"})
+        else:
+            send({"ev": "device", "device": name or "Speakers (Fake)", "rate": 44100})
         continue
     elif cmd == "hang":
         state["hung"] = True

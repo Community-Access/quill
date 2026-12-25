@@ -3769,7 +3769,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 92 audited sites (92 helped).</p>
+<p>Control coverage: 93 audited sites (93 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4089,6 +4089,12 @@ Deck, and Alt+E hides or shows the playlist.</li>
 id="pluginchaindialog-quilluimediaplugin_chain_dialogpy">PluginChainDialog
 (<code>quill/ui/media/plugin_chain_dialog.py</code>)</h4>
 <ul>
+<li><code>close</code>: Close the chain. Every change is already
+kept.</li>
+</ul>
+<h4 id="chaincontrols-quilluimediaplugin_chain_dialogpy">ChainControls
+(<code>quill/ui/media/plugin_chain_dialog.py</code>)</h4>
+<ul>
 <li><code>self._use</code>: Plugins on or off; Ctrl+Alt+Shift+U does the
 same from anywhere in Player. With plugins off, Player plays exactly as
 it does without any.</li>
@@ -4111,8 +4117,9 @@ own plugin folder.</li>
 <li><code>folder</code>: Let Player use plugins from a folder you
 choose, such as the shared VST3 folder an installer put them in. Player
 loads plugins only from folders you chose.</li>
-<li><code>close</code>: Close the chain. Every change is already
-kept.</li>
+<li><code>self._where</code>: The sound card plugins play on. It follows
+Player’s output device, and Windows’ default device when that is what
+Player uses.</li>
 <li><code>dialog</code>: Every plugin installed in Player’s folder or a
 folder you chose.</li>
 </ul>

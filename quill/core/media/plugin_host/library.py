@@ -311,8 +311,75 @@ def trust_question(checks: Sequence[TrustCheck]) -> str:
     return " ".join(parts)
 
 
+# -- chain edits: one implementation, for the Plugin Chain window (kept at once)
+# -- and Preferences > Plugins (kept on OK) ------------------------------------
+
+
+def chain_add(
+    settings: PluginSettings, picked: Path, *, at: int | None = None
+) -> tuple[PluginSettings, int]:
+    """*picked* added to the chain (its hash recorded: the listener chose it)."""
+    check = trust_verdict(picked, settings)  # raises with a plain reason
+    chain = list(settings.chain)
+    index = len(chain) if at is None else max(0, min(at, len(chain)))
+    chain.insert(index, ChainSlot(path=str(picked), name=picked.stem))
+    return replace(with_trusted(settings, [check]), chain=tuple(chain)), index
+
+
+def chain_remove(settings: PluginSettings, index: int) -> PluginSettings:
+    chain = list(settings.chain)
+    if not 0 <= index < len(chain):
+        return settings
+    chain.pop(index)
+    return replace(settings, chain=tuple(chain))
+
+
+def chain_move(settings: PluginSettings, index: int, delta: int) -> tuple[PluginSettings, int]:
+    """The chain with row *index* moved by *delta*, and where it is now."""
+    chain = list(settings.chain)
+    target = index + delta
+    if not (0 <= index < len(chain) and 0 <= target < len(chain)):
+        return settings, index
+    chain[index], chain[target] = chain[target], chain[index]
+    return replace(settings, chain=tuple(chain)), target
+
+
+def chain_bypass(settings: PluginSettings, index: int) -> PluginSettings:
+    """Row *index* bypassed or back on (and no longer marked as having failed)."""
+    chain = list(settings.chain)
+    if not 0 <= index < len(chain):
+        return settings
+    slot = replace(chain[index], bypass=not chain[index].bypass)
+    chain[index] = slot
+    attention = tuple(p for p in settings.needs_attention if p != slot.path)
+    return replace(settings, chain=tuple(chain), needs_attention=attention)
+
+
+def chain_rows(settings: PluginSettings) -> list[str]:
+    """The chain as the list shows it, a failed plugin marked."""
+    rows = []
+    for slot in settings.chain:
+        words = slot.words
+        if slot.path in settings.needs_attention:
+            words += ", stopped working last time"
+        rows.append(words)
+    return rows
+
+
+def with_folder(settings: PluginSettings, folder: Path) -> PluginSettings:
+    if str(folder) in settings.folders:
+        return settings
+    return replace(settings, folders=(*settings.folders, str(folder)))
+
+
 __all__ = [
     "CONSENT_TEXT",
+    "chain_add",
+    "chain_bypass",
+    "chain_move",
+    "chain_remove",
+    "chain_rows",
+    "with_folder",
     "ChainSlot",
     "PluginSettings",
     "TrustCheck",

@@ -39,6 +39,8 @@ _log = logging.getLogger(__name__)
 HELPER_MODULE = "quill.core.media.plugin_host.helper"
 #: No audio callback for this long means a plugin (or the helper) has hung.
 STALL_SECONDS = 2.0
+#: How long a sound card may take to reopen before the watchdog counts again.
+SWITCH_SECONDS = 6.0
 
 
 class HelperProcess(Protocol):
@@ -135,6 +137,11 @@ class PluginHostSession:
         self._callbacks = -1
         self._progress_at = 0.0
         self._loading = 0
+        #: The helper is reopening its sound card (it said "switching"); the
+        #: watchdog waits for "device" or an error, up to SWITCH_SECONDS.
+        self._switching_until = 0.0
+        #: The card the helper plays on, from "ready" and each "device".
+        self.device_name = ""
 
     # -- lifecycle ------------------------------------------------------
     def start(self, *, timeout: float = 10.0) -> protocol.Message:
@@ -171,6 +178,8 @@ class PluginHostSession:
         while not self._closing and not self._lost:
             time.sleep(min(0.25, self._stall_seconds / 4))
             if self._closing or self._lost or self._loading:
+                continue
+            if self._clock() < self._switching_until:
                 continue
             if self._clock() - self._progress_at > self._stall_seconds:
                 _log.warning("The plugin helper stopped responding; ending it.")
@@ -266,7 +275,17 @@ class PluginHostSession:
         kind = message.get("ev")
         if kind == "ready":
             self.ready_info = message
+            self.device_name = str(message.get("device", "") or "")
             self._ready.set()
+        elif kind == "switching":
+            self._switching_until = self._clock() + SWITCH_SECONDS
+        elif kind == "device":
+            self.device_name = str(message.get("device", "") or "")
+            self._switching_until = 0.0
+            self._progress_at = self._clock()
+        elif kind == "error" and message.get("cmd") == "device":
+            self._switching_until = 0.0
+            self._progress_at = self._clock()
         elif kind == "pos":
             value = message.get("t")
             if isinstance(value, (int, float)):
@@ -290,4 +309,11 @@ class PluginHostSession:
             self._on_event(message)
 
 
-__all__ = ["HELPER_MODULE", "STALL_SECONDS", "HelperProcess", "PluginHostSession", "helper_argv"]
+__all__ = [
+    "HELPER_MODULE",
+    "STALL_SECONDS",
+    "SWITCH_SECONDS",
+    "HelperProcess",
+    "PluginHostSession",
+    "helper_argv",
+]

@@ -49,6 +49,13 @@ RELEASE_ASSET_EGRESS: dict[str, str] = {
         "the bundled plugin directory, pinned by size and SHA-256 and checked again before "
         "unpacking. Only after the person chooses Download and Install and agrees to a "
         "question naming the plugin, its size and the host; blocked in Safe Mode. Browsing "
-        "the directory sends nothing; nothing about the listener is ever sent."
+        "the directory sends nothing; nothing about the listener is ever sent. "
+        "Also the Player plugin support download (2026-12-24, quill/core/media/plugin_host/"
+        "support.py install_support) for a copy without pedalboard and PyAV (the portable "
+        "zip): one zip from QUILL's own github.com release named in the bundled "
+        "support.json, pinned by size and SHA-256 and checked again before unpacking into "
+        "a per-user folder. Only after the person turns plugins on and agrees to a "
+        "question naming its size and host; blocked in Safe Mode, and an entry with no URL "
+        "fetches nothing."
     ),
 }

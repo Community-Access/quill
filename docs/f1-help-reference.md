@@ -1519,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 92 audited sites (92 helped).
+Control coverage: 93 audited sites (93 helped).
 
 ### Every window, and what it is for
 
@@ -1661,6 +1661,9 @@ Control coverage: 92 audited sites (92 helped).
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Undo (Ctrl+Z) puts it back; Alt+Up and Alt+Down move it; L or Shift+Insert adds files, and Shift+L or Insert a folder, as in Winamp. The Winamp letters work here too: X to play, B for the next track, R for repeat and S for shuffle. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### PluginChainDialog (`quill/ui/media/plugin_chain_dialog.py`)
 
+- `close`: Close the chain. Every change is already kept.
+#### ChainControls (`quill/ui/media/plugin_chain_dialog.py`)
+
 - `self._use`: Plugins on or off; Ctrl+Alt+Shift+U does the same from anywhere in Player. With plugins off, Player plays exactly as it does without any.
 - `add`: Add an installed plugin to the end of the chain.
 - `remove`: Take the chosen plugin out of the chain. It stays installed.
@@ -1671,7 +1674,7 @@ Control coverage: 92 audited sites (92 helped).
 - `get`: Free plugins, each with what it does; some Player can install for you.
 - `downloaded`: Install a plugin you downloaded yourself: choose its .vst3 file, or the zip it came in. Player copies it into its own plugin folder.
 - `folder`: Let Player use plugins from a folder you choose, such as the shared VST3 folder an installer put them in. Player loads plugins only from folders you chose.
-- `close`: Close the chain. Every change is already kept.
+- `self._where`: The sound card plugins play on. It follows Player's output device, and Windows' default device when that is what Player uses.
 - `dialog`: Every plugin installed in Player's folder or a folder you chose.
 #### PluginDirectoryDialog (`quill/ui/media/plugin_directory_dialog.py`)
 

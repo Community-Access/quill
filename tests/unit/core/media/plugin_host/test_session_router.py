@@ -365,13 +365,27 @@ def test_volume_and_effects_reach_both_engines() -> None:
     assert h.route.audio_device() == ""  # anything else is libmpv's
 
 
-def test_a_new_sound_card_goes_back_to_libmpv_said_once() -> None:
+def test_a_new_sound_card_moves_the_plugins_with_it_quietly() -> None:
     h = Harness()
     h.mpv.now, h.mpv.length, h.mpv.playing = 2_000, 600_000, True
     h.route.load("book.mp3")
     h.start()
-    assert h.route.on_helper
+    assert h.route.device_name == "Speakers (Fake)"
+    h.route._device_for = lambda name: "Headphones (USB)" if name else ""
     h.route.set_audio_device("wasapi/{headset}")
-    assert h.route.helper is None and not h.route.on_helper
-    assert h.mpv.device == "wasapi/{headset}" and h.mpv.loads[-1] == "book.mp3"
+    assert h.mpv.device == "wasapi/{headset}"
+    assert _until(lambda: h.route.device_name == "Headphones (USB)")
+    assert h.route.helper is not None and h.route.on_helper  # plugins kept
+    assert h.said == []  # the listener chose it
+
+
+def test_a_sound_card_the_helper_cannot_open_falls_back_once() -> None:
+    h = Harness()
+    h.mpv.now, h.mpv.length, h.mpv.playing = 2_000, 600_000, True
+    h.route.load("book.mp3")
+    h.start()
+    h.route._device_for = lambda name: "broken card"
+    h.route.set_audio_device("wasapi/{gone}")
+    assert _until(lambda: h.route.helper is None)
+    assert not h.route.on_helper and h.mpv.loads[-1] == "book.mp3"
     assert h.said == [FALLBACK_WORDS["device"]]

@@ -15,11 +15,14 @@ from typing import Any
 
 from quill.core.media.plugin_host.errors import PluginBundleError, PluginHostError, plain
 from quill.core.media.plugin_host.library import (
-    ChainSlot,
     PluginSettings,
+    chain_add,
+    chain_bypass,
+    chain_move,
+    chain_remove,
+    chain_rows,
     plugin_root,
-    trust_verdict,
-    with_trusted,
+    with_folder,
 )
 from quill.core.media.plugin_host.router import PluginRoute
 
@@ -45,14 +48,7 @@ class PlayerPluginHostMixin:
     # -- what the chain dialog asks of the Player ----------------------------------
 
     def plugin_chain_rows(self) -> list[str]:
-        settings = self._plugin_settings()
-        rows = []
-        for slot in settings.chain:
-            words = slot.words
-            if slot.path in settings.needs_attention:
-                words += ", stopped working last time"
-            rows.append(words)
-        return rows
+        return chain_rows(self._plugin_settings())
 
     def plugins_enabled(self) -> bool:
         return self._plugin_settings().enabled
@@ -73,45 +69,33 @@ class PlayerPluginHostMixin:
 
     def add_to_chain(self, picked: Path, *, at: int | None = None) -> int:
         """Add *picked* to the chain (recording its hash: the listener chose it)."""
-        settings = self._plugin_settings()
-        check = trust_verdict(picked, settings)  # raises with a plain reason
-        slot = ChainSlot(path=str(picked), name=picked.stem)
-        chain = list(settings.chain)
-        index = len(chain) if at is None else max(0, min(at, len(chain)))
-        chain.insert(index, slot)
-        self._save_plugin_settings(replace(with_trusted(settings, [check]), chain=tuple(chain)))
+        settings, index = chain_add(self._plugin_settings(), picked, at=at)
+        self._save_plugin_settings(settings)
         self._apply_plugin_chain()
         return index
 
     def remove_from_chain(self, index: int) -> None:
-        settings = self._plugin_settings()
-        chain = list(settings.chain)
-        if 0 <= index < len(chain):
-            chain.pop(index)
-            self._save_plugin_settings(replace(settings, chain=tuple(chain)))
+        before = self._plugin_settings()
+        after = chain_remove(before, index)
+        if after is not before:
+            self._save_plugin_settings(after)
             self._apply_plugin_chain()
 
     def move_in_chain(self, index: int, delta: int) -> int:
-        settings = self._plugin_settings()
-        chain = list(settings.chain)
-        target = index + delta
-        if not (0 <= index < len(chain) and 0 <= target < len(chain)):
-            return index
-        chain[index], chain[target] = chain[target], chain[index]
-        self._save_plugin_settings(replace(settings, chain=tuple(chain)))
-        self._apply_plugin_chain()
-        return target
+        settings, moved = chain_move(self._plugin_settings(), index, delta)
+        if moved != index:
+            self._save_plugin_settings(settings)
+            self._apply_plugin_chain()
+        return moved
 
     def toggle_bypass(self, index: int) -> bool:
         """Bypass or restore one plugin; returns True when it is now bypassed."""
-        settings = self._plugin_settings()
-        chain = list(settings.chain)
-        if not 0 <= index < len(chain):
+        before = self._plugin_settings()
+        settings = chain_bypass(before, index)
+        if settings is before:
             return False
-        slot = replace(chain[index], bypass=not chain[index].bypass)
-        chain[index] = slot
-        attention = tuple(p for p in settings.needs_attention if p != slot.path)
-        self._save_plugin_settings(replace(settings, chain=tuple(chain), needs_attention=attention))
+        self._save_plugin_settings(settings)
+        slot = settings.chain[index]
         session = self._plugin_session()
         running = self._running_slot(index)
         if session is not None and running is not None and slot.path not in self._route_attention():
@@ -197,9 +181,65 @@ class PlayerPluginHostMixin:
             self._save_plugin_settings(replace(settings, chain=tuple(chain)))
 
     def add_plugin_folder(self, folder: Path) -> None:
-        settings = self._plugin_settings()
-        if str(folder) not in settings.folders:
-            self._save_plugin_settings(replace(settings, folders=(*settings.folders, str(folder))))
+        self._save_plugin_settings(with_folder(self._plugin_settings(), folder))
+
+    def plugin_device_words(self) -> str:
+        """Where plugins are heard, for the chain window and Preferences > Plugins."""
+        if not self._plugin_settings().enabled:
+            return "Plugins are off."
+        route = self._plugin_route
+        device = route.device_name if route is not None and route.helper is not None else ""
+        if device:
+            return f"Plugins are playing on {device}."
+        return "Plugins are on; they start with the next thing you play."
+
+    # -- the plugin support download (a copy without pedalboard and PyAV) ----------
+
+    def _offer_plugin_support(self) -> None:
+        """Ask to fetch pedalboard and PyAV, then turn plugins on; or say why not."""
+        from quill.core.media.plugin_host.support import install_support, support_for_this_python
+
+        package = support_for_this_python()
+        if package is None or not package.published:
+            self._announce(
+                "Plugins need the plugin support download, which is not available for this "
+                "copy of QUILL Player yet."
+            )
+            return
+        if self._plugin_installing:
+            self._announce("The plugin support download is already under way.")
+            return
+        import wx
+
+        question = (
+            f"Plugins need the plugin support download: pedalboard and PyAV, "
+            f"{package.size_words} from {package.host}, QUILL's own release. Download and "
+            "install it now? Player checks it against its checksum and keeps it in your own "
+            "folder; nothing about you is sent."
+        )
+        with wx.MessageDialog(
+            self.frame, question, "Plugin Support", wx.YES_NO | wx.YES_DEFAULT | wx.ICON_QUESTION
+        ) as dialog:
+            if self._show_modal_dialog(dialog, "Plugin Support") != wx.ID_YES:  # type: ignore[attr-defined]
+                return
+        self._plugin_installing = True
+        self._announce("Downloading plugin support...")
+
+        def work() -> None:
+            try:
+                install_support(package)
+            except Exception as error:  # noqa: BLE001 - said, never raised
+                wx.CallAfter(self._install_failed, "Plugin support", plain(error))
+                return
+            wx.CallAfter(self._support_arrived)
+
+        self._run_plugin_work(work)
+
+    def _support_arrived(self) -> None:
+        self._plugin_installing = False
+        self._announce("Plugin support installed.")
+        if self._plugins_on():
+            self._sync_plugin_toggle()  # type: ignore[attr-defined]
 
     # -- installing (the directory dialog) ---------------------------------------------
 
@@ -245,8 +285,18 @@ class PlayerPluginHostMixin:
 
         return install_downloaded(picked, plugin_root())
 
-    def offer_to_chain(self, installed: list[Path]) -> None:
-        """After an install: ask to add what arrived to the chain, then turn plugins on."""
+    def offer_to_chain(
+        self,
+        installed: list[Path],
+        *,
+        add: Callable[[Path], int] | None = None,
+        turn_on: Callable[[], object] | None = None,
+    ) -> None:
+        """After an install: ask to add what arrived to the chain, then turn plugins on.
+
+        *add* and *turn_on* default to the live chain; Preferences > Plugins
+        passes its own, kept only on OK.
+        """
         if not installed:
             return
         import wx
@@ -262,14 +312,17 @@ class PlayerPluginHostMixin:
             answer = self._show_modal_dialog(dialog, "Add to Plugin Chain")  # type: ignore[attr-defined]
         if answer != wx.ID_YES:
             return
+        add = add or self.add_to_chain
         added = 0
         for path in installed:
             try:
-                self.add_to_chain(path)
+                add(path)
                 added += 1
             except (PluginBundleError, OSError) as error:
                 self._announce(f"{path.stem} could not be added: {plain(error)}")
-        if added and not self._plugin_settings().enabled:
+        if added and turn_on is not None:
+            turn_on()
+        elif added and not self._plugin_settings().enabled:
             self._plugins_on()
         elif added:
             self._announce(f"Added to the chain: {added}.")

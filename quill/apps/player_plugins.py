@@ -29,7 +29,6 @@ of it goes through ``_announce``, so it is brailled as well (GATE-BRAILLE).
 
 from __future__ import annotations
 
-import importlib.util
 import logging
 import threading
 from collections.abc import Callable
@@ -37,6 +36,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from quill.apps import player_plugins_prefs  # noqa: F401 - adds Preferences > Plugins
 from quill.apps.player_plugins_host import PlayerPluginHostMixin
 from quill.core.media.plugin_host.errors import PluginBundleError, plain
 from quill.core.media.plugin_host.library import (
@@ -67,13 +67,15 @@ PLUGIN_ROWS: tuple[tuple[str, str], ...] = (
 
 
 def plugins_available() -> str:
-    """ "" when this build can run plugins, or the sentence that says why not."""
-    for module in ("pedalboard", "av", "sounddevice", "numpy"):
-        if importlib.util.find_spec(module) is None:
-            return (
-                "This copy of QUILL Player does not include the plugin host, so "
-                "plugins cannot run here."
-            )
+    """ "" when this copy can run plugins, or the sentence that says why not.
+
+    pedalboard and PyAV come with the shared runtime, or with the plugin support
+    download (:mod:`quill.core.media.plugin_host.support`) in the portable zip.
+    """
+    from quill.core.media.plugin_host.support import missing
+
+    if missing():
+        return "Plugins need the plugin support download, which this copy does not have yet."
     return ""
 
 
@@ -195,6 +197,9 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
 
     def _plugins_on(self) -> bool:
         """Turn plugins on (asking first, once); True when they are now on."""
+        if not getattr(self, "_safe_mode", False) and plugins_available():
+            self._offer_plugin_support()  # turns plugins on when it arrives
+            return False
         refusal = self._plugins_refusal()
         if refusal:
             self._announce(refusal)
@@ -284,7 +289,12 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         """The sound card Player plays through, by the name WASAPI knows it ("" = default)."""
         mpv = self._mpv_engine()
         reader = getattr(mpv, "audio_device", None)
-        name = str(reader() if callable(reader) else "").strip()
+        return self._helper_device_for(str(reader() if callable(reader) else ""))
+
+    @staticmethod
+    def _helper_device_for(mpv_name: str) -> str:
+        """libmpv's ``wasapi/{guid}`` -> the card's name, which the helper opens ("" = default)."""
+        name = mpv_name.strip()
         if not name or name == "auto":
             return ""
         try:
@@ -315,6 +325,7 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
             on_finished=panel._on_engine_finished,
             on_error=panel._on_engine_error,
             on_lost=self._on_plugins_lost,
+            device_for=self._helper_device_for,
         )
         self._plugin_saved_callbacks = {
             name: getattr(mpv, name) for name in ("_on_loaded", "_on_finished", "_on_error")
@@ -401,8 +412,8 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         finally:
             dialog.Destroy()
 
-    def _on_get_plugins(self) -> None:
-        """Ctrl+Alt+Shift+G: the directory of free plugins."""
+    def _on_get_plugins(self, host: Any = None) -> None:
+        """Ctrl+Alt+Shift+G: the directory of free plugins (*host*: Preferences' copy)."""
         from quill.core.media.plugin_host.directory import load_bundled_directory
         from quill.core.media.plugin_host.errors import PluginDirectoryError
         from quill.ui.media.plugin_directory_dialog import PluginDirectoryDialog
@@ -412,7 +423,7 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
         except PluginDirectoryError as error:
             self._announce(f"The plugin directory could not be read. {plain(error)}")
             return
-        dialog = PluginDirectoryDialog(self.frame, self, directory)
+        dialog = PluginDirectoryDialog(self.frame, host or self, directory)
         try:
             self._show_modal_dialog(dialog, "Get Plugins")  # type: ignore[attr-defined]
         finally:

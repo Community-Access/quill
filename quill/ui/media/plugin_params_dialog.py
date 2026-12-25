@@ -173,11 +173,10 @@ class PluginParamsDialog(wx.Dialog):
             grid.Add(box, 0)
             self._controls.append(box)
             return
-        grid.Add(
-            wx.StaticText(panel, label=plain_label(info.name) + ":"), 0, wx.ALIGN_CENTER_VERTICAL
-        )
         if kind is ParameterKind.CHOICE:
             words = list(info.choices) or [f"Choice {n + 1}" for n in range(info.steps)]
+            label = wx.StaticText(panel, label=plain_label(info.name) + ":")
+            grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             choice = wx.Choice(panel, choices=words)
             last = max(1, info.steps - 1)
             choice.SetSelection(min(len(words) - 1, round(info.normalized * last)))
@@ -187,6 +186,8 @@ class PluginParamsDialog(wx.Dialog):
             grid.Add(choice, 1, wx.EXPAND)
             self._controls.append(choice)
             return
+        label = wx.StaticText(panel, label=plain_label(info.name) + ":")
+        grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
         slider = wx.Slider(
             panel, minValue=0, maxValue=_SLIDER_MAX, value=round(info.normalized * _SLIDER_MAX)
         )

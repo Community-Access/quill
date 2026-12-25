@@ -25,8 +25,16 @@ newest first.
   hidden settings and presets.
 - **A plugin that crashes or hangs does not take Player down.** Player goes on
   playing from the same place without it, and says which one stopped.
-- With plugins on, speed changes, streams, crossfade and a change of sound card
-  play without them for now, said once; there is a short pause between tracks.
+- **Preferences > Plugins** holds the same controls, kept on OK and dropped on
+  Cancel.
+- **Plugins follow the sound card.** Choosing another output device, Windows
+  changing its default, or unplugging the card moves plugins to the new one at
+  the same place, quietly; Plugin Chain and Preferences > Plugins say which card
+  they are playing on.
+- **The portable Player** offers a one-time plugin support download (checked
+  against its checksum) the first time plugins are turned on.
+- With plugins on, speed changes, streams and crossfade play without them for
+  now, said once; there is a short pause between tracks.
 
 ### Fixes (2026-12-24)
 

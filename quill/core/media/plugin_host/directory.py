@@ -241,6 +241,16 @@ def parse_directory(payload: Mapping[str, Any], *, signed: bool) -> PluginDirect
 PublicKey = Callable[[], str]
 
 
+#: True once the bundled directory has been signed (Jeff, 2026-12-24: "sign the
+#: plugin directory: yes"). From then on even the bundled copy must carry a
+#: signature that verifies, so removing it is no way round the check. The
+#: signing workflow (``release-feeds.yml``'s sign job, via
+#: ``scripts/sign_plugin_directory.py --require``) sets it in the same change
+#: that adds the first signature; ``test_library_directory.py`` fails a signed
+#: directory with this still False.
+BUNDLED_SIGNATURE_REQUIRED = False
+
+
 def verify_directory_text(
     text: str | bytes, *, bundled: bool, public_key: PublicKey | None = None
 ) -> PluginDirectory:
@@ -260,7 +270,7 @@ def verify_directory_text(
             raise PluginDirectoryError(
                 "The plugin directory's signature does not match. It may have been changed."
             )
-    elif not bundled:
+    elif not bundled or BUNDLED_SIGNATURE_REQUIRED:
         raise PluginDirectoryError("The plugin directory is not signed.")
     return parse_directory(raw, signed=has_signature)
 

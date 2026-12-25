@@ -144,12 +144,26 @@ jobs:
         run: |
           python scripts/build_quillville_catalog.py
           python scripts/build_quillville_catalog.py --check --require-signed
+      - name: Sign QUILL Player's plugin directory when it is not signed yet
+        # The Get Plugins list ships inside every build (quill/data/player_plugins/
+        # directory.json), so its signature is committed with it. The first signed
+        # copy also sets BUNDLED_SIGNATURE_REQUIRED, after which Player refuses the
+        # directory unless the signature verifies (owner decision 2026-12-24).
+        env:
+          QUILL_FEED_SIGNING_KEY: ${{ secrets.QUILL_FEED_SIGNING_KEY }}
+        run: |
+          if python scripts/sign_plugin_directory.py --verify; then
+            echo "The plugin directory is already signed."
+          else
+            python scripts/sign_plugin_directory.py --require
+            python scripts/sign_plugin_directory.py --verify
+          fi
       - name: Open the signed feed pull request
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          if [ -z "$(git status --porcelain -- docs/site/updates/v2)" ]; then
+          if [ -z "$(git status --porcelain -- docs/site/updates/v2 quill/data/player_plugins quill/core/media/plugin_host/directory.py)" ]; then
             echo "No feed files changed."
             exit 0
           fi
@@ -158,6 +172,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add docs/site/updates/v2 docs/site/updates/quillville-catalog-v1.json quill/core/quillville/signs.json
+          git add quill/data/player_plugins/directory.json quill/core/media/plugin_host/directory.py
           git commit -m "release: create signed v2 feeds"
           git push origin "$BRANCH"
           gh pr create \

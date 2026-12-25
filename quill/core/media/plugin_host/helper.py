@@ -132,6 +132,7 @@ class Engine:
         self.eof_sent = False
         self.heard_pos = 0.0
         self.callbacks = 0
+        self.in_callback = False
         self.plugin_errors = 0
         #: The id of the last open or seek whose first block has been heard.
         self.pos_cmd = 0
@@ -142,7 +143,14 @@ class Engine:
         self.ops.append(op)
 
     # -- audio thread ---------------------------------------------------
-    def callback(self, outdata: Any, frames: int, _time_info: Any, _status: Any) -> None:
+    def callback(self, outdata: Any, frames: int, time_info: Any, status: Any) -> None:
+        self.in_callback = True
+        try:
+            self._callback(outdata, frames)
+        finally:
+            self.in_callback = False
+
+    def _callback(self, outdata: Any, frames: int) -> None:
         self.callbacks += 1
         while self.ops:
             try:
@@ -354,24 +362,6 @@ class ChainLoader:
             self.engine.post(swap)
 
 
-def _find_device(sd: Any, name: str) -> tuple[int, bool]:
-    """The WASAPI device called *name* (True), or the default (False)."""
-    wanted = name.strip().casefold()
-    default = -1
-    for api in sd.query_hostapis():
-        if "WASAPI" not in api["name"]:
-            continue
-        default = int(api["default_output_device"])
-        if wanted:
-            for index in api["devices"]:
-                info = sd.query_devices(index)
-                if info["max_output_channels"] > 0 and str(info["name"]).casefold() == wanted:
-                    return int(index), True
-    if default < 0:
-        default = int(sd.default.device[1])
-    return default, not wanted
-
-
 def main(argv: list[str] | None = None) -> int:
     global np
     parser = argparse.ArgumentParser(prog="quill-player-dsp")
@@ -381,6 +371,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--queue-ms", type=float, default=200.0)
     args = parser.parse_args(argv)
 
+    # The portable Player gets pedalboard and PyAV from the plugin support
+    # download, unpacked per-user; only this process ever looks there.
+    from quill.core.media.plugin_host.support import add_to_path
+
+    add_to_path()
     import av  # noqa: F401 - warmed here, before "ready", so the first open is quick
     import numpy
     import pedalboard  # noqa: F401 - likewise for the first chain
@@ -389,37 +384,72 @@ def main(argv: list[str] | None = None) -> int:
     np = numpy
     debug = os.environ.get(DEBUG_ENV, "") == "1"
     out = Output()
-    device, matched = _find_device(sd, args.device_name)
-    info = sd.query_devices(device)
-    rate = args.rate or int(info["default_samplerate"])
-    queue_blocks = max(2, int(args.queue_ms / 1000.0 * rate / args.blocksize))
-    engine = Engine(out, rate=rate, blocksize=args.blocksize, queue_blocks=queue_blocks)
-    extra = (
-        sd.WasapiSettings(exclusive=False)
-        if "WASAPI" in sd.query_hostapis(info["hostapi"])["name"]
-        else None
-    )
-    stream = sd.OutputStream(
-        samplerate=rate,
+    from quill.core.media.plugin_host.device import OutputKeeper, windows_default_name
+
+    engine = Engine(out, rate=48000, blocksize=args.blocksize, queue_blocks=2)
+    keeper = OutputKeeper(
+        sd,
+        engine.callback,
         blocksize=args.blocksize,
-        device=device,
-        channels=2,
-        dtype="float32",
-        latency="low",
-        extra_settings=extra,
-        callback=engine.callback,
+        fixed_rate=args.rate,
+        default_name=windows_default_name,
     )
-    stream.start()
+    keeper.open(args.device_name)
+    engine.rate = keeper.rate
+    engine.queue_blocks = max(2, int(args.queue_ms / 1000.0 * keeper.rate / args.blocksize))
     out.send({
         "ev": "ready",
-        "device": info["name"],
-        "device_matched": matched,
-        "rate": rate,
+        "device": keeper.name,
+        "device_matched": keeper.matched,
+        "rate": keeper.rate,
         "blocksize": args.blocksize,
-        "stream_latency_ms": round(float(stream.latency) * 1000.0, 2),
+        "stream_latency_ms": keeper.latency_ms,
     })
     loader = ChainLoader(engine, out)
     source: Decoder | None = None
+    switch_lock = threading.Lock()
+
+    def move_to(want: str, reason: str) -> None:
+        """Reopen on *want* ("" = the default) with the chain and the place kept."""
+        nonlocal source
+        with switch_lock:
+            out.send({"ev": "switching", "reason": reason})
+            was_rate = engine.rate
+            try:
+                keeper.open(want)
+            except Exception as error:  # noqa: BLE001 - said; Player falls back
+                out.send({"ev": "error", "cmd": "device", "msg": str(error) or "no sound card"})
+                return
+            if keeper.rate != was_rate:
+                # A card at another rate: decode again from the heard place at its rate.
+                engine.rate = keeper.rate
+                engine.queue_blocks = max(
+                    2, int(args.queue_ms / 1000.0 * keeper.rate / args.blocksize)
+                )
+                if source is not None:
+                    source.stop = True
+                    engine.gen += 1
+                    engine.queue.clear()
+                    engine.source_done = False
+                    engine.eof_sent = False
+                    source = Decoder(engine, source.path, engine.heard_pos, source.command_id)
+                    source.start()
+            out.send({
+                "ev": "device",
+                "device": keeper.name,
+                "rate": keeper.rate,
+                "reason": reason,
+                "matched": keeper.matched,
+            })
+
+    def watch_device() -> None:
+        while True:
+            time.sleep(0.2)
+            reason = keeper.reason_to_move(engine.callbacks, in_callback=engine.in_callback)
+            if reason:
+                move_to(keeper.want, reason)
+
+    threading.Thread(target=watch_device, name="plugin-host-device", daemon=True).start()
 
     def report_position() -> None:
         # What is being heard, and how many callbacks have run: Player's
@@ -498,6 +528,9 @@ def main(argv: list[str] | None = None) -> int:
             elif cmd == "bypass":
                 slot = engine.chain[int(msg["slot"])]  # type: ignore[call-overload]
                 engine.post(partial(setattr, slot, "bypass", bool(msg.get("on", True))))
+            elif cmd == "device":
+                move_to(str(msg.get("name", "") or ""), "chosen")
+                continue  # move_to answers with "device" or an error
             elif cmd == "volume":
                 engine.post(partial(setattr, engine, "gain", float(msg["gain"])))  # type: ignore[arg-type]
             elif cmd == "describe":
@@ -537,8 +570,7 @@ def main(argv: list[str] | None = None) -> int:
             out.send({"ev": "error", "id": ident, "cmd": cmd, "msg": str(error)})
     if source is not None:
         source.stop = True
-    stream.stop()
-    stream.close()
+    keeper.close()
     return 0
 
 
