@@ -327,6 +327,7 @@ class AgentWindow(
         try:
             runner = self._hooks.make_runner(self._approval, host)
             runner.emit = self._emit
+            self._watch_usage(runner)  # its model calls, for the usage line (#2564)
             session = runner.start(instruction)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             said = str(error) or words.NO_ENGINE
@@ -392,6 +393,7 @@ class AgentWindow(
         if outcome.error:
             summary = f"{summary} {outcome.error}".strip()
         self._write(summary)
+        self._write_usage()  # what the turn used: written, not announced (#2564)
         detail = str(getattr(outcome, "detail", "") or "")
         if detail:  # the raw words, one line below, never spoken (#2612)
             self._write(words.details_line(detail))

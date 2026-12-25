@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.ai.chatgpt_usage import LocalCount
+from quill.core.ai.codex_usage import CodexLimits, codex_clause
 from quill.core.ai.connection_caps import (
     AUTO,
     CHATGPT,
@@ -39,6 +40,7 @@ from quill.core.ai.connection_choice import (
     SIGNED_OUT_BY_OPENAI,
     ConnectionFacts,
     in_use,
+    ready,
     row_states,
 )
 from quill.core.ai.copilot_quota import CopilotQuota, usage_clause
@@ -188,7 +190,7 @@ def _chatgpt_detail(count: LocalCount | None, app_name: str) -> str:
 def _own_key_clause(provider: str, snapshot: RateLimitSnapshot | None) -> str:
     company = _PROVIDER_NAMES.get(provider, provider)
     if provider == "gemini":
-        return "Google reports no count of what is left."
+        return "limits are per project; this app cannot see what is left."
     if is_local(provider):
         return f"no limit and no bill. {LOCAL_ABOUT}"
     if snapshot is None or snapshot.remaining_requests is None:
@@ -205,6 +207,7 @@ def usage_rows(
     chatgpt_count: LocalCount | None = None,
     own_key_limits: RateLimitSnapshot | None = None,
     copilot_quota: CopilotQuota | None = None,
+    codex_limits: CodexLimits | None = None,
 ) -> list[UsageRow]:
     """One row per connection that is set up, in window order (10A.11).
 
@@ -237,6 +240,15 @@ def usage_rows(
                 manage_url=GITHUB_USAGE_URL,
             )
         )
+    if ready(facts, CODEX):
+        # OpenAI's own reading when the account reports one; else it says so (#2564).
+        rows.append(
+            UsageRow(
+                CODEX,
+                f"{CONNECTION_NAMES[CODEX]}: {codex_clause(codex_limits)}",
+                manage_url=CHATGPT_USAGE_URL,
+            )
+        )
     if facts.own_key_ready:
         provider = facts.own_key_provider
         company = _PROVIDER_NAMES.get(provider, provider)
@@ -264,6 +276,7 @@ def which_ai_sentence(
     chatgpt_count: LocalCount | None = None,
     own_key_limits: RateLimitSnapshot | None = None,
     copilot_quota: CopilotQuota | None = None,
+    codex_limits: CodexLimits | None = None,
 ) -> str:
     """The one line Which AI Am I Using speaks: connection, model, one usage clause.
 
@@ -290,6 +303,7 @@ def which_ai_sentence(
         return (
             "Codex, on your ChatGPT plan. Single requests go to the plan directly. "
             f"{_capital(_chatgpt_clause(chatgpt_count, app_name))}"
+            + (f" {codex_clause(codex_limits)}" if codex_limits is not None else "")
         )
     if active == CHATGPT:
         lead = f"{name}, {chosen}" if chosen else name

@@ -3412,7 +3412,7 @@ Status (#2607)</h3>
 <p>Use Do a Project Task with an instruction that edits one file and
 runs a command.</p>
 <ol type="1">
-<li>In the task window press Alt+K. The reader says <strong>Spoken
+<li>In the task window press Alt+G. The reader says <strong>Spoken
 progress</strong> and its value, Outcomes. Arrow to Quiet: the reader
 says Quiet and QUILL says nothing.</li>
 <li>Send the instruction in Quiet and accept the change. Nothing is
@@ -3422,9 +3422,9 @@ it carries a count of files changed.</li>
 is on the braille display.</li>
 <li>Choose Steps and send again. Each finished command is said once, and
 the edit is said with its size (“Changed …, 1 line added.”).</li>
-<li>While a turn runs, press Alt+N, then Alt+Shift+8 from the document.
-Each says one sentence beginning “Working on turn”, and nothing is said
-until you press.</li>
+<li>While a turn runs, press Alt+Shift+8 in the task window, then from
+the document. Each says one sentence beginning “Working on turn”, and
+nothing is said until you press.</li>
 <li>In Quiet, send an instruction whose command fails. The failure is
 spoken.</li>
 <li>Close and reopen the task window. Spoken progress still shows your
@@ -3460,6 +3460,51 @@ pair.</li>
 <li><label><input type="checkbox" />All seven with JAWS.</label></li>
 <li><label><input type="checkbox" />Checks 2, 3 and 5 with
 Narrator.</label></li>
+</ul>
+<h3 id="access-keys-in-the-ai-task-window-2026-12-25">Access keys in the
+AI task window (2026-12-25)</h3>
+<p>Two letters were each claimed by two controls. Spoken progress moved
+to Alt+G and Turn Status now has no access key (Alt+Shift+8 presses
+it).</p>
+<ol type="1">
+<li>In Do a Document Task press Alt+K. Allowed for This Task opens at
+once; focus does not move between two controls.</li>
+<li>With a question kept for later, press Alt+N. Answer Question asks
+again at once.</li>
+<li>Press Alt+G. Focus lands on the Spoken progress list.</li>
+<li>Press Alt+Shift+8. Turn Status is spoken. Tab reaches the Turn
+Status button and the reader says its name with no access key.</li>
+</ol>
+<ul class="task-list">
+<li><label><input type="checkbox" />All four with NVDA.</label></li>
+<li><label><input type="checkbox" />All four with JAWS.</label></li>
+</ul>
+<h3 id="what-an-ai-task-used-and-budgets-2564">What an AI task used, and
+budgets (#2564)</h3>
+<ol type="1">
+<li>Run a document task to its end. The reader says the summary once.
+The usage line is in the conversation below it and is not spoken on its
+own.</li>
+<li>Press Alt+Shift+8. Turn Status says where the task stands and then
+the usage line.</li>
+<li>With an AI that reports no tokens, the line says it did not report
+them. It never says zero.</li>
+<li>Set the step budget for a project task to 5 and run a task that
+needs more. At 4 steps the notice is spoken once and is on the braille
+display. At 5 one question asks whether to go on. No stops the
+turn.</li>
+<li>Open AI Usage with Codex signed in. The Codex row is read as one
+sentence and names OpenAI’s count, or says Codex does not report
+usage.</li>
+</ol>
+<ul class="task-list">
+<li><label><input type="checkbox" />All five with NVDA.</label></li>
+<li><label><input type="checkbox" />All five with JAWS.</label></li>
+<li><label><input type="checkbox" />Checks 1 and 2 with
+Narrator.</label></li>
+<li><label><input type="checkbox" />Owner, with a real ChatGPT account:
+note which of the three Codex sentences the row shows after a Codex
+task.</label></li>
 </ul>
 <h2 id="ai-conversation-features-2026-12-25-2530-2533-2534-2535-2537">AI
 conversation features (2026-12-25, #2530, #2533, #2534, #2535,

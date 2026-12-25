@@ -6,7 +6,7 @@ document, app and project task window. One row of controls, above Send:
 * **Loaded** (Alt+D, #2538) opens What Shapes the AI on what this task's
   latest turn was actually sent.
 * **Activity** (Alt+V, #2576) opens Agent Activity on this task.
-* **Turn Status** (Alt+N) and **Spoken progress** (Alt+K), #2607.
+* **Turn Status** (Alt+Shift+8) and **Spoken progress** (Alt+G), #2607.
 
 The row is built by :meth:`_add_insight_row`; the app's half of each control
 is ``hooks.insight`` (:class:`~quill.ui.agent_insight_commands.TaskInsight`).
@@ -21,6 +21,7 @@ from typing import Any
 
 from quill.ui.agent_window_activity import AgentWindowActivityMixin
 from quill.ui.agent_window_narration import AgentWindowNarrationMixin
+from quill.ui.agent_window_usage import AgentWindowUsageMixin
 
 __all__ = ["AgentWindowInsightMixin"]
 
@@ -29,7 +30,9 @@ _PAD = 8
 NO_INSIGHT = "This window cannot show that here."
 
 
-class AgentWindowInsightMixin(AgentWindowNarrationMixin, AgentWindowActivityMixin):
+class AgentWindowInsightMixin(
+    AgentWindowNarrationMixin, AgentWindowUsageMixin, AgentWindowActivityMixin
+):
     """The Loaded button, and what this window knows about its own task."""
 
     _hooks: Any
@@ -61,7 +64,7 @@ class AgentWindowInsightMixin(AgentWindowNarrationMixin, AgentWindowActivityMixi
             self.loaded_button,
             self.activity_button,
             self.status_button,
-            self._narration_label,  # with its choice, or Alt+K lands elsewhere
+            self._narration_label,  # with its choice, or Alt+G lands elsewhere
             self.narration_choice,
         ]
 

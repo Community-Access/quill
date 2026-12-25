@@ -88,6 +88,10 @@ ALLOWED: dict[str, str] = {
     "that tick dropped": "the delete earcon",
     "noise tick": "the attack of an earcon",
     "separate ticks for moving": "the compare-next and compare-previous earcons",
+    "two ticks and a": "the agent-task done earcon: two tick sounds and a bell (#2587)",
+    "two ticks then a": "the agent-task done earcon: two tick sounds and a bell (#2587)",
+    "notes: tick 784 hz": "the agent-task done earcon's note list (#2587)",
+    "; tick 784 hz": "the agent-task done earcon's note list (#2587)",
     # Clock and timer ticks.
     "live-update tick": "the status page's refresh timer",
     "idle tick": "an idle-time timer",

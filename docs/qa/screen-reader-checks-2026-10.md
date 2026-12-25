@@ -2591,7 +2591,7 @@ so the task asks before it runs.
 Use Do a Project Task with an instruction that edits one file and runs a
 command.
 
-1. In the task window press Alt+K. The reader says **Spoken progress** and
+1. In the task window press Alt+G. The reader says **Spoken progress** and
    its value, Outcomes. Arrow to Quiet: the reader says Quiet and QUILL says
    nothing.
 2. Send the instruction in Quiet and accept the change. Nothing is spoken for
@@ -2601,7 +2601,8 @@ command.
    the braille display.
 4. Choose Steps and send again. Each finished command is said once, and the
    edit is said with its size ("Changed ..., 1 line added.").
-5. While a turn runs, press Alt+N, then Alt+Shift+8 from the document. Each
+5. While a turn runs, press Alt+Shift+8 in the task window, then from the
+   document. Each
    says one sentence beginning "Working on turn", and nothing is said until
    you press.
 6. In Quiet, send an instruction whose command fails. The failure is spoken.
@@ -2631,6 +2632,42 @@ several commands, one of which fails.
 - [ ] All seven with NVDA.
 - [ ] All seven with JAWS.
 - [ ] Checks 2, 3 and 5 with Narrator.
+
+### Access keys in the AI task window (2026-12-25)
+
+Two letters were each claimed by two controls. Spoken progress moved to Alt+G
+and Turn Status now has no access key (Alt+Shift+8 presses it).
+
+1. In Do a Document Task press Alt+K. Allowed for This Task opens at once;
+   focus does not move between two controls.
+2. With a question kept for later, press Alt+N. Answer Question asks again at
+   once.
+3. Press Alt+G. Focus lands on the Spoken progress list.
+4. Press Alt+Shift+8. Turn Status is spoken. Tab reaches the Turn Status
+   button and the reader says its name with no access key.
+
+- [ ] All four with NVDA.
+- [ ] All four with JAWS.
+
+### What an AI task used, and budgets (#2564)
+
+1. Run a document task to its end. The reader says the summary once. The usage
+   line is in the conversation below it and is not spoken on its own.
+2. Press Alt+Shift+8. Turn Status says where the task stands and then the
+   usage line.
+3. With an AI that reports no tokens, the line says it did not report them. It
+   never says zero.
+4. Set the step budget for a project task to 5 and run a task that needs more.
+   At 4 steps the notice is spoken once and is on the braille display. At 5
+   one question asks whether to go on. No stops the turn.
+5. Open AI Usage with Codex signed in. The Codex row is read as one sentence
+   and names OpenAI's count, or says Codex does not report usage.
+
+- [ ] All five with NVDA.
+- [ ] All five with JAWS.
+- [ ] Checks 1 and 2 with Narrator.
+- [ ] Owner, with a real ChatGPT account: note which of the three Codex
+      sentences the row shows after a Codex task.
 
 ## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
 

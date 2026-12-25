@@ -232,12 +232,20 @@ Workbench. The last four also apply to the GitHub Workbench.
   step and the size of each edit ("Changed cli.py: 3 lines added, 1 line
   removed."). Quiet says only failures, results that carry a count, and
   questions for you; no choice silences a failure. Change it in a task
-  window with Spoken progress (Alt+K) or in Settings, AI and Assistant.
-  Turn Status (Alt+Shift+8, or Alt+N in a task window) says in one sentence
+  window with Spoken progress (Alt+G) or in Settings, AI and Assistant.
+  Turn Status (Alt+Shift+8, also a button in a task window) says in one sentence
   whether the task is working, waiting, finished or stopped, only when you
   ask. Repeat Last Result (F9) now repeats a turn's outcome, including one
   Quiet did not speak, and works inside the task window. All of it is in
   QUILL Lite on the same keys.
+- **Two access keys in the AI task window fixed.** Alt+K was claimed by both
+  Allowed for This Task and Spoken progress, and Alt+N by both Answer
+  Question and Turn Status, so Windows moved between each pair and pressed
+  neither. Spoken progress is now Alt+G. Turn Status has no access key in
+  the window; Alt+Shift+8 presses it there as everywhere. Alt+K and Alt+N
+  now press Allowed for This Task and Answer Question at once. The same in
+  QUILL Lite.
+- **What an AI task used, and budgets.** When a turn of an AI task ends, one line under its summary says what it used: steps and commands counted on this computer, and requests and tokens as your AI reported them. When your AI reports none the line says so, never zero, and never money. The line is written, not announced; Turn Status says it on request. AI Usage now has a row for Codex with what OpenAI reports is left, or a plain statement that it reports nothing, and the Google Gemini row says its limits are per project. Two optional budgets for a project task, steps and requests, tell you once at 80 percent and ask once at the limit, between steps. The same in QUILL Lite.
 - **The sounds of an AI task.** Every AI task window now marks the same
   moments with the same sounds: started, needs you, plan ready, changes
   ready, a failed command, done, and could not finish. Rising means started

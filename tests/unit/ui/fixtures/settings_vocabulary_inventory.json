@@ -1,6 +1,8 @@
 {
   "lite:action_feedback": "shared",
   "lite:agent_narration": "shared",
+  "lite:agent_request_budget": "shared",
+  "lite:agent_step_budget": "shared",
   "lite:ai_answer_delivery": "shared",
   "lite:ai_codex_model": "shared",
   "lite:ai_connection": "shared",
@@ -141,6 +143,8 @@
   "quill:abbreviation_expansion_sound_file": "one_side",
   "quill:action_feedback": "shared",
   "quill:agent_narration": "shared",
+  "quill:agent_request_budget": "shared",
+  "quill:agent_step_budget": "shared",
   "quill:ai_answer_delivery": "shared",
   "quill:ai_chat_default_model": "one_side",
   "quill:ai_chat_default_provider": "one_side",

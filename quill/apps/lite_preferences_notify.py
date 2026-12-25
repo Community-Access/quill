@@ -97,12 +97,35 @@ class NotifyPrefs:
         self.narration.SetSelection(narration.MODES.index(mode))
         sizer.Add(spoken, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
         sizer.Add(self.narration, 0, wx.LEFT | wx.RIGHT, pad)
+        from quill.core.ai import task_usage
+
+        self.budgets: dict[str, Any] = {}
+        for key, title, counted in (
+            (task_usage.STEP_BUDGET_SETTING, "Step budget for a project task", "steps"),
+            (task_usage.REQUEST_BUDGET_SETTING, "Request budget for a project task", "requests"),
+        ):
+            name = wx.StaticText(dialog, label=title)
+            spin = wx.SpinCtrl(dialog, min=0, max=task_usage.MAX_BUDGET)
+            set_accessible_name(spin, title)
+            spin.SetHelpText(
+                f"How many {counted} one turn of an AI project task may use before it "
+                "stops and asks whether to go on. It tells you once at 80 percent. "
+                "0 means no budget."
+            )
+            spin.SetValue(task_usage.clean_budget(getattr(settings, key, 0)))
+            sizer.Add(name, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
+            sizer.Add(spin, 0, wx.LEFT | wx.RIGHT, pad)
+            self.budgets[key] = spin
 
     def apply(self) -> bool:
         """Write every control back; ``True`` when any changed."""
         from quill.core.ai import agent_narration as narration
         from quill.core.ai import task_notify
 
+        budgets_changed = False
+        for key, spin in self.budgets.items():
+            budgets_changed |= int(getattr(self._settings, key, 0) or 0) != int(spin.GetValue())
+            setattr(self._settings, key, int(spin.GetValue()))
         was = narration.normalize_mode(getattr(self._settings, narration.SETTING, ""))
         self._settings.agent_narration = narration.MODES[max(0, self.narration.GetSelection())]
         before = (
@@ -114,8 +137,13 @@ class NotifyPrefs:
         self._settings.toasts_enabled = bool(self.toasts.GetValue())
         index = max(0, self.ai_tasks.GetSelection())
         self._settings.notify_ai_task = task_notify.LEVELS[index]
-        return was != self._settings.agent_narration or before != (
-            self._settings.notify_transcription_finished,
-            self._settings.toasts_enabled,
-            self._settings.notify_ai_task,
+        return (
+            budgets_changed
+            or was != self._settings.agent_narration
+            or before
+            != (
+                self._settings.notify_transcription_finished,
+                self._settings.toasts_enabled,
+                self._settings.notify_ai_task,
+            )
         )

@@ -566,6 +566,8 @@
             "toasts_enabled": "bool",
             "notify_ai_task": "str",
             "agent_narration": "str",
+            "agent_step_budget": "int",
+            "agent_request_budget": "int",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -659,7 +661,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "agent_narration (#2607): an additive field, default outcomes"
+      "note": "agent_step_budget and agent_request_budget added (#2564): optional, default 0, older files read unchanged"
     },
     "quill.keymap": {
       "current": 1,
@@ -723,6 +725,8 @@
             "toasts_enabled": "bool",
             "notify_ai_task": "str",
             "agent_narration": "str",
+            "agent_step_budget": "int",
+            "agent_request_budget": "int",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1147,6 +1151,8 @@
           "toasts_enabled": "transcription",
           "notify_ai_task": "ai",
           "agent_narration": "ai",
+          "agent_step_budget": "ai",
+          "agent_request_budget": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1524,7 +1530,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": "agent_narration (#2607): an additive field, default outcomes"
+      "note": "agent_step_budget and agent_request_budget added (#2564): optional, default 0, older files read unchanged"
     },
     "quillville.settings": {
       "current": 1,

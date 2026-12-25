@@ -3,12 +3,12 @@
 Mixed into :class:`~quill.ui.agent_window.AgentWindow`, and so into every
 document, app and project task window.
 
-* **Spoken progress** (Alt+K): Outcomes, Steps or Quiet, the family's one
+* **Spoken progress** (Alt+G): Outcomes, Steps or Quiet, the family's one
   ``agent_narration`` setting (:mod:`quill.core.ai.agent_narration`). Changing
   it here changes it for every task in this app, takes effect in the turn
   that is running, and is saved. The choice is a ``wx.Choice``: the reader
   says the new value, so the window says nothing (GATE-13).
-* **Turn Status** (Alt+N, and Alt+Shift+8 here as in the editor): one sentence
+* **Turn Status** (Alt+Shift+8 here as in the editor; no access key): one sentence
   on whether the task is working, waiting for you, done or stopped, said only
   when asked for. It is built from what the window knows; a fact it does not
   have is left out.
@@ -79,6 +79,7 @@ class AgentWindowNarrationMixin:
             self._tell(said)  # type: ignore[attr-defined]
         from quill.core.ai import agent_cues
 
+        self._count_command()  # type: ignore[attr-defined]  # the usage line (#2564)
         event = agent_cues.COMMAND_PASSED if ok else agent_cues.COMMAND_FAILED
         self._agent_cue(event)  # type: ignore[attr-defined]
         return bool(said)
@@ -105,14 +106,15 @@ class AgentWindowNarrationMixin:
 
         from quill.ui.accessible_names import set_accessible_name
 
-        self.status_button = wx.Button(panel, label="Tur&n Status")
+        # No access key: every letter of it is claimed in this window (GATE-14).
+        self.status_button = wx.Button(panel, label="Turn Status")
         self.status_button.SetHelpText(
             "Says in one sentence whether this task is working, waiting for you, "
             "finished or stopped, and its last step. Nothing is said until you ask."
         )
         self.status_button.Bind(wx.EVT_BUTTON, lambda _e: self.say_turn_status())
         row.Add(self.status_button, 0, wx.RIGHT, _PAD)
-        label = self._narration_label = wx.StaticText(panel, label="Spo&ken progress")
+        label = self._narration_label = wx.StaticText(panel, label="Spoken pro&gress")
         self.narration_choice = wx.Choice(
             panel, choices=[narration.NARRATION_LABELS[mode] for mode in narration.MODES]
         )

@@ -59,6 +59,13 @@ Scoping, and why it is shaped this way:
   and chapter_workbench.py sit exactly on their GATE-11 budgets, so neither
   could carry the comment; this is where it lives.
 
+* A window whose controls are added by **mixins in other modules** is joined
+  to them by ``quill.tools.access_key_families`` (2026-12-25), which this
+  gate runs as its second pass. Until then the AI task window, a frame and
+  about ten mixins, was read one module at a time: two lanes each added a
+  control from a different mixin, Alt+K and Alt+N were each claimed twice,
+  and this gate said every window was clean.
+
 The EdSharp companion rule is worth honouring while fixing: **OK, Cancel and
 Close need no access key at all** -- Enter and Escape already serve them
 (the dialog contract binds both), and every letter they give up resolves a
@@ -67,7 +74,9 @@ collision somewhere else in the window.
 And when a window genuinely runs out, the loser gets **no** mnemonic rather
 than a duplicate: a duplicate advertises a key that cycles instead of pressing
 and nothing announces the loss, while silence is merely silent and Tab still
-arrives. One control is in that state today and it is the only one --
+arrives. Two controls are in that state today -- the AI task window's
+**Turn Status** (``agent_window_narration.py``; T, U, R, N, S and A all have
+a better claim there, and Alt+Shift+8 presses it) and
 ``chapter_workbench.py``'s **Split at playhead**, in a window with
 twenty-two mnemonic-bearing controls where every letter of that label is
 claimed by a better claim (S by Save, P by Publish, A by Save As, L by
@@ -91,6 +100,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.tools import access_key_families
 from quill.tools.access_key_labels import (  # noqa: F401 - mnemonic_of, _label_of re-exported
     _index,
     _label_of,
@@ -222,8 +232,13 @@ def scan() -> list[Collision]:
     return collisions
 
 
+def scan_families() -> list[access_key_families.FamilyCollision]:
+    """The second pass: one window built by a class and its mixins, across modules."""
+    return access_key_families.scan(_REPO_ROOT, _SCAN_DIRS)
+
+
 def main() -> int:
-    collisions = scan()
+    collisions: list[object] = [*scan(), *scan_families()]
     if collisions:
         print("Access-key gate (GATE-14) collisions:")
         for collision in collisions:

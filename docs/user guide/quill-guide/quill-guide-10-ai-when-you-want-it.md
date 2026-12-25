@@ -1380,11 +1380,11 @@ An AI task can take dozens of small steps. You choose how many of them QUILL spe
 
 Three things are spoken whichever you choose: a failure, a result that carries a count (such as how many files changed), and a question for you, which opens in its own window. No choice can make a task that failed stay silent. Every step is still written in the conversation and in Agent Activity, so nothing is lost by choosing Quiet.
 
-Change it in the task window with **Spoken progress** (**Alt+K**). The change applies at once, to the turn that is running too, and is remembered. The same choice is in Settings, on the **AI and Assistant** page, as **Spoken progress of AI tasks** (`agent_narration`).
+Change it in the task window with **Spoken progress** (**Alt+G**). The change applies at once, to the turn that is running too, and is remembered. The same choice is in Settings, on the **AI and Assistant** page, as **Spoken progress of AI tasks** (`agent_narration`).
 
 Two commands say things again, only when you ask:
 
-- **Turn Status** (**Alt+Shift+8**, in the AI menu, or **Alt+N** in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
+- **Turn Status** (**Alt+Shift+8**, in the AI menu and in a task window, where it is also a button) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
 - **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** and **Alt+Shift+8** also work inside the task window.
 
 ## The sounds of an AI task
@@ -1404,6 +1404,31 @@ QUILL never plays these on top of each other. In a busy turn it plays at most on
 
 These are sounds from your sound scheme, so your volume and your choices apply. Switching off Question, for example, also switches off the needs-you sound.
 
+## What an AI task used, and budgets
+
+When a turn of an AI task ends, QUILL writes one line under its summary that says what the turn used. For example:
+
+"This turn: 12 steps, 3 commands, counted on this computer. 2 requests, 18,240 tokens sent and 2,310 received, as GitHub Copilot reported them."
+
+Each number says whose it is. Steps and commands are counted on this computer. Requests and tokens are your AI's own figures. When your AI reports none, the line says "did not report its requests or tokens". It never says zero in place of a number it does not have, and it never shows money.
+
+The line is written, not announced: the turn's summary is the one thing spoken. To hear it, press **Turn Status** (**Alt+Shift+8**), which says where the task stands and then the usage so far.
+
+AI Usage has a row for each AI you have set up, and now says more for two of them:
+
+- **Codex** says what OpenAI reports is left on your plan's limits, for example "62 percent of the 5-hour limit left, by OpenAI's count." Codex sends that figure while it works. Before it has worked in this session the row says there is no count yet, and if your plan sends none the row says "Codex does not report usage for plan sharing."
+- **Your own Google Gemini key** says "limits are per project; this app cannot see what is left." Google keeps those limits by project and gives no count to read.
+
+### Budgets for a project task
+
+A project task already stops after every 40 steps and asks whether to go on. You can set your own budgets for one turn instead:
+
+- **Step budget for a project task**: how many steps a turn may take.
+- **Request budget for a project task**: how many requests a turn may make to your AI. It counts only requests your AI reports, so with an AI that reports none it never stops the task.
+
+At 80 percent of a budget QUILL tells you once, for example "8 of 10 steps used: 80 percent of this task's step budget." At the limit the task stops between steps and asks once whether to go on. Yes gives it the same amount again. No stops the turn, and what it already changed is still yours to review. Nothing is cut off in the middle of an edit or a command.
+
+Both budgets are 0 at first, which means no budget. Set them in Settings, on the **AI and Assistant** page (`agent_step_budget` and `agent_request_budget`).
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL can tell you when the task needs you or is done. It is off until you turn it on.

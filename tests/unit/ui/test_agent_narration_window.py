@@ -165,7 +165,8 @@ def test_the_new_controls_have_help_and_unique_access_keys(make) -> None:
     ensure_help_provider()
     window, _said, _insight = make(narration.OUTCOMES)
 
-    assert window.status_button.GetLabel() == "Tur&n Status"
+    assert window.status_button.GetLabel() == "Turn Status"  # no free letter (GATE-14)
+    assert window._narration_label.GetLabel() == "Spoken pro&gress"
     assert window.narration_choice.GetHelpText() == narration.NARRATION_HELP
     assert "until you ask" in window.status_button.GetHelpText()
     assert window.narration_choice.GetCount() == len(narration.MODES)

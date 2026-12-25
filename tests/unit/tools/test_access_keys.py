@@ -18,6 +18,79 @@ def test_the_live_tree_has_no_access_key_collisions() -> None:
     assert collisions == [], "\n".join(str(c) for c in collisions)
 
 
+def test_no_window_built_from_mixins_claims_a_letter_twice() -> None:
+    collisions = check_access_keys.scan_families()
+    assert collisions == [], "\n".join(str(c) for c in collisions)
+
+
+_FRAME = """
+import wx
+from grants import GrantsMixin
+from narration import NarrationMixin
+
+class TaskWindow(GrantsMixin, NarrationMixin, wx.Frame):
+    def _build(self, panel):
+        self.answer_button = wx.Button(panel, label="A&nswer Question")
+"""
+_GRANTS = """
+import wx
+
+class GrantsMixin:
+    def _add_grants(self, panel):
+        self.grants_button = wx.Button(panel, label="Allowed for This Tas&k...")
+
+    def _ask(self):
+        dialog = wx.Dialog(self, title="Rule")
+        wx.Button(dialog, label="&Keep")  # another window: not this one's letter
+"""
+_NARRATION = """
+import wx
+
+class NarrationMixin:
+    def _add_narration(self, panel):
+        self.status_button = wx.Button(panel, label="Tur&n Status")
+        self.label = wx.StaticText(panel, label="Spo&ken progress")
+
+    def _fill_menu(self, menu):
+        menu.Append(wx.ID_ANY, "&Next")  # a menu's letter works in the menu only
+"""
+
+
+def test_a_window_and_its_mixins_in_other_modules_are_one_window() -> None:
+    """The two pairs that shipped on 2026-12-25, each half from a different lane.
+
+    Every module here is clean on its own, which is all the gate could see:
+    the frame, and two mixins in two other files that add controls to it.
+    """
+    from quill.tools.access_key_families import family_collisions
+
+    sources = {"frame.py": _FRAME, "grants.py": _GRANTS, "narration.py": _NARRATION}
+    assert all(check_access_keys.check_source(text, rel) == [] for rel, text in sources.items())
+
+    found = family_collisions(sources)
+
+    assert sorted((c.letter, c.window) for c in found) == [("K", "TaskWindow"), ("N", "TaskWindow")]
+    pairs = {frozenset((c.label, c.other_label)) for c in found}
+    assert pairs == {
+        frozenset(("Allowed for This Tas&k...", "Spo&ken progress")),
+        frozenset(("A&nswer Question", "Tur&n Status")),
+    }
+    # A subclass window answers for its parent's controls, and is not a second report.
+    sources["sub.py"] = "from frame import TaskWindow\n\nclass Sub(TaskWindow):\n    pass\n"
+    assert len(family_collisions(sources)) == 2
+
+
+def test_a_main_frame_is_not_joined_to_the_dialogs_its_mixins_build() -> None:
+    from quill.tools.access_key_families import family_collisions
+
+    sources = {
+        "main.py": "import wx\nfrom m import M\n\nclass MainFrame(M, wx.Frame):\n"
+        "    def a(self, p):\n        wx.Button(p, label='&Save')\n",
+        "m.py": "import wx\n\nclass M:\n    def b(self, p):\n        wx.Button(p, label='&Send')\n",
+    }
+    assert family_collisions(sources) == []
+
+
 def test_mnemonic_extraction() -> None:
     assert check_access_keys.mnemonic_of("&Save") == "S"
     assert check_access_keys.mnemonic_of("Ca&ncel") == "N"

@@ -44,6 +44,7 @@ from collections import deque
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from quill.core.ai import codex_usage
 from quill.core.ai.agent_workdir import AgentFolders, agent_folders
 from quill.core.ai.codex_app_server import (
     CLOSE_SECONDS,
@@ -431,8 +432,10 @@ class CodexToolSession(CodexSteering):
             remember_item(self._items, params)
         elif method == "thread/tokenUsage/updated":
             self._usage(params)
+            codex_usage.note_codex_worked()  # no reading after this: none reported
         elif method == "account/rateLimits/updated":
             self.rate_limits = params
+            codex_usage.remember_codex_limits(params)  # the Usage row (#2564)
 
     def _usage(self, params: dict[str, Any]) -> None:
         usage = params.get("tokenUsage")
