@@ -57,7 +57,7 @@ class _Host(ChooseAiMixin):
 
 
 @pytest.fixture
-def rig(tmp_path, monkeypatch):
+def rig(tmp_path, monkeypatch, wx_call_after):
     app = _App(tmp_path)
     service = AiService(app)
     monkeypatch.setattr(own_key, "has_own_key", lambda *_a: False)
@@ -71,9 +71,7 @@ def rig(tmp_path, monkeypatch):
 
     monkeypatch.setattr(service, "_engine_facts", engine_facts)
     later: list = []
-    import wx
-
-    monkeypatch.setattr(wx, "CallAfter", lambda func, *args: later.append((func, args)))
+    wx_call_after(lambda func, *args: later.append((func, args)))
     return SimpleNamespace(
         app=app,
         service=service,
