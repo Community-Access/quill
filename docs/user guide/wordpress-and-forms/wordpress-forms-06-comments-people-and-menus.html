@@ -370,7 +370,10 @@ own password with “Lost your password?” on the sign-in page.</p>
 <ul>
 <li><strong>Show Their Posts</strong> lists what they wrote.</li>
 <li><strong>Change Role…</strong> gives them another role, after a
-preview.</li>
+preview. If they have more than one role, only the first changes: the
+others are kept, and the preview names them. QUILL reads their roles
+again first, and changes nothing if somebody else has changed them since
+the list was read.</li>
 <li><strong>Alt+Enter</strong> changes their name, email, website,
 biography and language, and shows how many posts they have written.</li>
 <li><strong>Their Application Passwords…</strong> lists the apps and

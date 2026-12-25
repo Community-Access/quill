@@ -43,6 +43,7 @@ from quill.ui.workbench_frame_commands import WorkbenchCommandsMixin
 from quill.ui.workbench_frame_groups import GroupRef, WorkbenchGroupsMixin
 from quill.ui.workbench_frame_help import WorkbenchHelpMixin
 from quill.ui.workbench_frame_layout import hold_panes
+from quill.ui.workbench_frame_tasks import task_lanes
 from quill.ui.workbench_status_bar import StatusCell, WorkbenchStatusBar
 from quill.ui.workbench_tree_view import ListRowView, RowView, swap_rows
 
@@ -120,7 +121,10 @@ class WorkbenchFrame(
         self.provider = provider
         self._editor = editor
         self._announce = announce or (lambda _text: None)
-        self._run_background = run_background or self._task_manager_runner()
+        # Loads have their own lane, so a long command never holds up the tree (#4705 row 37).
+        self._run_background = self._run_load = run_background
+        if run_background is None:
+            self._run_background, self._run_load, self._task_managers = task_lanes(lambda: self)
         self._on_closed = on_closed
         self.rows: list[object] = []
         self._loaded: list[object] = []
@@ -450,7 +454,7 @@ class WorkbenchFrame(
         self._arrived_for = generation if arrived else -1
         self.loading = True
         self.status.refresh()
-        self._run_background(
+        self._run_load(
             f"Workbench {node.key}",
             lambda: self.provider.load(ref, node, query, limit_override=limit_override),
             lambda rows: self._loaded_rows(generation, rows),
@@ -553,29 +557,6 @@ class WorkbenchFrame(
 
     # -- keys and closing ---------------------------------------------------------
 
-    def _task_manager_runner(self) -> Background:
-        from quill.stability.task_manager import TaskManager
-        from quill.ui.surface_lifetime import surface_tasks
-
-        # Wrapped so a result that comes back after the Workbench closed is
-        # dropped (and logged to Activity) instead of reaching freed controls.
-        self._task_manager = manager = surface_tasks(TaskManager(max_workers=2), lambda: self)
-
-        def run(
-            name: str,
-            work: Callable[[], Any],
-            done: Callable[[Any], None],
-            failed: Callable[[BaseException], None],
-        ) -> None:
-            manager.submit(
-                name,
-                lambda **_kwargs: work(),
-                on_success=lambda _op, result: done(result),
-                on_failure=lambda _op, error: failed(error),
-            )
-
-        return run
-
     def show(self, ref: NodeRef | None = None) -> None:
         self.restore_layout()
         self.frame.Show()
@@ -589,8 +570,7 @@ class WorkbenchFrame(
     def _on_close(self, event: Any) -> None:
         self.remember_place()
         self.remember_layout()
-        manager = getattr(self, "_task_manager", None)
-        if manager is not None:
+        for manager in getattr(self, "_task_managers", ()):
             manager.shutdown(wait=False, cancel_pending=True)
         try:
             self.provider.close()

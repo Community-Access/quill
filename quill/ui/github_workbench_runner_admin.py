@@ -86,7 +86,9 @@ class GitHubWorkbenchRunnerAdminMixin:
         )
 
     def _copy_commands(self, commands: str, system: str) -> None:
-        self.frame.copy_text(commands)
+        # One outcome: the frame says a failure, and success is this sentence alone (row 12).
+        if not self.frame.copy_text(commands, say_done=False):
+            return
         self._say(
             f"Copied the setup commands for {system}. Paste them into a terminal on that "
             "machine within the hour; the token in them then stops working."

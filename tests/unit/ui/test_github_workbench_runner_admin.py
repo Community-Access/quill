@@ -23,7 +23,7 @@ class _Window(GitHubWorkbenchRunnerAdminMixin):
         self.copied: list[str] = []
         self.frame = SimpleNamespace(
             current=SimpleNamespace(key="runners"),
-            copy_text=self.copied.append,
+            copy_text=lambda text, say_done=True: self.copied.append(text) or True,
             reload=lambda: self.said.append("(reloaded)"),
         )
 

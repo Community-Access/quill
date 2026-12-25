@@ -320,6 +320,103 @@ a key, because keys can be rebound and differ between QUILL and QUILL
 Lite. Menus, F1 and the keyboard reference still give the key.</li>
 </ul>
 <h3
+id="wordpress-never-changes-a-live-site-the-wrong-way-2026-12-25">WordPress
+never changes a live site the wrong way (2026-12-25)</h3>
+<p>These apply to File &gt; WordPress in QUILL and QUILL Lite, and to
+the WordPress Workbench. The last four also apply to the GitHub
+Workbench.</p>
+<ul>
+<li><strong>A list shows a change only when the site has made
+it.</strong> Note replies and resolves, user edits, role changes,
+deleted users, revoked application passwords, Site Settings, deleted
+plugins, Site Styles, the Menus window and moderating marked comments
+used to change their row first and ask the site afterwards. A refusal
+left the window showing something that was not true. The row now changes
+when the site confirms; a refusal is spoken and the list stays as the
+site has it. In Menus, a refused rename, move, add or remove puts the
+menu back, and Undo keeps its step until the site has taken it.</li>
+<li><strong>Nothing is overwritten that changed while you were
+looking.</strong> Publish and the other changes to many rows, Change
+Many Products, Change Role and comment moderation read the row again
+first. A row somebody else changed since the list was read is left alone
+and named. Change Many Products sends only the products that are still
+as the preview showed them, and Undo puts back only the ones that
+changed.</li>
+<li><strong>Approve All and Do with Marked say what happened to each
+comment.</strong> If the site refuses one part-way, the comments that
+did change leave the list, the rest stay, and QUILL says how many of
+each.</li>
+<li><strong>Changing a role keeps a person’s other roles.</strong>
+Someone who is both an author and a shop manager keeps shop manager when
+you make them an editor, and the confirmation says so.</li>
+<li><strong>Uploads and restores are not sent twice.</strong> If a file
+reached the site but its title or alternative text did not save, QUILL
+says “do not upload the file again” instead of reporting a failure.
+Restoring from a snapshot no longer makes a second copy of a page that
+is in the Trash, and a scheduled post goes back scheduled, not
+published.</li>
+<li><strong>Make the Same never copies what makes a site
+itself.</strong> Its title, tagline, address, administrator email, logo,
+front page and default category are refused, with the reason.</li>
+<li><strong>Remove from Library deletes only after a proved
+copy.</strong> The copy saved under “Removed from WordPress” must be the
+whole file from a web address. A sign-in page, an error page or half a
+file is refused and nothing is removed.</li>
+<li><strong>Replace File keeps the old file when in doubt.</strong> With
+“delete the old file” chosen, the site is read again after every use is
+moved. A use added meanwhile, a list that could not be read or a number
+in a custom field keeps the old file, and QUILL says why.</li>
+<li><strong>Save Page Order changes only the pages you moved.</strong>
+Moving one page used to renumber every page on a site where they all had
+order 0, and gave parent “none” to a page whose parent was in the Trash.
+Such a page stays where it is and says why it cannot be moved up or
+down.</li>
+<li><strong>Undo for a test form entry removes only the test
+entry.</strong> If QUILL cannot single it out it says so, and Undo
+removes nothing.</li>
+<li><strong>Find and replace of links is exact.</strong>
+<code>example.org/a</code> no longer matches inside
+<code>example.org/about</code>.</li>
+<li><strong>Send to Another Site asks before taking pictures from
+outside the document’s folder.</strong> Leaving them out is the
+default.</li>
+<li><strong>Insert from Library writes names as text.</strong> A file’s
+title is never read as markup, and only a web address becomes a link or
+a player.</li>
+<li><strong>The spam key is kept if you decline the preview.</strong> In
+Form Spam Settings the OOPSpam key used to be cleared before the
+preview, so answering No meant typing it again. The preview still never
+shows it.</li>
+<li><strong>Authorize Application opens only the site’s own sign-in
+page</strong>, never an address on another host or a step down from
+https.</li>
+<li><strong>In Short stays with its page.</strong> If the summary
+arrives after you have moved to another document, nothing is changed and
+QUILL says so.</li>
+<li><strong>Smaller fixes.</strong> Mark Decorative says when the
+picture has moved or gone. Alt Text for the Whole Library saves one
+batch at a time and never marks newer words as saved; a failed save can
+be tried again with Save Now. A widget the site added without naming it
+gets no Undo. Replace File says when the chosen file cannot be read.
+Read Site as Document keeps its file inside its folder whatever the menu
+or category is called. Resetting the Practice Site no longer loses a
+site connected while it was resetting. A site you reconnect in the
+Workbench starts from a fresh reading.</li>
+<li><strong>Workbench: Open in Browser opens only web pages.</strong> A
+row whose address is anything else is refused and QUILL says so.</li>
+<li><strong>Workbench: the tree keeps loading during a long
+task.</strong> An export, import, archive or search no longer makes
+other nodes sit on “Loading” until it ends.</li>
+<li><strong>Workbench: Search Help goes to the right site or
+repository.</strong> A place that exists in each one opens in the one
+you are in; if QUILL cannot tell, it asks which. F1 says what the place
+is if its help window cannot open.</li>
+<li><strong>Workbench: one spoken result for a copy.</strong> Copying a
+runner’s setup commands or a link no longer says “Copied.” and then a
+second sentence, and never says it copied when the clipboard refused.
+Menus also open faster with a large selection.</li>
+</ul>
+<h3
 id="wordpress-lists-that-say-how-much-they-checked-2026-12-25">WordPress
 lists that say how much they checked (2026-12-25)</h3>
 <ul>

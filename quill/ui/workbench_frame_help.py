@@ -114,7 +114,26 @@ class WorkbenchHelpMixin:
             finally:
                 dialog.Destroy()
         except Exception:  # noqa: BLE001 - help must never take the window down
-            return
+            # ...but a key that does nothing is worse than a short answer: say
+            # that the window did not open, and what this place is (#4712 row 27).
+            import logging
+
+            logging.getLogger(__name__).exception("Workbench F1 help failed")
+            self._say(self._help_fallback())
+
+    def _help_fallback(self) -> str:
+        """What F1 says when its window cannot open: the place, and the other help keys."""
+        where = ""
+        try:
+            if self.current is not None:
+                where = str(self.provider.node_help(self.current, self.node(self.current)) or "")
+        except Exception:  # noqa: BLE001 - the fallback must not fail in its turn
+            where = ""
+        said = (
+            f"The help window could not be opened. {where} Shift+F1 lists what you can do "
+            "here, and Ctrl+F1 opens the guide."
+        )
+        return " ".join(said.split())
 
     # -- the help keys -----------------------------------------------------------
 
@@ -193,11 +212,47 @@ class WorkbenchHelpMixin:
             return
         if hit.kind in ("node", "task") and hit.target:
             template, _, key = hit.target.partition(":")
-            instance = next(iter(self.provider.instances(template)), "") if template else ""
-            if self.select(NodeRef(template, key, instance)):
-                self.tree.SetFocus()
-                if hit.kind == "node":
-                    return
+            names = [str(n) for n in self.provider.instances(template)] if template else []
+            here = self._instance_here(template)
+            if here in names:
+                names = [here]  # the site or repository you are in
+            if len(names) > 1:
+                # The place exists once in each: ask which, never take the first (#4712 row 26).
+                ActionListDialog(
+                    self.frame,
+                    "Search Help",
+                    f"{hit.title} is in each of these. Which one?",
+                    [
+                        ActionChoice(
+                            name,
+                            True,
+                            lambda n=name: self._go_to_hit(hit, NodeRef(template, key, n)),
+                            f"Go to {hit.title} in {name}.",
+                        )
+                        for name in names
+                    ],
+                ).show()
+                return
+            self._go_to_hit(hit, NodeRef(template, key, names[0] if names else ""))
+            return
+        HelpTextDialog(self.frame, "What Is This", f"{hit.title}\n\n{hit.body}").show()
+
+    def _instance_here(self, template: str) -> str:
+        """The instance of *template* the selection is in, or ``""``."""
+        if not template:
+            return ""
+        current = self.current
+        if current is not None and getattr(current, "template", "") == template:
+            if getattr(current, "instance", ""):
+                return str(current.instance)
+        hook = self._hook("current_instance")
+        return str(hook(template) or "") if hook else ""
+
+    def _go_to_hit(self, hit: Any, ref: Any) -> None:
+        if self.select(ref):
+            self.tree.SetFocus()
+            if hit.kind == "node":
+                return
         HelpTextDialog(self.frame, "What Is This", f"{hit.title}\n\n{hit.body}").show()
 
     def show_keys(self) -> None:
