@@ -78,8 +78,9 @@ def hand_off(panel: Any) -> Handoff | None:
     from quill.ui.audio.audio_engine import create_engine
 
     tail = getattr(panel, "_engine", None)
-    # QUILL Player with plugins on: two tracks cannot overlap through the
-    # plugin helper yet, so the crossfade dips instead (said once).
+    # QUILL Player with plugins on: the plugin helper mixes the two tracks
+    # itself, so no second engine is started beside it. Only an item libmpv is
+    # playing while plugins are on (a stream) dips instead, and says so once.
     refuses = getattr(tail, "refuses_handoff", None)
     if callable(refuses) and refuses():
         return None

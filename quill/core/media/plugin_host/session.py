@@ -133,6 +133,8 @@ class PluginHostSession:
         #: When the last ``pos`` arrived, and the id of the open or seek it reflects.
         self.position_at = 0.0
         self.position_since = 0
+        #: The open or cue id of the file that position is in (0: not said).
+        self.position_track = 0
         self.stalled = False
         self._callbacks = -1
         self._progress_at = 0.0
@@ -211,9 +213,18 @@ class PluginHostSession:
             process.kill()
 
     # -- talking ----------------------------------------------------------
-    def send(self, cmd: str, **fields: object) -> int:
+    def next_id(self) -> int:
+        """An id for a command about to be sent (:meth:`send` with ``ident``).
+
+        For a caller that must know the id *before* the answer can arrive: the
+        helper may answer on the reader thread before :meth:`send` has returned.
+        """
+        return next(self._ids)
+
+    def send(self, cmd: str, *, ident: int | None = None, **fields: object) -> int:
         """Send *cmd*; return its id (acks and replies carry it)."""
-        ident = next(self._ids)
+        if ident is None:
+            ident = next(self._ids)
         self._write(ident, cmd, fields)
         return ident
 
@@ -295,6 +306,9 @@ class PluginHostSession:
             since = message.get("since")
             if isinstance(since, int):
                 self.position_since = since
+            track = message.get("track")
+            if isinstance(track, int):
+                self.position_track = track
             count = message.get("cb")
             if not isinstance(count, int) or count != self._callbacks:
                 # Moving callbacks (or a helper too old to count them) is progress.

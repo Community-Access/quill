@@ -9,12 +9,20 @@ not installed at all, so Player is exactly what it always was.
 
 What it does with each case:
 
-* **A file on disk at normal speed:** the helper decodes it, runs Player's own
-  effects, the plugins, then the limiter, and plays it.
-* **What the helper does not do yet** -- a stream or a private feed, a speed
-  other than normal, a crossfade overlap -- plays through libmpv, and the
-  reason is said **once** per kind (:data:`FALLBACK_WORDS`), so the listener
-  knows the plugins are not in the sound rather than wondering.
+* **A file on disk, at any speed:** the helper decodes it, runs Player's own
+  effects, stretches the time for the speed with the pitch kept, runs the
+  plugins, then the limiter, and plays it.
+* **The file that follows.** In a track's last seconds the route asks Player
+  what follows (``next_track``) and tells the helper, which opens it ahead and
+  carries straight on into it -- with no gap, or mixed over Player's crossfade
+  length. When the new file is first *heard* the helper says so, and only then
+  does Player move on: its own end-of-track steps run (the order rules, the
+  title, the play history, the saved place), and when they load the file the
+  helper is already playing, the route hands it over instead of opening it.
+* **What the helper does not do yet** -- a stream or a private feed -- plays
+  through libmpv, and the reason is said **once** per kind
+  (:data:`FALLBACK_WORDS`), so the listener knows the plugins are not in the
+  sound rather than wondering.
 * **The helper dies** (a plugin crashed it, the watchdog ended a hung one, the
   device went away): libmpv takes over at the position that was being heard,
   in the same play or pause state, and Player says once "<plugin> stopped
@@ -33,14 +41,14 @@ the announcement service (so it is brailled too, GATE-BRAILLE), ``call_soon``
 from __future__ import annotations
 
 import logging
-import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core.media.plugin_host import protocol
 from quill.core.media.plugin_host.errors import PluginHostError, plain
-from quill.core.media.plugin_host.filters import helper_filters
+from quill.core.media.plugin_host.following import CUE_LEAD_MS, FollowingMixin
+from quill.core.media.plugin_host.helper_engine import HelperEngine, NextTrack, mpv_gain
 from quill.core.media.plugin_host.session import PluginHostSession
 
 _log = logging.getLogger(__name__)
@@ -48,11 +56,7 @@ _log = logging.getLogger(__name__)
 #: Said once each, when an item plays through libmpv while plugins are on.
 FALLBACK_WORDS: dict[str, str] = {
     "stream": "Plugins are not used for streams and online items yet; playing it without them.",
-    "speed": (
-        "Plugins are not used at speeds other than normal yet; playing without them "
-        "until the speed is normal again."
-    ),
-    "crossfade": "While plugins are on, tracks fade out and in rather than overlapping.",
+    "crossfade": ("While plugins are on, online items fade out and in rather than overlapping."),
     "open": "Plugins could not play this file; playing it without them.",
     "device": "Plugins could not open the sound card; playing without them.",
 }
@@ -88,89 +92,11 @@ MakeSession = Callable[
 """``make_session(on_lost, on_event, device_name)``."""
 
 
-def mpv_gain(percent: int) -> float:
-    """libmpv's volume is cubic (``(v/100)**3``); the helper's gain matches it."""
-    level = max(0, min(100, int(percent))) / 100.0
-    return level**3
-
-
 def _is_local(path: str) -> bool:
     return "://" not in path
 
 
-class HelperEngine:
-    """The helper as an engine: what Player's panel calls, as protocol messages."""
-
-    def __init__(self, session: PluginHostSession, *, clock: Callable[[], float] = time.monotonic):
-        self.session = session
-        self._clock = clock
-        self._paused = True
-        self._length_ms = 0
-        self._target_ms = 0
-        self._target_id = 0  # the open or seek whose landing the position waits for
-        self.open_id = 0
-
-    def open(self, path: str, *, start_ms: int, paused: bool) -> int:
-        self._paused = paused
-        self._target_ms = max(0, start_ms)
-        self._length_ms = 0
-        ident = self.session.send("open", path=path, start=self._target_ms / 1000.0, paused=paused)
-        self._target_id = self.open_id = ident
-        return ident
-
-    def opened(self, duration_s: float) -> int:
-        self._length_ms = max(0, int(duration_s * 1000))
-        return self._length_ms
-
-    def play(self) -> None:
-        self._paused = False
-        self.session.send("play")
-
-    def pause(self) -> None:
-        self._paused = True
-        self.session.send("pause")
-
-    def stop(self) -> None:
-        self.pause()
-        self.seek(0, resume=False)
-
-    def finished(self) -> None:
-        self._paused = True
-
-    def seek(self, ms: int, *, resume: bool | None = None) -> None:
-        self._target_ms = max(0, int(ms))
-        self._target_id = self.session.send("seek", pos=self._target_ms / 1000.0)
-        if resume is True and self._paused:
-            self.play()
-        elif resume is False and not self._paused:
-            self.pause()
-
-    def position_ms(self) -> int:
-        session = self.session
-        if session.position_since < self._target_id:
-            return self._target_ms  # the seek has not been heard yet
-        heard = session.position
-        if not self._paused and session.position_at:
-            heard += min(0.5, max(0.0, self._clock() - session.position_at))
-        return int(heard * 1000)
-
-    def length_ms(self) -> int:
-        return self._length_ms
-
-    def is_playing(self) -> bool:
-        return not self._paused
-
-    def set_volume(self, percent: int) -> None:
-        self.session.send("volume", gain=mpv_gain(percent))
-
-    def set_filters(self, chain: str) -> None:
-        self.session.send("filters", filters=helper_filters(chain))
-
-    def close(self) -> None:
-        self.session.close()
-
-
-class PluginRoute:
+class PluginRoute(FollowingMixin):
     """Player's engine while plugins are on: the helper when it can, libmpv when not."""
 
     #: Crossfade's handoff asks this before it overlaps two tracks.
@@ -189,6 +115,8 @@ class PluginRoute:
         on_error: Callable[[str], None],
         on_lost: Callable[[str, list[str]], None] | None = None,
         device_for: Callable[[str], str] | None = None,
+        next_track: Callable[[], NextTrack | None] | None = None,
+        on_advanced: Callable[[], None] | None = None,
     ) -> None:
         self.direct = direct
         self._make_session = make_session
@@ -199,6 +127,10 @@ class PluginRoute:
         self._on_finished = on_finished
         self._on_error = on_error
         self._on_lost_cb = on_lost
+        #: What follows the playing file when it ends by itself (None: nothing).
+        self._next_track = next_track
+        #: The helper went on to that file: Player's end-of-track steps.
+        self._on_advanced = on_advanced or on_finished
         #: libmpv's name for a card (``wasapi/{guid}``, "auto") -> the helper's.
         self._device_for = device_for or (lambda name: "" if name in ("", "auto") else name)
         self.helper: HelperEngine | None = None
@@ -284,6 +216,8 @@ class PluginRoute:
         self.helper.set_volume(self._volume)
         if self._filters:
             self.helper.set_filters(self._filters)
+        if abs(self._rate - 1.0) > 0.001:
+            self.helper.set_rate(self._rate)
         device_matched = session.ready_info.get("device_matched", True)
         if self._device and device_matched is False:
             self._announce(
@@ -333,8 +267,6 @@ class PluginRoute:
         reason = ""
         if not _is_local(path):
             reason = "stream"
-        elif abs(self._rate - 1.0) > 0.001:
-            reason = "speed"
         if reason and say:
             self.say_once(reason)
         return not reason
@@ -357,12 +289,14 @@ class PluginRoute:
         except Exception:  # noqa: BLE001 - it is being replaced either way
             _log.debug("libmpv close failed at the handover", exc_info=True)
         self._helper_handover = loaded
+        self._forget_cue()
         helper.open(self._path, start_ms=ms, paused=paused)
         self.on_helper = True
 
     def _to_direct(self, ms: int, paused: bool) -> None:
         """Put libmpv back on the item at *ms*, in the same play or pause state."""
         self.on_helper = False
+        self._forget_cue()
         self._handover = (ms, paused)
         if self._path:
             self.direct.load(self._path)
@@ -375,6 +309,8 @@ class PluginRoute:
         self._path = path
         self._handover = None
         self._helper_handover = False
+        if self._take_up(path):
+            return True  # the helper is already playing it: handed over, not opened again
         helper = self.helper
         if helper is not None and self._usable_now(path, say=True):
             if not self.on_helper:
@@ -409,6 +345,8 @@ class PluginRoute:
         self._active().stop()
 
     def seek(self, ms: int, *, resume: bool | None = None) -> None:
+        if self._began_there(ms):
+            return  # the helper began the file at that place already
         self._active().seek(ms, resume=resume)
 
     def position_ms(self) -> int:
@@ -427,20 +365,11 @@ class PluginRoute:
             self.helper.set_volume(percent)
 
     def set_rate(self, rate: float) -> None:
+        """Any speed plays through the plugins: the helper keeps the pitch and the place."""
         self._rate = float(rate)
         self.direct.set_rate(rate)
-        if self.on_helper and self.helper is not None and abs(self._rate - 1.0) > 0.001:
-            self.say_once("speed")
-            self._to_direct(self.helper.position_ms(), not self.helper.is_playing())
-            self.helper.pause()
-        elif (
-            not self.on_helper
-            and self.helper is not None
-            and self._path
-            and self._usable_now(self._path, say=False)
-            and int(self.direct.length_ms()) > 0
-        ):
-            self._to_helper()  # back to normal speed: back through the plugins
+        if self.helper is not None:
+            self.helper.set_rate(self._rate)
 
     def set_audio_filters(self, chain: str) -> None:
         self._filters = chain
@@ -488,8 +417,14 @@ class PluginRoute:
         helper.close()
 
     def refuses_handoff(self) -> bool:
-        """Crossfade asks before overlapping two tracks: not while plugins are on."""
-        self.say_once("crossfade")
+        """Crossfade asks before starting a second libmpv beside this one: never.
+
+        Through the helper the two tracks are mixed inside it, ahead of the
+        plugins (:attr:`crossfade_cued`). Only an item libmpv is playing while
+        plugins are on -- a stream -- dips instead, and that is said once.
+        """
+        if not self.on_helper:
+            self.say_once("crossfade")
         return True
 
     def __getattr__(self, name: str) -> Any:
@@ -526,6 +461,14 @@ class PluginRoute:
             self._call_soon(lambda: self._helper_opened(ident, seconds))
         elif kind == "eof":
             self._call_soon(self._helper_finished)
+        elif kind == "pos":
+            if self._near_end(message):
+                self._call_soon(self._cue_next)
+        elif kind == "track":
+            ident = message.get("id")
+            duration = message.get("duration")
+            seconds = float(duration) if isinstance(duration, (int, float)) else 0.0
+            self._call_soon(lambda: self._helper_advanced(ident, seconds))
         elif kind == "error" and message.get("cmd") == "open":
             ident = message.get("id")
             self._call_soon(lambda: self._helper_open_failed(ident))
@@ -592,4 +535,12 @@ class PluginRoute:
             self._on_lost_cb(reason, [c.path for c in running])
 
 
-__all__ = ["FALLBACK_WORDS", "ChainEntry", "HelperEngine", "PluginRoute", "mpv_gain"]
+__all__ = [
+    "CUE_LEAD_MS",
+    "FALLBACK_WORDS",
+    "ChainEntry",
+    "HelperEngine",
+    "NextTrack",
+    "PluginRoute",
+    "mpv_gain",
+]

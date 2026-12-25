@@ -2674,16 +2674,29 @@ Escape puts back what was there.</li>
 <p>You hear a change as you make it, because the plugin is playing.</p>
 <h3 id="what-works-differently-with-plugins-on">What works differently
 with plugins on</h3>
-<p>This first version of plugins plays files from your computer through
-the plugin helper. A few things go back to normal playback, without your
-plugins, and Player says so once when it happens:</p>
+<p>Plugins play files from your computer through the plugin helper.
+Nearly everything else is as it is without them:</p>
 <ul>
-<li><strong>A speed other than normal.</strong> Back at normal speed,
-your plugins return.</li>
+<li><strong>Any speed keeps your plugins.</strong> The speed keys, Set
+Speed and the Speed choice work as usual, from a quarter speed up to
+your Fastest Speed. The pitch is kept, the track does not start again,
+and the position and the time left stay right. The Pitch effect still
+moves the pitch without changing the speed.</li>
+<li><strong>Tracks follow each other with no pause.</strong> The next
+track starts the instant the last one ends, even when the two files are
+of different kinds.</li>
+<li><strong>Crossfade blends the two tracks</strong>, as it does without
+plugins. With <strong>Crossfade between tracks</strong> on, the end of
+one track and the start of the next sound together for the Crossfade
+length you chose, and your plugins hear the blend. The title, the
+Playlist and Play History move to the new track as it starts.</li>
+</ul>
+<p>One thing still goes back to normal playback, without your plugins,
+and Player says so once when it happens:</p>
+<ul>
 <li><strong>Streams and podcast episodes played from the
-internet.</strong></li>
-<li><strong>Crossfade.</strong> With plugins on, the end of one track
-fades away and then the next rises, rather than the two blending.</li>
+internet.</strong> With crossfade on, such an item fades away and then
+the next rises, rather than the two blending.</li>
 </ul>
 <p><strong>Changing the sound card keeps your plugins.</strong> When you
 choose another Audio Output Device, plugins move to it at the place you
@@ -2695,10 +2708,9 @@ cannot be opened does Player play on without plugins, and say so once.
 <strong>Where plugins are heard</strong>, at the bottom of Plugin Chain
 and of Preferences &gt; Plugins, names the card plugins are playing
 on.</p>
-<p>There is also a short pause between tracks while plugins are on,
-where normal playback has none. Player never loses your place: whenever
-it switches between the plugin helper and normal playback, it carries on
-from where you were.</p>
+<p>Player never loses your place: whenever it switches between the
+plugin helper and normal playback, it carries on from where you
+were.</p>
 <hr />
 <h2 id="9-sleep-timer">9. Sleep timer</h2>
 <p>Press <strong>Alt+Shift+Z</strong> from anywhere in the window, or

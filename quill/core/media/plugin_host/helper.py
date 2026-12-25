@@ -19,7 +19,9 @@ block, so it is heard one block plus the device period later (about 10 to
 Signal path:
 
 * decode thread: decoded audio -> resample to the device rate -> Player's own
-  effects (``av.filter.Graph``, the limiter left out; :mod:`.sources`)
+  effects, then the speed with the pitch kept (``av.filter.Graph``, the limiter
+  left out; :mod:`.sources`) -> the join to the next file, gapless or
+  crossfaded, so the plugins hear one stream
 * WASAPI callback: that block -> the plugin chain (pedalboard, one block at a
   time, ``reset=False``) -> volume -> **the limiter, last** -> the device
 
@@ -35,204 +37,27 @@ from __future__ import annotations
 
 import argparse
 import base64
-import collections
 import hashlib
 import math
 import os
 import sys
 import threading
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 from quill.core.media.plugin_host import protocol
 from quill.core.media.plugin_host.bundle import resolve_vst3_binary
+from quill.core.media.plugin_host.engine import Engine, Output, Slot
 from quill.core.media.plugin_host.errors import PluginBundleError
-from quill.core.media.plugin_host.sources import Block, Decoder
+from quill.core.media.plugin_host.sources import Feeder
 
-# PyAV, sounddevice and pedalboard are imported in main(), not at import time;
-# the module-level numpy handle is filled in there too.
-np: Any = None
-
-#: The limiter's ceiling (about -0.2 dBFS) and how fast it lets go, per block.
-LIMIT_CEILING = 0.977
-LIMIT_RELEASE = 0.05
+# PyAV, sounddevice and pedalboard are imported in main(), not at import time.
+#: The speeds the helper stretches to (Player's own scale ends well inside this).
+SPEED_RANGE = (0.1, 100.0)
 #: ``QUILL_PLUGIN_HOST_DEBUG=1`` lets the tests stall or crash a real helper.
 DEBUG_ENV = "QUILL_PLUGIN_HOST_DEBUG"
-
-
-@dataclass
-class Slot:
-    """One plugin in the chain."""
-
-    plugin: Any
-    path: str
-    binary: str
-    bypass: bool = False
-
-
-class Output:
-    """stdout, one line at a time from any thread.
-
-    The audio callback never writes the pipe itself: if Player stalled and the
-    pipe filled, a blocked write would be a dropout. It hands messages to
-    :meth:`post`, and a sender thread writes them.
-    """
-
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._queue: collections.deque[protocol.Message] = collections.deque()
-        self._wake = threading.Event()
-        threading.Thread(target=self._drain, name="plugin-host-sender", daemon=True).start()
-
-    def post(self, message: protocol.Message) -> None:
-        """Queue *message* for the sender thread (safe on the audio thread)."""
-        self._queue.append(message)
-        self._wake.set()
-
-    def _drain(self) -> None:
-        while True:
-            self._wake.wait()
-            self._wake.clear()
-            while self._queue:
-                self.send(self._queue.popleft())
-
-    def send(self, message: protocol.Message) -> None:
-        line = protocol.encode(message)
-        with self._lock:
-            try:
-                sys.stdout.buffer.write(line)
-                sys.stdout.buffer.flush()
-            except (OSError, ValueError):
-                pass  # Player went away; the stdin reader will see EOF and quit
-
-
-class Engine:
-    """The decoded-block queue, the chain, and the WASAPI callback."""
-
-    def __init__(self, out: Output, *, rate: int, blocksize: int, queue_blocks: int) -> None:
-        self.out = out
-        self.rate = rate
-        self.blocksize = blocksize
-        self.queue_blocks = max(2, queue_blocks)
-        self.queue: collections.deque[Block] = collections.deque()
-        self.room = threading.Event()  # set by the callback when it frees a slot
-        self.ops: collections.deque[Callable[[], None]] = collections.deque()
-        self.chain: list[Slot] = []
-        self.filters: list[str] = []
-        self.gain = 1.0
-        self.limit_gain = 1.0
-        self.paused = True
-        self.gen = 0
-        self.seeking = False
-        self.source_done = False
-        self.eof_sent = False
-        self.heard_pos = 0.0
-        self.callbacks = 0
-        self.in_callback = False
-        self.plugin_errors = 0
-        #: The id of the last open or seek whose first block has been heard.
-        self.pos_cmd = 0
-        self.wait_first_block: list[int] = []
-
-    def post(self, op: Callable[[], None]) -> None:
-        """Queue *op* for the start of the next callback."""
-        self.ops.append(op)
-
-    # -- audio thread ---------------------------------------------------
-    def callback(self, outdata: Any, frames: int, time_info: Any, status: Any) -> None:
-        self.in_callback = True
-        try:
-            self._callback(outdata, frames)
-        finally:
-            self.in_callback = False
-
-    def _callback(self, outdata: Any, frames: int) -> None:
-        self.callbacks += 1
-        while self.ops:
-            try:
-                self.ops.popleft()()
-            except Exception:  # noqa: BLE001 - one bad op must not stop the audio
-                self.plugin_errors += 1
-        block = None
-        if not self.paused:
-            while self.queue:
-                candidate = self.queue.popleft()
-                self.room.set()
-                if candidate.gen == self.gen:
-                    block = candidate
-                    break
-        if block is None:
-            outdata.fill(0)
-        else:
-            self.seeking = False
-            if self.wait_first_block:
-                self.pos_cmd = max(self.pos_cmd, *self.wait_first_block)
-                self.wait_first_block = []
-            outdata[:] = self._process(block.data.T, frames).T[:, :2] * self.gain
-            self._limit(outdata, frames)
-            self.heard_pos = block.pos
-        if (
-            self.source_done
-            and not self.queue
-            and block is None
-            and not self.paused
-            and not self.eof_sent
-        ):
-            self.eof_sent = True
-            self.out.post({"ev": "eof", "pos": self.heard_pos})
-
-    def _process(self, signal: Any, frames: int) -> Any:
-        """*signal* ``(2, frames)`` through every plugin not bypassed."""
-        for slot in self.chain:
-            if slot.bypass:
-                continue
-            try:
-                processed = slot.plugin.process(signal, self.rate, buffer_size=frames, reset=False)
-            except Exception:  # noqa: BLE001 - a plugin that throws is bypassed, not fatal
-                self.plugin_errors += 1
-                slot.bypass = True
-                self.out.post({"ev": "error", "cmd": "process", "path": slot.path})
-                continue
-            got = processed.shape[1]
-            if got < frames:  # a plugin with latency returns less at first
-                padded = np.zeros((processed.shape[0], frames), dtype=np.float32)
-                padded[:, frames - got :] = processed
-                processed = padded
-            signal = processed
-        if signal.shape[0] == 1:
-            signal = np.repeat(signal, 2, axis=0)
-        return signal
-
-    def _limit(self, out: Any, frames: int) -> None:
-        """The safety limiter, after everything: a plugin can never clip the output."""
-        peak = float(np.abs(out).max()) if out.size else 0.0
-        target = 1.0 if peak <= LIMIT_CEILING else LIMIT_CEILING / peak
-        start = self.limit_gain
-        if target < start:
-            end = target
-        else:
-            end = min(target, start + (1.0 - start) * LIMIT_RELEASE)
-        if start < 1.0 or end < 1.0:
-            out *= np.linspace(start, end, frames, dtype=np.float32)[:, None]
-            np.clip(out, -1.0, 1.0, out=out)
-        self.limit_gain = end
-
-    # -- producer side --------------------------------------------------
-    def push(self, block: Block) -> bool:
-        """Queue *block*, waiting for room; False when a seek made it stale."""
-        while len(self.queue) >= self.queue_blocks:
-            self.room.clear()
-            if block.gen != self.gen:
-                return False
-            self.room.wait(0.05)
-        if block.gen != self.gen:
-            return False
-        self.queue.append(block)
-        return True
 
 
 def _sha256(path: Path) -> str:
@@ -249,6 +74,10 @@ def _set_param(plugin: Any, name: str, value: object) -> None:
         parameter.raw_value = parameter.get_raw_value_for(value)
     elif isinstance(value, (int, float)) and not isinstance(value, bool):
         parameter.raw_value = min(1.0, max(0.0, float(value)))
+
+
+def _int(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 def _num(value: object) -> float | None:
@@ -363,7 +192,6 @@ class ChainLoader:
 
 
 def main(argv: list[str] | None = None) -> int:
-    global np
     parser = argparse.ArgumentParser(prog="quill-player-dsp")
     parser.add_argument("--device-name", default="")
     parser.add_argument("--rate", type=int, default=0)
@@ -377,11 +205,9 @@ def main(argv: list[str] | None = None) -> int:
 
     add_to_path()
     import av  # noqa: F401 - warmed here, before "ready", so the first open is quick
-    import numpy
     import pedalboard  # noqa: F401 - likewise for the first chain
     import sounddevice as sd
 
-    np = numpy
     debug = os.environ.get(DEBUG_ENV, "") == "1"
     out = Output()
     from quill.core.media.plugin_host.device import OutputKeeper, windows_default_name
@@ -406,12 +232,12 @@ def main(argv: list[str] | None = None) -> int:
         "stream_latency_ms": keeper.latency_ms,
     })
     loader = ChainLoader(engine, out)
-    source: Decoder | None = None
+    feeder = Feeder(engine)
+    feeder.start()
     switch_lock = threading.Lock()
 
     def move_to(want: str, reason: str) -> None:
         """Reopen on *want* ("" = the default) with the chain and the place kept."""
-        nonlocal source
         with switch_lock:
             out.send({"ev": "switching", "reason": reason})
             was_rate = engine.rate
@@ -426,14 +252,7 @@ def main(argv: list[str] | None = None) -> int:
                 engine.queue_blocks = max(
                     2, int(args.queue_ms / 1000.0 * keeper.rate / args.blocksize)
                 )
-                if source is not None:
-                    source.stop = True
-                    engine.gen += 1
-                    engine.queue.clear()
-                    engine.source_done = False
-                    engine.eof_sent = False
-                    source = Decoder(engine, source.path, engine.heard_pos, source.command_id)
-                    source.start()
+                feeder.refilter()
             out.send({
                 "ev": "device",
                 "device": keeper.name,
@@ -463,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
                 "paused": engine.paused,
                 "cb": engine.callbacks,
                 "since": engine.pos_cmd,
+                "track": engine.heard_track,
             })
 
     threading.Thread(target=report_position, name="plugin-host-pos", daemon=True).start()
@@ -480,16 +300,9 @@ def main(argv: list[str] | None = None) -> int:
             if cmd == "quit":
                 break
             if cmd == "open":
-                if source is not None:
-                    source.stop = True
-                engine.gen += 1
-                engine.queue.clear()
-                engine.source_done = False
-                engine.eof_sent = False
-                engine.seeking = True
+                path = str(msg["path"])
                 engine.heard_pos = float(msg.get("start", 0.0) or 0.0)  # type: ignore[arg-type]
-                source = Decoder(engine, str(msg["path"]), engine.heard_pos, ident)
-                source.start()
+                feeder.open(path, engine.heard_pos, ident)
                 engine.wait_first_block.append(ident)
                 engine.post(partial(setattr, engine, "paused", bool(msg.get("paused", False))))
             elif cmd == "play":
@@ -497,14 +310,26 @@ def main(argv: list[str] | None = None) -> int:
             elif cmd == "pause":
                 engine.post(partial(setattr, engine, "paused", True))
             elif cmd == "seek":
-                if source is not None:
-                    engine.wait_first_block.append(ident)
-                    source.request_seek(float(msg["pos"]))  # type: ignore[arg-type]
+                engine.wait_first_block.append(ident)
+                feeder.seek(float(msg["pos"]), _int(msg.get("track")))  # type: ignore[arg-type]
+            elif cmd == "cue":
+                # The file that follows this one, opened ahead: gapless, or crossfaded.
+                feeder.cue(
+                    str(msg.get("path") or ""),
+                    float(msg.get("start", 0.0) or 0.0),  # type: ignore[arg-type]
+                    float(msg.get("fade", 0.0) or 0.0),  # type: ignore[arg-type]
+                    ident,
+                )
+            elif cmd == "speed":
+                low, high = SPEED_RANGE
+                speed = min(high, max(low, float(msg["rate"])))  # type: ignore[arg-type]
+                if abs(speed - engine.speed) > 1e-6:
+                    engine.speed = speed
+                    feeder.refilter()  # from what is heard: no place is lost
             elif cmd == "filters":
                 listed = msg.get("filters")
                 engine.filters = [str(f) for f in listed] if isinstance(listed, list) else []
-                if source is not None:
-                    source.refilter()
+                feeder.refilter()
             elif cmd == "chain":
                 loader.start(msg, ident)
                 continue  # the loader answers when the chain is in place
@@ -568,8 +393,7 @@ def main(argv: list[str] | None = None) -> int:
             out.send({"ev": "ack", "id": ident, "cmd": cmd})
         except (KeyError, IndexError, ValueError, TypeError, PluginBundleError) as error:
             out.send({"ev": "error", "id": ident, "cmd": cmd, "msg": str(error)})
-    if source is not None:
-        source.stop = True
+    feeder.stop = True
     keeper.close()
     return 0
 

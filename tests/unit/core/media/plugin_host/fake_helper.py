@@ -5,6 +5,11 @@ it starts fast and never touches pedalboard. Like the real helper it sends a
 ``pos`` four times a second with a callback count (``cb``) that keeps moving --
 until ``hang``, which stops the count the way a plugin stuck in the audio
 callback would, so the watchdog has something real to notice.
+
+Every ``ack`` carries the command it answers (``got``), so a test can see what
+Player really asked for. ``cue`` remembers the file that follows, and
+``advance`` (the fake's own command) does what the real helper does when that
+file's first block is heard: the position moves into it and ``track`` is sent.
 """
 
 import json
@@ -13,7 +18,8 @@ import threading
 import time
 
 lock = threading.Lock()
-state = {"t": 0.0, "paused": True, "cb": 0, "hung": False, "since": 0}
+state = {"t": 0.0, "paused": True, "cb": 0, "hung": False, "since": 0, "track": 0}
+cued = {}
 
 
 def send(message):
@@ -33,6 +39,7 @@ def heartbeat():
             "paused": state["paused"],
             "cb": state["cb"],
             "since": state["since"],
+            "track": state["track"],
         })
 
 
@@ -76,6 +83,8 @@ for line in sys.stdin:
         state["t"] = float(msg.get("start", 0.0)) + 12.5
         state["paused"] = bool(msg.get("paused"))
         state["since"] = ident
+        state["track"] = ident
+        cued.clear()
         if "missing" in msg.get("path", ""):
             send({"ev": "error", "id": ident, "cmd": "open", "msg": "Could not open the file"})
         else:
@@ -83,6 +92,16 @@ for line in sys.stdin:
     elif cmd == "seek":
         state["t"] = float(msg["pos"])
         state["since"] = ident
+    elif cmd == "cue":
+        cued.clear()
+        if msg.get("path"):
+            cued.update(id=ident, path=msg["path"], start=float(msg.get("start", 0.0)))
+    elif cmd == "advance":
+        if cued:
+            state["t"] = cued["start"] + 0.5
+            state["track"] = cued["id"]
+            send({"ev": "track", "id": cued["id"], "path": cued["path"], "duration": 300.0})
+            cued.clear()
     elif cmd == "play":
         state["paused"] = False
     elif cmd == "pause":
@@ -114,4 +133,4 @@ for line in sys.stdin:
         state["hung"] = True
     elif cmd == "crash":
         sys.exit(3)
-    send({"ev": "ack", "id": ident, "cmd": cmd})
+    send({"ev": "ack", "id": ident, "cmd": cmd, "got": msg})

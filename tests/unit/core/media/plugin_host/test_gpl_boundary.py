@@ -71,3 +71,15 @@ def test_the_helpers_audio_sources_load_only_in_the_helper() -> None:
         if p != HELPER and sources in _imports(p)
     ]
     assert offenders == []
+
+
+def test_the_helpers_audio_engine_loads_only_in_the_helper() -> None:
+    """The callback and the decode thread are the helper's: Player never loads them."""
+    engine = "quill.core.media.plugin_host.engine"
+    inside = {HELPER, HELPER.with_name("sources.py")}
+    offenders = [
+        str(p.relative_to(ROOT))
+        for p in _modules_mentioning("plugin_host")
+        if p not in inside and engine in _imports(p)
+    ]
+    assert offenders == []

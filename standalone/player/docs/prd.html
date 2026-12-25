@@ -1271,14 +1271,15 @@ the helper never goes through it.</li>
 <li>The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That
 adds about 76 MB to every app, measured at 75.1 MB in
 <code>_internal</code>, so plugins work with no extra download.</li>
-<li>In the first version, Player switches back to libmpv, at the heard
-position, and says so once, for a speed other than normal, a stream or
-private feed, and a crossfade overlap. Speed inside the helper is the
-first follow-up.</li>
+<li>In the first version, Player switched back to libmpv, at the heard
+position, and said so once, for a speed other than normal, a stream or
+private feed, and a crossfade overlap. Speed and crossfade are inside
+the helper since 2026-12-24 (see “Speed, gapless playback and crossfade”
+below); only a stream or private feed still switches back.</li>
 <li>The consent wording is: “This plugin is native code from <author>;
 it runs with your permissions.”</li>
-<li>The first version has a short pause between tracks while plugins are
-on. True gapless follows later.</li>
+<li>The first version had a short pause between tracks while plugins
+were on. Gapless playback is built (2026-12-24, below).</li>
 <li>Not decided yet: whether streams and private feeds can wait until
 someone asks for plugins on them.</li>
 <li>The plugin directory is signed with the project’s feed key, in CI,
@@ -1296,7 +1297,8 @@ engine.</strong></p>
 <ul>
 <li>The helper decodes with PyAV and runs Player’s own equalizer and
 effects through <code>av.filter.Graph</code>, using the same filter list
-as <code>sound_effects.py</code>. It then runs the plugin chain
+as <code>sound_effects.py</code>, with the speed as the last filter. It
+joins one file to the next there too. It then runs the plugin chain
 (pedalboard), the volume and a safety limiter, and plays through
 sounddevice on WASAPI.</li>
 <li>The plugins run inside the WASAPI callback, one 10 ms block at a
@@ -1319,6 +1321,71 @@ libmpv and say so.</li>
 <li>pedalboard is imported only by
 <code>quill/core/media/plugin_host/helper.py</code>, which runs only in
 its own process. A test enforces that boundary.</li>
+</ul>
+<p><strong>Speed, gapless playback and crossfade (as built,
+2026-12-24).</strong> All three stay inside the helper, so the plugins
+stay in the sound.</p>
+<ul>
+<li><strong>Speed.</strong> The helper stretches the time and keeps the
+pitch with FFmpeg’s <code>atempo</code>, on the end of the same filter
+graph as Player’s effects. PyAV 19.0.1’s FFmpeg has <code>atempo</code>
+and no <code>rubberband</code> or <code>scaletempo</code>, so nothing
+new is shipped. One <code>atempo</code> blends well only between half
+and double speed, so a bigger change is a chain of steps: 5 times is 2,
+2 and 1.25 (<code>filters.tempo_filters</code>). It covers 0.25 times up
+to the Fastest Speed.
+<ul>
+<li>A speed change rebuilds the graph and decodes again from the place
+being heard, as an effects change does. The track is not reopened and no
+place is lost.</li>
+<li>Every block’s position is counted in media time: one frame out is
+<code>speed</code> frames of the file. So the position, the time left,
+bookmarks and the saved place are right at any speed. Between two
+reports Player moves the position on by the clock times the speed.</li>
+<li>The Pitch effect is still <code>asetrate</code> and
+<code>atempo</code> earlier in the same graph, so it moves the pitch and
+leaves the speed alone.</li>
+</ul></li>
+<li><strong>Gapless.</strong> Player decides what follows, because the
+order, shuffle, repeat, Stop After This Track, the sleep timer and the
+stop marker are all Player’s. In a file’s last 20 seconds, as heard,
+each position report asks Player what follows, and a <code>cue</code>
+tells the helper when that is new or has changed. The helper opens the
+file ahead. When the playing file runs out, the next file’s first frames
+fill the same 10 ms block, so no silence is ever queued. Each file is
+resampled to the device rate, so two formats join like one.</li>
+<li><strong>Crossfade.</strong> A cue carries Player’s Crossfade length.
+The next file starts that long before the end, as heard, and the two are
+mixed on the equal-power curve in the decode thread, ahead of the plugin
+chain, so the plugins hear one stream. Player’s own crossfade stands
+aside: it does not dip the ending track or fade the new one in on
+top.</li>
+<li><strong>Reporting the change.</strong> Each block names its file.
+When the first block of the new file is heard, the audio callback sends
+<code>track</code>. Only then does Player run its end-of-track steps:
+the title, the Playlist row, Play History, “Next: …”, and the saved
+place for the file that ended, which is its end. When those steps load
+the file the helper is already playing, the route hands it over and does
+not open it again. “End of file” is not said, because nothing ended to
+the ear.</li>
+<li><strong>When the two disagree.</strong> The file being left stays
+open until the next one is heard. A seek or an effects change before
+then goes back to it, and the next file stays ready. If Player loads a
+different file, it is opened the plain way. If Player loads nothing, the
+helper goes back to the end of the file Player still shows.</li>
+<li>A stream or a missing file that follows is not cued, so it starts
+the plain way and is said the usual way.</li>
+<li>The code is in <code>quill/core/media/plugin_host/</code>:
+<code>sources.py</code> (<code>Track</code>, <code>Feeder</code>),
+<code>engine.py</code> (the callback), <code>following.py</code> (the
+route’s half) and <code>helper_engine.py</code>. Player’s half is
+<code>quill/apps/player_plugins_following.py</code>.</li>
+<li>The tests need no sound card and no plugin.
+<code>test_speed_and_joins.py</code> runs the real decode thread on
+tones written to disk and turns the audio callback by hand.
+<code>test_session_router.py</code> and
+<code>tests/unit/apps/test_player_plugins_following.py</code> cover the
+route and the Player window.</li>
 </ul>
 <p><strong>Where it lives (as built, 2026-12-24).</strong></p>
 <ul>
@@ -1504,9 +1571,11 @@ has:</p>
 <p><strong>Still to do</strong> (tracked in the open list, not
 built):</p>
 <ul>
-<li>Speed inside the helper (first).</li>
-<li>Gapless playback and crossfade through the helper.</li>
-<li>Streams and private feeds (decision 9).</li>
+<li>Streams and private feeds (decision 9). With crossfade on, such an
+item still fades out and the next fades in.</li>
+<li>Listening checks of speed, gapless playback and crossfade with real
+plugins: a plugin with a long tail across a join, and a reverb at 3
+times speed.</li>
 <li>ReplayGain in the helper.</li>
 <li>A plugin’s factory programs.</li>
 <li>Refreshing the directory from the network.</li>

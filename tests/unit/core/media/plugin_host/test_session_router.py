@@ -23,6 +23,8 @@ from quill.core.media.plugin_host.remote import HelperParameterSource
 from quill.core.media.plugin_host.router import (
     FALLBACK_WORDS,
     ChainEntry,
+    HelperEngine,
+    NextTrack,
     PluginRoute,
     mpv_gain,
 )
@@ -213,7 +215,12 @@ class Harness:
         self.finished = 0
         self.lost: list[list[str]] = []
         self.events: list[protocol.Message] = []
-        self._lock = threading.Lock()
+        #: What follows the playing file, as Player would answer (None: nothing).
+        self.next: NextTrack | None = None
+        #: What Player loads when the helper is heard in the next file ("" = nothing).
+        self.then_load: str | None = None
+        self.at_advance: list[tuple[int, int]] = []  # (position, length) Player saw then
+        self._lock = threading.RLock()
         self.route = PluginRoute(
             direct=self.mpv,
             make_session=lambda on_lost, on_event, _device: _session(
@@ -226,7 +233,33 @@ class Harness:
             on_finished=self._finished,
             on_error=self.said.append,
             on_lost=lambda _reason, paths: self.lost.append(paths),
+            next_track=lambda: self.next,
+            on_advanced=self._advanced,
         )
+
+    def _advanced(self) -> None:
+        """Player's end-of-track steps: save the old file's place, load what follows."""
+        self.at_advance.append((self.route.position_ms(), self.route.length_ms()))
+        path = self.next.path if self.then_load is None and self.next else self.then_load
+        if path:
+            self.route.load(path)
+
+    def asked(self, cmd: str) -> list[dict[str, object]]:
+        """Every *cmd* the helper has answered so far, as Player sent it."""
+        return [
+            m["got"]  # type: ignore[misc]
+            for m in list(self.events)
+            if m.get("ev") == "ack" and m.get("cmd") == cmd and isinstance(m.get("got"), dict)
+        ]
+
+    def near_the_end(self, path: str = "one.mp3") -> None:
+        """Play *path* through the helper to ten seconds before its end."""
+        self.start()
+        assert self.route.load(path)
+        assert _until(lambda: self.loaded == [600_000])
+        self.route.play()
+        self.route.seek(590_000)
+        assert _until(lambda: self.route.position_ms() >= 590_000)
 
     def _call_soon(self, fn: Callable[[], None]) -> None:
         with self._lock:  # one at a time, as the UI thread would run them
@@ -312,7 +345,7 @@ def test_a_plugin_that_will_not_load_is_said_and_set_aside() -> None:
     assert "C:/p/broken.vst3" in h.route.needs_attention
 
 
-def test_streams_and_other_speeds_play_through_libmpv_said_once() -> None:
+def test_streams_play_through_libmpv_said_once() -> None:
     h = Harness()
     h.start()
     h.route.load("https://example.org/show.mp3")
@@ -321,9 +354,227 @@ def test_streams_and_other_speeds_play_through_libmpv_said_once() -> None:
     assert h.said == [FALLBACK_WORDS["stream"]]  # once, not per item
     h.route.load("book.mp3")
     assert h.route.on_helper
-    h.route.set_rate(1.5)
-    assert not h.route.on_helper and h.mpv.rate == 1.5
-    assert h.said[-1] == FALLBACK_WORDS["speed"]
+
+
+# -- speed: the plugins stay on --------------------------------------------------
+
+
+def test_another_speed_stays_on_the_helper_and_nothing_is_said() -> None:
+    h = Harness()
+    h.start()
+    h.route.load("book.mp3")
+    assert _until(lambda: h.loaded == [600_000])
+    h.route.play()
+    for speed in (1.5, 0.25, 5.0, 1.0):
+        h.route.set_rate(speed)
+        assert h.route.on_helper and h.mpv.rate == speed  # libmpv knows too, for a fallback
+    assert _until(lambda: [m["rate"] for m in h.asked("speed")] == [1.5, 0.25, 5.0, 1.0])
+    assert h.mpv.loads == [] and h.said == []  # never back to libmpv, never a sentence
+    assert len(h.asked("open")) == 1  # and the file was not started again
+    assert "speed" not in FALLBACK_WORDS
+
+
+def test_a_helper_started_at_another_speed_is_told_the_speed() -> None:
+    h = Harness()
+    h.mpv.now, h.mpv.length, h.mpv.playing = 30_000, 600_000, True
+    h.route.load("book.mp3")
+    h.route.set_rate(2.0)  # chosen before plugins were turned on
+    h.start()
+    assert h.route.on_helper
+    assert _until(lambda: [m["rate"] for m in h.asked("speed")] == [2.0])
+
+
+class _Reports:
+    """A session as far as the position readout reads it."""
+
+    position = 100.0
+    position_at = 50.0
+    position_since = 0
+    position_track = 0
+
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, dict[str, object]]] = []
+
+    def next_id(self) -> int:
+        return len(self.sent) + 1
+
+    def send(self, cmd: str, *, ident: int | None = None, **fields: object) -> int:
+        self.sent.append((cmd, fields))
+        return len(self.sent)
+
+
+def test_the_position_moves_on_at_the_speed_between_two_reports() -> None:
+    now = [50.0]
+    engine = HelperEngine(_Reports(), clock=lambda: now[0])  # type: ignore[arg-type]
+    engine.play()
+    now[0] = 50.2  # a fifth of a second since the helper last said where it was
+    assert engine.position_ms() == 100_200
+    engine.set_rate(3.0)
+    assert engine.position_ms() == 100_600  # three times as much of the file went by
+    engine.pause()
+    assert engine.position_ms() == 100_000
+
+
+def test_a_seek_names_the_file_it_is_for() -> None:
+    session = _Reports()
+    engine = HelperEngine(session)  # type: ignore[arg-type]
+    opened = engine.open("book.mp3", start_ms=0, paused=False)
+    engine.seek(5_000)
+    assert session.sent[-1] == ("seek", {"pos": 5.0, "track": opened})
+
+
+def test_between_two_files_the_position_is_never_one_files_place_in_the_other() -> None:
+    session = _Reports()
+    engine = HelperEngine(session, clock=lambda: 50.0)  # type: ignore[arg-type]
+    opened = engine.open("one.mp3", start_ms=0, paused=False)
+    engine.opened(200.0)
+    session.position, session.position_since, session.position_track = 199.9, opened, opened
+    assert engine.position_ms() == 199_900
+    engine.hold_end()  # the helper is heard in the next file; Player has not moved on yet
+    assert engine.position_ms() == 200_000
+    engine.adopt(7, 150_000, 30_000)  # Player took it up; the last report is still the old file's
+    assert engine.length_ms() == 150_000
+    assert engine.position_ms() == 30_000  # where the new file began, not 199.9 s of 150
+    session.position, session.position_track = 30.25, 7  # the first report from inside it
+    assert engine.position_ms() == 30_250
+    # And before Player has moved on, a report from the next file reads as this one's end.
+    engine.open("one.mp3", start_ms=0, paused=False)
+    engine.opened(200.0)
+    session.position_since, session.position_track = 10_000, 99
+    assert engine.position_ms() == 200_000
+
+
+# -- the file that follows: gapless, and crossfade -------------------------------------
+
+
+def test_near_the_end_the_helper_is_told_what_follows() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3")
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    cue = h.asked("cue")[0]
+    assert (cue["path"], cue["start"], cue["fade"]) == ("two.mp3", 0.0, 0.0)
+    assert not h.route.crossfade_cued  # gapless: no mix asked for
+    time.sleep(0.4)
+    assert len(h.asked("cue")) == 1  # told once, not on every position report
+
+
+def test_far_from_the_end_nothing_is_asked() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3")
+    h.start()
+    h.route.load("one.mp3")
+    assert _until(lambda: h.loaded == [600_000])
+    h.route.play()
+    time.sleep(0.5)  # the fake is 12.5 s in, of 600
+    assert h.asked("cue") == []
+
+
+def test_the_helper_going_on_is_player_moving_on_with_no_second_open() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3")
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    session = h.route.session
+    assert session is not None
+    session.send("advance")  # the next file's first block is heard
+    assert _until(lambda: h.loaded == [600_000, 300_000])
+    # While Player moved on, the file it was leaving stood at its end.
+    assert h.at_advance == [(600_000, 600_000)]
+    assert h.route.carried_over and h.route.on_helper and h.route.is_playing()
+    assert h.route.length_ms() == 300_000
+    assert _until(lambda: 400 <= h.route.position_ms() <= 2_000)  # the new file's own place
+    assert [m["path"] for m in h.asked("open")] == ["one.mp3"]  # handed over, not reopened
+    assert h.finished == 0 and h.said == [] and h.mpv.loads == []
+    # The next load is an ordinary one again.
+    h.route.load("three.mp3")
+    assert not h.route.carried_over
+    assert _until(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "three.mp3"])
+
+
+def test_a_crossfade_is_asked_of_the_helper_and_libmpv_is_not_doubled() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3", fade_ms=4_000)
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.asked("cue")[0]["fade"] == 4.0
+    assert h.route.crossfade_cued
+    assert h.route.refuses_handoff()  # no second libmpv beside the helper
+    assert h.said == []  # and nothing to say: the two tracks do overlap
+
+
+def test_what_follows_can_change_or_go_away_before_the_end() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3", fade_ms=4_000)
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    h.next = NextTrack("three.mp3")  # the listener moved a row
+    assert _until(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3"])
+    assert not h.route.crossfade_cued
+    h.next = None  # Stop After This Track
+    assert _until(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3", ""])
+    session = h.route.session
+    assert session is not None
+    session.send("advance")  # nothing is cued: the fake has nothing to go on to
+    time.sleep(0.3)
+    assert h.at_advance == [] and h.loaded == [600_000]
+
+
+def test_a_stream_that_follows_is_left_to_the_plain_way() -> None:
+    h = Harness()
+    h.next = NextTrack("https://example.org/next.mp3")
+    h.near_the_end()
+    time.sleep(0.6)
+    assert h.asked("cue") == []
+
+
+def test_a_cued_file_that_starts_part_way_in_is_not_sought_twice() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3", start_ms=90_000)
+    h.route._on_loaded = lambda length: (h.loaded.append(length), h.route.seek(90_000))[0]  # type: ignore[method-assign]
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1 and h.asked("cue")[0]["start"] == 90.0)
+    seeks = len(h.asked("seek"))
+    session = h.route.session
+    assert session is not None
+    session.send("advance")
+    assert _until(lambda: h.loaded[-1] == 300_000)
+    h.route.pause()  # one more command, so every earlier one has been answered
+    assert _until(lambda: len(h.asked("pause")) == 1)
+    assert len(h.asked("seek")) == seeks  # the helper began it there already
+    h.route.seek(90_000)  # a later seek to the same place is the listener's own
+    assert _until(lambda: len(h.asked("seek")) == seeks + 1)
+
+
+def test_player_loading_something_else_opens_it_the_plain_way() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3")
+    h.then_load = "other.mp3"  # the order changed in the last moment
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    session = h.route.session
+    assert session is not None
+    session.send("advance")
+    assert _until(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "other.mp3"])
+    assert not h.route.carried_over
+    assert _until(lambda: h.loaded == [600_000, 600_000])
+
+
+def test_player_loading_nothing_puts_the_helper_back_at_the_end_of_its_file() -> None:
+    h = Harness()
+    h.next = NextTrack("two.mp3")
+    h.then_load = ""  # Stop After This Track, pressed in the last moment
+    h.near_the_end()
+    assert _until(lambda: len(h.asked("cue")) == 1)
+    session = h.route.session
+    assert session is not None
+    session.send("advance")
+    assert _until(lambda: len(h.asked("open")) == 2)
+    again = h.asked("open")[1]
+    assert (again["path"], again["start"], again["paused"]) == ("one.mp3", 600.0, True)
+    assert not h.route.is_playing()
+    time.sleep(0.2)
+    assert h.loaded == [600_000]  # not a new load: Player still shows the file that ended
 
 
 def test_a_file_the_helper_cannot_open_plays_through_libmpv() -> None:
@@ -335,8 +586,11 @@ def test_a_file_the_helper_cannot_open_plays_through_libmpv() -> None:
     assert h.said == [FALLBACK_WORDS["open"]]
 
 
-def test_crossfade_is_refused_while_plugins_are_on() -> None:
+def test_an_item_libmpv_plays_with_plugins_on_dips_and_says_so_once() -> None:
     h = Harness()
+    h.start()
+    h.route.load("https://example.org/show.mp3")  # a stream: not through the helper
+    h.said.clear()
     assert h.route.refuses_handoff() and h.route.refuses_handoff()
     assert h.said == [FALLBACK_WORDS["crossfade"]]
 

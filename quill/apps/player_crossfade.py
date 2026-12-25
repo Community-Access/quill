@@ -16,6 +16,12 @@ and the Playlist move to the new track as it starts, as Winamp's do.
 nearest honest thing is to fade the ending track out over its last seconds
 and the next one in over its first. The help for the setting says so.
 
+**With plugins on: mixed inside the plugin helper.** The helper is the audio
+engine then, and it overlaps the two tracks itself, ahead of the plugin chain,
+on the same curve (:mod:`quill.core.media.plugin_host.following`). This mixin
+only stands aside: it neither dips the ending track nor fades the new one in
+on top of the helper's mix.
+
 **Never between chapters of one file**: a single file is a Playlist of one,
 and nothing follows it to overlap with. Nor when the sleep timer or a stop
 marker is to stop at this track's end -- the track plays out as it would.
@@ -132,6 +138,11 @@ class PlayerCrossfadeMixin:
         """A track was just loaded to play: start it silent when it fades in."""
         self._crossfade_loads += 1
         self._overlap_refused_row = -2  # a new track may overlap its own end
+        if getattr(getattr(self._player, "_engine", None), "carried_over", False):
+            # The plugin helper is already playing it, joined or mixed in: no fade on top.
+            self._end_overlap()
+            self._end_fades()
+            return
         reason = self._fade_in_reason or "manual"
         if reason == "manual":
             self._end_overlap()  # a skip: the track you leave stops at once
@@ -181,6 +192,10 @@ class PlayerCrossfadeMixin:
         length = player.length_ms()
         remaining = length - player.playhead_ms()
         if length > 0 and remaining < fade_ms and self._crossfade_has_next():
+            if getattr(getattr(player, "_engine", None), "crossfade_cued", False):
+                if self._level_lowered:
+                    self._end_fades()
+                return  # the plugin helper mixes the two tracks itself
             if self._begin_overlap():
                 return
             if player.set_engine_level(

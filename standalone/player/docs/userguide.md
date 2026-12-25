@@ -1151,14 +1151,28 @@ You hear a change as you make it, because the plugin is playing.
 
 ### What works differently with plugins on
 
-This first version of plugins plays files from your computer through the
-plugin helper. A few things go back to normal playback, without your plugins,
-and Player says so once when it happens:
+Plugins play files from your computer through the plugin helper. Nearly
+everything else is as it is without them:
 
-- **A speed other than normal.** Back at normal speed, your plugins return.
-- **Streams and podcast episodes played from the internet.**
-- **Crossfade.** With plugins on, the end of one track fades away and then the
-  next rises, rather than the two blending.
+- **Any speed keeps your plugins.** The speed keys, Set Speed and the Speed
+  choice work as usual, from a quarter speed up to your Fastest Speed. The
+  pitch is kept, the track does not start again, and the position and the time
+  left stay right. The Pitch effect still moves the pitch without changing the
+  speed.
+- **Tracks follow each other with no pause.** The next track starts the
+  instant the last one ends, even when the two files are of different kinds.
+- **Crossfade blends the two tracks**, as it does without plugins. With
+  **Crossfade between tracks** on, the end of one track and the start of the
+  next sound together for the Crossfade length you chose, and your plugins
+  hear the blend. The title, the Playlist and Play History move to the new
+  track as it starts.
+
+One thing still goes back to normal playback, without your plugins, and
+Player says so once when it happens:
+
+- **Streams and podcast episodes played from the internet.** With crossfade
+  on, such an item fades away and then the next rises, rather than the two
+  blending.
 
 **Changing the sound card keeps your plugins.** When you choose another Audio
 Output Device, plugins move to it at the place you were, without a word, since
@@ -1169,10 +1183,8 @@ if the new card cannot be opened does Player play on without plugins, and say
 so once. **Where plugins are heard**, at the bottom of Plugin Chain and of
 Preferences > Plugins, names the card plugins are playing on.
 
-There is also a short pause between tracks while plugins are on, where
-normal playback has none. Player never loses your place: whenever it switches
-between the plugin helper and normal playback, it carries on from where you
-were.
+Player never loses your place: whenever it switches between the plugin helper
+and normal playback, it carries on from where you were.
 
 ---
 

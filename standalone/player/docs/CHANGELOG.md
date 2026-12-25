@@ -33,8 +33,11 @@ newest first.
   they are playing on.
 - **The portable Player** offers a one-time plugin support download (checked
   against its checksum) the first time plugins are turned on.
-- With plugins on, speed changes, streams and crossfade play without them for
-  now, said once; there is a short pause between tracks.
+- **Speed, gapless playback and crossfade keep your plugins.** Any speed plays
+  through the plugins, with the pitch and your place kept and the track not
+  started again. Tracks follow each other with no pause. Crossfade blends the
+  end of one track with the start of the next, and the plugins hear the blend.
+  Only streams and online items still play without plugins, said once.
 
 ### Fixes (2026-12-24)
 

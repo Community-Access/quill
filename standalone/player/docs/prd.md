@@ -683,9 +683,9 @@ Player can run VST3 effect plugins. They are off by default. While they are off,
 3. Plugins run in their own process. A full sandbox is not possible on Windows for an audio plugin. Isolation in a separate process, a hash checked before every load, plugins only from folders the listener chose, and a plain warning are the mitigations.
 4. The helper is started as the runtime's own Python with `-m quill.core.media.plugin_host.helper`. No new program file is shipped, and the external-engine allowlist is not widened, because the helper never goes through it.
 5. The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That adds about 76 MB to every app, measured at 75.1 MB in `_internal`, so plugins work with no extra download.
-6. In the first version, Player switches back to libmpv, at the heard position, and says so once, for a speed other than normal, a stream or private feed, and a crossfade overlap. Speed inside the helper is the first follow-up.
+6. In the first version, Player switched back to libmpv, at the heard position, and said so once, for a speed other than normal, a stream or private feed, and a crossfade overlap. Speed and crossfade are inside the helper since 2026-12-24 (see "Speed, gapless playback and crossfade" below); only a stream or private feed still switches back.
 7. The consent wording is: "This plugin is native code from <author>; it runs with your permissions."
-8. The first version has a short pause between tracks while plugins are on. True gapless follows later.
+8. The first version had a short pause between tracks while plugins were on. Gapless playback is built (2026-12-24, below).
 9. Not decided yet: whether streams and private feeds can wait until someone asks for plugins on them.
 10. The plugin directory is signed with the project's feed key, in CI, and once signed Player requires the signature to verify.
 11. The licence wording is confirmed: the helper process is a GPL-3.0 combined work, Player's process and QUILL's files stay MIT, and PyAV's FFmpeg is GPL-2.0-or-later as shipped.
@@ -694,12 +694,26 @@ Player can run VST3 effect plugins. They are off by default. While they are off,
 
 **Architecture: while plugins are on, the helper is the audio engine.**
 
-- The helper decodes with PyAV and runs Player's own equalizer and effects through `av.filter.Graph`, using the same filter list as `sound_effects.py`. It then runs the plugin chain (pedalboard), the volume and a safety limiter, and plays through sounddevice on WASAPI.
+- The helper decodes with PyAV and runs Player's own equalizer and effects through `av.filter.Graph`, using the same filter list as `sound_effects.py`, with the speed as the last filter. It joins one file to the next there too. It then runs the plugin chain (pedalboard), the volume and a safety limiter, and plays through sounddevice on WASAPI.
 - The plugins run inside the WASAPI callback, one 10 ms block at a time. Every control (pause, play, a parameter, bypass, volume) is queued for the start of the next block, so no second buffer ever has to be flushed.
 - The decoder reads up to 200 ms ahead, and a seek flushes only that. The audio thread never writes to the pipe; a sender thread does. A chain is loaded on its own thread and swapped in at a block boundary.
 - Every switch between libmpv and the helper carries on from the heard position. A crash (the helper exits) or a hang (the callback count stops for 2 s) hands playback back to libmpv. Player then says "<name> stopped working; playing without it.", and that plugin is not reloaded in a loop.
 - The sound card: the helper names the device it is playing on. Choosing another output device, or Windows changing the default, reopens the helper's output on the new device, at the heard position and with the plugins kept. Only when reopening fails does Player fall back to libmpv and say so.
 - pedalboard is imported only by `quill/core/media/plugin_host/helper.py`, which runs only in its own process. A test enforces that boundary.
+
+**Speed, gapless playback and crossfade (as built, 2026-12-24).** All three stay inside the helper, so the plugins stay in the sound.
+
+- **Speed.** The helper stretches the time and keeps the pitch with FFmpeg's `atempo`, on the end of the same filter graph as Player's effects. PyAV 19.0.1's FFmpeg has `atempo` and no `rubberband` or `scaletempo`, so nothing new is shipped. One `atempo` blends well only between half and double speed, so a bigger change is a chain of steps: 5 times is 2, 2 and 1.25 (`filters.tempo_filters`). It covers 0.25 times up to the Fastest Speed.
+  - A speed change rebuilds the graph and decodes again from the place being heard, as an effects change does. The track is not reopened and no place is lost.
+  - Every block's position is counted in media time: one frame out is `speed` frames of the file. So the position, the time left, bookmarks and the saved place are right at any speed. Between two reports Player moves the position on by the clock times the speed.
+  - The Pitch effect is still `asetrate` and `atempo` earlier in the same graph, so it moves the pitch and leaves the speed alone.
+- **Gapless.** Player decides what follows, because the order, shuffle, repeat, Stop After This Track, the sleep timer and the stop marker are all Player's. In a file's last 20 seconds, as heard, each position report asks Player what follows, and a `cue` tells the helper when that is new or has changed. The helper opens the file ahead. When the playing file runs out, the next file's first frames fill the same 10 ms block, so no silence is ever queued. Each file is resampled to the device rate, so two formats join like one.
+- **Crossfade.** A cue carries Player's Crossfade length. The next file starts that long before the end, as heard, and the two are mixed on the equal-power curve in the decode thread, ahead of the plugin chain, so the plugins hear one stream. Player's own crossfade stands aside: it does not dip the ending track or fade the new one in on top.
+- **Reporting the change.** Each block names its file. When the first block of the new file is heard, the audio callback sends `track`. Only then does Player run its end-of-track steps: the title, the Playlist row, Play History, "Next: ...", and the saved place for the file that ended, which is its end. When those steps load the file the helper is already playing, the route hands it over and does not open it again. "End of file" is not said, because nothing ended to the ear.
+- **When the two disagree.** The file being left stays open until the next one is heard. A seek or an effects change before then goes back to it, and the next file stays ready. If Player loads a different file, it is opened the plain way. If Player loads nothing, the helper goes back to the end of the file Player still shows.
+- A stream or a missing file that follows is not cued, so it starts the plain way and is said the usual way.
+- The code is in `quill/core/media/plugin_host/`: `sources.py` (`Track`, `Feeder`), `engine.py` (the callback), `following.py` (the route's half) and `helper_engine.py`. Player's half is `quill/apps/player_plugins_following.py`.
+- The tests need no sound card and no plugin. `test_speed_and_joins.py` runs the real decode thread on tones written to disk and turns the audio callback by hand. `test_session_router.py` and `tests/unit/apps/test_player_plugins_following.py` cover the route and the Player window.
 
 **Where it lives (as built, 2026-12-24).**
 
@@ -785,9 +799,8 @@ A plugin's own graphical window is never opened.
 
 **Still to do** (tracked in the open list, not built):
 
-- Speed inside the helper (first).
-- Gapless playback and crossfade through the helper.
-- Streams and private feeds (decision 9).
+- Streams and private feeds (decision 9). With crossfade on, such an item still fades out and the next fades in.
+- Listening checks of speed, gapless playback and crossfade with real plugins: a plugin with a long tail across a join, and a reverb at 3 times speed.
 - ReplayGain in the helper.
 - A plugin's factory programs.
 - Refreshing the directory from the network.

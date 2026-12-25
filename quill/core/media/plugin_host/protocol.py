@@ -20,7 +20,9 @@ COMMANDS: Final = frozenset({
     "open",  # path, start (seconds), paused (bool)
     "play",
     "pause",
-    "seek",  # pos (seconds)
+    "seek",  # pos (seconds), track (the open or cue id of the file it is for)
+    "cue",  # path ("" = none), start, fade (seconds): the file that follows, opened ahead
+    "speed",  # rate: time stretched, pitch kept, from the place being heard
     "chain",  # plugins: [{path, sha256, bypass, state (base64), params: {name: normalized}}]
     "filters",  # filters: [ffmpeg filter, ...] -- Player's own effects, less the limiter
     "device",  # name: the sound card to reopen on ("" = Windows' default), plugins kept
@@ -44,6 +46,7 @@ EVENTS: Final = frozenset({
     "ack",
     "pos",
     "eof",
+    "track",  # the cued file's first block is being heard (id = the cue's, path, duration)
     "params",
     "state",
     "stats",

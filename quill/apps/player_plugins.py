@@ -16,7 +16,9 @@ its key:
 
 While plugins are on, Player's panel plays through
 :class:`quill.core.media.plugin_host.router.PluginRoute` in place of its
-libmpv engine; turning them off puts the libmpv engine straight back. The
+libmpv engine; turning them off puts the libmpv engine straight back. Speed,
+gapless playback and crossfade all stay inside the helper, so the plugins stay
+in the sound (:mod:`quill.apps.player_plugins_following`). The
 safety rules -- consent before the first load, the SHA-256 of every plugin
 checked on load, plugins only from Player's own folder or one the listener
 chose -- live in :mod:`quill.core.media.plugin_host.library`; this mixin only
@@ -37,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.apps import player_plugins_prefs  # noqa: F401 - adds Preferences > Plugins
+from quill.apps.player_plugins_following import PlayerPluginFollowingMixin
 from quill.apps.player_plugins_host import PlayerPluginHostMixin
 from quill.core.media.plugin_host.errors import PluginBundleError, plain
 from quill.core.media.plugin_host.library import (
@@ -79,7 +82,7 @@ def plugins_available() -> str:
     return ""
 
 
-class PlayerPluginsMixin(PlayerPluginHostMixin):
+class PlayerPluginsMixin(PlayerPluginFollowingMixin, PlayerPluginHostMixin):
     """Sound > Plugins: the chain, the directory, and the helper engine."""
 
     frame: Any
@@ -329,6 +332,8 @@ class PlayerPluginsMixin(PlayerPluginHostMixin):
             on_error=panel._on_engine_error,
             on_lost=self._on_plugins_lost,
             device_for=self._helper_device_for,
+            next_track=self._plugin_next_track,
+            on_advanced=self._plugin_track_advanced,
         )
         self._plugin_saved_callbacks = {
             name: getattr(mpv, name) for name in ("_on_loaded", "_on_finished", "_on_error")

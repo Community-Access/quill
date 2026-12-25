@@ -11,10 +11,15 @@ own safety limiter *after* the plugins, so nothing a plugin does can clip the
 output -- the limiter stays last (``winamp.md`` 5.3), and Player's own limiter
 filter would otherwise sit before the plugins, where it protects nothing.
 
+**Speed** is one more filter, on the end: :func:`tempo_filters` stretches the
+time and keeps the pitch with ``atempo``, as libmpv does with its own filter.
+
 wx-free, pure, strict-typed; the helper imports it, and so does Player.
 """
 
 from __future__ import annotations
+
+import math
 
 from quill.core.media.sound_effects import LIMITER_FILTER
 
@@ -67,4 +72,30 @@ def filter_name_and_args(spec: str) -> tuple[str, str]:
     return name.strip(), args.strip()
 
 
-__all__ = ["filter_name_and_args", "helper_filters", "split_chain"]
+def tempo_filters(rate: float) -> list[str]:
+    """The filters that play *rate* times as fast with the pitch kept; none at normal speed.
+
+    One ``atempo`` blends smoothly between half and double speed; outside that
+    it drops or repeats whole pieces, which is heard as roughness. So a bigger
+    change is a chain of steps, each inside that range: 5 is 2, 2 and 1.25.
+    """
+    try:
+        speed = float(rate)
+    except (TypeError, ValueError):
+        return []
+    if not math.isfinite(speed) or speed <= 0 or abs(speed - 1.0) < 0.001:
+        return []
+    speed = min(100.0, max(0.1, speed))
+    steps: list[float] = []
+    while speed > 2.0:
+        steps.append(2.0)
+        speed /= 2.0
+    while speed < 0.5:
+        steps.append(0.5)
+        speed /= 0.5
+    if abs(speed - 1.0) > 1e-6:
+        steps.append(speed)
+    return [f"atempo={step:.6f}" for step in steps]
+
+
+__all__ = ["filter_name_and_args", "helper_filters", "split_chain", "tempo_filters"]
