@@ -387,7 +387,22 @@ class ProjectTaskMixin(AgentTaskMixin):
             ui=ui,
             data_dir=self._project_data_dir(),
             git_reader=(lambda: git_status_text(project.root)) if project.is_git else None,
+            **self._ai_task_budgets(),
         )
+
+    def _ai_task_budgets(self) -> dict[str, int]:
+        """The person's optional step and request budgets (#2564); 0 is none."""
+        from quill.core.ai import task_usage
+
+        settings = getattr(self._ai_host(), "settings", None)  # type: ignore[attr-defined]
+        return {
+            "step_budget": task_usage.clean_budget(
+                getattr(settings, task_usage.STEP_BUDGET_SETTING, 0)
+            ),
+            "request_budget": task_usage.clean_budget(
+                getattr(settings, task_usage.REQUEST_BUDGET_SETTING, 0)
+            ),
+        }
 
     def _ask_about_instruction_files(self, project: Any) -> bool:
         """Ask once per project whether to use its agent notes (4.7). False: not now."""

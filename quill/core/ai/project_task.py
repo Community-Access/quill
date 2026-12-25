@@ -68,6 +68,7 @@ from quill.core.ai.project_store import (
 from quill.core.ai.project_tools import PROJECT_APP, project_tools
 from quill.core.ai.project_transcript import TurnLog, render_markdown
 from quill.core.ai.task_failures import settle
+from quill.core.ai.task_usage import BudgetWatch, TaskUsage, steps_question
 from quill.core.ai.test_summary import summarize_output, trim_for_model
 from quill.core.ai.tool_gateway import AgentIdentity, Emit
 
@@ -84,7 +85,7 @@ class ProjectTaskUi(Protocol):
     def review(self, changes: ChangeSet) -> bool: ...
     def approve_command(self, assessment: CommandAssessment, question: str) -> str: ...
     def keep_waiting(self, seconds: float) -> bool: ...
-    def keep_going(self, steps: int) -> bool: ...
+    def keep_going(self, steps: int, question: str = "") -> bool: ...
     def plan_ready(self, steps: list[str]) -> None: ...
     def note(self, text: str) -> None: ...
     def command_done(self, sentence: str, output: Path, ok: bool) -> None: ...
@@ -121,6 +122,11 @@ class ProjectTaskRunner:
     git_reader: Callable[[], str] | None = None
     on_usage: Callable[..., None] | None = None
     keep_open: bool = False
+    #: Optional budgets for one turn (#2564); 0 keeps the standing step cap.
+    step_budget: int = 0
+    request_budget: int = 0
+    task_usage: TaskUsage = field(default_factory=TaskUsage, init=False, repr=False)
+    _budget: BudgetWatch = field(default_factory=BudgetWatch, init=False, repr=False)
     turns: list[TurnLog] = field(default_factory=list, init=False)
     changes: ChangeSet = field(default_factory=ChangeSet, init=False)
     _session: ToolSession | None = field(default=None, init=False, repr=False)
@@ -189,6 +195,8 @@ class ProjectTaskRunner:
         self.turns.append(turn)
         self._steps = 0
         self._step_refused = False
+        self.task_usage.begin_turn()
+        self._budget = BudgetWatch(self.step_budget, self.request_budget)
         identity = AgentIdentity(self.agent.id, self.agent.risk, harness=self.harness.id)
         registry = FamilyToolRegistry(
             self.broker, self.activity, identity, self.emit, app_scope=PROJECT_APP
@@ -220,7 +228,7 @@ class ProjectTaskRunner:
             self.approver,
             self.emit,
             keep_open=self.keep_open,
-            on_usage=self.on_usage,
+            on_usage=self._count_usage,
         )
         self._registry = registry
         self._session = session
@@ -428,7 +436,7 @@ class ProjectTaskRunner:
             # Asked again at every boundary, not once: "yes" at 40 steps is
             # leave for the next 40, never for the rest of a runaway turn
             # (#4689 row 16).
-            if taken and taken % MAX_STEPS == 0 and not self.ui.keep_going(taken):
+            if not self._within_budget(taken):
                 # Nothing more runs this turn, even a call that outruns Stop.
                 self._step_refused = True
                 self.cancel()
@@ -436,6 +444,23 @@ class ProjectTaskRunner:
             return inner(args)
 
         return replace(tool, handler=handler)
+
+    def _count_usage(self, usage: Any) -> None:
+        self.task_usage.add_call(usage)  # requests and tokens, as the AI reported them
+        if self.on_usage is not None:
+            self.on_usage(usage)
+
+    def _within_budget(self, taken: int) -> bool:
+        """Between steps: a word at 80 percent of a budget, one question at each limit."""
+        check = self._budget.before_step(taken, self.task_usage)
+        notice = getattr(self.ui, "budget_notice", None) or self.ui.note
+        for sentence in check.notices:
+            notice(sentence)
+        if not check.question:
+            return True
+        if check.question == steps_question(taken):
+            return self.ui.keep_going(taken)
+        return self.ui.keep_going(taken, check.question)
 
     def _review_pending(self) -> str:
         """Show pending changes for review; write what was accepted. Text for the model."""

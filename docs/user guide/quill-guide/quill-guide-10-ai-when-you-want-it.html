@@ -1922,14 +1922,14 @@ for you, which opens in its own window. No choice can make a task that
 failed stay silent. Every step is still written in the conversation and
 in Agent Activity, so nothing is lost by choosing Quiet.</p>
 <p>Change it in the task window with <strong>Spoken progress</strong>
-(<strong>Alt+K</strong>). The change applies at once, to the turn that
+(<strong>Alt+G</strong>). The change applies at once, to the turn that
 is running too, and is remembered. The same choice is in Settings, on
 the <strong>AI and Assistant</strong> page, as <strong>Spoken progress
 of AI tasks</strong> (<code>agent_narration</code>).</p>
 <p>Two commands say things again, only when you ask:</p>
 <ul>
 <li><strong>Turn Status</strong> (<strong>Alt+Shift+8</strong>, in the
-AI menu, or <strong>Alt+N</strong> in a task window) says in one
+AI menu and in a task window, where it is also a button) says in one
 sentence whether the current task is working, waiting for you, finished
 or stopped, with its last step. It says only what QUILL knows.</li>
 <li><strong>Repeat Last Result</strong> (<strong>F9</strong>) says the
@@ -1964,6 +1964,55 @@ braille.</p>
 <p>These are sounds from your sound scheme, so your volume and your
 choices apply. Switching off Question, for example, also switches off
 the needs-you sound.</p>
+<h2 id="what-an-ai-task-used-and-budgets">What an AI task used, and
+budgets</h2>
+<p>When a turn of an AI task ends, QUILL writes one line under its
+summary that says what the turn used. For example:</p>
+<p>“This turn: 12 steps, 3 commands, counted on this computer. 2
+requests, 18,240 tokens sent and 2,310 received, as GitHub Copilot
+reported them.”</p>
+<p>Each number says whose it is. Steps and commands are counted on this
+computer. Requests and tokens are your AI’s own figures. When your AI
+reports none, the line says “did not report its requests or tokens”. It
+never says zero in place of a number it does not have, and it never
+shows money.</p>
+<p>The line is written, not announced: the turn’s summary is the one
+thing spoken. To hear it, press <strong>Turn Status</strong>
+(<strong>Alt+Shift+8</strong>), which says where the task stands and
+then the usage so far.</p>
+<p>AI Usage has a row for each AI you have set up, and now says more for
+two of them:</p>
+<ul>
+<li><strong>Codex</strong> says what OpenAI reports is left on your
+plan’s limits, for example “62 percent of the 5-hour limit left, by
+OpenAI’s count.” Codex sends that figure while it works. Before it has
+worked in this session the row says there is no count yet, and if your
+plan sends none the row says “Codex does not report usage for plan
+sharing.”</li>
+<li><strong>Your own Google Gemini key</strong> says “limits are per
+project; this app cannot see what is left.” Google keeps those limits by
+project and gives no count to read.</li>
+</ul>
+<h3 id="budgets-for-a-project-task">Budgets for a project task</h3>
+<p>A project task already stops after every 40 steps and asks whether to
+go on. You can set your own budgets for one turn instead:</p>
+<ul>
+<li><strong>Step budget for a project task</strong>: how many steps a
+turn may take.</li>
+<li><strong>Request budget for a project task</strong>: how many
+requests a turn may make to your AI. It counts only requests your AI
+reports, so with an AI that reports none it never stops the task.</li>
+</ul>
+<p>At 80 percent of a budget QUILL tells you once, for example “8 of 10
+steps used: 80 percent of this task’s step budget.” At the limit the
+task stops between steps and asks once whether to go on. Yes gives it
+the same amount again. No stops the turn, and what it already changed is
+still yours to review. Nothing is cut off in the middle of an edit or a
+command.</p>
+<p>Both budgets are 0 at first, which means no budget. Set them in
+Settings, on the <strong>AI and Assistant</strong> page
+(<code>agent_step_budget</code> and
+<code>agent_request_budget</code>).</p>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, QUILL can tell you when the task needs you or is done.

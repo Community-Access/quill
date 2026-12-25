@@ -24,6 +24,9 @@ class EditorDictationSettings(DictationSettings):
     notify_ai_task: str = "off"
     #: Spoken progress of AI tasks (#2607): outcomes | steps | quiet.
     agent_narration: str = "outcomes"
+    #: Optional budgets for one turn of a project task (#2564); 0 is none.
+    agent_step_budget: int = 0
+    agent_request_budget: int = 0
 
 
 def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -33,7 +36,15 @@ def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
         "toasts_enabled": bool(data.get("toasts_enabled", True)),
         "notify_ai_task": _ai_level(data.get("notify_ai_task")),
         "agent_narration": _narration(data.get("agent_narration")),
+        "agent_step_budget": _budget(data.get("agent_step_budget")),
+        "agent_request_budget": _budget(data.get("agent_request_budget")),
     }
+
+
+def _budget(value: Any) -> int:
+    from quill.core.ai.task_usage import clean_budget
+
+    return clean_budget(value)
 
 
 def _narration(value: Any) -> str:
@@ -62,6 +73,30 @@ def notification_specs(spec: type[SettingSpec]) -> tuple[SettingSpec, ...]:
             NARRATION_HELP,
             choices=tuple(NARRATION_LABELS.items()),
             keywords=("AI", "task", "agent", "speech", "progress", "quiet", "steps", "verbosity"),
+        ),
+        spec(
+            "agent_step_budget",
+            "Step budget for a project task",
+            "ai",
+            "int",
+            "How many steps one turn of an AI project task may take before it stops and "
+            "asks whether to go on. It tells you once at 80 percent. 0 means no budget: "
+            "the task asks after every 40 steps, as before.",
+            minimum=0,
+            maximum=10000,
+            keywords=("AI", "task", "agent", "budget", "steps", "limit"),
+        ),
+        spec(
+            "agent_request_budget",
+            "Request budget for a project task",
+            "ai",
+            "int",
+            "How many requests one turn of an AI project task may make to your AI before "
+            "it stops and asks whether to go on. It tells you once at 80 percent. It "
+            "counts only requests your AI reports; 0 means no budget.",
+            minimum=0,
+            maximum=10000,
+            keywords=("AI", "task", "agent", "budget", "requests", "limit", "usage"),
         ),
         spec(
             "notify_transcription_finished",

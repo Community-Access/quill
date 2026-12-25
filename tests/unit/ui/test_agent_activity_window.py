@@ -331,9 +331,11 @@ def test_turn_status_is_one_sentence_from_what_the_window_knows(wx_session_app: 
         window._running = True
         window.command_finished("Ran pytest -q. It passed.", None, True)
         assert window.turn_status().startswith("Working on turn 1, for ")
-        assert window.turn_status().endswith("Last step: Ran pytest -q. It passed.")
+        assert "Last step: Ran pytest -q. It passed." in window.turn_status()
         window.present(_Waiting(lambda: True, False, "Continue?"))
-        assert window.turn_status() == "Waiting for you. 1 request is waiting. First: Continue?"
+        assert window.turn_status().startswith(
+            "Waiting for you. 1 request is waiting. First: Continue? This turn: "
+        )
     finally:
         window._running = False
         window.Destroy()

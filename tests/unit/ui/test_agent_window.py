@@ -181,7 +181,10 @@ def test_allow_once_runs_the_step_and_the_summary_is_spoken_once(world) -> None:
     transcript = window.transcript.GetValue()
     assert "You: Bold the selection." in transcript
     assert "GitHub Copilot: I bolded the selection." in transcript
-    assert transcript.rstrip().endswith(world.said[0])
+    # The summary, then what the turn used: written under it, never spoken (#2564).
+    summary, _gap, usage = transcript.rstrip().rpartition("This turn: ")
+    assert summary.rstrip().endswith(world.said[0]) and usage.startswith("1 step, ")
+    assert len(world.said) == 1
 
 
 def test_dont_allow_runs_nothing_and_says_so_in_the_summary(world) -> None:

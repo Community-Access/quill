@@ -168,10 +168,10 @@ class ProjectWindowUi:
         sentence = f"A command has run for {int(seconds)} seconds. Keep waiting?"
         return bool(self._ask(lambda: ask_keep_waiting(self._window, seconds), False, sentence))
 
-    def keep_going(self, steps: int) -> bool:
+    def keep_going(self, steps: int, question: str = "") -> bool:
         from quill.ui.dialog_contract import show_message_box
 
-        text = f"The task stopped after {steps} steps. Continue?"
+        text = question or f"The task stopped after {steps} steps. Continue?"
         return bool(
             self._ask(
                 lambda: show_message_box(text, "Continue?", wx.YES_NO, self._window) == wx.YES,
@@ -196,6 +196,9 @@ class ProjectWindowUi:
 
     def edit_applied(self, sentence: str) -> None:
         wx.CallAfter(self._window.edit_applied, sentence)
+
+    def budget_notice(self, sentence: str) -> None:
+        wx.CallAfter(self._window.budget_notice, sentence)
 
 
 class ProjectTaskWindow(AgentWindow):

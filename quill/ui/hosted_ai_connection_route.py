@@ -397,6 +397,7 @@ class ConnectionRouteMixin:
 
     def _usage_inputs(self, free_quota: Any) -> dict[str, Any]:
         from quill.core.ai.chatgpt_usage import local_count
+        from quill.core.ai.codex_usage import last_codex_limits
         from quill.core.ai.connection_usage import last_rate_limits
 
         account = self.chatgpt
@@ -405,6 +406,7 @@ class ConnectionRouteMixin:
             "free_quota": free_quota,
             "chatgpt_count": local_count(self._app.data_dir, str(getattr(account, "slug", ""))),
             "own_key_limits": last_rate_limits(self.own_key_provider or "openai"),
+            "codex_limits": last_codex_limits(),
         }
 
     def usage_rows(self, free_quota: Any = None) -> list[Any]:

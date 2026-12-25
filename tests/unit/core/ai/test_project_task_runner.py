@@ -445,3 +445,109 @@ def test_gate_project_review_no_tool_writes_files(name: str) -> None:
                 ), f"{name} line {node.lineno} opens a file for writing"
             if attr in ("write_text_atomic", "write_bytes_atomic"):
                 assert name == "project_task.py", f"{name} writes through the atomic writer"
+
+
+# -- budgets and what a turn used (#2564) ------------------------------------------------- #
+
+
+class _BudgetUi(_Ui):
+    def __init__(self, yeses: int = 0) -> None:
+        super().__init__()
+        self.yeses = yeses
+        self.asked: list[tuple[int, str]] = []
+        self.budget_notices: list[str] = []
+
+    def keep_going(self, steps: int, question: str = "") -> bool:
+        self.asked.append((steps, question))
+        return len(self.asked) <= self.yeses
+
+    def budget_notice(self, sentence: str) -> None:
+        self.budget_notices.append(sentence)
+
+
+def test_a_step_budget_warns_once_at_eighty_percent_and_asks_once_at_the_limit(
+    project: Project, tmp_path: Path
+) -> None:
+    ui = _BudgetUi(yeses=0)
+    script = [("project_list", {})] * 14
+    runner, harness = _runner(project, script, ui, tmp_path, step_budget=10)
+
+    runner.finish(runner.start("Loop.").run())
+
+    assert ui.budget_notices == ["8 of 10 steps used: 80 percent of this task's step budget."]
+    assert ui.asked == [(10, "")]  # one question, the standing one, at the limit
+    texts = [r.text for r in harness.sessions[0].results if r is not None]
+    assert sum("stopped the task here" not in t for t in texts) == 10  # the stop is between steps
+    assert all("stopped the task here" in t for t in texts[10:])
+
+
+class _CountingSession(_Session):
+    """A session whose engine reports one model call before every step."""
+
+    on_usage: Any = None
+
+    def run(self) -> HarnessResult:
+        from quill.core.ai.harness import TurnUsage
+
+        self.registry.gate.begin_task(self.approver)
+        try:
+            for name, args in self.script:
+                self.on_usage(TurnUsage("copilot", "gpt-6", 100, 10))
+                ok, _why = self.registry.authorize(name, args)
+                self.results.append(self.registry.call(name, args) if ok else None)
+            return HarnessResult("completed", "Done.")
+        finally:
+            self.registry.gate.end_task()
+
+
+class _CountingHarness(_Harness):
+    def start_tool_session(self, agent, ctx, tools, approver, emit, **kw):
+        session = _CountingSession(tools, approver, self.script)
+        session.on_usage = kw["on_usage"]
+        self.sessions.append(session)
+        return session
+
+
+def test_a_request_budget_asks_with_its_own_words_and_usage_reaches_the_caller_too(
+    project: Project, tmp_path: Path
+) -> None:
+    ui = _BudgetUi(yeses=1)
+    seen: list[Any] = []
+    harness = _CountingHarness([("project_list", {})] * 12)
+    runner = ProjectTaskRunner(
+        harness=harness,
+        approver=_Approver(),
+        project=project,
+        ui=ui,
+        data_dir=tmp_path / "data",
+        request_budget=5,
+        on_usage=seen.append,
+    )
+
+    runner.finish(runner.start("Loop.").run())
+
+    assert ui.budget_notices == ["4 of 5 requests used: 80 percent of this task's request budget."]
+    assert [question for _steps, question in ui.asked] == [
+        "The task has made 5 requests, which is its request budget of 5. Continue?",
+        "The task has made 10 requests, which is its request budget of 5. Continue?",
+    ]
+    assert len(seen) == 12  # the caller's own on_usage still hears every call
+    usage = runner.task_usage
+    assert (usage.requests, usage.input_tokens, usage.output_tokens) == (12, 1200, 120)
+
+
+def test_with_no_budget_nothing_is_warned_and_a_new_turn_counts_again(
+    project: Project, tmp_path: Path
+) -> None:
+    ui = _BudgetUi()
+    harness = _CountingHarness([("project_list", {})] * 9)
+    runner = ProjectTaskRunner(
+        harness=harness, approver=_Approver(), project=project, ui=ui, data_dir=tmp_path / "data"
+    )
+
+    runner.finish(runner.start("One.").run())
+    assert runner.task_usage.requests == 9
+    runner.start("Two.")
+
+    assert ui.budget_notices == [] and ui.asked == []
+    assert runner.task_usage.requests == 0 and runner.task_usage.turn == 2
