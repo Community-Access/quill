@@ -4612,5 +4612,17 @@
     "title": "Save a Beacon Place",
     "body": "Where the Quill Beacon place should point in this Scribe result: The start of the document, or one of its headings, each read with its level, such as Methods, heading level 2. Arrow to one and press Enter; QUILL says once that the place is saved. The place remembers the Scribe document, so Beacon can download it again if the file is gone.",
     "user_guide_section": "save-a-beacon-place"
+  },
+  {
+    "id": "help.github_guide",
+    "title": "Open GitHub Guide",
+    "body": "Opens the guide to the GitHub Workbench in your browser. The GitHub features are in the Quill GitHub app, so QUILL shows this row only where they are present.",
+    "user_guide_section": "quill-radio-and-the-quillville-family"
+  },
+  {
+    "id": "sync.sync_folder",
+    "title": "Sync Folder with GitHub",
+    "body": "Compares a folder on this computer with a folder in a GitHub repository, lists what differs on each side, and copies only the files you choose. Nothing is overwritten without your say. The GitHub features are in the Quill GitHub app, so QUILL shows this command only where they are present.",
+    "user_guide_section": "quill-radio-and-the-quillville-family"
   }
 ]

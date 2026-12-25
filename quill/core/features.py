@@ -733,6 +733,8 @@ class FeatureManager:
             reason = "This feature is quiet in the current profile."
         elif state == FEATURE_STATE_OFF:
             reason = f"This feature is off in the {profile.name} profile."
+        if self.is_withheld(feature.id):  # no profile turns it on: say so
+            reason = "This feature is not part of this version of QUILL."
         return (
             f"Feature: {feature.name}\n"
             f"ID: {feature.id}\n"

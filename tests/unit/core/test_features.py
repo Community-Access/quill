@@ -1003,3 +1003,15 @@ def test_the_quill_lite_profile_leaves_forms_out(monkeypatch: pytest.MonkeyPatch
     manager = FeatureManager(active_profile_id=PROFILE_QUILLLITE)
     for feature_id in _PULLED_OUT:
         assert manager.is_enabled(feature_id) is False, feature_id
+
+
+def test_why_dont_i_see_it_does_not_blame_the_profile_for_a_withheld_feature(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _public_build(monkeypatch)
+    manager = FeatureManager(active_profile_id=PROFILE_FULL_QUILL)
+    report = manager.describe_feature("wordpress")
+    assert "This feature is not part of this version of QUILL." in report
+    assert "profile." not in report.splitlines()[-1]
+    _developer_build(monkeypatch)
+    assert "not part of this version" not in manager.describe_feature("wordpress")

@@ -64,8 +64,7 @@ RECIPES: tuple[Bundle, ...] = (
         "Quiet background work",
         "Background checks -- podcasts, a watched folder, the weather -- stop "
         "ticking and stop cutting across what is being said. They still run, and "
-        "what they find is still kept. The GitHub check has its own choices, in "
-        "the GitHub Workbench's Tools menu, Workbench Options.",
+        "what they find is still kept.",
         _QUIET_BACKGROUND,
     ),
     Bundle(
