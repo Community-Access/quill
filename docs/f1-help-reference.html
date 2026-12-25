@@ -6600,7 +6600,7 @@ have its own channel later.</li>
 <li><code>self.none_left</code>: Why no app is offered here.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 142 audited sites (142 helped).</p>
+<p>Control coverage: 148 audited sites (148 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6687,6 +6687,13 @@ The contents list is grouped by track and remembers where you stopped;
 typing ‘here’ in the filter box narrows it to the tutorials about the
 window you came from. Follow me watches what the app is doing – never
 which key you pressed – and moves you on by itself.</p>
+<p><strong>Recent Rain Details.</strong> Review the source and exact
+evidence behind Recent Rain. The window-end choice selects a 24-hour
+observation window, including 7 a.m. local time for a common morning
+gauge reading. The read-only details name the place and coordinate
+basis, sample point, NOAA source and product, raster or item ID,
+accumulation window, local and UTC valid times, and raw and displayed
+units. Copy Rain Details puts the same evidence on the clipboard.</p>
 <p><strong>Report Fields.</strong> Choose extra details from Open-Meteo
 to add to the end of the current conditions in Weather Now, and the
 order they are read in. Add puts a field on the list, Move Up and Move
@@ -7005,6 +7012,10 @@ Tab past Active alerts if it is present.</li>
 <li><code>host._home_alert_button</code>: Open active alerts in the
 weather service’s own words. Press Escape to return or Tab past this
 button to read the weather forecast.</li>
+<li><code>host._home_rain_details_button</code>: Open source,
+coordinate, timestamp, unit and raster details for Recent Rain.</li>
+<li><code>host._home_copy_rain_button</code>: Copy the Recent Rain
+summary and source details to the clipboard.</li>
 </ul>
 <h4 id="pastdatedialog-quilluiweatherpast_date_dialogpy">PastDateDialog
 (<code>quill/ui/weather/past_date_dialog.py</code>)</h4>
@@ -7045,6 +7056,19 @@ credits as text.</li>
 spreadsheet file (CSV) or as text. Ctrl+S does the same.</li>
 <li><code>close_btn</code>: Close this window. Escape does the
 same.</li>
+</ul>
+<h4
+id="raindetailsdialog-quilluiweatherrain_details_dialogpy">RainDetailsDialog
+(<code>quill/ui/weather/rain_details_dialog.py</code>)</h4>
+<ul>
+<li><code>self.end_choice</code>: Choose a 24-hour observation end in
+the weather location’s local time.</li>
+<li><code>self.details</code>: Resolved place, coordinates, sources,
+products, accumulation windows, valid times, and raw values.</li>
+<li><code>self.copy_button</code>: Copy the complete rain details to the
+clipboard.</li>
+<li><code>close_button</code>: Close Rain Details and return to the
+Recent Rain view.</li>
 </ul>
 <h4
 id="reportfieldsdialog-quilluiweatherreport_fields_dialogpy">ReportFieldsDialog

@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
-- **Recent Rain improvements, 3.2.1.** The summary now leads with the place,
+## [3.2.1]
+
+- **Recent Rain is clearer and better labeled.** The summary now leads with the place,
   amount, 24-hour window and local ending time. When available, Quill Weather
   prefers NOAA MRMS gauge-informed Pass 2 estimates and labels radar-only
   fallbacks, time mismatches, missing values and unavailable historical data.
