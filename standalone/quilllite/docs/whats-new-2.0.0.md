@@ -28,6 +28,6 @@ Word documents open and save as Word, and PDFs open as text you can search, with
 
 ## Never miss a thing
 
-QUILL Lite now remembers what it has told you. **Repeat Last Result** (F9) says the last thing again, and **Activity** (Shift+F9) lists everything, newest first.
+QUILL Lite now remembers what it has told you. **Repeat Last Result** (F9) says the last thing again, and **Activity** (Shift+F9) lists everything, newest first. **Post to Mastodon** and the rest of QUILL's Mastodon commands are on **Tools > Share via Mastodon**.
 
 To read more, choose **Help > What's New**, read the [QUILL Lite 2.0 release notes](https://www.quillforall.org/docs/quilllite-release-notes.html), or open **Help > Open User Guide** (Ctrl+Shift+F1) and the [QUILL Lite user guide](https://www.quillforall.org/docs/quilllite-userguide.html).
