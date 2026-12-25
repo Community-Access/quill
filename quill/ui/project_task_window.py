@@ -325,14 +325,14 @@ class ProjectTaskWindow(AgentWindow):
 
     def stop(self) -> None:
         """Stop: the session, the running command's whole tree, and every open question."""
-        if not self._running:
-            super().stop()  # ends a task held at a limit, if there is one
-            return
+        super().stop()  # also ends a task held at a limit, if there is one
+
+    def _halt(self) -> None:
         self.ui.cancel()
         for waiting in self._present_next:
             waiting.answer(waiting.default)
         self._present_next = []
-        super().stop()
+        super()._halt()
 
     def explain_last_turn(self) -> None:
         if self._running:

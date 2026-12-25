@@ -262,7 +262,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
 
         # An update must not restart under this window's unfinished work (#2560).
         hold_while_open(self, self._unfinished)
-        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (self._forget_notice(e), e.Skip()))
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
         self.SetInitialSize(dip_size(self, 640, 520))
         self.Centre()
         if hooks.starter:
@@ -330,10 +330,23 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         if not self._running or self._runner is None:
             return
         self._set_status(words.STOPPING)
+        self._halt()
+
+    def _halt(self) -> None:
+        """End the task touching no control: Stop's work, and a window destroyed under it."""
         self._approval.cancel()
         if self._host_bridge is not None:
             self._host_bridge.cancel()  # a worker waiting on the editor is released too
-        self._runner.cancel()
+        if self._runner is not None:
+            self._runner.cancel()  # the session, and a running command's whole tree
+
+    def _on_destroyed(self, event: Any) -> None:
+        """The app closing destroys this window with no close event: stop then too (#2562)."""
+        if event.GetEventObject() is self and self._running:
+            self._running = False
+            self._halt()
+        self._forget_notice(event)
+        event.Skip()
 
     # -- the task ------------------------------------------------------------- #
 
