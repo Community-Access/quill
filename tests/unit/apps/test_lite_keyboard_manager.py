@@ -351,3 +351,136 @@ def test_a_cleared_binding_leaves_no_trailing_tab_in_the_label(wx_app) -> None:
     finally:
         frame.Destroy()
         wx_app.Yield()
+
+
+# --------------------------------------------------------------------- #
+# leaving Record a Key with Escape or Tab (#3176)
+# --------------------------------------------------------------------- #
+
+
+class _HookEvent(_KeyEvent):
+    """A key as the dialog's char hook sees it, remembering whether it was let through."""
+
+    skipped = False
+
+    def Skip(self) -> None:  # noqa: N802
+        self.skipped = True
+
+
+@pytest.fixture()
+def recording(manager, monkeypatch):
+    """The manager with Record a Key on, the box holding the keys, and no timers."""
+    later: list = []
+    monkeypatch.setattr(wx, "CallLater", lambda _ms, run, *args: later.append(lambda: run(*args)))
+    monkeypatch.setattr(manager, "_box_has_focus", lambda: True)
+    manager.record.SetValue(True)
+    manager._on_record_toggled()
+    manager._record_chord(_KeyEvent(ord("S"), ctrl=True))  # the list moves to Save
+    manager.later = later  # type: ignore[attr-defined]
+    return manager
+
+
+def test_escape_while_recording_leaves_recording_and_keeps_the_window(recording) -> None:
+    """It used to press Cancel: the whole manager closed and every change went."""
+    before = dict(recording._keymap)
+    selected = recording._selected_handler()
+    event = _HookEvent(wx.WXK_ESCAPE)
+
+    recording._on_char_hook(event)
+
+    assert event.skipped is False, "this Escape is spent on recording, not on the dialog"
+    assert recording._recording is False
+    assert recording.record.GetValue() is False, "the button must read as not pressed"
+    assert recording._keymap == before
+    assert recording._selected_handler() == selected, "the command you were on is still the one"
+    assert recording.search.GetValue() == "", "a recorded chord is not a search"
+    assert recording.said[-1] == "Recording off. No key was changed."
+    assert recording.status.GetLabel() == recording.said[-1]
+
+
+def test_a_second_escape_is_the_dialogs_own(recording) -> None:
+    recording._on_char_hook(_HookEvent(wx.WXK_ESCAPE))
+    again = _HookEvent(wx.WXK_ESCAPE)
+    recording._on_char_hook(again)
+    assert again.skipped is True
+
+
+@pytest.mark.parametrize("shift", [False, True])
+def test_tab_while_recording_moves_on_and_says_recording_is_off(recording, shift) -> None:
+    before = dict(recording._keymap)
+    spoken = len(recording.said)
+    event = _HookEvent(wx.WXK_TAB, shift=shift)
+
+    recording._on_char_hook(event)
+
+    assert event.skipped is True, "Tab must still move to the next control"
+    assert recording._recording is False
+    assert recording.record.GetValue() is False
+    assert recording._keymap == before
+    # Shown at once, said after the reader has named the control Tab landed on.
+    assert recording.status.GetLabel() == "Recording off."
+    assert len(recording.said) == spoken
+    for run in recording.later:
+        run()
+    assert recording.said[-1] == "Recording off."
+
+
+def test_the_delayed_sentence_is_queued_not_interrupting(parent, monkeypatch) -> None:
+    calls: list[tuple[str, dict]] = []
+    later: list = []
+    monkeypatch.setattr(wx, "CallLater", lambda _ms, run, *args: later.append(run))
+    dialog = KeymapEditorDialog(
+        parent, keymap=default_keymap(), announce_cb=lambda m, **kw: calls.append((m, kw))
+    )
+    try:
+        monkeypatch.setattr(dialog, "_box_has_focus", lambda: True)
+        dialog.record.SetValue(True)
+        dialog._on_record_toggled()
+        dialog._on_char_hook(_HookEvent(wx.WXK_TAB))
+        for run in later:
+            run()
+        assert calls[-1] == ("Recording off.", {"interrupt": False})
+    finally:
+        dialog.dialog.Destroy()
+
+
+def test_typing_searches_again_once_recording_is_left(recording) -> None:
+    recording._on_char_hook(_HookEvent(wx.WXK_ESCAPE))
+    recording.search.SetValue("save")
+    assert 0 < len(recording._shown) < len(recording._handlers)
+
+
+def test_escape_and_tab_are_untouched_when_not_recording(manager, monkeypatch) -> None:
+    monkeypatch.setattr(manager, "_box_has_focus", lambda: True)
+    for code in (wx.WXK_ESCAPE, wx.WXK_TAB):
+        event = _HookEvent(code)
+        manager._on_char_hook(event)
+        assert event.skipped is True
+    assert manager.said == []
+
+
+def test_recording_survives_escape_pressed_somewhere_else_in_the_window(
+    recording, monkeypatch
+) -> None:
+    """On the list or a button, Escape is Cancel as it always was."""
+    monkeypatch.setattr(recording, "_box_has_focus", lambda: False)
+    event = _HookEvent(wx.WXK_ESCAPE)
+    recording._on_char_hook(event)
+    assert event.skipped is True
+    assert recording._recording is True
+
+
+def test_a_chord_with_tab_in_it_is_still_a_key_to_ask_about(recording) -> None:
+    event = _HookEvent(wx.WXK_TAB, ctrl=True)
+    recording._on_char_hook(event)
+    assert event.skipped is True
+    assert recording._recording is True
+
+
+def test_turning_record_off_by_its_button_clears_the_recorded_chord(recording) -> None:
+    assert recording.search.GetValue() != ""
+    recording.record.SetValue(False)
+    recording._on_record_toggled()
+    assert recording._recording is False
+    assert recording.search.GetValue() == ""
+    assert recording.said[-1] == "Recording off. Typing searches command names again."

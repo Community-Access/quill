@@ -42,16 +42,67 @@ class PrintMixin:
 
     def _paginate_for_dc(self, dc: object, lines: list[str]) -> list[list[str]]:
         from quill.core.print_pagination import paginate_lines, wrap_lines
+        from quill.ui.print_font import font_for_dc
 
-        dc.SetFont(self._print_font())
-        width, height = dc.GetSize()
+        # At its size on paper: wx draws a font in screen pixels, which on a
+        # 600 dpi printer is text under a millimetre tall (quill.ui.print_font).
+        dc.SetFont(font_for_dc(self._print_font(), dc))
+        area = PrintMixin._print_text_area(self, dc)
         line_height = dc.GetTextExtent("A")[1] + 2
-        lines_per_page = max(1, (height - 2 * self._PRINT_MARGIN_PX) // line_height)
+        lines_per_page = max(1, area.height // line_height)
         # DrawText never wraps: break long lines to the printable width first, so the
         # page count and the printout agree and nothing is cut off at the right edge.
-        usable = width - 2 * self._PRINT_MARGIN_PX
-        wrapped = wrap_lines(lines, usable, lambda text: dc.GetTextExtent(text)[0])
+        wrapped = wrap_lines(lines, area.width, lambda text: dc.GetTextExtent(text)[0])
         return paginate_lines(wrapped, lines_per_page)
+
+    def _print_margins_mm(self) -> tuple[int, int, int, int]:
+        """Page Setup's margins as left, top, right, bottom millimetres.
+
+        All zero until somebody sets them, which Print Studio reads out as
+        "default margins" and the page draws at the fifty pixels it always
+        has, now scaled to the printer.
+        """
+        setup = getattr(self, "_page_setup_data", None)
+        try:
+            top_left = setup.GetMarginTopLeft()
+            bottom_right = setup.GetMarginBottomRight()
+            return (
+                int(top_left.x),
+                int(top_left.y),
+                int(bottom_right.x),
+                int(bottom_right.y),
+            )
+        except Exception:  # noqa: BLE001 - no page setup yet is "no margins set"
+            return (0, 0, 0, 0)
+
+    def _print_text_area(self, dc: object) -> object:
+        """Where text goes on *dc*'s page: inside Page Setup's margins.
+
+        The margins Print Studio announces are the ones the page is drawn
+        with; they were announced and then ignored (#3173, found in QUILL
+        Lite, and true here for the same reason). The arithmetic is
+        :func:`quill.core.print_pagination.text_area`, which QUILL Lite prints
+        through too.
+        """
+        from quill.core.print_pagination import text_area
+
+        try:
+            ppi = dc.GetPPI()
+            resolution = (int(ppi[0]) or 96, int(ppi[1]) or 96)
+        except Exception:  # noqa: BLE001 - a DC that cannot say its resolution
+            resolution = (96, 96)
+        paper = None
+        try:
+            rect = dc.GetPaperRect()
+            paper = (int(rect.x), int(rect.y), int(rect.width), int(rect.height))
+        except Exception:  # noqa: BLE001 - not a printer DC: the surface is the sheet
+            paper = None
+        return text_area(
+            tuple(dc.GetSize()),
+            PrintMixin._print_margins_mm(self),
+            resolution,
+            paper_rect=paper,
+        )
 
     def _compute_print_preview(self, text: str) -> object:
         """A :class:`~quill.core.print_pagination.PrintPreview` for *text*.
@@ -76,17 +127,33 @@ class PrintMixin:
         )
 
     def _draw_header_footer_row(
-        self, dc: object, left: str, center: str, right: str, y: int, width: int
+        self,
+        dc: object,
+        left: str,
+        center: str,
+        right: str,
+        y: int,
+        width: int,
+        *,
+        left_x: int | None = None,
+        right_x: int | None = None,
     ) -> None:
+        """One header or footer row, between *left_x* and *right_x*.
+
+        Those are the text area's edges, so the row lines up with the text
+        under Page Setup's margins; left out, they are the old fixed margin.
+        """
         margin = self._PRINT_MARGIN_PX
+        start = margin if left_x is None else left_x
+        end = width - margin if right_x is None else right_x
         if left:
-            dc.DrawText(left, margin, y)
+            dc.DrawText(left, start, y)
         if center:
             text_width = dc.GetTextExtent(center)[0]
-            dc.DrawText(center, (width - text_width) // 2, y)
+            dc.DrawText(center, start + (end - start - text_width) // 2, y)
         if right:
             text_width = dc.GetTextExtent(right)[0]
-            dc.DrawText(right, width - margin - text_width, y)
+            dc.DrawText(right, end - text_width, y)
 
     def _build_text_printout(
         self,
@@ -96,12 +163,14 @@ class PrintMixin:
         header_footer: object | None = None,
     ) -> object:
         from quill.core.header_footer import render_zone
+        from quill.ui.print_font import font_for_dc
 
         wx = self._wx
         font = self._print_font()
         lines = text.splitlines() or [""]
-        margin = self._PRINT_MARGIN_PX
         paginate_for_dc = self._paginate_for_dc
+        text_area_for = self._print_text_area
+        margins_set = any(self._print_margins_mm())
         draw_row = self._draw_header_footer_row
         doc_title = title.rsplit(".", 1)[0] if "." in title else title
         today = datetime.date.today().isoformat()
@@ -125,8 +194,18 @@ class PrintMixin:
                 if dc is None or not (1 <= page_index <= len(self._print_order)):
                     return False
                 real_page = self._print_order[page_index - 1]
-                dc.SetFont(font)
+                dc.SetFont(font_for_dc(font, dc))
                 width, height = dc.GetSize()
+                area = text_area_for(dc)
+                line_height = dc.GetTextExtent("A")[1] + 2
+                if margins_set:
+                    # A line and a half clear of the text, inside the margin.
+                    header_y = max(0, area.top - line_height - line_height // 2)
+                    footer_y = min(height - line_height, area.bottom + line_height // 2)
+                else:
+                    # Where they always were, in the fifty-pixel margin.
+                    header_y = area.top // 4
+                    footer_y = height - (height - area.bottom) // 2
 
                 if header_footer is not None:
                     is_first = real_page == 1
@@ -170,22 +249,25 @@ class PrintMixin:
                         render_zone(h_left, **ctx) if h_left else "",
                         render_zone(h_center, **ctx) if h_center else "",
                         render_zone(h_right, **ctx) if h_right else "",
-                        margin // 4,
+                        header_y,
                         width,
+                        left_x=area.left,
+                        right_x=area.right,
                     )
                     draw_row(
                         dc,
                         render_zone(f_left, **ctx) if f_left else "",
                         render_zone(f_center, **ctx) if f_center else "",
                         render_zone(f_right, **ctx) if f_right else "",
-                        height - margin // 2,
+                        footer_y,
                         width,
+                        left_x=area.left,
+                        right_x=area.right,
                     )
 
-                y = margin
-                line_height = dc.GetTextExtent("A")[1] + 2
+                y = area.top
                 for line in self._pages[real_page - 1]:
-                    dc.DrawText(line, margin, y)
+                    dc.DrawText(line, area.left, y)
                     y += line_height
                 return True
 

@@ -90,6 +90,18 @@ class FakeControl:
         #: read the buffer per question would pass every other test in this
         #: suite and cost a listener their arrow keys (bad.md V2, V3, S8, T1).
         self.value_reads = 0
+        #: Called when the text changes the way a real control raises
+        #: ``EVT_TEXT``: on an edit, an undo or a redo, and **not** on
+        #: ``ChangeValue``, which wx documents as raising none. The window
+        #: stand-in hangs its document mirror's ``invalidate`` here, as
+        #: ``DocumentFrame._on_text`` does first of all, so a command that
+        #: reads the mirror sees the text as it is and one that forgets to
+        #: invalidate after ``ChangeValue`` still fails.
+        self.text_hooks: list[Any] = []
+
+    def _text_changed(self) -> None:
+        for hook in self.text_hooks:
+            hook()
 
     # -- text ---------------------------------------------------------- #
 
@@ -110,6 +122,7 @@ class FakeControl:
         self._push_undo()
         self._text = text
         self._clamp()
+        self._text_changed()
 
     def ChangeValue(self, text: str) -> None:
         """As wx: set the text *without* an undo step or a text event."""
@@ -135,6 +148,7 @@ class FakeControl:
         self._cursor = start + len(text)
         self._sel = (self._cursor, self._cursor)
         self._clamp()
+        self._text_changed()
 
     def Remove(self, start: int, end: int) -> None:
         self.Replace(start, end, "")
@@ -287,6 +301,7 @@ class FakeControl:
         self._redo.append((self._text, self._cursor))
         self._text, self._cursor = self._undo.pop()
         self._clamp()
+        self._text_changed()
 
     def Redo(self) -> None:
         if not self._redo:
@@ -294,6 +309,7 @@ class FakeControl:
         self._undo.append((self._text, self._cursor))
         self._text, self._cursor = self._redo.pop()
         self._clamp()
+        self._text_changed()
 
     # -- appearance ---------------------------------------------------- #
 
@@ -1121,6 +1137,7 @@ def lite_window(tmp_path, lite_settings):
             # to GetValue() with every test still green, which is the whole
             # regression the mirror exists to prevent (bad.md V2).
             self.doc_text = DocumentText(lambda: self.control.GetValue())
+            self.control.text_hooks.append(self.doc_text.invalidate)
             self.bookmarks = BookmarkSet()
             #: Set by the text hook, cleared when a bookmark is read. Bookmarks
             #: are re-found from the text around them rather than shifted by a

@@ -81,7 +81,7 @@ class DocumentSpellingNavigationMixin:
         if not self._require_spelling():
             return
         item, message = step_misspelling(
-            self.control.GetValue(),
+            self.doc_text.text,  # the mirror, not a whole-document read (#3241)
             self.control.GetInsertionPoint(),
             self._spell_dictionary(),
             self.spell_ignores,

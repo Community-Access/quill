@@ -403,7 +403,6 @@ def test_a_failed_background_save_is_reported_and_frees_save(lite_window, tmp_pa
 def test_a_changed_word_document_reloads_as_it_is_held(lite_window, tmp_path: Path) -> None:
     """Reload from disk keeps a Word document rich (lite_window_watch)."""
     from quill.apps.lite_window_watch import DocumentDiskWatchMixin
-    from quill.core.external_change import FileSnapshot
 
     path = _clean_docx(tmp_path / "shared.docx")
     win = lite_window("")
@@ -412,7 +411,11 @@ def test_a_changed_word_document_reloads_as_it_is_held(lite_window, tmp_path: Pa
     other = docx.Document(str(path))
     other.add_paragraph("Added by a colleague.")
     other.save(str(path))
-    win._reload_from_disk(FileSnapshot.of(path))
+    # A Word document is unzipped on a worker (#3256); run it where it stands.
+    win.app.task_manager = tasks = _HeldTasks()
+    assert win._reload_from_disk() is False  # not yet: it is being read
+    job = tasks.submitted.pop()
+    job["on_success"]("op", job["func"]())
     assert win.editor.mode == RICH
     assert "Added by a colleague." in win.control.GetValue()
 

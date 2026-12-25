@@ -379,3 +379,130 @@ def test_a_waiting_offer_opens_over_the_document_in_use_now(updates, moment, mon
     moment.now = 61.0
     moment.poll()
     assert parents == [later_doc]
+
+
+# -- the window that asked may be gone when the answer comes (#3210) -------
+
+
+class _ClosedWindow:
+    """A destroyed wx window: false, and anything asked of it raises."""
+
+    def __bool__(self) -> bool:
+        return False
+
+    def __getattr__(self, name: str):
+        raise RuntimeError("wrapped C/C++ object of type DocumentFrame has been deleted")
+
+
+class _Shell(SimpleNamespace):
+    def __init__(self, active=None) -> None:
+        super().__init__(active=active, said=[])
+
+    def GetActiveChild(self):  # noqa: N802 - wx API shape
+        return self.active
+
+    def _announce(self, message: str) -> None:
+        self.said.append(message)
+
+
+@pytest.fixture
+def held_answer(updates, monkeypatch):
+    """The network answers only when the test says: time to close the window."""
+    pending: list = []
+    patch_call_after(monkeypatch, lambda fn, *a, **k: pending.append(lambda: fn(*a, **k)))
+    parents: list = []
+    monkeypatch.setattr(
+        lite_updates,
+        "show_message_box",
+        lambda message, caption, style, parent=None: (
+            updates.boxes.append(message),
+            parents.append(parent),
+        ),
+    )
+    import quill.ui.update_notice as update_notice
+
+    monkeypatch.setattr(
+        update_notice,
+        "show_update_available",
+        lambda parent, **kw: (parents.append(parent), "close")[1],
+    )
+
+    def deliver() -> None:
+        while pending:
+            pending.pop(0)()
+
+    return SimpleNamespace(deliver=deliver, parents=parents)
+
+
+def _asking_window(shell: _Shell) -> _Window:
+    window = _Window()
+    window.GetTopLevelParent = lambda: shell
+    return window
+
+
+def test_a_manual_check_answers_over_the_window_that_asked_while_it_is_open(updates, held_answer):
+    updates.releases = [_Release("1.0.0")]
+    shell = _Shell(active=_Window())
+    asked = _asking_window(shell)
+    lite_updates.check_for_updates(asked)
+    held_answer.deliver()
+    assert held_answer.parents == [asked]
+
+
+def test_an_answer_for_a_closed_window_goes_to_the_document_in_use(
+    updates, held_answer, monkeypatch
+):
+    """Ctrl+Alt+U, then Ctrl+W before the network answers."""
+    updates.releases = [_Release("99.0.0")]
+    other = _Window()
+    shell = _Shell(active=other)
+    asked = _asking_window(shell)
+    lite_updates.check_for_updates(asked)
+    # The document closes: every later touch of it would raise.
+    monkeypatch.setattr(lite_updates, "_owner", _owner_with(asked, _ClosedWindow()))
+    held_answer.deliver()
+    assert held_answer.parents == [other]
+
+
+def test_up_to_date_for_a_closed_window_is_shown_over_the_shell_when_no_document_is_open(
+    updates, held_answer, monkeypatch
+):
+    updates.releases = [_Release("1.0.0")]
+    shell = _Shell(active=None)
+    asked = _asking_window(shell)
+    lite_updates.check_for_updates(asked)
+    monkeypatch.setattr(lite_updates, "_owner", _owner_with(asked, _ClosedWindow()))
+    held_answer.deliver()
+    assert held_answer.parents == [shell]
+    assert "up to date" in updates.boxes[0]
+
+
+def test_a_failed_check_for_a_closed_window_is_still_reported(updates, held_answer, monkeypatch):
+    updates.error = OSError("no network")
+    other = _Window()
+    shell = _Shell(active=other)
+    asked = _asking_window(shell)
+    lite_updates.check_for_updates(asked)
+    monkeypatch.setattr(lite_updates, "_owner", _owner_with(asked, _ClosedWindow()))
+    held_answer.deliver()
+    assert held_answer.parents == [other]
+    assert "no network" in updates.boxes[0]
+
+
+def test_an_answer_is_dropped_when_quill_lite_itself_has_gone(updates, held_answer):
+    updates.releases = [_Release("99.0.0")]
+    assert lite_updates._owner(_ClosedWindow(), _ClosedWindow()) is None
+    # Nothing raises and nothing is shown: there is no window left to show it in.
+    lite_updates.check_for_updates(None, silent_no_update=True)
+    held_answer.deliver()
+    assert held_answer.parents == []
+
+
+def _owner_with(asked, closed):
+    """``_owner`` as shipped, seeing *closed* wherever the code holds *asked*."""
+    shipped = lite_updates._owner
+
+    def owner(shell, window):
+        return shipped(shell, closed if window is asked else window)
+
+    return owner

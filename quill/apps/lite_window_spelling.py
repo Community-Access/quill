@@ -432,7 +432,7 @@ class DocumentSpellingMixin(DocumentSpellingNavigationMixin):
 
         if not self._require_spelling():
             return
-        text = self.control.GetValue()
+        text = self.doc_text.text  # the mirror, not a whole-document read (#3241)
         # The word the caret is *in*, not one starting exactly under it.
         # ``misspelling_at`` is the as-you-type helper and answers only for a
         # word beginning at the caret, so Shift+F7 in the middle of a misspelled
@@ -504,7 +504,7 @@ class DocumentSpellingMixin(DocumentSpellingNavigationMixin):
 
         if not self._require_spelling():
             return
-        text = self.control.GetValue()
+        text = self.doc_text.text  # the mirror, not a whole-document read (#3241)
         # The walk-left form, for the reason spelled out in
         # cmd_spell_word_at_cursor: Alt+F7 has to teach the word the caret is
         # in, not only one that happens to start under it.

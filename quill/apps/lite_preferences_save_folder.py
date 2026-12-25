@@ -9,7 +9,24 @@ import wx
 
 from quill.ui.dialog_contract import show_modal_dialog
 
-__all__ = ["DocumentFolderPrefs"]
+__all__ = ["DocumentFolderPrefs", "chooser_start_folder"]
+
+
+def chooser_start_folder(typed: str, documents: str) -> str:
+    """Where the folder chooser opens: the folder in the box, else Documents.
+
+    A blank box means the Windows Documents folder, and says so in its hint, so
+    that is where the chooser starts. ``Path("")`` is the current directory and
+    *is* a directory, which is how a blank box used to open the chooser wherever
+    QUILL Lite happened to have been started from. A relative name is refused for
+    the same reason: it would be read against that same accidental folder.
+    """
+    text = typed.strip()
+    if text:
+        folder = Path(text).expanduser()
+        if folder.is_absolute() and folder.is_dir():
+            return str(folder)
+    return documents
 
 
 class DocumentFolderPrefs:
@@ -39,9 +56,9 @@ class DocumentFolderPrefs:
         sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, pad)
 
     def _choose(self, _event: object) -> None:
-        default_path = self.folder.GetValue().strip()
-        if not Path(default_path).is_dir():
-            default_path = wx.StandardPaths.Get().GetDocumentsDir()
+        default_path = chooser_start_folder(
+            self.folder.GetValue(), wx.StandardPaths.Get().GetDocumentsDir()
+        )
         with wx.DirDialog(
             self.folder.GetParent(),
             "Choose default document folder",

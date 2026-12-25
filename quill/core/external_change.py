@@ -331,6 +331,30 @@ def _same_stat(snapshot: FileSnapshot, size: int, mtime_ns: int) -> bool:
     return snapshot.exists and snapshot.size == size and snapshot.mtime_ns == mtime_ns
 
 
+def poll_would_read(
+    path: str | Path,
+    baseline: FileSnapshot | None,
+    reported: FileSnapshot | None = None,
+) -> bool:
+    """Whether :func:`poll_disk` would have to read the file's bytes this time.
+
+    The stat half of the poll on its own, for a caller that wants the read
+    somewhere other than the UI thread: hashing a file of hundreds of megabytes
+    is seconds in which nothing typed is answered. ``False`` for a file that is
+    gone or cannot be seen -- that answer costs :func:`poll_disk` nothing.
+    """
+    if baseline is None:
+        return False
+    try:
+        stat = Path(path).stat()
+    except (OSError, ValueError):
+        return False
+    size, mtime_ns = int(stat.st_size), int(stat.st_mtime_ns)
+    if _same_stat(baseline, size, mtime_ns):
+        return False
+    return not (reported is not None and _same_stat(reported, size, mtime_ns))
+
+
 def poll_disk(
     path: str | Path,
     baseline: FileSnapshot | None,

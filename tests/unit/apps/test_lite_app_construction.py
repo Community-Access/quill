@@ -235,13 +235,64 @@ def test_shutdown_during_inbox_processing_preserves_later_requests(monkeypatch) 
     from quill.apps.lite import QuillLiteApp
     from quill.core.lite import inbox
 
-    app = SimpleNamespace(shutting_down=False, settings=SimpleNamespace(default_mode="plain"))
+    app = _inbox_app()
     app.new_window = lambda _mode: setattr(app, "shutting_down", True)
-    reposted = []
-    monkeypatch.setattr(inbox, "read_requests", lambda: ["NEW", "later.txt", "NEW:rich"])
-    monkeypatch.setattr(inbox, "post_request", lambda *args: reposted.append(args))
+    returned = []
+    asked = ["NEW", "later.txt", "SCRIBE:C:\\sent\\report.pdf", "NEW:rich"]
+    monkeypatch.setattr(inbox, "read_requests", lambda: list(asked))
+    monkeypatch.setattr(inbox, "return_requests", lambda lines: returned.append(lines))
     QuillLiteApp._poll_inbox(app, None)
-    assert reposted == [([Path("later.txt")], None), ([], "rich")]
+    # Every line not yet answered, in order and exactly as it was written
+    # (#4714 row 8): a Scribe request stays a Scribe request.
+    assert returned == [asked[1:]]
+
+
+def _inbox_app() -> SimpleNamespace:
+    from quill.apps.lite import QuillLiteApp
+
+    app = SimpleNamespace(shutting_down=False, settings=SimpleNamespace(default_mode="plain"))
+    app._answer_request = lambda line: QuillLiteApp._answer_request(app, line)
+    return app
+
+
+def test_requests_returned_at_shutdown_are_read_by_the_next_launch(monkeypatch, tmp_path) -> None:
+    from quill.apps.lite import QuillLiteApp
+    from quill.core.lite import inbox
+
+    first = tmp_path / "first.txt"
+    assert inbox.post_request([first, tmp_path / "second.txt"], "rich", directory=tmp_path)
+    read_requests, return_requests = inbox.read_requests, inbox.return_requests
+    monkeypatch.setattr(inbox, "read_requests", lambda: read_requests(tmp_path))
+    monkeypatch.setattr(
+        inbox, "return_requests", lambda lines: return_requests(lines, directory=tmp_path)
+    )
+    app = _inbox_app()
+    opened = []
+    app.open_path = lambda path: (opened.append(path), setattr(app, "shutting_down", True))
+    QuillLiteApp._poll_inbox(app, None)
+    assert opened == [first.resolve()]
+
+    assert read_requests(tmp_path) == [str((tmp_path / "second.txt").resolve()), "NEW:rich"]
+    assert read_requests(tmp_path) == []  # once, as ever
+
+
+def test_a_request_that_raises_does_not_take_the_ones_behind_it(monkeypatch) -> None:
+    from quill.apps.lite import QuillLiteApp
+    from quill.core.lite import inbox
+
+    app = _inbox_app()
+    opened = []
+
+    def open_path(path):
+        if path.name == "broken.txt":
+            raise RuntimeError("the window could not be made")
+        opened.append(path.name)
+
+    app.open_path = open_path
+    app.new_window = lambda mode: opened.append(f"new {mode}")
+    monkeypatch.setattr(inbox, "read_requests", lambda: ["broken.txt", "fine.txt", "NEW"])
+    QuillLiteApp._poll_inbox(app, None)
+    assert opened == ["fine.txt", "new plain"]
 
 
 @pytest.mark.parametrize("can_veto,consent", [(True, False), (True, True), (False, False)])

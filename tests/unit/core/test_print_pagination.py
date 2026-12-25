@@ -119,3 +119,53 @@ def test_wrap_line_breaks_long_prose_to_the_page_width() -> None:
     assert wrap_line("    indented words that wrap", 12, measure)[0].startswith("    ")
     # The page count follows the wrapped rows, so preview and print agree.
     assert len(paginate_lines(wrap_lines([text.strip()], 20, measure), 5)) > 1
+
+
+# --------------------------------------------------------------------- #
+# text_area: Page Setup's margins, in the printer's own units (#3173)
+# --------------------------------------------------------------------- #
+
+
+def test_text_area_converts_millimetres_through_the_printers_resolution() -> None:
+    from quill.core.print_pagination import text_area
+
+    area = text_area((2400, 3000), (25.4, 50.8, 25.4, 25.4), (300, 300))
+    assert (area.left, area.top, area.right, area.bottom) == (300, 600, 2100, 2700)
+    doubled = text_area((4800, 6000), (25.4, 50.8, 25.4, 25.4), (600, 600))
+    assert (doubled.left, doubled.top) == (600, 1200)
+
+
+def test_text_area_measures_from_the_paper_edge_when_it_is_known() -> None:
+    from quill.core.print_pagination import text_area
+
+    area = text_area(
+        (2400, 3000), (25.4, 25.4, 25.4, 25.4), (300, 300), paper_rect=(-50, -30, 2500, 3060)
+    )
+    assert (area.left, area.top, area.right, area.bottom) == (250, 270, 2150, 2730)
+
+
+def test_text_area_with_no_margins_set_keeps_the_fifty_units_of_before() -> None:
+    from quill.core.print_pagination import LEGACY_MARGIN_UNITS, text_area
+
+    area = text_area((300, 400), (0, 0, 0, 0), (96, 96))
+    assert (area.left, area.top, area.width, area.height) == (
+        LEGACY_MARGIN_UNITS,
+        LEGACY_MARGIN_UNITS,
+        200,
+        300,
+    )
+    # The same distance on a printer: fifty screen pixels is 13 mm, not 2.
+    printer = text_area((4800, 6000), (0, 0, 0, 0), (600, 600))
+    assert (printer.left, printer.top, printer.right, printer.bottom) == (312, 312, 4488, 5688)
+
+
+def test_text_area_never_collapses_or_leaves_the_page() -> None:
+    from quill.core.print_pagination import text_area
+
+    area = text_area((2400, 3000), (500, 500, 500, 500), (300, 300))
+    assert area.width >= 1 and area.height >= 1
+    assert 0 <= area.left < area.right <= 2400
+    assert 0 <= area.top < area.bottom <= 3000
+    # A margin smaller than the strip the printer cannot reach is that strip.
+    tight = text_area((2400, 3000), (1, 1, 1, 1), (300, 300), paper_rect=(-60, -60, 2520, 3120))
+    assert (tight.left, tight.top, tight.right, tight.bottom) == (0, 0, 2400, 3000)

@@ -42,6 +42,7 @@ __all__ = [
     "clear_instance_marker",
     "post_request",
     "read_requests",
+    "return_requests",
     "running_instance_pid",
 ]
 
@@ -84,7 +85,26 @@ def post_request(
     scribe: bool = False,
 ) -> bool:
     """Leave a request for the running instance. ``True`` when it was written."""
-    lines = request_lines(paths, mode, scribe=scribe)
+    return _write_request(request_lines(paths, mode, scribe=scribe), directory)
+
+
+def return_requests(lines: list[str], *, directory: Path | None = None) -> bool:
+    """Put request *lines* already read back in the inbox, exactly as they were.
+
+    :func:`read_requests` consumes every request it returns. A reader that has
+    to stop part-way -- QUILL Lite began to close while it was answering them
+    -- hands the rest back here, so they are answered by the next launch
+    rather than by nobody. The lines are written as read, not rebuilt from
+    their meaning: a rebuilt line is a second spelling of the request format,
+    and the two had only to drift once for a request to change on the way
+    back. ``True`` when they were written, or when there was nothing to write.
+    """
+    kept = [line for line in lines if line.strip()]
+    return _write_request(kept, directory) if kept else True
+
+
+def _write_request(lines: list[str], directory: Path | None) -> bool:
+    """One request file holding *lines*, visible only once it is complete."""
     if not lines:
         return False
     root = directory if directory is not None else inbox_dir()

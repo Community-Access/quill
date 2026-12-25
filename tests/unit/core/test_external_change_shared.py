@@ -99,6 +99,23 @@ def test_one_change_is_reported_once(tmp_path: Path) -> None:
     assert ec.poll_disk(path, baseline, first.current).change == CHANGE_MODIFIED
 
 
+def test_poll_would_read_says_when_a_poll_has_to_open_the_file(tmp_path: Path) -> None:
+    """The stat half alone, so a caller can send the read to a worker (#3256)."""
+    path = tmp_path / "plan.md"
+    _write(path, "first", 1_000_000_000)
+    baseline = FileSnapshot.of(path)
+    assert ec.poll_would_read(path, None) is False
+    assert ec.poll_would_read(path, baseline) is False  # untouched: a stat answers
+
+    _write(path, "second", 2_000_000_000)
+    assert ec.poll_would_read(path, baseline) is True
+    reported = ec.poll_disk(path, baseline).current
+    assert ec.poll_would_read(path, baseline, reported) is False  # already reported
+
+    path.unlink()
+    assert ec.poll_would_read(path, baseline) is False  # gone: nothing to read
+
+
 def test_a_deleted_file_is_reported_once(tmp_path: Path) -> None:
     path = tmp_path / "plan.md"
     _write(path, "first", 1_000_000_000)

@@ -125,11 +125,14 @@ def check_for_updates(
         if held is not None:
             held()
             return
-    announce = getattr(window, "_announce", lambda _msg: None)
     api_url = f"https://api.github.com/repos/{RELEASE_REPO}/releases"
     prefer_portable = _running_portable_build()
+    # Found now, while the window that asked is certainly open: by the time
+    # the network answers it may be closed, and a closed window cannot say
+    # which shell it belonged to.
+    shell = _top(window)
     if not silent_no_update:
-        announce("Checking for updates")
+        getattr(window, "_announce", lambda _msg: None)("Checking for updates")
 
     def _legacy() -> object:
         return fetch_app_releases(
@@ -146,9 +149,16 @@ def check_for_updates(
 
         return releases_for_check("quilllite", _legacy, portable=prefer_portable)
 
-    def _show(releases: Any) -> None:
-        if window is None:  # nothing to parent the dialog to
+    def _show(releases: Any, window: Any = window) -> None:
+        # The answer is shown over a window that is open *now* (#3210): the one
+        # that asked, else the document in use, else the shell. The document
+        # that asked may have been closed while the network was answering, and
+        # a dialog parented to a destroyed window raises inside the event loop,
+        # where nobody is told and the answer is simply lost.
+        window = _owner(shell, window)
+        if window is None:  # QUILL Lite itself has gone; nobody is left to tell
             return
+        announce = getattr(window, "_announce", lambda _msg: None)
         from quill.core.updater.check import evaluate, up_to_date_text
 
         # The installer's version, not the runtime's code constant: a
@@ -199,17 +209,18 @@ def check_for_updates(
             wx.CallAfter(on_checked)
         wx.CallAfter(_show, releases)
 
+    def _say_failed(message: str) -> None:
+        owner = _owner(shell, window)  # as in _show: never a closed window
+        if owner is not None:
+            show_message_box(message, "Check for Updates", wx.ICON_ERROR | wx.OK, owner)
+
     def _failed(_name: str, error: BaseException) -> None:
         if silent_no_update:
             return
         from quill.core.net import certificate_problem
 
         wx.CallAfter(
-            show_message_box,
-            f"Could not check for updates: {certificate_problem(error) or error}",
-            "Check for Updates",
-            wx.ICON_ERROR | wx.OK,
-            window,
+            _say_failed, f"Could not check for updates: {certificate_problem(error) or error}"
         )
 
     from quill.ui.update_download import thread_submit
@@ -274,6 +285,24 @@ def _current(shell: Any, window: Any) -> Any:
         return window if window else shell
     except Exception:  # noqa: BLE001 - wx raises on a destroyed window
         return shell
+
+
+def _owner(shell: Any, window: Any) -> Any:
+    """Who a late answer belongs to, or ``None`` when nobody is left.
+
+    The window that asked while it is still open: it is where the person
+    pressed the key. If it has been closed, the document in use now, and with
+    no document the shell itself. A destroyed wx window is false, and asking
+    it anything raises, so each is tried in turn and a dead one is passed over.
+    """
+    for find in (lambda: window, lambda: shell.GetActiveChild(), lambda: shell):
+        try:
+            found = find()
+            if found:
+                return found
+        except Exception:  # noqa: BLE001 - destroyed, or a stand-in with no shell
+            continue
+    return None
 
 
 def _offer_when_quiet(window: Any, version: str, offer: Any) -> None:

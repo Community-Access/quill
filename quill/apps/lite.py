@@ -36,6 +36,7 @@ adopted into the family here. The ``tomTrue`` bug that PR isolated is fixed in
 from __future__ import annotations
 
 import copy
+import logging
 import os
 import sys
 from pathlib import Path
@@ -472,29 +473,38 @@ class QuillLiteApp(
         return 0
 
     def _poll_inbox(self, _event: wx.TimerEvent) -> None:
+        """Answer what later launches asked for. No request is ever just lost.
+
+        Reading the inbox consumes it, so from that moment every line is this
+        loop's to account for (#4714 row 8). Closing: nothing is read, and the
+        requests stay on disk for the next launch. Closing *part-way* -- one
+        request's window is how QUILL Lite came to be closed -- the lines not
+        yet answered go back as they were. And a request that raises is logged
+        and passed over: it used to take every request behind it down with it.
+        """
         if self.shutting_down:
             return
-        for line in inbox_mod.read_requests():
+        lines = inbox_mod.read_requests()
+        for index, line in enumerate(lines):
             if self.shutting_down:
-                if line.startswith(inbox_mod.SCRIBE_PREFIX):
-                    sent = Path(line[len(inbox_mod.SCRIBE_PREFIX) :])
-                    inbox_mod.post_request([sent], None, scribe=True)
-                elif line in {inbox_mod.NEW_DEFAULT, inbox_mod.NEW_RICH, inbox_mod.NEW_PLAIN}:
-                    mode = line.partition(":")[2] or None
-                    inbox_mod.post_request([], mode)
-                else:
-                    inbox_mod.post_request([Path(line)], None)
-                continue
-            if line.startswith(inbox_mod.SCRIBE_PREFIX):
-                self.scribe_send_to_request(Path(line[len(inbox_mod.SCRIBE_PREFIX) :]))
-            elif line == inbox_mod.NEW_DEFAULT:
-                self.new_window(self.settings.default_mode)
-            elif line == inbox_mod.NEW_RICH:
-                self.new_window(RICH)
-            elif line == inbox_mod.NEW_PLAIN:
-                self.new_window(PLAIN)
-            else:
-                self.open_path(Path(line))
+                inbox_mod.return_requests(lines[index:])
+                return
+            try:
+                self._answer_request(line)
+            except Exception:  # noqa: BLE001 - one bad request must not eat the rest
+                logging.getLogger(__name__).exception("An inbox request failed: %r", line)
+
+    def _answer_request(self, line: str) -> None:
+        if line.startswith(inbox_mod.SCRIBE_PREFIX):
+            self.scribe_send_to_request(Path(line[len(inbox_mod.SCRIBE_PREFIX) :]))
+        elif line == inbox_mod.NEW_DEFAULT:
+            self.new_window(self.settings.default_mode)
+        elif line == inbox_mod.NEW_RICH:
+            self.new_window(RICH)
+        elif line == inbox_mod.NEW_PLAIN:
+            self.new_window(PLAIN)
+        else:
+            self.open_path(Path(line))
 
 
 def _same_file(first: Path, second: Path) -> bool:

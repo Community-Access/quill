@@ -16,7 +16,11 @@ Three decisions worth stating, because each is a limit somebody will meet:
 * **Long lines wrap to the page**, always -- independently of the editor's own
   Word Wrap setting. Word Wrap is about the window; a printed line that runs off
   the right edge of the paper is simply lost, and no setting should be able to
-  cause that.
+  cause that. A word wider than the page is cut by characters, for the same
+  reason (:func:`quill.core.print_pagination.wrap_lines`, QUILL's too).
+* **Page Setup's margins are the page's margins** in a plain document too,
+  measured from the edge of the paper at the printer's own resolution. They
+  were a fixed fifty device units, whatever Page Setup and Print Preview said.
 * **Rich formatting does not print in 1.0.** The text prints, in the editor's
   font, with headings *marked* rather than styled. Printing a Rich Edit's real
   formatting means driving ``EM_FORMATRANGE``, which cannot be verified without
@@ -36,13 +40,17 @@ import wx
 
 from quill.core.print_pagination import (
     PrintPreview,
+    TextArea,
     describe_preview,
     margins_text,
     mark_headings_for_print,
     paginate_lines,
     paper_name,
+    text_area,
+    wrap_lines,
 )
 from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.print_font import font_for_dc
 from quill.ui.richedit_editing import RICH
 from quill.ui.richedit_printing import (
     format_range_available,
@@ -57,12 +65,10 @@ _TWIPS_PER_MM = 1440 / 25.4
 
 __all__ = ["DocumentPrintMixin", "PrintSettings"]
 
-#: Page margin in device units. QUILL's own value, so the two products put text
-#: in the same place on the page.
+#: Where the rich path puts its page number, in device units up from the
+#: bottom of the sheet. The text path takes its margins from Page Setup
+#: (:func:`quill.core.print_pagination.text_area`, which QUILL prints through too).
 _MARGIN_PX = 50
-
-#: Room left under the text for the page number.
-_FOOTER_GAP_PX = 24
 
 
 class PrintSettings:
@@ -152,20 +158,67 @@ class _LitePrintout(wx.Printout):
         known before the first sheet is sent.
         """
         dc = self.GetDC()
-        if dc is None:
-            return
+        if dc is not None:
+            self.measure(dc)
+
+    def measure(self, dc: wx.DC) -> None:
+        """Paginate against *dc*: the print job's own, or Print Preview's.
+
+        Its own method because Print Preview has a printer DC and no print
+        job, and wxPython's ``wx.Printout`` has no ``SetDC`` to hand it one:
+        the preview called it, the call raised, and every preview answered
+        "No printer is available" on a machine with a printer.
+        """
         if format_range_available(self._rich_hwnd):
             self._rich_page_starts = print_rich_document(
                 self._rich_hwnd, dc, margins_twips=self._margins_twips, draw=False
             )
             return
-        dc.SetFont(self._font)
-        width, height = dc.GetSize()
-        line_height = dc.GetTextExtent("A")[1] + 2
-        usable_height = height - 2 * _MARGIN_PX - _FOOTER_GAP_PX
-        lines_per_page = max(1, int(usable_height // max(1, line_height)))
-        wrapped = _wrap_to_width(dc, self._lines, width - 2 * _MARGIN_PX)
+        dc.SetFont(font_for_dc(self._font, dc))
+        area, line_height = self._text_layout(dc)
+        # The page number has the last line of the area, half a line clear of
+        # the text, so it stays inside the bottom margin as the text does.
+        body_height = area.height - line_height - line_height // 2
+        lines_per_page = max(1, int(body_height // line_height))
+        wrapped = wrap_lines(self._lines, area.width, lambda text: dc.GetTextExtent(text)[0])
         self._pages = paginate_lines(wrapped, lines_per_page)
+
+    def _text_layout(self, dc: wx.DC) -> tuple[TextArea, int]:
+        """Where plain text goes on this DC's page, and how tall a line is.
+
+        Inside Page Setup's margins, converted through the printer's own
+        resolution: the same millimetres Print Preview reads out (#3173). One
+        method for measuring and for drawing, so the page count and the pages
+        cannot disagree about where the edge is.
+        """
+        left, top, right, bottom = (twips / _TWIPS_PER_MM for twips in self._margins_twips)
+        area = text_area(
+            tuple(dc.GetSize()),
+            (left, top, right, bottom),
+            _dc_ppi(dc),
+            paper_rect=self._paper_rect(dc),
+        )
+        return area, max(1, dc.GetTextExtent("A")[1] + 2)
+
+    def _paper_rect(self, dc: wx.DC) -> tuple[int, int, int, int] | None:
+        """The whole sheet in the DC's coordinates, when anything knows it.
+
+        A printer cannot reach the edge of the paper, so its DC starts a few
+        millimetres in and a margin measured from the DC's corner would print
+        that much too far in. ``wx.Printer`` tells the printout where the sheet
+        is; Print Preview has only the DC, which knows too.
+        """
+        for read in (getattr(self, "GetPaperRectPixels", None), getattr(dc, "GetPaperRect", None)):
+            if not callable(read):
+                continue
+            try:
+                rect = read()
+                x, y, width, height = int(rect.x), int(rect.y), int(rect.width), int(rect.height)
+            except Exception:  # noqa: BLE001 - a DC that cannot say prints from its own corner
+                continue
+            if width > 0 and height > 0:
+                return (x, y, width, height)
+        return None
 
     def _page_total(self) -> int:
         return max(1, len(self._rich_page_starts or self._pages))
@@ -193,8 +246,16 @@ class _LitePrintout(wx.Printout):
         )
         width, height = dc.GetSize()
         footer = f"{self._title}    Page {page} of {self._page_total()}"
-        footer_width = dc.GetTextExtent(footer)[0]
-        dc.DrawText(footer, (width - footer_width) // 2, height - _MARGIN_PX)
+        font = font_for_dc(getattr(self, "_font", None), dc)
+        if font is not None:
+            dc.SetFont(font)  # the page number at the text's size, not a speck
+        footer_width, footer_height = dc.GetTextExtent(footer)[:2]
+        # In the bottom margin, clear of the paper's edge by its own height.
+        dc.DrawText(
+            footer,
+            (width - footer_width) // 2,
+            height - max(_MARGIN_PX, 2 * footer_height),
+        )
         return True
 
     def OnPrintPage(self, page: int) -> bool:  # noqa: N802 - wx API shape
@@ -203,44 +264,61 @@ class _LitePrintout(wx.Printout):
             return False
         if self._rich_page_starts:
             return self._print_rich_page(dc, page)
-        dc.SetFont(self._font)
-        width, _height = dc.GetSize()
-        line_height = dc.GetTextExtent("A")[1] + 2
-        y = _MARGIN_PX
+        dc.SetFont(font_for_dc(self._font, dc))
+        area, line_height = self._text_layout(dc)
+        y = area.top
         for line in self._pages[page - 1]:
-            dc.DrawText(line, _MARGIN_PX, y)
+            dc.DrawText(line, area.left, y)
             y += line_height
         footer = f"{self._title}    Page {page} of {len(self._pages)}"
         footer_width = dc.GetTextExtent(footer)[0]
-        dc.DrawText(footer, (width - footer_width) // 2, y + _FOOTER_GAP_PX // 2)
+        # The same place on every page, not wherever the text happened to stop.
+        dc.DrawText(
+            footer,
+            area.left + max(0, (area.width - footer_width) // 2),
+            max(y, area.bottom - line_height),
+        )
         return True
 
+    def preview_pages(self, text: str) -> list[list[str]]:
+        """Each page's lines, after :meth:`OnPreparePrinting` has measured.
 
-def _wrap_to_width(dc: wx.DC, lines: list[str], width: int) -> list[str]:
-    """Break every line that is wider than the page, on word boundaries.
+        A rich document is laid out by the control, which answers with where
+        each page starts rather than with lines; the pages are cut from *text*
+        at those places. Without this the preview counted the one unpaginated
+        page the text path starts with, and said "1 page" for every rich
+        document however long (#4714 row 11).
+        """
+        if not self._rich_page_starts:
+            return [list(page) for page in self._pages]
+        return _pages_at(text, self._rich_page_starts)
 
-    Independent of the editor's Word Wrap setting on purpose: that setting is
-    about the window, and a printed line that runs off the right edge of the
-    paper is not scrolled to, it is gone.
+
+def _dc_ppi(dc: wx.DC) -> tuple[int, int]:
+    """Dots per inch each way, or 96 from a DC that cannot say."""
+    try:
+        ppi = dc.GetPPI()
+        return (int(ppi[0]) or 96, int(ppi[1]) or 96)
+    except Exception:  # noqa: BLE001 - a stand-in DC in a test, or a driver that will not answer
+        return (96, 96)
+
+
+def _pages_at(text: str, starts: list[int]) -> list[list[str]]:
+    """*text* cut into pages at the control's own page starts.
+
+    The control counts in UTF-16 units, so the text is cut in those: an emoji
+    is two of them and one Python character, and cutting by characters would
+    put every page after the first emoji a little late.
     """
-    out: list[str] = []
-    for line in lines:
-        if not line:
-            out.append("")
-            continue
-        if dc.GetTextExtent(line)[0] <= width:
-            out.append(line)
-            continue
-        current = ""
-        for word in line.split(" "):
-            candidate = f"{current} {word}".strip()
-            if current and dc.GetTextExtent(candidate)[0] > width:
-                out.append(current)
-                current = word
-            else:
-                current = candidate
-        out.append(current)
-    return out
+    units = text.encode("utf-16-le")
+    total = len(units) // 2
+    pages: list[list[str]] = []
+    for index, start in enumerate(starts):
+        end = starts[index + 1] if index + 1 < len(starts) else total
+        begin = max(0, min(int(start), total))
+        chunk = units[2 * begin : 2 * max(begin, min(int(end), total))]
+        pages.append(chunk.decode("utf-16-le", errors="replace").splitlines())
+    return pages or [[]]
 
 
 class DocumentPrintMixin:
@@ -369,11 +447,14 @@ class DocumentPrintMixin:
         except Exception:  # noqa: BLE001 - no printer, or a driver that will not answer
             return None
         try:
-            printout.SetDC(printer_dc)
-            printout.OnPreparePrinting()
-            return list(printout._pages)
+            if not printer_dc.IsOk():
+                return None  # no printer installed, or none that will answer
+            printout.measure(printer_dc)
+            return printout.preview_pages(self.control.GetValue())
         except Exception:  # noqa: BLE001
             return None
+        finally:
+            printout.Destroy()
 
     def cmd_print(self) -> None:
         """Print this document. Cancelling is not a failure and says nothing."""

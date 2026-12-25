@@ -39,6 +39,7 @@ Lite"), so its Next Steps are Send to Media Player and Open in QUILL Lite.
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -109,7 +110,11 @@ class LiteScribeHost:
         #: The result window, held until its sentence has been said.
         self._after = AfterSentence(still_here=lambda: self.scribe_in_front())
         #: The accessible HTML's converted windows, by file: reused while open.
-        self._readable_windows: dict[str, Any] = {}
+        #: Weakly, and swept on every use (#4714 row 13): this host lives as
+        #: long as QUILL Lite does, and a plain reference kept every closed
+        #: reading window -- and the whole document in it -- until the same
+        #: file happened to be converted again.
+        self._readable_windows: dict[str, weakref.ref[Any]] = {}
 
     def _window(self) -> Any:
         frame = getattr(self._app, "active_frame", None)
@@ -211,11 +216,17 @@ class LiteScribeHost:
 
     def _readable_window(self, path: Path) -> Any:
         """The window already showing *path* converted, if it is still open."""
-        window = self._readable_windows.get(str(path))
-        if window is not None and window in getattr(self._app, "frames", []):
-            return window
-        self._readable_windows.pop(str(path), None)
-        return None
+        self._forget_closed_readables()
+        found = self._readable_windows.get(str(path))
+        return None if found is None else found()
+
+    def _forget_closed_readables(self) -> None:
+        """Drop every entry whose window has closed, whichever file it showed."""
+        open_now = getattr(self._app, "frames", [])
+        for key, found in list(self._readable_windows.items()):
+            window = found()
+            if window is None or not any(window is frame for frame in open_now):
+                del self._readable_windows[key]
 
     def _open_readable(self, job: Any, path: Path) -> None:
         """A Next Step: the accessible HTML, readable, at once (a step speaks for
@@ -253,7 +264,8 @@ class LiteScribeHost:
         if window is None:
             return
         window._commit_download(PreparedDocument(mode=PLAIN, text=text), _readable_name(job, path))
-        self._readable_windows[str(path)] = window
+        self._forget_closed_readables()
+        self._readable_windows[str(path)] = weakref.ref(window)
 
     def _to_quill(self, path: Path) -> None:
         from quill.core.app_launcher import launch_app

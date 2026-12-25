@@ -39,6 +39,7 @@ from typing import Any
 
 import wx
 
+from quill.apps.lite_keymap_recording import RecordingExitMixin, chord_from_event
 from quill.core.lite import keymap as keymap_mod
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
@@ -80,63 +81,7 @@ def sort_key(title: str) -> tuple[str, ...]:
     return tuple(part.strip().lower() for part in title.split(">"))
 
 
-def _describe_modifiers(event: wx.KeyEvent) -> list[str]:
-    modifiers = []
-    if event.ControlDown():
-        modifiers.append("Ctrl")
-    if event.ShiftDown():
-        modifiers.append("Shift")
-    if event.AltDown():
-        modifiers.append("Alt")
-    return modifiers
-
-
-#: wx key codes that are only ever a modifier, so a recorder must ignore them
-#: rather than reporting "Ctrl" as a chord the moment Ctrl goes down.
-_MODIFIER_CODES = frozenset({wx.WXK_CONTROL, wx.WXK_SHIFT, wx.WXK_ALT, wx.WXK_WINDOWS_LEFT})
-
-#: Key codes whose name is not what ``chr()`` would give.
-_SPECIAL_CODES: dict[int, str] = {
-    wx.WXK_UP: "Up",
-    wx.WXK_DOWN: "Down",
-    wx.WXK_LEFT: "Left",
-    wx.WXK_RIGHT: "Right",
-    wx.WXK_HOME: "Home",
-    wx.WXK_END: "End",
-    wx.WXK_PAGEUP: "PageUp",
-    wx.WXK_PAGEDOWN: "PageDown",
-    wx.WXK_INSERT: "Insert",
-    wx.WXK_DELETE: "Delete",
-    wx.WXK_BACK: "Back",
-    wx.WXK_TAB: "Tab",
-    wx.WXK_RETURN: "Return",
-    wx.WXK_NUMPAD_ENTER: "Return",
-    wx.WXK_ESCAPE: "Escape",
-    wx.WXK_SPACE: "Space",
-}
-_SPECIAL_CODES.update({getattr(wx, f"WXK_F{index}"): f"F{index}" for index in range(1, 25)})
-
-
-def chord_from_event(event: wx.KeyEvent) -> str:
-    """The chord a key event names, or "" while only modifiers are down.
-
-    Reading the event rather than asking the user to type "ctrl plus shift plus
-    k" is the whole point of Record: the chord you get is the chord the keyboard
-    actually sends, including whichever of the two Alt keys and whatever the
-    layout does with punctuation.
-    """
-    code = event.GetKeyCode()
-    if code in _MODIFIER_CODES:
-        return ""
-    name = _SPECIAL_CODES.get(code)
-    if name is None:
-        if code < 32 or code > 0x10FFFF:
-            return ""
-        name = chr(code).upper()
-    return "+".join([*_describe_modifiers(event), name])
-
-
-class KeymapEditorDialog:
+class KeymapEditorDialog(RecordingExitMixin):
     """The Keyboard Manager window.
 
     Holds a *copy* of the keymap and hands it back only if the user saves, so
@@ -197,6 +142,9 @@ class KeymapEditorDialog:
         root.Add(closing, 0, wx.ALIGN_RIGHT | wx.ALL, _PAD)
         self.dialog.SetSizerAndFit(root)
         self.dialog.SetSize(dip_size(self.dialog, *_SIZE))
+        # Before the dialog's own Tab and Escape, which never reach a control's
+        # key handler: see _on_char_hook.
+        self.dialog.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self._refresh_list("")
 
     # -- construction -------------------------------------------------------- #
@@ -222,7 +170,8 @@ class KeymapEditorDialog:
         self.record = wx.ToggleButton(self.dialog, label="&Record a Key")
         self.record.SetHelpText(
             "Turn this on and press a key combination. QUILL Lite says what that key "
-            "does today, so you can find a free one without reading the whole list."
+            "does today, so you can find a free one without reading the whole list. "
+            "Escape or Tab turns recording off again, and changes no key."
         )
         self.record.Bind(wx.EVT_TOGGLEBUTTON, lambda _e: self._on_record_toggled())
         row.Add(self.record, 0, wx.ALIGN_CENTER_VERTICAL)
@@ -316,12 +265,13 @@ class KeymapEditorDialog:
         event.Skip()
 
     def _on_record_toggled(self) -> None:
-        self._recording = bool(self.record.GetValue())
-        if self._recording:
+        if self.record.GetValue():
+            self._recording = True
             self.search.SetValue("")
             self.search.SetFocus()
             self._say("Recording. Press the key combination you want to ask about.")
         else:
+            self._stop_recording()
             self._say("Recording off. Typing searches command names again.")
 
     def _record_chord(self, event: wx.KeyEvent) -> None:

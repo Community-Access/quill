@@ -102,3 +102,92 @@ def test_the_revision_moves_on_every_edit_and_not_on_a_caret_move(lite_window) -
     win.control.SetValue("bravo")  # same length, different document
     win.on_text_changed()
     assert win.doc_text.revision != before
+
+
+# --------------------------------------------------------------------- #
+# Select and Mark read the mirror too (#3241)
+# --------------------------------------------------------------------- #
+
+LONG = "".join(f"Line {n} is a sentence. And here is another one.\n" for n in range(1, 41))
+
+
+def test_marking_and_coming_back_reads_the_document_once_not_per_command(lite_window) -> None:
+    """F8, Set Mark, the marks' line numbers and Pop Mark each copied the whole
+    document out of the control, some of them two or three times."""
+    win = lite_window(LONG, cursor=LONG.index("Line 7 "), mode="plain")
+    win.control.value_reads = 0
+
+    win.cmd_start_selection()
+    win.cmd_set_mark()
+    win.control.SetInsertionPoint(LONG.index("Line 30 "))
+    win.cmd_set_mark()
+    win.cmd_pop_mark()
+    win.cmd_pop_mark()
+
+    assert win.control.value_reads == 1
+    assert win.control.GetInsertionPoint() == LONG.index("Line 7 ")
+    assert "Line 7." in win.announcements[-1]
+
+
+def test_structural_selection_reads_nothing_more_once_the_mirror_is_filled(lite_window) -> None:
+    caret = LONG.index("And here", LONG.index("Line 12 "))
+    win = lite_window(LONG, cursor=caret, mode="plain")
+    _ = win.doc_text.text
+    win.control.value_reads = 0
+
+    win.cmd_select_sentence()
+    sentence = win.control.GetSelection()
+    win.cmd_say_selection()
+    win.cmd_select_block()
+    win.cmd_shrink_selection()
+
+    assert win.control.value_reads == 0
+    # The same offsets the control's own text gives: the mirror is that text.
+    start, end = sentence
+    assert LONG[start:end].strip() == "And here is another one."
+
+
+def test_a_selection_made_after_an_edit_uses_the_text_as_it_now_is(lite_window) -> None:
+    win = lite_window("One two. Three four.\n", cursor=0, mode="plain")
+    win.cmd_select_sentence()
+    assert win.control.GetStringSelection().strip() == "One two."
+
+    win.control.SetInsertionPoint(0)
+    win.control.WriteText("Zero. ")  # the control raises its text event; the mirror drops
+    win.control.SetInsertionPoint(len("Zero. On"))
+    win.cmd_select_sentence()
+
+    assert win.control.GetStringSelection().strip() == "One two."
+
+
+def test_the_marks_list_numbers_its_lines_from_the_line_table(lite_window) -> None:
+    win = lite_window(LONG, cursor=LONG.index("Line 3 "), mode="plain")
+    assert win._line_of(LONG.index("Line 3 ")) == 3
+    assert win._line_of(len(LONG) + 500) == LONG.count("\n") + 1
+    win.control.value_reads = 0
+    for number in (5, 15, 25, 35):
+        assert win._line_of(LONG.index(f"Line {number} ")) == number
+    assert win.control.value_reads == 0
+
+
+def test_next_misspelling_walks_the_mirror_not_the_control(lite_window, monkeypatch) -> None:
+    """Ctrl+F7 held down asked the control for the whole document per press."""
+    import quill.core.spelling.navigation as navigation
+
+    seen: list[str] = []
+    monkeypatch.setattr(
+        navigation,
+        "step_misspelling",
+        lambda text, *_a, **_k: (seen.append(text), (None, "No more misspellings"))[1],
+    )
+    win = lite_window(DOC, cursor=0, mode="plain")
+    monkeypatch.setattr(win, "_require_spelling", lambda: True, raising=False)
+    monkeypatch.setattr(win, "_spell_dictionary", lambda: None, raising=False)
+    _ = win.doc_text.text
+    win.control.value_reads = 0
+
+    for _press in range(3):
+        win.cmd_next_misspelling()
+
+    assert win.control.value_reads == 0
+    assert seen == [DOC, DOC, DOC]

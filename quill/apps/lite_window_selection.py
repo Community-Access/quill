@@ -98,7 +98,7 @@ class DocumentSelectionMixin:
         only way to find out whether it worked is to press Shift+F8 and hope.
         """
         self._selection_anchor = self.control.GetInsertionPoint()
-        line, column = line_column_for_position(self.control.GetValue(), self._selection_anchor)
+        line, column = line_column_for_position(self._document_text(), self._selection_anchor)
         self._action(
             SoundEvent.SELECTION_STARTED,
             f"Selection marked at line {line}, column {column}. "
@@ -263,7 +263,7 @@ class DocumentSelectionMixin:
         self._select_computed(block_span, "block")
 
     def _select_computed(self, span_fn, kind: str) -> None:
-        text = self.control.GetValue()
+        text = self._document_text()
         start, end = span_fn(text, self.control.GetInsertionPoint())
         if end <= start:
             self._announce(f"No {kind} at the cursor")
@@ -281,7 +281,7 @@ class DocumentSelectionMixin:
         works on a selection you made any other way -- which is the case a
         history stack silently cannot answer.
         """
-        text = self.control.GetValue()
+        text = self._document_text()
         start, end = self.control.GetSelection()
         if end <= start:
             self._announce("Nothing is selected")
@@ -327,7 +327,7 @@ class DocumentSelectionMixin:
         (bad.md L6). Same anchor the numbered bookmarks use.
         """
         position = self.control.GetInsertionPoint()
-        self.marks.set_mark(position, self.control.GetValue())
+        self.marks.set_mark(position, self._document_text())
         line = self._line_of(position)
         self._announce(f"Mark set at line {line}. {self._mark_count()}.")
 
@@ -353,7 +353,7 @@ class DocumentSelectionMixin:
         if not positions:
             self._announce("No marks set")
             return
-        text = self.control.GetValue()
+        text = self._document_text()
         rows = []
         for position in reversed(positions):
             line = self._line_of(position)
@@ -385,7 +385,7 @@ class DocumentSelectionMixin:
         wanting to be there.
         """
         caret = self.control.GetInsertionPoint()
-        mark = self._resolved_marks().exchange_point_and_mark(caret, self.control.GetValue())
+        mark = self._resolved_marks().exchange_point_and_mark(caret, self._document_text())
         if mark is None:
             self._announce("No marks set")
             return
@@ -440,7 +440,7 @@ class DocumentSelectionMixin:
         if end <= start:
             self._announce("Nothing is selected")
             return
-        text = self.control.GetValue()
+        text = self._document_text()
         selected = text[start:end]
         if len(selected) <= 200:
             self._announce(selected)
@@ -467,7 +467,7 @@ class DocumentSelectionMixin:
         is nearly always wanted for.
         """
         start, end = self.control.GetSelection()
-        text = self.control.GetValue()
+        text = self._document_text()
         what = "selection"
         if end <= start:
             from quill.core.selection import line_span
@@ -508,7 +508,7 @@ class DocumentSelectionMixin:
         """
         self._announce(
             describe_selection(
-                self.control.GetValue(),
+                self._document_text(),
                 start,
                 end,
                 prefix=prefix,
@@ -527,7 +527,7 @@ class DocumentSelectionMixin:
         hand back a position past its end -- QUILL Lite clamped on pop and QUILL
         did not, which is one shrunken document giving two answers (bad.md L6).
         """
-        text = self.control.GetValue()
+        text = self._document_text()
         self.marks.reanchor(text)
         self.marks.clamped_to(len(text))
         return self.marks
@@ -544,5 +544,27 @@ class DocumentSelectionMixin:
         return "1 mark" if total == 1 else f"{total} marks"
 
     def _line_of(self, position: int) -> int:
-        """The 1-based line number *position* falls on."""
+        """The 1-based line number *position* falls on.
+
+        From the mirror's line table, built once per edit: counting newlines
+        from the top of the control's text was a whole-document read and a
+        whole-document scan for every mark listed.
+        """
+        mirror = getattr(self, "doc_text", None)
+        if mirror is not None:
+            return int(mirror.line_column(position)[0])
         return self.control.GetValue().count("\n", 0, position) + 1
+
+    def _document_text(self) -> str:
+        """The document's text, from the mirror rather than from the control.
+
+        ``control.GetValue()`` copies the whole document out of the native
+        control on every call -- once per command here, and two or three times
+        in Set Mark and the marks list (#3241). The mirror
+        (:class:`quill.core.document_text.DocumentText`) holds one copy per
+        edit, dropped by the window's text hook, so a command on a long
+        document reads it at most once and usually not at all. The same
+        string either way, so every offset means what it did.
+        """
+        mirror = getattr(self, "doc_text", None)
+        return self.control.GetValue() if mirror is None else str(mirror.text)

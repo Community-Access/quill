@@ -530,6 +530,52 @@ def test_lite_brings_the_converted_html_forward_instead_of_a_second_copy(
     assert len(made) == 2
 
 
+def test_lite_lets_go_of_a_reading_window_once_it_is_closed(
+    tmp_path: Path, timers: list[tuple[int, Any]]
+) -> None:
+    """The host lives as long as QUILL Lite; a closed window must not (#4714 row 13)."""
+    import gc
+    import weakref
+
+    from quill.apps.lite_window_scribe import LiteScribeHost
+
+    pages = [tmp_path / "Garden.html", tmp_path / "Orchard.html"]
+    for page in pages:
+        page.write_text(_HTML, encoding="utf-8")
+    window = _LiteWindow()
+
+    def new_window(_app: Any, _mode: str) -> _LiteWindow:
+        app.frames.append(_LiteWindow())
+        return app.frames[-1]
+
+    app = type(
+        "App",
+        (),
+        {
+            "frames": [window],
+            "active_frame": window,
+            "new_window": new_window,
+            "focus_frame": lambda _s, _frame: None,
+        },
+    )()
+    host = LiteScribeHost(app)
+    host.scribe_open_result(q.Job(file_name="Garden.pdf"), "html", pages[0])
+    _fire(timers)
+    garden = weakref.ref(app.frames[-1])
+
+    # The Garden window closes. Nothing asks about Garden again -- a different
+    # file is converted -- and its window is still let go.
+    app.frames.remove(garden())
+    timers.clear()
+    host.scribe_open_result(q.Job(file_name="Orchard.pdf"), "html", pages[1])
+    _fire(timers)
+    timers.clear()
+    gc.collect()
+
+    assert garden() is None
+    assert list(host._readable_windows) == [str(pages[1])]
+
+
 def test_quill_goes_to_the_converted_tab_instead_of_a_second_copy(tmp_path: Path) -> None:
     from quill.ui.main_frame_scribe import ALREADY_OPEN, QuillScribeHost, ScribeMixin
 

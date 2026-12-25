@@ -223,3 +223,161 @@ def test_a_remembered_reload_never_throws_away_unsaved_edits(watched: Any, asked
     watched._poll_disk_watch()
     assert len(asked) == 1 and asked[0]["buffer_dirty"] is True
     assert watched.control.GetValue() == "mine, unsaved\n"
+
+
+# --------------------------------------------------------------------- #
+# A slow file is read off the UI thread, and only its own answer lands (#3256)
+# --------------------------------------------------------------------- #
+
+
+class _HeldTasks:
+    """The app's task manager, holding each job until the test finishes it."""
+
+    def __init__(self) -> None:
+        self.submitted: list[dict[str, Any]] = []
+
+    def submit(self, name: str, func: Any, **kwargs: Any) -> None:
+        self.submitted.append({"name": name, "func": func, **kwargs})
+
+    def finish(self) -> None:
+        """Run the oldest job as the real manager does: dropped if its window went."""
+        job = self.submitted.pop(0)
+        result = job["func"]()
+        if job["ui_lifetime"].is_alive:
+            job["on_success"]("op", result)
+
+
+@pytest.fixture
+def slow(watched: Any, monkeypatch: pytest.MonkeyPatch) -> _HeldTasks:
+    """plan.md counts as a file too slow to read on the UI thread."""
+    monkeypatch.setattr("quill.apps.lite_window_watch._slow_to_read", lambda _path: True)
+    watched.app.task_manager = tasks = _HeldTasks()
+    return tasks
+
+
+def test_a_slow_file_is_hashed_and_read_on_a_worker_then_reloaded(
+    watched: Any, asked: _Asked, slow: _HeldTasks
+) -> None:
+    watched.app.settings.external_change_auto_reload_when_clean = True
+    _rewrite(watched, "uno\ndos\ntres\ncuatro\n")
+    said = len(watched.announcements)
+
+    watched._poll_disk_watch()
+
+    # Nothing was read here: the look itself is out on the worker.
+    assert [job["name"] for job in slow.submitted] == ["lite-disk-poll"]
+    assert watched.control.GetValue() == _TEXT
+    watched._poll_disk_watch()  # a second tick does not queue a second look
+    assert len(slow.submitted) == 1
+
+    slow.finish()  # it changed: the reload is read on the worker too
+    assert [job["name"] for job in slow.submitted] == ["lite-disk-reload"]
+    assert watched.control.GetValue() == _TEXT
+    assert len(watched.announcements) == said
+
+    slow.finish()
+    assert watched.control.GetValue() == "uno\ndos\ntres\ncuatro\n"
+    assert watched.control.GetInsertionPoint() == len("uno\ndos\n")
+    assert watched.announcements[-1] == "Reloaded plan.md: changed by another program."
+    assert watched.modified is False
+    # The version read is the one kept: the next tick has nothing to do.
+    watched._poll_disk_watch()
+    assert slow.submitted == []
+
+
+def test_text_typed_while_a_slow_reload_is_read_is_never_replaced(
+    watched: Any, asked: _Asked, slow: _HeldTasks
+) -> None:
+    watched.app.settings.external_change_auto_reload_when_clean = True
+    _rewrite(watched, "theirs\n")
+    watched._poll_disk_watch()
+    slow.finish()  # the look; the reload is now being read
+
+    watched.control.SetInsertionPoint(0)
+    watched.control.WriteText("mine ")
+    watched.modified = True
+    slow.finish()
+
+    assert watched.control.GetValue() == "mine " + _TEXT
+    # Looked at again as things now are: unsaved edits, so it is a question.
+    watched._poll_disk_watch()
+    slow.finish()
+    assert len(asked) == 1 and asked[0]["buffer_dirty"] is True
+
+
+def test_a_look_at_the_old_file_is_dropped_after_save_as(
+    watched: Any, asked: _Asked, slow: _HeldTasks, tmp_path: Path
+) -> None:
+    _rewrite(watched, "theirs\n")
+    watched._poll_disk_watch()
+    other = tmp_path / "copy.md"
+    _write(other, _TEXT, 1_000_000_000)
+    watched.path = other  # Save As, while plan.md was being hashed
+    watched._remember_disk_baseline()
+
+    slow.finish()
+
+    assert asked == []
+    assert watched.control.GetValue() == _TEXT
+
+
+def test_a_look_is_dropped_when_a_save_moved_the_baseline(
+    watched: Any, asked: _Asked, slow: _HeldTasks
+) -> None:
+    _rewrite(watched, "theirs\n")
+    watched._poll_disk_watch()
+    watched._remember_disk_baseline()  # as Save does, having asked its own question
+
+    slow.finish()
+
+    assert asked == []
+
+
+def test_closing_the_window_drops_a_read_still_out(watched: Any, slow: _HeldTasks) -> None:
+    watched.app.settings.external_change_auto_reload_when_clean = True
+    _rewrite(watched, "theirs\n")
+    watched._poll_disk_watch()
+    lifetime = slow.submitted[0]["ui_lifetime"]
+
+    watched._stop_disk_watch()
+
+    assert lifetime.is_alive is False
+    slow.finish()
+    assert slow.submitted == []
+    assert watched.control.GetValue() == _TEXT
+
+
+def test_a_slow_reload_that_cannot_be_read_says_so_and_keeps_the_text(
+    watched: Any, asked: _Asked, slow: _HeldTasks
+) -> None:
+    watched.app.settings.external_change_auto_reload_when_clean = True
+    _rewrite(watched, "theirs\n")
+    watched._poll_disk_watch()
+    slow.finish()
+    job = slow.submitted.pop(0)
+    job["on_failure"]("op", OSError("the share went away"))
+
+    assert watched.control.GetValue() == _TEXT
+    assert watched.announcements[-1] == ("Could not reload plan.md from disk: the share went away")
+
+
+def test_reload_keeps_the_version_it_read_not_the_one_first_seen(
+    watched: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The question sat open while the file was written again."""
+    questions: list[str] = []
+
+    def ask(_parent: Any, name: str, **_kwargs: Any) -> ExternalChangeAnswer:
+        questions.append(name)
+        _rewrite(watched, "second rewrite, made while the question was up\n", 3_000_000_000)
+        return ExternalChangeAnswer(RELOAD)
+
+    monkeypatch.setattr("quill.ui.external_change_dialog.ask_external_change", ask)
+    _rewrite(watched, "first rewrite\n")
+
+    watched._poll_disk_watch()
+
+    assert watched.control.GetValue() == "second rewrite, made while the question was up\n"
+    # The window holds the second version and knows it: no second question.
+    watched._poll_disk_watch()
+    assert questions == ["plan.md"]

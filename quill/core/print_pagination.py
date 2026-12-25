@@ -15,8 +15,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 __all__ = [
+    "LEGACY_MARGIN_UNITS",
     "PageSetOption",
     "PrintPreview",
+    "TextArea",
+    "text_area",
     "wrap_line",
     "wrap_lines",
     "describe_preview",
@@ -65,6 +68,82 @@ class PrintPreview:
     page_count: int
     paper_name: str
     margins_text: str
+
+
+#: The margin both editors drew plain text at before Page Setup's margins were
+#: honoured: fifty pixels a side, as a screen counts them (96 to the inch, so
+#: about 13 mm). Still the answer when Page Setup holds no margins at all
+#: ("default margins"), scaled to the printer so it is the same distance there.
+LEGACY_MARGIN_UNITS = 50
+_SCREEN_PPI = 96
+
+
+@dataclass(frozen=True, slots=True)
+class TextArea:
+    """Where text may go on one printed page, in the printer's own units."""
+
+    left: int
+    top: int
+    width: int
+    height: int
+
+    @property
+    def right(self) -> int:
+        return self.left + self.width
+
+    @property
+    def bottom(self) -> int:
+        return self.top + self.height
+
+
+def text_area(
+    page_size: tuple[int, int],
+    margins_mm: tuple[float, float, float, float],
+    ppi: tuple[int, int],
+    *,
+    paper_rect: tuple[int, int, int, int] | None = None,
+) -> TextArea:
+    """The rectangle inside Page Setup's margins, for a plain-text printout.
+
+    *margins_mm* is left, top, right, bottom, as Page Setup stores them: each a
+    distance from the **edge of the paper**. *page_size* is the size of the
+    printer's drawing surface and *ppi* its resolution, both from the DC, so a
+    30 mm margin is 30 mm at 300 dots an inch and at 600 -- a constant number
+    of device units is neither. *paper_rect* is the whole sheet in the same
+    coordinates (x, y, width, height); a printer cannot reach the very edge, so
+    its origin is usually a little negative. Without it the drawing surface is
+    taken to be the sheet.
+
+    Margins of all zero mean none were ever set, and give the
+    :data:`LEGACY_MARGIN_UNITS` both editors used before, at this printer's
+    resolution and from the edge of what it can reach. The area is never
+    smaller than one unit each way, so margins wider than the paper produce a
+    narrow column rather than an error in the middle of a print job.
+    """
+    page_width, page_height = (max(1, int(page_size[0])), max(1, int(page_size[1])))
+    ppi_x, ppi_y = (max(1, int(ppi[0])), max(1, int(ppi[1])))
+    if not any(margins_mm):
+        left = round(LEGACY_MARGIN_UNITS * ppi_x / _SCREEN_PPI)
+        top = round(LEGACY_MARGIN_UNITS * ppi_y / _SCREEN_PPI)
+        right = page_width - left
+        bottom = page_height - top
+    else:
+        paper_x, paper_y, paper_width, paper_height = (
+            paper_rect
+            if paper_rect is not None and paper_rect[2] > 0 and paper_rect[3] > 0
+            else (0, 0, page_width, page_height)
+        )
+        left_mm, top_mm, right_mm, bottom_mm = (max(0.0, float(mm)) for mm in margins_mm)
+        left = paper_x + round(left_mm * ppi_x / 25.4)
+        top = paper_y + round(top_mm * ppi_y / 25.4)
+        right = paper_x + paper_width - round(right_mm * ppi_x / 25.4)
+        bottom = paper_y + paper_height - round(bottom_mm * ppi_y / 25.4)
+    # Never outside what the printer can reach, and never inside out.
+    left = max(0, min(left, page_width - 1))
+    top = max(0, min(top, page_height - 1))
+    right = max(left + 1, min(right, page_width))
+    bottom = max(top + 1, min(bottom, page_height))
+    return TextArea(left=left, top=top, width=right - left, height=bottom - top)
 
 
 def wrap_line(line: str, max_width: int, measure: Callable[[str], int]) -> list[str]:
