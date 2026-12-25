@@ -285,6 +285,50 @@ def test_step_cap_stops_a_runaway_turn(project: Project, tmp_path: Path) -> None
     assert any("stopped the task here" in t for t in texts)
 
 
+class _CountingUi(_Ui):
+    """Says yes to going on a set number of times, and records each asking."""
+
+    def __init__(self, yeses: int) -> None:
+        super().__init__()
+        self.yeses = yeses
+        self.asked_at: list[int] = []
+
+    def keep_going(self, steps: int) -> bool:
+        self.asked_at.append(steps)
+        return len(self.asked_at) <= self.yeses
+
+
+def test_the_person_is_asked_again_at_every_step_boundary(project: Project, tmp_path: Path) -> None:
+    """Yes at 40 steps is leave for 40 more, not for the rest of the turn (#4689 row 16)."""
+    from quill.core.ai.project_task import MAX_STEPS
+
+    ui = _CountingUi(yeses=2)
+    script = [("project_list", {})] * (MAX_STEPS * 3 + 10)
+    runner, harness = _runner(project, script, ui, tmp_path)
+    runner.finish(runner.start("Loop.").run())
+    assert ui.asked_at == [MAX_STEPS, MAX_STEPS * 2, MAX_STEPS * 3]
+    texts = [r.text for r in harness.sessions[0].results if r is not None]
+    ran = [t for t in texts if "stopped the task here" not in t]
+    # Exactly three runs of forty did their work; nothing ran after the "no".
+    assert len(ran) == MAX_STEPS * 3
+    assert all("stopped the task here" in t for t in texts[MAX_STEPS * 3 :])
+
+
+def test_a_new_turn_starts_its_step_count_and_its_consent_again(
+    project: Project, tmp_path: Path
+) -> None:
+    from quill.core.ai.project_task import MAX_STEPS
+
+    ui = _CountingUi(yeses=0)
+    script = [("project_list", {})] * (MAX_STEPS + 2)
+    runner, harness = _runner(project, script, ui, tmp_path)
+    runner.finish(runner.start("Loop.").run())
+    runner.finish(runner.start("Again.").run())
+    assert ui.asked_at == [MAX_STEPS, MAX_STEPS]
+    second = [r.text for r in harness.sessions[1].results if r is not None]
+    assert "stopped the task here" not in second[0]
+
+
 def test_search_replace_and_unified_diff() -> None:
     assert apply_search_replace("a\nb\nc\n", [{"old": "b", "new": "B"}], "x") == "a\nB\nc\n"
     with pytest.raises(Exception, match="appears 2 times"):

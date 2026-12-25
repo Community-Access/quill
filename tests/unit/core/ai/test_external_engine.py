@@ -329,3 +329,87 @@ def test_nonzero_exit_stderr_is_capped_and_redacted():
     assert "real reason here" in result.error
     assert token not in result.error
     assert len(result.error) < 1000
+
+
+# -- #4689 row 15: the command box follows the platform's own quoting -------- #
+
+_WINDOWS_LINES = [
+    (
+        r"C:\Tools\nodejs\node.exe C:\Engines\a11y\engine.js --flag",
+        (r"C:\Tools\nodejs\node.exe", r"C:\Engines\a11y\engine.js", "--flag"),
+    ),
+    (
+        r'"C:\Program Files\nodejs\node.exe" "D:\My Engines\one.js" --out "C:\Temp Folder\\"',
+        (
+            r"C:\Program Files\nodejs\node.exe",
+            r"D:\My Engines\one.js",
+            "--out",
+            r"C:\Temp Folder" + chr(92),
+        ),
+    ),
+    (r'node tool.js --say "a \"quoted\" word"', ("node", "tool.js", "--say", 'a "quoted" word')),
+    (r"node \server\share\engine.js", ("node", r"\server\share\engine.js")),
+    ('node tool.js ""', ("node", "tool.js", "")),
+    ("  node   tool.js\t--flag  ", ("node", "tool.js", "--flag")),
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), _WINDOWS_LINES)
+def test_windows_command_text_keeps_paths_and_quotes(text, expected):
+    assert ee.split_command_line(text, windows=True) == expected
+    # What Settings shows for the saved engine reads back to the same arguments.
+    shown = ee.command_line_text(expected, windows=True)
+    assert ee.split_command_line(shown, windows=True) == expected
+
+
+def test_posix_command_text_round_trips():
+    command = ("/opt/my tools/node", "engine one.js", "--say", "it's")
+    shown = ee.command_line_text(command, windows=False)
+    assert ee.split_command_line(shown, windows=False) == command
+
+
+def test_windows_unclosed_quote_is_refused():
+    with pytest.raises(ValueError, match="could not be understood"):
+        ee.configure_engine("helper", r'node "C:\Engines\tool.js', windows=True)
+
+
+def test_configure_engine_saves_a_windows_path_whole():
+    """POSIX splitting dropped every backslash, so the program could not be found."""
+    config = ee.configure_engine(
+        "helper",
+        r'"C:\Program Files\nodejs\node.exe" C:\Engines\tool.js',
+        which=lambda _name: None,
+        windows=True,
+    )
+    assert config.command == (r"C:\Program Files\nodejs\node.exe", r"C:\Engines\tool.js")
+    saved = ee.load_engine_config("helper")
+    assert saved.command == config.command
+    # Open Settings, change nothing, press OK: the same engine is saved again.
+    again = ee.configure_engine(
+        "helper",
+        ee.command_line_text(saved.command, windows=True),
+        which=lambda _name: None,
+        windows=True,
+    )
+    assert again.command == config.command
+
+
+@pytest.mark.skipif(os.name != "nt", reason="launches a real Windows process")
+def test_a_windows_engine_command_reaches_the_engine_as_typed(tmp_path):
+    """Type it, save it, launch it: the engine's own argv is what was typed."""
+    import sys
+
+    folder = tmp_path / "my engines"
+    folder.mkdir()
+    script = folder / "echo args.py"
+    script.write_text("import json, sys\nprint(json.dumps(sys.argv[1:]))\n", encoding="utf-8")
+    wanted = [str(tmp_path / "out folder") + "\\", r"plain\rel\path.txt", 'say "hi"']
+    text = f'"{sys.executable}" "{script}" ' + subprocess.list2cmdline(wanted)
+    config = ee.configure_engine("echo", text, enabled=True)
+    assert config.command[:2] == (sys.executable, str(script))
+    shown = ee.command_line_text(ee.load_engine_config("echo").command)
+    relaunched = ee.configure_engine("echo", shown, enabled=True)
+    done = subprocess.run(  # noqa: S603 - the suite's own interpreter and a script it wrote
+        list(relaunched.command), capture_output=True, text=True, timeout=120, check=True
+    )
+    assert json.loads(done.stdout) == wanted

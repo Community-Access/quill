@@ -94,7 +94,7 @@ class ProjectTaskMixin(AgentTaskMixin):
         if not self._developer_ready():
             return
         from quill.core.ai.project import Project, ProjectError
-        from quill.core.ai.project_store import RecentProjects, git_status_text
+        from quill.core.ai.project_store import RecentProjects
 
         recent = RecentProjects(self._project_data_dir())
         try:
@@ -111,12 +111,51 @@ class ProjectTaskMixin(AgentTaskMixin):
         host = self._ai_host()  # type: ignore[attr-defined]
         host.ai_project = project
         host.ai_project_window = None
+        host.ai_project_branch = ""
         recent.add(project.root)
-        branch = git_status_text(project.root).split("\n", 1)[0]
-        branch = branch.removeprefix("Branch ").rstrip(".")
-        host.ai_project_branch = branch
+        # The project is open from here: Ctrl+3, the status cell and the menus
+        # all answer for it now, whatever git goes on to say.
         self._ai_project_changed()
-        self._announce(words.project_opened(project.name, branch))  # type: ignore[attr-defined]
+        if not project.is_git:
+            self._announce(words.project_opened(project.name))  # type: ignore[attr-defined]
+            return
+        self._read_project_branch(project)
+
+    def _read_project_branch(self, project: Any) -> None:
+        """Read the branch on a worker, then name the project and its branch once.
+
+        ``git status`` on a large repository, a network drive or a locked
+        index takes seconds, and it ran on the UI thread: the editor stopped
+        answering keys until git came back (#4709 row 26). The answer is
+        dropped when another project was opened, or this one closed, first.
+        """
+        import wx
+
+        from quill.core.ai.project_store import git_status_text
+
+        host = self._ai_host()  # type: ignore[attr-defined]
+
+        def arrived(status: str) -> None:
+            if getattr(host, "ai_project", None) is not project:
+                return
+            branch = status.split("\n", 1)[0].removeprefix("Branch ").rstrip(".")
+            host.ai_project_branch = branch
+            self._ai_project_changed()
+            self._announce(words.project_opened(project.name, branch))  # type: ignore[attr-defined]
+
+        self._ai_project_submit(
+            "quill-ai-project-status",
+            lambda **_k: git_status_text(project.root),
+            on_success=lambda _name, status: wx.CallAfter(arrived, str(status or "")),
+            # git is a help, never a requirement: the project is open either way.
+            on_failure=lambda _name, _error: wx.CallAfter(arrived, ""),
+        )
+
+    def _ai_project_submit(self, name: str, work: Any, *, on_success: Any, on_failure: Any) -> None:
+        """Run *work* off the UI thread; the callbacks arrive on the worker."""
+        from quill.ui.update_download import thread_submit
+
+        thread_submit(name, work, on_success=on_success, on_failure=on_failure)
 
     def cmd_close_project(self) -> None:
         if self._ai_project() is None:

@@ -1097,7 +1097,7 @@ class PreferencesMixin:
                             _p, _ps, "External engine command", lambda pp=_p: wx.TextCtrl(pp)
                         )
                         _cf.SetName("External engine command")
-                        _cf.SetValue(" ".join(_first_engine.command) if _first_engine else "")
+                        _cf.SetValue(_first_engine.command_text if _first_engine else "")
                         _ai_refs["ext_command_field"] = _cf
                         _ef = wx.CheckBox(_p, label="Enable this external engine")
                         _ef.SetValue(bool(_first_engine.enabled) if _first_engine else False)

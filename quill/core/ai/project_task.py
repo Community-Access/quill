@@ -72,7 +72,8 @@ from quill.core.ai.tool_gateway import AgentIdentity, Emit
 
 __all__ = ["MAX_STEPS", "ProjectTaskRunner", "ProjectTaskUi", "default_project_agent"]
 
-#: Tool calls in one turn before the person is asked whether to go on.
+#: Tool calls in one turn before the person is asked whether to go on, and
+#: again after each further run of this many.
 MAX_STEPS = 40
 
 
@@ -124,6 +125,7 @@ class ProjectTaskRunner:
     _session: ToolSession | None = field(default=None, init=False, repr=False)
     _registry: FamilyToolRegistry | None = field(default=None, init=False, repr=False)
     _steps: int = field(default=0, init=False, repr=False)
+    _step_refused: bool = field(default=False, init=False, repr=False)
     _last_output: Path | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -178,6 +180,7 @@ class ProjectTaskRunner:
         turn = TurnLog(number=len(self.turns) + 1, instruction=instruction, coach=coaching)
         self.turns.append(turn)
         self._steps = 0
+        self._step_refused = False
         identity = AgentIdentity(self.agent.id, self.agent.risk, harness=self.harness.id)
         registry = FamilyToolRegistry(
             self.broker, self.activity, identity, self.emit, app_scope=PROJECT_APP
@@ -392,10 +395,19 @@ class ProjectTaskRunner:
         inner = tool.handler
 
         def handler(args: dict[str, Any]) -> Any:
+            stopped = "The person stopped the task here. End your turn."
+            if self._step_refused:
+                return stopped
+            taken = self._steps
             self._steps += 1
-            if self._steps == MAX_STEPS + 1 and not self.ui.keep_going(MAX_STEPS):
+            # Asked again at every boundary, not once: "yes" at 40 steps is
+            # leave for the next 40, never for the rest of a runaway turn
+            # (#4689 row 16).
+            if taken and taken % MAX_STEPS == 0 and not self.ui.keep_going(taken):
+                # Nothing more runs this turn, even a call that outruns Stop.
+                self._step_refused = True
                 self.cancel()
-                return "The person stopped the task here. End your turn."
+                return stopped
             return inner(args)
 
         return replace(tool, handler=handler)

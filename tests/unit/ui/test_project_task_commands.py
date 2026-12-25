@@ -172,3 +172,99 @@ def test_the_project_cell_is_empty_without_a_project_and_names_it_with_one(
     assert editor.project_status_text() == "Project proj, main"
     editor.host.ai_project_window = SimpleNamespace(_present_next=[object()], _running=True)
     assert editor.project_status_text() == "Project proj, main, waiting for you"
+
+
+# -- #4709 row 26: opening a project never waits on git ----------------------- #
+
+
+class _DeferredEditor(_Editor):
+    """An editor whose background work is held until the test runs it."""
+
+    def __init__(self, data_dir: Path) -> None:
+        super().__init__(data_dir)
+        self.jobs: list[tuple[Any, Any, Any]] = []
+        self.refreshed = 0
+
+    def _ai_project_submit(self, name: str, work: Any, *, on_success: Any, on_failure: Any) -> None:
+        self.jobs.append((work, on_success, on_failure))
+
+    def _touch_status(self) -> None:
+        self.refreshed += 1
+
+
+def _git_folder(tmp_path: Path, name: str = "proj") -> Path:
+    root = tmp_path / name
+    (root / ".git").mkdir(parents=True)
+    return root
+
+
+def test_open_project_does_not_read_git_on_the_ui_thread(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    import quill.core.ai.project_store as store
+
+    asked: list[Path] = []
+
+    def fake_git(root: Path) -> str:
+        asked.append(Path(root))
+        return "Branch feature/login.\nNo uncommitted changes."
+
+    monkeypatch.setattr(store, "git_status_text", fake_git)
+    wx_call_after()
+    editor = _DeferredEditor(tmp_path / "data")
+    editor.open_project_at(_git_folder(tmp_path))
+    # The project is open and usable before git has been asked anything.
+    assert asked == []
+    assert editor.host.ai_project is not None and editor.host.ai_project.name == "proj"
+    assert editor.project_status_text() == "Project proj"
+    assert editor.refreshed == 1 and editor.said == []
+    # The worker reads git; the answer names the project and its branch, once.
+    work, on_success, _on_failure = editor.jobs.pop()
+    on_success("quill-ai-project-status", work())
+    assert asked == [editor.host.ai_project.root]
+    assert editor.said == [words.project_opened("proj", "feature/login")]
+    assert editor.project_status_text() == "Project proj, feature/login"
+    assert editor.refreshed == 2
+
+
+def test_a_git_failure_still_reports_the_project_open(tmp_path: Path, wx_call_after: Any) -> None:
+    wx_call_after()
+    editor = _DeferredEditor(tmp_path / "data")
+    editor.open_project_at(_git_folder(tmp_path))
+    _work, _on_success, on_failure = editor.jobs.pop()
+    on_failure("quill-ai-project-status", OSError("git hung"))
+    assert editor.said == [words.project_opened("proj")]
+    assert editor.host.ai_project_branch == ""
+
+
+def test_a_late_git_answer_for_a_project_no_longer_open_is_dropped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    import quill.core.ai.project_store as store
+
+    monkeypatch.setattr(store, "git_status_text", lambda root: f"Branch of-{Path(root).name}.")
+    wx_call_after()
+    editor = _DeferredEditor(tmp_path / "data")
+    editor.open_project_at(_git_folder(tmp_path, "first"))
+    editor.open_project_at(_git_folder(tmp_path, "second"))
+    first, second = editor.jobs
+    second[1]("quill-ai-project-status", second[0]())
+    first[1]("quill-ai-project-status", first[0]())  # arrives late
+    assert editor.said == [words.project_opened("second", "of-second")]
+    assert editor.host.ai_project_branch == "of-second"
+    # And one that arrives after Close Project says nothing at all.
+    editor.open_project_at(_git_folder(tmp_path, "third"))
+    job = editor.jobs[-1]
+    editor.cmd_close_project()
+    editor.said.clear()
+    job[1]("quill-ai-project-status", job[0]())
+    assert editor.said == [] and editor.host.ai_project is None
+
+
+def test_a_folder_without_git_is_announced_at_once(tmp_path: Path) -> None:
+    root = tmp_path / "plain"
+    root.mkdir()
+    editor = _DeferredEditor(tmp_path / "data")
+    editor.open_project_at(root)
+    assert editor.jobs == []
+    assert editor.said == [words.project_opened("plain")]

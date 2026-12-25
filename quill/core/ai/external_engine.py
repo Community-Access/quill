@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import json
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -38,6 +37,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from quill.core.ai.command_line import (  # noqa: F401 - re-exported
+    command_line_text,
+    split_command_line,
+)
 from quill.core.ai.engine_runner import (  # noqa: F401 - re-exported
     MAX_ENGINE_OUTPUT_BYTES,
     OUTPUT_TOO_LARGE,
@@ -230,6 +233,11 @@ class EngineConfig:
     enabled: bool = False
     description: str = ""
 
+    @property
+    def command_text(self) -> str:
+        """The command as the Settings field shows it; it reads back to the same arguments."""
+        return command_line_text(self.command)
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "command": list(self.command),
@@ -322,28 +330,28 @@ def configure_engine(
     enabled: bool = False,
     description: str = "",
     which: Callable[[str], str | None] = _resolve_which,
+    windows: bool | None = None,
 ) -> EngineConfig:
-    """Parse a shell-style command line and persist one engine's config.
+    """Parse the command box and persist one engine's config.
 
     Thin, wx-free orchestration for the Settings UI: it turns the free-text
-    command box into a token tuple (via ``shlex``) and saves an
+    command box into a token tuple (:func:`split_command_line`) and saves an
     :class:`EngineConfig`, so the dialog holds no parsing or storage logic.
     Raises ``ValueError`` for a blank engine id or an unparseable command.
 
-    ``command_text`` format: a POSIX-style shell command string (e.g.
-    ``"my-engine --flag value path/to/file"``). The value is normalized
-    via :func:`shlex.split`, which silently consumes leading/trailing
-    whitespace, interprets single and double quotes, and joins lines
-    ending in a backslash. Callers that need exact token preservation
-    should pass an already-tokenized command list to
-    :class:`EngineConfig` directly instead of going through this helper.
+    ``command_text`` is read by the platform's own rules: on Windows the way
+    a Windows program reads its command line (backslashes are path
+    separators, double quotes group), elsewhere as a POSIX shell line
+    (single and double quotes, backslash escapes). *windows* overrides the
+    platform for tests. Callers that need exact token preservation should
+    pass an already-tokenized command list to :class:`EngineConfig` directly.
     """
 
     cleaned_id = engine_id.strip()
     if not cleaned_id:
         raise ValueError("Enter a name for the engine.")
     try:
-        command = tuple(shlex.split(command_text.strip()))
+        command = split_command_line(command_text, windows=windows)
     except ValueError as error:
         raise ValueError(f"The command could not be understood: {error}") from error
     if command:
