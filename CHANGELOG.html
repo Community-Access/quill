@@ -244,6 +244,30 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3
+id="mastodon-keeps-answering-while-a-server-thinks-2026-12-25">Mastodon
+keeps answering while a server thinks (2026-12-25)</h3>
+<ul>
+<li><strong>Posting, following and signing in no longer freeze the
+window.</strong> Post to Mastodon, Follow and Unfollow in View Mastodon
+Profile, Add a User to a Mastodon List, and each step of Add Account now
+talk to the server in the background, so the keyboard and your screen
+reader keep working while you wait. QUILL says “Posting”, “Connecting”
+or “Finishing sign-in” when it starts, and pressing the button again
+while it works sends nothing twice.</li>
+<li><strong>Every failure says what failed.</strong> A follow that did
+not go through is “Could not follow” or “Could not unfollow” with the
+person’s name and the reason, and a list change that failed names the
+person and the list. Looking up a profile or your lists used to end in
+silence when the connection itself broke; now it says so.</li>
+<li><strong>Nothing finished is lost if you close the window
+early.</strong> A post that went out after you pressed Escape is still
+announced as posted, and an account you had already authorized is still
+added.</li>
+<li><strong>The character counter appears at once.</strong> It shows the
+usual 500 until your server’s own limit arrives, and an answer for an
+account you have since moved away from is ignored.</li>
+</ul>
 <h3 id="updates-that-wait-and-how-speech-reached-you-2026-12-25">Updates
 that wait, and how speech reached you (2026-12-25)</h3>
 <ul>

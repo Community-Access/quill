@@ -2,6 +2,26 @@
 
 ## 1.0.0
 
+### Mastodon keeps answering while a server thinks (2026-12-25)
+
+- **Posting, following and signing in no longer freeze the window.** Post to
+  Mastodon, Follow and Unfollow in View Mastodon Profile, Add a User to a
+  Mastodon List, and each step of Add Account now talk to the server in the
+  background, so the keyboard and your screen reader keep working while you
+  wait. QUILL says "Posting", "Connecting" or "Finishing sign-in" when it
+  starts, and pressing the button again while it works sends nothing twice.
+- **Every failure says what failed.** A follow that did not go through is
+  "Could not follow" or "Could not unfollow" with the person's name and the
+  reason, and a list change that failed names the person and the list.
+  Looking up a profile or your lists used to end in silence when the
+  connection itself broke; now it says so.
+- **Nothing finished is lost if you close the window early.** A post that
+  went out after you pressed Escape is still announced as posted, and an
+  account you had already authorized is still added.
+- **The character counter appears at once.** It shows the usual 500 until
+  your server's own limit arrives, and an answer for an account you have
+  since moved away from is ignored.
+
 ### Updates that wait, and how speech reached you (2026-12-25)
 
 - **An update waits for unfinished AI work, and says so on screen.** If an
