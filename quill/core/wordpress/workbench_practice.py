@@ -59,6 +59,7 @@ __all__ = [
     "listed_name",
     "missing_words",
     "practice_label",
+    "profiles_by_name",
     "practice_dir",
     "read_password",
     "site_url",
@@ -259,6 +260,18 @@ def practice_label(name: str, url: str) -> str:
     if not is_practice_address(url) or "practice" in clean.lower():
         return clean
     return f"{clean} (practice)" if clean else PRACTICE_NAME
+
+
+def profiles_by_name(sites: Any) -> dict[str, Any]:
+    """Each saved site under the name the Workbench shows it by (unique, practice marked)."""
+    named: dict[str, Any] = {}
+    for profile in sites:
+        # A practice site always says so, in every row, preview and status line.
+        name = practice_label(profile.name or profile.host, profile.site_url)
+        if name in named:
+            name = f"{name} ({profile.host})"
+        named[name] = profile
+    return named
 
 
 #: What a list of sites adds to the Practice Site's name (Jeff, 2026-11-23).

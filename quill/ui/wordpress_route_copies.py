@@ -80,7 +80,16 @@ class WordPressRouteCopies:
         # Markdown, block markup, HTML or plain text: each arrives as itself (9.16).
         prepared = xs.prepare_document(text, path, fallback)
         title, body, text_format = prepared.title, prepared.text, prepared.text_format
-        pictures = xs.local_pictures(body, path.parent if path else None)
+        folder = path.parent if path else None
+        pictures = xs.local_pictures(body, folder)
+        outside = xs.outside_pictures(body, folder)
+        # A picture from anywhere else on this computer goes only when it is
+        # added here, by name, before anything is sent (#4699 D119).
+        added = self._add_outside_pictures(outside) if outside else []
+        if added is None:
+            return
+        pictures = pictures + added
+        left_out = len(outside) - len(added)
         body = xs.with_file_addresses(body, pictures)
         copy = lc.WorkingCopy(
             site_id=profile.id,
@@ -100,6 +109,11 @@ class WordPressRouteCopies:
             said = f"Sending '{title}' to {profile.name} as a new {kind} draft"
             if pictures:
                 said += f"; its {len(pictures)} pictures go to the Media Library"
+            if left_out:
+                said += (
+                    f"; {left_out} outside the document's folder "
+                    f"{'was' if left_out == 1 else 'were'} left out"
+                )
             self.host.announce(said + ".")
             # The copy itself, not "the document in front": QUILL Lite opened it
             # in a new window, so this window's host still holds the original.
@@ -108,6 +122,51 @@ class WordPressRouteCopies:
         self.with_route(  # type: ignore[attr-defined]
             profile, features, f"checking {profile.name} takes drafts", lambda _api: None, send
         )
+
+    def _add_outside_pictures(self, outside: list[xs.LocalPicture]) -> list[xs.LocalPicture] | None:
+        """The outside-folder pictures the person adds to this send; ``None`` to stop.
+
+        Leaving them out is the first row and the default, so Enter never
+        uploads a file the document merely names.
+        """
+        title = "Pictures Outside This Document's Folder"
+        help_text = (
+            "Pictures in the document's own folder are sent with it. A picture kept anywhere "
+            "else on this computer is sent only if you add it here. Left out, it stays on "
+            "this computer and the draft shows no picture in its place."
+        )
+        if len(outside) > 1:
+            choice = dlg.ask_choice(
+                self.host.parent,
+                self.host.show_modal,
+                title=title,
+                prompt=f"&This document names {len(outside)} pictures outside its folder:",
+                rows=[
+                    f"Leave all {len(outside)} out",
+                    "Choose one at a time",
+                    f"Add all {len(outside)}: " + ", ".join(str(p.path) for p in outside),
+                ],
+                help_text=help_text,
+            )
+            if choice is None:
+                return None
+            if choice != 1:
+                return list(outside) if choice == 2 else []
+        added: list[xs.LocalPicture] = []
+        for picture in outside:
+            choice = dlg.ask_choice(
+                self.host.parent,
+                self.host.show_modal,
+                title=title,
+                prompt=f"&Outside the document's folder: {picture.path}",
+                rows=["Leave it out", "Add it to this send"],
+                help_text=help_text,
+            )
+            if choice is None:
+                return None
+            if choice == 1:
+                added.append(picture)
+        return added
 
     # ------------------------------------------------------------------ #
     # Copy to Another Site as a Draft

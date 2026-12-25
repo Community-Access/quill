@@ -185,8 +185,7 @@ def _local(reference: str, base: Path | None) -> Path | None:
         return None
 
 
-def local_pictures(text: str, base: Path | None) -> list[LocalPicture]:
-    """Pictures the document shows from this computer, each once."""
+def _every_local_picture(text: str, base: Path | None) -> list[LocalPicture]:
     found: dict[str, LocalPicture] = {}
     for m in _MD_IMAGE.finditer(text):
         path = _local(m.group(2), base)
@@ -199,6 +198,37 @@ def local_pictures(text: str, base: Path | None) -> list[LocalPicture]:
         if path is not None:
             found.setdefault(src, LocalPicture(src, path, html.unescape(attrs.get("alt", ""))))
     return list(found.values())
+
+
+def _inside(path: Path, base: Path | None) -> bool:
+    """Whether *path* is in the document's own folder (or a folder under it)."""
+    if base is None:
+        return False
+    try:
+        return path.resolve().is_relative_to(base.resolve())
+    except OSError:
+        return False
+
+
+def local_pictures(text: str, base: Path | None) -> list[LocalPicture]:
+    """Pictures the document shows from its own folder, each once.
+
+    Only these go to the site without being asked about. A document is text
+    from anywhere: one that names a private picture elsewhere on this disk must not get
+    that file uploaded because it was opened and sent (#4699 D119). A picture
+    anywhere else on this computer is in :func:`outside_pictures`.
+    """
+    return [p for p in _every_local_picture(text, base) if _inside(p.path, base)]
+
+
+def outside_pictures(text: str, base: Path | None) -> list[LocalPicture]:
+    """Pictures the document names that are on this computer but not in its folder.
+
+    None is sent unless the person adds it, one by one or all together, before
+    the send. A document not saved yet has no folder, so every picture it names
+    is one of these.
+    """
+    return [p for p in _every_local_picture(text, base) if not _inside(p.path, base)]
 
 
 def with_file_addresses(text: str, pictures: list[LocalPicture]) -> str:

@@ -14,7 +14,7 @@ from __future__ import annotations
 import html
 import re
 
-__all__ = ["replace_link"]
+__all__ = ["replace_link", "rewrite_links"]
 
 
 def replace_link(text: str, old: str, new: str) -> tuple[str, int]:
@@ -43,3 +43,30 @@ def replace_link(text: str, old: str, new: str) -> tuple[str, int]:
         return f"{match.group('lead')}{match.group('q')}{value}{match.group('q')}"
 
     return pattern.sub(swap, text), count
+
+
+def rewrite_links(text: str, source_url: str, target_url: str) -> str:
+    """Every link to *source_url* in *text* pointed at *target_url* instead.
+
+    Both schemes of the source address are rewritten, and so is the escaped
+    form (``https:\\/\\/``) that block attributes use.
+    """
+    source = source_url.rstrip("/")
+    target = target_url.rstrip("/")
+    if not source or source == target or not text:
+        return text
+    rest = source.split("://", 1)[-1]
+    for scheme in ("https", "http"):
+        plain = f"{scheme}://{rest}"
+        for old, new in ((plain, target), (plain.replace("/", "\\/"), target.replace("/", "\\/"))):
+            # The target is words, not a pattern: its backslashes are doubled so
+            # re.sub writes them as they are.
+            text = re.sub(re.escape(old) + _ADDRESS_ENDS, new.replace("\\", "\\\\"), text)
+    return text
+
+
+#: The source address has ended: what follows cannot continue its host, port or path
+#: segment. A full stop is an end unless a letter or digit follows it. An address
+#: that merely starts the same (``a.example.org`` for ``a.example``, another port,
+#: ``/blogging`` for ``/blog``) is somebody else's and stays (#4689 row 56).
+_ADDRESS_ENDS = r"(?![A-Za-z0-9_~%:@-]|\.[A-Za-z0-9])"

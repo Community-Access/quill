@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.link_fix import rewrite_links
 from quill.core.wordpress.menu_swap import delete_menu_items, rolled_back_on_error
 from quill.core.wordpress.site import kind_route, raw_text, rendered
 from quill.core.wordpress.workbench_site_copy_order import ALREADY_THERE, ordered, term_id
@@ -77,24 +78,6 @@ def fetch_site_file(api: WordPressApi, url: str, *, limit: int = SITE_FILE_LIMIT
     from quill.core.wordpress.own_site import read_site_file
 
     return read_site_file(api, url, limit=limit, timeout=max(api.timeout, 60.0))
-
-
-def rewrite_links(text: str, source_url: str, target_url: str) -> str:
-    """Every link to *source_url* in *text* pointed at *target_url* instead.
-
-    Both schemes of the source address are rewritten, and so is the escaped
-    form (``https:\\/\\/``) that block attributes use.
-    """
-    source = source_url.rstrip("/")
-    target = target_url.rstrip("/")
-    if not source or source == target or not text:
-        return text
-    rest = source.split("://", 1)[-1]
-    for scheme in ("https", "http"):
-        plain = f"{scheme}://{rest}"
-        text = text.replace(plain, target)
-        text = text.replace(plain.replace("/", "\\/"), target.replace("/", "\\/"))
-    return text
 
 
 @dataclass(frozen=True)

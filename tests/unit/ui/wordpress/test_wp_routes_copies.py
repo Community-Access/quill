@@ -477,3 +477,69 @@ def test_coming_up_opens_on_the_site_by_id_not_by_name(wpr, wp_site, wp_dialogs)
     wpr.cmd_coming_up()
     wp_dialogs.enter(0)
     assert opened == [("twin", "post", 9)]
+
+
+# -- #4699 D119: a picture outside the document's folder goes only when added --------------
+
+
+def _outside_document(tmp_path):
+    """A document in ``docs`` naming one picture beside it and one elsewhere on the disk."""
+    folder = tmp_path / "docs"
+    folder.mkdir()
+    (folder / "logo.png").write_bytes(b"\x89PNG")
+    private = tmp_path / "private" / "passport.png"
+    private.parent.mkdir()
+    private.write_bytes(b"\x89PNG-private")
+    doc = folder / "notes.md"
+    doc.write_text(
+        f"# Spring News\n\n![Our logo](logo.png)\n\n![Scan]({private.as_uri()})\n",
+        encoding="utf-8",
+    )
+    return doc, private
+
+
+def _media_site(wp_site):
+    site(wp_site).on("POST", f"{API}/posts", saved())
+    answer = {"id": 3, "source_url": "https://radio.example/wp-content/uploads/logo.png"}
+    wp_site.on("POST", f"{API}/media", answer)
+    wp_site.on("POST", f"{API}/media/3", answer)
+    return wp_site
+
+
+def test_an_outside_picture_is_left_out_unless_it_is_added(
+    wpr, wp_site, wp_dialogs, tmp_path
+) -> None:
+    doc, private = _outside_document(tmp_path)
+    wpr.host.open_path(doc)
+    _media_site(wp_site)
+    wp_dialogs.answer("ask_choice", 0, 0)  # a post; then the default row for the picture
+    wpr.cmd_send_document()
+    asked = wp_dialogs.asked("ask_choice")[1]
+    assert str(private) in asked["prompt"] and asked["rows"][0] == "Leave it out"
+    assert len(wp_site.sent("POST", f"{API}/media")) == 1  # the logo only
+    assert "its 1 pictures go to the Media Library" in wpr.host.said
+    assert "1 outside the document's folder was left out" in wpr.host.said
+    copy = wpr.local.copy_for_path(wpr.host.current_path())
+    assert str(private.resolve()) not in [p["path"] for p in copy.pending_uploads]
+
+
+def test_an_outside_picture_that_is_added_is_sent(wpr, wp_site, wp_dialogs, tmp_path) -> None:
+    doc, _private = _outside_document(tmp_path)
+    wpr.host.open_path(doc)
+    _media_site(wp_site)
+    wp_dialogs.answer("ask_choice", 0, 1)  # a post; Add it to this send
+    wpr.cmd_send_document()
+    assert len(wp_site.sent("POST", f"{API}/media")) == 2
+    assert "left out" not in wpr.host.said
+
+
+def test_cancelling_the_outside_picture_question_sends_nothing(
+    wpr, wp_site, wp_dialogs, tmp_path
+) -> None:
+    doc, _private = _outside_document(tmp_path)
+    wpr.host.open_path(doc)
+    _media_site(wp_site)
+    wp_dialogs.answer("ask_choice", 0)  # a post; the picture question is cancelled
+    wpr.cmd_send_document()
+    assert wp_site.sent("POST", f"{API}/posts") == []
+    assert wp_site.sent("POST", f"{API}/media") == []

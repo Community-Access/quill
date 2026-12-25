@@ -122,3 +122,24 @@ def test_match_terms_by_name_in_any_case() -> None:
 def test_site_pictures_only_from_that_site() -> None:
     content = '<img src="https://radio.example/u/a.png"><img src="https://other.org/b.png">'
     assert xs.site_pictures(content, "https://radio.example") == ["https://radio.example/u/a.png"]
+
+
+def test_only_pictures_in_the_document_folder_are_sent_unasked(tmp_path) -> None:
+    """#4699 D119: an absolute path or file address elsewhere is identified, not included."""
+    folder = tmp_path / "docs"
+    (folder / "img").mkdir(parents=True)
+    (folder / "img" / "in.png").write_bytes(b"x")
+    elsewhere = tmp_path / "private.png"
+    elsewhere.write_bytes(b"x")
+    text = (
+        f"![In](img/in.png) ![Abs]({elsewhere.as_posix()}) "
+        f'<img src="{elsewhere.as_uri()}" alt="Uri"> ![Own]({(folder / "img" / "in.png").as_uri()})'
+    )
+    inside = xs.local_pictures(text, folder)
+    assert [p.alt for p in inside] == ["In", "Own"]
+    outside = xs.outside_pictures(text, folder)
+    assert [p.alt for p in outside] == ["Abs", "Uri"]
+    assert all(p.path.resolve() == elsewhere.resolve() for p in outside)
+    # A document never saved has no folder: nothing is "its own".
+    assert xs.local_pictures(text, None) == []
+    assert len(xs.outside_pictures(text, None)) == 3

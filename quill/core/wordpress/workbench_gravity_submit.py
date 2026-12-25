@@ -26,6 +26,7 @@ __all__ = [
     "SubmitAnswer",
     "TestInput",
     "is_practice_site",
+    "is_test_entry",
     "parse_inputs",
     "sample_inputs",
     "submit",
@@ -166,17 +167,62 @@ def _answer(payload: Any, problem: str = "") -> SubmitAnswer:
     )
 
 
-def _newest_entry(api: Any, form_id: str) -> int:
-    """The form's newest entry id, or 0 (none, or the entries cannot be read)."""
-    params = {"sorting[key]": "id", "sorting[direction]": "DESC", "paging[page_size]": 1}
-    try:
-        found = api.get(f"{NS}/forms/{form_id}/entries", **params, _field_ids="id")
-    except WordPressApiError:
-        return 0
-    rows = found.get("entries") if isinstance(found, Mapping) else found
-    first = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], Mapping) else {}
-    text = str(first.get("id", "") or "")
+#: How many of the form's newest entries are read to find the test one.
+_NEWEST = 20
+
+
+def _entry_id(entry: Mapping[str, Any]) -> int:
+    text = str(entry.get("id", "") or "")
     return int(text) if text.isdigit() else 0
+
+
+def _newest_entries(api: Any, form_id: str, *, whole: bool) -> list[Mapping[str, Any]] | None:
+    """The form's newest entries, newest first; ``None`` when they cannot be read."""
+    params: dict[str, Any] = {
+        "sorting[key]": "id",
+        "sorting[direction]": "DESC",
+        "paging[page_size]": _NEWEST if whole else 1,
+    }
+    if not whole:
+        params["_field_ids"] = "id"
+    try:
+        found = api.get(f"{NS}/forms/{form_id}/entries", **params)
+    except WordPressApiError:
+        return None
+    rows = found.get("entries") if isinstance(found, Mapping) else found
+    return [row for row in rows if isinstance(row, Mapping)] if isinstance(rows, list) else []
+
+
+def _same_words(kept: Any, sent: str) -> bool:
+    return " ".join(str(kept or "").split()).casefold() == " ".join(sent.split()).casefold()
+
+
+def is_test_entry(entry: Mapping[str, Any], form_id: str, values: Mapping[str, str]) -> bool:
+    """Whether *entry* is the one this submission made, never merely the newest.
+
+    A visitor can send the form in the same second. Two things mark ours: it
+    came in through the submissions route (a visitor's ``source_url`` is the
+    page the form is on), or every value sent is the value it holds.
+    """
+    path = urlsplit(str(entry.get("source_url", "") or "")).path.rstrip("/")
+    if path.endswith(f"/forms/{form_id}/submissions"):
+        return True
+    sent = {
+        name.removeprefix("input_").replace("_", "."): value
+        for name, value in values.items()
+        if value.strip()
+    }
+    return bool(sent) and all(_same_words(entry.get(key), value) for key, value in sent.items())
+
+
+def _test_entry(api: Any, form_id: str, values: Mapping[str, str], before: int) -> str:
+    """The id of the one new entry that is provably the test's, or ``""``."""
+    newer = [
+        entry
+        for entry in _newest_entries(api, form_id, whole=True) or []
+        if _entry_id(entry) > before and is_test_entry(entry, form_id, values)
+    ]
+    return str(_entry_id(newer[0])) if len(newer) == 1 else ""
 
 
 def submit(
@@ -186,11 +232,15 @@ def submit(
 
     Gravity Forms' submissions route does not say which entry it made (3.2.3.1 on
     the test site answers ``is_valid`` and the confirmation, no ``entry_id``), so a
-    real submission reads the form's newest entry before and after: the new one is
-    the entry Ctrl+Z moves to the Trash.
+    real submission reads the form's newest entry before, and afterwards looks
+    among the newer ones for the single entry that :func:`is_test_entry` proves
+    is the test's. Only that one is the entry Ctrl+Z moves to the Trash: "the
+    newest" may be a visitor's (#4689 row 52). When the entries could not be
+    read beforehand, or none or several qualify, no entry is named and nothing
+    can be undone.
     """
     route = f"{NS}/forms/{form_id}/submissions" + ("/validation" if validate_only else "")
-    before = 0 if validate_only else _newest_entry(api, form_id)
+    seen = None if validate_only else _newest_entries(api, form_id, whole=False)
     try:
         answer = _answer(api.post(route, dict(values)))
     except WordPressApiError as exc:
@@ -199,10 +249,10 @@ def submit(
         if exc.status == 400:
             return _answer({}, exc.plain)
         raise
-    if validate_only or not answer.valid or answer.entry_id:
+    if validate_only or not answer.valid or answer.entry_id or seen is None:
         return answer
-    after = _newest_entry(api, form_id)
-    return replace(answer, entry_id=str(after)) if after > before else answer
+    before = _entry_id(seen[0]) if seen else 0
+    return replace(answer, entry_id=_test_entry(api, form_id, values, before))
 
 
 def is_practice_site(url: str, name: str = "") -> bool:

@@ -311,6 +311,12 @@ class WorkbenchGravityFormCommands:
             said += f", entry {answer.entry_id}." if answer.entry_id else "."
             if answer.confirmation:
                 said += f" It said: {answer.confirmation}"
+            if not answer.entry_id:
+                # Never guess: the newest entry may be a visitor's (#4689 row 52).
+                said += (
+                    " QUILL could not single out the test entry, so Ctrl+Z will not "
+                    "remove one. Look for it under Responses."
+                )
             undo = None
             if answer.entry_id:
                 undo = lambda: (  # noqa: E731

@@ -60,7 +60,7 @@ from quill.core.wordpress.workbench_node_help import row_help
 from quill.core.wordpress.workbench_permissions import AccessStore
 from quill.core.wordpress.workbench_practice import (
     is_practice_address,
-    practice_label,
+    profiles_by_name,
     stop_process,
 )
 from quill.core.wordpress.workbench_practice_actions import PRACTICE_SITE_KIND
@@ -207,14 +207,12 @@ class WordPressWorkbenchProvider(
     # -- sites --------------------------------------------------------------------
 
     def reload_profiles(self) -> None:
-        store = self.commands.sites()
-        self._profiles = {}
-        for profile in store.sites:
-            # A practice site always says so, in every row, preview and status line.
-            name = practice_label(profile.name or profile.host, profile.site_url)
-            if name in self._profiles:
-                name = f"{name} ({profile.host})"
-            self._profiles[name] = profile
+        """Read the sites again; forget each session and its authority (#4702 C104)."""
+        # A client keeps the password it was made with, a context who that was.
+        self._contexts.clear()
+        for cached in (self._types, self._taxonomies, self._statuses):
+            cached.clear()
+        self._profiles = profiles_by_name(self.commands.sites().sites)
 
     def profile(self, site: str) -> st.SiteProfile | None:
         return self._profiles.get(site)
