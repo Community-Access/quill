@@ -507,27 +507,12 @@ class QuillinsMenuMixin:
         the optional ``filter_extensions`` guard.
         """
 
-        index = getattr(self, "_quillin_event_index", None)
-        if not index:
-            return
-        for quillin_id, (manifest, directory) in list(index.items()):
-            for entry in manifest.contributes.document_events:
-                if not isinstance(entry, dict):
-                    continue
-                if entry.get("event") != event_name:
-                    continue
-                handler = entry.get("handler")
-                if not isinstance(handler, str) or not handler:
-                    continue
-                if not is_event_enabled(quillin_id, event_name):
-                    continue
-                filter_extensions = entry.get("filter_extensions")
-                if isinstance(filter_extensions, list) and filter_extensions:
-                    if context.get("extension", "") not in filter_extensions:
-                        continue
-                self._run_quillin_event_handler_async(
-                    manifest, directory, handler, context, coalesce=event_name in COALESCED_EVENTS
-                )
+        from quill.ui.quillin_document_events import matching_handlers
+
+        for manifest, directory, handler in matching_handlers(self, event_name, context):
+            self._run_quillin_event_handler_async(
+                manifest, directory, handler, context, coalesce=event_name in COALESCED_EVENTS
+            )
 
     def _fire_quillin_lifecycle_event(
         self,

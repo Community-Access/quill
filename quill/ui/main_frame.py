@@ -5669,7 +5669,7 @@ class MainFrame(
             "extension": closing_path.suffix.lower() if closing_path is not None else "",
             "title": getattr(closing_doc, "name", ""),
         }
-        self._fire_quillin_event("document.before_close", close_context)
+        self._fire_before_close_hooks(self._document_tabs[index], close_context)  # #2703
         self._cancel_side_preview(self._document_tabs[index])
         self.notebook.DeletePage(index)
         self._discard_remote_download(self._document_tabs[index])
@@ -7053,6 +7053,7 @@ class MainFrame(
         # the destination but before the file is written.
         if getattr(self.settings, "spell_check_before_save", False):
             self.open_spell_check_dialog()
+        self._run_before_save_hooks(target)  # before the text is taken (#2703)
         self.document.set_text(self.editor.GetValue())
         if self.document.modified and self.document.path is not None:
             self._backup_before_save(self.document)

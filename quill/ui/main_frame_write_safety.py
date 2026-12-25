@@ -190,6 +190,7 @@ class WriteSafetyMixin:
         """
         from quill.core.external_change import FileSnapshot
 
+        self._run_before_save_hooks()
         try:
             self._write_document_to_disk(self.document)
         except (OSError, UnicodeEncodeError) as error:
@@ -209,6 +210,45 @@ class WriteSafetyMixin:
         self.flush_persistent_undo()
         self._refresh_title()
         return None
+
+    # -- Quillin hooks that must run *before* (#2703) ----------------------- #
+
+    def _run_before_save_hooks(self, target: object = None) -> None:
+        """document.before_save, finished before the file is written.
+
+        What a handler changes here is what gets saved. Never raises: a
+        Quillin is not allowed to be the reason a save did not happen.
+        """
+        if not getattr(self, "_quillin_event_index", None):
+            return
+        from quill.ui.quillin_document_events import run_before_save
+
+        path = target if target is not None else getattr(self.document, "path", None)
+        context = {
+            "file_path": str(path) if path is not None else "",
+            "extension": str(getattr(path, "suffix", "") or "").lower(),
+            "title": getattr(self.document, "name", ""),
+        }
+        try:
+            run_before_save(self, context)
+        except Exception:  # noqa: BLE001
+            logger.warning("before_save hooks failed", exc_info=True)
+
+    def _fire_before_close_hooks(self, tab: object, context: dict) -> None:
+        """document.before_close, bound to the closing tab's own text.
+
+        Called before the tab is removed. The handlers still run without
+        holding the close up, but against a snapshot of this document, not
+        whichever one is in front when they get going.
+        """
+        if not getattr(self, "_quillin_event_index", None):
+            return
+        from quill.ui.quillin_document_events import fire_before_close
+
+        try:
+            fire_before_close(self, context, getattr(tab, "editor", None))
+        except Exception:  # noqa: BLE001 - a Quillin must never break a close
+            logger.warning("before_close hooks failed", exc_info=True)
 
     def _veto_close_after_failed_save(self) -> bool:
         """Whether to cancel this close because a save failed (#1390).

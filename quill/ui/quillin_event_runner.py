@@ -38,22 +38,31 @@ _active = 0
 
 
 def make_editor_host(
-    frame: Any, manifest: ExtensionManifest, directory: Path, storage: dict[str, str]
+    frame: Any,
+    manifest: ExtensionManifest,
+    directory: Path,
+    storage: dict[str, str],
+    *,
+    services: Any = None,
+    **timeouts: float,
 ) -> ExtensionHost:
     """The editor's worker for ``manifest``, limited to its stored grants (#2490).
 
     ``frame._quillin_grants`` is filled when contributions load; a Quillin the
     frame has no record of gets only what the consent prompt can still refuse.
+    *services* replaces the live-editor services (a closing document's
+    snapshot, #2703); *timeouts* are ``load_timeout`` / ``invoke_timeout``.
     """
 
     grants = getattr(frame, "_quillin_grants", {}).get(manifest.id, ())
     return ExtensionHost(
         manifest,
         directory,
-        _EditorHostServices(frame),
+        services if services is not None else _EditorHostServices(frame),
         consent=frame._quillin_consent,
         granted_capabilities=effective_granted_capabilities(manifest, grants),
         storage=storage,
+        **timeouts,
     )
 
 
@@ -92,6 +101,7 @@ def run_event_handler_async(
     *,
     skip_if_running: bool = False,
     coalesce: bool = False,
+    services: Any = None,
 ) -> bool:
     """Start the handler on a daemon thread. Returns False when it was skipped.
 
@@ -117,7 +127,7 @@ def run_event_handler_async(
     wx = frame._wx
 
     def _run_once(payload: dict) -> None:
-        host = make_editor_host(frame, manifest, directory, storage)
+        host = make_editor_host(frame, manifest, directory, storage, services=services)
         try:
             host.start()
             host.load()
