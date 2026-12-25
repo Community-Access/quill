@@ -208,4 +208,8 @@ The portable builds need no rebaseline for this change. Every portable already c
 
 Then repeat steps 1 to 3 from both portable ZIPs. These checks are also listed in `docs/qa/screen-reader-checks-2026-10.md`. The runtime grows by a few megabytes, the size of lxml's compiled parser.
 
+### QUILL Player's plugin helper joins the runtime (2026-12-24)
+
+The shared runtime now carries pedalboard 0.9.26 and PyAV 19.0.1 (the `player-plugins` group in `pyproject.toml`) for QUILL Player's VST3 plugin helper, which Player starts as `QuillVilleRuntime.exe -m quill.core.media.plugin_host.helper`. `av` is no longer a spec exclude. `runtime-inventory.json` gained four entries, `av`, `av.libs`, `pedalboard` and `pedalboard_native`, and a real runtime build on 2026-12-24 matched them and passed the import gate, which now imports `av`, `av.filter`, `pedalboard` and the helper module. Measured against the previous day's build, `_internal` grew by 75 MB (av.libs 64.1 MB, pedalboard_native 7.9 MB, av 3.2 MB, pedalboard 1.0 MB). PyAV's own x264 and x265 DLLs stay inside `_internal\av.libs`: `build_runtime.ps1` prunes `libx265` from the top of `_internal` only, and must never recurse, because PyAV's avcodec imports both.
+
 The app directories `standalone/player/`, `standalone/radio-mac/`, and `standalone/weather-ios/` have no Windows `build_release.ps1` target. Build and test the macOS and iOS projects on their respective platform toolchains.

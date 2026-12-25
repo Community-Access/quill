@@ -274,6 +274,85 @@ def native_sources(item: Component, build_dir: Path | None) -> list[Source]:
     return table.get(item.id, [_note(item.name, "No source archive is known; add one here.")])
 
 
+#: pedalboard v0.9.26's git submodules, at the commits that tag pins (read from
+#: the GitHub tree on 2026-12-24). A GitHub tag archive leaves submodules out, and
+#: pedalboard has never published an sdist, so each is fetched on its own. FFTW,
+#: libFLAC and dr_wav are vendored in-tree and arrive with the tag archive.
+PEDALBOARD_SUBMODULES: tuple[tuple[str, str, str], ...] = (
+    (
+        "JUCE 6 (with the VST3 SDK)",
+        "juce-framework/JUCE",
+        "ddaa09110392a4419fecbb6d3022bede89b7e841",
+    ),
+    ("Rubber Band", "BreakfastQuay/Rubberband", "2be46b0dffb13273a67396c77bc9278736bb03d2"),
+    ("LAME", "lameproject/lame", "1f5cc9487284d5950343aa5d4f70de433468070a"),
+    ("libgsm", "timothytylee/libgsm", "98f1708fb5e06a0dfebd58a3b40d610823db9715"),
+    ("pybind11", "pybind/pybind11", "0c69e1eb2177fa8f8580632c7b1f97fdb606ce8f"),
+)
+
+
+def pedalboard_sources(version: str, origin: str) -> list[Source]:
+    """pedalboard's tag archive and each submodule archive it builds from."""
+    out = [
+        _url(
+            f"pedalboard v{version} (tag archive; vendors FFTW, libFLAC and dr_wav in-tree)",
+            version,
+            f"https://github.com/spotify/pedalboard/archive/refs/tags/v{version}.tar.gz",
+            origin,
+        )
+    ]
+    for label, repo, commit in PEDALBOARD_SUBMODULES:
+        out.append(
+            _url(
+                f"{label} at commit {commit[:9]} (pedalboard v{version} submodule)",
+                commit[:9],
+                f"https://github.com/{repo}/archive/{commit}.tar.gz",
+            )
+        )
+    return out
+
+
+def pyav_ffmpeg_sources() -> list[Source]:
+    """The FFmpeg build inside PyAV 19.0.1's Windows wheel (av.libs).
+
+    PyAV 19.0.1 pins pyav-ffmpeg release 9.0.2-1 (its scripts/ffmpeg-latest.json);
+    that repository's scripts/pkg.py names every upstream tarball, and its
+    patches/ffmpeg.patch is the configure change that links x264 and x265 into
+    an FFmpeg that reports itself LGPL-3.0.
+    """
+    return [
+        _url(
+            "pyav-ffmpeg 9.0.2-1 (the build scripts and patches for PyAV's FFmpeg)",
+            "9.0.2-1",
+            "https://github.com/PyAV-Org/pyav-ffmpeg/archive/refs/tags/9.0.2-1.tar.gz",
+        ),
+        _url("FFmpeg 9.0.2 (in PyAV)", "9.0.2", "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz"),
+        _url(
+            "x264 at commit b35605ace (in PyAV)",
+            "b35605ace",
+            "https://code.videolan.org/videolan/x264/-/archive/"
+            "b35605ace3ddf7c1a5d67a2eb553f034aef41d55/"
+            "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+        ),
+        _url(
+            "x265 4.3 (in PyAV)",
+            "4.3",
+            "https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz",
+        ),
+        _url(
+            "lamer 3.101.0, a LAME fork (in PyAV)",
+            "3.101.0",
+            "https://github.com/basswood-io/lamer/archive/refs/tags/v3.101.0.tar.gz",
+        ),
+        _note(
+            "libiconv and the MinGW-w64 runtime in PyAV's av.libs",
+            "Copied from the MinGW-w64 toolchain on PyAV's Windows build runner "
+            "(pyav-ffmpeg scripts/build-ffmpeg.py); use the MSYS2 source packages "
+            "(https://repo.msys2.org/mingw/sources/) matching libiconv-2.dll and the GCC runtime.",
+        ),
+    ]
+
+
 def python_sources(item: Component, versions: dict[str, str]) -> list[Source]:
     built = versions.get(_norm(item.pypi))
     version = built or item.version
@@ -287,9 +366,13 @@ def python_sources(item: Component, versions: dict[str, str]) -> list[Source]:
                 origin,
             )
         ]
+    if item.id == "pedalboard":  # no sdist on PyPI: the tag, plus the submodules it pins
+        return pedalboard_sources(version, origin)
     url = item.source_url if item.source_url and version in item.source_url else ""
     sha = item.source_sha256 if url else ""
     out = [_pypi(item.pypi, version, origin, url=url, sha=sha)]
+    if item.id == "pyav":  # the sdist is PyAV's Cython only; FFmpeg comes from pyav-ffmpeg
+        out += pyav_ffmpeg_sources()
     if item.id == "pyenchant":
         out.append(
             _note(

@@ -543,7 +543,7 @@ MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread)
 ----------------------------------------------------------
 
 What it is: Runtime libraries that two of the compiled libraries were built against.
-Version: as bundled by pillow-heif and PyEnchant
+Version: as bundled by pillow-heif, PyEnchant and PyAV
 Licence: GPL-3.0 with GCC Runtime Library Exception 3.1 (libgcc and libstdc++); MIT and BSD (libwinpthread)
 Copyright: Copyright (C) Free Software Foundation, Inc.; MinGW-w64 project contributors
 Upstream: https://www.mingw-w64.org/

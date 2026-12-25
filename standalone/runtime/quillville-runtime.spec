@@ -176,6 +176,22 @@ ytdlp_datas.append((
     os.path.join(_CHECKOUT_ROOT, "scripts", "phonon_model_pins.json"), "quill/data"
 ))
 
+# QUILL Player's VST3 plugin host (2026-12-24, winamp.md Part 5): the helper
+# process Player starts as `QuillVilleRuntime.exe -m
+# quill.core.media.plugin_host.helper` imports pedalboard (GPLv3; its JUCE 6
+# build is the single pedalboard_native .pyd) and PyAV (av, with FFmpeg 9 and
+# its codec DLLs in av.libs). Both are imported inside the helper's main(), so
+# the tracer never sees them: collected whole, with their dist-info (the
+# licences, and what the notices gate reads). About +68 MB for av and av.libs
+# and +9 MB for pedalboard; runtime-inventory.json gained av, av.libs,
+# pedalboard and pedalboard_native the same day. av was a spec exclude until
+# then (see the excludes below for why that is safe now).
+for _plugin_package in ("pedalboard", "av"):
+    _p_datas, _p_binaries, _p_hidden = collect_all(_plugin_package)
+    ytdlp_datas += _p_datas
+    ytdlp_binaries += _p_binaries
+    ytdlp_hidden += _p_hidden
+
 a = Analysis(
     ["runtime_launcher.py"],
     pathex=[_CHECKOUT_ROOT],
@@ -235,9 +251,16 @@ a = Analysis(
         # arrives with the on-demand kokoro-onnx engine-pack, not the base runtime.
         # av / imageio pull in libx265 (~22 MB of H.265 VIDEO encoding) that these
         # audio/text apps never use. Together ~100 MB off the shared runtime.
+        #
+        # av is NOT excluded any more (2026-12-24): QUILL Player's plugin helper
+        # decodes with it (collected above). Its x264 and x265 DLLs stay inside
+        # _internal\av.libs, which build_runtime.ps1's top-level libx265 prune
+        # does not reach -- avcodec imports both, so pruning them would break
+        # every `import av`. faster_whisper stays excluded (an engine pack); a
+        # frozen av now satisfies that pack's own `av` requirement, which
+        # FrozenImporter would resolve ahead of the pack's copy in any case.
         "speech_recognition",
         "onnxruntime",
-        "av",
         "imageio",
         "imageio_ffmpeg",
         # --- engine-pack-owned modules: MUST NOT be frozen in -----------------
@@ -257,7 +280,9 @@ a = Analysis(
         #   faster_whisper -> ModuleNotFoundError: 'av' (excluded above, and
         #                   build_runtime.ps1 then prunes libx265, so `av` can
         #                   never come back). ctranslate2's 59 MB shipped for a
-        #                   module that cannot import.
+        #                   module that cannot import. (av did come back on
+        #                   2026-12-24, for Player's plugin helper; its libx265
+        #                   sits in av.libs, out of the prune's reach.)
         #   kokoro_onnx  -> ModuleNotFoundError: 'onnxruntime' (excluded above).
         # Worse than the wasted weight: is_vosk_available() and friends use
         # find_spec(), which finds the broken frozen module, so QUILL reported

@@ -133,6 +133,17 @@ MUST_IMPORT: tuple[str, ...] = (
     "ptts",
     "quill.core.speech.phonon_tts",
     "quill.core.speech.phonon_language_packs",
+    # QUILL Player's VST3 plugin helper (2026-12-24, winamp.md Part 5). Player
+    # runs it as `QuillVilleRuntime.exe -m quill.core.media.plugin_host.helper`
+    # -- the same route this probe takes -- and the helper imports these three
+    # inside main(), which the tracer never sees. av loads FFmpeg's DLLs from
+    # av.libs at import, so a prune that reached that folder would fail here;
+    # pedalboard is one native .pyd (JUCE). Importing them in this probe is
+    # fine: the GPL boundary is Player's process, and this is not it.
+    "av",
+    "av.filter",
+    "pedalboard",
+    "quill.core.media.plugin_host.helper",
 )
 
 #: The Word stack and GLOW's audits; part of MUST_IMPORT, and named on their

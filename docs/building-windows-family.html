@@ -649,6 +649,25 @@ file should open in Word with its headings intact.</li>
 also listed in <code>docs/qa/screen-reader-checks-2026-10.md</code>. The
 runtime grows by a few megabytes, the size of lxml’s compiled
 parser.</p>
+<h3 id="quill-players-plugin-helper-joins-the-runtime-2026-12-24">QUILL
+Player’s plugin helper joins the runtime (2026-12-24)</h3>
+<p>The shared runtime now carries pedalboard 0.9.26 and PyAV 19.0.1 (the
+<code>player-plugins</code> group in <code>pyproject.toml</code>) for
+QUILL Player’s VST3 plugin helper, which Player starts as
+<code>QuillVilleRuntime.exe -m quill.core.media.plugin_host.helper</code>.
+<code>av</code> is no longer a spec exclude.
+<code>runtime-inventory.json</code> gained four entries,
+<code>av</code>, <code>av.libs</code>, <code>pedalboard</code> and
+<code>pedalboard_native</code>, and a real runtime build on 2026-12-24
+matched them and passed the import gate, which now imports
+<code>av</code>, <code>av.filter</code>, <code>pedalboard</code> and the
+helper module. Measured against the previous day’s build,
+<code>_internal</code> grew by 75 MB (av.libs 64.1 MB, pedalboard_native
+7.9 MB, av 3.2 MB, pedalboard 1.0 MB). PyAV’s own x264 and x265 DLLs
+stay inside <code>_internal\av.libs</code>:
+<code>build_runtime.ps1</code> prunes <code>libx265</code> from the top
+of <code>_internal</code> only, and must never recurse, because PyAV’s
+avcodec imports both.</p>
 <p>The app directories <code>standalone/player/</code>,
 <code>standalone/radio-mac/</code>, and
 <code>standalone/weather-ios/</code> have no Windows

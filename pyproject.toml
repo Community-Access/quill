@@ -340,6 +340,20 @@ kokoro = [
 # onnxruntime and a voice stack QUILL Lite has no use for, so QUILL Lite's
 # portable takes this instead (quill/core/lite/portable_needs.py, 2026-11-23).
 audio-files = ["soundfile>=0.14.0"]
+# QUILL Player's VST3 plugin host (winamp.md Part 5). Imported only by
+# quill/core/media/plugin_host/helper.py, a process of its own started as
+# `<runtime> -m quill.core.media.plugin_host.helper`, never by Player itself:
+# pedalboard is GPLv3 (JUCE 6, the VST3 SDK, Rubber Band, LAME) and PyAV's
+# wheel bundles FFmpeg with x264 and x265 (GPL-2.0-or-later). Pinned exactly,
+# because the copyleft source manifest (scripts/collect_copyleft_sources.py)
+# names the exact upstream sources of these two builds. numpy and sounddevice
+# are already in the runtime; they are named so the helper's closure is one group.
+player-plugins = [
+    "pedalboard==0.9.26",
+    "av==19.0.1",
+    "numpy>=2.5.3",
+    "sounddevice>=0.5.6",
+]
 pages = ["keynote-parser>=1.14.5.0"]
 # Free-first PDF/Office text extraction (quill/io/docconvert.py Tier 1 +
 # quill/io/pdf.py): MarkItDown for Office + PDF, pdfplumber/pypdf as the PDF
@@ -543,6 +557,10 @@ runtime = [
   "quill[vosk]",
   "quill[kokoro]",
   "quill[audio-files]",
+  # QUILL Player's plugin helper: pedalboard and PyAV (2026-12-24, about
+  # +76 MB; standalone/runtime/quillville-runtime.spec says why av is no
+  # longer excluded).
+  "quill[player-plugins]",
 ]
 # Build tools the release scripts invoke, NOT dependencies of the shipped app.
 #
