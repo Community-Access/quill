@@ -257,7 +257,7 @@ PublicKey = Callable[[], str]
 #: ``scripts/sign_plugin_directory.py --require``) sets it in the same change
 #: that adds the first signature; ``test_library_directory.py`` fails a signed
 #: directory with this still False.
-BUNDLED_SIGNATURE_REQUIRED = False
+BUNDLED_SIGNATURE_REQUIRED = True
 
 
 def verify_directory_text(

@@ -9,7 +9,10 @@
       "author": "Chris Johnson (Airwindows), packaged by Paul Walker",
       "description": "One plugin holding hundreds of small effects. The listening-friendly ones gently warm the sound, smooth harsh edges, add a touch of room, or make headphones feel less inside your head. Each has only a few simple settings.",
       "licence": "MIT for the Airwindows code; the plugin as built is GPL-3.0",
-      "formats": ["VST3", "CLAP"],
+      "formats": [
+        "VST3",
+        "CLAP"
+      ],
       "homepage": "https://www.airwindows.com/consolidated/",
       "download_page": "https://github.com/baconpaul/airwin2rack/releases/tag/DAWPlugin",
       "redistributable": true,
@@ -23,7 +26,9 @@
       "author": "Tokyo Dawn Records",
       "description": "A smarter equalizer. Like a normal equalizer it can boost or cut part of the sound, but it can also do it only when that part gets too loud: taming a narrator's sharp S sounds or a booming bass note only when they jump out.",
       "licence": "Freeware (free, not open source)",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://www.tokyodawn.net/tdr-nova/",
       "download_page": "https://www.tokyodawn.net/tdr-nova/",
       "redistributable": false,
@@ -37,7 +42,10 @@
       "author": "Michael Willis",
       "description": "Adds the sound of a space, from a small room to a concert hall or a large church, so a dry recording feels more natural or more spacious. Installs four plugins: Room, Hall, Plate and Early Reflections.",
       "licence": "GPL-3.0",
-      "formats": ["VST3", "CLAP"],
+      "formats": [
+        "VST3",
+        "CLAP"
+      ],
       "homepage": "https://michaelwillis.github.io/dragonfly-reverb",
       "download_page": "https://github.com/michaelwillis/dragonfly-reverb/releases",
       "redistributable": true,
@@ -63,7 +71,9 @@
       "author": "werman (using RNNoise)",
       "description": "Removes steady background noise from speech, such as fans, hiss, hum, traffic and keyboard clatter, using a speech-cleaning engine that runs on your own computer. For poor recordings of lectures, meetings or podcasts.",
       "licence": "GPL-3.0",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://github.com/werman/noise-suppression-for-voice",
       "download_page": "https://github.com/werman/noise-suppression-for-voice/releases",
       "redistributable": true,
@@ -75,7 +85,9 @@
         "sha256": "7fc1a031438c27cb5731bdd4b627cc890387752c26436fd7e7b29a9c67cc708e",
         "size": 14047985,
         "kind": "zip",
-        "bundles": ["win-rnnoise/rnnoise.vst3"]
+        "bundles": [
+          "win-rnnoise/rnnoise.vst3"
+        ]
       }
     },
     {
@@ -84,7 +96,10 @@
       "author": "The Surge Synth Team",
       "description": "The effects from a free synthesizer, on their own: equalizers, compressors, reverbs, delays and stereo wideners. A good all-in-one toolbox.",
       "licence": "GPL-3.0",
-      "formats": ["VST3", "CLAP"],
+      "formats": [
+        "VST3",
+        "CLAP"
+      ],
       "homepage": "https://surge-synth-team.org/",
       "download_page": "https://github.com/surge-synthesizer/surge/releases/tag/v1.4.0",
       "redistributable": true,
@@ -96,7 +111,9 @@
         "sha256": "062ddfdadf6121da5bf1a611ebd26cef9682b14f9884b100bae3ceec72ff22d8",
         "size": 46914779,
         "kind": "zip",
-        "bundles": ["Surge XT Effects.vst3"]
+        "bundles": [
+          "Surge XT Effects.vst3"
+        ]
       }
     },
     {
@@ -105,7 +122,9 @@
       "author": "MeldaProduction",
       "description": "About 30 free effects from a commercial company: an equalizer, compressor, noise gate, stereo tools and an analyzer that reports levels. Well made, but each has many settings, so some suit keen users best.",
       "licence": "Freeware (free, not open source)",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://www.meldaproduction.com/MFreeFXBundle",
       "download_page": "https://www.meldaproduction.com/downloads",
       "redistributable": false,
@@ -119,7 +138,9 @@
       "author": "Voxengo (Aleksey Vaneev)",
       "description": "Small, careful tools: Marvel GEQ, a 16-band graphic equalizer; Stereo Touch, which widens a mono recording; and OldSkoolVerb, a simple reverb.",
       "licence": "Freeware (free, not open source)",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://www.voxengo.com/group/free-vst-plugin-download/",
       "download_page": "https://www.voxengo.com/group/free-vst-plugin-download/",
       "redistributable": false,
@@ -133,7 +154,9 @@
       "author": "Abhinav Natarajan",
       "description": "For headphones. Headphones keep left and right completely apart, which can be tiring; Xfeed blends a small, natural amount of each side into the other, so long listening is easier on the ears.",
       "licence": "AGPL-3.0",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://github.com/abhinavnatarajan/Xfeed",
       "download_page": "https://github.com/abhinavnatarajan/Xfeed/releases",
       "redistributable": true,
@@ -154,7 +177,9 @@
       "author": "Kilohearts",
       "description": "About 30 simple one-job effects: an equalizer, compressor, limiter, stereo widener, pitch shifter and reverb. Very easy to understand.",
       "licence": "Freeware (free, not open source)",
-      "formats": ["VST3"],
+      "formats": [
+        "VST3"
+      ],
       "homepage": "https://www.kilohearts.com/products/kilohearts_essentials",
       "download_page": "https://www.kilohearts.com/products/kilohearts_essentials",
       "redistributable": false,
@@ -162,5 +187,6 @@
       "accessibility_note": "Installs through the Kilohearts installer into the shared VST3 folder; add that folder with Add a Plugin Folder.",
       "direct": null
     }
-  ]
+  ],
+  "signature_ed25519": "lnWHnNEs3KlAlCWNFMQdaResHk8llxDtffgiDbuXGD/VJ7YWcqmp0MVWVBNabcYEu0LbcOqUXMvsP+MvCEobAw=="
 }
