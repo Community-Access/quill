@@ -399,12 +399,6 @@ you change anything the tab is a single checkbox and nothing else.
   GLOW rows of **Tools > Writing and Language** (see "[GLOW Workflows Inside
   QUILL](quill-guide-11-accessibility-speech-and-braille.html#glow-workflows-inside-quill)"). It takes effect when you press Apply,
   with no restart.
-- **WordPress publishing connections (experimental)** turns on the read-only
-  publishing tools in the **File** menu: save a WordPress connection, verify
-  it, browse your site's posts and pages, and open a remote item in the
-  editor. It only brings things in. The send and publish half stays locked
-  while it is reviewed, so nothing can be published from QUILL whatever this
-  switch says.
 - **Read the document aloud in your browser (experimental)** turns on the
   browser reader page described under [Read Aloud](quill-guide-08-reading-reviewing-and-listening.html#read-aloud).
 - **Table Studio, accessible table and CSV editing (experimental)** turns on

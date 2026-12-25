@@ -50,7 +50,7 @@ Office and Admin, and Low Vision.
 - **Developer.** Regular expressions, cleanup, inspection and
   document-analysis tools, right up front, and the only profile apart from
   Full Quill with the coding tools: project tasks with an AI, commands and
-  tests, the Developer Console, and Git and GitHub. See "Project tasks: coding
+  tests, the Developer Console, and Local Git. See "Project tasks: coding
   with an AI" in Chapter 10.
 - **Low Vision.** Higher contrast, larger reading aids and friendly inspection
   tools.
@@ -363,7 +363,7 @@ exactly what it will change first.
 
 **Recipes** change their settings once:
 
-- **Quiet background work** stops podcast, watch folder, weather and GitHub
+- **Quiet background work** stops podcast, watch folder and weather
   checks from ticking or interrupting speech. They still run.
 - **Prepare for dictation** turns on Windows dictation's announcements, its
   sounds, automatic punctuation and sensible spacing.

@@ -6,13 +6,12 @@ You know what you want to do and want the key for it. This chapter lists
 every key the GitHub Workbench and the windows it opens answer to, one window
 at a time, so you can look one up without reading a whole chapter.
 
-It starts with the GitHub menu in the editors, then the Workbench's own keys
+It starts with Quill GitHub's main window, then the Workbench's own keys
 grouped by what they do, then each smaller window. By the end you will have
 the few keys worth learning first, and know where to find the rest.
 
 Keys marked as access keys are the underlined letters of a control, pressed
-with Alt; they work while that window has focus. The GitHub menu's rows have
-no keys out of the box, and you can give them some in the Keymap Editor.
+with Alt; they work while that window has focus.
 
 Throughout, `Shift+F10` or the Applications key opens the context menu of
 whatever has focus, and Escape closes the smaller window you are in. The
@@ -33,48 +32,23 @@ Workbench itself is the exception: Escape never closes it, and `Alt+F4` does.
 | `Ctrl+L` | Go to any repository, issue or link |
 | `F9` | Say the last result again |
 
-## The GitHub menu, in workbench mode
+## Quill GitHub's main window
 
-GitHub Workbench Mode is **View > GitHub Workbench Mode**: `Alt+V`, then `K`.
-While it is on, `Alt+G` opens the GitHub menu, and these letters choose a row
-in it.
+These keys work in the main window, the one with the Document field.
 
-| Letter | Row |
+| Key | What it does |
 | --- | --- |
-| `V` | Leave Workbench Mode |
-| `W` | Open GitHub Workbench |
-| `I` | Inbox |
-| `S` | This Repository's Issues |
-| `P` | This Repository's Pull Requests |
-| `A` | Actions Runs |
-| `R` | From This Line submenu |
-| `D` | Open GitHub Address... |
-| `C` | Clone Repository... |
-| `M` | Commit to GitHub... |
-| `Y` | Sync Folder with GitHub... |
-| `L` | Local Git submenu |
-| `G` | Manage GitHub Accounts... |
-| `H` | Open GitHub Guide |
+| `Ctrl+Shift+G` | Open GitHub Workbench |
+| `Ctrl+Alt+O` | Open by URL |
+| `Ctrl+Shift+S` | Save As |
+| `Ctrl+Shift+P` | Command Palette |
+| `Ctrl+Alt+Z` | Ask About This Document |
+| `Ctrl+4` | Choose Your AI |
+| `Ctrl+F1` | Quill GitHub Guide |
+| `Alt+F1` | About |
+| `Ctrl+Q` | Exit |
 
-None of these rows, and not the mode itself, has a key out of the box. A key
-you give one in the Keymap Editor works in both modes.
-
-### From This Line
-
-The line or lines you are on, on GitHub (Chapter 7). It is a submenu of the
-GitHub menu (`R`), and of **Tools > Git and GitHub > GitHub** (`L`) when
-workbench mode is off.
-
-| Letter | Row |
-| --- | --- |
-| `K` | Copy GitHub Link to This Line |
-| `O` | Who Changed This Line? (twice: its pull request) |
-| `E` | Open the Pull Request for This Line |
-| `U` | Open This Line on GitHub |
-| `N` | New Issue from Selection... |
-| `F` | Issues Mentioning This File |
-| `T` | Comment on This Line in the Open Pull Request... |
-| `R` | Open the GitHub Reference at the Cursor (or `Alt+Enter` with the cursor on a reference) |
+**Manage GitHub Accounts...** is on the File menu and has no key.
 
 ### Clone Repository
 
@@ -89,9 +63,9 @@ workbench mode is off.
 ## The GitHub Workbench window
 
 These are the Workbench's own keys. Chapter 12 explains the places they take
-you to. Every one of them can be changed in the Keymap Editor, and the menus,
-`Shift+F1`, `Alt+Shift+F1` and the Key Describer always say the key that is
-really bound. This chapter shows the keys the Workbench starts with.
+you to. The menus, `Shift+F1`, `Alt+Shift+F1` and the Key Describer always
+say the key that is really bound. This chapter shows the keys the Workbench
+starts with.
 
 ### Going places
 
@@ -114,10 +88,10 @@ really bound. This chapter shows the keys the Workbench starts with.
 | `Ctrl+L` | Open GitHub Address: `owner/name`, `#42`, `owner/name#42` or any GitHub link |
 | `Ctrl+G` | Go to an issue or pull request by number |
 | `Ctrl+Period`, `Ctrl+Shift+Period` | Next or previous unread row |
-| `Ctrl+Shift+E` | Back to the editor that opened the Workbench |
+| `Ctrl+Shift+E` | Back to Quill GitHub's main window |
 
-`Ctrl+3`, `Ctrl+4` and `Ctrl+8` are AI keys in the editors. The Workbench has
-no AI menu, so here they belong to the Go row.
+`Ctrl+4` is Choose Your AI in the main window. The Workbench has no AI menu,
+so here it belongs to the Go row.
 
 ### Doing things to the selected row
 
@@ -127,7 +101,7 @@ no AI menu, so here they belong to the Go row.
 | `Alt+Enter` | Properties: everything about it, on one sheet |
 | `Shift+F10` or the Applications key | The row's context menu |
 | `Shift+Enter` | Open it on GitHub, in your browser |
-| `Ctrl+Enter` | Open a file in the editor |
+| `Ctrl+Enter` | Open a file in the main window's Document field |
 | `Ctrl+N` | New here: issue, pull request, gist, saved search, pin, or the repositories for Across Repositories |
 | `Ctrl+Shift+N` | New, asking what to make |
 | `Ctrl+Shift+M` | Comment |
@@ -179,7 +153,6 @@ Their rows have letters, not keys.
 
 | Key | What it does |
 | --- | --- |
-| `Ctrl+Shift+K` | Manage GitHub Accounts |
 | `Ctrl+Shift+L` | GitHub's remaining hourly allowance |
 | `Ctrl+Shift+P` | GitHub Permissions |
 | `Ctrl+Shift+H` | Change History |

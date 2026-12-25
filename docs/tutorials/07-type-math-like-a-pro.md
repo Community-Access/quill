@@ -255,4 +255,4 @@ menu's **Math Tutor**. It explains what each part means and tells you the
 formula's name if it is a well-known one. It does not solve anything or change
 your document.*
 
-**Next:** [GitHub inside QUILL](08-github-inside-quill.md).
+**Next:** [Local Git in QUILL](08-github-inside-quill.md).

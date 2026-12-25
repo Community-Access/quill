@@ -17,7 +17,7 @@ each one needs:
   every scope the Workbench uses (Chapter 1). A token you made yourself has
   only what you gave it. **Account > GitHub Permissions...** (`Ctrl+Shift+P`)
   lists them all, and which you have.
-- **Your Workbench level**, Read Only, Organize or Full, which QUILL checks
+- **Your Workbench level**, Read Only, Organize or Full, which Quill GitHub checks
   before GitHub is asked (Chapters 1 and 13).
 
 Some parts also need a feature GitHub turns on only for certain repositories,
@@ -33,9 +33,9 @@ organizations or plans. Those are named in the last column.
   will see, such as comments, merges and re-runs. Full adds access and
   settings changes, and anything destructive or hard to reverse, such as
   deleting. `Shift+F1` on a command says the level it needs.
-- **When it is missing.** QUILL does not guess. A place you cannot read says
+- **When it is missing.** Quill GitHub does not guess. A place you cannot read says
   why on its one row, and a command you cannot use is greyed, and `Shift+F1`
-  says why. When GitHub itself refuses, QUILL says so and names the
+  says why. When GitHub itself refuses, Quill GitHub says so and names the
   permission or scope GitHub asked for (Chapter 10).
 
 ## Reading
@@ -105,7 +105,7 @@ organizations or plans. Those are named in the last column.
 | Accept an invitation or a membership | signed in | nothing |
 | New team | member, where the organization allows it | nothing |
 | Delete a team | owner | nothing |
-| Members, outside collaborators | owner | QUILL refuses a change that would leave nobody to manage it |
+| Members, outside collaborators | owner | Quill GitHub refuses a change that would leave nobody to manage it |
 | Organization roles and rulesets | owner | custom roles depend on the organization's plan |
 | Dependabot's repository access, custom properties, fork settings | owner | nothing |
 | Organization runners | owner | nothing |
@@ -115,7 +115,7 @@ organizations or plans. Those are named in the last column.
 ## Enterprise Server
 
 An account on a GitHub Enterprise Server reaches the same parts, if that
-server's GitHub has them. When it does not, QUILL says "This server's GitHub
+server's GitHub has them. When it does not, Quill GitHub says "This server's GitHub
 does not have" that part, with the server's name and version, and sends
 nothing more for it. Enterprise accounts, and administering the server
 itself, are not part of the Workbench.

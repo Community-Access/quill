@@ -246,123 +246,82 @@
 Getting started and adding your sites</h1>
 <h2 id="what-this-chapter-covers">What this chapter covers</h2>
 <p>You are here because you look after a WordPress site and want to do
-it from QUILL. This chapter gets you from nothing to a connected
+it from QuillPress. This chapter gets you from nothing to a connected
 site.</p>
-<p>You will turn the feature on, find where the commands live, and
-connect a site: with your browser, by pasting an application password,
-on WordPress.com, and when you look after more than one. It ends with
-what your role on a site means, and how to sign out of a site for
-good.</p>
-<p>At the end you will have a site connected, and QUILL will greet you
-by your role on it.</p>
-<h2 id="what-wordpress-in-quill-is">What WordPress in QUILL is</h2>
-<p>If you look after a WordPress website, QUILL can write its pages and
-posts, open the ones already there, and publish your changes. You do it
-in the same editor you use for everything else, with Find, spelling,
-dictation, Read Aloud, bookmarks and all your usual keys.</p>
+<p>You will find where the commands live, and connect a site: with your
+browser, by pasting an application password, on WordPress.com, and when
+you look after more than one. It ends with what your role on a site
+means, and how to sign out of a site for good.</p>
+<p>At the end you will have a site connected, and QuillPress will greet
+you by your role on it.</p>
+<h2 id="what-quillpress-is">What QuillPress is</h2>
+<p>QuillPress is an app for looking after WordPress websites. It writes
+pages and posts, opens the ones already there, and publishes your
+changes. It also writes accessible forms. You write in its own plain
+text editor, and you look after your sites in the WordPress
+Workbench.</p>
 <p>Three promises run through the whole feature:</p>
 <ul>
 <li><strong>Nothing reaches your site until you send it.</strong> Saving
 with Ctrl+S only ever saves on your computer. Sending is always a
 separate command, and publishing always asks first.</li>
-<li><strong>Your site keeps its look.</strong> QUILL works on the words
-and pictures inside your pages. Your theme, its layout and its design
-stay in WordPress.</li>
+<li><strong>Your site keeps its look.</strong> QuillPress works on the
+words and pictures inside your pages. Your theme, its layout and its
+design stay in WordPress.</li>
 <li><strong>Nothing is deleted for good without asking.</strong> Posts,
 pages and comments go to WordPress’s own Trash. The Media Library has no
 Trash, so deleting a file asks you to confirm it by name, and says it
 cannot be undone.</li>
 </ul>
-<p>QUILL talks to your site through WordPress’s own REST API, the same
-doorway the block editor uses. You do not need to install a plugin for
-anything in this manual except forms, which need the QUILL Accessible
-Forms plugin on the site (Chapter 12 explains why).</p>
+<p>QuillPress talks to your site through WordPress’s own REST API, the
+same doorway the block editor uses. You do not need to install a plugin
+for anything in this manual except forms, which need the QUILL
+Accessible Forms plugin on the site (Chapter 12 explains why).</p>
 <h2 id="turning-it-on">Turning it on</h2>
-<p>WordPress and Forms are two separate features, and each can be
-switched on or off on its own.</p>
-<p>Both are on in every feature profile except Essential. If you do not
-see <strong>File &gt; WordPress</strong>, choose another profile in
-<strong>Profiles and Features…</strong>, or switch on WordPress by
-itself there. Forms works the same way.</p>
-<p><strong>Safe Mode</strong> turns WordPress off, along with the other
-features that use the network. If you started QUILL in Safe Mode, every
-WordPress command says “WordPress is off in Safe Mode. Start the app
-normally to use it.” Forms is partly different: writing, checking,
-trying out and saving a form to paper still work in Safe Mode, because
-they never leave your computer.</p>
+<p>There is nothing to turn on. WordPress and Forms are what QuillPress
+is for, and both are there as soon as you start it.</p>
+<p><strong>Safe Mode</strong> turns WordPress off, because it uses the
+network. If you started QuillPress in Safe Mode, every WordPress command
+says “WordPress is off in Safe Mode. Start the app normally to use it.”
+Forms is partly different: writing a form, checking it and filling it in
+yourself still work in Safe Mode, because they never leave your
+computer.</p>
 <h2 id="where-everything-is">Where everything is</h2>
-<p>QUILL splits the work in two. You write in the editor, and you look
-after your sites in the <strong>WordPress Workbench</strong>, a window
-of its own with every site you have connected.</p>
-<p>In the editor, the commands sit where a Word user would look for
-them. Anything about a whole page or post, or about your sites, is in
-<strong>File &gt; WordPress</strong>. What you do inside a page joins
-the ordinary menus. Looking after the site itself is in <strong>Tools
-&gt; WordPress</strong>, and most of its rows open the Workbench.</p>
-<table>
-<thead>
-<tr>
-<th>Menu</th>
-<th>What is there</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>File &gt; WordPress</td>
-<td>New, Open, the three saves, Properties, versions, Trash, Send and
-Copy, your sites</td>
-</tr>
-<tr>
-<td>Edit &gt; WordPress</td>
-<td>Next Block, Previous Block, Where Am I, and two link tools</td>
-</tr>
-<tr>
-<td>View</td>
-<td>WordPress Blocks, Preview Blocks, Block Notes, Play Media Here</td>
-</tr>
-<tr>
-<td>Insert</td>
-<td>Blocks, pictures, links to your own pages, notes, icons, Make a
-Picture</td>
-</tr>
-<tr>
-<td>Format &gt; WordPress</td>
-<td>Block Settings, Image Size, Mark Language</td>
-</tr>
-<tr>
-<td>Tools &gt; WordPress</td>
-<td>Open WordPress Workbench, checking, the Media Library, comments,
-menus, settings, and five submenus</td>
-</tr>
-</tbody>
-</table>
-<p>The five submenus of Tools &gt; WordPress are More Media, Design,
-Plugin Extras, Manage and Your Sites.</p>
-<p><strong>The WordPress Workbench</strong> opens with <strong>Tools
-&gt; WordPress &gt; Open WordPress Workbench…</strong>, or the WordPress
-key and then H. Comments, the Media Library, categories, menus,
-settings, people, plugins and themes all live there. Chapter 2 is a tour
-of it.</p>
-<p><strong>Dimmed rows.</strong> The commands about the page in front of
-you are dimmed unless a WordPress page or post is open. If you reach one
-another way, such as from the Command Palette, QUILL tells you why it
-cannot run and how to open one, for example “Insert Block works in a
-WordPress page or post. Open one with File, WordPress.” The site-wide
-commands, such as Comments or the Media Library, work from anywhere, and
-ask which site when you have more than one.</p>
-<p><strong>The Command Palette</strong> (Ctrl+Shift+P) lists every
-WordPress command. Type “WordPress”, or part of a command’s name, and
-press Enter. It is in the Tools menu.</p>
-<p><strong>The WordPress keys.</strong> The everyday commands also have
-a key each: press Ctrl+Alt+Shift+Grave, let go, and press one letter.
-Chapter 16 has the whole table. You do not need them to get started.</p>
+<p>QuillPress splits the work in two. You write in the editor, and you
+look after your sites in the <strong>WordPress Workbench</strong>, a
+window of its own with every site you have connected.</p>
+<p>The editor’s menu bar is short:</p>
+<ul>
+<li><strong>File</strong> starts and opens pages and posts, saves,
+publishes and schedules, and opens the Workbench.</li>
+<li><strong>Edit</strong> has Undo Publish and Undo Publish Time.</li>
+<li><strong>WordPress</strong> connects and switches sites, opens the
+Media Library, Properties and Previous Versions, checks a page before
+you publish it, and has the commands for your sites as a whole: Open
+Local Draft, Site-wide Find and Replace, Undo Site Fix and Sites.</li>
+<li><strong>Forms</strong> has New Form, Check This Form, Fill It In
+Yourself and Form Properties.</li>
+<li><strong>View</strong> has the Command Palette.</li>
+<li><strong>AI</strong> has Ask About This Document and Choose Your
+AI.</li>
+<li><strong>Help</strong> has the QuillPress Guide and About.</li>
+</ul>
+<p><strong>The WordPress Workbench</strong> opens with <strong>File &gt;
+WordPress Workbench…</strong>. Comments, the Media Library, categories,
+menus, settings, people, plugins and themes all live there. Chapter 2 is
+a tour of it.</p>
+<p><strong>The Command Palette</strong> (Ctrl+Shift+P) is in the View
+menu. Type part of a command’s name and press Enter.</p>
+<p><strong>Keys.</strong> A command that has a key shows it beside its
+row in the menu. Chapter 16 lists them all. You do not need them to get
+started.</p>
 <h2 id="what-you-need-before-you-connect">What you need before you
 connect</h2>
 <p>You need three things:</p>
 <ul>
 <li><strong>Your site’s address,</strong> for example
-<code>https://example.org</code>. It must start with https. QUILL never
-sends a password to a site over plain http.</li>
+<code>https://example.org</code>. It must start with https. QuillPress
+never sends a password to a site over plain http.</li>
 <li><strong>Your WordPress username,</strong> or the email address you
 sign in with.</li>
 <li><strong>An application password.</strong> This is a separate
@@ -372,22 +331,23 @@ four, and you can take it away again at any time from your WordPress
 profile without changing your real password.</li>
 </ul>
 <p>You do not need to make the application password yourself if your
-site is reasonably new. QUILL can ask your site for one through your
-browser, and the site hands it straight back.</p>
+site is reasonably new. QuillPress can ask your site for one through
+your browser, and the site hands it straight back.</p>
 <h2 id="connecting-a-self-hosted-site-with-your-browser">Connecting a
 self-hosted site with your browser</h2>
 <p>This is the easy way, and the one to try first.</p>
 <ol type="1">
-<li>Choose <strong>File &gt; WordPress &gt; Connect a Site…</strong>.
-The Connect a WordPress Site window opens on <strong>Kind of
-site</strong>.</li>
+<li>Choose <strong>WordPress &gt; Connect a Site…</strong>. The Connect
+a WordPress Site window opens on <strong>Kind of site</strong>. When no
+site is connected yet, QuillPress opens this window for you as it
+starts.</li>
 <li>Leave Kind of site on <strong>My own WordPress site
 (self-hosted)</strong>.</li>
 <li>Tab to <strong>Site address</strong> and type your site’s address,
 for example <code>https://example.org</code>.</li>
 <li>If you like, Tab to <strong>Name for this site</strong> and type a
-short name, such as “Community Radio”. QUILL uses it in every list and
-every confirmation. Leave it empty to use the site’s own title.</li>
+short name, such as “Community Radio”. QuillPress uses it in every list
+and every confirmation. Leave it empty to use the site’s own title.</li>
 <li>Press <strong>Get Password with My Browser</strong>.</li>
 </ol>
 <p>Your browser opens your site’s own Authorize Application page. Sign
@@ -396,20 +356,20 @@ password. Choose <strong>Approve</strong>.</p>
 <p>What happens next depends on how new your site is:</p>
 <ul>
 <li><strong>On a newer site,</strong> the password comes straight back
-to QUILL, which checks it, saves it and says “Connected to Community
-Radio as Editor”, with your own site name and role. You can close the
-browser tab.</li>
+to QuillPress, which checks it, saves it and says “Connected to
+Community Radio as Editor”, with your own site name and role. You can
+close the browser tab.</li>
 <li><strong>On an older site,</strong> WordPress shows you the new
 password on its own page, with a Copy button. Copy it and come back to
-QUILL, where a small window, Paste the Application Password, is waiting
-with one field. If the password is already on your clipboard, QUILL has
-put it in the field for you. Press Connect.</li>
+QuillPress, where a small window, Paste the Application Password, is
+waiting with one field. If the password is already on your clipboard,
+QuillPress has put it in the field for you. Press Connect.</li>
 </ul>
 <p>Either way, the password never passes through anything but your
 browser, your site and your own computer. It is kept in Windows’ own
 Credential Manager, never in a settings file.</p>
 <p><strong>If the site has application passwords turned off,</strong>
-usually by a security plugin, QUILL says so in one sentence:
+usually by a security plugin, QuillPress says so in one sentence:
 “Application passwords are turned off on Community Radio. Ask the site’s
 administrator to turn them on.”</p>
 <h2 id="connecting-by-pasting-an-application-password">Connecting by
@@ -420,17 +380,17 @@ site’s administrator gave you a password.</p>
 <li>In your browser, sign in to your site and open your profile. In the
 WordPress dashboard that is <strong>Users &gt; Profile</strong>.</li>
 <li>Find the <strong>Application Passwords</strong> section near the
-bottom. Type a name such as “QUILL on my laptop” and press <strong>Add
-New Application Password</strong>.</li>
+bottom. Type a name such as “QuillPress on my laptop” and press
+<strong>Add New Application Password</strong>.</li>
 <li>WordPress shows the new password once. Copy it.</li>
-<li>In QUILL, choose <strong>File &gt; WordPress &gt; Connect a
+<li>In QuillPress, choose <strong>WordPress &gt; Connect a
 Site…</strong>.</li>
 <li>Type the site’s address, then your <strong>Username</strong>, then
 paste the password into <strong>Application password</strong>.</li>
 <li>Press <strong>Connect</strong>.</li>
 </ol>
-<p>QUILL checks the connection before it saves anything. It asks the
-site who you are and what the site is called, so a wrong password is
+<p>QuillPress checks the connection before it saves anything. It asks
+the site who you are and what the site is called, so a wrong password is
 caught here, in words, and not the first time you try to publish. When
 it works you hear “Connected to” the site’s name, “as” and your
 role.</p>
@@ -454,11 +414,11 @@ passwords.”</li>
 <h2 id="wordpresscom-sites">WordPress.com sites</h2>
 <p>A WordPress.com site is meant to be connected by signing in to
 WordPress.com in your browser, on every plan, the free one included,
-with nothing to install. That sign-in needs QUILL’s own WordPress.com
-app registration, and this build does not have it yet, so the Connect
-window does not offer it: its <strong>Kind of site</strong> list has
-only My own WordPress site. When the registration arrives, a second
-kind, <strong>A WordPress.com site</strong>, appears there.</p>
+with nothing to install. That sign-in needs its own WordPress.com app
+registration, and this build does not have it yet, so the Connect window
+does not offer it: its <strong>Kind of site</strong> list has only My
+own WordPress site. When the registration arrives, a second kind,
+<strong>A WordPress.com site</strong>, appears there.</p>
 <p>So, for now:</p>
 <ul>
 <li><strong>On a WordPress.com plan that allows plugins,</strong> your
@@ -468,20 +428,20 @@ or by pasting, as above. Everything in this manual then works.</li>
 <li><strong>On a plan without plugins,</strong> wait for the build that
 brings WordPress.com sign-in. When it comes, you will choose A
 WordPress.com site in the Kind of site list, press Get Password with My
-Browser, approve QUILL on WordPress.com, and sign in once. QUILL will
-keep you signed in from then on.</li>
+Browser, approve QuillPress on WordPress.com, and sign in once.
+QuillPress will keep you signed in from then on.</li>
 </ul>
 <h2 id="looking-after-more-than-one-site">Looking after more than one
 site</h2>
 <p>Connect each site the same way. There is no limit, and you can
 connect the same site twice with two different accounts, for example as
 yourself and as a test author.</p>
-<p><strong>File &gt; WordPress &gt; Sites…</strong> lists every site you
-have connected. Each row gives the site’s name, its address and your
-role there. From the list you can:</p>
+<p><strong>WordPress &gt; Sites…</strong> (Ctrl+Shift+T) lists every
+site you have connected. Each row gives the site’s name, its address and
+your role there. From the list you can:</p>
 <ul>
-<li><strong>Rename</strong> a site, which changes only what QUILL calls
-it;</li>
+<li><strong>Rename</strong> a site, which changes only what QuillPress
+calls it;</li>
 <li><strong>Verify</strong> it, which checks the password still works
 and says “Community Radio accepts QUILL. You are Editor there.”;</li>
 <li><strong>Make Default</strong>, so New and Open start there;</li>
@@ -489,11 +449,11 @@ and says “Community Radio accepts QUILL. You are Editor there.”;</li>
 computer. Nothing on the site changes, and your local drafts for it
 stay.</li>
 </ul>
-<p>The list also names the application password QUILL is using on each
-site, so you can match it to the one in your WordPress profile.</p>
-<p><strong>File &gt; WordPress &gt; Switch Site…</strong> is the quick
-way to change your default site. It opens a short list, and you hear
-“Default site:” and the name you chose.</p>
+<p>The list also names the application password QuillPress is using on
+each site, so you can match it to the one in your WordPress profile.</p>
+<p><strong>WordPress &gt; Switch Site…</strong> is the quick way to
+change your default site. It opens a short list, and you hear “Default
+site:” and the name you chose.</p>
 <p><strong>A document always stays with the site it came from.</strong>
 Switching the default never moves an open page to another site. Every
 confirmation names the site as well as the page, for example “Publish
@@ -504,8 +464,8 @@ a site that is not your default, Check Before Publishing reminds you:
 <h2 id="what-your-role-on-a-site-means">What your role on a site
 means</h2>
 <p>WordPress gives every account a role: Administrator, Editor, Author,
-Contributor or Subscriber. QUILL asks the site what your account may do
-before it opens a window.</p>
+Contributor or Subscriber. QuillPress asks the site what your account
+may do before it opens a window.</p>
 <ul>
 <li><strong>If your role cannot use a window at all,</strong> you hear
 one sentence, such as “Your account on Community Radio is an Author,
@@ -522,36 +482,15 @@ you wrote yourself.”</li>
 <h2 id="signing-out-of-a-site">Signing out of a site</h2>
 <p>Removing a site from Sites only forgets it on this computer. The
 application password still exists on the site.</p>
-<p><strong>Tools &gt; WordPress &gt; Manage &gt; Sign Out This
-Site…</strong> goes further. It revokes the exact application password
-QUILL is using on that site, so it stops working everywhere, and forgets
-it on this computer. It asks whether to remove the site from QUILL as
-well, or keep it so you can connect again later; Keep is chosen to start
-with. Then it asks you to confirm, and Cancel is the default, so
-pressing Enter twice changes nothing. Your local drafts stay either
-way.</p>
-<p>Use it when you give away a computer, or when you stop looking after
+<p>To stop that password working everywhere, revoke it on the site
+itself. In your browser, sign in to the site and open your profile,
+which in the WordPress dashboard is <strong>Users &gt; Profile</strong>.
+In the <strong>Application Passwords</strong> section, find the password
+QuillPress is using, which Sites names, and choose
+<strong>Revoke</strong>. Then remove the site in <strong>WordPress &gt;
+Sites…</strong>. Your local drafts stay.</p>
+<p>Do this when you give away a computer, or when you stop looking after
 a site.</p>
-<h2 id="if-you-used-publish-in-quill-before">If you used Publish in
-QUILL before</h2>
-<p>Older versions of QUILL had a Publish submenu in the File menu. It is
-gone, and File &gt; WordPress does everything it did. Your saved
-connections are not lost: QUILL brings them in the first time WordPress
-loads, with the same saved passwords, and documents you opened from a
-site stay linked to it.</p>
-<h2 id="learn-it-with-a-guided-lesson">Learn it with a guided
-lesson</h2>
-<p><strong>Help &gt; Tutorials</strong> has a WordPress track, seven
-lessons that use a real test site. The first, Connect your WordPress
-site, walks through everything in this chapter step by step and tells
-you what you should hear at each step.</p>
-<p>If the site is new to you, try <strong>Your first week with a
-site</strong>, also in Help &gt; Tutorials: one short lesson a day for
-seven days, on your own site. Day 1 connects it, then you save a draft,
-describe a picture, fix one thing a check finds, answer a comment, look
-after your menu, and on day 7 publish the draft if you are ready. Each
-day ends with something real on your site, and nothing happens that you
-did not choose: the draft stays a draft until you say otherwise.</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Next: <a href="wordpress-forms-02-the-workbench.html">Chapter 2: A

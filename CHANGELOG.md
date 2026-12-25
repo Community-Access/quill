@@ -2,6 +2,21 @@
 
 ## 1.0.0
 
+### GitHub, WordPress and Forms have their own apps (2026-12-25)
+
+- **Quill GitHub and QuillPress.** The GitHub, WordPress and Forms features
+  are no longer in QUILL. GitHub work is in Quill GitHub. WordPress and
+  Forms are in QuillPress. Both are apps in the QuillVille family, each with
+  its own guide.
+- **What left QUILL.** The GitHub Workbench, opening and saving files on
+  GitHub, Sync Folder with GitHub, GitHub Workbench Mode, the WordPress and
+  Forms menus, their keys, their tutorials and Open GitHub Guide on the Help
+  menu.
+- **Local Git stays.** Uncommitted changes, switching branches, stashes, who
+  changed a line, bisect, conflicts, rebase and worktrees are still in QUILL.
+  They are now on **Tools > Local Git**, in the Developer profile.
+- **Mastodon stays.** Posting to Mastodon from QUILL has not changed.
+
 ### See and take back what you allowed for a task (2026-12-25)
 
 - **Allowed for This Task.** In Do a Document Task, Do a Project Task and

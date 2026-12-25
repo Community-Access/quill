@@ -33,13 +33,11 @@ same ground, if you would rather listen.
 7. [Write math without learning a new language](07-type-math-like-a-pro.md):
    pick a formula from a gallery, type an equation with ordinary keys, explore
    it by ear, and export it to Word as a real, editable equation.
-8. [GitHub inside QUILL](08-github-inside-quill.md): open and save files,
-   work with issues and pull requests, manage a repository, and sort out merge
-   conflicts, all without leaving QUILL. When you want every detail, [the
-   GitHub guide](../user%20guide/github-guide/github-guide.md) is a book of its
-   own on it, for QUILL and QUILL Lite.
+8. [Local Git in QUILL](08-github-inside-quill.md): see what you changed,
+   switch branches, and sort out merge conflicts and rebases on your own
+   computer, in the Developer profile.
 
-## Tutorials for QUILL and QUILL Lite
+## A tutorial for Quill GitHub
 
 11. [Practise GitHub safely](11-practise-github-safely.md): read a practice
     project on GitHub, make a copy of your own, then review, merge and find

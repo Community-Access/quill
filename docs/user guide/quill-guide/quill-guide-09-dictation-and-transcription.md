@@ -3355,13 +3355,6 @@ or configure a cloud service. Check the provider, file and terms before
 agreeing to send anything. For a translation, choose Spanish and a model
 that supports **Translate into English**.
 
-If the WordPress menus are hidden, turn on WordPress in **Profiles and Features...**.
-Then **Tools > WordPress > More Media > Transcript for Audio...**
-and **Captions for Video...** use the same local models. The media is
-already chosen. Review the words in WordPress before adding them to your page.
-See *Captions, transcripts and listening versions* in the WordPress and
-Forms manual.
-
 ### Transcript Actions
 
 To turn the words into minutes or notes, open the transcript, select the
@@ -3722,10 +3715,8 @@ The list puts the most important first:
   audio, the mpv playback engine, and MP3 audiobook chapter markers, all in one
   place. Each piece is fetched only when its feature is first used.
 - The **MathCAT** math-speech engine.
-- **Git** and the **GitHub CLI**: portable fallback copies for **Tools > Git
-  and GitHub > Local Git** and the Codespaces commands on **Tools >
-  Git and GitHub**. The section "Downloading git and the GitHub CLI", where this guide
-  covers Git and GitHub, has more.
+- **Git**: a portable fallback copy for **Tools > Local Git**. The section
+  "Local Git" in Chapter 14 has more.
 - The **Node.js** runtime, for Node Quillins and the Developer Console's
   TypeScript interface. It comes last, as the extra people use least.
 - Any non-English **spell-check dictionaries**.

@@ -537,9 +537,7 @@ many pages it wrote.</li>
 with a remote you control, this commits your changes, pulls anyone
 else’s, and pushes, all in the background. If the same note changed in
 both places, QUILL lists the conflicts and stops instead of overwriting
-anything. It is disabled in Safe Mode. The same sync works on any
-folder, not just a vault; see <a href="#quill-sync">QUILL Sync</a>
-below.</li>
+anything. It is disabled in Safe Mode.</li>
 <li><strong>Vault Settings…</strong> sets the folder your templates live
 in (default <code>Templates</code>) and the pattern for daily-note file
 names (default <code>Journal/{{date:YYYY-MM-DD}}.md</code>). Leave a box
@@ -725,8 +723,9 @@ way.</p>
 <h2 id="quill-sync">QUILL Sync</h2>
 <p>QUILL has no sync service of its own: no QUILL cloud account and no
 QUILL-hosted storage. To carry your work between devices it uses two
-things that already do the job well, a folder your cloud provider
-mirrors, and git. Both are optional.</p>
+things that already do the job well: a folder your cloud provider
+mirrors, and git, through <strong>Sync Vault</strong>, described under
+Vault above. Both are optional.</p>
 <h3 id="sync-your-settings-through-a-folder">Sync your settings through
 a folder</h3>
 <ol type="1">
@@ -746,31 +745,6 @@ there is nothing new to learn.</p>
 at once. Don’t run QUILL on two machines pointed at the same synced
 folder at the same time. Treat it like any shared file, one writer at a
 time.</p>
-<h3 id="sync-a-folder-with-github">Sync a folder with GitHub</h3>
-<p><strong>Tools &gt; Git and GitHub &gt; GitHub &gt; Sync Folder with
-GitHub…</strong> works on any folder, such as a writing project or a
-research folder, not just a vault. Point it at a folder:</p>
-<ul>
-<li>If the folder is already a git repository with a remote set up,
-QUILL commits your changes, pulls anyone else’s and pushes, all in the
-background, and tells you when it’s done.</li>
-<li>If it isn’t set up yet, QUILL says so plainly and asks first, for
-example: <em>“This folder is not a git repository yet. QUILL can set it
-up: this runs ‘git init’ in the folder, then adds the remote repository
-you provide as ‘origin’. Continue?”</em> Say yes, paste your
-repository’s address (for example
-<code>https://github.com/you/your-repo.git</code>), and QUILL sets it up
-and syncs.</li>
-<li>If the same file changed in both places, QUILL lists the conflicts
-and stops instead of guessing. Resolve them yourself (the conflict
-walker under Local Git helps), then run Sync Folder with GitHub
-again.</li>
-</ul>
-<p>If you already use <strong>Sync Vault</strong>, this works exactly
-the same way, for any folder. Both use your own git installation and the
-credentials it already remembers (an SSH key, or a login your system’s
-git credential manager keeps). QUILL never asks for or stores a separate
-GitHub password or token for this. Disabled in Safe Mode.</p>
 <h2 id="publishing">Publishing</h2>
 <p>You can share what you write without leaving QUILL. This topic covers
 posting to Mastodon.</p>
@@ -875,11 +849,12 @@ text.</li>
 <p>If the account is private, or your server does not share its posts,
 the profile still opens; the Recent posts list is simply not there.</p>
 <h2 id="local-git">Local Git</h2>
-<p><strong>Tools &gt; Git and GitHub &gt; Local Git</strong> brings the
-two hardest parts of everyday git into QUILL as guided steps you can
-follow by ear: resolving a merge conflict, and reordering commits with
-an interactive rebase. None of it needs a GitHub account or the network;
-it works on any git repository on your computer.</p>
+<p><strong>Tools &gt; Local Git</strong> brings the two hardest parts of
+everyday git into QUILL as guided steps you can follow by ear: resolving
+a merge conflict, and reordering commits with an interactive rebase.
+None of it needs a GitHub account or the network; it works on any git
+repository on your computer. The menu shows only in the Developer
+profile.</p>
 <h3 id="uncommitted-changes">Uncommitted changes</h3>
 <p><strong>Uncommitted Changes…</strong> shows every file you have
 changed since your last commit, split into staged and unstaged. Select a
@@ -904,8 +879,8 @@ choose:</p>
 <p>Move to the next or previous conflict as you go. When you’re done,
 QUILL writes the resolved file and stages it for you.</p>
 <p>The same walker opens on its own if an <strong>Interactive
-Rebase…</strong> or a <strong>Sync Folder with GitHub</strong> stops
-because of a conflict, so you finish in one place.</p>
+Rebase…</strong> stops because of a conflict, so you finish in one
+place.</p>
 <h3 id="interactive-rebase">Interactive rebase</h3>
 <p><strong>Interactive Rebase…</strong> does the job of
 <code>git rebase -i</code>, which normally drops you in a text editor to
@@ -934,10 +909,7 @@ or drop any stash later, with no <code>stash@{2}</code> references to
 remember.</li>
 <li><strong>Who Changed This Line?</strong> runs <code>git blame</code>
 on the line your cursor is on and tells you who last changed it, when,
-and the commit’s summary; press it again soon after to open the pull
-request that brought it. It moved to <strong>GitHub &gt; From This
-Line</strong> in November 2026, beside the other commands about the line
-you are on; the GitHub Guide’s Chapter 7 covers them.</li>
+and the commit’s summary.</li>
 <li><strong>Start Bisect… / End Bisect</strong> runs a
 <code>git bisect</code> session as plain questions and answers. QUILL
 checks out a commit and asks “Is this version good or bad?” Answer, and
@@ -945,10 +917,9 @@ it narrows the search until it tells you exactly which commit brought in
 the problem.</li>
 </ul>
 <p>None of these commands has a default key, because every letter after
-the QUILL key is already taken. All twelve are in the command palette
-and on the <strong>Tools &gt; Git and GitHub &gt; Local Git</strong>
-menu, and you can give any of them your own key in the Keymap
-Editor.</p>
+the QUILL key is already taken. All of them are in the command palette
+and on the <strong>Tools &gt; Local Git</strong> menu, and you can give
+any of them your own key in the Keymap Editor.</p>
 <h3 id="worktrees">Worktrees</h3>
 <p>A git repository is normally one folder holding one branch at a time.
 Switching branches rewrites every file in that folder to match the new
@@ -969,10 +940,10 @@ cursor changes. Moving to other work means opening a different file,
 which you do and hear, instead of a file quietly becoming a different
 file.</p>
 <h4 id="seeing-what-you-have">Seeing what you have</h4>
-<p><strong>Tools &gt; Git and GitHub &gt; Local Git &gt;
-Worktrees…</strong> opens the list. QUILL says how many worktrees the
-repository has as the dialog opens, and each row reads as a whole
-sentence, so there are no columns to arrow across:</p>
+<p><strong>Tools &gt; Local Git &gt; Worktrees…</strong> opens the list.
+QUILL says how many worktrees the repository has as the dialog opens,
+and each row reads as a whole sentence, so there are no columns to arrow
+across:</p>
 <ul>
 <li><em>“Main worktree at S:\code\quill, on branch main”</em></li>
 <li><em>“Linked worktree at S:\code\quill-feature-x, on branch
@@ -1055,15 +1026,14 @@ to.</strong> Put it beside the repository folder.</li>
 <li><strong>Removing a worktree with uncommitted changes is
 refused</strong> unless you confirm twice, as above.</li>
 <li><strong>Worktrees need <code>git</code></strong>, like everything
-under Tools &gt; Git and GitHub &gt; Local Git, and they are disabled in
-Safe Mode.</li>
+under Tools &gt; Local Git, and they are disabled in Safe Mode.</li>
 </ul>
 <h4 id="worktree-keys">Worktree keys</h4>
 <p>Neither worktree command has a default key, for the same reason as
-the other Local Git commands. Both are on <strong>Tools &gt; Git and
-GitHub &gt; Local Git</strong> and in the command palette (<strong>Local
-Git: Worktrees…</strong> and <strong>Local Git: New Worktree…</strong>),
-and you can give either a key in the Keymap Editor.</p>
+the other Local Git commands. Both are on <strong>Tools &gt; Local
+Git</strong> and in the command palette (<strong>Local Git:
+Worktrees…</strong> and <strong>Local Git: New Worktree…</strong>), and
+you can give either a key in the Keymap Editor.</p>
 <p>In the Worktrees dialog:</p>
 <ul>
 <li><strong>Tab</strong> and <strong>Shift+Tab</strong> move between the
@@ -1088,27 +1058,17 @@ starting point.</li>
 <li><strong>Enter</strong> creates the worktree, and
 <strong>Escape</strong> cancels.</li>
 </ul>
-<h3 id="downloading-git-and-the-github-cli">Downloading git and the
-GitHub CLI</h3>
-<p>The Local Git commands, and the Codespaces commands under
-<strong>Tools &gt; Git and GitHub &gt; GitHub</strong>, need
-<code>git</code> and <code>gh</code> (the GitHub CLI) on your computer.
-QUILL looks for copies you already have first: if <code>git</code> or
-<code>gh</code> is already on your system PATH, QUILL uses it and you
-need nothing more.</p>
-<p>If you don’t have them, <strong>Help &gt; Download Optional
-Components</strong> has a row for each:</p>
-<ul>
-<li><strong>Git</strong>: Windows only, a portable copy of Git for
-Windows, about 40 MB.</li>
-<li><strong>GitHub CLI</strong>: Windows and macOS, about 14 MB.</li>
-</ul>
-<p>Both are exact copies of the official releases, checksum-verified
-like every other optional component. Download either one and its
-commands work straight away, with no separate install, no PATH changes
-and no restart. You can remove either one later from the same dialog;
-removing one never affects the other, even though they are stored in the
-same place.</p>
+<h3 id="downloading-git">Downloading git</h3>
+<p>The Local Git commands need <code>git</code> on your computer. QUILL
+looks for a copy you already have first: if <code>git</code> is already
+on your system PATH, QUILL uses it and you need nothing more.</p>
+<p>If you don’t have it, <strong>Help &gt; Download Optional
+Components</strong> has a <strong>Git</strong> row: Windows only, a
+portable copy of Git for Windows, about 40 MB. It is an exact copy of
+the official release, checksum-verified like every other optional
+component. Download it and the Local Git commands work straight away,
+with no separate install, no PATH changes and no restart. You can remove
+it later from the same dialog.</p>
 <h2 id="quill-radio-and-the-quillville-family">Quill Radio and the
 QuillVille family</h2>
 <p>Internet radio is not part of QUILL. It is <strong>Quill
@@ -1120,6 +1080,16 @@ Studio</strong>, <strong>Quill Inkwell</strong>, <strong>Quill
 Converter</strong>, <strong>QUILL Transcribe</strong> (new in November
 2026, it types what you say into any program, not only into QUILL), and
 the rest.</p>
+<p>GitHub, WordPress and forms are not part of QUILL either.
+<strong>Quill GitHub</strong> does GitHub work: your inbox, issues, pull
+requests and repositories. Its book is <a
+href="../github-guide/github-guide.html">The Quill GitHub Guide</a>,
+which begins with <a
+href="../github-guide/github-guide-01-getting-started.html">Getting
+started</a>. <strong>QuillPress</strong> looks after WordPress websites
+and writes accessible forms. Its book is <a
+href="../wordpress-and-forms/wordpress-forms-guide.html">WordPress and
+Forms in QuillPress</a>.</p>
 <p>They share QUILL’s code, settings and data where that helps you. A
 station you favorite in Quill Radio, or an abbreviation you add in Quill
 Inkwell, is the same on both sides. Each app is documented in its own
@@ -1136,15 +1106,13 @@ again in the Sticky Notes Browser, and set up global hotkeys, including
 <code>Ctrl+Alt+Shift+Q</code> to show or hide QUILL. You know how to
 gather files in a notebook, organize a book in Story Studio, link your
 notes in a vault, move between formats, build tables in Table Studio,
-sync with a folder or GitHub, post to Mastodon, and handle conflicts,
-rebases and worktrees in Local Git.</p>
+sync your settings through a folder, post to Mastodon, and handle
+conflicts, rebases and worktrees in Local Git.</p>
 <p>To practise, open <strong>Help &gt; Tutorials…</strong>
 (<code>Ctrl+Alt+F1</code>) and try “QUILL and the apps around it”. On
 the website, read <a
 href="https://www.quillforall.org/tutorials/05-start-a-vault.html">Start
 an Accessible Vault</a>, <a
-href="https://www.quillforall.org/docs/08-github-inside-quill.html">GitHub
-inside QUILL</a>, <a
 href="https://www.quillforall.org/tutorials/09-internet-radio.html">Internet
 Radio with Quill Radio</a> and <a
 href="https://www.quillforall.org/tutorials/10-podcasts.html">Podcasts

@@ -245,8 +245,8 @@
 <h1 id="chapter-15-troubleshooting">Chapter 15: Troubleshooting</h1>
 <h2 id="what-this-chapter-covers">What this chapter covers</h2>
 <p>Something did not work, and you want to know why and what to do.
-QUILL never answers a problem with a bare error code. Every failure is
-one sentence that names the site and says what happened, and usually
+QuillPress never answers a problem with a bare error code. Every failure
+is one sentence that names the site and says what happened, and usually
 what to do.</p>
 <p>This chapter collects those sentences, grouped by when you meet them,
 with the reason behind each and the fix. If you hear something not
@@ -257,15 +257,15 @@ work.</p>
 quick checks</h2>
 <p>Most problems are one of these:</p>
 <ol type="1">
-<li><strong>Is the feature on?</strong> If File &gt; WordPress or File
-&gt; New Form is missing, switch the feature on (Chapter 1).</li>
 <li><strong>Are you in Safe Mode?</strong> Every WordPress command says
 “WordPress is off in Safe Mode. Start the app normally to use it.”
-Restart QUILL normally.</li>
-<li><strong>Is a WordPress page in front of you?</strong> The page
-commands are dimmed otherwise, and from the Command Palette they say,
-for example, “Insert Block works in a WordPress page or post. Open one
-with File, WordPress.”</li>
+Restart QuillPress normally.</li>
+<li><strong>Is a site connected?</strong> <strong>WordPress &gt;
+Sites…</strong> (Ctrl+Shift+T) lists your sites. <strong>Verify</strong>
+checks that a site’s password still works.</li>
+<li><strong>Is the right page in front of you?</strong> Publish,
+Properties and the other page commands act on the page or post open in
+the editor.</li>
 </ol>
 <h2 id="connecting">Connecting</h2>
 <p><strong>“QUILL only connects to WordPress sites over HTTPS, so your
@@ -291,31 +291,31 @@ can turn them on in that plugin’s settings.</p>
 <p><strong>“A security setting on Community Radio blocked QUILL. Ask the
 site’s administrator to allow the WordPress REST API and application
 passwords.”</strong> A security plugin is blocking the REST API, which
-QUILL needs. The administrator can allow it, usually for signed-in users
-only, which is all QUILL needs.</p>
+QuillPress needs. The administrator can allow it, usually for signed-in
+users only, which is all QuillPress needs.</p>
 <p><strong>It connects, then everything says the sign-in was not
-accepted.</strong> Run <strong>Tools &gt; WordPress &gt; Site Health
-Check</strong>. If the authorization header test fails, your host is
-stripping the header that carries the password. Site Health Check says
-so; your host can fix it, and many hosts have a help page for exactly
-this.</p>
+accepted.</strong> Open <strong>Site Health</strong> in the Workbench
+(<code>Ctrl+Shift+9</code>). If the authorization header test fails,
+your host is stripping the header that carries the password. The row
+says so; your host can fix it, and many hosts have a help page for
+exactly this.</p>
 <p><strong>“Community Radio’s security certificate could not be checked,
 so QUILL did not connect.”</strong> The site’s HTTPS certificate has
 expired or does not match the address. Waiting will not fix it; tell the
-site’s host. QUILL never connects past a bad certificate, because that
-is how a password is stolen.</p>
+site’s host. QuillPress never connects past a bad certificate, because
+that is how a password is stolen.</p>
 <p><strong>“QUILL could not find Community Radio. Check the address, and
 that you are online.”</strong> The address has a typo, or you are
 offline.</p>
 <p><strong>The browser approval page never sends the password
-back.</strong> Older sites cannot hand the password back to QUILL.
+back.</strong> Older sites cannot hand the password back to QuillPress.
 WordPress shows it on the page instead, with a Copy button: copy it, and
-paste it into the Paste the Application Password window QUILL has open.
-If you closed that window, press Connect a Site again and paste the
-password into Application password, with your username.</p>
+paste it into the Paste the Application Password window QuillPress has
+open. If you closed that window, press Connect a Site again and paste
+the password into Application password, with your username.</p>
 <p><strong>“QUILL stopped waiting for the browser.”</strong> You took
-longer than QUILL waits. Press Get Password with My Browser again when
-you are ready.</p>
+longer than QuillPress waits. Press Get Password with My Browser again
+when you are ready.</p>
 <p><strong>WordPress.com.</strong> “WordPress.com sign-in is not
 available in this build yet.” See Chapter 1: on a plan with plugins,
 connect with an application password at your site’s own address.</p>
@@ -331,8 +331,8 @@ Author cannot publish pages.</p>
 wrote yourself.”</strong> Authors and Contributors can edit only their
 own posts.</p>
 <p><strong>“Only an administrator on Community Radio can change site
-settings.”</strong> Site Settings, Site Logo, plugins, themes and users
-are for administrators.</p>
+settings.”</strong> Site settings, plugins, themes and users are for
+administrators.</p>
 <h2 id="opening-and-sending">Opening and sending</h2>
 <p><strong>“That address is not on any of your connected
 sites.”</strong> Open by Web Address only opens pages on sites you have
@@ -342,18 +342,18 @@ Community Radio.”</strong> The address is an archive, a category or the
 home page listing posts, which are not single pages.</p>
 <p><strong>“That page or post is no longer on Community Radio. It may
 have been deleted.”</strong> Someone deleted it, or moved it to the
-Trash. Look in Open with <code>trash</code> in Find.</p>
+Trash. Look in Open, with Trash chosen under Status.</p>
 <p><strong>The site’s copy changed.</strong> Somebody changed the page
 after you opened it. Nothing was sent. Choose Compare the two, Open the
 site’s copy, or Send mine anyway (Chapter 3).</p>
 <p><strong>“Community Radio took too long to answer.”</strong> The site
-is slow or your connection dropped. QUILL checks the site before
+is slow or your connection dropped. QuillPress checks the site before
 offering Try Again, so nothing is created twice. If the site cannot be
 reached at all, your send is queued and goes through when it
 answers.</p>
 <p><strong>“Community Radio is asking QUILL to slow down. Wait a minute
 and try again.”</strong> The host limits how many requests come at once,
-which a large Check the Whole Site can reach. Wait, then carry on.</p>
+which a large job can reach. Wait, then carry on.</p>
 <p><strong>“Community Radio had a problem of its own (error
 500).”</strong> The site itself failed, often a plugin. Try again in a
 moment; if it keeps happening, the site’s error log will say why.</p>
@@ -365,26 +365,22 @@ or your host may be showing a cached copy. Wait a minute, or clear the
 cache in your caching plugin.</p>
 <h2 id="pictures-and-media">Pictures and media</h2>
 <p><strong>“That file is bigger than Community Radio accepts.”</strong>
-Make a Smaller Copy for a picture. For a long recording or a video, the
-limit is your host’s: ask them to raise it, or make the file smaller.
-WordPress cannot take a file in pieces, so there is no way round the
-limit from QUILL.</p>
+The limit is your host’s: ask them to raise it, or make the file
+smaller. WordPress cannot take a file in pieces, so there is no way
+round the limit from QuillPress.</p>
 <p><strong>“Community Radio has no room left for uploads.”</strong> The
-site or your plan is full. Space Used (Tools &gt; WordPress &gt; Manage)
-shows what takes the room.</p>
-<p><strong>An upload was not confirmed.</strong> QUILL checks the Media
-Library for the file before offering to upload again, and asks whether
-to use the copy already there, so you do not end up with two.</p>
-<p><strong>Video plays with no picture.</strong> The playback engine
-cannot show a picture on this computer. The player says so once; Open in
-Browser shows it.</p>
-<p><strong>Visual Review or Check This Page says it cannot run.</strong>
-They need Microsoft Edge or Google Chrome installed in its usual place.
-QUILL never downloads a browser. They also work only on published
-pages.</p>
+site or your plan is full. <strong>Site Health &gt;
+Information</strong>, in the Workbench, shows what takes the room.</p>
+<p><strong>An upload was not confirmed.</strong> QuillPress checks the
+Media Library for the file before offering to upload again, and asks
+whether to use the copy already there, so you do not end up with
+two.</p>
+<p><strong>Visual Review says it cannot run.</strong> It needs Microsoft
+Edge or Google Chrome installed in its usual place. QuillPress never
+downloads a browser. It also works only on published pages.</p>
 <h2 id="commands-a-site-does-not-offer">Commands a site does not
 offer</h2>
-<p>QUILL asks each site what it offers before it tries anything. A
+<p>QuillPress asks each site what it offers before it tries anything. A
 feature that needs a newer WordPress, a block theme, or a route a
 security plugin has hidden says so in one sentence, and nothing is sent.
 Appendix A lists every feature, what it needs, and what you hear when a
@@ -398,9 +394,9 @@ Press Shift+F1 for What Can I Do Here?, which says what each command
 needs. <strong>Site &gt; Workbench Access…</strong> changes your access.
 Safe Mode and View As Role make every site read only.</p>
 <p><strong>“Nothing was sent”, because somebody changed it.</strong>
-Before every change, QUILL reads the item again. If it changed on the
-site since your list loaded, perhaps in wp-admin, QUILL sends nothing
-and says what changed. Press F5 and try again.</p>
+Before every change, QuillPress reads the item again. If it changed on
+the site since your list loaded, perhaps in wp-admin, QuillPress sends
+nothing and says what changed. Press F5 and try again.</p>
 <p><strong>Delete or Ctrl+Z did nothing.</strong> They act on the list
 only. In the filter box or any other box you type in, they edit your
 text. Tab or F6 back to the list first.</p>
@@ -411,11 +407,12 @@ them. The status bar says how many are shown.</p>
 not tell apps whether an update is waiting. Enter on the row opens the
 site’s Dashboard, Updates, where it does.</p>
 <p><strong>Replace File gave the file a new address.</strong> The site
-has no way to swap a file in place, so QUILL uploaded the new file and
-pointed every page at it. Links from other websites and old emails still
-go to the old address. If the site has the Redirection plugin, add a
-redirect from the old address to the new one in Redirects (Chapter 10).
-If not, keep the old file in the library so those links still work.</p>
+has no way to swap a file in place, so QuillPress uploaded the new file
+and pointed every page at it. Links from other websites and old emails
+still go to the old address. If the site has the Redirection plugin, add
+a redirect from the old address to the new one in Redirects (Chapter
+10). If not, keep the old file in the library so those links still
+work.</p>
 <p><strong>“No redirect was added: the Redirection plugin has no group
 to keep it in.”</strong> The plugin is installed but has not been set
 up. Open its screen in wp-admin once, under Tools, Redirection, and
@@ -430,34 +427,23 @@ WXR made of only menus or media looks like this.</p>
 <p><strong>Imported drafts still show the old site’s pictures.</strong>
 You chose to skip the files. Press Ctrl+Z to move those drafts to the
 Trash, then import again and choose to download the files.</p>
-<p><strong>The Practice Site will not start.</strong> If QUILL says port
-9400 is in use, something else on this computer is using it. Close it,
-or restart Windows, and try again.</p>
+<p><strong>The Practice Site will not start.</strong> If QuillPress says
+port 9400 is in use, something else on this computer is using it. Close
+it, or restart Windows, and try again.</p>
 <h2 id="forms">Forms</h2>
 <p><strong>“Check This Form works in a form document, a .qaf
-file.”</strong> The document in front is not a form. Open a
-<code>.qaf</code> file, or start one with File &gt; New Form.</p>
-<p><strong>“Publish Form needs QUILL Accessible Forms on Community
-Radio, and the site does not offer it.”</strong> Install and activate
-the plugin (Chapter 12), or use Save As Web Page.</p>
-<p><strong>“Publish Form stopped: this form has 2 problems to fix
-first.”</strong> Run Check This Form; the problems QUILL could not read
-are listed first.</p>
-<p><strong>A rule never fires.</strong> Check the rule’s sentence in
-Form Rules. If it compares with an answer, make sure it matches one of
-the question’s choices.</p>
+file.”</strong> The document in front is not a form. Start one with
+<strong>Forms &gt; New Form…</strong>.</p>
+<p><strong>A rule never fires.</strong> Read the rule’s
+<code>@when</code> line. If it compares with an answer, make sure it
+matches one of the question’s choices, and that the id after the
+<code>#</code> is the right question’s.</p>
 <p><strong>Fill It In Yourself shows no choices for a question.</strong>
 The question names a choice library the form does not have. Check This
 Form names it.</p>
-<p><strong>“Publish Form is off in Safe Mode.”</strong> Restart
-normally. Writing, checking and saving to paper still work in Safe
-Mode.</p>
 <h2 id="still-stuck">Still stuck</h2>
 <ul>
 <li>Press F1 on any control for what it is for.</li>
-<li><strong>Help &gt; Tutorials</strong> has guided WordPress and Forms
-lessons on a test site, which tell you what you should hear at every
-step.</li>
 <li>Write to <a
 href="mailto:support@community-access.org">support@community-access.org</a>
 with what you did and what you heard, word for word. That one sentence

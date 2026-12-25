@@ -4,7 +4,7 @@
 
 GitHub tells you whenever something you are part of moves. On a busy project
 that is dozens of notifications a day, and the website shows them as a long
-page of links and icons. In QUILL they are a list you work through from the
+page of links and icons. In Quill GitHub they are a list you work through from the
 keyboard.
 
 In this chapter you open Needs My Attention, read what each notification
@@ -18,8 +18,8 @@ to look for the reviews, assignments and mentions waiting on you.
 
 All of this needs a signed-in account, because it is your own inbox and your
 own work. Until you sign in, each of these places says so and names the way
-in: **Manage GitHub Accounts...** (`Ctrl+Shift+K` in the Workbench). Chapter 1
-shows how.
+in: **File > Manage GitHub Accounts...** in Quill GitHub's main window.
+Chapter 1 shows how.
 
 ## My GitHub: the front door
 
@@ -30,8 +30,7 @@ lives where: your unread notifications, issues and pull requests assigned to
 you, pull requests whose review was asked of you, and your own pull requests
 whose checks failed.
 
-`Alt+Shift+Home` goes there from anywhere in the window. From the editor, the
-GitHub menu's **My GitHub** row opens the Workbench there.
+`Alt+Shift+Home` goes there from anywhere in the window.
 
 Each row says what it is first, then where, what it is called and why it is
 here: "Review requested: octo/api - Retry logic. Your review was requested."
@@ -66,9 +65,7 @@ together in order, and the status says how many are in each group.
 
 Everything waiting on you is under **Needs My Attention**, near the top of the
 Workbench's tree. `Ctrl+1` goes straight to its first place, Inbox, from
-anywhere in the window, and so does `Alt+Home`. From the editor, the GitHub
-menu's **Inbox** row opens the Workbench there (Chapter 2 has the GitHub
-menu).
+anywhere in the window, and so does `Alt+Home`.
 
 The places under it, in order:
 
@@ -174,7 +171,7 @@ notifications in this view read?" You then hear how many it marked, such as
 ### Keeping your place
 
 When you come back to Notifications with Back (`Alt+Left`), or the list loads
-again after a change, QUILL returns you to the row you left rather than the
+again after a change, Quill GitHub returns you to the row you left rather than the
 top of the list.
 
 ## Invitations
@@ -220,9 +217,9 @@ questions, one at a time:
    start with "Bump".
 
 A rule needs at least one of these. One with none would act on every
-notification, so QUILL will not save it.
+notification, so Quill GitHub will not save it.
 
-Before saving, QUILL reads the rule back and tries it on the notifications
+Before saving, Quill GitHub reads the rule back and tries it on the notifications
 already loaded today: "When a notification is from octo/*, about a pull
 request, with 'Bump' in its title: mark it done. It matches 3 of the 41
 notifications loaded today, and would mark them done:" and their titles. Yes
@@ -239,19 +236,19 @@ To delete a rule, choose it in the Inbox Rules window and say Yes.
 
 Rules are kept on this computer.
 
-## How often QUILL checks
+## How often Quill GitHub checks
 
 The Workbench reads Notifications when you arrive on it, and again when you
-press `F5` (**View > Refresh**). Each time, QUILL asks GitHub only for what
+press `F5` (**View > Refresh**). Each time, Quill GitHub asks GitHub only for what
 has changed since the last read. An unchanged inbox comes back in a moment
 and costs nothing from your hourly allowance.
 
-While QUILL is open, it can also check for new notifications in the
+While Quill GitHub is open, it can also check for new notifications in the
 background. **Tools > Workbench Options...** (`Ctrl+,`), on the
 **Notifications and Inbox** page, sets how often, from 5 minutes to a day,
 whether each check plays a short sound, and whether a new notification may
 interrupt what is being said. GitHub may ask for longer between checks, and
-then it gets longer. When your hourly allowance runs low, QUILL waits longer
+then it gets longer. When your hourly allowance runs low, Quill GitHub waits longer
 on its own: twice as long with under a quarter left, four times as long with
 under a tenth.
 
@@ -280,7 +277,7 @@ the review window opens with: "Approved, 2 checks failing, 1 open thread". It
 comes after the row's name in the list, and in the details it follows the
 reason the row is there.
 
-QUILL reads every pull request's sentence in one request when the Inbox
+Quill GitHub reads every pull request's sentence in one request when the Inbox
 loads. It covers the twenty newest. When there are more, the status bar says
 so, such as "Summaries cover the newest 20 of 26 pull requests".
 
@@ -290,7 +287,7 @@ GitHub did not answer for a pull request at all, its row says "Summary
 unavailable".
 
 If part of the Inbox could not load, perhaps because GitHub refused one of
-the searches, QUILL does not pretend the list is complete. The status bar
+the searches, Quill GitHub does not pretend the list is complete. The status bar
 says which part is missing.
 
 ## Your open work, split by why it is yours
@@ -348,7 +345,7 @@ for it with `Ctrl+Alt+N`, and tomorrow it is dealt with before you arrive.
 
 ## Learn it with a guided lesson
 
-**Help > Tutorials** (`Ctrl+F2` in the Workbench) has **Triage your inbox**,
+**Help > Tutorials** (`Ctrl+F2`) in the Workbench has **Triage your inbox**,
 a six-minute lesson that goes to the Inbox, looks at Review Requests, marks a
 notification read, snoozes one and brings it back. Each step says what to
 press and what you should hear.

@@ -242,8 +242,8 @@ These are the chords QUILL starts with.
 
 A few things that once had a QUILL key chord have moved:
 
-- Opening from, saving to and managing remote sites (FTP, SFTP, HTTPS, WebDAV,
-  S3 and GitHub) have no key to start with. Find them under
+- Opening from, saving to and managing remote sites (FTP, SFTP, HTTPS, WebDAV
+  and S3) have no key to start with. Find them under
   **File > Open from Remote**, or give them a key of your own. (These were
   `QUILL Key + Shift+O`, `QUILL Key + W` and `QUILL Key + Shift+M`.)
 - Turning abbreviation expansion on or off is `Alt+Shift+A`.

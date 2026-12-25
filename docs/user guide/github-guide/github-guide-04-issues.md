@@ -11,8 +11,8 @@ Properties sheet with everything you can change.
 In this chapter you read an issue and its comments, comment and react, read
 its history, write a new issue from a template or a form, label it, put it in
 a milestone, assign it, close it with a reason, and break it into sub-issues.
-You also change many issues at once, keep issue fields and Projects up to
-date, and start work on an issue in a branch and folder of its own.
+You also change many issues at once, and keep issue fields and Projects up to
+date.
 
 By the end you will be able to take an issue from filed to closed without
 leaving the keyboard. Pull requests are issues too, so most of this works on
@@ -58,26 +58,26 @@ do not hear colons spelled out.
 ### Reading the comments
 
 The details pane holds the description, then the comments, oldest first,
-each starting "Comment 1 of 3", its author and its date. QUILL reads them
+each starting "Comment 1 of 3", its author and its date. Quill GitHub reads them
 the first time you select the issue; until they arrive the pane ends
 "Reading the comments...". If you are in the pane when they land, you hear
 "3 comments read; they follow the description." To read the
 whole conversation with a heading for each post, choose **Read as
 Document...** (`Ctrl+Shift+I`). It asks how you want it:
 
-- **Open in Editor** opens the thread as one document, a heading per post
-  with its author and date, so your screen reader's heading keys move from
-  post to post. You hear "Opened #12 in the editor, 5 posts."
+- **Open in Editor** opens the thread in the Document field of Quill
+  GitHub's main window, a heading per post with its author and date. You
+  hear "Opened #12 in the editor, 5 posts."
 - **Save as Markdown...** or **Save as HTML...** saves it to keep.
 
 ### A summary of the discussion
 
-**Summarize Discussion**, on the issue's context menu, asks QUILL's AI to boil
+**Summarize Discussion**, on the issue's context menu, asks your AI to boil
 the issue and its comments down to a few sentences: what it is about, where
 it stands, the open questions and the next step. The summary goes at the top
 of the details pane, with the issue's link under it, and focus moves there.
-You hear "Summary ready for #12." It uses the AI connection you chose in
-QUILL, and asks the same questions about sending text that every AI feature
+You hear "Summary ready for #12." It uses the AI you chose in **AI > Choose Your
+AI...** (`Ctrl+4`) in Quill GitHub's main window, and asks the same questions about sending text that every AI feature
 asks. With no AI set up, you hear "AI is not set up, so there is no
 summary."
 
@@ -147,7 +147,7 @@ assigned, the issue is closed and reopened, and pull requests mention it.
 **View Timeline...** on the context menu opens the whole history in one text
 box, **History, oldest first:** (`Alt+H`), one event to a line. **Copy All**
 (`Alt+A`) copies it. A very long history is read up to five hundred events,
-and QUILL says when it stopped early: "Only part of the history was read."
+and Quill GitHub says when it stopped early: "Only part of the history was read."
 
 Two more buttons act on the comment whose line the cursor is on, the line
 that says "commented":
@@ -169,7 +169,7 @@ templates first.
 
 ### Templates and issue forms
 
-If the repository has templates, QUILL asks which to start from: **Blank
+If the repository has templates, Quill GitHub asks which to start from: **Blank
 issue**, then each template with its description.
 
 - **A Markdown template** fills the New Issue window with its title, body,
@@ -180,8 +180,8 @@ issue**, then each template with its description.
   says what is still missing rather than sending an incomplete issue, and the
   issue GitHub receives reads the same as one filed from the website.
 
-A form or template QUILL cannot fill, such as one too large to load, is left
-off the list, and QUILL says so once; it is still there on GitHub. Chapter 12
+A form or template Quill GitHub cannot fill, such as one too large to load, is left
+off the list, and Quill GitHub says so once; it is still there on GitHub. Chapter 12
 has more on templates and forms, including building your own.
 
 ### The New Issue window
@@ -212,9 +212,6 @@ new issue in it.
 When the issues already exist somewhere else, you do not have to type them
 one by one:
 
-- **New Issue from Selection...**, in the editor's GitHub menu under From This
-  Line, starts one issue quoting the lines you selected, under a link to them.
-  See [From the line you are on](github-guide-07-code-and-repositories.html#from-the-line-you-are-on).
 - **New Issues from Lines...** (`Ctrl+Alt+L`), on the Workbench's File menu,
   makes one issue from each line you selected, a task list included, and can
   make them sub-issues of an issue you name.
@@ -238,7 +235,7 @@ focus on that field:
   Milestone...** beside it makes one, and chooses it.
 
 Change what you like and press OK, or `Ctrl+S` to save and keep the sheet
-open. QUILL sends only what you changed, reads the issue back, and says what
+open. Quill GitHub sends only what you changed, reads the issue back, and says what
 GitHub kept. `Ctrl+Z` in the list undoes it. Chapter 13 has the sheet in
 full.
 
@@ -288,10 +285,10 @@ Every change is reported from what GitHub sends back.
 agent, which works on it in the background and opens a pull request for you
 to review.
 
-QUILL first asks GitHub whether Copilot can be assigned in this repository. If
+Quill GitHub first asks GitHub whether Copilot can be assigned in this repository. If
 it cannot, you hear why: the coding agent needs a Copilot plan that includes
 it, and it has to be turned on for the repository, which an organization owner
-may have to allow. Nothing is changed. If it can, QUILL asks before handing
+may have to allow. Nothing is changed. If it can, Quill GitHub asks before handing
 the issue over and names anyone already assigned, who stay assigned. You hear
 that it is assigned only when GitHub's answer lists Copilot as an assignee. A
 closed issue, or one Copilot already has, gets a sentence saying so instead.
@@ -312,7 +309,7 @@ deletes. On a closed issue the same command reopens it. A pull request keeps
 the plain question, because GitHub gives it no reason.
 
 **Not a Duplicate...** takes back "duplicate of" when an issue was closed
-against the wrong one. QUILL asks which issue it was marked a duplicate of,
+against the wrong one. Quill GitHub asks which issue it was marked a duplicate of,
 then says "#7 is no longer marked a duplicate of #3, Original title." The
 issue stays closed; Close or Reopen... reopens it.
 
@@ -330,7 +327,7 @@ Failed and why. **Retry Failed** (`F8`) runs the failed ones again.
 
 To say the change in words instead, choose **Tools > Plain-Language Batch...**
 (`Ctrl+Shift+S`) and type it, such as "close every issue labelled duplicate
-older than 90 days" or "add label triage to every issue with no label". QUILL
+older than 90 days" or "add label triage to every issue with no label". Quill GitHub
 finds the issues without any AI, shows them as a checked list for you to
 check, and then runs the same preview and results.
 
@@ -347,7 +344,7 @@ These are on the issue's context menu, under **More** when the menu is long:
 - **Pin or Unpin Issue** pins the issue to the top of the repository's issue
   list, or takes it off. A repository can pin up to three.
 - **Transfer Issue...** moves the issue to another repository with the same
-  owner. QUILL asks for the repository as `owner/name`, then warns that labels
+  owner. Quill GitHub asks for the repository as `owner/name`, then warns that labels
   and milestones that do not exist there are dropped, and that assignees who
   cannot be assigned there are removed. You hear "Moved #7 to" the repository
   and its new address.
@@ -368,12 +365,12 @@ under its **Issue Fields**. Chapter 12 has both lists.
 
 **Issue Fields...**, on an issue's context menu, lists each field with this
 issue's value: "Priority (single choice, field 1): High", or "Due (date,
-field 2): not set". A field you may not see, or one of a kind QUILL does not
+field 2): not set". A field you may not see, or one of a kind Quill GitHub does not
 know yet, says so rather than looking empty.
 
 Choose a field to change it. A single choice offers its choices and **Clear
 it**. Any other field with a value asks **Change it...** or **Clear it**
-first, so pressing Cancel never clears anything; then QUILL asks for the value
+first, so pressing Cancel never clears anything; then Quill GitHub asks for the value
 the way its kind needs: a number, a date as year-month-day (2026-12-31), or
 text. Only that field is sent, so a value someone else set on another field is
 kept. You hear "Points is now 5 on #4."
@@ -387,7 +384,7 @@ their names, and text as text.
 - **Columns.** In an Issues list, **View > Columns...** (`Ctrl+Shift+U`)
   offers **Issue type** and **Issue fields**. Neither shows until you choose
   it, because the fields cost GitHub one request an issue; with Issue fields
-  chosen, QUILL reads the first 30 issues of the list. A cell reads
+  chosen, Quill GitHub reads the first 30 issues of the list. A cell reads
   "Priority: High; Due: 2026-12-31; Notes: empty; Owner: not set". A pull
   request leaves both cells blank, and an issue with no type says "no type".
 - **Details.** An issue's details name its type, and once its fields are read,
@@ -405,7 +402,7 @@ their names, and text as text.
   "(none)" to clear it) and text are changed right there; leaving one empty
   clears it. Saving sends the same request **Issue Fields...** on the row
   sends, then reads the issue again and says only what GitHub kept. Several
-  choices, and field types QUILL does not know yet, stay read only. Select
+  choices, and field types Quill GitHub does not know yet, stay read only. Select
   several issues and press `Alt+Enter` to set a field on all of them: a field
   whose values differ shows Mixed, and each issue is changed and checked on
   its own, with a result for each. Changing a field needs triage access.
@@ -419,7 +416,7 @@ empty field:
 | Set to nothing | Priority: empty | set to nothing |
 | Not set | Priority: not set | not set |
 | Hidden from you | hidden from you | hidden from you |
-| A kind QUILL does not change yet | Odd: shimmer (read only) | shimmer (read only) |
+| A kind Quill GitHub does not change yet | Odd: shimmer (read only) | shimmer (read only) |
 | The read failed | unreadable, and why | could not be read, and why |
 
 ## Deleting an issue
@@ -427,7 +424,7 @@ empty field:
 Closing an issue keeps it, its comments and its history, and that is almost
 always what you want. A repository's admins can also delete an issue for
 good, such as one made by mistake or full of spam: choose **Delete
-Issue...**. QUILL explains that GitHub cannot bring it back, and asks you to
+Issue...**. Quill GitHub explains that GitHub cannot bring it back, and asks you to
 type the issue's number; anything else deletes nothing. A pull request cannot
 be deleted this way.
 
@@ -435,7 +432,7 @@ be deleted this way.
 
 **Create Branch for This Issue...** makes a branch for the work, from the
 default branch, and links it to the issue, so GitHub lists it under the
-issue's Development. QUILL suggests a name the way GitHub does, such as
+issue's Development. Quill GitHub suggests a name the way GitHub does, such as
 `7-fix-the-parser`; change it if you like. A name git would refuse, or a
 branch that already exists, is refused before anything is sent. Afterwards
 you hear how to start: `git fetch`, then `git switch` and the name. The
@@ -447,7 +444,7 @@ you choose off its Development, after asking. The branch itself stays, with
 its commits; only the link goes. The **Linked branches** list on the
 Relationships page does the same from the sheet: select a branch and press
 Remove (or Delete) to unlink it, or Add (or Insert) to make a new one, and
-the list changes as soon as GitHub has answered. A Read Only account, or QUILL
+the list changes as soon as GitHub has answered. A Read Only account, or Quill GitHub
 in Safe Mode, is told so and nothing is sent.
 
 An issue's task list is the lines of its description that start with a check
@@ -480,14 +477,14 @@ first:
    closes the issue. A repository without draft pull requests gets an
    ordinary one, and the sentence afterwards says so.
 
-To work on it, fetch the branch and switch to it, or use Start in Local
-Worktree, below.
+To work on it, fetch the branch and switch to it with Git on your own
+computer.
 
 **Related...** on an issue lists the pull requests that close it, what
 mentioned it, and what its text links to (Chapter 8).
 
 **Draft Task Breakdown with AI...** sends the issue's title and text to the AI
-connection you chose in QUILL, and opens what comes back in the editor as a
+you chose in Quill GitHub, and opens what comes back in the Document field as a
 draft of small, ordered tasks. The draft is headed as one, cites the issue's
 link, and says when part of the text had to be left out. Nothing is posted:
 copy what you keep into a comment or into sub-issues yourself.
@@ -514,7 +511,7 @@ Enter opens the selected issue in your browser.
 - **Add Sub-issue...** (`Alt+S`) asks for the issue to add. Type it as
   `#44`, as `owner/repo#44` for another repository, or paste its address
   from GitHub. If that issue is already a sub-issue of something else,
-  QUILL asks before moving it here.
+  Quill GitHub asks before moving it here.
 - **Add Blocked By...** (`Alt+B`) records that another issue must be
   finished first.
 - **Add Related...** (`Alt+T`) links an issue that belongs with this one,
@@ -524,7 +521,7 @@ Enter opens the selected issue in your browser.
   can add it again. A parent row and a "Blocking" row are the other end of
   another issue's link, so you change them from that issue.
 
-After each change QUILL reads the relationships back from GitHub and says
+After each change Quill GitHub reads the relationships back from GitHub and says
 what happened, such as "#41 is now blocked by #38." **Reorder Sub-issues...**
 changes their order.
 
@@ -563,7 +560,7 @@ A Project's own row has these commands on its context menu:
   title. Its fields, views and workflows come with it, and its draft
   issues if you say so; its issues and pull requests do not.
 - **Delete Project...**: deletes the board for good. Its issues and pull
-  requests stay. QUILL asks you to type the project's title, exactly, so a
+  requests stay. Quill GitHub asks you to type the project's title, exactly, so a
   slip of the Enter key cannot delete it.
 
 Under **More** are the board's views, fields, drafts, items, status updates,
@@ -577,21 +574,9 @@ All of these need your GitHub sign-in to include the **project** scope.
 
 ## Starting an issue in its own folder
 
-When you start work on an issue, you usually want a new branch, kept apart
-from whatever else you have going. **Start in Local Worktree...**
-(`Ctrl+Shift+T`) on an issue or pull request does that with Git's worktrees: a
-second folder for the same repository, on a branch of its own.
-
-1. QUILL uses the Git folder of the document you have open, or asks you to
-   choose the local checkout of the repository.
-2. It checks that the checkout's remote really is this GitHub repository, and
-   stops with **Repository Does Not Match** if it is not.
-3. It suggests a branch name, such as `issue-208-fix-the-status-bar`, and tells
-   you which local branch it starts from and whether you have uncommitted
-   changes. Those stay where they are, in the folder you already have.
-4. It asks you to confirm. Nothing is fetched and nothing is sent to GitHub.
-5. You choose where the new folder goes. QUILL suggests one beside the
-   existing checkout.
+Quill GitHub works with GitHub, not with folders on your own computer. To
+start an issue in a branch and a folder of its own, use Local Git in QUILL,
+the editor. It is under **Tools > Local Git**, in the Developer profile.
 
 ## A walk-through: one issue, from open to closed
 
@@ -610,7 +595,7 @@ repository called `quill-practice` with three issues to work on.
 4. Press `Ctrl+Shift+M`. The comment window opens. Type "I will fix this
    today." and press `Ctrl+Enter`. You hear "Comment posted on" and the
    issue's number.
-5. Press `Delete`. QUILL asks why you are closing it. Choose **Completed**.
+5. Press `Delete`. Quill GitHub asks why you are closing it. Choose **Completed**.
    You hear "Closed", the number, "as completed."
 6. Changed your mind? Arrow to the issue again, which **View > Open or
    Closed > All** shows, and choose **Close or Reopen...**. It asks, then
@@ -620,7 +605,7 @@ That is the whole life of most issues: a label, a word, and closing it.
 
 ## Learn it with a guided lesson
 
-**Help > Tutorials** (`Ctrl+F2` in the Workbench) has these lessons on the
+**Help > Tutorials** (`Ctrl+F2`) in the Workbench has these lessons on the
 practice repository, each saying what to press and what you should hear:
 
 - **Label, comment on and close an issue**: the walk-through above.

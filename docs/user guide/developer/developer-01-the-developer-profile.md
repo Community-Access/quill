@@ -88,14 +88,9 @@ These are on only in Developer and Full Quill:
   coach mode, the transcript and command output, Commands Allowed in This
   Project, and Engine Tools for This Project. Chapters 2 to 10 are about
   these.
-- **Local Git.** Everything under **Tools > Git and GitHub > Local Git**:
-  Uncommitted Changes, Switch Branch, stashes, bisect, Resolve Conflicts,
-  Interactive Rebase, and Worktrees. Who Changed This Line? needs the profile
-  too; it is on **GitHub > From This Line**.
-- **GitHub.** Opening and saving files on GitHub, the GitHub Items viewer,
-  the repository administration commands under **Tools > Git and GitHub >
-  GitHub**, and Codespaces. These need **GitHub Remote Access**, which
-  depends on Developer Tools.
+- **Local Git.** Everything under **Tools > Local Git**:
+  Uncommitted Changes, Switch Branch, stashes, Who Changed This Line?,
+  bisect, Resolve Conflicts, Interactive Rebase, and Worktrees.
 - **The Developer Console,** the Python and TypeScript consoles under
   **Tools > Advanced > Developer Console**.
 - **Word Prediction As You Type**, which is on but quiet in the Developer

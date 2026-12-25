@@ -1,15 +1,16 @@
-# The GitHub Guide for QUILL
+# The Quill GitHub Guide
 
-This is the book on doing GitHub work with a screen reader in QUILL:
+This is the book on doing GitHub work with a screen reader in Quill GitHub:
 answering what needs you, reading and triaging issues, reviewing pull
 requests line by line, finding out why a build failed, browsing code, and
-looking after repositories, teams and access. It is a book of its own, beside
-QUILL's user guide, because there is a lot to say and you may only need
-part of it.
+looking after repositories, teams and access. Quill GitHub is an app of its
+own in the QuillVille family.
 
-You write in the editor, and you do GitHub work in the GitHub Workbench, one
-window for everything GitHub. The Workbench is in QUILL. QUILL Lite has no
-GitHub features, and Chapter 14 says so in full.
+You do GitHub work in the GitHub Workbench, one window for everything GitHub.
+The Workbench is in Quill GitHub. QUILL, the editor, and QUILL Lite have no
+GitHub features, and Chapter 14 says so in full. Local Git, for a repository
+on your own computer, stays in QUILL, under **Tools > Local Git**, in the
+Developer profile.
 
 ## How to read this book
 
@@ -23,7 +24,7 @@ GitHub features, and Chapter 14 says so in full.
   Chapters 7, 8 and 13.
 - **Looking something up?** Chapter 11 has every key, Chapter 12 every place
   in the Workbench, and Appendix A what GitHub needs for each part.
-- **Something went wrong?** Chapter 10 has the sentences QUILL says when
+- **Something went wrong?** Chapter 10 has the sentences Quill GitHub says when
   something fails, and what to do about each.
 
 Every chapter starts with why you are there, what you will do and what you
@@ -36,9 +37,8 @@ either side and back to these contents.
 
 ## Keys at a glance
 
-- **Opening the Workbench.** **File > Open from Remote > GitHub Items...**.
-  **View > GitHub Workbench Mode** adds a GitHub menu (`Alt+G`) with the
-  doors in.
+- **Opening the Workbench.** **File > Open GitHub Workbench...**
+  (`Ctrl+Shift+G`) in Quill GitHub's main window.
 - **`F6`** moves between the tree, the filter, the list, the details and the
   status bar.
 - **Enter** does the obvious thing, **Backspace** comes back out, and
@@ -63,7 +63,7 @@ either side and back to these contents.
 
 ### [Chapter 1: Getting started](github-guide-01-getting-started.html)
 
-What the Workbench is, opening it, the one question QUILL asks
+What the Workbench is, opening it, the one question Quill GitHub asks
 before it connects, signing in with GitHub, keeping more than one account, an
 Enterprise Server, how much the Workbench may change, and Safe Mode. It ends
 with a two-minute tour.
@@ -82,12 +82,11 @@ with a two-minute tour.
 
 ### [Chapter 2: A tour of the GitHub Workbench](github-guide-02-getting-around.html)
 
-The GitHub menu, then the Workbench window: its tree and Go keys, lists, the
-filter, Properties, the context menu, how QUILL asks before it changes
+The Workbench window: its tree and Go keys, lists, the
+filter, Properties, the context menu, how Quill GitHub asks before it changes
 anything, Ctrl+Z and Change History, the status bar, pasting a link, GitHub's
 hourly allowance, and the help keys.
 
-- [GitHub Workbench Mode and the GitHub menu](github-guide-02-getting-around.html#github-workbench-mode-and-the-github-menu)
 - [Opening the Workbench](github-guide-02-getting-around.html#opening-the-workbench)
 - [The panes](github-guide-02-getting-around.html#the-panes)
 - [Finding your way round the tree](github-guide-02-getting-around.html#finding-your-way-round-the-tree)
@@ -96,10 +95,10 @@ hourly allowance, and the help keys.
 - [The filter](github-guide-02-getting-around.html#the-filter)
 - [Properties](github-guide-02-getting-around.html#properties)
 - [The context menu and the Item menu](github-guide-02-getting-around.html#the-context-menu-and-the-item-menu)
-- [How QUILL asks before it changes GitHub](github-guide-02-getting-around.html#how-quill-asks-before-it-changes-github)
+- [How Quill GitHub asks before it changes GitHub](github-guide-02-getting-around.html#how-quill-github-asks-before-it-changes-github)
 - [Taking a change back](github-guide-02-getting-around.html#taking-a-change-back)
 - [The status bar](github-guide-02-getting-around.html#the-status-bar)
-- [What QUILL says, and what it leaves to your screen reader](github-guide-02-getting-around.html#what-quill-says-and-what-it-leaves-to-your-screen-reader)
+- [What Quill GitHub says, and what it leaves to your screen reader](github-guide-02-getting-around.html#what-quill-github-says-and-what-it-leaves-to-your-screen-reader)
 - [Open GitHub Reference: paste any link](github-guide-02-getting-around.html#open-github-reference-paste-any-link)
 - [Rate limits and the readout](github-guide-02-getting-around.html#rate-limits-and-the-readout)
 - [F1, and help for every place](github-guide-02-getting-around.html#f1-and-help-for-every-place)
@@ -117,7 +116,7 @@ on you, and your own open work.
 - [Opening a notification](github-guide-03-inbox-and-your-work.html#opening-a-notification)
 - [Invitations](github-guide-03-inbox-and-your-work.html#invitations)
 - [Inbox rules](github-guide-03-inbox-and-your-work.html#inbox-rules)
-- [How often QUILL checks](github-guide-03-inbox-and-your-work.html#how-often-quill-checks)
+- [How often Quill GitHub checks](github-guide-03-inbox-and-your-work.html#how-often-quill-github-checks)
 - [The Inbox: what needs you to act](github-guide-03-inbox-and-your-work.html#the-inbox-what-needs-you-to-act)
 - [Your open work, split by why it is yours](github-guide-03-inbox-and-your-work.html#your-open-work-split-by-why-it-is-yours)
 - [Activity](github-guide-03-inbox-and-your-work.html#activity)
@@ -128,7 +127,7 @@ on you, and your own open work.
 
 Finding, reading and commenting on issues, writing one from a template or an
 issue form, labels, milestones, types and fields, closing, many at once,
-relationships, Projects, and starting work in a folder of its own.
+relationships and Projects.
 
 - [Finding an issue](github-guide-04-issues.html#finding-an-issue)
 - [Reading an issue](github-guide-04-issues.html#reading-an-issue)
@@ -197,14 +196,12 @@ caches and runners.
 
 ### [Chapter 7: Code and repositories](github-guide-07-code-and-repositories.html)
 
-Files at any branch, tag or commit, blame and history, GitHub from the line
-you are on, branches, tags and releases, search, configuration, insights,
+Files at any branch, tag or commit, blame and history, branches, tags and releases, search, configuration, insights,
 looking after a repository, the wiki, webhooks, packages and gists.
 
 - [Browsing a repository's files](github-guide-07-code-and-repositories.html#browsing-a-repositorys-files)
 - [Blame and file history](github-guide-07-code-and-repositories.html#blame-and-file-history)
-- [From the line you are on](github-guide-07-code-and-repositories.html#from-the-line-you-are-on)
-- [Opening and saving files in QUILL](github-guide-07-code-and-repositories.html#opening-and-saving-files-in-quill)
+- [Opening and saving files in Quill GitHub](github-guide-07-code-and-repositories.html#opening-and-saving-files-in-quill-github)
 - [Cloning a repository](github-guide-07-code-and-repositories.html#cloning-a-repository)
 - [Branches](github-guide-07-code-and-repositories.html#branches)
 - [Setting a commit's status](github-guide-07-code-and-repositories.html#setting-a-commits-status)
@@ -246,18 +243,18 @@ review, an organization's security overview, advisories and secrets.
 
 ### [Chapter 9: Codespaces and the GitHub CLI](github-guide-09-codespaces-and-the-cli.html)
 
-Your codespaces in the Workbench, making one, and the GitHub CLI, including
-how QUILL keeps the two sign-ins on the same account.
+Your codespaces in the Workbench, making one, and the GitHub CLI, whose
+sign-in Quill GitHub can use.
 
 - [Your codespaces in the Workbench](github-guide-09-codespaces-and-the-cli.html#your-codespaces-in-the-workbench)
 - [Making a codespace](github-guide-09-codespaces-and-the-cli.html#making-a-codespace)
 - [The GitHub CLI](github-guide-09-codespaces-and-the-cli.html#the-github-cli)
-- [QUILL's Codespaces commands](github-guide-09-codespaces-and-the-cli.html#quills-codespaces-commands)
-- [Other things that use Git or the CLI](github-guide-09-codespaces-and-the-cli.html#other-things-that-use-git-or-the-cli)
+- [Safe Mode](github-guide-09-codespaces-and-the-cli.html#safe-mode)
+- [A walk-through: a codespace for the practice pull request, and back](github-guide-09-codespaces-and-the-cli.html#a-walk-through-a-codespace-for-the-practice-pull-request-and-back)
 
 ### [Chapter 10: Troubleshooting, privacy and help](github-guide-10-troubleshooting.html)
 
-The sentences QUILL says when something fails, what each means and what to do
+The sentences Quill GitHub says when something fails, what each means and what to do
 about it, using a token instead of signing in, exactly what goes over the
 network, and how to reach a person.
 
@@ -277,7 +274,7 @@ network, and how to reach a person.
 
 Every key the Workbench and its windows answer to.
 
-- [The GitHub menu, in workbench mode](github-guide-11-keyboard-reference.html#the-github-menu-in-workbench-mode)
+- [Quill GitHub's main window](github-guide-11-keyboard-reference.html#quill-githubs-main-window)
 - [The GitHub Workbench window](github-guide-11-keyboard-reference.html#the-github-workbench-window)
 - [Review pull request](github-guide-11-keyboard-reference.html#review-pull-request)
 - [The diff](github-guide-11-keyboard-reference.html#the-diff)
@@ -333,10 +330,11 @@ Workbench levels, and who else has access.
 
 ### [Chapter 14: QUILL Lite has no GitHub features](github-guide-14-quill-lite.html)
 
-QUILL Lite has no GitHub features. Use QUILL for everything in this book.
+QUILL Lite has no GitHub features. Use Quill GitHub for everything in this
+book.
 
 - [What QUILL Lite does not have](github-guide-14-quill-lite.html#what-quill-lite-does-not-have)
-- [Use QUILL for GitHub](github-guide-14-quill-lite.html#use-quill-for-github)
+- [Use Quill GitHub for GitHub](github-guide-14-quill-lite.html#use-quill-github-for-github)
 - [GitHub Copilot as an AI in QUILL Lite](github-guide-14-quill-lite.html#github-copilot-as-an-ai-in-quill-lite)
 
 ### [Appendix A: What GitHub needs for each part of the Workbench](github-guide-appendix-a-features.html)

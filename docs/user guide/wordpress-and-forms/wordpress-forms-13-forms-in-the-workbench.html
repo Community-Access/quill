@@ -251,15 +251,15 @@ forms in a plugin other than QUILL Accessible Forms. The Workbench does
 all of that, for QUILL Accessible Forms and for Gravity Forms.</p>
 <p>In this chapter you will look after your forms and their responses in
 the Workbench, tune QUILL Accessible Forms’ spam checks, and build and
-change a Gravity Forms form in QUILL. Then you will work with Gravity
-Forms’ feeds, results, notes and test entries, and copy a form from one
-plugin to the other.</p>
+change a Gravity Forms form in QuillPress. Then you will work with
+Gravity Forms’ feeds, results, notes and test entries, and copy a form
+from one plugin to the other.</p>
 <p>By the end you can run every form on your site without opening
 wp-admin.</p>
 <h2 id="where-forms-live-in-the-workbench">Where forms live in the
 Workbench</h2>
 <p>Each site’s <strong>Forms</strong> lists its forms, from every form
-plugin QUILL reads. Under it:</p>
+plugin QuillPress reads. Under it:</p>
 <ul>
 <li><strong>Responses</strong>: what people sent;</li>
 <li><strong>Held as Spam</strong>: responses the site doubted;</li>
@@ -331,12 +331,12 @@ before the form is sent, and which kinds of question;</li>
 away: their form is held for you to look at;</li>
 <li><strong>New OOPSpam key</strong>: type a new key to replace the
 saved one, or leave it empty to keep it. The box is hidden as you type.
-QUILL never shows, speaks or keeps the saved key, and only says whether
-one is saved. <strong>Remove the saved OOPSpam key</strong> takes it
-away when you save.</li>
+QuillPress never shows, speaks or keeps the saved key, and only says
+whether one is saved. <strong>Remove the saved OOPSpam key</strong>
+takes it away when you save.</li>
 </ul></li>
-<li>Press OK. QUILL reads the settings again first, sends only what you
-changed, then reads them back and says what the site now holds.</li>
+<li>Press OK. QuillPress reads the settings again first, sends only what
+you changed, then reads them back and says what the site now holds.</li>
 </ol>
 <p>The page also shows this week’s numbers. You need the site’s Manage
 Options capability, or the plugin’s own Manage Settings. A site still
@@ -367,9 +367,9 @@ first. Each one has its own words.</li>
 markup, up to 300 characters. The help for the box has a suggestion. To
 go back to the plugin’s own words, leave the box empty.</li>
 <li>Check the preview, which shows what it was and what it becomes, and
-choose <strong>Save Words</strong>. QUILL reads the words again first,
-so a change made in wp-admin meanwhile is never overwritten, then reads
-them back.</li>
+choose <strong>Save Words</strong>. QuillPress reads the words again
+first, so a change made in wp-admin meanwhile is never overwritten, then
+reads them back.</li>
 </ol>
 <p>You need the site’s Manage Options capability, or the plugin’s own
 Manage Settings. A copy of QUILL Accessible Forms that does not offer
@@ -379,7 +379,7 @@ is updated.</p>
 <p>Gravity Forms is a paid plugin many sites already use. On a site that
 has it, with its REST API turned on, the Workbench lists its forms and
 responses beside everything else, and you can build its forms in
-QUILL.</p>
+QuillPress.</p>
 <p>The Gravity Forms commands without a key of their own are also in
 <strong>Item &gt; Gravity Forms</strong>.</p>
 <h3 id="building-a-form">Building a form</h3>
@@ -425,30 +425,31 @@ first.</p>
 <p><strong>Condition…</strong> sets when the field shows: show or hide
 it <strong>When</strong> an earlier <strong>Field</strong> is, or is
 not, a <strong>Value</strong>.</p>
-<p><strong>Checks before saving.</strong> Before anything is sent, QUILL
-checks the form, the same way it checks its own forms. It finds
-questions with no label, or only a placeholder, a required mark that is
-only an asterisk, empty choices, page breaks and sections that leave a
-page empty, two questions that sound alike, and conditions that name a
-missing or later field. Cancel takes you back to the form window, at the
-first one.</p>
+<p><strong>Checks before saving.</strong> Before anything is sent,
+QuillPress checks the form, the same way it checks its own forms. It
+finds questions with no label, or only a placeholder, a required mark
+that is only an asterisk, empty choices, page breaks and sections that
+leave a page empty, two questions that sound alike, and conditions that
+name a missing or later field. Cancel takes you back to the form window,
+at the first one.</p>
 <p><strong>Saving.</strong> The preview lists every change. When you
-change a form, QUILL reads it again first, and if somebody changed it on
-the site meanwhile, nothing is sent. After saving it reads the form back
-and tells you of any difference. Ctrl+Z puts the previous form back. A
-new form goes to Gravity Forms’ Trash instead.</p>
+change a form, QuillPress reads it again first, and if somebody changed
+it on the site meanwhile, nothing is sent. After saving it reads the
+form back and tells you of any difference. Ctrl+Z puts the previous form
+back. A new form goes to Gravity Forms’ Trash instead.</p>
 <p>Responses are never read or changed by any of this, and every preview
 says so.</p>
-<p>Fields QUILL does not edit, and conditions with more than one rule,
-are kept exactly as they were.</p>
+<p>Fields QuillPress does not edit, and conditions with more than one
+rule, are kept exactly as they were.</p>
 <h3 id="changing-one-fields-type">Changing one field’s type</h3>
 <p><strong>Change a Field Type…</strong>, on a Gravity Forms form, turns
 one common field into another: text, paragraph, email, number,
-drop-down, radio buttons and check boxes. QUILL reads the whole form,
-previews the change, checks nobody changed the form meanwhile, sends it,
-and reads it back to make sure only that field changed. Address and list
-fields are never offered. It needs Full Workbench access, and Gravity
-Forms’ permission to make forms, which an administrator has.</p>
+drop-down, radio buttons and check boxes. QuillPress reads the whole
+form, previews the change, checks nobody changed the form meanwhile,
+sends it, and reads it back to make sure only that field changed.
+Address and list fields are never offered. It needs Full Workbench
+access, and Gravity Forms’ permission to make forms, which an
+administrator has.</p>
 <h3 id="responses-1">Responses</h3>
 <p>On a Gravity Forms response:</p>
 <ul>
@@ -496,8 +497,8 @@ better. Ctrl+Z moves the test entry to the Trash.</p>
 <li><p><strong>Copy to Site…</strong> (<code>Ctrl+Shift+Y</code>) copies
 the whole form to another of your sites, as a new form, or replacing one
 with the same title. Responses are never read or sent.</p></li>
-<li><p><strong>Copy as a QUILL Accessible Form…</strong> makes the same
-form in QUILL Accessible Forms. <strong>Copy as a Gravity
+<li><p><strong>Copy as a QuillPress Accessible Form…</strong> makes the
+same form in QuillPress Accessible Forms. <strong>Copy as a Gravity
 Form…</strong>, on a QUILL Accessible Forms form, does the reverse. Each
 preview names what cannot carry over, such as CSS classes, admin labels,
 conditions with several rules, and kinds of field the other plugin
@@ -513,14 +514,14 @@ trashed ones stay in Gravity Forms, and the Gravity Forms entries
 themselves are never changed. Ctrl+Z moves the copies to QUILL
 Accessible Forms’ Trash.</p>
 <p>The plugin on your site has to be able to take entries for this to
-work. If yours cannot yet, QUILL tells you so in one sentence and
+work. If yours cannot yet, QuillPress tells you so in one sentence and
 nothing is made; update QUILL Accessible Forms and try again.</p></li>
 </ul>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Previous: <a
 href="wordpress-forms-12-forms-on-the-web-and-paper.html">Chapter 12:
-Forms on your site, on the web and on paper</a></li>
+Forms on your site</a></li>
 <li>Next: <a href="wordpress-forms-14-quill-lite.html">Chapter 14: QUILL
 Lite has no WordPress or Forms</a></li>
 <li><a href="wordpress-forms-guide.html">Contents</a></li>

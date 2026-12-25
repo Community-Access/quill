@@ -248,7 +248,7 @@ redirects</title>
 <h2 id="what-this-chapter-covers">What this chapter covers</h2>
 <p>Many sites do more than publish. They sell things, list events, chase
 search engines, run memberships, or send old addresses to new ones. Each
-of those needs a plugin, and QUILL works with the commonest:
+of those needs a plugin, and QuillPress works with the commonest:
 WooCommerce, The Events Calendar, Yoast SEO, Paid Memberships Pro and
 Redirection.</p>
 <p>This chapter has a section for each. Skip the ones your site does not
@@ -263,10 +263,10 @@ their own, from Chapter 11.</p>
 but only when the site has that plugin. A site without it simply has no
 such place, or says so in one sentence.</p>
 <p>Every change shows you a preview first. Before anything is sent,
-QUILL reads the thing again from the site, and if somebody changed it in
-the meantime, nothing is sent and you are told which part changed. Press
-F5 and try again. After the save, QUILL checks what the site kept, and
-tells you if it did not keep something.</p>
+QuillPress reads the thing again from the site, and if somebody changed
+it in the meantime, nothing is sent and you are told which part changed.
+Press F5 and try again. After the save, QuillPress checks what the site
+kept, and tells you if it did not keep something.</p>
 <p>Ctrl+Z undoes a change wherever putting the old values back really
 restores it. When something cannot be undone, such as a shipping zone
 deleted for good, the preview says so. A command your role cannot use is
@@ -274,10 +274,9 @@ dimmed, and F1 on it says which role could: shop changes need the Shop
 Manager or Administrator role, events, venues and organizers the Author
 role or higher, and membership changes an Administrator or Membership
 Manager. A chooser for a new value starts on the value it has now.</p>
-<p>In the editor, <strong>File &gt; WordPress &gt; Plugin
-Fields…</strong> changes the fields these plugins add to the page you
-are writing, such as an event’s date or a product’s price, and
-Properties shows them.</p>
+<p>In the Workbench, <strong>Item &gt; Properties…</strong>
+(<code>Alt+Enter</code>) on a post or page shows and changes the fields
+these plugins add, such as an event’s date or a product’s price.</p>
 <h2 id="a-shop-woocommerce">A shop: WooCommerce</h2>
 <p>Each site with WooCommerce has a <strong>Shop</strong>. Its list is
 your products, with price, stock and status. Under it are <strong>Draft
@@ -306,15 +305,15 @@ percentage, set the stock status or the status, or add or remove a
 category. The preview names each product’s old and new value, and each
 product the change leaves alone and why (a variable product’s prices are
 on its variations; a stock count sets its own status). Before anything
-is sent, QUILL reads each product again: one that changed on the site
-after the preview is left alone and named. Undo sends the old values
-back, for the products that changed.</li>
+is sent, QuillPress reads each product again: one that changed on the
+site after the preview is left alone and named. Undo sends the old
+values back, for the products that changed.</li>
 <li><strong>Properties…</strong> (<code>Alt+Enter</code>) on a product
 has every field WooCommerce lets you change: SKU, description and short
 description, sale dates, weight and dimensions, shipping and tax class,
 images, downloads, upsells and cross-sells. The shipping class is chosen
 by name from the shop’s Shipping Classes, or No shipping class. A list
-or a group of values is a box of JSON that QUILL checks before it
+or a group of values is a box of JSON that QuillPress checks before it
 saves.</li>
 <li><strong>Show Its Variations</strong> lists a product’s variations,
 and <strong>Edit a Variation…</strong> changes one’s price, sale price,
@@ -322,12 +321,12 @@ stock, or whether it is for sale.</li>
 <li><strong>Generate Variations…</strong> on a variable product makes a
 variation for every combination of its attributes that it does not have
 yet. The preview says how many combinations there are and how many
-variations it has now; afterwards QUILL says how many it made. Existing
-variations are never changed or removed. WooCommerce makes at most 50 at
-a time, so a large product may need it again. A new variation has no
-price until you give it one with Edit a Variation. Ctrl+Z deletes the
-ones it made. On a product that is not variable, or has no attribute
-used for variations, QUILL says why and sends nothing.</li>
+variations it has now; afterwards QuillPress says how many it made.
+Existing variations are never changed or removed. WooCommerce makes at
+most 50 at a time, so a large product may need it again. A new variation
+has no price until you give it one with Edit a Variation. Ctrl+Z deletes
+the ones it made. On a product that is not variable, or has no attribute
+used for variations, QuillPress says why and sends nothing.</li>
 <li><strong>Duplicate…</strong> makes a copy, and <strong>Move to
 Trash…</strong> sends one to WooCommerce’s Trash.</li>
 </ul>
@@ -358,8 +357,8 @@ back.</li>
 <li><strong>New Order…</strong> (<code>Ctrl+N</code> on Shop Orders)
 takes an order by telephone: choose a customer, or a guest by name and
 email, then each product and its quantity, then whether it starts as
-Pending payment, Processing or On hold. QUILL never marks it paid. Undo
-moves it to the Trash.</li>
+Pending payment, Processing or On hold. QuillPress never marks it paid.
+Undo moves it to the Trash.</li>
 <li><strong>Open in the Shop’s Dashboard</strong> opens the order in
 wp-admin.</li>
 </ul>
@@ -429,7 +428,7 @@ brands, from version 9.6.</li>
 <li><strong>Webhooks</strong> lists what each webhook sends, where to,
 and whether it is paused. Ctrl+N makes one: give it a name, choose what
 triggers it, and type the https address it goes to. WooCommerce makes
-the webhook’s secret itself, and QUILL never reads it or says it.
+the webhook’s secret itself, and QuillPress never reads it or says it.
 <strong>Pause or Activate…</strong> stops or starts one, and
 <strong>Delete…</strong> removes it for good.</li>
 </ul>
@@ -446,8 +445,6 @@ and database versions, then lists WooCommerce’s maintenance tools, such
 as clearing its cached data. <strong>Run Tool…</strong> runs one after a
 preview; it cannot be undone.</li>
 </ul>
-<p>In the editor, <strong>Tools &gt; WordPress &gt; Plugin Extras &gt;
-Shop Orders…</strong> lists the newest orders, to read.</p>
 <h3 id="shop-analytics">Shop Analytics</h3>
 <p>WooCommerce Analytics has its own menu in wp-admin, beside
 WooCommerce, and in the Workbench it is <strong>Shop Analytics</strong>,
@@ -476,12 +473,12 @@ of stock first.</li>
 with their orders, total spent, average order and when they were last
 active. Emails and addresses stay out of the list.</li>
 </ul>
-<p>When you arrive on a report, QUILL says its totals once, compared
-with the same number of days just before, for example “Revenue on Radio,
-last 7 days: $1,240 from 31 orders, up 12% on the 7 days before.”
-Amounts are written the way your store writes them, with its currency
-symbol and separators. F5 reads the report again without repeating the
-sentence.</p>
+<p>When you arrive on a report, QuillPress says its totals once,
+compared with the same number of days just before, for example “Revenue
+on Radio, last 7 days: $1,240 from 31 orders, up 12% on the 7 days
+before.” Amounts are written the way your store writes them, with its
+currency symbol and separators. F5 reads the report again without
+repeating the sentence.</p>
 <p>On any row of a report:</p>
 <ul>
 <li><strong>Date Range…</strong> chooses the days: Today, Yesterday,
@@ -529,9 +526,6 @@ the events alone.</p>
 <p>An event that repeats, from Events Calendar Pro, says so. Its series
 is changed in wp-admin, because the plugin does not share the rule that
 makes it repeat.</p>
-<p>In the editor, <strong>Tools &gt; WordPress &gt; Plugin Extras &gt;
-Upcoming Events…</strong> lists every event from today, and <strong>New
-Event…</strong> makes a draft event and opens it.</p>
 <h2 id="search-engines-yoast-seo">Search engines: Yoast SEO</h2>
 <p>Each site with Yoast SEO has an <strong>SEO</strong> place. It lists
 the newest posts and pages, with what to look at on each.</p>
@@ -542,8 +536,8 @@ each one gets cut off.</li>
 <li><strong>Edit SEO…</strong> changes the SEO title, the meta
 description, the focus keyphrase, whether it shows in search results,
 and the social title, description and image. Anything the site does not
-share with QUILL, such as the social image on most sites, is named in
-the preview and left for the Yoast panel in wp-admin.</li>
+share with QuillPress, such as the social image on most sites, is named
+in the preview and left for the Yoast panel in wp-admin.</li>
 <li><strong>Bulk SEO Editor…</strong> opens a window that lists every
 post and page with how long its SEO title and description are. Press
 Enter on one to change both, right there in the list. Each is saved on
@@ -554,21 +548,21 @@ Posts or Pages, has an <strong>SEO</strong> page with the
 <strong>canonical address</strong>, the <strong>primary
 category</strong> (a post’s, chosen by name from its own categories),
 and the <strong>schema page type</strong> and <strong>schema article
-type</strong>. Yoast’s bulk editor cannot change these, so QUILL changes
-one only where your site shares that Yoast setting with QUILL, and then
-it is saved like any other field, checked first and afterwards. Most
-sites do not share them. Then the page shows what Yoast tells search
-engines, read only, and one sentence says these are changed in the
-post’s Yoast panel.</li>
+type</strong>. Yoast’s bulk editor cannot change these, so QuillPress
+changes one only where your site shares that Yoast setting with
+QuillPress, and then it is saved like any other field, checked first and
+afterwards. Most sites do not share them. Then the page shows what Yoast
+tells search engines, read only, and one sentence says these are changed
+in the post’s Yoast panel.</li>
 <li><strong>Open in wp-admin</strong> opens the post’s editor in your
 browser, where that Yoast panel is.</li>
 </ul>
 <p><strong>Site SEO</strong>, under SEO, gives the site’s SEO and
 readability scores in words. <strong>Open in Dashboard</strong> goes to
 Yoast’s own screens for everything else.</p>
-<p>Rank Math’s title and description are in Properties and Plugin Fields
-in the editor, with a count that tells you when the text goes over what
-search engines show. The same goes for Yoast’s.</p>
+<p>Rank Math’s title and description are in Properties, with a count
+that tells you when the text goes over what search engines show. The
+same goes for Yoast’s.</p>
 <h2 id="memberships-paid-memberships-pro">Memberships: Paid Memberships
 Pro</h2>
 <p>Each site with Paid Memberships Pro has <strong>Memberships</strong>,
@@ -589,9 +583,9 @@ back, or deletes a level you just made.</p>
 <p><strong>Members of This Level…</strong>, on a level, lists everyone
 who holds it now, with their email addresses, to count them or write to
 them. Paid Memberships Pro has no way to ask for a level’s members, so
-QUILL asks the site about each person in turn. Before it starts, it says
-how many people that is, and on a big site it says plainly that it is
-slow. It runs in the background; choose it again to stop, and the
+QuillPress asks the site about each person in turn. Before it starts, it
+says how many people that is, and on a big site it says plainly that it
+is slow. It runs in the background; choose it again to stop, and the
 members found so far are kept. The members open in a list, where
 <strong>Copy Email Addresses</strong> copies every address, with a
 semicolon between, ready for the To box of a message.</p>
@@ -622,8 +616,8 @@ amount and the next payment that stops, and says that nothing is
 refunded and that it cannot be undone. Paid Memberships Pro’s own checks
 still decide.</p>
 <p>The full set needs WordPress 6.9 or later and Paid Memberships Pro
-3.9 or later. On an older site, QUILL uses the plugin’s older way in,
-which does less, and says so where it matters.</p>
+3.9 or later. On an older site, QuillPress uses the plugin’s older way
+in, which does less, and says so where it matters.</p>
 <h2 id="redirects-redirection">Redirects: Redirection</h2>
 <p>A redirect sends visitors from an old address to a new one, so links
 in old emails and search results still arrive. Each site with the
@@ -656,7 +650,7 @@ is on. <strong>New Group…</strong> (<code>Ctrl+N</code>),
 preview first and can be undone. <strong>Delete Group…</strong> deletes
 its redirects with it, so it asks you to type the group’s name.</p>
 <p><strong>Redirect Options</strong>, under Redirects, lists the
-plugin’s own options that QUILL knows, each with its value: how
+plugin’s own options that QuillPress knows, each with its value: how
 addresses are matched (capital letters, a slash at the end, query
 parameters), how long the logs are kept, whether they keep visitors’ IP
 addresses, HTTPS and www, and how long browsers keep a redirect. The
@@ -665,14 +659,15 @@ Options. <strong>Change Options…</strong> (Enter), or
 <code>Alt+Enter</code>, opens them all on one Properties sheet; OK
 previews only the options you changed, sends only those, and checks what
 the site answers. Undo puts them back. A site whose Redirection does not
-offer its options to QUILL says so on its one row, and Enter opens the
-plugin’s Options screen in your browser.</p>
+offer its options to QuillPress says so on its one row, and Enter opens
+the plugin’s Options screen in your browser.</p>
 <p><strong>404 Log</strong>, under Redirects, lists addresses visitors
 asked for that were not found. <strong>Redirect This Address…</strong>
 sends one somewhere, after a preview.</p>
-<p>QUILL also offers a redirect at the moments you need one: when you
-change a page’s slug in Properties, and when Replace File gives a file a
-new address (Chapter 5). Say yes, and the old address keeps working.</p>
+<p>QuillPress also offers a redirect at the moments you need one: when
+you change a page’s slug in Properties, and when Replace File gives a
+file a new address (Chapter 5). Say yes, and the old address keeps
+working.</p>
 <h2 id="a-podcast">A podcast</h2>
 <p><strong>Podcast</strong>, in a site’s branch, lists the site’s
 podcast episodes: its podcast content type if it has one, or else the

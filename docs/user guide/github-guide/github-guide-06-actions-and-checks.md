@@ -50,7 +50,7 @@ Item menu.
 
 A window titled **What Failed:** and the run opens. While it loads you hear
 "Loading what failed...". When it is ready, focus lands at the top of a
-read-only text field, **What failed** (`Alt+W`), and QUILL says "What failed
+read-only text field, **What failed** (`Alt+W`), and Quill GitHub says "What failed
 is ready." and the first line of the summary.
 
 The text is one digest of everything you would otherwise dig for:
@@ -64,7 +64,7 @@ The text is one digest of everything you would otherwise dig for:
 
 The log lines are cleaned up for listening. Timestamps and colour codes are
 taken out, and GitHub's markers become words: "ERROR:", "WARNING:", "NOTE:",
-"Command:". QUILL finds each failed step's lines by the times GitHub recorded
+"Command:". Quill GitHub finds each failed step's lines by the times GitHub recorded
 for that step. If GitHub gave no times, the digest says so and uses the end of
 the job's log instead.
 
@@ -92,7 +92,7 @@ its context menu. The window **Jobs for** and the run has, in Tab order:
   - **Load Log** (`Alt+L`) loads the selected job's log as plain text. Enter
     on a job does the same. Focus moves to the details when it arrives.
   - **Load Annotations** (`Alt+N`) loads the errors and warnings the job's
-    tools reported. If GitHub refuses, QUILL says so, rather than suggesting
+    tools reported. If GitHub refuses, Quill GitHub says so, rather than suggesting
     there were none.
   - **Open Job on GitHub** (`Alt+J`) and **Open Run on GitHub** (`Alt+R`).
   - **What Failed...** (`Alt+F`), the digest above, for the attempt you
@@ -111,8 +111,8 @@ earlier attempt went, or reads its logs.
 
 ### Following a job while it runs
 
-GitHub shows a running job's log only on its own web page; the log QUILL can
-load arrives when the job has finished. What QUILL can follow while it runs is
+GitHub shows a running job's log only on its own web page; the log Quill GitHub can
+load arrives when the job has finished. What Quill GitHub can follow while it runs is
 its steps. Select a running job and check **Follow This Job** (`Alt+W`): you
 hear where it is, for example "build: On step 3 of 9, Run tests; 2 done", and
 from then on, every few seconds, each step as it starts and as it finishes,
@@ -135,13 +135,13 @@ that act on it. Each one asks first, and the default answer is No.
   failed, which is usually what you want after fixing a flaky test. You hear
   "GitHub started a re-run of the failed jobs of" and the run. Pressing it
   twice never starts two reruns. On a run where nothing failed, GitHub
-  refuses, and QUILL passes on its reason.
+  refuses, and Quill GitHub passes on its reason.
 - **Re-run Workflow** reruns every job in the run. You hear "Re-running" and
   the workflow.
 - **Re-run One Job...** reruns a single job, with debug logs if you ask for
   them.
 - **Cancel Run...** stops a run that is still going. GitHub only promises to
-  stop it, so QUILL says "GitHub accepted the cancel request and is stopping"
+  stop it, so Quill GitHub says "GitHub accepted the cancel request and is stopping"
   the run. Refresh (`F5`) to check. **Force Cancel...**, under More, is for a
   run that Cancel has not stopped.
 - **Delete Run...** deletes the run for good. The question names the run,
@@ -156,7 +156,7 @@ that act on it. Each one asks first, and the default answer is No.
 - **Review Pending Deployments...** and **Approvals**, below.
 - **Combined Check Status**, below.
 
-When GitHub refuses an Actions request, QUILL says why in words. It might
+When GitHub refuses an Actions request, Quill GitHub says why in words. It might
 need write access to Actions, or a log or artifact may have gone after the
 repository's retention period. This applies to turning a workflow on or
 off, starting or re-running it, reading a job's log and downloading an
@@ -179,7 +179,7 @@ check's summary and every annotation, and **Re-run a Check Suite...**.
 
 A check that failed for reasons outside the code, a network blip, say, can be
 asked to run again on its own. In **Jobs and Logs**, select the job and press
-**Re-request Check** (`Alt+C`). QUILL asks first, then says "GitHub queued the
+**Re-request Check** (`Alt+C`). Quill GitHub asks first, then says "GitHub queued the
 check for" and the job "to run again." The review window's Checks branch has
 **Re-request Check...** on each check's context menu too.
 
@@ -190,16 +190,15 @@ check for" and the job "to run again." The review window's Checks branch has
 Some workflows are set up to be started by hand. Choose **Run Workflow on
 Branch...** (`Ctrl+Shift+R`) from the Repository menu, or from a workflow's
 context menu in **Workflows**. It runs the workflow you selected, in that
-repository. QUILL asks for the branch or tag, starting with `main`, then asks
+repository. Quill GitHub asks for the branch or tag, starting with `main`, then asks
 "Run the workflow CI on main in owner/name?", and you hear that GitHub
-accepted it and that its run appears in Runs shortly. QUILL asks only for the
+accepted it and that its run appears in Runs shortly. Quill GitHub asks only for the
 branch, not for a workflow's other inputs; a workflow that needs those before
 it can start has to be run from GitHub's own page.
 
-QUILL's editor also has
-**Dispatch Workflow...**, in the Workbench's **Repository Actions...**
-(`Ctrl+Shift+G`) and in **Tools > Git and GitHub > GitHub**, which asks for the
-repository and the workflow's file name as well.
+The Workbench's **Repository Actions...** (`Ctrl+Shift+G`) also has
+**Dispatch Workflow...**, which asks for the repository and the workflow's
+file name as well.
 
 ### Starting workflows from outside
 
@@ -259,8 +258,8 @@ Save asks first, naming the file, the repository and your account, then
 commits to the default branch, or to a new branch with a pull request when
 the default branch is protected or **Save through a pull request** is
 checked. If someone changed the file on GitHub since you opened it, nothing
-is overwritten and the editor opens again with your draft. Comments at the
-top of the file are kept; comments inside it are not, because QUILL's YAML
+is overwritten and the workflow editor opens again with your draft. Comments at the
+top of the file are kept; comments inside it are not, because Quill GitHub's YAML
 reader cannot keep them, and the window says so. A file you did not change is
 never rewritten.
 
@@ -281,7 +280,7 @@ window **Pending Deployments:** and the run.
 - **Comment (GitHub requires one)** (`Alt+C`).
 - **Approve** (`Alt+A`) and **Reject** (`Alt+R`), then **Close**.
 
-Write a comment, check the environments, and press Approve or Reject. QUILL
+Write a comment, check the environments, and press Approve or Reject. Quill GitHub
 asks once more, naming the environments, and then says which ones GitHub
 approved or rejected. If nothing is waiting, the window says "This run is not
 waiting on any deployment review."
@@ -295,7 +294,7 @@ A repository's environments are listed under **Settings > Environments**.
 `Ctrl+N` there makes one: it asks for the name, whether any branch or only
 protected branches may deploy to it, and how many minutes each deployment
 waits (0 for none). An environment that already has the name is never
-replaced; QUILL says so instead. Reviewers and a chosen list of branches are
+replaced; Quill GitHub says so instead. Reviewers and a chosen list of branches are
 set on its sheet afterwards. An environment's row has these on its context
 menu, beside **Secrets...** and **Variables...**, which are that
 environment's own:
@@ -306,7 +305,7 @@ environment's own:
   pattern; Delete removes it.
 - **Protection Rules...:** GitHub Apps that must approve each deployment to it.
   Add one by choosing from the apps GitHub says are installed and can do this;
-  if there are none, QUILL says so. Delete removes one.
+  if there are none, Quill GitHub says so. Delete removes one.
 - **Deployments...:** its newest deployments, each with its latest state:
   "production: success, 2026-11-01 11:05 by jeff (v1.0, commit 3f9a2c1)." You
   hear how many there are and the newest one's state; the list has a line
@@ -333,7 +332,7 @@ The repository's **Deployments and Environments** place lists where the code
 was deployed. A deployment's context menu has **Delete Deployment...**, which
 removes it from the history after asking. GitHub deletes only an inactive
 deployment; a newer deployment to the same environment makes the older one
-inactive, and QUILL says so if you try too early.
+inactive, and Quill GitHub says so if you try too early.
 
 ## Artifacts
 
@@ -344,12 +343,12 @@ expired one cannot be downloaded.
 
 - **Download Selected...** (`Alt+S`) and **Download All...** (`Alt+A`) ask for
   a folder, then save each artifact as a `.zip` file. If a file of that name is
-  already there, QUILL asks before replacing it. A progress window with a
+  already there, Quill GitHub asks before replacing it. A progress window with a
   **Cancel** button follows the download.
 - **Refresh** (`Alt+R`), for a run still making artifacts.
 - **Open Run in Browser** (`Alt+B`) and **Close**.
 
-GitHub hands each download to a short-lived address on another server. QUILL
+GitHub hands each download to a short-lived address on another server. Quill GitHub
 fetches that without your token, so the token is only ever sent to GitHub.
 
 The repository's **Actions > Artifacts** place lists every run's artifacts
@@ -391,7 +390,7 @@ repository that uses only GitHub's own runners lists nothing.
 
 Adding and removing runners needs you to administer the repository:
 
-- **New Runner...**: press `Ctrl+N` in Runners. QUILL asks which system the
+- **New Runner...**: press `Ctrl+N` in Runners. Quill GitHub asks which system the
   machine runs, such as Linux x64 or Windows x64, then puts the commands that
   set it up on the clipboard and says so. Paste them into a terminal on that
   machine. They download the runner, check its SHA-256 checksum, and register
@@ -416,7 +415,7 @@ repository's secrets and variables, and those of each environment, with when
 each was last updated: "Repository secret: DEPLOY_KEY, updated 2026-10-02". It
 answers "is that secret set?" without anyone needing to see it.
 
-The names are all you get. QUILL never reads a secret's or variable's value,
+The names are all you get. Quill GitHub never reads a secret's or variable's value,
 and it drops any value GitHub sends before it reaches the screen. Reading the
 names needs a signed-in account with access to the repository's settings.
 

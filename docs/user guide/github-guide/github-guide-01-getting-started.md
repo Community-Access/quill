@@ -4,16 +4,17 @@
 
 You are here because you want to do GitHub work from the keyboard, without
 fighting the website: read issues, review pull requests, find out why a build
-failed, and answer what needs you. QUILL does all of that in one window, the
-GitHub Workbench.
+failed, and answer what needs you. Quill GitHub does all of that in one
+window, the GitHub Workbench. Quill GitHub is an app of its own in the
+QuillVille family. QUILL, the editor, has no GitHub features.
 
-In this chapter you open the Workbench in QUILL, answer the one question
-QUILL asks before it connects, sign in, and add a second account if you have
+In this chapter you open the Workbench, answer the one question Quill GitHub
+asks before it connects, sign in, and add a second account if you have
 one. You also choose how much the Workbench may change for each account, and
 learn what Safe Mode does.
 
 By the end you will be signed in, with the Workbench open on your Inbox, and
-you will know how to get back to it from the editor.
+you will know how to get back to it from Quill GitHub's main window.
 
 ## What the GitHub Workbench is
 
@@ -27,10 +28,11 @@ Windows Explorer or Outlook:
   request, run or person.
 - **The details** say more about the row you are on.
 
-You do not need Git, the GitHub website or any other program. QUILL talks to
+You do not need Git, the GitHub website or any other program. Quill GitHub talks to
 GitHub directly. A few jobs open a window of their own in front of the
 Workbench, such as a pull request review, the log of a failed job, or a
-discussion thread. They block only the Workbench, never the editor.
+discussion thread. They block only the Workbench, never Quill GitHub's main
+window.
 
 ## Three promises
 
@@ -38,46 +40,33 @@ discussion thread. They block only the Workbench, never the editor.
   place, reading a pull request or a log sends nothing to GitHub and marks
   nothing read. Where opening something does mark it read, the chapter says
   so.
-- **The bigger the change, the more QUILL asks.** Small organizing changes,
+- **The bigger the change, the more Quill GitHub asks.** Small organizing changes,
   such as adding a label, are saved at once, and `Ctrl+Z` takes them back.
   Changes other people will see are saved at once too. Changes to access and
   settings show a preview in words first. Anything destructive or hard to
   reverse, such as a merge or deleting a branch, shows a preview and then has
   you type its name or number.
-- **QUILL says what GitHub did, not what it hoped.** The sentence you hear
+- **Quill GitHub says what GitHub did, not what it hoped.** The sentence you hear
   after a change is built from GitHub's reply. If GitHub accepted a request
-  but has not finished it, QUILL says that instead of claiming it is done.
+  but has not finished it, Quill GitHub says that instead of claiming it is done.
 
 ## Opening the Workbench
 
-### In QUILL
+Start Quill GitHub. Its main window has a menu bar and one text field,
+**Document**. A file you open from the Workbench is shown there.
 
-There are three ways in.
+- **File > Open GitHub Workbench...** (`Ctrl+Shift+G`) opens the Workbench.
+- **File > Open by URL...** (`Ctrl+Alt+O`) asks for a GitHub link and opens
+  the Workbench with that repository in the tree.
+- **File > Manage GitHub Accounts...** is where you sign in.
 
-- **File > Open from Remote > GitHub Workbench...** opens the Workbench. The
-  same submenu has **Clone Repository...**, **Open GitHub Reference...** for a
-  pasted GitHub link, and **Manage GitHub Accounts...**.
-- **The GitHub menu.** Turn on **View > GitHub Workbench Mode** (`Alt+V`, then
-  `K`) and a **GitHub** menu joins the menu bar after Tools. `Alt+G` opens it.
-  **Open GitHub Workbench** (`W`) opens the window, and **Inbox** (`I`), **This
-  Repository's Issues** (`S`), **This Repository's Pull Requests** (`P`) and
-  **Actions Runs** (`A`) open it at that place. Chapter 2 walks through the
-  menu.
-- **Tools > Git and GitHub > GitHub.** Its rows, such as **Notifications...**,
-  **Security Alerts...** or **Configure Branch Protection...**, open the
-  Workbench at the matching place.
+If the Workbench is already open, these bring it forward instead of opening a
+second one. **View > Command Palette...** (`Ctrl+Shift+P`) lists the same
+commands by name.
 
-If the Workbench is already open, any of these brings it forward instead of
-opening a second one. None of them has a key out of the box, so they do not
-take keys a writer needs. Press `Ctrl+Shift+P` for the Command Palette and
-type "GitHub" to find any of them by name, or give one a key in the Keymap
-Editor.
-
-The GitHub commands belong to the feature called GitHub Remote Access. It is
-on in most profiles. If the GitHub rows are missing from the File and Tools
-menus, turn it on in **Tools > Customize and Support > Profiles and
-Features...**, or press `Alt+Shift+P` and choose a profile that has it. The
-Local Git commands belong to the Developer profile.
+Local Git, the commands for a repository on your own computer, is not part of
+Quill GitHub. It is in QUILL, under **Tools > Local Git**, in the Developer
+profile.
 
 ### Where you land
 
@@ -87,18 +76,17 @@ it opens on **Inbox**: everything waiting on you. You can choose Start Here,
 or wherever you were last time, in **Tools > Workbench Options...**
 (`Ctrl+Shift+O`), on the General page.
 
-If the document you have open lives in a folder whose Git remote points at
-GitHub, that repository becomes the Workbench's current repository, and
-`Ctrl+2` goes straight to it. The window remembers, for each account, its
+If you came in through Open by URL, that repository becomes the Workbench's
+current repository, and `Ctrl+2` goes straight to it. The window remembers, for each account, its
 size, the branches of the tree you had open, and the repositories you
 visited.
 
 ## The first time: permission to connect
 
 The first time you use any GitHub command, a window titled **GitHub Access**
-asks whether QUILL may connect to GitHub. Nothing is downloaded until you
+asks whether Quill GitHub may connect to GitHub. Nothing is downloaded until you
 choose it. Press **Continue** to go on, or **Cancel** to stop. You are asked
-once, and QUILL remembers your answer.
+once, and Quill GitHub remembers your answer.
 
 ## Signing in
 
@@ -110,17 +98,16 @@ hour, so a busy session runs out sooner.
 
 Signing in adds private repositories, your Inbox and notifications, your own
 work, and every command that changes GitHub. The easy way is **Sign In with
-GitHub**: QUILL gets a short code from GitHub, you enter it on GitHub's own
-page, and you approve QUILL there. QUILL never sees your GitHub password.
+GitHub**: Quill GitHub gets a short code from GitHub, you enter it on GitHub's own
+page, and you approve Quill GitHub there. Quill GitHub never sees your GitHub password.
 
 ### Signing in with GitHub
 
-1. Open **Manage GitHub Accounts...**. In QUILL it is in **File > Open from
-   Remote**; in the Workbench, choose **Account > Manage GitHub Accounts...**
-   (`Ctrl+Shift+K`).
+1. In Quill GitHub's main window, choose **File > Manage GitHub
+   Accounts...**.
 2. Choose **Sign In with GitHub...**, the first button. Until you have an
    account it is also the default button, so Enter does it.
-3. A small window titled **Sign In with GitHub** opens. A moment later QUILL
+3. A small window titled **Sign In with GitHub** opens. A moment later Quill GitHub
    has a code from GitHub, something like WDJB-MJHT. It puts the code on the
    clipboard, opens github.com/login/device in your browser, and moves you to
    the **Code** field, which spells the code out a character at a time. You
@@ -128,10 +115,10 @@ page, and you approve QUILL there. QUILL never sees your GitHub password.
    browser."
 4. In the browser, sign in to GitHub if it asks, paste the code and choose
    **Continue**.
-5. GitHub shows what QUILL is asking for, under the name QUILL. Choose
+5. GitHub shows what is being asked for, under the name QUILL. Choose
    **Authorize**.
-6. Come back to QUILL. The window closes by itself, QUILL checks with GitHub
-   whose account it is, and you hear "Added and switched to GitHub account"
+6. Come back to Quill GitHub. The window closes by itself, Quill GitHub checks
+   with GitHub whose account it is, and you hear "Added and switched to GitHub account"
    and your username.
 
 If you closed the browser tab, or it opened behind something, press **Open
@@ -146,9 +133,9 @@ saved. Choose **Sign In with GitHub...** again for a fresh code.
 To add a second account this way, sign in to that account in your browser
 first. GitHub approves whichever account the browser is signed in to.
 
-### What QUILL asks GitHub to allow
+### What Quill GitHub asks GitHub to allow
 
-One sign-in covers every command in the Workbench. QUILL asks for these, and
+One sign-in covers every command in the Workbench. Quill GitHub asks for these, and
 **Account > GitHub Permissions...** (`Ctrl+Shift+P`) in the Workbench lists
 the same, with what each one unlocks and whether you have it:
 
@@ -170,7 +157,7 @@ the same, with what each one unlocks and whether you have it:
   before it deletes anything.
 
 If your organization uses single sign-on, GitHub may ask you to sign in
-through the organization while you approve QUILL. If your organization
+through the organization while you approve Quill GitHub. If your organization
 restricts which apps can see its repositories, see Chapter 10.
 
 Manage GitHub Accounts also has **Add Token (Advanced)...**. You do not need
@@ -180,12 +167,12 @@ under "Advanced: using a token".
 
 ### Where your sign-in is kept
 
-When you sign in, GitHub gives QUILL a long code that stands for your
-approval. QUILL keeps it in your operating system's secure store: Windows
+When you sign in, GitHub gives Quill GitHub a long code that stands for your
+approval. Quill GitHub keeps it in your operating system's secure store: Windows
 Credential Manager, or the Keychain on a Mac. A portable copy keeps it in its
 own encrypted file. It is never written into a settings file or a log, and it
 is sent to GitHub's own servers and nowhere else. When GitHub hands a download
-to another address, such as a log or an artifact, QUILL fetches that without
+to another address, such as a log or an artifact, Quill GitHub fetches that without
 it.
 
 The Workbench's sign-in is separate from My GitHub Copilot's, even though
@@ -204,17 +191,17 @@ there:
 - **Remove Selected Account** deletes that account's sign-in from this
   computer. It does not cancel the approval on GitHub. To do that, open your
   GitHub settings, then **Applications**, then **Authorized OAuth Apps**, and
-  revoke QUILL there.
+  revoke QUILL there. GitHub lists Quill GitHub under the name QUILL.
 - **Sign In with GitHub...** adds another account. **Add Token
   (Advanced)...** is the advanced road, in Chapter 10.
 - **Use GitHub CLI Sign-In...** adds the account GitHub's command-line tool,
-  `gh`, is already signed in to, without signing in again. QUILL asks which
+  `gh`, is already signed in to, without signing in again. Quill GitHub asks which
   server (github.com unless you change it), asks `gh` for its sign-in, checks
   with GitHub whose it is, and asks "Add your-name on github.com to QUILL with
-  that sign-in?" before it keeps anything. QUILL then keeps its own copy:
-  signing out of `gh` later does not sign QUILL out, and removing the account
-  in QUILL does not touch `gh`. If `gh` is not installed or not signed in to
-  that server, QUILL says so and nothing changes.
+  that sign-in?" before it keeps anything. Quill GitHub then keeps its own copy:
+  signing out of `gh` later does not sign Quill GitHub out, and removing the account
+  in Quill GitHub does not touch `gh`. If `gh` is not installed or not signed in to
+  that server, Quill GitHub says so and nothing changes.
 - **Done** closes the window. Escape does too.
 
 Each account keeps its own place. The Workbench remembers where you were, your
@@ -237,9 +224,9 @@ CLI Sign-In...** and type the server's name. Sign In with GitHub is for
 github.com only. The account shows as "your-name (github.example.com)", and
 the same name on github.com is a separate account.
 
-QUILL sends that account's token to its own server and nowhere else, and
+Quill GitHub sends that account's token to its own server and nowhere else, and
 never sends a github.com token to the server. An older Enterprise Server lacks
-some things github.com has. When it does, QUILL says "This server's GitHub
+some things github.com has. When it does, Quill GitHub says "This server's GitHub
 does not have" that thing, and names the server and its version.
 
 ## How much the Workbench may change
@@ -264,25 +251,24 @@ and permissions that cover what you actually do.
 
 ## The GitHub CLI and your account
 
-A few things, Codespaces in particular, run through `gh`. It signs in on its
-own, separately from QUILL. Before it runs a Codespaces command, QUILL asks
-`gh` which account it is using and compares it with QUILL's. If they differ,
-QUILL stops and names both, so you never make a codespace on the wrong
-account by accident. Chapter 9 covers this.
+`gh` is GitHub's command-line tool. It signs in on its own, separately from
+Quill GitHub. If it is already signed in, **Use GitHub CLI Sign-In...** in
+Manage GitHub Accounts adds that account without signing in again. Chapter 9
+covers this.
 
 ## Safe Mode
 
-When QUILL starts in Safe Mode, the Workbench stays closed.
+When Quill GitHub starts in Safe Mode, the Workbench stays closed.
 Opening it says "GitHub item browsing is disabled in Safe Mode. Restart QUILL
-normally to browse a repository." The repository commands on QUILL's Tools
-menu and the GitHub CLI commands are off too, and every account counts as Read
-Only. Start normally to use them again.
+normally to browse a repository." Every account counts as Read Only. Start Quill GitHub normally to use them
+again.
 
 ## A two-minute tour
 
 This tour reads a public repository, so you can do it before you sign in.
 
-1. Open the Workbench: **File > Open from Remote > GitHub Items...**.
+1. Open the Workbench: **File > Open GitHub Workbench...**
+   (`Ctrl+Shift+G`).
 2. If this is the first time, press **Continue** in the GitHub Access window.
    You land on Start Here, with its details in the details pane.
 3. Press `Ctrl+L`, type a repository you know, such as
@@ -295,15 +281,16 @@ This tour reads a public repository, so you can do it before you sign in.
    press `Shift+F6` to go back to the list.
 6. Press `Shift+F1`. You hear everything you can do with the selected issue,
    with each key, and why anything greyed is greyed. Press Escape.
-7. Press `Alt+1`. QUILL says where you are and the filter in effect, without
+7. Press `Alt+1`. Quill GitHub says where you are and the filter in effect, without
    moving you.
-8. Press `Alt+F4` to close the Workbench. The editor is where you left it.
+8. Press `Alt+F4` to close the Workbench. Quill GitHub's main window is
+   where you left it.
 
 Next time you open it, it comes back to the places you visited.
 
 ## Learn it with a guided lesson
 
-**Help > Tutorials** (`Ctrl+F2` in the Workbench) has the GitHub lessons.
+**Help > Tutorials** (`Ctrl+F2`) in the Workbench has the GitHub lessons.
 "Make a repository to practise on" makes `quill-practice`, a
 private repository of your own with issues, a pull request and a failing run
 to learn on, and walks you round it. Each step says what to press and what

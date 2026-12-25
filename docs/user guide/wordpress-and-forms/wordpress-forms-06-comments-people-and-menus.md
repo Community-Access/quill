@@ -17,8 +17,8 @@ Workbench moves, if you have not read it yet.
 
 ## Comments
 
-**Tools > WordPress > Comments...** opens the Workbench at the comments
-waiting for you to approve. Each site's **Comments** has a place for each of
+In the Workbench, **Go > Comments** (`Ctrl+Shift+4`) opens the current
+site's comments. Each site's **Comments** has a place for each of
 WordPress's four lists: **Waiting**, **Approved**, **Spam** and **Trash**.
 **Needs My Attention > Comments Waiting** gathers the waiting ones from every
 site, and **Held as Spam** the ones the sites doubted.
@@ -63,21 +63,18 @@ filter takes `comment_type:` as well as words, and **View > Columns...** can
 add the commenter's website, IP address, the comment's type and the comment
 it replies to.
 
-The first time you use a site in a session, QUILL says how many comments are
+The first time you use a site in a session, QuillPress says how many comments are
 waiting, such as "Community Radio: 3 comments waiting."
 
 ### A walk-through: answering a question in the comments
 
-1. Choose **Tools > WordPress > Comments...**. The Workbench opens on the
-   comments waiting.
+1. In QuillPress, choose **File > WordPress Workbench...**. In the tree,
+   open your site, then **Comments**, then **Waiting**.
 2. Tab to the list, arrow to the comment, and press Enter to read it.
 3. Press Ctrl+Shift+A to approve it, so it shows on the site.
 4. Press Ctrl+Shift+M, type your answer and press OK.
 5. In the tree, move to **Spam** and check nothing real has been caught
    there. If something has, press Ctrl+Shift+A on it.
-
-The guided lesson on comments, in **Help > Tutorials**, does the same on a
-test site.
 
 ## Categories and tags
 
@@ -85,8 +82,8 @@ Categories are the broad shelves of a blog, such as News and Events. Tags are
 the small labels, such as "volunteers" or "spring fair". Only posts have
 them.
 
-**Tools > WordPress > Categories and Tags...** opens the Workbench at the
-site's **Categories**, shown as a tree, each under its parent. **Tags** is
+In the Workbench, each site has **Categories**, shown as a tree, each under
+its parent. **Tags** is
 just below it. Each row gives the name, how many posts use it, and its slug.
 A plugin's own ways of grouping, such as event categories or genres, are
 under **More Taxonomies**.
@@ -111,12 +108,12 @@ in Chapter 9.
 
 ## People
 
-**Tools > WordPress > Manage > Users...** opens the Workbench at the site's
+In the Workbench, **Go > Users** (`Ctrl+Shift+5`) opens the current site's
 **People > Users**. Each row gives the person's name, username, role and
 email. You need to be an Administrator to change anyone but yourself.
 
 **Adding a person.** In Users, press Ctrl+N. **Add a Person** is one sheet:
-username, email, first and last name, website, language and role. QUILL
+username, email, first and last name, website, language and role. QuillPress
 makes a strong password and never shows it. WordPress sends no welcome email
 when a person is added this way, and the preview says so, so tell them
 yourself. They choose their own password with "Lost your password?" on the
@@ -127,7 +124,7 @@ On a person:
 - **Show Their Posts** lists what they wrote.
 - **Change Role...** gives them another role, after a preview. If they have
   more than one role, only the first changes: the others are kept, and the
-  preview names them. QUILL reads their roles again first, and changes
+  preview names them. QuillPress reads their roles again first, and changes
   nothing if somebody else has changed them since the list was read.
 - **Alt+Enter** changes their name, email, website, biography and language,
   and shows how many posts they have written.
@@ -135,14 +132,14 @@ On a person:
   them, with Revoke after you confirm.
 - **Item > Send Password Reset** (`Ctrl+Shift+W`) opens their wp-admin screen,
   where WordPress sends the reset email.
-- **Set New Password...** gives them a new password you type. QUILL never says
+- **Set New Password...** gives them a new password you type. QuillPress never says
   it or keeps it.
 - **Sign Out Everywhere...** opens their wp-admin screen, where Log Out
   Everywhere is one button. WordPress keeps sign-ins out of its REST API.
 - **Remove...** takes them off the site. It asks who gets their posts first,
   and the preview counts them, so no writing is lost.
 - **Who Has Never Signed In** lists the people with no sign-in on record.
-  WordPress itself does not keep sign-in times where QUILL can read them, so
+  WordPress itself does not keep sign-in times where QuillPress can read them, so
   this works only when a plugin on the site records the last sign-in and
   shares it (as `last_login`). On any other site it says it cannot tell,
   rather than calling everyone new. On a very large site it says how many
@@ -150,11 +147,11 @@ On a person:
 
 Select several people to change all their roles, or remove them, in one go.
 For a bulk role change, Ctrl+Z restores each person's exact original roles:
-multiple roles and an empty role set are preserved. QUILL leaves untouched
+multiple roles and an empty role set are preserved. QuillPress leaves untouched
 any person whose role has changed since the original action and reports it
 instead of silently replacing the newer change.
 
-QUILL will never take away your own Administrator role, or remove the last
+QuillPress will never take away your own Administrator role, or remove the last
 Administrator on a site, whatever you select.
 
 **Many people at once.** **Invite from a Spreadsheet...**, on a person's
@@ -168,7 +165,7 @@ your own name, email, website, biography and language on the site.
 **Application passwords.** **People > Application Passwords** lists the
 passwords on your own account, with when each was made and last used.
 Ctrl+N makes a new one and shows it once, so copy it then. Delete revokes
-one. The one QUILL itself signs in with is marked, so you do not revoke it
+one. The one QuillPress itself signs in with is marked, so you do not revoke it
 by accident. On a site with many people, an administrator's list checks
 fifty people at a time: the first row says how many have been checked, and
 **Check More People** reads the next fifty.
@@ -177,7 +174,7 @@ fifty people at a time: the first row says how many have been checked, and
 site in plain words.
 
 WordPress cannot change what a role may do by itself; that takes a role
-plugin. When the site's role plugin shares its roles with QUILL (QUILL looks
+plugin. When the site's role plugin shares its roles with QuillPress (QuillPress looks
 for the Members plugin's `members/v1` routes), the same command lists the
 site's own roles instead, each with how many capabilities it has:
 
@@ -195,11 +192,10 @@ Members or User Role Editor.
 
 A menu is the list of links in your site's header or footer that visitors use
 to find your pages. WordPress does not add a new page to a menu by itself,
-unless you ask it to, which is why QUILL asks "Add it to a menu?" the first
+unless you ask it to, which is why QuillPress asks "Add it to a menu?" the first
 time you publish a page.
 
-**Tools > WordPress > Menus...** opens the Workbench at the site's **Menus and
-Navigation**. Each row is a menu, with where the theme shows it and how many
+In the Workbench, each site has **Menus and Navigation**. Each row is a menu, with where the theme shows it and how many
 items it has.
 
 ### Adding an item to a menu
@@ -225,10 +221,10 @@ your site shows in menus, or a link to any address.
 8. Read the preview. It says what is added, where, as a place such as "3 of
    7", and how many items move down to make room. Press **Add**.
 
-For a custom link, QUILL asks for the **URL** and then the **Link text**, the
+For a custom link, QuillPress asks for the **URL** and then the **Link text**, the
 words the menu shows, and carries on from step 6.
 
-Before it writes, QUILL reads the menu again. If somebody changed it in the
+Before it writes, QuillPress reads the menu again. If somebody changed it in the
 meantime, nothing is sent, and you are told. Afterwards you hear what was
 added. Ctrl+Z takes the item out and puts the others back where they were.
 
@@ -248,7 +244,7 @@ The same setting is a check box on the menu's Properties (Alt+Enter), labelled
 "Automatically add new top-level pages to this menu", beside the menu's name
 and description. Check it or uncheck it and press OK.
 
-Either way, QUILL checks the setting has not changed on the site since you
+Either way, QuillPress checks the setting has not changed on the site since you
 looked, reads it back after saving, and Ctrl+Z turns it back. Pages already
 in the menu stay where they are when you turn it off.
 
@@ -258,13 +254,13 @@ in the menu stay where they are when you turn it off.
   item in it or **A new menu**. With no menu selected, it makes a menu.
 - **Alt+Enter** changes the menu's name and description, and shows where the
   theme displays it.
-- **Earlier Versions...** lists the states of the menu QUILL has seen. A
-  classic menu keeps no history in WordPress, so QUILL keeps its own each time
+- **Earlier Versions...** lists the states of the menu QuillPress has seen. A
+  classic menu keeps no history in WordPress, so QuillPress keeps its own each time
   it reads one. Choose one to bring back the items removed since, after a
   preview. Ctrl+Z takes them out again.
 - **Default Navigation Menu...**, on a block theme, says which Navigation menu
   the theme shows where none is chosen. On a site with none, WordPress makes
-  one, so QUILL asks first.
+  one, so QuillPress asks first.
 - **Copy to Site...** copies the menu to another of your sites.
 - **Delete Permanently...** (`Shift+Delete`) deletes the menu. The pages it
   linked to are not touched.
@@ -297,13 +293,12 @@ place, such as "Sessions, page, level 1, 3 of 7".
   or the footer.
 
 Sites with a block theme keep their menus in Navigation blocks. Those open in
-the same window and work the same way. **Tools > WordPress > Menu History...**
-lists earlier versions of a menu, and can make a Navigation block's menu
-exactly as it was.
+the same window and work the same way. **Earlier Versions...**, on a menu's
+context menu, can make a Navigation block's menu exactly as it was.
 
 ### A walk-through: putting a new page in the menu
 
-1. Publish the new page. QUILL asks "Add it to a menu?".
+1. Publish the new page. QuillPress asks "Add it to a menu?".
 2. Choose **Yes, open Menus**, and choose the menu. The Menus window opens
    with the page added at the end.
 3. Press **Move Up** until it sits where you want it.

@@ -75,24 +75,13 @@ gets your text. **Which AI Am I Using** (**Ctrl+8**) answers in one line, and
 steps, asking before every change. Never set it up, and nothing nags you. See
 "The AI Suite".
 
-### Your website, and its forms, from your editor
-
-Write a blog, or post your organization's news? Connect your WordPress site,
-write a post in QUILL, and publish it when you are ready. **Ctrl+S** never
-publishes by accident, Publish checks the page first, and nothing someone else
-changed is overwritten. When you want more, the WordPress Workbench looks after
-the whole site, with a preview before every change and **Ctrl+Z** to take one
-back. Forms come last: write one as plain text, fill it in yourself before
-anyone else does, then publish it or print it in large print or braille. See
-"WordPress".
-
 ### For people who write code
 
 QUILL now speaks code the way VS Code thinks it. Type `console.lo`, press
 **Ctrl+.**, and hear "log, method". A Problems pane finds what a compiler
 would, Quick Fix mends it in one step, and in the Developer profile an AI can
 work on a whole folder of code while you approve every change and every
-command. GitHub is there too, from signing in to a merged pull request. See
+command. Local Git is there too, spoken as plain steps. See
 "For people who write code".
 
 ### A whole family, not just an editor
@@ -101,8 +90,9 @@ QUILL brings friends. **Quill Radio** puts the world's stations, your own
 music, podcasts and YouTube a keystroke away. **Quill Weather** speaks a warning
 the moment it's issued. **Quill Inkwell** expands your abbreviations in every
 Windows program. **QUILL Lite** is the small, quick editor with the same heart,
-and **QUILL Transcribe** puts dictation in any app. They share your settings,
-your words and your voice. See "QUILL Lite, and one family".
+and **QUILL Transcribe** puts dictation in any app. **Quill GitHub** does
+GitHub work, and **QuillPress** looks after WordPress websites and forms.
+They share your settings, your words and your voice. See "QUILL Lite, and one family".
 
 You'll meet two friends in these notes. QUILLBert finds things worth trying,
 and QUILLBee explains. They're new around here, and
@@ -661,8 +651,7 @@ English, because that key types `^` there and QUILL was listening for a
 backtick. QUILL now finds the key by where it sits, so the QUILL key works on
 German, French, Nordic and every other layout, on Windows and on macOS. On a
 European (ISO) Mac keyboard, the key beside the left Shift key works too. You
-hear the same double ping as always. The WordPress key, `Ctrl+Alt+Shift+Grave`,
-works the same way. Chapter 2 of the user guide has the details.
+hear the same double ping as always. Chapter 2 of the user guide has the details.
 
 ### Every menu item in the Command Palette
 
@@ -680,14 +669,10 @@ QuillVille family has it on its Help menu now.
 
 ### The guides, from every download
 
-**Help > Open GitHub Guide** opens the GitHub Guide in your browser (press
-Alt+H, then I), and Ctrl+F1 in the GitHub Workbench opens it at the chapter for where you
-are. **Help > Open User
+**Help > Open User
 Guide** (Ctrl+Shift+F1) now finds the guide however QUILL was started; before,
 an installed copy started by opening a file from File Explorer opened the
-welcome guide instead. The Start menu has a GitHub Guide shortcut, the macOS
-disk image carries the guides, and the user guide's contents page lists all
-fourteen GitHub Guide chapters and its appendix.
+welcome guide instead. The macOS disk image carries the guides.
 
 ---
 
@@ -982,8 +967,8 @@ choose footnotes or a bibliography.
 
 ### Remote files
 
-QUILL opens and saves files over **FTP**, **SFTP**, **WebDAV**, **S3**,
-**HTTPS** and **GitHub**. The Site Manager keeps your saved sites, and SSH
+QUILL opens and saves files over **FTP**, **SFTP**, **WebDAV**, **S3**
+and **HTTPS**. The Site Manager keeps your saved sites, and SSH
 Quick Connect handles a one-off. For SSH, QUILL turns away a server key it
 does not recognise. To have it accept a new key the first time and remember
 it, turn on the trust-on-first-use setting yourself. It is a setting, not a
@@ -1377,8 +1362,8 @@ the same preview and undo as everything else. Agent writing tasks (rewrite,
 summarize, expand, build a table of contents) run in the background. You can
 cancel them, and review a log of each step.
 
-Sixteen ready-made agent personas come with QUILL: Accessibility Editor,
-Citation and Link Fixer, Code Doctor, Data Cleaner, GitHub Maintainer,
+Fifteen ready-made agent personas come with QUILL: Accessibility Editor,
+Citation and Link Fixer, Code Doctor, Data Cleaner,
 Markdown Publisher, Math Tutor, Meeting Notes to Actions, Plain-Language
 Rewriter, PRD Architect, QUILL Concierge, Release Notes Builder, Researcher,
 Reviewer, Summarizer, and Writing Companion. The **AI Library** keeps
@@ -1419,348 +1404,12 @@ where there is one, which saves tokens on repeated work.
 
 ---
 
-## WordPress
-
-Perhaps you write a blog. Perhaps you post the news to your organization's
-website, or keep its opening hours up to date. Either way, you can now do it
-from QUILL, in the editor you already use, with Find, spelling, dictation and
-all your usual keys. You connect your site once, write a post, and publish it
-when you are ready. When you want to do more, the same commands grow with you:
-the comments and menus around your writing, then the whole site, then several
-sites, then the forms your visitors fill in.
-
-A few things hold everywhere. Nothing reaches your site until you send it:
-**Ctrl+S** always saves on this computer only. Before anything changes on a
-site, QUILL tells you what will change and asks. Most changes can be taken
-back. When WordPress cannot do something from outside, QUILL says so and opens
-the right page of the WordPress dashboard (wp-admin) for you. And QUILL only
-speaks when it has something to tell you, such as how a send went or how many
-comments are waiting.
-
-The site keeps its theme and its look; QUILL works on the words, the blocks
-and the pictures. Site passwords are kept in Windows Credential Manager, never
-in a settings file. WordPress and Forms are on in every profile except
-Essential, and QUILL Lite has all of it, in the same places, on the same keys.
-The whole story is in
-[WordPress and Forms in QUILL](https://www.quillforall.org/docs/wordpress-forms-guide.html),
-and Help > Tutorials has guided WordPress and Forms lessons.
-
-### Connecting your site
-
-Choose **File > WordPress > Connect a Site...**, type your site's address, and
-press **Get Password with My Browser**. Your site's own Authorize Application
-page opens in your browser. Approve QUILL there and the password comes back by
-itself. On an older site WordPress shows you the password, and QUILL offers the
-one you just copied. You can also paste an application password you made
-yourself, which is a separate password WordPress makes for one program.
-
-QUILL checks the password before it saves it, and if it cannot connect, it
-says what was wrong in one sentence: the wrong password, an address that is not
-HTTPS, or a security plugin in the way. When it works, you hear the site's name
-and your role on it.
-
-Connect as many sites as you like. **Sites** lists them, and **Switch Site**
-chooses the one New Page and New Post go to. A WordPress.com plan that allows
-plugins connects with an application password at the site's own address; the
-browser sign-in for every WordPress.com plan is built, and waits on the
-family's registration with WordPress.com.
-
-If you used the old File > Publish submenu, it is gone. Your saved
-connections and their passwords come across the first time you open
-File > WordPress.
-
-### Writing a post and publishing it
-
-**File > WordPress > New Post...** or **New Page...** asks for a title and
-whether you want to write in Markdown or HTML, then opens an empty document.
-**Open Page or Post...** lists what is already on the site, and **Open by Web
-Address...** opens a page from an address you copied out of an email or your
-browser.
-
-There are three ways to save, and each does one thing:
-
-- **Ctrl+S** saves on this computer. Nothing is sent.
-- **Save Draft to Site** sends a draft only you and the site's editors can see.
-  On a post that is already published, it asks first whether to update the
-  published post or take it off the site, and updating comes first.
-- **Publish or Update...** checks the page, then names the page and the site
-  and asks before it publishes: "Publish on Community Radio: Spring Workshop".
-  You hear what the check found, and nothing it finds stops you. Afterwards the
-  page's address is on the clipboard.
-
-If someone else changed the page while you worked, perhaps a colleague in the
-block editor, nothing is overwritten. You can compare the two, open their
-copy, or send yours anyway, and their copy is kept first.
-
-**Schedule Publish...** sets a date and time in the site's own time zone.
-**Previous Versions...** lists your earlier text and the site's own revisions,
-and puts one back in the editor without publishing it. While you work, QUILL
-autosaves every two minutes, here and on the site. If the connection drops,
-your send waits and goes through when the site answers again, and QUILL tells
-you when it does. Everything else about a post, such as its categories and
-tags, excerpt, featured image and custom fields, is in **File > WordPress >
-Properties...**.
-
-> **QUILLBert found something:** He pressed **Ctrl+Alt+Shift+Grave**, then W, pasted the address of a page he had been reading on his own site, and fixed a typo in it without ever opening the block editor. Then he pressed **Ctrl+Alt+Shift+Grave** and P, heard the page and the site named, and pressed Enter.
-
-**Try this:** connect your site with File > WordPress > Connect a Site..., press **Ctrl+Alt+Shift+Grave** then N for a new post, write two sentences, and press **Ctrl+Alt+Shift+Grave** then D to send it as a draft. Nothing is public until you choose Publish or Update.
-
-### Pictures, with alternative text
-
-**Insert > Picture from the Media Library...** opens your site's media in the
-WordPress Workbench; move to a picture and press Enter, and it goes in at your
-caret. **Insert > Picture from This Computer...** uses a file of yours, and
-uploads it the next time you send the page. Either way, the picture window
-asks for alternative text first, or lets you mark a picture decorative so
-screen readers skip it. **Alt Text Review** walks every picture in the page.
-
-If you want help, Suggest Alt Text and Describe Image only fill the field, and
-you decide what is saved. Sound and video play right where they are with
-**View > Play Media Here**, on the same keys as Quill Media Player. More Media
-makes captions for a video, a transcript for a sound file and a listening
-version of a page, all on this computer.
-
-### Blocks, made plain
-
-WordPress builds pages out of blocks. In QUILL, paragraphs, headings, lists and
-pictures are written the way you always write them, and QUILL handles the
-block markup for you. A button, columns or an accordion is one short `:::`
-line in Markdown. A block QUILL does not know is a protected line that goes
-back to the site exactly as it came, so opening a page in QUILL never breaks
-it.
-
-**Insert > WordPress Block...** lists the blocks and patterns your site allows.
-**Edit > WordPress** has Next Block, Previous Block and Where Am I, which say
-each block's kind, place and first words. **View > WordPress Blocks...** moves,
-duplicates, groups and removes blocks, one Undo each, and **Format > WordPress
-> Block Settings...** names the theme's own colours and sizes, with the
-contrast of each colour.
-
-### Checking pages the way a visitor meets them
-
-**Check Before Publishing** runs every time you publish, and you can run it
-yourself: it points out missing alternative text, vague link text and skipped
-heading levels. **Tools > WordPress > Check This Page** checks the published
-page with axe-core, which comes with QUILL, in a hidden copy of the Edge or
-Chrome you already have, and explains each problem in plain words with Go to
-It. **Check the Whole Site** checks every page and post, groups the problems
-with counts, and fixes the safe ones in bulk after one confirmation, with Undo
-Site Fix.
-
-### Looking after what grows around your writing
-
-A site grows things around your writing: comments, categories and tags, the
-people who write with you, menus, and a library of files. Each has a row in
-Tools > WordPress, and each opens in the WordPress Workbench.
-
-- **Comments.** Read what is waiting, approve it, reply to it, or mark it as
-  spam, one at a time or many at once. The first time you use a site in a
-  session, QUILL says how many comments are waiting.
-- **Categories and tags.** Rename them, merge one into another, or turn a tag
-  into a category, with a preview that says how many posts move.
-- **People.** Add a person, change a role, or remove someone and give their
-  posts to another person first. QUILL never removes your own Administrator
-  role, or the last Administrator on a site.
-- **Menus.** WordPress does not put a new page in your menus by itself, so the
-  first time you publish a page, QUILL offers to. **Add Menu Item...** adds a
-  page, a post, a category or any link, at the place you choose, after a
-  preview that says where it goes. **Add New Pages Automatically...** turns on
-  WordPress's own setting for new top-level pages. **Arrange Items...** opens
-  the menu so you can move items up, down, in and out.
-- **The Media Library.** Every file, with where it is used and its alternative
-  text. **Replace File...** puts a new file in place of an old one that pages
-  already use: where the site allows it the address stays the same, and
-  otherwise QUILL finds every page that used the old file, points it at the
-  new one, and offers a redirect from the old address. Deleting a file asks
-  you to confirm by name, because WordPress keeps no Trash for media.
-
-### The WordPress Workbench
-
-When you want to see the whole site, open the WordPress Workbench with
-**Tools > WordPress > Open WordPress Workbench...**, or **Ctrl+Alt+Shift+Grave**
-then H. It is a window of its own for every site you have connected, the same
-kind of window as the GitHub Workbench, and the editor stays where you left it
-behind it.
-
-On the left is a tree that says where you are: each site, with its posts,
-pages, media, comments, menus, people, plugins, settings and health. Beside it
-is a list of what is there, and below that the details of the row you are on.
-F6 moves between them.
-
-- **Needs My Attention** (**Ctrl+1**) gathers what waits on you from every
-  site at once: comments to approve, posts waiting for review, your drafts,
-  updates, Site Health problems, pictures without alternative text and new
-  form responses.
-- **Enter** on a post opens it in the editor, and **Alt+Enter** opens
-  Properties on anything: a post, a picture, a comment, a person, a setting.
-  Select several rows and Properties changes them together.
-- **A preview comes first.** Before anything changes, you get one line for each
-  thing that will change, with the site named at the top. QUILL reads the item
-  again first, so it never overwrites somebody else's newer change, and reads
-  it back afterwards to make sure the site kept it.
-- **Ctrl+Z** puts back the last change you made to a site, wherever putting
-  the old values back really restores it. A change that cannot be undone, such
-  as deleting a file, says so before you make it.
-- **Only what your role can do is offered,** and a command you cannot use says
-  why, such as "Publishing pages needs the Editor role or higher."
-- **F1** on any place or row says what it is and what Enter does there.
-- **Where WordPress cannot do something from outside,** such as updating a
-  plugin or switching a theme, the row says so, and **wp-admin for This
-  Place...** opens the nearest dashboard screen in your browser, the plugins'
-  own screens included.
-
-**The Practice Site** is a WordPress site on your own computer, for learning
-with nothing at stake. **Tools > Practice Site...** in the Workbench starts it,
-it answers only on this computer, and Help > Tutorials has three lessons that
-use it.
-
-### Running the whole site
-
-If you look after the site itself, the Workbench has its health, its settings,
-its plugins and themes, its look and its templates. **Site Health** lists what
-the site says about itself, worst first. **Check for Updates on
-WordPress.org...** marks each plugin and theme update waiting, up to date or
-unknown, after you agree to ask WordPress.org; updates themselves are run on
-the site's own Updates screen, which Enter opens. The site's AI abilities run
-as commands with a preview, and **Offer to Ask the Site** chooses which of them
-**Ask the Site** may use. **Watches**, off until you turn them on, tell you
-about new comments, form responses and scheduled posts going live while QUILL
-is open.
-
-### Moving and copying
-
-- **Tools > WXR Files > Export Site as WXR...** saves your site in WordPress's
-  own export format, on this computer, so any WordPress site can import it.
-  **Import WXR as Drafts...** brings an export in, with everything arriving as
-  a draft, so nothing is published until you say so.
-- **Copy to Site...** copies posts, pages, media, menus, categories and forms
-  to another of your sites, with pictures uploaded and links pointed at the new
-  site.
-- **Take a Snapshot...** saves a site's content on this computer before a big
-  change, and **Put Back from a Snapshot...** sets it back.
-- **By Name** renames, merges or replaces a category, an author, a file or a
-  link everywhere it is used, and **Check Every Link...** finds the broken
-  links on a whole site. **Across Sites** shows the same tag, plugin, person or
-  setting on all your sites side by side, and can make them the same.
-
-### The plugins the Workbench works with
-
-Many sites do more than publish, and each of these gets its own places in the
-Workbench on a site that has the plugin:
-
-- **WooCommerce:** products, orders, customers, coupons, reviews, shipping and
-  tax. A refund says whether the money really goes back, and asks you to type
-  the amount.
-- **The Events Calendar:** events, venues and organizers, each event with its
-  time zone and yours.
-- **Yoast SEO:** how each page shows in a search result, and where its title
-  and description get cut off.
-- **Paid Memberships Pro:** levels, orders, discount codes and members. Changing
-  or cancelling a membership names the payment that stops first.
-- **Redirection:** redirects and the 404 Log, and a redirect offered whenever a
-  page's address changes.
-- **Gravity Forms:** build and change its forms in QUILL, read and star
-  responses, and resend notifications after a preview of who gets them.
-
-### Keys
-
-The everyday WordPress commands share one layer key. Press
-**Ctrl+Alt+Shift+Grave** (Grave is the key below Escape), hear "WordPress
-keys", then one letter: O opens a page or post, P publishes or updates, D saves
-a draft to the site, N starts a new post and G a new page, M opens the Media
-Library, H opens the Workbench, S switches site, W opens by web address and K
-is Check Before Publishing. The menus show every letter, and Escape leaves the
-layer. Every WordPress command is in the Command Palette (**Ctrl+Shift+P**)
-too.
-
-QUILL Cast and Audio Studio can post an episode to WordPress, and Quill
-Converter can upload to it; each writes a draft and opens it in QUILL to
-finish.
-
-### Forms
-
-Sooner or later a site needs to ask its visitors something: a contact form, an
-event sign-up, a membership renewal, a survey. Building one usually means
-dragging boxes around a web page. In QUILL a form is a short, readable text
-document, so every tool you already use works on it. QUILL Lite has every
-Forms command, in the same places.
-
-**Writing one.** **File > New Form...** starts from a template: blank,
-contact, event registration, membership renewal, survey, accessibility
-feedback or volunteer sign-up. Each question is one line, such as
-`email #email "Email address"`, with its settings on indented `@` lines under
-it, and `section` and `page` lines are headings, so heading navigation jumps
-through a long form. The language is QAF, the language of the QUILL Accessible
-Forms plugin for WordPress (it used to be called BITS Accessible Forms), and a
-form is saved as a `.qaf` file. **Insert > Form Field...** lists every
-question type and asks only what that type needs; about 120 ready-made choice
-lists, such as countries and time zones, work without the internet.
-**View > Form Outline...** is a tree of pages, sections and questions, and
-**Format > Form Rules...** reads every rule back as a sentence: "Show Company
-name when Type is Business."
-
-**Checking it, and filling it in yourself.** **Tools > Forms > Check This
-Form...** finds a question with no label, a field marked required only by an
-asterisk, or a rule that points at nothing, each with Go to It. Then **Fill It
-In Yourself...** builds the form as a real window, and you tab through it with
-your own screen reader as a visitor would, with rules showing and hiding
-questions and Next and Back between pages, in each of the form's languages.
-Submit sends nothing; it shows you what would have been sent.
-
-**On your site.** On a site running QUILL Accessible Forms, Tools > Forms has
-**Publish Form...**, **Insert Form Into Page...**, **Test on Site** and
-**Responses...**, which lists what people sent, newest first, with Find and
-exports to CSV, Word and a table. WordPress itself has no forms, so a site
-needs that plugin to show them. In the Workbench, each site's Forms lists its
-forms and responses, and its spam settings are in Site Properties.
-
-**On paper.** With no site at all, **Save As Web Page...**, **Save As Word
-Document...**, **Save As Large Print...** and **Save As Braille-Ready
-Text...** all work on this computer, even in Safe Mode, from the same source,
-so the paper form and the web form never disagree. With an AI chosen, Draft a
-Form, Plain Language and Suggest Autofill Hints propose changes for you to
-accept, and Summarise Responses asks every time before it sends anything.
-
-**Keys.** The Forms commands have no keys of their own, apart from Responses
-(**Ctrl+Alt+Shift+Grave**, then F). Writing a form is occasional, so each
-command is on its menu and in the Command Palette: type "form".
-
-**Try this:** choose File > New Form..., pick the contact template, then Tools > Forms > Fill It In Yourself... and tab through your own form. Each required question says so. Answer them and press Submit: the What Would Be Sent window lists each question with its answer, and nothing has gone anywhere.
-
-#### Taking payments with your forms
-
-A form can also take a payment or a donation, with Stripe or PayPal. Open a
-form and choose **Tools > Forms > Insert Payment Field...**: a fixed amount, a
-total the form works out, or a donation. Its help lists the form's own total
-and price fields, so you do not have to remember them. **Form Payments
-Setup...** chooses the providers and the currency, and every new form starts
-in test mode. **Verify Payment Setup...** reads whether the site is ready.
-
-Before it publishes a paid form, QUILL checks that the site's payment support,
-providers and test or live mode all agree, and catches an amount finer than its
-currency, or a statement descriptor the site would refuse. **Test on Site**
-tells you which test card or sandbox account to use, and refuses a form that
-takes real money. Responses then say each payment in words, such as "partly
-refunded" or "PayPal", and can refresh it from the site or export it to CSV
-and Word.
-
-Checkout needs a QAF WordPress plugin that implements payment contract version
-1. The site keeps the provider keys and handles the money; QUILL never asks
-for them. This release prepares paid forms on the desktop. It does not install
-the plugin, and live checkout has not yet been accepted. Both user guides have
-a chapter, "Taking payments with your forms", that walks through a paid form
-from start to finish, including what the person paying hears with a screen
-reader, receipts, refunds and going live.
-
----
-
 ## For people who write code
 
 If you write code, QUILL now understands it. This chapter gathers
 everything for people who write code in one place: the language servers behind
 IntelliSense, Word Prediction that knows your names, the Problems pane, Check
-This File, project tasks in the Developer profile, and GitHub from sign-in to
-merged pull request.
+This File, project tasks in the Developer profile, and Local Git.
 
 ### QUILL speaks code the way VS Code thinks it
 
@@ -1847,512 +1496,12 @@ To get there, choose Help > Feature Profiles > Switch Profile... and pick Develo
 
 **Try this:** make an empty folder, open it with File > Open Project Folder..., press **Ctrl+3** and type "Write a README that says what this folder is for." Listen to the plan, accept the change in Review Changes, then press the QUILL key and U to undo the whole turn.
 
-### GitHub, from the editor
+### Local Git
 
-**Signing in, kept simple.** The GitHub Guide teaches one way to connect,
-**Sign In with GitHub**. Tokens are still there for the few people who need
-them, and chapter 10 says who that is and how. If you added an account with a
-broad classic token, QUILL mentions once that signing in is easier to keep up
-to date, and leaves it at that if you say no. If a token is about to expire,
-the Workbench tells you a few days ahead, once a day, with a Notifications
-entry that takes you to Manage GitHub Accounts. And while GitHub Workbench
-Mode is on, a **Workbench** cell on the status bar names the repository you're
-working in.
-
-Version control is usually hard going with a screen reader. The text is full
-of punctuation, differences are laid out for the eye, and the tools expect you
-to watch two columns at once. You already trust QUILL with your writing, so
-QUILL is where we made git and GitHub work by ear.
-
-#### Sign in to GitHub without a token
-
-Signing in to the GitHub windows no longer means making a personal access
-token. In **Manage GitHub Accounts...**, choose **Sign In with GitHub...**:
-QUILL puts a short code on the clipboard and opens GitHub's page, you paste
-the code there and approve QUILL, and the account is added. If the code
-expires or something goes wrong, QUILL says so in one sentence. A token you
-made yourself still works, under **Add Token (Advanced)...**, for when you
-want a fine-grained token limited to a few repositories. QUILL Lite has the
-same window.
-
-#### A GitHub menu, when you want one
-
-Turn on **View > GitHub Workbench Mode** (press Alt+V, then K) and a
-**GitHub** menu joins the menu bar after Tools. Everything GitHub that lived in
-the File and Tools menus moves into it, and it opens your inbox, your work,
-your notifications, a repository's issues and pull requests, its Actions runs
-and its releases in one step each. Turn it off and the rows go back where they
-were. New in both: **Clone Repository...** copies a repository to your
-computer, private ones included, without writing your token anywhere. And
-**Save to GitHub...** is now called **Commit to GitHub...**, because that is
-what it does. GitHub no longer needs the Developer profile, so the workbench is
-there in most profiles, as it always has been in QUILL Lite.
-
-#### From the line you are on
-
-Most GitHub questions start in a file: who changed this, which pull request
-brought it, is there already an issue about it? Put your cursor on a line, or
-select a few, and **GitHub > From This Line** answers without leaving the
-editor. **Copy GitHub Link to This Line** puts a link on the clipboard that
-keeps pointing at the same text after the file changes. **Who Changed This
-Line?** says who, when and why, and pressed twice opens the pull request that
-brought it. **New Issue from Selection...** starts an issue quoting your
-selection under a link to it, with a preview before anything is sent.
-**Issues Mentioning This File**, **Open This Line on GitHub** and **Comment on
-This Line in the Open Pull Request...** do what they say, and **Open the GitHub
-Reference at the Cursor** opens the `#42`, `owner/name#42`, commit or
-`@person` you are on. QUILL Lite has all eight, in its GitHub menu.
-
-#### Files on GitHub
-
-QUILL opens files straight from a GitHub repository, lets you browse the
-repository's tree, and saves a file back. Your sign-in is kept in the system
-credential store, and QUILL asks for your consent the first time. The
-repository field takes `owner/repo`, a `github.com` address you paste in, or a
-`git@github.com:` remote.
-
-#### The GitHub Workbench
-
-Everything GitHub is now one window, the **GitHub Workbench**, in QUILL and
-QUILL Lite alike. In QUILL, choose **File > Open from Remote > GitHub
-Items...**; in QUILL Lite, **File > GitHub Workbench...** (Alt+F, then G). It
-replaces the GitHub Items and Explore GitHub windows, and it is a window of its
-own, not a dialog, so the editor stays usable beside it.
-
-- **A tree, a list and details,** like Outlook or File Explorer. Needs My
-  Attention holds your Inbox, notifications, invitations and review requests,
-  team requests included. Every repository has the same places, in the same
-  order: Issues, Pull Requests, Discussions, Actions, Code, Releases,
-  Projects, Security, Settings and Insights. **Ctrl+1** to **Ctrl+0** go to a
-  place, **Ctrl+Shift+1** to **Ctrl+Shift+0** to a part of the repository, and
-  **Alt+1** to **Alt+9** say something without moving you.
-- **Alt+Enter on anything** opens its Properties: an issue, a pull request,
-  a repository, a ruleset, a team. Change what GitHub lets you change, on one
-  item or many at once, and **Ctrl+Z** takes it back. **Change History**
-  (Ctrl+Shift+H) lists every change the Workbench made, with Undo where GitHub
-  allows it.
-- **It asks before it matters.** Organizing changes save at once and can be
-  undone; access and settings changes show a preview in words; anything
-  destructive wants its name typed. Each account has a Workbench level, Read
-  Only, Organize or Full, and **Dry Run** (Ctrl+Alt+D) tries any command
-  without sending it.
-- **Filter on anything:** GitHub's own words in the filter box (Ctrl+E), the
-  Filter Builder, Quick Filters, and Sort By and Group By on every list.
-- **Pull requests:** the review outline with its one-sentence summary, the
-  diff read as numbered changes, comments on a line or a range, suggestions,
-  viewed files, Why Can't I Merge?, auto-merge and the merge queue, and Merge
-  Selected for several at once.
-- **Actions:** What Failed (Ctrl+Shift+W) in one key, Re-run Failed Jobs
-  (Ctrl+Shift+F5), jobs and logs you can follow while they run, artifacts,
-  caches, runners, environments and deployments, and workflows you can edit
-  as plain controls.
-- **Across Repositories** (Ctrl+0) reads one kind of thing from many
-  repositories at once, and changes a label, tag, secret, webhook or rule by
-  name everywhere, after a preview.
-- **Who has access:** My Access Here, Why Can't They?, View As Role, Access
-  Review, Bulk Access Changes and Access Templates, read from GitHub's own
-  answers. **Compare Accounts** shows two of your accounts side by side, and
-  **Act As Another Account** sends one action as another of them.
-- **More than github.com:** an account can live on a GitHub Enterprise
-  Server, and **Use GitHub CLI Sign-In...** adds the account `gh` already
-  uses.
-- **Help everywhere:** F1 on every place and control, Shift+F1 for what you
-  can do here, the GitHub glossary, Search Help, and **Help > Practice on
-  GitHub...** (Ctrl+Alt+P), a private repository to learn on, with ten
-  lessons in **Help > Tutorials** that use it.
-
-Reading works signed out, on any public repository. **Summarize Discussion**
-uses your AI only when you choose it. When GitHub hands a log or an artifact
-to another server, QUILL fetches it without your sign-in attached. The
-[GitHub Guide](../user%20guide/github-guide/github-guide.md) walks through all
-of it in 14 chapters, and the [Workbench
-reference](../github/workbench-reference.md) lists every key and menu row.
-
-#### Lists out, issues in
-
-A list is only useful while you are looking at it, unless you can take it with
-you. **Export List...** (Ctrl+Shift+X), on the Workbench's File menu, saves the
-list in front of you exactly as shown, its columns, filter and rows, as an
-Excel workbook, a CSV file or a Markdown table you can open straight in the
-editor and read cell by cell. Issues, pull requests, runs, alerts, people and
-Change History all export the same way.
-
-Work often arrives the other way round: a spreadsheet of bugs from a meeting,
-or a task list in your notes. **Import Issues from a Spreadsheet...**
-(Ctrl+Alt+I) reads a CSV or Excel file, works out which column is the title,
-body, labels, assignees, milestone and type from the names in its first row,
-and shows you a preview that uses your spreadsheet's own row numbers. A row
-GitHub would refuse is skipped, and the preview says why, before anything is
-sent. **New Issues from Lines...** (Ctrl+Alt+L) turns each line you selected
-into an issue, takes off list markers and check boxes, and can make them all
-sub-issues of an issue you name. Afterwards a window lists every issue made,
-and Change History keeps each one.
-
-#### An issue's reason, its branch and its task list
-
-Closing an issue now asks why, the way GitHub records it: completed, not
-planned, or a duplicate of another issue you name by number. **Create Branch
-for This Issue...** starts the work on a branch named after the issue and
-links it, so anyone looking at the issue on GitHub sees the branch under
-Development, and the issue's properties list it too. And an issue's task list
-is no longer a row of boxes you have to find by ear: **Check or Uncheck a
-Task...** reads each task as done or not done and turns over the one you
-choose, and **Convert Tasks to Sub-issues...** makes each task an issue of its
-own and links its line to it. Neither saves over an edit somebody made while
-you were choosing.
-
-#### A comment you can hear before you send it
-
-GitHub's comment box completes names as you type and shows a preview; neither
-helps much by ear. **Comment...** in the Workbench now opens a window with the
-same help, said instead of shown. Mentions come from a list, the conversation's
-people first, and so do references to issues, found by words in their titles.
-Emoji are found by name, and your saved replies on GitHub are one choice away.
-**Preview** reads the comment line by line the way GitHub will lay it out,
-saying which lines are headings, tasks, quotes or code, what each image and
-link stands for, and exactly who will be notified. A check before posting, on
-to begin with, catches what trips a screen-reader user reading your comment
-later: an image with no description, a link that says "click here", a
-heading that skips a level. And where GitHub allows no attachment from outside
-its website, the window says so instead of offering a button that cannot work.
-
-#### A long review, in sittings
-
-A big pull request is rarely read in one go. The review window now remembers
-with GitHub which files you have viewed, and says so in each file's name:
-viewed, not viewed, or changed since you viewed it, when someone pushed to it
-after you looked. Mark a file viewed from its context menu, then **Show Only
-Files Not Viewed**, and the outline holds only what is left; come back
-tomorrow and it still does, on any computer, and on github.com too. A comment
-on a whole file, rather than a line, opens in the same comment window as any
-other.
-
-#### When a pull request will not merge
-
-"This branch has conflicts that must be resolved" is where a lot of people
-using a screen reader stop, because GitHub's conflict editor is a page of
-markers to find by eye. In QUILL, **Resolve Conflicts in a Worktree...** on
-the pull request takes it to your own computer instead: after asking, it
-fetches the two branches with your own Git, merges them in a new folder beside
-the one you are working in, and hands each conflicted file to the same
-Resolve Conflicts window the editor's Local Git uses, one conflict at a time,
-yours and theirs read out. Your own folder is never touched, nothing is
-committed for you, and QUILL tells you the one command that pushes the
-result.
-
-Two neighbours came with it, in both editors. **Open Patch in Editor** puts
-the whole change in front of you as one document, every file in turn, to read
-with Find rather than click through; an image or a file too big to show is
-named, not skipped. And when something merged that should not have,
-**Revert Pull Request...** opens the pull request that undoes it, as a draft
-if you like, so taking a change back is a review like any other.
-
-#### Why it will not merge, in words
-
-GitHub's merge box is a colour and a handful of icons, and "Merging is
-blocked" does not say by what. **Why Can't I Merge?** on a pull request says
-it plainly: a draft, a conflict, a branch that is behind, a review still
-needed, or the required checks that failed or are still running, each named,
-each with what to do about it, and a check that failed but is not required
-is said as not required.
-
-The answer always names the commit it is about, and Merge now holds to it.
-QUILL checks first, tells you the commit, and merges only that one: if
-someone pushes while you are typing the number to confirm, nothing goes in,
-and you hear why. What you checked is what merges. Turning on auto-merge or
-joining the merge queue is on the same row, and a repository's **Merge
-Queue** reads its queue in order: who is next, and what each is waiting for.
-
-#### Hearing the shape of a change
-
-A sighted reviewer sees a diff's shape before reading a word of it: a wall of
-green, a single red line. Arrowing through a pull request's patch lines in
-QUILL now has a shape too. An added line and a removed line each make a short
-sound as you arrive, so a run of additions or a lone deletion is heard at
-once, and **Changed Lines Only** takes the unchanged lines out altogether, so
-the arrows go from one change to the next. Both sounds are in the Sound Scheme
-window, to preview, change or turn off, and VS Code's own diff sounds are
-there for anyone who already knows them.
-
-#### A build you can listen to
-
-Waiting on a build used to mean going back to it every minute to see whether
-anything had changed. In the jobs window, check **Follow This Job** and get on
-with something else: QUILL says each step as it starts and as it finishes,
-"Step 4, Run tests, failed.", and the job's end, then stops by itself. `Alt+8`
-answers "how far along is it?" whenever you ask. GitHub keeps a running job's
-log to its own web page, so the full log still arrives when the job is done,
-and QUILL says so, rather than pretending otherwise.
-
-#### An inbox that sorts itself
-
-Every maintainer has notifications they answer the same way every time:
-Dependabot's updates, a repository they only half follow, the mentions they
-always want first. **Inbox Rules...** lets QUILL give that answer for you.
-A rule is built a question at a time (what to do, from where, why, about
-what, with which words) and read back as a sentence. Then, before anything is
-saved, QUILL tries it on today's notifications and tells you exactly which it
-would have caught, so a rule that catches too much is found before it acts,
-not after. From then on the list arrives already sorted, and you hear what the
-rules did.
-
-And a small one that is heard everywhere: an issue that says "Shipped
-:rocket:" used to be read as colon, rocket, colon. QUILL now reads GitHub's
-emoji shortcodes by name, as the website shows them, "Shipped rocket", and
-leaves the ones inside code exactly as they were typed.
-
-#### Somewhere safe to learn
-
-The writes are where people get nervous: close the wrong issue, merge the
-wrong pull request, and it happened to a real project in front of real
-people. Two things take the nerves out. **Dry Run** lets you walk through any
-command, every question and every preview, and stops at the last moment to
-tell you exactly what it would have sent, so learning a command, or checking a
-batch of fifty twice, costs nothing. And **Practice on GitHub** makes a
-private repository of your own with a typo to fix, a task list, a question, a
-pull request to review and a build that fails on purpose, so you can do it all
-for real where nothing matters, and throw it away when you are done. Six new
-lessons in Help > Tutorials walk you through it, step by step, each saying
-what to press and what you should hear.
-
-#### A list that says when it is not the whole list
-
-A list that silently stops at fifty rows is worse than a slow one: the
-fifty-first notification is the one you never hear about. Every list in the
-Workbench now says when it holds only part of what GitHub has, and **Load
-More** and **Load All** work on all of them, so "that is everything" is
-something QUILL tells you rather than something you assume.
-
-The comment window that arrived yesterday, with its mentions, references,
-saved replies and a preview you can hear, is now everywhere you write to
-GitHub: replying in a discussion, commenting on a line, and the message of a
-review. Learn it once.
-
-And two things reviewers have asked for since the review window arrived. A
-pull request that reindented a whole file used to read as every line removed
-and added again; **Hide Whitespace Changes** leaves only what really changed.
-And a pull request of twelve commits can now be reviewed the way its author
-built it, a commit at a time, with **Choose Commit...**.
-
-#### Small doors that were missing
-
-An invitation to a repository used to reach QUILL only as a notification you
-could read and not answer. **Invitations** now sits under Needs My Attention,
-and Accept or Decline is one key away. And the nightly build that quietly
-stopped two months ago has an answer too: **Turn Workflow On or Off...** says
-in words when GitHub switched a workflow off itself after sixty days without
-activity, and turns it back on. And a tag no longer needs a release: the Tags
-view makes one on any branch or commit, and deletes one, warning first when a
-release depends on it. Going on holiday? **Set Your Status...** puts "Back
-Monday" beside your name, marks you busy and clears itself when you are back.
-A spam comment can be folded away from an issue's timeline, and someone who
-runs tests outside GitHub can report the result on the commit with **Set
-Status...**.
-
-When a job sits in the queue and never starts, the question is usually
-whether the machine it asked for is there at all. **Runners** under a
-repository's Actions answers it: "lab-1: online, busy, Linux", or "offline".
-And when a security review asks what the project is built from, **Export
-Software Bill of Materials...** saves every package as an SPDX (Software
-Package Data Exchange) file, the format those reviews read. A release tag
-can carry its message, who made it and when, and **Read Tag Message** says it.
-And a personal project that has grown up can move to an organization with
-**Transfer Repository...**, after you type its name.
-
-GitHub draws a project's history as charts. **Commit Activity**, under a
-repository's Insights, reads the same numbers aloud: how many commits each
-week and which day was busiest, lines added and removed, the hours of the week
-the project is busiest, and what each contributor has done.
-
-A project that publishes container images or npm packages can see them all
-under **My Packages**, and clear out an old version without opening a
-browser. And the stars you have sorted into lists on GitHub are under **Star
-Lists**, where one key puts a repository on the lists you choose.
-
-A GitHub profile's calendar of green squares has never said anything to a
-screen reader. **My Profile**, and **Profile** under anyone you look up, say
-it in numbers instead: the year's contributions, the busiest day, the longest
-streak and the current one, and each month in turn.
-
-Two small mistakes can now be put right where they were made: a branch linked
-to the wrong issue is unlinked with **Unlink Branch...**, and an issue closed
-as a duplicate of the wrong one is put straight with **Not a Duplicate...**.
-
-#### Security, the responsible way
-
-When you find a security hole in a project, the right first step is a private
-word with its maintainers, not a public issue. **Security > Policy** tells you
-how a project wants to hear about it, and when it takes private reports, New
-Here in **Advisories** sends one, four questions and done. Maintainers can
-draft the advisory, ask GitHub for a CVE number, and publish when the fix is
-out, with the GHSA id typed first because publishing cannot be taken back.
-And **Search > Security Advisories** answers "is this package I depend on
-known to be vulnerable?" from GitHub's Advisory Database.
-
-Setting up a new computer means giving GitHub its SSH key. **People > My
-Keys** reads the key straight from your `.ssh` folder, says its fingerprint so
-you know it is the right one, and refuses a private key before it can leave
-the machine. Your GPG and signing keys are listed with it.
-
-When the build server stops hearing about pushes, the answer is usually in a
-webhook's last delivery. **Settings > Webhooks** says it in the list, "last
-delivery failed (502)", lets you read the recent deliveries and send one
-again, and keeps a webhook's secret out of sight and out of speech. Deploy
-keys and autolinks are beside it.
-
-And for the projects you depend on, **Sponsor** under any maintainer lists
-what they ask for, tier by tier, and supports them after you type their name,
-so a stray Enter can never spend your money.
-
-A project's wiki is a click away on the web and nowhere in GitHub's API.
-**Clone Wiki...** brings its pages home as Markdown files you edit in the
-editor you already know.
-
-#### Reviewing a pull request line by line
-
-Open a pull request in Review and the first thing you hear is the whole of it
-in one sentence: "Approved, 2 checks failing, 1 open thread, 3 commits behind
-main." If QUILL is missing part of the picture, it says "merge readiness
-unknown" rather than telling you it is ready.
-
-In the diff, **Patch lines** lists each changed line, marked with words or, if
-you prefer and your screen reader reads punctuation, with + and -. Pick a line,
-or a run of them, and comment on it. Keep the comment with your review until
-you submit, or post it now. **Suggest a change** writes the code for the
-author to accept. **Copy Diff** and **Open Diff in Default App** hand the whole
-thing over as a `.diff`.
-
-Coming back to a pull request? Check **Changed since my last review** and you
-see only the files that changed since you last looked, with a count. If the
-branch was force-pushed, QUILL tells you so. **Timeline** reads the
-conversation's history one line at a time, and you can react with a thumbs up,
-heart and the rest, chosen by name. QUILL Lite has all of it in the same windows.
-
-#### Notifications, what failed, and merge automation
-
-Your GitHub notifications are now something you can work through rather than
-just read. **Tools > Git and GitHub > GitHub > Notifications...** opens them in
-the GitHub Workbench, under Needs My Attention. Each one says why you got it,
-in words: "review requested", "you were mentioned". **Ctrl+Q** marks one read,
-**Delete** marks it done, and Unsubscribe from Thread is on its context menu;
-you stay on the next row, so you never lose your place.
-
-When a workflow run fails, select it and press **Ctrl+Shift+W**. **What Failed**
-gives you one plain text to arrow through: the failed jobs, the steps that
-failed, the annotations with file and line, and the last 40 lines of each
-failed step's log, without the timestamps and colour codes. You can re-run
-only the failed jobs, cancel or delete a run, approve a run from a fork, and
-approve or reject a deployment that is waiting for you.
-
-On a pull request's row, **Auto-Merge...** turns on auto-merge with the
-merge method you choose, and **Add to or Remove from Merge Queue...** adds it to
-the merge queue, and each tells you plainly what GitHub did. QUILL Lite has all of this
-in the same windows.
-
-#### Copilot, commit comments, gists and queue summaries
-
-You can now ask Copilot to review a pull request (Ask Copilot to Review on the
-pull request's row in the Workbench) and hand an issue to Copilot's coding agent
-(Assign to Copilot..., Ctrl+Shift+A, on the issue's row).
-Both say plainly when Copilot is not available to your account or repository,
-and neither claims success GitHub did not confirm.
-
-A commit's context menu has Commit Comments, which reads its comments as author,
-date and text and adds one on the whole commit or on a line of a file. My Gists
-(Ctrl+5) writes gists as well as listing them: new from the document or
-its selection, public or secret; edit the description and files; star, unstar
-and delete, with a question before anything is deleted. And the Inbox says
-where each pull request stands, in the same one sentence the review window
-opens with, read for the whole Inbox in one request.
-
-#### Search, releases, housekeeping and rate limits
-
-The GitHub windows now search code, commits and repositories, and read a
-repository's Insights (traffic and contributors) and community profile as
-plain sentences. A repository's Properties sets its topics, watch level and
-archiving, and Repository Actions... (Ctrl+Shift+G) lists everything else you
-can do with it. Actions caches and secret and variable names, never values,
-are places under the repository, and people rows have Follow and Unfollow.
-
-A release can be edited and published, and its files uploaded or deleted, from
-its row in the Workbench. An issue's context menu locks, transfers, pins, sets
-the type and reorders sub-issues.
-
-Ctrl+Shift+L says how much of GitHub's hourly allowance is left. QUILL now asks
-GitHub only for what changed, says "No changes since the last load" when
-nothing did, checks notifications less often when the allowance runs low, and
-says a request to wait once instead of failing repeatedly.
-
-#### Repository files, milestones, discussions and security triage
-
-**Files, History and Blame...**, from Repository Actions in the Workbench,
-opens a repository as a tree you can walk with the arrow keys, at any branch,
-tag or commit. Read a file in place, open it
-in the editor, read a folder's README, list the commits that changed it, or
-read its blame. Blame comes in runs, each one a sentence: "Lines 10 to 14: Jeff
-Bishop, 3 November, 1a2b3c4, Fix the diff". Alt+N and Alt+P move between runs.
-
-**Milestones...** says each milestone the way you would say it: "61 percent
-done, 5 open, 8 closed, due 12 December". You can create, edit and close them,
-and Alt+Enter on several selected issues sets a milestone or adds assignees on
-all of them at once.
-
-Discussions are no longer read-only. Enter on one in the Workbench opens its
-thread, says who answered it, and reads any poll as a table. You can reply, mark
-the answer, vote, and start a discussion. And in a repository's security alerts
-you can dismiss
-an alert with GitHub's own reasons, after QUILL checks with you, or reopen one.
-QUILL Lite has all of this in the same windows.
-
-#### Administering a repository
-
-**Tools > Git and GitHub > GitHub** gathers the jobs that would otherwise send
-you to a web browser:
-
-- **Create Repository**, which offers right away to sync a local folder, so
-  you can go from nothing to a folder pushing to GitHub without opening a
-  browser.
-- **Fork Repository**, **Rename Repository**, **Change Repository
-  Visibility** and **Change Default Branch**.
-- **Delete Branch** and **Configure Branch Protection**.
-- **Commit Multiple Files**, which puts several local files in one commit.
-  Save to GitHub, by contrast, saves the one document you have open.
-- **Browse Organization Repositories**.
-- **Create Release**, published or kept as a draft, with GitHub's automatic
-  notes from merged pull requests if you want them.
-- **Dispatch Workflow**.
-- **Notifications**, a real inbox across all your repositories, not just the
-  one loaded.
-- **Security Alerts**, for open Dependabot alerts.
-
-None of the commands that change things work without signing in. If you are
-not signed in, QUILL offers to start sign-in right there. Four big actions ask
-you to type the exact name or number before they go ahead: renaming a
-repository, changing its visibility, deleting a branch and merging a pull
-request. Every other change asks a question that names exactly what will
-change.
-
-You can manage Codespaces too, through the `gh` command-line tool you have
-installed. (Ask Copilot for a Command and Explain a Command are gone: GitHub
-retired the `gh copilot` extension they used. Copilot is in Choose Your AI
-now.) Codespaces use real compute and storage minutes, so their confirmation
-says so in plain words.
-
-No `git` or `gh` on your computer? **Help > Download Optional Components** has
-a portable Git for Windows and the GitHub CLI for Windows and macOS, each
-checked against its checksum. If you already have a copy installed, QUILL uses
-yours.
-
-A few GitHub areas are not in QUILL yet: **Discussions**, **Projects (v2)**,
-**Packages**, and **transferring a repository to another owner**. Each needs
-work we could not test properly for this release, so we left it out rather
-than ship a guess. They will come when they can be built and checked.
-
-#### Local git
-
-This part is not about GitHub. It is about `git` itself, and it may be the
+This part is about `git` itself, on your own computer, and it may be the
 part of QUILL I am proudest of. None of these commands contacts GitHub or any
-other network service.
+other network service. They are on **Tools > Local Git**, in the Developer
+profile.
 
 **Resolve Conflicts.** If you have used git, you have met the conflict markers
 `<<<<<<<`, `=======` and `>>>>>>>`. A screen reader reads them as line noise.
@@ -2377,9 +1526,6 @@ itself, and the rebase carries on afterwards.
   branch by surprise.
 - **Stash Changes** and **Manage Stashes** guide you through stashing.
 - **Who Changed This Line?** is `git blame` for the line you are on, spoken.
-  Press it twice to open the pull request that brought the line. It lives
-  with the other From This Line commands, described under GitHub, from the
-  editor.
 - **Start Bisect** and **End Bisect** turn `git bisect` into a plain
   conversation: is this version good or bad?
 
@@ -2397,7 +1543,7 @@ two folders. Nothing under your cursor ever changes, because the two folders
 never share a file. Changing context becomes opening a different file, which
 you choose and hear yourself do.
 
-**Tools > Git and GitHub > Local Git > Worktrees** tells you how many there
+**Tools > Local Git > Worktrees** tells you how many there
 are as it opens. Each row is one full sentence, such as "Linked worktree at
 D:\usb\quill-spike, on branch spike, locked: on a USB drive", so you do not
 have to arrow across columns.
@@ -2423,22 +1569,9 @@ have to arrow across columns.
 Across all of local git, you never hear raw git error output. Every message is
 a finished sentence written to be spoken.
 
-#### Synchronizing a folder
+### Syncing through a folder
 
-**Tools > Git and GitHub > GitHub > Sync Folder with GitHub** works with any
-folder: notes, a writing project, source code, a whole body of work. If the
-folder is already a git repository with a remote, QUILL commits, pulls and
-pushes in the background. If it is not, QUILL tells you exactly what it will
-do ("this runs `git init`, then adds the remote repository you provide as
-origin") and changes nothing until you say yes. If the same file changed in
-both places, it lists the conflicts by name and stops. It never settles a
-conflict by quietly overwriting.
-
-QUILL uses the git you installed and the credentials git already knows, such
-as an SSH key or your system's git credential manager. It makes no second set
-of credentials. It behaves just like a normal `git push` from a terminal.
-
-There is a simpler kind of sync that needs no git at all. Point QUILL's data
+There is a kind of sync that needs no git at all. Point QUILL's data
 location at a folder that OneDrive, Dropbox, Google Drive or iCloud already
 syncs, and your settings, snippets, dictionaries and keymap travel between
 computers with it. QUILL writes ordinary files, and the sync program carries
@@ -2450,21 +1583,8 @@ We thought about building our own QUILL sync service, with accounts and
 online storage, and decided against it. Folder sync and git already do the
 job.
 
-[Tutorial 8: GitHub inside QUILL](../tutorials/08-github-inside-quill.md)
-teaches all of this from start to finish.
-
-#### A complete GitHub guide
-
-QUILL now ships a book of its own on doing GitHub work with a screen reader:
-[The GitHub Guide for QUILL and QUILL Lite](https://www.quillforall.org/docs/github-guide.html). Its fourteen
-chapters cover signing in, a tour of the GitHub Workbench, your inbox,
-issues, reviewing a pull request line by line, what failed in a workflow run,
-code and releases, discussions and security, Codespaces, every refusal GitHub
-can give and what to do about it, every key, every place in the Workbench,
-Properties, filters and permissions, and what differs in QUILL Lite. Each
-chapter ends with a walk-through on a practice repository of your own, and an
-appendix says what GitHub needs for each part. It is in the docs folder beside QUILL,
-and the user guide's GitHub section is now a short map of it.
+[Tutorial 8: Local Git in QUILL](../tutorials/08-github-inside-quill.md)
+teaches Local Git from start to finish.
 
 ---
 
@@ -3791,7 +2911,7 @@ Four programs carry the QUILL name in this release.
 **QUILL** is the editor. It handles plain text, Markdown, HTML, rich text,
 Word, braille, e-books, PDFs, spreadsheets and more. It reads aloud, takes
 dictation, checks spelling, keeps notes and version history, works with git
-and GitHub, and has an optional AI suite and an extension system. Most of
+on your own computer, and has an optional AI suite and an extension system. Most of
 these notes are about QUILL.
 
 **Quill Radio** is an internet radio player in its own window, with its own
@@ -3843,7 +2963,7 @@ your screen reader reads them straight from the control.
 
 The everyday download stays small because bigger optional pieces come only
 when you ask for them: Pandoc, offline speech engines, neural voices, the
-braille translation pack, OCR, portable copies of git and the GitHub CLI, and
+braille translation pack, OCR, a portable copy of git, and
 more. They all live in **Help > Download Optional Components**, each with a
 plain description, its size, a Test button and a Remove button. Nothing is
 downloaded until you ask.
@@ -3929,7 +3049,7 @@ course.
 
 Every feature that reaches the internet is optional, says so, asks before you
 use it the first time, and is off in Safe Mode. That includes the AI suite,
-the book library, radio streams, weather alerts, GitHub, remote file sites,
+the book library, radio streams, weather alerts, remote file sites,
 update checks and cloud transcription.
 
 QUILL ships no API keys and adds nothing to anyone's bill. If you use a paid
@@ -4297,8 +3417,8 @@ out.
   script the editor you write in. It is off in Safe Mode.
 - **The QuillVille menu** is in every app in the family, for moving between
   QUILL, Quill Radio and Quill Weather.
-- **Background watchers all work the same way.** The watch folder, weather
-  monitoring and GitHub monitors share one set of choices: how often they
+- **Background watchers all work the same way.** The watch folder and weather
+  monitoring share one set of choices: how often they
   check, whether they tick so you can hear them, and whether a result
   interrupts you. Set it once and it means the same thing everywhere.
 
@@ -4338,9 +3458,6 @@ then press Ctrl+O. The dialog is already in that document's folder.
   `C:\Users\<your name>`, but missed the same path written with doubled
   backslashes or forward slashes, which is how a report's settings and some
   error messages write it. All three are hidden now.
-- **A GitHub secret saves every time.** In the GitHub Workbench, saving a
-  repository secret failed about once in 64 tries with "characters a GitHub
-  path cannot hold". It no longer does.
 - **QUILL starts on a Mac.** On macOS, QUILL restarted in a loop before the
   first document opened. Thanks to Marco Zehe for the report.
 
@@ -4386,10 +3503,10 @@ exists because someone asked:
 - The Offline Edition became truly offline because someone checked the claim
   instead of trusting the label.
 
-The GitHub integration owes its shape to
+Quill GitHub owes its shape to
 [GHManage](https://github.com/kellylford/GHManage), Kelly Ford's open-source,
 screen-reader-first GitHub browser. It had many of these ideas first, and
-QUILL learned from it.
+Quill GitHub learned from it.
 
 If something surprises you, good or bad, tell us. A note that says "this works
 perfectly" helps as much as one that says it does not.

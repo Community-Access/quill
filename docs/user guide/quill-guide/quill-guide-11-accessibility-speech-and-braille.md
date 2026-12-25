@@ -241,12 +241,9 @@ The rest of the **Accessibility and Announcements** page in Settings:
 - **Announce "Generating preview, please wait" for slow voice previews** is
   the heads-up described under Choosing a voice, in Chapter 8. On to begin
   with.
-- **GitHub check: how often (minutes)**, **GitHub check: play a sound on each
-  check** and **GitHub check: let results interrupt speech** decide how often
-  QUILL looks for GitHub notifications (every 15 minutes to begin with), and
-  whether you hear each check and its results straight away. **Weather
-  check** and **Podcast check** settings on the same page work the same way
-  for weather alerts and podcast feeds, and **Check podcast feeds in the
+- The **Weather check** and **Podcast check** settings decide how often
+  QUILL looks for weather alerts and podcast feeds, and whether you hear
+  each check and its results straight away. **Check podcast feeds in the
   background** turns podcast checking on. It is off to begin with.
 
 ## Appearance
@@ -509,8 +506,8 @@ settings, not with the file.
 
 ### Background checks
 
-QUILL quietly keeps an eye on a few things for you: a watched folder, the
-weather, and your GitHub account if you use it. Each of these has the same
+QUILL quietly keeps an eye on a few things for you: a watched folder and the
+weather. Each of these has the same
 three controls, so once you have set one up you know them all. Find them in
 Settings by typing the monitor's name in **Find a setting**, or "tick",
 "interrupt" or "check".

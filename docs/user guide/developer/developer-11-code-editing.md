@@ -5,8 +5,8 @@
 Project tasks are one half of QUILL for developers. The other half is the
 editor you write code in yourself. This chapter is a tour of the code editing
 features in QUILL and QUILL Lite: languages and tokens, folding, comments and
-indentation, encodings and line endings, searching a whole folder, Git and
-GitHub, editing over SSH, the Developer Console and word prediction. Each
+indentation, encodings and line endings, searching a whole folder, Local
+Git, editing over SSH, the Developer Console and word prediction. Each
 editor's user guide covers these in full; this chapter tells you what exists,
 where it lives, and its key.
 
@@ -106,7 +106,7 @@ In QUILL Lite both are on the Edit menu.
 
 ## Git, in QUILL
 
-Everything under **Tools > Git and GitHub > Local Git** works on any git
+Everything under **Tools > Local Git** works on any git
 repository on your computer, with no account and no network. It needs the
 Developer profile, or Developer Tools checked, and `git`; if you do not have
 git, **Help > Download Optional Components** has a portable copy.
@@ -118,9 +118,7 @@ git, **Help > Download Optional Components** has a portable copy.
   quietly throws them away.
 - **Stash Changes...** and **Manage Stashes...,** by name rather than
   `stash@{2}`.
-- **Who Changed This Line?,** git blame for the line you are on; twice, its
-  pull request. Since November 2026 it is on **GitHub > From This Line**, with
-  the other commands about the line you are on (the GitHub Guide, Chapter 7).
+- **Who Changed This Line?,** git blame for the line you are on.
 - **Start Bisect...** and **End Bisect,** as plain questions: "Is this
   version good or bad?"
 - **Resolve Conflicts...,** one conflict at a time: "Conflict 1 of 3: your
@@ -138,56 +136,10 @@ Project tasks never commit, branch, stash or push for you. The agent can read
 the branch and the changed files, and a commit happens only if you ask for one
 in words and allow the command; pushing is never run (Chapter 5).
 
-## GitHub, in QUILL
+## GitHub
 
-With **GitHub Remote Access** on (it needs Developer Tools):
-
-- **File > Open from Remote** has Open Remote GitHub Repository..., Open
-  Remote GitHub File URL..., Commit to GitHub..., Manage GitHub Accounts... and
-  GitHub Workbench..., which opens the GitHub Workbench: issues, pull requests,
-  branches and workflows. Pull request diffs read as a file list with QUILL's
-  spoken compare.
-- **Tools > Git and GitHub > GitHub** has the repository commands: create,
-  fork, rename and change visibility; the default branch and branch
-  protection; delete a branch; Commit Multiple Files...; Browse Organization
-  Repositories...; Create Release...; Dispatch Workflow...; Notifications...;
-  Security Alerts...; and **Codespaces...** and **Create Codespace...**, which
-  use the GitHub CLI, `gh`. Creating a Codespace may cost money, and QUILL
-  says so and asks first.
-
-The **GitHub Workbench...** row accepts an `owner/repo`, a GitHub repository
-address, or a `git@github.com:` remote. If the current document is in a clone
-with a GitHub origin, QUILL fills in the repository. **Issues & PRs** is the
-combined inbox for the loaded repository; Search queries GitHub with its own
-qualifiers, while Quick Filter narrows only the rows already loaded. Branches,
-commits, tags, releases, workflow definitions, and workflow runs have their
-own views. Compare Branches and the PR Diff reader use QUILL's spoken difference
-navigation.
-
-On any Items row or its details field, **Shift+F10** or the Applications key
-opens a contextual action menu. PRs offer Review and Diff, branches Compare,
-and runs their artifacts. Each selected item offers its GitHub link, a copyable
-link and details, and a favorite action; signed-in sessions add the relevant
-write actions. This menu is shared with QUILL Lite.
-
-Select a PR and press **Review...** to read merge readiness, the latest review
-decision, check runs, and each line comment with its replies. The native PR
-outline expands from PR to changed files, review threads, and checks. Arrow to
-an item, then Tab into its readable details; Shift+Tab returns. Ctrl+R replies
-to the selected thread, and Shift+F10 opens actions for the selected PR, file,
-thread, or check. Enter on a file opens its differences; Enter on a check opens
-its GitHub job. A signed-in account can submit a review, reply to
-the selected review thread, request reviewers, mark a PR draft or ready, and
-update its branch. Closed PRs cannot take those review actions. Public PRs can
-be read without a token. QUILL identifies outdated review hunks, but it does
-not yet show resolved thread state or resolve and reopen threads. The
-[GitHub tutorial](../../tutorials/08-github-inside-quill.md) walks through
-these controls, while the [workbench plan](../../planning/github-workbench.md)
-tracks the remaining GHManage-inspired features.
-
-QUILL Lite opens this same Items viewer and PR review outline from **Tools >
-GitHub Workbench...** (**Ctrl+Alt+Shift+F6**). Its menu offers the same actions
-because both apps instantiate the same viewer.
+GitHub is not part of QUILL or QUILL Lite. Issues, pull requests and
+repositories are in Quill GitHub, a separate app in the QuillVille family.
 
 ## Editing over SSH, in QUILL
 

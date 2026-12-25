@@ -72,7 +72,7 @@ have never used.
 
 Every format QUILL reads and writes, converting between them, and what happens
 to your file when you save it in another format. It also covers OCR, files on
-other computers and on GitHub, and starting QUILL from the command line.
+other computers, and starting QUILL from the command line.
 
 - [Opening files](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#opening-files)
 - [Saving files](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#saving-files)
@@ -83,7 +83,6 @@ other computers and on GitHub, and starting QUILL from the command line.
 - [Import and Export](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#import-and-export)
 - [Import / Convert Document (OCR)](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#import--convert-document-ocr)
 - [Remote access](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#remote-access)
-- [GitHub remote files](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#github-remote-files)
 - [Command-line launching](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#command-line-launching)
 - [What you learned, and where to go next](quill-guide/quill-guide-03-opening-saving-and-converting-files.html#what-you-learned-and-where-to-go-next)
 
@@ -315,41 +314,6 @@ also walks you through getting help from a real person, step by step.
 - [Control Reference](quill-guide/quill-guide-15-help-updates-and-support.html#control-reference)
 - [What you learned, and where to go next](quill-guide/quill-guide-15-help-updates-and-support.html#what-you-learned-and-where-to-go-next)
 
-### [Chapter 16: WordPress](quill-guide/quill-guide-16-wordpress.html)
-
-A short overview of writing, publishing and looking after a WordPress website
-from QUILL, with the keys you will use every day. Everything else is in the
-WordPress and Forms manual, which this chapter links to.
-
-- [Where everything is](quill-guide/quill-guide-16-wordpress.html#where-everything-is)
-- [The keys you will use every day](quill-guide/quill-guide-16-wordpress.html#the-keys-you-will-use-every-day)
-
-### [Chapter 17: Forms](quill-guide/quill-guide-17-forms.html)
-
-A short overview of writing an accessible form as plain text, checking it, and
-filling it in yourself before anyone else sees it. The full story is in the
-WordPress and Forms manual.
-
-- [Where everything is](quill-guide/quill-guide-17-forms.html#where-everything-is)
-- [Payments and donations](quill-guide/quill-guide-17-forms.html#payments-and-donations)
-- [Keys](quill-guide/quill-guide-17-forms.html#keys)
-
-### [Chapter 18: Taking payments with your forms](quill-guide/quill-guide-18-taking-payments.html)
-
-A form can take a fee, an order total or a donation through Stripe, PayPal or Square.
-This chapter goes from what you need before you start to going live:
-test mode, adding a payment field, choosing providers, publishing and what
-each refusal means, what the person paying hears with a screen reader,
-receipts, refunds, and seeing who paid.
-
-- [What you need before you start](quill-guide/quill-guide-18-taking-payments.html#what-you-need-before-you-start)
-- [Adding a payment field](quill-guide/quill-guide-18-taking-payments.html#adding-a-payment-field)
-- [Publishing, and what each refusal means](quill-guide/quill-guide-18-taking-payments.html#publishing-and-what-each-refusal-means)
-- [What the person paying hears and does](quill-guide/quill-guide-18-taking-payments.html#what-the-person-paying-hears-and-does)
-- [Seeing who paid: Responses](quill-guide/quill-guide-18-taking-payments.html#seeing-who-paid-responses)
-- [Moving from test to live](quill-guide/quill-guide-18-taking-payments.html#moving-from-test-to-live)
-- [Troubleshooting](quill-guide/quill-guide-18-taking-payments.html#troubleshooting)
-
 ### [Chapter 19: Scribe for Documents](quill-guide/quill-guide-19-scribe-for-documents.html)
 
 Turning scanned and badly made documents into accessible Word, HTML, tagged
@@ -375,18 +339,18 @@ with thanks to the editors that came before it.
 
 - [Acknowledgments](quill-guide/quill-guide-a-last-word.html#acknowledgments)
 
-## Books of their own
+## Guides for Quill GitHub and QuillPress
 
-Two subjects have whole books beside this guide, because there is too much
-to say in a chapter.
+GitHub, WordPress and forms are not part of QUILL. They belong to two other
+apps in the QuillVille family, and each app has a guide of its own.
 
-### [The GitHub Guide for QUILL](./github-guide/github-guide.html)
+### [The Quill GitHub Guide](./github-guide/github-guide.html)
 
-Doing GitHub work with a screen reader, in the GitHub Workbench: your inbox,
+The guide to Quill GitHub, the app for GitHub work. It covers
+doing GitHub work with a screen reader, in the GitHub Workbench: your inbox,
 issues, pull request review line by line, what failed in a workflow run,
 code and releases, discussions and security, repositories, teams and who has
-access, with a keyboard reference for every window. Chapter 3's GitHub
-section is a short map of it.
+access, with a keyboard reference for every window.
 
 - [Chapter 1: Getting started](./github-guide/github-guide-01-getting-started.html)
 - [Chapter 2: A tour of the GitHub Workbench](./github-guide/github-guide-02-getting-around.html)
@@ -404,12 +368,12 @@ section is a short map of it.
 - [Chapter 14: QUILL Lite has no GitHub features](./github-guide/github-guide-14-quill-lite.html)
 - [Appendix A: What GitHub needs for each part of the Workbench](./github-guide/github-guide-appendix-a-features.html)
 
-Help > Open GitHub Guide opens it from inside QUILL.
+Quill GitHub opens it from its Help menu.
 
-### [The WordPress and Forms manual](./wordpress-and-forms/wordpress-forms-guide.html)
+### [The QuillPress guide: WordPress and Forms](./wordpress-and-forms/wordpress-forms-guide.html)
 
-Looking after WordPress websites and writing accessible forms. Chapters 16 to
-18 of this guide are the short version.
+The guide to QuillPress, the app for looking after WordPress websites and
+writing accessible forms. QuillPress opens it from its Help menu.
 
 ## Appendices
 

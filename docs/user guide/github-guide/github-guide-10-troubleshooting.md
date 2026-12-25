@@ -2,8 +2,8 @@
 
 ## What this chapter covers
 
-Something did not work, and you want to know why and what to do. QUILL never
-answers with a bare error code. When GitHub says no, or QUILL holds a change
+Something did not work, and you want to know why and what to do. Quill GitHub never
+answers with a bare error code. When GitHub says no, or Quill GitHub holds a change
 back, you hear one sentence that says what it was trying to do, why it could
 not, and usually what to do next.
 
@@ -32,10 +32,10 @@ Most problems are one of these:
 
 ## How a refusal sounds
 
-Most refusals have two parts: what QUILL was trying to do, and why it could
+Most refusals have two parts: what Quill GitHub was trying to do, and why it could
 not. "Could not re-run the failed jobs. Access denied. GitHub refused this
 request: check the token permissions and its organization SSO authorization."
-When GitHub gave a reason of its own, QUILL adds it after "GitHub said:".
+When GitHub gave a reason of its own, Quill GitHub adds it after "GitHub said:".
 
 Nothing is half-done. When a command is refused, nothing was changed on
 GitHub, and anything you had typed, such as a comment, a review or a new
@@ -48,7 +48,7 @@ and what you might do next.
 
 The sentences come in three groups, by who said no:
 
-- [Held back by the Workbench](#held-back-by-the-workbench): QUILL stopped
+- [Held back by the Workbench](#held-back-by-the-workbench): Quill GitHub stopped
   the change itself, because of the account's level, Safe Mode, Dry Run or a
   check on another account. Nothing was sent.
 - [Connecting and signing in](#connecting-and-signing-in): adding an
@@ -58,7 +58,7 @@ The sentences come in three groups, by who said no:
 
 ## Held back by the Workbench
 
-These sentences come from QUILL, not GitHub. Nothing was sent.
+These sentences come from Quill GitHub, not GitHub. Nothing was sent.
 
 ### "Cannot ...: it needs Full in the Workbench, and this account is Organize"
 
@@ -82,14 +82,14 @@ changes it.
 
 ### "QUILL is in Safe Mode, so the Workbench changes nothing on GitHub."
 
-In Safe Mode every account is Read Only until QUILL is started normally. A
+In Safe Mode every account is Read Only until Quill GitHub is started normally. A
 command refused this way says "and QUILL is in Safe Mode, which keeps every
 account Read Only until QUILL is started normally." Workbench Options cannot
-change that; restarting QUILL normally does.
+change that; restarting Quill GitHub normally does.
 
 ### "GitHub item browsing is disabled in Safe Mode."
 
-The full sentence ends "Restart QUILL normally to browse a repository." QUILL
+The full sentence ends "Restart QUILL normally to browse a repository." Quill GitHub
 started in Safe Mode, which keeps GitHub's network services off, so the
 Workbench does not open. Restart it normally.
 
@@ -103,7 +103,7 @@ more.
 ### "Cannot act as ...", from Act As Another Account
 
 **Act As Another Account...** sends one action as another of your signed-in
-accounts. Before it sends, QUILL asks GitHub whose that account's saved token
+accounts. Before it sends, Quill GitHub asks GitHub whose that account's saved token
 is, and holds the action to that account's own Workbench level.
 
 - "Cannot act as kelly-test on github.com: its saved token now belongs to
@@ -130,7 +130,7 @@ GitHub answered that account's own token.
   lives on one." One account is on github.com and the other on a GitHub
   Enterprise Server.
 - "The token saved for jeff now belongs to someone-else, so nothing is shown
-  for jeff." QUILL checks whose each token is before it shows anything, so
+  for jeff." Quill GitHub checks whose each token is before it shows anything, so
   one account's access never appears under another's name. Sign that account
   in again.
 
@@ -144,9 +144,9 @@ repository in the tree, or press `Ctrl+L` and type `owner/name`.
 ### "The GitHub token is invalid or expired."
 
 The full sentence ends "Add a valid token or switch accounts." Your token has
-reached its expiry date, or was cancelled on GitHub, perhaps because QUILL was
-revoked under Authorized OAuth Apps. Open **Manage GitHub Accounts...**
-(`Ctrl+Shift+K` in the Workbench), remove the old account, and choose **Sign
+reached its expiry date, or was cancelled on GitHub, perhaps because Quill GitHub was
+revoked under Authorized OAuth Apps. Open **File > Manage GitHub
+Accounts...** in the main window, remove the old account, and choose **Sign
 In with GitHub...** again. If you added the account with a token, you can make
 a new one instead: see "Advanced: using a token", below.
 
@@ -164,9 +164,9 @@ was saved. Choose **Sign In with GitHub...** again if that was a slip.
 
 ### Sign In with GitHub: "GitHub did not give a sign-in code."
 
-The full sentence ends "Check the connection and try again." QUILL could not
+The full sentence ends "Check the connection and try again." Quill GitHub could not
 reach github.com. Check your connection, and any proxy or firewall that might
-block it. If your network will not let QUILL reach GitHub's sign-in page,
+block it. If your network will not let Quill GitHub reach GitHub's sign-in page,
 **Add Token (Advanced)...** still works wherever the Workbench itself does.
 
 Sign In with GitHub is for github.com only. For a GitHub Enterprise Server,
@@ -184,18 +184,18 @@ GitHub CLI (`gh`) is already signed in to. It can say:
   first, or use Sign In with GitHub."
 - "The GitHub CLI answered with something that is not a GitHub token."
 
-When it works, QUILL names the account and server and asks before it keeps
-its own copy. Signing out of the CLI later does not sign QUILL out.
+When it works, Quill GitHub names the account and server and asks before it keeps
+its own copy. Signing out of the CLI later does not sign Quill GitHub out.
 
 ### "GitHub did not confirm an account for that token. Nothing was saved."
 
-From **Add Token (Advanced)...**: QUILL asks GitHub who a token belongs to
+From **Add Token (Advanced)...**: Quill GitHub asks GitHub who a token belongs to
 before it keeps it, and GitHub did not say. The token is mistyped, expired,
 or made on a different server from the one under **GitHub server**.
 
 ### A GitHub Enterprise Server name is refused
 
-When you type a server under **GitHub server**, QUILL can say:
+When you type a server under **GitHub server**, Quill GitHub can say:
 
 - "A GitHub server is reached over HTTPS only."
 - "Type the server's name only, such as github.example.com, without a path."
@@ -209,9 +209,9 @@ Some organizations stop apps from seeing their repositories until an owner
 approves each app. Your own repositories show up, and the organization's are
 missing or refused, even though you are a member.
 
-The fix is a one-time approval of QUILL for that organization. On GitHub,
-open your settings, then **Applications**, then **Authorized OAuth Apps**,
-then QUILL. Beside the organization, choose **Request**.
+The fix is a one-time approval for that organization. GitHub lists Quill
+GitHub under the name QUILL. On GitHub, open your settings, then
+**Applications**, then **Authorized OAuth Apps**, then that name. Beside the organization, choose **Request**.
 GitHub emails the organization's owners, and once one of them approves, the
 repositories appear the next time you refresh. If you are an owner yourself,
 the button says **Grant** and works at once. You only ask once per app and
@@ -224,17 +224,8 @@ If the organization would rather not approve apps, a token still works: see
 
 The full sentence ends "this session is read-only." Some commands say "To
 comment you need a signed-in GitHub account" instead. You are working as a
-guest, so the Workbench only reads. Sign in with **Manage GitHub
-Accounts...** (Chapter 1): in the Workbench it is **Account > Manage GitHub
-Accounts...** (`Ctrl+Shift+K`); in QUILL it is also on **File > Open from
-Remote**.
-
-### The GitHub menus are missing in QUILL
-
-GitHub Remote Access is part of the Developer profile and is off in the
-others. Press `Alt+Shift+P` and choose Developer, or turn on GitHub Remote
-Access alone in **Profiles and Features...**. **Help > Why Don't I See a
-Feature?** explains any missing command.
+guest, so the Workbench only reads. Sign in with **File > Manage GitHub
+Accounts...** in Quill GitHub's main window (Chapter 1).
 
 ## When GitHub refuses
 
@@ -245,10 +236,10 @@ SSO authorization." GitHub knows who you are, but will not let this token do
 this. One of three things is usually true:
 
 - **The token lacks a permission or scope.** When GitHub names what it
-  needed, QUILL says it: "GitHub says it needs the token permission
+  needed, Quill GitHub says it: "GitHub says it needs the token permission
   contents=write." for a fine-grained token, or "GitHub accepts the scope repo
   for it." for a classic one. You cannot add a permission to a token from
-  QUILL: edit the token on GitHub, or sign in with GitHub instead. An account
+  Quill GitHub: edit the token on GitHub, or sign in with GitHub instead. An account
   added with Sign In with GitHub has every scope the Workbench uses, so this
   usually means a token you added yourself. **Account > GitHub Permissions...**
   (`Ctrl+Shift+P`) lists every permission and whether you have it.
@@ -258,7 +249,7 @@ this. One of three things is usually true:
   your role here and where it comes from. Ask a maintainer.
 - **The organization needs single sign-on.** See the next section.
 
-Traffic in Insights is a special case. It needs push access, and QUILL says so
+Traffic in Insights is a special case. It needs push access, and Quill GitHub says so
 in plain words while still showing the contributors.
 
 ### "GitHub requires organization SSO authorization for this token."
@@ -282,7 +273,7 @@ private.
 ### "This server's GitHub does not have ..."
 
 Only on a GitHub Enterprise Server. The sentence names the server and, when
-QUILL knows it, its version: "This server's GitHub does not have this, or this
+Quill GitHub knows it, its version: "This server's GitHub does not have this, or this
 account cannot see it: GitHub Enterprise Server at github.example.com, version
 3.12, answered 'not found'. An older server lacks some of what GitHub.com has;
 its administrator can say which version it runs." The feature is newer than
@@ -299,7 +290,7 @@ far fewer requests, so signing in is often the fix.
 Two related sentences:
 
 - "GitHub asked QUILL to wait 60 seconds." is a short pause GitHub asks for
-  after a burst of requests. QUILL waits by itself and stops sending until the
+  after a burst of requests. Quill GitHub waits by itself and stops sending until the
   time is up. You hear it once.
 - "GitHub API rate limit reached. Retry after" a number of seconds means the
   hourly allowance is gone. It comes back at the reset time the readout gives.
@@ -321,7 +312,7 @@ retry." The problem is at GitHub's end. Check GitHub's status, below.
 ### "GitHub redirected the request; QUILL did not follow it"
 
 The sentence ends "so your token stayed on api.github.com" (or on your
-Enterprise Server). QUILL never carries your token to another address. Use
+Enterprise Server). Quill GitHub never carries your token to another address. Use
 **Open on GitHub** (`Shift+Enter`) for that item instead.
 
 ### A file shows no text
@@ -355,12 +346,12 @@ and no token or password is ever in it.
 
 Sign In with GitHub is the way to connect, and most people never need anything
 else. A token is a long code you make yourself on GitHub's website and paste
-into QUILL. It's worth the trouble in a few cases:
+into Quill GitHub. It's worth the trouble in a few cases:
 
-- **You want QUILL to reach only a few repositories.** A fine-grained token
+- **You want Quill GitHub to reach only a few repositories.** A fine-grained token
   can be limited to the repositories you pick, and to only the things you
   allow in them.
-- **Your organization blocks sign-in apps** and won't approve QUILL, but
+- **Your organization blocks sign-in apps** and won't approve Quill GitHub, but
   still lets its members use tokens.
 - **Your organization issues you a token** and asks you to use that one.
 - **Your account is on a GitHub Enterprise Server.** Sign In with GitHub is
@@ -378,7 +369,7 @@ into QUILL. It's worth the trouble in a few cases:
    Otherwise choose **Tokens (classic)**, then **Generate new token
    (classic)**, and check the scopes you need. Chapter 1 lists the scopes and
    what each one does.
-4. Give it a name you'll recognise, such as "QUILL on my laptop", and an
+4. Give it a name you'll recognise, such as "Quill GitHub on my laptop", and an
    expiry date.
 5. Generate the token and copy it. GitHub shows it only once.
 
@@ -393,10 +384,10 @@ even though the token is fine everywhere else.
 
 Not sure which scopes to give it? **Account > Roles and Access > Least
 Privilege Advice...** lists the smallest scopes, fine-grained permissions and
-Workbench level that cover what QUILL saw this account do. Chapter 13 has
+Workbench level that cover what Quill GitHub saw this account do. Chapter 13 has
 more.
 
-### Adding it to QUILL
+### Adding it to Quill GitHub
 
 Open **Manage GitHub Accounts...** and choose **Add Token (Advanced)...**. The
 **Add GitHub Token** window has two fields:
@@ -405,7 +396,7 @@ Open **Manage GitHub Accounts...** and choose **Add Token (Advanced)...**. The
 - **GitHub server:** `github.com`, or your GitHub Enterprise Server's name,
   such as `github.example.com`. The token is only ever sent to this server.
 
-Press **Connect**. QUILL asks GitHub who the token belongs to before it keeps
+Press **Connect**. Quill GitHub asks GitHub who the token belongs to before it keeps
 it. When GitHub confirms it, you hear "Added and switched to GitHub account"
 and your GitHub username.
 
@@ -413,24 +404,24 @@ The same window has **Continue Anonymously** for working as a guest, and
 **Cancel**. None of its buttons has an access key, so Tab to the one you want.
 
 To stop using a token, remove the account in Manage GitHub Accounts, then
-delete the token on GitHub's token page. Removing it in QUILL doesn't cancel
+delete the token on GitHub's token page. Removing it in Quill GitHub doesn't cancel
 it on GitHub.
 
-### When QUILL suggests signing in instead
+### When Quill GitHub suggests signing in instead
 
 If you added an account with a classic token that can do a lot, such as one
-with the `repo` scope, QUILL mentions it once, the next time you open Manage
+with the `repo` scope, Quill GitHub mentions it once, the next time you open Manage
 GitHub Accounts: "This account uses a token. Sign In with GitHub is easier to
 keep up to date." Then it asks whether to sign in with GitHub now. Choose
 **Yes** to go straight to Sign In with GitHub. Choose **No** and nothing
-changes: the token keeps working, and QUILL doesn't ask again for that
+changes: the token keeps working, and Quill GitHub doesn't ask again for that
 account. It never asks about an account you signed in with, or about a
 fine-grained token, since that's the kind people choose on purpose.
 
 ### When a token is about to expire
 
-Tokens you make yourself usually have an expiry date, and GitHub tells QUILL
-when it is. If the active account's token expires within seven days, QUILL
+Tokens you make yourself usually have an expiry date, and GitHub tells Quill GitHub
+when it is. If the active account's token expires within seven days, Quill GitHub
 says so the first time the Workbench talks to GitHub that day, for example
 "Your GitHub token for your-name expires in 3 days." If it has already
 expired, you hear "Your GitHub token for your-name has expired." Either way
@@ -443,26 +434,26 @@ GitHub, or add a new token.
 The Workbench talks to GitHub, and only when you ask it to. Two other
 addresses are read, each only when you choose the command that reads it.
 
-- **Before the first connection** QUILL asks your permission, once (Chapter
+- **Before the first connection** Quill GitHub asks your permission, once (Chapter
   1).
 - **Requests go to GitHub's own servers**: `api.github.com` for nearly
   everything, and `uploads.github.com` when you upload a release file. An
   account on a GitHub Enterprise Server talks to that server only, and its
-  token is never sent anywhere else. Connections are encrypted, and QUILL
+  token is never sent anywhere else. Connections are encrypted, and Quill GitHub
   refuses to follow a redirect to any other address while carrying your
   token.
-- **Signing in** uses github.com's own sign-in page and code, with QUILL's
-  public app id. Your password never passes through QUILL.
+- **Signing in** uses github.com's own sign-in page and code, with Quill GitHub's
+  public app id. Your password never passes through Quill GitHub.
 - **Downloads** of logs and artifacts are handed by GitHub to a short-lived
-  address elsewhere. QUILL fetches those without your token.
+  address elsewhere. Quill GitHub fetches those without your token.
 - **Compare Accounts and Act As** send each account's own token to that
   account's own server, and nowhere else.
 - **GitHub Service Status** reads www.githubstatus.com, after asking the first
   time. It sends nothing about you, your accounts or your repositories.
 - **Links opened in your browser** never carry your token.
-- **The GitHub CLI** uses its own sign-in, never QUILL's token (Chapter 9).
+- **The GitHub CLI** uses its own sign-in, never Quill GitHub's token (Chapter 9).
   Use GitHub CLI Sign-In reads the CLI's sign-in once, after asking, and
-  keeps QUILL's own copy.
+  keeps Quill GitHub's own copy.
 - **AI** is used only where you ask for it, such as Summarize Discussion. It
   sends the text to the AI you chose, after the same questions as every AI
   feature.
@@ -475,7 +466,7 @@ operating system's secure store), each account's Workbench level, your pins
 and favorites, where you left off, your local drafts and pending review
 comments, your saved searches, access templates, Change History, the
 attention queue's settings and filters, and the copies of earlier answers
-QUILL keeps so that unchanged reloads cost nothing.
+Quill GitHub keeps so that unchanged reloads cost nothing.
 
 Safe Mode switches all of it off.
 
@@ -487,16 +478,15 @@ write to a person. Support is run by Community Access, at
 replies by email. Nothing you send is posted on GitHub or anywhere else in
 public.
 
-The quickest way to write is **Help > Get Help from Support...**
-(`Ctrl+Alt+F2`). It fills in your app's version and your
-screen reader for you, and opens your own mail program with the message
-written. Nothing is sent until you send it from there.
+The quickest way to write is **Ask a Person**, under **Help and Learning** in
+the Workbench's tree. It opens your own mail program with the address filled
+in. Nothing is sent until you send it from there.
 
 It helps to say:
 
 - which app and version you are using, and which screen reader;
 - where in the Workbench you were (`Alt+1` says it), and what you pressed;
-- what QUILL said, word for word if you can (`F9` says it again); and
+- what Quill GitHub said, word for word if you can (`F9` says it again); and
 - what you expected instead.
 
 ---

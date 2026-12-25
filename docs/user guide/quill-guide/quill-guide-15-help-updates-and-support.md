@@ -32,11 +32,6 @@ the menu closes before it updates anything on it.
 - **Open User Guide** (`Ctrl+Shift+F1`) opens this guide in your web browser.
   It is found beside the program, so it opens the same way however you started
   QUILL, even when you opened a file with it from File Explorer.
-- **Open GitHub Guide** (press `Alt+H`, then `I`) opens the GitHub Guide, the
-  book about doing GitHub work in QUILL with a screen reader, in your web
-  browser. It has no shortcut key, because you open a manual to learn rather
-  than while you write. Pressing `F1` in GitHub Items, Explore GitHub or the
-  review window offers it too.
 - **Open Welcome Guide** opens a lighter getting-started document that knows
   which feature profile you are using.
 - **Open Keyboard Reference** (the QUILL key, then `Shift+K`) builds a fresh
@@ -176,8 +171,6 @@ From the help window:
 - Press **Escape**, or **Enter on Close**, to go back to where you were.
 - **Tab to Open User Guide** and press it to jump to the part of this guide
   that covers the control.
-- In a GitHub window, the button is **Open GitHub Guide** instead, and it opens
-  the GitHub Guide.
 
 Here is how the Help keys fit together:
 
@@ -253,8 +246,8 @@ Choosing a profile, earlier in this guide, says who each one is for.
 
 ## Tutorials
 
-**Help > Tutorials...** (`Ctrl+Alt+F1`) opens 29 guided tutorials: 159 steps,
-about 147 minutes in all. They cover the parts of QUILL worth learning first,
+**Help > Tutorials...** (`Ctrl+Alt+F1`) opens 31 guided tutorials: 173 steps,
+about 164 minutes in all. They cover the parts of QUILL worth learning first,
 in the order you would naturally learn them. They are not a second copy of
 this guide. A guide can tell you what something does. It cannot tell you what
 to do next, because it cannot see what you have already done. The Tutorials
@@ -401,8 +394,7 @@ file.
 ### No more GitHub reports
 
 QUILL no longer files GitHub issues for you, and no copy of QUILL carries a
-built-in GitHub "reporting token". Your own GitHub sign-in, for QUILL's GitHub
-features, is separate and has not changed. Check for Updates used to offer to
+built-in GitHub "reporting token". Check for Updates used to offer to
 "restore the token" by reinstalling the same version; that offer has gone
 too, and Check for Updates now only ever offers a newer version.
 
@@ -714,12 +706,12 @@ website,
 [Your first hour with QUILL](https://www.quillforall.org/tutorials/01-your-first-hour.html)
 covers the same ground at a gentler pace.
 
-The last two chapters are for anyone who looks after a website: WordPress,
-and Forms, for writing accessible forms. After them come the appendices, including the Glossary of QUILL Terms and Getting
-help, for whenever you need them.
+The last chapter is Scribe for Documents, for turning scanned and badly made
+documents into accessible ones. After it come the appendices, including the
+Glossary of QUILL Terms and Getting help, for whenever you need them.
 
 ---
 
 - Previous: [Chapter 14: Projects, notes and the QuillVille family](quill-guide-14-projects-notes-and-the-quillville-family.html)
-- Next: [Chapter 16: WordPress](quill-guide-16-wordpress.html)
+- Next: [Chapter 19: Scribe for Documents](quill-guide-19-scribe-for-documents.html)
 - [Contents](../userguide.html)

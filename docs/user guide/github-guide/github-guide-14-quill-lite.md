@@ -10,7 +10,6 @@ short chapter says what QUILL Lite does not have, and where to go instead.
 QUILL Lite has none of these:
 
 - The GitHub Workbench.
-- The GitHub menu, or GitHub Workbench Mode on the View menu.
 - Clone Repository.
 - GitHub sign-in, or Manage GitHub Accounts.
 - The GitHub lessons in Help > Tutorials.
@@ -19,13 +18,18 @@ Earlier test builds of QUILL Lite 2.0.0 had them. They were taken out before
 release. If you used one of those builds, the commands and keys you learned
 there are gone from QUILL Lite.
 
-## Use QUILL for GitHub
+## Use Quill GitHub for GitHub
 
-To work with GitHub, use QUILL. Everything in this book is there. Chapter 1
-shows how to open the Workbench and sign in.
+To work with GitHub, use Quill GitHub. It is an app of its own in the
+QuillVille family, and everything in this book is there. Chapter 1 shows how
+to open the Workbench and sign in.
 
-The GitHub accounts you add in QUILL stay in QUILL. QUILL Lite does not see
-them or use them.
+QUILL, the editor, has no GitHub features either. Its Local Git commands, for
+a repository on your own computer, are under **Tools > Local Git**, in the
+Developer profile.
+
+The GitHub accounts you add in Quill GitHub stay there. QUILL Lite does not
+see them or use them.
 
 ## GitHub Copilot as an AI in QUILL Lite
 

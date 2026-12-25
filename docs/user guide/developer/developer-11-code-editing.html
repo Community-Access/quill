@@ -249,8 +249,8 @@ editing in the editor itself</h1>
 the editor you write code in yourself. This chapter is a tour of the
 code editing features in QUILL and QUILL Lite: languages and tokens,
 folding, comments and indentation, encodings and line endings, searching
-a whole folder, Git and GitHub, editing over SSH, the Developer Console
-and word prediction. Each editor’s user guide covers these in full; this
+a whole folder, Local Git, editing over SSH, the Developer Console and
+word prediction. Each editor’s user guide covers these in full; this
 chapter tells you what exists, where it lives, and its key.</p>
 <h2 id="one-plain-editor-on-purpose">One plain editor, on purpose</h2>
 <p>QUILL edits code in the same text control it uses for everything
@@ -398,12 +398,11 @@ replaces across a folder.</li>
 </ul>
 <p>In QUILL Lite both are on the Edit menu.</p>
 <h2 id="git-in-quill">Git, in QUILL</h2>
-<p>Everything under <strong>Tools &gt; Git and GitHub &gt; Local
-Git</strong> works on any git repository on your computer, with no
-account and no network. It needs the Developer profile, or Developer
-Tools checked, and <code>git</code>; if you do not have git,
-<strong>Help &gt; Download Optional Components</strong> has a portable
-copy.</p>
+<p>Everything under <strong>Tools &gt; Local Git</strong> works on any
+git repository on your computer, with no account and no network. It
+needs the Developer profile, or Developer Tools checked, and
+<code>git</code>; if you do not have git, <strong>Help &gt; Download
+Optional Components</strong> has a portable copy.</p>
 <ul>
 <li><strong>Uncommitted Changes…:</strong> every changed file, staged
 and unstaged, with each file’s changes read the way Compare Documents
@@ -413,9 +412,7 @@ changes and never quietly throws them away.</li>
 <li><strong>Stash Changes…</strong> and <strong>Manage
 Stashes…,</strong> by name rather than <code>stash@{2}</code>.</li>
 <li><strong>Who Changed This Line?,</strong> git blame for the line you
-are on; twice, its pull request. Since November 2026 it is on
-<strong>GitHub &gt; From This Line</strong>, with the other commands
-about the line you are on (the GitHub Guide, Chapter 7).</li>
+are on.</li>
 <li><strong>Start Bisect…</strong> and <strong>End Bisect,</strong> as
 plain questions: “Is this version good or bad?”</li>
 <li><strong>Resolve Conflicts…,</strong> one conflict at a time:
@@ -434,60 +431,10 @@ Git:”.</p>
 can read the branch and the changed files, and a commit happens only if
 you ask for one in words and allow the command; pushing is never run
 (Chapter 5).</p>
-<h2 id="github-in-quill">GitHub, in QUILL</h2>
-<p>With <strong>GitHub Remote Access</strong> on (it needs Developer
-Tools):</p>
-<ul>
-<li><strong>File &gt; Open from Remote</strong> has Open Remote GitHub
-Repository…, Open Remote GitHub File URL…, Commit to GitHub…, Manage
-GitHub Accounts… and GitHub Workbench…, which opens the GitHub
-Workbench: issues, pull requests, branches and workflows. Pull request
-diffs read as a file list with QUILL’s spoken compare.</li>
-<li><strong>Tools &gt; Git and GitHub &gt; GitHub</strong> has the
-repository commands: create, fork, rename and change visibility; the
-default branch and branch protection; delete a branch; Commit Multiple
-Files…; Browse Organization Repositories…; Create Release…; Dispatch
-Workflow…; Notifications…; Security Alerts…; and
-<strong>Codespaces…</strong> and <strong>Create Codespace…</strong>,
-which use the GitHub CLI, <code>gh</code>. Creating a Codespace may cost
-money, and QUILL says so and asks first.</li>
-</ul>
-<p>The <strong>GitHub Workbench…</strong> row accepts an
-<code>owner/repo</code>, a GitHub repository address, or a
-<code>git@github.com:</code> remote. If the current document is in a
-clone with a GitHub origin, QUILL fills in the repository.
-<strong>Issues &amp; PRs</strong> is the combined inbox for the loaded
-repository; Search queries GitHub with its own qualifiers, while Quick
-Filter narrows only the rows already loaded. Branches, commits, tags,
-releases, workflow definitions, and workflow runs have their own views.
-Compare Branches and the PR Diff reader use QUILL’s spoken difference
-navigation.</p>
-<p>On any Items row or its details field, <strong>Shift+F10</strong> or
-the Applications key opens a contextual action menu. PRs offer Review
-and Diff, branches Compare, and runs their artifacts. Each selected item
-offers its GitHub link, a copyable link and details, and a favorite
-action; signed-in sessions add the relevant write actions. This menu is
-shared with QUILL Lite.</p>
-<p>Select a PR and press <strong>Review…</strong> to read merge
-readiness, the latest review decision, check runs, and each line comment
-with its replies. The native PR outline expands from PR to changed
-files, review threads, and checks. Arrow to an item, then Tab into its
-readable details; Shift+Tab returns. Ctrl+R replies to the selected
-thread, and Shift+F10 opens actions for the selected PR, file, thread,
-or check. Enter on a file opens its differences; Enter on a check opens
-its GitHub job. A signed-in account can submit a review, reply to the
-selected review thread, request reviewers, mark a PR draft or ready, and
-update its branch. Closed PRs cannot take those review actions. Public
-PRs can be read without a token. QUILL identifies outdated review hunks,
-but it does not yet show resolved thread state or resolve and reopen
-threads. The <a href="../../tutorials/08-github-inside-quill.md">GitHub
-tutorial</a> walks through these controls, while the <a
-href="../../planning/github-workbench.md">workbench plan</a> tracks the
-remaining GHManage-inspired features.</p>
-<p>QUILL Lite opens this same Items viewer and PR review outline from
-<strong>Tools &gt; GitHub Workbench…</strong>
-(<strong>Ctrl+Alt+Shift+F6</strong>). Its menu offers the same actions
-because both apps instantiate the same viewer.</p>
+<h2 id="github">GitHub</h2>
+<p>GitHub is not part of QUILL or QUILL Lite. Issues, pull requests and
+repositories are in Quill GitHub, a separate app in the QuillVille
+family.</p>
 <h2 id="editing-over-ssh-in-quill">Editing over SSH, in QUILL</h2>
 <p><strong>File &gt; Open over SSH &gt; Quick Connect…</strong> and
 <strong>Site Manager…</strong> open and save files on a server as if

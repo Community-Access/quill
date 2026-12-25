@@ -37,8 +37,8 @@ If you read nothing else, these are the things to know:
 - Dictation and reading aloud run on your own computer by default.
 - AI is optional, stays silent until you set it up, and never changes your document
   without asking.
-- You can write for your website, build accessible forms, and work on GitHub, all
-  from the same editor.
+- Two new apps in the family do the web work: Quill GitHub for GitHub, and
+  QuillPress for WordPress websites and accessible forms.
 
 The sections below take each of these in turn.
 
@@ -245,94 +245,25 @@ Results come back as one sentence. One command, Undo Last Agent Turn, puts back
 everything a turn changed, and coach mode lets the agent teach instead of type, for
 anyone learning. Nothing moves your focus, and nothing chatters.
 
-GitHub lives in one window, the GitHub Workbench: a tree of places, a list and
-details, the way Outlook works. Your Inbox gathers what needs you. A pull request
-opens as an outline you walk with the arrow keys, with its one-sentence summary,
-changed files, conversations and checks. **Alt+Enter** on anything opens its
-Properties, where you change what GitHub lets you change, one item or many, and
-**Ctrl+Z** takes it back. Each account has a level, Read Only, Organize or Full;
-Dry Run tries a command without sending it; and a practice repository with ten
-lessons is one command away. QUILL Lite opens the same Workbench from its File menu.
-The [GitHub Guide](../user%20guide/github-guide/github-guide.md) walks through it in
+Local Git, on the Tools menu in the Developer profile, walks you through a merge
+conflict or a rebase as plain spoken steps, with no account and no network.
+
+## Quill GitHub and QuillPress
+
+GitHub, WordPress and forms are not in QUILL. They have apps of their own in the
+QuillVille family.
+
+Quill GitHub puts GitHub in one window, the GitHub Workbench: a tree of places, a
+list and details, the way Outlook works. Your Inbox gathers what needs you. A pull
+request opens as an outline you walk with the arrow keys. The
+[GitHub Guide](../user%20guide/github-guide/github-guide.md) walks through it in
 14 chapters.
 
-Most GitHub questions start on a line of a file, so GitHub, From This Line answers
-them right there: copy a link to the line that keeps pointing at the same text, hear
-who changed it and open the pull request that brought it, or turn your selection
-into a new issue, with a preview first. In the Workbench, Export List takes any list
-with you as an Excel workbook, a CSV file or a Markdown table, and Import Issues from
-a Spreadsheet and New Issues from Lines make many issues at once, after a preview
-that says which rows GitHub would refuse and why.
-
-## Your website, from your editor
-
-Perhaps you write a blog, or post the news to your organization's website. If you
-have tried the WordPress block editor with a screen reader, you know it: floating
-toolbars, a canvas built for a mouse, and a lot of guessing about where you are.
-QUILL gives you another way in, in the editor you already use.
-
-Connect your site once, with File, WordPress, Connect a Site. Your browser fetches
-the password for you, and Windows keeps it safe. Then write a new post, open one
-that is there already, or paste the address of a page you were reading. **Ctrl+S**
-only ever saves on your computer. Save Draft to Site and Publish or Update are
-separate commands, and Publish checks the page for missing alternative text, vague
-links and skipped headings before it asks you to confirm. Pictures ask for their
-alternative text as you put them in. You can schedule a post or go back to an
-earlier version, and if somebody else changed the page while you worked, QUILL will
-not overwrite their work.
-
-Ordinary writing stays ordinary: a heading is a heading and a list is a list. A
-button or a set of columns is one short line you can read, and anything QUILL does
-not understand is kept exactly as it was, so opening a page in QUILL never breaks
-it. Check This Page checks your published page the way a visitor meets it, with a
-well-known accessibility checker that comes with QUILL.
-
-As a site grows, so does what you can do. Comments, categories and tags, people,
-menus and the Media Library are lists you can arrow through. A new page can join a
-menu as soon as it is published, and Replace File swaps a file that pages already
-use. When you want the whole picture, the WordPress Workbench puts every site you
-look after in one tree, with what needs your attention at the top. Before anything
-changes, it shows you what will change and asks; **Ctrl+Z** takes a change back, F1
-says what any place is for, and where WordPress cannot do something from outside,
-the Workbench says so and opens the right dashboard screen in your browser. From
-there you can copy content to another of your sites, export a site to a WordPress
-export file, and look after a shop, events, search results, memberships and
-redirects on sites that have those plugins. The Practice Site, a WordPress site that
-runs only on your own computer, lets you try all of it with nothing at stake.
-
-The commands sit where Word users would look for them, and
-**Ctrl+Alt+Shift+Grave**, then one letter, reaches the everyday ones: N for a new
-post, P to publish, H for the Workbench.
-
-### Forms you can hear before anyone fills them in
-
-Building a form usually means dragging boxes around a canvas. In QUILL a form is a
-short text document: a question per line, its settings underneath, and rules that
-read back to you as sentences, such as "Show Company name when Type is Business."
-Start from a template with File, New Form, add questions from a list, and let Check
-This Form point out a missing label or a field that says it is required only with
-an asterisk.
-
-Then choose Fill It In Yourself, and QUILL builds your form as a real window and lets
-you tab through it as a visitor would, with your own screen reader, in each of its
-languages. When it is right, publish it to a WordPress site running the QUILL
-Accessible Forms plugin and read the responses in a list, or save it as a web page,
-a Word document, large print or braille-ready text from the same source, so the
-paper form and the web form never disagree.
-
-A form can also take a payment or a donation. The Forms tools prepare Stripe and
-PayPal payment fields with the same keyboard commands, and every new form starts in
-test mode. Before publishing, QUILL checks that the site's payment setup is ready,
-and responses and exports include each payment's status, amount and provider.
-Checkout itself happens on your site, through a separately installed version of the
-QUILL Accessible Forms plugin that supports payments, and the provider keys and the
-money stay there. That plugin is a separate release, so make sure your site has it,
-and try a test payment, before you take real money. QUILL prepares and checks the
-form; it never handles the money itself.
-
-QUILL Lite has WordPress and Forms too, in the same places. The guide
-[WordPress and Forms in QUILL](https://www.quillforall.org/docs/wordpress-forms-guide.html),
-and the guided lessons in Help, Tutorials, take you through both.
+QuillPress is for people who look after a WordPress website. Write a post, check
+it, and publish it when you are ready. A form is a short text document you can
+fill in yourself before anyone else does. The guide
+[WordPress and Forms](https://www.quillforall.org/docs/wordpress-forms-guide.html)
+takes you through both.
 
 ## Your work is safe
 

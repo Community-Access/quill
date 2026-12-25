@@ -22,12 +22,6 @@ Prefer Google Gemini, OpenAI or Microsoft Azure? **Add a Cloud Service** (Alt+V)
 
 Choose Tools > Speech > Speech and Dictation, open the Speech (Offline) tab and pick Phonon. A one-time download of about 75 MB brings 37 English voices, and after that they work offline.
 
-## Publish a site or a form
-
-WordPress and Forms are on in every feature profile except Essential; if you do not see them, switch them on in Profiles and Features. Connect your WordPress site through your browser. Ctrl+S keeps your work on this computer. Save Draft to Site and Publish or Update are separate steps, and publishing checks the page first. The WordPress Workbench previews each change, lets you undo one, and includes a Practice Site to learn on.
-
-For forms, choose File > New Form, then try it as a visitor with Tools > Forms > Fill It In Yourself. Payments start in test mode with Stripe or PayPal, so you can rehearse first.
-
 ## Write, command and ask
 
 Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you can read cell by cell. The **Command Palette** (Ctrl+Shift+P) finds commands, recent files and open documents. F11 lets you type a command in your own words.

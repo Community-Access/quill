@@ -649,9 +649,8 @@ and The Chat Place:
 
 A blank line reads "blank line". Your screen reader speaks symbols only at a
 punctuation level that reads them, and QUILL says so when you choose one.
-The choice is kept, and **Compare with File**, WordPress's **Compare with
-Site** and the GitHub Workbench's pull request reviews all use it, so a
-change reads the same wherever you meet it. Compare with File begins with a
+The choice is kept, and **Compare with File** uses it too, so a change
+reads the same wherever you meet it. Compare with File begins with a
 summary, "Comparing notes.md with draft.md: 3 lines added, 1 removed, in 2
 places", then gives each change with where it is ("Lines 10 to 15:").
 

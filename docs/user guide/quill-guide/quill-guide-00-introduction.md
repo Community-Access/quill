@@ -47,7 +47,7 @@ of you.
    and a tour of the menus.
 3. [Chapter 3: Opening, saving and converting files](quill-guide-03-opening-saving-and-converting-files.html#chapter-3-opening-saving-and-converting-files).
    Every format QUILL reads and writes, converting between them, and files on
-   other computers and on GitHub.
+   other computers.
 4. [Chapter 4: Writing and editing](quill-guide-04-writing-and-editing.html#chapter-4-writing-and-editing). Selecting,
    copying, the Copy Tray, inserting dates, symbols and emoji, abbreviations,
    and links.
@@ -77,10 +77,8 @@ of you.
     live alongside QUILL.
 15. [Chapter 15: Help, updates and support](quill-guide-15-help-updates-and-support.html#chapter-15-help-updates-and-support).
     F1, tutorials, updates, release channels and getting help from a person.
-16. [Chapter 16: WordPress](quill-guide-16-wordpress.html#chapter-16-wordpress).
-    Writing, publishing and looking after a WordPress website.
-17. [Chapter 17: Forms](quill-guide-17-forms.html#chapter-17-forms). Writing accessible forms,
-    checking them, and filling them in yourself first.
+16. [Chapter 19: Scribe for Documents](quill-guide-19-scribe-for-documents.html#chapter-19-scribe-for-documents).
+    Turning scanned and badly made documents into accessible ones.
 
 After the chapters come the appendices: the Developer Console, writing your
 own AI skills, the full list of emoji QUILL can insert, and notes from earlier

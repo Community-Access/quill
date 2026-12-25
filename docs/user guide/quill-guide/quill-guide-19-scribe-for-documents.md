@@ -1443,6 +1443,6 @@ next time QUILL starts, it downloads what was made and tells you.
 
 ---
 
-- Previous: [Chapter 18: Taking payments with your forms](quill-guide-18-taking-payments.html)
+- Previous: [Chapter 15: Help, updates and support](quill-guide-15-help-updates-and-support.html)
 - Next: [A last word](quill-guide-a-last-word.html)
 - [Contents](../userguide.html)

@@ -70,7 +70,7 @@ apply:
 - **merge conflicts**, if there are any;
 - **auto-merge on**, if it is set;
 - and whether GitHub says it can merge, it is blocked by branch rules, or
-  QUILL cannot tell. QUILL never guesses "ready": when it is not sure, it says
+  Quill GitHub cannot tell. Quill GitHub never guesses "ready": when it is not sure, it says
   "merge readiness unknown".
 
 A merged or closed pull request just says "Merged." or "Closed without
@@ -165,7 +165,7 @@ files viewed."
 
 When someone pushes more commits after you have reviewed, you do not want to
 read every file again. Check **Changed since my last review** (`Alt+L`).
-QUILL finds the commit you last reviewed and keeps only the files that have
+Quill GitHub finds the commit you last reviewed and keeps only the files that have
 changed since then. The tree's first branch is renamed **Files changed since
 your review on** and the date, and you hear how many:
 
@@ -174,7 +174,7 @@ your review on** and the date, and you hear how many:
 - "You have not reviewed this pull request yet, so every file is new to you."
 
 If the branch has been force-pushed and the commit you reviewed is gone from
-GitHub, QUILL says so plainly and shows every file. Uncheck the box to see
+GitHub, Quill GitHub says so plainly and shows every file. Uncheck the box to see
 every file again.
 
 ## The diff
@@ -186,8 +186,7 @@ title.
 
 - **Changed files**: one row per file, "modified: src/status.py +12 -3".
   Select one to hear its changes.
-- **Differences** reads the changes through the same engine as QUILL's Compare
-  Documents: "Difference 2 of 5. Text changed at line 41", with both sides
+- **Differences** reads the changes one at a time: "Difference 2 of 5. Text changed at line 41", with both sides
   named and the changed words described. `F8` and `Shift+F8` move to the next
   and previous difference and say which one it is.
 - **Selected review hunk** shows the part of the file a thread is about, when
@@ -199,7 +198,7 @@ title.
   "- 9", "= 13"), or **Diff symbols with changed lines**, where a removed line
   is followed straight away by the line that replaced it, marked "!-" and "!+",
   so each change is heard old then new. Symbols are shorter, but your screen
-  reader says them only when it reads punctuation, and QUILL reminds you of
+  reader says them only when it reads punctuation, and Quill GitHub reminds you of
   that when you choose them. Your choice is kept, and it is the same choice
   Compare Files, Compare with File and WordPress's Compare with Site use.
 - **Next and previous change**: in the patch list, `Alt+N` and `Alt+P` (the
@@ -229,7 +228,7 @@ title.
   **Copy Diff** (`Alt+C`) and **Open Diff in Default App** (`Alt+O`).
 - Under them, how many of your line comments are waiting to be sent.
 - **Explain Selected Change with AI**, beside **Close**, sends the selected
-  file's change to the AI connection you chose in QUILL, after asking, and
+  file's change to the AI you chose in Quill GitHub, after asking, and
   says what it does. The answer names the file and the commit it read. It is
   greyed until you select a file, and when no AI is set up.
 
@@ -246,7 +245,7 @@ have a short sound of their own, so you can hear the shape of a change before
 the words arrive. They are the sounds **Arrived on an added line of a diff**
 and **Arrived on a removed line of a diff** in the Sound Scheme window, where
 either can be previewed, changed or switched off, and they follow your sound
-setting like every other QUILL sound. Unchanged lines and headings are silent.
+setting like every other Quill GitHub sound. Unchanged lines and headings are silent.
 
 Escape closes the diff and takes you back to where you opened it.
 
@@ -259,7 +258,7 @@ and arrow to select them, then press Enter or **Comment on Lines...**
 the range instead, such as `12-15`, `12 to 15` or just `12`.
 
 GitHub takes a comment only on lines the patch shows, and a range only inside
-one block of changes. QUILL checks before it sends and tells you which rule
+one block of changes. Quill GitHub checks before it sends and tells you which rule
 the lines broke, such as "Line 30 is not in this file's changes, so GitHub
 will not take a comment on it."
 
@@ -284,7 +283,7 @@ instead of once per comment.
 
 ### Suggesting a change
 
-Check **Suggest a change** and QUILL puts the lines you chose into the comment
+Check **Suggest a change** and Quill GitHub puts the lines you chose into the comment
 as a suggestion block, ready for you to edit into what they should say. On
 GitHub, the author can accept a suggestion with one button. Uncheck it to take
 the block out again. A suggestion replaces lines of the new file, so it works
@@ -335,11 +334,11 @@ accounts](#approving-with-another-of-your-accounts) below.
 ### When the pull request moves under you
 
 Comments are written against one version of the code. If new commits arrive
-before you send, the lines you commented on may have moved. QUILL will not
+before you send, the lines you commented on may have moved. Quill GitHub will not
 send a review whose comments were written on an older version: it says how
 many were, and asks you to delete or rewrite them under Pending line comments
 first. If the version changes while the Compose window is open, nothing is
-sent, and QUILL tells you to reopen the draft against the current diff.
+sent, and Quill GitHub tells you to reopen the draft against the current diff.
 
 ## Replying and resolving
 
@@ -351,7 +350,7 @@ On a thread in the outline:
   it. You hear "Reply posted to the review thread."
 - `Ctrl+Shift+R` resolves the thread, or reopens a resolved one. It asks
   first. You hear "Review conversation resolved." If GitHub does not let you
-  change it, QUILL says so.
+  change it, Quill GitHub says so.
 
 The thread's context menu has these, plus **React to a Comment...**,
 **Copy Conversation**, **Copy Thread Link**, **Open File Differences** and
@@ -394,7 +393,7 @@ pull request. It has no button or access key. You hear "Copilot review
 requested on pull request #4." only when GitHub lists Copilot among the
 reviewers. GitHub sometimes accepts the request and leaves Copilot off the
 list, which is how it answers an account or a repository without Copilot code
-review; QUILL says that plainly rather than telling you a request went in
+review; Quill GitHub says that plainly rather than telling you a request went in
 when it did not. Copilot's review arrives as review comments, like anyone
 else's, and the outline shows them after a refresh.
 
@@ -412,19 +411,19 @@ thing here that changes the base branch for everyone. Select the pull request
 and press `Ctrl+Shift+Enter`, or choose **Merge...** from its context menu or
 the Item menu.
 
-QUILL first asks GitHub whether the pull request can merge. If it cannot, you
+Quill GitHub first asks GitHub whether the pull request can merge. If it cannot, you
 hear why, the same answer as **Why Can't I Merge?** below, and nothing else
-happens. If it can, QUILL asks how to merge: Squash and merge, Merge commit,
+happens. If it can, Quill GitHub asks how to merge: Squash and merge, Merge commit,
 or Rebase, offering only the ways the repository allows. Then it asks you to
 type the pull request's number to confirm, not just press Yes, and says what
-will happen: that it merges into the base branch, as of the commit QUILL
+will happen: that it merges into the base branch, as of the commit Quill GitHub
 checked, for example "as of commit 3f9a2c1", and that this changes the branch
-for everyone and cannot be undone from QUILL. You hear "Merged #42" and the
+for everyone and cannot be undone from Quill GitHub. You hear "Merged #42" and the
 start of the new commit.
 
 That commit is the one that merges. If somebody pushes to the pull request
 between the check and your typing the number, GitHub refuses, nothing is
-merged, and QUILL says so: "Somebody pushed to #42 after commit 3f9a2c1 was
+merged, and Quill GitHub says so: "Somebody pushed to #42 after commit 3f9a2c1 was
 checked, so nothing was merged." Check again and you are merging what you
 have actually read.
 
@@ -442,8 +441,8 @@ To merge more than one pull request, select them in the list (hold `Shift` or
 context menu or the Item menu. It needs at least two open pull requests
 selected; anything else in the selection is left out.
 
-1. QUILL asks once how they should merge: Squash and merge, Merge commit, or
-   Rebase. Where a repository does not allow that way, QUILL uses one it does,
+1. Quill GitHub asks once how they should merge: Squash and merge, Merge commit, or
+   Rebase. Where a repository does not allow that way, Quill GitHub uses one it does,
    and the preview says which.
 2. It asks GitHub about each pull request on its own, with the same question
    as **Why Can't I Merge?**. One that cannot merge does not hold up the
@@ -454,7 +453,7 @@ selected; anything else in the selection is left out.
    The first line sums it up, such as "Of 3 pull requests: merge 2; 1 will
    not." Press Enter to go on, or Escape to change nothing, and then type how
    many will go in.
-4. QUILL merges them one at a time, about a second apart. Just before each
+4. Quill GitHub merges them one at a time, about a second apart. Just before each
    one it asks GitHub again, because merging one can make the next conflict or
    put it behind its base. A pull request that can no longer merge, or that
    has new commits since the preview, is left alone, and says why: you agreed
@@ -474,8 +473,8 @@ hear either that it can merge, "#42 can merge into main, as of commit
 3f9a2c1.", or each reason it cannot, each with what to do:
 
 - It is a draft: mark it ready for review first.
-- It conflicts with its base: **Resolve Conflicts in a Worktree...**, in
-  QUILL, takes the conflicts to your computer.
+- It conflicts with its base: resolve the conflicts with Git on your own
+  computer. See Resolve Conflicts, below.
 - It is behind its base, and the branch's rules want it up to date: update
   the branch.
 - A reviewer requested changes, or it needs an approving review.
@@ -486,7 +485,7 @@ hear either that it can merge, "#42 can merge into main, as of commit
   named, as below.
 
 Each blocking rule is said by name, so you know whom to ask or what to fix.
-QUILL reads the rules that apply to the base branch (its rulesets, and its
+Quill GitHub reads the rules that apply to the base branch (its rulesets, and its
 branch protection when you can read it) and says:
 
 - which required check failed, has not finished, or has not reported on
@@ -500,7 +499,7 @@ branch protection when you can read it) and says:
   approved when one of its members has;
 - which rule makes the branch merge only through its merge queue.
 
-What QUILL could not read, such as branch protection without admin access,
+What Quill GitHub could not read, such as branch protection without admin access,
 is said at the end, so a missing permission never sounds like "no rule".
 GitHub's answer is the one that counts: naming the rules never turns "can
 merge" into "cannot". **Merge Selected...** names the rules the same way in
@@ -527,7 +526,7 @@ kept on this computer only; nothing is changed on GitHub.
 On a pull request's row in the Workbench, **Auto-Merge...** turns auto-merge
 on, after telling you what it would be waiting for and asking how to merge,
 or offers to turn it off when it is on. A pull request that can merge now has
-nothing to wait for, and QUILL says so rather than switching it on. **Add to
+nothing to wait for, and Quill GitHub says so rather than switching it on. **Add to
 or Remove from Merge Queue...** adds the pull request to its branch's queue,
 naming the commit, or offers to take it out when it is in, saying its place.
 The repository's **Merge Queue** place lists the whole queue in order.
@@ -535,7 +534,7 @@ The repository's **Merge Queue** place lists the whole queue in order.
 In the review window, **Auto-Merge and Queue...** (`Alt+A`) opens a menu:
 
 - **Enable Auto-Merge...** tells GitHub to merge the pull request by itself as
-  soon as its required reviews and checks pass. QUILL asks how: Create a merge
+  soon as its required reviews and checks pass. Quill GitHub asks how: Create a merge
   commit, Squash and merge, or Rebase and merge.
 - **Disable Auto-Merge...** turns it off.
 - **Add to Merge Queue...** puts the pull request in the branch's merge queue,
@@ -545,7 +544,7 @@ In the review window, **Auto-Merge and Queue...** (`Alt+A`) opens a menu:
   "3 of 4 checks pass; failing: test."
 
 Each asks first, and reports what GitHub confirmed. When GitHub refuses for a
-reason QUILL knows, it says what to do about it, for example that auto-merge
+reason Quill GitHub knows, it says what to do about it, for example that auto-merge
 is turned off for the repository and an administrator can turn it on in the
 repository's settings, or that GitHub can merge the pull request now, so there
 is nothing for auto-merge to wait for.
@@ -558,21 +557,21 @@ adds them to the review summary, and from then on the readiness and the
 combined check status count only the checks that are required ("3 of 4
 required checks pass"). The rules are read for the current version of the
 pull request; refresh the review after new commits to check again. GitHub
-always has the last word, and QUILL says so.
+always has the last word, and Quill GitHub says so.
 
 ### A check that needs another run
 
 On a check in the outline, the context menu has **Re-request Check...**,
 which asks GitHub to run that check again. Some checks are older-style commit
 statuses rather than check runs, and those cannot be re-run from outside;
-QUILL says so. Chapter 6 covers checks and workflow runs in full.
+Quill GitHub says so. Chapter 6 covers checks and workflow runs in full.
 
 ### Approving with another of your accounts
 
 GitHub never lets the author approve their own pull request. If you keep two
-accounts in QUILL, say a personal one and one for the project, **Account >
+accounts in Quill GitHub, say a personal one and one for the project, **Account >
 Roles and Access > Act As Another Account...** sends one action as the other
-account. Select the pull request first. QUILL lists your other signed-in
+account. Select the pull request first. Quill GitHub lists your other signed-in
 accounts, then the actions that fit: **Approve this pull request**, **Comment
 on it**, or **Close or reopen it**. It checks whose token it really is before
 sending, names the account in the question, and names it again in the result:
@@ -585,16 +584,16 @@ Chapter 13 has both in full.
 
 ## The whole patch, a revert, and conflicts
 
-Three commands on a pull request's row in the GitHub Workbench do what the
-web's Files tab, its Revert button and its conflict editor do.
+Two commands on a pull request's row in the GitHub Workbench do what the
+web's Files tab and its Revert button do. Conflicts are a job for Git on your
+own computer.
 
 ### Open Patch in Editor
 
-**Open Patch in Editor** opens the pull request's whole change as one
-document: every changed file, one after another, as a unified diff, the same
+**Open Patch in Editor** opens the pull request's whole change in the
+Document field of Quill GitHub's main window: every changed file, one after another, as a unified diff, the same
 text the website's `.diff` link gives and the text `git apply` reads. Each
-file starts with a line beginning `diff --git`, so the editor's Find moves
-from file to file, and each change starts with a line beginning `@@`, which
+file starts with a line beginning `diff --git`, and each change starts with a line beginning `@@`, which
 names the lines it touches. A removed line starts with a minus sign and an
 added line with a plus sign.
 
@@ -606,13 +605,13 @@ The patch has 12 files. 1 of them has no text change GitHub can send, binary
 or too large, and each is named on a line starting with #."
 
 The patch is saved as `<repository>-pr-<number>.diff` in the folder where the
-Workbench keeps the documents it opens, so Save As keeps a copy anywhere you
-like.
+Workbench keeps the documents it opens. **File > Save As...**
+(`Ctrl+Shift+S`) in the main window keeps a copy anywhere you like.
 
 ### Revert Pull Request
 
 On a merged pull request, **Revert Pull Request...** opens a new pull request
-that undoes it, as the Revert button on the website does. QUILL asks for the
+that undoes it, as the Revert button on the website does. Quill GitHub asks for the
 new pull request's title, which starts as `Revert "` and the old title, and
 then asks whether to open it as a draft. Yes opens a draft, which nobody can
 merge until it is marked ready; No opens it ready for review. Nothing is
@@ -623,35 +622,14 @@ You hear "Opened pull request #57, which reverts #42." A pull request that
 is not merged has nothing to revert; the command is greyed, and its help says
 why. You need write access to the repository.
 
-### Resolve Conflicts in a Worktree
+### Resolve Conflicts
 
 When a pull request cannot merge because it conflicts with its base branch,
-**Resolve Conflicts in a Worktree...** gets the conflicts onto your own
-computer without touching the folder you are working in:
-
-1. QUILL asks which local checkout of the repository to use, if the document
-   you have open is not in one, and finds the remote that is that
-   repository on GitHub.
-2. It asks first, naming the remote and both branches. This is the one step
-   that uses the network, and it is your own Git that does it, with your own
-   sign-in, as `git fetch` from a terminal would.
-3. It makes a new folder beside your checkout, a Git worktree, on a new branch
-   called `pr-<number>-conflicts` made from the pull request's branch, and
-   merges the base branch into it there. Nothing is committed.
-4. You hear how many files conflict and their names, and the editor's
-   **Resolve Conflicts** walks each one, the same window as QUILL's
-   **Tools > Git and GitHub > Local Git > Resolve Conflicts...**: each conflict in turn, with your version and theirs
-   read out, and a choice for each.
-
-When the files are resolved, commit in that folder and push the branch to the
-pull request's branch; QUILL says the exact command, for example
-`git push origin pr-42-conflicts:fix-parser`. The new folder stays until you
-remove it with **Tools > Git and GitHub > Local Git > Worktrees...**.
-
-A pull request from a fork is the exception: its branch lives in the fork,
-not in the repository, so QUILL says so and leaves it to a checkout of the
-fork, or to its author. If the base merges with no conflicts, QUILL says that
-instead, and the merge is left staged, not committed.
+the conflicts have to be settled in a copy of the repository on your own
+computer. Quill GitHub does not work with folders on your computer. QUILL,
+the editor, does: its Local Git commands walk each conflict in turn, with
+your version and theirs read out. They are under **Tools > Local Git**, in
+the Developer profile.
 
 ## Dependabot's pull requests
 
@@ -667,11 +645,11 @@ A few more commands on a pull request's row:
 
 - **Draft Description with AI...** and **Draft Reviewer Brief with AI...**
   send the pull request's changed files and their patches, at its head
-  commit, to the AI connection you chose in QUILL, and open the draft in the
-  editor. The draft is headed as one, lists its sources (each file at that
+  commit, to the AI you chose in Quill GitHub, and open the draft in the
+  Document field. The draft is headed as one, lists its sources (each file at that
   commit, and the commit itself), and says when part of the change was left
   out because it was too long. It never claims tests ran unless the evidence
-  says so. QUILL posts nothing: paste what you keep into the description or
+  says so. Quill GitHub posts nothing: paste what you keep into the description or
   a comment.
 - **Draft Release Notes with AI...** on selected issues and pull requests
   drafts notes from those rows only. **Draft Release Notes...** on a release

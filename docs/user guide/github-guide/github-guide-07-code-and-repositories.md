@@ -5,8 +5,7 @@
 You are here because you want the code itself, or the repository around it:
 a file at an old tag, who changed a line, what a branch adds, a release to
 publish, or a setting to change. Everything in this chapter happens in the
-GitHub Workbench, under a repository's place in the tree, or from the line
-you are on in the editor.
+GitHub Workbench, under a repository's place in the tree.
 
 You will browse files at any branch, tag or commit, read blame and history,
 compare branches, tag and publish releases, check a download, search all of
@@ -24,8 +23,9 @@ needs a signed-in account, and blame and code search need one too.
 
 **Code > Files** under a repository (`Ctrl+Shift+5`) lists the default
 branch a folder at a time. Enter on a folder opens it, and its first row, Up
-one folder, comes back out. Enter on a file opens it in the editor
-(`Ctrl+Enter` does the same, from the File menu's **Open in Editor**). Each
+one folder, comes back out. Enter on a file opens it in the Document field of
+Quill GitHub's main window (`Ctrl+Enter` does the same, from the File menu's
+**Open in Editor**). Each
 row says what it is, a file with its size or a folder.
 
 For any branch, tag or commit, open **Files, History and Blame...** from
@@ -47,15 +47,15 @@ Enter on a file shows it in Contents and says how many lines it has; so does
 **View File**. **README** shows the README of the selected folder, of the
 folder the selected file is in, or of the whole repository.
 
-Some files have no text to show, and QUILL says why instead of filling
+Some files have no text to show, and Quill GitHub says why instead of filling
 Contents with noise: a file over the 1 MB GitHub sends this way ("Open it on
 GitHub instead"), a binary file, or one that is not UTF-8 text.
 
 ### Opening a file to edit
 
-**Open in Editor** opens the file in QUILL's editor, through the same path as
-a GitHub file link. Change it, then send it back with **Commit to GitHub...**
-(see [Opening and saving files in QUILL](#opening-and-saving-files-in-quill)).
+**Open in Editor** opens the file's text in the Document field of Quill
+GitHub's main window
+(see [Opening and saving files in Quill GitHub](#opening-and-saving-files-in-quill-github)).
 
 ## Blame and file history
 
@@ -75,119 +75,51 @@ say the row when focus is elsewhere, so you can read Details and keep
 stepping. At the ends you hear "Last one." or "First one." Enter opens the
 commit on GitHub.
 
-## From the line you are on
+## Opening and saving files in Quill GitHub
 
-When the file you have open lives in a GitHub repository on your computer,
-one you cloned or a worktree, **GitHub > From This Line** (`R`) answers
-questions about the line your cursor is on, or the lines you have selected.
-With workbench mode off, the same submenu is at **Tools > Git and GitHub >
-GitHub > From This Line** (`L`). It opens the Workbench only when it must.
+Quill GitHub's main window has one text field, **Document**. A file you open
+from the Workbench is shown there, and so is a thread you read as a document,
+a patch or an AI draft.
 
-- **Copy GitHub Link to This Line** (`K`) puts a link to these lines on the
-  clipboard, at the commit you have checked out, so it keeps showing the same
-  text after the file changes: "Copied the link to lines 12 to 15."
-- **Who Changed This Line?** (`O`) says the last commit that touched the
-  line: "Changed by alice on 4 November 2026: Fix the status bar (1a2b3c4)."
-  Press it again within ten seconds to open the pull request that brought the
-  commit. Like the rest of Local Git, it needs the Developer profile or
-  Developer Tools turned on.
-- **Open the Pull Request for This Line** (`Q`) opens that pull request in
-  the Workbench's Pull Requests, narrowed to its number. If the commit went
-  straight to its branch, QUILL says so.
-- **Open This Line on GitHub** (`U`) opens the same link in your browser.
-- **New Issue from Selection...** (`L`) starts an issue that quotes what you
-  selected, as a code block, under a link to those lines. It opens the
-  Workbench's New Issue window filled in, and nothing is sent until you have
-  read the preview and said yes. Select some text first.
-- **Issues Mentioning This File** (`F`) opens the Workbench's **Search >
-  Issues and Pull Requests** on the file's path.
-- **Comment on This Line in the Open Pull Request...** (`T`) is for a branch
-  you have checked out that has an open pull request. It asks for your
-  comment, in Markdown, and posts it on these lines. If your copy and the pull
-  request are at different commits, or the file has changes you have not
-  committed, it says so and stops, because the line numbers would not match.
-- **Open the GitHub Reference at the Cursor** (`R`) opens the Properties
-  sheet of what is written where your cursor is, in the Workbench: `#42` or
-  `GH-42` in this repository, `owner/name#42` in another, a commit hash,
-  `@person`, or a GitHub address of an issue, pull request, discussion or
-  commit. A bare `#42` is read from GitHub first, to know whether it is an
-  issue or a pull request.
-- **`Alt+Enter` on a reference** does the same without the menu: with the
-  cursor on `#42`, `@person` or a GitHub address, `Alt+Enter` opens its
-  Properties sheet. Anywhere else in the document `Alt+Enter` does what it
-  always did.
+- **File > Open by URL...** (`Ctrl+Alt+O`) takes a GitHub link and opens the
+  Workbench with that repository in the tree.
+- **File > Save As...** (`Ctrl+Shift+S`) keeps what is in the Document field
+  as a file on your computer.
 
-The link points at the commit you have checked out. If that commit is not on
-GitHub yet, QUILL says the link will not open until you push; if the file has
-changes you have not committed, it says the line on GitHub may differ. All of
-these need git, and **Help > Download Optional Components** has a portable
-copy. Safe Mode turns them off. A private repository needs a signed-in account
-to open its pull requests or to comment. None of the rows has a key out of the
-box; give the ones you use a key in the Keymap Editor.
-
-## Opening and saving files in QUILL
-
-QUILL has three more ways in, on **File > Open from Remote**. They are
-QUILL's alone.
-
-- **GitHub Repository...** opens a simple file browser: your account, a
-  **Repository (owner/repo):** box with **Load**, **Branch or tag:**, the
-  current path and a file list. Enter opens a folder or a file; Backspace goes
-  up a level; `F5` refreshes. The buttons are **Open File**, **Go Up**,
-  **Refresh**, **Show all refs**, **Copy URL** and **Cancel**.
-- **GitHub File URL...** takes the address of one file, such as
-  `https://github.com/owner/repo/blob/main/docs/readme.md`, and opens it.
-- **Commit to GitHub...** sends your changes back. It works on a file you
-  opened from GitHub, and asks for a commit message, starting with "Update"
-  and the file's name. QUILL commits to the same repository, branch and path.
-  If the file changed on GitHub since you opened it, QUILL tells you, so you
-  never overwrite someone else's change. `Ctrl+S` saves on your computer
-  only; sending is always this separate command.
-
-To commit several files from your computer at once, use **Commit Multiple
-Files...** on **Tools > Git and GitHub > GitHub**.
-
-In workbench mode these rows are in the GitHub menu: **Commit to GitHub...**
-is there directly, and **GitHub File URL...** and **Commit Multiple Files...**
-are under Repository Actions. Chapter 2 lists the whole menu.
+The main window does not send a file back to GitHub. To write to files in a
+repository, use the Workbench's own commands, or Git on your computer.
 
 ## Cloning a repository
 
 Cloning copies a whole repository to your computer, with its history, so you
-can work on it in a folder of your own. There are three ways to start:
+can work on it in a folder of your own. There are two ways to start:
 
-- **File > Open from Remote > Clone Repository...**.
-- In workbench mode, **GitHub > Clone Repository...**: `Alt+G`, then `C`.
-- In the Workbench, **Clone...** on a repository row, or **Clone
-  Repository...** in Repository Actions.
+- **Clone...** on a repository row in the Workbench.
+- **Clone Repository...** in Repository Actions.
 
 The Clone Repository window asks two things:
 
 - **Repository (owner/name or address)**: type `owner/name`, such as
   `community-access/quill`, or paste the address from GitHub's green Code
-  button, or any GitHub page in the repository. When the document you have
-  open is already in a GitHub repository, its name is filled in.
-- **Into this folder**: QUILL makes a new folder inside it, named after the
+  button, or any GitHub page in the repository.
+- **Into this folder**: Quill GitHub makes a new folder inside it, named after the
   repository. **Browse...** picks the folder. It starts in the GitHub folder
   in your Documents folder when you have one, and in Documents otherwise.
 
-Press **Clone**. QUILL says "Cloning" and the repository's name, and then,
+Press **Clone**. Quill GitHub says "Cloning" and the repository's name, and then,
 once, how it went: "Cloned" and the name, or why it could not, in Git's own
 words. A large repository can take a minute or two, and you can keep working
 while it runs.
 
-When the clone is done, QUILL offers to open a file from it. In QUILL, when
-the Developer profile is on, it also offers **Open as Project**.
-
 A few things worth knowing:
 
-- **Private repositories work when you are signed in.** QUILL hands your
+- **Private repositories work when you are signed in.** Quill GitHub hands your
   token to Git for this one command only. It is never written into the
-  copy's settings, its remote address, or QUILL's log.
-- **Cloning needs Git for Windows.** If it is missing, QUILL says so and
+  copy's settings, its remote address, or Quill GitHub's log.
+- **Cloning needs Git for Windows.** If it is missing, Quill GitHub says so and
   offers to open its download page.
 - **The folder must be new or empty.** If a folder with the repository's name
-  already has something in it, QUILL asks you to choose another.
+  already has something in it, Quill GitHub asks you to choose another.
 - **Safe Mode turns cloning off**, along with everything else that reaches
   the network.
 
@@ -201,7 +133,7 @@ branch opens its commits, and Backspace comes back.
 A branch's context menu (`Shift+F10`) has:
 
 - **Merge Into...**, which merges the branch into another on GitHub, as a
-  merge commit, with no pull request. QUILL offers the default branch first
+  merge commit, with no pull request. Quill GitHub offers the default branch first
   and asks before merging. You hear "Merged topic into main as abc1234.", or
   that there was nothing to merge, or that the two conflict and nothing was
   merged. Branch protection still applies: a branch that needs a pull request
@@ -210,11 +142,11 @@ A branch's context menu (`Shift+F10`) has:
   where you choose. A tag has it too.
 - **Copy Name**, **Open in Codespaces...** (Chapter 9), and **Delete
   Branch...**, or the `Delete` key. To confirm, you type the branch's name.
-  It cannot be undone from QUILL, and the default branch is never offered.
+  It cannot be undone from Quill GitHub, and the default branch is never offered.
 
 ### Comparing branches
 
-Select a branch and press **Compare Branches...** (`Ctrl+Shift+B`). QUILL
+Select a branch and press **Compare Branches...** (`Ctrl+Shift+B`). Quill GitHub
 asks for the base branch, starting with the default branch, and compares the
 selected branch against it. Two quicker ways skip the question:
 
@@ -273,7 +205,7 @@ Change... rewrites one of yours, and `Delete` deletes it after asking.
 **Code > Tags** lists each tag and the commit it points at.
 
 To make a tag on its own, without a release, press `Ctrl+N` (**File > New
-Here...**) in Tags. QUILL asks for the tag's name, such as `v1.2.0`, and
+Here...**) in Tags. Quill GitHub asks for the tag's name, such as `v1.2.0`, and
 which branch, tag or commit to put it on, starting with `main`. It refuses a
 name git would refuse, and a tag that already exists, before sending
 anything. Then it asks for a message. Leave it empty for a lightweight tag,
@@ -296,7 +228,7 @@ name, how many times its files have been downloaded, how many files it has,
 when it was made, and whether it is a draft or a pre-release. Enter on a
 release lists its files with their download counts and sizes, and Backspace
 goes back. A download count is how many times the file was fetched, not how
-many people fetched it, and QUILL says so.
+many people fetched it, and Quill GitHub says so.
 
 A file's context menu has **Download**, **Copy Link**, **Attestations...**
 and **Delete Asset...**. Deleting a file asks first, and its download count
@@ -322,7 +254,7 @@ Signed in, a release's context menu has:
 - **Edit Release...** opens **Edit Release** and the tag, with **Release
   name:** (`Alt+N`), **Release notes:** (`Alt+O`), **Draft (not published
   yet)** (`Alt+D`) and **Pre-release** (`Alt+P`). To publish a draft, uncheck
-  Draft and press **Save**. QUILL asks first, because publishing notifies
+  Draft and press **Save**. Quill GitHub asks first, because publishing notifies
   everyone watching the repository and makes the release public. What you
   hear afterwards is built from GitHub's reply, so a publish GitHub did not do
   is never reported as done.
@@ -335,8 +267,7 @@ Signed in, a release's context menu has:
   undone.
 
 To make a new release, press `Ctrl+N` in Releases, or use **Create
-Release...** in Repository Actions. In QUILL it is also on
-**Tools > Git and GitHub > GitHub**, which opens the Workbench's Releases and runs it there. It
+Release...** in Repository Actions. It
 asks for the repository, a tag, an optional title, whether GitHub should
 write the notes from the merged pull requests or you will, and whether to
 save it as a draft. You hear "Created draft release" or "Created published
@@ -360,7 +291,7 @@ list follows with a line each:
 - each file, by its digest, with GitHub's **artifact attestations** for it,
   such as build provenance or a software bill of materials.
 
-QUILL reads GitHub's attestation records but does not check their
+Quill GitHub reads GitHub's attestation records but does not check their
 signatures; the list says so, and `gh attestation verify` is the tool that
 does. A part GitHub would not show you is said as "Could not read", never as
 none, so a missing permission is never mistaken for missing evidence.
@@ -374,7 +305,7 @@ is immutable, and a file's says its digest.
 **Check Download...**, on one file in a release's file list, checks the copy
 you downloaded. Download the file first (Enter opens it in your browser),
 then choose **Check Download...**: an Open box starts in your Downloads
-folder with the file's name filled in. QUILL works out the SHA-256 of your
+folder with the file's name filled in. Quill GitHub works out the SHA-256 of your
 copy on this computer, compares it with the digest GitHub has for the file,
 read fresh, and says whether it matches. A copy that does not match is said
 so, with the start of both values: do not use it, download it again. A file
@@ -392,7 +323,7 @@ it, press `Ctrl+E` to move to the filter box, type, and press Enter.
   number, the title, and which it is.
 - **Code** finds code. Each row reads the file's path, the line that matched,
   and the words that matched; the details have each excerpt. GitHub gives no
-  line number for these, so QUILL does not claim one. Code search needs a
+  line number for these, so Quill GitHub does not claim one. Code search needs a
   signed-in account.
 - **Commits** finds commits: the repository, the short SHA, the first line of
   the message, who made it and when.
@@ -415,7 +346,7 @@ Enter runs one, **Pin as Node** gives it a place of its own in the tree,
 
 A fork is your own copy of someone else's repository. **Fork Repository...**
 in Repository Actions (`Ctrl+Shift+G`) makes one, in your account or an
-organization; in QUILL it is also on **Tools > Git and GitHub > GitHub**. On a
+organization. On a
 fork, **Code > Upstream** opens the repository it came from, and **People >
 Forks** under any repository lists its forks. The repository's
 **Properties** (`Alt+Enter`) has a **Fork** page: whether it is a fork, what
@@ -432,7 +363,7 @@ a repository is one is on the **Templates** page of its Properties.
 On a repository row's context menu (`Shift+F10`):
 
 - **Sync Fork with Upstream...** brings a fork up to date with the repository
-  it came from, after asking. QUILL counts the new commits first, so it can
+  it came from, after asking. Quill GitHub counts the new commits first, so it can
   say "Merged 3 commits from" the upstream, or "Already up to date with" it.
 - **Create Repository from This Template...** opens Create Repository with
   the template filled in: give it a name, an optional description and owner,
@@ -471,7 +402,7 @@ On a pull request Dependabot opened, **Dependabot Commands...** lists its
 commands with what each does: rebase, recreate, merge or squash and merge
 when checks pass, cancel merge, reopen, close, and ignore this dependency or
 this major, minor or patch version. The one you choose is posted as a
-comment after QUILL asks, and Dependabot answers in the thread.
+comment after Quill GitHub asks, and Dependabot answers in the thread.
 
 ### Code owners
 
@@ -504,7 +435,7 @@ move to the next and previous change. Files that are the same, or only here,
 are counted and kept.
 **Propose Update** asks once more, then opens one pull request with the
 checked files and a summary of each. Nothing changes until that pull request
-is merged; QUILL never pushes these to the default branch.
+is merged; Quill GitHub never pushes these to the default branch.
 
 ## Insights
 
@@ -515,7 +446,7 @@ is merged; QUILL never pushes these to the default branch.
 the last 14 days, 9 contributors." Each row after it is one figure: views and
 clones on each day, the sites that sent people, the most visited pages, and
 each contributor's commits. Traffic figures need push access. Without it,
-QUILL says so and still lists the contributors.
+Quill GitHub says so and still lists the contributors.
 
 **Health Snapshot** is a set of counts that stays on this computer and ranks
 nobody. It loads only when **Load the repository Health Snapshot** is checked
@@ -546,7 +477,7 @@ The first row sums it up. GitHub works these numbers out in the background,
 so the first time you open a repository's Commit Activity the first row may
 say "GitHub is still counting its statistics; refresh in a moment." Press
 `F5` a few seconds later. A repository with no commits, or with 10,000 commits
-or more, gets no statistics from GitHub at all, and QUILL says so rather than
+or more, gets no statistics from GitHub at all, and Quill GitHub says so rather than
 showing an empty table. Anyone can read these for a public repository.
 
 ## Looking after a repository
@@ -588,27 +519,10 @@ Chapter 13 has how saving and undoing work.
 repository and everything in it: code, issues, pull requests, wiki and
 releases. It cannot be undone, so you type the repository's full name,
 exactly, to confirm. Deleting needs the token's `delete_repo` scope, and
-QUILL says so if it is missing. Sign In with GitHub asks for it; a token you
+Quill GitHub says so if it is missing. Sign In with GitHub asks for it; a token you
 made yourself needs it too (Chapter 1).
 
-### From the editor's Tools menu
-
-In QUILL, **Tools > Git and GitHub > GitHub** has the same jobs as editor
-commands. Each opens the Workbench at the right place and does the job
-there, so there is one way to do each thing:
-
-- **Rename Repository...** and **Change Default Branch...** open the
-  repository's Properties at General.
-- **Change Visibility...** opens it at Danger Zone.
-- **Configure Branch Protection...** opens it at Branches and Rules.
-- **Delete Branch...** opens **Code > Branches**; press `Delete` on the
-  branch.
-- **Create Release...**, **Dispatch Workflow...** and **Security Alerts...**
-  open Releases, Workflows and Alerts.
-- **Browse Organization Repositories...** opens **Repositories >
-  Organizations**.
-- **Create Repository...**, **Fork Repository...** and **Commit Multiple
-  Files...** open their own windows, in front of the Workbench.
+### Making a repository
 
 **Create Repository...** asks everything GitHub can set when a repository is
 made: the owner (blank for your own account, or an organization), the name, a
@@ -617,8 +531,7 @@ description and a website, and private or public. Then how it starts: from a
 fresh, with a README, a **.gitignore template** and a **licence**. When
 GitHub would refuse a combination, such as a README as well as a template,
 the window stays open and the Problem box at its top says why, before
-anything is sent. QUILL then offers to set up a folder on your computer that
-stays in step with it.
+anything is sent.
 
 The riskiest commands, renaming, changing visibility, deleting a branch or a
 repository, and merging a pull request, all make you type a name or number.
@@ -629,7 +542,7 @@ A stray Enter on one of these is much harder to put right than most things.
 **Transfer Repository...** moves a repository to another person or to an
 organization, with its issues, pull requests, wiki, stars and watchers. It is
 on the Workbench's **Repository** menu (`Ctrl+Alt+T`) and in Repository
-Actions. QUILL asks for the new owner,
+Actions. Quill GitHub asks for the new owner,
 then its name there (keep it to leave it unchanged), then, for an
 organization, the teams there that should have access, by name, separated by
 commas. A team the organization does not have is named before anything
@@ -641,7 +554,7 @@ access to it and only the new owner can move it back.
 Moving it to an organization you can create repositories in happens at once,
 and you hear the new name, such as "Transferred jeff/notes; it is now
 community-access/notes. The old address redirects." Moving it to a person
-sends them a request they have a day to accept, and QUILL says so. Only an
+sends them a request they have a day to accept, and Quill GitHub says so. Only an
 owner or administrator of the repository can transfer it.
 
 ## GitHub Pages
@@ -658,12 +571,12 @@ top of it or `/docs`), or by a GitHub Actions workflow. On the site's row:
 
 Everything else about the site is on the **Pages** page of the repository's
 Properties. A site deployed by a workflow is deployed by the workflow's own
-`actions/deploy-pages` step, so QUILL does not deploy one itself.
+`actions/deploy-pages` step, so Quill GitHub does not deploy one itself.
 
 ## The wiki
 
 A wiki is a repository's own pages of documentation. GitHub keeps them as a
-git repository of their own, with no API for the pages, so QUILL works on
+git repository of their own, with no API for the pages, so Quill GitHub works on
 them the way git does.
 
 **Wiki** under a repository says whether its wiki is on. When it is, Enter
@@ -674,10 +587,10 @@ Markdown files, one for each page, named after the page's title.
 
 The Wiki row's context menu also edits it here:
 
-- **Edit Wiki Pages...** copies the wiki to QUILL's own folder the first
+- **Edit Wiki Pages...** copies the wiki to Quill GitHub's own folder the first
   time, and brings that copy up to date after that, then lists its pages,
-  Home first. Enter on a page opens it in the editor. Change it and save it as
-  you would any file; nothing reaches GitHub yet.
+  Home first. Enter on a page opens it in the Document field of the main
+  window. Nothing reaches GitHub yet.
 - **New Wiki Page...** asks for a title and makes the page's file, named the
   way GitHub names one (spaces become hyphens), then opens it.
 - **Publish Wiki Changes...** says which pages changed and asks before it
@@ -707,7 +620,7 @@ problem GitHub Models would trip on, such as a variable no test row fills.
 **Open in Editor** opens the file to edit, and saving it there commits it, as
 with any file you open from GitHub.
 
-QUILL does not run a prompt or an evaluation, because it has no GitHub
+Quill GitHub does not run a prompt or an evaluation, because it has no GitHub
 Models client. Run one on the repository's Models page on GitHub, or with
 `gh models run` and `gh models eval`.
 
@@ -735,7 +648,7 @@ thing to check when a build stopped starting.
 
 `Ctrl+N` there adds one: the address, JSON or form, which events (just push,
 everything, or a list of the common ones to check), and a secret GitHub signs
-each message with. The secret is typed in a password box. QUILL sends it once
+each message with. The secret is typed in a password box. Quill GitHub sends it once
 and never shows, says or keeps it; GitHub never gives it back either, so to
 change it you set a new one. GitHub sends a new webhook a ping straight away.
 
@@ -808,7 +721,7 @@ nvaccess/nvda, NVDA". They are ordinary repository rows, so Enter opens the
 repository and Star, Watch and Clone work as anywhere else. The place's note
 names any list that is empty.
 
-- **New Star List...**: press `Ctrl+N` in Star Lists. QUILL asks for the
+- **New Star List...**: press `Ctrl+N` in Star Lists. Quill GitHub asks for the
   name, up to 32 characters, a description you can leave empty, and whether
   only you or everyone can see it.
 - **Star Lists...**, on any repository's context menu, shows your lists with
@@ -824,7 +737,7 @@ GitHub Packages holds what a project publishes besides its code: container
 images, and npm, Maven, RubyGems and NuGet packages. **Repositories > My
 Packages** lists yours as one list, each row whole on its own: "container
 quill-engine: private, 12 versions, from community-access/quill, updated
-2026-11-12." GitHub keeps packages by type, so QUILL asks for each type in
+2026-11-12." GitHub keeps packages by type, so Quill GitHub asks for each type in
 turn; the list is every type together, in alphabetical order.
 
 A package's context menu has:
@@ -833,11 +746,11 @@ A package's context menu has:
 - **Show Versions** lists every version in a window to read.
 - **Delete Package Version...** lists the versions, newest first, with their
   tags, such as "sha256:bbb, tagged latest, 1.2, updated 2026-11-12". Choose
-  one, and QUILL asks before deleting it.
+  one, and Quill GitHub asks before deleting it.
   To confirm, you type the package's name, because a version's own name is
   often a long digest.
   GitHub will not delete a package's only version, or one downloaded more
-  than 5,000 times, and QUILL says so.
+  than 5,000 times, and Quill GitHub says so.
 - **Restore Package Version...** lists the versions deleted in the last 30
   days and brings back the one you choose.
 - **Delete Package...** deletes the package and every version, after you type
@@ -845,7 +758,7 @@ A package's context menu has:
 
 GitHub keeps a deleted package or version for 30 days. `Ctrl+N` in My
 Packages, or in an organization's Packages, brings back a whole deleted
-package: QUILL asks its type and name, and says "Restored the npm package
+package: Quill GitHub asks its type and name, and says "Restored the npm package
 left-pad.", or that GitHub has no such deleted package. Reading private
 packages needs the `read:packages` permission and deleting needs
 `delete:packages`. Sign In with GitHub asks for both; an account signed in
@@ -864,9 +777,7 @@ A gist is a small piece of text or code you share, with its own history.
 **Gists > My Gists** (`Ctrl+5`) lists yours, each with its description and
 whether it is public or secret. Chapter 12 has every gist command; in short:
 
-- **New Gist** (`Ctrl+N` in My Gists) starts from the editor that opened the
-  Workbench: the selection if there is one, otherwise the whole document,
-  under the document's file name.
+- **New Gist** (`Ctrl+N` in My Gists) starts a new, empty gist.
 - **Edit Gist...** (Enter on a gist) reads it from GitHub first.
 - **Star or Unstar**, **Comments...**, **History...**, **Forks...**, **Fork
   Gist**, and **Delete Gist...**, which asks first.
@@ -880,9 +791,9 @@ Gist** or **Save Gist**; Cancel sends nothing.
 
 A secret gist is unlisted, not private: anyone with its link can read it, and
 GitHub does not let you switch a gist between public and secret later. When
-you save, QUILL says what GitHub confirmed, such as "Gist saved. GitHub
+you save, Quill GitHub says what GitHub confirmed, such as "Gist saved. GitHub
 confirmed: rename notes.md to todo.md." A file over about a megabyte reaches
-QUILL cut short, so it is read only in the gist window and never sent back;
+Quill GitHub cut short, so it is read only in the gist window and never sent back;
 you can still rename it.
 
 ## Other places under a repository
@@ -907,8 +818,8 @@ Practice on GitHub...** (`Ctrl+Alt+P`) in the Workbench first.
    `jeff/quill-practice`, and press Enter. The repository gets a place in
    the tree.
 2. Press `Ctrl+Shift+5`. You hear the Files list. Arrow to `README.md` and
-   press Enter: it opens in the editor. Press `Alt+Tab` to come back to the
-   Workbench.
+   press Enter: it opens in Quill GitHub's main window. Press `Alt+Tab` to
+   come back to the Workbench.
 3. Press `Ctrl+Shift+G`, choose **Files, History and Blame...**, Tab to
    Files, select `README.md`, and press `Alt+H`. You hear the commits that
    changed it. Press `Alt+N` to step through them, then Escape.
@@ -919,7 +830,7 @@ Practice on GitHub...** (`Ctrl+Alt+P`) in the Workbench first.
 5. Go to **Code > Tags** and press `Ctrl+N`. Type `v0.1.0`, press Enter, keep
    `main`, press Enter, type "First practice tag" as the message, and press
    Enter. You hear "Made annotated tag v0.1.0 on main" and the commit.
-6. In QUILL, press `Ctrl+Shift+6` for Releases, then `Ctrl+N`. Keep the
+6. Press `Ctrl+Shift+6` for Releases, then `Ctrl+N`. Keep the
    repository, type `v0.1.0` as the tag, answer Yes to GitHub writing the
    notes and Yes to a draft. On the new release, press
    `Shift+F10` and choose **Release Evidence...**: you hear one sentence

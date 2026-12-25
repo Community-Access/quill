@@ -54,7 +54,7 @@ who can change that. `F1` on the field says the same.
   about it, so that one cannot be undone.
 - New Label..., New Milestone... and New Project... beside their lists make
   a new one on GitHub and check it straight away. If one by that name is
-  already there, that is not a failure: QUILL says "bug already exists;
+  already there, that is not a failure: Quill GitHub says "bug already exists;
   using it" and checks the one GitHub has.
 - An issue's **Issue type** and a pull request's **Into branch** are lists
   too, of the types your organization has and the repository's branches.
@@ -62,12 +62,12 @@ who can change that. `F1` on the field says the same.
   organization owner. New Branch... makes a branch from the one the pull
   request merges into now, then selects it. "(none)" clears an issue type,
   but a pull request always merges into some branch, so choosing "(none)"
-  there leaves it as it was and QUILL says so.
+  there leaves it as it was and Quill GitHub says so.
 - An issue's **Issue Fields** page edits its organization's issue fields,
   each with its own kind of control: a date, a number, a single choice or
   text. Saving sets only the fields you changed and reads the issue again to
   check GitHub kept them; emptying a field clears it. A field with several
-  choices, or of a kind QUILL does not know, stays read only. Without triage
+  choices, or of a kind Quill GitHub does not know, stays read only. Without triage
   access the page says why each field is locked.
 - **OK** saves and closes, and Enter on a check box, a list or a one-line
   box is OK. **Apply**, or `Ctrl+S`, saves and keeps the sheet open, and
@@ -154,7 +154,7 @@ too, each saying its outcome in one sentence:
   added bug, removed docs." GitHub sometimes accepts a change it then ignores,
   usually because of access; when that happens the sentence names the field.
 - **A field GitHub needs is never sent empty.** Emptying a title, a name, a
-  tag or a retention period leaves it as it is, and QUILL says so: "Title
+  tag or a retention period leaves it as it is, and Quill GitHub says so: "Title
   cannot be empty on GitHub, so it was left as it is." A number box must hold
   a whole number; anything else is said before anything is sent.
 - **Rulesets, branch protection and environments are sent whole,** so each
@@ -206,7 +206,7 @@ sentence, for the repository you are in:
   list, and "how many issues are labelled bug?" says how many. Neither
   changes anything.
 
-There is no AI in it. QUILL reads a fixed set of words: labelled, without
+There is no AI in it. Quill GitHub reads a fixed set of words: labelled, without
 label, with no label, by, assigned to, unassigned, in milestone, waiting on
 me, mentioning me, open or closed, an age ("older than 90 days", "updated
 before March 2024"), and oldest or newest first. The same sentence always
@@ -419,7 +419,7 @@ GitHub shows two-factor only to owners; anyone else hears "two-factor not
 shown to you". Change... on a member offers member, owner, or outside
 collaborator; making someone an outside collaborator takes them out of the
 organization and its teams and leaves only the repositories they were given
-directly, so QUILL asks you to type their name first. On the Outside
+directly, so Quill GitHub asks you to type their name first. On the Outside
 Collaborators page, Add makes a member an outside collaborator, Change...
 invites one to be a member, and Remove takes away every repository they
 have here, again after their name is typed. You cannot make yourself an
@@ -430,7 +430,7 @@ A team's sheet lists its maintainers and members, and its Repositories page
 lists every repository the team reaches with its role there. Add gives the
 team a repository, Change... changes its role, and Remove takes it away. The
 last maintainer cannot remove themselves. When you take admin away from a
-team you are on, QUILL asks GitHub first whether that team is how you
+team you are on, Quill GitHub asks GitHub first whether that team is how you
 administer the repository, and if it is, says so and changes nothing. The
 General page's **Parent team** moves the team under another (empty makes it a
 top-level team), and **New Team...** on an organization asks for the parent
@@ -519,7 +519,7 @@ request #7 in acme/web as kelly-test."). Act As is held to that account's own
 Workbench level, not yours, and Safe Mode stops it like any write. It checks
 whose the token is first, and sends nothing if it is not that account's. Your
 own account, its lists and its remembered reads are never touched: everything
-QUILL remembers is kept per account.
+Quill GitHub remembers is kept per account.
 
 ### Who has what, and why
 
@@ -574,7 +574,7 @@ repositories, use Add to Missing under Across Repositories (Chapter 12).
 
 - The **Rules** page also has **Every rule and its settings**, a line a rule
   with every setting GitHub sent: file paths, file sizes, patterns, workflows,
-  code scanning tools, and any rule type QUILL has no check box for yet.
+  code scanning tools, and any rule type Quill GitHub has no check box for yet.
 - The **Bypass** page has a check list of the roles that may bypass the rules
   (organization admins, admins, maintainers, writers, deploy keys), and lists
   everyone who may, teams and apps included. Teams and apps you have not
@@ -609,9 +609,9 @@ in** that organization.
   team's address.
 - **Take Away...** (`Alt+A`) asks whether the selected person or team should
   lose only this role or every organization role. A role that comes through a
-  team is taken from that team instead, and QUILL says which.
+  team is taken from that team instead, and Quill GitHub says which.
 
-After each change QUILL reads the list back from GitHub and says what
+After each change Quill GitHub reads the list back from GitHub and says what
 happened, such as "sam now has all_repo_write." These need an owner's sign-in
 with the **admin:org** scope.
 
@@ -631,19 +631,11 @@ organization. Each row gives its name, its enforcement and what it targets:
 - **Rule Insights...** (`Alt+I`) lists recent pushes across the
   organization that its rulesets passed, blocked or let through on a bypass,
   for the last day, week or month.
-- **Delete...** (`Alt+L`) deletes it from every repository it covers. QUILL
+- **Delete...** (`Alt+L`) deletes it from every repository it covers. Quill GitHub
   asks you to type its name exactly, because this cannot be undone.
 
 To make an organization ruleset from repositories that each have the same
 one, use **Promote to Organization** under Across Repositories.
-
-### Repository settings from the editor
-
-With the Workbench in use, the editor's Rename Repository, Change Visibility,
-Change Default Branch and Configure Branch Protection open the repository's
-sheet at the right page, and Create Repository, Fork, Commit Multiple Files
-and the Codespaces commands open the Workbench on the repository and run
-from there.
 
 ## A walk-through: labelling two issues, then taking it back
 

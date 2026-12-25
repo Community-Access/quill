@@ -6,81 +6,21 @@ Most of this book happens in the GitHub Workbench, so it is worth ten minutes
 to learn how the window moves. Every later chapter assumes you know what is
 here.
 
-In this chapter you meet the GitHub menu that opens the Workbench from the
-editor, then the window itself: its tree, its lists, the filter, Properties,
-the context menu, how QUILL asks before it changes anything, `Ctrl+Z` and
+In this chapter you meet the window itself: its tree, its lists, the filter, Properties,
+the context menu, how Quill GitHub asks before it changes anything, `Ctrl+Z` and
 Change History, the status bar, and the help keys. It ends with a
 walk-through of your first five minutes.
 
 By the end you will know where everything lives, how to get anywhere in one
 or two keys, and how to ask the window what you can do wherever you are.
 
-## GitHub Workbench Mode and the GitHub menu
-
-Normally the editor's GitHub commands sit a few levels down, in the File and
-Tools menus, where they keep out of the way of writing. When you are spending
-an afternoon on issues and pull requests, you want them one key away. That is
-what GitHub Workbench Mode is for.
-
-Turn it on with **View > GitHub Workbench Mode**: `Alt+V`, then `K`. It is a
-check item, so the View menu tells you whether it is on. QUILL says "Workbench
-mode on. GitHub menu added." and a **GitHub** menu joins the menu bar after
-Tools. Press `Alt+G` to open it.
-
-While the mode is on, the GitHub rows leave File and Tools and live in the
-GitHub menu, so nothing is listed twice. Turn the mode off and they go back.
-A key you gave a row goes with it, because keys belong to commands, not menus.
-The mode belongs to the window you turned it on in; a new window starts with
-it off.
-
-### The Workbench cell on the status bar
-
-While the mode is on, the editor's status bar has one more cell,
-**Workbench**. It reads "Workbench:" and the repository the GitHub menu works
-on, such as "Workbench: community-access/quill": the repository the document
-you have open belongs to. When the document is not in a GitHub repository, it
-reads "Workbench". Press `F6` to reach the status bar, then the arrow keys.
-`F1` on the cell says what it is. QUILL never reads it out by itself.
-
-### What the GitHub menu holds
-
-From the top:
-
-- **Repository:** and its name, when the document you have open lives in a
-  GitHub repository. It is a readout, not a command, so your screen reader
-  says it is unavailable.
-- **Leave Workbench Mode** (`V`), the way out.
-- **Open GitHub Workbench** (`W`): the Workbench window.
-- **Inbox** (`I`): the Workbench, on what needs you. Chapter 3 covers it.
-- **This Repository's Issues** (`S`), **This Repository's Pull Requests**
-  (`P`) and **Actions Runs** (`A`): the Workbench, on that part of the
-  document's repository.
-- **From This Line** (`R`): what GitHub knows about the line you are on: a
-  link to it, who changed it, the pull request that brought it, a new issue
-  quoting it, and more. Chapter 7 covers it.
-- **Open GitHub Address...** (`D`): a pasted link, `owner/name`
-  or `owner/name#42`, opened at the right place.
-- **Clone Repository...** (`C`).
-- **Commit to GitHub...** (`M`), **Sync Folder with GitHub...** (`Y`) and the
-  **Local Git** submenu (`L`), which are about the copy on your computer
-  rather than about GitHub.
-- **Manage GitHub Accounts...** (`G`) and **Open GitHub Guide** (`H`), last.
-
-Everything else is in the Workbench. The editor's older GitHub commands, such
-as My Work, Notifications, Releases and Explore GitHub, still work from the
-Command Palette, and a key you gave one still works; each opens the Workbench
-at the matching place.
-
-To leave, choose **GitHub > Leave Workbench Mode** (`Alt+G`, then `V`), or
-uncheck **View > GitHub Workbench Mode**. QUILL says "Workbench mode off."
-
 ## Opening the Workbench
 
 Chapter 1 has every way in. The Workbench is a window of its own, not a
-dialog: the editor stays usable while it is open, and `Alt+Tab` moves between
-them. Inside the Workbench, **Window > Switch to Editor** (`Ctrl+Shift+E`)
-brings back the editor that opened it. `Alt+F4` closes the Workbench; Escape
-never does.
+dialog: Quill GitHub's main window stays usable while it is open, and
+`Alt+Tab` moves between them. Inside the Workbench, **Window > Switch to
+Editor** (`Ctrl+Shift+E`) brings back the main window. `Alt+F4` closes the
+Workbench; Escape never does.
 
 ## The panes
 
@@ -145,9 +85,8 @@ issue or pull request 42 in the repository you are in. `Ctrl+G` (**File >
 Go to Number...**) goes to an issue or pull request in the current repository
 by its number.
 
-Elsewhere in QUILL, `Ctrl+3`, `Ctrl+4` and `Ctrl+8` are AI keys. The Workbench
-has no AI menu, so here they keep their place in the row of digits. Switch
-back to the editor and they are AI keys again.
+In Quill GitHub's main window, `Ctrl+4` is Choose Your AI. The Workbench has
+no AI menu, so here `Ctrl+4` keeps its place in the row of digits.
 
 ## Reading a list
 
@@ -186,7 +125,8 @@ Three keys do most of the moving, the same way everywhere:
   request it opens the review, on a run it shows the jobs, on a repository it
   opens the repository's place in the tree, on a folder it opens the folder.
 - `Shift+Enter` **opens the selected row on GitHub**, in your browser.
-  `Ctrl+Enter` opens a file in the editor.
+  `Ctrl+Enter` opens a file in the Document field of Quill GitHub's main
+  window.
 - **Backspace comes back out**, to the place you were before. **View > Back**
   (`Alt+Left`) and **Forward** (`Alt+Right`) step through the places you have
   been.
@@ -236,9 +176,9 @@ whenever it cannot be undone: it marks a notification done, closes an issue,
 or deletes a branch, a label or a run after asking. It never deletes the
 repository's default branch. Enter never deletes anything.
 
-## How QUILL asks before it changes GitHub
+## How Quill GitHub asks before it changes GitHub
 
-How much QUILL asks depends on how much a change matters:
+How much Quill GitHub asks depends on how much a change matters:
 
 - **Organizing**, such as adding a label or an assignee: saved at once, and
   `Ctrl+Z` takes it back.
@@ -300,18 +240,17 @@ more:
 | `Alt+8` | What is loading, or when it loaded |
 | `Alt+9` | The account, and whether you are signed in |
 
-## What QUILL says, and what it leaves to your screen reader
+## What Quill GitHub says, and what it leaves to your screen reader
 
 Your screen reader already says the window's name, the control that has focus,
-the row you arrive on and the place you select in the tree. QUILL does not
+the row you arrive on and the place you select in the tree. Quill GitHub does not
 repeat any of that. It speaks only what your screen reader cannot know: the
 result of a command, a load that finished somewhere you are not looking, or
 GitHub's reason for refusing. Everything it says is brailled as well as
 spoken.
 
-Results follow the same setting as the editor's copy and paste, **When a
-command does something, give me** (QUILL Guide, chapter 11). A bare "Saved."
-follows the setting: a sound, the words, both or neither. A result that names
+A bare "Saved." follows your action feedback setting: a sound, the words,
+both or neither. A result that names
 or counts something, such as "Created bug", is always spoken, because no
 sound can carry a name. Anything that did not work starts "Could not", plays
 the error sound when sounds are on, and is always spoken.
@@ -321,46 +260,32 @@ the error sound when sounds are on, and is always spoken.
 Someone sends you a link to an issue, a pull request, a line of a file or a
 failed run. You do not need to work out where it lives.
 
-In QUILL, choose **File > Open from Remote > Open GitHub Reference...**, or
-**GitHub > Open GitHub Address...** in workbench mode. Paste a link, or type
-`owner/name` or `owner/name#42`, and press Enter.
+In Quill GitHub's main window, choose **File > Open by URL...**
+(`Ctrl+Alt+O`). Paste the link and press Enter. The Workbench opens with that
+link's repository in the tree. Press `Ctrl+G` and type the number, or use the
+filter, to reach the issue or pull request you were sent.
 
-- A repository link opens the Workbench on that repository.
-- An issue, pull request, discussion, release, branch, tag or commit link
-  opens the Workbench at the matching list in that repository: Issues, Pull
-  Requests, Discussions, Releases, Branches, Tags or Commits. Press `Ctrl+G`
-  and type the number, or use the filter, to reach the one you asked for. Any
-  other link into a repository, such as a run, opens the repository's own
-  place.
-- A link to a file opens the file in the editor, at the linked lines when the
-  link names them.
-- A link QUILL has no place for asks whether to open it in your browser, and
-  says QUILL will not attach your GitHub sign-in to that request.
-
-QUILL refuses a link that carries a password or a token in it. Paste the
-plain address.
-
-Inside the Workbench, `Ctrl+L` does the repository part of this, as **The Go
-keys** above says.
+Inside the Workbench, `Ctrl+L` takes a link too, as **The Go keys** above
+says.
 
 ## Rate limits and the readout
 
 GitHub lets each account make a certain number of requests an hour, and fewer
 as a guest. You rarely need to think about it. When you do, press
-`Ctrl+Shift+L` (**Account > GitHub API Rate Limit**) or `Alt+6`. QUILL reads
+`Ctrl+Shift+L` (**Account > GitHub API Rate Limit**) or `Alt+6`. Quill GitHub reads
 GitHub's own count and says it in a sentence, such as "GitHub API: 4,212 of
 5,000 left, resets at 3:15 PM." Search and code search have allowances of
 their own, and the readout includes those too.
 
-If GitHub asks QUILL to slow down, QUILL stops sending until the wait is over
+If GitHub asks Quill GitHub to slow down, Quill GitHub stops sending until the wait is over
 and says so once: "GitHub asked QUILL to wait 60 seconds." When the hourly
 allowance runs out, you hear "GitHub API rate limit reached. Retry after" and
 the number of seconds.
 
-QUILL remembers what GitHub last sent for the reads it repeats, and asks
+Quill GitHub remembers what GitHub last sent for the reads it repeats, and asks
 whether anything changed since. If nothing has, that answer does not count
 against your allowance. Nothing is kept on disk for this; it lasts until you
-close QUILL.
+close Quill GitHub.
 
 ## F1, and help for every place
 

@@ -314,8 +314,8 @@ main”;</li>
 <li><strong>merge conflicts</strong>, if there are any;</li>
 <li><strong>auto-merge on</strong>, if it is set;</li>
 <li>and whether GitHub says it can merge, it is blocked by branch rules,
-or QUILL cannot tell. QUILL never guesses “ready”: when it is not sure,
-it says “merge readiness unknown”.</li>
+or Quill GitHub cannot tell. Quill GitHub never guesses “ready”: when it
+is not sure, it says “merge readiness unknown”.</li>
 </ul>
 <p>A merged or closed pull request just says “Merged.” or “Closed
 without merging.” The same sentence is the first line of the window,
@@ -414,8 +414,8 @@ have pending.</li>
 <h2 id="changed-since-my-last-review">Changed since my last review</h2>
 <p>When someone pushes more commits after you have reviewed, you do not
 want to read every file again. Check <strong>Changed since my last
-review</strong> (<code>Alt+L</code>). QUILL finds the commit you last
-reviewed and keeps only the files that have changed since then. The
+review</strong> (<code>Alt+L</code>). Quill GitHub finds the commit you
+last reviewed and keeps only the files that have changed since then. The
 tree’s first branch is renamed <strong>Files changed since your review
 on</strong> and the date, and you hear how many:</p>
 <ul>
@@ -425,8 +425,8 @@ on</strong> and the date, and you hear how many:</p>
 to you.”</li>
 </ul>
 <p>If the branch has been force-pushed and the commit you reviewed is
-gone from GitHub, QUILL says so plainly and shows every file. Uncheck
-the box to see every file again.</p>
+gone from GitHub, Quill GitHub says so plainly and shows every file.
+Uncheck the box to see every file again.</p>
 <h2 id="the-diff">The diff</h2>
 <p>Enter on a file in the outline, <strong>Open File
 Differences</strong> on a file’s or thread’s context menu, or
@@ -436,11 +436,10 @@ diff:</strong> and the title.</p>
 <ul>
 <li><strong>Changed files</strong>: one row per file, “modified:
 src/status.py +12 -3”. Select one to hear its changes.</li>
-<li><strong>Differences</strong> reads the changes through the same
-engine as QUILL’s Compare Documents: “Difference 2 of 5. Text changed at
-line 41”, with both sides named and the changed words described.
-<code>F8</code> and <code>Shift+F8</code> move to the next and previous
-difference and say which one it is.</li>
+<li><strong>Differences</strong> reads the changes one at a time:
+“Difference 2 of 5. Text changed at line 41”, with both sides named and
+the changed words described. <code>F8</code> and <code>Shift+F8</code>
+move to the next and previous difference and say which one it is.</li>
 <li><strong>Selected review hunk</strong> shows the part of the file a
 thread is about, when you came here from a thread.</li>
 <li><strong>Line marks:</strong> (<code>Alt+M</code>) chooses how
@@ -452,9 +451,10 @@ symbols</strong> (“+ 12”, “- 9”, “= 13”), or <strong>Diff symbols wi
 changed lines</strong>, where a removed line is followed straight away
 by the line that replaced it, marked “!-” and “!+”, so each change is
 heard old then new. Symbols are shorter, but your screen reader says
-them only when it reads punctuation, and QUILL reminds you of that when
-you choose them. Your choice is kept, and it is the same choice Compare
-Files, Compare with File and WordPress’s Compare with Site use.</li>
+them only when it reads punctuation, and Quill GitHub reminds you of
+that when you choose them. Your choice is kept, and it is the same
+choice Compare Files, Compare with File and WordPress’s Compare with
+Site use.</li>
 <li><strong>Next and previous change</strong>: in the patch list,
 <code>Alt+N</code> and <code>Alt+P</code> (the keys Kelly Ford’s
 GHManage uses), or <code>F8</code> and <code>Shift+F8</code> (as in
@@ -486,10 +486,10 @@ App</strong> (<code>Alt+O</code>).</li>
 <li>Under them, how many of your line comments are waiting to be
 sent.</li>
 <li><strong>Explain Selected Change with AI</strong>, beside
-<strong>Close</strong>, sends the selected file’s change to the AI
-connection you chose in QUILL, after asking, and says what it does. The
-answer names the file and the commit it read. It is greyed until you
-select a file, and when no AI is set up.</li>
+<strong>Close</strong>, sends the selected file’s change to the AI you
+chose in Quill GitHub, after asking, and says what it does. The answer
+names the file and the commit it read. It is greyed until you select a
+file, and when no AI is set up.</li>
 </ul>
 <p>Opened from a thread, the diff goes straight to that thread’s lines
 and says “Review comment at” the file and line. If the line is no longer
@@ -503,7 +503,7 @@ a change before the words arrive. They are the sounds <strong>Arrived on
 an added line of a diff</strong> and <strong>Arrived on a removed line
 of a diff</strong> in the Sound Scheme window, where either can be
 previewed, changed or switched off, and they follow your sound setting
-like every other QUILL sound. Unchanged lines and headings are
+like every other Quill GitHub sound. Unchanged lines and headings are
 silent.</p>
 <p>Escape closes the diff and takes you back to where you opened it.</p>
 <h2 id="commenting-on-a-line-or-a-range">Commenting on a line or a
@@ -516,9 +516,9 @@ With one line or none selected, Comment on Lines asks you to type the
 range instead, such as <code>12-15</code>, <code>12 to 15</code> or just
 <code>12</code>.</p>
 <p>GitHub takes a comment only on lines the patch shows, and a range
-only inside one block of changes. QUILL checks before it sends and tells
-you which rule the lines broke, such as “Line 30 is not in this file’s
-changes, so GitHub will not take a comment on it.”</p>
+only inside one block of changes. Quill GitHub checks before it sends
+and tells you which rule the lines broke, such as “Line 30 is not in
+this file’s changes, so GitHub will not take a comment on it.”</p>
 <p>The comment window is titled with where the comment goes, such as
 “Comment on line 12 of src/status.py”. It has:</p>
 <ul>
@@ -544,12 +544,12 @@ here.</li>
 sends your comments together, with your verdict, as one review, and
 people are notified once instead of once per comment.</p>
 <h3 id="suggesting-a-change">Suggesting a change</h3>
-<p>Check <strong>Suggest a change</strong> and QUILL puts the lines you
-chose into the comment as a suggestion block, ready for you to edit into
-what they should say. On GitHub, the author can accept a suggestion with
-one button. Uncheck it to take the block out again. A suggestion
-replaces lines of the new file, so it works on added and unchanged
-lines, not removed ones.</p>
+<p>Check <strong>Suggest a change</strong> and Quill GitHub puts the
+lines you chose into the comment as a suggestion block, ready for you to
+edit into what they should say. On GitHub, the author can accept a
+suggestion with one button. Uncheck it to take the block out again. A
+suggestion replaces lines of the new file, so it works on added and
+unchanged lines, not removed ones.</p>
 <h2 id="pending-comments-and-sending-your-review">Pending comments and
 sending your review</h2>
 <p>Comments added to your review are kept on this computer, for your
@@ -596,12 +596,12 @@ of your accounts</a> below.</p>
 <h3 id="when-the-pull-request-moves-under-you">When the pull request
 moves under you</h3>
 <p>Comments are written against one version of the code. If new commits
-arrive before you send, the lines you commented on may have moved. QUILL
-will not send a review whose comments were written on an older version:
-it says how many were, and asks you to delete or rewrite them under
-Pending line comments first. If the version changes while the Compose
-window is open, nothing is sent, and QUILL tells you to reopen the draft
-against the current diff.</p>
+arrive before you send, the lines you commented on may have moved. Quill
+GitHub will not send a review whose comments were written on an older
+version: it says how many were, and asks you to delete or rewrite them
+under Pending line comments first. If the version changes while the
+Compose window is open, nothing is sent, and Quill GitHub tells you to
+reopen the draft against the current diff.</p>
 <h2 id="replying-and-resolving">Replying and resolving</h2>
 <p>On a thread in the outline:</p>
 <ul>
@@ -613,7 +613,7 @@ under Insert Mention, and Preview and the check as everywhere else;
 thread.”</li>
 <li><code>Ctrl+Shift+R</code> resolves the thread, or reopens a resolved
 one. It asks first. You hear “Review conversation resolved.” If GitHub
-does not let you change it, QUILL says so.</li>
+does not let you change it, Quill GitHub says so.</li>
 </ul>
 <p>The thread’s context menu has these, plus <strong>React to a
 Comment…</strong>, <strong>Copy Conversation</strong>, <strong>Copy
@@ -654,9 +654,9 @@ button or access key. You hear “Copilot review requested on pull request
 #4.” only when GitHub lists Copilot among the reviewers. GitHub
 sometimes accepts the request and leaves Copilot off the list, which is
 how it answers an account or a repository without Copilot code review;
-QUILL says that plainly rather than telling you a request went in when
-it did not. Copilot’s review arrives as review comments, like anyone
-else’s, and the outline shows them after a refresh.</p>
+Quill GitHub says that plainly rather than telling you a request went in
+when it did not. Copilot’s review arrives as review comments, like
+anyone else’s, and the outline shows them after a refresh.</p>
 <p>In the Workbench, <strong>Ask Copilot to Review</strong>, on a pull
 request’s context menu under More, does the same from the list. The same
 menu has <strong>Agent Merge</strong>, <strong>Turn On Agent
@@ -669,21 +669,21 @@ the rest of Copilot’s commands.</p>
 one thing here that changes the base branch for everyone. Select the
 pull request and press <code>Ctrl+Shift+Enter</code>, or choose
 <strong>Merge…</strong> from its context menu or the Item menu.</p>
-<p>QUILL first asks GitHub whether the pull request can merge. If it
-cannot, you hear why, the same answer as <strong>Why Can’t I
-Merge?</strong> below, and nothing else happens. If it can, QUILL asks
-how to merge: Squash and merge, Merge commit, or Rebase, offering only
-the ways the repository allows. Then it asks you to type the pull
+<p>Quill GitHub first asks GitHub whether the pull request can merge. If
+it cannot, you hear why, the same answer as <strong>Why Can’t I
+Merge?</strong> below, and nothing else happens. If it can, Quill GitHub
+asks how to merge: Squash and merge, Merge commit, or Rebase, offering
+only the ways the repository allows. Then it asks you to type the pull
 request’s number to confirm, not just press Yes, and says what will
-happen: that it merges into the base branch, as of the commit QUILL
-checked, for example “as of commit 3f9a2c1”, and that this changes the
-branch for everyone and cannot be undone from QUILL. You hear “Merged
-#42” and the start of the new commit.</p>
+happen: that it merges into the base branch, as of the commit Quill
+GitHub checked, for example “as of commit 3f9a2c1”, and that this
+changes the branch for everyone and cannot be undone from Quill GitHub.
+You hear “Merged #42” and the start of the new commit.</p>
 <p>That commit is the one that merges. If somebody pushes to the pull
 request between the check and your typing the number, GitHub refuses,
-nothing is merged, and QUILL says so: “Somebody pushed to #42 after
-commit 3f9a2c1 was checked, so nothing was merged.” Check again and you
-are merging what you have actually read.</p>
+nothing is merged, and Quill GitHub says so: “Somebody pushed to #42
+after commit 3f9a2c1 was checked, so nothing was merged.” Check again
+and you are merging what you have actually read.</p>
 <p>When the base branch merges only through a merge queue, Merge… does
 not try to go around it: you hear that the pull request can join the
 queue, and <strong>Add to or Remove from Merge Queue…</strong> puts it
@@ -697,9 +697,9 @@ choose <strong>Merge Selected…</strong> from the context menu or the
 Item menu. It needs at least two open pull requests selected; anything
 else in the selection is left out.</p>
 <ol type="1">
-<li>QUILL asks once how they should merge: Squash and merge, Merge
-commit, or Rebase. Where a repository does not allow that way, QUILL
-uses one it does, and the preview says which.</li>
+<li>Quill GitHub asks once how they should merge: Squash and merge,
+Merge commit, or Rebase. Where a repository does not allow that way,
+Quill GitHub uses one it does, and the preview says which.</li>
 <li>It asks GitHub about each pull request on its own, with the same
 question as <strong>Why Can’t I Merge?</strong>. One that cannot merge
 does not hold up the others.</li>
@@ -709,11 +709,11 @@ main” when its branch requires a queue, or “#44: will not merge.” and
 the reasons. The first line sums it up, such as “Of 3 pull requests:
 merge 2; 1 will not.” Press Enter to go on, or Escape to change nothing,
 and then type how many will go in.</li>
-<li>QUILL merges them one at a time, about a second apart. Just before
-each one it asks GitHub again, because merging one can make the next
-conflict or put it behind its base. A pull request that can no longer
-merge, or that has new commits since the preview, is left alone, and
-says why: you agreed to merge the commit you were shown, not a later
+<li>Quill GitHub merges them one at a time, about a second apart. Just
+before each one it asks GitHub again, because merging one can make the
+next conflict or put it behind its base. A pull request that can no
+longer merge, or that has new commits since the preview, is left alone,
+and says why: you agreed to merge the commit you were shown, not a later
 one. A failure stops nothing else.</li>
 </ol>
 <p>At the end you hear one sentence with the counts, such as “Merged 2
@@ -729,8 +729,8 @@ into main, as of commit 3f9a2c1.”, or each reason it cannot, each with
 what to do:</p>
 <ul>
 <li>It is a draft: mark it ready for review first.</li>
-<li>It conflicts with its base: <strong>Resolve Conflicts in a
-Worktree…</strong>, in QUILL, takes the conflicts to your computer.</li>
+<li>It conflicts with its base: resolve the conflicts with Git on your
+own computer. See Resolve Conflicts, below.</li>
 <li>It is behind its base, and the branch’s rules want it up to date:
 update the branch.</li>
 <li>A reviewer requested changes, or it needs an approving review.</li>
@@ -742,7 +742,7 @@ merge.</li>
 named, as below.</li>
 </ul>
 <p>Each blocking rule is said by name, so you know whom to ask or what
-to fix. QUILL reads the rules that apply to the base branch (its
+to fix. Quill GitHub reads the rules that apply to the base branch (its
 rulesets, and its branch protection when you can read it) and says:</p>
 <ul>
 <li>which required check failed, has not finished, or has not reported
@@ -758,9 +758,9 @@ docs/guide.md.” A team counts as approved when one of its members
 has;</li>
 <li>which rule makes the branch merge only through its merge queue.</li>
 </ul>
-<p>What QUILL could not read, such as branch protection without admin
-access, is said at the end, so a missing permission never sounds like
-“no rule”. GitHub’s answer is the one that counts: naming the rules
+<p>What Quill GitHub could not read, such as branch protection without
+admin access, is said at the end, so a missing permission never sounds
+like “no rule”. GitHub’s answer is the one that counts: naming the rules
 never turns “can merge” into “cannot”. <strong>Merge Selected…</strong>
 names the rules the same way in its preview, for each pull request that
 will not merge.</p>
@@ -784,17 +784,17 @@ queue</h3>
 <strong>Auto-Merge…</strong> turns auto-merge on, after telling you what
 it would be waiting for and asking how to merge, or offers to turn it
 off when it is on. A pull request that can merge now has nothing to wait
-for, and QUILL says so rather than switching it on. <strong>Add to or
-Remove from Merge Queue…</strong> adds the pull request to its branch’s
-queue, naming the commit, or offers to take it out when it is in, saying
-its place. The repository’s <strong>Merge Queue</strong> place lists the
-whole queue in order.</p>
+for, and Quill GitHub says so rather than switching it on. <strong>Add
+to or Remove from Merge Queue…</strong> adds the pull request to its
+branch’s queue, naming the commit, or offers to take it out when it is
+in, saying its place. The repository’s <strong>Merge Queue</strong>
+place lists the whole queue in order.</p>
 <p>In the review window, <strong>Auto-Merge and Queue…</strong>
 (<code>Alt+A</code>) opens a menu:</p>
 <ul>
 <li><strong>Enable Auto-Merge…</strong> tells GitHub to merge the pull
-request by itself as soon as its required reviews and checks pass. QUILL
-asks how: Create a merge commit, Squash and merge, or Rebase and
+request by itself as soon as its required reviews and checks pass. Quill
+GitHub asks how: Create a merge commit, Squash and merge, or Rebase and
 merge.</li>
 <li><strong>Disable Auto-Merge…</strong> turns it off.</li>
 <li><strong>Add to Merge Queue…</strong> puts the pull request in the
@@ -805,8 +805,8 @@ queue.</li>
 sentence, such as “3 of 4 checks pass; failing: test.”</li>
 </ul>
 <p>Each asks first, and reports what GitHub confirmed. When GitHub
-refuses for a reason QUILL knows, it says what to do about it, for
-example that auto-merge is turned off for the repository and an
+refuses for a reason Quill GitHub knows, it says what to do about it,
+for example that auto-merge is turned off for the repository and an
 administrator can turn it on in the repository’s settings, or that
 GitHub can merge the pull request now, so there is nothing for
 auto-merge to wait for.</p>
@@ -817,23 +817,23 @@ and the merge queue. It adds them to the review summary, and from then
 on the readiness and the combined check status count only the checks
 that are required (“3 of 4 required checks pass”). The rules are read
 for the current version of the pull request; refresh the review after
-new commits to check again. GitHub always has the last word, and QUILL
-says so.</p>
+new commits to check again. GitHub always has the last word, and Quill
+GitHub says so.</p>
 <h3 id="a-check-that-needs-another-run">A check that needs another
 run</h3>
 <p>On a check in the outline, the context menu has <strong>Re-request
 Check…</strong>, which asks GitHub to run that check again. Some checks
 are older-style commit statuses rather than check runs, and those cannot
-be re-run from outside; QUILL says so. Chapter 6 covers checks and
-workflow runs in full.</p>
+be re-run from outside; Quill GitHub says so. Chapter 6 covers checks
+and workflow runs in full.</p>
 <h3 id="approving-with-another-of-your-accounts">Approving with another
 of your accounts</h3>
 <p>GitHub never lets the author approve their own pull request. If you
-keep two accounts in QUILL, say a personal one and one for the project,
-<strong>Account &gt; Roles and Access &gt; Act As Another
+keep two accounts in Quill GitHub, say a personal one and one for the
+project, <strong>Account &gt; Roles and Access &gt; Act As Another
 Account…</strong> sends one action as the other account. Select the pull
-request first. QUILL lists your other signed-in accounts, then the
-actions that fit: <strong>Approve this pull request</strong>,
+request first. Quill GitHub lists your other signed-in accounts, then
+the actions that fit: <strong>Approve this pull request</strong>,
 <strong>Comment on it</strong>, or <strong>Close or reopen it</strong>.
 It checks whose token it really is before sending, names the account in
 the question, and names it again in the result: “Approved pull request
@@ -844,18 +844,18 @@ your accounts side by side on this repository: each one’s role, as
 GitHub answered that account. Chapter 13 has both in full.</p>
 <h2 id="the-whole-patch-a-revert-and-conflicts">The whole patch, a
 revert, and conflicts</h2>
-<p>Three commands on a pull request’s row in the GitHub Workbench do
-what the web’s Files tab, its Revert button and its conflict editor
-do.</p>
+<p>Two commands on a pull request’s row in the GitHub Workbench do what
+the web’s Files tab and its Revert button do. Conflicts are a job for
+Git on your own computer.</p>
 <h3 id="open-patch-in-editor">Open Patch in Editor</h3>
 <p><strong>Open Patch in Editor</strong> opens the pull request’s whole
-change as one document: every changed file, one after another, as a
-unified diff, the same text the website’s <code>.diff</code> link gives
-and the text <code>git apply</code> reads. Each file starts with a line
-beginning <code>diff --git</code>, so the editor’s Find moves from file
-to file, and each change starts with a line beginning <code>@@</code>,
-which names the lines it touches. A removed line starts with a minus
-sign and an added line with a plus sign.</p>
+change in the Document field of Quill GitHub’s main window: every
+changed file, one after another, as a unified diff, the same text the
+website’s <code>.diff</code> link gives and the text
+<code>git apply</code> reads. Each file starts with a line beginning
+<code>diff --git</code>, and each change starts with a line beginning
+<code>@@</code>, which names the lines it touches. A removed line starts
+with a minus sign and an added line with a plus sign.</p>
 <p>A file GitHub sends no text change for, such as an image or a very
 large file, is not left out silently: it has a line of its own starting
 with <code>#</code>, which names the file and says so. When the patch
@@ -865,53 +865,28 @@ has no text change GitHub can send, binary or too large, and each is
 named on a line starting with #.”</p>
 <p>The patch is saved as
 <code>&lt;repository&gt;-pr-&lt;number&gt;.diff</code> in the folder
-where the Workbench keeps the documents it opens, so Save As keeps a
-copy anywhere you like.</p>
+where the Workbench keeps the documents it opens. <strong>File &gt; Save
+As…</strong> (<code>Ctrl+Shift+S</code>) in the main window keeps a copy
+anywhere you like.</p>
 <h3 id="revert-pull-request">Revert Pull Request</h3>
 <p>On a merged pull request, <strong>Revert Pull Request…</strong> opens
 a new pull request that undoes it, as the Revert button on the website
-does. QUILL asks for the new pull request’s title, which starts as
-<code>Revert "</code> and the old title, and then asks whether to open
-it as a draft. Yes opens a draft, which nobody can merge until it is
-marked ready; No opens it ready for review. Nothing is undone until the
-revert is itself merged, so this is a proposal, not a change to the
+does. Quill GitHub asks for the new pull request’s title, which starts
+as <code>Revert "</code> and the old title, and then asks whether to
+open it as a draft. Yes opens a draft, which nobody can merge until it
+is marked ready; No opens it ready for review. Nothing is undone until
+the revert is itself merged, so this is a proposal, not a change to the
 branch.</p>
 <p>You hear “Opened pull request #57, which reverts #42.” A pull request
 that is not merged has nothing to revert; the command is greyed, and its
 help says why. You need write access to the repository.</p>
-<h3 id="resolve-conflicts-in-a-worktree">Resolve Conflicts in a
-Worktree</h3>
+<h3 id="resolve-conflicts">Resolve Conflicts</h3>
 <p>When a pull request cannot merge because it conflicts with its base
-branch, <strong>Resolve Conflicts in a Worktree…</strong> gets the
-conflicts onto your own computer without touching the folder you are
-working in:</p>
-<ol type="1">
-<li>QUILL asks which local checkout of the repository to use, if the
-document you have open is not in one, and finds the remote that is that
-repository on GitHub.</li>
-<li>It asks first, naming the remote and both branches. This is the one
-step that uses the network, and it is your own Git that does it, with
-your own sign-in, as <code>git fetch</code> from a terminal would.</li>
-<li>It makes a new folder beside your checkout, a Git worktree, on a new
-branch called <code>pr-&lt;number&gt;-conflicts</code> made from the
-pull request’s branch, and merges the base branch into it there. Nothing
-is committed.</li>
-<li>You hear how many files conflict and their names, and the editor’s
-<strong>Resolve Conflicts</strong> walks each one, the same window as
-QUILL’s <strong>Tools &gt; Git and GitHub &gt; Local Git &gt; Resolve
-Conflicts…</strong>: each conflict in turn, with your version and theirs
-read out, and a choice for each.</li>
-</ol>
-<p>When the files are resolved, commit in that folder and push the
-branch to the pull request’s branch; QUILL says the exact command, for
-example <code>git push origin pr-42-conflicts:fix-parser</code>. The new
-folder stays until you remove it with <strong>Tools &gt; Git and GitHub
-&gt; Local Git &gt; Worktrees…</strong>.</p>
-<p>A pull request from a fork is the exception: its branch lives in the
-fork, not in the repository, so QUILL says so and leaves it to a
-checkout of the fork, or to its author. If the base merges with no
-conflicts, QUILL says that instead, and the merge is left staged, not
-committed.</p>
+branch, the conflicts have to be settled in a copy of the repository on
+your own computer. Quill GitHub does not work with folders on your
+computer. QUILL, the editor, does: its Local Git commands walk each
+conflict in turn, with your version and theirs read out. They are under
+<strong>Tools &gt; Local Git</strong>, in the Developer profile.</p>
 <h2 id="dependabots-pull-requests">Dependabot’s pull requests</h2>
 <p>A pull request Dependabot opened, to update a package, has
 <strong>Dependabot Commands…</strong> on its context menu. It lists the
@@ -924,12 +899,13 @@ Related</h2>
 <ul>
 <li><strong>Draft Description with AI…</strong> and <strong>Draft
 Reviewer Brief with AI…</strong> send the pull request’s changed files
-and their patches, at its head commit, to the AI connection you chose in
-QUILL, and open the draft in the editor. The draft is headed as one,
-lists its sources (each file at that commit, and the commit itself), and
-says when part of the change was left out because it was too long. It
-never claims tests ran unless the evidence says so. QUILL posts nothing:
-paste what you keep into the description or a comment.</li>
+and their patches, at its head commit, to the AI you chose in Quill
+GitHub, and open the draft in the Document field. The draft is headed as
+one, lists its sources (each file at that commit, and the commit
+itself), and says when part of the change was left out because it was
+too long. It never claims tests ran unless the evidence says so. Quill
+GitHub posts nothing: paste what you keep into the description or a
+comment.</li>
 <li><strong>Draft Release Notes with AI…</strong> on selected issues and
 pull requests drafts notes from those rows only. <strong>Draft Release
 Notes…</strong> on a release drafts them without AI.</li>

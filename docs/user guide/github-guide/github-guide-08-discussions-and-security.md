@@ -16,7 +16,7 @@ vulnerability privately, work on an advisory, set secrets safely, search
 GitHub's Advisory Database, and save a software bill of materials.
 
 By the end you will know where each lives in the Workbench, what each asks
-before it sends anything, and why QUILL says "could not read" rather than
+before it sends anything, and why Quill GitHub says "could not read" rather than
 "none" when GitHub will not show you something.
 
 Discussions and security alerts need a signed-in account. Published
@@ -69,8 +69,8 @@ and how many comments and replies there are. A category that does not take
 answers says "This category does not take answers."
 
 To keep the whole thread, **Read as Document...** (`Ctrl+Shift+I`) on the
-discussion's row opens it as one document, a heading per post, in the editor,
-or saves it as Markdown or HTML.
+discussion's row opens it as one document, a heading per post, in the
+Document field of Quill GitHub's main window, or saves it as Markdown or HTML.
 
 ### Replying
 
@@ -89,14 +89,14 @@ Delete asks again before it deletes.
 
 In a question-and-answer category, the person who asked, or a maintainer, can
 mark one comment as the answer. Select the comment in the thread and press
-**Mark as Answer...** (`Alt+M`). QUILL asks first: "Mark bob's comment as the
+**Mark as Answer...** (`Alt+M`). Quill GitHub asks first: "Mark bob's comment as the
 answer to this discussion?" On the comment that is already the answer, the
 button reads **Unmark Answer...**, still on `Alt+M`. Only a top-level comment
 can be the answer, never a reply.
 
 ### Starting a discussion
 
-In Discussions, press `Ctrl+N`. QUILL reads the repository's categories and
+In Discussions, press `Ctrl+N`. Quill GitHub reads the repository's categories and
 asks which; a category that takes answers says ", takes answers".
 
 - When the category has its own discussion form, the form opens as a real
@@ -184,13 +184,10 @@ Each row reads the kind, the severity, the package or file, and a summary:
 
 Reading alerts needs a signed-in account that can see the repository's
 security alerts. If yours cannot read one kind, or the repository has that
-kind turned off, QUILL says that kind is unavailable rather than showing it
+kind turned off, Quill GitHub says that kind is unavailable rather than showing it
 as having no alerts. A secret's value is never asked for, so it is never in
 the list, the details, or a file you export with **Export List...**
 (`Ctrl+Shift+X`).
-
-In QUILL, **Tools > Git and GitHub > GitHub > Security Alerts...** opens the
-Workbench at this place.
 
 An alert's context menu has **Open**, **Dismiss or Reopen Alert...**,
 **Copilot Autofix...**, **Show Every Place**, **Open on GitHub** and, on a
@@ -214,7 +211,7 @@ three things:
 3. **Are you sure**: the question names the alert and the reason, and says
    everyone with access will see it as dismissed.
 
-Cancel at any step and nothing is sent. QUILL reports the dismissal only when
+Cancel at any step and nothing is sent. Quill GitHub reports the dismissal only when
 GitHub sends the alert back in its new state.
 
 An alert's Properties sheet (`Alt+Enter`) closes it the same way. Each kind
@@ -232,7 +229,7 @@ reopens the alert.
 ### Copilot Autofix
 
 On a code scanning alert, **Copilot Autofix...** says whether Copilot has a
-suggested fix. When it has none, QUILL offers to ask for one; when the fix is
+suggested fix. When it has none, Quill GitHub offers to ask for one; when the fix is
 ready, it offers to commit it to a branch you name, with a commit message you
 may leave empty, so it can go through a pull request like any other change.
 **Show Every Place** lists each file and line the alert was found in.
@@ -250,7 +247,7 @@ When push protection is on, GitHub refuses a push that contains something
 that looks like a password or key, and `git push` prints a placeholder id for
 each one. If the secret is not real, is only used in tests, or you will fix it
 later, select the repository and choose **Allow a Blocked Secret...** on its
-context menu. QUILL asks for the placeholder id, then why, from GitHub's
+context menu. Quill GitHub asks for the placeholder id, then why, from GitHub's
 three reasons: "It is not really a secret (a false positive)", "It is only
 used in tests", or "It is real, and I will fix it later". It asks once more,
 naming the repository, because the secret will stay in the repository's
@@ -265,7 +262,7 @@ GitHub last scanned the repository for secrets, and how.
 
 Some organizations want a security manager to approve each dismissal or push
 protection bypass. GitHub offers those requests, and reviewing them, only on
-GitHub Enterprise Cloud, which QUILL does not support; review them on
+GitHub Enterprise Cloud, which Quill GitHub does not support; review them on
 GitHub's own security page with **Open on GitHub**.
 
 ## Dependency review on a pull request
@@ -335,7 +332,7 @@ description.
 `Ctrl+N` in Advisories asks which you want:
 
 - **Report a vulnerability privately to the maintainers**, for anyone, when
-  private reporting is on. QUILL asks for a one-line summary, then what it is,
+  private reporting is on. Quill GitHub asks for a one-line summary, then what it is,
   how to reproduce it and what it lets an attacker do, then how severe it is,
   with "Not sure" as a choice. Only the maintainers see the report.
 - **Draft an advisory**, for maintainers. The same three questions, then the
@@ -349,7 +346,7 @@ On an advisory's context menu:
   review"; on it, the same command offers **Accept it**, which makes it a
   draft advisory you and the reporter work on, or **Close it**. Publishing
   makes it public for good, puts it in GitHub's Advisory Database and alerts
-  the projects that depend on the package, so QUILL asks you to type its GHSA
+  the projects that depend on the package, so Quill GitHub asks you to type its GHSA
   id first.
 - **Request CVE...** asks GitHub for a CVE number for a draft. GitHub reviews
   each request, so the number comes later.
@@ -370,7 +367,7 @@ this repository may use. Each row says the secret's name and when it changed:
 
 A secret's value only ever goes one way, to GitHub:
 
-- `Ctrl+N` asks for its name, then its value in a password box. QUILL seals
+- `Ctrl+N` asks for its name, then its value in a password box. Quill GitHub seals
   the value on this computer with that repository's, environment's or
   organization's own public key (a libsodium sealed box, as GitHub requires)
   and sends only the sealed form. The value is never read back, said, shown,
@@ -380,7 +377,7 @@ A secret's value only ever goes one way, to GitHub:
   which of the organization's repositories may use it: **all**, **private**,
   or **selected**.
 - **Repositories Allowed...** on a selected secret checks the repositories
-  that may use it now; check or uncheck them, and QUILL adds and removes them
+  that may use it now; check or uncheck them, and Quill GitHub adds and removes them
   one at a time, so a change somebody else made meanwhile is kept.
 - A repository's Actions secret also has a **Properties** sheet. Its **New
   value** box is a password box that always opens empty; Copy as Text says
@@ -408,12 +405,11 @@ Select a repository and choose **Repository > Export Software Bill of
 Materials...** (`Ctrl+Alt+B`), or the same row in **Repository Actions...**
 (`Ctrl+Shift+G`). A Save window offers a name such as `owner-name.spdx.json`.
 When it is saved you hear "Saved owner-name.spdx.json: 212 packages, in SPDX
-format." The file is JSON (JavaScript Object Notation), so QUILL opens it like
-any other text file. **SBOM Report**, on a repository's context menu, reads
+format." The file is JSON (JavaScript Object Notation), which is plain text. **SBOM Report**, on a repository's context menu, reads
 the same list in a window instead of saving it.
 
 A repository whose dependency graph is turned off has nothing to export, and
-QUILL says where to turn it on: the repository's settings, under Code
+Quill GitHub says where to turn it on: the repository's settings, under Code
 security. Nothing is saved in that case.
 
 ## A walk-through: your first discussion

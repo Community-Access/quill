@@ -168,7 +168,7 @@ Used for an engine's own tools, when you have checked any.
 | Replace Across Files | `Ctrl+Shift+R` | `Ctrl+Shift+R` |
 | Word Prediction | `Ctrl+.` | none |
 
-The Local Git, GitHub, SSH and Developer Console commands have no default
+The Local Git, SSH and Developer Console commands have no default
 keys; Chapter 11 says where each one is.
 
 ## Where to next

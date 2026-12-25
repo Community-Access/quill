@@ -23,7 +23,7 @@ moves.
 
 A WXR file is WordPress's own export format, the file wp-admin makes under
 Tools > Export. Any WordPress site can import it. Use it when you move to a
-new host, or want a copy of your writing that is not tied to QUILL.
+new host, or want a copy of your writing that is not tied to QuillPress.
 
 1. In the Workbench, select the site you want, or anything on it.
 2. Choose **Tools > WXR Files > Export Site as WXR...**. The keys are Alt+T,
@@ -39,15 +39,15 @@ new host, or want a copy of your writing that is not tied to QUILL.
      are included;
    - **Posts in one category...**, which lists the site's categories, each
      with how many posts it has.
-4. Choose where to save the file. QUILL adds `.xml` if you leave it off.
+4. Choose where to save the file. QuillPress adds `.xml` if you leave it off.
 
-QUILL reads the site and writes the file on this computer. A part of the site
+QuillPress reads the site and writes the file on this computer. A part of the site
 takes only the people, categories, tags and files its posts use, the same as
 WordPress's own exporter. Comments and menus go only with Everything.
 
 When it is done you hear how many of each kind went in, such as posts,
 pages, authors, terms and attachments, and whether the finished file passed
-its check. QUILL reads the file back to make sure it is a proper WXR file,
+its check. QuillPress reads the file back to make sure it is a proper WXR file,
 such as "community-radio.xml is a well-formed WXR 1.2 file with 181 items."
 If it does not pass, the file is kept so you can look at it.
 
@@ -72,10 +72,10 @@ arrives as a draft, so nothing is published until you say so.
    I).
 3. Choose the WXR file.
 
-QUILL reads the file on this computer and matches it against your site:
+QuillPress reads the file on this computer and matches it against your site:
 
 - **People.** Each author in the file is matched to a person on your site by
-  their username, then by their email. If some have no match, QUILL asks
+  their username, then by their email. If some have no match, QuillPress asks
   **Give unmatched authors' items to:** and lists your site's people, with
   you chosen. The question names who did not match.
 - **Categories, tags and other groupings** are matched by their slug, and
@@ -90,7 +90,7 @@ everything is made as a draft and keeps its original date, and lists every
 author match, every new category or tag, and every item, one line each. Then
 what is left out. Press **Import as Drafts**.
 
-**Pictures and files.** If the export names files, QUILL asks about them
+**Pictures and files.** If the export names files, QuillPress asks about them
 next, under **Files**:
 
 - **Download the files from** the old site's address **and upload them** to
@@ -102,7 +102,7 @@ Downloading asks the named site for each file by the address in the export,
 over HTTPS, up to 64 MB each, sending no password. It names every host it
 will ask. Choose it only if you trust those addresses.
 
-QUILL then makes each item as a draft. It points pictures and files at the
+QuillPress then makes each item as a draft. It points pictures and files at the
 uploaded copies, links between the imported items at their new drafts, and
 the old site's address at yours. You hear, for example, "Imported 40 of 42
 items from export.xml into Community Radio as drafts, with 18 files." A
@@ -130,14 +130,14 @@ Then, in the Workbench:
 2. Choose **Tools > WXR Files > Import from Blogger, Medium, Substack or
    Squarespace...** (Alt+T, then W, then B).
 3. Choose the export file. You do not have to say which platform it came
-   from; QUILL can tell.
+   from; QuillPress can tell.
 
-QUILL reads the file on this computer and nothing else. From there it works
+QuillPress reads the file on this computer and nothing else. From there it works
 just like importing a WXR file: the same question about authors who have no
 match, the same preview, everything made as a draft, and Ctrl+Z to move the
 drafts to the Trash.
 
-The preview starts with what QUILL found in the export:
+The preview starts with what QuillPress found in the export:
 
 - **Blogger:** posts and pages come in, and labels become tags. Posts that
   were drafts on Blogger are said to be drafts. Comments, settings and the
@@ -151,7 +151,7 @@ The preview starts with what QUILL found in the export:
   there were. Threads are left out, and so is your subscriber list.
 - **Squarespace:** its export is nearly a WordPress export, but it leaves
   out a few things WordPress expects, and writes many links starting from the
-  site's root, such as "/menu". QUILL fills those in with your Squarespace
+  site's root, such as "/menu". QuillPress fills those in with your Squarespace
   address, and the import then points links between the imported pages at
   your new site. Squarespace's own layout markup is kept as it is.
 
@@ -162,7 +162,7 @@ downloaded. If you plan to close the old account, move the pictures into
 your Media Library first. A Squarespace export may name its files; if it
 does, you get the same Files question as a WXR import.
 
-If QUILL cannot tell what the file is, it says so, and nothing is sent.
+If QuillPress cannot tell what the file is, it says so, and nothing is sent.
 
 ## Keeping a static copy for an archive
 
@@ -173,9 +173,9 @@ anyone can open in a browser years from now, with no WordPress at all, use
 1. Select the site in the tree.
 2. Choose **Archive a Static Copy...**.
 3. Choose an empty folder. If the folder you pick already has files in it,
-   QUILL makes a new folder inside it, named after the site, and uses that.
+   QuillPress makes a new folder inside it, named after the site, and uses that.
 
-QUILL reads every published page and post and writes each one as its own
+QuillPress reads every published page and post and writes each one as its own
 plain web page, with its title as the heading and, for a post, the day it
 was published. A file called index.html lists them all, pages first, then
 posts, newest first. Open that file in your browser to start.
@@ -183,7 +183,7 @@ posts, newest first. Open that file in your browser to start.
 Pictures, sounds, videos and documents the pages use are copied into a
 folder called media, and the pages point at those copies, so the archive
 works with no internet connection. Links from one page to another point at
-the copied pages too. QUILL only fetches files from your own site. A picture
+the copied pages too. QuillPress only fetches files from your own site. A picture
 shown from somewhere else, such as a video service or another website, is
 left pointing where it was, and the report at the end names each one.
 
@@ -203,13 +203,10 @@ synced patterns and forms.
    picture to upload, and anything left out.
 4. Press **Copy**.
 
-QUILL matches authors, categories, tags and menus by name, uploads the
+QuillPress matches authors, categories, tags and menus by name, uploads the
 pictures a post needs or reuses ones already there, and rewrites links that
 point at the first site. New items are drafts on the other site. If anything
 did not copy, a report says what and why.
-
-In the editor, **File > WordPress > Send and Copy > Publish to Another
-Site...** does the same for the page you are writing (Chapter 3).
 
 ## Comparing two sites
 
@@ -250,9 +247,9 @@ adds a number to it. Menus, settings, people, plugins and media files are not
 put back.
 
 If the snapshot came from the Practice Site and you are putting it on a real
-site, QUILL asks you by name first.
+site, QuillPress asks you by name first.
 
-A snapshot is QUILL's own format. For a copy any WordPress can read, export a
+A snapshot is QuillPress's own format. For a copy any WordPress can read, export a
 WXR file instead.
 
 ## Changing a name everywhere it is used: By Name
@@ -326,7 +323,7 @@ outside, so their rows show where they differ and stop there.
 
 Pages with a Role means the front page and the privacy policy page.
 WordPress does not say from outside which page is the privacy policy, so
-QUILL uses the page at its usual address, privacy-policy, and says so on the
+QuillPress uses the page at its usual address, privacy-policy, and says so on the
 row.
 
 **Site > Across Sites Scope...** (`Ctrl+Alt+Y`) chooses every site, or one
@@ -388,7 +385,7 @@ when it came. The Fleet only reads.
 - **Tools > Plain-Language Batch...** (`Ctrl+Alt+B`) lets you write a change in
   words, such as `move all drafts by Sam to pending on Radio`, `add tag 2026
   to posts in category Events on every site`, or `remove tag Old from all
-  published posts by Ann`. QUILL finds the exact items you meant. A name that
+  published posts by Ann`. QuillPress finds the exact items you meant. A name that
   matches nothing is said, never guessed. Then it gives you a checklist of the
   items. Uncheck anything that should not change, then send. It does not use
   AI.
@@ -400,11 +397,7 @@ when it came. The Fleet only reads.
   same checklist first, and `Ctrl+Z` puts everything back with the status it
   had. To ask instead of change, start with "how many": `how many drafts are
   older than six months?` or `how many pages are pending on every site?`
-  QUILL says the count for each site and changes nothing.
-
-In the editor, **File > WordPress > Send and Copy > Download My Writing...**
-saves every page and post to a folder as Markdown or Word, and **Send a
-Folder as Drafts...** does the reverse (Chapter 3).
+  QuillPress says the count for each site and changes nothing.
 
 ## Reading a whole site as one document
 
@@ -413,7 +406,7 @@ pages in the editor as one document: the whole site, one menu or one
 category. It starts with the site's address, what was read and when. It keeps
 headings, lists, links and alternative text, leaves out password-protected
 pages and counts them, and stops at 500 items, saying so. From there you can
-read it, search it, or save it in any format the editor writes.
+read it, or save it on this computer with **File > Save Local As...**.
 
 ## Where to next
 

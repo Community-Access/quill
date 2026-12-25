@@ -632,7 +632,7 @@ You can change your provider or model any time in **Use My Own AI Key**
 Beyond the free AI's own commands, QUILL has a full AI assistant: Ask Quill,
 the agents, spell check, grammar, translate, Document Q&A, the thesaurus,
 rewrite and summarize, Describe Image, Improve Reading Order, Train Writing
-Style, the watch folder's AI actions, Picture Maker, and the GitHub AI commands.
+Style, the watch folder's AI actions and Picture Maker.
 
 ### One AI for everything
 
@@ -1064,7 +1064,7 @@ QUILL includes the Copilot SDK runtime, but that does not include a Copilot
 subscription or allowance. If GitHub sign-in is unavailable or the bundled
 runtime cannot start, QUILL reports that and leaves your other AI choices
 available. Your Copilot sign-in is separate from QUILL Lite and from the
-GitHub sign-in QUILL uses for repository features.
+GitHub sign-in the Quill GitHub app uses.
 
 **Copilot options are in AI Hub > Sessions.** Auto priority is Efficiency,
 Balanced or Intelligence, and applies only when you choose Copilot Auto; it
@@ -1475,8 +1475,7 @@ coding features: project tasks, commands and tests, undo for every change an
 AI makes, coach mode, and the git extras.
 
 The other developer tools in QUILL live behind the same profile now: the shell,
-Git and GitHub, Codespaces, IntelliSense, the Developer Console and the agent
-standards check. In every other profile they are off, not just quiet.
+Local Git, IntelliSense, the Developer Console and the agent standards check. In every other profile they are off, not just quiet.
 
 If you want these tools without the rest of the Developer profile, open **Help
 > Feature Profiles > Manage Individual Features** and check **Developer Tools**.
@@ -2356,7 +2355,7 @@ selection, and `Ctrl+Z` puts the original back if you prefer it.
 
 An agent is a helper with one job and the skills for it. **AI > Run Agent**
 lists every agent QUILL has: Accessibility Editor, Citation & Link Fixer,
-Code Doctor, Data Cleaner, GitHub Maintainer, Markdown Publisher, Math Tutor,
+Code Doctor, Data Cleaner, Markdown Publisher, Math Tutor,
 Meeting Notes to Action Items, Plain-Language Rewriter, PRD Architect, QUILL
 Concierge, Release Notes Builder, Researcher, Reviewer, Summarizer and Writing
 Companion. Choose one and it works on your selection or your document,

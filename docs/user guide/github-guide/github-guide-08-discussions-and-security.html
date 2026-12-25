@@ -258,8 +258,8 @@ overview, report a vulnerability privately, work on an advisory, set
 secrets safely, search GitHub’s Advisory Database, and save a software
 bill of materials.</p>
 <p>By the end you will know where each lives in the Workbench, what each
-asks before it sends anything, and why QUILL says “could not read”
-rather than “none” when GitHub will not show you something.</p>
+asks before it sends anything, and why Quill GitHub says “could not
+read” rather than “none” when GitHub will not show you something.</p>
 <p>Discussions and security alerts need a signed-in account. Published
 advisories and the Advisory Database can be read signed out.</p>
 <h2 id="discussions">Discussions</h2>
@@ -313,8 +313,8 @@ yet.”, and how many comments and replies there are. A category that does
 not take answers says “This category does not take answers.”</p>
 <p>To keep the whole thread, <strong>Read as Document…</strong>
 (<code>Ctrl+Shift+I</code>) on the discussion’s row opens it as one
-document, a heading per post, in the editor, or saves it as Markdown or
-HTML.</p>
+document, a heading per post, in the Document field of Quill GitHub’s
+main window, or saves it as Markdown or HTML.</p>
 <h3 id="replying">Replying</h3>
 <p><strong>Reply…</strong> (<code>Alt+R</code>) replies to the selected
 comment, or to the discussion itself when the first row is selected. It
@@ -331,13 +331,13 @@ deletes.</p>
 <p>In a question-and-answer category, the person who asked, or a
 maintainer, can mark one comment as the answer. Select the comment in
 the thread and press <strong>Mark as Answer…</strong>
-(<code>Alt+M</code>). QUILL asks first: “Mark bob’s comment as the
-answer to this discussion?” On the comment that is already the answer,
-the button reads <strong>Unmark Answer…</strong>, still on
+(<code>Alt+M</code>). Quill GitHub asks first: “Mark bob’s comment as
+the answer to this discussion?” On the comment that is already the
+answer, the button reads <strong>Unmark Answer…</strong>, still on
 <code>Alt+M</code>. Only a top-level comment can be the answer, never a
 reply.</p>
 <h3 id="starting-a-discussion">Starting a discussion</h3>
-<p>In Discussions, press <code>Ctrl+N</code>. QUILL reads the
+<p>In Discussions, press <code>Ctrl+N</code>. Quill GitHub reads the
 repository’s categories and asks which; a category that takes answers
 says “, takes answers”.</p>
 <ul>
@@ -427,12 +427,11 @@ password or key was committed.</li>
 summary: “Dependabot: high: lodash, Prototype pollution”.</p>
 <p>Reading alerts needs a signed-in account that can see the
 repository’s security alerts. If yours cannot read one kind, or the
-repository has that kind turned off, QUILL says that kind is unavailable
-rather than showing it as having no alerts. A secret’s value is never
-asked for, so it is never in the list, the details, or a file you export
-with <strong>Export List…</strong> (<code>Ctrl+Shift+X</code>).</p>
-<p>In QUILL, <strong>Tools &gt; Git and GitHub &gt; GitHub &gt; Security
-Alerts…</strong> opens the Workbench at this place.</p>
+repository has that kind turned off, Quill GitHub says that kind is
+unavailable rather than showing it as having no alerts. A secret’s value
+is never asked for, so it is never in the list, the details, or a file
+you export with <strong>Export List…</strong>
+(<code>Ctrl+Shift+X</code>).</p>
 <p>An alert’s context menu has <strong>Open</strong>, <strong>Dismiss or
 Reopen Alert…</strong>, <strong>Copilot Autofix…</strong>, <strong>Show
 Every Place</strong>, <strong>Open on GitHub</strong> and, on a secret
@@ -458,8 +457,8 @@ up to 280 characters.</li>
 <li><strong>Are you sure</strong>: the question names the alert and the
 reason, and says everyone with access will see it as dismissed.</li>
 </ol>
-<p>Cancel at any step and nothing is sent. QUILL reports the dismissal
-only when GitHub sends the alert back in its new state.</p>
+<p>Cancel at any step and nothing is sent. Quill GitHub reports the
+dismissal only when GitHub sends the alert back in its new state.</p>
 <p>An alert’s Properties sheet (<code>Alt+Enter</code>) closes it the
 same way. Each kind closes in its own words: a Dependabot or code
 scanning alert is dismissed, a secret is resolved, and the sheet offers
@@ -472,10 +471,10 @@ sheet does not offer that.</p>
 Reopen Alert…</strong> asks first, then reopens the alert.</p>
 <h3 id="copilot-autofix">Copilot Autofix</h3>
 <p>On a code scanning alert, <strong>Copilot Autofix…</strong> says
-whether Copilot has a suggested fix. When it has none, QUILL offers to
-ask for one; when the fix is ready, it offers to commit it to a branch
-you name, with a commit message you may leave empty, so it can go
-through a pull request like any other change. <strong>Show Every
+whether Copilot has a suggested fix. When it has none, Quill GitHub
+offers to ask for one; when the fix is ready, it offers to commit it to
+a branch you name, with a commit message you may leave empty, so it can
+go through a pull request like any other change. <strong>Show Every
 Place</strong> lists each file and line the alert was found in.</p>
 <h3 id="code-scanning-analyses">Code scanning analyses</h3>
 <p><strong>Security &gt; Code Scanning Analyses</strong> lists the
@@ -490,7 +489,7 @@ something that looks like a password or key, and <code>git push</code>
 prints a placeholder id for each one. If the secret is not real, is only
 used in tests, or you will fix it later, select the repository and
 choose <strong>Allow a Blocked Secret…</strong> on its context menu.
-QUILL asks for the placeholder id, then why, from GitHub’s three
+Quill GitHub asks for the placeholder id, then why, from GitHub’s three
 reasons: “It is not really a secret (a false positive)”, “It is only
 used in tests”, or “It is real, and I will fix it later”. It asks once
 more, naming the repository, because the secret will stay in the
@@ -505,8 +504,8 @@ how.</p>
 bypass</h3>
 <p>Some organizations want a security manager to approve each dismissal
 or push protection bypass. GitHub offers those requests, and reviewing
-them, only on GitHub Enterprise Cloud, which QUILL does not support;
-review them on GitHub’s own security page with <strong>Open on
+them, only on GitHub Enterprise Cloud, which Quill GitHub does not
+support; review them on GitHub’s own security page with <strong>Open on
 GitHub</strong>.</p>
 <h2 id="dependency-review-on-a-pull-request">Dependency review on a pull
 request</h2>
@@ -572,10 +571,10 @@ description.</p>
 <p><code>Ctrl+N</code> in Advisories asks which you want:</p>
 <ul>
 <li><strong>Report a vulnerability privately to the
-maintainers</strong>, for anyone, when private reporting is on. QUILL
-asks for a one-line summary, then what it is, how to reproduce it and
-what it lets an attacker do, then how severe it is, with “Not sure” as a
-choice. Only the maintainers see the report.</li>
+maintainers</strong>, for anyone, when private reporting is on. Quill
+GitHub asks for a one-line summary, then what it is, how to reproduce it
+and what it lets an attacker do, then how severe it is, with “Not sure”
+as a choice. Only the maintainers see the report.</li>
 <li><strong>Draft an advisory</strong>, for maintainers. The same three
 questions, then the affected package and its ecosystem, such as npm or
 pip, which you can leave for later. A draft is private until it is
@@ -589,8 +588,8 @@ or makes it a draft again. A report someone sent privately reads
 <strong>Accept it</strong>, which makes it a draft advisory you and the
 reporter work on, or <strong>Close it</strong>. Publishing makes it
 public for good, puts it in GitHub’s Advisory Database and alerts the
-projects that depend on the package, so QUILL asks you to type its GHSA
-id first.</li>
+projects that depend on the package, so Quill GitHub asks you to type
+its GHSA id first.</li>
 <li><strong>Request CVE…</strong> asks GitHub for a CVE number for a
 draft. GitHub reviews each request, so the number comes later.</li>
 <li><strong>Advisory Comments</strong>, <strong>Comment on
@@ -614,20 +613,20 @@ shown.”</p>
 <p>A secret’s value only ever goes one way, to GitHub:</p>
 <ul>
 <li><code>Ctrl+N</code> asks for its name, then its value in a password
-box. QUILL seals the value on this computer with that repository’s,
-environment’s or organization’s own public key (a libsodium sealed box,
-as GitHub requires) and sends only the sealed form. The value is never
-read back, said, shown, logged or kept: once the call ends, it is
-gone.</li>
+box. Quill GitHub seals the value on this computer with that
+repository’s, environment’s or organization’s own public key (a
+libsodium sealed box, as GitHub requires) and sends only the sealed
+form. The value is never read back, said, shown, logged or kept: once
+the call ends, it is gone.</li>
 <li><strong>Change…</strong> on a secret’s row sends a new value the
 same way. For an organization’s secret you may leave the value empty to
 keep it, and choose which of the organization’s repositories may use it:
 <strong>all</strong>, <strong>private</strong>, or
 <strong>selected</strong>.</li>
 <li><strong>Repositories Allowed…</strong> on a selected secret checks
-the repositories that may use it now; check or uncheck them, and QUILL
-adds and removes them one at a time, so a change somebody else made
-meanwhile is kept.</li>
+the repositories that may use it now; check or uncheck them, and Quill
+GitHub adds and removes them one at a time, so a change somebody else
+made meanwhile is kept.</li>
 <li>A repository’s Actions secret also has a <strong>Properties</strong>
 sheet. Its <strong>New value</strong> box is a password box that always
 opens empty; Copy as Text says “hidden”, the preview before it is sent
@@ -654,12 +653,12 @@ same row in <strong>Repository Actions…</strong>
 (<code>Ctrl+Shift+G</code>). A Save window offers a name such as
 <code>owner-name.spdx.json</code>. When it is saved you hear “Saved
 owner-name.spdx.json: 212 packages, in SPDX format.” The file is JSON
-(JavaScript Object Notation), so QUILL opens it like any other text
-file. <strong>SBOM Report</strong>, on a repository’s context menu,
-reads the same list in a window instead of saving it.</p>
+(JavaScript Object Notation), which is plain text. <strong>SBOM
+Report</strong>, on a repository’s context menu, reads the same list in
+a window instead of saving it.</p>
 <p>A repository whose dependency graph is turned off has nothing to
-export, and QUILL says where to turn it on: the repository’s settings,
-under Code security. Nothing is saved in that case.</p>
+export, and Quill GitHub says where to turn it on: the repository’s
+settings, under Code security. Nothing is saved in that case.</p>
 <h2 id="a-walk-through-your-first-discussion">A walk-through: your first
 discussion</h2>
 <p>This uses the practice repository, which you make with <strong>Help

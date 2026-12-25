@@ -249,14 +249,12 @@ reference</h1>
 lists every key the GitHub Workbench and the windows it opens answer to,
 one window at a time, so you can look one up without reading a whole
 chapter.</p>
-<p>It starts with the GitHub menu in the editors, then the Workbench’s
-own keys grouped by what they do, then each smaller window. By the end
-you will have the few keys worth learning first, and know where to find
-the rest.</p>
+<p>It starts with Quill GitHub’s main window, then the Workbench’s own
+keys grouped by what they do, then each smaller window. By the end you
+will have the few keys worth learning first, and know where to find the
+rest.</p>
 <p>Keys marked as access keys are the underlined letters of a control,
-pressed with Alt; they work while that window has focus. The GitHub
-menu’s rows have no keys out of the box, and you can give them some in
-the Keymap Editor.</p>
+pressed with Alt; they work while that window has focus.</p>
 <p>Throughout, <code>Shift+F10</code> or the Applications key opens the
 context menu of whatever has focus, and Escape closes the smaller window
 you are in. The Workbench itself is the exception: Escape never closes
@@ -313,128 +311,57 @@ status bar</td>
 </tr>
 </tbody>
 </table>
-<h2 id="the-github-menu-in-workbench-mode">The GitHub menu, in workbench
-mode</h2>
-<p>GitHub Workbench Mode is <strong>View &gt; GitHub Workbench
-Mode</strong>: <code>Alt+V</code>, then <code>K</code>. While it is on,
-<code>Alt+G</code> opens the GitHub menu, and these letters choose a row
-in it.</p>
+<h2 id="quill-githubs-main-window">Quill GitHub’s main window</h2>
+<p>These keys work in the main window, the one with the Document
+field.</p>
 <table>
 <thead>
 <tr>
-<th>Letter</th>
-<th>Row</th>
+<th>Key</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>V</code></td>
-<td>Leave Workbench Mode</td>
-</tr>
-<tr>
-<td><code>W</code></td>
+<td><code>Ctrl+Shift+G</code></td>
 <td>Open GitHub Workbench</td>
 </tr>
 <tr>
-<td><code>I</code></td>
-<td>Inbox</td>
+<td><code>Ctrl+Alt+O</code></td>
+<td>Open by URL</td>
 </tr>
 <tr>
-<td><code>S</code></td>
-<td>This Repository’s Issues</td>
+<td><code>Ctrl+Shift+S</code></td>
+<td>Save As</td>
 </tr>
 <tr>
-<td><code>P</code></td>
-<td>This Repository’s Pull Requests</td>
+<td><code>Ctrl+Shift+P</code></td>
+<td>Command Palette</td>
 </tr>
 <tr>
-<td><code>A</code></td>
-<td>Actions Runs</td>
+<td><code>Ctrl+Alt+Z</code></td>
+<td>Ask About This Document</td>
 </tr>
 <tr>
-<td><code>R</code></td>
-<td>From This Line submenu</td>
+<td><code>Ctrl+4</code></td>
+<td>Choose Your AI</td>
 </tr>
 <tr>
-<td><code>D</code></td>
-<td>Open GitHub Address…</td>
+<td><code>Ctrl+F1</code></td>
+<td>Quill GitHub Guide</td>
 </tr>
 <tr>
-<td><code>C</code></td>
-<td>Clone Repository…</td>
+<td><code>Alt+F1</code></td>
+<td>About</td>
 </tr>
 <tr>
-<td><code>M</code></td>
-<td>Commit to GitHub…</td>
-</tr>
-<tr>
-<td><code>Y</code></td>
-<td>Sync Folder with GitHub…</td>
-</tr>
-<tr>
-<td><code>L</code></td>
-<td>Local Git submenu</td>
-</tr>
-<tr>
-<td><code>G</code></td>
-<td>Manage GitHub Accounts…</td>
-</tr>
-<tr>
-<td><code>H</code></td>
-<td>Open GitHub Guide</td>
+<td><code>Ctrl+Q</code></td>
+<td>Exit</td>
 </tr>
 </tbody>
 </table>
-<p>None of these rows, and not the mode itself, has a key out of the
-box. A key you give one in the Keymap Editor works in both modes.</p>
-<h3 id="from-this-line">From This Line</h3>
-<p>The line or lines you are on, on GitHub (Chapter 7). It is a submenu
-of the GitHub menu (<code>R</code>), and of <strong>Tools &gt; Git and
-GitHub &gt; GitHub</strong> (<code>L</code>) when workbench mode is
-off.</p>
-<table>
-<thead>
-<tr>
-<th>Letter</th>
-<th>Row</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>K</code></td>
-<td>Copy GitHub Link to This Line</td>
-</tr>
-<tr>
-<td><code>O</code></td>
-<td>Who Changed This Line? (twice: its pull request)</td>
-</tr>
-<tr>
-<td><code>E</code></td>
-<td>Open the Pull Request for This Line</td>
-</tr>
-<tr>
-<td><code>U</code></td>
-<td>Open This Line on GitHub</td>
-</tr>
-<tr>
-<td><code>N</code></td>
-<td>New Issue from Selection…</td>
-</tr>
-<tr>
-<td><code>F</code></td>
-<td>Issues Mentioning This File</td>
-</tr>
-<tr>
-<td><code>T</code></td>
-<td>Comment on This Line in the Open Pull Request…</td>
-</tr>
-<tr>
-<td><code>R</code></td>
-<td>Open the GitHub Reference at the Cursor (or <code>Alt+Enter</code>
-with the cursor on a reference)</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Manage GitHub Accounts…</strong> is on the File menu and has
+no key.</p>
 <h3 id="clone-repository">Clone Repository</h3>
 <table>
 <thead>
@@ -468,10 +395,10 @@ with the cursor on a reference)</td>
 </table>
 <h2 id="the-github-workbench-window">The GitHub Workbench window</h2>
 <p>These are the Workbench’s own keys. Chapter 12 explains the places
-they take you to. Every one of them can be changed in the Keymap Editor,
-and the menus, <code>Shift+F1</code>, <code>Alt+Shift+F1</code> and the
-Key Describer always say the key that is really bound. This chapter
-shows the keys the Workbench starts with.</p>
+they take you to. The menus, <code>Shift+F1</code>,
+<code>Alt+Shift+F1</code> and the Key Describer always say the key that
+is really bound. This chapter shows the keys the Workbench starts
+with.</p>
 <h3 id="going-places">Going places</h3>
 <table>
 <thead>
@@ -554,13 +481,12 @@ Runs, Files, Releases, Projects, Security, Settings and Insights</td>
 </tr>
 <tr>
 <td><code>Ctrl+Shift+E</code></td>
-<td>Back to the editor that opened the Workbench</td>
+<td>Back to Quill GitHub’s main window</td>
 </tr>
 </tbody>
 </table>
-<p><code>Ctrl+3</code>, <code>Ctrl+4</code> and <code>Ctrl+8</code> are
-AI keys in the editors. The Workbench has no AI menu, so here they
-belong to the Go row.</p>
+<p><code>Ctrl+4</code> is Choose Your AI in the main window. The
+Workbench has no AI menu, so here it belongs to the Go row.</p>
 <h3 id="doing-things-to-the-selected-row">Doing things to the selected
 row</h3>
 <table>
@@ -590,7 +516,7 @@ jobs, a branch’s commits, a release’s files</td>
 </tr>
 <tr>
 <td><code>Ctrl+Enter</code></td>
-<td>Open a file in the editor</td>
+<td>Open a file in the main window’s Document field</td>
 </tr>
 <tr>
 <td><code>Ctrl+N</code></td>
@@ -775,10 +701,6 @@ table</td>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>Ctrl+Shift+K</code></td>
-<td>Manage GitHub Accounts</td>
-</tr>
 <tr>
 <td><code>Ctrl+Shift+L</code></td>
 <td>GitHub’s remaining hourly allowance</td>

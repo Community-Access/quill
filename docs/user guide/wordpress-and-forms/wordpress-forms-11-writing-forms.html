@@ -248,84 +248,42 @@
 renewal, a survey or a feedback page. You want it to work for everyone
 who fills it in, and you want to build it without dragging boxes round a
 web page.</p>
-<p>This chapter shows why QUILL writes forms as text, and what the QAF
-form language looks like. You will start a form from a template, add
-questions, rearrange them, write rules that show and hide questions, set
-the form’s properties, check it for problems, and fill it in yourself
-with your screen reader.</p>
+<p>This chapter shows why QuillPress writes forms as text, and what the
+QAF form language looks like. You will start a form from a template, add
+questions, write rules that show and hide questions, set the form’s
+properties, check it for problems, and fill it in yourself with your
+screen reader.</p>
 <p>By the end you will have a finished, checked form on your computer.
 Everything in this chapter happens on your own computer, needs no site,
-and works in Safe Mode. Chapter 12 puts the form on your site, on the
-web and on paper, and Chapter 13 covers forms in the Workbench, Gravity
-Forms included.</p>
+and works in Safe Mode. Chapter 12 covers forms on a site, and Chapter
+13 covers forms in the Workbench, Gravity Forms included.</p>
 <h2 id="why-forms-are-text-here">Why forms are text here</h2>
 <p>Making a form usually means dragging boxes around a web page, which
 is one of the hardest things on the web to do with a screen reader. But
 a form is really structured text: a title, some pages and sections, the
-questions, their choices, and a few rules. QUILL is good at text, so
-that is how you write one.</p>
+questions, their choices, and a few rules. QuillPress is good at text,
+so that is how you write one.</p>
 <p>You write the form as a short plain text document in the <strong>QAF
 form language</strong>, the language of the QUILL Accessible Forms
 plugin for WordPress. You check it, and then you fill it in yourself,
-with your screen reader, before anyone else sees it. When it is right,
-you can publish it to your site, save it as a web page, or print it.</p>
-<p><strong>Turning it on.</strong> Forms is on in every QUILL feature
-profile except Essential. If you do not see <strong>File &gt; New
-Form…</strong>, switch Forms on in <strong>Profiles and
-Features…</strong>.</p>
+with your screen reader, before anyone else sees it.</p>
 <h2 id="where-everything-is">Where everything is</h2>
-<table>
-<thead>
-<tr>
-<th>Menu</th>
-<th>What is there</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>File</td>
-<td>New Form, beside the other New commands</td>
-</tr>
-<tr>
-<td>Insert</td>
-<td>Form Field</td>
-</tr>
-<tr>
-<td>View</td>
-<td>Form Outline</td>
-</tr>
-<tr>
-<td>Format</td>
-<td>Form Rules</td>
-</tr>
-<tr>
-<td>Tools &gt; Forms</td>
-<td>Check, Fill It In Yourself, Properties, publishing, saving and
-AI</td>
-</tr>
-</tbody>
-</table>
-<p>Apart from New Form and Responses, these commands are dimmed unless a
-form is open. If you reach one another way, such as from the Command
-Palette, QUILL tells you why, for example “Check This Form works in a
-form document, a .qaf file. Start one with New Form in the File menu, or
-open one.”</p>
-<p>None of the Forms commands has a shortcut key. Every sensible key is
-already taken by something you use more often, and you will not write
-forms every day. Use the menus, or press Ctrl+Shift+P, type “form”, and
-pick the command from the list.</p>
+<p>The four form commands are in QuillPress’s <strong>Forms</strong>
+menu: <strong>New Form…</strong>, <strong>Check This Form…</strong>,
+<strong>Fill It In Yourself…</strong> and <strong>Form
+Properties…</strong>. None of them has a shortcut key. Open the menu
+with Alt+O.</p>
+<p>Check This Form, Fill It In Yourself and Form Properties work on the
+form in the editor.</p>
 <h2 id="form-files">Form files</h2>
 <p>A form is an ordinary text file whose name ends in <code>.qaf</code>.
-Ctrl+S saves it like any other document, File &gt; Open opens it, and
-you can read it in any text editor. A form saved by an earlier build
-with the <code>.bfl</code> ending still opens and works the same.</p>
-<p>Most commands rewrite only the question they change, and the rest of
-your form stays exactly as you wrote it, spacing and all. Moving a
-question can rewrite the whole form in the standard layout. Ctrl+Z takes
-either back.</p>
+New Form saves it where you choose, and <strong>File &gt; Save Local
+As…</strong> (Ctrl+S) saves your changes. You can read it in any text
+editor. A form saved by an earlier build with the <code>.bfl</code>
+ending works the same.</p>
 <h2 id="starting-a-form">Starting a form</h2>
 <ol type="1">
-<li>Choose <strong>File &gt; New Form…</strong>. The New Form window
+<li>Choose <strong>Forms &gt; New Form…</strong>. The New Form window
 opens on <strong>Title</strong>.</li>
 <li>Type the form’s title, the name your visitors will see.</li>
 <li>Tab to <strong>Template</strong> and choose one. There are seven,
@@ -352,7 +310,7 @@ a file name made from your title. Choose a folder and press Save.</li>
 with 3 questions.” The new form opens straight away, ready to
 change.</p>
 <h2 id="what-a-form-looks-like">What a form looks like</h2>
-<p>Here is the Event registration template, as QUILL writes it:</p>
+<p>Here is the Event registration template, as QuillPress writes it:</p>
 <pre><code>bfl 1
 form &quot;Spring fair&quot;
 
@@ -389,9 +347,10 @@ settings, starting with <code>@</code>, and its choices, starting with
 <li><strong><code>@when</code></strong> is a rule: Tell us what you need
 only appears when somebody answers Yes.</li>
 </ul>
-<p>You never have to type any of this. The commands below write it for
-you. But it is ordinary text, so Find, spelling, copy and paste all work
-on it, and if you would rather type a question yourself, you can.</p>
+<p>The template writes the first questions for you. After that you type
+more in the same shape. It is ordinary text, so copy and paste work on
+it, and the quickest way to add a question is often to copy one and
+change it.</p>
 <h2 id="the-form-language-in-more-detail">The form language in more
 detail</h2>
 <h3 id="pages-and-sections">Pages and sections</h3>
@@ -436,7 +395,7 @@ true.</li>
 answers.</li>
 </ul>
 <h3 id="choices">Choices</h3>
-<p>Each choice is a <code>+</code> line. QUILL stores a choice by a
+<p>Each choice is a <code>+</code> line. QuillPress stores a choice by a
 value made from its words, in small letters with hyphens, so “Large
 print” is stored as <code>large-print</code>. A rule can name either the
 words or the value, in any capitals.</p>
@@ -458,37 +417,32 @@ in <code>#age &gt; 17 and #consent is filled</code>;</li>
 <li>arithmetic, for <code>@calculate</code>: <code>#tickets * 5</code>,
 or <code>round(#total * 1.2, 2)</code>.</li>
 </ul>
-<p>QUILL reads every rule back as a sentence, such as “Age is greater
-than 17 and Consent is filled in”, or “Tickets times 5”, so you can
-check it means what you meant.</p>
+<p>Fill It In Yourself, later in this chapter, shows what your rules and
+calculations work out, so you can check each one means what you
+meant.</p>
 <h2 id="adding-a-question">Adding a question</h2>
-<p>Put the cursor on the question you want the new one to follow, then
-choose <strong>Insert &gt; Form Field…</strong>.</p>
+<p>Type a question on a line of its own, where you want it in the
+form.</p>
 <ol type="1">
-<li>The Kind of question list opens. Each row says what a visitor meets,
-such as “Choose one: Choose one from a group of buttons”.
-<strong>Section</strong> and <strong>Page break</strong> are at the top.
-Type a word such as “date” in <strong>Search</strong> and press Enter to
-narrow the list, then press Enter on a row.</li>
-<li>A short window asks only what that kind of question needs:
-<ul>
-<li><strong>Label:</strong> the question, as visitors will hear it;</li>
-<li><strong>Id (optional):</strong> leave it empty and QUILL makes one
-from the label;</li>
-<li><strong>Required:</strong> check it if visitors must answer;</li>
-<li><strong>Help text:</strong> a sentence read with the question,
-saying what is expected;</li>
-<li>for a question with choices, <strong>Choices, one per line</strong>,
-or a <strong>Choice library</strong>, a ready-made list such as
-countries or time zones;</li>
-<li>for a page break, an optional <strong>Page title</strong>.</li>
-</ul></li>
-<li>Press Insert. The question goes in after the one your cursor was on,
-and your cursor moves to it. You hear, for example, “Inserted Best way
-to reply, choose one.”</li>
+<li>Start with the kind of question, such as <code>text</code>,
+<code>email</code>, <code>phone</code>, <code>number</code>,
+<code>radio</code>, <code>select</code> or <code>textarea</code>.</li>
+<li>Then a space, a <code>#</code>, and an id: a short name with no
+spaces, such as <code>#phone</code>. Each id is used once.</li>
+<li>Then a space and the label in quotation marks: the question, as
+visitors will hear it.</li>
+<li>On the lines under it, indented by two spaces, type its settings,
+each starting with <code>@</code>, and its choices, each starting with
+<code>+</code>.</li>
 </ol>
-<p>A page break starts a new page at your cursor: everything after it
-moves to the new page.</p>
+<p>For example:</p>
+<pre><code>radio #reply &quot;Best way to reply&quot;
+  + Email
+  + Phone</code></pre>
+<p>A line starting <code>page</code> begins a new page, and everything
+indented under it belongs to that page.</p>
+<p>After adding a question, run Check This Form. It names any line it
+could not read, in the form language’s own words.</p>
 <h3 id="the-kinds-of-question">The kinds of question</h3>
 <ul>
 <li><strong>Text:</strong> one line of text, such as a name; several
@@ -510,75 +464,26 @@ address in parts.</li>
 worked out from other answers; a group of questions they can fill in
 more than once; and text shown on the form that is not a question.</li>
 </ul>
-<p>Payment opens a guided dialog for a fixed amount,
-<code>#field_id</code> amount reference or donation. Tools &gt; Forms
-&gt; Form Payments Setup chooses Stripe and/or PayPal and starts in test
-mode. Advanced product, quantity, price, total and coupon components can
-be written in the form source. Actual checkout requires a compatible QAF
-WordPress plugin; see <a
+<p>A payment question can be written in the form source too. Taking a
+real payment needs a compatible QAF WordPress plugin on the site; see <a
 href="wordpress-forms-12-forms-on-the-web-and-paper.html#payments-stripe-paypal-and-square">Payments</a>.
 Fields some sites use to make posts or register users remain
 site-managed.</p>
-<h2 id="the-form-outline">The form outline</h2>
-<p><strong>View &gt; Form Outline…</strong> lists every page, section
-and question in order. Each row reads like a sentence, for example
-“Email address, email field, required, page 1”. The list starts with a
-count, such as “Page 1, 3 questions”.</p>
-<ul>
-<li><strong>Go to It</strong>, or Enter, puts the cursor on that
-question in the document.</li>
-<li><strong>Move Up</strong> and <strong>Move Down</strong> move it, as
-do Alt+Shift+Up and Alt+Shift+Down. Moving past the top or bottom of a
-page takes it on to the next page.</li>
-<li><strong>Move In</strong> puts it into the section just above it, as
-does Alt+Shift+Right. <strong>Move Out</strong> takes it out of its
-section, as does Alt+Shift+Left.</li>
-<li><strong>Rename…</strong> changes what the question says.</li>
-<li><strong>Change Id…</strong> changes its id, and every rule that
-mentions it changes too.</li>
-<li><strong>Change Type…</strong> makes it a different kind of question.
-QUILL previews which shared settings and choices it will keep, any
-defaults it will adjust, and properties the new control cannot use.
-Conversions that need extra setup first, such as a calculation without
-an expression, are refused. Confirm the preview to apply the change;
-Ctrl+Z in the document undoes it.</li>
-<li><strong>Duplicate</strong> puts a copy straight after it.</li>
-<li><strong>Remove…</strong> takes it out, after asking you first.</li>
-</ul>
-<p>Every change is one step that Ctrl+Z in the document takes back.</p>
 <h2 id="rules">Rules</h2>
-<p><strong>Format &gt; Form Rules…</strong> lists every rule in the form
-as a sentence, such as “Show Tell us what you need when Do you need any
-access arrangements? is Yes.” Calculations are there too: “Cost is
-Tickets times 5.”</p>
-<p>To add one, press <strong>Add Rule…</strong> and make three
-choices:</p>
-<ol type="1">
-<li><strong>When this question</strong>, and how its answer is compared
-in <strong>Is</strong>: is, is not, is filled in, is empty, contains, is
-more than, or is less than. Type the answer to compare with in
-<strong>This answer</strong>. You can type the choice’s words, such as
-Phone, in any capitals; QUILL matches it to the choice.</li>
-<li><strong>Then</strong>: show, hide, require, make optional, enable,
-disable, or skip to a page.</li>
-<li><strong>To this question or page</strong>: what the rule acts
-on.</li>
-</ol>
-<p>If you know the form language, you can type the whole condition in
-<strong>Or write the condition yourself</strong> instead, for example
-<code>#age &gt; 17 and #consent is filled</code>. QUILL checks that it
-makes sense before it writes anything, and tells you what is wrong if it
-does not.</p>
-<p>You hear the new rule as a sentence, such as “Show Phone number when
-Best way to reply is Phone.”, and an <code>@when</code> line appears
-under the question.</p>
-<p>The other buttons: <strong>Edit…</strong> changes a rule’s condition
-(an empty condition removes it), <strong>Remove…</strong> takes a rule
-out after asking, and <strong>Go to It</strong> takes you to the
-question the rule is on.</p>
+<p>A rule is an <code>@when</code> line under the question it shows. The
+question appears only when the condition is true:</p>
+<pre><code>phone #phone &quot;Phone number&quot;
+  @when #reply is &quot;phone&quot;</code></pre>
+<p>The condition names another question by its id, with a
+<code>#</code>, and compares its answer. Conditions and calculations,
+earlier in this chapter, lists what you can write. A calculation is an
+<code>@calculate</code> line, such as
+<code>@calculate #tickets * 5</code>.</p>
+<p>Check This Form tells you when a rule names a question that does not
+exist, or can never show a required question.</p>
 <h2 id="form-properties">Form Properties</h2>
-<p><strong>Tools &gt; Forms &gt; Form Properties…</strong> holds
-everything about the form that is not a question:</p>
+<p><strong>Forms &gt; Form Properties…</strong> holds everything about
+the form that is not a question:</p>
 <ul>
 <li><strong>Title:</strong> the form’s name;</li>
 <li><strong>Description:</strong> a sentence or two shown above the
@@ -600,9 +505,9 @@ email notifications there are, and the form’s number on the site once it
 is published. You read these here; you change them on the site. You hear
 “Form properties saved in the document.” when you press OK.</p>
 <h2 id="checking-a-form">Checking a form</h2>
-<p><strong>Tools &gt; Forms &gt; Check This Form…</strong> looks for
-anything that would make the form hard to fill in, and lists what to
-fix, most serious first:</p>
+<p><strong>Forms &gt; Check This Form…</strong> looks for anything that
+would make the form hard to fill in, and lists what to fix, most serious
+first:</p>
 <ul>
 <li>a question with no label, or with only a placeholder for one;</li>
 <li>a group of choices with no question for the group;</li>
@@ -620,32 +525,32 @@ show a required question;</li>
 <li>a list of more than 15 choices, which would be easier as a choice
 library.</li>
 </ul>
-<p>Anything QUILL could not read is listed first, in the form language’s
-own words, such as a word it did not expect. Lines that start “On the
-site today” are different: they say where the forms plugin on your
-website currently reads your form differently from how it is written, so
-you know before you publish.</p>
+<p>Anything QuillPress could not read is listed first, in the form
+language’s own words, such as a word it did not expect. Lines that start
+“On the site today” are different: they say where the forms plugin on
+your website currently reads your form differently from how it is
+written, so you know before you publish.</p>
 <p>Press Enter or <strong>Go to It</strong> to go to the line. After you
 fix something, <strong>Check Again</strong> reads the form afresh. When
 there is nothing left you hear “Check This Form found nothing to
 fix.”</p>
 <h2 id="fill-it-in-yourself">Fill It In Yourself</h2>
-<p><strong>Tools &gt; Forms &gt; Fill It In Yourself…</strong> opens
-your form as a real window, built from the same text, and you fill it in
-as a visitor would.</p>
+<p><strong>Forms &gt; Fill It In Yourself…</strong> opens your form as a
+real window, built from the same text, and you fill it in as a visitor
+would.</p>
 <ul>
 <li><strong>Tab</strong> moves from question to question. Each one is an
 ordinary edit box, check box, list or group of radio buttons, so your
 screen reader says its label, its group, and “required” where it
 is.</li>
 <li><strong>Rules work as you answer.</strong> When an answer makes a
-question appear or disappear, QUILL tells you, for example “Phone number
-appears.” or “Phone number is hidden.”</li>
+question appear or disappear, QuillPress tells you, for example “Phone
+number appears.” or “Phone number is hidden.”</li>
 <li><strong>Answers that are worked out,</strong> such as a total,
 update as you type.</li>
 <li><strong>Next</strong> goes to the next page, but first checks this
-page: if a required question has no answer, QUILL tells you which, and
-puts you on it. <strong>Back</strong> goes back.</li>
+page: if a required question has no answer, QuillPress tells you which,
+and puts you on it. <strong>Back</strong> goes back.</li>
 <li><strong>Language,</strong> at the top, lets you try the form in each
 language it is translated into.</li>
 <li><strong>Submit</strong> sends nothing. It shows <strong>What Would
@@ -660,26 +565,21 @@ your visitors too. This is the moment to fix it.</p>
 <h2 id="a-walk-through-a-contact-form-with-a-rule">A walk-through: a
 contact form with a rule</h2>
 <ol type="1">
-<li><strong>File &gt; New Form…</strong>, title “Ask us anything”,
+<li><strong>Forms &gt; New Form…</strong>, title “Ask us anything”,
 template Contact form, Next, Save.</li>
-<li>Put the cursor on the Your message question. <strong>Insert &gt;
-Form Field…</strong>, search “choose”, pick Choose one. Label “Best way
-to reply”, choices Email and Phone. Insert.</li>
-<li><strong>Insert &gt; Form Field…</strong> again, Phone number, label
-“Phone number”. Insert.</li>
-<li><strong>Format &gt; Form Rules…</strong>, <strong>Add
-Rule…</strong>: when Best way to reply, is, Phone; then Show; Phone
-number. You hear “Show Phone number when Best way to reply is
-Phone.”</li>
-<li><strong>Tools &gt; Forms &gt; Check This Form…</strong> says the
-phone question has no autofill hint. Go to It, and add a line
+<li>Move to the end of the form and type a new question:
+<code>radio #reply "Best way to reply"</code>. Under it, indented by two
+spaces, type <code>+ Email</code> and, on the next line,
+<code>+ Phone</code>.</li>
+<li>Under that, type <code>phone #phone "Phone number"</code>, and on
+the next line, indented, <code>@when #reply is "phone"</code>.</li>
+<li><strong>Forms &gt; Check This Form…</strong> says the phone question
+has no autofill hint. Go to It, and add a line
 <code>@autocomplete "tel"</code> under it. Check Again.</li>
-<li><strong>Tools &gt; Forms &gt; Fill It In Yourself…</strong>. Tab
-through. Choose Phone and hear “Phone number appears.” Submit, and read
-What Would Be Sent.</li>
+<li><strong>Forms &gt; Fill It In Yourself…</strong>. Tab through.
+Choose Phone and hear “Phone number appears.” Submit, and read What
+Would Be Sent.</li>
 </ol>
-<p>The Forms track in <strong>Help &gt; Tutorials</strong> has seven
-guided lessons that build this same form.</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Previous: <a
@@ -687,7 +587,7 @@ href="wordpress-forms-10-shop-events-seo-memberships.html">Chapter 10:
 Shop, events, SEO, memberships and redirects</a></li>
 <li>Next: <a
 href="wordpress-forms-12-forms-on-the-web-and-paper.html">Chapter 12:
-Forms on your site, on the web and on paper</a></li>
+Forms on your site</a></li>
 <li><a href="wordpress-forms-guide.html">Contents</a></li>
 </ul>
 </main>

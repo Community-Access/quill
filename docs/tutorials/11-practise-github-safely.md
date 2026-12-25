@@ -1,32 +1,27 @@
 # Tutorial 11: Practise GitHub safely
 
-**Goal:** get comfortable with GitHub in QUILL or QUILL Lite by working on a
+**Goal:** get comfortable with GitHub in Quill GitHub by working on a
 practice repository of your own, where nothing you do can go wrong. You'll
 make it, look round it, try a change without sending it, then label and close
 an issue, review and merge a pull request, and find out why a check failed.
 
-This lesson works the same in **QUILL** and **QUILL Lite**, because both open
-the same GitHub Workbench. Where the two differ, both are given. It takes
-about twenty minutes, plus as long as you like afterwards.
+This lesson is for **Quill GitHub**, the QuillVille app for GitHub work.
+QUILL and QUILL Lite have no GitHub features. It takes about twenty minutes,
+plus as long as you like afterwards.
 
 ## What you need
 
 - A GitHub account. A free one is fine.
-- QUILL or QUILL Lite, signed in to that account. If you haven't signed in
-  yet: in QUILL, choose **File > Open from Remote > Manage GitHub
-  Accounts...**. In QUILL Lite, choose **File > Manage GitHub Accounts...**
-  (`Alt+F`, then `H`). [Chapter 1 of the GitHub
-  Guide](../user%20guide/github-guide/github-guide-01-getting-started.md)
+- Quill GitHub, signed in to that account. If you haven't signed in yet,
+  choose **File > Manage GitHub Accounts...**. [Chapter 1 of the GitHub
+  Guide](https://www.quillforall.org/docs/github-guide-01-getting-started.html)
   explains signing in.
-- In QUILL, GitHub Remote Access, which is on in most profiles. If the GitHub
-  rows aren't on the File menu, press `Alt+Shift+P` and choose a profile that
-  has it, such as Developer.
 
 ## What you're practising on
 
 **Help > Practice on GitHub...** (`Ctrl+Alt+P`), in the Workbench, makes a
 private repository in your own account called `quill-practice`. Nobody else
-sees it, and you can delete it when you're done. QUILL fills it with:
+sees it, and you can delete it when you're done. Quill GitHub fills it with:
 
 - three issues: "Practice: the greeting has a typo", to label, assign and
   close; "Practice: a task list to work through", to check off and turn into
@@ -43,10 +38,9 @@ own pace.
 
 ## 1. Make the practice repository
 
-1. Open the GitHub Workbench. In QUILL, choose **File > Open from Remote >
-   GitHub Workbench...**. In QUILL Lite, choose **File > GitHub Workbench...**
-   (`Alt+F`, then `G`). You land on Inbox.
-2. Press `Ctrl+Alt+P` for **Help > Practice on GitHub...**. QUILL says what it
+1. Open the GitHub Workbench: choose **File > Open GitHub Workbench...**
+   (`Ctrl+Shift+G`). You land on Inbox.
+2. Press `Ctrl+Alt+P` for **Help > Practice on GitHub...**. Quill GitHub says what it
    will make and asks first. Choose **Yes**.
 3. You hear each part as it is made, then the Workbench opens the new
    repository, with you on its place in the tree.
@@ -72,7 +66,7 @@ and Start Over...** and **Delete It...**.
 1. Press `Ctrl+Alt+D` for **Tools > Dry Run**. The status bar's Account cell
    now says "Dry Run: nothing is sent".
 2. Go back to Issues (`Ctrl+Shift+1`), select "Practice: the greeting has a
-   typo", and press `Delete` to close it. QUILL asks as usual, then stops and
+   typo", and press `Delete` to close it. Quill GitHub asks as usual, then stops and
    says what it would have sent. Nothing changed on GitHub.
 3. Press `Ctrl+Alt+D` again to turn Dry Run off.
 
@@ -90,7 +84,7 @@ it.
 4. Press `Delete` to close it. Choose "completed" as the reason.
 5. Press `Ctrl+Shift+H` for **Account > Change History...**. It lists what you
    just changed, newest first, with before and after, and Undo on each change
-   GitHub lets QUILL take back. A comment, once sent, is not one of them.
+   GitHub lets Quill GitHub take back. A comment, once sent, is not one of them.
 
 ## 5. Review and merge the pull request
 
@@ -110,7 +104,7 @@ it.
 You made this pull request yourself, so GitHub will not let the same account
 approve it. On someone else's, **Compose Review...** (`Alt+C`) in the review
 window is where you send Approve. [Chapter 5 of the GitHub
-Guide](../user%20guide/github-guide/github-guide-05-pull-requests-and-review.md)
+Guide](https://www.quillforall.org/docs/github-guide-05-pull-requests-and-review.html)
 has the rest of reviewing.
 
 ## 6. Find out why a check failed
@@ -125,24 +119,8 @@ has the rest of reviewing.
    for failures that come from GitHub, not from the code.
 
 [Chapter 6 of the GitHub
-Guide](../user%20guide/github-guide/github-guide-06-actions-and-checks.md)
+Guide](https://www.quillforall.org/docs/github-guide-06-actions-and-checks.html)
 covers jobs, logs and the rest of a run.
-
-## 7. Clone your practice repository
-
-To have its files on your computer, clone it.
-
-1. In QUILL, choose **File > Open from Remote > Clone Repository...**. In
-   QUILL Lite, choose **File > Clone Repository...** (`Alt+F`, then `Y`). In
-   workbench mode, choose **GitHub > Clone Repository...** (`Alt+G`, then
-   `C`).
-2. In **Repository**, type `your-name/quill-practice`.
-3. In **Into this folder**, keep the folder QUILL suggests, or choose
-   **Browse...**.
-4. Press **Clone**. You hear "Cloning", then "Cloned" when it is done.
-
-The repository is private: cloning uses the account you signed in with, and
-nothing in the new folder keeps your sign-in.
 
 ## Learn it with the guided lessons
 
@@ -159,21 +137,18 @@ lessons that tell you, at each step, what to press and what you should hear:
 | Triage your inbox | Notifications, review requests and marking read |
 | Delete the practice repository | Cleaning up |
 
-In QUILL, a lesson notices when you have done each step. In QUILL Lite, Enter
-on a lesson walks it in the Workbench, and you move on yourself.
-
 ## Where to go next
 
 - [The GitHub Guide](../user%20guide/github-guide/github-guide.md) explains
-  every command used here, and many more. It comes with both QUILL and QUILL
-  Lite.
-- [Tutorial 8: GitHub inside QUILL and QUILL Lite](08-github-inside-quill.md)
-  covers opening and saving files on GitHub, repository commands and
-  resolving merge conflicts.
+  every command used here, and many more.
+- [Tutorial 8: Local Git in QUILL](08-github-inside-quill.md) covers Git on
+  your own computer, such as resolving merge conflicts. That part is in
+  QUILL.
 
 When you've finished, **Help > Practice on GitHub...** offers **Delete
-It...**, which asks first. GitHub lets QUILL delete a repository only when you
-signed in with permission to delete repositories, which Sign In with GitHub
-asks for; if it cannot, QUILL says where on GitHub to delete it yourself. Or
+It...**, which asks first. GitHub lets Quill GitHub delete a repository only
+when you signed in with permission to delete repositories, which Sign In with
+GitHub asks for; if it cannot, Quill GitHub says where on GitHub to delete it
+yourself. Or
 keep it, and choose **Delete It and Start Over...** whenever you want a fresh
 start.

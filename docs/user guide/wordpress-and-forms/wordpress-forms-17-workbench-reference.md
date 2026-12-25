@@ -5,25 +5,16 @@
 This chapter is for looking things up. It lists every place in the
 WordPress Workbench's tree, what you can do to each kind of row, what
 WordPress's REST API cannot do, how access and confirmations work, the
-plugins QUILL supports, and every menu of the window with its keys.
+plugins QuillPress supports, and every menu of the window with its keys.
 
 It does not teach. For that, start with Chapter 2, the tour, and each place
 below names the chapter that shows how to use it.
 
 ## Opening the Workbench
 
-- **Tools > WordPress > Open WordPress Workbench...**, or the WordPress key
-  and then H.
-- The site rows of Tools > WordPress and Tools > WordPress > Manage open it at
-  their own place: Comments, Media Library, Categories and Tags, Menus, Site
-  Check, Site Settings, Users, Application Passwords, Plugins, Themes, Widgets,
-  Site Map and AI Abilities. Fonts and Synced Patterns open their own windows,
-  which do what the Workbench cannot yet: install fonts, and edit a synced
-  pattern's blocks.
-- **File > WordPress > This Post in the Workbench** (the WordPress key, then
-  Shift+H) opens the list the post is in, with it selected (Chapter 3).
-- **Insert > Picture from the Media Library...** opens Media to pick a
-  picture (Chapter 5).
+- In QuillPress, choose **File > WordPress Workbench...**.
+- **WordPress > Media Library...** opens it at the current site's Media
+  (Chapter 5).
 
 ## The tree, place by place
 
@@ -73,7 +64,7 @@ Spam, Form Responses, Membership Orders and Watches.
 | Privacy Requests | WordPress's export and erase screens | 8 |
 | Redirects | The Redirection plugin's redirects, the 404 Log, Redirect Groups and Redirect Options | 10 |
 | Search and Upkeep | Search visibility, sitemap, missed schedules, other scheduled tasks, certificate, who is editing | 8 |
-| Administration Areas | Every part of running a site, and where QUILL handles it | 8 |
+| Administration Areas | Every part of running a site, and where QuillPress handles it | 8 |
 | Content Model | Every content type, taxonomy and field group, and who added it | 8 |
 | More from This Site | The routes the site's plugins offer, by plugin | 8 |
 
@@ -110,7 +101,7 @@ last, and is left out below.
   Form..., Copy as a Gravity Form..., Copy to Site....
 - **Gravity Forms form:** Show Its Responses, Change a Field Type..., Show Its
   Feeds, Show Its Results, Test This Form..., Edit Form..., New Gravity
-  Form..., Copy as a QUILL Accessible Form..., Copy to Site....
+  Form..., Copy as a QuillPress Accessible Form..., Copy to Site....
 - **Gravity Forms feed:** Read in Full, Activate... or Deactivate... (whichever applies), Rename...,
   Delete Permanently....
 - **Category, tag or term:** Show Its Posts, Merge Into..., Convert to
@@ -201,7 +192,7 @@ Trash..., wp-admin for This Place....
 
 ## What WordPress's REST API cannot do
 
-QUILL reaches your site through WordPress's REST API. It can install,
+QuillPress reaches your site through WordPress's REST API. It can install,
 activate, deactivate and delete plugins, but cannot update them or roll them
 back. It can read themes but not switch or install them. It has no way in to
 WordPress or translation updates, sign-in sessions, privacy requests, the
@@ -227,10 +218,10 @@ row where it matters, before you act, and gives you the way that does work:
   every site read only.
 - **Your role** on the site still decides. A command it does not allow is
   dimmed, and says which role would.
-- **Guards** no role lifts: QUILL never removes your own Administrator role
-  or the last Administrator, and warns before you deactivate a plugin QUILL
+- **Guards** no role lifts: QuillPress never removes your own Administrator role
+  or the last Administrator, and warns before you deactivate a plugin QuillPress
   relies on.
-- **Every change** is previewed, naming the site. QUILL reads the item again
+- **Every change** is previewed, naming the site. QuillPress reads the item again
   first and sends nothing if it changed, then checks what the site kept.
 - **A permanent change** says it cannot be undone, and Delete Permanently asks
   you to confirm by name.
@@ -258,8 +249,7 @@ listed under More from This Site, or their own wp-admin screen opens.
 
 ## Every menu and its keys
 
-These are the keys the Workbench comes with. If you change one in the
-Keyboard Manager, the menu shows your key instead.
+These are the keys the Workbench comes with.
 
 **File:** New Here... (`Ctrl+N`), Open on the Site (`Shift+Enter`), Preview
 on the Site (`Ctrl+Enter`), Close Workbench (`Alt+F4`).
@@ -298,7 +288,7 @@ Notifications... (`Ctrl+Alt+I`), the Gravity Forms submenu, Move to Trash
 
 **Item > Gravity Forms**, with no keys of their own: Show Its Feeds, Show Its
 Results, Test This Form..., Change a Field Type..., Edit Form..., New Gravity
-Form..., Copy as a QUILL Accessible Form..., Copy QAF Form as a Gravity
+Form..., Copy as a QuillPress Accessible Form..., Copy QAF Form as a Gravity
 Form..., Activate Feed... or Deactivate Feed..., Rename Feed....
 
 **Site:** Site Properties... (`Alt+Shift+Enter`), What Can I Do Here?
@@ -310,7 +300,8 @@ Form..., Activate Feed... or Deactivate Feed..., Rename Feed....
 (`Ctrl+Alt+Y`), Take a Snapshot... (`Ctrl+Alt+S`), Put Back from a
 Snapshot... (`Ctrl+Alt+Shift+S`), Read Site as Document (`Ctrl+Alt+D`).
 
-**Tools:** Workbench Options... (`Ctrl+,`), REST Console...
+**Tools:** Workbench Options... (`Ctrl+,`), List Speech Templates...
+(`Ctrl+Alt+Shift+V`), REST Console...
 (`Ctrl+Shift+T`), Run a Saved Request... (`Ctrl+Alt+Q`), Saved Requests,
 Forget a Saved Request... (`Ctrl+Alt+Shift+F`), Plain-Language Batch...
 (`Ctrl+Alt+B`), the Practice Site submenu (All Practice Site Choices...
@@ -343,5 +334,5 @@ Some of those, by row:
 ## Where to next
 
 - Previous: [Chapter 16: Every WordPress and Forms key](wordpress-forms-16-keys.html)
-- Next: [Appendix A: Every WordPress feature QUILL uses](wordpress-forms-appendix-a-features.html)
+- Next: [Appendix A: Every WordPress feature QuillPress uses](wordpress-forms-appendix-a-features.html)
 - [Contents](wordpress-forms-guide.html)

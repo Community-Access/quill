@@ -253,33 +253,11 @@ moves.</p>
 read a list, open Properties, use the context menu, and change something
 safely. You also meet Needs My Attention, the filter, the status bar and
 F1.</p>
-<p>By the end you will know where everything lives, how QUILL asks
+<p>By the end you will know where everything lives, how QuillPress asks
 before it changes your site, and how to take a change back.</p>
 <h2 id="opening-the-workbench">Opening the Workbench</h2>
-<p>There are three ways in:</p>
-<ul>
-<li>Choose <strong>Tools &gt; WordPress &gt; Open WordPress
-Workbench…</strong>.</li>
-<li>Press the WordPress key, Ctrl+Alt+Shift+Grave, then H.</li>
-<li>Choose any of the site rows of Tools &gt; WordPress, such as
-<strong>Comments…</strong>, <strong>Media Library…</strong>,
-<strong>Categories and Tags…</strong>, <strong>Menus…</strong>,
-<strong>Site Settings…</strong> or <strong>Site Health Check</strong>.
-Each opens the Workbench at its own place. The same goes for Users,
-Application Passwords, Plugins, Themes, Widgets, Site Map and AI
-Abilities in Tools &gt; WordPress &gt; Manage. Fonts and Synced Patterns
-open their own windows instead, because installing a font and editing a
-synced pattern’s blocks are not in the Workbench yet.</li>
-</ul>
-<p>Two more start from the page you are writing:</p>
-<ul>
-<li><strong>File &gt; WordPress &gt; This Post in the Workbench</strong>
-(the WordPress key, then Shift+H) opens the list your post is in, with
-your post selected.</li>
-<li><strong>Insert &gt; Picture from the Media Library…</strong> opens
-your site’s Media, ready for you to pick a picture. Chapter 5 shows
-how.</li>
-</ul>
+<p>Choose <strong>File &gt; WordPress Workbench…</strong> in
+QuillPress.</p>
 <p>The Workbench is a window of its own. The editor stays open behind
 it. <strong>Window &gt; Switch to Editor</strong>
 (<code>Ctrl+Shift+E</code>) brings the editor forward, and closing the
@@ -324,9 +302,9 @@ and Keys.</li>
 <p>Open a site under Sites and you find its Overview first, then Posts,
 Pages, Media, Comments, Categories, Tags, Menus and Navigation,
 Appearance, Forms, People, Plugins, Settings, Site Health and more. A
-site that runs a plugin QUILL knows, such as WooCommerce, also has that
-plugin’s places. If a site has its own kinds of content, such as Events,
-they are under More Content Types.</p>
+site that runs a plugin QuillPress knows, such as WooCommerce, also has
+that plugin’s places. If a site has its own kinds of content, such as
+Events, they are under More Content Types.</p>
 <p><strong>Jumping straight there.</strong> The Go menu takes you to the
 places you use most:</p>
 <ul>
@@ -428,20 +406,19 @@ why.</p>
 <p>A choice is offered by name, the way WordPress’s own screens say it:
 a post is Published or Scheduled, not <code>publish</code> or
 <code>future</code>, and the first day of the week is Monday, not 1.
-QUILL saves the code the site expects.</p>
+QuillPress saves the code the site expects.</p>
 <p>When a site’s plugins keep extra fields for a category, a person or a
 comment, Properties shows them on a <strong>Custom Fields</strong> page.
 A field that holds a list or a group is a labelled box of JSON text, and
-QUILL checks it before it saves. A field the site does not describe is
-read only.</p>
+QuillPress checks it before it saves. A field the site does not describe
+is read only.</p>
 <p>Beside a list, such as a schedule’s speakers, is an <strong>Edit
 List…</strong> button. It opens the list on its own: Add, Edit, Remove,
 Move Up and Move Down, then Keep Changes. Beside a group, such as a
 venue’s address, <strong>Edit Group…</strong> opens it as a form with
-one box for each part. These are the same windows the editor’s Custom
-Fields uses. What you keep goes back into the box, and OK or Apply sends
-it. Parts of a group the site does not describe are kept as they were. A
-list inside a list has no button and stays as JSON.</p>
+one box for each part. What you keep goes back into the box, and OK or
+Apply sends it. Parts of a group the site does not describe are kept as
+they were. A list inside a list has no button and stays as JSON.</p>
 <p>On a page or post, Properties’ <strong>Meta</strong> page lists the
 site’s own fields and Yoast SEO’s. Fields another plugin adds to every
 item, such as The Events Calendar’s event and venue fields, are on a
@@ -453,9 +430,9 @@ it:</p>
 <li><strong>Advanced Custom Fields</strong>, for field groups with Show
 in REST API on.</li>
 <li><strong>Meta Box</strong>, through its MB REST API extension. When
-Meta Box does not say what kind of value a field holds, QUILL goes by
-the value it holds now, so a number stays a number. A field whose value
-says nothing, such as an empty list, is read only.</li>
+Meta Box does not say what kind of value a field holds, QuillPress goes
+by the value it holds now, so a number stays a number. A field whose
+value says nothing, such as an empty list, is read only.</li>
 <li><strong>Pods</strong>, with the fields the pod shows in REST. A
 field the pod does not let you write over REST is read only, and F1 says
 so. Relationship and file fields are read only too. Pods only tells an
@@ -489,21 +466,21 @@ each one needs.</p>
 <strong>wp-admin for This Place…</strong>, which offers the wp-admin
 screens nearest to that place, for the jobs WordPress only does
 there.</p>
-<h2 id="how-quill-asks-before-it-changes-your-site">How QUILL asks
-before it changes your site</h2>
+<h2 id="how-quillpress-asks-before-it-changes-your-site">How QuillPress
+asks before it changes your site</h2>
 <p>Reading never changes anything. Before anything that changes a site,
-QUILL shows you a preview: one line for each thing that will change,
-with the site named at the top. Nothing goes until you press the button
-that names the change, such as <strong>Publish</strong>,
+QuillPress shows you a preview: one line for each thing that will
+change, with the site named at the top. Nothing goes until you press the
+button that names the change, such as <strong>Publish</strong>,
 <strong>Add</strong> or <strong>Import as Drafts</strong>. Escape, or
 Cancel, sends nothing.</p>
 <p>Then:</p>
 <ul>
-<li><strong>QUILL reads it again first.</strong> If somebody changed the
-item on the site since your list loaded, nothing is sent, and you are
-told what changed. Press F5 and try again.</li>
-<li><strong>QUILL checks afterwards.</strong> It reads the item back,
-and tells you if the site did not keep something.</li>
+<li><strong>QuillPress reads it again first.</strong> If somebody
+changed the item on the site since your list loaded, nothing is sent,
+and you are told what changed. Press F5 and try again.</li>
+<li><strong>QuillPress checks afterwards.</strong> It reads the item
+back, and tells you if the site did not keep something.</li>
 <li><strong>A permanent change says so.</strong> Deleting for good, a
 refund, or a change WordPress keeps no copy of, says in its preview that
 it cannot be undone, and Delete Permanently asks you to confirm by name.
@@ -593,8 +570,9 @@ the imports, the REST Console, and Delete on people and passwords.
 Commands it does not allow are dimmed, or say why when you try them.
 Whatever you choose, WordPress still checks your own account before it
 accepts anything.</p>
-<p>The application password QUILL signs in with is never revoked from
-the Workbench, at any level. Use Sign Out This Site for that.</p>
+<p>The application password QuillPress signs in with is never revoked
+from the Workbench, at any level. Chapter 1 says how to sign out of a
+site.</p>
 <h2 id="f1-and-help-for-every-place">F1, and help for every place</h2>
 <p><strong>Help &gt; Help for This View</strong> (<code>F1</code>) says
 what the place or row under focus is, and what you can do with it. Press
@@ -669,20 +647,20 @@ aloud.</li>
 and <strong>Delete Template</strong> work on a saved template.
 <strong>Use for This List</strong> makes the list speak this way, and
 <strong>Use for Similar Lists</strong> does the same for lists that read
-alike, such as issues and pull requests; a list that lacks one of the
-fields keeps its own choice and is named.</li>
+alike, such as posts and pages; a list that lacks one of the fields
+keeps its own choice and is named.</li>
 <li><strong>Import</strong> adds templates from a file someone shared,
 and <strong>Export</strong> saves all of yours to a file. Import asks,
 template by template, before replacing one you already have:
 <strong>Replace</strong>, <strong>Keep Mine</strong> or <strong>Cancel
 Import</strong>. A file that is not a template file, or comes from a
-newer QUILL, is refused and the window says nothing changed; an older
+newer version, is refused and the window says nothing changed; an older
 file is read, and any template that cannot be used is counted in what
 the window says. Which template each list uses is not shared: choose
 that yourself after importing.</li>
 </ol>
-<p>If GitHub or WordPress stops offering a field you chose, the rest of
-your choices are kept, the window says which field is gone, and the row
+<p>If WordPress stops offering a field you chose, the rest of your
+choices are kept, the window says which field is gone, and the row
 simply does not say it: you never hear a blank. The Details pane always
 has the full row, whatever the template says. If the template file
 cannot be read, a copy is kept aside and the usual wording is used until
@@ -690,7 +668,8 @@ you save again.</p>
 <h2 id="a-walk-through-your-first-five-minutes">A walk-through: your
 first five minutes</h2>
 <ol type="1">
-<li>Press Ctrl+Alt+Shift+Grave, then H. The Workbench opens.</li>
+<li>Choose <strong>File &gt; WordPress Workbench…</strong>. The
+Workbench opens.</li>
 <li>Press Ctrl+1 for Needs My Attention, then Down Arrow to Comments
 Waiting.</li>
 <li>Tab to the list and arrow through the comments. Each row names the
@@ -705,38 +684,38 @@ Arrow to At a Glance, which says your site’s counts in words.</li>
 own</h2>
 <p>The Practice Site is a real WordPress site that runs on your own
 computer, so you can try anything here with nothing at stake. It comes
-with QUILL, and needs no download.</p>
+with QuillPress, and needs no download.</p>
 <ol type="1">
 <li>Choose <strong>Tools &gt; Practice Site &gt; Start the Practice
 Site</strong> in the Workbench. Or press <code>Ctrl+Alt+P</code> for all
 the Practice Site choices, or press Ctrl+6 to go to its place in the
 tree.</li>
-<li>The first time, QUILL asks whether it should be your default site
-once it is connected, so <strong>File &gt; WordPress &gt; New
-Page</strong> and <strong>New Post</strong> start there while you learn.
-No is already chosen, and keeps your default as it is. If you have no
-other site, it is your default anyway, and QUILL does not ask. QUILL
-asks now, before it starts, so no question pops up later while you are
-doing something else.</li>
+<li>The first time, QuillPress asks whether it should be your default
+site once it is connected, so <strong>File &gt; New Page</strong> and
+<strong>New Post</strong> start there while you learn. No is already
+chosen, and keeps your default as it is. If you have no other site, it
+is your default anyway, and QuillPress does not ask. QuillPress asks
+now, before it starts, so no question pops up later while you are doing
+something else.</li>
 <li>The first start takes two or three minutes, while it unpacks
 WordPress and makes a welcome page, a sample post and a draft. Later
 starts take under a minute.</li>
-<li>When the site answers, QUILL connects it for you. You hear “The
+<li>When the site answers, QuillPress connects it for you. You hear “The
 Practice Site is running and connected. It is under Sites.” You type no
 password.</li>
 </ol>
-<p>If it could not connect, QUILL says why, and <strong>Connect It as
-Practice Site</strong> tries again.</p>
+<p>If it could not connect, QuillPress says why, and <strong>Connect It
+as Practice Site</strong> tries again.</p>
 <p>The Practice Site list (Ctrl+6) shows whether it is running and
 connected, and changes as the site starts and stops. You do not have to
 refresh it.</p>
-<p>Wherever QUILL lists your sites, such as New Page, Switch Site and
-the Sites window, it is called <strong>Practice Site (on this
+<p>Wherever QuillPress lists your sites, such as New Page, Switch Site
+and the Sites window, it is called <strong>Practice Site (on this
 computer)</strong>, so you never mistake it for a real site.</p>
 <p>It answers only on this computer, at
-<code>http://127.0.0.1:9400</code>. That is the one address QUILL will
-use without HTTPS. If something else on your computer is using that
-port, QUILL says so before it starts anything.</p>
+<code>http://127.0.0.1:9400</code>. That is the one address QuillPress
+will use without HTTPS. If something else on your computer is using that
+port, QuillPress says so before it starts anything.</p>
 <h3 id="its-context-menu">Its context menu</h3>
 <p>Press Shift+F10 or the Applications key on the Practice Site node in
 the tree, on any row of its list, on its row in the Sites list, or on
@@ -752,8 +731,8 @@ its own node under Sites. The context menu has:</p>
 command that cannot run now is greyed, and says why when you reach it.
 For example, Stop is greyed when the site is not running.</p>
 <p>When you are done, choose <strong>Stop the Practice Site</strong>.
-Closing the Workbench stops it too. If it stops on its own, QUILL tells
-you once.</p>
+Closing the Workbench stops it too. If it stops on its own, QuillPress
+tells you once.</p>
 <p><strong>Reset the Practice Site…</strong>, offered while it is
 stopped, wipes it clean: every post, page, upload, comment, person,
 plugin and setting on it is deleted for good, and its connection is
@@ -761,8 +740,8 @@ forgotten. It asks first, and No is the default. Your real sites are not
 touched. The next start builds a fresh site, and asks again about your
 default site.</p>
 <p>If a command would change the Practice Site and a real site in one
-step, such as Revoke Everywhere, QUILL asks you by name first, and the
-answer starts on No.</p>
+step, such as Revoke Everywhere, QuillPress asks you by name first, and
+the answer starts on No.</p>
 <h3 id="lesson-material-and-break-it-on-purpose">Lesson material, and
 Break It on Purpose</h3>
 <p>Once the Practice Site has been started, <strong>Tools &gt; Practice
@@ -777,36 +756,6 @@ field. <strong>Take Away the Lesson Material</strong> removes exactly
 those again, even if you changed them, and leaves everything else.
 Setting it up goes into Change History, so undoing it there takes it
 away too.</p>
-<h3 id="the-practice-site-lessons">The Practice Site lessons</h3>
-<p><strong>Help &gt; Tutorials</strong> has these lessons. They all work
-on the Practice Site and never send anything to a real site.</p>
-<p>The WordPress Workbench, on the Practice Site:</p>
-<ul>
-<li>Start the Practice Site</li>
-<li>Change a practice post, then undo it</li>
-<li>Reset the Practice Site</li>
-<li>Look after a site</li>
-<li>Change a menu, then put it back</li>
-<li>Add a person and choose their role</li>
-<li>Update plugins safely</li>
-<li>Spam, real comments, and challenges</li>
-<li>Custom types and their fields</li>
-<li>From staging to live, without surprises</li>
-<li>Across sites with a Site Set</li>
-</ul>
-<p>Break It on Purpose, on the Practice Site:</p>
-<ul>
-<li>Set up the broken Practice Site</li>
-<li>Fix a picture with no alt text</li>
-<li>Fix a broken link</li>
-<li>Fix a plugin conflict</li>
-<li>Fix a wrong address</li>
-</ul>
-<p>A lesson notices when you have made the fix, because it watches the
-Workbench for a change on the Practice Site, and moves you on.</p>
-<p>Start Here, at the top of the Workbench’s tree, points to these and
-to Your first week with a site, the seven short lessons for a new site
-owner.</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li>Previous: <a href="wordpress-forms-01-getting-started.html">Chapter
