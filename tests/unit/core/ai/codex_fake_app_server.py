@@ -8,6 +8,7 @@ file named by ``FAKE_CODEX_LOG``. ``FAKE_CODEX_SCENARIO`` picks the turn:
 - ``answer``: streams two deltas, completes the message, reports usage.
 - ``tool``: calls ``FAKE_CODEX_TOOL`` through ``item/tool/call`` first.
 - ``approval``: asks for a built-in command approval first.
+- ``file_approval``: asks for a built-in file-change approval first.
 - ``hang``: never finishes until ``turn/interrupt``.
 - ``unauthorized_once``: a turn on ``ACCESS_TOKEN == "old-token"`` fails 401.
 - ``tool_then_fail``: like ``tool``, but the turn fails (not 401) after the
@@ -176,7 +177,24 @@ def main() -> None:
                 send({
                     "id": "srv-approval",
                     "method": "item/commandExecution/requestApproval",
-                    "params": {"threadId": thread_id, "turnId": turn_id, "itemId": "c1"},
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "itemId": "c1",
+                        "command": "pytest -q",
+                    },
+                })
+            elif SCENARIO == "file_approval":
+                pending["srv-approval"] = (thread_id, turn_id)
+                send({
+                    "id": "srv-approval",
+                    "method": "item/fileChange/requestApproval",
+                    "params": {
+                        "threadId": thread_id,
+                        "turnId": turn_id,
+                        "itemId": "f1",
+                        "reason": "Add a heading to notes.md",
+                    },
                 })
             elif SCENARIO == "hang":
                 pass

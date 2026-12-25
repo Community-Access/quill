@@ -219,7 +219,8 @@ def _fake_sdk(rec: Rec) -> types.ModuleType:
                         rec.tool_results.append(result)
                 elif step[0] == "permission":
                     answer = await on_permission(
-                        types.SimpleNamespace(kind=step[1]), {"session_id": self.session_id}
+                        types.SimpleNamespace(kind=step[1], **(step[2] if len(step) > 2 else {})),
+                        {"session_id": self.session_id},
                     )
                     rec.permission_answers.append(answer)
                 elif step[0] == "text":
