@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>CHANGELOG</title>
+  <title>Changelog</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -180,8 +180,68 @@
       vertical-align: middle;
     }
   </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <p>All notable changes to Quill Weather are documented in this file.</p>
 <p>The format is based on <a
@@ -218,7 +278,7 @@ never includes what was said. If a screen reader is running and Quill
 Weather cannot reach it, Notifications says so once, and Quill Weather
 still never starts a second voice over your screen reader.</p></li>
 </ul>
-<h2 id="section">[3.2.0]</h2>
+<h2 id="320">[3.2.0]</h2>
 <p>Build 2 fixes an “Out of window IDs” error that could appear when
 closing Quill Weather after a long session. After <strong>Install and
 restart now</strong>, Quill Weather now opens again reliably when the
@@ -259,7 +319,7 @@ four pages (Which alerts, Places, How you are told and Quiet hours),
 says Ctrl+Tab and Ctrl+Shift+Tab move between them, and says Save keeps
 the choices from every page.</li>
 </ul>
-<h2 id="section-1">[3.1.1] - 2026-12-14</h2>
+<h2 id="311---2026-12-14">[3.1.1] - 2026-12-14</h2>
 <p>Two fixes for Settings, found the day 3.1.0 came out, and two menu
 letters that were taken twice.</p>
 <h3 id="settings">Settings</h3>
@@ -288,7 +348,7 @@ Weather menu.</strong> It shared R with Weather Around Me, so pressing R
 stopped on one of them instead of choosing. Weather Around Me keeps
 R.</li>
 </ul>
-<h2 id="section-2">[3.1.0] - 2026-12-14</h2>
+<h2 id="310---2026-12-14">[3.1.0] - 2026-12-14</h2>
 <h3 id="easier-to-reach">Easier to reach</h3>
 <ul>
 <li><strong>Show weather</strong> (Alt+S) switches between Current
@@ -362,7 +422,7 @@ because reading the satellite files still needs testing in the Windows
 build. Quill Weather does not estimate when a storm might reach you.
 Neither would ever be an all-clear or replace official warnings.</li>
 </ul>
-<h2 id="section-3">[3.0.3] - 2026-12-10</h2>
+<h2 id="303---2026-12-10">[3.0.3] - 2026-12-10</h2>
 <h3 id="suggest-my-location">Suggest My Location</h3>
 <ul>
 <li><strong>Be offered your town instead of typing it.</strong> In Add
@@ -382,7 +442,7 @@ nearby is named rather than offered twice. Safe Mode sends nothing.</li>
 <li><strong>The first-run line mentions it</strong>, in the window and
 in Weather Now.</li>
 </ul>
-<h2 id="section-4">[3.0.2] - 2026-12-10</h2>
+<h2 id="302---2026-12-10">[3.0.2] - 2026-12-10</h2>
 <h3 id="your-own-ai-key-keeps-working-when-a-model-is-retired">Your own
 AI key keeps working when a model is retired</h3>
 <ul>
@@ -413,7 +473,7 @@ anything:</strong> in Safe Mode, with AI turned off, or when the plan or
 key you chose was signed out or removed. Which AI Am I Using, Choose
 Your AI and Accounts and Usage stay available.</li>
 </ul>
-<h2 id="section-5">[3.0.1] - 2026-12-07</h2>
+<h2 id="301---2026-12-07">[3.0.1] - 2026-12-07</h2>
 <h3 id="braille-with-jaws-the-report-boxes-are-plain-text-boxes">Braille
 with JAWS: the report boxes are plain text boxes</h3>
 <ul>
@@ -489,7 +549,7 @@ default.</li>
 opens the selected AI provider’s billing page where that provider offers
 one.</li>
 </ul>
-<h2 id="section-6">[3.0.0] - 2026-12-02</h2>
+<h2 id="300---2026-12-02">[3.0.0] - 2026-12-02</h2>
 <p><strong>Quill Weather 3.0.0 is the first public release</strong>,
 published on 2 December 2026 as build 2 and then build 3; build 3 was
 its last build, and 3.0.1 replaces it. Earlier numbers (2.2.0, 2.2.1 and
@@ -672,8 +732,9 @@ MeteoAlarm</h4>
 <li>Places in most of Europe get their national weather service’s
 warnings through MeteoAlarm, with no setup, account or payment. Each
 alert’s details name its national service and the time it was issued,
-link to www.meteoalarm.org, and carry MeteoAlarm’s notice that delays
-are possible; the warning’s own words are never changed.</li>
+link to <a href="http://www.meteoalarm.org">www.meteoalarm.org</a>, and
+carry MeteoAlarm’s notice that delays are possible; the warning’s own
+words are never changed.</li>
 <li>While a European place is watched and Quill Weather is running, it
 checks every five minutes. It does not claim real-time delivery. The
 first European place downloads MeteoAlarm’s area list (about 30
@@ -1069,5 +1130,6 @@ for administrator permission.</li>
 them to 3.0.0 by hand the first time, as the release notes
 describe.</li>
 </ul>
+</main>
 </body>
 </html>
