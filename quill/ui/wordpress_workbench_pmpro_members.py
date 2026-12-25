@@ -44,15 +44,34 @@ class WorkbenchPmproMembers:
         running = self._members_running()
         if running is not None:
             running.set()
-            self.say("Stopping the members list; the members found so far are kept.")
+            if self.__dict__.get("_members_finding"):
+                self.say("Stopping the members list; the members found so far are kept.")
+            else:  # still counting the people: no question has been asked yet
+                self.say("Members of This Level was stopped before it began.")
             return
         if row is None or row.kind != "pmpro" or row.subkind != "level" or not row.key.isdigit():
             self.say("Members of This Level works on a row of Memberships > Membership Levels.")
             return
         site, level, level_id = row.site, row.title, int(row.key)
         api = self.ctx(site).api
+        # One run owns the command from the first read, the count, to the last.
+        # The stop used to exist only once the member read began, so a second
+        # press during the count started a second count, a second question and
+        # a second read of every person (#4709 row 40).
+        stop = threading.Event()
+        self.__dict__["_members_stop"] = stop
+        self.__dict__["_members_finding"] = False
+
+        def count() -> int | None:
+            try:
+                return pm.count_people(api)
+            except BaseException:
+                stop.set()  # a count that failed must not leave the command held
+                raise
 
         def counted(people: int | None) -> None:
+            if stop.is_set():
+                return  # stopped while counting; that was said when it was pressed
             if not dlg.confirm(
                 self.parent,
                 self.show_modal,
@@ -60,9 +79,10 @@ class WorkbenchPmproMembers:
                 message=pm.ask_words(level, site, people),
                 yes_label="Find Members",
             ):
+                stop.set()
+                self.say(f"Nothing was read from {site}.")
                 return
-            stop = threading.Event()
-            self.__dict__["_members_stop"] = stop
+            self.__dict__["_members_finding"] = True
 
             def work() -> pm.MembersFound:
                 try:
@@ -77,7 +97,7 @@ class WorkbenchPmproMembers:
 
             self.background(f"finding the members of {level} on {site}", work, done)
 
-        self.background(f"counting the people on {site}", lambda: pm.count_people(api), counted)
+        self.background(f"counting the people on {site}", count, counted)
 
     def _show_members(self, found: pm.MembersFound) -> None:
         members = found.members

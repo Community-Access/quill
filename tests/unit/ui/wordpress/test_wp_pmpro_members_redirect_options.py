@@ -118,9 +118,55 @@ def test_choosing_it_again_while_it_runs_stops_it(people, monkeypatch) -> None:
     _windows(monkeypatch)
     running = threading.Event()
     people.provider.__dict__["_members_stop"] = running
+    people.provider.__dict__["_members_finding"] = True
     people.provider.do_level_members(NodeRef("site", "membership_levels", SITE), _GOLD)
     assert running.is_set()
     assert people.said[-1] == "Stopping the members list; the members found so far are kept."
+
+
+def test_a_second_press_while_the_people_are_counted_starts_no_second_run(
+    people, monkeypatch
+) -> None:
+    # #4709 row 40: the count is still out when the command is chosen again.
+    seen = _windows(monkeypatch)
+    queued: list[tuple[str, Any, Any]] = []
+    monkeypatch.setattr(
+        people.provider, "background", lambda name, work, done: queued.append((name, work, done))
+    )
+    ref = NodeRef("site", "membership_levels", SITE)
+    people.provider.do_level_members(ref, _GOLD)
+    people.provider.do_level_members(ref, _GOLD)
+    assert [name for name, _w, _d in queued] == [f"counting the people on {SITE}"]
+    assert people.said[-1] == "Members of This Level was stopped before it began."
+    _name, work, done = queued[0]
+    done(work())  # the count lands after the stop
+    assert seen["asked"] == [] and len(queued) == 1  # no question, and no member read
+    # The run is over, so the next press is a new run, not a third "stop".
+    people.provider.do_level_members(ref, _GOLD)
+    assert len(queued) == 2
+
+
+def test_saying_no_ends_the_run_and_says_nothing_was_read(people, monkeypatch) -> None:
+    _windows(monkeypatch, yes=False)
+    ref = NodeRef("site", "membership_levels", SITE)
+    people.provider.do_level_members(ref, _GOLD)
+    assert people.said[-1] == f"Nothing was read from {SITE}."
+    assert people.provider._members_running() is None
+
+
+def test_a_count_that_fails_does_not_hold_the_command(people, monkeypatch) -> None:
+    from quill.core.wordpress import workbench_pmpro_members as pm
+
+    _windows(monkeypatch)
+
+    def boom(_api: Any) -> int:
+        raise OSError("the network went away")
+
+    monkeypatch.setattr(pm, "count_people", boom)
+    ref = NodeRef("site", "membership_levels", SITE)
+    people.provider.do_level_members(ref, _GOLD)
+    assert people.provider._members_running() is None
+    assert "the network went away" in people.said[-1]
 
 
 def test_members_of_this_level_only_works_on_a_level(people, monkeypatch) -> None:

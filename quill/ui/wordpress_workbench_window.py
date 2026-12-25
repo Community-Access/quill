@@ -369,9 +369,9 @@ class WordPressWorkbenchProvider(
                     contexts.append(self.ctx(name))
             rows = self.with_update_facts(gather(what, contexts))  # Updates, once asked
             if what == "waiting":
-                self._waiting = {}
-                for row in rows:
-                    self._waiting[row.site] = self._waiting.get(row.site, 0) + 1
+                sites = [row.site for row in rows]  # counted aside, then swapped in whole:
+                # the status bar reads this from the UI thread meanwhile (#4709 row 42)
+                self._waiting = {site: sites.count(site) for site in set(sites)}
             return [row for row in rows if local_matches(row, query.conditions)]
         site, dynamic = self.split(ref.instance)
         ctx = self.ensure(self.ctx(site))

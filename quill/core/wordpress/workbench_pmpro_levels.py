@@ -28,6 +28,7 @@ the test site (PMPro 3.9.2, 2026-11-20), and all read from its
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from decimal import Decimal, InvalidOperation
@@ -62,9 +63,23 @@ class LevelValueError(CodedError, ValueError):
     code = "QUILL-WP-PMPRO-LEVEL"
 
 
+#: Digits, with commas only between groups of three, and at most two decimals.
+_AMOUNT = re.compile(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:[.][0-9]{1,2})?|[.][0-9]{1,2}")
+
+
 def money(text: str, what: str) -> str:
     """An amount as PMPro stores it ("10.00"), or a sentence saying why not."""
-    words = text.strip().lstrip("$").replace(",", "") or "0"
+    typed = text.strip().lstrip("$").strip()
+    # The shape is checked before the number is read (#4709 row 41). Decimal
+    # alone took "1,50" as 150.00 (a comma for the decimal point, a hundred
+    # times the price), "1e5" as 100000.00 and "12.345" as 12.34, and each was
+    # saved without a word.
+    if typed and not _AMOUNT.fullmatch(typed):
+        raise LevelValueError(
+            f"The {what}, {text.strip()}, is not an amount. Type it like 10 or 10.50: a "
+            "point for the decimal, and no more than two digits after it."
+        )
+    words = typed.replace(",", "") or "0"
     try:
         value = Decimal(words)
     except InvalidOperation:

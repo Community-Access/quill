@@ -40,6 +40,24 @@ def test_amounts_are_kept_to_the_cent_and_bad_ones_are_said() -> None:
         lv.money("ten", "initial payment")
 
 
+@pytest.mark.parametrize(
+    "typed", ["1,50", "12.345", "1e5", "1_0", "0x10", "+5", "1,2", "10.", "1 000", "٣", "１２"]
+)
+def test_an_amount_that_would_be_saved_as_something_else_is_refused(typed: str) -> None:
+    # #4709 row 41: each of these used to save a different number than was typed.
+    with pytest.raises(lv.LevelValueError) as refused:
+        lv.money(typed, "initial payment")
+    assert "is not an amount. Type it like 10 or 10.50" in str(refused.value)
+
+
+@pytest.mark.parametrize(
+    ("typed", "saved"),
+    [("10", "10.00"), ("10.5", "10.50"), (".5", "0.50"), ("$1,200.50", "1200.50"), ("", "0.00")],
+)
+def test_an_amount_typed_plainly_is_saved_as_typed(typed: str, saved: str) -> None:
+    assert lv.money(typed, "initial payment") == saved
+
+
 def test_a_new_level_body_has_no_id_and_a_change_has_one() -> None:
     spec = lv.LevelSpec("Silver", initial_payment="5.00")
     body = lv.level_body(spec)

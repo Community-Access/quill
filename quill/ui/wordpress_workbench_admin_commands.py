@@ -353,18 +353,14 @@ class WorkbenchAdminCommands:
         return told
 
     def across_plugin_facts(self, rows: Sequence[Any]) -> list[Any]:
-        """Off the UI thread: Across Sites plugin rows with WordPress.org's facts.
+        """Across Sites plugin rows with what WordPress.org has already said.
 
-        The directory is asked only once the person has agreed to it in this
-        window (the Plugin Directory command's question), and only for plugins
-        it has not been asked about; until then the rows show what is known.
+        Opening the list asks the directory nothing. It used to: once the person
+        had agreed to Check on WordPress.org for one site's plugins, opening
+        Across Sites sent every other site's plugin names too, which nobody had
+        been asked about (#4709 row 37). A plugin checked on its own site carries
+        its facts here; one never checked says nothing until it is.
         """
-        agreed: set[str] = self.__dict__.setdefault("_dotorg_consents", set())
-        if "plugins" in agreed:
-            known = self._known_plugins()
-            wanted = [s for s in (_row_plugin_slug(r) for r in rows) if s and s not in known]
-            if wanted:
-                self._remember_plugins(dotorg.plugin_details(wanted))
         return self.with_directory_facts(rows)
 
     def do_plugin_directory(self, _ref: Any, row: WbRow | None) -> None:

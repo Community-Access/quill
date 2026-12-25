@@ -4898,8 +4898,10 @@ Asked: "can we also build gravity forms with quill's wordpress features?"
   it only reads. The context-menu command stays.
 - **Across Sites and WordPress.org.** Across Sites > Plugins rows carry the
   directory's words (rating, last updated, the abandoned or closed warning)
-  the way a site's plugin rows do, once the person has agreed to ask
-  WordPress.org in this window; until then nothing is sent.
+  the way a site's plugin rows do, for a plugin already checked on its own
+  site with Check on WordPress.org in this window. Opening Across Sites
+  sends nothing itself: agreeing to check one site's plugins is not
+  agreeing to send every other site's plugin names (#4709 row 37).
 - **Practice crossing.** Promote to Network and Revoke Everywhere ask, by
   name and defaulting to No, before changing the practice site and real
   sites in one step; Install on Sites Missing It asks when only the practice

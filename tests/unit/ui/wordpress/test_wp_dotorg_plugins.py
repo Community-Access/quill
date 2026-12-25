@@ -173,13 +173,16 @@ def test_across_sites_plugin_rows_get_the_directory_facts_behind_the_same_consen
     assert "Custom is not in the WordPress.org directory" in rows["Custom"]
 
 
-def test_across_sites_asks_the_directory_for_plugins_it_has_not_heard_of(
+def test_opening_across_sites_sends_no_plugin_names_even_after_agreeing_for_one_site(
     bench, monkeypatch
 ) -> None:
+    # #4709 row 37: agreeing to check one site's plugins is not agreeing to send
+    # every other site's plugin names the next time a list is opened.
     sent: list[list[str]] = []
     monkeypatch.setattr(
         dotorg, "plugin_details", lambda slugs, **_k: sent.append(list(slugs)) or {}
     )
     bench.provider.__dict__["_dotorg_consents"] = {"plugins"}  # agreed earlier in the window
-    _across_rows(bench)
-    assert [sorted(s) for s in sent] == [["custom", "old-forms"]]
+    rows = _across_rows(bench)
+    assert sent == []
+    assert rows and all("WordPress.org:" not in r.detail for r in rows)

@@ -524,3 +524,28 @@ def test_the_site_sheet_has_the_spam_page(bench, sheets) -> None:
     bench.run(command("site_sheet"))
     titles = [page.title for page in sheets[-1].sheet.pages]
     assert titles[0] == "General" and "Spam" in titles
+
+
+def test_the_waiting_count_is_never_seen_half_rebuilt(bench, monkeypatch) -> None:
+    """#4709 row 42: the status bar reads the count while a reload rebuilds it.
+
+    The count was emptied and refilled in place on the worker, so a read from
+    the UI thread in between said nothing was waiting, or met a dictionary
+    changing under it. It is now counted aside and swapped in whole.
+    """
+    _go(bench, NodeRef("", "waiting"))
+    provider = bench.provider
+    before = provider._waiting
+    assert before == {SITE: 1}
+    seen: list[dict[str, int]] = []
+
+    class Watched(list):  # what a reader would see at each step of the rebuild
+        def __iter__(self):
+            for row in list.__iter__(self):
+                seen.append(dict(provider._waiting))
+                yield row
+
+    monkeypatch.setattr(provider, "with_update_facts", lambda rows: Watched(rows))
+    _go(bench, NodeRef("", "waiting"))
+    assert seen and all(count == {SITE: 1} for count in seen)
+    assert provider._waiting == {SITE: 1} and provider._waiting is not before
