@@ -41,6 +41,7 @@ from typing import Any, Protocol
 
 from quill.core.ai import project_task_words as words
 from quill.core.ai.activity_log import ActivityLog
+from quill.core.ai.agent_narration import changed_sentence
 from quill.core.ai.approvals import Approver
 from quill.core.ai.change_set import ChangeSet
 from quill.core.ai.checkpoints import CheckpointStore, UndoReport
@@ -453,6 +454,11 @@ class ProjectTaskRunner:
                 turn.changes.extend(lines)
             return outcome
         self.checkpoints.ensure_turn()
+        sizes = [
+            changed_sentence(f.kind.value, f.original, f.result_text(), f.path)
+            for f in self.changes.files
+            if f.accepted_count
+        ]
         report = self.changes.apply(self.project.resolve)
         if not report.ok:
             self.ui.note(report.error)
@@ -466,6 +472,10 @@ class ProjectTaskRunner:
             turn.created.extend(p for p in report.created if p not in turn.created)
             turn.deleted.extend(p for p in report.deleted if p not in turn.deleted)
         self.ui.files_changed([self.project.root / p for p in report.touched])
+        edit_applied = getattr(self.ui, "edit_applied", None)
+        if callable(edit_applied):
+            for sentence in sizes:
+                edit_applied(sentence)  # in the outline; spoken in Steps (#2607)
         return outcome
 
     def _context(self) -> str:

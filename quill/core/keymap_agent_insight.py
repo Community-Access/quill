@@ -17,4 +17,6 @@ def default_bindings() -> dict[str, str]:
         # row before Turn Status.
         "tools.ai_answer_waiting": "Alt+Shift+3",
         "tools.ai_agent_activity": "Alt+Shift+7",
+        # Turn Status (#2607): the last of the row.
+        "tools.ai_turn_status": "Alt+Shift+8",
     }

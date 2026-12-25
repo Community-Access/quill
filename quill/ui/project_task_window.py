@@ -49,7 +49,6 @@ import wx
 from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
-from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
@@ -194,6 +193,9 @@ class ProjectWindowUi:
     def files_changed(self, paths: list[Path]) -> None:
         wx.CallAfter(self._window.files_were_changed, list(paths))
 
+    def edit_applied(self, sentence: str) -> None:
+        wx.CallAfter(self._window.edit_applied, sentence)
+
 
 class ProjectTaskWindow(AgentWindow):
     """The agent window on a project, with its plan, changes, output and undo."""
@@ -319,7 +321,7 @@ class ProjectTaskWindow(AgentWindow):
         self._running = True
         self._reply = []
         self._replied = False
-        self._speech_budget = TaskAnnouncementBudget()
+        self._speech_budget = self._new_budget()
         self._told_waiting = False
         self._needs_you_told = False
         self.stop_button.Enable()
@@ -493,7 +495,7 @@ class ProjectTaskWindow(AgentWindow):
         self._mark("plan")
         self._write("Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)))
         self._stream_plan(steps)
-        self._tell(words.plan_ready(len(steps)))
+        self._tell(self._speech_budget.notice(words.plan_ready(len(steps))) or "")
 
     def write(self, text: str) -> None:
         if self:
@@ -507,11 +509,8 @@ class ProjectTaskWindow(AgentWindow):
         self._flush_reply()
         self._write(sentence)
         self._stream_add(streams.ACTION if ok else streams.PROBLEM, sentence)
-        if not ok:
-            message = self._speech_budget.problem(sentence)
-            if message:
-                self._project_hooks.cue("ai_error")
-                self._tell(message)
+        if self._say_result(sentence, ok) and not ok:  # a failure in every mode
+            self._project_hooks.cue("ai_error")
 
     def files_were_changed(self, paths: list[Path]) -> None:
         self._project_hooks.files_changed(paths)

@@ -45,7 +45,6 @@ import wx
 from quill.core.ai import agent_task_words as words
 from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
-from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
@@ -130,7 +129,7 @@ class AgentWindow(
         self._running = False
         self._reply: list[str] = []
         self._replied = False
-        self._speech_budget = TaskAnnouncementBudget()
+        self._speech_budget = self._new_budget()
         #: The instruction last sent, and the one held at a provider's limit (#2617).
         self._last_instruction = ""
         self._held = ""
@@ -337,7 +336,7 @@ class AgentWindow(
         self._reply = []
         self._replied = False
         self._needs_you_told = False
-        self._speech_budget = TaskAnnouncementBudget()
+        self._speech_budget = self._new_budget()  # Outcomes, Steps or Quiet (#2607)
         self.stop_button.Enable()
         self._set_status(words.WORKING)
         submit = self._hooks.submit or _thread_submit
@@ -400,7 +399,9 @@ class AgentWindow(
         self.stop_button.Enable(paused)
         status_text = str(getattr(outcome, "status_text", "") or "")
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
-        self._tell(summary)  # the outcome: spoken and brailled once, in front
+        self._log_result(summary, failed=bool(outcome.error) or paused)  # for F9
+        # The outcome: spoken and brailled once, in front, as the mode allows.
+        self._tell(self._outcome_words(summary, outcome))
         # A turn held at a limit waits on Resume or Stop: that is needing you.
         if paused:
             self._notify(task_notify.EVENT_NEEDS_YOU)
@@ -418,6 +419,7 @@ class AgentWindow(
             self.stop_button.Disable()
             self._set_status("Stopped.")
             self._stream_failed(said)
+            self._log_result(said, failed=True)
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
         self._after_turn(None)

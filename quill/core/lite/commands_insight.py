@@ -21,6 +21,8 @@ INSIGHT_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     # Agent Activity and Answer Waiting Request (#2576).
     (_AI, "Answer &Waiting Request", "Alt+Shift+3", "cmd_ai_answer_waiting", ""),
     (_AI, "Agent Acti&vity...", "Alt+Shift+7", "cmd_ai_agent_activity", ""),
+    # Turn Status (#2607).
+    (_AI, "Tur&n Status", "Alt+Shift+8", "cmd_ai_turn_status", ""),
 )
 
 #: QUILL Lite handler -> QUILL command id, for parity.py's COMMAND_EQUIVALENTS.
@@ -28,4 +30,5 @@ INSIGHT_EQUIVALENTS: dict[str, str] = {
     "cmd_ai_what_shapes": "tools.ai_what_shapes",
     "cmd_ai_answer_waiting": "tools.ai_answer_waiting",
     "cmd_ai_agent_activity": "tools.ai_agent_activity",
+    "cmd_ai_turn_status": "tools.ai_turn_status",
 }

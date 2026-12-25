@@ -1865,6 +1865,40 @@ request, and your screen reader reads that request. Press
 Back</strong>, to return to the exact place you were. If nothing is
 waiting, QUILL says “Nothing is waiting for you.” It never answers a
 request for you, and it does nothing in Safe Mode.</p>
+<h2 id="how-much-an-ai-task-says-aloud">How much an AI task says
+aloud</h2>
+<p>An AI task can take dozens of small steps. You choose how many of
+them QUILL speaks, with one setting: <strong>Spoken progress of AI
+tasks</strong>.</p>
+<ul>
+<li><strong>Outcomes</strong> is the default. QUILL says what each turn
+came to, once, and each problem once.</li>
+<li><strong>Steps</strong> also says each finished step as one sentence,
+and the size of each edit, for example “Changed cli.py: 3 lines added, 1
+line removed.”</li>
+<li><strong>Quiet</strong> says only what cannot be left unsaid.</li>
+</ul>
+<p>Three things are spoken whichever you choose: a failure, a result
+that carries a count (such as how many files changed), and a question
+for you, which opens in its own window. No choice can make a task that
+failed stay silent. Every step is still written in the conversation and
+in Agent Activity, so nothing is lost by choosing Quiet.</p>
+<p>Change it in the task window with <strong>Spoken progress</strong>
+(<strong>Alt+K</strong>). The change applies at once, to the turn that
+is running too, and is remembered. The same choice is in Settings, on
+the <strong>AI and Assistant</strong> page, as <strong>Spoken progress
+of AI tasks</strong> (<code>agent_narration</code>).</p>
+<p>Two commands say things again, only when you ask:</p>
+<ul>
+<li><strong>Turn Status</strong> (<strong>Alt+Shift+8</strong>, in the
+AI menu, or <strong>Alt+N</strong> in a task window) says in one
+sentence whether the current task is working, waiting for you, finished
+or stopped, with its last step. It says only what QUILL knows.</li>
+<li><strong>Repeat Last Result</strong> (<strong>F9</strong>) says the
+last result again. A turn’s outcome is kept for it even when Quiet did
+not speak it. <strong>F9</strong> and <strong>Alt+Shift+8</strong> also
+work inside the task window.</li>
+</ul>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, QUILL can tell you when the task needs you or is done.

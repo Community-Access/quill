@@ -18,6 +18,7 @@
   "cmd_ai_prompt_library": "covered",
   "cmd_ai_sign_in": "covered",
   "cmd_ai_task": "covered",
+  "cmd_ai_turn_status": "covered",
   "cmd_ai_usage": "covered",
   "cmd_ai_web_searches": "covered",
   "cmd_ai_what_shapes": "covered",

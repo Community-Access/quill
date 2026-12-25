@@ -211,6 +211,18 @@ Workbench. The last four also apply to the GitHub Workbench.
   returns you to the exact place you were. It never answers for you, and
   with nothing waiting it says so once. Both are in QUILL Lite on the same
   keys.
+- **Outcomes, Steps or Quiet.** One setting, Spoken progress of AI tasks,
+  chooses how much an AI task says aloud. Outcomes, the default, says what
+  each turn came to and each problem once. Steps also says each finished
+  step and the size of each edit ("Changed cli.py: 3 lines added, 1 line
+  removed."). Quiet says only failures, results that carry a count, and
+  questions for you; no choice silences a failure. Change it in a task
+  window with Spoken progress (Alt+K) or in Settings, AI and Assistant.
+  Turn Status (Alt+Shift+8, or Alt+N in a task window) says in one sentence
+  whether the task is working, waiting, finished or stopped, only when you
+  ask. Repeat Last Result (F9) now repeats a turn's outcome, including one
+  Quiet did not speak, and works inside the task window. All of it is in
+  QUILL Lite on the same keys.
 
 ### Agent tasks: queue a message, or steer without stopping (2026-12-25)
 

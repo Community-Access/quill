@@ -22,6 +22,7 @@ INSIGHT_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.ai_what_shapes", "What Shapes the AI...", "cmd_ai_what_shapes"),
     ("tools.ai_answer_waiting", "Answer Waiting Request", "cmd_ai_answer_waiting"),
     ("tools.ai_agent_activity", "Agent Activity...", "cmd_ai_agent_activity"),
+    ("tools.ai_turn_status", "Turn Status", "cmd_ai_turn_status"),
 )
 
 

@@ -224,3 +224,14 @@ def test_answer_waiting_request_and_agent_activity_with_no_task_say_so(lite_wind
     (lambda w: w.cmd_ai_agent_activity())(win)
 
     assert win.announcements == [NOTHING_WAITING, NO_TASK_OPEN]
+
+
+def test_turn_status_with_no_task_says_so(lite_window):
+    """#2607: QUILL Lite reaches the shared Turn Status; with no task it says so."""
+    from quill.ui.agent_insight_commands import NO_TASK_OPEN
+
+    win = lite_window("Some text.")
+
+    (lambda w: w.cmd_ai_turn_status())(win)
+
+    assert win.announcements == [NO_TASK_OPEN]

@@ -7219,6 +7219,9 @@ Control coverage: 393 audited sites (393 helped).
 - `self.prompt`: On: when the file changes while you have unsaved edits, you choose Reload from Disk, Keep Mine or Save As, and a deleted file is reported once. Off: QUILL Lite says nothing in those cases and leaves your text alone.
 - `self.debounce`: How often QUILL Lite looks at your open files, so a program that writes a file in several steps is dealt with once. The default is 750.
 - `self.forget_button`: Takes back every Do not ask me again answer, so QUILL Lite asks again about every kind of file. Happens when you press OK.
+#### NotifyPrefs (`quill/apps/lite_preferences_notify.py`)
+
+- `self.narration`: How much an AI task says aloud while it works. Outcomes, the default, says what each turn came to and each problem once. Steps also says each finished step and the size of each edit. Quiet says only failures, results that carry a count, and questions for you. The task window has the same choice.
 #### ProfileRow (`quill/apps/lite_preferences_profile.py`)
 
 - `self.impact`: What the profile above would change: which parts of the app it keeps, which it removes, and anything else it sets.

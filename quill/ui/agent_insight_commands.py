@@ -10,6 +10,8 @@ QUILL's adapter keeps having no commands of its own (rule 10).
   latest turn was actually sent.
 * **Agent Activity** (Alt+Shift+7, #2576) opens the current task as an outline
   with its queue of waiting requests (:mod:`quill.ui.agent_activity_window`).
+* **Turn Status** (Alt+Shift+8, #2607) says where the current task stands,
+  and only when asked.
 * **Answer Waiting Request** (Alt+Shift+3, #2576), from any window: focus goes
   to the oldest request an AI task is waiting on, which the reader then says.
   Pressed again there, it returns to the exact control it was pressed on.
@@ -38,6 +40,8 @@ _ACTIVITY_WINDOW = "activity"
 _ANSWER_COMMAND = "tools.ai_answer_waiting"
 
 NO_TASK_OPEN = "No AI task is open."
+#: Chords of commands that are not this module's, for a task window's own keys.
+_OTHER_CHORDS = {"app.repeat_last_result": "F9"}
 _TASK_PREFIX = "task"
 
 
@@ -56,6 +60,26 @@ class TaskInsight:
     def show_activity(self, window: Any, focus: str = "activity") -> None:
         """Open Agent Activity on *window*'s task (#2576)."""
         self._owner._open_agent_activity(window, focus, opened_by_task=True)
+
+    def narration(self) -> str:
+        """Outcomes, Steps or Quiet (#2607), as this app has it now."""
+        from quill.ui.agent_window_narration import mode_for
+
+        return mode_for(self._owner._ai_host())
+
+    def set_narration(self, mode: str) -> None:
+        from quill.ui.agent_window_narration import set_mode
+
+        set_mode(self._owner._ai_host(), mode)
+
+    def repeat_last(self) -> None:
+        """Repeat Last Result, as the app's own F9 says it."""
+        from quill.ui.activity_window import repeat_last_result
+
+        repeat_last_result(self._owner)
+
+    def chord_for(self, command_id: str) -> str:
+        return str(self._owner._ai_chord(command_id))
 
 
 class AgentInsightCommandsMixin:
@@ -91,6 +115,19 @@ class AgentInsightCommandsMixin:
                 self._open_agent_activity(window, "waiting", came_from=wx.Window.FindFocus())
                 return
         self._announce(NOTHING_WAITING)  # type: ignore[attr-defined]
+
+    def cmd_ai_turn_status(self) -> None:
+        """Say where the current AI task stands. Said only because it was asked for."""
+        window = self._ai_current_task_window()
+        self._announce(window.turn_status() if window else NO_TASK_OPEN)  # type: ignore[attr-defined]
+
+    def _ai_chord(self, command_id: str) -> str:
+        """The chord *command_id* answers to now, else its default."""
+        from quill.core.keymap_agent_insight import default_bindings
+
+        binding = getattr(self, "_binding_for", None)
+        bound = binding(command_id) if callable(binding) else None
+        return str(bound or default_bindings().get(command_id) or _OTHER_CHORDS.get(command_id, ""))
 
     # -- the task windows ------------------------------------------------------- #
 
@@ -180,11 +217,7 @@ class AgentInsightCommandsMixin:
 
     def _ai_answer_chord(self) -> str:
         """Answer Waiting Request's chord as bound now, for the second press."""
-        from quill.core.keymap_agent_insight import default_bindings
-
-        binding = getattr(self, "_binding_for", None)
-        bound = binding(_ANSWER_COMMAND) if callable(binding) else None
-        return str(bound or default_bindings()[_ANSWER_COMMAND])
+        return self._ai_chord(_ANSWER_COMMAND)
 
     def _ai_activity_document(self, title: str, text: str) -> None:
         """Open the outline as a document. Written only now, because it was asked for."""

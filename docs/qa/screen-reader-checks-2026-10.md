@@ -2511,6 +2511,31 @@ so the task asks before it runs.
 - [ ] All nine with JAWS.
 - [ ] Checks 2, 5 and 7 with Narrator.
 
+### Spoken progress and Turn Status (#2607)
+
+Use Do a Project Task with an instruction that edits one file and runs a
+command.
+
+1. In the task window press Alt+K. The reader says **Spoken progress** and
+   its value, Outcomes. Arrow to Quiet: the reader says Quiet and QUILL says
+   nothing.
+2. Send the instruction in Quiet and accept the change. Nothing is spoken for
+   the plan or the steps. The closing sentence is spoken because it carries a
+   count of files changed.
+3. Press F9 in the task window. The closing sentence is said again, and is on
+   the braille display.
+4. Choose Steps and send again. Each finished command is said once, and the
+   edit is said with its size ("Changed ..., 1 line added.").
+5. While a turn runs, press Alt+N, then Alt+Shift+8 from the document. Each
+   says one sentence beginning "Working on turn", and nothing is said until
+   you press.
+6. In Quiet, send an instruction whose command fails. The failure is spoken.
+7. Close and reopen the task window. Spoken progress still shows your choice.
+
+- [ ] All seven with NVDA.
+- [ ] All seven with JAWS.
+- [ ] Checks 1, 3 and 5 with Narrator.
+
 ## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
 
 In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.

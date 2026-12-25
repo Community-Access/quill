@@ -1412,6 +1412,23 @@ The buttons below the lists:
 
 **Answer Waiting Request** (**Alt+Shift+3**) works from any window. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Press **Alt+Shift+3** again there, or choose **Go Back**, to return to the exact place you were. If nothing is waiting, QUILL Lite says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
 
+## How much an AI task says aloud
+
+An AI task can take dozens of small steps. You choose how many of them QUILL Lite speaks, with one setting: **Spoken progress of AI tasks**.
+
+- **Outcomes** is the default. QUILL Lite says what each turn came to, once, and each problem once.
+- **Steps** also says each finished step as one sentence, and the size of each edit, for example "Changed cli.py: 3 lines added, 1 line removed."
+- **Quiet** says only what cannot be left unsaid.
+
+Three things are spoken whichever you choose: a failure, a result that carries a count (such as how many files changed), and a question for you, which opens in its own window. No choice can make a task that failed stay silent. Every step is still written in the conversation and in Agent Activity, so nothing is lost by choosing Quiet.
+
+Change it in the task window with **Spoken progress** (**Alt+K**). The change applies at once, to the turn that is running too, and is remembered. The same choice is in Preferences.
+
+Two commands say things again, only when you ask:
+
+- **Turn Status** (**Alt+Shift+8**, in the AI menu, or **Alt+N** in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL Lite knows.
+- **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** and **Alt+Shift+8** also work inside the task window.
+
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL Lite can tell you when the task needs you or is done. It is off until you turn it on.

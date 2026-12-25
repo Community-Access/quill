@@ -344,6 +344,7 @@ Editor commands with default bindings: 628.
 | Alt+Shift+3 | Answer Waiting Request | `tools.ai_answer_waiting` |
 | Alt+Shift+4 | What Shapes the AI... | `tools.ai_what_shapes` |
 | Alt+Shift+7 | Agent Activity... | `tools.ai_agent_activity` |
+| Alt+Shift+8 | Turn Status | `tools.ai_turn_status` |
 | Alt+Shift+; | Dictionary Status... | `tools.dictionary_status` |
 | Alt+Shift+= | Use It in a Sentence | `tools.word_examples` |
 | Alt+Shift+F10 | Windows dictation words | `tools.windows_dictation_words` |

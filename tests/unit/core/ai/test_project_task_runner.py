@@ -93,6 +93,10 @@ class _Ui:
         self.plans: list[list[str]] = []
         self.done: list[str] = []
         self.changed: list[Path] = []
+        self.edits: list[str] = []
+
+    def edit_applied(self, sentence: str) -> None:
+        self.edits.append(sentence)
 
     def review(self, changes: ChangeSet) -> bool:
         self.reviews.append([f.row_text() for f in changes.files])
@@ -185,6 +189,8 @@ def test_a_whole_turn(project: Project, tmp_path: Path) -> None:
     assert "looks like a secret" in results[3].text
     assert "Nothing is written yet" in results[4].text
     assert ui.plans == [["Read cli.py", "Add the flag", "Add a test"]]
+    # Each applied change is reported with its size, from the diff (#2607).
+    assert ui.edits == ["Changed cli.py: 1 line added.", "Created tests/test_cli.py: 2 lines."]
     # The command made the change set go to review first, then ran.
     assert ui.reviews and ui.reviews[0][0].startswith("cli.py, changed, 1 change")
     assert "Accepted all 1 change in cli.py." in results[6].text

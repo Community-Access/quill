@@ -20,6 +20,9 @@ would make Windows cycle between two controls instead of pressing either
 **Notify me about AI tasks** (#2559) follows them: QUILL's ``notify_ai_task``
 (Settings, AI and Assistant), under QUILL's name and default, off. No access
 key either, for the same reason.
+
+**Spoken progress of AI tasks** (#2607) follows that: QUILL's
+``agent_narration``, under the family's label table.
 """
 
 from __future__ import annotations
@@ -77,11 +80,31 @@ class NotifyPrefs:
         self.ai_tasks.SetSelection(task_notify.LEVELS.index(level))
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
         sizer.Add(self.ai_tasks, 0, wx.LEFT | wx.RIGHT, pad)
+        from quill.core.ai import agent_narration as narration
+
+        spoken = wx.StaticText(dialog, label=narration.NARRATION_TITLE)
+        self.narration = wx.Choice(
+            dialog, choices=[narration.NARRATION_LABELS[mode] for mode in narration.MODES]
+        )
+        set_accessible_name(self.narration, narration.NARRATION_TITLE)
+        self.narration.SetHelpText(
+            "How much an AI task says aloud while it works. Outcomes, the default, says "
+            "what each turn came to and each problem once. Steps also says each finished "
+            "step and the size of each edit. Quiet says only failures, results that carry "
+            "a count, and questions for you. The task window has the same choice."
+        )
+        mode = narration.normalize_mode(getattr(settings, narration.SETTING, ""))
+        self.narration.SetSelection(narration.MODES.index(mode))
+        sizer.Add(spoken, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
+        sizer.Add(self.narration, 0, wx.LEFT | wx.RIGHT, pad)
 
     def apply(self) -> bool:
         """Write every control back; ``True`` when any changed."""
+        from quill.core.ai import agent_narration as narration
         from quill.core.ai import task_notify
 
+        was = narration.normalize_mode(getattr(self._settings, narration.SETTING, ""))
+        self._settings.agent_narration = narration.MODES[max(0, self.narration.GetSelection())]
         before = (
             bool(getattr(self._settings, "notify_transcription_finished", True)),
             bool(getattr(self._settings, "toasts_enabled", True)),
@@ -91,7 +114,7 @@ class NotifyPrefs:
         self._settings.toasts_enabled = bool(self.toasts.GetValue())
         index = max(0, self.ai_tasks.GetSelection())
         self._settings.notify_ai_task = task_notify.LEVELS[index]
-        return before != (
+        return was != self._settings.agent_narration or before != (
             self._settings.notify_transcription_finished,
             self._settings.toasts_enabled,
             self._settings.notify_ai_task,

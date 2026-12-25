@@ -565,6 +565,7 @@
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
             "notify_ai_task": "str",
+            "agent_narration": "str",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -658,7 +659,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "agent_narration (#2607): an additive field, default outcomes"
     },
     "quill.keymap": {
       "current": 1,
@@ -721,6 +722,7 @@
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
             "notify_ai_task": "str",
+            "agent_narration": "str",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1144,6 +1146,7 @@
           "notify_transcription_finished": "transcription",
           "toasts_enabled": "transcription",
           "notify_ai_task": "ai",
+          "agent_narration": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1521,7 +1524,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "agent_narration (#2607): an additive field, default outcomes"
     },
     "quillville.settings": {
       "current": 1,
