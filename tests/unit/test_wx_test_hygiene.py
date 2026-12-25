@@ -149,9 +149,12 @@ def offences(source: str) -> list[str]:
     return found
 
 
-# Reading ~2,300 files is I/O, and on a busy machine it took 11 s of the
-# suite's 30 s per-test ceiling; the parse itself is a fraction of a second.
-@pytest.mark.timeout(120)
+# Reading the test tree is I/O, and on a busy machine it took 11 s of the
+# suite's 30 s per-test ceiling when there were ~2,300 files; the parse itself
+# is a fraction of a second. On 2026-12-25 there were 4,779, and with seven
+# sessions running tests on one machine the reads alone took 154 s, so the
+# 120 s this had was a failure about the disk, not about any test.
+@pytest.mark.timeout(600)
 def test_no_test_file_builds_its_own_app_or_patches_call_after() -> None:
     problems: list[str] = []
     for path in sorted(TESTS.rglob("*.py")):
