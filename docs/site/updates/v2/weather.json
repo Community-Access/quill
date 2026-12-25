@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 19,
-  "generated_at": "2026-12-25T00:44:01Z",
-  "expires_at": "2027-03-25T00:44:01Z",
+  "sequence": 20,
+  "generated_at": "2026-12-25T00:49:47Z",
+  "expires_at": "2027-03-25T00:49:47Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.0+1"
+      "current": "3.2.0+2"
     },
     "beta": {
       "current": "3.2.0+2"
@@ -19,6 +19,7 @@
       "version": "3.2.0+2",
       "tag": "quill-weather-v3.2.0-build.2",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-25T00:44:01Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-25T00:49:47Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval (Jeff, 2026-12-24): Weather fixes go straight to Stable; build 2 carries the window-ID fix"
         }
       ],
       "published_at": "2026-12-25T00:44:01Z",

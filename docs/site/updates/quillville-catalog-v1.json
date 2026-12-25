@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T00:44:10Z",
+  "generated_at": "2026-12-25T00:49:52Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -219,7 +219,8 @@
           "version": "3.2.0",
           "published_at": "2026-12-25T00:44:01Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
           "notes": "## Quill Weather 3.2.0 build 2\n\n- Fixes an \"Out of window IDs\" error that could appear when closing Quill Weather after a long session.\n- After **Install and restart now**, Quill Weather opens again reliably when the update also brings a newer QuillVille Runtime."
         },
@@ -851,5 +852,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "q1yOzJIi0tOqcKyjSlAQuhuJwWjlUuoZIhKTFAqCBORGKgMKRnuLkDMkV2B+EBMStCAdEhuuCJNwHUvH7VS3DQ=="
+  "signature_ed25519": "rTJ2qV60sl4mFGetp+L8QUdO5YhW/oA9MaFuPR1X3WqwYym7PKdLqKH+ijaQfXxNDpq15vDOWrAo81UkCfVuDw=="
 }

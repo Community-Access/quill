@@ -12,3 +12,4 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-24 23:04 UTC  quillville 1.0.0+2 promoted to stable (shortened soak: Owner approval (Jeff, 2026-12-24): QuillVille rollout bypasses Beta; build 2 fixes installing apps)
 2026-12-24 23:21 UTC  perspectivemeetings 2.1.0 promoted to stable (shortened soak: Owner approval (Jeff, 2026-12-24): QuillVille rollout bypasses Beta)
 2026-12-25 00:26 UTC  perspectivemeetings 2.1.1 promoted to stable (shortened soak: Owner approval (Jeff, 2026-12-24): build 2 of 2.1.0, same code with a new number)
+2026-12-25 00:49 UTC  weather 3.2.0+2 promoted to stable (shortened soak: Owner approval (Jeff, 2026-12-24): Weather fixes go straight to Stable; build 2 carries the window-ID fix)
