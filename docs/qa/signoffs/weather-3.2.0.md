@@ -1,4 +1,4 @@
-# Screen-reader sign-off: Quill Weather 3.2.0 (build 1)
+# Screen-reader sign-off: Quill Weather 3.2.0 (builds 1 and 2)
 
 Result: pass
 
@@ -31,3 +31,18 @@ version 3.2.0 build 1). What it brings since 3.1:
 Automated checks on this build's source: Weather's tests; GATE-14 (access
 keys) and the menu access-letter check; the Weather F1 help audit; the dialog
 and accessible-name inventories.
+
+## Build 2
+
+The owner's go for build 2, in their words, on 2026-12-24: "get weather
+signed and make sure we are ready for quillville, perspective meetings and
+weather please". Weather fixes go straight to Stable; Beta is bypassed as for
+build 1.
+
+Build 2 (commit c5cb995c3, tag quill-weather-v3.2.0-build.2, feed 3.2.0+2)
+carries the family fix for "Out of window IDs" when closing Quill Weather
+after a long session (menus give their IDs back), and Quill Weather opens
+again reliably after Install and restart now when the update also brings a
+newer QuillVille Runtime. Verified on the owner's machine: the Setup and the
+portable launcher are Authenticode Valid, and quill-app-version.ini reports
+3.2.0+2. Checks: Weather's tests, test_wx_id_leaks.py and platform_report.
