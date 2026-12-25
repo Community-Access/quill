@@ -491,7 +491,7 @@ class WordPressMoreCommands(PublishUndo):
             list_help="Each row says when, the title, and why it was kept.",
             rows=[r[0] for r in rows],
             actions=[
-                dlg.Action("&View...", "Read the whole version before deciding.", view),
+                dlg.Action("Vie&w...", "Read the whole version before deciding.", view),
                 dlg.Action(
                     "&Restore", "Put this version in the editor. It never publishes.", restore
                 ),

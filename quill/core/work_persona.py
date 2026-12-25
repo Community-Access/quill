@@ -67,20 +67,30 @@ class WorkPersonaStore:
         self._check_writable()
         if persona.name in self._personas:
             return False
-        self._personas[persona.name] = persona
-        self._save()
+        self._commit({**self._personas, persona.name: persona})
         return True
 
     def update(self, persona: WorkPersona) -> None:
         """Replace the stored persona sharing *persona*'s name."""
         self._check_writable()
-        self._personas[persona.name] = persona
-        self._save()
+        self._commit({**self._personas, persona.name: persona})
 
     def remove(self, name: str) -> None:
         self._check_writable()
-        self._personas.pop(name, None)
-        self._save()
+        self._commit({k: v for k, v in self._personas.items() if k != name})
+
+    def _commit(self, personas: dict[str, WorkPersona]) -> None:
+        """Save *personas*; on a failed write, memory stays as the file still is.
+
+        Each change used to be made in memory first, so a write the disk refused
+        left the window showing a persona saved, or deleted, that was neither.
+        """
+        kept, self._personas = self._personas, personas
+        try:
+            self._save()
+        except OSError:
+            self._personas = kept
+            raise
 
     def get(self, name: str) -> WorkPersona | None:
         return self._personas.get(name)

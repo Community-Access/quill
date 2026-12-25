@@ -179,3 +179,29 @@ def test_connect_a_site_asks_for_the_address_and_cancel_sends_nothing(
     wp.cmd_connect()
     assert len(wp_dialogs.asked("ask_connect")) == 1
     assert wp_site.requests == []
+
+
+def test_previous_versions_gives_the_list_and_view_keys_of_their_own(
+    wp, wp_site, wp_dialogs
+) -> None:
+    """#4712 row 24: the list and View both claimed Alt+V, so neither answered it."""
+    _on_site(wp)
+    wp_site.on(
+        "GET",
+        f"{API}/pages/41/revisions",
+        [
+            {
+                "id": 7,
+                "date_gmt": "2026-11-01T09:00:00",
+                "title": {"raw": "Old"},
+                "content": {"raw": "Then"},
+            }
+        ],
+    )
+    wp_site.on("GET", f"{API}/pages/41/autosaves", [])
+    wp.cmd_versions()
+    window = wp_dialogs.window
+    labels = [window["list_label"], *(action.label for action in window["actions"])]
+    keys = [label[label.index("&") + 1].lower() for label in labels if "&" in label]
+    assert len(keys) == len(labels) == 3, labels
+    assert len(set(keys)) == len(keys), f"two controls share an access key: {labels}"

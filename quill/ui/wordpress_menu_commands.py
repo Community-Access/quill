@@ -10,6 +10,7 @@ reads "Sessions, page, level 1, 3 of 7".
 
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
@@ -19,6 +20,7 @@ from quill.core.wordpress.menu_layout import keep_shape, put_shape
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_confirmed import redraw
 from quill.ui.wordpress_menu_steps import MenuSteps, Record
+from quill.ui.wordpress_menu_twin import took_add, took_remove, twin
 from quill.ui.wordpress_widget_commands import WordPressWidgetCommands
 
 if TYPE_CHECKING:
@@ -187,6 +189,18 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
             where = node.url or (f"{node.kind} {node.object_id}" if node.object_id else "")
             return f"Name: {node.title}\nKind: {nav.KIND_NAMES.get(node.kind)}\nGoes to: {where}"
 
+        def add(node: nav.MenuNode, name: str) -> None:
+            # The worker changes and sends a twin; the shown tree gains the item
+            # on this thread, once the site has it (#4712 row 7).
+            trial, _none = twin(menu)
+            sent = copy.copy(node)
+            change(
+                f"adding to {menu.name}",
+                lambda: nav.add_item(api, trial, sent),
+                f"{name} added to {menu.name}, at the end.",
+                landed=lambda: took_add(menu, node, sent),
+            )
+
         def adder(kind: str, choices: list[tuple[int, str]]) -> Any:
             def run(_index: int | None) -> object:
                 if not choices:
@@ -204,11 +218,7 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                     return None
                 object_id, name = choices[picked]
                 node = nav.MenuNode(name, kind, object_id)
-                change(
-                    f"adding to {menu.name}",
-                    lambda: nav.add_item(api, menu, node),
-                    f"{name} added to {menu.name}, at the end.",
-                )
+                add(node, name)
                 return None
 
             return run
@@ -234,11 +244,7 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
                 self.host.announce("A menu item needs a name, so nothing was added.")
                 return None
             node = nav.MenuNode(name.strip(), "link", url=url.strip())
-            change(
-                f"adding to {menu.name}",
-                lambda: nav.add_item(api, menu, node),
-                f"{node.title} added to {menu.name}, at the end.",
-            )
+            add(node, node.title)
             return None
 
         def rename(index: int | None) -> object:
@@ -314,11 +320,19 @@ class WordPressMenuCommands(WordPressWidgetCommands):  # widgets split out (GATE
             ):
                 return None
             before = steps.kept()
+            trial, gone = twin(menu, node)
+            if gone is None:
+                return None
+
+            def removed() -> None:
+                took_remove(menu, node, trial)
+                steps.removed(node, before)
+
             change(
                 f"saving {menu.name}",
-                lambda: nav.remove_item(api, menu, node),
+                lambda: nav.remove_item(api, trial, gone),
                 f"{node.title} removed from {menu.name}.",
-                landed=lambda: steps.removed(node, before),
+                landed=removed,
             )
             return None
 

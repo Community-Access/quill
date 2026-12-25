@@ -317,3 +317,78 @@ def test_upload_summary_says_when_the_details_were_not_saved() -> None:
     said = mup.upload_summary("Radio", [mup.UploadResult(entry, item)])
     assert "cat.png uploaded to Radio." in said
     assert "was not saved (timed out)" in said and "do not upload the file again" in said
+
+
+# --------------------------------------------------------------------------- #
+# #4709 row 35: many files are not all read into memory before the first question
+
+
+def test_each_chosen_file_is_read_at_its_turn_inside_the_upload_task(
+    wp, wp_site, monkeypatch, tmp_path
+):
+    from pathlib import Path
+
+    files = []
+    for n in range(4):
+        path = tmp_path / f"clip-{n}.png"
+        path.write_bytes(png() + bytes([n]) * 50)
+        files.append(path)
+    monkeypatch.setattr(mdlg, "choose_files", lambda *a, **k: list(files))
+    held_when_asked: list[int] = []
+    reads: list[tuple[str, str]] = []
+    current: list[str] = []
+    real_read, real_run = Path.read_bytes, wp.host.run_task
+
+    def read_bytes(self):
+        if self in files:
+            reads.append((self.name, current[-1] if current else "the UI path"))
+        return real_read(self)
+
+    def run_task(name, func, on_success, on_failure):
+        def inside():
+            current.append(name)
+            try:
+                return func()
+            finally:
+                current.pop()
+
+        return real_run(name, inside, on_success, on_failure)
+
+    def ask(_parent, _show, **_kwargs):
+        held_when_asked.append(len(reads))
+        return details("A clip")
+
+    monkeypatch.setattr(Path, "read_bytes", read_bytes)
+    monkeypatch.setattr(wp.host, "run_task", run_task)
+    monkeypatch.setattr(mdlg, "ask_upload_details", ask)
+    names = uploads(wp_site)
+    wp.cmd_upload_files()
+    assert held_when_asked == [0, 0, 0, 0]  # nothing was read while the questions were asked
+    assert [name for name, _where in reads] == [p.name for p in files]  # once each, in turn
+    assert all(f"uploading {name}" in where for name, where in reads)
+    assert names == [p.name for p in files]
+    assert [len(r.data) for r in wp_site.sent("POST", f"{API}/media")] == [
+        len(real_read(p)) for p in files
+    ]
+
+
+def test_a_file_that_goes_away_before_its_turn_is_named_and_the_rest_carry_on(
+    wp, wp_site, monkeypatch, tmp_path
+):
+    first, second = tmp_path / "a.png", tmp_path / "b.png"
+    first.write_bytes(png())
+    second.write_bytes(png())
+    monkeypatch.setattr(mdlg, "choose_files", lambda *a, **k: [first, second])
+
+    def ask(_parent, _show, **kwargs):
+        if kwargs["name"] == "b.png":
+            first.unlink()  # removed while the second question is open
+        return details("A picture")
+
+    monkeypatch.setattr(mdlg, "ask_upload_details", ask)
+    names = uploads(wp_site)
+    wp.cmd_upload_files()
+    assert names == ["b.png"]
+    last = wp.host.announced[-1]
+    assert last.startswith("1 of 2 files uploaded to Community Radio.")
+    assert "a.png did not upload: it could not be read" in last

@@ -24,6 +24,8 @@ from quill.ui import wordpress_media_dialogs as mdlg
 from quill.ui.wordpress_site_commands import picture_markup
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from quill.core.wordpress import sites as st
 
 
@@ -36,6 +38,18 @@ class UploadEntry:
     alt: str = ""
     caption: str = ""
     reuse: wpm.MediaItem | None = None
+    #: A file on this computer, read only when its turn to upload comes, off the
+    #: UI thread, and let go straight after: choosing forty videos used to read
+    #: all forty into memory before the first question was asked (#4709 row 35).
+    path: Path | None = None
+    length: int = 0
+
+    @property
+    def size(self) -> int:
+        return self.length if self.path is not None else len(self.content)
+
+    def read(self) -> bytes:
+        return self.content if self.path is None else self.path.read_bytes()
 
 
 @dataclass(frozen=True)
@@ -66,7 +80,7 @@ class WordPressMediaUpload:
             found: list[wpm.MediaItem | None] = []
             for entry in entries:
                 try:
-                    found.append(wpm.find_duplicate_media(api, entry.filename, len(entry.content)))
+                    found.append(wpm.find_duplicate_media(api, entry.filename, entry.size))
                 except Exception:  # noqa: BLE001 - a failed check only means "upload it"
                     found.append(None)
             return found
@@ -117,10 +131,18 @@ class WordPressMediaUpload:
             from quill.ui.wordpress_commands import failure_sentence
 
             try:
+                content = entry.read()
+            except (OSError, MemoryError) as exc:
+                if isinstance(exc, MemoryError):
+                    why = "it is too big for this computer's memory to send in one piece."
+                else:
+                    why = f"it could not be read ({getattr(exc, 'strerror', '') or exc})."
+                return UploadResult(entry, None, why)
+            try:
                 media = wpm.upload_media(
                     api,
                     entry.filename,
-                    entry.content,
+                    content,
                     entry.content_type,
                     title=entry.title,
                     alt_text=entry.alt,
@@ -136,8 +158,13 @@ class WordPressMediaUpload:
 
         self.background(f"uploading {entry.filename} to {profile.name}", work, next_one)  # type: ignore[attr-defined]
 
-    def _details_for(self, name: str, content: bytes, site_name: str) -> mdlg.UploadDetails | None:
-        """The upload details dialog for one file, with Suggest for a picture."""
+    def _details_for(
+        self, name: str, content: bytes | Path, site_name: str
+    ) -> mdlg.UploadDetails | None:
+        """The upload details dialog for one file, with Suggest for a picture.
+
+        *content* is the bytes, or the file itself: the AI reads a file where it lies.
+        """
         is_image = mt.content_type_for(name).startswith("image/")
         return mdlg.ask_upload_details(
             self.host.parent,
@@ -171,25 +198,28 @@ class WordPressMediaUpload:
         skipped = 0
         for path in paths:
             try:
-                content = path.read_bytes()
+                with path.open("rb"):  # it can be opened; its bytes wait for its turn
+                    length = path.stat().st_size
             except OSError as exc:
                 self.host.announce(
                     f"{path.name} could not be read: {exc.strerror or exc}. The others carry on."
                 )
                 skipped += 1
                 continue
-            details = self._details_for(path.name, content, profile.name)
+            details = self._details_for(path.name, path, profile.name)
             if details is None:
                 skipped += 1
                 continue
             entries.append(
                 UploadEntry(
                     path.name,
-                    content,
+                    b"",
                     mt.content_type_for(path.name),
                     title=details.title,
                     alt=details.alt,
                     caption=details.caption,
+                    path=path,
+                    length=length,
                 )
             )
         if not entries:

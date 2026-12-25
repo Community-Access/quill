@@ -457,3 +457,118 @@ def test_undo_runs_off_the_ui_thread(wp, wp_site, wp_dialogs):
     wp.host.tasks.clear()
     wp_dialogs.press("Undo", None)
     assert wp.host.tasks == ["WordPress: undoing a menu change"]
+
+
+# -- #4712 row 7: the worker never changes the tree the window shows ----------------------
+
+
+def _held_tasks(wp, monkeypatch) -> list[tuple]:
+    """Catch each task instead of running it, as a worker still at work would be."""
+    held: list[tuple] = []
+    monkeypatch.setattr(
+        wp.host,
+        "run_task",
+        lambda name, work, done, failed: held.append((name, work, done, failed)),
+    )
+    return held
+
+
+def test_an_added_item_joins_the_list_only_when_the_site_has_it(
+    wp, wp_site, wp_dialogs, monkeypatch
+):
+    _classic(wp_site)
+    wp_site.on("POST", f"{API}/menu-items", {"id": 99})
+    wp.cmd_menus()
+    before = list(wp_dialogs.window["rows"])
+    held = _held_tasks(wp, monkeypatch)
+    wp_dialogs.answer("ask_choice", 2)
+    wp_dialogs.press("Add Page...", None)
+    [(name, work, done, _failed)] = held
+    assert name == "WordPress: adding to Main"
+    assert wp_dialogs.window["rows"] == before
+    result = work()  # the worker's whole part: it sends, and touches nothing shown
+    assert wp_site.sent("POST", f"{API}/menu-items")
+    assert wp_dialogs.window["rows"] == before
+    assert wp_dialogs.window["details"](len(before) - 1).startswith("Name: Spring")
+    done(result)  # back on the UI thread
+    assert wp_dialogs.window["rows"][-1] == "Contact, page, level 1, 3 of 3"
+    assert wp.host.announced[-1] == "Contact added to Main, at the end."
+
+
+def test_a_removed_item_leaves_the_list_only_when_the_site_has_let_it_go(
+    wp, wp_site, wp_dialogs, monkeypatch
+):
+    _classic(wp_site)
+    wp_site.on("DELETE", f"{API}/menu-items/12", {"deleted": True})
+    wp_site.on("POST", f"{API}/menu-items/13", {"id": 13})
+    steps: list[tuple[str, object]] = []
+    wp.cmd_menus(menu_id=3, record=lambda said, undo: steps.append((said, undo)))
+    before = list(wp_dialogs.window["rows"])
+    held = _held_tasks(wp, monkeypatch)
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Remove...", 1)
+    [(_name, work, done, _failed)] = held
+    result = work()
+    assert wp_site.sent("DELETE", f"{API}/menu-items/12")
+    assert wp_dialogs.window["rows"] == before and steps == []
+    done(result)
+    assert wp_dialogs.window["rows"] == [
+        "Home, page, level 1, 1 of 2",
+        "Spring, page, level 1, 2 of 2",
+    ]
+    assert [said for said, _undo in steps] == ["Removed Sessions from Main."]
+
+
+def test_after_a_removal_the_shown_tree_knows_where_the_site_has_each_item() -> None:
+    from quill.core.wordpress import navigation as nav
+    from quill.ui.wordpress_menu_twin import took_remove, twin
+
+    class Api:
+        def __init__(self) -> None:
+            self.sent: list[tuple[str, str]] = []
+
+        def post(self, route: str, _body: object, **_k: object) -> dict:
+            self.sent.append(("POST", route))
+            return {}
+
+        def delete(self, route: str, **_k: object) -> dict:
+            self.sent.append(("DELETE", route))
+            return {}
+
+    spring = nav.MenuNode("Spring", "page", 42, item_id=13, loaded_parent=12, loaded_order=3)
+    sessions = nav.MenuNode("Sessions", "page", 41, item_id=12, children=[spring], loaded_order=2)
+    home = nav.MenuNode("Home", "page", 40, item_id=11, loaded_order=1)
+    menu = nav.Menu(3, "Main", "classic", nodes=[home, sessions])
+    trial, gone = twin(menu, sessions)
+    assert gone is not None and gone is not sessions
+    api = Api()
+    nav.remove_item(api, trial, gone)  # the worker's part
+    assert menu.nodes == [home, sessions] and sessions.children == [spring]  # untouched
+    took_remove(menu, sessions, trial)  # the UI thread's part
+    assert menu.nodes == [home, spring]
+    assert (spring.loaded_parent, spring.loaded_order) == (0, 2)
+    again = Api()
+    assert nav.save_menu(again, menu) == 0 and again.sent == []  # nothing is sent twice
+
+
+def test_a_refused_add_or_remove_leaves_the_list_as_the_site_has_it(
+    wp, wp_site, wp_dialogs, monkeypatch
+):
+    _classic(wp_site)  # nothing answers the writes
+    wp.cmd_menus()
+    before = list(wp_dialogs.window["rows"])
+    held = _held_tasks(wp, monkeypatch)
+    wp_dialogs.answer("ask_choice", 2)
+    wp_dialogs.press("Add Page...", None)
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Remove...", 1)
+    for _name, work, _done, failed in held:
+        try:
+            work()
+        except Exception as exc:  # noqa: BLE001 - the host hands every failure back
+            assert wp_dialogs.window["rows"] == before  # not changed by the failed worker
+            failed(exc)
+        else:
+            raise AssertionError("the site refuses every write in this test")
+    assert wp_dialogs.window["rows"] == before
+    assert "is shown as it was before" in wp.host.announced[-1]

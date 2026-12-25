@@ -255,6 +255,12 @@ class WorkPersonaDialog:
         except StoreUnreadableError as exc:
             self._set_status(f"{exc.args[0]} Nothing was saved.")
             return
+        except OSError as exc:
+            self._set_status(
+                f"Persona '{persona.name}' could not be saved ({exc.strerror or exc}). "
+                "Nothing was changed; what you typed is still here to save again."
+            )
+            return
         self._rebuild_list(select_name=persona.name)
         self._set_status(f"Saved persona '{persona.name}'.")
 
@@ -262,13 +268,40 @@ class WorkPersonaDialog:
         persona = self._selected_persona()
         if persona is None:
             return
+        # Deleting cannot be undone, and Delete sits beside Save: it asks first,
+        # by name, and No is the answer Enter gives.
+        if not self._confirm_delete(persona):
+            self._set_status(f"Persona '{persona.name}' was kept.")
+            return
         try:
             self._store.remove(persona.name)
         except StoreUnreadableError as exc:
             self._set_status(f"{exc.args[0]} Nothing was deleted.")
             return
+        except OSError as exc:
+            self._set_status(
+                f"Persona '{persona.name}' could not be deleted ({exc.strerror or exc}). "
+                "It is still in the list."
+            )
+            return
         self._rebuild_list()
+        self._listbox.SetFocus()
         self._set_status(f"Deleted persona '{persona.name}'.")
+
+    def _confirm_delete(self, persona: WorkPersona) -> bool:
+        from quill.ui.dialog_contract import show_modal_dialog
+
+        confirm = wx.MessageDialog(
+            self.dialog,
+            f"Delete the persona '{persona.name}'? Its working folder and files are not "
+            "touched, but the persona cannot be brought back.",
+            "Delete Persona",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+        )
+        try:
+            return bool(show_modal_dialog(confirm, "Delete Persona") == wx.ID_YES)
+        finally:
+            confirm.Destroy()
 
     def _on_apply(self, _event: object) -> None:
         persona = self._selected_persona()
@@ -289,7 +322,16 @@ class WorkPersonaDialog:
         try:
             path = write_launch_shortcut(persona.name, target_dir)
         except (ValueError, OSError) as exc:
-            self._set_status(f"No shortcut was saved: {exc}")
+            self._set_status(
+                f"No shortcut was saved: {exc}. Choose Generate Shortcut again to try "
+                "another folder."
+            )
+            return
+        if not path.exists():  # said only when the file is really there
+            self._set_status(
+                f"No shortcut was saved: nothing was written in {target_dir}. Choose "
+                "Generate Shortcut again to try another folder."
+            )
             return
         self._set_status(f"Shortcut saved to {path}.")
 
