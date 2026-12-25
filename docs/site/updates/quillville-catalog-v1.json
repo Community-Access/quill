@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-24T23:04:24Z",
+  "generated_at": "2026-12-25T00:26:18Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -617,12 +617,8 @@
       "name": "Perspective Meetings",
       "asset_prefix": "Perspective-Meetings",
       "tag_key": "",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner",
-        "a Stable release (only 2.1.0 on Beta)",
-        "a screen-reader sign-off for 2.1.0"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "summary": "Keep your meeting links, calendar and reminders in one keyboard-friendly place, and join when you choose.",
       "description": "Perspective Meetings for Windows, made with Techopolis, keeps the links to your meetings in folders you arrange, with a local calendar by day, week, month or agenda, reminders while it is running, and supported iCloud calendars and contacts. It is released from its own repository, and QuillVille installs, updates and opens it like any other app in the family.",
       "tasks": [
@@ -650,10 +646,20 @@
       "whats_new_from": "2.1.0",
       "release_notes": [
         {
+          "version": "2.1.1",
+          "published_at": "2026-12-25T00:13:04Z",
+          "channels": [
+            "beta",
+            "stable"
+          ],
+          "notes": "# Perspective Meetings for Windows release notes\n\n## Perspective Meetings for Windows 2.1.1\n\n**Build 2 of 2.1.0.**\n\nThis is the same app as the latest 2.1.0 download, with a new number. There is\nnothing new to learn and nothing to set up again: your meetings, calendar,\ncontacts and settings stay as they are.\n\n### Why a new number\n\n2.1.0 was published more than once. The latest download, from December 24,\ngives every control in every window its own F1 help. Every 2.1.0 download says\n\"2.1.0\", so a copy of an earlier one could not be told about the later one.\n2.1.1 gives that build its own number.\n\n- **If you installed 2.1.0 on December 23**, install 2.1.1 to get F1 help for\n  every control. Help > Check for Updates and QuillVille both offer it.\n- **If Help > Check for Updates says updates are not configured**, your copy\n  is one of the earliest 2.1.0 downloads. Install 2.1.1 from QuillVille or the\n  releases page, and update checks work from then on.\n- **If you installed 2.1.0 on December 24 or later**, 2.1.1 changes nothing\n  you will notice. Installing it is optional.\n\n### Installing\n\nClose Perspective Meetings first, then run the installer. It installs over\n2.1.0 and keeps your data. For the portable edition, extract the new ZIP to a\nnew folder and copy your `data` folder into it.\n\n## Perspective Meetings for Windows 2.1.0\n\n**Read first. Act when you are ready.**\n\nMany of the messages we heard after 2.0 came down to the same moment: you\npressed Down Arrow to look at something, and the app went and *did*\nsomething. It loaded a contact, reloaded the calendar or moved your focus\nsomewhere else. Version 2.1.0 changes that. Moving around is now always safe,\nand the app acts when you press Enter, Space, F2 or a shortcut.\n\n### What you will notice first\n\n- **Invitations, all at once.** Paste a complete Zoom or Microsoft Teams\n  invitation into a new meeting with **Paste invitation...**. Review the\n  title, choose a link and up to one date, and accept a clearly stated repeat\n  if you want it. After saving, you can open a matching local calendar event to\n  review.\n- **Contacts you can read.** Enter opens a contact as a read-only list of\n  details, one per line. F2 edits it on one page of clearly named sections,\n  where every email, phone and address says which one it is. Reorder entries,\n  choose the default, replace an iPhone photo or save it to a file, and edit\n  birthdays without a year and social profiles.\n- **A calendar with room to breathe.** About a dozen Tab stops, an event\n  editor in its own window, read-only event details that keep meeting links\n  and passcodes private, and one **Event actions** menu for everything else.\n- **Meeting folder sync.** Share your meeting library between Windows PCs\n  through a folder you choose. When two PCs disagree, nothing disappears: the\n  review explains the difference and recommends a choice for you to confirm.\n- **Speech that does not steal focus.** Results are spoken and brailled\n  through NVDA and JAWS, and sent to Narrator as notifications. Try **Help >\n  Test Screen Reader Speech**.\n- **Hear about the next version.** **Help > Check for Updates** now tells you\n  when a newer Perspective Meetings is out, shows what changed, and can\n  download it for you and check it is the genuine file. It looks only when you\n  ask, and you choose when to install.\n\n### Fixed in this release\n\n- F1 now answers for every control in every window, reading what the\n  control does first and then what the window is for. Before, about 170\n  controls, including most OK, Cancel and Close buttons and the contact\n  editor's fields, only repeated the window's description.\n- Opening iCloud Contacts no longer freezes the window, and the list, search\n  and address book stay usable while contacts load.\n- Arrowing through contacts, calendar views, calendar sources and address\n  books no longer loads, reloads or prompts.\n- The sync conflict review no longer shows each version's full content, which\n  could include a meeting"
+        },
+        {
           "version": "2.1.0",
           "published_at": "2026-12-24T14:38:43Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
           "notes": "# Perspective Meetings for Windows release notes\n\n## Perspective Meetings for Windows 2.1.0\n\n**Read first. Act when you are ready.**\n\nMany of the messages we heard after 2.0 came down to the same moment: you\npressed Down Arrow to look at something, and the app went and *did*\nsomething. It loaded a contact, reloaded the calendar or moved your focus\nsomewhere else. Version 2.1.0 changes that. Moving around is now always safe,\nand the app acts when you press Enter, Space, F2 or a shortcut.\n\n### What you will notice first\n\n- **Invitations, all at once.** Paste a complete Zoom or Microsoft Teams\n  invitation into a new meeting with **Paste invitation...**. Review the\n  title, choose a link and up to one date, and accept a clearly stated repeat\n  if you want it. After saving, you can open a matching local calendar event to\n  review.\n- **Contacts you can read.** Enter opens a contact as a read-only list of\n  details, one per line. F2 edits it on one page of clearly named sections,\n  where every email, phone and address says which one it is. Reorder entries,\n  choose the default, replace an iPhone photo or save it to a file, and edit\n  birthdays without a year and social profiles.\n- **A calendar with room to breathe.** About a dozen Tab stops, an event\n  editor in its own window, read-only event details that keep meeting links\n  and passcodes private, and one **Event actions** menu for everything else.\n- **Meeting folder sync.** Share your meeting library between Windows PCs\n  through a folder you choose. When two PCs disagree, nothing disappears: the\n  review explains the difference and recommends a choice for you to confirm.\n- **Speech that does not steal focus.** Results are spoken and brailled\n  through NVDA and JAWS, and sent to Narrator as notifications. Try **Help >\n  Test Screen Reader Speech**.\n- **Hear about the next version.** **Help > Check for Updates** now tells you\n  when a newer Perspective Meetings is out, shows what changed, and can\n  download it for you and check it is the genuine file. It looks only when you\n  ask, and you choose when to install.\n\n### Fixed in this release\n\n- F1 now answers for every control in every window, reading what the\n  control does first and then what the window is for. Before, about 170\n  controls, including most OK, Cancel and Close buttons and the contact\n  editor's fields, only repeated the window's description.\n- Opening iCloud Contacts no longer freezes the window, and the list, search\n  and address book stay usable while contacts load.\n- Arrowing through contacts, calendar views, calendar sources and address\n  books no longer loads, reloads or prompts.\n- The sync conflict review no longer shows each version's full content, which\n  could include a meeting link and passcode.\n- Folder changes from another PC that could not apply cleanly (two folders\n  with the same name, a folder deleted while a meeting was added to it, or\n  folders moved into each other) no longer wait forever as \"pending\". They\n  are shown in a predictable place and listed for review. The first sync of a\n  large library is also much faster.\n- Reordering or choosing the default address works for addresses created on\n  Apple devices, and the editor names the entry iCloud actually treats as the\n  default.\n- A contact whose name contains \"&\" is shown and read correctly.\n- Access keys no longer clash within a window, so every Alt+letter reaches\n  its control.\n- An unexpected error during a background sync check no longer stops sync\n  until the app is restarted.\n- Going straight to Close after previewing a choice keeps what you had,\n  instead of quietly applying the preview.\n- Help > Privacy Policy opens a page that exists: the privacy statement, which\n  is also installed with the app.\n\n### Good to know\n\n- Reminders work while the app is running and the computer is awake.\n- Meeting folder sync is not a backup. The app cannot confirm that your cloud\n  provider uploaded a change or that another PC received it. The shared\n  fo"
         }
@@ -770,6 +776,21 @@
   ],
   "news": [
     {
+      "id": "2026-12-24-perspective-meetings-moves-in",
+      "kind": "news",
+      "date": "2026-12-24",
+      "title": "Perspective Meetings 2.1 moves into QuillVille",
+      "summary": "Perspective Meetings for Windows 2.1, the keyboard-first home for your meeting links, calendar and iCloud contacts, is the second app in QuillVille. Press F5, select it and press Install.",
+      "url": "https://community-access.github.io/quill/news/2026-12-24-perspective-meetings-moves-in.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Perspective Meetings for Windows is a free home for your meeting links, your calendar and your iCloud contacts, made with blind and low-vision people in mind. It is a partnership between Community Access and Techopolis.\n\nVersion 2.1 reads first and acts only when you are ready: moving around never loads, joins or reloads anything, and the app acts only when you press Enter, Space, F2 or a shortcut. Paste a whole Zoom or Teams invitation and choose what to keep. Edit your iCloud contacts on one clear page, create iCloud calendars and all-day events, and share your meeting library between Windows PCs through a folder you choose. F1 now explains every control in every window.\n\nMeeting library sync with the iPhone and iPad version is coming soon, when Techopolis releases it. Perspective Meetings 2.1 for Windows is ready for that day.\n\nTo get it, press F5 in QuillVille, select Perspective Meetings and press Install. From then on QuillVille keeps it up to date with the rest of the family.",
+      "more_url": "https://www.quillforall.org/meetings",
+      "more_label": "Perspective Meetings"
+    },
+    {
       "id": "2026-12-24-welcome-to-quillville",
       "kind": "news",
       "date": "2026-12-24",
@@ -831,5 +852,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "NIvLRsB8WIw00auVnt7zqU5k+K0ciFDb0SqBEkR6m8jNjhLBL1f9ZcQ2nDwsmfeM0128pUCixnKcIa2TX0cuAw=="
+  "signature_ed25519": "BN1QGlj8fATAVTqsOVf7dp/u6/dk6wXKWi5faGTTrLFubQgEGagOcJ7IPtfqhlnniTJSFtDTFlaItFkLR2CxCA=="
 }

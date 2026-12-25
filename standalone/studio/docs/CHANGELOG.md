@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+### F1 help, an access key and window IDs (2026-12-23 and 2026-12-24)
+
+- **F1 answers for every control.** All 417 controls in QUILL Studio's windows
+  have F1 help of their own, including the check boxes in Convert Audio, Sleep
+  Timer and the Audio, Documents and Shared settings pages, and every field of
+  the Screenshot Editor. F1 reads the help for the control you are on first,
+  then what the window is for.
+- **Picture Maker: Describe Image is now Alt+G.** It shared its letter with
+  another control, so pressing it only moved between the two.
+- **The tray and its menus give their window IDs back** when they close.
+  Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### Send a finished file to Quill Converter for Auphonic (2026-12-21)
 
 **Book Tools > Process with Auphonic in Quill Converter...** (**Alt+Shift+Q**) puts the finished files you choose in Quill Converter's queue. Studio uploads nothing. Quill Converter asks before every upload. Studio sends nothing while **Auphonic (beta)** is off in Quill Converter or in Safe Mode, and says how to turn it on.

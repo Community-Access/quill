@@ -2,6 +2,13 @@
 
 ## 0.3.0
 
+- **F1 answers for every control** (2026-12-23). All 143 controls have F1
+  help of their own, including the speech options, the composer's poll and
+  thread check boxes, the feed and smart-folder options, each notification
+  rule, plugin Safe mode and Filter enabled. F1 reads the help for the control
+  you are on first, then what the window is for.
+- **Menus give their window IDs back** (2026-12-24). A rebuilt menu bar now
+  releases the old one. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
 - **Command Center is on Ctrl+Shift+P** (2026-12-14), the key that opens the
   Command Palette in every QUILL app; it was Ctrl+Shift+C. Feeds > Feed
   settings..., which had Ctrl+Shift+P, is now Ctrl+Shift+C, C for configure.

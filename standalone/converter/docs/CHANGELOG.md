@@ -19,6 +19,15 @@ video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
 everything it had is part of 1.0.0, along with everything below.
 
+### F1 help and window IDs (2026-12-23 and 2026-12-24)
+
+- **F1 answers for every control.** All 140 controls in Quill Converter's
+  windows, check boxes and radio buttons included, have F1 help of their own.
+  F1 reads the help for the control you are on first, then what the window is
+  for.
+- **The queue's context menu gives its window IDs back** when it closes, and
+  so does a rebuilt menu bar. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### Added in the latest testing build (2026-12-22)
 
 - Advanced per-track Auphonic beta controls expose supported filtering, noise,

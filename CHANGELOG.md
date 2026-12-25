@@ -2,6 +2,25 @@
 
 ## 1.0.0
 
+### F1 in the WordPress and Forms windows, access keys and window IDs (2026-12-23 and 2026-12-24)
+
+- **F1 answers in every WordPress and Forms window.** All 87 controls in them
+  have help of their own, and QUILL and QuillPress now say the same thing
+  about each window. A window whose title is built while you work describes
+  itself in its own words, often with live details such as counts. In Fill It
+  In Yourself, F1 on a field says whether it is required and what to enter,
+  for example "Required. Type your email address.", then the form author's
+  own help.
+- **Every control has its own access key.** Where two controls in a window
+  shared a letter, pressing it only moved between them. SSML Builder: "Use
+  this SSML" has no letter (Enter presses it), so Alt+U is Pitch up; Slow is
+  Alt+L and Play fallback is Alt+Y. Table Studio: Delete Column is Alt+L.
+  WordPress, Connect a Site: the Problem field is Alt+R, so Alt+P reaches the
+  application password alone.
+- **Menus give their window IDs back.** The recent-file, snapshot and Window
+  menu rows, popup menus and a rebuilt menu bar now release their window IDs.
+  Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### Every QuillVille app reports its own version (2026-12-23)
 
 - Help > About, Check for Updates, Get Help from Support, the diagnostic

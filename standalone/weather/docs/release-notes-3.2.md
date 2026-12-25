@@ -1,7 +1,17 @@
 # Quill Weather 3.2.0 Release Notes
 
 Quill Weather 3.2.0 was released on 24 December 2026, the first app offered
-in QuillVille. These notes cover everything that is new since 3.1.
+in QuillVille, and build 2 follows it. These notes cover everything that is
+new since 3.1. Help > About shows the exact build you have.
+
+## Build 2
+
+Build 2 fixes an "Out of window IDs" error that could appear when closing
+Quill Weather after a long session. It also makes **Install and restart now**
+more dependable: when an update brings a newer copy of the QuillVille Runtime,
+the shared program Quill Weather runs on, Quill Weather now opens again after
+the update finishes. Help > Check for Updates offers build 2 to build 1, and your
+places, alert choices and settings carry over.
 
 ## Start here
 

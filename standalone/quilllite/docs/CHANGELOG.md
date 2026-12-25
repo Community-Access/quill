@@ -7,6 +7,14 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### F1 help and window IDs (2026-12-23 and 2026-12-24)
+
+- **F1 help is checked on check boxes, radio buttons and page tabs too.** Every
+  one of them already had help of its own, so what you hear does not change;
+  a new control without help can no longer slip through. F1 reads the help for
+  the control you are on first, then what the window is for.
+- **Rebuilt menus give their window IDs back.** Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+
 ### The GitHub Guide is no longer included (2026-12-23)
 
 - QUILL Lite has no GitHub features, so it no longer ships the GitHub Guide.

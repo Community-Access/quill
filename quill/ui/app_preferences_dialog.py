@@ -12,6 +12,17 @@ announces the group on entering it rather than leaving somebody to infer it
 from the order. An app that names no group gets exactly the layout it had
 before groups existed, control for control.
 
+**An app can also name categories** (:class:`PreferenceCategory`). Then the
+dialog is a category list on the left (a ``wx.Listbook`` named "Preferences
+categories", where focus starts) and one page at a time beside it, the way
+Weather's and Capture's settings are laid out; each spec's ``category`` picks
+its page, and groups are drawn within it. Ctrl+Tab and Ctrl+Shift+Tab (or
+Ctrl+Page Down and Ctrl+Page Up) move between categories from anywhere, focus
+landing on the page's first control, with nothing announced -- the reader says
+the control and its box. ``initial_category`` opens on a page and
+``category`` says which page was showing when the dialog closed, so an app
+can remember it. A category's ``build`` adds controls no spec describes.
+
 **The returned lists stay in spec order regardless of the layout.** Callers
 unpack by position, so a grouped arrangement that reordered its results would
 silently and completely corrupt somebody's settings.
@@ -31,8 +42,19 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from quill.ui.app_preferences_categories import CategoryPages, PreferenceCategory
+
 if TYPE_CHECKING:
     from quill.core.settings_finder import SettingEntry
+
+__all__ = [
+    "PreferenceAction",
+    "PreferenceCategory",
+    "PreferenceCheckbox",
+    "PreferenceChoice",
+    "PreferenceText",
+    "PreferencesDialog",
+]
 
 
 @dataclass(slots=True)
@@ -54,6 +76,9 @@ class PreferenceCheckbox:
     #: The :class:`~quill.core.settings_finder.SettingEntry` key this row is,
     #: so Find a setting can name it by its declared label and aliases.
     key: str = ""
+    #: Which category page this row is drawn on, when the dialog has
+    #: categories (:class:`PreferenceCategory`); empty for the first page.
+    category: str = ""
 
 
 @dataclass(slots=True)
@@ -73,6 +98,9 @@ class PreferenceAction:
     #: The :class:`~quill.core.settings_finder.SettingEntry` key this row is,
     #: so Find a setting can name it by its declared label and aliases.
     key: str = ""
+    #: Which category page this row is drawn on, when the dialog has
+    #: categories (:class:`PreferenceCategory`); empty for the first page.
+    category: str = ""
 
 
 @dataclass(slots=True)
@@ -92,6 +120,9 @@ class PreferenceText:
     #: The :class:`~quill.core.settings_finder.SettingEntry` key this row is,
     #: so Find a setting can name it by its declared label and aliases.
     key: str = ""
+    #: Which category page this row is drawn on, when the dialog has
+    #: categories (:class:`PreferenceCategory`); empty for the first page.
+    category: str = ""
 
 
 @dataclass(slots=True)
@@ -112,12 +143,15 @@ class PreferenceChoice:
     #: The :class:`~quill.core.settings_finder.SettingEntry` key this row is,
     #: so Find a setting can name it by its declared label and aliases.
     key: str = ""
+    #: Which category page this row is drawn on, when the dialog has
+    #: categories (:class:`PreferenceCategory`); empty for the first page.
+    category: str = ""
     #: Drawn after the group's check boxes rather than before them, for a box
     #: led by the check box that switches the rest on (Radio's dial tuning).
     after_checks: bool = False
 
 
-class PreferencesDialog:
+class PreferencesDialog(CategoryPages):
     """Returns ``(checkbox_values, choice_indices, text_values)`` -- each a
     list in the same order as the input specs (``text_values`` is empty when no
     text fields were supplied) -- or ``None`` on Cancel."""
@@ -134,6 +168,8 @@ class PreferencesDialog:
         announce_cb: Callable[[str], None] | None = None,
         declared: list[SettingEntry] | None = None,
         go_elsewhere: Callable[[SettingEntry], None] | None = None,
+        categories: list[PreferenceCategory] | None = None,
+        initial_category: str = "",
     ) -> None:
         import wx
 
@@ -160,23 +196,28 @@ class PreferencesDialog:
         self._checks: list[Any] = [None] * len(checkboxes)
         self._text_controls: list[Any] = [None] * len(texts or [])
 
-        for group in self._group_order(choices, checkboxes, texts, actions):
-            sizer, parent_window = self._container(root, group)
-            self._add_group_choices(sizer, parent_window, choices, group, after_checks=False)
-            for index, check_spec in enumerate(checkboxes):
-                if check_spec.group == group:
-                    self._checks[index] = self._add_check(sizer, parent_window, check_spec)
-            self._add_group_choices(sizer, parent_window, choices, group, after_checks=True)
-            for index, text_spec in enumerate(texts or []):
-                if text_spec.group == group:
-                    self._text_controls[index] = self._add_text(sizer, parent_window, text_spec)
-            for action_spec in actions or []:
-                if action_spec.group == group:
-                    self._action_buttons.append(self._add_action(sizer, parent_window, action_spec))
+        specs = (choices, checkboxes, texts, actions)
+        #: The category list (a ``wx.Listbook``), or None for one plain page.
+        self.book: Any = None
+        #: The category page showing now, by name; empty without categories.
+        self.category = ""
+        self._category_names: list[str] = []
+        if categories:
+            self._build_categories(root, categories, initial_category, *specs)
+        else:
+            self._add_rows(root, self.dialog, None, *specs)
 
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
+        # No access keys on OK and Cancel (GATE-14): Enter and Escape are theirs.
         save_btn = wx.Button(self.dialog, wx.ID_OK, "OK")
+        save_btn.SetHelpText("Keep every change and close Preferences.")
         cancel_btn = wx.Button(self.dialog, wx.ID_CANCEL, "Cancel")
+        cancel_btn.SetHelpText(
+            "Close Preferences without keeping the changes. Escape does the same."
+        )
+        from quill.ui.dialog_contract import bind_close_button
+
+        bind_close_button(self.dialog, cancel_btn, modeless=False)
         btn_row.AddStretchSpacer()
         btn_row.Add(save_btn, 0, wx.RIGHT, 6)
         btn_row.Add(cancel_btn)
@@ -198,11 +239,19 @@ class PreferencesDialog:
             )
 
     def _add_group_choices(
-        self, sizer: Any, parent: Any, choices: Any, group: str, *, after_checks: bool
-    ) -> None:
+        self,
+        sizer: Any,
+        parent: Any,
+        choices: Any,
+        group: str,
+        *,
+        after_checks: bool,
+        mine: Callable[[Any], bool] = lambda _spec: True,
+    ) -> int:
+        drawn = 0
         for index, choice_spec in enumerate(choices or []):
             late = bool(getattr(choice_spec, "after_checks", False))
-            if choice_spec.group != group or late != after_checks:
+            if choice_spec.group != group or late != after_checks or not mine(choice_spec):
                 continue
             choice = self._add_choice(sizer, parent, choice_spec)
             choice.Bind(
@@ -210,6 +259,63 @@ class PreferencesDialog:
                 lambda _event, choice_index=index: self._choice_user_changed.add(choice_index),
             )
             self._choice_controls[index] = choice
+            drawn += 1
+        return drawn
+
+    def _add_rows(
+        self,
+        root: Any,
+        window: Any,
+        category: str | None,
+        choices: Any,
+        checkboxes: Any,
+        texts: Any,
+        actions: Any,
+        order: tuple[str, ...] = (),
+    ) -> int:
+        """Draw every spec on *category* (None: all of them) into *root*.
+
+        Returns how many rows were drawn, so an empty category is left out.
+        """
+
+        def mine(spec: Any) -> bool:
+            return category is None or str(getattr(spec, "category", "") or "") == category
+
+        drawn = 0
+        lists = (choices, checkboxes, texts, actions)
+        found = self._group_order(
+            *([spec for spec in specs or [] if mine(spec)] for specs in lists)
+        )
+        named = [group for group in order if group in found]
+        for group in [""] + named + [group for group in found if group and group not in named]:
+            sizer, parent_window = self._container(root, group, window)
+            drawn += self._add_group_choices(
+                sizer, parent_window, choices, group, after_checks=False, mine=mine
+            )
+            for index, check_spec in enumerate(checkboxes):
+                if check_spec.group == group and mine(check_spec):
+                    self._checks[index] = self._add_check(sizer, parent_window, check_spec)
+                    drawn += 1
+            drawn += self._add_group_choices(
+                sizer, parent_window, choices, group, after_checks=True, mine=mine
+            )
+            for index, text_spec in enumerate(texts or []):
+                if text_spec.group == group and mine(text_spec):
+                    self._text_controls[index] = self._add_text(sizer, parent_window, text_spec)
+                    drawn += 1
+            for action_spec in actions or []:
+                if action_spec.group == group and mine(action_spec):
+                    self._action_buttons.append(self._add_action(sizer, parent_window, action_spec))
+                    drawn += 1
+        return drawn
+
+    def leave_for(self, entry: SettingEntry) -> None:
+        """Close Preferences and go to *entry*, which lives elsewhere.
+
+        For a button that leads to the main window (QUILL Player's equalizer);
+        exactly what Find a setting does for the same row.
+        """
+        self._leave_for(entry)
 
     def _leave_for(self, entry: SettingEntry) -> None:
         """Find a setting chose a setting outside this dialog: close, then go.
@@ -245,7 +351,7 @@ class PreferencesDialog:
                     seen.append(group)
         return seen
 
-    def _container(self, root: Any, group: str) -> tuple[Any, Any]:
+    def _container(self, root: Any, group: str, window: Any = None) -> tuple[Any, Any]:
         """``(sizer to add into, window to parent controls to)`` for *group*.
 
         An ungrouped run goes straight onto the dialog, exactly as it did
@@ -256,9 +362,10 @@ class PreferencesDialog:
         reader never mentions.
         """
         wx = self._wx
+        window = self.dialog if window is None else window
         if not group:
-            return (root, self.dialog)
-        box = wx.StaticBox(self.dialog, label=group)
+            return (root, window)
+        box = wx.StaticBox(window, label=group)
         sizer = wx.StaticBoxSizer(box, wx.VERTICAL)
         root.Add(sizer, 0, wx.EXPAND | wx.ALL, 8)
         return (sizer, box)
@@ -369,6 +476,10 @@ class PreferencesDialog:
         wxMSW instead of handing it to the default button.
         """
         wx = self._wx
+        step = self._category_step(event)
+        if step:
+            self.go_to_category(self._category_names.index(self.category) + step)
+            return
         code = event.GetKeyCode()
         if code not in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) or event.HasAnyModifiers():
             event.Skip()
@@ -399,7 +510,11 @@ class PreferencesDialog:
             escape_id=self._wx.ID_CANCEL,
         )
 
-        primary_focus = focus_primary_control(self.dialog)
+        primary_focus = self.first_focus()
+        if primary_focus is None:
+            primary_focus = focus_primary_control(self.dialog)
+        else:
+            self.dialog._quill_keep_initial_focus = True
 
         def _focus_primary() -> None:
             if primary_focus is not None and dialog_alive(self.dialog):

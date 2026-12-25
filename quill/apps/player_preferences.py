@@ -25,6 +25,15 @@ stay there. The search reaches them through
 and Preferences closes, the Audio tab comes forward (leaving Compact mode if
 it was hiding it), focus lands on the checkbox, and you hear where you are.
 
+Since 2026-12 the window is in categories -- General, Playback, Volume, Sound
+and Effects, Speech and Feedback, Keyboard -- with focus on the category list
+and Ctrl+Tab between pages; it opens on the page last open. Which row is on
+which page, and the hook a later page (VST3 Plugins) uses, are in
+:mod:`quill.apps.player_preference_pages`. Only the layout moved: the rows are
+built here in the order they always were, so the positional results did not
+change. Sound and Effects also leads to the equalizer and the effects, which
+stay in the main window, and runs Restore Sound Defaults.
+
 Split from :mod:`quill.apps.player`, which is at its GATE-11 ceiling.
 """
 
@@ -33,6 +42,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+from quill.apps import player_preference_pages as pages
 from quill.apps.player_media_keys import MEDIA_KEYS_KEY, NOW_PLAYING_CARD_KEY, pref_on
 from quill.apps.player_sleep import CUSTOM, SLEEP_CHOICES
 from quill.apps.player_winamp_switches import (
@@ -61,7 +71,7 @@ _TOGGLES = (
 )
 
 #: The box Shift+V's fade settings sit in.
-_FADE_GROUP = "Stopping"
+_FADE_GROUP = pages.FADE_GROUP
 
 #: (setting, handler name) per saved switch -- player_media_keys.py.
 _SAVED_SWITCHES = (
@@ -108,10 +118,14 @@ def open_preferences(host: Any) -> None:
     fade_before, fade_on_stop_before = saved_fade_seconds(), saved_fade_on_stop()
     ways_before = host._winamp_ways()
     all_winamp = len(ways_before) == len(SWITCHES)
+    on_ok: list[Any] = []  # an added page's save, run on OK only
+    opened: list[Any] = []  # the dialog, for the buttons that leave it
     dialog = PreferencesDialog(
         host.frame,
         app_title="QUILL Player",
-        actions=[
+        categories=pages.dialog_categories(host, on_ok),
+        initial_category=pages.last_category(),
+        actions=pages.place([
             PreferenceAction(
                 "Audio Output &Device...",
                 "Audio Output Device: which sound card the book plays out of. "
@@ -121,9 +135,10 @@ def open_preferences(host: Any) -> None:
             ),
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
             slider_keys.preference_action(host),
-            *speed_prefs.preference_actions(host),
-        ],
-        checkboxes=[
+            *_grouped(speed_prefs.preference_actions(host), pages.SPEED_GROUP),
+            *_sound_routes(host, opened),
+        ]),
+        checkboxes=pages.place([
             PreferenceCheckbox(
                 "&Compact mode",
                 "Compact mode: hide everything but the player controls. Resets "
@@ -185,8 +200,8 @@ def open_preferences(host: Any) -> None:
             ),
             *deck.checkboxes,
             start_at_default,
-        ],
-        choices=[
+        ]),
+        choices=pages.place([
             PreferenceChoice(
                 "&Sleep timer:",
                 "Sleep timer: pause after a while, or at the end of the chapter. "
@@ -223,12 +238,14 @@ def open_preferences(host: Any) -> None:
             ),
             *deck.choices,
             default_volume,
-        ],
+        ]),
         announce_cb=host._announce,
         declared=list(PLAYER_SETTINGS),
         go_elsewhere=lambda entry: go_to_setting(host, entry),
     )
+    opened.append(dialog)
     result = dialog.show()
+    pages.remember_category(str(getattr(dialog, "category", "") or ""))
     if result is None:
         return
     checks, (sleep_index, fade_index, *rest), _texts = result
@@ -254,6 +271,60 @@ def open_preferences(host: Any) -> None:
     host._set_winamp_ways(_chosen_ways(way_indexes, all_winamp, bool(winamp_all)))
     apply_deck_rows(host, list(checks[first_deck:]), list(deck_indexes))
     apply_preference_rows(default_volume_index, bool(start_at_default_on))
+    for save in on_ok:
+        save()
+
+
+def _grouped(specs: list[Any], group: str) -> list[Any]:
+    for spec in specs:
+        spec.group = group
+    return specs
+
+
+def _sound_routes(host: Any, opened: list[Any]) -> list[Any]:
+    """Sound and Effects' ways to the main window's Audio and Effects pages.
+
+    The equalizer and the effects stay in the main window, where each change
+    is heard as it is made; these close Preferences (keeping what was changed
+    here, as Find a setting does) and put focus on the page.
+    """
+    from quill.ui.app_preferences_dialog import PreferenceAction
+
+    entries = {entry.key: entry for entry in PLAYER_SETTINGS}
+
+    def leave_for(key: str) -> Any:
+        return lambda: opened[0].leave_for(entries[key]) if opened else None
+
+    return [
+        PreferenceAction(
+            "&Equalizer on the Audio Page...",
+            "Equalizer on the Audio Page: closes Preferences, keeping what you "
+            "changed here, and goes to the equalizer preset on the main window's "
+            "Audio page -- the ten bands, Volume boost, Normalize and Skip "
+            "silence are beside it.",
+            leave_for("player.eq_preset"),
+            group=pages.SOUND_GROUP,
+            key="player.to_equalizer",
+        ),
+        PreferenceAction(
+            "Sound Effects on the Effects &Page...",
+            "Sound Effects on the Effects Page: closes Preferences, keeping what "
+            "you changed here, and goes to the main window's Effects page -- "
+            "Night mode, Voice clarity, the compressor and the rest.",
+            leave_for("player.effects"),
+            group=pages.SOUND_GROUP,
+            key="player.to_effects",
+        ),
+        PreferenceAction(
+            "&Restore Sound Defaults",
+            "Restore Sound Defaults (Ctrl+Alt+Shift+0): the equalizer flat, Volume "
+            "boost, Normalize, Skip silence and every effect off, now. Volume, "
+            "Balance and Mono stay, and what is remembered for a book is kept.",
+            lambda: host._on_restore_sound_defaults(),
+            group=pages.SOUND_GROUP,
+            key="player.restore_sound",
+        ),
+    ]
 
 
 def _chosen_ways(way_indexes: list[int], all_before: bool, all_now: bool) -> frozenset[str]:
@@ -298,12 +369,24 @@ def go_to_setting(host: Any, entry: SettingEntry) -> None:
     host._announce(moved_to(entry))
 
 
+def _first_control(host: Any, panel: Any) -> Any:
+    """The Effects page's first control, with the page shown."""
+    if panel is None:
+        return None
+    show = getattr(host, "_show_tabs_for", None)
+    if callable(show):
+        show(panel)
+    return next((c for c in panel.GetChildren() if c.IsEnabled() and c.AcceptsFocus()), None)
+
+
 def _control(host: Any, key: str) -> Any:
     transport = host._player
     if key == "player.speed":
         return getattr(transport, "_rate", None)
     if key == "player.volume":
         return getattr(transport, "_volume", None)
+    if key == "player.effects":
+        return _first_control(host, getattr(host, "_effects_panel", None))
     panel = host._dsp_panel
     control = {
         "player.eq_preset": panel._preset,

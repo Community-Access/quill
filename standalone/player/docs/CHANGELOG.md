@@ -30,6 +30,17 @@ newest first.
 
 ### Fixes (2026-12-24)
 
+- **Preferences is in categories.** It had grown to some forty settings in
+  one window. Now a **Preferences categories** list, where the focus starts,
+  has **General**, **Playback**, **Volume**, **Sound and Effects**, **Speech
+  and Feedback** and **Keyboard**, and the chosen one's settings appear beside
+  it. **Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and
+  **Ctrl+Page Up**) move between categories from anywhere in the window, and
+  Preferences opens on the category you used last. Every setting is the one it
+  was and works as before; **Find a setting** brings the right category
+  forward. **Sound and Effects** also has **Equalizer on the Audio Page...**,
+  **Sound Effects on the Effects Page...** and **Restore Sound Defaults**, and
+  Find a setting now finds **Sound effects** too.
 - **Left and Right no longer stop the track.** Every seek on the Deck paused
   playback, so each arrow left the track silent; now a seek keeps playing,
   and a seek while paused stays paused.
@@ -53,6 +64,9 @@ newest first.
   The default is saved for next time. Preferences (Ctrl+,) has a **Default
   volume** choice and a **Start at my default volume** check box, off to start
   with, in a new Volume box.
+- **Menus give their window IDs back.** Rebuilt menus, popup menus and the
+  windows the Player opens as you work now release their window IDs when they
+  close. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
 
 ### Sound effects (2026-12-24)
 

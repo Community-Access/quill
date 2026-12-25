@@ -20,8 +20,10 @@ in QUILL Player 2.0.0 (build 1), its first public release, on 2026-12-23; see
 the changelog (`CHANGELOG.md`, beside this document). Phase 6 is in part: the
 Book Library (LibriVox) and folders opened as books are built; the
 cross-source shelves are not. Phase 7 (protected BARD playback) waits on the
-BARD 2.0 contract, and protected BARD content is refused until then. Updated
-2026-12-23
+BARD 2.0 contract, and protected BARD content is refused until then. Section
+9.0a records what was built after 2.0.0 build 1, on 2026-12-23 and 2026-12-24:
+the Winamp screen reader keys, the 18 sound effects and the fixes that
+followed. Updated 2026-12-24
 **Owners:** Community Access
 **Date:** 2026-08-04
 **Related:** `bard.md` (BARD 2.0 integration + Secrets/Token Manager); the user
@@ -241,6 +243,9 @@ in `book_prefs`.
 Master volume, mute, and **per-book volume** (reuse `book_prefs`). **Volume boost**
 and loudness **normalization** for quiet recordings via libmpv `dynaudnorm` /
 `loudnorm`. Boost is expressed in dB with a safe ceiling and clipping guard.
+**Since built (9.0a):** a default volume (Set Default Volume, Ctrl+Alt+Shift+Home;
+Return to Default Volume, Ctrl+0), volume presets, balance and mono, and Restore
+Sound Defaults (Ctrl+Alt+Shift+0).
 
 ### 7.5 Equalizer (new)
 A multi-band **graphic EQ** (10 bands, ±12 dB) implemented via the libmpv
@@ -250,6 +255,9 @@ stored globally and optionally **per-book**. Fully keyboard-operable: each band 
 labeled slider with value announced in dB; presets are a combobox. When the active
 backend cannot do EQ (`wx.media`), the EQ controls are disabled with an announced,
 explained reason and a one-key offer to enable the mpv backend.
+**Since built (9.0a):** 39 presets in groups, bands named and spoken in words, the
+equalizer keys of the Audio page, and the equalizer as one stage of the
+sound-effects chain.
 
 ### 7.6 Skip silence (new)
 Optional **silence trimming** (BookPlayer "Smart Speed" analog) via libmpv
@@ -407,6 +415,14 @@ than a threshold the listener sets (10 minutes by default).
 ### 7.15 Gapless and crossfade
 Gapless playback across a book's files (libmpv), with an optional short crossfade for
 music/mixed content. Falls back to sequential load on `wx.media`.
+**Crossfade (shipped 2026-12-24).** Preferences, box **Crossfade**: Crossfade
+between tracks (off by default), Crossfade length (4 seconds) and Crossfade when
+I skip with B or Z too (off). On libmpv the next track starts on a second player
+while the last seconds of the current one play, and both fade together on an
+equal-power curve, with the sound effects on both (`quill/apps/player_crossfade.py`).
+It never blends between the chapters of one file, at a sleep timer or at a stop
+marker. On the Windows Media engine, which plays one track at a time, it is a
+fade out and then a fade in.
 
 ### 7.16 BARD protected playback
 BARD Digital Talking Books play in this same player. Content protection is handled per
@@ -507,6 +523,262 @@ steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`)
 the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
 effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half
 of the book threshold; keeping the Playlist across restarts; tag editing.
+Of those, the Shift+V fade and per-item effects are now built (9.0a).
+
+### 9.0a After 2.0.0 build 1: the Winamp screen reader keys, the sound effects and the 2026-12-24 fixes (shipped)
+
+Built on 2026-12-23 and 2026-12-24, and listed in the changelog under 2.0.0.
+The keys come from the screen reader scripts written for Winamp: Freedom
+Scientific's JAWS scripts, NVDA's Winamp support and the NVDA Extended Winamp
+add-on. Only their key maps, descriptions and spoken messages were read; no
+script code was copied. JAWS loads those scripts only for Winamp itself, so the
+Player provides the features on its own.
+
+**Rules for everything in this section.**
+
+- **Family where it applies.** A key goes in the shared map when the command
+  makes sense in Quill Radio's Recordings player and QUILL Cast's Now Playing
+  too: the time readouts, the play-order readout, the title, the volume
+  presets, Jump By, end review, Night mode and Effects off. It stays
+  Player-only when the command exists only here: the stop marker, the
+  equalizer keys, Remember Sound and Sound Presets.
+- **The command that has a key keeps it (family rule 2).** In Cast, Alt+Shift+T,
+  R and S are transcript keys and Ctrl+Alt+Comma is Settings for This Podcast;
+  in Radio, Alt+Shift+S is Show Hidden and Alt+Shift+4 is Scan Band. So the
+  family readouts are on Alt+Shift and a digit, and the JAWS Winamp keys are
+  aliases in the Player alone.
+- **Chapters keep their keys.** Ctrl+Alt+Left and Right stay the chapter keys,
+  and Alt+C and Alt+X stay reserved for the chapter buttons; a test holds that
+  no new key takes them. Anything that acts on "the end" (end review, the stop
+  marker, the sleep timer) says whether it means the chapter or the track, and
+  behaves correctly on a chaptered audiobook.
+- **Every new key** has a row in `quill/ui/media/winamp_classic_table.py` where
+  it applies, a line in the user guide and the generated keyboard reference, F1
+  help, and passes the menu-accelerator and access-key gates.
+- **What is spoken.** A key pressed away from the control answers briefly; the
+  control itself says nothing the screen reader already says (GATE-13). Each
+  kind of answer can be turned off under Preferences > **What the keys say**,
+  and braille follows the same choices.
+
+**The Winamp screen reader keys (2026-12-23).**
+
+| Key | What it does |
+| --- | --- |
+| Alt+Shift+1, 2, 3 (Player aliases Alt+Shift+T and R; Shift+T) | The time elapsed, the time left and the length, whatever T shows |
+| Alt+Shift+5 (Player alias Alt+Shift+S) | Shuffle, repeat, stop after this track, the stop marker, the sleep timer and the volume; changes nothing. Only the Player mentions the sleep timer, because Radio's and Cast's own timers cannot be read by the shared readout |
+| Alt+Shift+6 | The title, and which track of the Playlist it is |
+| B, Z, the next track starting by itself, Where am I | "Bravo, track 2 of 12"; Where am I adds the volume |
+| Ctrl+Alt+Down | Go to the playing track in the Playlist |
+| Shift+R | Play the last 10 seconds of the chapter you are in, or of the track without chapters, and say which; never crosses into the chapter before. Preferences sets the length, 5 seconds to a minute |
+| Alt+Shift+J, Alt+J | Jump By an amount typed as +5:00, -30 or back 2:30, and make the same jump again. Go to Position (Ctrl+G or Ctrl+J) takes amounts too, and says the length and the place as it opens |
+| Ctrl+V on another Playlist row | A stop marker: playback stops when that track ends; Ctrl+V again clears it. After any stop, F12 or X continues with the next track |
+| Alt+Shift+7, 8, 9 (Player aliases Ctrl+Alt+Comma, Period and Slash) | Volume 33, 66 and 100 percent. Home and End on a Volume slider are 0 and 100 percent |
+| Sound > Balance | Ctrl+Alt+Shift+Left and Right move 10 percent, Ctrl+Alt+Shift+Page Up and Page Down 1 percent, Ctrl+Alt+Shift+Down centres; Ctrl+Alt+Shift+M is Mono. The Audio page has a Balance slider read in words ("20 percent left") and a Mono check box. A recording that is already mono is reported. Both are kept |
+| N, Backquote, Shift+Backquote (Audio page) | Equalizer off and on, keeping the bands; Volume boost up and down, Winamp's preamp |
+| Ctrl+Shift+E | Say Equalizer and Effects: the preset, every band, the balance, Mono and every effect that is on, in chain order, from anywhere |
+| Alt+3 | File Info, with the bit rate, sample rate and channels |
+| Alt+Shift+Z | The sleep timer: 15, 30, 45, 60 or 90 minutes, Custom Minutes, End of this chapter (refused in words without chapters) and End of this track. It fades out and then pauses, so the place is kept; the status bar shows the minutes left |
+| Ctrl+H | Play History: the last fifty items, newest first. Enter resumes one where it was left; Delete and Clear History remove rows |
+| Ctrl+Alt+Shift+I, Alt+Shift+Delete | Import Bookmarks from a File; Remove All Bookmarks for This Item, which asks first with No as the default |
+
+Shift+V fades out and stops (2 seconds by default, half a second to 5 in
+Preferences), and **Plain V fades out too** makes V fade as well.
+
+**Not adopted from the scripts:** window show and hide readouts and "which
+windows are open" (the Player has one window, which the screen reader
+announces); playlist to HTML (M3U8 is enough); the alarm and the Window-Eyes
+command layer, which would duplicate the sleep timer and the menus. **Optional,
+not built:** Shift+R cycling through review lengths, and a key that opens the
+Playlist on the playing row (Ctrl+Alt+Down already goes there).
+
+**The sound effects (2026-12-24).** Eighteen effects, defined in
+`quill/core/media/sound_effects.py` and sent to libmpv as one `lavfi` graph.
+Every effect is a named control whose steps are words (Off, Light, Medium,
+Strong) on an **Effects** page after the Audio page; the numbers behind each
+word, and the chain playing now, are on an **Advanced** page. On an engine that
+cannot run filters, each effect says it needs the libmpv engine rather than
+silently doing nothing.
+
+1. **Even loudness between tracks:** Off, ReplayGain track, ReplayGain album or
+   Measure; a track with no ReplayGain tags is measured.
+2. **Compressor:** Off, Light, Medium or Strong.
+3. **Night mode:** strong compression and a limiter, on Shift+N, which says
+   "Night mode on" or "Night mode off".
+4. **Automatic limiter:** on by itself whenever Volume boost, an equalizer
+   band, the Bass enhancer or Voice clarity raises the sound by 3 dB or more.
+5. **Voice clarity:** a low cut, a presence lift and gentle compression, as one
+   switch, separate from the Dialogue boost preset.
+6. **Hiss and noise reduction:** Off, Light or Strong.
+7. **De-esser:** Off, Light or Strong.
+8. **Low-cut** for hum and rumble: Off, Light or Strong.
+9. **Crossfeed for headphones:** Off, Light or Strong.
+10. **Stereo width:** from mono to wide, beside Mono.
+11. **Swap left and right.**
+12. **Vocal reduction:** works on many studio songs, not all, and its help
+    says so.
+13. **Pitch:** 6 semitones up or down, keeping the speed.
+14. **Bass enhancer:** Off, Light or Strong, separate from the equalizer's
+    bass bands.
+15. **Remember Sound for This Item** (Ctrl+Alt+Shift+E): for a book, a podcast
+    show or a folder, like Winamp's auto-load. "Your sound settings for this
+    book loaded." is spoken only when a remembered setting actually loads.
+16. **Effects off, to compare** (Alt+Shift+0): every effect set aside, saying
+    "Effects off", and brought back unchanged with "Effects on".
+17. **Say Equalizer and Effects** (Ctrl+Shift+E, renamed from Say Equalizer
+    Settings): names every effect that is on, in the order applied.
+18. **Sound Presets** (Ctrl+Alt+Shift+P): the whole sound setup saved under a
+    name of the listener's own, not just the equalizer.
+
+The chain order is fixed: loudness gain, low-cut, noise reduction, the
+equalizer, bass enhancer, voice clarity, de-esser, compressor or Night mode,
+pitch, stereo (width, crossfeed, swap, vocal reduction, balance and mono),
+Volume boost, and the limiter, always last. All four keys are on **Sound >
+Sound Effects**. Shift+N and Alt+Shift+0 are family keys
+(`quill/ui/media/family_sound.py`): in Radio and Cast, Shift+N turns their
+Sound Enhancements Night mode on or off and Alt+Shift+0 sets their Sound
+Enhancements aside. Inside a player, Alt+Shift+0 is Effects off; in the editor
+it stays Recent Documents. Ctrl+Alt+Shift+E and P are the Player's alone. Three
+new switches were added under What the keys say. The Effects and Advanced pages
+carry no access keys, because no letters were free (GATE-14). Fixed with this
+round: libmpv refused a bare `pan`, so turning on Balance or Mono silently
+switched off the equalizer and every effect; the chain now reaches the engine
+as one piece.
+
+**The 2026-12-24 fixes.**
+
+- **A seek keeps playing.** Every seek used to pause afterwards, so the arrows,
+  Home, End, the digits and X all left the track paused. A seek while playing
+  now keeps playing, and a seek while paused stays paused.
+- **X restarts in one press.** X on something playing goes back to the start
+  and keeps playing; it used to say "Playing from the start" and wait for a
+  second X.
+- **A true crossfade**, described in 7.15.
+- **Restore Sound Defaults** (Sound > Sound Effects, Ctrl+Alt+Shift+0), and a
+  **Restore Defaults** button on the Audio page: the equalizer flat, and Volume
+  boost, Normalize, Skip silence, Stereo width and every effect back to their
+  defaults in one step, saying "Sound settings restored to defaults." The
+  volume, Balance and Mono, remembered settings and presets are left alone.
+- **A default volume.** Sound > Set Default Volume (Ctrl+Alt+Shift+Home) keeps
+  the current volume and says "Default volume set to 60 percent." Sound >
+  Return to Default Volume (Ctrl+0) goes back to it from anywhere in the
+  window; with no default set, Ctrl+0 goes to 100 percent and says so. The
+  default is saved. Preferences has a **Volume** box with **Default volume**
+  (Not set, then 5 to 100 percent) and **Start at my default volume** (off by
+  default). The code is in `quill/core/media/default_volume.py` and
+  `quill/apps/player_default_volume.py`.
+- **Window IDs are given back.** A rebuilt menu bar destroys the old one, and
+  popup menus, the tray menu and windows opened per use release their window
+  IDs when they close. A long session used to end with "Out of window IDs".
+  GATE-WXID (`quill.tools.menu_id_lifetime_audit`, in `platform_report`) fails
+  the build if a menu holds on to its IDs again.
+
+### 9.0b Plugins: VST3 effects in a helper process (design of record, 2026-12-24)
+
+Player can run VST3 effect plugins. They are off by default. While they are off, Player plays through libmpv exactly as before and never starts the helper, so plugins cost nothing to someone who does not use them. How to use them is in the user guide, section 8a; this section records why it is built this way.
+
+**Owner decisions (Jeff, 2026-12-24).**
+
+1. Pedalboard (GPLv3) may be used, but only inside a separate helper process, with its source obligations met the way ffmpeg's are (`scripts/collect_copyleft_sources.py`).
+2. Free plugins whose authors ask for an account may be listed, and the directory says so plainly.
+3. Plugins run in their own process. A full sandbox is not possible on Windows for an audio plugin. Isolation in a separate process, a hash checked before every load, plugins only from folders the listener chose, and a plain warning are the mitigations.
+4. The helper is started as the runtime's own Python with `-m quill.core.media.plugin_host.helper`. No new program file is shipped, and the external-engine allowlist is not widened, because the helper never goes through it.
+5. The shared runtime carries pedalboard 0.9.26 and PyAV 19.0.1. That adds about 76 MB to every app, measured at 75.1 MB in `_internal`, so plugins work with no extra download.
+6. In the first version, Player switches back to libmpv, at the heard position, and says so once, for a speed other than normal, a stream or private feed, and a crossfade overlap. Speed inside the helper is the first follow-up.
+7. The consent wording is: "This plugin is native code from <author>; it runs with your permissions."
+8. The first version has a short pause between tracks while plugins are on. True gapless follows later.
+9. Not decided yet: whether streams and private feeds can wait until someone asks for plugins on them.
+10. The plugin directory is signed with the project's feed key, in CI, and once signed Player requires the signature to verify.
+11. The licence wording is confirmed: the helper process is a GPL-3.0 combined work, Player's process and QUILL's files stay MIT, and PyAV's FFmpeg is GPL-2.0-or-later as shipped.
+12. Airwindows stays link-only.
+13. The portable Player zip does not carry the plugin packages; a copy without them offers a consented, SHA-256-pinned download of the plugin support package when plugins are turned on.
+
+**Architecture: while plugins are on, the helper is the audio engine.**
+
+- The helper decodes with PyAV and runs Player's own equalizer and effects through `av.filter.Graph`, using the same filter list as `sound_effects.py`. It then runs the plugin chain (pedalboard), the volume and a safety limiter, and plays through sounddevice on WASAPI.
+- The plugins run inside the WASAPI callback, one 10 ms block at a time. Every control (pause, play, a parameter, bypass, volume) is queued for the start of the next block, so no second buffer ever has to be flushed.
+- The decoder reads up to 200 ms ahead, and a seek flushes only that. The audio thread never writes to the pipe; a sender thread does. A chain is loaded on its own thread and swapped in at a block boundary.
+- Every switch between libmpv and the helper carries on from the heard position. A crash (the helper exits) or a hang (the callback count stops for 2 s) hands playback back to libmpv. Player then says "<name> stopped working; playing without it.", and that plugin is not reloaded in a loop.
+- The sound card: the helper names the device it is playing on. Choosing another output device, or Windows changing the default, reopens the helper's output on the new device, at the heard position and with the plugins kept. Only when reopening fails does Player fall back to libmpv and say so.
+- pedalboard is imported only by `quill/core/media/plugin_host/helper.py`, which runs only in its own process. A test enforces that boundary.
+
+**Why not the alternatives (measured in the Phase 0 spike).**
+
+- libmpv `--ao=pcm` into a pipe was rejected:
+  - a pause kept about 2.3 s of audio coming, because `ao_pcm` cannot pause;
+  - a seek took 3.4 s median (8.8 s worst) before mpv reported playing;
+  - `audio-buffer=0.02` changed neither.
+- Restarting `ffmpeg.exe` for each seek takes 141 ms median, against about 10 ms for a PyAV seek inside the process.
+- pedalboard's own file reader cannot open m4b, m4a or opus, so it is unusable for audiobooks.
+
+**Measured latency.** "Heard after" runs from the helper receiving a command to the first block carrying the change, plus the device's 10 ms. Each row is 10 runs.
+
+| Action | Heard after, median | Worst |
+|---|---|---|
+| Pause or play | 14 to 19 ms | 21 ms |
+| Volume, a parameter, bypass | 16 to 20 ms | 21 ms |
+| Seek | 19 to 21 ms | 29 ms |
+| Open, then the first audio (warm) | 18 to 37 ms | |
+
+- The pipe's round trip is 5 to 11 ms.
+- Four minutes with three plugins gave 0 underflows; the callback used 0.28 ms of its 10 ms budget on average, 1.18 ms at worst, and about 6 percent of one core.
+- The helper's cold start is 1.4 to 2.3 s. libmpv keeps playing meanwhile.
+- Loading a chain takes 150 to 480 ms.
+
+**Licensing.**
+
+- QUILL is MIT. The VST3 SDK has been MIT since VST 3.8.0 (October 2025). The "VST" name and logo follow Steinberg's trademark guidelines, so Player says "VST3 plugins" and uses no logo. CLAP is MIT.
+- pedalboard is GPLv3, because of JUCE 6 and the VST3 SDK as JUCE bundles it. The helper process is therefore a GPLv3 combined work, while Player's process and QUILL's own files stay MIT.
+- PyAV is BSD-3. Its bundled FFmpeg is GPL-2.0-or-later as shipped, because it links x264 and x265.
+- Both have rows in `quill/data/third_party/components.json` and the notice catalogue, and `collect_copyleft_sources.py` collects their sources.
+- Not used: VST2 in any form, and JUCE 8, which is AGPLv3 or commercial.
+
+**The plugin directory.**
+
+- A JSON list ships inside Player, so browsing needs no network. Each entry has:
+  - the name, the author and one plain sentence about what it does;
+  - the licence and whether it may be passed on;
+  - the author's page;
+  - for plugins whose licence allows it, a pinned download URL, size and SHA-256.
+- Download and Install is offered only for redistributable plugins: Dragonfly Reverb, RNNoise noise suppression, Surge XT Effects and Xfeed. The download is checked against its pinned size and SHA-256 before it is unpacked, the unpacking is guarded against zip-slip, and only the named bundles are unpacked. Each download needs the listener's confirmation and has a row in the network egress audit.
+- The others (Airwindows Consolidated, TDR Nova, MeldaProduction's free bundle, Voxengo, Kilohearts Essentials) get Open Download Page. Kilohearts is marked as needing an account. Airwindows stays link-only, because its release file changes in place and cannot be pinned.
+- Add a Plugin I Downloaded takes a .vst3 file, a bundle or a zip, and keeps only 64-bit binaries.
+- Plugins install into a per-user folder, with no administrator rights needed.
+- Left out of the directory: ReaPlugs (VST2 only), LSP (its Windows builds are not free), and x42, Calf and Chow (no Windows VST3).
+
+**What the suggested plugins do, in plain terms.**
+
+- **Airwindows Consolidated:** hundreds of small, simple effects that warm, smooth or widen the sound.
+- **TDR Nova:** an equalizer that can also cut a sound only when it jumps out, such as harsh S sounds or booming bass.
+- **Dragonfly Reverb:** the sound of a room, a hall or a church.
+- **RNNoise noise suppression:** removes steady background noise from speech.
+- **Surge XT Effects:** an all-in-one toolbox of equalizers, compressors, reverbs, delays and wideners.
+- **MeldaProduction's free bundle:** about 30 well-made effects, many with lots of settings.
+- **Voxengo's free plugins:** small measuring and stereo tools.
+- **Xfeed:** blends a little of each headphone side into the other, so long listening is easier on the ears.
+- **Kilohearts Essentials:** simple one-job effects, but the author asks for a free account first.
+
+**Settings are accessible without the plugin's own window.** Player builds a slider, check box or choice for each parameter, in the plugin's own words and value text. The settings window has:
+
+- a filter;
+- hidden settings;
+- presets;
+- Ctrl+Tab between settings;
+- OK, which keeps changes, and Cancel, which reverts them.
+
+A plugin's own graphical window is never opened.
+
+**Still to do** (tracked in the open list, not built):
+
+- Speed inside the helper (first).
+- Gapless playback and crossfade through the helper.
+- Streams and private feeds (decision 9).
+- ReplayGain in the helper.
+- A plugin's factory programs.
+- Refreshing the directory from the network.
+- CLAP plugins.
+- A Job Object for the helper's process tree.
+- Effects Off (Alt+Shift+0) bypassing the chain.
+- The plugin support download for the portable zip (the package itself is a release step).
 
 ### 9.1 The full Player Window
 

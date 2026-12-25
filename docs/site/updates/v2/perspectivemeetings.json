@@ -2,20 +2,78 @@
   "format": "quillville-release-feed/2",
   "app": "perspectivemeetings",
   "app_name": "Perspective Meetings",
-  "sequence": 1,
-  "generated_at": "2026-12-24T14:38:43Z",
-  "expires_at": "2027-03-24T14:38:43Z",
+  "sequence": 4,
+  "generated_at": "2026-12-25T00:26:16Z",
+  "expires_at": "2027-03-25T00:26:16Z",
   "security_floor": "",
   "channels": {
+    "stable": {
+      "current": "2.1.1"
+    },
     "beta": {
-      "current": "2.1.0"
+      "current": "2.1.1"
     }
   },
   "releases": [
     {
+      "version": "2.1.1",
+      "tag": "v2.1.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-25T00:13:04Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-25T00:26:16Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval (Jeff, 2026-12-24): build 2 of 2.1.0, same code with a new number"
+        }
+      ],
+      "published_at": "2026-12-25T00:13:04Z",
+      "notes_url": "https://github.com/Community-Access/perspective-meetings-windows/releases/tag/v2.1.1",
+      "notes_summary": "# Perspective Meetings for Windows release notes\n\n## Perspective Meetings for Windows 2.1.1\n\n**Build 2 of 2.1.0.**\n\nThis is the same app as the latest 2.1.0 download, with a new number. There is\nnothing new to learn and nothing to set up again: your meetings, calendar,\ncontacts and settings stay as they are.\n\n### Why a new number\n\n2.1.0 was published more than once. The latest download, from December 24,\ngives every control in every window its own F1 help. Every 2.1.0 download says\n\"2.1.0\", so a copy of an earlier one could not be told about the later one.\n2.1.1 gives that build its own number.\n\n- **If you installed 2.1.0 on December 23**, install 2.1.1 to get F1 help for\n  every control. Help > Check for Updates and QuillVille both offer it.\n- **If Help > Check for Updates says updates are not configured**, your copy\n  is one of the earliest 2.1.0 downloads. Install 2.1.1 from QuillVille or the\n  releases page, and update checks work from then on.\n- **If you installed 2.1.0 on December 24 or later**, 2.1.1 changes nothing\n  you will notice. Installing it is optional.\n\n### Installing\n\nClose Perspective Meetings first, then run the installer. It installs over\n2.1.0 and keeps your data. For the portable edition, extract the new ZIP to a\nnew folder and copy your `data` folder into it.\n\n## Perspective Meetings for Windows 2.1.0\n\n**Read first. Act when you are ready.**\n\nMany of the messages we heard after 2.0 came down to the same moment: you\npressed Down Arrow to look at something, and the app went and *did*\nsomething. It loaded a contact, reloaded the calendar or moved your focus\nsomewhere else. Version 2.1.0 changes that. Moving around is now always safe,\nand the app acts when you press Enter, Space, F2 or a shortcut.\n\n### What you will notice first\n\n- **Invitations, all at once.** Paste a complete Zoom or Microsoft Teams\n  invitation into a new meeting with **Paste invitation...**. Review the\n  title, choose a link and up to one date, and accept a clearly stated repeat\n  if you want it. After saving, you can open a matching local calendar event to\n  review.\n- **Contacts you can read.** Enter opens a contact as a read-only list of\n  details, one per line. F2 edits it on one page of clearly named sections,\n  where every email, phone and address says which one it is. Reorder entries,\n  choose the default, replace an iPhone photo or save it to a file, and edit\n  birthdays without a year and social profiles.\n- **A calendar with room to breathe.** About a dozen Tab stops, an event\n  editor in its own window, read-only event details that keep meeting links\n  and passcodes private, and one **Event actions** menu for everything else.\n- **Meeting folder sync.** Share your meeting library between Windows PCs\n  through a folder you choose. When two PCs disagree, nothing disappears: the\n  review explains the difference and recommends a choice for you to confirm.\n- **Speech that does not steal focus.** Results are spoken and brailled\n  through NVDA and JAWS, and sent to Narrator as notifications. Try **Help >\n  Test Screen Reader Speech**.\n- **Hear about the next version.** **Help > Check for Updates** now tells you\n  when a newer Perspective Meetings is out, shows what changed, and can\n  download it for you and check it is the genuine file. It looks only when you\n  ask, and you choose when to install.\n\n### Fixed in this release\n\n- F1 now answers for every control in every window, reading what the\n  control does first and then what the window is for. Before, about 170\n  controls, including most OK, Cancel and Close buttons and the contact\n  editor's fields, only repeated the window's description.\n- Opening iCloud Contacts no longer freezes the window, and the list, search\n  and address book stay usable while contacts load.\n- Arrowing through contacts, calendar views, calendar sources and address\n  books no longer loads, reloads or prompts.\n- The sync conflict review no longer shows each version's full content, which\n  could include a meeting",
+      "assets": [
+        {
+          "kind": "installer",
+          "name": "Perspective-Meetings-2.1.1-setup.exe",
+          "url": "https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.1/Perspective-Meetings-2.1.1-setup.exe",
+          "size": 43534392,
+          "sha256": "586acf020dccb1e023e5039d160fa640e27a1d095d7f9d3a8e802f9f5ea0c7d1"
+        },
+        {
+          "kind": "portable",
+          "name": "Perspective-Meetings-2.1.1-portable.zip",
+          "url": "https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.1/Perspective-Meetings-2.1.1-portable.zip",
+          "size": 57346649,
+          "sha256": "3c5ee0d5e10cc856260586e88dd33735d9f28a5c53b5724637e44935b18ef857"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {},
+      "reads_formats": {},
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "2.1.0"
+      ],
+      "min_safe_downgrade": "2.1.0",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
       "version": "2.1.0",
       "tag": "v2.1.0",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -23,6 +81,12 @@
           "channel": "beta",
           "at": "2026-12-24T14:38:43Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-24T23:20:57Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval (Jeff, 2026-12-24): QuillVille rollout bypasses Beta"
         }
       ],
       "published_at": "2026-12-24T14:38:43Z",
