@@ -184,6 +184,22 @@ def why_sentence(path: str, reason: str) -> str:
     return f"The agent's reason: {reason.rstrip('.')}."
 
 
+#: Said to the agent when the person's permission rules deny a command (#2616).
+DENIED_BY_RULE = (
+    "This project's permission rules do not allow this command. Do not try "
+    "another way to run it; tell the person, who can change the rule."
+)
+
+
+def denied_by_rule_note(command: str) -> str:
+    return f"Not run, your permission rules deny it: {command}"
+
+
+def always_rule_note(rule_line: str) -> str:
+    """The transcript's record of "Always allow": the exact rule that was written."""
+    return f"Added to this project's permission rules: {rule_line}"
+
+
 def bypass_note(command: str) -> str:
     return f"Ran without asking, as this project allows: {command}"
 

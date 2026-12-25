@@ -247,6 +247,23 @@
 id="112--current-published-release-temporary-weather-release-hold">1.1.2
 — current published release (temporary Weather release hold)</h2>
 <ul>
+<li><p><strong>Allowed for This Task.</strong> In Do a Document Task and
+Do a Project Task, Allowed for This Task… (Alt+K) lists what you allowed
+with Allow for this task, one row to each kind of step with the time you
+allowed it. Remove, or Delete in the list, takes one back and Remove All
+takes them all. A removal counts from the next step, and the window says
+so. In a project task it also lists the project’s permission rules that
+apply, for reading only.</p></li>
+<li><p><strong>Permission rules as one document.</strong> In Commands
+Allowed in This Project, Edit as Text… (Alt+T) opens every rule for the
+project as lines of text: an action, what it applies to, and an effect,
+such as <code>run pytest allow</code> or <code>run docker * deny</code>.
+The effect is allow, ask or deny, and the last line that matches wins.
+Save checks every line and names any that is not a rule by its line
+number. A deny line refuses a command or a tool without asking you.
+Always allow this command here now says which rule it added, and the
+allowed commands you already had carried over as rules that mean the
+same.</p></li>
 <li><p><strong>What Shapes the AI.</strong> A new read-only window
 (Alt+Shift+4, in Tools &gt; AI) lists everything that changes what the
 AI does: the AI in use, your saved prompts, and for an open project its

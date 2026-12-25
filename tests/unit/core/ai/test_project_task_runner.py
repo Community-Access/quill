@@ -260,6 +260,46 @@ def test_always_allow_skips_the_question_next_time(project: Project, tmp_path: P
     assert len(ui.questions) == 1
 
 
+def test_always_allow_writes_the_exact_rule_and_says_which(
+    project: Project, tmp_path: Path
+) -> None:
+    """#2616: a durable "always" is the narrowest rule, named in the conversation."""
+    command = _python("print(2)")
+    ui = _Ui(command="always")
+    runner, _harness = _runner(project, [("project_run", {"command": command})], ui, tmp_path)
+    runner.finish(runner.start("Run it.").run())
+    line = f"run  {' '.join(command.split())}  allow"
+    assert f"Added to this project's permission rules: {line}" in ui.notes
+    assert line in runner.allow_list.text()
+
+
+def test_a_deny_rule_refuses_the_command_without_asking(project: Project, tmp_path: Path) -> None:
+    """#2616: the person's deny is never asked about, and the agent is told."""
+    ui = _Ui()
+    runner, harness = _runner(
+        project, [("project_run", {"command": "docker system prune"})], ui, tmp_path
+    )
+    runner.allow_list.set_text("run * allow\nrun docker * deny\n")
+    runner.finish(runner.start("Clean up.").run())
+    assert ui.questions == [] and ui.done == []
+    assert "Not run, your permission rules deny it: docker system prune" in ui.notes
+    assert "permission rules do not allow this command" in harness.sessions[0].results[0].text
+
+
+def test_a_tool_deny_rule_reaches_every_tool_call_of_the_turn(
+    project: Project, tmp_path: Path
+) -> None:
+    """#2616: ``tool project.run deny`` refuses the tool itself, with no question."""
+    ui = _Ui()
+    runner, harness = _runner(
+        project, [("project_run", {"command": _python("print(1)")})], ui, tmp_path
+    )
+    runner.allow_list.set_text("tool project.run deny\n")
+    runner.finish(runner.start("Run it.").run())
+    assert ui.questions == [] and ui.done == []
+    assert not harness.sessions[0].results[0].ok
+
+
 def test_coach_mode_has_no_way_to_change_or_run(project: Project, tmp_path: Path) -> None:
     runner, harness = _runner(project, [], _Ui(), tmp_path, coach=True)
     runner.start("Teach me.")

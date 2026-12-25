@@ -4,10 +4,11 @@
 help. So the rules are plain and live here:
 
 - **The person approves every command,** unless they put that exact command
-  (or a prefix they typed, such as ``pytest``) on this project's allow list
-  themselves. The list is stored in QUILL's app data keyed by the project's
+  (or a prefix they typed, such as ``pytest``) in this project's permission
+  rules themselves (``run pytest allow``; :mod:`quill.core.ai.permission_rules`,
+  #2616). The rules are stored in QUILL's app data keyed by the project's
   path, never in the repository: a cloned project must not be able to
-  pre-approve its own ``rm -rf``.
+  pre-approve its own ``rm -rf``. A ``deny`` rule refuses a command outright.
 - **QUILL, not the model, works out the warning lines.** "This may reach the
   internet." for installers and network tools; "This deletes files." for
   ``del``, ``rm`` and friends; "This runs outside the project." for a path that
@@ -40,9 +41,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.ai import permission_rules
+from quill.core.ai.permission_rules import ACTION_RUN, Effect, Rule
+from quill.core.storage import read_json, write_text_atomic
 
 __all__ = [
+    "RULES_HEADER",
     "AllowList",
     "CommandAssessment",
     "CommandResult",
@@ -228,71 +232,219 @@ def child_environment(base: dict[str, str] | None = None) -> dict[str, str]:
     return env
 
 
-class AllowList:
-    """The commands this person lets run without asking, in one project.
+#: The comment lines at the top of every project's rules document.
+RULES_HEADER = """Permission rules for this project, kept in QUILL and never in the project folder.
+One rule per line: action, resource, effect. The effect is allow, ask or deny.
+The last rule that matches wins, so a later line is an exception to an earlier one.
+run pytest allow      lets "pytest" and "pytest -q tests" run without asking.
+run * allow           runs every command without asking; put it first so later lines still apply.
+run rm * deny         never runs a command that starts with rm.
+tool doc.run_command deny   never lets a task use that tool. A tool rule is ask or deny.
+A command with a warning line always asks, unless every command is allowed.
+Commands QUILL keeps for you, such as pushing or publishing, are never run by a task."""
 
-    Matching is by exact text, or by a prefix the person typed followed by a
-    space ("pytest" allows "pytest -q tests"). Never by a pattern the model
-    proposed, and never for a command with a warning line.
+_PARTS = re.compile(r"&&|\|\||[&|;\n\r]")
+
+
+class AllowList:
+    """This project's permission rules, and the commands they let run unasked (#2616).
+
+    The rules are one text document (:mod:`quill.core.ai.permission_rules`):
+    ``run pytest allow``. The last matching rule wins; a compound command is as
+    strict as its strictest part; admin policy can only tighten. The older
+    list-shaped API (:meth:`entries`, :meth:`add`, :meth:`remove`,
+    :attr:`bypass`) reads and writes ``run`` rules in that one document, so the
+    Allowed Commands editor and the text are two views of the same thing.
+
+    An ``allow`` rule the person wrote covers the exact command, or that
+    command followed by a space ("pytest" allows "pytest -q tests"). Never a
+    pattern the model proposed, and never a command with a warning line --
+    except under ``run * allow`` (Run Commands Without Asking), which covers
+    everything QUILL can read in full.
+
+    A project's old ``allowed_commands.json`` is carried over once, into rules
+    that mean the same; :meth:`take_migration_summary` is the sentence to say.
     """
 
-    def __init__(self, data_dir: Path, project_key: str) -> None:
-        self._path = Path(data_dir) / "ai" / "projects" / project_key / "allowed_commands.json"
-        self._lock = threading.Lock()
+    def __init__(
+        self,
+        data_dir: Path,
+        project_key: str,
+        *,
+        policy_rules: tuple[Rule, ...] = (),
+    ) -> None:
+        folder = Path(data_dir) / "ai" / "projects" / project_key
+        self._path = folder / "permission_rules.txt"
+        self._legacy = folder / "allowed_commands.json"
+        self._policy = tuple(policy_rules)
+        self._lock = threading.RLock()
+        self._migration = ""
 
     @property
     def path(self) -> Path:
         return self._path
 
-    def _raw(self) -> dict[str, object]:
-        raw = read_json(self._path, default={})
-        return raw if isinstance(raw, dict) else {}
+    # -- the document ---------------------------------------------------------
+
+    def rules(self) -> list[Rule]:
+        """The person's rules, in order. A line that is not a rule is skipped."""
+        with self._lock:
+            self._migrate()
+            try:
+                text = self._path.read_text(encoding="utf-8")
+            except OSError:
+                return []
+        rules, _problems = permission_rules.parse(text)
+        return rules
+
+    def text(self) -> str:
+        """The rules document as the person edits it, header and all."""
+        with self._lock:
+            self._migrate()
+            try:
+                return self._path.read_text(encoding="utf-8")
+            except OSError:
+                return permission_rules.format_rules([], RULES_HEADER)
+
+    def set_text(self, text: str) -> list[Rule]:
+        """Save an edited document; :class:`RulesError` names every line that is not a rule."""
+        rules = permission_rules.parse_strict(text)
+        with self._lock:
+            self._migrate()
+            write_text_atomic(self._path, text if text.endswith("\n") else text + "\n")
+        return rules
+
+    def policy_rules(self) -> tuple[Rule, ...]:
+        """The organization's rules, which can only tighten the person's."""
+        return self._policy
+
+    def _migrate(self) -> None:
+        """Carry an old allow list over, once, into rules that mean the same."""
+        if self._path.exists():
+            return
+        raw = read_json(self._legacy, default={})
+        if not isinstance(raw, dict):
+            return
+        items = raw.get("commands", [])
+        commands = (
+            [" ".join(i.split()) for i in items if isinstance(i, str) and i.strip()]
+            if isinstance(items, list)
+            else []
+        )
+        bypass = raw.get("bypass") is True
+        if not commands and not bypass:
+            return
+        rules = [Rule(ACTION_RUN, "*", Effect.ALLOW)] if bypass else []
+        rules.extend(Rule(ACTION_RUN, c, Effect.ALLOW) for c in dict.fromkeys(commands))
+        write_text_atomic(self._path, permission_rules.format_rules(rules, RULES_HEADER))
+        count = len(rules) - (1 if bypass else 0)
+        said = "This project's allowed commands are now permission rules: "
+        said += "1 command" if count == 1 else f"{count} commands"
+        said += " allowed without asking"
+        if bypass:
+            said += ", and every command runs without asking"
+        self._migration = said + ". Nothing else changed."
+
+    def take_migration_summary(self) -> str:
+        """The sentence to say after an old allow list was carried over; once."""
+        with self._lock:
+            self._migrate()
+            said, self._migration = self._migration, ""
+        return said
+
+    def _save(self, rules: list[Rule]) -> None:
+        write_text_atomic(self._path, permission_rules.format_rules(rules, RULES_HEADER))
+
+    # -- the list-shaped view --------------------------------------------------
+
+    @staticmethod
+    def _is_entry(rule: Rule) -> bool:
+        return rule.action == ACTION_RUN and rule.effect is Effect.ALLOW and rule.resource != "*"
+
+    @staticmethod
+    def _is_bypass(rule: Rule) -> bool:
+        return rule.action == ACTION_RUN and rule.effect is Effect.ALLOW and rule.resource == "*"
 
     def entries(self) -> list[str]:
-        items = self._raw().get("commands", [])
-        if not isinstance(items, list):
-            return []
-        return [str(item) for item in items if isinstance(item, str) and item.strip()]
+        """The commands allowed without asking, as the Allowed Commands editor lists them."""
+        return list(dict.fromkeys(r.resource for r in self.rules() if self._is_entry(r)))
 
     @property
     def bypass(self) -> bool:
         """Run Commands Without Asking (decision 7): off unless the person turned it on."""
-        return self._raw().get("bypass") is True
+        return any(self._is_bypass(r) for r in self.rules())
 
     def set_bypass(self, on: bool) -> None:
         with self._lock:
-            self._write(self.entries(), bool(on))
+            rules = [r for r in self.rules() if not self._is_bypass(r)]
+            if on:
+                # First, so every later line -- a deny, an ask -- is still an exception.
+                rules.insert(0, Rule(ACTION_RUN, "*", Effect.ALLOW))
+            self._save(rules)
 
-    def _save(self, entries: list[str]) -> None:
-        self._write(entries, self.bypass)
-
-    def _write(self, entries: list[str], bypass: bool) -> None:
-        unique = list(dict.fromkeys(" ".join(e.split()) for e in entries if e.strip()))
-        write_json_atomic(self._path, {"version": 1, "commands": unique, "bypass": bypass})
-
-    def add(self, command: str) -> None:
+    def add(self, command: str) -> str:
+        """Always allow *command*: the narrowest rule, the exact text. Returns its line."""
+        clean = " ".join(command.split())
+        rule = Rule(ACTION_RUN, clean, Effect.ALLOW)
+        if not clean:
+            return ""
         with self._lock:
-            self._save([*self.entries(), command])
+            rules = self.rules()
+            if not any(self._is_entry(r) and r.resource == clean for r in rules):
+                rules.append(rule)
+                self._save(rules)
+        return permission_rules.format_rule(rule)
 
     def remove(self, command: str) -> None:
         with self._lock:
-            self._save([e for e in self.entries() if e != command])
+            self._save([
+                r for r in self.rules() if not (self._is_entry(r) and r.resource == command)
+            ])
 
     def replace(self, commands: list[str]) -> None:
+        """Set the allowed commands, leaving every other rule where it is."""
+        wanted = list(dict.fromkeys(" ".join(c.split()) for c in commands if c.strip()))
         with self._lock:
-            self._save(commands)
+            kept = [r for r in self.rules() if not self._is_entry(r)]
+            kept.extend(Rule(ACTION_RUN, c, Effect.ALLOW) for c in wanted)
+            self._save(kept)
+
+    # -- deciding ----------------------------------------------------------------
+
+    def decide(self, assessment: CommandAssessment) -> str:
+        """``"deny"``, ``"bypass"``, ``"allow"`` or ``"ask"`` for one command.
+
+        The whole command and each chained part are evaluated, and the
+        strictest answer stands (deny beats ask beats allow); the
+        organization's rules can only tighten it.
+        """
+        text = assessment.command
+        rules = self.rules()
+        whole = permission_rules.evaluate(rules, ACTION_RUN, text)
+        parts = [part.strip() for part in _PARTS.split(text) if part.strip()]
+        effects = [whole.effect]
+        if len(parts) > 1:
+            effects.extend(permission_rules.evaluate(rules, ACTION_RUN, p).effect for p in parts)
+        effect = permission_rules.combine(effects)
+        for candidate in [text, *parts] if self._policy else []:
+            found = permission_rules.evaluate(self._policy, ACTION_RUN, candidate)
+            effect = permission_rules.tighten(effect, found.effect if found.rule else None)
+        if effect is Effect.DENY:
+            return "deny"
+        if effect is not Effect.ALLOW or whole.rule is None:
+            return "ask"
+        if self._is_bypass(whole.rule):
+            # A command QUILL cannot read in full is never covered: the
+            # never-list could not have refused it, so the person sees it.
+            return "ask" if assessment.unreadable else "bypass"
+        if not assessment.may_always_allow:
+            return "ask"
+        # A remembered command approves that command, not whatever is chained after it.
+        return "ask" if _CHAINING.search(text) else "allow"
 
     def allows(self, assessment: CommandAssessment) -> bool:
-        if not assessment.may_always_allow:
-            return False
-        text = assessment.command
-        # A remembered prefix approves that command, not whatever is chained after it.
-        if _CHAINING.search(text):
-            return False
-        for entry in self.entries():
-            if text == entry or text.startswith(entry + " "):
-                return True
-        return False
+        """True when a rule the person wrote lets this exact command run unasked."""
+        return self.decide(assessment) == "allow"
 
 
 @dataclass(frozen=True, slots=True)

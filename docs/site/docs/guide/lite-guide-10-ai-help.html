@@ -1030,6 +1030,14 @@ waits, and <strong>Answer Question</strong> (<strong>Alt+N</strong>) in
 the task window asks again. Every edit then opens <strong>Review AI
 Changes</strong>, so you accept or reject each change, and each one
 undoes with <strong>Ctrl+Z</strong>. The next task asks again.</p>
+<p><strong>Allowed for This Task…</strong> (<strong>Alt+K</strong>)
+lists what you allowed with Allow for this task, one row to each kind of
+step with the time you allowed it. <strong>Remove</strong>, or
+<strong>Delete</strong> in the list, takes the selected one back, and
+<strong>Remove All</strong> takes them all. A removal counts from the
+next step: a step that is already running is not stopped. In a project
+task the same window lists the project’s permission rules that apply,
+for reading only.</p>
 <p>When the task ends you hear its summary, such as “Done. 1 change
 applied: Changed the document. Each is one Undo.” It is built from what
 really happened and says how many changes you declined; the AI’s own
@@ -2047,6 +2055,19 @@ never in the project, so a project you download cannot approve its own
 commands. The same window has <strong>Run commands without
 asking</strong>. It is off until you check it, it asks you to confirm,
 and while it is on the task window’s status line says so.</p>
+<p><strong>Edit as Text…</strong> (<code>Alt+T</code>) in that window
+opens the same rules as one document, <strong>Permission Rules for This
+Project</strong>, with one rule to a line: an action, what it applies
+to, and an effect, such as <code>run pytest allow</code> or
+<code>run docker * deny</code>. The effect is <code>allow</code>,
+<code>ask</code> or <code>deny</code>, and the last line that matches
+wins, so an exception goes below its rule. Save checks every line, and a
+line that is not a rule is named by its number and nothing is saved. A
+<code>deny</code> line means the agent is refused without asking you. A
+command QUILL warns about still asks, and what QUILL never runs for an
+agent is still never run, whatever a rule says. Always allow this
+command here adds the narrowest rule, that exact command, and the
+conversation says which rule was added.</p>
 <h3 id="undo-stop-and-explain">Undo, Stop, and Explain</h3>
 <p><strong>Undo Last Agent Turn</strong> (<strong>Edit &gt; Agent
 Work</strong>) puts back every file the last turn changed and removes

@@ -297,11 +297,11 @@ class ProjectTaskMixin(AgentTaskMixin):
         from quill.core.ai.command_runner import AllowList
         from quill.ui.project_command_dialog import edit_allowed_commands
 
-        edit_allowed_commands(
-            self._ai_parent(),  # type: ignore[attr-defined]
-            AllowList(self._project_data_dir(), project.key),
-            project.name,
-        )
+        allow = AllowList(self._project_data_dir(), project.key)
+        carried = allow.take_migration_summary()
+        if carried:  # the old allow list became rules: said once (#2616)
+            self._announce(carried)  # type: ignore[attr-defined]
+        edit_allowed_commands(self._ai_parent(), allow, project.name)  # type: ignore[attr-defined]
 
     def cmd_project_engine_tools(self) -> None:
         project = self._ai_project()

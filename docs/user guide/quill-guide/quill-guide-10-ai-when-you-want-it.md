@@ -1242,6 +1242,15 @@ without asking is noted at the start of every turn and stays in the status
 line. **Ask First** turns every one of them off at once, even while a task is
 running, and from then on each step asks again.
 
+**Allowed for This Task...** (`Alt+K`) lists what you allowed with Allow for
+this task, one row to each kind of step with the time you allowed it, such as
+"Steps like: Replace the second section. Allowed at 2:05 PM, 12 minutes ago."
+**Remove**, or Delete in the list, takes the selected one back, and **Remove
+All** takes them all. A removal counts from the next step: a step that is
+already running is not stopped. In a project task the same window lists the
+project's permission rules that apply, for reading only. Everything in the
+list ends when the task ends.
+
 **What a task can use.** By default, QUILL's own document tools: reading the
 outline, a section, the selection or the whole document, checking
 accessibility, proposing an edit, and running a short list of QUILL commands
@@ -1553,6 +1562,18 @@ command here adds to it, and you can add your own: a command, or the start of
 one, such as `pytest`, which then allows `pytest -q tests` as well. Only what
 you typed or chose counts, never a pattern the AI suggests, and never a command
 with a warning.
+
+**Edit as Text...** (`Alt+T`) in that window opens the same rules as one
+document, **Permission Rules for This Project**, with one rule to a line: an
+action, what it applies to, and an effect, such as `run pytest allow` or
+`run docker * deny`. The effect is `allow`, `ask` or `deny`, and the last line
+that matches wins, so an exception goes below its rule. Save checks every
+line, and a line that is not a rule is named by its number and nothing is
+saved. A `deny` line means the agent is refused without asking you. A command
+QUILL warns about still asks, and what QUILL never runs for an agent is still
+never run, whatever a rule says. Always allow this command here adds the
+narrowest rule, that exact command, and the conversation says which rule was
+added.
 
 **Run commands without asking** is a check box in the same window. It is off
 by default. When you check it, QUILL asks you to confirm, and says plainly that

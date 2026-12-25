@@ -2,6 +2,33 @@
 
 ## 1.0.0
 
+### See and take back what you allowed for a task (2026-12-25)
+
+- **Allowed for This Task.** In Do a Document Task, Do a Project Task and
+  every app task, **Allowed for This Task...** (`Alt+K`) lists what you
+  allowed with Allow for this task, one row to each kind of step with the
+  time you allowed it. **Remove**, or `Delete` in the list, takes one back and
+  **Remove All** takes them all. A removal counts from the next step, and the
+  window says so. In a project task it also lists the project's permission
+  rules that apply, for reading only.
+
+### Agent permissions as one readable document (2026-12-25)
+
+- **Permission Rules for This Project.** In Commands Allowed in This Project,
+  **Edit as Text...** (`Alt+T`) opens every rule for the project as lines of
+  text: an action, what it applies to, and an effect, such as
+  `run pytest allow` or `run docker * deny`. The effect is allow, ask or deny,
+  and the last line that matches wins, so an exception goes below its rule.
+  Save checks every line and names any that is not a rule by its line number.
+- **A rule can refuse, not only allow.** A `deny` line stops a command, or one
+  of QUILL's tools, without asking you, and an `ask` line asks every time.
+  Commands QUILL warns about still ask, and pushing, publishing and system
+  changes are still never run, whatever a rule says.
+- **Always allow says what it added.** Always allow this command here adds
+  the narrowest rule, that exact command, and the conversation names it.
+- **Your allowed commands carried over.** The list you already had became
+  rules that mean the same, and QUILL says so once.
+
 ### Agent tasks you can trust to stop, wait and ask (2026-12-25)
 
 These apply to Do a Document Task and Do a Project Task in QUILL and QUILL

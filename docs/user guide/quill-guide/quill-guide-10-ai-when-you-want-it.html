@@ -1727,6 +1727,15 @@ until the task ends. In a project, Run commands without asking is noted
 at the start of every turn and stays in the status line. <strong>Ask
 First</strong> turns every one of them off at once, even while a task is
 running, and from then on each step asks again.</p>
+<p><strong>Allowed for This Task…</strong> (<code>Alt+K</code>) lists
+what you allowed with Allow for this task, one row to each kind of step
+with the time you allowed it, such as “Steps like: Replace the second
+section. Allowed at 2:05 PM, 12 minutes ago.” <strong>Remove</strong>,
+or Delete in the list, takes the selected one back, and <strong>Remove
+All</strong> takes them all. A removal counts from the next step: a step
+that is already running is not stopped. In a project task the same
+window lists the project’s permission rules that apply, for reading
+only. Everything in the list ends when the task ends.</p>
 <p><strong>What a task can use.</strong> By default, QUILL’s own
 document tools: reading the outline, a section, the selection or the
 whole document, checking accessibility, proposing an edit, and running a
@@ -2080,6 +2089,19 @@ you can add your own: a command, or the start of one, such as
 <code>pytest</code>, which then allows <code>pytest -q tests</code> as
 well. Only what you typed or chose counts, never a pattern the AI
 suggests, and never a command with a warning.</p>
+<p><strong>Edit as Text…</strong> (<code>Alt+T</code>) in that window
+opens the same rules as one document, <strong>Permission Rules for This
+Project</strong>, with one rule to a line: an action, what it applies
+to, and an effect, such as <code>run pytest allow</code> or
+<code>run docker * deny</code>. The effect is <code>allow</code>,
+<code>ask</code> or <code>deny</code>, and the last line that matches
+wins, so an exception goes below its rule. Save checks every line, and a
+line that is not a rule is named by its number and nothing is saved. A
+<code>deny</code> line means the agent is refused without asking you. A
+command QUILL warns about still asks, and what QUILL never runs for an
+agent is still never run, whatever a rule says. Always allow this
+command here adds the narrowest rule, that exact command, and the
+conversation says which rule was added.</p>
 <p><strong>Run commands without asking</strong> is a check box in the
 same window. It is off by default. When you check it, QUILL asks you to
 confirm, and says plainly that the agent will then run any command it

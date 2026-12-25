@@ -32,6 +32,7 @@ about once, by the same dialog, with the same task grants.
 from __future__ import annotations
 
 import threading
+import time
 from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import Future
@@ -39,6 +40,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol, TypeVar, runtime_checkable
 
+from quill.core.ai.permission_rules import ACTION_TOOL, Effect, Rule, evaluate, tighten
 from quill.core.ai.permissions import PermissionCategory
 
 if TYPE_CHECKING:
@@ -50,6 +52,7 @@ __all__ = [
     "UserInputAnswer",
     "ApprovalRequest",
     "ApprovalGate",
+    "TaskGrant",
     "ApprovingEditorHost",
     "UiThreadBridge",
     "UiApprovalBridge",
@@ -96,6 +99,17 @@ class UserInputAnswer:
     was_freeform: bool
 
 
+@dataclass(frozen=True, slots=True)
+class TaskGrant:
+    """One "Allow for this task": which tool, the step it was said about, and when."""
+
+    tool_name: str
+    #: The sentence the approval dialog showed when the person chose it.
+    summary: str
+    #: When it was granted, as seconds since the epoch.
+    granted_at: float
+
+
 def is_read_tool(tool: FamilyTool) -> bool:
     """True when the tool only reads."""
     return tool.category in READ_CATEGORIES
@@ -111,11 +125,24 @@ class ApprovalGate:
     it calls) is not asked about a second time inside the handler.
     """
 
-    def __init__(self, approver: Approver | None = None, *, app_scope: str = "") -> None:
+    def __init__(
+        self,
+        approver: Approver | None = None,
+        *,
+        app_scope: str = "",
+        clock: Callable[[], float] = time.time,
+    ) -> None:
         self._approver = approver
         self._app_scope = app_scope
+        self._clock = clock
         self._lock = threading.Lock()
-        self._task_grants: set[str] = set()
+        self._task_grants: dict[str, TaskGrant] = {}
+        #: ``() -> rules``: the person's ``tool`` rules for this project, and
+        #: the organization's (#2616). A ``deny`` refuses the tool without a
+        #: question; an ``ask`` asks every time, whatever was granted; the
+        #: policy can only tighten. None means no rules apply.
+        self.rules: Callable[[], Sequence[Rule]] | None = None
+        self.policy_rules: Sequence[Rule] = ()
         # One-shot passes keyed by (tool name, engine call id).
         self._passes: Counter[tuple[str, str]] = Counter()
         self._local = threading.local()
@@ -153,6 +180,37 @@ class ApprovalGate:
         with self._lock:
             return tool_name in self._task_grants
 
+    def grants(self) -> list[TaskGrant]:
+        """What "Allow for this task" has granted so far, oldest first (#2540)."""
+        with self._lock:
+            return sorted(self._task_grants.values(), key=lambda g: g.granted_at)
+
+    def revoke(self, tool_name: str) -> bool:
+        """Take one grant back; the tool asks again from its next step (#2540).
+
+        True when there was such a grant. A step already running is not
+        stopped, and a one-shot pass for a step already allowed is left alone.
+        """
+        with self._lock:
+            return self._task_grants.pop(tool_name, None) is not None
+
+    def rule_effect(self, tool: FamilyTool) -> Effect | None:
+        """What the permission rules say about *tool*: deny, ask, or None for nothing."""
+        person: Effect | None = None
+        source = self.rules
+        if source is not None:
+            try:
+                found = evaluate(source(), ACTION_TOOL, tool.name)
+            except Exception:  # noqa: BLE001 - unreadable rules ask, never allow
+                return Effect.ASK
+            person = found.effect if found.rule is not None else None
+        policy = evaluate(self.policy_rules, ACTION_TOOL, tool.name)
+        if policy.rule is not None:
+            return tighten(person or Effect.ALLOW, policy.effect) if person else policy.effect
+        if person is Effect.ALLOW:
+            return None  # a tool rule never allows; the parser refuses one
+        return person
+
     # -- the current tool (per thread) ---------------------------------------
 
     def set_current(self, tool: FamilyTool | None, call_id: str = "") -> None:
@@ -169,6 +227,8 @@ class ApprovalGate:
 
     def allowed_without_asking(self, tool: FamilyTool, call_id: str | None = None) -> bool:
         """Reads in scope, a task grant, or an unspent pass for this call."""
+        if self.rule_effect(tool) is not None:
+            return False  # a rule says ask or deny: nothing granted skips it
         if is_read_tool(tool) and self._in_scope(tool):
             return True
         key = (tool.name, self.current_call_id() if call_id is None else call_id)
@@ -181,10 +241,23 @@ class ApprovalGate:
         return False
 
     def check(self, tool: FamilyTool, summary: str, call_id: str | None = None) -> bool:
-        """Decide one call: allowed outright, or ask the approver."""
-        if self.allowed_without_asking(tool, call_id):
+        """Decide one call: refused by a rule, allowed outright, or ask the approver."""
+        effect = self.rule_effect(tool)
+        if effect is Effect.DENY:
+            return False  # the person's rules, or the organization's: never asked
+        if effect is None and self.allowed_without_asking(tool, call_id):
             return True
+        if effect is Effect.ASK and self._spend_pass(tool, call_id):
+            return True  # this very step was already asked about, and allowed
         return self._ask(tool, summary)
+
+    def _spend_pass(self, tool: FamilyTool, call_id: str | None) -> bool:
+        key = (tool.name, self.current_call_id() if call_id is None else call_id)
+        with self._lock:
+            if self._passes[key] > 0:
+                self._passes[key] -= 1
+                return True
+        return False
 
     def authorize_ahead(self, tool: FamilyTool, summary: str, call_id: str = "") -> bool:
         """Approve a call before the engine makes it, leaving one pass.
@@ -193,11 +266,15 @@ class ApprovalGate:
         handler (Copilot's ``custom-tool`` request). A yes leaves a single pass
         so the handler's own confirm does not ask again.
         """
-        if is_read_tool(tool) and self._in_scope(tool):
-            return True
-        with self._lock:
-            if tool.name in self._task_grants:
+        effect = self.rule_effect(tool)
+        if effect is Effect.DENY:
+            return False
+        if effect is None:
+            if is_read_tool(tool) and self._in_scope(tool):
                 return True
+            with self._lock:
+                if tool.name in self._task_grants:
+                    return True
         if not self._ask(tool, summary):
             return False
         with self._lock:
@@ -211,7 +288,7 @@ class ApprovalGate:
         choice = approver.ask(tool, summary)
         if choice is ApprovalChoice.TASK:
             with self._lock:
-                self._task_grants.add(tool.name)
+                self._task_grants[tool.name] = TaskGrant(tool.name, summary, self._clock())
             return True
         return choice is ApprovalChoice.ONCE
 

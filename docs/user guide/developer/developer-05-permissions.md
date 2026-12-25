@@ -112,6 +112,65 @@ approve its own commands. If a repository could ship a file saying "rm -rf is
 fine here", the first person to open it would have agreed to that without
 knowing.
 
+## Permission rules: the whole list as one document
+
+**Edit as Text...** (`Alt+T`) in Commands Allowed in This Project opens
+**Permission Rules for This Project**: everything the agent may do in this
+project, as lines of text you read and edit like any other text.
+
+A rule is one line with three parts: an action, what it applies to, and an
+effect.
+
+```
+run  pytest          allow
+run  pytest --pdb    ask
+run  docker *        deny
+tool project.run     ask
+```
+
+- The action is `run` for a command, or `tool` for one of QUILL's own tools.
+- The effect is `allow` (run without asking), `ask` (show me first) or `deny`
+  (never run it, and do not ask). A `tool` rule can be `ask` or `deny`.
+- A `run` rule covers that exact command, or any command that starts with it
+  and a space, as the list does. A star stands for anything, so `docker *`
+  covers every docker command.
+- A line that starts with `#` is a note to yourself. Empty lines are fine.
+
+**The last line that matches wins.** So write the general rule first and the
+exception below it. In the example, `pytest -q` runs without asking,
+`pytest --pdb` asks, because its line comes later, and nothing that starts
+with `docker` runs at all. Anything no line mentions is asked about, as it
+always was.
+
+When one command line chains several commands, each part is checked, and the
+strictest answer counts: deny beats ask, and ask beats allow.
+
+**Save** (`Alt+S`, or `Ctrl+S` anywhere in the window) checks every line
+first. If a line is not a rule, nothing is saved: a message names each such
+line by its number and says what is wrong, and the cursor is put on the first
+of them. **Cancel**, or Escape, keeps the rules as they were; if you have
+typed changes, QUILL asks before it throws them away. Typing `run * allow`
+asks you to confirm, exactly as checking **Run commands without asking** does.
+
+The list and the document are the same rules. A command you add in the list
+is an `allow` line here, **Run commands without asking** is the line
+`run * allow` at the top, and what you save here shows in the list.
+
+Rules do not loosen what QUILL keeps for you. A command QUILL warns about
+still asks every time, and the commands in "What QUILL never runs for an
+agent" are still never run, whatever a rule says.
+
+When you choose **Always allow this command here**, QUILL adds the narrowest
+rule it can, that exact command, and writes which rule it added into the
+conversation.
+
+If you used allowed commands before this, QUILL turned your list into rules
+that mean the same, once, and says so once: how many commands are allowed,
+and that nothing else changed.
+
+If your organization manages QUILL, its rules apply as well as yours, and can
+only make a rule stricter. They are shown below your own, read-only.
+
 ## The bypass: Run commands without asking
 
 The same window has a check box: **Run commands without asking**. It is off

@@ -181,6 +181,9 @@ class ProjectTaskRunner:
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
         coaching = self.coach if coach is None else coach
+        carried = self.allow_list.take_migration_summary()
+        if carried:  # the old allow list became rules: said once, never again (#2616)
+            self.ui.note(carried)
         turn = TurnLog(number=len(self.turns) + 1, instruction=instruction, coach=coaching)
         self.turns.append(turn)
         self._steps = 0
@@ -189,6 +192,9 @@ class ProjectTaskRunner:
         registry = FamilyToolRegistry(
             self.broker, self.activity, identity, self.emit, app_scope=PROJECT_APP
         )
+        # This project's ``tool`` rules reach every tool call of the turn (#2616).
+        registry.gate.rules = self.allow_list.rules
+        registry.gate.policy_rules = self.allow_list.policy_rules()
         chosen = tools if tools is not None else project_tools(self, coach=coaching)
         registry.register_app(PROJECT_APP, [self._counted(t) for t in chosen])
         self._grant_vendor_tools(registry, turn, coaching)
@@ -343,20 +349,27 @@ class ProjectTaskRunner:
                 f"Not run, kept for you: {assessment.command} ({assessment.kept_for_person})."
             )
             return KEPT_FOR_PERSON
+        # One evaluator for the person's rules and the organization's (#2616):
+        # the last matching rule wins, and a deny is never asked about.
+        decision = self.allow_list.decide(assessment)
+        if decision == "deny":
+            self.ui.note(words.denied_by_rule_note(assessment.command))
+            return words.DENIED_BY_RULE
         reviewed = self._review_pending()
-        if self.allow_list.bypass and not assessment.unreadable:
+        if decision == "bypass":
             # Decision 7's deliberate bypass: never silent, always in the record.
             # A command QUILL cannot read in full is not covered by it: the
             # never-list could not have refused it, so the person sees it.
             self.ui.note(words.bypass_note(assessment.command))
-        elif not self.allow_list.allows(assessment):
+        elif decision != "allow":
             question = words.command_question(assessment.command, reason, self.project.name)
             choice = self.ui.approve_command(assessment, question)
             if choice == "deny":
                 self.ui.note(f"Not run: {assessment.command}.")
                 return f"{reviewed} The person did not allow this command.".strip()
             if choice == "always" and assessment.may_always_allow:
-                self.allow_list.add(assessment.command)
+                # The narrowest rule, the exact command, and QUILL says which.
+                self.ui.note(words.always_rule_note(self.allow_list.add(assessment.command)))
         self.checkpoints.ensure_turn()
         result = self.commands.run(assessment.command)
         self.checkpoints.record_after()

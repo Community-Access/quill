@@ -7379,6 +7379,7 @@ Control coverage: 393 audited sites (393 helped).
 - `self.new_entry`: Type a command or the start of one, such as pytest, then press Enter or Add to allow it.
 - `add`: Adds what you typed to the list.
 - `remove`: Removes the selected command from the list.
+- `as_text`: Opens every permission rule for this project as one document you can read and edit line by line, including rules that ask or deny.
 - `self.bypass`: When checked, the agent runs any command it chooses in this project without showing it to you first. QUILL still refuses the pushing, publishing and system-settings commands it recognizes, and still shows you a command it cannot read in full. Off unless you check it, and QUILL asks you to confirm. The task window's status line says so while it is on.
 - `close`: Closes this window. Every change here is already saved.
 #### CommandApprovalDialog (`quill/ui/project_command_dialog.py`)
@@ -7613,7 +7614,6 @@ Control coverage: 393 audited sites (393 helped).
 - `self.send_button`: Starts a task with what you typed. While a task runs, it queues your message to be sent when the turn ends.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
-- `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.
 - `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
 #### (module level) (`quill/ui/paste_file.py`)

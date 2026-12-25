@@ -313,6 +313,10 @@ changed and why.</li>
 This Project.</li>
 <li><strong>Engine Tools…</strong> (button): Engine Tools for This
 Project.</li>
+<li><strong>Allowed for This Task…</strong> (button): what Allow for
+this task granted, each with when, with Remove and Remove All. A removal
+counts from the next step. It also lists this project’s permission
+rules, for reading only.</li>
 <li><strong>Send</strong> (button): starts a turn with what you typed,
 or sends it to the running one.</li>
 <li><strong>Stop</strong> (button): stops the task now, with any command
@@ -389,10 +393,31 @@ without asking. Focus starts here. Delete removes the selected one.</li>
 one. Enter adds it.</li>
 <li><strong>Add</strong> (button): adds what you typed.</li>
 <li><strong>Remove</strong> (button): removes the selected command.</li>
+<li><strong>Edit as Text…</strong> (button): opens Permission Rules for
+This Project.</li>
 <li><strong>Run commands without asking</strong> (check box): the
 bypass. Checking it asks you to confirm first.</li>
 <li><strong>Close</strong> (button): closes the window. Escape does the
 same. Every change is saved as you make it.</li>
+</ul>
+<h2 id="permission-rules-for-this-project">Permission Rules for This
+Project</h2>
+<p>Opened by <strong>Edit as Text…</strong> in Commands Allowed in This
+Project. Chapter 5.</p>
+<ul>
+<li><strong>About these rules</strong> (read-only text): how a rule is
+written, and which rule wins when two match.</li>
+<li><strong>Permission rules</strong> (edit field, many lines): one rule
+to a line. Focus starts here, on the first line.</li>
+<li><strong>Your organization’s rules</strong> (read-only text): only
+when your organization set some. One sentence to a rule.</li>
+<li><strong>Save</strong> (button): checks every line and saves. If a
+line is not a rule, the <strong>Rules Not Saved</strong> message names
+it by line number, nothing is saved, and the caret goes to the first
+such line.</li>
+<li><strong>Cancel</strong> (button): closes the window and keeps the
+rules as they were. Escape does the same. With typed changes,
+<strong>Discard Changes?</strong> asks first.</li>
 </ul>
 <h2 id="run-commands-without-asking">Run Commands Without Asking?</h2>
 <p>A Yes or No question when you check the bypass, with No the default.

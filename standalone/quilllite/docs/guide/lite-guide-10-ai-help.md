@@ -692,6 +692,13 @@ window asks again. Every edit then opens **Review AI
 Changes**, so you accept or reject each change, and each one undoes with
 **Ctrl+Z**. The next task asks again.
 
+**Allowed for This Task...** (**Alt+K**) lists what you allowed with Allow for
+this task, one row to each kind of step with the time you allowed it.
+**Remove**, or **Delete** in the list, takes the selected one back, and
+**Remove All** takes them all. A removal counts from the next step: a step
+that is already running is not stopped. In a project task the same window
+lists the project's permission rules that apply, for reading only.
+
 When the task ends you hear its summary, such as "Done. 1 change applied:
 Changed the document. Each is one Undo." It is built from what
 really happened and says how many changes you declined; the AI's own summary
@@ -1553,6 +1560,18 @@ own data, never in the project, so a project you download cannot approve its
 own commands. The same window has **Run commands without asking**. It is off
 until you check it, it asks you to confirm, and while it is on the task window's
 status line says so.
+
+**Edit as Text...** (`Alt+T`) in that window opens the same rules as one
+document, **Permission Rules for This Project**, with one rule to a line: an
+action, what it applies to, and an effect, such as `run pytest allow` or
+`run docker * deny`. The effect is `allow`, `ask` or `deny`, and the last line
+that matches wins, so an exception goes below its rule. Save checks every
+line, and a line that is not a rule is named by its number and nothing is
+saved. A `deny` line means the agent is refused without asking you. A command
+QUILL warns about still asks, and what QUILL never runs for an agent is still
+never run, whatever a rule says. Always allow this command here adds the
+narrowest rule, that exact command, and the conversation says which rule was
+added.
 
 ### Undo, Stop, and Explain
 

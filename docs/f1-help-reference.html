@@ -15009,6 +15009,9 @@ such as pytest, then press Enter or Add to allow it.</li>
 <li><code>add</code>: Adds what you typed to the list.</li>
 <li><code>remove</code>: Removes the selected command from the
 list.</li>
+<li><code>as_text</code>: Opens every permission rule for this project
+as one document you can read and edit line by line, including rules that
+ask or deny.</li>
 <li><code>self.bypass</code>: When checked, the agent runs any command
 it chooses in this project without showing it to you first. QUILL still
 refuses the pushing, publishing and system-settings commands it
@@ -15754,9 +15757,6 @@ applied stay, and each can be undone with Control Z.</li>
 <li><code>self.resume_button</code>: Carries on a task that paused at
 your AI’s usage limit, from where it stopped. Nothing is sent again
 until you press it.</li>
-<li><code>self.ask_first_button</code>: Turns off every broader approval
-at once: steps allowed for this task, and in a project, running commands
-without asking. Every step that changes something asks first again.</li>
 <li><code>self.answer_button</code>: Asks again the question you left
 for later. While it waits, nothing is allowed or refused, and the task
 does not go on.</li>

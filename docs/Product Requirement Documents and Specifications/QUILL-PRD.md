@@ -5343,7 +5343,7 @@ tools, available on Copilot, Codex, and supported providers selected in My own
 key. Controls: Conversation, Status,
 Instruction (focus starts here; Enter sends; Enter while a task runs queues
 the message for the turn's end and Ctrl+Shift+Enter steers the running turn,
-#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
+#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Resume, Ask First, Allowed for This Task (Alt+K, #2540: the gate's `grants()` as rows with their time, Remove and Remove All through `revoke`, counted from the next step; `quill/ui/agent_grants_dialog.py`), Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
 (read outline, section, selection and document; apply_patch; the
 accessibility audit; `run_command` limited to `SAFE_TOOL_IDS`). Every
 mutating step asks in Allow This Step? (Allow once, the default; Allow for
@@ -12804,6 +12804,21 @@ in both editors (`PROJECT_ROWS`):
 - **R35.** The allow list is per project, in app data keyed by the project
   path, never in the repository. It matches exact text or a prefix the person
   typed, never a model's pattern, and never a command with a warning.
+- **R35a (#2616).** The allow list is one rule document,
+  `permission_rules.txt` beside it in app data: lines of `action resource
+  effect` (`run`, `tool`; `allow`, `ask`, `deny`), parsed and evaluated by
+  `quill/core/ai/permission_rules.py`. The last matching rule wins, silence
+  asks, and across the parts of a chained command deny beats ask beats allow.
+  A `tool` rule may only ask or deny. The safety profiles are the same rule
+  shape (`permissions.profile_document`); the floor on `run_quill_command`,
+  the never-list and the warnings stay code and no rule loosens them.
+  `AdminPolicy.permission_rules` (`permissionRules`) only tightens. The old
+  `allowed_commands.json` is migrated once into equivalent rules and the
+  window says so once. Always allow writes the exact command as the narrowest
+  rule and notes it (`always_rule_note`). Edited in Permission Rules for This
+  Project (`quill/ui/permission_rules_dialog.py`), reached by Edit as Text
+  (Alt+T) in Commands Allowed in This Project, in both editors; Save
+  validates and names bad lines by number.
 - **R36.** Run commands without asking (decision 7) is stored with the allow
   list, off by default, confirmed with `BYPASS_CONFIRM` when turned on, shown in
   the status line as "Commands run without asking", and each command it runs is

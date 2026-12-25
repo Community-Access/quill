@@ -49,6 +49,7 @@ from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
@@ -105,6 +106,7 @@ class AgentTaskHooks:
 
 class AgentWindow(
     AgentQueueMixin,
+    AgentGrantsMixin,
     AgentWindowInsightMixin,
     AgentApprovalsMixin,
     AgentQuestionsMixin,
@@ -193,13 +195,7 @@ class AgentWindow(
         )
         self.resume_button.Bind(wx.EVT_BUTTON, lambda _e: self.resume())
         self.resume_button.Disable()
-        self.ask_first_button = wx.Button(panel, label="Ask &First")
-        self.ask_first_button.SetHelpText(
-            "Turns off every broader approval at once: steps allowed for this task, "
-            "and in a project, running commands without asking. Every step that "
-            "changes something asks first again."
-        )
-        self.ask_first_button.Bind(wx.EVT_BUTTON, lambda _e: self.ask_first())
+        ask_first, grants = self._build_grant_buttons(panel)  # Ask First, Allowed for This Task
         self.answer_button = wx.Button(panel, label="A&nswer Question")
         self.answer_button.SetHelpText(
             "Asks again the question you left for later. While it waits, nothing is "
@@ -214,7 +210,8 @@ class AgentWindow(
             self.steer_button,
             self.stop_button,
             self.resume_button,
-            self.ask_first_button,
+            ask_first,
+            grants,
             self.answer_button,
         )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
