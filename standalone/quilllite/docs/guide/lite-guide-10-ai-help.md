@@ -1417,7 +1417,7 @@ web search at the moment, Ctrl+9 says that instead. On your ChatGPT plan, use
 
 ## What Shapes the AI
 
-**What Shapes the AI** (**Alt+Shift+4**), in **Tools > AI**, opens one read-only list of everything that changes what the AI does. Use it when the AI did something you did not expect and you want to know why. It changes nothing and sends nothing.
+**What Shapes the AI** (**Alt+Shift+4**), on the menu as **Tools > AI > What Shapes the AI...**, opens one read-only list of everything that changes what the AI does. Use it when the AI did something you did not expect and you want to know why. It changes nothing and sends nothing.
 
 The window has two lists, and they are kept apart on purpose:
 
@@ -1434,7 +1434,7 @@ In a task window, **Loaded** (**Alt+D**) opens the same window on that task.
 
 A long AI task does many small things, and what you want to know is simple: is it working, waiting for you, done, or stopped? Two commands in **Tools > AI** answer that without your having to read the whole conversation.
 
-**Agent Activity** (**Alt+Shift+7**) opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
+**Agent Activity** (**Alt+Shift+7**), on the menu as **Tools > AI > Agent Activity...**, opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
 
 - **Waiting for you** lists every approval and question the task has asked, oldest first, one sentence each. Press **Enter** on one that is waiting, or choose **Answer**, to open its own question with its own buttons. Nothing is allowed until you choose there. An answered request stays in its place and says "Answered", and a new one joins the end, so the list never moves under you.
 - **Activity** is the task as an outline, one sentence a row: what you asked, each plan item, each action, each permission decision, each question, each changed file, the answer and how the turn ended. New rows are added at the end.
