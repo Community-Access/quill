@@ -2,6 +2,8 @@
 
 ## 0.3.0
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Social is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 - **F1 answers for every control** (2026-12-23). All 143 controls have F1
   help of their own, including the speech options, the composer's poll and
   thread check boxes, the feed and smart-folder options, each notification

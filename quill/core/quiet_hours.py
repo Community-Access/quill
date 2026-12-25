@@ -78,6 +78,12 @@ class Kind:
     #: A background transcription that failed. **Not** silenceable: like
     #: :data:`URGENT`, "it did not work" is never held back.
     TRANSCRIPTION_FAILED = "transcription_failed"
+    #: "AI task finished: Do a Document Task." -- an AI task or request that
+    #: ended while the app was in the background (#2559). Silenceable.
+    AI_TASK_FINISHED = "ai_task_finished"
+    #: An AI task that is waiting on the person, or that stopped. **Not**
+    #: silenceable: they started it, and it is blocked until they answer.
+    AI_TASK_NEEDS_YOU = "ai_task_needs_you"
     #: Anything the listener did not ask for that does not fit above.
     BACKGROUND = "background"
     #: Never silenced: a failure, a recording that stopped, an alarm.
@@ -92,6 +98,7 @@ SILENCEABLE_KINDS: frozenset[str] = frozenset({
     Kind.REMINDER,
     Kind.BACKGROUND,
     Kind.TRANSCRIPTION_FINISHED,
+    Kind.AI_TASK_FINISHED,
 })
 
 DEFAULT_START = "22:00"

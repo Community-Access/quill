@@ -6,6 +6,8 @@ file is the itemized list.
 
 ## 1.0.0 - not yet released
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Transcribe is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 ### F1 help and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 answers for every control.** All 49 controls in QUILL Transcribe's

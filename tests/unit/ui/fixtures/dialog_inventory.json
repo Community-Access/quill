@@ -295,6 +295,7 @@
   "quill/ui/ai_setup_wizard.py::maybe_offer_ai_setup::wx.MessageDialog": "native",
   "quill/ui/ai_spell_check_dialog.py::AISpellCheckDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/ai_spell_check_dialog.py::AISpellCheckInteractiveDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/ai_task_notify.py::choose_level::wx.SingleChoiceDialog": "native",
   "quill/ui/ai_thesaurus_dialog.py::AIThesaurusDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/ai_transcribe_dialog.py::AIProgressDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/ai_translation_dialog.py::AITranslationDialog.__init__::wx.Dialog": "hardened_custom",

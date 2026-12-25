@@ -427,6 +427,7 @@ class ChangeWatchController:
                     on_done=done,
                     on_error=failed,
                     requires=("text", "pictures"),
+                    notify=False,  # a watch's own pictures are not a task (#2559)
                 )
             except Exception as error:  # noqa: BLE001 - said as the watch's end
                 failed(str(error))

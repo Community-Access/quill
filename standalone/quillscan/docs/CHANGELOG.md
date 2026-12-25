@@ -2,6 +2,8 @@
 
 ## 1.3.0
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Scan is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 - **Rebuilt menus give their window IDs back.** Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
 - **Acknowledgment of the Dotted Page work.** QUILL Scan gives special
   attribution to Stephen (Steve) Clower and the Dotted Page project for the

@@ -35,11 +35,14 @@ reads the same functions.
 from __future__ import annotations
 
 __all__ = [
+    "KIND_AI_TASK",
+    "ai_task_parts",
     "KIND_MODEL_DOWNLOAD",
     "KIND_SHOW",
     "KIND_STREAM",
     "KIND_TRANSCRIPT",
     "KIND_TRANSCRIPTION_JOB",
+    "for_ai_task",
     "for_model_download",
     "for_show",
     "for_stream",
@@ -56,8 +59,18 @@ KIND_STREAM = "stream"
 KIND_TRANSCRIPT = "dictation-transcript"
 KIND_TRANSCRIPTION_JOB = "transcription-job"
 KIND_MODEL_DOWNLOAD = "model-download"
+#: An AI task window, or the app that ran a one-shot AI request (#2559):
+#: ``ai-task:<app>|<key>``. Opened by :mod:`quill.ui.ai_task_notify`.
+KIND_AI_TASK = "ai-task"
 
-_KINDS = (KIND_SHOW, KIND_STREAM, KIND_TRANSCRIPT, KIND_TRANSCRIPTION_JOB, KIND_MODEL_DOWNLOAD)
+_KINDS = (
+    KIND_SHOW,
+    KIND_STREAM,
+    KIND_TRANSCRIPT,
+    KIND_TRANSCRIPTION_JOB,
+    KIND_MODEL_DOWNLOAD,
+    KIND_AI_TASK,
+)
 _JOB_MARK = "?job="
 _HEX = frozenset("0123456789abcdef")
 
@@ -93,6 +106,22 @@ def for_model_download(model_id: str) -> str:
     """The target for a speech model download that finished or failed."""
     cleaned = str(model_id or "").strip()
     return f"{KIND_MODEL_DOWNLOAD}:{cleaned}" if cleaned else ""
+
+
+def for_ai_task(app: str, key: str) -> str:
+    """The target for an AI task notice: which app ran it and which window it was."""
+    app_name = str(app or "").strip().replace("|", " ")
+    cleaned = str(key or "").strip()
+    return f"{KIND_AI_TASK}:{app_name}|{cleaned}" if app_name and cleaned else ""
+
+
+def ai_task_parts(target: str) -> tuple[str, str]:
+    """``(app, key)`` from an AI task target, or ``("", "")``."""
+    kind, rest = parse(target)
+    if kind != KIND_AI_TASK:
+        return ("", "")
+    app_name, _bar, key = rest.partition("|")
+    return (app_name.strip(), key.strip()) if app_name.strip() and key.strip() else ("", "")
 
 
 def transcript_parts(target: str) -> tuple[str, str]:

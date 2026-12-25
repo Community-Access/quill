@@ -176,6 +176,16 @@ def open_notification_center(host: Any, *, on_open: Any = None, path: Path | Non
             dialog.EndModal(wx.ID_OK)
             wx.CallAfter(open_message_target, host, target)
             return
+        from quill.core import notification_targets
+
+        # An AI task notice brings its task window forward, as its toast does,
+        # from any app's list (#2559); the apps' own doors never see one.
+        if notification_targets.ai_task_parts(target)[0]:
+            from quill.ui.ai_task_notify import open_target as open_ai_task
+
+            dialog.EndModal(wx.ID_OK)
+            wx.CallAfter(open_ai_task, host, target)
+            return
         if not target or on_open is None:
             say("There is nothing to open for this one.")
             return

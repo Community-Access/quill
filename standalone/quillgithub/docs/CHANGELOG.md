@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill GitHub is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 - F1 answers for every control in the GitHub Workbench, including the Compare
   Branches page tabs and the two branch-protection check boxes. F1 reads the
   help for the control you are on first, then what the window is for.

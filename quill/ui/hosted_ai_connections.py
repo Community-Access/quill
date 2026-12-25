@@ -41,6 +41,7 @@ from quill.core.ai.connection_caps import (
 from quill.core.ai.connection_choice import IN_USE, NOT_AVAILABLE_YET, SIGNED_IN
 from quill.core.ai.copilot_chat_parts import AUTO_MODEL
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.ai_task_notify import add_level_choice
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
@@ -248,6 +249,8 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         sizer.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self._model, 0, wx.EXPAND | wx.ALL, _PAD)
 
+        self._notify = add_level_choice(panel, sizer, service, hooks.announce, _PAD)  # #2559
+
         self._action = wx.Button(panel, label=words.ACTION_LABELS[words.USE])
         self._action.SetHelpText(
             "Does what the selected row needs: Use This makes a signed-in row the one "
@@ -268,7 +271,7 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         _close_row(self, sizer, self._action, self._options)
 
         self.Bind(wx.EVT_ACTIVATE, self._on_activate)
-        self.SetInitialSize(dip_size(self, 560, 460))
+        self.SetInitialSize(dip_size(self, 560, 520))
         self.Centre()
         self.refresh(select=select)
         focus_on(self, self._list)

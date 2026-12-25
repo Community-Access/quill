@@ -41,7 +41,7 @@ _EFFECTS_WINDOW = frozenset({"converter.custom_effects", "converter.trim"})
 
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
-    from quill.ui import app_sounds
+    from quill.ui import ai_task_notify, app_sounds
     from quill.ui.app_preferences_dialog import PreferenceCheckbox, PreferencesDialog
 
     settings = host._settings
@@ -84,6 +84,7 @@ def open_preferences(host: Any) -> None:
         texts=auphonic_texts,
         actions=[
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
+            ai_task_notify.preference_action(host),
             *auphonic_actions,
         ],
         announce_cb=host._announce,

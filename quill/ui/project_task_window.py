@@ -25,7 +25,9 @@ last.
 waiting on in this window. When the task needs an answer while the person is
 elsewhere in QUILL, it says once "The project task is waiting for you. Press
 Ctrl+3 to answer." and waits; the question opens when the window is active
-again. When QUILL itself is in the background, nothing is spoken at all.
+again. When QUILL itself is in the background, nothing is spoken at all: the
+opt-in AI task notification is the telling (#2559, :mod:`quill.ui.ai_task_notify`),
+and coming back to QUILL says the waiting sentence once.
 
 **Spoken (GATE-13):** the plan is ready, the task needs you, a distinct command failure,
 a turn applied, undone or done. Everything else fills in
@@ -197,6 +199,10 @@ class ProjectTaskWindow(AgentWindow):
         self._add_project_controls()
         self._set_status("")
         self.Bind(wx.EVT_ACTIVATE, self._on_activate)
+        app = wx.GetApp()
+        if app is not None:
+            app.Bind(wx.EVT_ACTIVATE_APP, self._on_app_activate)
+            self.Bind(wx.EVT_WINDOW_DESTROY, self._forget_app_activate)
         if hooks.explain_first:
             wx.CallAfter(self.explain_last_turn)
 
@@ -296,6 +302,7 @@ class ProjectTaskWindow(AgentWindow):
         self._replied = False
         self._speech_budget = TaskAnnouncementBudget()
         self._told_waiting = False
+        self._needs_you_told = False
         self.stop_button.Enable()
         self._set_status(task_words.WORKING)
         self._project_hooks.cue("ai_thinking_started")
@@ -368,11 +375,41 @@ class ProjectTaskWindow(AgentWindow):
             return
         self._present_next.append(waiting)
         self._set_status(words.WAITING_STATUS)
-        if not self._told_waiting and wx.GetActiveWindow() is not None:
-            # Elsewhere in QUILL: say it once. Outside QUILL: say nothing (5.3).
-            self._told_waiting = True
-            self._project_hooks.cue("question")
-            self._hooks.announce(words.WAITING_ELSEWHERE)
+        if self._told_waiting:
+            return
+        if _app_in_front():
+            # Elsewhere in QUILL: say it once.
+            self._tell_waiting()
+            return
+        # Outside QUILL: say nothing (5.3). The opt-in notice is the telling,
+        # once a turn (#2559), and coming back to QUILL says it then.
+        self._notify_needs_you()
+
+    def _tell_waiting(self) -> None:
+        self._told_waiting = True
+        self._project_hooks.cue("question")
+        self._hooks.announce(words.WAITING_ELSEWHERE)
+
+    def _on_app_activate(self, event: Any) -> None:
+        """Back in QUILL from another program: a question still waiting is said once."""
+        event.Skip()
+        if event.GetActive():
+            wx.CallAfter(self._waiting_on_return)
+
+    def _waiting_on_return(self) -> None:
+        if not self or self._told_waiting or not self._present_next:
+            return
+        if self.IsActive() or not _app_in_front():
+            return  # in this window its activation asks; still outside, say nothing
+        self._tell_waiting()
+
+    def _forget_app_activate(self, event: Any) -> None:
+        event.Skip()
+        if event.GetEventObject() is not self:
+            return
+        app = wx.GetApp()
+        if app is not None:
+            app.Unbind(wx.EVT_ACTIVATE_APP, handler=self._on_app_activate)
 
     def _ask_now(self, waiting: _Waiting) -> None:
         if waiting.future.done():
@@ -384,6 +421,7 @@ class ProjectTaskWindow(AgentWindow):
             value = waiting.ask()
         finally:
             waiting.answer(value)
+            self._notice_answered()  # its notice is no longer New (#2559)
             if self and self._running:
                 self._set_status(task_words.WORKING)
 
@@ -394,13 +432,20 @@ class ProjectTaskWindow(AgentWindow):
             for waiting in queued:
                 wx.CallAfter(self._ask_now, waiting)
 
+    def _notice_name(self) -> str:
+        """A project's notice names the project only (the Project cell's words)."""
+        return self._project_hooks.project or super()._notice_name()
+
+    def _notice_is_project(self) -> bool:
+        return True
+
     def show_plan(self, steps: list[str]) -> None:
         if not self:
             return
         self._flush_reply()
         self._mark("plan")
         self._write("Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)))
-        self._hooks.announce(words.plan_ready(len(steps)))
+        self._tell(words.plan_ready(len(steps)))
 
     def write(self, text: str) -> None:
         if self:
@@ -416,7 +461,7 @@ class ProjectTaskWindow(AgentWindow):
             message = self._speech_budget.problem(sentence)
             if message:
                 self._project_hooks.cue("ai_error")
-                self._hooks.announce(message)
+                self._tell(message)
 
     def files_were_changed(self, paths: list[Path]) -> None:
         self._project_hooks.files_changed(paths)
@@ -485,6 +530,13 @@ class ProjectTaskWindow(AgentWindow):
             return False
         self._runner.allow_list.set_bypass(False)
         return True
+
+
+def _app_in_front() -> bool:
+    """The family's one in-front test, the one the notifier asks too."""
+    from quill.ui.transcription_notify import app_in_front
+
+    return app_in_front()
 
 
 def _thread_submit(name: str, work: Any, *, on_success: Any, on_failure: Any) -> None:

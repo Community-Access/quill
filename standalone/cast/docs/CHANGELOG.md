@@ -6,6 +6,8 @@ Cast** for the build you are running.
 
 ## 2.0.0
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Cast is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 QUILL Cast 2.0 brings one window, every list from the keyboard, and a plain
 sentence whenever something happens. For a friendly tour, open **Help >
 Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work

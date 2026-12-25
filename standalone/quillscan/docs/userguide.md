@@ -997,6 +997,27 @@ mail. There is no hidden provider fallback. Scan sends nothing for training;
 what a provider keeps or trains on is set by that provider's terms. Safe Mode refuses every request. The ordinary local OCR, table, mail
 and library workflow remains complete with AI off.
 
+### AI task notifications
+
+When you start an AI task or ask the AI something and then go to another program, QUILL Scan can tell you when the task needs you or is done. It is off until you turn it on.
+
+There are three levels:
+
+- **Off**, the default: nothing pops up.
+- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
+- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
+
+To turn it on, open **Choose Your AI** in the AI menu and choose a level in **Notify me about AI tasks**. Your choice is saved at once.
+
+What to expect:
+
+- A notification appears only while QUILL Scan is in the background. When QUILL Scan is in front, it tells you the usual way instead.
+- QUILL Scan never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
+- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
+- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
+- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
+- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
 ## Picture Maker: make, change and check pictures
 
 **AI > Picture Maker** (Ctrl+Alt+Shift+J) makes a picture from your words, changes it as often as you like, and has each version checked by an AI that did not make it. You keep the version you want: as a page, as a file, as a web tag with alternative text, or as a video with your own sound. The same window is in QUILL Studio, QUILLPress and QUILL.

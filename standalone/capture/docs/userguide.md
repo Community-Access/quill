@@ -232,6 +232,27 @@ Then use **AI > Choose Your AI** (Ctrl+4) to choose it. **AI > Which AI Am I Usi
 
 In Safe Mode, or with AI turned off, nothing is sent.
 
+### AI task notifications
+
+When you start an AI task or ask the AI something and then go to another program, QUILL Capture can tell you when the task needs you or is done. It is off until you turn it on.
+
+There are three levels:
+
+- **Off**, the default: nothing pops up.
+- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
+- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
+
+To turn it on, open **Choose Your AI** in the AI menu and choose a level in **Notify me about AI tasks**. Your choice is saved at once.
+
+What to expect:
+
+- A notification appears only while QUILL Capture is in the background. When QUILL Capture is in front, it tells you the usual way instead.
+- QUILL Capture never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
+- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
+- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
+- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
+- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
 ## Broadcast live to Icecast or SHOUTcast
 
 **Broadcast > Go live...** (Ctrl+Alt+Shift+G) sends your sound live to your own Icecast or SHOUTcast server, the kind internet radio stations use, or to several servers at once. You choose exactly what listeners hear. Capture can keep a copy of the show on this computer while it is live, and send the title of what is playing.

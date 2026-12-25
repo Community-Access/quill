@@ -973,6 +973,17 @@ _DEFAULT_DATA_DIR_COUNT = 0
 
 
 @pytest.fixture(autouse=True)
+def _task_windows_read_as_in_front(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An AI task window speaks its outcome only while the app is in front (#2559).
+
+    Whether the test process has the foreground depends on what else the desktop
+    is doing, so the task windows' one in-front seam reads as in front unless a
+    test says otherwise (tests/unit/ui/test_ai_task_notify.py does).
+    """
+    monkeypatch.setattr("quill.ui.agent_window_notices._app_in_front", lambda: True)
+
+
+@pytest.fixture(autouse=True)
 def _github_rate_limits_start_clear() -> Iterator[None]:
     """No test inherits another's GitHub secondary-limit wait or ETags.
 

@@ -8,6 +8,8 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill Radio is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Preferences, or in Choose Your AI.
+
 ### F1 answers for every control (2026-12-23)
 
 Every control in every Quill Radio window, the Tutorials window included,

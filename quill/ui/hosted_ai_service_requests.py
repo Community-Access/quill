@@ -8,6 +8,7 @@ from typing import Any
 
 from quill.core.ai.connection_caps import CHATGPT, COPILOT, OWN_KEY
 from quill.core.ai.gateway_client import GatewayQuota
+from quill.core.ai.task_notify import EVENT_FAILED, EVENT_FINISHED, request_name
 from quill.core.ai.text_only import as_text
 from quill.ui.hosted_ai_service_support import _call_after, _submit
 
@@ -16,6 +17,42 @@ __all__ = ["AiRequestMixin"]
 
 class AiRequestMixin:
     """Build and submit requests for the route selected by the listener."""
+
+    # -- telling the person who went elsewhere (#2559) --------------------- #
+
+    def _notifying(
+        self,
+        name: str,
+        notify: bool,
+        on_done: Callable[..., None],
+        on_error: Callable[[str], None],
+    ) -> tuple[Callable[..., None], Callable[[str], None]]:
+        """*on_done* and *on_error*, each followed by the app's AI task notice.
+
+        Wrapped once at the door, so every route -- a retry on another provider
+        included -- tells the notifier exactly once, on the UI thread, after the
+        result is already where the person will find it. The notifier records
+        and raises only while the app is in the background, and never speaks.
+        """
+        notifier = getattr(self, "task_notifier", None)
+        if not notify or notifier is None:
+            return on_done, on_error
+
+        def tell(event: str) -> None:
+            try:
+                notifier.tell(event, name)
+            except Exception:  # noqa: BLE001 - a notice is never worth a lost answer
+                pass
+
+        def done(*args: Any) -> None:
+            on_done(*args)
+            tell(EVENT_FINISHED)
+
+        def failed(said: str) -> None:
+            on_error(said)
+            tell(EVENT_FAILED)
+
+        return done, failed
 
     # -- the one that costs something ------------------------------------- #
 
@@ -60,6 +97,7 @@ class AiRequestMixin:
         on_error: Callable[[str], None],
         language: str = "",
         requires: tuple[str, ...] = ("text",),
+        notify: bool = True,
     ) -> threading.Event:
         """Run one AI request. Returns at once; answers on the UI thread.
 
@@ -67,8 +105,10 @@ class AiRequestMixin:
         failure in the client is already a coded error whose text was written
         for a person to hear, so rendering one at a user is the whole job.
         *language* is Translate's target language; *requires* is what the
-        request needs of the connection in use (GATE-CAPS).
+        request needs of the connection in use (GATE-CAPS). *notify* False keeps
+        an automatic request (a watch, a timer) out of AI task notifications.
         """
+        on_done, on_error = self._notifying(request_name(feature), notify, on_done, on_error)
         stop = threading.Event()
         connection = self.request_connection(requires, lambda said: _call_after(on_error, said))
         if not connection:
@@ -165,6 +205,7 @@ class AiRequestMixin:
         on_done: Callable[[str, GatewayQuota | None, int], None],
         on_error: Callable[[str], None],
         requires: tuple[str, ...] = ("text",),
+        notify: bool = True,
     ) -> threading.Event:
         """One conversation turn (:mod:`quill.core.ai.hosted_chat`). Returns at
         once; answers on the UI thread with ``(reply, quota, turns_dropped)``.
@@ -174,6 +215,7 @@ class AiRequestMixin:
         counted; on QUILL's service the service may trim further and says by
         how many turns.
         """
+        on_done, on_error = self._notifying("Chat", notify, on_done, on_error)
         stop = threading.Event()
         connection = self.request_connection(requires, lambda said: _call_after(on_error, said))
         if not connection:
@@ -259,9 +301,11 @@ class AiRequestMixin:
         on_done: Callable[[str], None],
         on_error: Callable[[str], None],
         requires: tuple[str, ...] = ("text", "pictures"),
+        notify: bool = True,
     ) -> None:
         """Ask About an Image on the plan, Copilot or a seeing own key; answers on the
         UI thread. GATE-CAPS refuses elsewhere. A bad file is the client's sentence."""
+        on_done, on_error = self._notifying("Describe image", notify, on_done, on_error)
         connection = self.request_connection(requires, lambda said: _call_after(on_error, said))
         if not connection:
             return

@@ -26,6 +26,15 @@ _MAIN = "the main window"
 _ADVANCED = "the main window's Advanced Options"
 _EFFECTS = "the Custom Effects window"
 
+#: AI Task Notifications... (#2559): the same button in every app's Preferences.
+_AI_TASKS = SettingEntry(
+    "ai.task_notify",
+    "AI Task Notifications",
+    description="Whether a Windows notification tells you when an AI task needs "
+    "your answer, stops or finishes while the app is in the background. Off by default.",
+    aliases=("notify", "notification", "toast", "AI", "task", "agent", "finished"),
+)
+
 CONVERTER_SETTINGS: tuple[SettingEntry, ...] = (
     # --- Preferences itself ----------------------------------------------------
     SettingEntry(
@@ -35,6 +44,7 @@ CONVERTER_SETTINGS: tuple[SettingEntry, ...] = (
         "Alt+Shift+M turns them off and on.",
         aliases=("sounds", "earcons", "sound card", "mute sounds", "quiet"),
     ),
+    _AI_TASKS,
     SettingEntry(
         "converter.open_folder_when_done",
         "Open the output folder when a conversion finishes",
@@ -403,6 +413,7 @@ INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
         "Alt+Shift+M turns them off and on.",
         aliases=("sounds", "earcons", "sound card", "mute sounds", "quiet"),
     ),
+    _AI_TASKS,
     SettingEntry(
         "inkwell.expansion_enabled",
         "Expand in other applications",

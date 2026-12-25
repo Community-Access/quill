@@ -5474,6 +5474,27 @@ as in the other lists. Apply Selected pauses the ones you accepted, and asks
 before each unfollow, with No selected, so nothing goes by accident. A paused
 podcast keeps every episode; resume it any time from its menu.
 
+#### AI task notifications
+
+When you start an AI task or ask the AI something and then go to another program, QUILL Cast can tell you when the task needs you or is done. It is off until you turn it on.
+
+There are three levels:
+
+- **Off**, the default: nothing pops up.
+- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
+- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
+
+To turn it on, open **Choose Your AI** in the AI menu and choose a level in **Notify me about AI tasks**. Your choice is saved at once.
+
+What to expect:
+
+- A notification appears only while QUILL Cast is in the background. When QUILL Cast is in front, it tells you the usual way instead.
+- QUILL Cast never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
+- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
+- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
+- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
+- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
 #### What AI help will never do
 
 You can count on these, every time:

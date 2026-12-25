@@ -89,6 +89,7 @@ class AgentTaskMixin:
             ),
             make_host=self._ai_task_host,
             starter=starter,
+            notifier=self._ai_task_notifier(),
         )
         self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
 
@@ -129,9 +130,16 @@ class AgentTaskMixin:
             title=spec.title,
             instruction_help=instruction_help,
             starter=starter,
+            notifier=self._ai_task_notifier(),
         )
         name = f"{_TASK_WINDOW}:{spec.agent_id}"
         self._open_ai_window(name, lambda: AgentWindow(self._ai_parent(), hooks))
+
+    def _ai_task_notifier(self) -> Any:
+        """This app's AI task notifier (#2559), shared by every task window and request."""
+        from quill.ui.ai_task_notify import notifier_for
+
+        return notifier_for(self)
 
     # -- the editor half -------------------------------------------------------- #
 

@@ -7114,6 +7114,27 @@ Why Ctrl+F8 and Ctrl+Shift+F8, when QUILL uses Ctrl+8 and Ctrl+4? In Quill
 Radio, Ctrl+1 to Ctrl+9 move between your open windows, so those keys were
 already taken. QUILL Cast uses the same keys as Quill Radio.
 
+### AI task notifications
+
+When you start an AI task or ask the AI something and then go to another program, Quill Radio can tell you when the task needs you or is done. It is off until you turn it on.
+
+There are three levels:
+
+- **Off**, the default: nothing pops up.
+- **Only when a task needs me**: a Windows notification when a task is waiting for your answer, or when it stopped.
+- **Every finished turn**: those, and a notification each time a task or a question to the AI finishes.
+
+To turn it on, press **AI Task Notifications...** in Preferences and choose a level. You can also choose it in **Notify me about AI tasks** in **Choose Your AI**, in the AI menu.
+
+What to expect:
+
+- A notification appears only while Quill Radio is in the background. When Quill Radio is in front, it tells you the usual way instead.
+- Quill Radio never speaks while you are in another program. The notification is the telling, and your screen reader reads it.
+- Choose the notification to bring the task's window back. If a question is still waiting, it opens there.
+- The notification says only what happened and the task's name, such as "AI task finished: Ask". It never shows your question, your document or a command, because it can appear on the lock screen.
+- Do Not Disturb, Focus Assist and Quiet Hours hold the notification back. Quiet Hours never hold back a task that needs you. A sound plays with the notification only when this app's sounds are on.
+- You'll also find each one in the Notification Center, so a notification you missed is not lost. Opening it there brings the task back too, and once you answer the question it is no longer marked New.
+
 ### Describe the Video
 
 When a video is showing, **Describe the Video** (**Ctrl+F5**, Video menu) takes

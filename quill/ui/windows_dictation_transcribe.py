@@ -369,6 +369,10 @@ class DictationTranscribeMixin:
         from quill.core import notification_targets
 
         target = str(target)
+        from quill.ui.ai_task_notify import open_target as open_ai_task
+
+        if open_ai_task(self, target):  # an AI task notice: its window comes forward (#2559)
+            return None
         opener = getattr(self, "open_github_accounts_notice", None)  # github_token_expiry
         if target == "github-accounts" and callable(opener):
             return opener()

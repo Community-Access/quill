@@ -86,7 +86,10 @@ def open_transcription_notice(host: Any, target: str, *, source_app: str) -> boo
     Save As and Open in QUILL. A failed job or a model download opens Progress on its own row.
     """
     from quill.core import notification_targets as targets
+    from quill.ui.ai_task_notify import open_target as open_ai_task
 
+    if open_ai_task(host, target):  # an AI task notice, in any app's door (#2559)
+        return True
     kind, value = targets.parse(target)
     say = _say(host)
     if kind == targets.KIND_TRANSCRIPT:

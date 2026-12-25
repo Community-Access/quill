@@ -194,6 +194,7 @@
   "markdown_profile_id": "grandfathered",
   "migration_notice": "documented",
   "multi_press_window_ms": "documented",
+  "notify_ai_task": "documented",
   "notify_transcription_finished": "documented",
   "ocr_capture_geometry": "grandfathered",
   "ocr_engine": "documented",

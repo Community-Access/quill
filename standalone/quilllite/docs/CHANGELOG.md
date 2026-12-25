@@ -2,6 +2,8 @@
 
 ## 1.1.2 — current published release (temporary Weather release hold)
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Lite is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Preferences, or in Choose Your AI.
+
 QUILL Lite remains at its published version while Quill Weather 3.0.0 is built.
 The 2.0.0 changes below are in development and are not part of this release.
 

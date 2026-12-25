@@ -22,7 +22,7 @@ from quill.apps.radio_preferences_find import FindRows
 from quill.apps.radio_preferences_load import PreferencesDataLoad, podcast_schedule_help
 from quill.apps.radio_preferences_scrobble import ScrobbleRows
 from quill.core.radio import main_view, reminders
-from quill.ui import app_sounds, slider_keys, speed_prefs
+from quill.ui import ai_task_notify, app_sounds, slider_keys, speed_prefs
 
 
 def _open_data_folder(app: Any) -> None:
@@ -378,9 +378,9 @@ def open_preferences(app: Any) -> None:
             *scrobble.texts(),
         ],
         actions=[
-            # Where Quill Radio's own sounds play (ui/app_sounds), one window
-            # for the whole family.
+            # Where its sounds play, and AI task notices (#2559): family-wide.
             app_sounds.preference_action(app),
+            ai_task_notify.preference_action(app),
             # Which way the arrow keys move a slider, for the whole family.
             slider_keys.preference_action(app),
             # How far the speed keys move and how fast playback may go, for

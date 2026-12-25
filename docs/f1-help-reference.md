@@ -6898,7 +6898,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 375 audited sites (375 helped).
+Control coverage: 376 audited sites (376 helped).
 
 ### Every window, and what it is for
 

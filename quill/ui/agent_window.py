@@ -40,6 +40,7 @@ from typing import Any
 import wx
 
 from quill.core.ai import agent_task_words as words
+from quill.core.ai import task_notify
 from quill.core.ai.approvals import (
     ApprovalChoice,
     ApprovalRequest,
@@ -49,6 +50,7 @@ from quill.core.ai.approvals import (
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
@@ -91,6 +93,10 @@ class AgentTaskHooks:
     #: An instruction filled in, selected, for the person to send or change
     #: (Propose Alt Text, a pre-flight check). Nothing is sent until Enter.
     starter: str = ""
+    #: The app's :class:`~quill.ui.ai_task_notify.TaskNotifier`: a notice and an
+    #: opt-in Windows notification when the task needs you or ends while the
+    #: app is in the background (#2559). ``None`` tells nothing.
+    notifier: Any = None
 
 
 class ApprovalDialog(wx.Dialog):
@@ -153,7 +159,7 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice:
     return ApprovalChoice.DENY
 
 
-class AgentWindow(wx.Frame):
+class AgentWindow(AgentNoticesMixin, wx.Frame):
     """The conversation, the status line, the instruction, Send, Stop and Close."""
 
     def __init__(self, parent: Any, hooks: AgentTaskHooks) -> None:
@@ -177,6 +183,8 @@ class AgentWindow(wx.Frame):
         self._held = ""
         #: Whether "Allow for this task" was chosen in the task running now (#2578).
         self._granted = False
+        #: Whether this turn has already raised its one "needs you" notice (#2559).
+        self._needs_you_told = False
 
         panel = wx.Panel(self)
         sizer = wx.BoxSizer(wx.VERTICAL)
@@ -248,11 +256,13 @@ class AgentWindow(wx.Frame):
         close.SetHelpText("Closes this window, stopping a task that is still running.")
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
+        self.Bind(wx.EVT_ACTIVATE, self._on_notice_activate)
+        self._bind_return()  # what a background turn said is said on return
         from quill.core.work_in_progress import hold
 
         # An update must not restart under this window's unfinished work (#2560).
         release = hold(self._unfinished)
-        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (release(), e.Skip()))
+        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (release(), self._forget_notice(e), e.Skip()))
         self.SetInitialSize(dip_size(self, 640, 520))
         self.Centre()
         if hooks.starter:
@@ -316,6 +326,7 @@ class AgentWindow(wx.Frame):
             self._set_status("Stopped.")
             self._hooks.announce(words.HOLD_ENDED)
             return
+        self._close_notice()  # a stopped task's question no longer needs an answer
         if not self._running or self._runner is None:
             return
         self._set_status(words.STOPPING)
@@ -345,6 +356,7 @@ class AgentWindow(wx.Frame):
         self._running = True
         self._reply = []
         self._replied = False
+        self._needs_you_told = False
         self._speech_budget = TaskAnnouncementBudget()
         self.stop_button.Enable()
         self._set_status(words.WORKING)
@@ -371,7 +383,7 @@ class AgentWindow(wx.Frame):
             self._write(event.summary)
             message = self._speech_budget.message(event)
             if message:
-                self._hooks.announce(message)
+                self._tell(message)
 
     def _flush_reply(self) -> None:
         text = "".join(self._reply).strip()
@@ -405,7 +417,12 @@ class AgentWindow(wx.Frame):
         self.stop_button.Enable(paused)
         status_text = str(getattr(outcome, "status_text", "") or "")
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
-        self._hooks.announce(summary)  # the outcome: spoken and brailled once
+        self._tell(summary)  # the outcome: spoken and brailled once, in front
+        # A turn held at a limit waits on Resume or Stop: that is needing you.
+        if paused:
+            self._notify(task_notify.EVENT_NEEDS_YOU)
+        else:
+            self._notify(task_notify.EVENT_FAILED if outcome.error else task_notify.EVENT_FINISHED)
 
     def _failed(self, error: BaseException) -> None:
         self._running = False
@@ -415,7 +432,8 @@ class AgentWindow(wx.Frame):
             self._write(said)
             self.stop_button.Disable()
             self._set_status("Stopped.")
-        self._hooks.announce(said)
+        self._tell(said)
+        self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
 
     # -- the approval question ------------------------------------------------ #
 
@@ -424,9 +442,11 @@ class AgentWindow(wx.Frame):
         choice = ApprovalChoice.DENY
         try:
             if self:
+                self._notify_needs_you()
                 choice = ask_approval(self, request.summary)
         finally:
             request.answer(choice)
+            self._notice_answered()
         if choice is ApprovalChoice.TASK and self:
             # A broader mode names its scope and stays in sight all turn (#2578).
             self._granted = True
@@ -446,6 +466,7 @@ class AgentWindow(wx.Frame):
         launcher = wx.Window.FindFocus()
         if launcher is None or not self.IsDescendant(launcher):
             launcher = self.instruction
+        self._notify_needs_you()
         try:
             if choices:
                 options = list(choices)
@@ -466,7 +487,7 @@ class AgentWindow(wx.Frame):
                     ok_button = dialog.FindWindow(wx.ID_OK)
                     if ok_button is not None:
                         ok_button.SetDefault()
-                    result = show_modal_dialog(dialog, title, announce=self._hooks.announce)
+                    result = show_modal_dialog(dialog, title, announce=self._say_in_front)
                     if result != wx.ID_OK:
                         return None
                     selection = dialog.GetSelection()
@@ -485,6 +506,7 @@ class AgentWindow(wx.Frame):
                 raise ValueError(f"{asker} requested input without choices or freeform answers.")
             return self._present_text_answer(question, title, asker)
         finally:
+            self._notice_answered()
             if self and not self.IsBeingDeleted():
                 focus_on(self, launcher)
                 if self.IsShown() and launcher and launcher.IsEnabled():
@@ -507,7 +529,7 @@ class AgentWindow(wx.Frame):
             ok_button = dialog.FindWindow(wx.ID_OK)
             if ok_button is not None:
                 ok_button.SetDefault()
-            result = show_modal_dialog(dialog, title, announce=self._hooks.announce)
+            result = show_modal_dialog(dialog, title, announce=self._say_in_front)
             if result != wx.ID_OK:
                 return None
             return UserInputAnswer(dialog.GetValue(), was_freeform=True)

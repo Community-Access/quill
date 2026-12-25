@@ -2,6 +2,22 @@
 
 ## 1.0.0
 
+### AI task notifications (2026-12-24)
+
+- **Hear about an AI task while you are in another program.** Settings, AI
+  and Assistant, **Notify me about AI tasks** (also in Choose Your AI) shows a
+  Windows notification when a document task, a project task, an app's own AI
+  task or a question to the AI needs your answer, stops or finishes while
+  QUILL is in the background. Off is the default; Only when a task needs me
+  and Every finished turn are the other two levels. Choosing the notification
+  brings the task's window back, on the question if it is still waiting.
+  QUILL never speaks while you are in another program, and the notification
+  names only the task or project, never your question or your document.
+  Focus Assist and Quiet Hours hold it back, and each one is also kept in
+  Notifications. When a project task is waiting and you come back to QUILL,
+  QUILL now says so once. QUILL Lite has the same setting in Preferences, and
+  every QuillVille app with AI has it in Choose Your AI.
+
 ### F1 in the WordPress and Forms windows, access keys and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 answers in every WordPress and Forms window.** All 87 controls in them

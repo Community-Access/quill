@@ -22,4 +22,7 @@ class HostedAiServiceMixin:
         announce = getattr(self, "_announce", None)
         if callable(announce):
             service.route_announce = announce
+        notifier = getattr(self, "_ai_task_notifier", None)
+        if callable(notifier) and getattr(service, "task_notifier", None) is None:
+            service.task_notifier = notifier()  # AI task notifications (#2559)
         return service

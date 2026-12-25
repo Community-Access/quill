@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QuillPress is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
+
 - F1 in every window QuillPress opens says what the window is for, then what
   the control you are on does. That covers Open from a site, Check Before
   Publishing, Open Document as Page and the shared WordPress and Forms

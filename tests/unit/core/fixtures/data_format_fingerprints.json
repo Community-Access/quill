@@ -564,6 +564,7 @@
             "windows_dictation_find_speakers": "bool",
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
+            "notify_ai_task": "str",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -657,7 +658,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Optional spellcheck_language defaults to en_US. Verified previous Lite ignores the unknown key and preserves known values when loading."
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -719,6 +720,7 @@
             "windows_dictation_find_speakers": "bool",
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
+            "notify_ai_task": "str",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1141,6 +1143,7 @@
           "windows_dictation_find_speakers": "_ungrouped",
           "notify_transcription_finished": "transcription",
           "toasts_enabled": "transcription",
+          "notify_ai_task": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1518,7 +1521,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": "Optional local find-speakers preference defaults off in the editors. Prior versions ignore the new boolean, and the previous queue preserves unknown speaker counts."
+      "note": ""
     },
     "quillville.settings": {
       "current": 1,

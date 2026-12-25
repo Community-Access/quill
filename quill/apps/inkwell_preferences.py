@@ -84,7 +84,7 @@ class InkwellStartupMixin:
 
 def open_preferences(host: Any) -> None:
     """Options > Preferences (Ctrl+,)."""
-    from quill.ui import app_sounds
+    from quill.ui import ai_task_notify, app_sounds
     from quill.ui.app_preferences_dialog import (
         PreferenceAction,
         PreferenceCheckbox,
@@ -147,6 +147,7 @@ def open_preferences(host: Any) -> None:
                 key="inkwell.excluded_processes",
             ),
             app_sounds.preference_action(host, key=app_sounds.SETTING_KEY),
+            ai_task_notify.preference_action(host),
         ],
         announce_cb=host._announce,
         declared=list(INKWELL_SETTINGS),

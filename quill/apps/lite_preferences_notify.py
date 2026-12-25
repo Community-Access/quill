@@ -1,4 +1,4 @@
-"""Preferences: the two notification switches (complete.md section 7, R-NOTIFY).
+"""Preferences: the notification switches (complete.md section 7, R-NOTIFY; #2559).
 
 QUILL's settings ``notify_transcription_finished`` and ``toasts_enabled``
 (Settings, Transcription), under QUILL's names and defaults: a Windows
@@ -16,6 +16,10 @@ and Z, and neither is in either label: O, the obvious one, is "Open QUILL Lite
 instead of Notepad" (``TextEditorPrefs``, ``notepad_key="o"``), and a duplicate
 would make Windows cycle between two controls instead of pressing either
 (GATE-14). Tab reaches both.
+
+**Notify me about AI tasks** (#2559) follows them: QUILL's ``notify_ai_task``
+(Settings, AI and Assistant), under QUILL's name and default, off. No access
+key either, for the same reason.
 """
 
 from __future__ import annotations
@@ -33,6 +37,14 @@ NOTIFY_HELP = (
     "QUILL Lite speaks instead. Quiet Hours can hold a success. Failures always get through."
 )
 TOASTS_LABEL = "Show Windows notifications for transcriptions and downloads"
+AI_LABEL = "Notify me about AI tasks"
+AI_HELP = (
+    "Whether a Windows notification tells you when an AI task needs your answer, "
+    "stops or finishes while QUILL Lite is in the background. Off is the default. "
+    "Only when a task needs me tells you about questions and stopped tasks; Every "
+    "finished turn adds each finished answer. Choosing the notification brings the "
+    "task back, and each one is also kept in Help, Notifications."
+)
 TOASTS_HELP = (
     "Turn off all Windows notifications for this work, including failures. "
     "QUILL Lite speaks instead and keeps a record in Help, Notifications."
@@ -52,16 +64,35 @@ class NotifyPrefs:
         self.toasts.SetHelpText(TOASTS_HELP)
         self.toasts.SetValue(bool(getattr(settings, "toasts_enabled", True)))
         sizer.Add(self.toasts, 0, wx.LEFT | wx.RIGHT, pad)
+        from quill.core.ai import task_notify
+        from quill.ui.accessible_names import set_accessible_name
+
+        label = wx.StaticText(dialog, label=AI_LABEL)
+        self.ai_tasks = wx.Choice(
+            dialog, choices=[task_notify.LEVEL_LABELS[level] for level in task_notify.LEVELS]
+        )
+        set_accessible_name(self.ai_tasks, AI_LABEL)
+        self.ai_tasks.SetHelpText(AI_HELP)
+        level = task_notify.normalize_level(getattr(settings, task_notify.SETTING, ""))
+        self.ai_tasks.SetSelection(task_notify.LEVELS.index(level))
+        sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
+        sizer.Add(self.ai_tasks, 0, wx.LEFT | wx.RIGHT, pad)
 
     def apply(self) -> bool:
-        """Write both boxes back; ``True`` when either changed."""
+        """Write every control back; ``True`` when any changed."""
+        from quill.core.ai import task_notify
+
         before = (
             bool(getattr(self._settings, "notify_transcription_finished", True)),
             bool(getattr(self._settings, "toasts_enabled", True)),
+            task_notify.normalize_level(getattr(self._settings, task_notify.SETTING, "")),
         )
         self._settings.notify_transcription_finished = bool(self.notify.GetValue())
         self._settings.toasts_enabled = bool(self.toasts.GetValue())
+        index = max(0, self.ai_tasks.GetSelection())
+        self._settings.notify_ai_task = task_notify.LEVELS[index]
         return before != (
             self._settings.notify_transcription_finished,
             self._settings.toasts_enabled,
+            self._settings.notify_ai_task,
         )
