@@ -320,6 +320,10 @@ class ImageAnswer:
     size_slug: str = ""
 
 
+#: The widest a picture may be asked to show, in pixels: past any screen or theme.
+MAX_DISPLAY_WIDTH = 10000
+
+
 class ImageDialog(wx.Dialog):
     WIDTHS = (("The theme's content width", 0), ("Half", -50), ("Full width", -100))
 
@@ -366,7 +370,8 @@ class ImageDialog(wx.Dialog):
             "itself."
         )
         self.suggest.Bind(wx.EVT_BUTTON, self._on_suggest_click)
-        self.suggest.Enable(on_suggest is not None or on_suggest_async is not None)
+        self._can_suggest = on_suggest is not None or on_suggest_async is not None
+        self.suggest.Enable(self._can_suggest)
         sizer.Add(self.suggest, 0, wx.LEFT | wx.RIGHT, 8)
         self.decorative = wx.CheckBox(self, label="&Decorative: it adds nothing a visitor needs")
         self.decorative.SetHelpText(
@@ -374,9 +379,7 @@ class ImageDialog(wx.Dialog):
             "then skip it, "
             "and the alternative text is left empty on purpose."
         )
-        self.decorative.Bind(
-            wx.EVT_CHECKBOX, lambda _e: self.alt.Enable(not self.decorative.GetValue())
-        )
+        self.decorative.Bind(wx.EVT_CHECKBOX, lambda _e: self._sync_decorative())
         sizer.Add(self.decorative, 0, wx.ALL, 8)
         self.caption = wx.TextCtrl(self, value=caption)
         self.caption.SetHelpText(
@@ -432,11 +435,46 @@ class ImageDialog(wx.Dialog):
         sizer.Add(_buttons(self, "Insert"), 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizerAndFit(sizer)
         apply_modal_ids(self)
+        self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
         self.alt.SetFocus()
 
+    def _sync_decorative(self) -> None:
+        """A decorative picture has no alternative text, so nothing may offer to write one."""
+        decorative = self.decorative.GetValue()
+        self.alt.Enable(not decorative)
+        self.suggest.Enable(self._can_suggest and not decorative)
+
+    def width_problem(self) -> str:
+        """Why the typed display width cannot be used; "" for a listed choice or a real width."""
+        typed = self.width.GetValue().strip()
+        if not typed or typed in [label for label, _w in self.WIDTHS]:
+            return ""
+        if typed.isascii() and typed.isdigit() and 1 <= int(typed) <= MAX_DISPLAY_WIDTH:
+            return ""
+        return (
+            f"{typed} is not a display width. Choose one from the list, or type a whole number "
+            f"of pixels from 1 to {MAX_DISPLAY_WIDTH}."
+        )
+
+    def _on_ok(self, event: wx.CommandEvent) -> None:
+        # A width that is no width used to be read as "the theme decides" without a
+        # word. Now the window stays open, with everything typed still in it.
+        problem = self.width_problem()
+        if problem:
+            from quill.platform.sr_announce import announce
+
+            announce(problem)
+            self.width.SetFocus()
+            return
+        event.Skip()
+
     def propose_alt(self, proposal: str) -> None:
-        """Put a proposal in the field, selected, to be read and changed (6.8)."""
-        if proposal and self:
+        """Put a proposal in the field, selected, to be read and changed (6.8).
+
+        A proposal that arrives after Decorative was checked is dropped: the
+        field is off, and filling it would save text the person chose not to have.
+        """
+        if proposal and self and not self.decorative.GetValue():
             self.alt.SetValue(proposal)
             self.alt.SetFocus()
             self.alt.SelectAll()
@@ -447,11 +485,7 @@ class ImageDialog(wx.Dialog):
             return
         if self._on_suggest is None:
             return
-        proposal = self._on_suggest()
-        if proposal:
-            self.alt.SetValue(proposal)
-            self.alt.SetFocus()
-            self.alt.SelectAll()
+        self.propose_alt(self._on_suggest() or "")
 
     def answer(self) -> ImageAnswer:
         index = self.width.GetSelection()
@@ -459,7 +493,9 @@ class ImageDialog(wx.Dialog):
         width = 0
         if index != wx.NOT_FOUND and self.width.GetString(index) == typed:
             width = self.WIDTHS[index][1]
-        elif typed.isdigit():
+        elif typed in [label for label, _w in self.WIDTHS]:  # typed out, not chosen
+            width = dict(self.WIDTHS)[typed]
+        elif not self.width_problem() and typed:
             width = int(typed)
         link_index = self.link.GetSelection()
         link_text = self.link.GetValue().strip()

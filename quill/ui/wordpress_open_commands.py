@@ -6,6 +6,8 @@ size; the same rules as the rest of the WordPress commands apply.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -76,11 +78,35 @@ class WordPressOpenCommands:
             self.host.announce(f"{profile.name} has no {kind}s yet.")
             return
         shown = list(items)
+        holder: dict[str, Any] = {}
+        needle = [""]
 
         def on_filter(words: str) -> list[str]:
-            needle = words.strip().lower()
-            shown[:] = [i for i in items if needle in i.title.lower() or needle == i.status]
+            needle[0] = words.strip().lower()
+            shown[:] = [i for i in items if needle[0] in i.title.lower() or needle[0] == i.status]
             return [i.spoken() for i in shown]
+
+        def landed(was: wp.ItemSummary) -> Callable[[wp.Item], None]:
+            """After the site confirms a Trash or Restore: the row says what it is now.
+
+            Only then, never when the button is pressed, so a refusal leaves the
+            row as the site still has it (#4705 row 33).
+            """
+
+            def update(now: wp.Item) -> None:
+                fresh = replace(
+                    was, status=now.status, modified_gmt=now.modified_gmt or was.modified_gmt
+                )
+                items[:] = [fresh if i.id == was.id else i for i in items]
+                window = holder.get("window")
+                if holder.get("closed") or window is None:
+                    return
+                at = window.selected()
+                keep = shown[at].id if at is not None and at < len(shown) else was.id
+                rows = on_filter(needle[0])
+                window.set_rows(rows, next((n for n, i in enumerate(shown) if i.id == keep), 0))
+
+            return update
 
         def open_one(index: int | None) -> object:
             if index is None:
@@ -91,13 +117,14 @@ class WordPressOpenCommands:
         def trash_one(index: int | None) -> object:
             if index is None:
                 return None
-            self.trash(profile, kind, shown[index].id, shown[index].title)
+            item = shown[index]
+            self.trash(profile, kind, item.id, item.title, then=landed(item))
             return None
 
         def restore_one(index: int | None) -> object:
             if index is None:
                 return None
-            self.restore_listed(profile, kind, shown[index])
+            self.restore_listed(profile, kind, shown[index], then=landed(shown[index]))
             return None
 
         window = dlg.show_list_window(
@@ -128,6 +155,7 @@ class WordPressOpenCommands:
                 "Type part of a title, or a status such as draft or trash, and press Enter."
             ),
             on_filter=on_filter,
+            window_holder=holder,
         )
         window.Destroy()
 

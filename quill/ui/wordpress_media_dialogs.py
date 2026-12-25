@@ -115,7 +115,15 @@ class UploadDetailsDialog(wx.Dialog):
                 "alternative text is left empty on purpose, so screen readers skip it."
             )
             alt_field = self.alt
-            self.decorative.Bind(wx.EVT_CHECKBOX, lambda e: alt_field.Enable(not e.IsChecked()))
+            can_suggest = on_suggest_async is not None
+            suggest = self.suggest
+
+            def sync(event: wx.CommandEvent) -> None:
+                # Decorative means no alternative text, so nothing offers to write one.
+                alt_field.Enable(not event.IsChecked())
+                suggest.Enable(can_suggest and not event.IsChecked())
+
+            self.decorative.Bind(wx.EVT_CHECKBOX, sync)
             sizer.Add(self.decorative, 0, wx.ALL, 8)
         self.title_field = wx.TextCtrl(self, value=title)
         self.title_field.SetHelpText(
@@ -144,6 +152,8 @@ class UploadDetailsDialog(wx.Dialog):
         (self.alt or self.title_field).SetFocus()
 
     def propose_alt(self, proposal: str) -> None:
+        if self.decorative is not None and self.decorative.GetValue():
+            return  # it arrived after Decorative was checked: the field is off on purpose
         if proposal and self and self.alt is not None:
             self.alt.SetValue(proposal)
             self.alt.SetFocus()

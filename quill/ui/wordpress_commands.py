@@ -445,7 +445,15 @@ class WordPressCommands(
             return
         self.trash(profile, copy.kind, copy.remote_id, copy.title)
 
-    def trash(self, profile: st.SiteProfile, kind: str, item_id: int, title: str) -> None:
+    def trash(
+        self,
+        profile: st.SiteProfile,
+        kind: str,
+        item_id: int,
+        title: str,
+        *,
+        then: Callable[[wp.Item], None] | None = None,
+    ) -> None:
         if not dlg.confirm(
             self.host.parent,
             self.host.show_modal,
@@ -466,6 +474,8 @@ class WordPressCommands(
                 copy.status = "trash"
                 self.local.save(copy)
             self.host.announce(f"'{title}' moved to the Trash on {profile.name}.")
+            if then is not None:
+                then(_item)  # the list it was trashed from shows it, once the site has
 
         self.background("moving to the Trash", lambda: wp.trash_item(api, kind, item_id), done)
 

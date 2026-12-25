@@ -185,3 +185,126 @@ def test_upload_details_decorative_and_documents(wx_session_app) -> None:
     assert picture is not None and picture.decorative and picture.alt == ""
     assert document == mdlg.UploadDetails(title="Report", alt="", caption="", decorative=False)
     assert cancelled is None
+
+
+# --------------------------------------------------------------------------- #
+# #4703 row 58: Decorative and Suggest, and a display width that is a width
+
+
+def _press(control: Any, kind: int = wx.wxEVT_BUTTON, *, checked: bool | None = None) -> None:
+    event = wx.CommandEvent(kind, control.GetId())
+    event.SetEventObject(control)
+    if checked is not None:
+        control.SetValue(checked)
+        event.SetInt(1 if checked else 0)
+    control.GetEventHandler().ProcessEvent(event)
+
+
+def test_decorative_turns_suggest_off_and_drops_a_late_proposal(wx_session_app) -> None:
+    frame = wx.Frame(None)
+    fills: list[Any] = []
+
+    def show_modal(dialog: Any, _label: str) -> int:
+        _press(dialog.suggest)  # asked while it still made sense
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=True)
+        assert not dialog.suggest.IsEnabled() and not dialog.alt.IsEnabled()
+        fills[0]("Two volunteers behind a stall")  # the AI answers after the box was checked
+        assert dialog.alt.GetValue() == ""
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=False)
+        assert dialog.suggest.IsEnabled() and dialog.alt.IsEnabled()
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=True)
+        return wx.ID_OK
+
+    try:
+        answer = idlg.ask_image(
+            frame, show_modal, name="rule.png", size_text="", on_suggest_async=fills.append
+        )
+    finally:
+        frame.Destroy()
+    assert answer is not None and answer.decorative and answer.alt == ""
+
+
+def test_decorative_does_not_turn_on_a_suggest_that_was_never_offered(wx_session_app) -> None:
+    frame = wx.Frame(None)
+    dialog = idlg.ImageDialog(frame, name="rule.png", size_text="")
+    try:
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=True)
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=False)
+        assert not dialog.suggest.IsEnabled()
+    finally:
+        dialog.Destroy()
+        frame.Destroy()
+
+
+def test_upload_decorative_turns_suggest_off_too(wx_session_app) -> None:
+    frame = wx.Frame(None)
+    fills: list[Any] = []
+    dialog = mdlg.UploadDetailsDialog(
+        frame,
+        name="rule.png",
+        site_name="Community Radio",
+        is_image=True,
+        title="Rule",
+        on_suggest_async=fills.append,
+    )
+    try:
+        _press(dialog.suggest)
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=True)
+        assert not dialog.suggest.IsEnabled()
+        fills[0]("A line")
+        assert dialog.alt.GetValue() == "" and dialog.answer().alt == ""
+        _press(dialog.decorative, wx.wxEVT_CHECKBOX, checked=False)
+        assert dialog.suggest.IsEnabled()
+    finally:
+        dialog.Destroy()
+        frame.Destroy()
+
+
+@pytest.mark.parametrize("typed", ["wide", "50%", "0", "-200", "12.5", "99999", "²"])
+def test_a_width_that_is_no_width_keeps_the_window_open_with_every_edit(
+    wx_session_app, monkeypatch, typed: str
+) -> None:
+    from quill.platform import sr_announce
+
+    said: list[str] = []
+    monkeypatch.setattr(sr_announce, "announce", lambda text, *a, **k: said.append(text))
+    frame = wx.Frame(None)
+    dialog = idlg.ImageDialog(frame, name="fair.png", size_text="1200 by 800")
+    try:
+        dialog.alt.SetValue("Two volunteers")
+        dialog.caption.SetValue("Photo: Sam")
+        dialog.width.SetValue(typed)
+        passed_on: list[bool] = []
+
+        class Press:  # the OK press; Skip() is what lets the window close
+            def Skip(self) -> None:  # noqa: N802 - wx's name
+                passed_on.append(True)
+
+        dialog._on_ok(Press())
+        assert passed_on == [], "the window must stay open"
+        assert said and said[-1].startswith(f"{typed} is not a display width.")
+        assert "from 1 to 10000" in said[-1]
+        assert dialog.alt.GetValue() == "Two volunteers"
+        assert dialog.caption.GetValue() == "Photo: Sam"
+        assert dialog.width.GetValue() == typed
+        dialog.width.SetValue("640")  # put right, the same press is accepted
+        dialog._on_ok(Press())
+        assert passed_on == [True]
+    finally:
+        dialog.Destroy()
+        frame.Destroy()
+
+
+@pytest.mark.parametrize(
+    ("typed", "width"), [("640", 640), ("Half", -50), ("", 0), ("The theme's content width", 0)]
+)
+def test_a_real_width_is_accepted(wx_session_app, typed: str, width: int) -> None:
+    frame = wx.Frame(None)
+    dialog = idlg.ImageDialog(frame, name="fair.png", size_text="")
+    try:
+        dialog.width.SetValue(typed)
+        assert dialog.width_problem() == ""
+        assert dialog.answer().width == width
+    finally:
+        dialog.Destroy()
+        frame.Destroy()

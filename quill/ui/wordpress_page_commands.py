@@ -235,7 +235,14 @@ class WordPressPageCommands(WordPressOfflineCommands):
     # ------------------------------------------------------------------ #
     # Restore from the Trash, from the Open list (5.6)
 
-    def restore_listed(self, profile: Any, kind: str, summary: wp.ItemSummary) -> None:
+    def restore_listed(
+        self,
+        profile: Any,
+        kind: str,
+        summary: wp.ItemSummary,
+        *,
+        then: Callable[[wp.Item], None] | None = None,
+    ) -> None:
         title = summary.title or "untitled"
         if summary.status != "trash":
             self.host.announce(f"'{title}' is not in the Trash.")
@@ -251,6 +258,8 @@ class WordPressPageCommands(WordPressOfflineCommands):
             self.host.announce(
                 f"'{title}' is back on {profile.name} as a draft. Open it to publish it again."
             )
+            if then is not None:
+                then(item)
 
         self.background(  # type: ignore[attr-defined]
             f"restoring from the Trash on {profile.name}",

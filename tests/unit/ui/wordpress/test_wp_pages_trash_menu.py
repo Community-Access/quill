@@ -187,3 +187,71 @@ def test_a_post_or_an_update_is_not_offered(wp, wp_site, wp_dialogs) -> None:
     wp_dialogs.answer("confirm", True)
     wp.cmd_publish()  # an update of a page already public
     assert len(_menu_offers(wp_dialogs)) == 1
+
+
+# --------------------------------------------------------------------------- #
+# The list follows a Trash or Restore the site confirmed (#4705 row 33)
+
+
+def test_the_list_shows_a_restored_item_as_a_draft_once_the_site_says_so(
+    wp, wp_site, wp_dialogs
+) -> None:
+    _open_list(wp, wp_site, wp_dialogs)
+    assert ", Trash, " in wp_dialogs.window["rows"][0]
+    wp_site.on(
+        "POST",
+        f"{API}/pages/5",
+        {"id": 5, "type": "page", "status": "draft", "modified_gmt": "2026-11-04T10:00:00"},
+    )
+    wp_dialogs.press("&Restore from Trash", 0)
+    assert wp_dialogs.window["rows"][0].startswith("Old Hours, Draft, last changed 4 November")
+    assert wp_dialogs.window["rows"][1].startswith("Contact, Published")
+    # The row is what the site has now, so a second Restore knows it is not in the Trash.
+    wp_dialogs.press("&Restore from Trash", 0)
+    assert wp.host.announced[-1] == "'Old Hours' is not in the Trash."
+    assert len(wp_site.sent("POST", f"{API}/pages/5")) == 1
+
+
+def test_the_list_shows_a_trashed_item_in_the_trash_and_can_restore_it(
+    wp, wp_site, wp_dialogs
+) -> None:
+    _open_list(wp, wp_site, wp_dialogs)
+    wp_site.on(
+        "DELETE",
+        f"{API}/pages/6",
+        {"id": 6, "type": "page", "status": "trash", "modified_gmt": "2026-11-05T10:00:00"},
+    )
+    wp_dialogs.press("Move to &Trash...", 1)  # the confirmation answers cancel
+    assert wp_dialogs.window["rows"][1].startswith("Contact, Published")
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Move to &Trash...", 1)
+    assert wp_dialogs.window["rows"][1].startswith("Contact, Trash, last changed 5 November")
+    wp_site.on(
+        "POST",
+        f"{API}/pages/6",
+        {"id": 6, "type": "page", "status": "draft", "modified_gmt": "2026-11-06T10:00:00"},
+    )
+    wp_dialogs.press("&Restore from Trash", 1)  # it said "is not in the Trash" before
+    assert wp.host.announced[-1].startswith("'Contact' is back on Community Radio as a draft")
+    assert wp_dialogs.window["rows"][1].startswith("Contact, Draft")
+
+
+def test_a_refused_trash_leaves_the_row_as_the_site_has_it(wp, wp_site, wp_dialogs) -> None:
+    _open_list(wp, wp_site, wp_dialogs)
+    before = list(wp_dialogs.window["rows"])
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Move to &Trash...", 1)  # no DELETE route: the site answers 404
+    assert wp_dialogs.window["rows"] == before
+    assert "moved to the Trash" not in wp.host.announced[-1]
+
+
+def test_a_filtered_list_stays_filtered_after_the_change(wp, wp_site, wp_dialogs) -> None:
+    _open_list(wp, wp_site, wp_dialogs)
+    assert len(wp_dialogs.window["on_filter"]("trash")) == 1
+    wp_site.on(
+        "POST",
+        f"{API}/pages/5",
+        {"id": 5, "type": "page", "status": "draft", "modified_gmt": "2026-11-04T10:00:00"},
+    )
+    wp_dialogs.press("&Restore from Trash", 0)
+    assert wp_dialogs.window["rows"] == []  # nothing is in the Trash now, and the filter says so
