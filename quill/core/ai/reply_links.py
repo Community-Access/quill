@@ -105,10 +105,15 @@ _PROGRAM_SUFFIXES = frozenset(
     ".appinstaller .settingcontent-ms .vhd .vhdx .iso .img".split()
 )
 _SCRIPT_SUFFIXES = frozenset(
-    ".bat .cmd .ps1 .psm1 .psd1 .ps1xml .vbs .vbe .js .jse .mjs .cjs .wsf .wsh .wsc .sct "
-    ".py .pyw .pyz .pyc .sh .bash .zsh .fish .pl .rb .php .lua .tcl .ahk .au3 .applescript "
+    ".bat .cmd .ps1 .psm1 .psd1 .ps1xml .vbs .vbe .jse .mjs .cjs .wsf .wsh .wsc .sct "
+    ".pyw .pyz .pyc .sh .bash .zsh .fish .pl .rb .php .lua .tcl .ahk .au3 .applescript "
     ".command .jnlp .msh .xbap".split()
 )
+#: Source files that open as documents (owner decision, 2026-12-25): the AI
+#: names these more than anything else, and Open here only ever means "open in
+#: the editor as text" -- the file is never handed to Windows, so it cannot run.
+#: Just these two; every other script kind stays refused.
+_SOURCE_SUFFIXES = frozenset({".py", ".js"})
 _SHORTCUT_SUFFIXES = frozenset(
     ".lnk .url .website .desktop .library-ms .search-ms .searchconnector-ms .webloc".split()
 )
@@ -339,11 +344,14 @@ def _suffix_kind(name: str) -> str:
 
 def _looks_like_program(path: Path) -> bool:
     """Whether the file begins like a Windows program or a script with a
-    ``#!`` line, whatever it is called."""
+    ``#!`` line, whatever it is called. A ``.py`` or ``.js`` file may begin
+    with ``#!`` -- that is what source looks like -- but never like a program."""
     try:
         with open(path, "rb") as handle:
             head = handle.read(2)
     except OSError:
+        return False
+    if head == b"#!" and path.suffix.lower() in _SOURCE_SUFFIXES:
         return False
     return head in (b"MZ", b"#!")
 

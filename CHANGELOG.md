@@ -314,7 +314,9 @@ Workbench. The last four also apply to the GitHub Workbench.
   File Explorer, a web link in your browser. Programs, scripts and shortcuts
   are never opened, and you hear why. Each item is checked again at the
   moment you press the button, a network path is not contacted until you ask,
-  and a link to this computer or a private network is refused. (#2533)
+  and a link to this computer or a private network is refused. A `.py` or
+  `.js` file is source code, so it opens in QUILL as text after the same
+  question; it is never run. (#2533)
 - **Ask Aside: a question that is not recorded.** **Ask Aside...** (`Alt+A`)
   in the AI Conversation window asks a side question about the conversation,
   such as "what was the second option again?". It is sent with the

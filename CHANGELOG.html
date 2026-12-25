@@ -318,6 +318,11 @@ sentences say what to use by name (“Choose one in Choose Your AI”, “Each
 is one Undo”, “waiting for your answer, in its own window”) rather than
 a key, because keys can be rebound and differ between QUILL and QUILL
 Lite. Menus, F1 and the keyboard reference still give the key.</li>
+<li><strong>A question QUILL cannot show is declined in plain
+words.</strong> If Codex asks something with a form that QUILL has no
+window for yet, QUILL declines it, the task goes on, and you hear and
+read one sentence saying so. The conversation used to show the engine’s
+own technical name for the request.</li>
 </ul>
 <h3
 id="wordpress-never-changes-a-live-site-the-wrong-way-2026-12-25">WordPress
@@ -609,7 +614,9 @@ document opens in QUILL to read, a folder in File Explorer, a web link
 in your browser. Programs, scripts and shortcuts are never opened, and
 you hear why. Each item is checked again at the moment you press the
 button, a network path is not contacted until you ask, and a link to
-this computer or a private network is refused. (#2533)</li>
+this computer or a private network is refused. A <code>.py</code> or
+<code>.js</code> file is source code, so it opens in QUILL as text after
+the same question; it is never run. (#2533)</li>
 <li><strong>Ask Aside: a question that is not recorded.</strong>
 <strong>Ask Aside…</strong> (<code>Alt+A</code>) in the AI Conversation
 window asks a side question about the conversation, such as “what was
