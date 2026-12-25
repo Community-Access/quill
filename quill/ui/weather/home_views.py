@@ -49,7 +49,7 @@ def build(host: Any, panel: Any, root: Any, wx: Any) -> None:
 
     host._home_rain_details_text = ""
     rain_row = wx.BoxSizer(wx.HORIZONTAL)
-    host._home_rain_details_button = wx.Button(panel, label="&Rain Details")
+    host._home_rain_details_button = wx.Button(panel, label="Rain &Details")
     host._home_rain_details_button.SetHelpText(
         "Open source, coordinate, timestamp, unit and raster details for Recent Rain."
     )
