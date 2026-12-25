@@ -1,0 +1,3740 @@
+{
+ "header": {
+  "what": "Every message the pinned Codex app-server exchanged with QUILL's client.",
+  "how": "Recorded from the real binary by scripts/record_codex_protocol.py. The model was a scripted server on 127.0.0.1; no account and no network were used.",
+  "made": "2026-12-25",
+  "codex_version": "0.166.0",
+  "codex_app_server_sha256": "c08bfa333d7bbbeffef2cafe7522600df9cc380d08086ab57e6081ee0c4818f9",
+  "not_recorded": "Rate limits for a signed-in plan: account/rateLimits/read is recorded as the refusal the binary gives without a ChatGPT sign-in."
+ },
+ "model_tools_offered": {
+  "tool": {
+   "offered": [
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent",
+    "functions.exec",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "functions.wait"
+   ],
+   "declared_inside_exec": [
+    "apply_patch",
+    "clock__curr_time",
+    "doc_read_document",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource"
+   ]
+  },
+  "hang": {
+   "offered": [
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent",
+    "functions.exec",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "functions.wait"
+   ],
+   "declared_inside_exec": [
+    "apply_patch",
+    "clock__curr_time",
+    "doc_read_document",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource"
+   ]
+  },
+  "unauthorized": {
+   "offered": [
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent",
+    "functions.exec",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "functions.wait"
+   ],
+   "declared_inside_exec": [
+    "apply_patch",
+    "clock__curr_time",
+    "doc_read_document",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource"
+   ]
+  },
+  "shell": {
+   "offered": [
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent",
+    "functions.exec",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "functions.wait"
+   ],
+   "declared_inside_exec": [
+    "apply_patch",
+    "clock__curr_time",
+    "doc_read_document",
+    "exec_command",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource",
+    "write_stdin"
+   ]
+  },
+  "patch": {
+   "offered": [
+    "collaboration.followup_task",
+    "collaboration.interrupt_agent",
+    "collaboration.list_agents",
+    "collaboration.send_message",
+    "collaboration.spawn_agent",
+    "collaboration.wait_agent",
+    "functions.exec",
+    "functions.request_user_input",
+    "functions.request_user_input_async",
+    "functions.wait"
+   ],
+   "declared_inside_exec": [
+    "apply_patch",
+    "clock__curr_time",
+    "doc_read_document",
+    "exec_command",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource",
+    "write_stdin"
+   ]
+  }
+ },
+ "messages": [
+  {
+   "flow": "handshake",
+   "from": "client",
+   "kind": "request",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "clientInfo": {
+      "name": "QUILL",
+      "title": "QUILL",
+      "version": "0.0.0"
+     },
+     "capabilities": {
+      "experimentalApi": true
+     }
+    }
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "response",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "result": {
+     "userAgent": "<user agent>",
+     "codexHome": "<home>",
+     "platformFamily": "windows",
+     "platformOs": "windows"
+    }
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "client",
+   "kind": "notification",
+   "method": "initialized",
+   "message": {
+    "method": "initialized"
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "client",
+   "kind": "request",
+   "method": "thread/start",
+   "message": {
+    "id": 2,
+    "method": "thread/start",
+    "params": {
+     "cwd": "<work>",
+     "approvalPolicy": "untrusted",
+     "sandbox": "read-only",
+     "ephemeral": false,
+     "config": {
+      "features.shell_tool": false,
+      "features.unified_exec": false,
+      "features.apps": false,
+      "features.plugins": false,
+      "features.image_generation": false,
+      "features.hooks": false,
+      "features.view_image": false,
+      "features.plugin_hooks": false,
+      "features.apply_patch_freeform": false,
+      "features.js_repl": false,
+      "features.browser_use": false,
+      "features.computer_use": false,
+      "features.in_app_browser": false,
+      "features.multi_agent": false,
+      "features.multi_agent_v2": false,
+      "features.web_search_request": false,
+      "features.web_search_cached": false,
+      "features.standalone_web_search": false,
+      "features.search_tool": false,
+      "features.tool_search": false,
+      "features.request_permissions_tool": false,
+      "features.enable_mcp_apps": false,
+      "features.memories": false,
+      "features.sleep_tool": false,
+      "features.goals": false,
+      "web_search": "disabled"
+     },
+     "dynamicTools": [
+      {
+       "name": "doc_read_document",
+       "description": "Read the document.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "what": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     ],
+     "developerInstructions": "Be brief."
+    }
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "remoteControl/status/changed",
+   "message": {
+    "method": "remoteControl/status/changed",
+    "params": {
+     "status": "disabled",
+     "serverName": "<machine>",
+     "installationId": "<id>",
+     "environmentId": null
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "response",
+   "method": "thread/start",
+   "message": {
+    "id": 2,
+    "result": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     },
+     "model": "gpt-6.1-sol",
+     "modelProvider": "openai_chatgpt_plan",
+     "serviceTier": null,
+     "disabledPluginIds": [],
+     "cwd": "<work>",
+     "runtimeWorkspaceRoots": [
+      "<work>"
+     ],
+     "instructionSources": [],
+     "approvalPolicy": "untrusted",
+     "approvalsReviewer": "user",
+     "sandbox": {
+      "type": "readOnly",
+      "networkAccess": false
+     },
+     "activePermissionProfile": null,
+     "reasoningEffort": null,
+     "multiAgentMode": "explicitRequestOnly"
+    }
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/started",
+   "message": {
+    "method": "thread/started",
+    "params": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_cached` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_request` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\config.toml."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "rate_limits",
+   "from": "client",
+   "kind": "request",
+   "method": "account/rateLimits/read",
+   "message": {
+    "id": 3,
+    "method": "account/rateLimits/read"
+   }
+  },
+  {
+   "flow": "rate_limits",
+   "from": "server",
+   "kind": "error",
+   "method": "account/rateLimits/read",
+   "message": {
+    "error": {
+     "code": -32600,
+     "message": "codex account authentication required to read rate limits"
+    },
+    "id": 3
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/start",
+   "message": {
+    "id": 4,
+    "method": "turn/start",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "SCENARIO:tool Check my recording setup."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Code Mode is unavailable because failed to spawn code-mode host <codex folder>\\codex-code-mode-host.exe: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/start",
+   "message": {
+    "id": 4,
+    "result": {
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": null,
+      "completedAt": null,
+      "durationMs": null
+     }
+    }
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/started",
+   "message": {
+    "method": "turn/started",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": null,
+      "durationMs": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:tool Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:tool Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "dynamicToolCall",
+      "id": "call_1",
+      "namespace": null,
+      "tool": "doc_read_document",
+      "arguments": {
+       "what": "levels"
+      },
+      "status": "inProgress",
+      "contentItems": null,
+      "success": null,
+      "durationMs": null,
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "request",
+   "method": "item/tool/call",
+   "message": {
+    "method": "item/tool/call",
+    "id": 0,
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "callId": "call_1",
+     "namespace": null,
+     "tool": "doc_read_document",
+     "arguments": {
+      "what": "levels"
+     }
+    }
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "client",
+   "kind": "response",
+   "method": "item/tool/call",
+   "message": {
+    "id": 0,
+    "result": {
+     "contentItems": [
+      {
+       "type": "inputText",
+       "text": "Peaks at minus 12 dB."
+      }
+     ],
+     "success": true
+    }
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "dynamicToolCall",
+      "id": "call_1",
+      "namespace": null,
+      "tool": "doc_read_document",
+      "arguments": {
+       "what": "levels"
+      },
+      "status": "completed",
+      "contentItems": [
+       {
+        "type": "inputText",
+        "text": "Peaks at minus 12 dB."
+       }
+      ],
+      "success": true,
+      "durationMs": 0,
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "He"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "llo"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "Hello",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 300,
+       "inputTokens": 240,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 60,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/readState/changed",
+   "message": {
+    "method": "thread/readState/changed",
+    "params": {
+     "threadId": "<id>",
+     "readState": {
+      "firstUnread": {
+       "type": "turn",
+       "turnId": "<id>"
+      },
+      "revision": "<id>"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "idle"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "tool",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/completed",
+   "message": {
+    "method": "turn/completed",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [
+       {
+        "type": "agentMessage",
+        "id": "msg_1",
+        "text": "Hello",
+        "phase": null,
+        "memoryCitation": null,
+        "delivery": null,
+        "questions": null,
+        "startedAtMs": 0,
+        "completedAtMs": 0
+       }
+      ],
+      "itemsView": "summary",
+      "status": "completed",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": 0,
+      "durationMs": 0
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/start",
+   "message": {
+    "id": 5,
+    "method": "turn/start",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "SCENARIO:hang Check my recording setup."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/start",
+   "message": {
+    "id": 5,
+    "result": {
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": null,
+      "completedAt": null,
+      "durationMs": null
+     }
+    }
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/steer",
+   "message": {
+    "id": 6,
+    "method": "turn/steer",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "Also check the gain."
+      }
+     ],
+     "expectedTurnId": "<id>"
+    }
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/started",
+   "message": {
+    "method": "turn/started",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": null,
+      "durationMs": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:hang Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:hang Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/steer",
+   "message": {
+    "id": 6,
+    "result": {
+     "turnId": "<id>"
+    }
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/interrupt",
+   "message": {
+    "id": 7,
+    "method": "turn/interrupt",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>"
+    }
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 300,
+       "inputTokens": 240,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 60,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/interrupt",
+   "message": {
+    "id": 7,
+    "result": {}
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "idle"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "hang",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/completed",
+   "message": {
+    "method": "turn/completed",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "interrupted",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": 0,
+      "durationMs": 0
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/start",
+   "message": {
+    "id": 8,
+    "method": "turn/start",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "SCENARIO:unauthorized Check my recording setup."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/start",
+   "message": {
+    "id": 8,
+    "result": {
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": null,
+      "completedAt": null,
+      "durationMs": null
+     }
+    }
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/started",
+   "message": {
+    "method": "turn/started",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": null,
+      "durationMs": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:unauthorized Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:unauthorized Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "Reconnecting... 1/5",
+      "codexErrorInfo": {
+       "responseStreamDisconnected": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "misalignment": null
+     },
+     "willRetry": true,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "Reconnecting... 2/5",
+      "codexErrorInfo": {
+       "responseStreamDisconnected": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "misalignment": null
+     },
+     "willRetry": true,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "Reconnecting... 3/5",
+      "codexErrorInfo": {
+       "responseStreamDisconnected": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "misalignment": null
+     },
+     "willRetry": true,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "Reconnecting... 4/5",
+      "codexErrorInfo": {
+       "responseStreamDisconnected": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "misalignment": null
+     },
+     "willRetry": true,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "Reconnecting... 5/5",
+      "codexErrorInfo": {
+       "responseStreamDisconnected": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "misalignment": null
+     },
+     "willRetry": true,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "systemError"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "error",
+   "message": {
+    "method": "error",
+    "params": {
+     "error": {
+      "message": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+      "codexErrorInfo": {
+       "httpConnectionFailed": {
+        "httpStatusCode": 401
+       }
+      },
+      "additionalDetails": null,
+      "misalignment": null
+     },
+     "willRetry": false,
+     "threadId": "<id>",
+     "turnId": "<id>"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/readState/changed",
+   "message": {
+    "method": "thread/readState/changed",
+    "params": {
+     "threadId": "<id>",
+     "readState": {
+      "firstUnread": {
+       "type": "turn",
+       "turnId": "<id>"
+      },
+      "revision": "<id>"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "unauthorized",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/completed",
+   "message": {
+    "method": "turn/completed",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "failed",
+      "error": {
+       "message": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+       "codexErrorInfo": {
+        "httpConnectionFailed": {
+         "httpStatusCode": 401
+        }
+       },
+       "additionalDetails": null,
+       "misalignment": null
+      },
+      "startedAt": 0,
+      "completedAt": 0,
+      "durationMs": 0
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "client",
+   "kind": "request",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "clientInfo": {
+      "name": "QUILL",
+      "title": "QUILL",
+      "version": "0.0.0"
+     },
+     "capabilities": {
+      "experimentalApi": true
+     }
+    }
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "response",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "result": {
+     "userAgent": "<user agent>",
+     "codexHome": "<home>",
+     "platformFamily": "windows",
+     "platformOs": "windows"
+    }
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "client",
+   "kind": "notification",
+   "method": "initialized",
+   "message": {
+    "method": "initialized"
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "client",
+   "kind": "request",
+   "method": "thread/resume",
+   "message": {
+    "id": 2,
+    "method": "thread/resume",
+    "params": {
+     "cwd": "<work>",
+     "approvalPolicy": "untrusted",
+     "sandbox": "read-only",
+     "ephemeral": false,
+     "config": {
+      "features.shell_tool": false,
+      "features.unified_exec": false,
+      "features.apps": false,
+      "features.plugins": false,
+      "features.image_generation": false,
+      "features.hooks": false,
+      "features.view_image": false,
+      "features.plugin_hooks": false,
+      "features.apply_patch_freeform": false,
+      "features.js_repl": false,
+      "features.browser_use": false,
+      "features.computer_use": false,
+      "features.in_app_browser": false,
+      "features.multi_agent": false,
+      "features.multi_agent_v2": false,
+      "features.web_search_request": false,
+      "features.web_search_cached": false,
+      "features.standalone_web_search": false,
+      "features.search_tool": false,
+      "features.tool_search": false,
+      "features.request_permissions_tool": false,
+      "features.enable_mcp_apps": false,
+      "features.memories": false,
+      "features.sleep_tool": false,
+      "features.goals": false,
+      "web_search": "disabled"
+     },
+     "dynamicTools": [
+      {
+       "name": "doc_read_document",
+       "description": "Read the document.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "what": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     ],
+     "developerInstructions": "Be brief.",
+     "threadId": "<id>"
+    }
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "remoteControl/status/changed",
+   "message": {
+    "method": "remoteControl/status/changed",
+    "params": {
+     "status": "disabled",
+     "serverName": "<machine>",
+     "installationId": "<id>",
+     "environmentId": null
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "Full-history hydration is deprecated for paginated threads; use `excludeTurns: true`, then page with `thread/turns/list` and `thread/items/list`.",
+     "details": null
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_cached` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_request` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\config.toml."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "idle"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "response",
+   "method": "thread/resume",
+   "message": {
+    "id": 2,
+    "result": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "SCENARIO:tool Check my recording setup.",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "\\\\?\\<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": [
+       {
+        "id": "<id>",
+        "rootTurnId": "<id>",
+        "items": [
+         {
+          "type": "userMessage",
+          "id": "<id>",
+          "clientId": null,
+          "content": [
+           {
+            "type": "text",
+            "text": "SCENARIO:tool Check my recording setup.",
+            "text_elements": []
+           }
+          ],
+          "startedAtMs": 0,
+          "completedAtMs": 0
+         },
+         {
+          "type": "dynamicToolCall",
+          "id": "call_1",
+          "namespace": null,
+          "tool": "doc_read_document",
+          "arguments": {
+           "what": "levels"
+          },
+          "status": "completed",
+          "contentItems": [
+           {
+            "type": "inputText",
+            "text": "Peaks at minus 12 dB."
+           }
+          ],
+          "success": true,
+          "durationMs": 0,
+          "startedAtMs": 0,
+          "completedAtMs": 0
+         },
+         {
+          "type": "agentMessage",
+          "id": "msg_1",
+          "text": "Hello",
+          "phase": null,
+          "memoryCitation": null,
+          "delivery": null,
+          "questions": null,
+          "startedAtMs": 0,
+          "completedAtMs": 0
+         }
+        ],
+        "itemsView": "full",
+        "status": "completed",
+        "error": null,
+        "startedAt": 0,
+        "completedAt": 0,
+        "durationMs": 0
+       },
+       {
+        "id": "<id>",
+        "rootTurnId": "<id>",
+        "items": [
+         {
+          "type": "userMessage",
+          "id": "<id>",
+          "clientId": null,
+          "content": [
+           {
+            "type": "text",
+            "text": "SCENARIO:hang Check my recording setup.",
+            "text_elements": []
+           }
+          ],
+          "startedAtMs": 0,
+          "completedAtMs": 0
+         }
+        ],
+        "itemsView": "full",
+        "status": "interrupted",
+        "error": null,
+        "startedAt": 0,
+        "completedAt": 0,
+        "durationMs": 0
+       },
+       {
+        "id": "<id>",
+        "rootTurnId": "<id>",
+        "items": [
+         {
+          "type": "userMessage",
+          "id": "<id>",
+          "clientId": null,
+          "content": [
+           {
+            "type": "text",
+            "text": "SCENARIO:unauthorized Check my recording setup.",
+            "text_elements": []
+           }
+          ],
+          "startedAtMs": 0,
+          "completedAtMs": 0
+         }
+        ],
+        "itemsView": "full",
+        "status": "failed",
+        "error": {
+         "message": "unexpected status 401 Unauthorized: Unauthorized, url: http://127.0.0.1:<port>/v1/responses",
+         "codexErrorInfo": {
+          "httpConnectionFailed": {
+           "httpStatusCode": 401
+          }
+         },
+         "additionalDetails": null,
+         "misalignment": null
+        },
+        "startedAt": 0,
+        "completedAt": 0,
+        "durationMs": 0
+       }
+      ]
+     },
+     "model": "gpt-6.1-sol",
+     "modelProvider": "openai_chatgpt_plan",
+     "serviceTier": null,
+     "disabledPluginIds": [],
+     "cwd": "<work>",
+     "runtimeWorkspaceRoots": [
+      "<work>"
+     ],
+     "instructionSources": [],
+     "approvalPolicy": "untrusted",
+     "approvalsReviewer": "user",
+     "sandbox": {
+      "type": "readOnly",
+      "networkAccess": false
+     },
+     "activePermissionProfile": null,
+     "reasoningEffort": null,
+     "collaborationMode": {
+      "mode": "default",
+      "settings": {
+       "model": "gpt-6.1-sol",
+       "reasoning_effort": null,
+       "developer_instructions": null
+      }
+     },
+     "multiAgentMode": "explicitRequestOnly",
+     "initialTurnsPage": null,
+     "turnsBackwardsCursor": "{\"requestedThreadId\":\"<id>\",\"rolloutOrdinal\":30,\"includeAnchor\":true,\"scope\":{\"kind\":\"turns\"}}",
+     "itemsBackwardsCursor": "{\"requestedThreadId\":\"<id>\",\"rolloutOrdinal\":33,\"includeAnchor\":true,\"scope\":{\"kind\":\"itemsByCreatedAtOrdinal\"}}"
+    }
+   }
+  },
+  {
+   "flow": "resume",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 300,
+       "inputTokens": 240,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 60,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "client",
+   "kind": "request",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "clientInfo": {
+      "name": "QUILL",
+      "title": "QUILL",
+      "version": "0.0.0"
+     },
+     "capabilities": {
+      "experimentalApi": true
+     }
+    }
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "response",
+   "method": "initialize",
+   "message": {
+    "id": 1,
+    "result": {
+     "userAgent": "<user agent>",
+     "codexHome": "<home>",
+     "platformFamily": "windows",
+     "platformOs": "windows"
+    }
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "client",
+   "kind": "notification",
+   "method": "initialized",
+   "message": {
+    "method": "initialized"
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "client",
+   "kind": "request",
+   "method": "thread/start",
+   "message": {
+    "id": 2,
+    "method": "thread/start",
+    "params": {
+     "cwd": "<work>",
+     "approvalPolicy": "untrusted",
+     "sandbox": "read-only",
+     "ephemeral": false,
+     "config": {
+      "features.shell_tool": true,
+      "features.unified_exec": false,
+      "features.apps": false,
+      "features.plugins": false,
+      "features.image_generation": false,
+      "features.hooks": false,
+      "features.view_image": false,
+      "features.plugin_hooks": false,
+      "features.apply_patch_freeform": false,
+      "features.js_repl": false,
+      "features.browser_use": false,
+      "features.computer_use": false,
+      "features.in_app_browser": false,
+      "features.multi_agent": false,
+      "features.multi_agent_v2": false,
+      "features.web_search_request": false,
+      "features.web_search_cached": false,
+      "features.standalone_web_search": false,
+      "features.search_tool": false,
+      "features.tool_search": false,
+      "features.request_permissions_tool": false,
+      "features.enable_mcp_apps": false,
+      "features.memories": false,
+      "features.sleep_tool": false,
+      "features.goals": false,
+      "web_search": "disabled"
+     },
+     "dynamicTools": [
+      {
+       "name": "doc_read_document",
+       "description": "Read the document.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "what": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     ],
+     "developerInstructions": "Be brief."
+    }
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "remoteControl/status/changed",
+   "message": {
+    "method": "remoteControl/status/changed",
+    "params": {
+     "status": "disabled",
+     "serverName": "<machine>",
+     "installationId": "<id>",
+     "environmentId": null
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "response",
+   "method": "thread/start",
+   "message": {
+    "id": 2,
+    "result": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     },
+     "model": "gpt-6.1-sol",
+     "modelProvider": "openai_chatgpt_plan",
+     "serviceTier": null,
+     "disabledPluginIds": [],
+     "cwd": "<work>",
+     "runtimeWorkspaceRoots": [
+      "<work>"
+     ],
+     "instructionSources": [],
+     "approvalPolicy": "untrusted",
+     "approvalsReviewer": "user",
+     "sandbox": {
+      "type": "readOnly",
+      "networkAccess": false
+     },
+     "activePermissionProfile": null,
+     "reasoningEffort": null,
+     "multiAgentMode": "explicitRequestOnly"
+    }
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/started",
+   "message": {
+    "method": "thread/started",
+    "params": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_cached` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_request` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_handshake",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\config.toml."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/start",
+   "message": {
+    "id": 3,
+    "method": "turn/start",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "SCENARIO:shell Check my recording setup."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Code Mode is unavailable because failed to spawn code-mode host <codex folder>\\codex-code-mode-host.exe: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/start",
+   "message": {
+    "id": 3,
+    "result": {
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": null,
+      "completedAt": null,
+      "durationMs": null
+     }
+    }
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/started",
+   "message": {
+    "method": "turn/started",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": null,
+      "durationMs": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:shell Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:shell Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": [
+       "waitingOnApproval"
+      ]
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "commandExecution",
+      "id": "call_1",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "\"<user folder>\\\\AppData\\\\Local\\\\Microsoft\\\\WindowsApps\\\\pwsh.exe\" -Command 'echo recorded'",
+      "cwd": "<work>",
+      "processId": null,
+      "source": "agent",
+      "status": "inProgress",
+      "commandActions": [
+       {
+        "type": "unknown",
+        "command": "echo recorded"
+       }
+      ],
+      "aggregatedOutput": null,
+      "exitCode": null,
+      "durationMs": null,
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "request",
+   "method": "item/commandExecution/requestApproval",
+   "message": {
+    "method": "item/commandExecution/requestApproval",
+    "id": 0,
+    "params": {
+     "kind": "command",
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "call_1",
+     "startedAtMs": 0,
+     "environmentId": "local",
+     "command": "\"<user folder>\\\\AppData\\\\Local\\\\Microsoft\\\\WindowsApps\\\\pwsh.exe\" -Command 'echo recorded'",
+     "cwd": "<work>",
+     "commandActions": [
+      {
+       "type": "unknown",
+       "command": "echo recorded"
+      }
+     ],
+     "proposedExecpolicyAmendment": [
+      "echo",
+      "recorded"
+     ],
+     "availableDecisions": [
+      "accept",
+      {
+       "acceptWithExecpolicyAmendment": {
+        "execpolicy_amendment": [
+         "echo",
+         "recorded"
+        ]
+       }
+      },
+      "cancel"
+     ]
+    }
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "client",
+   "kind": "response",
+   "method": "item/commandExecution/requestApproval",
+   "message": {
+    "id": 0,
+    "result": {
+     "decision": "decline"
+    }
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "serverRequest/resolved",
+   "message": {
+    "method": "serverRequest/resolved",
+    "params": {
+     "threadId": "<id>",
+     "requestId": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "commandExecution",
+      "id": "call_1",
+      "pluginId": null,
+      "scriptPath": null,
+      "command": "\"<user folder>\\\\AppData\\\\Local\\\\Microsoft\\\\WindowsApps\\\\pwsh.exe\" -Command 'echo recorded'",
+      "cwd": "<work>",
+      "processId": null,
+      "source": "agent",
+      "status": "declined",
+      "commandActions": [
+       {
+        "type": "unknown",
+        "command": "echo recorded"
+       }
+      ],
+      "aggregatedOutput": null,
+      "exitCode": null,
+      "durationMs": null,
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "He"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "llo"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "Hello",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 300,
+       "inputTokens": 240,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 60,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/readState/changed",
+   "message": {
+    "method": "thread/readState/changed",
+    "params": {
+     "threadId": "<id>",
+     "readState": {
+      "firstUnread": {
+       "type": "turn",
+       "turnId": "<id>"
+      },
+      "revision": "<id>"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "idle"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "shell",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/completed",
+   "message": {
+    "method": "turn/completed",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [
+       {
+        "type": "agentMessage",
+        "id": "msg_1",
+        "text": "Hello",
+        "phase": null,
+        "memoryCitation": null,
+        "delivery": null,
+        "questions": null,
+        "startedAtMs": 0,
+        "completedAtMs": 0
+       }
+      ],
+      "itemsView": "summary",
+      "status": "completed",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": 0,
+      "durationMs": 0
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "client",
+   "kind": "request",
+   "method": "thread/start",
+   "message": {
+    "id": 4,
+    "method": "thread/start",
+    "params": {
+     "cwd": "<work>",
+     "approvalPolicy": "untrusted",
+     "sandbox": "workspace-write",
+     "ephemeral": false,
+     "config": {
+      "features.shell_tool": true,
+      "features.unified_exec": false,
+      "features.apps": false,
+      "features.plugins": false,
+      "features.image_generation": false,
+      "features.hooks": false,
+      "features.view_image": false,
+      "features.plugin_hooks": false,
+      "features.apply_patch_freeform": false,
+      "features.js_repl": false,
+      "features.browser_use": false,
+      "features.computer_use": false,
+      "features.in_app_browser": false,
+      "features.multi_agent": false,
+      "features.multi_agent_v2": false,
+      "features.web_search_request": false,
+      "features.web_search_cached": false,
+      "features.standalone_web_search": false,
+      "features.search_tool": false,
+      "features.tool_search": false,
+      "features.request_permissions_tool": false,
+      "features.enable_mcp_apps": false,
+      "features.memories": false,
+      "features.sleep_tool": false,
+      "features.goals": false,
+      "web_search": "disabled"
+     },
+     "dynamicTools": [
+      {
+       "name": "doc_read_document",
+       "description": "Read the document.",
+       "inputSchema": {
+        "type": "object",
+        "properties": {
+         "what": {
+          "type": "string"
+         }
+        },
+        "required": []
+       }
+      }
+     ],
+     "developerInstructions": "Be brief."
+    }
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "server",
+   "kind": "response",
+   "method": "thread/start",
+   "message": {
+    "id": 4,
+    "result": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     },
+     "model": "gpt-6.1-sol",
+     "modelProvider": "openai_chatgpt_plan",
+     "serviceTier": null,
+     "disabledPluginIds": [],
+     "cwd": "<work>",
+     "runtimeWorkspaceRoots": [
+      "<work>"
+     ],
+     "instructionSources": [],
+     "approvalPolicy": "untrusted",
+     "approvalsReviewer": "user",
+     "sandbox": {
+      "type": "readOnly",
+      "networkAccess": false
+     },
+     "activePermissionProfile": null,
+     "reasoningEffort": null,
+     "multiAgentMode": "explicitRequestOnly"
+    }
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/started",
+   "message": {
+    "method": "thread/started",
+    "params": {
+     "thread": {
+      "id": "<id>",
+      "environments": [
+       {
+        "environmentId": "local",
+        "cwd": "<work>",
+        "runtimeWorkspaceRoots": [
+         "<work>"
+        ]
+       }
+      ],
+      "extra": null,
+      "sessionId": "<id>",
+      "forkedFromId": null,
+      "parentThreadId": null,
+      "preview": "",
+      "ephemeral": false,
+      "section": null,
+      "sectionEnteredAt": null,
+      "projectId": null,
+      "historyMode": "paginated",
+      "modelProvider": "openai_chatgpt_plan",
+      "model": "gpt-6.1-sol",
+      "reasoningEffort": null,
+      "createdAt": 0,
+      "updatedAt": 0,
+      "recencyAt": 0,
+      "status": {
+       "type": "idle"
+      },
+      "path": "<home>\\sessions\\<day>\\rollout-<time>-<id>.jsonl",
+      "cwd": "<work>",
+      "cliVersion": "0.166.0",
+      "originator": "QUILL",
+      "source": "vscode",
+      "canAcceptDirectInput": true,
+      "threadSource": null,
+      "agentNickname": null,
+      "agentRole": null,
+      "gitInfo": null,
+      "name": null,
+      "daybreakEnabled": null,
+      "turns": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_cached` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "server",
+   "kind": "notification",
+   "method": "deprecationNotice",
+   "message": {
+    "method": "deprecationNotice",
+    "params": {
+     "summary": "`[features].web_search_request` is deprecated because web search is enabled by default.",
+     "details": "Set `web_search` to `\"live\"`, `\"indexed\"`, `\"cached\"`, or `\"disabled\"` at the top level (or under a profile) in config.toml if you want to override it."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "vendor_write_start",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <home>\\config.toml."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "client",
+   "kind": "request",
+   "method": "turn/start",
+   "message": {
+    "id": 5,
+    "method": "turn/start",
+    "params": {
+     "threadId": "<id>",
+     "input": [
+      {
+       "type": "text",
+       "text": "SCENARIO:patch Check my recording setup."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "warning",
+   "message": {
+    "method": "warning",
+    "params": {
+     "threadId": "<id>",
+     "message": "Code Mode is unavailable because failed to spawn code-mode host <codex folder>\\codex-code-mode-host.exe: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "response",
+   "method": "turn/start",
+   "message": {
+    "id": 5,
+    "result": {
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": null,
+      "completedAt": null,
+      "durationMs": null
+     }
+    }
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/started",
+   "message": {
+    "method": "turn/started",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [],
+      "itemsView": "notLoaded",
+      "status": "inProgress",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": null,
+      "durationMs": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:patch Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "userMessage",
+      "id": "<id>",
+      "clientId": null,
+      "content": [
+       {
+        "type": "text",
+        "text": "SCENARIO:patch Check my recording setup.",
+        "text_elements": []
+       }
+      ],
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "fileChange",
+      "id": "call_1",
+      "changes": [
+       {
+        "path": "<work>\\recorded.txt",
+        "kind": {
+         "type": "add"
+        },
+        "diff": "recorded\n"
+       }
+      ],
+      "status": "inProgress",
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": [
+       "waitingOnApproval"
+      ]
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "request",
+   "method": "item/fileChange/requestApproval",
+   "message": {
+    "method": "item/fileChange/requestApproval",
+    "id": 1,
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "call_1",
+     "startedAtMs": 0,
+     "reason": null,
+     "grantRoot": null
+    }
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "client",
+   "kind": "response",
+   "method": "item/fileChange/requestApproval",
+   "message": {
+    "id": 1,
+    "result": {
+     "decision": "decline"
+    }
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "serverRequest/resolved",
+   "message": {
+    "method": "serverRequest/resolved",
+    "params": {
+     "threadId": "<id>",
+     "requestId": 1
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "active",
+      "activeFlags": []
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "fileChange",
+      "id": "call_1",
+      "changes": [
+       {
+        "path": "<work>\\recorded.txt",
+        "kind": {
+         "type": "add"
+        },
+        "diff": "recorded\n"
+       }
+      ],
+      "status": "declined",
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/started",
+   "message": {
+    "method": "item/started",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": null
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "startedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "He"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/agentMessage/delta",
+   "message": {
+    "method": "item/agentMessage/delta",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "itemId": "msg_1",
+     "delta": "llo"
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "item/completed",
+   "message": {
+    "method": "item/completed",
+    "params": {
+     "item": {
+      "type": "agentMessage",
+      "id": "msg_1",
+      "text": "Hello",
+      "phase": null,
+      "memoryCitation": null,
+      "delivery": null,
+      "questions": null,
+      "startedAtMs": 0,
+      "completedAtMs": 0
+     },
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "completedAtMs": 0
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/tokenUsage/updated",
+   "message": {
+    "method": "thread/tokenUsage/updated",
+    "params": {
+     "threadId": "<id>",
+     "turnId": "<id>",
+     "tokenUsage": {
+      "total": {
+       "totalTokens": 300,
+       "inputTokens": 240,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 60,
+       "reasoningOutputTokens": 0
+      },
+      "last": {
+       "totalTokens": 150,
+       "inputTokens": 120,
+       "cachedInputTokens": 0,
+       "cacheWriteInputTokens": 0,
+       "outputTokens": 30,
+       "reasoningOutputTokens": 0
+      },
+      "modelContextWindow": 258400
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "account/rateLimits/updated",
+   "message": {
+    "method": "account/rateLimits/updated",
+    "params": {
+     "rateLimits": {
+      "limitId": "codex",
+      "limitName": null,
+      "normalModelSlug": null,
+      "primary": null,
+      "secondary": null,
+      "credits": null,
+      "individualLimit": null,
+      "spendControlReached": null,
+      "planType": null,
+      "rateLimitReachedType": null
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/readState/changed",
+   "message": {
+    "method": "thread/readState/changed",
+    "params": {
+     "threadId": "<id>",
+     "readState": {
+      "firstUnread": {
+       "type": "turn",
+       "turnId": "<id>"
+      },
+      "revision": "<id>"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "thread/status/changed",
+   "message": {
+    "method": "thread/status/changed",
+    "params": {
+     "threadId": "<id>",
+     "status": {
+      "type": "idle"
+     }
+    },
+    "emittedAtMs": 0
+   }
+  },
+  {
+   "flow": "patch",
+   "from": "server",
+   "kind": "notification",
+   "method": "turn/completed",
+   "message": {
+    "method": "turn/completed",
+    "params": {
+     "threadId": "<id>",
+     "turn": {
+      "id": "<id>",
+      "rootTurnId": "<id>",
+      "items": [
+       {
+        "type": "agentMessage",
+        "id": "msg_1",
+        "text": "Hello",
+        "phase": null,
+        "memoryCitation": null,
+        "delivery": null,
+        "questions": null,
+        "startedAtMs": 0,
+        "completedAtMs": 0
+       }
+      ],
+      "itemsView": "summary",
+      "status": "completed",
+      "error": null,
+      "startedAt": 0,
+      "completedAt": 0,
+      "durationMs": 0
+     }
+    },
+    "emittedAtMs": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Moving the Codex pin</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="moving-the-codex-pin">Moving the Codex pin</h1>
+<p><strong>Status:</strong> written 2026-12-25 for issue #2570. The pin
+today is OpenAI Codex <code>rust-v0.166.0</code>.</p>
+<p>QUILL ships one copy of OpenAI’s Codex app-server,
+<code>codex-app-server.exe</code>, in the shared runtime. It is checked
+against a SHA-256 hash before every launch. Moving to a newer Codex
+release is called a pin bump. This page is the procedure, the record of
+what the pinned program says on the wire, and the decision about the
+helper programs that are left out.</p>
+<h2 id="why-there-is-a-procedure">Why there is a procedure</h2>
+<p>Sign in with ChatGPT is a preview, and the part of the protocol QUILL
+uses for its own tools (<code>dynamicTools</code>) is experimental. The
+program has no command that prints its protocol. A silent change would
+break approvals for people who cannot see the failure. So the change has
+to fail a test on the build machine instead.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The build machine, with the Windows SDK (<code>signtool</code>) and
+Python.</li>
+<li>The new release’s tag, for example <code>rust-v0.167.0</code>, from
+the <code>openai/codex</code> releases page.</li>
+<li>No account. Nothing in this procedure signs in, and nothing calls
+OpenAI.</li>
+</ul>
+<h2 id="the-steps">The steps</h2>
+<p>Do them in order. Stop at the first one that fails.</p>
+<h3 id="1-read-what-changed">1. Read what changed</h3>
+<p>Read the release notes for every release between the old tag and the
+new one. Look for changes to the app-server protocol, to feature
+switches, to the approval messages and to sign-in.</p>
+<p>Then re-read <code>docs/design/ai-platform-facts.md</code>. If the
+release changes a fact there, change the fact and its date in the same
+pull request.</p>
+<h3 id="2-change-the-pin-in-two-files">2. Change the pin, in two
+files</h3>
+<ol type="1">
+<li>In <code>quill/core/ai/codex_binary.py</code>, set
+<code>CODEX_VERSION</code> to the new version and
+<code>CODEX_APP_SERVER_SHA256</code> to the hash of the unpacked exe.
+Update the date in the comment above it.</li>
+<li>In <code>scripts/fetch_build_deps.py</code>, set
+<code>CODEX_SHA256</code> to the hash of the zipped release asset, and
+<code>CODEX_LICENSE_SHA256</code> and <code>CODEX_NOTICE_SHA256</code>
+if the licence or notice text changed. The version and the exe hash are
+imported from <code>codex_binary.py</code>, so they are not typed
+twice.</li>
+</ol>
+<p>Take each hash from two places and make sure they agree: the digest
+GitHub shows for the release asset, and the file you fetched.</p>
+<h3 id="3-stage-the-new-program">3. Stage the new program</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>fetch_build_deps<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>only codex <span class="op">--</span>force</span></code></pre></div>
+<p>This fetches the zipped asset, checks both hashes, and puts the exe,
+its licence and its notice in <code>build\deps\codex</code>. It refuses
+a file that does not match the pin.</p>
+<h3 id="4-check-openais-signature">4. Check OpenAI’s signature</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-AuthenticodeSignature</span> build\deps\codex\codex-app-server<span class="op">.</span><span class="fu">exe</span> <span class="op">|</span> <span class="fu">Format-List</span> Status<span class="op">,</span> SignerCertificate</span></code></pre></div>
+<p>The status must be <code>Valid</code> and the signer must be OpenAI.
+QUILL ships the exe exactly as OpenAI signed it.
+<code>scripts/code_signing.py</code> skips the whole
+<code>tools\codex</code> folder (<code>VENDOR_SIGNED_TOOL_DIRS</code>),
+because signing it again would change its bytes and break the hash
+check.</p>
+<h3 id="5-record-the-protocol-again">5. Record the protocol again</h3>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>python scripts<span class="op">/</span>record_codex_protocol<span class="op">.</span><span class="fu">py</span></span></code></pre></div>
+<p>This starts the staged program the way QUILL starts it and walks it
+through the handshake, a thread, a tool call, both built-in approvals, a
+steer, an interrupt, a refused sign-in and a resume. It writes every
+message to
+<code>tests/unit/core/ai/fixtures/codex_protocol.json</code>.</p>
+<p>It needs no account and uses no network. The model is a small
+scripted server inside the script, on this computer only. The script
+refuses a program that does not match the pin.</p>
+<p><code>python scripts/record_codex_protocol.py --check</code> compares
+without writing. Use it to confirm that a recording is repeatable.</p>
+<h3 id="6-read-the-difference">6. Read the difference</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>git <span class="fu">diff</span> <span class="op">--</span>stat tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>fixtures<span class="op">/</span>codex_protocol<span class="op">.</span><span class="fu">json</span></span></code></pre></div>
+<p>Read the change in <code>model_tools_offered</code> first. That list
+is gate G3: the tools the program puts in front of the model, with every
+QUILL switch as it is. A new name there is a new built-in tool. Find its
+switch, add it to <code>DISABLED_FEATURES</code> in
+<code>quill/core/ai/codex_app_server.py</code>, and record again.</p>
+<p>Then read the messages. A renamed method, a moved field or a new
+approval answer shows here.</p>
+<h3 id="7-run-the-tests">7. Run the tests</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pytest tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>test_codex_protocol_fixture<span class="op">.</span><span class="fu">py</span> <span class="op">-</span>q</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pytest tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>test_codex_binary<span class="op">.</span><span class="fu">py</span> tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>test_codex_engine<span class="op">.</span><span class="fu">py</span> <span class="op">-</span>q</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>pytest tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>test_vendor_tools_per_engine<span class="op">.</span><span class="fu">py</span> tests<span class="op">/</span>unit<span class="op">/</span>core<span class="op">/</span>ai<span class="op">/</span>test_engine_form_questions<span class="op">.</span><span class="fu">py</span> <span class="op">-</span>q</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>pytest tests<span class="op">/</span>unit<span class="op">/</span>scripts<span class="op">/</span>test_fetch_build_deps<span class="op">.</span><span class="fu">py</span> tests<span class="op">/</span>unit<span class="op">/</span>scripts<span class="op">/</span>test_code_signing<span class="op">.</span><span class="fu">py</span> <span class="op">-</span>q</span></code></pre></div>
+<p>The first file is the drift test. It fails when:</p>
+<ul>
+<li>the pin moved and the recording did not;</li>
+<li>a field QUILL reads is no longer where the program puts it;</li>
+<li>QUILL sends something the program was never seen to accept;</li>
+<li>the hand-written fake (<code>codex_fake_app_server.py</code>) says
+something the real program does not;</li>
+<li>the list of tools offered to the model changed.</li>
+</ul>
+<p>Fix QUILL or the fake until it passes. Do not edit the recording by
+hand.</p>
+<h3 id="8-check-with-a-real-plan">8. Check with a real plan</h3>
+<p>The recording cannot show three things, because they need a real
+ChatGPT sign-in. Check them by hand on an account arranged for
+testing:</p>
+<ul>
+<li>G1: one real turn, and the path when the plan’s limit is
+reached.</li>
+<li>G2: a turn that outlasts the sign-in renews and carries on.</li>
+<li>The plan’s rate limits (<code>account/rateLimits/read</code>).
+Without a sign-in the program refuses this request, and the recording
+holds that refusal.</li>
+</ul>
+<h3 id="9-update-the-notices-and-the-changelog">9. Update the notices
+and the changelog</h3>
+<p>Update the Codex entry in
+<code>quill/data/third_party/components.json</code> (version and date),
+re-run the third-party notices build, and add a changelog line that
+names the new version.</p>
+<h2 id="what-the-recording-found-on-2026-12-25">What the recording found
+on 2026-12-25</h2>
+<p>The first recording, of <code>rust-v0.166.0</code>, was made on
+2026-12-25 from the program staged in <code>build\deps\codex</code>. It
+found four things.</p>
+<ol type="1">
+<li><strong>The protocol QUILL uses is the protocol the program
+speaks.</strong> Every request QUILL sends was accepted, and every field
+QUILL reads was present.</li>
+<li><strong>A file-change approval names no file.</strong> The files are
+on the item the program starts just before the approval. QUILL used to
+show the person an approval question with nothing after “The engine’s
+own write tool:”. It now reads the files from that item. Fixed with
+#2546.</li>
+<li><strong>The fake’s sign-in failure was not the program’s.</strong>
+The fake reported a refused sign-in as a plain word. The program reports
+an HTTP status inside an object. QUILL read both correctly. The fake was
+changed to match.</li>
+<li><strong>Gate G3 is not met as recorded, and this needs the
+owner.</strong> See the next section.</li>
+</ol>
+<h2 id="open-finding-the-tools-the-model-is-offered">Open finding: the
+tools the model is offered</h2>
+<p>Gate G3 says the model must be offered only QUILL’s tools, plus the
+engine’s own tools a person turned on for a project.</p>
+<p>With every QUILL switch as it is, the pinned program offered the
+scripted model these, in every thread:</p>
+<ul>
+<li><code>exec</code>, <code>wait</code>,
+<code>request_user_input</code> and
+<code>request_user_input_async</code>;</li>
+<li>six tools for working with other agents: <code>spawn_agent</code>,
+<code>send_message</code>, <code>list_agents</code>,
+<code>wait_agent</code>, <code>interrupt_agent</code> and
+<code>followup_task</code>.</li>
+</ul>
+<p>QUILL’s own tool was not offered by name. It was listed inside the
+description of <code>exec</code>, as something to call from a script
+that <code>exec</code> runs. The same description also listed
+<code>apply_patch</code>, three tools for reading from connected tool
+servers, and a clock.</p>
+<p><code>exec</code> needs a helper program,
+<code>codex-code-mode-host.exe</code>, that QUILL does not ship. The
+program says so in a warning at the start of each turn. A call to
+<code>exec</code> came back with “failed to spawn code-mode host”.</p>
+<p>Three things were tried and changed nothing: turning off the
+<code>code_mode</code>, <code>code_mode_only</code> and
+<code>code_mode_host</code> switches, and asking for three other model
+names.</p>
+<p>What this does and does not show:</p>
+<ul>
+<li><strong>It shows</strong> what the program sends to the model’s
+address when the model’s details come from the program itself. The
+recorder’s model is on this computer, so the program could not ask
+OpenAI what the model supports.</li>
+<li><strong>It does not show</strong> what happens on a real plan.
+OpenAI’s service may tell the program to offer tools to the model in the
+plain way. Then QUILL’s tools are offered by name, and this finding does
+not apply.</li>
+<li>A tool call by name did reach QUILL (<code>item/tool/call</code>)
+and worked. So the wire is right. The open question is only which tools
+a real model is shown.</li>
+</ul>
+<p><strong>What the owner needs to do:</strong> run one real Codex task
+with a document tool, with logging on, and confirm that the model called
+QUILL’s tool. If it did not, the Codex engine cannot use QUILL’s tools
+on this pin, and the fix is a different pin or shipping the helper. The
+drift test freezes today’s list (<code>ENGINE_TOOLS_OFFERED</code> in
+<code>test_codex_protocol_fixture.py</code>), so any change at the next
+pin bump is seen.</p>
+<h2 id="decision-the-sandbox-helper-programs-are-left-out">Decision: the
+sandbox helper programs are left out</h2>
+<p><strong>Decision (2026-12-25):</strong> QUILL ships only
+<code>codex-app-server.exe</code>. The Windows sandbox helper programs
+are not shipped. This settles decision 1 of the AI decisions of record
+(“measure whether the sandbox helpers are needed with the shell off and
+leave them out if not”).</p>
+<p><strong>What was measured</strong>, on the pinned program with no
+helper beside it:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shell off (QUILL’s default), a turn that calls a QUILL tool</td>
+<td>Completed. No helper was asked for.</td>
+</tr>
+<tr>
+<td>Shell off, a turn stopped with Stop</td>
+<td>Ended as interrupted. No helper was asked for.</td>
+</tr>
+<tr>
+<td>The engine’s own shell turned on for a project, command
+declined</td>
+<td>Declined cleanly.</td>
+</tr>
+<tr>
+<td>The engine’s own shell turned on, command accepted</td>
+<td>The command ran and returned its output.</td>
+</tr>
+<tr>
+<td>The engine’s own file changes turned on, change accepted</td>
+<td>The file was written.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sizes.</strong> The exe is 283,894,064 bytes (about 271 MB;
+92 MB as the zipped release asset). The helper programs are separate
+release assets. <code>scripts/fetch_build_deps.py</code> has never
+fetched them, so there is no copy on the build machine to measure, and
+this procedure downloads nothing extra. The figure in the plan was about
+80 MB. Leaving them out saves that from every install.</p>
+<p><strong>Why leaving them out is safe:</strong></p>
+<ul>
+<li>With the shell off, which is QUILL’s default, the program never runs
+a command, so it has nothing to sandbox.</li>
+<li>With the engine’s own shell turned on for a project, each command is
+asked about first. An accepted command runs as the person, without a
+sandbox. That is exactly what the Engine Tools warning already says:
+“its shell can do anything your account can.”</li>
+<li>Each thread also starts read-only unless the person turned on the
+engine’s own file changes.</li>
+</ul>
+<p><strong>What would change this decision:</strong> a release that
+refuses to run an approved command without a helper, or a decision to
+offer the engine’s own shell with less risk than “anything your account
+can”.</p>
+<p>The helper that <code>exec</code> needs
+(<code>codex-code-mode-host.exe</code>) is a different program. Whether
+to ship it depends on the open finding above.</p>
+<h2 id="where-each-piece-lives">Where each piece lives</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The pin and the check before launch</td>
+<td><code>quill/core/ai/codex_binary.py</code></td>
+</tr>
+<tr>
+<td>Fetching and staging the program</td>
+<td><code>scripts/fetch_build_deps.py</code>,
+<code>scripts/StageMediaTools.ps1</code></td>
+</tr>
+<tr>
+<td>Never signing it again</td>
+<td><code>scripts/code_signing.py</code>,
+<code>VENDOR_SIGNED_TOOL_DIRS</code></td>
+</tr>
+<tr>
+<td>The build fingerprint that includes it</td>
+<td><code>scripts/build_fingerprint.py</code></td>
+</tr>
+<tr>
+<td>The licence notice</td>
+<td><code>quill/data/third_party/components.json</code></td>
+</tr>
+<tr>
+<td>Starting it and its switches</td>
+<td><code>quill/core/ai/codex_app_server.py</code></td>
+</tr>
+<tr>
+<td>The recorder</td>
+<td><code>scripts/record_codex_protocol.py</code></td>
+</tr>
+<tr>
+<td>The recording</td>
+<td><code>tests/unit/core/ai/fixtures/codex_protocol.json</code></td>
+</tr>
+<tr>
+<td>The drift test</td>
+<td><code>tests/unit/core/ai/test_codex_protocol_fixture.py</code></td>
+</tr>
+<tr>
+<td>The hand-written fake</td>
+<td><code>tests/unit/core/ai/codex_fake_app_server.py</code></td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
