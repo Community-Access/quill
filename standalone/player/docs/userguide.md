@@ -477,8 +477,8 @@ level. Any other play, pause, stop, seek or volume key during the fade ends it
 at once. Check **Plain V fades out too** in Preferences and V fades as well.
 
 **Winamp's way, where the Player differs.** The last column says which keys
-can be switched. Open **File > Preferences...** (Ctrl+, or Ctrl+P) and find
-the **Winamp Keys** box: each of those keys has a choice between QUILL
+can be switched. Open **File > Preferences...** (Ctrl+, or Ctrl+P), choose
+the **Keyboard** category and find the **Winamp Keys** box: each of those keys has a choice between QUILL
 Player's way and Winamp's, and **Use Winamp's keys wherever they differ**
 sets every one at once (clear it to put them all back). When a switch takes a
 key from a Player command, the command moves rather than disappearing:
@@ -1016,7 +1016,7 @@ to hear what it does. Everything you choose is kept for next time.
 the whole chain playing now, step by step. It is read-only text you can read
 line by line and copy.
 
-In **Preferences**, under **What the keys say**, three new switches let you
+In **Preferences**, under **Speech and Feedback**, **What the keys say**, three new switches let you
 silence "Night mode on or off", "Effects off or on" and "Your sound settings
 for this book loaded" separately.
 
@@ -1072,8 +1072,8 @@ since, you are told where it was. The history is kept for next time.
   they play in Preferences (see the next section).
 - **Braille** — everything the player announces also goes to your braille
   display, through your screen reader.
-- **What the keys say.** Preferences (Ctrl+,) has a box called **What the
-  keys say**, with one check box for each kind of answer a key gives: the
+- **What the keys say.** Preferences (Ctrl+,) has, in its **Speech and
+  Feedback** category, a box called **What the keys say**, with one check box for each kind of answer a key gives: the
   track name when B, Z or the next track moves on, Playing, Paused, Stopped,
   where a seek lands, where Home, End and the digits land, the volume, and the
   speed. Every one starts on; clear any you would rather not hear. Your braille
@@ -1093,7 +1093,7 @@ sets these today.
 QUILL Player makes short sounds of its own, the earcons described above. You choose where they play, and you can turn them off.
 
 - **Alt+Shift+M** turns QUILL Player's sounds off. Press it again and they come back, on the same sound card as before. You hear a short sound as they go off, and another where they now play when they come back on, and both are spoken too. **Sound > App Sounds** has a check mark that shows whether they are on.
-- **App Sounds Play On...**, a button in the Preferences window, lets you pick where they play. Open **File > Preferences...** (Ctrl+,) and Tab to the button, or type "sounds" in its Find a setting box. The choices are:
+- **App Sounds Play On...**, a button in the Preferences window, lets you pick where they play. Open **File > Preferences...** (Ctrl+,), choose the **Sound and Effects** category and Tab to the button, or type "sounds" in its Find a setting box. The choices are:
   - **Same as its audio**. This is where it starts. The sounds go wherever the book plays, and follow it when you move it to another sound card. The choice names the device it means right now.
   - **System default**. The sounds go where Windows sends sound.
   - **None (no sounds)**. QUILL Player makes no sounds at all. Everything it tells you is still spoken.
@@ -1160,13 +1160,14 @@ program, and from the tray:
 
 Each says what it did, as the letter does. If another program already holds a
 media key, it stays with that program. To leave the media keys to other
-programs, open **File > Preferences...** (Ctrl+,) and uncheck **Use the
-keyboard's media keys**.
+programs, open **File > Preferences...** (Ctrl+,), choose the **Keyboard**
+category and uncheck **Use the keyboard's media keys**.
 
 **What Windows shows.** While something plays, Windows shows its title in
 the panel that appears when you press a volume key, and on the lock screen;
 your screen reader reads it when that panel opens. To keep the title off the
-lock screen, uncheck **Show what is playing in Windows** in Preferences.
+lock screen, uncheck **Show what is playing in Windows** in Preferences, in
+the **General** category.
 
 ---
 
@@ -1499,32 +1500,59 @@ on:
 
 ## 14. Settings
 
-**File > Preferences...** (Ctrl+,) gathers the player's settings in one window:
-**Audio Output Device...**, **App Sounds Play On...** and **Slider Keys...**
-(buttons that open their own windows; Slider Keys is described under "Arrows in
-the Chapters tree, sliders and page tabs"), and, in a box labelled **This session only**, Compact mode, Magical
-mode, Always on top and the Sleep timer, which reset when the player closes. Each
-does exactly what its menu row does.
-A box labelled **Deck keys** sets **Left and Right seek** (5 seconds to start
-with, from 1 second to a minute), **Ctrl+Left and Ctrl+Right jump** (5
-minutes, from 1 to 30), **Up and Down change the volume by** (5 percent,
-from 1 to 10), and **Shift+R reviews the last** (10 seconds, from 5 to 60). A
-box labelled **Volume** holds **Default volume** (Not set to start with, then
-5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my default
-volume** (off); see "Your default volume" in Section 8. A box labelled **Crossfade** holds **Crossfade between
-tracks** (off to start with), **Crossfade length** (4 seconds) and
-**Crossfade when I skip with B or Z too** (off); see "Crossfading" below. A
-box labelled **What the keys say** is described in Section 10.
-**Use the keyboard's media keys** and **Show what is playing in Windows**,
-both on to start with, are described in Section 12. A box labelled
-**Stopping** holds **Fade out when stopping with Shift+V** (2 seconds to
-start with) and **Plain V fades out too** (off), and a box labelled **Winamp
-Keys** holds a choice for each key the Player answers differently from Winamp,
-with **Use Winamp's keys wherever they differ** above them; both are described
-in Section 4, under "Every classic key, one by one". All of these are kept for
-next time. Ctrl+P opens Preferences too, as in Winamp. Its **Find a setting** box searches these and
-the settings that stay in the main window: type "skip silence", press Down to
-the match and press Enter, and Preferences closes, the Audio page comes forward and the focus lands on Skip
+**File > Preferences...** (Ctrl+, or Ctrl+P, as in Winamp) gathers the
+player's settings in one window, sorted into categories. The window opens with
+focus on the **Preferences categories** list: arrow up or down to choose a
+category, and its settings appear beside the list; Tab moves into them.
+**Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and **Ctrl+Page
+Up**) move to the next or previous category from anywhere in the window, and
+the focus lands on that page's first setting. Next time, Preferences opens on
+the category you were in last. OK keeps your changes on every page; Cancel
+leaves them all. Every setting is kept for next time except the ones in the
+**This session only** box.
+
+The categories, and what is in each:
+
+- **General.** **Show what is playing in Windows** (on to start with; see
+  Section 12), and a box labelled **This session only** with Compact mode,
+  Magical mode, Always on top and the Sleep timer, which reset when the player
+  closes. Each does exactly what its menu row does.
+- **Playback.** A box labelled **Deck keys**: **Left and Right seek** (5
+  seconds to start with, from 1 second to a minute), **Ctrl+Left and
+  Ctrl+Right jump** (5 minutes, from 1 to 30) and **Shift+R reviews the last**
+  (10 seconds, from 5 to 60). A box labelled **Speed** with the **Speed
+  Steps...** and **Fastest Speed...** buttons (see Section 8). A box labelled
+  **Crossfade** with **Crossfade between tracks** (off to start with),
+  **Crossfade length** (4 seconds) and **Crossfade when I skip with B or Z
+  too** (off); see "Crossfading" below. A box labelled **Stopping** with
+  **Fade out when stopping with Shift+V** (2 seconds to start with) and
+  **Plain V fades out too** (off).
+- **Volume.** A box labelled **Volume** with **Up and Down change the volume
+  by** (5 percent, from 1 to 10), **Default volume** (Not set to start with,
+  then 5 to 100 percent), the level Ctrl+0 goes back to, and **Start at my
+  default volume** (off); see "Your default volume" in Section 8.
+- **Sound and Effects.** **Audio Output Device...** and **App Sounds Play
+  On...** (buttons that open their own windows; see Section 10a), and a box
+  labelled **Equalizer and effects**. The equalizer and the sound effects stay
+  in the main window, so you hear each change as you make it: **Equalizer on
+  the Audio Page...** closes Preferences, keeping what you changed, and puts
+  you on the equalizer preset; **Sound Effects on the Effects Page...** does
+  the same for the Effects page; and **Restore Sound Defaults** sets the
+  equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
+- **Speech and Feedback.** A box labelled **What the keys say**, one check box
+  for each kind of key; see Section 10.
+- **Keyboard.** **Use the keyboard's media keys** (on to start with; see
+  Section 12), **Slider Keys...** (see "Arrows in the Chapters tree, sliders
+  and page tabs"), and a box labelled **Winamp Keys** with **Use Winamp's keys
+  wherever they differ** and a choice for each key the Player answers
+  differently from Winamp; see Section 4, under "Every classic key, one by
+  one".
+
+Preferences' **Find a setting** box, at the top of the window, searches every
+category and the settings that stay in the main window. Choose a setting in
+another category and that category comes forward with the focus on the
+setting. Type "skip silence", press Down to the match and press Enter, and
+Preferences closes, the Audio page comes forward and the focus lands on Skip
 silence.
 
 The same settings are also in the menus: the **Audio** page for the equalizer,

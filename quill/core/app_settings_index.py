@@ -166,6 +166,7 @@ def _what_it_says(help_text: str) -> str:
 
 _AUDIO_TAB = "the Audio tab of the main window"
 _TRANSPORT = "the player controls in the main window"
+_EFFECTS_TAB = "the Effects tab of the main window"
 _OUTPUT = "the Audio Output Device window"
 
 PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
@@ -384,6 +385,13 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         _AUDIO_TAB,
         "Pass over long pauses.",
         ("silence", "pauses", "gaps"),
+    ),
+    SettingEntry(
+        "player.effects",
+        "Sound effects",
+        _EFFECTS_TAB,
+        "Night mode, voice clarity, the compressor, noise and the rest, in words.",
+        ("effects", "night mode", "voice clarity", "compressor", "noise", "pitch", "bass"),
     ),
 )
 

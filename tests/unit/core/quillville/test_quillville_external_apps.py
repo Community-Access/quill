@@ -507,14 +507,13 @@ def test_held_keeps_an_external_house_dark(tree: Tree) -> None:
     assert not held.lit and held.reasons == ("held by its owner",)
 
 
-def test_perspective_meetings_is_dark_until_its_signs_are_real() -> None:
-    """2.1.0 lacks its feed, its What's New page for 2.1.0 and its sign-off today."""
+def test_perspective_meetings_is_lit_now_that_its_signs_are_real() -> None:
+    """Offered on 2026-12-24 once 2.1.0 had its Stable feed, What's New and sign-off."""
     from quill.core.quillville.signs import load_signs
 
     load_signs.cache_clear()
     entry = load_signs()[KEY]
-    assert entry["lit"] is False and entry["version"] == "2.1.0"
-    assert entry["missing_signs"]
+    assert entry["lit"] is True and entry["missing_signs"] == []
 
 
 # -- the feed tools -------------------------------------------------------------------------
