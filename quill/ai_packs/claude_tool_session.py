@@ -127,6 +127,10 @@ class ClaudeToolSession:
         self._keep_open = keep_open
         self._id = uuid.uuid4().hex
         self._follow_ups: queue.Queue[str | None] = queue.Queue()
+        #: The window's queue, asked when a turn ends (#2549). This engine has
+        #: no ``steer``: a note cannot join its running turn, so the window
+        #: queues it and says so once.
+        self.follow_up_source: Any = None
         self._cancelled = threading.Event()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._client: Any = None
@@ -223,11 +227,14 @@ class ClaudeToolSession:
         return HarnessResult(status="completed", final_text=answer)
 
     def _next(self) -> str | None:
+        if self._cancelled.is_set():
+            return None  # Stop never takes a queued message
         if not self._keep_open:
             try:
                 return self._follow_ups.get_nowait()
             except queue.Empty:
-                return None
+                source = self.follow_up_source
+                return source() if callable(source) else None
         return self._follow_ups.get()
 
 

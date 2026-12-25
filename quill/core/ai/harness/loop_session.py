@@ -13,6 +13,14 @@ The same :class:`~quill.core.ai.harness.ToolSession` contract as the others:
 are safe from any thread; Stop takes effect before the next request and
 between tool calls. A step cap stops a model that never stops asking.
 
+**Steering (#2549).** :meth:`steer` adds a note to the turn that is running:
+it goes to the model as a user message with the next request, after the tool
+calls of the step in hand have finished -- a running tool call is never
+interrupted, and a steered note never answers an approval. ``steer_listener``
+hears it *taken*; a note the turn ended before reading is *returned*, never
+lost. ``follow_up_source`` is the window's queue, asked for the next message
+only when a turn has ended (:mod:`quill.core.ai.task_messages`).
+
 The model is a :data:`Chat` callable, so the loop is tested with a script and
 each provider is a few lines of request and parse. wx-free, strict-typed.
 """
@@ -23,12 +31,14 @@ import json
 import queue
 import threading
 import uuid
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.harness import AgentSpec, AIContext, HarnessResult
+from quill.core.ai.task_messages import STEER_RETURNED, STEER_TAKEN
 from quill.core.ai.tool_gateway import Emit
 
 __all__ = ["Chat", "ChatStep", "LoopToolSession", "MAX_LOOP_STEPS", "tool_definitions"]
@@ -80,10 +90,50 @@ class LoopToolSession:
     _id: str = field(default_factory=lambda: uuid.uuid4().hex, init=False)
     _follow_ups: queue.Queue[str | None] = field(default_factory=queue.Queue, init=False)
     _cancelled: threading.Event = field(default_factory=threading.Event, init=False)
+    #: The window's queue, asked when a turn ends and nothing was sent directly.
+    follow_up_source: Callable[[], str | None] | None = field(default=None, init=False)
+    #: ``(outcome, text)``: a steered note was taken in, or came back unread.
+    steer_listener: Callable[[str, str], None] | None = field(default=None, init=False)
+    _steers: deque[str] = field(default_factory=deque, init=False)
+    _steer_lock: threading.Lock = field(default_factory=threading.Lock, init=False)
+    _open: bool = field(default=False, init=False)
 
     @property
     def session_id(self) -> str:
         return self._id
+
+    def steer(self, note: str) -> bool:
+        """Add *note* to the running turn; False when no turn is running to take it."""
+        text = note.strip()
+        with self._steer_lock:
+            if not text or not self._open or self._cancelled.is_set():
+                return False
+            self._steers.append(text)
+        return True
+
+    def _take_steers(self, messages: list[dict[str, Any]]) -> bool:
+        """At a step boundary: every waiting note joins the conversation."""
+        with self._steer_lock:
+            notes = list(self._steers)
+            self._steers.clear()
+        for note in notes:
+            messages.append({"role": "user", "content": note})
+            self._tell_steer(STEER_TAKEN, note)
+        return bool(notes)
+
+    def _return_steers(self) -> None:
+        """The run is over: a note nobody read goes back to the person."""
+        with self._steer_lock:
+            self._open = False
+            notes = list(self._steers)
+            self._steers.clear()
+        for note in notes:
+            self._tell_steer(STEER_RETURNED, note)
+
+    def _tell_steer(self, outcome: str, note: str) -> None:
+        listener = self.steer_listener
+        if listener is not None:
+            listener(outcome, note)
 
     def send(self, follow_up: str) -> None:
         if follow_up.strip():
@@ -102,9 +152,12 @@ class LoopToolSession:
 
     def run(self) -> HarnessResult:
         self.registry.gate.begin_task(self.approver)
+        with self._steer_lock:
+            self._open = True
         try:
             return self._run()
         finally:
+            self._return_steers()
             self.registry.gate.end_task()
 
     def _run(self) -> HarnessResult:
@@ -120,6 +173,8 @@ class LoopToolSession:
             if isinstance(outcome, HarnessResult):
                 return outcome
             answer = outcome
+            if self._cancelled.is_set():  # before asking: Stop never takes a queued message
+                return self._cancelled_result()
             follow_up = self._next_follow_up()
             if self._cancelled.is_set():
                 return self._cancelled_result()
@@ -134,7 +189,8 @@ class LoopToolSession:
             try:
                 return self._follow_ups.get_nowait()
             except queue.Empty:
-                return None
+                source = self.follow_up_source
+                return source() if source is not None else None
         return self._follow_ups.get()
 
     def _turn(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Any:
@@ -142,6 +198,7 @@ class LoopToolSession:
         for _step in range(self.max_steps):
             if self._cancelled.is_set():
                 return self._cancelled_result()
+            self._take_steers(messages)
             try:
                 step = self.chat(messages, tools)
             except Exception as error:  # noqa: BLE001 - the engine's failure, said plainly
@@ -159,6 +216,8 @@ class LoopToolSession:
                 self.emit(AgentEvent(AgentEventKind.AGENT_TEXT_DELTA, step.text))
             messages.append(_assistant_message(step))
             if not step.tool_calls:
+                if self._take_steers(messages):
+                    continue  # a note arrived as the model finished: it is read now
                 return step.text
             for call_id, name, args in step.tool_calls:
                 if self._cancelled.is_set():

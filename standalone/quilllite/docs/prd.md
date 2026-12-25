@@ -1144,8 +1144,9 @@ build, the row is "not available yet".
 `quill/ui/agent_window.py`, `quill/core/ai/document_task.py`) needs agent
 tools, available on Copilot, Codex, and supported providers selected in My own
 key. Controls: Conversation, Status,
-Instruction (focus starts here; Enter sends; text sent while a task runs is a
-follow-up), Send, Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
+Instruction (focus starts here; Enter sends; Enter while a task runs queues
+the message for the turn's end and Ctrl+Shift+Enter steers the running turn,
+#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
 (read outline, section, selection and document; apply_patch; the
 accessibility audit; `run_command` limited to `SAFE_TOOL_IDS`). Every
 mutating step asks in Allow This Step? (Allow once, the default; Allow for

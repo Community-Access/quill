@@ -193,8 +193,9 @@ class ProjectTaskWindow(AgentWindow):
         self.SetTitle(words.TITLE)  # the project is in the status line
         self.instruction.SetHelpText(
             "Type what you want done in this project, then press Enter: a change, a "
-            "question about the code, or what to test. While a task runs, what you "
-            "type here goes to it as a follow-up."
+            "question about the code, or what to test. While a task runs, Enter "
+            "queues what you type for when the turn ends, and Control Shift Enter "
+            "steers the running turn with it."
         )
         self._add_project_controls()
         self._set_status("")
@@ -297,6 +298,7 @@ class ProjectTaskWindow(AgentWindow):
 
     def _launch(self, session: Any) -> None:
         runner = self._runner
+        self._attach_queue(session)
         self._running = True
         self._reply = []
         self._replied = False
@@ -519,6 +521,10 @@ class ProjectTaskWindow(AgentWindow):
                 hooks.connection, hooks.project, ". ".join(p.rstrip(".") for p in parts)
             )
         )
+
+    def _queue_feeds_engine(self) -> bool:
+        """A queued message is a turn of its own here: its heading, its own undo."""
+        return False
 
     def _bypass_on(self) -> bool:
         allow = getattr(self._runner, "allow_list", None)

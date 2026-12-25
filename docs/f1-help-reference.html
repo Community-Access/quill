@@ -14991,8 +14991,8 @@ id="projecttaskwindow-quilluiproject_task_windowpy">ProjectTaskWindow
 <ul>
 <li><code>self.instruction</code>: Type what you want done in this
 project, then press Enter: a change, a question about the code, or what
-to test. While a task runs, what you type here goes to it as a
-follow-up.</li>
+to test. While a task runs, Enter queues what you type for when the turn
+ends, and Control Shift Enter steers the running turn with it.</li>
 <li><code>self.coach</code>: When checked, the agent does not change
 files or run commands. It reads the project, explains, and points you to
 the file and line, and you make the change yourself. Good for
@@ -15662,10 +15662,12 @@ it, or ends.</li>
 asked, each step taken, and the summary at the end. Read it with the
 arrow keys.</li>
 <li><code>self.instruction</code>: Type what you want done to this
-document, then press Enter. While a task runs, what you type here goes
-to it as a follow-up.</li>
-<li><code>self.send_button</code>: Starts a task with what you typed, or
-sends it to the task that is running.</li>
+document, then press Enter. While a task runs, Enter queues what you
+type for when the turn ends, and Control Shift Enter steers the running
+turn with it.</li>
+<li><code>self.send_button</code>: Starts a task with what you typed.
+While a task runs, it queues your message to be sent when the turn
+ends.</li>
 <li><code>self.stop_button</code>: Stops the task now. Changes already
 applied stay, and each can be undone with Control Z.</li>
 <li><code>self.resume_button</code>: Carries on a task that paused at

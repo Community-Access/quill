@@ -918,7 +918,7 @@ The window has six things, in Tab order: **Conversation**, a read-only record
 of the task; **Status**, which names GitHub Copilot, Codex or your selected
 own-key AI and whether it is working; **Instruction**, where focus
 starts; **Send**; **Stop**; and **Close**. Type what you want done and press
-**Enter**. While the task runs, anything you type goes to it as a follow-up.
+**Enter**. While the task runs, **Enter** queues what you type for when the turn ends, and **Ctrl+Shift+Enter** steers the running turn with it.
 **Stop** ends it at once, and **Close** stops a task that is still running.
 
 Nothing changes without you. Before a step that changes something, **Allow This

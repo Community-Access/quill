@@ -6,11 +6,13 @@ and the connection in use carries it out with the editor's own tools: GitHub
 Copilot's tool harness, or Codex on this app's ChatGPT plan.
 
 **The controls, in tab order.** The conversation (a read-only transcript), the
-status line ("Using GitHub Copilot"), the instruction field, Send, Stop and
-Close. Focus starts in the instruction field. Enter there sends: the first
-instruction starts a task, and anything typed while it runs goes to it as a
-follow-up. Stop ends the task within a second, releasing any question still on
-screen. Close stops a running task, too.
+status line ("Using GitHub Copilot"), the instruction field, Send, Steer, Stop
+and Close. Focus starts in the instruction field. Enter there sends: the first
+instruction starts a task, and anything sent while it runs is queued for when
+the turn ends -- a row in the Queued messages list the person can edit, delete
+or send now -- while Steer adds it to the running turn without stopping it
+(#2549, :mod:`quill.ui.agent_window_queue`). Stop ends the task within a second,
+releasing any question still on screen. Close stops a running task, too.
 
 **Approvals (5.3).** A step that changes something asks first, in one small
 dialog through ``show_modal_dialog``: one sentence on what will happen, then
@@ -51,6 +53,7 @@ from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_window_notices import AgentNoticesMixin
+from quill.ui.agent_window_queue import AgentQueueMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
@@ -159,7 +162,7 @@ def ask_approval(parent: Any, summary: str) -> ApprovalChoice:
     return ApprovalChoice.DENY
 
 
-class AgentWindow(AgentNoticesMixin, wx.Frame):
+class AgentWindow(AgentQueueMixin, AgentNoticesMixin, wx.Frame):
     """The conversation, the status line, the instruction, Send, Stop and Close."""
 
     def __init__(self, parent: Any, hooks: AgentTaskHooks) -> None:
@@ -211,17 +214,20 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         set_accessible_name(self.instruction, "Instruction")
         self.instruction.SetHelpText(
             "Type what you want done to this document, then press Enter. While a "
-            "task runs, what you type here goes to it as a follow-up."
+            "task runs, Enter queues what you type for when the turn ends, and "
+            "Control Shift Enter steers the running turn with it."
         )
         if hooks.instruction_help != _DOCUMENT_HELP:
             self.instruction.SetHelpText(hooks.instruction_help)  # an app task's own
         self.instruction.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.send())
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
+        self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 
         self.send_button = wx.Button(panel, label="&Send")
         self.send_button.SetHelpText(
-            "Starts a task with what you typed, or sends it to the task that is running."
+            "Starts a task with what you typed. While a task runs, it queues your "
+            "message to be sent when the turn ends."
         )
         self.send_button.Bind(wx.EVT_BUTTON, lambda _e: self.send())
         self.stop_button = wx.Button(panel, label="S&top")
@@ -249,6 +255,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
             self,
             sizer,
             self.send_button,
+            self.steer_button,
             self.stop_button,
             self.resume_button,
             self.ask_first_button,
@@ -277,13 +284,17 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         text = self.instruction.GetValue().strip()
         if not text:
             return
-        if self._running and self._runner is not None and self._runner.send(text) is False:
-            self._hooks.announce(words.NOT_SENT)  # a late steer: kept, never applied (#2622)
+        if self._running and self._runner is not None:
+            if self._turn_is_stopping():
+                self._hooks.announce(words.NOT_SENT)  # kept in the field (#2622)
+                return
+            # Queued in the window, never handed to the engine mid-turn: it asks
+            # for the next message when its turn ends (#2549). Nothing is lost.
+            self.instruction.Clear()
+            self._queue_message(text)
             return
         self.instruction.Clear()
         self._write(words.transcript_line("You", text))
-        if self._running and self._runner is not None:
-            return
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
         self._start(text)
@@ -332,6 +343,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         if not self._running or self._runner is None:
             return
         self._set_status(words.STOPPING)
+        self._hold_queue()  # what is queued stays queued; Stop sends nothing
         self._halt()
 
     def _halt(self) -> None:
@@ -368,6 +380,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
             self._hooks.announce(said)
             return
         self._runner = runner
+        self._attach_queue(session)
         self._running = True
         self._reply = []
         self._replied = False
@@ -438,6 +451,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
             self._notify(task_notify.EVENT_NEEDS_YOU)
         else:
             self._notify(task_notify.EVENT_FAILED if outcome.error else task_notify.EVENT_FINISHED)
+        self._after_turn(outcome)  # the next queued message, or what still waits
 
     def _failed(self, error: BaseException) -> None:
         self._running = False
@@ -449,6 +463,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
             self._set_status("Stopped.")
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
+        self._after_turn(None)
 
     # -- the approval question ------------------------------------------------ #
 
@@ -577,7 +592,7 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
             return f"{self.GetTitle()} is still running a task"
         if self.instruction.GetValue().strip():
             return f"An instruction typed in {self.GetTitle()} has not been sent"
-        return ""
+        return self._queue_unfinished()
 
     def _on_close(self, event: Any) -> None:
         if self._running:

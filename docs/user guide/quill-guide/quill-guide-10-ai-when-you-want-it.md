@@ -1018,16 +1018,18 @@ another AI the menu says **Do a Document Task (needs an AI that runs
 tasks)...**, and pressing it sends nothing and offers to switch, the same way
 as any other AI command.
 
-The window has six things in it, in Tab order:
+The window has these things in it, in Tab order:
 
 - **Conversation**, a read-only record of the task: what you asked, each step,
   and the summary at the end.
 - **Status**, which says "Using GitHub Copilot" or "Using Codex on your ChatGPT
   plan", and whether it is working.
 - **Instruction**, where focus starts. Type what you want done and press
-  `Enter`. While a task is running, what you type here goes to it as a
-  follow-up.
+  `Enter`. While a task is running, `Enter` queues what you typed for when the
+  turn ends.
+- **Queued messages**, a list that is there only while a message is waiting.
 - **Send**, which does the same as `Enter`.
+- **Steer**, which adds what you typed to the task that is running.
 - **Stop**, which stops the task straight away. Changes already made
   stay, and each one undoes with `Ctrl+Z`.
 - **Close**, which also stops a task that is still running.
@@ -1048,6 +1050,31 @@ how many changes you declined. A task you stop starts "Stopped."; one that
 could not finish starts "The task could not finish." The AI's own short
 summary follows in the conversation. The conversation and status fill in
 quietly; `Shift+Tab` takes you to them.
+
+**Queue a message, or steer the running task.** You do not have to stop a task
+to change its direction, and nothing you type is lost.
+
+- Press `Enter` while a task runs and your message is **queued**. You hear
+  "Queued." It goes out as the next turn when the current one ends, and the
+  conversation then says "Sent your queued message."
+- Press `Ctrl+Shift+Enter`, or `Alt+E` for **Steer**, and your message is
+  added to the turn that is running, without stopping it. You hear
+  "Steering. Your note is read after this step." The step in hand is never
+  interrupted; the AI reads your note when that step ends, and you hear
+  "Steering taken in." A steered note never answers a question the task has
+  asked you: **Allow This Step?** still waits for your own answer.
+- If the turn ends before your note is read, it comes back to **Instruction**
+  and QUILL says so. If you have typed something else by then, it is queued
+  instead.
+- Codex, GitHub Copilot, Ollama and an AI on your own key that runs tasks
+  can be steered. An AI that cannot, such as Claude, queues your message
+  instead and says so once.
+
+`Alt+Q` moves to **Queued messages**. Each row is one message, in the order
+they will be sent. On a row, `Enter` sends it now, `F2` opens **Edit Queued
+Message**, and `Delete` removes it; the `Applications` key shows the same three
+choices. **Stop** sends nothing: a message still queued stays in the list, and
+QUILL tells you how many were not sent.
 
 **When a task stops early, it says which part failed.** A task that could not
 finish says, in one sentence, whether it was your sign-in, the network, the
@@ -1222,13 +1249,17 @@ You can also choose **AI > Do a Project Task...**.
 
 Focus starts in **Instruction**. Type what you want, for example "Add a
 --verbose flag to cli.py that prints each file as it is processed, and add a
-test", and press `Enter`. While a task runs, what you type goes to it as a
-follow-up.
+test", and press `Enter`. While a task runs, `Enter` queues what you type and
+`Ctrl+Shift+Enter` steers the running turn with it, as in Do a Document Task
+above. In a project each queued message is a turn of its own, so **Undo Last
+Turn** takes back that message's changes alone.
 
 The window's keys:
 
 - `Alt+I` Instruction, where you type.
 - `Alt+S` Send, the same as `Enter`.
+- `Alt+E` Steer, the same as `Ctrl+Shift+Enter` in Instruction.
+- `Alt+Q` Queued messages, when a message is waiting.
 - `Alt+C` Conversation, the read-only record of the task.
 - `Alt+P` Plan puts the cursor on the latest plan in the conversation.
 - `Alt+H` Changes puts the cursor on the latest list of changes.

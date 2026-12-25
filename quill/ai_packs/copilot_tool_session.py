@@ -43,6 +43,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from quill.ai_packs.copilot_steer import _WORK_EVENTS, CopilotSteering
 from quill.core.ai.agent_workdir import AgentFolders
 from quill.core.ai.approvals import Approver
 from quill.core.ai.events import AgentEvent, AgentEventKind
@@ -65,7 +66,6 @@ _log = logging.getLogger(__name__)
 STOP_SECONDS = 1.0
 #: Closing must have the child gone within this long (G4).
 CLOSE_SECONDS = 2.0
-
 REFUSAL_FEEDBACK = "QUILL offers only its own tools; this request is not allowed."
 _SAFE_EVENT_TYPES = frozenset({
     "assistant.message",
@@ -157,7 +157,7 @@ class RefusedToolSession:
         return None
 
 
-class CopilotToolSession:
+class CopilotToolSession(CopilotSteering):
     """One agent task on Copilot, over the family tools. See the module doc."""
 
     def __init__(
@@ -203,6 +203,10 @@ class CopilotToolSession:
         self._close_seconds = close_seconds
 
         self._queue: deque[str] = deque()
+        #: The window's queue and steering listener (#2549, ``task_messages``).
+        self.follow_up_source: Any = None
+        self._session: Any = None
+        self._init_steering()
         self._cancelled = False
         self._ended = False
         self._started = False
@@ -280,7 +284,9 @@ class CopilotToolSession:
                     self._folders.clear()
                 finally:
                     self._loop = None
+                    self._session = None
                     loop.close()
+                    self._return_unsent_steers()
 
     async def _main(self) -> HarnessResult:
         self._emit(AgentEvent(AgentEventKind.AGENT_STARTED, f"{self._name} started."))
@@ -299,12 +305,14 @@ class CopilotToolSession:
             else:
                 session = await client.create_session(**session_kwargs)
             session.on(self._on_event)
+            self._session = session
             prompt: str | None = f"{self._ctx.prompt}\n\n{self._ctx.context_text}".strip()
             while prompt is not None:
                 self._turn_done = asyncio.Event()
                 self._turn_error = ""
                 await session.send(prompt)
                 await self._wait_turn()
+                await self._settle_steers()
                 if self._cancelled:
                     await self._quietly(session.abort(), self._stop_seconds / 2)
                     return self._cancelled_result()
@@ -508,6 +516,8 @@ class CopilotToolSession:
     def _on_event(self, event: Any) -> None:
         kind = _event_type(event)
         data = getattr(event, "data", None)
+        if kind in _WORK_EVENTS:
+            self._poke("_activity")
         if kind == "assistant.message_delta":
             delta = str(getattr(data, "delta_content", "") or "")
             if delta:
@@ -564,7 +574,8 @@ class CopilotToolSession:
             if self._queue:
                 return self._queue.popleft()
             if not self._keep_open or self._ended:
-                return None
+                source = self.follow_up_source
+                return source() if callable(source) else None
             await self._wake.wait()
 
     @staticmethod

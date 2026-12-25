@@ -66,8 +66,9 @@ from quill.core.ai.harness import (
     HarnessResult,
     TurnUsage,
 )
-from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT, is_unauthorized
+from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT, turn_outcome
 from quill.core.ai.harness.codex_errors import SIGNED_OUT as _SIGNED_OUT
+from quill.core.ai.harness.codex_steer import CodexSteering
 from quill.core.error_codes import CodedError
 from quill.core.missing_parts import CODEX_MISSING
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -156,22 +157,7 @@ def _plain(exc: BaseException) -> str:
     return "The Codex engine could not complete."
 
 
-def _outcome(turn: dict[str, Any]) -> tuple[str, str]:
-    """``(outcome, message)`` for a ``turn/completed`` turn."""
-    status = str(turn.get("status", ""))
-    if status == "completed":
-        return "completed", ""
-    error = turn.get("error")
-    raw = json.dumps(error).lower() if error is not None else ""
-    if "usagelimitexceeded" in raw or "usage_limit_exceeded" in raw:
-        return "limit", LIMIT_SENTENCE
-    if is_unauthorized(error, raw):
-        return "unauthorized", _SIGNED_OUT
-    message = error.get("message") if isinstance(error, dict) else None
-    return status or "failed", str(message or "The Codex engine reported an error.")
-
-
-class CodexToolSession:
+class CodexToolSession(CodexSteering):
     """One agent task on Codex, over the family tools. See the module doc."""
 
     def __init__(
@@ -211,6 +197,9 @@ class CodexToolSession:
         self._turn_timeout = turn_timeout
 
         self._queue: deque[str] = deque()
+        #: The window's queue, asked when a turn ends (#2549, ``task_messages``).
+        self.follow_up_source: Callable[[], str | None] | None = None
+        self._init_steering()
         self._cancelled = False
         self._ended = False
         self._started = False
@@ -359,14 +348,20 @@ class CodexToolSession:
             return "cancelled"
         turn_id = server.turn_start(self._thread_id, prompt)
         deadline = time.monotonic() + self._turn_timeout
-        while not self._turn_done.wait(0.25):
-            if not server.running:
-                self._turn_message = "The Codex engine stopped unexpectedly."
-                return "failed"
-            if time.monotonic() > deadline:
-                self._turn_message = "The Codex engine took too long to answer."
-                server.turn_interrupt(self._thread_id, turn_id, timeout=self._stop_seconds / 2)
-                return "failed"
+        with self._lock:
+            self._steerable = True
+        try:
+            while not self._turn_done.wait(0.25):
+                if not server.running:
+                    self._turn_message = "The Codex engine stopped unexpectedly."
+                    return "failed"
+                if time.monotonic() > deadline:
+                    self._turn_message = "The Codex engine took too long to answer."
+                    server.turn_interrupt(self._thread_id, turn_id, timeout=self._stop_seconds / 2)
+                    return "failed"
+                self._deliver_steers(server, turn_id)
+        finally:
+            self._return_steers()  # the turn ended first: the note goes back
         if self._cancelled:
             server.turn_interrupt(self._thread_id, turn_id, timeout=self._stop_seconds / 2)
             return "cancelled"
@@ -398,7 +393,8 @@ class CodexToolSession:
             if self._queue:
                 return self._queue.popleft()
             if not self._keep_open or self._ended:
-                return None
+                source = self.follow_up_source
+                return source() if source is not None else None
             self._wake.wait()
 
     def _close_server(self) -> None:
@@ -425,8 +421,8 @@ class CodexToolSession:
                     self._answer = text
         elif method == "turn/completed":
             turn = params.get("turn")
-            self._turn_outcome, self._turn_message = _outcome(
-                turn if isinstance(turn, dict) else {}
+            self._turn_outcome, self._turn_message = turn_outcome(
+                turn if isinstance(turn, dict) else {}, LIMIT_SENTENCE
             )
             self._turn_done.set()
         elif method == "thread/tokenUsage/updated":

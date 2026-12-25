@@ -229,7 +229,8 @@ def test_stop_cancels_the_session_and_releases_an_open_question(world) -> None:
     assert not window.stop_button.IsEnabled()
 
 
-def test_typing_while_a_task_runs_sends_a_follow_up(world) -> None:
+def test_typing_while_a_task_runs_queues_it_for_the_turns_end(world) -> None:
+    """#2549: nothing typed mid-task reaches the engine until its turn ends."""
     jobs: list[Any] = []
     harness = _Harness([], block=threading.Event())
     window = world.make(harness, submit=lambda name, work, **k: jobs.append(work))
@@ -237,7 +238,9 @@ def test_typing_while_a_task_runs_sends_a_follow_up(world) -> None:
     _type(window, "Start.")
     _type(window, "Also fix the title.")
 
-    assert harness.sessions[0].sent == ["Also fix the title."]
+    assert harness.sessions[0].sent == []
+    assert window.queue_list.GetStrings() == ["Next, 1 of 1: Also fix the title."]
+    assert world.said == ["Queued."]
     assert len(harness.sessions) == 1
 
 

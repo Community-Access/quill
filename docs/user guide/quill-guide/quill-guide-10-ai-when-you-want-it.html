@@ -1493,17 +1493,21 @@ tools.</p>
 tasks. On another AI the menu says <strong>Do a Document Task (needs an
 AI that runs tasks)…</strong>, and pressing it sends nothing and offers
 to switch, the same way as any other AI command.</p>
-<p>The window has six things in it, in Tab order:</p>
+<p>The window has these things in it, in Tab order:</p>
 <ul>
 <li><strong>Conversation</strong>, a read-only record of the task: what
 you asked, each step, and the summary at the end.</li>
 <li><strong>Status</strong>, which says “Using GitHub Copilot” or “Using
 Codex on your ChatGPT plan”, and whether it is working.</li>
 <li><strong>Instruction</strong>, where focus starts. Type what you want
-done and press <code>Enter</code>. While a task is running, what you
-type here goes to it as a follow-up.</li>
+done and press <code>Enter</code>. While a task is running,
+<code>Enter</code> queues what you typed for when the turn ends.</li>
+<li><strong>Queued messages</strong>, a list that is there only while a
+message is waiting.</li>
 <li><strong>Send</strong>, which does the same as
 <code>Enter</code>.</li>
+<li><strong>Steer</strong>, which adds what you typed to the task that
+is running.</li>
 <li><strong>Stop</strong>, which stops the task straight away. Changes
 already made stay, and each one undoes with <code>Ctrl+Z</code>.</li>
 <li><strong>Close</strong>, which also stops a task that is still
@@ -1527,6 +1531,35 @@ you stop starts “Stopped.”; one that could not finish starts “The task
 could not finish.” The AI’s own short summary follows in the
 conversation. The conversation and status fill in quietly;
 <code>Shift+Tab</code> takes you to them.</p>
+<p><strong>Queue a message, or steer the running task.</strong> You do
+not have to stop a task to change its direction, and nothing you type is
+lost.</p>
+<ul>
+<li>Press <code>Enter</code> while a task runs and your message is
+<strong>queued</strong>. You hear “Queued.” It goes out as the next turn
+when the current one ends, and the conversation then says “Sent your
+queued message.”</li>
+<li>Press <code>Ctrl+Shift+Enter</code>, or <code>Alt+E</code> for
+<strong>Steer</strong>, and your message is added to the turn that is
+running, without stopping it. You hear “Steering. Your note is read
+after this step.” The step in hand is never interrupted; the AI reads
+your note when that step ends, and you hear “Steering taken in.” A
+steered note never answers a question the task has asked you:
+<strong>Allow This Step?</strong> still waits for your own answer.</li>
+<li>If the turn ends before your note is read, it comes back to
+<strong>Instruction</strong> and QUILL says so. If you have typed
+something else by then, it is queued instead.</li>
+<li>Codex, GitHub Copilot, Ollama and an AI on your own key that runs
+tasks can be steered. An AI that cannot, such as Claude, queues your
+message instead and says so once.</li>
+</ul>
+<p><code>Alt+Q</code> moves to <strong>Queued messages</strong>. Each
+row is one message, in the order they will be sent. On a row,
+<code>Enter</code> sends it now, <code>F2</code> opens <strong>Edit
+Queued Message</strong>, and <code>Delete</code> removes it; the
+<code>Applications</code> key shows the same three choices.
+<strong>Stop</strong> sends nothing: a message still queued stays in the
+list, and QUILL tells you how many were not sent.</p>
 <p><strong>When a task stops early, it says which part failed.</strong>
 A task that could not finish says, in one sentence, whether it was your
 sign-in, the network, the AI service refusing, one of the task’s tools,
@@ -1710,11 +1743,18 @@ Task</strong> instead of Do a Document Task. With no project open,
 <p>Focus starts in <strong>Instruction</strong>. Type what you want, for
 example “Add a –verbose flag to cli.py that prints each file as it is
 processed, and add a test”, and press <code>Enter</code>. While a task
-runs, what you type goes to it as a follow-up.</p>
+runs, <code>Enter</code> queues what you type and
+<code>Ctrl+Shift+Enter</code> steers the running turn with it, as in Do
+a Document Task above. In a project each queued message is a turn of its
+own, so <strong>Undo Last Turn</strong> takes back that message’s
+changes alone.</p>
 <p>The window’s keys:</p>
 <ul>
 <li><code>Alt+I</code> Instruction, where you type.</li>
 <li><code>Alt+S</code> Send, the same as <code>Enter</code>.</li>
+<li><code>Alt+E</code> Steer, the same as <code>Ctrl+Shift+Enter</code>
+in Instruction.</li>
+<li><code>Alt+Q</code> Queued messages, when a message is waiting.</li>
 <li><code>Alt+C</code> Conversation, the read-only record of the
 task.</li>
 <li><code>Alt+P</code> Plan puts the cursor on the latest plan in the

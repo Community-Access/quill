@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from typing import Any
 
 #: Codex's own wording, not the plain ChatGPT plan's (codex.md 10A.5).
 SIGNED_OUT = (
@@ -46,3 +48,18 @@ def is_unauthorized(error: object, raw: str) -> bool:
         elif isinstance(item, str) and _HTTP_401.search(item.lower()):
             return True
     return False
+
+
+def turn_outcome(turn: dict[str, Any], limit_sentence: str) -> tuple[str, str]:
+    """``(outcome, message)`` for a ``turn/completed`` turn."""
+    status = str(turn.get("status", ""))
+    if status == "completed":
+        return "completed", ""
+    error = turn.get("error")
+    raw = json.dumps(error).lower() if error is not None else ""
+    if "usagelimitexceeded" in raw or "usage_limit_exceeded" in raw:
+        return "limit", limit_sentence
+    if is_unauthorized(error, raw):
+        return "unauthorized", SIGNED_OUT
+    message = error.get("message") if isinstance(error, dict) else None
+    return status or "failed", str(message or "The Codex engine reported an error.")

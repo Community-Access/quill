@@ -328,6 +328,30 @@ afterwards. Repeat the reading keys on a recording result with sections.
   once, and the next such step asks. Check braille for each sentence.
 
 
+## Agent tasks: queue and steer (#2549, not run)
+
+- [ ] In QUILL and in QUILL Lite, start a document task that takes a while.
+  Type a second message and press Enter. Hear "Queued." once, and nothing of
+  what you typed. Press Alt+Q: focus lands on Queued messages and the reader
+  says the row, "Next, 1 of 1", then the message.
+- [ ] On the row press F2, change the words in Edit Queued Message and press
+  Enter. Hear "Queued message changed." and read the new row. Press Delete:
+  hear "Deleted. No messages are queued now." and focus is in Instruction.
+- [ ] Queue a message and wait for the turn to end. Hear "Sent your queued
+  message." once; the conversation shows it above your message.
+- [ ] While a turn runs, type a note and press Ctrl+Shift+Enter. Hear
+  "Steering. Your note is read after this step." and then, when the step
+  ends, "Steering taken in." Check each with Codex, GitHub Copilot and
+  Ollama, and check braille shows the same words.
+- [ ] With Allow This Step? open, steer with "yes". The question must stay
+  open until you answer it yourself.
+- [ ] With Claude as the AI, steer once: hear that this AI cannot be steered
+  and the message is queued. Steer again: hear only "Queued."
+- [ ] Queue a message, then press Stop. Hear the stopped summary, then
+  "1 message was not sent, and still queued." Press Alt+Q and Enter: a new
+  turn starts with that message.
+
+
 ## Updates wait for unfinished AI work, and the speech route (not run)
 
 - [ ] In Radio, open Ask, type a message and do not send it. Check for

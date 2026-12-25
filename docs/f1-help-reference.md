@@ -7374,7 +7374,7 @@ Control coverage: 376 audited sites (376 helped).
 - `self.reject_button`: Writes nothing from this turn. Escape does the same.
 #### ProjectTaskWindow (`quill/ui/project_task_window.py`)
 
-- `self.instruction`: Type what you want done in this project, then press Enter: a change, a question about the code, or what to test. While a task runs, what you type here goes to it as a follow-up.
+- `self.instruction`: Type what you want done in this project, then press Enter: a change, a question about the code, or what to test. While a task runs, Enter queues what you type for when the turn ends, and Control Shift Enter steers the running turn with it.
 - `self.coach`: When checked, the agent does not change files or run commands. It reads the project, explains, and points you to the file and line, and you make the change yourself. Good for learning.
 #### CloudProvidersMixin (`quill/ui/windows_dictation_cloud.py`)
 
@@ -7581,8 +7581,8 @@ Control coverage: 376 audited sites (376 helped).
 #### AgentWindow (`quill/ui/agent_window.py`)
 
 - `self.transcript`: Everything said in this task: what you asked, each step taken, and the summary at the end. Read it with the arrow keys.
-- `self.instruction`: Type what you want done to this document, then press Enter. While a task runs, what you type here goes to it as a follow-up.
-- `self.send_button`: Starts a task with what you typed, or sends it to the task that is running.
+- `self.instruction`: Type what you want done to this document, then press Enter. While a task runs, Enter queues what you type for when the turn ends, and Control Shift Enter steers the running turn with it.
+- `self.send_button`: Starts a task with what you typed. While a task runs, it queues your message to be sent when the turn ends.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
 - `self.ask_first_button`: Turns off every broader approval at once: steps allowed for this task, and in a project, running commands without asking. Every step that changes something asks first again.

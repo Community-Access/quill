@@ -511,6 +511,27 @@ class CodexAppServer:
         except CodexError:
             return False
 
+    def turn_steer(self, thread_id: str, turn_id: str, text: str, *, timeout: float = 5.0) -> bool:
+        """Add *text* to the turn that is running (#2549); True when it was taken.
+
+        ``expectedTurnId`` makes the engine refuse a note meant for a turn that
+        has already ended, so a late steer is returned rather than starting a
+        turn nobody is waiting on.
+        """
+        try:
+            self.request(
+                "turn/steer",
+                {
+                    "threadId": thread_id,
+                    "input": [{"type": "text", "text": text}],
+                    "expectedTurnId": turn_id,
+                },
+                timeout=timeout,
+            )
+            return True
+        except CodexError:
+            return False
+
     def read_rate_limits(self, *, timeout: float = 5.0) -> dict[str, Any] | None:
         """``account/rateLimits/read``; None when the plan provider reports nothing."""
         try:

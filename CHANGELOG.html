@@ -245,6 +245,27 @@
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
 <h3
+id="agent-tasks-queue-a-message-or-steer-without-stopping-2026-12-25">Agent
+tasks: queue a message, or steer without stopping (2026-12-25)</h3>
+<ul>
+<li><strong>A message typed while a task runs is queued, where you can
+see it.</strong> In Do a Document Task, Do a Project Task and every app
+task, <code>Enter</code> during a running turn queues your message and
+says “Queued.” It is sent as the next turn when the current one ends.
+<strong>Queued messages</strong> (<code>Alt+Q</code>) lists what is
+waiting: <code>Enter</code> sends a message now, <code>F2</code> edits
+it and <code>Delete</code> removes it. Stop sends nothing, and says how
+many messages were not sent.</li>
+<li><strong>Steer redirects a running task without stopping it.</strong>
+<code>Ctrl+Shift+Enter</code>, or <strong>Steer</strong>
+(<code>Alt+E</code>), adds what you typed to the turn that is running.
+The step in hand finishes first, then the AI reads your note and you
+hear “Steering taken in.” A note the turn ended before reading comes
+back to the instruction field. A steered note never answers an approval
+question. Codex, GitHub Copilot, Ollama and an AI on your own key can be
+steered; an AI that cannot queues the message and says so once.</li>
+</ul>
+<h3
 id="mastodon-keeps-answering-while-a-server-thinks-2026-12-25">Mastodon
 keeps answering while a server thinks (2026-12-25)</h3>
 <ul>

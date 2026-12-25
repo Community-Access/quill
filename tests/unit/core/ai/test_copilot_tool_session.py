@@ -154,6 +154,11 @@ class Rec:
     stop_hangs: bool = False
     clients_made: int = 0
     turn_started: threading.Event = field(default_factory=threading.Event)
+    #: Steers (``mode="immediate"``) the fake engine was sent, and the gate a
+    #: ``("pause",)`` step waits on so a test can steer in the middle of a turn.
+    steered: list[str] = field(default_factory=list)
+    refuse_steer: bool = False
+    resume: threading.Event = field(default_factory=threading.Event)
 
 
 def _fake_sdk(rec: Rec) -> types.ModuleType:
@@ -181,7 +186,12 @@ def _fake_sdk(rec: Rec) -> types.ModuleType:
             for handler in list(self._handlers):
                 handler(_Event(kind, data))
 
-        async def send(self, prompt: str, *, attachments: Any = None) -> str:
+        async def send(self, prompt: str, *, attachments: Any = None, mode: Any = None) -> str:
+            if mode == "immediate":  # steering: joins the running turn, starts none
+                if rec.refuse_steer:
+                    raise RuntimeError("no turn to steer")
+                rec.steered.append(prompt)
+                return "steer"
             rec.calls.append("send")
             rec.sent.append(prompt)
             script = rec.turns[self._turn] if self._turn < len(rec.turns) else [("text", "ok")]
@@ -233,6 +243,9 @@ def _fake_sdk(rec: Rec) -> types.ModuleType:
                 elif step[0] == "hang":
                     await self._abort.wait()
                     return
+                elif step[0] == "pause":
+                    while not rec.resume.is_set():
+                        await asyncio.sleep(0.01)
             self._fire(SessionEventType.SESSION_IDLE, types.SimpleNamespace())
 
         async def abort(self) -> None:
@@ -1007,3 +1020,80 @@ def test_document_task_runner_ends_with_a_text_summary(rec: Rec, tmp_path: Path)
     assert outcome.summary.startswith("Done. 1 change applied: Changed the document.")
     assert outcome.answer == "Removed the empty body."
     assert "doc_apply_patch" in rec.session_kwargs["system_message"]["content"]
+
+
+# -- queue and steer (#2549) --------------------------------------------------------
+
+
+def _run_in_background(session: CopilotToolSession) -> tuple[threading.Thread, list[Any]]:
+    done: list[Any] = []
+    worker = threading.Thread(target=lambda: done.append(session.run()), daemon=True)
+    worker.start()
+    return worker, done
+
+
+def test_a_steer_goes_to_the_running_turn_as_an_immediate_message(rec: Rec, tmp_path: Path) -> None:
+    from quill.core.ai import task_messages as messages
+
+    registry, _gw = _registry(tmp_path, FakeHost())
+    rec.turns = [[("pause",), ("text", "Done, the other way.")]]
+    session = _session(tmp_path, registry, ScriptedApprover())
+    heard: list[tuple[str, str]] = []
+    session.steer_listener = lambda outcome, text: heard.append((outcome, text))
+    assert not session.steer("Too early.")  # nothing is running yet
+
+    worker, done = _run_in_background(session)
+    assert rec.turn_started.wait(10)
+    assert session.steer("No, not that file.")
+    for _ in range(400):
+        if heard:
+            break
+        time.sleep(0.025)
+    rec.resume.set()
+    worker.join(20)
+
+    assert rec.steered == ["No, not that file."]
+    assert rec.sent == ["Fix the headings."]  # the steer started no turn of its own
+    assert heard == [(messages.STEER_TAKEN, "No, not that file.")]
+    assert done and done[0].status == "completed"
+
+
+def test_a_steer_the_engine_refuses_comes_back(rec: Rec, tmp_path: Path) -> None:
+    from quill.core.ai import task_messages as messages
+
+    registry, _gw = _registry(tmp_path, FakeHost())
+    rec.turns = [[("pause",), ("text", "Done.")]]
+    rec.refuse_steer = True
+    session = _session(tmp_path, registry, ScriptedApprover())
+    heard: list[tuple[str, str]] = []
+    session.steer_listener = lambda outcome, text: heard.append((outcome, text))
+    worker, _done = _run_in_background(session)
+    assert rec.turn_started.wait(10)
+    assert session.steer("Refused.")
+    for _ in range(400):
+        if heard:
+            break
+        time.sleep(0.025)
+    rec.resume.set()
+    worker.join(20)
+
+    assert heard == [(messages.STEER_RETURNED, "Refused.")]
+
+
+def test_the_windows_queue_is_asked_when_the_turn_ends(rec: Rec, tmp_path: Path) -> None:
+    from quill.core.ai import task_messages as messages
+
+    registry, _gw = _registry(tmp_path, FakeHost())
+    rec.turns = [[("pause",), ("text", "One.")], [("text", "Two.")]]
+    session = _session(tmp_path, registry, ScriptedApprover())
+    queue = messages.QueuedMessages()
+    messages.attach(session, queue, lambda _o, _t: None)
+    worker, done = _run_in_background(session)
+    assert rec.turn_started.wait(10)
+    queue.add("And the second part.")
+    assert len(queue) == 1  # waiting while the turn runs
+    rec.resume.set()
+    worker.join(20)
+
+    assert rec.sent == ["Fix the headings.", "And the second part."]
+    assert done[0].final_text == "Two." and len(queue) == 0

@@ -34,7 +34,9 @@ menu row has an access letter.
 | Key | What it does |
 |---|---|
 | `Alt+I` | Instruction, where you type; focus starts here |
-| Enter, or `Alt+S` | Send: start a turn, or send a follow-up to the running one |
+| Enter, or `Alt+S` | Send: start a turn, or queue a message for when the running turn ends |
+| `Ctrl+Shift+Enter`, or `Alt+E` | Steer: add what you typed to the running turn without stopping it |
+| `Alt+Q` | Queued messages: on a row, Enter sends it now, F2 edits it, Delete removes it |
 | `Alt+C` | Conversation, read with the arrow keys |
 | `Alt+P` | Plan: the cursor to the latest plan |
 | `Alt+H` | Changes: the cursor to the latest list of changes |

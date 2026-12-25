@@ -5341,8 +5341,9 @@ build, the row is "not available yet".
 `quill/ui/agent_window.py`, `quill/core/ai/document_task.py`) needs agent
 tools, available on Copilot, Codex, and supported providers selected in My own
 key. Controls: Conversation, Status,
-Instruction (focus starts here; Enter sends; text sent while a task runs is a
-follow-up), Send, Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
+Instruction (focus starts here; Enter sends; Enter while a task runs queues
+the message for the turn's end and Ctrl+Shift+Enter steers the running turn,
+#2549), Queued messages (Alt+Q, only while one waits), Send, Steer (Alt+E), Stop, Close. Tools are limited to `DOCUMENT_TASK_TOOLS`
 (read outline, section, selection and document; apply_patch; the
 accessibility audit; `run_command` limited to `SAFE_TOOL_IDS`). Every
 mutating step asks in Allow This Step? (Allow once, the default; Allow for
@@ -12735,8 +12736,9 @@ in both editors (`PROJECT_ROWS`):
 `quill/ui/project_task_window.py`, titled "Do a Project Task".
 
 - **R19.** Controls and access keys: Conversation (Alt+C), Status,
-  Instruction (Alt+I, focus starts here; Enter sends; text sent while a task
-  runs is a follow-up), Coach mode (Alt+A), Plan (Alt+P), Changes (Alt+H),
+  Instruction (Alt+I, focus starts here; Enter sends; Enter while a task runs
+  queues, Ctrl+Shift+Enter steers), Queued messages (Alt+Q), Steer (Alt+E),
+  Coach mode (Alt+A), Plan (Alt+P), Changes (Alt+H),
   Output (Alt+O), Transcript (Alt+R), Undo Last Turn (Alt+U), Explain Last Turn
   (Alt+X), Allowed Commands (Alt+W), Engine Tools (Alt+L), Send (Alt+S), Stop
   (Alt+T), Close. No letter is claimed twice (GATE-14).

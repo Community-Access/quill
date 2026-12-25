@@ -514,12 +514,30 @@ steps to GitHub Copilot, Codex or a supported provider you chose in My own key:
 into actions grouped by owner." On another AI its name says "(needs an AI that
 runs tasks)" and pressing it offers to switch.
 
-The window has six things, in Tab order: **Conversation**, a read-only record
+The window has these things, in Tab order: **Conversation**, a read-only record
 of the task; **Status**, which names GitHub Copilot, Codex or your selected
-own-key AI; **Instruction**, where focus starts; **Send**; **Stop**; and
-**Close**. Type what you want done and press **Enter**. While the task runs,
-what you type goes to it as a follow-up. **Stop** ends it at once, and
-**Close** stops a task that is still running.
+own-key AI; **Instruction**, where focus starts; **Queued messages**, a list
+that is there only while a message is waiting; **Send**; **Steer**; **Stop**;
+and **Close**. Type what you want done and press **Enter**. **Stop** ends the
+task at once, and **Close** stops a task that is still running.
+
+You can change a task's direction without stopping it, and nothing you type is
+lost. Press **Enter** while a task runs and your message is queued: you hear
+"Queued.", and it goes out as the next turn when the current one ends. Press
+**Ctrl+Shift+Enter**, or **Alt+E** for **Steer**, and your message is added to
+the turn that is running. The step in hand is never interrupted; the AI reads
+your note when that step ends, and you hear "Steering taken in." A steered
+note never answers **Allow This Step?** for you. If the turn ends before your
+note is read, it comes back to **Instruction**, or is queued if you have
+typed something else. Codex, GitHub Copilot, Ollama and an own-key AI that
+runs tasks can be steered; an AI that cannot queues your message instead and
+says so once.
+
+**Alt+Q** moves to **Queued messages**. On a row, **Enter** sends it now,
+**F2** opens **Edit Queued Message**, and **Delete** removes it; the
+**Applications** key shows the same three choices. **Stop** sends nothing: a
+message still queued stays in the list, and QUILL Lite tells you how many
+were not sent.
 
 Nothing changes without you. Before a step that changes something, **Allow This
 Step?** says in one sentence what will happen: **Enter** is **Allow once**,

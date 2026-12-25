@@ -274,6 +274,7 @@
   "quill/ui/agent_window.py::AgentWindow._present_text_answer::wx.TextEntryDialog": "native",
   "quill/ui/agent_window.py::AgentWindow._present_user_input::wx.SingleChoiceDialog": "native",
   "quill/ui/agent_window.py::ApprovalDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/agent_window_queue.py::AgentQueueMixin._ask_queued_text::wx.TextEntryDialog": "native",
   "quill/ui/ai_agent_result_dialog.py::AIAgentResultDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/ai_chat_dialog.py::AIResponseDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/ai_conversation_tools.py::MessageListDialog::subclass:wx.Dialog": "hardened_custom",

@@ -845,15 +845,35 @@ Copilot, Codex or a supported provider you chose in My own key: “Fix the
 heading levels, then build a table of contents”, or “Turn these notes
 into actions grouped by owner.” On another AI its name says “(needs an
 AI that runs tasks)” and pressing it offers to switch.</p>
-<p>The window has six things, in Tab order:
+<p>The window has these things, in Tab order:
 <strong>Conversation</strong>, a read-only record of the task;
 <strong>Status</strong>, which names GitHub Copilot, Codex or your
 selected own-key AI; <strong>Instruction</strong>, where focus starts;
-<strong>Send</strong>; <strong>Stop</strong>; and
-<strong>Close</strong>. Type what you want done and press
-<strong>Enter</strong>. While the task runs, what you type goes to it as
-a follow-up. <strong>Stop</strong> ends it at once, and
-<strong>Close</strong> stops a task that is still running.</p>
+<strong>Queued messages</strong>, a list that is there only while a
+message is waiting; <strong>Send</strong>; <strong>Steer</strong>;
+<strong>Stop</strong>; and <strong>Close</strong>. Type what you want
+done and press <strong>Enter</strong>. <strong>Stop</strong> ends the
+task at once, and <strong>Close</strong> stops a task that is still
+running.</p>
+<p>You can change a task’s direction without stopping it, and nothing
+you type is lost. Press <strong>Enter</strong> while a task runs and
+your message is queued: you hear “Queued.”, and it goes out as the next
+turn when the current one ends. Press <strong>Ctrl+Shift+Enter</strong>,
+or <strong>Alt+E</strong> for <strong>Steer</strong>, and your message
+is added to the turn that is running. The step in hand is never
+interrupted; the AI reads your note when that step ends, and you hear
+“Steering taken in.” A steered note never answers <strong>Allow This
+Step?</strong> for you. If the turn ends before your note is read, it
+comes back to <strong>Instruction</strong>, or is queued if you have
+typed something else. Codex, GitHub Copilot, Ollama and an own-key AI
+that runs tasks can be steered; an AI that cannot queues your message
+instead and says so once.</p>
+<p><strong>Alt+Q</strong> moves to <strong>Queued messages</strong>. On
+a row, <strong>Enter</strong> sends it now, <strong>F2</strong> opens
+<strong>Edit Queued Message</strong>, and <strong>Delete</strong>
+removes it; the <strong>Applications</strong> key shows the same three
+choices. <strong>Stop</strong> sends nothing: a message still queued
+stays in the list, and QUILL Lite tells you how many were not sent.</p>
 <p>Nothing changes without you. Before a step that changes something,
 <strong>Allow This Step?</strong> says in one sentence what will happen:
 <strong>Enter</strong> is <strong>Allow once</strong>, <strong>Allow for
