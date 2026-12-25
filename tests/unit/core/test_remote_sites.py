@@ -35,6 +35,13 @@ def _isolated_sites(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(remote_sites, "_sites_path", lambda: tmp_path / "remote-sites.json")
     monkeypatch.setattr(remote_sites, "app_data_dir", lambda: tmp_path)
 
+    def _no_real_store() -> None:
+        # #5180: two tests here wrote to the real Windows Credential Manager of
+        # whoever ran the suite. A test that saves a password asks for ``stores``.
+        pytest.fail("this test reaches the real password store: use the 'stores' fixture")
+
+    monkeypatch.setattr(remote_sites, "_credential_manager", _no_real_store)
+
 
 def test_default_port_returns_conventional_ports() -> None:
     assert default_port(PROTOCOL_FTP) == 21
@@ -119,29 +126,40 @@ def test_upsert_replaces_existing_id() -> None:
     assert loaded[0].name == "X2"
 
 
-def test_delete_site_drops_matching_id() -> None:
+def test_delete_site_drops_matching_id(stores) -> None:
     upsert_site(RemoteSite(id="keep", name="Keep", protocol=PROTOCOL_FTP, host="h"))
     upsert_site(RemoteSite(id="drop", name="Drop", protocol=PROTOCOL_FTP, host="h"))
     remaining = delete_site("drop")
     assert [site.id for site in remaining] == ["keep"]
 
 
-def test_password_store_falls_back_to_dpapi() -> None:
-    """When the Windows credential manager is unavailable the DPAPI store is used."""
+def test_password_store_falls_back_to_dpapi(stores, tmp_path: Path) -> None:
+    """When the Windows credential manager is unavailable the DPAPI store is used.
 
+    #5180: this used to write to the real Credential Manager of whoever ran the
+    suite. Both stores are the ``stores`` fakes now, and with no manager the
+    password must be in the encrypted file, never in the clear.
+    """
+
+    stores.manager = None
     save_password("site-a", "secret")
-    # ``load_password`` returns the stored password via whichever backend is active.
+    kept = json.loads((tmp_path / "remote-site-secrets.json").read_text(encoding="utf-8"))
+    assert set(kept) == {"site-a"}
+    assert "secret" not in kept["site-a"]
     assert load_password("site-a") == "secret"
     assert delete_password("site-a") is True
     assert load_password("site-a") == ""
 
 
-def test_delete_password_is_idempotent() -> None:
+def test_delete_password_is_idempotent(stores) -> None:
+    """#5180: against the fake Credential Manager, not the real one."""
     assert delete_password("never-existed") is False
     save_password("site-b", "another")
+    assert stores.manager.items == {"QUILL:remote-site:site-b": "another"}
     assert delete_password("site-b") is True
     # Second call should not raise.
     assert delete_password("site-b") is False
+    assert stores.manager.items == {}
 
 
 def test_save_sites_handles_empty_list(tmp_path: Path) -> None:
@@ -161,7 +179,7 @@ def test_load_reads_legacy_bare_list(monkeypatch, tmp_path) -> None:
     assert [s.id for s in loaded] == ["a"]
 
 
-def test_new_site_named_like_existing_gets_own_id_and_no_inherited_password() -> None:
+def test_new_site_named_like_existing_gets_own_id_and_no_inherited_password(stores) -> None:
     """#3796: a new 'Work' must not replace 'Work' nor read its saved password."""
 
     first = RemoteSite(id="Work3796", name="Work", protocol=PROTOCOL_FTP, host="a.example")
@@ -177,7 +195,7 @@ def test_new_site_named_like_existing_gets_own_id_and_no_inherited_password() ->
         delete_password("Work3796")
 
 
-def test_editing_host_without_new_password_drops_the_old_password() -> None:
+def test_editing_host_without_new_password_drops_the_old_password(stores) -> None:
     old = RemoteSite(id="edit-pw-3796", name="E", protocol=PROTOCOL_FTP, host="a.example")
     remote_sites.save_site_with_password(old, "pw")
     try:
@@ -188,7 +206,7 @@ def test_editing_host_without_new_password_drops_the_old_password() -> None:
         delete_password("edit-pw-3796")
 
 
-def test_editing_without_host_change_keeps_password() -> None:
+def test_editing_without_host_change_keeps_password(stores) -> None:
     old = RemoteSite(id="keep-pw-3796", name="E", protocol=PROTOCOL_FTP, host="a.example")
     remote_sites.save_site_with_password(old, "pw")
     try:
