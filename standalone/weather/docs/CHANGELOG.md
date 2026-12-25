@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [3.2.1]
+
+- **Recent Rain is clearer and better labeled.** The summary now leads with the place,
+  amount, 24-hour window and local ending time. When available, Quill Weather
+  prefers NOAA MRMS gauge-informed Pass 2 estimates and labels radar-only
+  fallbacks, time mismatches, missing values and unavailable historical data.
+  Rain Details includes coordinates, source, product, raster or item ID, valid
+  times and raw units, plus keyboard-accessible Copy Rain Details and 7 a.m.
+  local-window selection.
+
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill Weather is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
 - **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart Quill Weather. A box says what is unfinished, and the update is installed when you close the app.

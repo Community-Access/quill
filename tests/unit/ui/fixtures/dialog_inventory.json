@@ -1419,6 +1419,7 @@
   "quill/ui/weather/history_dialog.py::WeatherHistoryDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/weather/home_weather_radio.py::_listen::wx.SingleChoiceDialog": "native",
   "quill/ui/weather/past_date_dialog.py::PastDateDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/weather/rain_details_dialog.py::RainDetailsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/weather/report_fields_dialog.py::ReportFieldsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/weather/save_range_dialog.py::SaveRangeDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/weather/save_range_dialog.py::SaveRangeDialog.save::wx.FileDialog": "native",

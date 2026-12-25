@@ -72,8 +72,71 @@ class TestRecentRain(unittest.TestCase):
         for value in ("NoData", -3, None, "NaN", "Infinity"):
             self.assertIsNone(rain.parse_pixel(response(value), raster))
         report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=True)
-        self.assertIn("0.00 inches", report)
+        self.assertIn("zero inches", report)
         self.assertIn("Previous 24 hours: radar estimate unavailable", report)
+        mm_report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=False)
+        self.assertIn("zero millimeters", mm_report)
+
+    def test_pass2_units_and_window_are_explicit(self) -> None:
+        ending = datetime(2026, 12, 25, 12, tzinfo=UTC)
+        pass2 = rain.MultiSensorEstimate(
+            "CONUS_MRMS_MultiSensor_QPE_24H_Pass2_00.00_20261225-120000",
+            ending,
+            2.9,
+        )
+        report = rain.describe_rain(
+            "Asheville, NC",
+            {},
+            inches=True,
+            time_zone="America/New_York",
+            pass2=pass2,
+            requested_end=ending,
+        )
+        self.assertIn("Asheville, NC", report)
+        self.assertIn("24 hours ending 7:00 AM Eastern time", report)
+        self.assertIn("gauge-informed Pass 2", report)
+        mm_report = rain.describe_rain(
+            "Asheville, NC",
+            {},
+            inches=False,
+            time_zone="America/New_York",
+            pass2=pass2,
+            requested_end=ending,
+        )
+        self.assertIn("millimeters", mm_report)
+
+    def test_same_window_material_disagreement_is_called_out(self) -> None:
+        end = datetime(2026, 12, 25, 12, tzinfo=UTC)
+        pass2 = rain.MultiSensorEstimate("item-12", end, 2.9)
+        radar = rain.Raster(24, 170040438, end)
+        report = rain.describe_rain(
+            "Asheville, NC",
+            {24: (radar, 4.40)},
+            inches=True,
+            time_zone="America/New_York",
+            pass2=pass2,
+            requested_end=end,
+        )
+        self.assertIn("differ materially", report)
+        self.assertIn("both values are shown", report)
+
+    def test_dst_local_end_and_nearby_window_mismatch(self) -> None:
+        end = datetime(2026, 12, 25, 15, tzinfo=UTC)
+        pass2 = rain.MultiSensorEstimate("item-14", end - timedelta(hours=1), 25.4)
+        report = rain.describe_rain(
+            "Asheville, NC",
+            {},
+            inches=True,
+            time_zone="America/New_York",
+            pass2=pass2,
+            requested_end=end,
+        )
+        self.assertIn("9:00 AM Eastern time", report)
+        self.assertIn("not the requested ending", report)
+        winter = rain.local_end_phrase(end, "America/New_York")
+        summer = rain.local_end_phrase(datetime(2026, 7, 25, 15, tzinfo=UTC), "America/New_York")
+        self.assertEqual(winter, "10:00 AM Eastern time")
+        self.assertEqual(summer, "11:00 AM Eastern time")
 
     def test_safe_mode_does_not_fetch(self) -> None:
         with patch.object(rain, "http_json", side_effect=AssertionError):

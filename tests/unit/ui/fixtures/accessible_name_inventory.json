@@ -1886,6 +1886,8 @@
   "quill/ui/weather/past_date_dialog.py::PastDateDialog.__init__::wx.ListCtrl#2": "named",
   "quill/ui/weather/past_date_dialog.py::PastDateDialog.__init__::wx.TextCtrl": "modal-hook",
   "quill/ui/weather/past_date_dialog.py::PastDateDialog.__init__::wx.TextCtrl#2": "named",
+  "quill/ui/weather/rain_details_dialog.py::RainDetailsDialog.__init__::wx.Choice": "named",
+  "quill/ui/weather/rain_details_dialog.py::RainDetailsDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/weather/report_fields_dialog.py::ReportFieldsDialog.__init__::wx.Choice": "modal-hook",
   "quill/ui/weather/report_fields_dialog.py::ReportFieldsDialog.__init__::wx.ListBox": "named",
   "quill/ui/weather/report_fields_dialog.py::ReportFieldsDialog.__init__::wx.TextCtrl": "named",

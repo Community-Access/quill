@@ -36,10 +36,19 @@ def is_hazard(view: str) -> bool:
 def _fetch(host: Any, key: str, place: Any) -> Any:
     safe = host._safe_mode
     if key == "recent_rain":
-        from quill.core.weather.rain_recent import recent_rain_report
+        from quill.core.weather.rain_recent import recent_rain_details, recent_rain_report
 
         inches = host._home_settings().temperature_unit != "C"
-        return lambda **_kwargs: recent_rain_report(place, safe_mode=safe, inches=inches)
+        report = host._home_result
+        time_zone = report.time_zone if report is not None else ""
+
+        def fetch() -> tuple[str, str]:
+            return (
+                recent_rain_report(place, safe_mode=safe, inches=inches, time_zone=time_zone),
+                recent_rain_details(place, safe_mode=safe, inches=inches, time_zone=time_zone),
+            )
+
+        return fetch
     if key == "storms_nearby":
         from quill.core.weather.storms_nearby import storms_nearby_report
 
@@ -81,7 +90,7 @@ def select(host: Any, key: str, *, force: bool = False) -> None:
         reset_caret=True,
     )
 
-    def landed(text: str) -> None:
+    def landed(result: Any) -> None:
         shown = host._home_location()
         if (
             generation != host._home_hazard_generation
@@ -92,6 +101,12 @@ def select(host: Any, key: str, *, force: bool = False) -> None:
         ):
             return
         host._home_hazard_pending = None
+        if isinstance(result, tuple) and len(result) == 2:
+            text, details = result
+            host._home_rain_details_text = details
+        else:
+            text = str(result)
+            host._home_rain_details_text = text
         host._home_set_text(text, place_id=place.id, is_report=True, reset_caret=True)
 
     def failed(_op: str, _error: BaseException) -> None:

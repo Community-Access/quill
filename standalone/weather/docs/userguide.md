@@ -233,7 +233,11 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   weather.
 - **Recent Rain** looks backward. NOAA estimates what fell near the saved
   point in the past hour or 24 hours. Check when the period ended; your own
-  rain gauge may differ. No reading is not zero rain.
+  rain gauge may differ. No reading is not zero rain. While Recent Rain is
+  showing, **Rain Details** below the report names the source, the exact
+  times and the place it measured, and lets you choose a 24-hour window that
+  ends at 7 a.m. to match a morning gauge reading. **Copy Rain Details** puts
+  the same text on the clipboard.
 - **Flood Risk** puts any applicable official flood alert first; **Weather >
   Active Alerts** opens the full alert and its instructions. A regional outlook
   below it might say, for example, “Slight risk of excessive rainfall, valid

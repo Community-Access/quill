@@ -2698,7 +2698,7 @@ Control coverage: 32 audited sites (32 helped).
 
 ## Quill Weather
 
-Control coverage: 142 audited sites (142 helped).
+Control coverage: 148 audited sites (148 helped).
 
 ### Every window, and what it is for
 
@@ -2731,6 +2731,8 @@ Control coverage: 142 audited sites (142 helped).
 **Quill Weather.** The weather for one of your saved places, as text you read line by line: active alerts first, then current conditions and the forecasts. The Location box switches places (so do Ctrl+Page Down and Ctrl+Page Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a place your primary one or removes it. Every other command is on the menu bar. F6 or Shift+F6 enters the status bar: arrow among Location, Alerts, Monitoring and AI, Home and End jump to an end, and Escape, F6 or Shift+F6 returns here. In the background it watches official alerts for every saved place and speaks new warnings, even from the system tray. Until you have a place, a line at the top says how to add one; closing the window keeps monitoring in the tray by default.
 
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
+
+**Recent Rain Details.** Review the source and exact evidence behind Recent Rain. The window-end choice selects a 24-hour observation window, including 7 a.m. local time for a common morning gauge reading. The read-only details name the place and coordinate basis, sample point, NOAA source and product, raster or item ID, accumulation window, local and UTC valid times, and raw and displayed units. Copy Rain Details puts the same evidence on the clipboard.
 
 **Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 
@@ -2860,6 +2862,8 @@ Control coverage: 142 audited sites (142 helped).
 
 - `host._home_view`: Choose which forecast the weather details below show. Arrow to a view, then Tab to the weather details. Tab past Active alerts if it is present.
 - `host._home_alert_button`: Open active alerts in the weather service's own words. Press Escape to return or Tab past this button to read the weather forecast.
+- `host._home_rain_details_button`: Open source, coordinate, timestamp, unit and raster details for Recent Rain.
+- `host._home_copy_rain_button`: Copy the Recent Rain summary and source details to the clipboard.
 #### PastDateDialog (`quill/ui/weather/past_date_dialog.py`)
 
 - `self._place`: The saved place to show. Changing it shows the same date for the new place.
@@ -2876,6 +2880,12 @@ Control coverage: 142 audited sites (142 helped).
 - `self._copy`: Copy the day, every hour and the data credits as text.
 - `self._save`: Save every day between two dates as a spreadsheet file (CSV) or as text. Ctrl+S does the same.
 - `close_btn`: Close this window. Escape does the same.
+#### RainDetailsDialog (`quill/ui/weather/rain_details_dialog.py`)
+
+- `self.end_choice`: Choose a 24-hour observation end in the weather location's local time.
+- `self.details`: Resolved place, coordinates, sources, products, accumulation windows, valid times, and raw values.
+- `self.copy_button`: Copy the complete rain details to the clipboard.
+- `close_button`: Close Rain Details and return to the Recent Rain view.
 #### ReportFieldsDialog (`quill/ui/weather/report_fields_dialog.py`)
 
 - `self._available`: Fields you have not added yet. Choose one, then press Add. The Meaning field, after the Move buttons, says what the chosen field means.
