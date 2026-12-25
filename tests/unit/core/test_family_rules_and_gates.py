@@ -254,6 +254,10 @@ UNBOUND_WITH_REASON: dict[str, str] = {
             "tools.describe_clipboard_picture",
         )
     },
+    "power.document_provenance": "Reached another way: File > Document Provenance, in "
+    "both editors, and the command palette. It answers only for a .knobe.md file, whose "
+    "result is already said as the file opens; rule 9 asks an occasional check for a way "
+    "in, not a chord, and QUILL Lite's row is keyless too (rule 2).",
     "edit.follow_link": "Reached another way: Ctrl+Enter, its key until 2026-11-03, "
     "still follows a link when the caret is on one; elsewhere that key is Word's page "
     "break now (rules 1 and 2). The Navigate menu and the context menu reach it too.",

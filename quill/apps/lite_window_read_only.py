@@ -73,10 +73,12 @@ class DocumentReadOnlyMixin:
     def apply_read_only_guard(self, path: Path | None) -> None:
         """At open: guarded if somebody guarded this file, or it cannot be written."""
         from quill.core.file_access import is_read_only
+        from quill.core.knobe import is_knobe_path
 
         guarded = False
         if path is not None:
             guarded = self._read_only_guards().is_guarded(path) or is_read_only(path)
+            guarded = guarded or is_knobe_path(path)  # a sealed text is read, not typed over
         self._read_only = guarded
         self._apply_editable()
 

@@ -372,6 +372,25 @@ search runs in the background, says how far it has got every ten
 seconds, and stops on <strong>Escape</strong>. Results are kept for ten
 minutes. Nothing is sent anywhere. (#2535)</li>
 </ul>
+<h3 id="knobe-files-open-with-their-provenance-checked-2026-12-25">KNOBE
+files open with their provenance checked (2026-12-25)</h3>
+<ul>
+<li><strong>A <code>.knobe.md</code> file opens as its text, read-only,
+with one result.</strong> A KNOBE file is a Markdown document that
+carries a sealed record of its contributors, license, privacy label and
+history. QUILL Lite shows only the text and says what the checks found
+as the file opens: “Metadata and document text verified”, “Document text
+differs from its seal”, “Metadata seal does not match” and so on. Bad
+news is always said.</li>
+<li><strong>File &gt; Document Provenance shows the whole
+record.</strong> <code>Alt+F</code>, <code>M</code> opens it in a box
+you read line by line, with buttons to open a source link in your
+browser, view the original file, or open the text as an editable copy
+that carries no record. The window and the words are QUILL’s.</li>
+<li><strong>A KNOBE file is never saved over.</strong>
+<code>Ctrl+S</code> says why and opens Save As, and a name ending in
+<code>.knobe.md</code> is refused there.</li>
+</ul>
 <h3 id="your-text-stays-where-you-put-it-2026-12-24">Your text stays
 where you put it (2026-12-24)</h3>
 <ul>

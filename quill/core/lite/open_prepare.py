@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.docx_open import fidelity_findings, is_rich_word_path, read_docx_as_rtf
+from quill.core.knobe import is_knobe_path, read_knobe
 from quill.core.lite.textfile import decode_text
 from quill.core.pdf_open import PdfOpen, is_pdf_path, read_pdf_for_open
 from quill.io.mobi_open import is_mobi_path
@@ -170,6 +171,10 @@ def prepare(path: Path, mode: str, *, password: str | None = None) -> PreparedDo
         return PreparedDocument(mode=PLAIN, text=read_office_for_open(Path(path)))
     if is_mobi_path(path):
         return prepare_mobi(Path(path))
+    if is_knobe_path(path):
+        # A KNOBE: its text only, read-only, with QUILL's sentence (quill.core.knobe).
+        opened = read_knobe(Path(path))
+        return PreparedDocument(mode=PLAIN, text=opened.text, open_note=opened.note)
     if mode == RICH:
         # Latin-1 both ways, because it maps every byte to one character and
         # back: an RTF file is 7-bit by the spec, and the 8-bit bytes some

@@ -135,6 +135,12 @@ class DocumentSourcesMixin:
     # Open from Clipboard and drag and drop
     # ------------------------------------------------------------------ #
 
+    def cmd_document_provenance(self) -> None:
+        """File > Document Provenance: a KNOBE file's record (``lite_knobe``)."""
+        from quill.apps.lite_knobe import show_provenance
+
+        show_provenance(self)
+
     def cmd_open_from_clipboard(self) -> None:
         """Open what the clipboard holds: files, a path, or a link."""
         from quill.core.open_sources import FILES, NOTHING_TO_OPEN, URL, clipboard_sentence

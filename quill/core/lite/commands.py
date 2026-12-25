@@ -138,6 +138,9 @@ COMMANDS: list[CommandRow] = [
     # "Not Now" at launch is deferrable rather than lost (rule 9: the F-keys
     # past F9 are where a once-in-a-while command goes).
     ("&File", "Reopen Last S&ession...", "Alt+Shift+F12", "cmd_reopen_last_session", ""),
+    # A KNOBE file's record (#4155), QUILL's window and words. No key, as in
+    # QUILL: it answers for one kind of file, and rule 9 asks for a way in.
+    ("&File", "Docu&ment Provenance...", "", "cmd_document_provenance", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check

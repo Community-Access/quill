@@ -264,6 +264,38 @@ separate, linked adaptation of a verified source.</li>
 <code>provenance_text(report)</code> write every word either editor says
 or shows about a KNOBE, so the two cannot differ.</li>
 </ul>
+<h2 id="what-each-editor-does-with-it">What each editor does with
+it</h2>
+<p>Reading is in both editors and built once:</p>
+<ul>
+<li><strong>Open.</strong> <code>read_knobe(path)</code>
+(<code>quill/core/knobe/reader.py</code>) is called by QUILL’s
+<code>read_open_document</code> and by QUILL Lite’s
+<code>open_prepare.prepare</code>. The document holds only the Markdown
+body and is read-only. When the body is ambiguous (several metadata
+blocks, or none) the whole file is shown, so a reader is never shown
+less than is there. The result is said once, with “Opened <name>”.</li>
+<li><strong>Document Provenance.</strong> One command, keyless in both
+editors, on the File menu (<code>power.document_provenance</code> in
+QUILL, <code>cmd_document_provenance</code> in QUILL Lite).
+<code>quill/ui/knobe_provenance.py</code> runs it and
+<code>quill/ui/knobe_provenance_dialog.py</code> is the one window: the
+record in a plain read-only box, and three buttons. Open Link in Browser
+opens the chosen source link, View Original File opens the stored file
+as a new untitled document, and Open Text as Editable Copy opens the
+body as a new untitled document with no record. The three are buttons in
+this window rather than three more menu commands, so the file’s record
+is in front of the reader when one is chosen.</li>
+<li><strong>Save.</strong> A <code>.knobe.md</code> is never written by
+the ordinary save path, in either editor: Save explains and opens Save
+As, a Save As name ending in <code>.knobe.md</code> is refused, and
+<code>write_document_as</code> refuses the name as a last line of
+defence.</li>
+</ul>
+<p>Not built yet, and planned for QUILL only in the first release:
+Export as KNOBE and Save as KNOBE Adaptation, the two commands that
+would call <code>create_knobe</code> and <code>derive_knobe</code>. The
+functions and their tests are in place; no command reaches them.</p>
 <h2 id="three-results-never-merged">Three results, never merged</h2>
 <ul>
 <li><strong>Metadata</strong> (<code>integrity</code>):

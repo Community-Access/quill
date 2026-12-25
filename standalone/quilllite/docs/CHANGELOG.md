@@ -33,6 +33,12 @@ The 2.0.0 changes below are in development and are not part of this release.
 - **Ask Aside: a question that is not recorded.** **Ask Aside...** (**Alt+A**) in the AI Conversation window asks a side question about the conversation, such as "what was the second option again?". It is sent with the conversation so far, and the answer is shown in its own window. Neither the question nor the answer is added to the conversation, its transcript or the saved conversation, and an aside cannot change anything. **Escape** stops a question that is still being answered. Asides are listed in that window until the conversation window closes. (#2534)
 - **Find in saved conversations.** **Find in Saved Conversations...** (**Alt+F**) in the AI Conversation window searches the text of every saved conversation, on every branch, for the words you remember. Each result is a sentence, for example "Build, yesterday 10:42, AI: ...the database migration ran...", and **Enter** opens that conversation on that message. The search runs in the background, says how far it has got every ten seconds, and stops on **Escape**. Results are kept for ten minutes. Nothing is sent anywhere. (#2535)
 
+### KNOBE files open with their provenance checked (2026-12-25)
+
+- **A `.knobe.md` file opens as its text, read-only, with one result.** A KNOBE file is a Markdown document that carries a sealed record of its contributors, license, privacy label and history. QUILL Lite shows only the text and says what the checks found as the file opens: "Metadata and document text verified", "Document text differs from its seal", "Metadata seal does not match" and so on. Bad news is always said.
+- **File > Document Provenance shows the whole record.** `Alt+F`, `M` opens it in a box you read line by line, with buttons to open a source link in your browser, view the original file, or open the text as an editable copy that carries no record. The window and the words are QUILL's.
+- **A KNOBE file is never saved over.** `Ctrl+S` says why and opens Save As, and a name ending in `.knobe.md` is refused there.
+
 ### Your text stays where you put it (2026-12-24)
 
 - **Replace uses the match you are on.** In a regular-expression search,

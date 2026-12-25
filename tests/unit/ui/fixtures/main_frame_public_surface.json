@@ -185,6 +185,7 @@
   "dictate_offline_toggle",
   "dispatch_smart_trigger_line",
   "doc_text",
+  "document_provenance",
   "download_audio_extras",
   "download_braille_pack",
   "download_dectalk_exe",

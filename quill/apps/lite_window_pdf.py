@@ -36,6 +36,9 @@ from pathlib import Path
 
 import wx
 
+from quill.core.knobe import is_knobe_path
+from quill.core.knobe.reader import save_refusal as knobe_save_refusal
+from quill.core.knobe.reader import target_refusal as knobe_target_refusal
 from quill.core.pdf_open import (
     ENGINE_OCR,
     ENGINE_UNAVAILABLE,
@@ -79,6 +82,8 @@ def is_read_only_source(path: Path | str | None) -> bool:
     from quill.core.lite.open_prepare import OFFICE_OPEN_SUFFIXES
     from quill.io.export import EXPORT_ONLY_SUFFIXES
 
+    if is_knobe_path(path):  # sealed: never written over, never minted by Save As (#4155)
+        return True
     return Path(path).suffix.lower() in EXPORT_ONLY_SUFFIXES | OFFICE_OPEN_SUFFIXES
 
 
@@ -178,7 +183,9 @@ class DocumentPdfMixin:
         assert path is not None
         name, suffix = Path(path).name, Path(path).suffix
         show_message_box(
-            save_refusal(name, suffix, app_name=self._app_name(), formats=_LITE_FORMATS) + ".",
+            knobe_save_refusal(name) + "."
+            if is_knobe_path(path)
+            else save_refusal(name, suffix, app_name=self._app_name(), formats=_LITE_FORMATS) + ".",
             "Save",
             wx.OK | wx.ICON_INFORMATION,
             self,
@@ -190,7 +197,9 @@ class DocumentPdfMixin:
         if not is_read_only_source(target) or _saves_as_word(self, target):
             return False
         show_message_box(
-            f"{self._app_name()} cannot save to {target.suffix}. Choose text, Markdown "
+            knobe_target_refusal(self._app_name())
+            if is_knobe_path(target)
+            else f"{self._app_name()} cannot save to {target.suffix}. Choose text, Markdown "
             "or rich text in the Save as type list.",
             "Format not supported",
             wx.OK | wx.ICON_INFORMATION,

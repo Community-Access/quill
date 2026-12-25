@@ -618,6 +618,49 @@ Markdown, and you can choose text there instead. Saved in another
 folder, the <code>_pictures</code> folder is copied beside the new file,
 so the picture links still work. For Word, HTML or EPUB, open the book
 in QUILL and use its Save As or <strong>File &gt; Export</strong>.</p>
+<h2 id="opening-knobe-files">Opening KNOBE files</h2>
+<p>A KNOBE file is a Markdown document that carries a record of where it
+came from: who contributed to it, its license, its privacy label, what
+it was adapted from and what was changed. Its name ends in
+<code>.knobe.md</code>. The record is sealed, so a change made to it
+after it was sealed can be detected.</p>
+<p>Press <strong>Ctrl+O</strong> and choose the file. QUILL Lite shows
+only the document text, read-only, and keeps the record out of the
+reading flow. As the file opens you hear one result:</p>
+<ul>
+<li>“Metadata and document text verified”: the record and the text are
+both as they were sealed.</li>
+<li>“Metadata verified. No document text seal”: the record is intact,
+and the file makes no claim about its text.</li>
+<li>“Metadata verified. Document text differs from its seal”: the text
+was changed after the record was sealed.</li>
+<li>“Metadata seal does not match”: the record itself was changed.
+Nothing it says is shown as verified.</li>
+<li>“Nothing was verified”: the file has no record QUILL Lite can
+read.</li>
+</ul>
+<p><strong>File &gt; Document Provenance…</strong> (Alt+F, M) opens the
+whole record in a box you read with the arrow keys: the result first,
+then the title, contributors and sources, license, privacy label, limits
+and history, each marked as declared by the file. Three buttons work
+from there:</p>
+<ul>
+<li><strong>Open Link in Browser</strong> opens the source link chosen
+in the list. QUILL Lite never opens a link from a file by itself.</li>
+<li><strong>View Original File</strong> opens the whole file as a new
+untitled document, with its record exactly as stored.</li>
+<li><strong>Open Text as Editable Copy</strong> opens the text as a new
+untitled document you can change. The copy has no record, so nothing
+about it is verified.</li>
+</ul>
+<p>A verified result means the file has not changed since it was sealed.
+It does not prove who wrote it, that it is accurate, or that the license
+it states is the right one.</p>
+<p>A KNOBE file is never saved over. <strong>Ctrl+S</strong> says why
+and opens <strong>Save As</strong>, where you save your text as text,
+Markdown or rich text; a name ending in <code>.knobe.md</code> is
+refused there, because the new file would claim a record it does not
+have.</p>
 <h2 id="opening-word-excel-and-powerpoint-files">Opening Word, Excel and
 PowerPoint files</h2>
 <p>QUILL Lite opens Excel and PowerPoint files, Word files with macros,

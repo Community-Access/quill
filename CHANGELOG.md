@@ -148,6 +148,21 @@ Lite, and to the agent task in every other QuillVille app.
   instruction field. A steered note never answers an approval question.
   Codex, GitHub Copilot, Ollama and an AI on your own key can be steered; an
   AI that cannot queues the message and says so once.
+### KNOBE files open with their provenance checked (2026-12-25)
+
+- **A `.knobe.md` file opens as its text, read-only, with one result.** A
+  KNOBE file is a Markdown document that carries a sealed record of its
+  contributors, license, privacy label and history. QUILL shows only the
+  text and says what the checks found as the file opens: "Metadata and
+  document text verified", "Document text differs from its seal", "Metadata
+  seal does not match" and so on. Bad news is always said.
+- **File > Document Provenance shows the whole record.** `Alt+F`, `M` opens
+  it in a box you read line by line, with buttons to open a source link in
+  your browser, view the original file, or open the text as an editable copy
+  that carries no record.
+- **A KNOBE file is never saved over.** `Ctrl+S` says why and opens Save As,
+  and a name ending in `.knobe.md` is refused there.
+
 ### Mastodon keeps answering while a server thinks (2026-12-25)
 
 - **Posting, following and signing in no longer freeze the window.** Post to

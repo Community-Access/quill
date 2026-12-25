@@ -6738,6 +6738,8 @@ class MainFrame(
             self.save_file_as()
             return
         path = self.document.path
+        if self._refuse_knobe_save(path):  # a sealed .knobe.md is never written over
+            return
         if path.suffix.lower() in EXPORT_ONLY_SUFFIXES:
             # e.g. an opened PDF: the buffer is extracted text. Writing it back
             # would destroy the binary original, so route to Save As instead.
@@ -6917,6 +6919,8 @@ class MainFrame(
             target = self._resolve_save_target(Path(dialog.GetPath()), chosen_filter)
             self._last_file_dir = str(target.parent)
 
+        if self._refuse_knobe_target(target):  # ordinary text never wears .knobe.md
+            return
         if target.suffix.lower() in EXPORT_ONLY_SUFFIXES:
             # A typed .pdf/.odt/.epub/... would otherwise write Markdown text
             # into a file other apps cannot open. Route Pandoc-capable targets

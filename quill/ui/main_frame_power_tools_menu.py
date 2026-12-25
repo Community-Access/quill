@@ -207,6 +207,15 @@ def _build_power_tools_registrar() -> FirstPartyRegistrar:
         label="Copy as E&mail Body",
         separator_before=False,
     )
+    # KNOBE provenance (#4155): the record of a .knobe.md, in both editors.
+    add(
+        id="power.document_provenance",
+        title="Document Provenance",
+        top_level="File",
+        group="file_ops",
+        label="Docu&ment Provenance...",
+        separator_before=True,
+    )
 
     # Format > Line operations ------------------------------------------
     add(

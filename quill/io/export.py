@@ -454,6 +454,10 @@ def write_document_as(
     if target is None:
         raise ValueError("A path is required to save this document.")
     suffix = Path(target).suffix.lower()
+    if str(target).lower().endswith(".knobe.md"):
+        # A KNOBE's seal describes the text it was made with: ordinary text is
+        # never written under that name, by any path (quill.core.knobe, #4155).
+        raise UnsupportedSaveFormatError(".knobe.md")
     if suffix in EXPORT_ONLY_SUFFIXES:
         # Never fall through to the verbatim text writer for these: it would
         # overwrite an opened binary original (PDF, EPUB, spreadsheet...) with

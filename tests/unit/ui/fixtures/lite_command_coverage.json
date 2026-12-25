@@ -83,6 +83,7 @@
   "cmd_dictation_tidy": "covered",
   "cmd_dictation_words": "covered",
   "cmd_dictionary_status": "covered",
+  "cmd_document_provenance": "covered",
   "cmd_duplicate_line": "covered",
   "cmd_duplicate_selection": "covered",
   "cmd_editor_font": "covered",
