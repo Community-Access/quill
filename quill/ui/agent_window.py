@@ -291,6 +291,7 @@ class AgentWindow(
         if not self._running or self._runner is None:
             return
         self._hold_queue()  # what is queued stays queued; Stop sends nothing
+        self._forget_cues()  # no cue that was waiting plays after Stop (#2587)
         self._halt()
         self._forget_questions()
         self._set_status(words.STOPPING)

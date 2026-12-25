@@ -1383,6 +1383,23 @@ Two commands say things again, only when you ask:
 - **Turn Status** (**Alt+Shift+8**, in the AI menu, or **Alt+N** in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
 - **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** and **Alt+Shift+8** also work inside the task window.
 
+## The sounds of an AI task
+
+If sounds are on, an AI task marks its main moments with a short sound as well as with words. The sounds follow one rule you can learn once: a rising sound means something started or arrived, and a falling sound means something failed.
+
+- **Started**: four quick notes going up.
+- **Needs you**, and **changes ready to review**: a bell, then a note that slides up, like a question.
+- **Plan ready**: one soft bell.
+- **A command failed**: one soft note sliding down. The task goes on.
+- **Done**: two ticks and a high bell.
+- **The task could not finish**: three notes going down.
+
+A command that passes, and a task you stop yourself, have no sound yet.
+
+QUILL never plays these on top of each other. In a busy turn it plays at most one sound every fifth of a second, never the same sound twice within a second, and a sound that needs you goes first. A sound never replaces words: failures and counts are still spoken and shown in braille.
+
+These are sounds from your sound scheme, so your volume and your choices apply. Switching off Question, for example, also switches off the needs-you sound.
+
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL can tell you when the task needs you or is done. It is off until you turn it on.

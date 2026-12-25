@@ -81,6 +81,12 @@ class TaskInsight:
     def chord_for(self, command_id: str) -> str:
         return str(self._owner._ai_chord(command_id))
 
+    def cue(self, clip: str) -> None:
+        """Play a sound-scheme event's clip through the app's own player (#2587)."""
+        play = getattr(self._owner, "_ai_cue", None)
+        if callable(play):
+            play(clip)
+
 
 class AgentInsightCommandsMixin:
     """What Shapes the AI, and the editor half of a task window's insight."""

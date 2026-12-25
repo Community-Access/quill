@@ -223,6 +223,14 @@ Workbench. The last four also apply to the GitHub Workbench.
   ask. Repeat Last Result (F9) now repeats a turn's outcome, including one
   Quiet did not speak, and works inside the task window. All of it is in
   QUILL Lite on the same keys.
+- **The sounds of an AI task.** Every AI task window now marks the same
+  moments with the same sounds: started, needs you, plan ready, changes
+  ready, a failed command, done, and could not finish. Rising means started
+  or arrived, falling means failed. In a busy turn at most one sound plays
+  every fifth of a second, none repeats within a second, and the one that
+  needs you goes first. The sounds come from your sound scheme, so your
+  volume and your switches apply, and a sound never replaces the spoken
+  result. The same in QUILL Lite.
 
 ### Agent tasks: queue a message, or steer without stopping (2026-12-25)
 

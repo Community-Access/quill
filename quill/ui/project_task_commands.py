@@ -437,6 +437,14 @@ class ProjectTaskMixin(AgentTaskMixin):
                 return
 
     def _ai_cue(self, event: str) -> None:
+        import time
+
+        # A task window and its notification mark one moment: one sound (#2587).
+        played = self.__dict__.setdefault("_ai_cue_times", {})
+        now = time.monotonic()
+        if now - played.get(event, now - 10.0) < 1.0:
+            return
+        played[event] = now
         play = getattr(self, "cue", None) or getattr(self, "_cue", None)
         if callable(play):
             try:

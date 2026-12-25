@@ -77,6 +77,10 @@ class AgentWindowNarrationMixin:
         said = budget.step(sentence) if ok else budget.problem(sentence)
         if said:
             self._tell(said)  # type: ignore[attr-defined]
+        from quill.core.ai import agent_cues
+
+        event = agent_cues.COMMAND_PASSED if ok else agent_cues.COMMAND_FAILED
+        self._agent_cue(event)  # type: ignore[attr-defined]
         return bool(said)
 
     def _log_result(self, summary: str, *, failed: bool) -> None:

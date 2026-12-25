@@ -2536,6 +2536,27 @@ command.
 - [ ] All seven with JAWS.
 - [ ] Checks 1, 3 and 5 with Narrator.
 
+### The sounds of an AI task (#2587)
+
+Sounds on, the Ink scheme. Use Do a Project Task with an instruction that runs
+several commands, one of which fails.
+
+1. Send the instruction. Four rising notes play once, and never loop while
+   the task works.
+2. When the task asks to run a command, the question sound plays once, and
+   the question is still read by the reader.
+3. When a command fails, one soft falling note plays and the failure is still
+   spoken and on the braille display.
+4. Several commands failing close together play one sound, not one each.
+5. At the end, two ticks and a high bell play once.
+6. Switch off Question in Sound Scheme and repeat check 2. No sound plays and
+   the question is still read.
+7. Listen for any two of these sounds you cannot tell apart. Note the pair.
+
+- [ ] All seven with NVDA.
+- [ ] All seven with JAWS.
+- [ ] Checks 2, 3 and 5 with Narrator.
+
 ## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
 
 In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.

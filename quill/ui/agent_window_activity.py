@@ -26,7 +26,9 @@ import time
 from typing import Any
 
 from quill.core.ai import activity_stream as streams
+from quill.core.ai import agent_cues
 from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.ui.agent_window_cues import AgentWindowCuesMixin
 
 __all__ = ["AgentWindowActivityMixin", "answer_words"]
 
@@ -58,7 +60,11 @@ def answer_words(value: Any) -> str:
     return _CHOICE_WORDS.get(text, f"You chose {text}." if text else "")
 
 
-class AgentWindowActivityMixin:
+#: The one request that is a review of changes: it has its own cue (#2587).
+REVIEW_REQUEST = "Review the changes this turn proposes."
+
+
+class AgentWindowActivityMixin(AgentWindowCuesMixin):
     """The stream, the queue, the Activity button and Turn Status."""
 
     _hooks: Any
@@ -88,6 +94,7 @@ class AgentWindowActivityMixin:
         self.__dict__["_turn_started_at"] = time.monotonic()
         self.stream.begin_turn(instruction)
         self._activity_changed()
+        self._agent_cue(agent_cues.TASK_STARTED)  # what is recorded is what is cued (#2587)
 
     def _stream_outcome(self, outcome: Any) -> None:
         """A turn ended: its answer, its changes and how it ended. Nothing waits now."""
@@ -100,11 +107,19 @@ class AgentWindowActivityMixin:
         summary = f"{getattr(outcome, 'summary', '')} {error}".strip()
         self.stream.add(streams.PROBLEM if error else streams.OUTCOME, summary)
         self._activity_changed()
+        status = str(getattr(outcome, "status", "") or "")
+        if status == "paused":  # held at a limit: Resume or Stop is the person's
+            self._agent_cue(agent_cues.NEEDS_YOU)
+        elif error:
+            self._agent_cue(agent_cues.ERROR)
+        elif status != "cancelled":  # Stop has its own event
+            self._agent_cue(agent_cues.TASK_DONE)
 
     def _stream_failed(self, said: str) -> None:
         self.pending.withdraw_all()
         self.stream.add(streams.PROBLEM, said)
         self._activity_changed()
+        self._agent_cue(agent_cues.ERROR)
 
     def _present(self, request: Any) -> None:
         """The approval question, with its place in the queue of what is waiting.
@@ -141,6 +156,7 @@ class AgentWindowActivityMixin:
     def _stream_plan(self, steps: list[str]) -> None:
         self.stream.add_plan(list(steps))
         self._activity_changed()
+        self._agent_cue(agent_cues.PLAN_READY)
 
     def _stream_note(self, text: str) -> None:
         """A runner's note: a question for the person is a question, the rest notes."""
@@ -152,6 +168,8 @@ class AgentWindowActivityMixin:
         item = self.pending.add(sentence)
         self.stream.add(streams.QUESTION, item.sentence)
         self._activity_changed()
+        review = sentence == REVIEW_REQUEST
+        self._agent_cue(agent_cues.CHANGES_READY if review else agent_cues.NEEDS_YOU)
         return item
 
     def _pending_done(self, item: Any, outcome: str = "", *, withdrawn: bool = False) -> None:

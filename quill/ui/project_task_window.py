@@ -47,11 +47,12 @@ from typing import Any
 import wx
 
 from quill.core.ai import activity_stream as streams
+from quill.core.ai import agent_cues
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
-from quill.ui.agent_window_activity import answer_words
+from quill.ui.agent_window_activity import REVIEW_REQUEST, answer_words
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
 
@@ -148,7 +149,7 @@ class ProjectWindowUi:
             self._ask(
                 lambda: review_project_changes(window, changes, window.announce),
                 False,
-                "Review the changes this turn proposes.",
+                REVIEW_REQUEST,
             )
         )
         if not accepted:
@@ -326,7 +327,6 @@ class ProjectTaskWindow(AgentWindow):
         self._needs_you_told = False
         self.stop_button.Enable()
         self._set_status(task_words.WORKING)
-        self._project_hooks.cue("ai_thinking_started")
         submit = self._hooks.submit or _thread_submit
         submit(
             "quill-ai-project-task",
@@ -341,7 +341,6 @@ class ProjectTaskWindow(AgentWindow):
             if changes:
                 self._mark("changes")
                 self._write("Changes:\n" + "\n".join(f"- {c}" for c in changes))
-        self._project_hooks.cue("ai_error" if outcome.error else "task_complete")
         self._finished(outcome)
 
     def stop(self) -> None:
@@ -411,7 +410,7 @@ class ProjectTaskWindow(AgentWindow):
 
     def _tell_waiting(self) -> None:
         self._told_waiting = True
-        self._project_hooks.cue("question")
+        self._agent_cue(agent_cues.NEEDS_YOU)  # through the gate, like every cue
         self._hooks.announce(words.WAITING_ELSEWHERE)
 
     def _on_app_activate(self, event: Any) -> None:
@@ -509,8 +508,7 @@ class ProjectTaskWindow(AgentWindow):
         self._flush_reply()
         self._write(sentence)
         self._stream_add(streams.ACTION if ok else streams.PROBLEM, sentence)
-        if self._say_result(sentence, ok) and not ok:  # a failure in every mode
-            self._project_hooks.cue("ai_error")
+        self._say_result(sentence, ok)  # a failure in every mode; and its cue
 
     def files_were_changed(self, paths: list[Path]) -> None:
         self._project_hooks.files_changed(paths)
