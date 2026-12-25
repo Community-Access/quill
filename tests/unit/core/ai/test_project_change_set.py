@@ -180,3 +180,100 @@ def test_text_that_cannot_be_encoded_rolls_back_and_leaves_no_temp(project: Proj
     assert (project.root / "cli.py").read_text(encoding="utf-8") == ORIGINAL
     assert not (project.root / "made.py").exists()
     assert not list(project.root.rglob(".quill-*.tmp"))
+
+
+# -- #4689 row 12: the file must still be the text the edit was made against -- #
+
+
+def test_an_edit_is_refused_when_the_file_changed_since_it_was_proposed(project: Project) -> None:
+    changes = ChangeSet()
+    _two_hunk_edit(changes)
+    changes.propose_create("made.py", "z = 3\n")
+    # The person saves their own work while the review window is open.
+    mine = ORIGINAL + "# my own line, written while the agent waited\n"
+    (project.root / "cli.py").write_text(mine, encoding="utf-8")
+    report = changes.apply(project.resolve)
+    assert not report.ok
+    assert "cli.py has changed since this edit was proposed" in report.error
+    assert (project.root / "cli.py").read_text(encoding="utf-8") == mine
+    # All or nothing: the other accepted change is not written either.
+    assert not (project.root / "made.py").exists()
+
+
+def test_an_edit_is_refused_when_the_file_is_gone(project: Project) -> None:
+    changes = ChangeSet()
+    _two_hunk_edit(changes)
+    (project.root / "cli.py").unlink()
+    report = changes.apply(project.resolve)
+    assert not report.ok and "cli.py is not there any more" in report.error
+    assert not (project.root / "cli.py").exists()
+
+
+def test_a_delete_is_refused_when_the_file_changed_since(project: Project) -> None:
+    changes = ChangeSet()
+    changes.propose_delete("old.py", "x = 1\n")
+    (project.root / "old.py").write_text("x = 1\ny = 'kept by hand'\n", encoding="utf-8")
+    report = changes.apply(project.resolve)
+    assert not report.ok and "old.py has changed since deleting it was proposed" in report.error
+    assert "kept by hand" in (project.root / "old.py").read_text(encoding="utf-8")
+
+
+def test_crlf_survives_an_edit_made_from_the_text_the_agent_is_given(project: Project) -> None:
+    """``Project.read_text`` hands the agent LF text; the file keeps its CRLF."""
+    changes = ChangeSet()
+    original = project.read_text("crlf.txt")
+    assert "\r" not in original
+    changes.propose_edit("crlf.txt", original, original.replace("two", "TWO"))
+    report = changes.apply(project.resolve)
+    assert report.ok, report.error
+    assert (project.root / "crlf.txt").read_bytes() == b"one\r\nTWO\r\nthree\r\n"
+
+
+# -- #4689 row 13: two changes never land on one name ------------------------ #
+
+
+def test_a_second_rename_to_the_same_name_is_refused_when_proposed(project: Project) -> None:
+    changes = ChangeSet()
+    changes.propose_rename("cli.py", "docs/kept.py")
+    with pytest.raises(ChangeSetError, match="already being renamed to"):
+        changes.propose_rename("old.py", "docs/kept.py")
+    with pytest.raises(ChangeSetError, match="already being renamed to"):
+        changes.propose_rename("old.py", "docs\\KEPT.py" if _case_blind() else "./docs/kept.py")
+    with pytest.raises(ChangeSetError, match="already being renamed to"):
+        changes.propose_create("docs/kept.py", "new\n")
+    report = changes.apply(project.resolve)
+    assert report.ok and report.renamed == (("cli.py", "docs/kept.py"),)
+    assert (project.root / "old.py").read_text(encoding="utf-8") == "x = 1\n"
+    assert (project.root / "docs" / "kept.py").read_text(encoding="utf-8") == ORIGINAL
+
+
+def test_apply_refuses_two_renames_to_one_name_and_loses_neither(project: Project) -> None:
+    """A hand-built set, past the proposal check: apply is the last line."""
+    from quill.core.ai.change_set import FileChange
+
+    changes = ChangeSet()
+    for source in ("cli.py", "old.py"):
+        changes._files[source] = FileChange(  # noqa: SLF001 - the hand-built case
+            path=source, kind=ChangeKind.RENAME, new_path="docs/kept.py"
+        )
+    report = changes.apply(project.resolve)
+    assert not report.ok and "would both become the same file" in report.error
+    assert (project.root / "cli.py").read_text(encoding="utf-8") == ORIGINAL
+    assert (project.root / "old.py").read_text(encoding="utf-8") == "x = 1\n"
+    assert not (project.root / "docs").exists()
+
+
+def test_a_rename_whose_source_is_gone_is_refused_before_anything_moves(project: Project) -> None:
+    changes = ChangeSet()
+    changes.propose_rename("old.py", "moved.py")
+    changes.propose_rename("crlf.txt", "lines.txt")
+    (project.root / "crlf.txt").unlink()
+    report = changes.apply(project.resolve)
+    assert not report.ok and "crlf.txt is not there any more" in report.error
+    assert (project.root / "old.py").exists() and not (project.root / "moved.py").exists()
+
+
+def _case_blind() -> bool:
+    import os
+
+    return os.path.normcase("A") == "a"

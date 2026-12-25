@@ -139,3 +139,143 @@ def test_any_mix_of_accepted_changes_undoes_byte_for_byte(tmp_path: Path, seed: 
     if not undo.ok:
         assert undo.sentence == "There is no agent turn to undo in this project."
     assert _tree(root) == before
+
+
+# -- #4689 row 14: undo never deletes a file that was there before the turn -- #
+
+
+@pytest.fixture
+def small_copy_limit(monkeypatch) -> int:
+    """Copy nothing over 64 bytes, so a "too large" file is cheap to make."""
+    import quill.core.ai.checkpoints as module
+
+    monkeypatch.setattr(module, "MAX_COPY_BYTES", 64)
+    return 64
+
+
+def test_undo_keeps_a_file_that_was_too_large_to_copy_and_then_shrank(
+    setup, small_copy_limit: int
+) -> None:
+    project, store = setup
+    big = project.root / "notes.txt"
+    big.write_bytes(b"my own words, far too many to copy\n" * 10)
+    store.ensure_turn()
+    # The turn (a command it ran, say) trims the file to under the limit.
+    big.write_bytes(b"what is left\n")
+    (project.root / "made.py").write_text("made = 1\n", encoding="utf-8")
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    # The file the turn created goes; the one that was already there stays.
+    assert not (project.root / "made.py").exists() and report.removed == ("made.py",)
+    assert big.read_bytes() == b"what is left\n"
+    assert report.kept == ("notes.txt",)
+    assert "notes.txt was left as it is now" in report.sentence
+    assert "never deletes" in report.sentence
+
+
+def test_undo_keeps_a_file_that_could_not_be_read_before_the_turn(setup, monkeypatch) -> None:
+    project, store = setup
+    locked = project.root / "locked.txt"
+    locked.write_bytes(b"open in another program\n")
+    real = Path.read_bytes
+
+    def refuse(self: Path) -> bytes:
+        if self.name == "locked.txt":
+            raise PermissionError(13, "in use")
+        return real(self)
+
+    monkeypatch.setattr(Path, "read_bytes", refuse)
+    store.ensure_turn()
+    monkeypatch.setattr(Path, "read_bytes", real)
+    locked.write_bytes(b"changed by the turn\n")
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    assert locked.read_bytes() == b"changed by the turn\n"
+    assert report.kept == ("locked.txt",) and report.removed == ()
+
+
+def test_a_too_large_file_the_turn_did_not_touch_is_not_part_of_undo(
+    setup, small_copy_limit: int
+) -> None:
+    project, store = setup
+    big = project.root / "big.bin"
+    big.write_bytes(b"x" * 500)
+    changes = ChangeSet()
+    changes.propose_edit("a.py", "a = 1\n", "a = 2\n")
+    store.ensure_turn()
+    assert changes.apply(project.resolve).ok
+    turn = store.close_turn()
+    assert turn is not None and turn.changed() == ["a.py"]
+    report = store.undo_last()
+    assert report.ok and report.kept == () and report.restored == ("a.py",)
+    assert big.read_bytes() == b"x" * 500
+
+
+def test_undo_says_when_a_too_large_file_the_turn_removed_cannot_come_back(
+    setup, small_copy_limit: int
+) -> None:
+    project, store = setup
+    big = project.root / "big.bin"
+    big.write_bytes(b"x" * 500)
+    store.ensure_turn()
+    big.unlink()
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok
+    assert "big.bin was removed during the turn and cannot be brought back" in report.sentence
+
+
+def test_undo_restores_a_file_the_turn_grew_past_the_copy_limit(
+    setup, small_copy_limit: int
+) -> None:
+    project, store = setup
+    as_it_was = (project.root / "a.py").read_bytes()
+    store.ensure_turn()
+    (project.root / "a.py").write_bytes(as_it_was + b"# padding\n" * 50)
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    assert (project.root / "a.py").read_bytes() == as_it_was
+
+
+def test_undo_past_the_file_limit_never_deletes_what_it_cannot_place(setup, monkeypatch) -> None:
+    """Past MAX_FILES the snapshot is partial: a path missing from it proves nothing."""
+    import quill.core.ai.checkpoints as module
+
+    project, store = setup
+    monkeypatch.setattr(module, "MAX_FILES", 2)  # a.py and b.py fill the snapshot
+    (project.root / "zz_mine.txt").write_text("mine\n", encoding="utf-8")
+    store.ensure_turn()
+    (project.root / "b.py").unlink()  # the turn removes one, so zz_mine.txt is now seen
+    store.close_turn()
+    report = store.undo_last()
+    assert report.ok, report.sentence
+    assert (project.root / "zz_mine.txt").read_text(encoding="utf-8") == "mine\n"
+    assert (project.root / "b.py").read_text(encoding="utf-8") == "b = 1\n"
+    assert "zz_mine.txt" in report.kept
+
+
+def test_a_record_from_before_marks_keeps_rather_than_deletes(setup) -> None:
+    """A turn recorded by an older build cannot prove a file is new, so undo keeps it."""
+    import hashlib
+
+    from quill.core.storage import write_json_atomic
+
+    project, store = setup
+    maybe_mine = project.root / "maybe_mine.txt"
+    maybe_mine.write_bytes(b"shrunk\n")
+    digest = hashlib.sha256(b"shrunk\n").hexdigest()
+    write_json_atomic(
+        store.folder / "turns.json",
+        {
+            "version": 1,
+            "turns": [
+                {"number": 1, "started": 1.0, "before": {}, "after": {"maybe_mine.txt": digest}}
+            ],
+        },
+    )
+    report = store.undo_last()
+    assert report.ok
+    assert maybe_mine.read_bytes() == b"shrunk\n" and report.kept == ("maybe_mine.txt",)

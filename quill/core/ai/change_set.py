@@ -248,9 +248,20 @@ class ChangeSet:
         self._files[path] = change
         return change
 
+    def _rename_into(self, path: str) -> FileChange | None:
+        """The staged rename whose destination is *path*, if there is one."""
+        wanted = _same_file_key(path)
+        for change in self._files.values():
+            if change.kind is ChangeKind.RENAME and _same_file_key(change.new_path) == wanted:
+                return change
+        return None
+
     def propose_create(self, path: str, text: str, reason: str = "") -> FileChange:
         if path in self._files and self._files[path].kind is not ChangeKind.CREATE:
             raise ChangeSetError(f"{path} already has a change proposed.")
+        taken = self._rename_into(path)
+        if taken is not None:
+            raise ChangeSetError(f"{taken.path} is already being renamed to {path}.")
         change = FileChange(path=path, kind=ChangeKind.CREATE, proposed=text, reason=reason)
         self._files[path] = change
         return change
@@ -265,6 +276,14 @@ class ChangeSet:
     def propose_rename(self, path: str, new_path: str, reason: str = "") -> FileChange:
         if path in self._files or new_path in self._files:
             raise ChangeSetError(f"{path} already has a change proposed.")
+        # Two renames onto one name would leave one file and lose the other:
+        # the second move replaces what the first put there (#4689 row 13).
+        taken = self._rename_into(new_path)
+        if taken is not None:
+            raise ChangeSetError(
+                f"{taken.path} is already being renamed to {new_path}, so {path} "
+                "cannot take that name too."
+            )
         change = FileChange(path=path, kind=ChangeKind.RENAME, new_path=new_path, reason=reason)
         self._files[path] = change
         return change
@@ -298,26 +317,64 @@ class ChangeSet:
         created: list[str] = []
         deleted: list[str] = []
         renamed: list[tuple[str, str]] = []
+        # Every name this turn makes, so two changes can never land on one
+        # file -- whatever spelling each was proposed under (#4689 row 13).
+        claimed: dict[str, str] = {}
+
+        def claim(place: Path, name: str) -> None:
+            key = os.path.normcase(str(place))
+            if key in claimed:
+                raise ChangeSetError(
+                    f"{claimed[key]} and {name} would both become the same file, "
+                    "so nothing was written."
+                )
+            claimed[key] = name
+
         try:
             for change in self._files.values():
                 if change.accepted_count == 0:
                     continue
                 target = resolve(change.path)
                 if change.kind is ChangeKind.EDIT:
-                    staged.append((target, change.result_text().replace("\n", change.newline)))
+                    # The diff the person accepted was made against
+                    # ``change.original``. If the file is no longer that text,
+                    # writing would silently discard whatever changed it
+                    # (#4689 row 12).
+                    on_disk = _text_now(target, change.path)
+                    if _plain_newlines(on_disk) != _plain_newlines(change.original):
+                        raise ChangeSetError(
+                            f"{change.path} has changed since this edit was proposed, "
+                            "so nothing was written."
+                        )
+                    # The file's own line endings, read from the file: the
+                    # text the agent was handed may already have lost them.
+                    newline = "\r\n" if "\r\n" in on_disk else change.newline
+                    staged.append((target, change.result_text().replace("\n", newline)))
                     written.append(change.path)
                 elif change.kind is ChangeKind.CREATE:
                     if target.exists():
                         raise ChangeSetError(f"{change.path} exists now, so it was not created.")
+                    claim(target, change.path)
                     staged.append((target, change.proposed))
                     created.append(change.path)
                 elif change.kind is ChangeKind.DELETE:
+                    on_disk = _text_now(target, change.path)
+                    if _plain_newlines(on_disk) != _plain_newlines(change.original):
+                        raise ChangeSetError(
+                            f"{change.path} has changed since deleting it was proposed, "
+                            "so nothing was written."
+                        )
                     deletes.append(target)
                     deleted.append(change.path)
                 else:
                     destination = resolve(change.new_path)
+                    if not target.is_file():
+                        raise ChangeSetError(
+                            f"{change.path} is not there any more, so it was not renamed."
+                        )
                     if destination.exists():
                         raise ChangeSetError(f"{change.new_path} already exists.")
+                    claim(destination, change.path)
                     renames.append((target, destination))
                     renamed.append((change.path, change.new_path))
         except (ChangeSetError, CodedError, OSError) as error:
@@ -336,6 +393,28 @@ class ChangeSet:
         for change in self._files.values():
             parts.append(_outcome_for(change))
         return " ".join(parts) if parts else "There were no changes to review."
+
+
+def _same_file_key(path: str) -> str:
+    """One spelling for a project path, so ``a/b.py`` and ``.\\A\\b.py`` compare equal."""
+    return os.path.normcase(os.path.normpath(path.replace("\\", "/")))
+
+
+def _plain_newlines(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _text_now(target: Path, name: str) -> str:
+    """The file as it is on disk this moment, line endings as written."""
+    try:
+        return target.read_bytes().decode("utf-8")
+    except FileNotFoundError:
+        raise ChangeSetError(f"{name} is not there any more, so nothing was written.") from None
+    except UnicodeDecodeError:
+        raise ChangeSetError(
+            f"{name} has changed since this was proposed and is no longer UTF-8 text, "
+            "so nothing was written."
+        ) from None
 
 
 def _outcome_for(change: FileChange) -> str:
