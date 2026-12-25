@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import secrets
 import string
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import quote, urlparse
@@ -429,6 +430,40 @@ def update_user(api: WordPressApi, user: str | int, **fields: object) -> User:
     }
     body = {k: v for k, v in fields.items() if k in allowed}
     return user_from_payload(api.post(f"wp/v2/users/{user}", body, context="edit"))
+
+
+def roles_with(current: Sequence[str], role: str) -> list[str]:
+    """*current* with its first role changed to *role*, every other role kept (A03).
+
+    QUILL shows and changes a person's first role. A shop manager who is also
+    an editor, or anyone a membership plugin gave a second role, has more, and
+    sending the one role took the others away without a word.
+    """
+    kept = [r for r in list(current)[1:] if r and r != role]
+    return [role, *kept]
+
+
+class RolesChanged(WordPressApiError):
+    """The person's roles are not what the list showed, so nothing was sent."""
+
+    code = "QUILL-WORDPRESS-ROLES-CHANGED"
+
+
+def change_role(api: WordPressApi, user_id: int, expected: Sequence[str], role: str) -> User:
+    """Give *user_id* the first role *role*, if their roles are still *expected*.
+
+    Read first, so the change is the one that was confirmed: when somebody else
+    has changed this person's roles since the list was read, nothing is sent.
+    """
+    now = user_from_payload(api.get(f"wp/v2/users/{int(user_id)}", context="edit"))
+    if list(now.roles) != list(expected):
+        was = ", ".join(expected) or "no role"
+        has = ", ".join(now.roles) or "no role"
+        raise RolesChanged(
+            f"{now.name or 'This person'} had {was} in the list, but has {has} on the site now, "
+            "so nothing was changed. Press F5 to read the people again."
+        )
+    return update_user(api, user_id, roles=roles_with(now.roles, role))
 
 
 def delete_user(api: WordPressApi, user_id: int, reassign: int) -> None:

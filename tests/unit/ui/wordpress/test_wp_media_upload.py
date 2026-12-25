@@ -144,7 +144,10 @@ def test_upload_details_suggest_reaches_the_ai(wp, wp_site, monkeypatch, tmp_pat
     path.write_bytes(png())
     monkeypatch.setattr(mdlg, "choose_files", lambda *a, **k: [path])
     asked: list[Any] = []
-    wp.host.ai_describe_image = lambda p, q, done, err: asked.append(p) or done("A stall") or True
+    # Read while the AI has it: the copy made for it is removed once it answers (#4709 row 34).
+    wp.host.ai_describe_image = lambda p, q, done, err: (
+        asked.append(p.read_bytes()) or done("A stall") or True
+    )
     filled: list[str] = []
 
     def ask(_parent, _show, **kwargs):
@@ -154,7 +157,7 @@ def test_upload_details_suggest_reaches_the_ai(wp, wp_site, monkeypatch, tmp_pat
     monkeypatch.setattr(mdlg, "ask_upload_details", ask)
     wp.cmd_upload_files()
     assert filled == ["A stall"]
-    assert asked[0].read_bytes() == png()
+    assert asked[0] == png()
 
 
 def test_upload_summary_words() -> None:

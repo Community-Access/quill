@@ -205,19 +205,27 @@ class WordPressPeopleCommands(WordPressAdminBase):
             if role is None or (user.roles and role == user.roles[0]):
                 return None
             role_name = dict(sa.ROLES)[role]
+            # Only the first role changes; any other the person has is kept and
+            # named, and the site is read again before the change goes (A03).
+            others = sa.roles_with(user.roles, role)[1:]
+            also = (
+                f" {user.name} keeps {', '.join(dict(sa.ROLES).get(r, r) for r in others)} too."
+                if others
+                else ""
+            )
             if not dlg.confirm(
                 self.host.parent,
                 self.host.show_modal,
                 title="Change Role",
-                message=f"Make {user.name} {role_name} on {profile.name}?",
+                message=f"Make {user.name} {role_name} on {profile.name}?{also}",
                 yes_label=f"Make {role_name}",
             ):
                 return None
             confirmed(
                 "changing a role",
-                lambda: sa.update_user(api, user.id, roles=[role]),
-                lambda _u: swap(user, replace(user, roles=(role,))),
-                lambda _u: f"{user.name} is now {role_name} on {profile.name}.",
+                lambda: sa.change_role(api, user.id, user.roles, role),
+                lambda new: swap(user, replace(user, roles=new.roles or (role, *others))),
+                lambda _u: f"{user.name} is now {role_name} on {profile.name}.{also}",
             )
             return None
 

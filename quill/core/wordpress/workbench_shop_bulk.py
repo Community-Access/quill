@@ -248,3 +248,62 @@ def batch_failures(answer: Any) -> list[str]:
         if isinstance(error, Mapping):
             failed.append(f"Product {item.get('id', '?')}: {error.get('message', 'refused')}")
     return failed
+
+
+def read_products(api: Any, ids: Sequence[int], site: str) -> list[Any]:
+    """Each of *ids* as the site has it now, as product rows. One it no longer has is absent."""
+    from quill.core.wordpress.workbench_shop_catalog import product_row
+
+    rows: list[Any] = []
+    for start in range(0, len(ids), BATCH_LIMIT):
+        some = ",".join(str(i) for i in ids[start : start + BATCH_LIMIT])
+        params = {"include": some, "per_page": BATCH_LIMIT, "status": "any"}
+        for raw in api.iter_collection(f"{SHOP_NAMESPACE}/products", params):
+            if isinstance(raw, Mapping):
+                rows.append(product_row(raw, site))
+    return rows
+
+
+def recheck(
+    plan: BulkPlan, fresh_rows: Sequence[Any], change: str, **options: Any
+) -> tuple[BulkPlan, list[str]]:
+    """*plan* cut down to the products that are still as they were previewed.
+
+    The preview was worked out from the rows on screen, which can be minutes
+    old (#2795): a price somebody else changed since would be overwritten with
+    a figure worked out from the old one, and Undo would put back a price the
+    product no longer had. So the same change is planned again from what the
+    site has now, and a product is sent only when that gives the very update
+    the user agreed to. Its undo is the fresh one. The rest are named.
+    """
+    try:
+        now = plan_bulk(fresh_rows, change, **options)
+    except ShopValueError:
+        now = BulkPlan()
+    agreed = {int(u["id"]): (u, undo) for u, undo in zip(now.updates, now.undo, strict=True)}
+    names = {_facts(row)[0]: _facts(row)[1] for row in fresh_rows}
+    kept = BulkPlan()
+    left: list[str] = []
+    for update in plan.updates:
+        number = int(update["id"])
+        pair = agreed.get(number)
+        if pair is not None and pair[0] == update:
+            kept.updates.append(update)
+            kept.undo.append(pair[1])
+        elif number in names:
+            left.append(f"{names[number]}: it changed on the site after the preview.")
+        else:
+            left.append(f"Product {number}: it is no longer on the site.")
+    return kept, left
+
+
+def failed_ids(answer: Any) -> set[int]:
+    """The ids a batch answer says were refused."""
+    found = answer.get("update") if isinstance(answer, Mapping) else None
+    return {
+        int(item["id"])
+        for item in (found if isinstance(found, list) else [])
+        if isinstance(item, Mapping)
+        and isinstance(item.get("error"), Mapping)
+        and str(item.get("id", "")).isdigit()
+    }

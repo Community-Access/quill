@@ -174,7 +174,11 @@ def body_for(
             body[str(row.raw.get("key", ""))] = value
             continue
         if row.kind == "user" and change.key == "roles":
-            body["roles"] = [str(value)]
+            from quill.core.wordpress.site_admin import roles_with
+
+            # Only the first role is the field; a second role is kept (A03).
+            held = [str(r) for r in row.raw.get("roles") or []]
+            body["roles"] = roles_with(held, str(value))
             continue
         if change.key == "author":
             body["author"] = _int_of(value)

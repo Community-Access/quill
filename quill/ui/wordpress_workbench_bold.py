@@ -39,7 +39,12 @@ from quill.core.wordpress.workbench_bold import (
     run_copy,
 )
 from quill.core.wordpress.workbench_carry import copy_left_out, left_out_section
-from quill.core.wordpress.workbench_read_site import ReadScope, document_pages, site_document
+from quill.core.wordpress.workbench_read_site import (
+    ReadScope,
+    document_pages,
+    read_site_filename,
+    site_document,
+)
 from quill.core.wordpress.workbench_rows import WbRow
 from quill.core.wordpress.workbench_snapshot import (
     COMPARE_OMITS,
@@ -393,9 +398,7 @@ class WorkbenchBoldCommands(
             )
             folder = self._base() / "wordpress_read_site"
             folder.mkdir(parents=True, exist_ok=True)
-            safe = "".join(c if c.isalnum() or c in " -_" else "_" for c in site).strip()
-            extra = f" {scope.name}" if scope.name else ""
-            path = folder / f"{safe or 'site'}{extra} as a document.md"
+            path = folder / read_site_filename(site, scope.name)
             path.write_text(text, encoding="utf-8", newline="\n")
             return path
 

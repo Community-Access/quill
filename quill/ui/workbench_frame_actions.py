@@ -100,8 +100,21 @@ class WorkbenchActionsMixin:
     def open_in_browser(self) -> None:
         import webbrowser
 
+        from quill.core.url_guard import web_url
+
         url = self.provider.url(self.current, self.selected_row()) if self.current else ""
-        if not url or not webbrowser.open(url, new=2):
+        if not url:
+            self._say("Could not open this in your browser.")
+            return
+        # The address is a row's link, so it is the site's or the service's
+        # word. Only a plain web page is handed to the system: a file:, a
+        # program's own scheme or a UNC path would be opened by whatever
+        # Windows has registered for it (#3820 row 12).
+        safe = web_url(url)
+        if not safe:
+            self._say("This row's address is not a web page, so it was not opened.")
+            return
+        if not webbrowser.open(safe, new=2):
             self._say("Could not open this in your browser.")
 
     def show_properties(self) -> None:

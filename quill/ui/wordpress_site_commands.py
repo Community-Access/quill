@@ -72,14 +72,39 @@ def backup_media(
     from urllib.request import Request
 
     from quill.core.safe_paths import safe_filename, unique_path
+    from quill.core.url_guard import web_url
+    from quill.core.wordpress.media_tools import MediaDownloadError
 
+    # The copy is the only thing left once the file is removed, so it is proved
+    # before the caller deletes anything (#3820 row 8): a sign-in page, an
+    # error page or half a file used to be written as "the backup".
+    kept = "Nothing was removed."
+    address = web_url(media.source_url)
+    if not address:
+        raise MediaDownloadError(f"{site_name} gave no web address for this file. {kept}")
     base = root if root is not None else Path.home() / "Documents"
     folder = base / "Removed from WordPress" / safe_filename(site_name, fallback="WordPress site")
-    folder.mkdir(parents=True, exist_ok=True)
     name = safe_filename(media.filename or "", fallback=f"media-{media.id}")
-    request = Request(media.source_url, headers={"User-Agent": "QUILL"})
+    request = Request(address, headers={"User-Agent": "QUILL"})
     with api._opener(request, timeout=api.timeout) as response:
+        status = int(getattr(response, "status", 200) or 200)
+        headers = getattr(response, "headers", None)
+        kind = str(headers.get("Content-Type", "") if headers is not None else "").lower()
         data = response.read()
+    expected = int(getattr(media, "filesize", 0) or 0)
+    wanted = str(getattr(media, "mime_type", "") or "").lower()
+    if status != 200 or not data:
+        raise MediaDownloadError(f"{site_name} did not send the file to copy. {kept}")
+    if kind.startswith("text/html") and not wanted.startswith("text/html"):
+        raise MediaDownloadError(
+            f"{site_name} sent a web page instead of the file, so there is no copy. {kept}"
+        )
+    if expected and len(data) != expected:
+        raise MediaDownloadError(
+            f"The copy from {site_name} is {wp.human_size(len(data))}, but the library says "
+            f"the file is {wp.human_size(expected)}, so the copy is not complete. {kept}"
+        )
+    folder.mkdir(parents=True, exist_ok=True)
     for _attempt in range(100):
         target = unique_path(folder, name)
         try:
@@ -87,5 +112,8 @@ def backup_media(
                 out.write(data)
         except FileExistsError:
             continue
+        if target.read_bytes() != data:  # read back: a full disk can leave a short file
+            target.unlink(missing_ok=True)
+            raise MediaDownloadError(f"The copy could not be written to {folder}. {kept}")
         return target
     raise FileExistsError(f"No free name for {name} in {folder}.")

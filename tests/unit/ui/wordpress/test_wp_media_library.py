@@ -66,11 +66,18 @@ def library(wp_site, items: list[dict], pages: list[dict] | None = None) -> None
     wp_site.on("GET", f"{API}/posts", [])
 
 
+class _Asked(list):  # type: ignore[type-arg]
+    sent: bytes = b""
+
+
 def fake_ai(wp, reply: str = "Two volunteers behind a stall."):
-    asked: list[tuple[Any, str]] = []
+    asked: Any = _Asked()
 
     def ai(path, question, on_done, on_error) -> bool:
         asked.append((path, question))
+        # What the AI was handed, read while it has it: the copy made for it is
+        # removed once it has answered (#4709 row 34).
+        asked.sent = path.read_bytes() if path.is_file() else b""
         on_done(reply)
         return True
 
@@ -213,7 +220,7 @@ def test_suggest_fills_the_edit_field_and_saves_only_on_ok(wp, wp_site, wp_dialo
     assert wp_dialogs.asked("ask_text")[-1]["value"] == "Two volunteers behind a stall."
     assert wp_site.sent("POST", f"{API}/media/5") == []
     assert "sends the picture to your chosen AI" in wp.host.said
-    assert asked[0][0].read_bytes() == png()
+    assert asked.sent == png()
     assert "Do not invent names" in asked[0][1]
 
     wp_site.on("POST", f"{API}/media/5", media(5, "fair.jpg", alt="Two volunteers"))

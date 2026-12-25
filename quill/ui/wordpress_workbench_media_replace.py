@@ -357,15 +357,29 @@ class WorkbenchMediaReplace:
             from quill.core.wordpress.workbench_by_name import apply_edits
 
             made = api.upload("wp/v2/media", path.name, path.read_bytes(), new.kind)
-            new_id, new_url = int(made.get("id", 0)), str(made.get("source_url", ""))
+            new_id, new_url = mr.uploaded_file(made)
+            if not new_id:
+                # Nothing is pointed anywhere without the new file's number and address.
+                return (
+                    f"{row.site} took {path.name} but did not say where it is, so no page was "
+                    f"changed and {row.title} is still in use. Look for {path.name} in the "
+                    "Media Library before trying again.",
+                    [],
+                    True,
+                )
             outcomes, sent = apply_edits(api, mr.repoint_edits(plan, new_id, new_url))
             failed = [o.line for o in outcomes if not o.ok]
-            kept = True
-            if delete_old and not failed and not plan.unread:
-                api.delete(f"wp/v2/media/{plan.old_id}", force=True)
-                kept = False
+            kept, why = True, ""
+            if delete_old:
+                # Deleted only when a second read proves nothing uses it any more (A05).
+                why = mr.why_keep_old(api, plan, failed)
+                if not why:
+                    api.delete(f"wp/v2/media/{plan.old_id}", force=True)
+                    kept = False
             said_redirect = self._add_redirect(api, plan.old_url, new_url) if redirect else ""
-            said = mr.said_after_repoint(len(sent), failed, redirect=said_redirect, old_kept=kept)
+            said = mr.said_after_repoint(
+                len(sent), failed, redirect=said_redirect, old_kept=kept, why=why
+            )
             return said, sent, kept
 
         def done(answer: tuple[str, list[Any], bool]) -> None:

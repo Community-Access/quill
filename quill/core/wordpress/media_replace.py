@@ -55,6 +55,8 @@ __all__ = [
     "repoint_edits",
     "rewrite_uses",
     "said_after_repoint",
+    "uploaded_file",
+    "why_keep_old",
 ]
 
 EMR_PLUGIN = "enable-media-replace/enable-media-replace"
@@ -327,8 +329,50 @@ def redirect_for(old_url: str, new_url: str, group_id: int) -> dict[str, Any]:
     return body
 
 
+def uploaded_file(made: object) -> tuple[int, str]:
+    """The new file's number and address from the upload's answer, or ``(0, "")``.
+
+    Both are needed before one use is moved (A05): pointing pages at number 0
+    or at an empty address would blank every picture the old file was in.
+    """
+    from quill.core.url_guard import web_url
+
+    if not isinstance(made, Mapping):
+        return 0, ""
+    try:
+        number = int(made.get("id", 0) or 0)
+    except (TypeError, ValueError):
+        number = 0
+    address = web_url(str(made.get("source_url", "") or ""))
+    return (number, address) if number > 0 and address else (0, "")
+
+
+def why_keep_old(api: WordPressApi, plan: Repoint, failed: Sequence[str]) -> str:
+    """Why the old file must stay, or ``""`` when it is proved that nothing uses it.
+
+    The Media Library has no Trash, so a doubt keeps the file (A05). After the
+    uses were moved the site is read again: a use somebody added since the
+    preview, or a list that cannot be read now, keeps it too.
+    """
+    if failed:
+        return "not every use could be moved"
+    if plan.unread:
+        return f"QUILL could not read {plan.unread[0]}"
+    if plan.numeric_meta:
+        return "a custom field may still hold its number"
+    again = plan_repoint(api, plan.site, {"id": plan.old_id, "source_url": plan.old_url})
+    if again.unread:
+        return f"QUILL could not check again for uses in {again.unread[0]}"
+    if again.items:
+        count = len(again.items)
+        return f"{count} {'item still uses' if count == 1 else 'items still use'} it"
+    if again.numeric_meta:
+        return "a custom field may still hold its number"
+    return ""
+
+
 def said_after_repoint(
-    changed: int, failed: Sequence[str], *, redirect: str, old_kept: bool
+    changed: int, failed: Sequence[str], *, redirect: str, old_kept: bool, why: str = ""
 ) -> str:
     """The closing sentence: the address changed, how many places QUILL updated, what breaks."""
     said = f"The file's address changes; QUILL updated {changed} places that used it."
@@ -339,5 +383,10 @@ def said_after_repoint(
         if redirect
         else " Links from other websites to the old address will break unless a redirect is added."
     )
-    said += " The old file is still in the library." if old_kept else " The old file was deleted."
+    if old_kept and why:
+        said += f" The old file was not deleted, because {why}; it is still in the library."
+    else:
+        said += (
+            " The old file is still in the library." if old_kept else " The old file was deleted."
+        )
     return said

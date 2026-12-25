@@ -108,6 +108,7 @@ def test_add_user_never_shows_the_password(wp, wp_site, wp_dialogs):
 def test_edit_and_change_role(wp, wp_site, wp_dialogs):
     _site(wp_site)
     wp_site.on("POST", f"{API}/users/9", USERS[1])
+    wp_site.on("GET", f"{API}/users/9", USERS[1])  # read again before a role changes (A03)
     wp.cmd_users()
     wp_dialogs.answer("ask_text", "Ann Lee", "ann@radio.example")
     wp_dialogs.press("Edit...", 1)
@@ -380,3 +381,43 @@ def test_a_refused_revoke_keeps_the_password_in_the_list(wp, wp_site, wp_dialogs
     assert wp_dialogs.press("Revoke...", 1) is None
     assert wp_dialogs.window["rows"] == before and "revoked" not in wp.host.said
     assert wp.host.announced[-1].endswith("The list still shows the site as it is.")
+
+
+# -- A03: a role change keeps the person's other roles and checks them first --------------
+
+SHOP = {**USERS[1], "roles": ["author", "shop_manager"]}
+
+
+def _two_roles(wp_site):
+    wp_site.on("GET", f"{API}/users/me", ADMIN)
+    wp_site.on("GET", f"{API}/users", [USERS[0], SHOP])
+    wp_site.on("GET", f"{API}/users/9", SHOP)
+    wp_site.on("POST", f"{API}/users/9", {**SHOP, "roles": ["editor", "shop_manager"]})
+
+
+def test_changing_a_role_keeps_the_persons_other_roles_and_says_so(wp, wp_site, wp_dialogs):
+    _two_roles(wp_site)
+    wp.cmd_users()
+    wp_dialogs.answer("ask_choice", 3).answer("confirm", True)
+    wp_dialogs.press("Change Role...", 1)
+    assert wp_dialogs.asked("confirm")[-1]["message"] == (
+        "Make Ann Editor on Community Radio? Ann keeps shop_manager too."
+    )
+    assert wp_site.body(wp_site.sent("POST", f"{API}/users/9")[0]) == {
+        "roles": ["editor", "shop_manager"]
+    }
+    assert wp.host.announced[-1] == (
+        "Ann is now Editor on Community Radio. Ann keeps shop_manager too."
+    )
+
+
+def test_roles_somebody_else_changed_meanwhile_are_not_overwritten(wp, wp_site, wp_dialogs):
+    _two_roles(wp_site)
+    wp.cmd_users()
+    before = list(wp_dialogs.window["rows"])
+    wp_site.on("GET", f"{API}/users/9", {**SHOP, "roles": ["subscriber"]})
+    wp_dialogs.answer("ask_choice", 3).answer("confirm", True)
+    wp_dialogs.press("Change Role...", 1)
+    assert wp_site.sent("POST", f"{API}/users/9") == []
+    assert wp_dialogs.window["rows"] == before
+    assert "has subscriber on the site now, so nothing was changed" in wp.host.announced[-1]

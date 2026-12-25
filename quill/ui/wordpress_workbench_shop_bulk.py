@@ -123,26 +123,51 @@ class WorkbenchShopBulkCommands:
             return
         api = self.ctx(site).api
 
-        def send(updates: list[dict[str, Any]]) -> list[str]:
+        def send(updates: list[dict[str, Any]]) -> tuple[list[str], set[int]]:
             failed: list[str] = []
+            refused: set[int] = set()
             for body in bulk.batch_bodies(updates):
-                failed += bulk.batch_failures(api.post(bulk.BATCH_ROUTE, body))
-            return failed
+                answer = api.post(bulk.BATCH_ROUTE, body)
+                failed += bulk.batch_failures(answer)
+                refused |= bulk.failed_ids(answer)
+            return failed, refused
 
-        def undo() -> str:
-            failed = send(plan.undo)
-            back = count - len(failed)
-            return f"{back} of {count} products on {site} are as they were."
+        def work() -> tuple[list[str], list[str], list[dict[str, Any]]]:
+            # Read each product again and send only those still as previewed (#2795).
+            ids = [int(u["id"]) for u in plan.updates]
+            fresh = bulk.read_products(api, ids, site)
+            kept, left = bulk.recheck(plan, fresh, change, **options)
+            failed, refused = send(kept.updates) if kept.updates else ([], set())
+            # Undo puts back only what did change, to the value read just before.
+            back = [u for u in kept.undo if int(u["id"]) not in refused]
+            return failed, left, back
 
-        def done(failed: list[str]) -> None:
-            changed = count - len(failed)
-            said = f"Changed {changed} of {count} products on {site}." + (
-                f" {len(failed)} {'was' if len(failed) == 1 else 'were'} refused." if failed else ""
-            )
-            self.say(said)
-            self.step(site, said.rstrip("."), undo if changed else None)
+        def done(result: tuple[list[str], list[str], list[dict[str, Any]]]) -> None:
+            failed, left, back = result
+            changed = len(back)
+
+            def undo() -> str:
+                again, _refused = send(back)
+                return f"{changed - len(again)} of {changed} products on {site} are as they were."
+
+            said = f"Changed {changed} of {count} products on {site}."
             if failed:
-                self._pl_report(title, "\n".join(failed), "Each product WooCommerce refused.")
+                said += f" {len(failed)} {'was' if len(failed) == 1 else 'were'} refused."
+            if left:
+                said += (
+                    f" {len(left)} had changed on the site since the preview and "
+                    f"{'was' if len(left) == 1 else 'were'} left alone."
+                )
+            self.say(said)
+            self.step(site, said.split(". ")[0].rstrip("."), undo if changed else None)
+            if failed or left:
+                report = [*failed, *(["Left alone:", *left] if left else [])]
+                self._pl_report(
+                    title,
+                    chr(10).join(report),
+                    "Each product WooCommerce refused, and each one left alone because it "
+                    "changed after the preview.",
+                )
             self.refresh()
 
-        self.background(f"changing {count} products", lambda: send(plan.updates), done)
+        self.background(f"changing {count} products", work, done)

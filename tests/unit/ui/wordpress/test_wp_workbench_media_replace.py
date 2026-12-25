@@ -331,3 +331,54 @@ def test_a_chosen_file_that_cannot_be_read_says_so_and_sends_nothing(bench, tmp_
     assert bench.said[-1].startswith("QUILL could not read gone.png: ")
     assert bench.said[-1].endswith("so Mic on Community Radio is unchanged.")
     assert bench.api.uploads == []
+
+
+# -- A05: the old file goes only when nothing can still be using it ------------------------
+
+
+def test_a_use_added_after_the_preview_keeps_the_old_file(bench, new_file, monkeypatch) -> None:
+    _answers(monkeypatch, [0, 1])  # upload and repoint; delete the old file
+    _previews(monkeypatch)
+    plain = bench.api.upload
+
+    def upload(*a: Any, **k: Any) -> Any:
+        # While the new file goes up, somebody else puts the old one in another post.
+        bench.api.posts.append({
+            "id": 77,
+            "type": "post",
+            "title": {"raw": "Late"},
+            "content": {"raw": f'<img src="{OLD}"/>'},
+            "modified_gmt": "2026-11-20T10:00:00",
+        })
+        return plain(*a, **k)
+
+    monkeypatch.setattr(bench.api, "upload", upload)
+    bench.provider.do_replace_file(None, _media())
+    assert not [w for w in bench.api.writes if w[0] == "DELETE"]
+    assert bench.said[-1].endswith(
+        "The old file was not deleted, because 1 item still uses it; it is still in the library."
+    )
+    assert bench.provider.history.can_undo()  # the file is there, so the pages can go back
+
+
+def test_a_number_in_a_custom_field_keeps_the_old_file(bench, new_file, monkeypatch) -> None:
+    bench.api.posts[0]["meta"] = {"hero_image": 300}
+    _answers(monkeypatch, [0, 1])
+    _previews(monkeypatch)
+    bench.provider.do_replace_file(None, _media())
+    assert not [w for w in bench.api.writes if w[0] == "DELETE"]
+    assert "because a custom field may still hold its number" in bench.said[-1]
+
+
+def test_an_upload_that_does_not_say_where_the_file_is_changes_no_page(
+    bench, new_file, monkeypatch
+) -> None:
+    _answers(monkeypatch, [0, 1])
+    _previews(monkeypatch)
+    before = _content(bench.api)
+    monkeypatch.setattr(bench.api, "upload", lambda *_a, **_k: {"id": 0, "source_url": ""})
+    bench.provider.do_replace_file(None, _media())
+    assert _content(bench.api) == before
+    assert not [w for w in bench.api.writes if w[0] == "DELETE"]
+    assert "did not say where it is, so no page was changed" in bench.said[-1]
+    assert not bench.provider.history.can_undo()

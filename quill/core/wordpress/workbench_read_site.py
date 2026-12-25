@@ -33,7 +33,7 @@ from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import kind_route, raw_text, rendered
 from quill.core.wordpress.workbench_rows import item_row, tree_order
 
-__all__ = ["LIMIT", "ReadScope", "document_pages", "site_document"]
+__all__ = ["LIMIT", "ReadScope", "document_pages", "read_site_filename", "site_document"]
 
 LIMIT = 500
 _FIELDS = "id,title,content,link,modified,parent,menu_order,status,type"
@@ -198,3 +198,18 @@ def site_document(
         parts.append(_body(page))
         parts.append("")
     return "\n".join(parts).rstrip() + "\n"
+
+
+def read_site_filename(site: str, scope_name: str = "") -> str:
+    """The file a site read as one document is saved as: one legal name, in its folder.
+
+    Both halves are other people's words: the site's name, and the menu's or
+    the category's (#3820 row 9). A category named as a path up and out of the
+    folder went into the path as written and the file was saved wherever that led.
+    """
+    from quill.core.safe_paths import safe_filename
+
+    words = " ".join(f"{site} {scope_name}".split())
+    safe = "".join(c if c.isalnum() or c in " -_" else "_" for c in words).strip()
+    stem = safe_filename(safe, fallback="site", max_chars=100).replace(".", "_")
+    return f"{stem} as a document.md"

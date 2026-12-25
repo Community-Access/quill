@@ -38,6 +38,7 @@ from urllib.parse import urlparse
 from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import raw_text, rendered
+from quill.core.wordpress.site_admin import roles_with
 from quill.core.wordpress.workbench_by_name import Edit, Outcome
 
 __all__ = [
@@ -302,7 +303,7 @@ def _edit_for(
             site,
             f"wp/v2/users/{mine.get('id')}",
             name,
-            {"roles": roles[:1]},
+            {"roles": roles_with([str(r) for r in mine.get("roles") or []], str(roles[0]))},
             {"roles": list(mine.get("roles") or [])},
             "roles",
             list(mine.get("roles") or []),
