@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 625.
+Editor commands with default bindings: 627.
 
 ## The QUILL editor
 
@@ -341,7 +341,9 @@ Editor commands with default bindings: 625.
 | Alt+Shift+' | How to Say It | `tools.word_pronounce` |
 | Alt+Shift+, | Where It Comes From | `tools.word_origin` |
 | Alt+Shift+- | Opposites | `tools.word_opposites` |
+| Alt+Shift+3 | Answer Waiting Request | `tools.ai_answer_waiting` |
 | Alt+Shift+4 | What Shapes the AI... | `tools.ai_what_shapes` |
+| Alt+Shift+7 | Agent Activity... | `tools.ai_agent_activity` |
 | Alt+Shift+; | Dictionary Status... | `tools.dictionary_status` |
 | Alt+Shift+= | Use It in a Sentence | `tools.word_examples` |
 | Alt+Shift+F10 | Windows dictation words | `tools.windows_dictation_words` |

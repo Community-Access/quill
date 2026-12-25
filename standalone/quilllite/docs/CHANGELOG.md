@@ -2,6 +2,8 @@
 
 ## 1.1.2 — current published release (temporary Weather release hold)
 
+- **Agent Activity, and Answer Waiting Request.** Agent Activity (Alt+Shift+7, or the Activity button in a task window) shows the current AI task as an outline, one sentence a row, and a second list of every approval and question the task asked. Enter opens one that is waiting, an answered one stays in its place, and the list never reorders. Open as Document turns the outline into a document with a heading for each turn. Answer Waiting Request (Alt+Shift+3) goes from any window to the oldest request a task is waiting on, and pressed again returns you to the exact place you were. It never answers for you.
+
 - **Allowed for This Task.** In Do a Document Task and Do a Project Task, Allowed for This Task... (Alt+K) lists what you allowed with Allow for this task, one row to each kind of step with the time you allowed it. Remove, or Delete in the list, takes one back and Remove All takes them all. A removal counts from the next step, and the window says so. In a project task it also lists the project's permission rules that apply, for reading only.
 
 - **Permission rules as one document.** In Commands Allowed in This Project, Edit as Text... (Alt+T) opens every rule for the project as lines of text: an action, what it applies to, and an effect, such as `run pytest allow` or `run docker * deny`. The effect is allow, ask or deny, and the last line that matches wins. Save checks every line and names any that is not a rule by its line number. A deny line refuses a command or a tool without asking you. Always allow this command here now says which rule it added, and the allowed commands you already had carried over as rules that mean the same.

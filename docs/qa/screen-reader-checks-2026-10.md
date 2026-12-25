@@ -2484,6 +2484,33 @@ an AI connection that runs tasks.
 - [ ] All seven with JAWS.
 - [ ] Checks 1, 2 and 7 with Narrator.
 
+### Agent Activity and Answer Waiting Request (#2576)
+
+Use a project with Do a Project Task, and an instruction that runs a command,
+so the task asks before it runs.
+
+1. Send the instruction, then go to the document before the question opens.
+   The status bar's Project cell says waiting.
+2. Press Alt+Shift+3. Agent Activity opens and the reader says the list
+   **Waiting for you** and the request as one sentence. QUILL says nothing.
+3. Press Alt+Shift+3 again. Focus is back in the document, at the same place.
+4. Press Alt+Shift+3, then Enter on the request. Its own question opens with
+   its own buttons. Choose Allow once. The row now says Answered and has not
+   moved.
+5. Press Alt+Shift+3 with nothing waiting. QUILL says "Nothing is waiting for
+   you." once, and it is on the braille display.
+6. Press Alt+Shift+7. Arrow through **Activity**: each row is one sentence
+   beginning with its turn. A row added while you read does not move you.
+7. Choose **Repeat Status**. One sentence says working, waiting, ended or
+   stopped.
+8. Choose **Open as Document**. The outline opens as a document; heading keys
+   move by turn and by part.
+9. In the task window, press Alt+V. The same window opens on that task.
+
+- [ ] All nine with NVDA.
+- [ ] All nine with JAWS.
+- [ ] Checks 2, 5 and 7 with Narrator.
+
 ## AI conversation features (2026-12-25, #2530, #2533, #2534, #2535, #2537)
 
 In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.

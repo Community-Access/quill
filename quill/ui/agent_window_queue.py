@@ -254,6 +254,7 @@ class AgentQueueMixin:
         self._flush_reply()  # type: ignore[attr-defined]
         self._write(messages.SENT_QUEUED)  # type: ignore[attr-defined]
         self._write(words.transcript_line("You", text))  # type: ignore[attr-defined]
+        self._stream_begin(text)  # type: ignore[attr-defined]  # a new turn in Activity (#2576)
         self._refresh_queue()
         self._tell(messages.SENT_QUEUED)  # type: ignore[attr-defined]
 

@@ -1800,6 +1800,52 @@ the services report how much they read and not how much they can hold,
 so the row says that it is not known.</p>
 <p>In a task window, <strong>Loaded</strong> (<strong>Alt+D</strong>)
 opens the same window on that task.</p>
+<h2 id="agent-activity-and-answering-what-is-waiting">Agent Activity,
+and answering what is waiting</h2>
+<p>A long AI task does many small things, and what you want to know is
+simple: is it working, waiting for you, done, or stopped? Two commands
+in <strong>Tools &gt; AI</strong> answer that without your having to
+read the whole conversation.</p>
+<p><strong>Agent Activity</strong> (<strong>Alt+Shift+7</strong>) opens
+the current task as two lists. In a task window, the
+<strong>Activity</strong> button (<strong>Alt+V</strong>) opens the same
+window.</p>
+<ul>
+<li><strong>Waiting for you</strong> lists every approval and question
+the task has asked, oldest first, one sentence each. Press
+<strong>Enter</strong> on one that is waiting, or choose
+<strong>Answer</strong>, to open its own question with its own buttons.
+Nothing is allowed until you choose there. An answered request stays in
+its place and says “Answered”, and a new one joins the end, so the list
+never moves under you.</li>
+<li><strong>Activity</strong> is the task as an outline, one sentence a
+row: what you asked, each plan item, each action, each permission
+decision, each question, each changed file, the answer and how the turn
+ended. New rows are added at the end.</li>
+</ul>
+<p>The buttons below the lists:</p>
+<ul>
+<li><strong>Pending Decision</strong> puts the cursor on the oldest
+request still waiting.</li>
+<li><strong>Latest Answer</strong> puts the cursor on the task’s newest
+answer.</li>
+<li><strong>Repeat Status</strong> says in one sentence whether the task
+is working, waiting for you, finished or stopped.</li>
+<li><strong>Open as Document</strong> opens the whole outline as a
+document, with a heading for each turn and for each part of it, so your
+heading keys move through it.</li>
+<li><strong>Stop</strong> stops the task. <strong>Redirect</strong> goes
+to the task’s instruction field, where what you type is sent to the
+task.</li>
+</ul>
+<p><strong>Answer Waiting Request</strong>
+(<strong>Alt+Shift+3</strong>) works from any window. If an AI task is
+waiting for you, it opens Agent Activity with the cursor on the oldest
+request, and your screen reader reads that request. Press
+<strong>Alt+Shift+3</strong> again there, or choose <strong>Go
+Back</strong>, to return to the exact place you were. If nothing is
+waiting, QUILL Lite says “Nothing is waiting for you.” It never answers
+a request for you, and it does nothing in Safe Mode.</p>
 <h2 id="ai-task-notifications">AI task notifications</h2>
 <p>When you start an AI task or ask the AI something and then go to
 another program, QUILL Lite can tell you when the task needs you or is

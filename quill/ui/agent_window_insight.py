@@ -17,6 +17,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.ui.agent_window_activity import AgentWindowActivityMixin
+
 __all__ = ["AgentWindowInsightMixin"]
 
 _PAD = 8
@@ -24,7 +26,7 @@ _PAD = 8
 NO_INSIGHT = "This window cannot show that here."
 
 
-class AgentWindowInsightMixin:
+class AgentWindowInsightMixin(AgentWindowActivityMixin):
     """The Loaded button, and what this window knows about its own task."""
 
     _hooks: Any
@@ -44,12 +46,13 @@ class AgentWindowInsightMixin:
         )
         self.loaded_button.Bind(wx.EVT_BUTTON, lambda _e: self.show_loaded())
         row.Add(self.loaded_button, 0, wx.RIGHT, _PAD)
+        self._add_activity_button(panel, row)  # quill/ui/agent_window_activity.py
         self._insight_row = row
         sizer.Insert(sizer.GetItemCount() - 1, row, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         self._insight_tab_order()
 
     def _insight_controls(self) -> list[Any]:
-        return [self.loaded_button]
+        return [self.loaded_button, self.activity_button]
 
     def _insight_tab_order(self) -> None:
         """The row reads before Send, as it sits above it."""

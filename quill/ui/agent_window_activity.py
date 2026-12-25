@@ -1,0 +1,241 @@
+"""A task window's activity stream and its queue of waiting requests (#2576).
+
+Mixed into :class:`~quill.ui.agent_window.AgentWindow`, and so into every
+document, app and project task window. The window records what happens as it
+happens -- :mod:`quill.core.ai.activity_stream` holds the two records -- and
+the **Activity** button (Alt+V) opens them in
+:mod:`quill.ui.agent_activity_window`.
+
+**What is recorded, and where from.** What the person asked (``send``), each
+step the engine reports (``_on_event``), each approval and its answer
+(``_present``), a project's plan, command results, notes and changed files,
+and the closing answer and outcome (``_finished``). Each is one call into
+:meth:`_stream_add`; nothing is parsed back out of the conversation's text.
+
+**Nothing here speaks.** The records fill in silently and the open Activity
+window is brought up to date in place. What a task says aloud is still the
+window's own outcome line, once.
+
+**Turn Status** (:meth:`turn_status`) is the one sentence on whether the task
+is working, waiting for you, done or stopped, built only from what is known.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Any
+
+from quill.core.ai import activity_stream as streams
+from quill.core.ai.events import AgentEvent, AgentEventKind
+
+__all__ = ["AgentWindowActivityMixin", "answer_words"]
+
+_EVENT_KINDS: dict[AgentEventKind, str] = {
+    AgentEventKind.AGENT_THINKING_SUMMARY: streams.ACTION,
+    AgentEventKind.TOOL_CALL_REQUESTED: streams.ACTION,
+    AgentEventKind.TOOL_CALL_COMPLETED: streams.ACTION,
+    AgentEventKind.PATCH_APPLIED: streams.ACTION,
+    AgentEventKind.TOOL_CALL_DENIED: streams.DECISION,
+    AgentEventKind.WARNING: streams.PROBLEM,
+    AgentEventKind.ERROR: streams.PROBLEM,
+}
+
+_PAD = 8
+
+#: What a row says once an approval question was answered.
+_CHOICE_WORDS: dict[str, str] = {
+    "once": "Allowed once.",
+    "task": "Allowed for this task.",
+    "deny": "Not allowed.",
+}
+
+
+def answer_words(value: Any) -> str:
+    """What a row says once a project question was answered, whatever its type."""
+    if isinstance(value, bool):
+        return "You said yes." if value else "You said no."
+    text = str(value or "")
+    return _CHOICE_WORDS.get(text, f"You chose {text}." if text else "")
+
+
+class AgentWindowActivityMixin:
+    """The stream, the queue, the Activity button and Turn Status."""
+
+    _hooks: Any
+    _running: bool
+    _held: str
+
+    # -- the records ------------------------------------------------------------- #
+
+    @property
+    def stream(self) -> streams.ActivityStream:
+        found = self.__dict__.get("_activity_stream")
+        if found is None:
+            found = streams.ActivityStream()
+            self.__dict__["_activity_stream"] = found
+        return found
+
+    @property
+    def pending(self) -> streams.PendingQueue:
+        found = self.__dict__.get("_activity_pending")
+        if found is None:
+            found = streams.PendingQueue()
+            self.__dict__["_activity_pending"] = found
+        return found
+
+    def _stream_begin(self, instruction: str) -> None:
+        """A turn starts: what the person asked, and when."""
+        self.__dict__["_turn_started_at"] = time.monotonic()
+        self.stream.begin_turn(instruction)
+        self._activity_changed()
+
+    def _stream_outcome(self, outcome: Any) -> None:
+        """A turn ended: its answer, its changes and how it ended. Nothing waits now."""
+        self.pending.withdraw_all()
+        answer = str(getattr(outcome, "answer", "") or "") or "".join(getattr(self, "_reply", []))
+        self.stream.add(streams.ANSWER, answer)
+        for change in getattr(outcome, "changes", ()) or ():
+            self.stream.add(streams.CHANGED_FILE, str(change))
+        error = str(getattr(outcome, "error", "") or "")
+        summary = f"{getattr(outcome, 'summary', '')} {error}".strip()
+        self.stream.add(streams.PROBLEM if error else streams.OUTCOME, summary)
+        self._activity_changed()
+
+    def _stream_failed(self, said: str) -> None:
+        self.pending.withdraw_all()
+        self.stream.add(streams.PROBLEM, said)
+        self._activity_changed()
+
+    def _present(self, request: Any) -> None:
+        """The approval question, with its place in the queue of what is waiting.
+
+        Over :class:`~quill.ui.agent_approval.AgentApprovalsMixin`'s, so a
+        question kept for later (#2541) and asked again is the same row: it
+        stays waiting until it has an answer.
+        """
+        if getattr(request, "answered", False):
+            super()._present(request)  # type: ignore[misc]  # Stop answered it first
+            return
+        items = self.__dict__.setdefault("_pending_requests", {})
+        item = items.get(id(request))
+        if item is None:
+            item = items[id(request)] = self._pending_add(request.summary)
+        try:
+            super()._present(request)  # type: ignore[misc]
+        finally:
+            if getattr(request, "answered", True):
+                items.pop(id(request), None)
+                future = getattr(request, "_future", None)
+                choice = future.result() if future is not None and future.done() else ""
+                self._pending_done(item, _CHOICE_WORDS.get(str(choice), ""))
+
+    def _stream_add(self, kind: str, text: str) -> None:
+        if self.stream.add(kind, text) is not None:
+            self._activity_changed()
+
+    def _stream_event(self, event: AgentEvent) -> None:
+        kind = _EVENT_KINDS.get(event.kind)
+        if kind and event.summary:
+            self._stream_add(kind, event.summary)
+
+    def _stream_plan(self, steps: list[str]) -> None:
+        self.stream.add_plan(list(steps))
+        self._activity_changed()
+
+    def _stream_note(self, text: str) -> None:
+        """A runner's note: a question for the person is a question, the rest notes."""
+        kind = streams.QUESTION if text.startswith("Question for you:") else streams.NOTE
+        self._stream_add(kind, text.removeprefix("Question for you:").strip())
+
+    def _pending_add(self, sentence: str) -> Any:
+        """A request joins the end of the queue; the row is also in the outline."""
+        item = self.pending.add(sentence)
+        self.stream.add(streams.QUESTION, item.sentence)
+        self._activity_changed()
+        return item
+
+    def _pending_done(self, item: Any, outcome: str = "", *, withdrawn: bool = False) -> None:
+        if item is None or not item.waiting:
+            return
+        self.pending.resolve(item, outcome, withdrawn=withdrawn)
+        if outcome and item.state == streams.ANSWERED:
+            self.stream.add(streams.DECISION, f"{item.sentence} {outcome}")
+        self._activity_changed()
+
+    def _pending_withdraw_all(self) -> None:
+        """Stop: nothing waits any more; every row keeps its place."""
+        self.pending.withdraw_all()
+        self._activity_changed()
+
+    def _activity_changed(self) -> None:
+        frame = self.__dict__.get("_activity_frame")
+        if frame:
+            try:
+                frame.refresh()
+            except RuntimeError:  # the window went away under a late event
+                self.__dict__["_activity_frame"] = None
+
+    # -- the button --------------------------------------------------------------- #
+
+    def _add_activity_button(self, panel: Any, row: Any) -> None:
+        import wx
+
+        self.activity_button = wx.Button(panel, label="Acti&vity...")
+        self.activity_button.SetHelpText(
+            "Opens Agent Activity: this task as an outline, one sentence a row, and "
+            "every approval or question it is waiting on, which you can answer from there."
+        )
+        self.activity_button.Bind(wx.EVT_BUTTON, lambda _e: self.show_activity())
+        row.Add(self.activity_button, 0, wx.RIGHT, _PAD)
+
+    def show_activity(self, focus: str = "activity") -> None:
+        """Open Agent Activity on this task."""
+        insight = getattr(self._hooks, "insight", None)
+        show = getattr(insight, "show_activity", None)
+        if not callable(show):
+            from quill.ui.agent_window_insight import NO_INSIGHT
+
+            self._hooks.announce(NO_INSIGHT)
+            return
+        show(self, focus)
+
+    def attach_activity_frame(self, frame: Any) -> None:
+        """The open Activity window, kept so it is brought up to date in place."""
+        self.__dict__["_activity_frame"] = frame
+
+    # -- answering from the list ---------------------------------------------------- #
+
+    def answer_pending(self, item: Any) -> None:
+        """Open *item*'s own question. A window whose questions open at once has none queued."""
+        from quill.ui.agent_activity_window import ALREADY_ANSWERED
+
+        if getattr(self, "_parked", None):  # kept for later (#2541): ask it again
+            self.answer_question()  # type: ignore[attr-defined]
+            return
+        self._hooks.announce(ALREADY_ANSWERED)
+
+    def focus_instruction(self) -> None:
+        """Redirect: come to this window's instruction field."""
+        from quill.ui.hosted_ai_dialogs import focus_on, take_focus
+
+        focus_on(self, self.instruction)  # type: ignore[arg-type, attr-defined]
+        take_focus(self)  # type: ignore[arg-type]
+
+    # -- Turn Status ----------------------------------------------------------------- #
+
+    def _status_extra(self) -> tuple[str, ...]:
+        """Further true sentences for Turn Status; a window adds what it knows."""
+        return ()
+
+    def turn_status(self) -> str:
+        """Where this task stands, in one sentence group. Facts that exist, only."""
+        started = self.__dict__.get("_turn_started_at")
+        elapsed = time.monotonic() - started if started is not None and self._running else None
+        return streams.turn_status(
+            self.stream,
+            self.pending,
+            running=bool(self._running),
+            held=bool(getattr(self, "_held", "")) and not self._running,
+            elapsed=elapsed,
+            extra=self._status_extra(),
+        )

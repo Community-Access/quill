@@ -122,7 +122,7 @@ class AgentWindow(
         self._hooks = hooks
         self._approval = UiApprovalBridge(
             post=wx.CallAfter,
-            present=self._present,
+            present=self._present,  # the question, and its row in the queue (#2576)
             present_user_input=self._present_user_input,
         )
         self._runner: Any = None
@@ -333,6 +333,7 @@ class AgentWindow(
         self._runner = runner
         self._attach_queue(session)
         self._running = True
+        self._stream_begin(instruction)
         self._reply = []
         self._replied = False
         self._needs_you_told = False
@@ -360,6 +361,7 @@ class AgentWindow(
         elif event.kind in _STEP_EVENTS and event.summary:
             self._flush_reply()
             self._write(event.summary)
+            self._stream_event(event)
             message = self._speech_budget.message(event)
             if message:
                 self._tell(message)
@@ -378,6 +380,7 @@ class AgentWindow(
         if not self:
             return
         self._forget_questions()
+        self._stream_outcome(outcome)
         self._flush_reply()
         if outcome.answer and not self._replied:  # an engine that sent no pieces
             self._reply = [str(outcome.answer)]
@@ -414,6 +417,7 @@ class AgentWindow(
             self._write(said)
             self.stop_button.Disable()
             self._set_status("Stopped.")
+            self._stream_failed(said)
         self._tell(said)
         self._notify(task_notify.EVENT_FAILED)  # stopped: waiting on the person
         self._after_turn(None)

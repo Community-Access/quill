@@ -1314,6 +1314,25 @@ The last rows of the second list say how full the AI's context is and whether a 
 
 In a task window, **Loaded** (**Alt+D**) opens the same window on that task.
 
+## Agent Activity, and answering what is waiting
+
+A long AI task does many small things, and what you want to know is simple: is it working, waiting for you, done, or stopped? Two commands in the AI menu answer that without your having to read the whole conversation.
+
+**Agent Activity** (**Alt+Shift+7**) opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
+
+- **Waiting for you** lists every approval and question the task has asked, oldest first, one sentence each. Press **Enter** on one that is waiting, or choose **Answer**, to open its own question with its own buttons. Nothing is allowed until you choose there. An answered request stays in its place and says "Answered", and a new one joins the end, so the list never moves under you.
+- **Activity** is the task as an outline, one sentence a row: what you asked, each plan item, each action, each permission decision, each question, each changed file, the answer and how the turn ended. New rows are added at the end.
+
+The buttons below the lists:
+
+- **Pending Decision** puts the cursor on the oldest request still waiting.
+- **Latest Answer** puts the cursor on the task's newest answer.
+- **Repeat Status** says in one sentence whether the task is working, waiting for you, finished or stopped.
+- **Open as Document** opens the whole outline as a document, with a heading for each turn and for each part of it, so your heading keys move through it.
+- **Stop** stops the task. **Redirect** goes to the task's instruction field, where what you type is sent to the task.
+
+**Answer Waiting Request** (**Alt+Shift+3**) works from any window. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Press **Alt+Shift+3** again there, or choose **Go Back**, to return to the exact place you were. If nothing is waiting, QUILL says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
+
 ## AI task notifications
 
 When you start an AI task or ask the AI something and then go to another program, QUILL can tell you when the task needs you or is done. It is off until you turn it on.

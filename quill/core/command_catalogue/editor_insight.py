@@ -21,6 +21,18 @@ _TABLE: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
         ("what shapes the ai", "ai instructions", "what the ai loaded"),
         "AI, What Shapes the AI",
     ),
+    (
+        "tools.ai_answer_waiting",
+        "Answer Waiting Request",
+        ("answer waiting request", "what is waiting for me", "pending approval"),
+        "AI, Answer Waiting Request",
+    ),
+    (
+        "tools.ai_agent_activity",
+        "Agent Activity",
+        ("agent activity", "what is the ai doing", "task outline"),
+        "AI, Agent Activity",
+    ),
 )
 
 INSIGHT_ROWS: tuple[CommandSpec, ...] = tuple(

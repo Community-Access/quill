@@ -746,3 +746,20 @@ def test_decision_events_during_speech_are_logged_without_repeating(world) -> No
     window._on_event(reported)
     assert world.said == ["Problem requires review."]
     assert "Decision received" in window.transcript.GetValue()
+
+
+def test_a_turn_is_recorded_as_an_outline_and_its_approval_keeps_its_row(world) -> None:
+    """#2576: what was asked, each step, the decision, the answer and the outcome."""
+    world.answers.append(ApprovalChoice.ONCE)
+    window = world.make(_Harness(_BOLD))
+
+    _type(window, "Make the selection bold.")
+
+    rows = window.stream.rows()
+    assert rows[0] == "Turn 1. You asked: Make the selection bold."
+    assert any(row.startswith("Turn 1. Decision: ") and "Allowed once." in row for row in rows)
+    assert any(row.startswith("Turn 1. Answer: I bolded") for row in rows)
+    assert rows[-1].startswith("Turn 1. Outcome: ")
+    assert [item.state for item in window.pending.items()] == ["answered"]
+    assert window.pending.rows()[0].startswith("Answered: ")
+    assert window.turn_status().startswith("Turn 1 has ended.")

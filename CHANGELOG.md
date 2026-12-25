@@ -120,6 +120,18 @@ Lite, and to the agent task in every other QuillVille app.
   finds it. The window changes nothing. Every task window has a Loaded
   button (Alt+D) that opens it on that task. The same window is in QUILL
   Lite on the same key.
+- **Agent Activity, and Answer Waiting Request.** Agent Activity
+  (Alt+Shift+7, or the Activity button in a task window) shows the current
+  AI task as an outline, one sentence a row: what you asked, the plan, each
+  action, permission decision and changed file, the answer and how the turn
+  ended. Open as Document turns it into a document with a heading for each
+  turn. A second list holds every approval and question the task asked;
+  Enter opens one that is waiting, an answered one stays in its place, and
+  the list never reorders. Answer Waiting Request (Alt+Shift+3) goes from
+  any window to the oldest request a task is waiting on, and pressed again
+  returns you to the exact place you were. It never answers for you, and
+  with nothing waiting it says so once. Both are in QUILL Lite on the same
+  keys.
 
 ### Agent tasks: queue a message, or steer without stopping (2026-12-25)
 

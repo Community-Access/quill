@@ -46,11 +46,13 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.event_bridge import TaskAnnouncementBudget
 from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
+from quill.ui.agent_window_activity import answer_words
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
 
@@ -84,9 +86,12 @@ class ProjectTaskHooks(AgentTaskHooks):
 class _Waiting:
     """One question the task is waiting on, held until the person is in the window."""
 
-    def __init__(self, ask: Callable[[], Any], default: Any) -> None:
+    def __init__(self, ask: Callable[[], Any], default: Any, sentence: str = "") -> None:
         self.ask = ask
         self.default = default
+        #: The request in one sentence, and its row in Agent Activity (#2576).
+        self.sentence = sentence
+        self.item: Any = None
         self.future: Future[Any] = Future()
 
     def answer(self, value: Any) -> None:
@@ -110,8 +115,8 @@ class ProjectWindowUi:
 
     # -- answers ---------------------------------------------------------------- #
 
-    def _ask(self, ask: Callable[[], Any], default: Any) -> Any:
-        waiting = _Waiting(ask, default)
+    def _ask(self, ask: Callable[[], Any], default: Any, sentence: str = "") -> Any:
+        waiting = _Waiting(ask, default, sentence)
         with self._lock:
             if self._cancelled:
                 return default
@@ -141,7 +146,11 @@ class ProjectWindowUi:
 
         window = self._window
         accepted = bool(
-            self._ask(lambda: review_project_changes(window, changes, window.announce), False)
+            self._ask(
+                lambda: review_project_changes(window, changes, window.announce),
+                False,
+                "Review the changes this turn proposes.",
+            )
         )
         if not accepted:
             changes.reject_all()  # Reject All, or Stop while it waited: nothing is written
@@ -150,12 +159,14 @@ class ProjectWindowUi:
     def approve_command(self, assessment: Any, question: str) -> str:
         from quill.ui.project_command_dialog import ask_command
 
-        return str(self._ask(lambda: ask_command(self._window, assessment, question), "deny"))
+        ask = lambda: ask_command(self._window, assessment, question)  # noqa: E731
+        return str(self._ask(ask, "deny", question))
 
     def keep_waiting(self, seconds: float) -> bool:
         from quill.ui.project_command_dialog import ask_keep_waiting
 
-        return bool(self._ask(lambda: ask_keep_waiting(self._window, seconds), False))
+        sentence = f"A command has run for {int(seconds)} seconds. Keep waiting?"
+        return bool(self._ask(lambda: ask_keep_waiting(self._window, seconds), False, sentence))
 
     def keep_going(self, steps: int) -> bool:
         from quill.ui.dialog_contract import show_message_box
@@ -165,6 +176,7 @@ class ProjectWindowUi:
             self._ask(
                 lambda: show_message_box(text, "Continue?", wx.YES_NO, self._window) == wx.YES,
                 False,
+                text,
             )
         )
 
@@ -296,6 +308,7 @@ class ProjectTaskWindow(AgentWindow):
             self._hooks.announce(said)
             return
         self._write(words.turn_started(len(self._runner.turns), coach))
+        self._stream_begin(instruction)
         if self._bypass_on():
             self._write(words.BYPASS_TURN_NOTE)  # named for the whole turn (#2578)
         self._launch(session)
@@ -338,6 +351,7 @@ class ProjectTaskWindow(AgentWindow):
         for waiting in self._present_next:
             waiting.answer(waiting.default)
         self._present_next = []
+        self._pending_withdraw_all()  # their rows stay, and stop waiting (#2576)
         super()._halt()
 
     def explain_last_turn(self) -> None:
@@ -349,6 +363,7 @@ class ProjectTaskWindow(AgentWindow):
         self._approval.reset()
         self.ui.reset()
         self._write(task_words.transcript_line("You", words.EXPLAIN_REQUEST))
+        self._stream_begin(words.EXPLAIN_REQUEST)
         session = self._runner.explain_last_turn()
         if session is not None:
             self._launch(session)
@@ -376,6 +391,7 @@ class ProjectTaskWindow(AgentWindow):
             return
         if waiting.future.done():
             return
+        waiting.item = self._pending_add(waiting.sentence)
         if self.IsActive():
             self._ask_now(waiting)
             return
@@ -428,19 +444,37 @@ class ProjectTaskWindow(AgentWindow):
         finally:
             if isinstance(value, str) and value == LATER and self and self._running:
                 # Answered "later" (#2541): nothing allowed, nothing refused.
+                # Its row in the queue stays waiting (#2576).
                 self._park(lambda: self._ask_now(waiting))
             else:
-                waiting.answer(waiting.default if value == LATER else value)
+                value = waiting.default if value == LATER else value
+                waiting.answer(value)
+                self._pending_done(waiting.item, answer_words(value))
                 self._notice_answered()  # its notice is no longer New (#2559)
                 if self and self._running:
                     self._set_status(task_words.WORKING)
 
     def _on_activate(self, event: Any) -> None:
         event.Skip()
-        if event.GetActive() and self._present_next:
+        if event.GetActive() and self._present_next and not getattr(self, "_answering_one", 0):
             queued, self._present_next = self._present_next, []
             for waiting in queued:
                 wx.CallAfter(self._ask_now, waiting)
+
+    def answer_pending(self, item: Any) -> None:
+        """From Agent Activity: open the question behind *item*, as coming here would."""
+        for waiting in list(self._present_next):
+            if waiting.item is item:
+                self._present_next.remove(waiting)
+                # The question's dialog is owned by this window, so closing it
+                # activates this window; the rest must stay queued for their rows.
+                self._answering_one = True
+                try:
+                    self._ask_now(waiting)
+                finally:
+                    self._answering_one = False
+                return
+        super().answer_pending(item)
 
     def _notice_name(self) -> str:
         """A project's notice names the project only (the Project cell's words)."""
@@ -458,18 +492,21 @@ class ProjectTaskWindow(AgentWindow):
         self._flush_reply()
         self._mark("plan")
         self._write("Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)))
+        self._stream_plan(steps)
         self._tell(words.plan_ready(len(steps)))
 
     def write(self, text: str) -> None:
         if self:
             self._flush_reply()
             self._write(text)
+            self._stream_note(text)
 
     def command_finished(self, sentence: str, output: Path, ok: bool) -> None:
         if not self:
             return
         self._flush_reply()
         self._write(sentence)
+        self._stream_add(streams.ACTION if ok else streams.PROBLEM, sentence)
         if not ok:
             message = self._speech_budget.problem(sentence)
             if message:

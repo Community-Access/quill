@@ -8,6 +8,13 @@ QUILL's adapter keeps having no commands of its own (rule 10).
   (:mod:`quill.ui.ai_shaping_window`): everything set up on this computer that
   changes what the AI does, and, apart from that, what the current task's
   latest turn was actually sent.
+* **Agent Activity** (Alt+Shift+7, #2576) opens the current task as an outline
+  with its queue of waiting requests (:mod:`quill.ui.agent_activity_window`).
+* **Answer Waiting Request** (Alt+Shift+3, #2576), from any window: focus goes
+  to the oldest request an AI task is waiting on, which the reader then says.
+  Pressed again there, it returns to the exact control it was pressed on.
+  With nothing waiting it says so once. It never answers anything itself, and
+  Safe Mode refuses it as it refuses the tasks.
 
 :class:`TaskInsight` is the other half: what a task window asks of the app it
 belongs to (``hooks.insight``). Every app with AI builds one, so the task
@@ -27,6 +34,10 @@ from typing import Any
 __all__ = ["AgentInsightCommandsMixin", "TaskInsight"]
 
 _SHAPES_WINDOW = "shapes"
+_ACTIVITY_WINDOW = "activity"
+_ANSWER_COMMAND = "tools.ai_answer_waiting"
+
+NO_TASK_OPEN = "No AI task is open."
 _TASK_PREFIX = "task"
 
 
@@ -42,6 +53,10 @@ class TaskInsight:
 
         self._owner._open_what_shapes(start=LOADED, window=window)
 
+    def show_activity(self, window: Any, focus: str = "activity") -> None:
+        """Open Agent Activity on *window*'s task (#2576)."""
+        self._owner._open_agent_activity(window, focus, opened_by_task=True)
+
 
 class AgentInsightCommandsMixin:
     """What Shapes the AI, and the editor half of a task window's insight."""
@@ -51,6 +66,31 @@ class AgentInsightCommandsMixin:
     def cmd_ai_what_shapes(self) -> None:
         """Open What Shapes the AI: what is set up, and what the task loaded."""
         self._open_what_shapes()
+
+    def cmd_ai_agent_activity(self) -> None:
+        """Open Agent Activity on the current task: its outline and what is waiting."""
+        window = self._ai_current_task_window()
+        if not window:
+            self._announce(NO_TASK_OPEN)  # type: ignore[attr-defined]
+            return
+        self._open_agent_activity(window, "activity")
+
+    def cmd_ai_answer_waiting(self) -> None:
+        """Go to the oldest request an AI task is waiting on. Never answers it."""
+        if self._ai_safe_mode():  # type: ignore[attr-defined]
+            from quill.core.ai.connection_words import SAFE_MODE_ABOUT
+
+            self._announce(SAFE_MODE_ABOUT)  # type: ignore[attr-defined]
+            return
+        from quill.core.ai.activity_stream import NOTHING_WAITING
+
+        for window in self._ai_task_windows():
+            if window.pending.waiting():
+                import wx
+
+                self._open_agent_activity(window, "waiting", came_from=wx.Window.FindFocus())
+                return
+        self._announce(NOTHING_WAITING)  # type: ignore[attr-defined]
 
     # -- the task windows ------------------------------------------------------- #
 
@@ -135,3 +175,83 @@ class AgentInsightCommandsMixin:
         frame = (getattr(self, "_ai_windows", None) or {}).get(_SHAPES_WINDOW)
         if frame:
             frame.return_to = window  # closing goes back to the task that asked
+
+    # -- Agent Activity (#2576) ---------------------------------------------------- #
+
+    def _ai_answer_chord(self) -> str:
+        """Answer Waiting Request's chord as bound now, for the second press."""
+        from quill.core.keymap_agent_insight import default_bindings
+
+        binding = getattr(self, "_binding_for", None)
+        bound = binding(_ANSWER_COMMAND) if callable(binding) else None
+        return str(bound or default_bindings()[_ANSWER_COMMAND])
+
+    def _ai_activity_document(self, title: str, text: str) -> None:
+        """Open the outline as a document. Written only now, because it was asked for."""
+        from pathlib import Path
+
+        folder = Path(self._ai_host().data_dir) / "ai-activity"  # type: ignore[attr-defined]
+        folder.mkdir(parents=True, exist_ok=True)
+        name = "".join(c if c.isalnum() else "-" for c in title).strip("-").lower() or "activity"
+        path = folder / f"{name}.md"
+        path.write_text(text, encoding="utf-8")
+        self._ai_open_file(path)  # type: ignore[attr-defined]
+
+    def _open_agent_activity(
+        self, window: Any, focus: str, came_from: Any = None, *, opened_by_task: bool = False
+    ) -> None:
+        """Open (or raise) Agent Activity on *window*; *came_from* is where Go Back returns."""
+        if not self._ai_switched_on():  # type: ignore[attr-defined]
+            return
+        from quill.ui.agent_activity_window import ActivityFrame, ActivityHooks
+
+        windows = getattr(self, "_ai_windows", None) or {}
+        already = windows.get(_ACTIVITY_WINDOW)
+        if already and getattr(already, "task_window", None) is not window:
+            already.Close()  # one Activity window, on the task that was asked for
+            already = None
+
+        def go_back() -> None:
+            _return_focus(self.__dict__.get("_ai_activity_back"))
+
+        self.__dict__["_ai_activity_back"] = came_from  # None: nowhere to go back to
+        if already:
+            already.refresh()
+            already.show_list(focus)
+        hooks = ActivityHooks(
+            announce=self._announce,  # type: ignore[attr-defined]
+            stream=lambda: window.stream,
+            pending=lambda: window.pending,
+            answer=window.answer_pending,
+            status=window.turn_status,
+            stop=window.stop,
+            redirect=window.focus_instruction,
+            open_document=self._ai_activity_document,
+            go_back=go_back,
+            can_go_back=lambda: bool(self.__dict__.get("_ai_activity_back")),
+            task=str(window.GetTitle()),
+            back_key=self._ai_answer_chord(),
+        )
+
+        def build() -> Any:
+            frame = ActivityFrame(self._ai_parent(), hooks, focus=focus)  # type: ignore[attr-defined]
+            frame.task_window = window
+            window.attach_activity_frame(frame)
+            return frame
+
+        self._open_ai_window(_ACTIVITY_WINDOW, build)  # type: ignore[attr-defined]
+        frame = (getattr(self, "_ai_windows", None) or {}).get(_ACTIVITY_WINDOW)
+        if frame:
+            frame.return_to = window if opened_by_task else None
+
+
+def _return_focus(target: Any) -> None:
+    """Go back to *target*: its window to the front, and focus on the control itself."""
+    import wx
+
+    if not target:
+        return
+    top = wx.GetTopLevelParent(target)
+    if top:
+        top.Raise()
+    target.SetFocus()
