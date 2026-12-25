@@ -108,7 +108,7 @@ def open_preferences(host: Any) -> None:
     from quill.apps.player_deck_prefs import apply_deck_rows, deck_rows
     from quill.apps.player_default_volume import apply_preference_rows, preference_rows
     from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label
-    from quill.ui import app_sounds, slider_keys, speed_prefs
+    from quill.ui import ai_task_notify, app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
         PreferenceAction,
         PreferenceCheckbox,
@@ -146,6 +146,7 @@ def open_preferences(host: Any) -> None:
             slider_keys.preference_action(host),
             *_grouped(speed_prefs.preference_actions(host), pages.SPEED_GROUP),
             *_sound_routes(host, opened),
+            ai_task_notify.preference_action(host),  # #2559
         ]),
         checkboxes=pages.place([
             PreferenceCheckbox(

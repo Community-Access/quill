@@ -409,6 +409,7 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
         "Night mode, voice clarity, the compressor, noise and the rest, in words.",
         ("effects", "night mode", "voice clarity", "compressor", "noise", "pitch", "bass"),
     ),
+    _AI_TASKS,
 )
 
 INKWELL_SETTINGS: tuple[SettingEntry, ...] = (
