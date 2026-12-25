@@ -192,7 +192,7 @@ def take_snapshot(
     for name, route in _SNAPSHOT_PARTS:
         params: dict[str, object] = {"context": "edit"}
         if name in ("posts", "pages", "patterns"):
-            params["status"] = "any"
+            params["status"] = _EVERY_STATUS
         try:
             rows = list(api.iter_collection(route, params, per_page=100, max_pages=1000))
         except WordPressApiError as exc:
@@ -313,11 +313,15 @@ class RestoreLine:
     title: str
     route: str
     body: Mapping[str, Any] = field(default_factory=dict)
+    #: The item is in the Trash now: putting it back takes it out again.
+    from_trash: bool = False
 
     @property
     def sentence(self) -> str:
         if self.action == "make again":
             return f"Make the {self.kind} {self.title} again, as a draft: it was deleted."
+        if self.from_trash:
+            return f"Take the {self.kind} {self.title} out of the Trash and put it back."
         return f"Put back the {self.kind} {self.title}: it changed since the snapshot."
 
 
@@ -337,6 +341,11 @@ _ITEM_FIELDS = (
     "template",
 )
 
+#: Every status, the Trash included. WordPress's ``any`` leaves the Trash out,
+#: so a post trashed since the snapshot looked deleted and Put Back made a
+#: second copy of it beside the one in the Trash (#4689 row 4).
+_EVERY_STATUS = "any,trash"
+
 
 def _body(kind: str, raw: Mapping[str, Any]) -> dict[str, Any]:
     if kind in ("category", "tag"):
@@ -355,6 +364,10 @@ def _body(kind: str, raw: Mapping[str, Any]) -> dict[str, Any]:
     for field_name in _ITEM_FIELDS:
         if field_name in raw:
             body[field_name] = raw[field_name]
+    # A scheduled post is scheduled *for* a time: without it WordPress has
+    # nothing to schedule and publishes at once (#4689 row 4).
+    if raw.get("status") == "future" and raw.get("date_gmt"):
+        body["date_gmt"] = raw["date_gmt"]
     return body
 
 
@@ -367,7 +380,7 @@ def restore_plan(api: WordPressApi, snapshot: Path) -> list[RestoreLine]:
             continue
         params: dict[str, object] = {"context": "edit"}
         if kind in ("post", "page", "pattern"):
-            params["status"] = "any"
+            params["status"] = _EVERY_STATUS
         now = {
             int(r.get("id", 0) or 0): r
             for r in api.iter_collection(route, params, per_page=100, max_pages=1000)
@@ -378,6 +391,8 @@ def restore_plan(api: WordPressApi, snapshot: Path) -> list[RestoreLine]:
             ident = int(raw.get("id", 0) or 0)
             body = _body(kind, raw)
             current = now.get(ident)
+            if current is None and raw.get("status") == "trash":
+                continue  # it was in the Trash then and is gone now: nothing to bring back
             if current is None:
                 # Made again as a draft whatever it was, so nothing deleted goes
                 # live unseen; everything else about it comes back.
@@ -385,7 +400,17 @@ def restore_plan(api: WordPressApi, snapshot: Path) -> list[RestoreLine]:
                     RestoreLine("make again", kind, _title(raw), route, {**body, "status": "draft"})
                 )
             elif _body(kind, current) != body:
-                lines.append(RestoreLine("put back", kind, _title(raw), f"{route}/{ident}", body))
+                lines.append(
+                    RestoreLine(
+                        "put back",
+                        kind,
+                        _title(raw),
+                        f"{route}/{ident}",
+                        body,
+                        from_trash=current.get("status") == "trash"
+                        and raw.get("status") != "trash",
+                    )
+                )
     return lines
 
 

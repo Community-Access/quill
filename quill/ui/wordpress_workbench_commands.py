@@ -33,7 +33,9 @@ from quill.core.wordpress.workbench_edit import (
     delete_permanently,
     restore,
     run_batch,
+    run_checked_batch,
     set_comment_status,
+    stale_sentence,
     trash,
 )
 from quill.core.wordpress.workbench_forms import (
@@ -218,17 +220,22 @@ class WorkbenchRowCommands(
         ):
             return
         api = self.ctx(site).api
-        before = [{"status": r.status} for r in rows]
 
         def done(results: Sequence[Any]) -> None:
             good = [result for result in results if result.ok]
-            failed = [result.sentence for result in results if not result.ok]
             said = f"Published {_count(good, 'item')} on {site}."
+            failed = [result.sentence for result in results if not result.ok and not result.stale]
+            said += stale_sentence(results)
             if failed:
                 said += f" {len(failed)} were not: {'; '.join(failed[:3])}"
             self.say(said)
             done_rows = [result.row for result in good]
-            undo_bodies = [b for r, b in zip(rows, before, strict=True) if r in done_rows]
+            # What each was on the site just before it was published, not what
+            # this list last showed (#4689 row 46).
+            undo_bodies = [dict(result.before) or {"status": result.row.status} for result in good]
+            if not good:
+                self.refresh()
+                return
             self._record(
                 said,
                 lambda: (
@@ -239,7 +246,9 @@ class WorkbenchRowCommands(
             self.refresh()
 
         self.background(
-            "publishing", lambda: run_batch(api, rows, [{"status": "publish"}] * len(rows)), done
+            "publishing",
+            lambda: run_checked_batch(api, rows, [{"status": "publish"}] * len(rows)),
+            done,
         )
 
     # -- Trash and deleting -------------------------------------------------------

@@ -494,8 +494,10 @@ def _copy_one(
         body = {
             "title": _title(raw),
             "content": rewrite_links(_content(raw), source_url, target_url),
-            "status": "publish",
         }
+        # Replacing keeps the target's status: a draft there stays one (#4689 row 4).
+        if line.action != "replace" or not line.target_id:
+            body["status"] = "publish"
     elif line.kind == "menu":
         body = {"name": str(raw.get("name", "")), "description": str(raw.get("description", ""))}
     elif line.kind == "gravity_form":

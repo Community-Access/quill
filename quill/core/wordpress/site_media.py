@@ -8,11 +8,12 @@ request through :class:`WordPressApi`.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
-from quill.core.wordpress.api import WordPressApi
+from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import friendly_date, human_size, raw_text
 
 # --------------------------------------------------------------------------- #
@@ -37,6 +38,10 @@ class MediaItem:
     filename: str
     #: The sizes WordPress made of a picture: (slug, width, height, address) (9.15).
     sizes: tuple[tuple[str, int, int, str], ...] = ()
+    #: Why the title, alt text or caption sent with an upload was not saved,
+    #: when the file itself arrived ("" when they were). The file is in the
+    #: library either way, so a caller must never upload it again (#4689 row 4).
+    details_unsaved: str = ""
 
     def spoken(self) -> str:
         parts = [self.title or self.filename, self.kind_label]
@@ -127,7 +132,13 @@ def upload_media(
     if post:
         fields["post"] = post
     if fields:
-        item = media_from_payload(api.post(f"wp/v2/media/{item.id}", fields, context="edit"))
+        try:
+            item = media_from_payload(api.post(f"wp/v2/media/{item.id}", fields, context="edit"))
+        except WordPressApiError as exc:
+            # The file is already in the library. Raising here would lose its id
+            # and invite a second upload of the same file (#4689 row 4), so the
+            # item comes back with what was not saved said on it.
+            item = replace(item, details_unsaved=exc.plain or str(exc) or "the site refused")
     return item
 
 
@@ -149,9 +160,33 @@ def find_duplicate_media(api: WordPressApi, filename: str, size: int) -> MediaIt
     """The same file already in the library, by name and size (wordpress.md 6.2)."""
     stem = filename.rsplit(".", 1)[0]
     for item in list_media(api, search=stem):
-        same_name = item.filename.lower() == filename.lower() or item.filename.lower().startswith(
-            stem.lower()
-        )
-        if same_name and (not size or not item.filesize or item.filesize == size):
+        if _same_file(item, filename, size):
             return item
     return None
+
+
+#: What WordPress adds to a name it had to change: ``photo-1.jpg`` for a second
+#: ``photo.jpg``, ``photo-scaled.jpg`` for a large picture it shrank.
+_WORDPRESS_SUFFIX = re.compile(r"(?:-scaled|-\d{1,3})+$")
+
+
+def _same_file(item: MediaItem, filename: str, size: int) -> bool:
+    """Whether *item* is the file *filename* of *size* bytes, never merely a similar name.
+
+    The exact name counts when either size is unknown. A name WordPress would
+    have made from it (``-1``, ``-scaled``) counts only when both sizes are
+    known and equal: ``logo.png`` is not ``logo-dark.png`` or ``logo2.png``,
+    which the old "starts with the stem" test called duplicates (#4689 row 4).
+    """
+    have, want = item.filename.lower(), filename.lower()
+    sizes_agree = bool(size and item.filesize and item.filesize == size)
+    if have == want:
+        return sizes_agree or not size or not item.filesize
+    have_stem, _dot, have_ext = have.rpartition(".")
+    want_stem, _dot, want_ext = want.rpartition(".")
+    if not have_stem or not want_stem or have_ext != want_ext:
+        return False
+    renamed = have_stem.startswith(want_stem) and bool(
+        _WORDPRESS_SUFFIX.fullmatch(have_stem[len(want_stem) :])
+    )
+    return renamed and sizes_agree

@@ -71,7 +71,8 @@ class Site:
         params = dict(params or {})
         if route == "wp/v2/posts":
             for post in self.posts:
-                if params.get("status") in (None, "any", post.get("status")):
+                wanted = str(params.get("status") or "any").split(",")
+                if "any" in wanted or post.get("status") in wanted:
                     yield post
         if route == "wp/v2/comments" and params.get("status") == "hold":
             for ident in self.comments:

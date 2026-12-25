@@ -29,6 +29,7 @@ from typing import Any
 from quill.core.wordpress.site import friendly_date
 from quill.core.wordpress.workbench_redirects import NAMESPACE, _target
 from quill.core.wordpress.workbench_rows import WbRow
+from quill.core.workbench.export import neutralise_formula
 
 __all__ = [
     "GROUP_ACTIONS",
@@ -87,13 +88,16 @@ def group_route(group_id: int | None = None, action: str = "") -> str:
 def _export_rows(redirects: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     return [
         {
-            "source": str(r.get("url", "") or ""),
-            "target": _target(r),
+            # Site text, opened in a spreadsheet: it must arrive as words, never
+            # as a formula (#4689 row 4). A real source or target starts with a
+            # slash, a caret or a scheme, so none of them changes.
+            "source": neutralise_formula(str(r.get("url", "") or "")),
+            "target": neutralise_formula(_target(r)),
             "regex": 1 if r.get("regex") else 0,
             "code": int(r.get("action_code", 301) or 301),
             "type": str(r.get("action_type", "url") or "url"),
             "hits": int(r.get("hits", 0) or 0),
-            "title": str(r.get("title", "") or ""),
+            "title": neutralise_formula(str(r.get("title", "") or "")),
             "status": "enabled" if r.get("enabled", True) is not False else "disabled",
             "last_access": friendly_date(str(r.get("last_access", "") or ""))
             if r.get("last_access")

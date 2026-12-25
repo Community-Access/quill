@@ -103,7 +103,8 @@ class Site:
                 continue
             if "categories" in params and params["categories"] not in row.get("categories", []):
                 continue
-            if params.get("status") not in (None, "any") and row.get("status") != params["status"]:
+            wanted = str(params.get("status") or "any").split(",")
+            if "any" not in wanted and row.get("status") not in wanted:
                 continue
             yield dict(row)
 

@@ -42,6 +42,8 @@ from quill.core.wordpress.workbench_edit import (
     EditRefused,
     body_for,
     run_batch,
+    run_checked_batch,
+    stale_sentence,
 )
 from quill.core.wordpress.workbench_forms import form_plugins
 from quill.core.wordpress.workbench_moderation import version_of
@@ -456,34 +458,31 @@ class WorkbenchSheetCommands:
             yes_label="Change Them",
         ):
             return
-        api = self.ctx(site).api
-        before = [{k: r.raw.get(k) for k in body} for r, body in zip(rows, bodies, strict=True)]
-        self._run_batch(api, list(rows), bodies, before)
+        self._run_batch(self.ctx(site).api, list(rows), bodies)
 
-    def _run_batch(
-        self,
-        api: Any,
-        rows: list[WbRow],
-        bodies: list[dict[str, Any]],
-        before: list[dict[str, Any]],
-    ) -> None:
+    def _run_batch(self, api: Any, rows: list[WbRow], bodies: list[dict[str, Any]]) -> None:
         def done(results: Sequence[Any]) -> None:
             good = [r for r in results if r.ok]
-            bad = [i for i, r in enumerate(results) if not r.ok]
+            # A row somebody changed on the site was not sent, and trying it again
+            # from this list would only refuse again: it is said, not offered.
+            bad = [i for i, r in enumerate(results) if not r.ok and not r.stale]
             said = f"Changed {len(good)} of {len(results)} on {rows[0].site}."
+            said += stale_sentence(results)
             self.say(said)
             undo_rows = [r.row for r in good]
-            undo_bodies = [before[i] for i, r in enumerate(results) if r.ok]
-            self.history.record(
-                Change(
-                    said,
-                    said,
-                    undo=lambda: (
-                        run_batch(api, undo_rows, undo_bodies),
-                        f"Put {len(undo_rows)} back as they were.",
-                    )[1],
+            # Each from the site's state read just before its write (#4689 row 46).
+            undo_bodies = [dict(r.before) for r in good]
+            if good:
+                self.history.record(
+                    Change(
+                        said,
+                        said,
+                        undo=lambda: (
+                            run_batch(api, undo_rows, undo_bodies),
+                            f"Put {len(undo_rows)} back as they were.",
+                        )[1],
+                    )
                 )
-            )
             self.refresh()
             if bad:
                 failures = "\n".join(results[i].sentence for i in bad)
@@ -494,14 +493,9 @@ class WorkbenchSheetCommands:
                     message=f"{len(bad)} were not changed:\n{failures}\n\nTry them again?",
                     yes_label="Try Again",
                 ):
-                    self._run_batch(
-                        api,
-                        [rows[i] for i in bad],
-                        [bodies[i] for i in bad],
-                        [before[i] for i in bad],
-                    )
+                    self._run_batch(api, [rows[i] for i in bad], [bodies[i] for i in bad])
 
-        self.background("changing several", lambda: run_batch(api, rows, bodies), done)
+        self.background("changing several", lambda: run_checked_batch(api, rows, bodies), done)
 
     # -- the site -----------------------------------------------------------------
 

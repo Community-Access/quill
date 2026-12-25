@@ -174,7 +174,7 @@ class FakeApi:
         params = dict(params or {})
         if route == "wp/v2/posts":
             status = params.get("status", "any")
-            wanted = status if isinstance(status, list) else [status]
+            wanted = status if isinstance(status, list) else str(status).split(",")
             for post in self.posts:
                 if "any" in wanted or post["status"] in wanted:
                     if params.get("search") and params["search"] not in post["title"]["raw"]:

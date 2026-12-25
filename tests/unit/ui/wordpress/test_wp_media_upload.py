@@ -304,3 +304,16 @@ def test_upload_from_address_wrong_type_and_cancelled_details(wp, wp_site, wp_di
     wp.cmd_upload_from_address()
     assert wp.host.announced[-1] == "Nothing was uploaded to Community Radio."
     assert wp_site.sent("POST", f"{API}/media") == []
+
+
+def test_upload_summary_says_when_the_details_were_not_saved() -> None:
+    """#4689 row 4: the file arrived, its words did not, and a retry would duplicate it."""
+    from dataclasses import replace
+
+    from quill.core.wordpress import site_media as wpm
+
+    item = replace(wpm.media_from_payload(media(5, "cat.png")), details_unsaved="timed out")
+    entry = mup.UploadEntry("cat.png", b"x", "image/png")
+    said = mup.upload_summary("Radio", [mup.UploadResult(entry, item)])
+    assert "cat.png uploaded to Radio." in said
+    assert "was not saved (timed out)" in said and "do not upload the file again" in said

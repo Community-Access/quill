@@ -202,6 +202,34 @@ def revoke_plan(
 # -- Make Them the Same --------------------------------------------------------------
 
 
+#: Settings that say which site this *is*, or that point at one of its own
+#: pages, categories or pictures by number. Make Them the Same never copies
+#: them: a second site with the first one's address cannot be reached, its
+#: email goes to the wrong person, and page 12 there is a different page
+#: (#4689 row 45). They are still listed, so the difference can be read.
+SITE_LOCAL_SETTINGS: dict[str, str] = {
+    "title": "the site's own name",
+    "description": "the site's own tagline",
+    "url": "the site's own address",
+    "home": "the site's own address",
+    "siteurl": "the site's own address",
+    "email": "the site's own administrator email",
+    "admin_email": "the site's own administrator email",
+    "site_logo": "a picture in this site's own library",
+    "site_icon": "a picture in this site's own library",
+    "page_on_front": "one of this site's own pages",
+    "page_for_posts": "one of this site's own pages",
+    "default_category": "one of this site's own categories",
+    "wp_page_for_privacy_policy": "one of this site's own pages",
+}
+
+
+def site_local_reason(name: str) -> str:
+    """Why the setting *name* is never copied between sites, or ``""`` when it may be."""
+    what = SITE_LOCAL_SETTINGS.get(name.strip().lower(), "")
+    return f"not copied: {name} is {what}, and stays as it is on every site" if what else ""
+
+
 def _term_route(name: str) -> str:
     return "wp/v2/categories" if name.endswith("(category)") else "wp/v2/tags"
 
@@ -245,6 +273,9 @@ def _edit_for(
             f"{mine.get('status')} becomes {status}",
         )
     if kind == "settings":
+        local = site_local_reason(name)
+        if local:
+            return local
         mine_value = None if mine is None else mine.get("value")
         if mine is None:
             return "this site's WordPress does not have the setting"

@@ -348,6 +348,16 @@ def upload_summary(site_name: str, results: list[UploadResult], skipped: int = 0
         )
     for result in failed:
         parts.append(f"{result.entry.filename} did not upload: {result.problem}")
+    for result in uploaded:
+        # The file arrived and its words did not: say so, and say not to send
+        # it again, because a second upload is a second copy (#4689 row 4).
+        unsaved = getattr(result.media, "details_unsaved", "")
+        if unsaved:
+            parts.append(
+                f"{result.entry.filename} is in the library, but its title, alt text or "
+                f"caption was not saved ({unsaved}). Set them in the Media Library; "
+                "do not upload the file again."
+            )
     if skipped:
         parts.append(f"{skipped} skipped.")
     return " ".join(parts)

@@ -27,7 +27,7 @@ delete. Wx-free.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from quill.core.error_codes import CodedError
@@ -50,6 +50,8 @@ __all__ = [
     "delete_permanently",
     "restore",
     "run_batch",
+    "run_checked_batch",
+    "stale_sentence",
     "save",
     "set_comment_status",
     "trash",
@@ -93,6 +95,11 @@ class BatchResult:
     ok: bool
     sentence: str
     raw: Mapping[str, Any] = field(default_factory=dict)
+    #: The body that puts this row back, from the site's state read just before
+    #: the write (:func:`run_checked_batch`); empty when nothing was sent.
+    before: Mapping[str, Any] = field(default_factory=dict)
+    #: Not sent, because the row changed on the site after the list was read.
+    stale: bool = False
 
 
 def _int_of(value: object) -> int:
@@ -331,6 +338,55 @@ def run_batch(
         except WordPressApiError as exc:
             results.append(BatchResult(row, False, f"{row.title}: {exc.plain}"))
     return results
+
+
+def run_checked_batch(
+    api: WordPressApi, rows: Sequence[WbRow], bodies: Sequence[Mapping[str, Any]]
+) -> list[BatchResult]:
+    """:func:`run_batch`, but never over a row that changed since the list was read.
+
+    A list can sit open for an hour. Each row is read again first; one whose
+    version differs from the one the list holds is **not sent** and its result
+    says so (``stale``), so somebody else's edit is neither overwritten nor
+    later "undone" from the old copy. Every row that is sent carries
+    ``before``: the undo body taken from that fresh read, not from the list
+    (#4689 row 46). A row that cannot be read again is not sent either.
+    Results come back in the order of *rows*.
+    """
+    results: list[BatchResult | None] = [None] * len(rows)
+    sendable: list[tuple[int, WbRow, Mapping[str, Any], Mapping[str, Any]]] = []
+    for index, (row, body) in enumerate(zip(rows, bodies, strict=True)):
+        current: Mapping[str, Any] = row.raw
+        if row.modified_gmt and row.route:
+            try:
+                current = check_conflict(api, row, row.modified_gmt)
+            except EditConflict as exc:
+                results[index] = BatchResult(row, False, str(exc.args[0]), stale=True)
+                continue
+            except WordPressApiError as exc:
+                said = f"{row.title}: could not be read again, so nothing was sent ({exc.plain})"
+                results[index] = BatchResult(row, False, said)
+                continue
+        sendable.append((index, row, body, current))
+    if sendable:
+        sent = run_batch(api, [r for _i, r, _b, _c in sendable], [b for _i, _r, b, _c in sendable])
+        for (index, _row, body, current), result in zip(sendable, sent, strict=True):
+            results[index] = (
+                replace(result, before=undo_body(body, current)) if result.ok else result
+            )
+    return [result for result in results if result is not None]
+
+
+def stale_sentence(results: Sequence[BatchResult]) -> str:
+    """`` 2 had changed on the site ... left alone: A, B.`` -- or ``""`` when none had."""
+    stale = [r for r in results if r.stale]
+    if not stale:
+        return ""
+    return (
+        f" {len(stale)} had changed on the site since this list was read and "
+        f"{'was' if len(stale) == 1 else 'were'} left alone: "
+        f"{', '.join(r.row.title for r in stale[:5])}."
+    )
 
 
 def trash(api: WordPressApi, row: WbRow) -> Mapping[str, Any]:

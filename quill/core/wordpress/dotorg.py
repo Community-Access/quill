@@ -33,6 +33,7 @@ import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from http.client import HTTPException
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -101,7 +102,9 @@ def _get(url: str, opener: Opener | None, *, answer_404: bool = False) -> Any:
             except (ValueError, OSError):
                 return {}
         raise DotorgError(f"WordPress.org answered {exc.code}.") from None
-    except (URLError, TimeoutError, OSError) as exc:
+    except (URLError, TimeoutError, OSError, HTTPException) as exc:
+        # A connection cut mid-answer raises http.client.IncompleteRead or
+        # BadStatusLine: HTTPExceptions, which are not OSErrors (#4689 row 4).
         reason = getattr(exc, "reason", exc)
         raise DotorgError(f"Could not reach WordPress.org ({reason}).") from None
     try:
