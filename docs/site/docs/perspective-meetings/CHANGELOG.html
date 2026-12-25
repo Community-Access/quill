@@ -193,6 +193,32 @@
 whose original work and innovation made it possible. See the <a
 href="USER-GUIDE.html#partnership-and-techopolis">partnership and
 Techopolis attribution</a>.</p>
+<h2 id="windows-211-2026-12-24">Windows 2.1.1 (2026-12-24)</h2>
+<p>Build 2 of Windows 2.1.0. It has no new features and changes nothing
+in your meetings, calendar, contacts or settings.</p>
+<h3 id="changed">Changed</h3>
+<ul>
+<li>The version number is 2.1.1, so that Help &gt; Check for Updates and
+QuillVille can tell this build from earlier 2.1.0 downloads and offer it
+as an update. 2.1.0 was published more than once, and every download
+said "2.1.0", so a copy of an earlier one was never told about the later
+one.</li>
+</ul>
+<h3 id="included-from-the-latest-210-download">Included from the latest
+2.1.0 download</h3>
+<p>Copies of an earlier 2.1.0 download get these with 2.1.1:</p>
+<ul>
+<li>F1 answers for every control in every window.</li>
+<li>Help &gt; Check for Updates works, for the few earliest copies that
+said updates are not configured.</li>
+</ul>
+<h3 id="unchanged">Unchanged</h3>
+<ul>
+<li>Meeting-folder sync skips the files macOS, Windows and Dropbox leave
+in a folder (such as <code>.DS_Store</code>, <code>._</code> files,
+<code>desktop.ini</code> and <code>Thumbs.db</code>), as 2.1.0 already
+did.</li>
+</ul>
 <h2 id="windows-210-2026-12-23">Windows 2.1.0 (2026-12-23)</h2>
 <h3 id="added">Added</h3>
 <ul>
@@ -239,100 +265,112 @@ to the QUILL site and GitHub's release-asset storage.</li>
 Perspective Meetings 2.0 announcement (ANNOUNCEMENT-2.0.md).</li>
 <li>Continuous integration runs the whole test suite on every pull
 request.</li>
+<li>A test (tests/test_f1_help_coverage.py) builds every window and
+fails if a focusable control has no F1 help of its own, or if a new
+window is not checked.</li>
 </ul>
-<h3 id="changed">Changed</h3>
+<h3 id="changed-1">Changed</h3>
 <ul>
-<li>iCloud contacts: photos added on Apple devices (with Apple's crop
+<li><p>F1 now answers for every control in every window. Before, about
+170 controls (most OK, Cancel and Close buttons, the contact editor's
+fields, label and remove buttons, the stock New Folder, Move Meeting,
+iCloud sign-in, custom label and new calendar prompts, and several
+confirmation and progress windows that had no F1 help at all) only
+repeated the window's description. Each now says what it does.</p></li>
+<li><p>F1 help reads the focused control first, then the window's
+purpose, the same order as the QUILL apps.</p></li>
+<li><p>iCloud contacts: photos added on Apple devices (with Apple's crop
 setting) can now be replaced and removed; before, their Photo commands
 were dimmed. Photo commands stay available and say why when they cannot
-run.</li>
-<li>iCloud contacts: new <strong>Save photo to file...</strong> saves a
-contact's photo with its real image type.</li>
-<li>iCloud contacts: birthdays and dates written by Apple devices are
+run.</p></li>
+<li><p>iCloud contacts: new <strong>Save photo to file...</strong> saves
+a contact's photo with its real image type.</p></li>
+<li><p>iCloud contacts: birthdays and dates written by Apple devices are
 now editable, including dates without a year (MM-DD). Details reads them
-as "January 31, 1970" or "March 15 (no year)".</li>
-<li>iCloud contacts: social profiles can be viewed, edited, added,
+as "January 31, 1970" or "March 15 (no year)".</p></li>
+<li><p>iCloud contacts: social profiles can be viewed, edited, added,
 removed and reordered, with the service as the entry's label and the
-user name as its value.</li>
-<li>iCloud contacts: Details no longer lists technical vCard data as
+user name as its value.</p></li>
+<li><p>iCloud contacts: Details no longer lists technical vCard data as
 "(not shown; not editable here)"; other read-only information shows its
 value with "(read only)", and a "Photo: yes" line opens the Photo
-menu.</li>
-<li>iCloud contacts: opening Contacts is about three times faster after
-the first session (about 2 instead of 6 seconds). The address book
+menu.</p></li>
+<li><p>iCloud contacts: opening Contacts is about three times faster
+after the first session (about 2 instead of 6 seconds). The address book
 location is remembered, encrypted for the Windows user, and the iCloud
-components load in the background after start-up.</li>
-<li>iCloud contacts: reorder emails, phones, addresses and other entries
-with Alt+Shift+Up/Down, or make one the default with Alt+Shift+Home
-(also in each entry's Label menu); the save confirmation lists the new
-order and default.</li>
-<li>Invitation preview: a repeat stated clearly by Zoom, Outlook or
+components load in the background after start-up.</p></li>
+<li><p>iCloud contacts: reorder emails, phones, addresses and other
+entries with Alt+Shift+Up/Down, or make one the default with
+Alt+Shift+Home (also in each entry's Label menu); the save confirmation
+lists the new order and default.</p></li>
+<li><p>Invitation preview: a repeat stated clearly by Zoom, Outlook or
 Teams (for example "Every day, 365 occurrence(s)") is now offered as a
 checked Repeat box for review, and carried into the unsaved iCloud draft
 when the draft can represent it. Unclear or conflicting repeats are
-still not imported.</li>
-<li>Invitation preview: Teams and Outlook invitations that give their
+still not imported.</p></li>
+<li><p>Invitation preview: Teams and Outlook invitations that give their
 start only in the "Occurs ... effective <date> ... from <time>" line now
 get a start date and time from it, and their repeat is offered, when the
 date can be read only one way. A date such as 1/6/2027 (January 6 or
 June 1) is left for you to enter, and the preview says why. Outlook time
 zone names such as "(UTC-05:00) Eastern Time (US &amp; Canada)" and
-common European ones are recognized.</li>
-<li>New meeting: after saving a meeting from a pasted invitation with a
-chosen occurrence, you are asked (No by default) whether to open a local
-Calendar event filled in with its date, start time and repeat, for
+common European ones are recognized.</p></li>
+<li><p>New meeting: after saving a meeting from a pasted invitation with
+a chosen occurrence, you are asked (No by default) whether to open a
+local Calendar event filled in with its date, start time and repeat, for
 review before saving. The iCloud draft question, if enabled, follows
-unchanged.</li>
-<li>Decluttered the calendar to about a dozen Tab stops. The event form
-moved into an event editor window (New event..., Edit event... or F2;
-Enter or Ctrl+S saves, Escape asks before discarding). Enter on an event
-shows a read-only details list that names the meeting link without
+unchanged.</p></li>
+<li><p>Decluttered the calendar to about a dozen Tab stops. The event
+form moved into an event editor window (New event..., Edit event... or
+F2; Enter or Ctrl+S saves, Escape asks before discarding). Enter on an
+event shows a read-only details list that names the meeting link without
 reading it and hides passcodes, meeting IDs and SIP addresses in notes.
 Find events, Recurring events, columns, sorting, refresh and backups
 moved into one Event actions menu (button, Applications key or
-Shift+F10). Calendar access keys no longer clash with the menu bar.</li>
-<li>Folder sync: a change from another device that can't apply cleanly
-(same-name folders, a folder deleted while something was added to it, or
-crossing moves) is now shown in a predictable place and listed in Review
-conflicts, instead of waiting forever. The first sync of a large library
-is much faster.</li>
-<li>Folder sync: when a check finds conflicts, the review now opens by
-itself once the app is idle (its window is active, no dialog is open and
-no key was pressed for 3 seconds), after saying, for example, "2 meeting
-sync items need review. Opening review." Choose "Just tell me" under
-"When sync finds conflicts" in Meeting folder sync settings to be told
-instead.</li>
-<li>Redesigned the sync conflict review: each version is named by device
-("This PC: 'Budget review'"), a read-only Differences list shows one
-field per line with changed fields first (Ctrl+C copies a line), and a
-Recommendation box explains the preselected version. Recommendations
+Shift+F10). Calendar access keys no longer clash with the menu
+bar.</p></li>
+<li><p>Folder sync: a change from another device that can't apply
+cleanly (same-name folders, a folder deleted while something was added
+to it, or crossing moves) is now shown in a predictable place and listed
+in Review conflicts, instead of waiting forever. The first sync of a
+large library is much faster.</p></li>
+<li><p>Folder sync: when a check finds conflicts, the review now opens
+by itself once the app is idle (its window is active, no dialog is open
+and no key was pressed for 3 seconds), after saying, for example, "2
+meeting sync items need review. Opening review." Choose "Just tell me"
+under "When sync finds conflicts" in Meeting folder sync settings to be
+told instead.</p></li>
+<li><p>Redesigned the sync conflict review: each version is named by
+device ("This PC: 'Budget review'"), a read-only Differences list shows
+one field per line with changed fields first (Ctrl+C copies a line), and
+a Recommendation box explains the preselected version. Recommendations
 follow fixed rules and are applied only after you confirm; the
 confirmation lists every choice. Next group skips a group without losing
 your choices, and after resolving a group the review moves on to the
-next one.</li>
-<li>Redesigned iCloud Contacts around "review, then edit". Enter opens a
-contact and shows a read-only Details list, one fact per line, with
-Ctrl+C and Copy all details. F2, or Enter on a detail, starts
-editing.</li>
-<li>Replaced the contact editor's field tabs, repeating-entry list and
-separate entry editors with one sectioned editor. Each entry's caption
-names it (for example "Work email 1 of 2"), and each has a Label button
-(also Alt+Down, including Custom label) and a Remove button (also
+next one.</p></li>
+<li><p>Redesigned iCloud Contacts around "review, then edit". Enter
+opens a contact and shows a read-only Details list, one fact per line,
+with Ctrl+C and Copy all details. F2, or Enter on a detail, starts
+editing.</p></li>
+<li><p>Replaced the contact editor's field tabs, repeating-entry list
+and separate entry editors with one sectioned editor. Each entry's
+caption names it (for example "Work email 1 of 2"), and each has a Label
+button (also Alt+Down, including Custom label) and a Remove button (also
 Ctrl+Shift+Delete, staged until save). Ctrl+S reviews and saves; Escape
-cancels and asks first if there are changes.</li>
-<li>Moved rare contact actions (refresh, sort, columns, export, photo,
-delete, reload and find address books) into Contact actions and the
-context menu.</li>
-<li>Arrowing in the contact list no longer loads contacts; Enter opens
-one.</li>
-<li>Calendar view, Calendar source, iCloud calendar, Sort by and Sort
+cancels and asks first if there are changes.</p></li>
+<li><p>Moved rare contact actions (refresh, sort, columns, export,
+photo, delete, reload and find address books) into Contact actions and
+the context menu.</p></li>
+<li><p>Arrowing in the contact list no longer loads contacts; Enter
+opens one.</p></li>
+<li><p>Calendar view, Calendar source, iCloud calendar, Sort by and Sort
 order preview while arrowing and apply on Enter, focus change or
 drop-down close; Escape restores the previous value. The address book
-choice in Contacts works the same way.</li>
-<li>Status messages are spoken through NVDA or JAWS when available,
-without moving focus.</li>
-<li>What the release ships, after a licence review
-(docs/licences-review-2.1.md):
+choice in Contacts works the same way.</p></li>
+<li><p>Status messages are spoken through NVDA or JAWS when available,
+without moving focus.</p></li>
+<li><p>What the release ships, after a licence review
+(docs/licences-review-2.1.md):</p>
 <ul>
 <li>HEIC contact photos are decoded with pi-heif, the decode-only build
 of pillow-heif, so the release no longer carries the x265 encoder

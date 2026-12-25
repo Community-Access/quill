@@ -241,6 +241,14 @@ Core actions preserve focus, expose meaningful control names and present
 warnings and state changes in readable text. Native Windows file dialogs
 and message boxes may provide their own help behavior rather than
 app-specific F1 help.</p>
+<p>F1 in any other window gives help for the focused control first, then
+the window's purpose. Every focusable control has its own help: when you
+add a control, add a topic for it to the window's
+<code>bind_context_help</code> (or <code>set_context_help</code>)
+dictionary; <code>context_help.standard_buttons</code> covers OK,
+Cancel, Close, Yes and No. <code>tests/test_f1_help_coverage.py</code>
+builds every window and fails on a control without a topic, and on a new
+window it does not yet build.</p>
 </main>
 </body>
 </html>
