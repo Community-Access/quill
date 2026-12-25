@@ -173,7 +173,7 @@ class WorkbenchWxrCommands:
             from quill.core.wordpress.workbench_carry import left_out_section
 
             report, (good, checked) = answer
-            said = f"{report.sentence(path.name)} {checked}"
+            said = report.outcome(path.name, good, checked)
             self.say(said)
             dlg.show_report(
                 self.parent,
@@ -186,8 +186,6 @@ class WorkbenchWxrCommands:
                 ]),
                 help_text="What went into the WXR file, the check of it, then what was left out.",
             )
-            if not good:
-                self.say("The file did not pass its check; it is kept so you can look at it.")
 
         self.background(f"exporting {site} as WXR", work, done)
 

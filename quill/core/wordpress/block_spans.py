@@ -35,6 +35,7 @@ __all__ = [
     "Span",
     "ancestors",
     "block_at",
+    "blocks_for",
     "describe_span",
     "html_spans",
     "innermost_at",
@@ -336,6 +337,32 @@ def block_at(
             return None
         block = block.inner_blocks[step]
     return block
+
+
+def blocks_for(
+    text: str,
+    text_format: str,
+    spans: Sequence[Span],
+    islands: Mapping[str, str] | None = None,
+) -> list[Block | None]:
+    """The parsed block for every span, each top-level block read once (#4713).
+
+    The same answers as :func:`block_at` for each index. Asking that for every
+    span reads a top-level block again for each block nested in it (Markdown
+    converts it again, block markup parses it again), so a page of nested
+    columns cost its own size times the number of blocks in it.
+    """
+    found: list[Block | None] = []
+    for index, span in enumerate(spans):
+        if span.parent is None:
+            found.append(block_at(text, text_format, spans, index, islands))
+            continue
+        # Spans are outermost first, so the parent is already here.
+        above = found[span.parent]
+        step = span.path[-1]
+        inner = above.inner_blocks if above is not None else []
+        found.append(inner[step] if 0 <= step < len(inner) else None)
+    return found
 
 
 def describe_span(

@@ -237,8 +237,9 @@ def locate(
     """Fill each thread's ``place`` and ``span`` from the blocks in *text*."""
     spans = bs.spans_for(text, text_format)
     where: dict[int, int] = {}
-    for index in range(len(spans)):
-        note_id = note_id_of(bs.block_at(text, text_format, spans, index, islands))
+    # One read of each top-level block, however many blocks are nested in it.
+    for index, block in enumerate(bs.blocks_for(text, text_format, spans, islands)):
+        note_id = note_id_of(block)
         if note_id and note_id not in where:
             where[note_id] = index
     for thread in found:

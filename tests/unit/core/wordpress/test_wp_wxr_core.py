@@ -638,3 +638,18 @@ def test_one_failed_draft_is_one_line_and_undo_says_what_it_could_not_move() -> 
     assert result.count == 2
     said = undo_import(api, result)
     assert said.startswith("Moved 0 imported drafts to the Trash. Not moved: Team (Gone already.)")
+
+
+def test_a_file_that_fails_its_check_is_never_announced_as_written(tmp_path) -> None:
+    """#3354: the outcome leads with the failure, not with "Wrote"."""
+    report, _data, path = _export(tmp_path)
+    good, checked = validate_wxr(path)
+    assert report.outcome(path.name, good, checked) == f"{report.sentence(path.name)} {checked}"
+
+    path.write_text(path.read_text(encoding="utf-8").replace("</channel>", ""), encoding="utf-8")
+    good, checked = validate_wxr(path)
+    said = report.outcome(path.name, good, checked)
+    assert not good
+    assert "Wrote" not in said
+    assert said.startswith("site.xml did not pass its check, so do not use it as a complete")
+    assert checked in said and said.endswith("The file is kept so you can look at it.")

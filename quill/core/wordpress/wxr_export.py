@@ -109,6 +109,15 @@ class ExportReport:
         parts = [f"{n} {k}" for k, n in self.counts.items() if n]
         return f"Wrote {name}: {', '.join(parts) or 'nothing'}."
 
+    def outcome(self, name: str, good: bool, checked: str) -> str:
+        """What to say once the file is read back; a failed check never says "Wrote" (#3354)."""
+        if good:
+            return f"{self.sentence(name)} {checked}"
+        return (
+            f"{name} did not pass its check, so do not use it as a complete export. "
+            f"{checked} The file is kept so you can look at it."
+        )
+
 
 # -- writing ---------------------------------------------------------------------------
 

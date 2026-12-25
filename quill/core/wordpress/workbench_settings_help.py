@@ -33,28 +33,107 @@ Pages = Mapping[int, Page]
 
 _DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
-_PHP_DATE = {
-    "d": "%d", "j": "%-d", "D": "%a", "l": "%A", "N": "%u", "w": "%w", "m": "%m", "n": "%-m",
-    "F": "%B", "M": "%b", "Y": "%Y", "y": "%y", "a": "%p", "A": "%p", "g": "%-I", "G": "%-H",
-    "h": "%I", "H": "%H", "i": "%M", "s": "%S",
-}  # fmt: skip
+_MONTHS = (
+    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December",
+)  # fmt: skip
 
-#: A fixed moment, so an example reads the same every time: 9 November 2026, 14:05.
+#: A fixed moment, so an example reads the same every time: Monday 9 November 2026, 14:05:00.
 _SAMPLE = time.struct_time((2026, 11, 9, 14, 5, 0, 0, 313, 0))
 
 
-def _sample(php: str) -> str:
-    """*php* (WordPress's date format) applied to a fixed day, so a person hears the result."""
-    out = []
-    for char in php:
-        code = _PHP_DATE.get(char)
-        if code is None:
-            out.append(char)
+def _ordinal_suffix(day: int) -> str:
+    if 11 <= day % 100 <= 13:
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+
+
+def _php_token(char: str) -> str | None:
+    """What PHP's ``date()`` writes for *char* at the sample moment; None if not shown here.
+
+    Worked out by hand rather than through ``strftime``, whose month and day
+    names follow this computer's language and whose ``%-d`` Windows lacks.
+    """
+    t = _SAMPLE
+    hour12 = t.tm_hour % 12 or 12
+    weekday = _DAYS[(t.tm_wday + 1) % 7]  # struct_time counts from Monday
+    month = _MONTHS[t.tm_mon - 1]
+    leap = t.tm_year % 4 == 0 and (t.tm_year % 100 != 0 or t.tm_year % 400 == 0)
+    values: dict[str, str] = {
+        "d": f"{t.tm_mday:02d}",
+        "j": str(t.tm_mday),
+        "D": weekday[:3],
+        "l": weekday,
+        "N": str(t.tm_wday + 1),
+        "w": str((t.tm_wday + 1) % 7),
+        "S": _ordinal_suffix(t.tm_mday),
+        "z": str(t.tm_yday - 1),
+        "W": "46",
+        "m": f"{t.tm_mon:02d}",
+        "n": str(t.tm_mon),
+        "F": month,
+        "M": month[:3],
+        "t": "30",
+        "L": "1" if leap else "0",
+        "o": str(t.tm_year),
+        "Y": str(t.tm_year),
+        "y": f"{t.tm_year % 100:02d}",
+        "a": "am" if t.tm_hour < 12 else "pm",
+        "A": "AM" if t.tm_hour < 12 else "PM",
+        "g": str(hour12),
+        "G": str(t.tm_hour),
+        "h": f"{hour12:02d}",
+        "H": f"{t.tm_hour:02d}",
+        "i": f"{t.tm_min:02d}",
+        "s": f"{t.tm_sec:02d}",
+        "u": "000000",
+        "v": "000",
+    }
+    return values.get(char)
+
+
+#: Format letters PHP gives a meaning that depends on the site's own clock or
+#: on the real moment, which a fixed example cannot honestly show (#3333).
+_NOT_SHOWN = frozenset("eIOPpTZcrUB")
+
+
+def _sample_parts(php: str) -> tuple[str, list[str]]:
+    """The example text for *php*, and the format letters it had to leave out.
+
+    A backslash makes the next character a literal, as in PHP (a backslash before each of
+    ``a`` and ``t`` reads "at", not "pmt"); a letter PHP gives no meaning is written as it stands.
+    """
+    out: list[str] = []
+    left_out: list[str] = []
+    chars = iter(php)
+    for char in chars:
+        if char == "\\":
+            out.append(next(chars, ""))
             continue
-        text = time.strftime(code.replace("%-", "%"), _SAMPLE)
-        text = text.lower() if char == "a" else text
-        out.append(text.lstrip("0") if code.startswith("%-") and text != "0" else text)
-    return "".join(out)
+        if char in _NOT_SHOWN:
+            if char not in left_out:
+                left_out.append(char)
+            continue
+        text = _php_token(char)
+        out.append(char if text is None else text)
+    return " ".join("".join(out).split()), left_out
+
+
+def _sample(php: str) -> str:
+    """*php* (WordPress's date format) applied to a fixed day, so a person hears the result.
+
+    Says so when a part of the format is not in the example, instead of
+    reading the bare letter out as if it were the result.
+    """
+    text, left_out = _sample_parts(php)
+    if not left_out:
+        return text
+    letters = ", ".join(left_out)
+    one = len(left_out) == 1
+    what = "part written" if one else "parts written"
+    verb = "follows" if one else "follow"
+    shown = text or "nothing else"
+    return f"{shown} (the {what} {letters} {verb} the site's own clock and is left out here)"
 
 
 def _page(value: Any, pages: Pages) -> tuple[str, str]:
