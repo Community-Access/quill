@@ -53,6 +53,7 @@ from quill.ui.read_only_text import (
 __all__ = [
     "AiSignInFrame",
     "ask_ai_privacy_agreement",
+    "commit_on_leave",
     "focus_on",
     "take_focus",
 ]
@@ -186,6 +187,33 @@ def show_problem(frame: wx.Frame, field: wx.TextCtrl, message: str, announce: Ca
         field.SetFocus()
     else:
         announce(message)
+
+
+def commit_on_leave(frame: wx.Window, choice: wx.Choice, commit: Callable[[], None]) -> None:
+    """Save a Model list's choice when the person leaves it, not on each arrow.
+
+    A closed ``wx.Choice`` sends ``EVT_CHOICE`` for every Up or Down arrow, so
+    walking twenty models to hear what is there used to save the settings and
+    rebuild every AI menu twenty times (#4712 row 1). Arrowing is reading.
+    *commit* (which reads the selection itself) now runs once, on Tab away, an
+    access key to another control or closing *frame*; the callers save nothing
+    when the list is left on the model already saved. Focus is never moved.
+    """
+    moved = [False]
+
+    def note(event: Any) -> None:
+        moved[0] = True
+        event.Skip()
+
+    def leave(event: Any) -> None:
+        event.Skip()
+        if moved[0] and choice:
+            moved[0] = False
+            commit()
+
+    choice.Bind(wx.EVT_CHOICE, note)
+    choice.Bind(wx.EVT_KILL_FOCUS, leave)
+    frame.Bind(wx.EVT_CLOSE, leave)
 
 
 def _close_row(frame: wx.Frame, sizer: wx.Sizer, *extra: wx.Button) -> wx.Button:

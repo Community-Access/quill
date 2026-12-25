@@ -154,12 +154,15 @@ class ChatGptAiMixin(WordToolsMixin):
             self._announce("There is nothing here to tidy. Select the dictated text first.")
             return
         self._announce("Working.")
+        from quill.ui.hosted_ai_answers import AnswerOrigin
+
+        origin = AnswerOrigin(control, document)
         service.ask(
             "tidy_dictation",
             self._with_dictation_instructions(original),
             None,
             on_done=lambda text, _quota: self._show_ai_result(
-                "tidy_dictation", text, "", start, end, original, ""
+                "tidy_dictation", text, "", start, end, original, "", origin=origin
             ),
             on_error=self._announce,
             requires=("text",),

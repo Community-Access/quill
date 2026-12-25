@@ -221,6 +221,76 @@ def test_the_plan_lists_its_models_recommended_first_and_saves_a_choice(window) 
     assert service.chatgpt.model == "gpt-b"
 
 
+def _arrow_to(choice, index: int) -> None:
+    """One Up or Down arrow in a closed Choice: the selection moves and wx
+    sends EVT_CHOICE, exactly as the native control does."""
+    choice.SetSelection(index)
+    event = wx.CommandEvent(wx.wxEVT_CHOICE, choice.GetId())
+    event.SetEventObject(choice)
+    event.SetInt(index)
+    choice.GetEventHandler().ProcessEvent(event)
+
+
+def _leave(choice) -> None:
+    event = wx.FocusEvent(wx.wxEVT_KILL_FOCUS, choice.GetId())
+    event.SetEventObject(choice)
+    choice.GetEventHandler().ProcessEvent(event)
+
+
+def _models(count: int):
+    return lambda _c: ([(f"gpt-{i}", f"GPT {i}") for i in range(count)], "")
+
+
+def test_arrowing_through_the_models_saves_and_rebuilds_nothing(window) -> None:
+    """#4712 row 1: arrowing is reading. Each arrow used to save the settings
+    and fire the hook that rebuilds every AI menu."""
+    said: list[str] = []
+    service = _Service(stored="chatgpt", chatgpt=True)
+    service.chatgpt.model = "gpt-0"
+    frame = window(service, said, list_models=_models(6))
+
+    for index in range(1, 6):
+        _arrow_to(frame._model, index)
+
+    assert service.chatgpt.model == "gpt-0"
+    assert said == [], "no menu rebuild and nothing spoken while the list is being read"
+
+    _leave(frame._model)  # Tab away: this is the choice
+
+    assert service.chatgpt.model == "gpt-5"
+    assert said == ["<changed>"], "saved once, menus follow once"
+    assert frame._model.GetSelection() == 5  # nothing moved under the reader
+
+
+def test_a_model_list_left_where_it_was_saves_nothing(window) -> None:
+    said: list[str] = []
+    service = _Service(stored="own_key", own_key=True)
+    service.settings.ai_own_key_model = "gpt-1"
+    frame = window(service, said, list_models=_models(4))
+    saves = service.saves
+
+    _arrow_to(frame._model, 3)
+    _arrow_to(frame._model, 1)  # back to where it started
+    _leave(frame._model)
+
+    assert service.settings.ai_own_key_model == "gpt-1"
+    assert service.saves == saves
+    assert said == []
+
+
+def test_closing_the_window_from_the_model_list_keeps_the_choice(window) -> None:
+    said: list[str] = []
+    service = _Service(stored="chatgpt", chatgpt=True)
+    service.chatgpt.model = "gpt-0"
+    frame = window(service, said, list_models=_models(3))
+
+    _arrow_to(frame._model, 2)
+    frame.Close()  # Escape or Close with the list still focused
+
+    assert service.chatgpt.model == "gpt-2"
+    assert said == ["<changed>"]
+
+
 def test_the_recommended_model_is_saved_when_none_is(window) -> None:
     """What the Model choice shows is what is used: a first sign-in has no saved
     model, and "No model is chosen" must not follow a window showing one."""

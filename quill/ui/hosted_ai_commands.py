@@ -466,7 +466,8 @@ class HostedAiMixin(
         from quill.ui.windows_dictation_tools import bind_field_dictation
 
         start, end = self._ai_control().GetSelection()
-        document = self._ai_control().GetValue()
+        origin = self._ai_origin()  # answers go back to this document only
+        document = origin.text if origin else self._ai_control().GetValue()
         selection = document[start:end] if end > start else ""
 
         pad = AiPadFrame(
@@ -477,7 +478,7 @@ class HostedAiMixin(
             position=self._ai_control().GetInsertionPoint(),
             announce=self._announce,
             on_result=lambda feature, text, used: self._show_ai_result(
-                feature, text, used, start, end, selection, action, pad.last_request
+                feature, text, used, start, end, selection, action, pad.last_request, origin=origin
             ),
             initial_action=action,
             on_chat=lambda first: self._open_ai_chat(first_message=first),

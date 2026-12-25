@@ -40,6 +40,7 @@ from quill.ui.hosted_ai_dialogs import (
     _PAD,
     _close_row,
     _read_only,
+    commit_on_leave,
     focus_on,
     show_problem,
     take_focus,
@@ -317,9 +318,9 @@ class ChatGptFrame(wx.Frame):
         set_accessible_name(self._model, "Model")
         self._model.SetHelpText(
             "Which model answers, from the list your ChatGPT plan offers. The "
-            "choice is saved as soon as you make it."
+            "choice is saved when you leave this list."
         )
-        self._model.Bind(wx.EVT_CHOICE, lambda _e: self._on_model_chosen())
+        commit_on_leave(self, self._model, self._on_model_chosen)  # not per arrow, #4712
         self._sizer.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         self._sizer.Add(self._model, 0, wx.EXPAND | wx.ALL, _PAD)
 
@@ -377,6 +378,8 @@ class ChatGptFrame(wx.Frame):
         if not 0 <= row < len(self._models):
             return
         model = self._models[row]
+        if model.slug == self._account.model:
+            return  # the list was read and left where it was
         self._account.set_model(model.slug)
         self._changed()
         self._status.SetValue(f"{model.label} is the model AI help will use.")

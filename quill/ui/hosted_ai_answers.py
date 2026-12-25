@@ -31,13 +31,24 @@ applied as one undo step.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 import wx
 
 from quill.ui.atomic_edit import replace_as_one_undo
 
-__all__ = ["AiAnswersMixin"]
+__all__ = ["AiAnswersMixin", "AnswerOrigin"]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class AnswerOrigin:
+    """Where a request was asked from: the control, and its text at that moment
+    (:mod:`quill.core.ai.answer_origin`, #4705 row 1)."""
+
+    control: Any
+    text: str
+
 
 _NOT_CONNECTED = (
     "This computer is not connected to QUILL's free AI. "
@@ -75,6 +86,52 @@ class AiAnswersMixin:
         self._ai_host().settings.ai_answer_delivery = normalise(mode)
         self._ai_host().save_settings()
 
+    def _ai_origin(self) -> AnswerOrigin | None:
+        """Where a request is being asked from, read when it is sent. ``None``
+        for a host with no document (the apps), which changes nothing."""
+        try:
+            control = self._ai_control()
+            return AnswerOrigin(control, control.GetValue())
+        except Exception:  # noqa: BLE001 - no document to remember
+            return None
+
+    def _origin_problem(self, origin: AnswerOrigin | None) -> str:
+        """Why an answer may no longer be written into the document it was asked
+        from, as a sentence; "" when it still may (or nothing was remembered).
+
+        Closed, another tab in front (QUILL), or another file opened in the
+        same window (QUILL Lite): each is a different document from the one
+        the request read, and an answer written there is a silent wrong edit.
+        """
+        if origin is None:
+            return ""
+        from quill.core.ai.answer_origin import CHANGED, CLOSED, ELSEWHERE, same_document
+
+        try:
+            if not origin.control:  # a destroyed wx window is falsy
+                return CLOSED
+            current = self._ai_control()
+            if current is not origin.control:
+                return ELSEWHERE
+            return "" if same_document(origin.text, current.GetValue()) else CHANGED
+        except Exception:  # noqa: BLE001 - a control that cannot be read is closed
+            return CLOSED
+
+    def _replace_checked(
+        self, origin: AnswerOrigin | None, start: int, end: int, original: str, answer: str
+    ) -> bool:
+        """Replace My Selection, pressed some time after the window opened:
+        check again, because the document stayed live under the window too.
+        ``False`` (and the reason said) when nothing was written."""
+        if self._origin_problem(origin) or not self._selection_unchanged(start, end, original):
+            self._announce(
+                "The text this answer came from has changed since, so it was not "
+                "replaced. Nothing was changed."
+            )
+            return False
+        self._replace_range(start, end, answer)
+        return True
+
     def _show_ai_result(
         self,
         feature: str,
@@ -85,15 +142,28 @@ class AiAnswersMixin:
         original: str,
         action: str,
         request: tuple[str, str, list[str] | None] | None = None,
+        *,
+        origin: AnswerOrigin | None = None,
     ) -> None:
         """Deliver an answer: into the document, onto the clipboard, or -- the
-        default -- into an AI Result window with everything it can offer."""
-        if self._deliver_elsewhere(text):
+        default -- into an AI Result window with everything it can offer.
+
+        *origin* is where the request was asked from (:meth:`_ai_origin`). An
+        answer bound for the cursor goes into that document or, when that
+        document is no longer the one in front, into the window with the
+        reason -- never into whatever happens to be in front now.
+        """
+        problem = self._origin_problem(origin)
+        note = self._delivery_refusal(problem)
+        if not note and self._deliver_elsewhere(text):
             return
         from quill.ui.hosted_ai_chat import follow_up_seed
         from quill.ui.hosted_ai_pad import AiResultFrame
 
-        can_replace = bool(original) and self._selection_unchanged(start, end, original)
+        can_replace = (
+            bool(original) and not problem and self._selection_unchanged(start, end, original)
+        )
+        extra: dict[str, Any] = {"note": note} if note else {}
 
         frame = AiResultFrame(
             self._ai_parent(),
@@ -101,7 +171,9 @@ class AiAnswersMixin:
             text=text,
             used=used,
             on_replace=(
-                (lambda answer: self._replace_range(start, end, answer)) if can_replace else None
+                (lambda answer: self._replace_checked(origin, start, end, original, answer))
+                if can_replace
+                else None
             ),
             on_insert=self._insert_below,
             on_again=lambda: self._open_ai_pad(action=action),
@@ -112,12 +184,26 @@ class AiAnswersMixin:
                 else None
             ),
             on_review=(
-                (lambda answer: self._review_ai_answer(start, end, original, answer))
+                (lambda answer: self._review_ai_answer(start, end, original, answer, origin))
                 if can_replace and text.strip() != original.strip()
                 else None
             ),
+            **extra,
         )
         self._show_ai_window(frame)
+        if note:
+            # Focus moved to the window, but why the answer is there instead of
+            # in the document is something only the app knows (GATE-13).
+            self._announce(note)
+
+    def _delivery_refusal(self, problem: str) -> str:
+        """What to say and show when an answer bound for the cursor cannot go
+        there; "" when delivery is the window anyway, or nothing is wrong."""
+        from quill.core.ai.answer_delivery import CURSOR
+
+        if not problem or self._ai_delivery() != CURSOR:
+            return ""
+        return f"{problem} It is in the AI Result window instead."
 
     def _deliver_elsewhere(self, text: str) -> bool:
         """Put *text* at the cursor or on the clipboard when that is the
@@ -159,10 +245,17 @@ class AiAnswersMixin:
             wx.TheClipboard.Close()
         return True
 
-    def _review_ai_answer(self, start: int, end: int, original: str, answer: str) -> None:
+    def _review_ai_answer(
+        self,
+        start: int,
+        end: int,
+        original: str,
+        answer: str,
+        origin: AnswerOrigin | None = None,
+    ) -> None:
         """Review Changes: QUILL's word-level review of the answer against the
         selection, applying only what is accepted, as one undo step."""
-        if not self._selection_unchanged(start, end, original):
+        if self._origin_problem(origin) or not self._selection_unchanged(start, end, original):
             self._announce(
                 "The text this answer came from has changed since, so it cannot be "
                 "compared. Nothing was changed."
@@ -240,6 +333,7 @@ class AiAnswersMixin:
         control = self._ai_control()
         start, end = control.GetSelection()
         document = control.GetValue()
+        origin = AnswerOrigin(control, document)
         selection = document[start:end] if end > start else ""
         dialog = PromptLibraryDialog(
             self._ai_parent(),
@@ -258,9 +352,16 @@ class AiAnswersMixin:
         finally:
             dialog.close()
         if chosen is not None:
-            self._run_library_prompt(chosen[1], start, end, selection)
+            self._run_library_prompt(chosen[1], start, end, selection, origin)
 
-    def _run_library_prompt(self, text: str, start: int, end: int, selection: str) -> None:
+    def _run_library_prompt(
+        self,
+        text: str,
+        start: int,
+        end: int,
+        selection: str,
+        origin: AnswerOrigin | None = None,
+    ) -> None:
         """Send a filled prompt as a general question, and deliver the answer."""
         from quill.core.ai import gateway_context as ctx
 
@@ -284,7 +385,7 @@ class AiAnswersMixin:
             text,
             None,
             on_done=lambda answer, quota: self._show_ai_result(
-                "ask", answer, _used(quota), start, end, selection, "ask", request
+                "ask", answer, _used(quota), start, end, selection, "ask", request, origin=origin
             ),
             on_error=self._announce,
             requires=("text",),

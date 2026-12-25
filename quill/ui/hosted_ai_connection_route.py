@@ -25,6 +25,7 @@ into them, so the window (Phase 1b) shows sentences it did not compose.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -176,8 +177,50 @@ class ConnectionRouteMixin:
         )
         return answer == wx.YES
 
+    # -- one read per menu build (#4702 C106) ------------------------------- #
+    #
+    # Reading the facts opens three credential stores and looks for the Codex
+    # engine on disk. An AI menu asks once per gated row, and Auto asks again
+    # per provider, so one menu build used to read them dozens of times. A
+    # menu build holds one read instead: started by the first gated label,
+    # dropped when the window is next idle (the caller schedules that), when
+    # the person chooses, signs in or out, or sends a request, and never kept
+    # longer than a second.
+
+    _FACTS_HOLD_SECONDS = 1.0
+
+    def hold_facts(self) -> bool:
+        """Start holding one read of the facts. True when this call started it,
+        so the caller knows to schedule :meth:`release_facts`."""
+        if self._held_facts() is not None:
+            return False
+        self._facts_hold = (time.monotonic(), self._stored_raw(), self._read_facts())
+        return True
+
+    def _stored_raw(self) -> str:
+        return str(getattr(self._settings(), "ai_connection", "") or "")
+
+    def release_facts(self) -> None:
+        """Drop the held read: the next question reads this computer again."""
+        self._facts_hold = None
+
+    def _held_facts(self) -> ConnectionFacts | None:
+        hold: tuple[float, str, ConnectionFacts] | None = getattr(self, "_facts_hold", None)
+        if hold is None:
+            return None
+        # The stored choice is a settings field, cheap to read and the one fact
+        # a preference change moves: a held read never outlives it.
+        if time.monotonic() - hold[0] > self._FACTS_HOLD_SECONDS or hold[1] != self._stored_raw():
+            self._facts_hold = None
+            return None
+        return hold[2]
+
     def connection_facts(self) -> ConnectionFacts:
         """Everything known about every connection, read locally (no network call)."""
+        held = self._held_facts()
+        return held if held is not None else self._read_facts()
+
+    def _read_facts(self) -> ConnectionFacts:
         signed_in = self._chatgpt_signed_in()
         try:
             ended = bool(getattr(self.chatgpt, "ended_by_openai", False)) and not signed_in
@@ -241,6 +284,7 @@ class ConnectionRouteMixin:
         """Make *connection* the one in use (Use This, or a sign-in: signing in is
         choosing). False, and nothing changes, when it is not ready."""
         settings = self._settings()
+        self.release_facts()
         if connection not in (*CONNECTIONS, AUTO) or not hasattr(settings, "ai_connection"):
             return False
         if not ready(self.connection_facts(), connection):
@@ -256,6 +300,7 @@ class ConnectionRouteMixin:
 
     def note_readiness(self) -> None:
         """Remember which connections are set up, before a sign-in window opens."""
+        self.release_facts()
         facts = self.connection_facts()
         self._ready_before = {c: self._set_up(facts, c) for c in CONNECTIONS}
 
@@ -267,6 +312,7 @@ class ConnectionRouteMixin:
         choice: if it was in use, no AI is in use until the person chooses
         (decision 15). Either way the route guard hears it was a choice.
         """
+        self.release_facts()
         before: dict[str, bool] = getattr(self, "_ready_before", {})
         was = before.pop(connection, None)
         now = self._set_up(self.connection_facts(), connection)
@@ -387,6 +433,7 @@ class ConnectionRouteMixin:
 
     def request_connection(self, requires: tuple[str, ...], on_error: Callable[[str], None]) -> str:
         """Return the concrete route for a request, or report why nothing was sent."""
+        self.release_facts()  # a request always reads this computer as it is now
         if not self._first_choice_allowed(on_error):
             return ""
         facts = self.connection_facts()

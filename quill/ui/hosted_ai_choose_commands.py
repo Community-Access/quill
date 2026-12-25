@@ -316,10 +316,33 @@ class ChooseAiMixin:
         try:
             if not self._ai_host().feature_enabled("hosted_ai"):
                 return ""
-            label = getattr(self._ai_service(), "needs_label", None)
-            return str(label(capability)) if callable(label) else ""
+            service = self._ai_service()
+            label = getattr(service, "needs_label", None)
+            if not callable(label):
+                return ""
+            self._ai_hold_facts(service)
+            return str(label(capability))
         except Exception:  # noqa: BLE001 - a label is never worth a crash
             return ""
+
+    @staticmethod
+    def _ai_hold_facts(service: Any) -> None:
+        """One read of the connection stores for this whole menu build (#4702 C106).
+
+        Every gated row asks the service, and each answer used to open the
+        credential stores again. The first row starts a held read; it is
+        dropped as soon as the window is idle, so the next menu build -- and
+        anything a dialog changed in between -- reads afresh.
+        """
+        hold = getattr(service, "hold_facts", None)
+        if not callable(hold) or not hold():
+            return
+        try:
+            import wx
+
+            wx.CallAfter(service.release_facts)
+        except Exception:  # noqa: BLE001 - nothing to run it later: do not hold
+            service.release_facts()
 
     def _ai_gated_label(self, handler: str, label: str) -> str:
         """*label* with what *handler* needs, when the connection in use cannot."""

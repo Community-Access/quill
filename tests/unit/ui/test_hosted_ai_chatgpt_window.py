@@ -240,3 +240,40 @@ def test_escape_closes_the_window(wx_app, run_now) -> None:
     event.SetKeyCode(wx.WXK_ESCAPE)
     frame.GetEventHandler().ProcessEvent(event)
     assert closed
+
+
+def test_arrowing_through_the_models_changes_nothing_until_the_list_is_left(
+    wx_app, run_now
+) -> None:
+    """#4712 row 1: each arrow in the closed list used to save the model, fire
+    the change hook and rewrite the status line under the reader."""
+    account = _Account(signed_in=True, model="m0")
+    changes: list[int] = []
+    models = [SimpleNamespace(slug=f"m{i}", label=f"Model {i}") for i in range(5)]
+    frame = module.ChatGptFrame(
+        None,
+        account,
+        lambda _t: None,
+        list_models=lambda: models,
+        on_change=lambda: changes.append(1),
+    )
+    try:
+        status = frame._status.GetValue()
+        for index in range(1, 5):
+            frame._model.SetSelection(index)
+            event = wx.CommandEvent(wx.wxEVT_CHOICE, frame._model.GetId())
+            event.SetEventObject(frame._model)
+            frame._model.GetEventHandler().ProcessEvent(event)
+
+        assert account.model == "m0"
+        assert changes == []
+        assert frame._status.GetValue() == status
+
+        left = wx.FocusEvent(wx.wxEVT_KILL_FOCUS, frame._model.GetId())
+        left.SetEventObject(frame._model)
+        frame._model.GetEventHandler().ProcessEvent(left)
+
+        assert account.model == "m4"
+        assert changes == [1]
+    finally:
+        frame.Destroy()

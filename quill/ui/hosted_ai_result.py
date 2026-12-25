@@ -14,6 +14,7 @@ put into the document without a button press, and every edit one undo step.
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 import wx
 
@@ -47,6 +48,7 @@ class AiResultFrame(wx.Frame):
         on_review: Callable[[str], None] | None = None,
         on_save: Callable[[], None] | None = None,
         title: str = "",
+        note: str = "",
     ) -> None:
         super().__init__(parent, title=title or ACTION_TITLES.get(action, "AI Result"))
         self._text = text
@@ -147,6 +149,18 @@ class AiResultFrame(wx.Frame):
 
         _close_row(self, sizer, *extra)
 
+        if note:
+            # Why the answer is here and not in the document (#4705 row 1). The
+            # caller says it once; this keeps it where it can be read again.
+            _read_only(
+                panel,
+                sizer,
+                "Why the answer is here",
+                note,
+                "Why this answer was not put into your document at the cursor.",
+                grow=False,
+            )
+
         if used:
             _read_only(
                 panel,
@@ -163,8 +177,9 @@ class AiResultFrame(wx.Frame):
         # field are both things it already says.
         focus_on(self, body)
 
-    def _apply(self, action: Callable[[str], None], said: str) -> None:
-        action(self._text)
+    def _apply(self, action: Callable[[str], Any], said: str) -> None:
+        if action(self._text) is False:
+            return  # refused, and the caller has said why
         self._announce(f"{said} Press Control Z to undo.")
 
     def _on_copy(self, _event: wx.CommandEvent) -> None:

@@ -1,14 +1,12 @@
 """Choose Your AI: one window for where AI comes from (codex.md 10A.3).
 
-Shared by QUILL and QUILL Lite like every hosted-AI window, and built from the
-same furniture (:mod:`quill.ui.hosted_ai_dialogs`). Opened by Ctrl+4, by Which
-AI Am I Using pressed twice, by the AI status cell, and by the three older
-account commands -- Use My Own AI Key, Use My ChatGPT Subscription and Connect
-or Sign Out -- each on its own row with its sign-in step ready.
+Shared by QUILL and QUILL Lite like every hosted-AI window, built from the same
+furniture (:mod:`quill.ui.hosted_ai_dialogs`). Opened by Ctrl+4, by Which AI Am
+I Using pressed twice, by the AI status cell, and by Use My Own AI Key, Use My
+ChatGPT Subscription and Connect or Sign Out, each on its own row.
 
-Focus starts on the active connection. Enter performs the current action.
-Delete requests sign-out with No as the default. Plan Options offers search
-and local removal. Only outcomes go through the host announcement service.
+Focus starts on the active connection. Enter performs the current action and
+Delete asks to sign out, No by default. Only outcomes are announced.
 
 **Sign-in reuses what exists.** The ChatGPT plan uses the loopback sign-in in
 one small modal step (:class:`SignInStep`), and Codex the same one, because it
@@ -44,7 +42,7 @@ from quill.ui.accessible_names import set_accessible_name
 from quill.ui.ai_task_notify import add_level_choice
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
-from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
+from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, commit_on_leave, focus_on
 from quill.ui.hosted_ai_plan_options_action import PlanOptionsActionMixin
 
 __all__ = ["SIGN_IN_TITLE", "TITLE", "ChooseAiFrame", "ChooseAiHooks", "SignInStep", "ask_yes_no"]
@@ -243,9 +241,9 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         set_accessible_name(self._model, "Model")
         self._model.SetHelpText(
             "The model this connection answers with, from the service's own list. "
-            "The first is the service's recommendation. Your choice is saved at once."
+            "The first is the service's recommendation. Saved when you leave this list."
         )
-        self._model.Bind(wx.EVT_CHOICE, lambda _e: self._on_model_chosen())
+        commit_on_leave(self, self._model, self._on_model_chosen)  # not per arrow, #4712
         sizer.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self._model, 0, wx.EXPAND | wx.ALL, _PAD)
 
@@ -440,7 +438,9 @@ class ChooseAiFrame(PlanOptionsActionMixin, wx.Frame):
         index = self._model.GetSelection()
         if row is None or not 0 <= index < len(self._shown_models):
             return
-        self._save_model(row.connection, self._shown_models[index][0])
+        chosen = self._shown_models[index][0]
+        if chosen != self._service.connection_model(row.connection):  # read, not changed
+            self._save_model(row.connection, chosen)
 
     def _save_model(self, connection: str, model_id: str) -> None:
         if connection == CHATGPT:

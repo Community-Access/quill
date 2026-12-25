@@ -55,6 +55,7 @@ from quill.ui.ai_conversation_tools import (
     export_conversation_to_file,
     show_message_list,
 )
+from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
@@ -63,7 +64,7 @@ from quill.ui.read_only_text import size_window_for_reading
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
 
 
-class AiChatFrame(wx.Frame):
+class AiChatFrame(ChatRepliesMixin, wx.Frame):
     """A conversation with AI help."""
 
     def __init__(
@@ -188,6 +189,7 @@ class AiChatFrame(wx.Frame):
         )
 
         self.recent = RecentMessageReader(self._pairs, self._announce)
+        self._watch_close()  # after the Close row: this handler runs first and skips
         bind_recent_message_keys(self, self.recent)
         size_window_for_reading(self)
         focus_on(self, self._message)
@@ -296,12 +298,13 @@ class AiChatFrame(wx.Frame):
         self._send_button.Disable()
         self._status.SetValue("Working...")
         self._announce("Working.")
+        asked = self._asked()  # a reply only ever joins the conversation it answers
         self._service.converse(
             message,
             list(self._conversation.excerpts),
             history,
-            on_done=lambda text, quota, dropped: self._reply(message, text, quota, dropped),
-            on_error=self._failed,
+            on_done=lambda text, quota, dropped: self._reply(message, text, quota, dropped, asked),
+            on_error=lambda problem: self._failed(problem, asked),
             requires=("text",),
         )
 
@@ -312,14 +315,16 @@ class AiChatFrame(wx.Frame):
             return CONTEXT_WARNING_TOKENS
         return int(self._service.limits.max_input_tokens)
 
-    def _reply(self, message: str, text: str, quota: Any, dropped: int) -> None:
+    def _reply(self, message: str, text: str, quota: Any, dropped: int, asked: Any = None) -> None:
         from quill.core.ai.spoken_answer import speakable_line
 
-        self._busy = False
-        if not self:
-            # Closed while the reply was on its way: still say it, once.
-            self._announce(speakable_line(text))
+        asked = asked or self._asked()
+        if self._gone() or not self._is_current(asked):
+            # Closed, or the conversation replaced, while the reply was on its
+            # way: it goes with the conversation it answers (hosted_ai_chat_replies).
+            self._late_reply(asked, message, text, closed=self._gone())
             return
+        self._busy = False
         self._conversation.add("user", message)
         self._conversation.add("assistant", text)
         self._save_exchange(message, text)
@@ -399,34 +404,17 @@ class AiChatFrame(wx.Frame):
             "the free limit. New Conversation starts fresh."
         )
 
-    def _failed(self, message: str) -> None:
+    def _failed(self, message: str, asked: Any = None) -> None:
+        if asked is not None and not self._is_current(asked):
+            return  # the conversation it failed in was left: nothing to report here
         self._busy = False
-        if not self:
+        if self._gone():
             self._announce(message)
             return
         self._send_button.Enable()
         show_problem(self, self._status, message, self._announce)
 
     # -- the other buttons -------------------------------------------------- #
-
-    def _save_exchange(self, message: str, text: str) -> None:
-        """Save this exchange (the store Ask Quill uses). Never fails the reply."""
-        if self._store is None:
-            return
-        from quill.core.ai.sessions import record_exchange
-
-        try:
-            if self._session is None:
-                # A Follow Up starts with the question and answer it came
-                # from: they open the saved conversation too.
-                earlier = self._conversation.turns[:-2]
-                for asked, answered in zip(earlier[::2], earlier[1::2], strict=False):
-                    self._session = record_exchange(
-                        self._session, asked.text, answered.text, directory=self._store
-                    )
-            self._session = record_exchange(self._session, message, text, directory=self._store)
-        except Exception:  # noqa: BLE001 - a disk that will not write costs the copy only
-            pass
 
     def _open_saved(self) -> None:
         """Saved Conversations: choose one, and carry on with it here."""
@@ -447,6 +435,7 @@ class AiChatFrame(wx.Frame):
         """
         from quill.core.ai.sessions import current_path
 
+        self._leave_pending_behind()
         conversation = Conversation()
         for turn in current_path(session):
             if turn.role in ("user", "assistant") and turn.text.strip():
@@ -467,6 +456,7 @@ class AiChatFrame(wx.Frame):
         )
 
     def _start_over(self) -> None:
+        self._leave_pending_behind()
         self._conversation = Conversation()
         self._session = None
         self._list_position = None

@@ -56,6 +56,39 @@ STATUS_ERROR = "error"
 _GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code"
 _SLOW_DOWN_INCREMENT = 5.0
 
+#: How many polls in a row may fail in transit before the sign-in is given up.
+#: A person typing a code into a phone takes a minute or two; one dropped
+#: packet, a Wi-Fi handover or a 502 from a proxy in that time used to throw
+#: away a code that was still good and about to be approved (#4714 row 1).
+TRANSIENT_POLL_LIMIT = 3
+
+#: OAuth's own "try again" answers (RFC 6749 5.2): the server's trouble, not a verdict.
+_TRANSIENT_OAUTH_ERRORS = frozenset({"server_error", "temporarily_unavailable"})
+
+
+def is_transient_poll_error(error: BaseException) -> bool:
+    """Whether a poll that raised *error* is worth asking again.
+
+    The network not answering, a timeout, a dropped connection, or the hosted
+    service being briefly unreachable or failing. Not a certificate that does
+    not verify, and not anything the service said on purpose.
+    """
+    from quill.core.ai.gateway_errors import (
+        GatewayCertificateError,
+        GatewayServiceError,
+        GatewayUnreachableError,
+    )
+
+    if isinstance(error, GatewayCertificateError):
+        return False
+    if isinstance(error, (GatewayUnreachableError, GatewayServiceError)):
+        return True
+    import ssl
+
+    if isinstance(error, ssl.SSLCertVerificationError):
+        return False
+    return isinstance(error, (OSError, EOFError))
+
 
 @dataclass(frozen=True, slots=True)
 class DeviceFlowConfig:
@@ -98,6 +131,9 @@ class PollResult:
     status: str
     tokens: dict[str, Any] | None = None
     error: str | None = None
+    #: An error reply that is the server's trouble rather than an answer: an
+    #: empty body, or OAuth's ``server_error`` / ``temporarily_unavailable``.
+    transient: bool = False
 
 
 def request_device_code(config: DeviceFlowConfig, *, poster: Poster) -> DeviceCodeGrant:
@@ -132,7 +168,9 @@ def poll_once(config: DeviceFlowConfig, grant: DeviceCodeGrant, *, poster: Poste
         return PollResult(STATUS_EXPIRED, error="The sign-in code expired before you finished.")
     description = str(response.get("error_description", "")).strip()
     detail = description or error or "Unknown sign-in error."
-    return PollResult(STATUS_ERROR, error=detail)
+    return PollResult(
+        STATUS_ERROR, error=detail, transient=not error or error in _TRANSIENT_OAUTH_ERRORS
+    )
 
 
 def run_device_login(
@@ -147,12 +185,32 @@ def run_device_login(
 
     Respects the provider's polling ``interval`` and honors ``slow_down`` by
     backing off, and stops at ``expires_in``. Returns the terminal result.
+
+    A poll that fails in transit does not end the sign-in: the code is still
+    good, so it is asked again at the next interval. Only
+    :data:`TRANSIENT_POLL_LIMIT` failures in a row give up -- then the last
+    one is raised (or returned) exactly as a single failure used to be. Any
+    answer from the provider starts the count again.
     """
 
     interval = max(grant.interval, 1.0)
     deadline = clock() + grant.expires_in
+    failures = 0
     while True:
-        result = poll_once(config, grant, poster=poster)
+        try:
+            result = poll_once(config, grant, poster=poster)
+        except Exception as error:  # noqa: BLE001 - classified on the next line
+            failures += 1
+            if failures > TRANSIENT_POLL_LIMIT or not is_transient_poll_error(error):
+                raise
+            result = PollResult(STATUS_PENDING)
+        else:
+            if result.status == STATUS_ERROR and result.transient:
+                failures += 1
+                if failures <= TRANSIENT_POLL_LIMIT:
+                    result = PollResult(STATUS_PENDING)
+            else:
+                failures = 0
         if result.status in (STATUS_AUTHORIZED, STATUS_DENIED, STATUS_EXPIRED, STATUS_ERROR):
             return result
         if result.status == STATUS_SLOW_DOWN:
