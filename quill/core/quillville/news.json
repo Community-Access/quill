@@ -2,6 +2,19 @@
   "_about": "The family's messages, newest first, published in the QuillVille catalogue by scripts/build_quillville_catalog.py and shown where each item's show_in says. Each id is unique and never reused; date is YYYY-MM-DD. kind is news (the default), tip, notice or urgent. A tip is listed and marked Tip but never counted as new and never shown unasked. A notice or urgent item must have an end date (ends) and only the repository owner may add one (.github/CODEOWNERS). title and summary are required; summary is what copies built before body existed show. body is optional: the whole message in plain text, at most 4000 characters, paragraphs separated by a blank line (\n\n in this file), no HTML, no < and no &. Do not write url: every message's url is its own page, news/<id>.html on the QUILL site, which the build writes from the same title, date and body (summary when there is no body); python scripts/build_quillville_catalog.py --check fails when a page differs. more_url is an optional https link to more (an app page, a download), shown as More Information; more_label (one line, at most 60 characters) says what is there, and is that link's text on the page. Optional: starts and ends (YYYY-MM-DD, inclusive) and target {apps: [app keys], version_from (inclusive), version_below (exclusive), channels: [stable|beta|dev], editions: [installed|portable]}. show_in says where an item may be shown: a list of quillville (QuillVille's Notifications page, its one-time dialog and toast) and family_news (each app's Help > Family News). An item without show_in is legacy: Family News only, never QuillVille. Every item dated 2026-12-23 or later must carry show_in. The schema is quill/core/quillville/news_schema.py; tests/unit/core/quillville/test_quillville_news_authoring.py is its gate; the PRD's \"Messages\" section (docs/Product Requirement Documents and Specifications/quillville-hub.md) says what each field is for.",
   "news": [
     {
+      "id": "2026-12-24-perspective-meetings-moves-in",
+      "date": "2026-12-24",
+      "title": "Perspective Meetings 2.1 moves into QuillVille",
+      "summary": "Perspective Meetings for Windows 2.1, the keyboard-first home for your meeting links, calendar and iCloud contacts, is the second app in QuillVille. Press F5, select it and press Install.",
+      "body": "Perspective Meetings for Windows is a free home for your meeting links, your calendar and your iCloud contacts, made with blind and low-vision people in mind. It is a partnership between Community Access and Techopolis.\n\nVersion 2.1 reads first and acts only when you are ready: moving around never loads, joins or reloads anything, and the app acts only when you press Enter, Space, F2 or a shortcut. Paste a whole Zoom or Teams invitation and choose what to keep. Edit your iCloud contacts on one clear page, create iCloud calendars and all-day events, and share your meeting library between Windows PCs through a folder you choose. F1 now explains every control in every window.\n\nMeeting library sync with the iPhone and iPad version is coming soon, when Techopolis releases it. Perspective Meetings 2.1 for Windows is ready for that day.\n\nTo get it, press F5 in QuillVille, select Perspective Meetings and press Install. From then on QuillVille keeps it up to date with the rest of the family.",
+      "more_url": "https://www.quillforall.org/meetings",
+      "more_label": "Perspective Meetings",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ]
+    },
+    {
       "id": "2026-12-24-welcome-to-quillville",
       "date": "2026-12-24",
       "title": "Welcome to QuillVille, and Quill Weather 3.2 is here",

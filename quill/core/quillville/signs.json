@@ -62,12 +62,8 @@
       "waived": []
     },
     "perspectivemeetings": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner",
-        "a Stable release (only 2.1.0 on Beta)",
-        "a screen-reader sign-off for 2.1.0"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "2.1.0",
       "version": "2.1.0",
       "waived": []
