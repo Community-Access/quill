@@ -14,7 +14,11 @@ help. So the rules are plain and live here:
   leaves the root. "Always allow" is never offered with a warning.
 - **Some things the person keeps for themselves** in version one: pushing,
   publishing, ``--force`` against a remote, and changing system settings. The
-  agent is told so, and can tell the person how.
+  agent is told so, and can tell the person how. The list is read from the
+  command's text, with the shell's quoting and escapes removed first; a
+  command that builds itself as it runs (a variable, a substitution, encoded
+  text) cannot be read that way, so it is always shown to the person, even
+  when Run Commands Without Asking is on.
 - **How it runs:** in the project folder, through ``cmd /d /c`` (Windows) or
   ``/bin/sh -c``, in a process tree Stop can kill whole
   (:mod:`quill.stability.process_tree`), with a scrubbed environment -- no
@@ -48,11 +52,17 @@ __all__ = [
     "WARN_DELETES",
     "WARN_NETWORK",
     "WARN_OUTSIDE",
+    "WARN_UNREADABLE",
 ]
 
 WARN_NETWORK = "This may reach the internet."
 WARN_DELETES = "This deletes files."
 WARN_OUTSIDE = "This runs outside the project."
+#: The command builds part of itself when it runs, so the text is not all of it.
+WARN_UNREADABLE = (
+    "QUILL cannot tell everything this command will run, so it shows it to you "
+    "even when commands run without asking."
+)
 
 #: Said to the agent when a command is one the person keeps for themselves.
 KEPT_FOR_PERSON = (
@@ -96,6 +106,31 @@ _DELETES = re.compile(
 )
 
 
+#: Where a command line decides what it runs only when it runs: a variable
+#: (``%X%``, ``!X!``, ``$X``), a substitution (``$(...)``, backticks), encoded
+#: or evaluated text, or the output of another command. The never-list reads
+#: text, and this is text it cannot read.
+_UNREADABLE = re.compile(
+    r"%[^%\s]+%|%~|![^!\s]+!|\$[\w({]|`"
+    r"|\b(powershell|pwsh)(\.exe)?\b.*\s-(e|ec|en[a-z]*)\b"
+    r"|\b(iex|invoke-expression|eval)\b"
+    r"|\bfor\s+/f\b"
+)
+
+
+def _readings(low: str) -> tuple[str, ...]:
+    """*low* as the shell will read it, once its quoting and escapes are gone.
+
+    cmd drops a caret and joins quoted pieces, so ``g^it pu^sh`` and
+    ``git "pu"sh`` are both ``git push``; a POSIX shell does the same with a
+    backslash. The never-list is tried on every reading, in every launch
+    context, because the same text may be handed to either shell
+    (#4714 row 3).
+    """
+    plain = low.replace("^", "").replace('"', "").replace("'", "")
+    return (low, plain, plain.replace("\\", ""))
+
+
 @dataclass(frozen=True, slots=True)
 class CommandAssessment:
     """What QUILL makes of a command before anyone is asked."""
@@ -111,6 +146,11 @@ class CommandAssessment:
     @property
     def may_always_allow(self) -> bool:
         return self.runnable and not self.warnings
+
+    @property
+    def unreadable(self) -> bool:
+        """True when the text is not all of what will run: the person must see it."""
+        return WARN_UNREADABLE in self.warnings
 
 
 def _tokens(command: str) -> list[str]:
@@ -157,9 +197,10 @@ def assess_command(command: str, root: Path) -> CommandAssessment:
     """The warning lines and the never-list, worked out by QUILL."""
     text = " ".join(command.split())
     low = text.lower()
-    for pattern, what in _NEVER:
-        if pattern.search(low):
-            return CommandAssessment(text, kept_for_person=what)
+    for reading in _readings(low):
+        for pattern, what in _NEVER:
+            if pattern.search(reading):
+                return CommandAssessment(text, kept_for_person=what)
     warnings: list[str] = []
     if _NETWORK.search(low):
         warnings.append(WARN_NETWORK)
@@ -167,6 +208,8 @@ def assess_command(command: str, root: Path) -> CommandAssessment:
         warnings.append(WARN_DELETES)
     if _leaves_root(text, Path(root).resolve()):
         warnings.append(WARN_OUTSIDE)
+    if _UNREADABLE.search(low):
+        warnings.append(WARN_UNREADABLE)
     return CommandAssessment(text, warnings=tuple(warnings))
 
 

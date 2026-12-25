@@ -7346,7 +7346,7 @@ Control coverage: 376 audited sites (376 helped).
 - `self.new_entry`: Type a command or the start of one, such as pytest, then press Enter or Add to allow it.
 - `add`: Adds what you typed to the list.
 - `remove`: Removes the selected command from the list.
-- `self.bypass`: When checked, the agent runs any command it chooses in this project without showing it to you first, except pushing, publishing and system changes. Off unless you check it, and QUILL asks you to confirm. The task window's status line says so while it is on.
+- `self.bypass`: When checked, the agent runs any command it chooses in this project without showing it to you first. QUILL still refuses the pushing, publishing and system-settings commands it recognizes, and still shows you a command it cannot read in full. Off unless you check it, and QUILL asks you to confirm. The task window's status line says so while it is on.
 - `close`: Closes this window. Every change here is already saved.
 #### CommandApprovalDialog (`quill/ui/project_command_dialog.py`)
 

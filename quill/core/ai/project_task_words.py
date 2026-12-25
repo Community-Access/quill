@@ -65,8 +65,10 @@ BYPASS_TURN_NOTE = (
 )
 BYPASS_CONFIRM = (
     "Run commands without asking in this project? The agent will run any command "
-    "it chooses without showing it to you first, except pushing, publishing and "
-    "system changes, which QUILL never runs for an agent. Undo Last Turn still "
+    "it chooses without showing it to you first. Two exceptions: the pushing, "
+    "publishing and system-settings commands QUILL recognizes, which it never "
+    "runs for an agent, and a command it cannot read in full, which it still "
+    "shows you. Undo Last Turn still "
     "puts files back, but it cannot undo what a command did outside the project "
     "or on the internet."
 )

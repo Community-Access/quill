@@ -483,13 +483,16 @@ def test_session_options_stream_append_and_stay_in_the_app_folder(rec: Rec, tmp_
     registry, _gw = _registry(tmp_path, FakeHost())
     events: list[AgentEvent] = []
     _session(tmp_path, registry, ScriptedApprover(), events).run()
-    folders = _folders(tmp_path)
+    app_root = _folders(tmp_path).root
     assert rec.session_kwargs["events"]["streaming"] is True
     assert rec.session_kwargs["system_message"]["mode"] == "append"
     assert "Be careful." in rec.session_kwargs["system_message"]["content"]
-    assert rec.session_kwargs["working_directory"] == str(folders.work)
+    # Each request has its own run folder under the app's root (#4711 B07).
+    work = Path(rec.session_kwargs["working_directory"])
+    home = Path(rec.client_kwargs["runtime"].base_directory)
+    assert work.name == "work" and home.name == "home" and work.parent == home.parent
+    assert work.parent.parent == app_root / "runs"
     assert "working_directory" not in rec.client_kwargs
-    assert rec.client_kwargs["runtime"].base_directory == str(folders.home)
     assert all(t.skip_permission is False for t in rec.session_kwargs["tools"]["definitions"])
     assert rec.session_kwargs["skills"]["enabled"] is False
     completion = next(e for e in events if e.kind is AgentEventKind.AGENT_COMPLETED)

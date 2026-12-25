@@ -335,8 +335,10 @@ class ProjectTaskRunner:
             )
             return KEPT_FOR_PERSON
         reviewed = self._review_pending()
-        if self.allow_list.bypass:
+        if self.allow_list.bypass and not assessment.unreadable:
             # Decision 7's deliberate bypass: never silent, always in the record.
+            # A command QUILL cannot read in full is not covered by it: the
+            # never-list could not have refused it, so the person sees it.
             self.ui.note(words.bypass_note(assessment.command))
         elif not self.allow_list.allows(assessment):
             question = words.command_question(assessment.command, reason, self.project.name)

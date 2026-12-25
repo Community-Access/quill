@@ -208,9 +208,10 @@ class AllowedCommandsDialog(wx.Dialog):
         self.bypass.SetValue(allow.bypass)
         self.bypass.SetHelpText(
             "When checked, the agent runs any command it chooses in this project "
-            "without showing it to you first, except pushing, publishing and system "
-            "changes. Off unless you check it, and QUILL asks you to confirm. The task "
-            "window's status line says so while it is on."
+            "without showing it to you first. QUILL still refuses the pushing, "
+            "publishing and system-settings commands it recognizes, and still shows "
+            "you a command it cannot read in full. Off unless you check it, and QUILL "
+            "asks you to confirm. The task window's status line says so while it is on."
         )
         self.bypass.Bind(wx.EVT_CHECKBOX, self._on_bypass)
         sizer.Add(self.bypass, 0, wx.ALL, _PAD)
