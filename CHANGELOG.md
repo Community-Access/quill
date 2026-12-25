@@ -179,6 +179,40 @@
   QUILL now says so once. QUILL Lite has the same setting in Preferences, and
   every QuillVille app with AI has it in Choose Your AI.
 
+### Unusual files, and AI that says what really happened (2026-12-25)
+
+- **Word export tells you when headers and footers were left out.** If the
+  headers and footers cannot be written, the document is saved without them
+  rather than with half of one, and QUILL says so. A formula that could not be
+  converted is tried again on the next save instead of staying plain text
+  until QUILL restarts.
+- **Emoji survive a save to RTF.** Characters such as emoji are written the
+  way Word and WordPad read them.
+- **Nested lists convert to correct HTML.** A sub-list is placed inside the
+  item above it, so browsers and screen readers report the levels correctly.
+- **Local Git handles more file names and conflicts.** Files with spaces or
+  accented and non-Latin letters in their names, and renamed files, can be
+  staged. In a merge conflict, a heading underlined with equals signs no longer
+  splits your side in two, and the common ancestor's text is kept apart from
+  your side.
+- **Emmet refuses an abbreviation that would insert more than 5,000
+  elements** instead of freezing, and tells you to use smaller multipliers.
+- **Line Statistics ignores lines that say nan or inf.**
+- **Status Scribe's sentence count** no longer counts one sentence too many
+  after the final full stop.
+- **Cancel during a voice command is truthful.** If the command has already
+  started, QUILL says "Too late to cancel. That is already running." instead of
+  "Cancelled.", and still listens for a follow-up when it finishes.
+- **Ask Quill takes one question at a time by voice.** Pressing Ctrl+F9 while
+  an answer is on its way says Quill is still answering and starts nothing.
+- **Ask Quill answers that arrive a sentence at a time are spoken once.** With
+  Voice Reply set to a voice, the voice reads the whole answer; otherwise the
+  last sentence is now announced as well.
+- **Copy in an AI result window says whether it copied.**
+- **Ask Quill and Set Up AI no longer pause while looking for Ollama.** The
+  check for a local Ollama runs in the background; Ask Quill says "Checking
+  the AI connection..." and opens when the answer is in.
+
 ### F1 in the WordPress and Forms windows, access keys and window IDs (2026-12-23 and 2026-12-24)
 
 - **F1 answers in every WordPress and Forms window.** All 87 controls in them

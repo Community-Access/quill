@@ -2170,7 +2170,9 @@ select **Save**. That choice also becomes the default for your next chat.
 Press `Ctrl+F9` in Ask Quill to ask a question by voice. Press it once to
 start recording and again to stop. QUILL turns your speech into text **on
 your own machine** and sends the text. Nothing you record leaves the
-computer.
+computer. Ask Quill takes one question at a time: if you press `Ctrl+F9`
+while an answer is still on its way, QUILL says it is still answering and
+does not start recording. Ask again when the answer has arrived.
 
 **AI > Voice Reply Settings...** chooses how answers come back. The setting
 covers every reply, however you asked:

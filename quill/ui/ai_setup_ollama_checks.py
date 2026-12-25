@@ -30,6 +30,7 @@ from typing import Any
 import wx
 
 from quill.core.ai import onboarding as ob
+from quill.ui.spoken_name import set_spoken_name
 
 _STEP_WELCOME = 0
 _STEP_PATH = 1
@@ -176,6 +177,8 @@ class OllamaChecksMixin:
             self._body, choices=[f"{g.model} — {g.framing}" for g in pullable]
         )
         self._pull_choice.SetName("Model to pull")
+        # Built after its caption when the list arrives late: name it for the reader.
+        set_spoken_name(self._pull_choice, "Model to pull")
         self._pull_choice.SetSelection(0)
         self._body_sizer.Add(self._pull_choice, 0, wx.EXPAND | wx.BOTTOM, 4)
         self._pull_btn = wx.Button(self._body, label="P&ull model")
