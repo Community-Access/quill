@@ -45,6 +45,7 @@ from quill.core.counted import plural
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.media_match import media_use_pattern
 from quill.core.wordpress.site import raw_text, rendered
+from quill.core.wordpress.workbench_fleet import waiting_words
 from quill.core.wordpress.workbench_no_rest import across_note
 from quill.core.wordpress.workbench_rows import WbRow
 
@@ -550,7 +551,7 @@ def fleet_rows(facts: Iterable[tuple[str, Mapping[str, Any]]]) -> list[WbRow]:
     for site, fact in facts:
         parts = [f"WordPress {fact.get('version') or 'version not said'}"]
         if fact.get("waiting") is not None:
-            parts.append(f"{fact['waiting']} comments waiting")
+            parts.append(waiting_words(fact))
         if fact.get("plugins") is not None:
             parts.append(f"{fact['plugins']} plugins")
         if fact.get("health"):

@@ -101,7 +101,19 @@ def load_media(ctx: SiteContext, which: str, query: Mapping[str, object]) -> lis
         params["media_type"] = "image"
     rows = [media_row(r, ctx.name) for r in _collect(ctx.api, "wp/v2/media", params)]
     if which == "no_alt":
+        checked = len(rows)
         rows = [row for row in rows if not row.raw.get("alt_text")]
+        if checked >= pages_for(MAX_PAGES) * PER_PAGE:
+            # WordPress cannot be asked for "no alt text", so the pictures are read and
+            # sifted here. A full read is not the whole library: say so, or twelve rows
+            # (or none) read as every picture that needs one (#4689).
+            note = (
+                f"Checked the newest {checked} pictures on {ctx.name}; "
+                f"{len(rows)} of them have no alt text. Older pictures were not checked. "
+                "View > Load More checks more; Load All checks every one."
+            )
+            cells = {"title": note, "type": "", "alt_text": "", "uploaded": ""}
+            rows.insert(0, WbRow("unread", ctx.name, f"capped:{ctx.name}:no_alt", cells, note))
     return rows
 
 

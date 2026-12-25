@@ -23,10 +23,10 @@ import time
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.api import MAX_PER_PAGE, WordPressApi, WordPressApiError
 from quill.core.wordpress.workbench_rows import WbRow
 
-__all__ = ["ASPECTS", "fleet_fact", "fleet_rows", "merge_fleet"]
+__all__ = ["ASPECTS", "fleet_fact", "fleet_rows", "merge_fleet", "waiting_words"]
 
 ASPECTS = ("health", "backups", "security", "updates")
 
@@ -61,20 +61,42 @@ def _plugin_state(namespaces: Iterable[str], pattern: re.Pattern[str], what: str
     return f"unavailable: WordPress has no {what} API"
 
 
+def _waiting(api: WordPressApi) -> tuple[int, bool]:
+    """Comments waiting for approval, and whether that is the site's own total.
+
+    WordPress says the total in a header on a one-row read. A site that strips
+    the header is counted over one page, and a full page is then "or more":
+    a hundred was once shown as the number for a site with thousands.
+    """
+    asked: dict[str, object] = {"status": "hold", "_fields": "id"}
+    request = getattr(api, "request", None)
+    if callable(request):
+        answer = request("GET", "wp/v2/comments", params={**asked, "per_page": 1})
+        total = getattr(answer, "total", None)
+        if total is not None:
+            return int(total), True
+    count = sum(1 for _c in api.iter_collection("wp/v2/comments", asked, max_pages=1))
+    return count, count < MAX_PER_PAGE
+
+
+def waiting_words(fact: Mapping[str, Any]) -> str:
+    """ "3 comments waiting", or "100 or more comments waiting" when only one page was counted."""
+    count = fact["waiting"]
+    if fact.get("waiting_or_more"):
+        return f"{count} or more comments waiting (only the first {count} were counted)"
+    return f"{count} comments waiting"
+
+
 def fleet_fact(
     api: WordPressApi, version: str, namespaces: Iterable[str], *, now: float | None = None
 ) -> dict[str, Any]:
     """What one site says for the Fleet, each aspect in its state."""
     spaces = list(namespaces)
-    waiting = sum(
-        1
-        for _c in api.iter_collection(
-            "wp/v2/comments", {"status": "hold", "_fields": "id"}, max_pages=1
-        )
-    )
+    waiting, exact = _waiting(api)
     return {
         "version": version,
         "waiting": waiting,
+        "waiting_or_more": not exact,
         "health": _health(api, spaces),
         "backups": _plugin_state(spaces, _BACKUP, "backups"),
         "security": _plugin_state(spaces, _SECURITY, "security"),
@@ -119,7 +141,7 @@ def fleet_rows(
         else:
             parts = [f"WordPress {fact.get('version') or 'version not said'}"]
             if fact.get("waiting") is not None:
-                parts.append(f"{fact['waiting']} comments waiting")
+                parts.append(waiting_words(fact))
             if fact.get("stale"):
                 read = _ago(float(fact.get("read_at") or when), when)
                 parts.insert(0, f"stale, as read {read}; not answering now: {fact['stale']}")

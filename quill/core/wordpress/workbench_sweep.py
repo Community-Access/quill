@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
@@ -219,6 +220,41 @@ def _fingerprint(html: str) -> str:
     return hashlib.sha256(words.encode("utf-8")).hexdigest() if words else ""
 
 
+def _path(item: Mapping[str, Any]) -> str:
+    """The last part of an item's address, which is what a link to it ends in."""
+    link = str(item.get("link", "") or "")
+    return link.rstrip("/").rsplit("/", 1)[-1] if link else ""
+
+
+def _link_index(texts: Sequence[str], longest: int) -> list[tuple[str, int]]:
+    """What follows every slash in every text, with which text it is in, sorted.
+
+    ``"/" + path in text`` is true exactly when something after a slash in the
+    text starts with *path*, so one pass over the site's text answers "who
+    links to this?" for every item. Each item used to search every other
+    item's whole text, which is the site's size squared (#4713).
+    """
+    found: set[tuple[str, int]] = set()
+    for number, text in enumerate(texts):
+        start = text.find("/")
+        while start != -1:
+            following = text.find("/", start + 1)
+            end = len(text) if following == -1 else following
+            found.add((text[start + 1 : min(end, start + 1 + longest)], number))
+            start = following
+    return sorted(found)
+
+
+def _texts_with(index: Sequence[tuple[str, int]], path: str) -> list[int]:
+    """Which texts hold ``"/" + path``, in their own order."""
+    at = bisect_left(index, (path, -1))
+    hits: set[int] = set()
+    while at < len(index) and index[at][0].startswith(path):
+        hits.add(index[at][1])
+        at += 1
+    return sorted(hits)
+
+
 def content_audit(scan: SiteScan, *, now: datetime | None = None) -> list[WbRow]:
     """The content audit's problems, one row each."""
     today = now or datetime.now(UTC)
@@ -227,7 +263,9 @@ def content_audit(scan: SiteScan, *, now: datetime | None = None) -> list[WbRow]
     # Each item's text, extracted once: the audit used to rebuild every other
     # item's text for every item it looked at.
     texts = {id(i): _text(i.get("content")) for i in scan.items}
-    every_text = "\n".join(texts.values())
+    index = _link_index(
+        [texts[id(i)] for i in scan.items], max((len(_path(i)) for i in items), default=0)
+    )
     titles = Counter(_title(i).strip().casefold() for i in items)
     prints = Counter(
         p for i in items if _words(texts[id(i)]) >= 50 and (p := _fingerprint(texts[id(i)]))
@@ -237,12 +275,9 @@ def content_audit(scan: SiteScan, *, now: datetime | None = None) -> list[WbRow]
         link = str(item.get("link", "") or "")
         content = texts[id(item)]
         key = str(item.get("id", ""))
-        path = link.rstrip("/").rsplit("/", 1)[-1] if link else ""
-        linking = [
-            _title(other)
-            for other in scan.items
-            if other is not item and path and f"/{path}" in texts[id(other)]
-        ]
+        path = _path(item)
+        holders = [scan.items[n] for n in _texts_with(index, path)] if path else []
+        linking = [_title(other) for other in holders if other is not item]
         base = {
             "route": _route(item),
             "item_id": item.get("id"),
@@ -253,7 +288,7 @@ def content_audit(scan: SiteScan, *, now: datetime | None = None) -> list[WbRow]
 
         add = partial(_finding, rows, scan.site, key, title, link, base)
 
-        if item.get("type") == "page" and path and f"/{path}" not in every_text:
+        if item.get("type") == "page" and path and not holders:
             add("orphan", "Nothing links to it", f"{title}: no other post or page links to it.")
         modified = str(item.get("modified_gmt", "") or "")
         if modified:

@@ -62,21 +62,26 @@ _ID_AT_END = re.compile(r"\((\d+)\)\s*$")
 
 
 def term_ids(values: Sequence[str], names: Mapping[str, int]) -> tuple[list[int], list[str]]:
-    """Ids for "News (12)", "12" or "News"; and the names that match nothing."""
+    """Ids for "News (12)", "12" or "News"; and the names that match nothing.
+
+    A known name is tried first, so a tag called 2024, or one called
+    "Top (10)", is that tag and never whichever term has that number (#4689).
+    Only text that names nothing is read as "Name (id)" or as a bare id.
+    """
     ids: list[int] = []
     unknown: list[str] = []
-    folded = {name.casefold(): ident for name, ident in names.items()}
+    folded = {name.strip().casefold(): ident for name, ident in names.items()}
     for value in values:
         text = value.strip()
         if not text:
             continue
         match = _ID_AT_END.search(text)
-        if match:
-            ids.append(int(match.group(1)))
-        elif text.isdigit():
-            ids.append(int(text))
-        elif text.casefold() in folded:
+        if text.casefold() in folded:
             ids.append(folded[text.casefold()])
+        elif match:
+            ids.append(int(match.group(1)))
+        elif text.isascii() and text.isdigit():
+            ids.append(int(text))
         else:
             unknown.append(text)
     return ids, unknown

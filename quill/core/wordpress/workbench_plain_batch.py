@@ -42,6 +42,7 @@ from typing import Any
 from quill.core.counted import plural
 from quill.core.error_codes import CodedError
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.exact_lookup import named, one_id, several_words
 from quill.core.wordpress.site import kind_route
 from quill.core.wordpress.workbench_edit import (
     EditConflict,
@@ -312,12 +313,22 @@ class SitePlan:
         return said + "."
 
 
-def _exact(api: WordPressApi, route: str, name: str, field_name: str = "name") -> int:
-    found = api.get(route, search=name, _fields=f"id,{field_name}", per_page=100)  # #2636
-    for raw in found if isinstance(found, list) else []:
-        if str(raw.get(field_name, "")).casefold() == name.casefold():
-            return int(raw.get("id", 0) or 0)
-    return 0
+def _exact(api: WordPressApi, route: str, name: str, what: str, plan: SitePlan) -> int:
+    """The id of the one row called *name* (#2636); 0 for none, -1 for several.
+
+    Every page of the site's search is read (it was the first hundred rows that
+    contain the name). Several rows with the name are refused, as the plan's
+    problem, never settled by taking the first: a batch that moved the wrong
+    person's drafts is not put right by Undo.
+    """
+    found = named(api, route, name)
+    if len(found) > 1:
+        plan.problem = (
+            f"it has {len(found)} {what} called {name}, {several_words(found)}, "
+            "and QUILL will not guess which you mean."
+        )
+        return -1
+    return one_id(found)
 
 
 def resolve(request: BatchRequest, site: str, api: WordPressApi) -> SitePlan:
@@ -330,20 +341,26 @@ def resolve(request: BatchRequest, site: str, api: WordPressApi) -> SitePlan:
         query["after"] = request.age.after
     try:
         if request.author:
-            ident = _exact(api, "wp/v2/users", request.author)
+            ident = _exact(api, "wp/v2/users", request.author, "accounts", plan)
+            if ident < 0:
+                return plan
             if not ident:
                 plan.problem = f"{request.author} has no account there."
                 return plan
             query["author"] = ident
         if request.category:
-            ident = _exact(api, "wp/v2/categories", request.category)
+            ident = _exact(api, "wp/v2/categories", request.category, "categories", plan)
+            if ident < 0:
+                return plan
             if not ident:
                 plan.problem = f"it has no category called {request.category}."
                 return plan
             query["categories"] = ident
         tag_id = 0
         if request.action != "status":
-            tag_id = _exact(api, "wp/v2/tags", request.value)
+            tag_id = _exact(api, "wp/v2/tags", request.value, "tags", plan)
+            if tag_id < 0:
+                return plan
             if not tag_id and request.action == "remove_tag":
                 plan.problem = f"it has no tag called {request.value}."
                 return plan

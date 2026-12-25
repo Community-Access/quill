@@ -348,3 +348,30 @@ def test_a_review_round_keeps_a_reviewer_assigned_while_it_ran(tmp_path) -> None
     watch_round(_Commands())
     left = {(r.item_id, r.assigned) for r in ed.load_reviews(tmp_path)}
     assert left == {(3, 20.0), (1, 30.0)}  # item 2 finished; the newer two kept
+
+
+def test_a_certificate_read_that_fails_is_tried_again_the_same_day() -> None:
+    """#4689 row 57: a timeout used to spend the day's one read and say nothing."""
+    asked: list[float] = []
+    answers: list[Any] = [
+        CertificateError("shop.example did not answer."),
+        CertificateError("shop.example did not answer."),
+        NOW + 20 * DAY,
+        NOW + 20 * DAY,
+    ]
+
+    def reader(_host: str, _port: int) -> float:
+        answer = answers[len(asked)]
+        asked.append(NOW)
+        if isinstance(answer, CertificateError):
+            raise answer
+        return float(answer)
+
+    site, state, ctx = Shop(), WatchState(), WatchContext(cert_reader=reader)
+    assert _round(site, state, ["certificate"], ctx) == []
+    assert _round(site, state, ["certificate"], ctx, now=NOW + 60) == []
+    assert len(asked) == 2, "the failed read did not use up the day"
+    said = _round(site, state, ["certificate"], ctx, now=NOW + 120)
+    assert len(said) == 1 and "runs out on 30 November 2026" in said[0]
+    assert _round(site, state, ["certificate"], ctx, now=NOW + 180) == []
+    assert len(asked) == 3, "a read that worked is still once a day"

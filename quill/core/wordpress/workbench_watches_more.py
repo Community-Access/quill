@@ -222,7 +222,13 @@ def _certificate(site: str, api: Any, state: Any, ctx: WatchContext) -> list[str
     try:
         expiry = ctx.cert_reader(*target)
     except CertificateError as exc:
-        if not exc.untrusted or first or warned.get(site) == _UNTRUSTED:
+        if not exc.untrusted:
+            # The read did not happen (no answer, a timeout). Give the day's turn
+            # back so the next round asks again: one bad minute used to end the
+            # day's check, and a week of them hid a certificate running out (#4689).
+            _slot(state, "period").pop(f"{site}:certificate", None)
+            return []
+        if first or warned.get(site) == _UNTRUSTED:
             return []
         warned[site] = _UNTRUSTED
         return [

@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING, Any
 
 from quill.core.forms import qaf_site
 from quill.core.wordpress import workbench_gravity_search as gravity_search
-from quill.core.wordpress.api import WordPressApiError
+from quill.core.wordpress.api import MAX_PER_PAGE, WordPressApiError
 from quill.core.wordpress.site import friendly_date
 from quill.core.wordpress.workbench_listing import pages_for
 from quill.core.wordpress.workbench_qaf_spam import held_reason, mark_entry
@@ -160,16 +160,7 @@ def plan_gravity_field_type_change(
             if new_type == "checkbox":
                 old_inputs = field.get("inputs")
                 old_inputs = old_inputs if isinstance(old_inputs, list) else []
-                inputs: list[dict[str, Any]] = []
-                for number, choice in enumerate(choices, start=1):
-                    old_input = old_inputs[number - 1] if number <= len(old_inputs) else {}
-                    item = deepcopy(old_input) if isinstance(old_input, dict) else {}
-                    item["id"] = f"{field_id}.{number}"
-                    item["label"] = str(
-                        choice.get("text") or choice.get("value") or f"Choice {number}"
-                    )
-                    inputs.append(item)
-                field["inputs"] = inputs
+                field["inputs"] = _checkbox_inputs(str(field_id), choices, old_inputs)
             else:
                 if "inputs" in field:
                     field.pop("inputs")
@@ -238,6 +229,42 @@ def plan_gravity_field_type_change(
         tuple(adjusted),
         tuple(removed),
     )
+
+
+def _checkbox_inputs(
+    field_id: str, choices: Sequence[Mapping[str, Any]], old_inputs: Sequence[Any]
+) -> list[dict[str, Any]]:
+    """One input for each choice, each with an id Gravity Forms can store answers under.
+
+    An input the field already had keeps its id, because saved responses are
+    filed under it. A new one takes the next free number that does not end in
+    0: Gravity Forms skips those itself, since ``3.10`` and ``3.1`` are one
+    number to it and the tenth box would write over the first.
+    """
+    kept: list[str] = []
+    for position in range(len(choices)):
+        old = old_inputs[position] if position < len(old_inputs) else None
+        ident = str(old.get("id", "")) if isinstance(old, Mapping) else ""
+        head, _dot, tail = ident.partition(".")
+        good = head == field_id and tail.isdigit() and int(tail) % 10 != 0 and ident not in kept
+        kept.append(f"{field_id}.{int(tail)}" if good else "")
+    used = {int(i.partition(".")[2]) for i in kept if i}
+    inputs: list[dict[str, Any]] = []
+    number = 0
+    for position, choice in enumerate(choices):
+        ident = kept[position]
+        if not ident:
+            number += 1
+            while number % 10 == 0 or number in used:
+                number += 1
+            used.add(number)
+            ident = f"{field_id}.{number}"
+        old = old_inputs[position] if position < len(old_inputs) else None
+        item = deepcopy(dict(old)) if isinstance(old, Mapping) else {}
+        item["id"] = ident
+        item["label"] = str(choice.get("text") or choice.get("value") or f"Choice {position + 1}")
+        inputs.append(item)
+    return inputs
 
 
 def gravity_replacement_problems(
@@ -341,6 +368,20 @@ def _entry_row(
     )
 
 
+def _capped_row(
+    site: str, plugin: str, which: str, shown: int, cut: Sequence[str], total: int | None = None
+) -> WbRow:
+    """First in a list that is not the whole of it, saying so and how to read the rest."""
+    what = "responses held as spam" if which == "spam" else "responses"
+    of = f" of {total}" if total is not None and total > shown else ""
+    note = f"Showing the newest {shown}{of} {PLUGIN_NAMES[plugin]} {what} on {site}."
+    if cut:
+        note += f" Not every response was read for {', '.join(cut)}."
+    note += " View > Load More reads more; Load All reads every one."
+    cells = {"form": note, "what": note, "plugin": PLUGIN_NAMES[plugin], "status": "", "when": ""}
+    return WbRow("unread", site, f"capped:{site}:{plugin}:{which}", cells, note)
+
+
 def _qaf_rows(ctx: SiteContext, which: str) -> list[WbRow]:
     namespace = _qaf_ns(ctx)
     forms = [qaf_site.form_from_payload(r) for r in ctx.api.iter_collection(f"{namespace}/forms")]
@@ -366,9 +407,13 @@ def _qaf_rows(ctx: SiteContext, which: str) -> list[WbRow]:
         ]
     status = "spam" if which == "spam" else "active"
     rows: list[WbRow] = []
+    pages = pages_for(3)
+    cut: list[str] = []  # the forms with more responses than were read
     for form in forms:
         params = {"form_id": form.id, "status": status, "orderby": "created_at", "order": "DESC"}
-        for raw in ctx.api.iter_collection(f"{namespace}/entries", params, max_pages=3):
+        read = 0
+        for raw in ctx.api.iter_collection(f"{namespace}/entries", params, max_pages=pages):
+            read += 1
             entry = qaf_site.response_from_payload(raw)
             rows.append(
                 _entry_row(
@@ -383,7 +428,15 @@ def _qaf_rows(ctx: SiteContext, which: str) -> list[WbRow]:
                     raw,
                 )
             )
-    return rows[:_MAX_ENTRIES]
+        if read >= pages * MAX_PER_PAGE:
+            cut.append(form.title)
+    # Newest first across every form before anything is dropped: cutting in
+    # form order kept the first form's oldest and lost the last form's newest.
+    rows.sort(key=lambda row: row.modified_gmt, reverse=True)
+    limit = max(_MAX_ENTRIES, pages * MAX_PER_PAGE)
+    if len(rows) > limit or cut:
+        rows = [_capped_row(ctx.name, "qaf", which, min(len(rows), limit), cut), *rows[:limit]]
+    return rows
 
 
 def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
@@ -419,14 +472,13 @@ def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
     if not titles:
         return []
     searching = scope is not None and scope.active
+    asked = scope if scope is not None else gravity_search.GravityScope()
+    pages = pages_for(3)  # View > Load More and Load All raise it; it was one page, always
     entries = gravity_search.read_entries(
-        ctx.api,
-        f"{GRAVITY_NAMESPACE}/entries",
-        list(titles),
-        status,
-        scope,
-        pages_for(3) if searching else 1,
+        ctx.api, f"{GRAVITY_NAMESPACE}/entries", list(titles), status, asked, pages
     )
+    full = len(entries) >= pages * gravity_search.PAGE_SIZE
+    more = asked.total > len(entries) if asked.total is not None else full
     rows = []
     for entry in entries:
         answers = {k: v for k, v in entry.items() if k[:1].isdigit() and v not in ("", None)}
@@ -443,7 +495,9 @@ def _gravity_rows(ctx: SiteContext, which: str) -> list[WbRow]:
                 entry,
             )
         )
-    return rows if searching else rows[:_MAX_ENTRIES]
+    if more and not searching:  # a search says its own count (count_words)
+        rows.insert(0, _capped_row(ctx.name, "gravity", which, len(rows), (), asked.total))
+    return rows
 
 
 def load_forms(ctx: SiteContext, which: str) -> list[WbRow]:
@@ -460,7 +514,10 @@ def load_forms(ctx: SiteContext, which: str) -> list[WbRow]:
     if "gravity" in plugins:
         rows += _gravity_rows(ctx, which)
     if which != "all":
-        rows.sort(key=lambda row: row.modified_gmt, reverse=True)
+        notes = [row for row in rows if row.kind == "unread"]  # what was not read comes first
+        entries = [row for row in rows if row.kind != "unread"]
+        entries.sort(key=lambda row: row.modified_gmt, reverse=True)
+        rows = notes + entries
     return rows
 
 

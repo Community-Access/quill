@@ -29,6 +29,7 @@ from quill.core.counted import plural
 from quill.core.wordpress import query as wq
 from quill.core.wordpress import site_taxonomies as tx
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.exact_lookup import named, several_words
 from quill.core.wordpress.workbench_rows import WbRow
 from quill.core.workbench.filters import Condition, Operator, Query
 
@@ -140,13 +141,22 @@ def resolve_terms(api: WordPressApi) -> Resolver:
                 ids.append(text)
                 continue
             try:
-                found = api.get(route, slug=text, _fields="id") or api.get(
-                    route, search=text, _fields="id"
-                )
-            except WordPressApiError:
-                found = []
-            if not isinstance(found, list) or not found or not isinstance(found[0], dict):
+                by_slug = api.get(route, slug=text, _fields="id")
+                found = [r for r in by_slug if isinstance(r, dict)] if by_slug else []
+                # A slug is one term. A name is looked for exactly, on every page of
+                # the search: its first row was whatever *contains* the text (#4689).
+                found = found[:1] or named(api, route, text)
+            except WordPressApiError as exc:
+                raise wq.QueryError(
+                    f"The site would not look up {text} in {base}: {exc.plain or exc}"
+                ) from exc
+            if not found:
                 raise wq.QueryError(f"There is no {base} called {text} on this site.")
+            if len(found) > 1:
+                raise wq.QueryError(
+                    f"{len(found)} {base} on this site are called {text}, "
+                    f"{several_words(found)}. Give the number instead of the name."
+                )
             ids.append(str(found[0].get("id", 0)))
         return ids
 
