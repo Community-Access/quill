@@ -132,3 +132,6 @@ class AgentInsightCommandsMixin:
             _SHAPES_WINDOW,
             lambda: ShapingFrame(self._ai_parent(), hooks, start=start),  # type: ignore[attr-defined]
         )
+        frame = (getattr(self, "_ai_windows", None) or {}).get(_SHAPES_WINDOW)
+        if frame:
+            frame.return_to = window  # closing goes back to the task that asked

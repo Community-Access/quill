@@ -36,6 +36,7 @@ import wx
 
 from quill.core.ai import shaping_inventory as inventory
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.dialog_contract import apply_listbox_activation
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 
@@ -110,8 +111,9 @@ class ShapingFrame(wx.Frame):
             sizer,
             "&Details",
             "",
-            "More about the row you last selected: the start of an instruction file's "
-            "text, or what a setting does. Read it with the arrow keys.",
+            "More about the selected row of the list you were last in: the start of "
+            "an instruction file's text, or what a setting does. Read it with the "
+            "arrow keys.",
             lines=4,
         )
 
@@ -134,12 +136,29 @@ class ShapingFrame(wx.Frame):
         refresh.Bind(wx.EVT_BUTTON, lambda _e: self.refresh(tell=True))
         _close_row(self, sizer, self.edit_button, self.folder_button, refresh)
 
-        self.available.Bind(wx.EVT_LISTBOX, lambda _e: self._chosen(inventory.AVAILABLE))
-        self.loaded.Bind(wx.EVT_LISTBOX, lambda _e: self._chosen(inventory.LOADED))
+        for scope in (inventory.AVAILABLE, inventory.LOADED):
+            control = self._list(scope)
+            control.Bind(wx.EVT_LISTBOX, lambda _e, s=scope: self._chosen(s))
+            # The list with focus is the one Details and the buttons follow: Tab
+            # into a list selects nothing new, so no selection event says so.
+            # Silent: the reader says the list and its row (GATE-13).
+            control.Bind(wx.EVT_SET_FOCUS, lambda e, s=scope: (self._chosen(s), e.Skip()))
+            # Enter on a row opens its file, or says why there is none to open.
+            apply_listbox_activation(control, lambda _e: self.edit())
+        #: The task window whose Loaded button opened this; closing returns there.
+        self.return_to: Any = None
+        self.Bind(wx.EVT_CLOSE, self._on_close)
         self.SetInitialSize(dip_size(self, 720, 620))
         self.Centre()
         self.refresh()
         focus_on(self, self._list(self._active))
+
+    def _on_close(self, event: Any) -> None:
+        """Closing goes back to the task window that opened this, not to the editor."""
+        event.Skip()
+        target, self.return_to = self.return_to, None
+        if target:
+            wx.CallAfter(_raise, target)
 
     # -- the rows ----------------------------------------------------------------- #
 
@@ -161,6 +180,8 @@ class ShapingFrame(wx.Frame):
         ):
             control = self._list(scope)
             index = control.GetSelection()
+            before = self._rows[scope]
+            was = _row_key(before[index]) if 0 <= index < len(before) else None
             try:
                 rows = list(read())
             except Exception as error:  # noqa: BLE001 - a list that cannot be read says so
@@ -170,22 +191,34 @@ class ShapingFrame(wx.Frame):
             self._rows[scope] = rows
             control.Set([row.sentence for row in rows])
             if rows:
-                control.SetSelection(min(max(index, 0), len(rows) - 1))
+                # The same row, wherever it now is; the same place only when it is gone.
+                keys = [_row_key(row) for row in rows]
+                keep = keys.index(was) if was in keys else min(max(index, 0), len(rows) - 1)
+                control.SetSelection(keep)
         self._show_details()
         if tell:
             # A refresh changes rows under focus without a selection change, which
             # the reader does not say: the counts are the news.
-            self._hooks.announce(
-                f"Refreshed. {len(self._rows[inventory.AVAILABLE])} set up on this computer, "
-                f"{len(self._rows[inventory.LOADED])} loaded by the current task."
-            )
+            counts = ", ".join(self._counted(scope) for scope in self._rows)
+            self._hooks.announce(f"Refreshed. {counts}.")
+
+    def _counted(self, scope: str) -> str:
+        rows = self._rows[scope]
+        name = (
+            "set up on this computer"
+            if scope == inventory.AVAILABLE
+            else "loaded by the current task"
+        )
+        if len(rows) == 1 and rows[0].kind == "error":
+            return f"the list of what is {name} could not be read"
+        return f"{len(rows)} {name}"
 
     def _chosen(self, scope: str) -> None:
         self._active = scope
         self._show_details()
 
     def selected(self) -> Any:
-        """The row the buttons act on: the last one selected, in either list."""
+        """The row the buttons act on: the selected row of the list you were last in."""
         rows = self._rows[self._active]
         index = self._list(self._active).GetSelection()
         return rows[index] if 0 <= index < len(rows) else None
@@ -197,7 +230,11 @@ class ShapingFrame(wx.Frame):
             parts = [row.detail] if row.detail else []
             if row.path is not None:
                 parts.append(f"File: {row.path}")
-            detail = "\n\n".join(parts) or "There is nothing more to say about this row."
+            if row.path is None:
+                parts.append(NO_FILE)  # why Edit and Show in Folder are unavailable
+            elif not row.editable:
+                parts.append(NOT_EDITABLE)
+            detail = "\n\n".join(parts)
         self.details.SetValue(detail)
         has_file = bool(row is not None and row.path is not None)
         self.edit_button.Enable(bool(has_file and row.editable))
@@ -245,3 +282,13 @@ class ShapingFrame(wx.Frame):
             self._hooks.announce(f"File Explorer could not be opened: {error}.")
             return
         self._hooks.announce(f"Showing {path.name} in File Explorer.")
+
+
+def _row_key(row: Any) -> tuple[Any, ...]:
+    """What makes a row the same row after a refresh."""
+    return (row.kind, row.path, row.sentence)
+
+
+def _raise(window: Any) -> None:
+    if window:  # it may have closed in the meantime
+        window.Raise()

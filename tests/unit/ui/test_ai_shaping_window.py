@@ -77,7 +77,7 @@ def test_a_setting_row_has_no_file_and_both_buttons_are_dimmed(world) -> None:
     _select(frame, frame.available, 0)
 
     assert not frame.edit_button.IsEnabled() and not frame.folder_button.IsEnabled()
-    assert frame.details.GetValue() == "Change it in Choose."
+    assert frame.details.GetValue().startswith("Change it in Choose.")
     frame.edit()
     frame.show_in_folder()
     assert said == [NO_FILE, NO_FILE] and opened == [] and revealed == []
@@ -133,6 +133,64 @@ def test_refresh_reads_again_keeps_the_selection_and_says_the_counts(world) -> N
     assert frame.available.GetSelection() == 1
     assert frame.loaded.GetCount() == 2
     assert said == ["Refreshed. 3 set up on this computer, 2 loaded by the current task."]
+
+
+def test_the_list_that_takes_focus_is_the_one_details_and_the_buttons_follow(world) -> None:
+    """Tab into a list selects nothing new, so focus itself must make it the active one."""
+    make, said, *_rest = world
+    frame = make()
+    assert frame.selected().kind == "connection"
+
+    event = wx.FocusEvent(wx.wxEVT_SET_FOCUS, frame.loaded.GetId())
+    event.SetEventObject(frame.loaded)
+    frame.loaded.GetEventHandler().ProcessEvent(event)
+
+    assert frame.selected().kind == "loaded_note"
+    assert frame.edit_button.IsEnabled()
+    assert said == []  # the reader says the list and the row; the app adds nothing
+
+
+def test_refresh_keeps_the_same_row_when_one_appears_above_it(world) -> None:
+    make, _said, _opened, _revealed, available, *_rest = world
+    frame = make()
+    _select(frame, frame.available, 1)  # AGENTS.md
+
+    available.insert(0, ShapingRow(AVAILABLE, "delivery", "Answers open in a window."))
+    frame.refresh()
+
+    assert frame.available.GetSelection() == 2
+    assert frame.selected().kind == "project_note"
+
+
+def test_details_say_why_a_setting_row_has_nothing_to_open_and_enter_says_it(world) -> None:
+    make, said, opened, *_rest = world
+    frame = make()
+    _select(frame, frame.available, 0)
+
+    assert NO_FILE in frame.details.GetValue()
+    frame.edit()  # what Enter on the row does
+
+    assert said == [NO_FILE] and opened == []
+
+
+def test_a_list_that_cannot_be_read_is_not_counted_as_a_row(wx_session_app: Any) -> None:
+    said: list[str] = []
+
+    def broken() -> list[Any]:
+        raise OSError("disk")
+
+    hooks = ShapingHooks(
+        announce=said.append, available=lambda: [], loaded=broken, open_file=lambda _p: None
+    )
+    frame = ShapingFrame(None, hooks)
+    try:
+        frame.refresh(tell=True)
+        assert said == [
+            "Refreshed. 0 set up on this computer, "
+            "the list of what is loaded by the current task could not be read."
+        ]
+    finally:
+        frame.Destroy()
 
 
 def test_a_file_that_went_away_is_said_not_opened(world) -> None:
