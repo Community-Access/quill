@@ -13875,7 +13875,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 393 audited sites (393 helped).</p>
+<p>Control coverage: 398 audited sites (398 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14288,6 +14288,11 @@ command from doing what your account can do.</p>
 newest first. Every conversation with the AI is saved on this computer
 as it goes. Press Enter on one to open it and carry on where it left
 off; Delete removes one after asking.</p>
+<p><strong>Second Opinion.</strong> Ask a different AI you have set up
+to review the last answer. Choose the AI, read exactly what will be
+sent, then choose Send for Review; nothing is sent before that. The
+review is labelled with which AI wrote it, is shown only here, and is
+not added to the conversation or sent to the first AI.</p>
 <p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
 your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
 Test asks before sending three seconds of generated silence. You must
@@ -14760,6 +14765,10 @@ shortcuts are never opened.</li>
 such as what was the second option again, and shows the answer in its
 own window. Neither the question nor the answer is added to the
 conversation, and an aside cannot change anything.</li>
+<li><code>opinion</code>: Asks a different AI you have set up to review
+the last answer and say where it disagrees. You choose which AI and read
+exactly what will be sent before anything is sent. The review is shown
+labelled as that AI’s words and is not added to the conversation.</li>
 <li><code>find</code>: Searches the text of every saved conversation for
 words you remember, and opens the one you choose on the message that
 matched. Nothing is sent: the conversations are on this computer.</li>
@@ -14981,6 +14990,19 @@ off.</li>
 computer, after asking. It cannot be brought back.</li>
 <li><code>close</code>: Closes this window and leaves the conversation
 you had open.</li>
+</ul>
+<h4
+id="secondopiniondialog-quilluihosted_ai_second_opinionpy">SecondOpinionDialog
+(<code>quill/ui/hosted_ai_second_opinion.py</code>)</h4>
+<ul>
+<li><code>self.who</code>: The other AIs you have set up. Choose the one
+to ask for a review of the last answer. The AI that wrote the answer is
+not listed, and nothing is sent by choosing.</li>
+<li><code>self._send</code>: Sends the text in What will be sent to the
+AI chosen in the list, and to no other. The review appears in Second
+opinion. If that AI fails, nothing is tried anywhere else.</li>
+<li><code>close</code>: Closes this window and goes back to the
+conversation, which is as it was. The review is not kept.</li>
 </ul>
 <h4 id="usageframe-quilluihosted_ai_usagepy">UsageFrame
 (<code>quill/ui/hosted_ai_usage.py</code>)</h4>

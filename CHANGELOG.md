@@ -319,6 +319,15 @@ Workbench. The last four also apply to the GitHub Workbench.
   search runs in the background, says how far it has got every ten seconds,
   and stops on `Escape`. Results are kept for ten minutes. Nothing is sent
   anywhere. (#2535)
+- **Second opinion from a different AI.** **Second Opinion...** (`Alt+O`) in
+  the AI Conversation window asks another AI you have set up to review the
+  last answer and say where it disagrees. You choose which AI, and the window
+  shows exactly what will be sent, your last question and the AI's last
+  answer and nothing else, before anything is sent. The review is labelled
+  with which AI wrote it and that it is not your words. It is not added to
+  the conversation and is not sent to the first AI, and it can never answer
+  or approve anything for you. If the chosen AI fails, nothing is tried
+  anywhere else. (#2537)
 
 ### Updates that wait, and how speech reached you (2026-12-25)
 

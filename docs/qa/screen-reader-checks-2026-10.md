@@ -2579,6 +2579,17 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    Press Alt+F again within ten minutes: the words and results are still
    there.
 
-- [ ] Checks 1 to 5 with NVDA, in QUILL and QUILL Lite.
-- [ ] Checks 1 to 5 with JAWS, in QUILL and QUILL Lite.
-- [ ] Checks 1, 3 and 5 with Narrator.
+8. **Second Opinion** (Alt+O). Needs two AIs set up. After a reply, press
+   Alt+O. Focus is on Review with, which lists the other AI; nothing has been
+   sent. Tab to Before you send and What will be sent and read them: the AI
+   named is the one chosen, and the text is one instruction, your question
+   and the answer. Tab to Send for Review (it has no access key) and press Space: you hear "Sending the question and the answer to
+   ..." and then "Second opinion from ..." with the review, once, and it is
+   on the braille display. Second opinion starts with the line saying which
+   AI wrote it and that these are not your words. Close: the conversation
+   has not changed. With only one AI set up, Alt+O says no other AI is set up
+   and no window opens.
+
+- [ ] Checks 1 to 8 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 8 with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1, 3, 5, 6 and 8 with Narrator.

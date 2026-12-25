@@ -472,6 +472,39 @@ something and come back, the same words and results are there.
 Nothing is sent anywhere by a search: saved conversations are on this
 computer.
 
+#### Second opinion: ask another AI to review an answer
+
+If you have more than one AI set up in Choose Your AI, you can ask a second
+one to review what the first one said. **Second Opinion...** (`Alt+O`) in
+the conversation window opens a window for the last answer in the
+conversation.
+
+1. **Review with** lists the other AIs you have set up. The one that wrote the
+   answer is not listed, and Auto is never used here. Choose one.
+2. **Before you send** says what will go, how many words, and to which AI.
+   **What will be sent** holds the exact text, all of it: one instruction
+   asking for a review, your last question, and the AI's last answer.
+   Nothing else from the conversation and nothing from your document is sent.
+3. **Send for Review** is the next stop with `Tab` after those two, and has
+   no access key, so you pass what will be sent before you reach it. It
+   sends the text to the AI you chose, and only to
+   that one. Nothing is sent before you choose this button, and you hear where
+   it is going as it goes. It counts against that AI's own limits or cost,
+   like any other request to it.
+
+The review appears in **Second opinion**, under a line that says which AI
+wrote it and that these are not your words. It is announced when it arrives.
+**The first answer** is just above it, so you can read one and then the
+other.
+
+The review goes nowhere else. It is not added to the conversation, it is not
+sent back to the first AI, and it is not saved. If you want the first AI to
+see it, copy it and send it yourself. A review can never answer a question
+QUILL asks you, and it can never approve anything on your behalf.
+
+If the AI you chose does not answer, you hear why, and nothing is tried with
+a different AI. `Escape` stops a review that is on its way.
+
 ### Nothing is sent until you ask
 
 The free AI makes no request when QUILL starts, while you type, when you save,

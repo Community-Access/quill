@@ -24,6 +24,10 @@ is everything that takes the conversation somewhere else, with Close last:
   conversation, every branch, and open one on the message that matched
   (:mod:`quill.ui.hosted_ai_find_chats`). Built only where conversations are
   saved.
+* **Second Opinion...** (#2537) -- the last question and answer sent, after
+  the person has read exactly what goes and picked where, to one other AI
+  that is set up, for a review that is shown labelled and goes nowhere else
+  (:mod:`quill.ui.hosted_ai_second_opinion`).
 
 What the editor lends the window is one object, :class:`ChatTools`. A window
 with no editor behind it (an app's Ask) is given none, and the buttons that
@@ -127,7 +131,28 @@ class ChatMoreMixin:
             )
             find.Bind(wx.EVT_BUTTON, lambda _e: self._find_in_saved())
             buttons.append(find)
+        opinion = wx.Button(panel, label="Second &Opinion...")
+        opinion.SetHelpText(
+            "Asks a different AI you have set up to review the last answer and say "
+            "where it disagrees. You choose which AI and read exactly what will be sent "
+            "before anything is sent. The review is shown labelled as that AI's words "
+            "and is not added to the conversation."
+        )
+        opinion.Bind(wx.EVT_BUTTON, lambda _e: self._second_opinion())
+        buttons.append(opinion)
         return buttons
+
+    # -- Second Opinion (#2537) ------------------------------------------------ #
+
+    def _second_opinion(self) -> None:
+        from quill.ui.hosted_ai_second_opinion import ask_second_opinion
+
+        ask_second_opinion(
+            self,  # type: ignore[arg-type]
+            self._service,  # type: ignore[attr-defined]
+            self._conversation.turns,  # type: ignore[attr-defined]
+            self._announce,
+        )
 
     # -- Find in Saved Conversations (#2535) ---------------------------------- #
 

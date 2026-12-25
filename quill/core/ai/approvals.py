@@ -328,7 +328,14 @@ class ApprovalRequest:
     _future: Future[ApprovalChoice] = field(default_factory=Future, repr=False)
 
     def answer(self, choice: ApprovalChoice) -> None:
-        """Answer from the UI thread. A second answer is ignored."""
+        """Answer from the UI thread. A second answer is ignored.
+
+        Only a real :class:`ApprovalChoice` approves. Anything else -- a string
+        that happens to read "task", a message forwarded from another AI
+        (#2537) -- is the answer nobody gave, which is ``DENY``.
+        """
+        if not isinstance(choice, ApprovalChoice):
+            choice = ApprovalChoice.DENY
         if not self._future.done():
             self._future.set_result(choice)
 
