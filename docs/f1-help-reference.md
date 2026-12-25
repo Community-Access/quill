@@ -6907,7 +6907,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 383 audited sites (383 helped).
+Control coverage: 388 audited sites (388 helped).
 
 ### Every window, and what it is for
 
@@ -6930,6 +6930,8 @@ Control coverage: 383 audited sites (383 helped).
 **Answer.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
 **Ask About an Image.** Choose a picture and, if you like, a question about it. The picture goes to OpenAI on your ChatGPT subscription and the description comes back in a window you can read, copy or insert into your document.
+
+**Ask Aside.** Ask a side question about the conversation without adding it to the conversation. The question is sent with the conversation so far, and the answer is shown and kept here only until the conversation window closes. Escape stops a question that is still being answered.
 
 **AutoCorrect Entries.** Every correction AutoCorrect makes as you type, built in and your own, one per row: teh becomes the. Type in Find to narrow the list. Add makes a correction of your own, Edit changes the one you are on, Turn Off stops one without deleting it, and Remove deletes one of yours or puts a built-in one back. QUILL has the same window on the same key.
 
@@ -7248,6 +7250,12 @@ Control coverage: 383 audited sites (383 helped).
 
 - `self._quick`: Questions worth one keystroke. Arrow through them freely; press Enter, or Use This Question, to put the one you are on into the message box, where you can send it or change it. What can I do here? is answered on this computer and sends nothing.
 - `use`: Puts the highlighted quick question into the message box and says what else, if anything, will go with it. Nothing is sent yet.
+#### AsideDialog (`quill/ui/hosted_ai_aside.py`)
+
+- `self.question`: Type a question about the conversation so far and press Enter. It is answered here and is not added to the conversation. Escape stops a question that is still being answered.
+- `self.earlier`: The side questions asked from this conversation window since it was opened, newest first, each with its whole answer. They are not saved anywhere, and they go when the conversation window closes.
+- `self._ask`: Sends your side question with the conversation so far. The same as pressing Enter in the question box.
+- `close`: Closes this window and goes back to the conversation, which is as it was.
 #### AiChatFrame (`quill/ui/hosted_ai_chat.py`)
 
 - `self._message`: Type what you want to say and press Enter to send it. The reply is read aloud and added to the conversation above.
@@ -7261,6 +7269,7 @@ Control coverage: 383 audited sites (383 helped).
 #### ChatMoreMixin (`quill/ui/hosted_ai_chat_more.py`)
 
 - `found`: Lists every file path and web link the AI's replies named, so you can open one, open its folder, or copy it, without retyping it. Opening always asks first, and programs, scripts and shortcuts are never opened.
+- `aside`: Asks a side question about this conversation, such as what was the second option again, and shows the answer in its own window. Neither the question nor the answer is added to the conversation, and an aside cannot change anything.
 #### ChatGptFrame (`quill/ui/hosted_ai_chatgpt.py`)
 
 - `cont`: Opens OpenAI's sign-in page in your browser. Sign in, allow this app to use your plan, and come back here; this window says when it is done.

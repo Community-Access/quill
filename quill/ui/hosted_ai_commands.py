@@ -67,8 +67,7 @@ class HostedAiMixin(
     Answers, Review Changes, Ask, prompts and searches: hosted_ai_answers (GATE-11);
     Which AI, Choose Your AI, Usage and the account doors: hosted_ai_choose_commands;
     Do a Document Task and Do a Project Task: project_task_commands; the four
-    Describe commands (the screen, the window, the focus, the clipboard
-    picture): describe_screen_commands."""
+    Describe commands (screen, window, focus, clipboard picture): describe_screen_commands."""
 
     # ------------------------------------------------------------------ #
     # The three hooks -- the only things the two editors do differently

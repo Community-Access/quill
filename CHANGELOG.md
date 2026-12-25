@@ -80,6 +80,14 @@
   are never opened, and you hear why. Each item is checked again at the
   moment you press the button, a network path is not contacted until you ask,
   and a link to this computer or a private network is refused. (#2533)
+- **Ask Aside: a question that is not recorded.** **Ask Aside...** (`Alt+A`)
+  in the AI Conversation window asks a side question about the conversation,
+  such as "what was the second option again?". It is sent with the
+  conversation so far, and the answer is shown in its own window. Neither the
+  question nor the answer is added to the conversation, its transcript or the
+  saved conversation, and an aside cannot change anything. `Escape` stops a
+  question that is still being answered. Asides are listed in that window
+  until the conversation window closes. (#2534)
 
 ### Updates that wait, and how speech reached you (2026-12-25)
 

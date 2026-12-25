@@ -441,6 +441,31 @@ document", press **Enter** and answer **Yes** to read it. On "install.bat,
 script", **Open** says it is a script and will not be opened; **Open Folder**
 shows you where it is.
 
+### Ask Aside: a question that is not recorded
+
+In a long conversation you sometimes want to check something, such as "what
+was the second option again?", without that question becoming part of the
+conversation. **Ask Aside...** (**Alt+A**) in the conversation window opens a
+small window for exactly that.
+
+Type the question and press **Enter**. It is sent to the AI with the
+conversation so far, so the AI can answer about it, and it uses a request
+like any other message. The answer is announced when it arrives, all of a
+short answer and the first sentence of a long one, and the whole answer is in
+the **Answer** box.
+
+Neither the question nor the answer is added to the conversation, its
+transcript, an export, or the saved conversation. Your next message goes out
+as if the aside had never been asked. An aside cannot change your document or
+anything else.
+
+**Earlier asides** lists the asides you have asked from this conversation
+window, newest first, each with its whole answer. They are kept only until
+you close the conversation window; they are never saved.
+
+**Escape** stops a question that is still being answered, and nothing is kept
+from it. With no question on its way, **Escape** closes the window.
+
 ### Long conversations on the free AI
 
 Each message you send is one request, and conversations have their own monthly

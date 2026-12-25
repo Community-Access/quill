@@ -2497,6 +2497,15 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    question appears. On the link, Open asks with the whole address, and No is
    the default button. Copy says "Copied."
 
+6. **Ask Aside** (Alt+A). In a conversation with at least one reply, press
+   Alt+A, type "What was my first question?" and press Enter. You hear
+   "Working. Escape stops.", then the answer once, and it is on the braille
+   display; focus stays in the question box. Tab reaches Answer and Earlier
+   asides, where the row reads "You asked ... Answer ...". Close the window:
+   the conversation's transcript and Messages list do not contain the aside.
+   Ask another and press Escape at once: you hear "Stopped. Nothing was
+   kept." and the window stays open.
+
 - [ ] Checks 1 to 5 with NVDA, in QUILL and QUILL Lite.
 - [ ] Checks 1 to 5 with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1, 3 and 5 with Narrator.

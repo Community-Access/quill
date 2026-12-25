@@ -16,6 +16,10 @@ is everything that takes the conversation somewhere else, with Close last:
   with Open, Open Folder and Copy, each asked about and checked again at the
   moment of use (:mod:`quill.ui.hosted_ai_reply_links`). In every window,
   editor or not: without an editor Open still opens folders and web links.
+* **Ask Aside...** (#2534) -- a question about this conversation that is
+  answered in its own window and is not added to the conversation, its
+  transcript or the saved conversation (:mod:`quill.ui.hosted_ai_aside`). The
+  asides asked from this window are kept here, in memory, until it closes.
 
 What the editor lends the window is one object, :class:`ChatTools`. A window
 with no editor behind it (an app's Ask) is given none, and the buttons that
@@ -101,7 +105,35 @@ class ChatMoreMixin:
         )
         found.Bind(wx.EVT_BUTTON, lambda _e: self._links_and_files())
         buttons.append(found)
+        aside = wx.Button(panel, label="Ask &Aside...")
+        aside.SetHelpText(
+            "Asks a side question about this conversation, such as what was the second "
+            "option again, and shows the answer in its own window. Neither the question "
+            "nor the answer is added to the conversation, and an aside cannot change "
+            "anything."
+        )
+        aside.Bind(wx.EVT_BUTTON, lambda _e: self._ask_aside())
+        buttons.append(aside)
         return buttons
+
+    # -- Ask Aside (#2534) ---------------------------------------------------- #
+
+    def _ask_aside(self) -> None:
+        from quill.core.ai.aside import AsideHistory
+        from quill.ui.hosted_ai_aside import ask_aside
+
+        history = getattr(self, "_asides", None)
+        if history is None:
+            history = self._asides = AsideHistory()
+        ask_aside(
+            self,  # type: ignore[arg-type]
+            self._service,  # type: ignore[attr-defined]
+            self._conversation,  # type: ignore[attr-defined]
+            history,
+            self._announce,
+            ceiling=self._ceiling(),  # type: ignore[attr-defined]
+            direct=self._direct(),  # type: ignore[attr-defined]
+        )
 
     # -- Read in QUILL (#2530) ---------------------------------------------- #
 

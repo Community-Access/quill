@@ -14,6 +14,12 @@ from __future__ import annotations
 __all__ = ["CONVERSATION_PURPOSES"]
 
 CONVERSATION_PURPOSES: dict[str, str] = {
+    "Ask Aside": (
+        "Ask a side question about the conversation without adding it to the "
+        "conversation. The question is sent with the conversation so far, and the "
+        "answer is shown and kept here only until the conversation window closes. "
+        "Escape stops a question that is still being answered."
+    ),
     "Links and Files in This Conversation": (
         "Every file path and web link the AI named in this conversation, newest "
         "reply first, each with what kind of thing it is. Open asks first and only "
