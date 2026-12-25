@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AI decisions of record</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="ai-decisions-of-record">AI decisions of record</h1>
+<p><strong>Status:</strong> the record. Copied on 2026-12-25 from GitHub
+issue #2593, “Reference: AI decisions of record”, so the decisions can
+be read in the repository. Issue #2593 holds the same text.</p>
+<p>These are the decisions Jeff made for the AI features of the QUILL
+family between 2026-10-31 and 2026-12-18. They were first written in two
+plan documents, <code>codex.md</code> and <code>code.md</code>. Both
+were retired on 2026-11-29 and can be read in git history at commit
+<code>dd8fb1ef3</code>.</p>
+<p><strong>Why this page exists:</strong> without these decisions
+written down, the next person argues them again or breaks them by
+accident.</p>
+<p><strong>How to use it:</strong> a decision here stands until a newer
+dated decision replaces it. Add new decisions at the end, with the date
+and who made them. Do not renumber: code comments cite these
+numbers.</p>
+<p>The text below is the issue’s own. Notes added later are marked
+“Later note” and dated.</p>
+<h2 id="decisions-on-codexmd-2026-10-31">Decisions on codex.md
+(2026-10-31)</h2>
+<ol type="1">
+<li><strong>Codex size</strong>: the app-server ships once in the shared
+runtime, no opt-in download; measure whether the sandbox helpers (about
+80 MB) are needed with the shell off and leave them out if not.</li>
+<li><strong>Transcribe sign-in</strong>: its own “QUILL Transcribe”
+ChatGPT sign-in, ending the borrowed one (done).</li>
+<li><strong>First agent feature</strong>: QUILL and QUILL Lite document
+tasks on <code>TOOL_DESCRIPTORS</code>,
+<code>SafeEditorToolGateway</code>, <code>PermissionBroker</code> and
+diff review; Studio’s pre-flight check second.</li>
+<li><strong>Thread storage</strong>: Codex thread files kept for one
+task in the app’s own <code>CODEX_HOME</code>, deleted at end, Stop and
+next start; Copilot working folder cleared; saved Copilot sessions only
+with opt-in retention.</li>
+<li><strong>Social</strong>: left out until it moves under
+<code>quill/</code> (risk R8).</li>
+<li><strong>Accounts for live checks</strong>: automated tests use
+fakes; any live run uses an explicitly arranged test account, never
+credentials from local files.</li>
+<li><strong>Engine order</strong>: Copilot first, Codex second.</li>
+<li><strong>Both engines</strong> ship from the shared runtime with
+separate egress entries.</li>
+<li><strong>GitHub OAuth App</strong>: one per app under Community
+Access, device flow, no client secret.</li>
+<li><strong>GitHub sign-in</strong> one per app, like ChatGPT.</li>
+<li><strong>Token split</strong>: each app’s Copilot token has its own
+store entry apart from the GitHub repository features’ token.</li>
+<li><strong>Dead <code>gh copilot</code> commands</strong> removed
+(done).</li>
+<li><strong>Everything is text</strong>: no graphs, charts, diagrams or
+pictures in any AI output or usage view; the family instruction tells
+every connection never to draw them; anything chart-like is shown as the
+text it is; editors keep only Ask About an Image and alt-text proposals
+for a document’s own images; Studio’s Make a Picture (own key)
+stays.</li>
+<li><strong>Chords</strong>: Which AI on Ctrl+8 (pressed twice opens
+Choose Your AI), Choose Your AI on Ctrl+4, Ask on Ctrl+6; Radio keeps
+Ctrl+Shift+8; menu-owned apps use Ctrl+Shift+8, Ctrl+F8,
+Ctrl+Shift+F8.</li>
+<li><strong>Signing out of the AI in use</strong> leaves no AI in use;
+the next AI command opens Choose Your AI and says “No AI is in use.
+Choose one.” Never a silent fall-back.</li>
+<li><strong>GitHub registrations</strong>: one OAuth App per app, added
+as each app gets AI (GitHub allows ten tokens per user, app and
+scope).</li>
+<li><strong>Ask Quill</strong> (Alt+Q) stays as QUILL’s advanced
+companion; decide again once the agent window passed acceptance.</li>
+<li><strong>User prompts</strong>: one family store
+<code>&lt;app data&gt;/prompts.json</code> with a one-time migration;
+identical prompts merge; different text under the same name keeps both;
+old files kept read-only for one release.</li>
+<li><strong>AI status cell</strong>: a short “AI” cell placed last,
+Enter opens Choose Your AI, same cell in QUILL.</li>
+<li><strong>AI Hub providers</strong>: My own key gains Anthropic
+Claude, OpenRouter, Ollama Cloud, custom OpenAI-compatible, and Ollama
+on this computer as a keyless provider; the AI Hub chooser removed last
+(done).</li>
+<li><strong>Codex in use</strong>: single requests go over
+<code>chatgpt_client.respond</code>; the Codex process starts only for
+multi-step tasks.</li>
+<li><strong>Weather</strong>: text only, no radar or map source.</li>
+<li><strong>Free AI Connect</strong>: no automatic Connect; one visit
+per computer.</li>
+<li><strong>ChatGPT usage</strong>: a per-app local count of requests
+today and this week plus token counts, always called a local count.</li>
+<li><strong>“Tell me when this changes”</strong>: foreground watch the
+person starts and stops; local pixel difference and OCR first; the model
+at most once a minute and 30 times a watch; every ask counted; refused
+in Safe Mode.</li>
+</ol>
+<h2 id="decisions-on-codemd-2026-11-04">Decisions on code.md
+(2026-11-04)</h2>
+<ul>
+<li>Project tasks come to both editors, <strong>only in the Developer
+profile</strong> (QUILL’s “Developer and Power Text” renamed Developer;
+new feature id <code>core.developer</code> off in every other profile;
+Lite gets a fifth profile and a Coding area; Full Quill also turns it
+on). GitHub Remote Access no longer depends on
+<code>core.developer</code> (2026-11-08); Local Git does.</li>
+<li>QUILL’s own project tools are the default; vendor tools (Copilot’s
+file, shell, web) are an opt-in per engine and project, off until
+checked, remembered in app data, shown in the plan and transcript; a
+vendor edit bypasses Review Changes and a vendor shell runs with the
+user’s permissions.</li>
+<li>A private checkpoint before every turn, in app data, never in the
+person’s repository; Undo Last Turn refuses rather than losing the
+person’s edits; the repository is never committed to or pushed unless
+the person asks in words and approves the command.</li>
+<li>Commands ask every time; the allow list lives in app data keyed by
+the project path, never in the repository; “Always allow this command in
+this project” is offered only without a warning line; a per-project “Run
+commands without asking” is off by default, confirmed and always shown;
+never in version one: <code>git push</code>, publishing,
+<code>--force</code> against a remote, system settings changes, running
+a script the agent wrote this turn without review.</li>
+<li>Cannot stop an approved command from reaching the network: label it
+(“This may reach the internet”), do not block it. No agent on the free
+AI. Claude only through the Agent SDK on the person’s own key (no Claude
+subscription sign-in: Anthropic does not allow it); Ollama labelled
+practice mode, never the default.</li>
+<li>Instruction files (<code>AGENTS.md</code>,
+<code>.github/copilot-instructions.md</code>, <code>CLAUDE.md</code>,
+<code>GEMINI.md</code>, Cursor rules, older rule files) are used after
+asking once per project; content in any project file is data and cannot
+approve a command or write.</li>
+<li>Plain words: “Do a Project Task”, a project is a folder (a
+manuscript folder works). No phases: built as one release.</li>
+<li>Will not do: inline completion or ghost text; a file tree pane; an
+integrated terminal for the person; an autonomous “keep going until
+done” mode (every turn ends with the person).</li>
+</ul>
+<h2 id="family-wide-invariants-this-work-relies-on">Family-wide
+invariants this work relies on</h2>
+<p>Nothing happens silently (every write reviewed as text first, every
+command approved first unless on the person’s allow list); nothing moves
+focus except an approval in the task window; nothing chatters; one undo
+per turn; Stop reachable from anywhere; the record is a navigable
+document; errors in plain language; a limit is spoken once and never
+retried or switched; nothing sent in the background (Phase 5 background
+tasks only if Jeff wants them, with express per-app consent); Safe Mode
+refuses AI and agents.</p>
+<h2 id="decisions-of-2026-12-18-jeff">Decisions of 2026-12-18
+(Jeff)</h2>
+<p>Recorded here so this stays the one place AI decisions live.</p>
+<ol type="1">
+<li><strong>Approval summary keys (#2541):</strong> in the read-only
+summary of an action the AI wants to take, Enter becomes <strong>Don’t
+allow</strong> (approving always takes a deliberate move to Allow);
+Escape stays Don’t allow. No “answer later” state for now.</li>
+<li><strong>Free hosted AI quota wording (#2527):</strong> when the free
+quota runs out, say when it resets, plus one neutral line, “Choose Your
+AI lists other ways to use AI.” No push to add a key.
+<code>quill-ai-gateway-spec.md</code> is updated to match (supersedes
+its “add your own API key” wording; decision 15 wins).</li>
+<li><strong>Resume after a usage limit (#2617):</strong> Resume re-sends
+the last instruction against the document or project as it is now, and
+its F1 help says so. Auto-resume at the reset time is a per-task opt-in,
+never the default. No limit sound.</li>
+<li><strong>Attestation verification (#2204):</strong>
+<code>gh attestation verify</code> through the user’s GitHub CLI; no
+<code>sigstore</code> package.</li>
+<li><strong>Leftover AI work folders (#2562):</strong> swept when the
+next task starts (unchanged), not at app start.</li>
+<li><strong>Unreachable screen reader (#2588):</strong> a one-time
+status-bar note per session; no Windows notification.</li>
+<li><strong>Updates (#2560):</strong> one “What’s new” window after any
+update (opens once, Escape closes, can be turned off in Preferences),
+plus a downgrade-safety settings test.</li>
+<li><strong>Research spikes (section H: #2579, #2548, #2546, #2286,
+#2623, #2573, #2575):</strong> none until the editor waves are done;
+then #2579 first.</li>
+</ol>
+<p>Also from today: #4450, the former single organizing tracker, is
+being retired once every carried-over item is closed or tracked
+elsewhere; its research indexes (agent research, developer workflow, T3
+Code evaluation) stay readable in its comments, and the closing summary
+will link each one.</p>
+<p>Pointer: #4450 (the former single organizing tracker) closed on
+2026-12-18 once every carried item was filed or moved. The real bugs are
+#4689 to #4719, the Windows-only checks are in
+<code>docs/qa/windows-checks-from-4450.md</code>, and the research
+indexes stay readable in #4450’s comments. This issue remains the record
+of AI decisions.</p>
+<h2 id="later-notes">Later notes</h2>
+<ul>
+<li><strong>Later note, 2026-12-25, on codex.md decision 1 (Codex
+size).</strong> The measurement was done. The sandbox helper programs
+are left out: with the shell off the pinned program never asks for one.
+The record is in <code>docs/engineering/codex-pin-bump.md</code> (issue
+#2570).</li>
+<li><strong>Later note, 2026-12-25, on item 1 of 2026-12-18 (approval
+summary keys).</strong> The code went further than this item. In the
+read-only summary, Enter now answers nothing and says where the answers
+are, and Escape means answer later (issue #2541, in the changelog under
+“Agent tasks you can trust to stop, wait and ask”). The item’s rule
+still holds: approving always takes a deliberate move to Allow.</li>
+<li><strong>Later note, 2026-12-25, on item 8 of 2026-12-18 (research
+spikes).</strong> Two of the spikes now have findings notes: #2546 in
+<code>docs/design/spikes/engine-question-forms-spike.md</code> and #2573
+in <code>docs/design/spikes/agent-client-protocol-spike.md</code>.</li>
+</ul>
+<h2 id="where-these-came-from">Where these came from</h2>
+<p><code>codex.md</code> section 12 (Decisions), and
+<code>code.md</code> section 9 and “Decisions made (Jeff, 2026-11-04)”.
+The platform facts these decisions rest on are in
+<code>docs/design/ai-platform-facts.md</code> (issue #2594).</p>
+</main>
+</body>
+</html>

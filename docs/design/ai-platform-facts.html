@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AI platform facts and terms</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="ai-platform-facts-and-terms">AI platform facts and terms</h1>
+<p><strong>Last verified:</strong> 2026-11-02, from primary sources
+(first pass 2026-10-31).</p>
+<p><strong>Last re-read for a release:</strong> not yet recorded. Write
+the date here each time the release checklist’s re-read is done
+(<code>docs/release/RELEASE.md</code>, “AI engine terms and platform
+facts”).</p>
+<p><strong>Status:</strong> the record. Copied on 2026-12-25 from GitHub
+issue #2594, “Reference: platform facts and terms for the Codex
+app-server and the Copilot SDK”, so the facts can be read in the
+repository. Issue #2594 holds the same text.</p>
+<p>These are the facts about the Codex app-server, the Microsoft Copilot
+SDK and the Claude Agent SDK that QUILL’s AI engines depend on, with the
+terms each vendor sets. “Unknown” means no source was found.</p>
+<p><strong>Why this page exists:</strong> these facts are expensive to
+find again, and some of the sources refuse automated reads.</p>
+<p><strong>How to use it:</strong> re-read the sources before each
+release that ships an AI engine, together with the three sources in
+issue #2572. Change a fact here when its source changes, and change the
+“Last verified” date. A fact that has been checked against the running
+program says so under “Later notes”.</p>
+<p>The text below is the issue’s own. Notes added later are marked
+“Later note” and dated.</p>
+<h2
+id="codex-app-server-on-a-chatgpt-plan-sign-in-with-chatgpt-a-preview">Codex
+app-server on a ChatGPT plan (Sign in with ChatGPT, a preview)</h2>
+<ul>
+<li>Launch <code>codex app-server --listen stdio://</code> with
+<code>-c</code> overrides
+(<code>model_provider="openai_chatgpt_plan"</code>,
+<code>base_url=https://api.openai.com/v1</code>,
+<code>env_key="ACCESS_TOKEN"</code>, <code>wire_api="responses"</code>,
+<code>requires_openai_auth=false</code>,
+<code>supports_websockets=false</code>). Rust, Apache-2.0, pinned
+release rust-v0.166.0; the exe is about 284 MB (92 MB zipped).
+Newline-delimited JSON-RPC: <code>initialize</code> (clientInfo name
+matches the agent name), <code>thread/start</code> (<code>model</code>,
+<code>cwd</code>, <code>approvalPolicy</code>, <code>sandbox</code>,
+<code>config</code>, <code>dynamicTools</code> experimental),
+<code>turn/start</code>, <code>turn/interrupt</code>,
+<code>turn/steer</code>, streaming <code>item/*</code> events, approvals
+(<code>accept</code>, <code>acceptForSession</code>,
+<code>decline</code>, <code>cancel</code>), app tools via
+<code>item/tool/call</code>, <code>account/rateLimits/read</code>
+(whether it reports under SIWC: unknown).</li>
+<li>The token goes in the child’s <code>ACCESS_TOKEN</code> environment
+variable; to renew, restart and <code>thread/resume</code>. Feature
+switches to turn off built-ins: <code>features.shell_tool</code>,
+<code>unified_exec</code>, <code>apps</code>, <code>plugins</code>,
+<code>image_generation</code>, <code>hooks</code>,
+<code>web_search="disabled"</code>; whether <code>apply_patch</code> can
+be removed is unknown, so the backstop is
+<code>sandbox: read-only</code> plus declining file-change approvals.
+Keep <code>defer_loading</code> false (<code>tool_search</code> fails
+under app-server).</li>
+<li>The plan refuses audio and video input, Files API, transcription,
+image generation, file search, Code Interpreter, native computer use,
+hosted MCP and connectors; requires <code>store:false</code> and
+<code>stream:true</code>; <code>system</code> items rejected; fifteen
+request fields omitted. Usage errors
+<code>subscription_sharing_usage_limit_exceeded</code> (429) and
+<code>subscription_sharing_usage_unavailable</code> (503): pause, never
+loop, OpenAI never silently switches billing; no usage API.</li>
+<li>Terms (archive of 2026-10-21; live page refuses automated reads):
+requests must originate from the user’s own runtime; express consent for
+background use; the plan is used only for the application the user
+connected; no pooling or transfer; never alter or reverse engineer the
+SIWC software (never patch the exe).</li>
+</ul>
+<h2 id="microsoft-copilot-sdk-201-github-copilot">Microsoft Copilot SDK
+2.0.1 (GitHub Copilot)</h2>
+<ul>
+<li>MIT SDK <code>microsoft-copilot-sdk==2.0.1</code> (import
+<code>copilot</code>); the SDK-pinned <code>runtime.node</code> loads
+in-process from the shared runtime; QUILL ships no
+<code>copilot.exe</code> and downloads nothing at first use. GitHub
+became Microsoft Copilot SDK on 2026-10-28, phased with no dates.</li>
+<li>Sessions: <code>create_session</code> options (<code>model</code>,
+<code>tools</code>, <code>available_tools</code>,
+<code>on_permission_request</code>, <code>streaming</code>,
+<code>system_message</code>, <code>provider</code> for BYOK,
+<code>reasoning_effort</code>, <code>working_directory</code>);
+<code>send_and_wait</code>; events <code>assistant.message_delta</code>,
+<code>session.idle</code>, <code>permission.requested</code>,
+<code>assistant.usage</code>. Deny by default without a permission
+handler. <code>available_tools</code> is an allowlist and must never be
+empty (CLI issue #5306). Custom tools are plain Python handlers; whether
+a tool result can carry an image is unknown, so pictures go as
+attachments for models that see.</li>
+<li>Auth: the app does its own device-flow sign-in and passes
+<code>github_token</code> (<code>gho_</code> tokens; classic
+<code>ghp_</code> unsupported); usage is billed to the user’s
+subscription; since 2026-06-01 Copilot bills in GitHub AI Credits. Quota
+via <code>account.getQuota</code> (used, entitlement, remaining percent,
+reset date, -1 unlimited); never convert credits to money.</li>
+<li>A ChatGPT plan cannot run inside the Copilot harness (SDK and CLI
+BYOK take only key or bearer token); QUILL presents both as separate
+connections in one window. An organisation can switch Copilot off for
+its members (say so in one sentence). Telemetry of the runtime: unknown
+(measure at G5).</li>
+</ul>
+<h2 id="claude-agent-sdk-and-others">Claude Agent SDK and others</h2>
+<ul>
+<li>Anthropic does not allow third parties to offer claude.ai login or
+rate limits for products built on the Agent SDK, so Claude is an API key
+only; branding is “Claude Agent”, never “Claude Code”. QUILL denies
+every Claude Code built-in by name (a <code>"*"</code> deny would also
+deny QUILL’s own MCP tools) and allows only its own tools;
+<code>permission_mode="default"</code>; the text-only pack uses
+<code>disallowed_tools=["*"]</code>.</li>
+<li>Ollama: loopback only (<code>_post</code> refuses any other
+address), labelled practice mode. OpenAI-compatible and Gemini own-key
+connections use SDK BYOK for tasks.</li>
+</ul>
+<h2 id="engine-gates-each-engine-passes-all">Engine gates (each engine
+passes all)</h2>
+<p>G1 real-account turn and limit path; G2 token refresh keeps the
+conversation; G3 the recorded tool list holds only QUILL’s tools plus
+explicitly enabled vendor tools; G4 Safe Mode refuses, Stop and shutdown
+bounded; G5 ten-minute network capture shows only the vendor’s hosts; G6
+pictures as attachments only when the model sees.</p>
+<h2 id="risks-to-keep-in-view">Risks to keep in view</h2>
+<p>R1 borrowed sign-in (fixed); R2 preview programmes; R3 built-in tools
+could gain a default-on tool; R4 size; R5 never amend the SIWC software;
+R6 the shared five-hour plan limit (cap turns and frames, say when a
+task is large); R7 confidently wrong output to someone who cannot check
+(everything is a proposal); R8 Social outside <code>quill/</code>; R9
+terms page blocks automated reads; R11 SDK owner change; R12 tool
+filtering sharp edges; R13 images through tools unknown; R14 fewer users
+have Copilot than ChatGPT; R15 organisations can switch Copilot off.</p>
+<h2 id="the-release-time-re-read">The release-time re-read</h2>
+<p>Linked task: <strong>#2572</strong> (keep up with vendor churn: SDK
+owner change, Sign in with ChatGPT and Copilot terms) is the
+release-time task that re-reads this reference. Re-read both together
+before each release that ships an AI engine. (Reference stays open, per
+Jeff 2026-12-18; the <code>accessibility</code> label was removed
+because the accessibility-report bot treated it as a barrier
+report.)</p>
+<p>The checklist entries are pre-tag items 8 and 9 in
+<code>docs/release/RELEASE.md</code>.</p>
+<h2 id="later-notes">Later notes</h2>
+<ul>
+<li><strong>Later note, 2026-12-25 (issue #2570).</strong> The pinned
+Codex program’s protocol is now recorded from the program itself, in
+<code>tests/unit/core/ai/fixtures/codex_protocol.json</code>, and a test
+fails when QUILL disagrees with it. The procedure for moving the pin is
+in <code>docs/engineering/codex-pin-bump.md</code>.</li>
+<li><strong>Later note, 2026-12-25, on gate G3 and risk R3.</strong>
+That recording found that the pinned program offers the model tools of
+its own, and offers QUILL’s tools only from inside one of them. It was
+made without a sign-in, so it may not be what a real plan does. It is
+written up as an open finding in
+<code>docs/engineering/codex-pin-bump.md</code> and needs a real run to
+settle.</li>
+<li><strong>Later note, 2026-12-25, on
+<code>account/rateLimits/read</code>.</strong> Still unknown under Sign
+in with ChatGPT. Without a sign-in the pinned program refuses the
+request (“codex account authentication required to read rate
+limits”).</li>
+<li><strong>Later note, 2026-12-25, on the launch line.</strong> The
+standalone <code>codex-app-server.exe</code> takes no
+<code>app-server</code> subcommand. QUILL starts it as
+<code>codex-app-server.exe --listen stdio://</code> with the
+<code>-c</code> overrides
+(<code>quill/core/ai/codex_app_server.py</code>).</li>
+</ul>
+<h2 id="where-these-came-from">Where these came from</h2>
+<p><code>codex.md</code> sections 2, 2B, 2C, 7, 9, 10 and 11, and
+<code>code.md</code> sections 3 and 8, both retired on 2026-11-29 and
+readable in git history at commit <code>dd8fb1ef3</code>. The decisions
+built on these facts are in
+<code>docs/design/ai-decisions-of-record.md</code> (issue #2593).</p>
+</main>
+</body>
+</html>

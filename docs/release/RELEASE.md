@@ -138,6 +138,15 @@ PRs: WinGet accepts one package version per manifest-only pull request.
 
    If a source changed, write what changed in an issue before tagging, and
    decide there whether the release can go.
+9. **AI platform facts re-read.** Do this together with item 8, for the same
+   releases. Re-read `docs/design/ai-platform-facts.md` (issue #2594) against
+   what you just read and against the engine versions this release pins.
+   Correct any fact that changed, and write today's date in that document's
+   "Last re-read for a release" line. If a fact that changed touches a
+   decision, say so in `docs/design/ai-decisions-of-record.md` (issue #2593)
+   with a dated note. When the Codex pin moves in this release, follow
+   `docs/engineering/codex-pin-bump.md` as well.
+   **Last re-read:** not yet recorded.
 
 ## Tag-time flip
 
