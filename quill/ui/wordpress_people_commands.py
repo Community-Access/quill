@@ -16,6 +16,8 @@ from quill.core.counted import plural
 from quill.core.wordpress import site as wp
 from quill.core.wordpress import site_admin as sa
 from quill.core.wordpress import sites as st
+from quill.core.wordpress.api import WordPressApiError
+from quill.core.wordpress.password_inventory import BATCH, PasswordInventory, read_more
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_admin_base import WordPressAdminBase
 
@@ -320,16 +322,21 @@ class WordPressPeopleCommands(WordPressAdminBase):
             self._load_app_passwords(profile)
 
     def _load_app_passwords(self, profile: st.SiteProfile, only: sa.User | None = None) -> None:
-        def work(api: Any, account: wp.Account) -> tuple[str, list[sa.AppPassword]]:
+        def work(api: Any, account: wp.Account) -> tuple[str, PasswordInventory]:
             current = sa.current_password_uuid(api)
             if only is not None and only.id != account.id:
-                return current, sa.list_app_passwords(api, str(only.id), only.name)
-            found = sa.list_app_passwords(api, "me", account.name)
+                found = sa.list_app_passwords(api, str(only.id), only.name)
+                return current, PasswordInventory(found)
+            inventory = PasswordInventory(sa.list_app_passwords(api, "me", account.name))
             if only is None and sa.can(account, "edit_users"):
-                for user in sa.list_users(api):
-                    if user.id != account.id:
-                        found.extend(sa.list_app_passwords(api, str(user.id), user.name))
-            return current, found
+                # Everyone else, a batch of people at a time: one request a person, so
+                # the rest are read when asked for and a refusal costs one name (C111).
+                try:
+                    inventory.people = [u for u in sa.list_users(api) if u.id != account.id]
+                except WordPressApiError as exc:
+                    inventory.people_unread = exc.plain or str(exc)
+                read_more(api, inventory)
+            return current, inventory
 
         self.admin_load(
             profile,
@@ -340,14 +347,44 @@ class WordPressPeopleCommands(WordPressAdminBase):
         )
 
     def _show_app_passwords(
-        self, profile: st.SiteProfile, api: Any, current: str, found: list[sa.AppPassword]
+        self, profile: st.SiteProfile, api: Any, current: str, inventory: PasswordInventory
     ) -> None:
-        live = list(found)
+        live = inventory.found
+        holder: dict[str, Any] = {}
+
+        def notes() -> list[str]:
+            # First in the list, because a list that is not everyone must say so
+            # where it is read, not in help nobody opens.
+            return [inventory.summary()] if inventory.partial else []
 
         def rows() -> list[str]:
-            return [p.spoken(current) for p in live]
+            return notes() + [p.spoken(current) for p in live]
+
+        def more(_index: int | None) -> object:
+            if not inventory.remaining:
+                self.host.announce("Everyone on the site has been checked.")
+                return None
+
+            def read(new: list[sa.AppPassword]) -> None:
+                self.host.announce(
+                    f"{plural(len(new), 'more password')} found. "
+                    + (inventory.summary() or "Everyone on the site has been checked.")
+                )
+                if not holder.get("closed") and holder.get("window") is not None:
+                    holder["window"].set_rows(rows())
+
+            self.background(
+                f"reading more application passwords on {profile.name}",
+                lambda: read_more(api, inventory),
+                read,
+            )  # type: ignore[attr-defined]
+            return None
 
         def revoke(index: int | None) -> object:
+            index = None if index is None else index - len(notes())
+            if index is not None and index < 0:
+                self.host.announce("That line says who was not checked. Choose a password.")
+                return None
             if index is None or index >= len(live):
                 return None
             entry = live[index]
@@ -389,7 +426,22 @@ class WordPressPeopleCommands(WordPressAdminBase):
             list_label="&Passwords:",
             list_help="Each password's owner, name, when it was made and when it was last used.",
             rows=rows(),
-            actions=[dlg.Action("&Revoke...", "Revoke the selected password.", revoke)],
+            actions=[
+                dlg.Action("&Revoke...", "Revoke the selected password.", revoke),
+                *(
+                    [
+                        dlg.Action(
+                            "Check &More People",
+                            f"Read the application passwords of the next {BATCH} people.",
+                            more,
+                            needs_row=False,
+                        )
+                    ]
+                    if inventory.remaining
+                    else []
+                ),
+            ],
+            window_holder=holder,
         )
         window.Destroy()
 

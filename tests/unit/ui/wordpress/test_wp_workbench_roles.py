@@ -152,3 +152,31 @@ def test_never_signed_in_says_when_the_site_gives_no_times(bench, monkeypatch) -
     _dialogs(monkeypatch, choice=None, texts=[])
     bench.provider.do_never_signed_in(None, _person())
     assert bench.said[-1] == NO_SIGN_IN_TIMES
+
+
+def test_never_signed_in_never_says_everyone_when_the_read_stopped_at_its_cap(
+    bench, monkeypatch
+) -> None:
+    """#4705 row 35: two thousand people read is not the whole of a bigger site."""
+    users = [{"id": n, "name": f"P{n}", "meta": {"last_login": "2026-11-01"}} for n in range(2000)]
+    _with(bench, monkeypatch, namespaces=[], users=users)
+    seen = _dialogs(monkeypatch, choice=None, texts=[])
+    bench.provider.do_never_signed_in(None, _person())
+    assert bench.said[-1] == (
+        f"Each of the first 2000 people on {SITE} has signed in at least once. Only the first "
+        f"2000 people were checked; {SITE} has more, who may not have signed in either."
+    )
+    assert "Everyone" not in bench.said[-1] and seen["report"] == []
+
+    users[5]["meta"] = {"last_login": ""}
+    bench.provider.do_never_signed_in(None, _person())
+    assert bench.said[-1].startswith(f"1 of the first 2000 people has never signed in to {SITE}")
+    assert "Only the first 2000 people were checked" in seen["report"][0]["text"]
+
+
+def test_never_signed_in_still_says_everyone_when_everyone_was_read(bench, monkeypatch) -> None:
+    users = [{"id": n, "name": f"P{n}", "meta": {"last_login": "2026-11-01"}} for n in range(40)]
+    _with(bench, monkeypatch, namespaces=[], users=users)
+    _dialogs(monkeypatch, choice=None, texts=[])
+    bench.provider.do_never_signed_in(None, _person())
+    assert bench.said[-1] == f"Everyone on {SITE} has signed in at least once."

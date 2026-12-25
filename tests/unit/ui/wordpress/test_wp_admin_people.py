@@ -250,3 +250,101 @@ def test_sign_out_cancelled_does_nothing(wp, wp_site, wp_dialogs, monkeypatch):
     monkeypatch.setattr(st, "forget_secret", forgot.append)
     wp.cmd_sign_out()
     assert forgot == [] and wp_site.requests == []
+
+
+# --------------------------------------------------------------------------- #
+# The whole site's passwords, a batch of people at a time (#4702 C111)
+
+
+def _crowd(wp_site, people: int, *, refuses: int = 0):
+    """A site with *people* other accounts, each with one password; one may refuse."""
+    import io
+    from urllib.error import HTTPError
+
+    others = [
+        {"id": n, "name": f"Person {n}", "username": f"p{n}", "email": "", "roles": ["author"]}
+        for n in range(10, 10 + people)
+    ]
+    everyone = [USERS[0], *others]
+
+    def page(_request, query):
+        at = int(query.get("page", ["1"])[0])
+        size = int(query.get("per_page", ["100"])[0])
+        return everyone[(at - 1) * size : at * size]
+
+    _passwords(wp_site)
+    wp_site.on("GET", f"{API}/users", page)
+    for person in others:
+        ident = person["id"]
+        route = f"{API}/users/{ident}/application-passwords"
+        if ident == refuses:
+            wp_site.on(
+                "GET",
+                route,
+                lambda request, _q: HTTPError(
+                    request.full_url, 403, "no", {}, io.BytesIO(b'{"code":"rest_forbidden"}')
+                ),
+            )
+        else:
+            wp_site.on(
+                "GET",
+                route,
+                [{"uuid": f"u{ident}", "name": "Phone", "created": "2026-01-01T10:00:00"}],
+            )
+    return others
+
+
+def _password_reads(wp_site) -> int:
+    return sum(
+        1
+        for r in wp_site.requests
+        if r.full_url.endswith("/application-passwords") and "/users/me/" not in r.full_url
+    )
+
+
+def test_a_big_site_is_read_a_batch_of_people_at_a_time_and_says_so(wp, wp_site, wp_dialogs):
+    _crowd(wp_site, 120)
+    wp.cmd_app_passwords()
+    rows = wp_dialogs.window["rows"]
+    assert _password_reads(wp_site) == 50  # it was all 120 before the window opened
+    assert rows[0] == (
+        "Checked 50 of 120 other people; 70 not checked yet. Check More People reads the next 50."
+    )
+    assert len(rows) == 1 + 2 + 50
+    # The note is not a password: Revoke on it explains itself and changes nothing.
+    assert wp_dialogs.press("Revoke...", 0) is None
+    assert wp.host.announced[-1] == "That line says who was not checked. Choose a password."
+    assert wp_dialogs.press("Revoke...", 1) is None  # this computer's own, still row 1
+    assert "Sign Out This Site" in wp.host.announced[-1]
+
+    wp_dialogs.press("Check More People", None)
+    assert _password_reads(wp_site) == 100
+    assert wp.host.announced[-1].startswith("50 more passwords found. Checked 100 of 120")
+    assert len(wp_dialogs.window["rows"]) == 1 + 2 + 100
+
+    wp_dialogs.press("Check More People", None)
+    assert wp.host.announced[-1] == (
+        "20 more passwords found. Everyone on the site has been checked."
+    )
+    assert len(wp_dialogs.window["rows"]) == 2 + 120  # the note is gone with the gap
+    wp_dialogs.press("Check More People", None)
+    assert wp.host.announced[-1] == "Everyone on the site has been checked."
+    assert _password_reads(wp_site) == 120
+
+
+def test_one_person_the_site_refuses_is_named_and_the_rest_are_kept(wp, wp_site, wp_dialogs):
+    _crowd(wp_site, 5, refuses=12)
+    wp.cmd_app_passwords()
+    rows = wp_dialogs.window["rows"]
+    assert rows[0] == (
+        "The site would not list the passwords of Person 12, so theirs are unknown, not none."
+    )
+    assert len(rows) == 1 + 2 + 4
+    assert [a.label for a in wp_dialogs.window["actions"]] == ["&Revoke..."]
+
+
+def test_a_small_site_has_no_note_and_no_more_button(wp, wp_site, wp_dialogs):
+    _crowd(wp_site, 3)
+    wp.cmd_app_passwords()
+    assert len(wp_dialogs.window["rows"]) == 2 + 3
+    assert [a.label for a in wp_dialogs.window["actions"]] == ["&Revoke..."]

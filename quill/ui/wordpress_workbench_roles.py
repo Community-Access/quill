@@ -222,24 +222,21 @@ class WorkbenchRolesCommands:
             return
         api = self.ctx(site).api
 
-        def work() -> tuple[str, list[str]]:
-            users = list(api.iter_collection("wp/v2/users", {"context": "edit"}, max_pages=20))
-            return rp.never_signed_in(users)
+        def work() -> tuple[str, list[str], int]:
+            asked = {"context": "edit"}
+            users = list(api.iter_collection("wp/v2/users", asked, max_pages=rp.NEVER_PAGES))
+            return (*rp.never_signed_in(users), len(users))
 
-        def done(found: tuple[str, list[str]]) -> None:
-            source, names = found
+        def done(found: tuple[str, list[str], int]) -> None:
+            source, names, checked = found
             if not source:
                 self.say(rp.NO_SIGN_IN_TIMES)
                 return
-            if not names:
-                self.say(f"Everyone on {site} has signed in at least once.")
-                return
-            count = len(names)
-            said = (
-                f"{count} {'person has' if count == 1 else 'people have'} never signed in to "
-                f"{site}, as its {source} field records it."
-            )
+            # Says "everyone" only when everyone was read (#4705 row 35).
+            said = rp.never_signed_in_words(site, source, names, checked)
             self.say(said)
+            if not names:
+                return
             dlg.show_report(
                 self.parent,
                 self.show_modal,

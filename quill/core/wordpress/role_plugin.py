@@ -47,7 +47,9 @@ __all__ = [
     "SiteRole",
     "create_role",
     "delete_role",
+    "NEVER_PAGES",
     "never_signed_in",
+    "never_signed_in_words",
     "parse_capabilities",
     "plan_capabilities",
     "read_roles",
@@ -252,3 +254,35 @@ def never_signed_in(users: Sequence[Mapping[str, Any]]) -> tuple[str, list[str]]
         if _empty(value):
             names.append(str(raw.get("name") or raw.get("username") or raw.get("id", "")))
     return found, names
+
+
+NEVER_PAGES = 20
+"""Pages of a hundred people Who Has Never Signed In reads: two thousand accounts."""
+
+
+def never_signed_in_words(site: str, source: str, names: Sequence[str], checked: int) -> str:
+    """The outcome in a sentence, which says so when *checked* is not everyone (#4705).
+
+    A read that stopped at :data:`NEVER_PAGES` full pages has not seen the
+    rest of the site's people, so it never says "everyone", and a count is a
+    count of those it read.
+    """
+    capped = checked >= NEVER_PAGES * 100
+    count = len(names)
+    rest = (
+        f" Only the first {checked} people were checked; {site} has more, who may not have "
+        "signed in either."
+        if capped
+        else ""
+    )
+    if not count:
+        if capped:
+            return (
+                f"Each of the first {checked} people on {site} has signed in at least once.{rest}"
+            )
+        return f"Everyone on {site} has signed in at least once."
+    verb = "has" if count == 1 else "have"
+    who = f"of the first {checked} people" if capped else ("person" if count == 1 else "people")
+    return (
+        f"{count} {who} {verb} never signed in to {site}, as its {source} field records it.{rest}"
+    )
