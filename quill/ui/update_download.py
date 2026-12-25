@@ -340,6 +340,9 @@ def apply_and_restart(
         app_data_dir=app_data_dir(),
         announce=announce,
         show_error=lambda msg: show_message_box(msg, "Update", wx.ICON_ERROR | wx.OK),
+        # Unfinished work turns "now" into "when you close" (#2560): said on
+        # screen, where the reader reads it and it stays until it is answered.
+        show_notice=lambda msg: show_message_box(msg, "Update", wx.ICON_INFORMATION | wx.OK),
         when=when,
         prerelease=getattr(release, "prerelease", None),
     ):

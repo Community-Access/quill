@@ -35,6 +35,7 @@ from quill.core.text_utils import strip_md_to_plain as _strip_md_to_plain
 from quill.ui.dpi import dip_size
 from quill.ui.main_frame_quiet_moment import QuietMomentMixin
 from quill.ui.spoken_name import set_spoken_name
+from quill.ui.update_apply import refused_for_unfinished_work
 
 
 class UpdatesMixin(QuietMomentMixin):
@@ -902,23 +903,18 @@ class UpdatesMixin(QuietMomentMixin):
             self._extract_and_reveal_portable_update(release, target)
 
     def _apply_update_and_restart(self, release: object, target: Path) -> None:
-        """One-click apply + relaunch on Windows; leaves Quill open on failure."""
-        from quill.core.paths import app_data_dir
+        """One-click apply + relaunch through the family's one bridge (#2560)."""
         from quill.core.updates import running_portable
-        from quill.ui.update_apply import apply_update_and_restart
+        from quill.ui.update_download import apply_and_restart
 
-        if apply_update_and_restart(
+        apply_and_restart(
+            release=release,
             target=target,
             portable=running_portable(),
-            version=str(getattr(release, "version", "")),
-            prerelease=getattr(release, "prerelease", None),
-            app_data_dir=app_data_dir(),
             announce=self._announce,
-            show_error=lambda msg: self._show_message_box(
-                msg, "Update", self._wx.ICON_ERROR | self._wx.OK
-            ),
-        ):
-            self.frame.Close()
+            show_message_box=self._show_message_box,
+            close_app=self.frame.Close,
+        )
 
     def _extract_and_reveal_portable_update(self, release: GitHubRelease, target: Path) -> None:
         """Extract a downloaded portable-update ZIP and reveal the result.
@@ -965,6 +961,8 @@ class UpdatesMixin(QuietMomentMixin):
 
     def _launch_installer(self, target: Path) -> None:
         """Close Quill and launch the downloaded installer (Windows)."""
+        if refused_for_unfinished_work(self._show_message_box):
+            return
         if not self._can_close_all_documents():
             self._set_status("Install cancelled")
             self._record_notification("Update install cancelled before closing documents", "update")
@@ -989,6 +987,8 @@ class UpdatesMixin(QuietMomentMixin):
             "Install Update",
             wx.ICON_INFORMATION | wx.YES_NO | wx.NO_DEFAULT,
         )
+        if close_now == wx.YES and refused_for_unfinished_work(self._show_message_box):
+            return
         if close_now != wx.YES:
             opened = webbrowser.open(manifest.download_url)
             if opened:

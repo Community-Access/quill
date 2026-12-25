@@ -2076,8 +2076,9 @@ def save_settings(settings: Settings) -> None:
     from quill.core import storage
     from quill.core.ordered_save import ordered_write
     from quill.core.persistence_outcome import guarded_write
-    from quill.core.settings_migration import to_versioned
+    from quill.core.settings_migration import for_save
 
     path = settings_path()
-    write = lambda: storage.write_json_atomic(path, to_versioned(settings))  # noqa: E731
+    # for_save: to_versioned plus what a newer build wrote, kept unchanged (#2560).
+    write = lambda: storage.write_json_atomic(path, for_save(path, settings))  # noqa: E731
     ordered_write(path, lambda: guarded_write("QUILL settings", path, write))

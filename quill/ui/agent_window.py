@@ -258,11 +258,11 @@ class AgentWindow(AgentNoticesMixin, wx.Frame):
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_ACTIVATE, self._on_notice_activate)
         self._bind_return()  # what a background turn said is said on return
-        from quill.core.work_in_progress import hold
+        from quill.ui.update_apply import hold_while_open
 
         # An update must not restart under this window's unfinished work (#2560).
-        release = hold(self._unfinished)
-        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (release(), self._forget_notice(e), e.Skip()))
+        hold_while_open(self, self._unfinished)
+        self.Bind(wx.EVT_WINDOW_DESTROY, lambda e: (self._forget_notice(e), e.Skip()))
         self.SetInitialSize(dip_size(self, 640, 520))
         self.Centre()
         if hooks.starter:

@@ -12,13 +12,112 @@ exactly one place instead of being copy-pasted into each app's frame.
 It is also the one place that refuses to restart under unfinished work (#2560):
 while an AI task or a command runs, or an instruction is typed and not sent
 (:mod:`quill.core.work_in_progress`), "now" becomes "when you close the app",
-and one sentence says why.
+and one sentence says why: in a box on screen, which the screen reader reads,
+so it is said once. Windows register with :func:`hold_while_open`; the two
+older routes that close the editor for an installer ask
+:func:`refused_for_unfinished_work` first.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
+
+__all__ = [
+    "apply_update_and_restart",
+    "hold_chat_while_open",
+    "hold_while_open",
+    "later_sentence",
+    "refused_for_unfinished_work",
+]
+
+
+def later_sentence(reason: str, version: str) -> str:
+    """Why the update is not installed now, and when it will be."""
+    return f"{reason}, so update {version} will be installed when you close the app, not now."
+
+
+def hold_while_open(window: Any, reason: Callable[[], str]) -> Callable[[], None]:
+    """Register *reason* as unfinished work for as long as *window* lives.
+
+    A destroyed window holds nothing back, and neither does one whose reason
+    raises. Child controls being destroyed (the event travels up) do not end
+    the hold. Returns the release, for a window that knows it is done sooner.
+    """
+    import wx
+
+    from quill.core.work_in_progress import hold
+
+    def asked() -> str:
+        return reason() if window and not window.IsBeingDeleted() else ""
+
+    release = hold(asked)
+
+    def gone(event: Any) -> None:
+        if event.GetEventObject() is window:
+            release()
+        event.Skip()
+
+    window.Bind(wx.EVT_WINDOW_DESTROY, gone)
+    return release
+
+
+def hold_chat_while_open(
+    window: Any,
+    *,
+    busy: Callable[[], object],
+    draft: object,
+) -> Callable[[], None]:
+    """:func:`hold_while_open` for a conversation window, in the family's words.
+
+    *busy* answers True while a reply is on its way (or its own clause, such as
+    "has a change waiting for your answer"); *draft* answers the typed, unsent
+    message, or is the control holding it. A window on its way out holds nothing.
+    """
+
+    def reason() -> str:
+        if window.IsBeingDeleted() or not window.IsShown():
+            return ""
+        title = window.GetTitle()
+        waiting = busy()
+        if waiting:
+            clause = waiting if isinstance(waiting, str) else "is still waiting for a reply"
+            return f"{title} {clause}"
+        typed = draft() if callable(draft) else draft
+        typed = typed.GetValue() if hasattr(typed, "GetValue") else typed
+        if str(typed or "").strip():
+            return f"A message typed in {title} has not been sent"
+        return ""
+
+    return hold_while_open(window, reason)
+
+
+def refused_for_unfinished_work(
+    show_message_box: Callable[..., Any],
+    *,
+    doing: str = "closing the app to install the update",
+    busy: Callable[[], str] | None = None,
+) -> bool:
+    """Say on screen why *doing* waits for unfinished work; True when refused.
+
+    For a route that cannot arrange the update for later by itself: the
+    sentence names what is unfinished and what to do once it is done.
+    *show_message_box* is the host's ``(message, title, style)`` box.
+    """
+    import wx
+
+    from quill.core.work_in_progress import why_not_now
+
+    reason = (busy or why_not_now)()
+    if not reason:
+        return False
+    show_message_box(
+        f"{reason}, so {doing} now would lose it. Finish or stop that first, then try again.",
+        "Update",
+        wx.ICON_INFORMATION | wx.OK,
+    )
+    return True
 
 
 def apply_update_and_restart(
@@ -32,6 +131,7 @@ def apply_update_and_restart(
     when: str = "now",
     busy: Callable[[], str] | None = None,
     prerelease: bool | None = None,
+    show_notice: Callable[[str], object] | None = None,
 ) -> bool:
     """Stage + launch the update helper for the downloaded ``target``.
 
@@ -46,7 +146,9 @@ def apply_update_and_restart(
     *busy* answers what is unfinished (default: every window's registered
     reason). When something is and *when* is ``"now"``, the restart is refused:
     the update is arranged for when the app closes instead (Later), the reason
-    is said in one sentence, and ``False`` keeps the window open.
+    is said in one sentence, and ``False`` keeps the window open. The sentence
+    goes to *show_notice* (a box on screen, read by the screen reader) when the
+    caller has one, and is announced otherwise -- never both.
 
     *prerelease* says whether the download is a Beta or Dev build, whose
     unsigned files run on their digest (None: read it from *version*). A
@@ -83,9 +185,7 @@ def apply_update_and_restart(
         return False
     # Said once the helper is staged, so a refusal is never preceded by "Installing".
     if reason:
-        announce(
-            f"{reason}, so update {version} will be installed when you close the app, not now."
-        )
+        (show_notice or announce)(later_sentence(reason, version))
     elif when == "on_close":
         announce(f"Update {version} will be installed when you close the app.")
     else:

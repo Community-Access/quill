@@ -60,6 +60,7 @@ from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on, show_problem
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
+from quill.ui.update_apply import hold_chat_while_open
 
 __all__ = ["AiChatFrame", "follow_up_seed", "open_for"]
 
@@ -193,6 +194,7 @@ class AiChatFrame(ChatRepliesMixin, wx.Frame):
         bind_recent_message_keys(self, self.recent)
         size_window_for_reading(self)
         focus_on(self, self._message)
+        hold_chat_while_open(self, busy=lambda: self._busy, draft=self._message)  # #2560
         if first_message.strip():
             self._message.SetValue(first_message)
             # Sent once the window is on screen, so the reader has arrived in

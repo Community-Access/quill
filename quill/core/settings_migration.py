@@ -49,7 +49,9 @@ No ``wx`` imports: this is pure model code. It is imported lazily by
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, fields
+from pathlib import Path
 from typing import Any
 
 from quill.core.settings import Settings
@@ -291,6 +293,33 @@ def _known_setting_keys() -> set[str]:
     # is "unknown". Anything else in a same-version file was written by a newer
     # sibling app and must survive this build's rewrite.
     return {f.name for f in fields(Settings)} | RETIRED_SETTINGS_KEYS | MOVED_SETTINGS_KEYS
+
+
+def for_save(path: Path, settings: Settings) -> dict[str, Any]:
+    """The document :func:`quill.core.settings.save_settings` writes to *path*.
+
+    :func:`to_versioned`, with what this build does not recognize in the file
+    already there written back unchanged (#2560, downgrade safety): after an
+    update is undone, or beside a newer sibling app, the older build saving one
+    setting must not delete the newer build's. Unknown override keys keep their
+    group and value, unknown top-level keys are kept, and a file stamped with a
+    newer schema keeps that stamp, so the newer build still reads it as its own.
+    An unreadable or legacy file adds nothing: migration owns those.
+    """
+    desired = to_versioned(settings)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return desired
+    if not isinstance(raw, dict) or not isinstance(raw.get("groups"), dict):
+        return desired
+    merged = reconcile_unknown_overrides(raw, desired)
+    extra = {key: value for key, value in raw.items() if key not in merged}
+    if extra or is_future_settings_document(raw):
+        merged = {**extra, **merged}
+        if is_future_settings_document(raw):
+            merged["schema_version"] = raw["schema_version"]
+    return merged
 
 
 def reconcile_unknown_overrides(raw: dict[str, Any], desired: dict[str, Any]) -> dict[str, Any]:

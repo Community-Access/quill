@@ -180,6 +180,7 @@ class AskQuillChatDialog(
 
         # Approval bar — nothing touches the document until the user approves.
         self._pending = None
+        self._hold_updates_back()  # no update restart under a reply or an answer due
         self.approval_label = wx.StaticText(self.dialog, label="")
         self.approve_button = wx.Button(self.dialog, label="Approve")
         self.discard_button = wx.Button(self.dialog, label="Discard")

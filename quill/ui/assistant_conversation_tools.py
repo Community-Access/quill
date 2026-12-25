@@ -121,3 +121,20 @@ class AssistantConversationToolsMixin:
         view_message(self.dialog, number_messages(self._transcript)[target])
         self.messages.SetSelection(row)
         self.messages.SetFocus()
+
+    def _hold_updates_back(self) -> None:
+        """An update must not restart under this conversation (#2560).
+
+        Held: a reply still arriving, a change the AI proposed and the person
+        has not yet approved or discarded, and a message typed and not sent.
+        """
+        from quill.ui.update_apply import hold_chat_while_open
+
+        hold_chat_while_open(
+            self.dialog,
+            busy=lambda: (
+                (self._stream_active and "is still writing a reply")
+                or (self._pending and "has a change waiting for your answer")
+            ),
+            draft=lambda: getattr(self, "input", ""),
+        )
