@@ -58,6 +58,48 @@
 - **Sticky Notes.** Copy and Delete say what happened, and after a delete the
   selection stays where it was instead of jumping to the top.
 
+### Agent tasks that never lose a file, and what the editor trusts (2026-12-25)
+
+- **An agent's change is checked against the file as it is now.** If a file
+  changed after the agent proposed its edit, nothing in that turn is applied
+  and QUILL names the file. Two renames onto one name are refused, and neither
+  file is lost. An edit keeps the file's own line endings.
+- **Undo Last Turn never removes a file that was already there.** A file too
+  large to copy, or one QUILL could not read, is left exactly as it is and
+  named. Before, undo could delete it.
+- **A project task asks again at every 40 steps**, not only the first time,
+  and nothing more runs in the turn after you say no.
+- **Opening a project folder no longer waits for git.** The project opens at
+  once and its branch is announced when it is known.
+- **An engine command with a Windows path works.** Backslashes and quoted
+  paths in the engine command box are kept as you typed them.
+- **A question in Ask can no longer wipe a running task's session**, or the
+  other way round. Each request has its own working folder.
+- **Commands QUILL never runs for an agent stay refused however they are
+  spelled**, and a command QUILL cannot read in full is always shown to you,
+  even with Run Commands Without Asking on.
+- **A remote site's password is kept in protected storage or not at all.**
+  If Windows will not store it, the site is saved without it and QUILL tells
+  you. Emptying the password box now forgets the password. Editing a site
+  keeps its S3 endpoint and region. A port that is not a number is refused.
+- **A hand-edited remote sites file loads as written.** "false" for Trust
+  host key on first use was read as yes. A port that is not a number no
+  longer hides the site.
+- **MathCAT math speech is checked before it is loaded.** If the engine file
+  on your computer is not the one QUILL installs, QUILL does not load it,
+  uses its built-in reading, and says so once. Test in Optional Components
+  reports it. Download the engine again to replace it.
+- **Smart Insert asks before a large insert again.** `=rand(100)` used to
+  insert nothing and say nothing. It now asks at the threshold you set, and
+  so does a long `=todo()` list. No or Escape inserts nothing.
+- **Signing in to GitHub for a repository command carries the command on.**
+  Rename, Delete Branch and the other repository commands used to stop
+  silently after you signed in for them. They now continue once the account
+  is added. If you sign out or switch account part-way, nothing is changed
+  and QUILL says why.
+- **A book catalog that redirects to an unencrypted address is not
+  followed.**
+
 ### Folds, reloads and bringing your QUILL Lite setup over (2026-12-24)
 
 - **Folded sections stay folded.** A fold now follows its section when you add

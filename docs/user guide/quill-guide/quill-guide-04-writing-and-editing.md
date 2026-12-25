@@ -1180,8 +1180,9 @@ The bundled **Smart Insert** Quillin comes with these:
 it matches, QUILL replaces the whole line with the new text and tells you what
 it inserted. If it does not match, nothing happens and Enter works as usual.
 
-**Large inserts.** If a trigger would produce more than a set amount of text
-(50 paragraphs at first), QUILL asks before inserting anything. Change the
+**Large inserts.** If `=rand()` or `=todo()` would produce a set amount of text
+or more (50 paragraphs or to-do items at first), QUILL asks before inserting
+anything. Choose No, or press Escape, and nothing is inserted. Change the
 amount on the **General** tab of the **Smart Insert** page in More Preferences.
 
 **Switching triggers on and off.** Every trigger can be switched on or off on

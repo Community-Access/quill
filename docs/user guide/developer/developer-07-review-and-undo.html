@@ -342,9 +342,11 @@ ever written by accident.</p>
 <p>Apply Accepted Changes writes everything you accepted together, and
 only after QUILL has kept its copy of the project for Undo Last Turn. If
 one file cannot be written partway through, the whole set is rolled
-back, so you never end up with half a turn. The agent is then told
-exactly what you accepted, for example “Accepted 2 of 3 changes in
-cli.py”.</p>
+back, so you never end up with half a turn. If a file was changed after
+the agent proposed its edit, by you or by another program, nothing is
+applied and QUILL names the file, for example “cli.py has changed since
+this edit was proposed”. The agent is then told exactly what you
+accepted, for example “Accepted 2 of 3 changes in cli.py”.</p>
 <h2 id="files-you-have-open">Files you have open</h2>
 <p>When a turn changes a file you have open, QUILL reloads the open copy
 in place, with your cursor where it was, and you hear one line, such as
@@ -377,8 +379,9 @@ stashes.</li>
 them.</li>
 <li>QUILL keeps the last 10 turns of each project, and sweeps older
 copies.</li>
-<li>A file bigger than 5 MB is not copied, so it cannot be undone. A
-snapshot covers up to 5,000 files.</li>
+<li>A file bigger than 5 MB is not copied, so it cannot be undone. Undo
+Last Turn leaves such a file exactly as it is now, tells you its name,
+and never removes it. A snapshot covers up to 5,000 files.</li>
 <li>Nothing is ever sent anywhere.</li>
 </ul>
 <h2 id="undo-last-agent-turn">Undo Last Agent Turn</h2>
