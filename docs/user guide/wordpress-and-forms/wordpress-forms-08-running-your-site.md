@@ -154,6 +154,8 @@ WordPress.org, so QUILL asks you first, naming the address and what is sent.
   WordPress version it was tested with, and what it needs. A plugin
   WordPress.org has closed, or has not seen updated in over two years, gets a
   warning. Only the plugins' short names are sent, and QUILL asks first.
+  Across Sites > Plugins shows the same facts for a plugin you have checked
+  this way; opening that list sends nothing.
 - **Open in Dashboard** opens wp-admin's Plugins screen in your browser.
 
 **What WordPress cannot do from outside.** WordPress lets apps install,

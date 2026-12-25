@@ -288,7 +288,8 @@ always shown. A hidden field is never changed or removed.
 
 **File > WordPress > Plugin Fields...** changes the fields of The
 Events Calendar, WooCommerce, Yoast SEO and Rank Math, where your site has
-them.
+them. Save to Site sends only what you changed. If the site takes one part
+and refuses another, QUILL says which was saved and which was not.
 
 ## Previous versions, and comparing
 

@@ -39,6 +39,47 @@ Lite, and to the agent task in every other QuillVille app.
   your answer, in its own window") rather than a key, because keys can be
   rebound and differ between QUILL and QUILL Lite. Menus, F1 and the keyboard
   reference still give the key.
+### WordPress lists that say how much they checked (2026-12-25)
+
+- **A list that is not the whole list says so.** Fleet's waiting comments
+  use the site's own total. Forms responses and Held as Spam, the list of
+  pictures with no alternative text, Who Has Never Signed In and Application
+  Passwords on a big site each say how much was read, and where a list can
+  read further, View > Load More does. Application Passwords checks fifty
+  people at a time, with **Check More People** for the next fifty, instead
+  of holding the window while it reads everyone.
+- **A name means that name.** A category, tag or author you type in a
+  filter, a plain-language batch or a sheet is matched exactly, across every
+  page of the site's answer. Two that share the name are refused and named,
+  and a tag called "2024" is no longer taken for the term numbered 2024.
+- **Uploads no longer hold the window.** Upload Files reads each file when
+  its turn comes, so choosing many large files asks its first question at
+  once, and Upload a Large File reads the file in the background. A file
+  that has gone, is open elsewhere or is too big is named, with what to do.
+- **Windows change when the site has changed.** Open from Site shows a page
+  as Trash or Draft once the site confirms it. Menus adds or removes an item
+  in the list when the site has. Plugin Fields sends only what you changed,
+  and says "Nothing was changed", "Saved", or which part was saved and which
+  was not.
+- **Pictures.** Checking Decorative turns Suggest Alternative Text off, and
+  a suggestion that arrives late is dropped. A display width that is not a
+  listed choice or a whole number of pixels is refused, with the window and
+  everything you typed left open. A picture copied for your AI to look at is
+  removed when the AI has answered, failed or was never asked.
+- **WordPress.org is asked only what you agreed to.** Opening Across Sites >
+  Plugins sends nothing; it shows what Check on WordPress.org has already
+  told you about a plugin.
+- **Memberships.** A membership price such as "1,50" or "12.345" is refused
+  rather than saved as a different amount. Choosing Members of This Level
+  twice while it is still counting stops it instead of starting a second
+  read.
+- **Smaller things.** The settings help shows a date format the way
+  WordPress will, and names the letters it leaves out. An export that fails
+  its own check is never announced as written. Certificate Watch tries again
+  the same day after a failed read. In Previous Versions, View is now Alt+W,
+  so Alt+V reaches the list. In Work Personas, Delete asks first, by name,
+  and a save or shortcut the disk refused says so.
+
 ### Seeing what the AI is doing (2026-12-25)
 
 - **What Shapes the AI.** A new read-only window (Alt+Shift+4, in the AI

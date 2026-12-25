@@ -1382,6 +1382,9 @@ Then:
   Terminal.
 - From a command prompt or another shortcut, `quill --persona "Persona Name"`
   does the same.
+- **Delete** asks first, by name, and No is the answer Enter gives. A deleted
+  persona cannot be brought back; its working folder and files are not
+  touched.
 
 A persona is for one person's different kinds of work. It is not a separate
 user account, and it does not replace Story Studio, Notebooks or the Copy

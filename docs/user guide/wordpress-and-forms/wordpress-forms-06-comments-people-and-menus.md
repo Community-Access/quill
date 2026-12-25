@@ -142,7 +142,8 @@ On a person:
   WordPress itself does not keep sign-in times where QUILL can read them, so
   this works only when a plugin on the site records the last sign-in and
   shares it (as `last_login`). On any other site it says it cannot tell,
-  rather than calling everyone new.
+  rather than calling everyone new. On a very large site it says how many
+  people it checked.
 
 Select several people to change all their roles, or remove them, in one go.
 For a bulk role change, Ctrl+Z restores each person's exact original roles:
@@ -165,7 +166,9 @@ your own name, email, website, biography and language on the site.
 passwords on your own account, with when each was made and last used.
 Ctrl+N makes a new one and shows it once, so copy it then. Delete revokes
 one. The one QUILL itself signs in with is marked, so you do not revoke it
-by accident.
+by accident. On a site with many people, an administrator's list checks
+fifty people at a time: the first row says how many have been checked, and
+**Check More People** reads the next fifty.
 
 **Site > Roles and What They May Do** (`Ctrl+Alt+R`) explains each role on the
 site in plain words.

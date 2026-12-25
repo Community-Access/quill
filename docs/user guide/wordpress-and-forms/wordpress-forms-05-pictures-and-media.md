@@ -35,9 +35,12 @@ about it:
 
 - **Alternative text:** what the picture tells someone who cannot see it.
 - **Decorative:** check this for a divider, a border or a texture, so screen
-  readers skip it.
+  readers skip it. While it is checked, Suggest Alternative Text is off.
 - **Caption:** visible text under the picture, for names or a photo credit.
 - **Display width:** how wide it shows. The proportions are always kept.
+  Choose one from the list or type a whole number of pixels. Anything else
+  is refused when you press Insert, and the window stays open with
+  everything you typed.
 - **File size:** which of the sizes WordPress made of the picture to use,
   such as "Medium, 300 wide", when the picture is already in the library.
 - **Use as featured image:** the picture that stands for the whole page in
