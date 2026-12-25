@@ -2612,7 +2612,11 @@ screen reader.</p>
 licence lets anyone pass them on. Player asks first, naming the plugin,
 its size and the site it comes from, then downloads it from its author’s
 own release, checks that the download is exactly the expected file, and
-installs it. Then it offers to add it to your chain.</li>
+installs it. Then it asks whether to add it to your chain; after you
+answer, you are back on the same plugin in the list. Its row now ends
+with “Installed.”, the Details box says so, and Download and Install is
+dimmed for it. Download and Install is also dimmed for a plugin Player
+may not fetch for you.</li>
 <li><strong>Open Download Page</strong> opens the author’s page in your
 browser. For plugins Player may not fetch for you, download them
 there.</li>
@@ -2633,6 +2637,13 @@ Ctrl+Alt+Shift+U.</li>
 <strong>Remove</strong> (or Delete) takes it out.</li>
 <li><strong>Move Up</strong> and <strong>Move Down</strong> (or Alt+Up
 and Alt+Down) change the order.</li>
+</ul>
+<p>A button with nothing to act on is dimmed, and your screen reader
+says it is unavailable: Remove, Bypass and Settings when the chain is
+empty, Move Up on the first plugin and Move Down on the last. If the
+button you are on dims – Move Up taking a plugin to the top, say – the
+focus goes to the list, which reads the plugin in its new place.</p>
+<ul>
 <li><strong>Bypass</strong> lets the sound pass a plugin without
 removing it; the list says “bypassed” beside it.</li>
 <li><strong>Settings</strong> opens the plugin’s own settings.</li>
@@ -2822,11 +2833,11 @@ so it is off now, and the player tells you once after you update.</li>
 Player</strong>. Playback commands are not on the tray menu yet; use the
 window.</li>
 <li><strong>File &gt; Minimize to Tray</strong> (Ctrl+W) tucks the
-window into the tray and playback carries on. Closing the window saves
-your place; there is no setting yet to choose between asking, going to
-the tray and exiting when you close it, so use Minimize to Tray when you
-want to keep listening. A deliberate <strong>Exit</strong> (Ctrl+Q)
-always quits.</li>
+window into the tray and playback carries on. What closing the window
+(Alt+F4) does is up to you: <strong>When closing the window</strong>, in
+Preferences &gt; General, is Exit to start with, or Minimize to Tray, or
+Ask every time (see Section 14). Exiting saves your place. A deliberate
+<strong>Exit</strong> (Ctrl+Q) always quits.</li>
 </ul>
 <p>Because the tray icon and its menu are historically hard for screen
 readers, the tray is a convenience, never the only way: everything is in
@@ -3411,7 +3422,9 @@ uses</td>
 <h2 id="14-settings">14. Settings</h2>
 <p><strong>File &gt; Preferences…</strong> (Ctrl+, or Ctrl+P, as in
 Winamp) gathers the player’s settings in one window, sorted into
-categories. The window opens with focus on the <strong>Preferences
+categories. The window opens with focus in the <strong>Find a
+setting</strong> box at the top, so you can type the name of a setting
+straight away (see below). Tab moves on to the <strong>Preferences
 categories</strong> list: arrow up or down to choose a category, and its
 settings appear beside the list; Tab moves into them.
 <strong>Ctrl+Tab</strong> and <strong>Ctrl+Shift+Tab</strong> (or
@@ -3423,11 +3436,20 @@ Cancel leaves them all. Every setting is kept for next time except the
 ones in the <strong>This session only</strong> box.</p>
 <p>The categories, and what is in each:</p>
 <ul>
-<li><strong>General.</strong> <strong>Show what is playing in
-Windows</strong> (on to start with; see Section 12), and a box labelled
-<strong>This session only</strong> with Compact mode, Magical mode,
-Always on top and the Sleep timer, which reset when the player closes.
-Each does exactly what its menu row does.</li>
+<li><strong>General.</strong> <strong>When closing the window</strong>
+(Exit to start with): what Alt+F4 and the title bar’s X do.
+<strong>Exit</strong> quits, saving your place. <strong>Minimize to
+Tray</strong> hides the window in the system tray and keeps playing; the
+tray icon brings it back. <strong>Ask every time</strong> asks, while
+something is playing, whether to exit or minimize, with <strong>Don’t
+ask me again</strong> to remember the answer; when nothing is playing it
+just exits. The same three answers as Quill Radio and QUILL Cast.
+<strong>File &gt; Exit</strong> and the tray’s Exit always quit.
+<strong>Show what is playing in Windows</strong> (on to start with; see
+Section 12), and a box labelled <strong>This session only</strong> with
+Compact mode, Magical mode, Always on top and the Sleep timer, which
+reset when the player closes. Each does exactly what its menu row
+does.</li>
 <li><strong>Playback.</strong> A box labelled <strong>Deck
 keys</strong>: <strong>Left and Right seek</strong> (5 seconds to start
 with, from 1 second to a minute), <strong>Ctrl+Left and Ctrl+Right

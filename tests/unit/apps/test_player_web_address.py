@@ -181,7 +181,13 @@ def test_the_handover_clock_stops_when_the_window_closes(player) -> None:
 
     assert player._handover_timer.IsRunning()
 
-    class _Event:
+    class _Event:  # a close the shared flow may veto (When closing the window: Exit)
+        def CanVeto(self) -> bool:  # noqa: N802 - wx API shape
+            return True
+
+        def Veto(self) -> None:  # noqa: N802 - wx API shape
+            raise AssertionError("Exit, the default, must not veto the close")
+
         def Skip(self) -> None:  # noqa: N802 - wx API shape
             pass
 

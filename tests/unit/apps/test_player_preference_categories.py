@@ -3,7 +3,7 @@
 "player should have multiple categories for settings to declutter the user
 interface." These drive the real window's Preferences, built but not shown
 modally, and check what a listener depends on: the pages and what is on them,
-that focus starts on the category list, that Ctrl+Tab moves between pages,
+that focus starts in Find a setting, that Ctrl+Tab moves between pages,
 that each page's access keys are its own, that every control answers F1, that
 the page last open comes back, that Find a setting brings the right page
 forward, and that a later page (VST3 Plugins) can be added.
@@ -103,6 +103,7 @@ def test_the_six_pages_in_order(player: Any, built: dict[str, Any]) -> None:
         ("player.compact", "General"),
         ("player.sleep", "General"),
         ("player.now_playing_card", "General"),
+        ("player.close_action", "General"),
         ("player.seek_step", "Playback"),
         ("player.crossfade", "Playback"),
         ("player.stop_fade_seconds", "Playback"),
@@ -157,15 +158,61 @@ def test_every_control_answers_f1_and_no_page_repeats_an_access_key(
         assert button.GetHelpText()
 
 
-def test_the_category_list_is_named_and_takes_the_first_focus(
+def test_focus_starts_in_find_a_setting_and_tab_reaches_the_categories(
     player: Any, built: dict[str, Any]
 ) -> None:
+    """Jeff, 2026-12-24: Preferences opened on the category list; it opens in the search."""
     dialog = _open(player, built)
     view = dialog.book.GetListView()
     assert view.GetName() == "Preferences categories"
     assert "Ctrl+Tab" in view.GetHelpText()
     assert dialog.book.GetHelpText()
-    assert dialog.first_focus() is view
+    search = dialog.dialog._quill_preferences_search
+    assert dialog.first_focus() is search.search
+    assert search.search.GetName() == "Find a setting"
+    # Tab order: the search's panel comes before the category list.
+    children = list(dialog.dialog.GetChildren())
+    assert children.index(search.panel) < children.index(dialog.book)
+
+
+def test_preferences_opens_with_focus_in_the_search_on_the_last_page(
+    player: Any, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
+) -> None:
+    """The real show(): what holds focus once the window is up, and which page shows."""
+    from quill.ui import dialog_contract
+
+    monkeypatch.setattr(pages, "_EXTRA", [])
+    pages.remember_category("Volume")
+    seen: dict[str, Any] = {}
+    queued: list[Any] = []
+    wx_call_after(queued.append)
+
+    def fake_show(_dialog: Any, *_a: Any, **_k: Any) -> int:
+        for call in list(queued):  # the deferred first focus runs inside the modal loop
+            call()
+        return wx.ID_CANCEL
+
+    focused: list[Any] = []
+    monkeypatch.setattr(dialog_contract, "show_modal_dialog", fake_show)
+    real_init = app_preferences_dialog.PreferencesDialog.__init__
+
+    def spy_init(self: Any, *args: Any, **kwargs: Any) -> None:
+        real_init(self, *args, **kwargs)
+        seen["dialog"] = self
+        field = self.first_focus()
+        original = field.SetFocus
+
+        def set_focus() -> None:
+            focused.append(field)
+            original()
+
+        field.SetFocus = set_focus  # type: ignore[method-assign]
+
+    monkeypatch.setattr(app_preferences_dialog.PreferencesDialog, "__init__", spy_init)
+    player_preferences.open_preferences(player)
+    dialog = seen["dialog"]
+    assert focused and focused[-1].GetName() == "Find a setting"
+    assert dialog.category == "Volume"  # the page last open still comes back
 
 
 def test_ctrl_tab_and_ctrl_page_down_move_between_pages(player: Any, built: dict[str, Any]) -> None:
@@ -240,6 +287,21 @@ def test_layout_only_the_results_are_the_ones_they_were(
     assert saved[ds.VOLUME_STEP_KEY] == str(ds.DEFAULT_VOLUME_STEP)
     assert saved[ds.CROSSFADE_KEY] == "off"
     assert saved[ds.spoken_key("volume")] == "on"
+
+
+def test_when_closing_the_window_is_saved_on_ok(player: Any, built: dict[str, Any]) -> None:
+    from quill.apps import player_close
+
+    labels = ["Ask every time", "Exit", "Minimize to Tray"]
+    built["while_open"] = lambda dialog: dialog.controls_by_key["player.close_action"].SetSelection(
+        labels.index("Minimize to Tray")
+    )
+    built["answer"] = "ok"
+    dialog = _open(player, built)
+    choice = dialog.controls_by_key["player.close_action"]
+    assert choice.GetStrings() == labels
+    assert choice.GetHelpText().startswith("When closing the window:")
+    assert player_close.saved_close_action() == "minimize"
 
 
 def test_the_equalizer_and_effects_buttons_leave_for_the_main_window(

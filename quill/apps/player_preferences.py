@@ -26,8 +26,9 @@ and Preferences closes, the Audio tab comes forward (leaving Compact mode if
 it was hiding it), focus lands on the checkbox, and you hear where you are.
 
 Since 2026-12 the window is in categories -- General, Playback, Volume, Sound
-and Effects, Speech and Feedback, Keyboard -- with focus on the category list
-and Ctrl+Tab between pages; it opens on the page last open. Which row is on
+and Effects, Speech and Feedback, Keyboard -- with focus starting in Find a
+setting (Tab reaches the category list) and Ctrl+Tab between pages; it opens
+on the page last open. Which row is on
 which page, and the hook a later page (VST3 Plugins) uses, are in
 :mod:`quill.apps.player_preference_pages`. Only the layout moved: the rows are
 built here in the order they always were, so the positional results did not
@@ -43,6 +44,13 @@ from types import SimpleNamespace
 from typing import Any
 
 from quill.apps import player_preference_pages as pages
+from quill.apps.player_close import (
+    CLOSE_ACTION_LABELS,
+    _close_action_index,
+    _close_action_value,
+    save_close_action,
+    saved_close_action,
+)
 from quill.apps.player_media_keys import MEDIA_KEYS_KEY, NOW_PLAYING_CARD_KEY, pref_on
 from quill.apps.player_sleep import CUSTOM, SLEEP_CHOICES
 from quill.apps.player_winamp_switches import (
@@ -116,6 +124,7 @@ def open_preferences(host: Any) -> None:
     sleep_values = [value for _label, value in _SLEEP_CHOICES]
     fade_values = list(FADE_SECONDS_CHOICES)
     fade_before, fade_on_stop_before = saved_fade_seconds(), saved_fade_on_stop()
+    close_before = saved_close_action()
     ways_before = host._winamp_ways()
     all_winamp = len(ways_before) == len(SWITCHES)
     on_ok: list[Any] = []  # an added page's save, run on OK only
@@ -224,6 +233,18 @@ def open_preferences(host: Any) -> None:
                 group=_FADE_GROUP,
                 key="player.stop_fade_seconds",
             ),
+            PreferenceChoice(
+                "When c&losing the window:",
+                "When closing the window: what Alt+F4 and the title bar's X do. "
+                "Exit quits, saving your place. Minimize to Tray keeps playing with "
+                "the window in the system tray; the tray icon brings it back. Ask "
+                "every time asks while something is playing, and just exits when "
+                "nothing is. File > Exit and the tray's Exit always quit. Saved "
+                "for next time.",
+                list(CLOSE_ACTION_LABELS),
+                _close_action_index(close_before),
+                key="player.close_action",
+            ),
             *(
                 PreferenceChoice(
                     switch.label,
@@ -248,7 +269,7 @@ def open_preferences(host: Any) -> None:
     pages.remember_category(str(getattr(dialog, "category", "") or ""))
     if result is None:
         return
-    checks, (sleep_index, fade_index, *rest), _texts = result
+    checks, (sleep_index, fade_index, close_index, *rest), _texts = result
     # The Volume box's two rows are last in both lists.
     *checks, start_at_default_on = checks
     *rest, default_volume_index = rest
@@ -268,6 +289,7 @@ def open_preferences(host: Any) -> None:
     if chosen != minutes:
         _set_sleep(host, chosen)
     host._set_fade_prefs(fade_values[max(0, fade_index)], bool(fade_on_stop))
+    save_close_action(_close_action_value(close_index))
     host._set_winamp_ways(_chosen_ways(way_indexes, all_winamp, bool(winamp_all)))
     apply_deck_rows(host, list(checks[first_deck:]), list(deck_indexes))
     apply_preference_rows(default_volume_index, bool(start_at_default_on))

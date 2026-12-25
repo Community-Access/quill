@@ -3,9 +3,10 @@
 Split from :mod:`quill.ui.app_preferences_dialog` (GATE-11) when QUILL Player's
 Preferences moved into categories (2026-12-24). An app passes
 :class:`PreferenceCategory` pages; the dialog then draws a ``wx.Listbook``
-named "Preferences categories" -- where focus starts -- and one page at a time
-beside it, the layout of Weather's settings and Capture's Preferences. Ctrl+Tab
-and Ctrl+Shift+Tab, or Ctrl+Page Down and Ctrl+Page Up, move between pages from
+named "Preferences categories" and one page at a time beside it, with focus
+starting in Find a setting above them (Tab reaches the category list next),
+the layout of Weather's settings and Capture's Preferences. Ctrl+Tab and
+Ctrl+Shift+Tab, or Ctrl+Page Down and Ctrl+Page Up, move between pages from
 anywhere in the window; focus lands on the page's first control and nothing is
 announced (GATE-13), because the reader says the control and its box.
 """
@@ -153,11 +154,17 @@ class CategoryPages:
         return 0
 
     def first_focus(self) -> Any:
-        """The category list, where focus starts (None without categories).
+        """Find a setting, where focus starts (None without categories).
 
-        Like a browser's settings, and Weather's: it says which page is
-        showing, and Tab goes on into the page.
+        Typing finds a setting on any page at once; Tab goes on to the
+        category list, whose last page is still the one showing (Jeff,
+        2026-12-24: focus had started on the category list). Without the
+        search field, the category list.
         """
         if self.book is None:
             return None
+        search = getattr(self.dialog, "_quill_preferences_search", None)
+        field = getattr(search, "search", None)
+        if field is not None:
+            return field
         return getattr(self.book, "GetListView", lambda: None)() or self.book

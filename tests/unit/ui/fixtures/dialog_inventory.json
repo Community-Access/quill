@@ -967,6 +967,7 @@
   "quill/ui/media/list_columns_dialog.py::ListColumnsDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/media/output_device.py::pick_output_device::wx.SingleChoiceDialog": "native",
   "quill/ui/media/play_history_dialog.py::PlayHistoryDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/media/player_close_confirm_dialog.py::PlayerCloseConfirmDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/media/player_info_dialog.py::PlayerInfoDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/media/plugin_chain_dialog.py::ChainControls._add::wx.SingleChoiceDialog": "native",
   "quill/ui/media/plugin_chain_dialog.py::ChainControls._add_downloaded::wx.FileDialog": "native",

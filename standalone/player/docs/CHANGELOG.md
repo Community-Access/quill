@@ -38,9 +38,23 @@ newest first.
 
 ### Fixes (2026-12-24)
 
+- **After Download and Install, your answer to "Add it to the plugin chain?"
+  is kept.** The question, and the plugin warnings after it, belonged to the
+  main window behind Get Plugins, so focus went astray and the answer could be
+  lost. They now belong to the window you are in, focus comes back to the same
+  plugin in the list, its row says "Installed." and Download and Install is
+  dimmed for it.
+- **Plugin buttons with nothing to act on are dimmed**, in Plugin Chain,
+  Preferences > Plugins and Get Plugins: Remove, Bypass and Settings with no
+  plugin chosen, Move Up on the first plugin and Move Down on the last. When
+  the button you are on dims, the focus goes to the list rather than nowhere.
+- **Preferences opens in Find a setting**, so you can type a setting's name at
+  once; Tab reaches the categories. It still opens on the category you used last.
+- **Alt+F4 can minimize to the tray.** Preferences > General has **When
+  closing the window**: Exit (as before), Minimize to Tray, or Ask every time,
+  the same three answers as Quill Radio and QUILL Cast. File > Exit always quits.
 - **Preferences is in categories.** It had grown to some forty settings in
-  one window. Now a **Preferences categories** list, where the focus starts,
-  has **General**, **Playback**, **Volume**, **Sound and Effects**, **Speech
+  one window. Now a **Preferences categories** list has **General**, **Playback**, **Volume**, **Sound and Effects**, **Speech
   and Feedback** and **Keyboard**, and the chosen one's settings appear beside
   it. **Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and
   **Ctrl+Page Up**) move between categories from anywhere in the window, and

@@ -237,6 +237,12 @@ class PreferencesDialog(CategoryPages):
                 self._leave_for,
                 control_for=lambda entry: self.controls_by_key.get(entry.key),
             )
+        if self.book is not None:
+            # With categories, focus starts in Find a setting (first_focus), so
+            # the field exists now; the show path reuses it rather than adding one.
+            from quill.ui.preferences_search import install_preferences_search
+
+            install_preferences_search(self.dialog, announce=self._announce)
 
     def _add_group_choices(
         self,

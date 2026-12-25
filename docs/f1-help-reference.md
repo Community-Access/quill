@@ -1519,7 +1519,7 @@ Control coverage: 441 audited sites (441 helped).
 
 ## QUILL Player
 
-Control coverage: 93 audited sites (93 helped).
+Control coverage: 97 audited sites (97 helped).
 
 ### Every window, and what it is for
 
@@ -1540,6 +1540,8 @@ Control coverage: 93 audited sites (93 helped).
 **Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
+
+**Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
 
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
@@ -1651,6 +1653,13 @@ Control coverage: 93 audited sites (93 helped).
 - `remove`: Take the chosen row off the history. The file itself is untouched.
 - `clear`: Take every row off the history. No file is touched.
 - `close`: Close the history without playing anything.
+#### PlayerCloseConfirmDialog (`quill/ui/media/player_close_confirm_dialog.py`)
+
+- `self.dialog`: What closing the window should do while something is playing: exit, or keep playing with QUILL Player in the system tray.
+- `self._dont_ask_check`: Stops this question appearing and always does what you choose here. Preferences > General can set it back to Ask every time.
+- `exit_btn`: Quits QUILL Player. Your place is saved, so the book resumes where you left it.
+- `minimize_btn`: Keeps playing with the window tucked into the system tray; the tray icon brings it back.
+- `cancel_btn`: Returns to QUILL Player with everything as it was.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
 - `self._field`: The report as read-only text: review it line by line with the arrow keys, select any part, or Copy the whole of it.

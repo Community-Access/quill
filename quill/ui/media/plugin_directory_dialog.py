@@ -13,6 +13,9 @@ details of the chosen one, and the ways to get it:
   plugin; for the ones Player may not fetch, that is the way.
 * **Add a Plugin I Downloaded** installs what you fetched yourself.
 
+A button that cannot act on the chosen plugin is dimmed, and updated as the
+choice moves; the reader says it is unavailable, so nothing is announced.
+
 Nothing is downloaded without that question (``network_egress_audit``:
 ``release_assets._download_resumable``, the Player plugins row).
 """
@@ -24,10 +27,15 @@ from typing import Any
 
 import wx
 
-from quill.core.media.plugin_host.directory import DirectoryEntry, PluginDirectory
+from quill.core.media.plugin_host.directory import (
+    DirectoryEntry,
+    PluginDirectory,
+    installed_paths,
+)
 from quill.core.media.plugin_host.errors import PluginInstallError, plain
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, dialog_alive
 from quill.ui.dpi import dip_size
+from quill.ui.media.plugin_chain_dialog import enable_keeping_focus
 from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["PluginDirectoryDialog", "download_question"]
@@ -56,6 +64,8 @@ class PluginDirectoryDialog(wx.Dialog):
         )
         self._host = host
         self._entries = list(directory.entries)
+        #: Ids installed: found in the plugin folder at open, and added on arrival.
+        self._installed: set[str] = {e.id for e in self._entries if self._on_disk(e)}
         self.SetMinSize(dip_size(self, 640, 480))
         self.SetHelpText(
             "Free plugins for QUILL Player, each with what it does. Player can install the "
@@ -65,7 +75,7 @@ class PluginDirectoryDialog(wx.Dialog):
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(self, label="&Free plugins:"), 0, wx.LEFT | wx.TOP, 10)
         self._list = wx.ListBox(
-            self, choices=[e.summary for e in self._entries], style=wx.LB_SINGLE
+            self, choices=[self._row(e) for e in self._entries], style=wx.LB_SINGLE
         )
         set_spoken_name(self._list, "Free plugins")
         self._list.SetHelpText(
@@ -94,7 +104,7 @@ class PluginDirectoryDialog(wx.Dialog):
             "Player's plugin folder. Player asks first. Only for plugins whose licence allows it."
         )
         self._install.Bind(wx.EVT_BUTTON, lambda _e: self._download())
-        page = wx.Button(self, label="Open Download &Page")
+        page = self._page = wx.Button(self, label="Open Download &Page")
         page.SetHelpText("Open the chosen plugin's download page in your web browser.")
         page.Bind(wx.EVT_BUTTON, lambda _e: self._open_page())
         downloaded = wx.Button(self, label="Add a Plugin I &Downloaded...")
@@ -124,10 +134,39 @@ class PluginDirectoryDialog(wx.Dialog):
         index = self._list.GetSelection()
         return self._entries[index] if 0 <= index < len(self._entries) else None
 
+    @staticmethod
+    def _on_disk(entry: DirectoryEntry) -> bool:
+        from quill.core.media.plugin_host.library import plugin_root
+
+        try:
+            return bool(installed_paths(entry, plugin_root()))
+        except OSError:
+            return False
+
+    def _is_installed(self, entry: DirectoryEntry) -> bool:
+        return entry.id in self._installed
+
+    def _row(self, entry: DirectoryEntry) -> str:
+        """The list row, saying Installed once it is (the reader reads the row)."""
+        return entry.row(installed=self._is_installed(entry))
+
     def _show_details(self) -> None:
         entry = self._chosen()
-        self._details.SetValue(entry.details if entry is not None else "")
-        self._install.Enable(entry is not None and entry.can_install)
+        details = entry.details if entry is not None else ""
+        installed = entry is not None and self._is_installed(entry)
+        if installed:
+            details = "Installed in Player's plugin folder.\n" + details
+        self._details.SetValue(details)
+        # Download and Install only for a plugin Player may fetch and has not yet;
+        # a row with only its download page leaves it dimmed, and focus never
+        # stays on a dimmed one.
+        enable_keeping_focus(
+            [
+                (self._install, entry is not None and entry.can_install and not installed),
+                (self._page, entry is not None),
+            ],
+            self._list,
+        )
 
     def _download(self) -> None:
         entry = self._chosen()
@@ -141,7 +180,31 @@ class PluginDirectoryDialog(wx.Dialog):
         ) as dialog:
             if self._host._show_modal_dialog(dialog, "Download and Install") != wx.ID_YES:
                 return
-        self._host.install_from_directory(entry, self._host.offer_to_chain)
+        self._host.install_from_directory(entry, lambda paths: self._arrived(entry, paths))
+
+    def _arrived(self, entry: DirectoryEntry, installed: list[Path]) -> None:
+        """A download finished: the row says Installed, then the question, then the list.
+
+        The question belongs to this window, which is in front (on wxMSW a box
+        owned by the disabled main window can open behind it). Afterwards focus
+        is back on the list, on the same row. If this window closed meanwhile,
+        the question still comes, from the Player.
+        """
+        if not dialog_alive(self):
+            self._host.offer_to_chain(installed)
+            return
+        self._installed.add(entry.id)
+        index = self._entries.index(entry) if entry in self._entries else -1
+        if index >= 0:
+            self._list.SetString(index, self._row(entry))
+            self._list.SetSelection(index)  # keep the row chosen across the new text
+        self._show_details()
+        self._host.offer_to_chain(installed, parent=self)
+        if dialog_alive(self):
+            if index >= 0:
+                self._list.SetSelection(index)
+                self._show_details()
+            self._list.SetFocus()
 
     def _open_page(self) -> None:
         entry = self._chosen()
@@ -169,4 +232,6 @@ class PluginDirectoryDialog(wx.Dialog):
             return
         count = len(installed)
         self._host._announce(f"Installed: {count} plugin{'s' if count != 1 else ''}.")
-        self._host.offer_to_chain(installed)
+        self._host.offer_to_chain(installed, parent=self)
+        if dialog_alive(self):
+            self._list.SetFocus()

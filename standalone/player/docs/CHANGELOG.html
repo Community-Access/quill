@@ -286,22 +286,39 @@ them for now, said once; there is a short pause between tracks.</li>
 </ul>
 <h3 id="fixes-2026-12-24">Fixes (2026-12-24)</h3>
 <ul>
+<li><strong>After Download and Install, your answer to “Add it to the
+plugin chain?” is kept.</strong> The question, and the plugin warnings
+after it, belonged to the main window behind Get Plugins, so focus went
+astray and the answer could be lost. They now belong to the window you
+are in, focus comes back to the same plugin in the list, its row says
+“Installed.” and Download and Install is dimmed for it.</li>
+<li><strong>Plugin buttons with nothing to act on are dimmed</strong>,
+in Plugin Chain, Preferences &gt; Plugins and Get Plugins: Remove,
+Bypass and Settings with no plugin chosen, Move Up on the first plugin
+and Move Down on the last. When the button you are on dims, the focus
+goes to the list rather than nowhere.</li>
+<li><strong>Preferences opens in Find a setting</strong>, so you can
+type a setting’s name at once; Tab reaches the categories. It still
+opens on the category you used last.</li>
+<li><strong>Alt+F4 can minimize to the tray.</strong> Preferences &gt;
+General has <strong>When closing the window</strong>: Exit (as before),
+Minimize to Tray, or Ask every time, the same three answers as Quill
+Radio and QUILL Cast. File &gt; Exit always quits.</li>
 <li><strong>Preferences is in categories.</strong> It had grown to some
 forty settings in one window. Now a <strong>Preferences
-categories</strong> list, where the focus starts, has
-<strong>General</strong>, <strong>Playback</strong>,
-<strong>Volume</strong>, <strong>Sound and Effects</strong>,
-<strong>Speech and Feedback</strong> and <strong>Keyboard</strong>, and
-the chosen one’s settings appear beside it. <strong>Ctrl+Tab</strong>
-and <strong>Ctrl+Shift+Tab</strong> (or <strong>Ctrl+Page Down</strong>
-and <strong>Ctrl+Page Up</strong>) move between categories from anywhere
-in the window, and Preferences opens on the category you used last.
-Every setting is the one it was and works as before; <strong>Find a
-setting</strong> brings the right category forward. <strong>Sound and
-Effects</strong> also has <strong>Equalizer on the Audio Page…</strong>,
-<strong>Sound Effects on the Effects Page…</strong> and <strong>Restore
-Sound Defaults</strong>, and Find a setting now finds <strong>Sound
-effects</strong> too.</li>
+categories</strong> list has <strong>General</strong>,
+<strong>Playback</strong>, <strong>Volume</strong>, <strong>Sound and
+Effects</strong>, <strong>Speech and Feedback</strong> and
+<strong>Keyboard</strong>, and the chosen one’s settings appear beside
+it. <strong>Ctrl+Tab</strong> and <strong>Ctrl+Shift+Tab</strong> (or
+<strong>Ctrl+Page Down</strong> and <strong>Ctrl+Page Up</strong>) move
+between categories from anywhere in the window, and Preferences opens on
+the category you used last. Every setting is the one it was and works as
+before; <strong>Find a setting</strong> brings the right category
+forward. <strong>Sound and Effects</strong> also has <strong>Equalizer
+on the Audio Page…</strong>, <strong>Sound Effects on the Effects
+Page…</strong> and <strong>Restore Sound Defaults</strong>, and Find a
+setting now finds <strong>Sound effects</strong> too.</li>
 <li><strong>Left and Right no longer stop the track.</strong> Every seek
 on the Deck paused playback, so each arrow left the track silent; now a
 seek keeps playing, and a seek while paused stays paused.</li>

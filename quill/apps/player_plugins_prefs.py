@@ -122,9 +122,12 @@ class StagedPlugins:
     def install_downloaded_plugin(self, picked: Path) -> list[Path]:
         return list(self._player.install_downloaded_plugin(picked))
 
-    def offer_to_chain(self, installed: list[Path]) -> None:
+    def offer_to_chain(self, installed: list[Path], *, parent: Any = None) -> None:
         self._player.offer_to_chain(
-            installed, add=self.add_to_chain, turn_on=lambda: self.set_plugins_enabled(True)
+            installed,
+            parent=parent,
+            add=self.add_to_chain,
+            turn_on=lambda: self.set_plugins_enabled(True),
         )
 
     # -- OK ------------------------------------------------------------------------
