@@ -244,6 +244,33 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3
+id="check-this-file-checks-github-actions-workflows-2026-12-25">Check
+This File checks GitHub Actions workflows (2026-12-25)</h3>
+<ul>
+<li><strong>actionlint joins Check This File.</strong> A
+<code>.yml</code> or <code>.yaml</code> file in a
+<code>.github\workflows</code> folder is also checked with actionlint,
+when you have it installed, and what it finds is in the Problems list
+with its line and column. QUILL never downloads it. Any other YAML file
+gets the built-in check only. actionlint runs ShellCheck on a workflow’s
+<code>run:</code> scripts when ShellCheck is installed, and nothing
+else.</li>
+</ul>
+<h3
+id="book-catalogs-promise-only-what-they-do-2026-12-25-developer-builds">Book
+Catalogs promise only what they do (2026-12-25, developer builds)</h3>
+<p>The Book Library is in developer builds of the editor only.</p>
+<ul>
+<li><strong>No Add Catalog button for now.</strong> A catalog added in
+Book Catalogs was kept and listed but never searched, so the button is
+gone until adding one works. A catalog added earlier stays in the list,
+says it is not searched, and can be removed.</li>
+<li><strong>Switch Off now leaves a catalog out of the search.</strong>
+Standard Ebooks or Feedbooks switched off was still searched by
+Everywhere free. Now it is not, and choosing a switched-off catalog on
+its own says so instead of searching.</li>
+</ul>
 <h3 id="codex-is-paused-in-this-version-2026-12-25">Codex is paused in
 this version (2026-12-25)</h3>
 <ul>
@@ -469,8 +496,11 @@ itself.</strong> Its title, tagline, address, administrator email, logo,
 front page and default category are refused, with the reason.</li>
 <li><strong>Remove from Library deletes only after a proved
 copy.</strong> The copy saved under “Removed from WordPress” must be the
-whole file from a web address. A sign-in page, an error page or half a
-file is refused and nothing is removed.</li>
+whole file from a web address. A sign-in page, an error page or an empty
+answer is refused and nothing is removed. A copy of a different size
+from the one the site reports, which happens when a site shrinks its
+files after upload, is no longer refused: QUILL asks whether to remove
+the file anyway, with No as the default and Escape answering No.</li>
 <li><strong>Replace File keeps the old file when in doubt.</strong> With
 “delete the old file” chosen, the site is read again after every use is
 moved. A use added meanwhile, a list that could not be read or a number

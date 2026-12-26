@@ -2,6 +2,27 @@
 
 ## 1.0.0
 
+### Check This File checks GitHub Actions workflows (2026-12-25)
+
+- **actionlint joins Check This File.** A `.yml` or `.yaml` file in a
+  `.github\workflows` folder is also checked with actionlint, when you have it
+  installed, and what it finds is in the Problems list with its line and
+  column. QUILL never downloads it. Any other YAML file gets the built-in
+  check only. actionlint runs ShellCheck on a workflow's `run:` scripts when
+  ShellCheck is installed, and nothing else.
+
+### Book Catalogs promise only what they do (2026-12-25, developer builds)
+
+The Book Library is in developer builds of the editor only.
+
+
+- **No Add Catalog button for now.** A catalog added in Book Catalogs was kept
+  and listed but never searched, so the button is gone until adding one
+  works. A catalog added earlier stays in the list, says it is not searched,
+  and can be removed.
+- **Switch Off now leaves a catalog out of the search.** Standard Ebooks or
+  Feedbooks switched off was still searched by Everywhere free. Now it is not,
+  and choosing a switched-off catalog on its own says so instead of searching.
 ### Codex is paused in this version (2026-12-25)
 
 - **Codex, for tasks, is not offered for now.** Choose Your AI has no Codex
@@ -186,7 +207,11 @@ Workbench. The last four also apply to the GitHub Workbench.
   refused, with the reason.
 - **Remove from Library deletes only after a proved copy.** The copy saved
   under "Removed from WordPress" must be the whole file from a web address. A
-  sign-in page, an error page or half a file is refused and nothing is removed.
+  sign-in page, an error page or an empty answer is refused and nothing is
+  removed. A copy of a different size from the one the site reports, which
+  happens when a site shrinks its files after upload, is no longer refused:
+  QUILL asks whether to remove the file anyway, with No as the default and
+  Escape answering No.
 - **Replace File keeps the old file when in doubt.** With "delete the old
   file" chosen, the site is read again after every use is moved. A use added
   meanwhile, a list that could not be read or a number in a custom field keeps
