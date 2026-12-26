@@ -128,6 +128,7 @@ def test_on_copilot_find_and_follow_opens_on_casts_tools(cast, agent_window, mon
     hooks = agent_window.last["args"][1]
     assert hooks.title == "Find and Follow"
     assert hooks.starter == ""
+    assert hooks.plan_first_available
     assert "follow or organise" in hooks.instruction_help
     runner = hooks.make_runner(object(), SimpleNamespace(on_ui=lambda fn, default=None: fn()))
     assert runner.spec is FIND_AND_FOLLOW
@@ -585,3 +586,38 @@ def test_stop_after_preview_does_not_claim_the_folder_was_created():
     result = registry.call("podcasts_new_folder", {"name": "Birds"})
     assert not result.ok and "stopped" in result.text
     assert host.saved == [] and len(host._podcast_library.folders) == 1
+
+
+def test_actual_cast_plan_reads_local_library_not_directory_or_mutations():
+    from quill.core.ai.app_task import AppTaskRunner
+    from quill.core.ai.harness import HarnessResult
+
+    host = _host()
+    context = _Ctx()
+    approver = _Approver(ApprovalChoice.ONCE)
+    network = []
+
+    def unavailable(*args):
+        network.append(args)
+        raise AssertionError("No network during plan")
+
+    harness = SimpleNamespace(id="test", start_tool_session=lambda *_a, **_k: object())
+    runner = AppTaskRunner(
+        harness,
+        approver,
+        FIND_AND_FOLLOW,
+        tools=lambda: cast_task_tools(host, context, search=unavailable, fetch=unavailable),
+    )
+    runner.start_plan("Queue the newest episode of Bird Notes")
+    registry = runner.registry
+    assert set(registry.names()) == FIND_AND_FOLLOW.plan_reads
+    registry.gate.begin_task(approver)
+    assert "Bird Notes" in registry.call("podcasts.list_followed", {}).text
+    assert "Robins 2" in registry.call("podcasts.recent_episodes", {"show": "F1"}).text
+    for name in ("find_shows", "follow_show", "new_folder", "move_to_folder", "queue_episode"):
+        assert not registry.call("podcasts." + name, {"show": "F1", "query": "Bird"}).ok
+    registry.gate.end_task()
+    runner.finish(HarnessResult("completed", "1. Queue Robins 2"))
+    assert runner.plan_first.review
+    assert not network and not approver.asked
+    assert not context.previews and not host.saved

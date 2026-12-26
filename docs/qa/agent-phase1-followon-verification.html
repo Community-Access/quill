@@ -288,10 +288,21 @@ plan/execution boundary instead of launching another task automatically.
 If the provider pauses an approved turn, resuming goes through read-only
 planning and a new explicit review instead of reusing its approval
 token.</p>
-<p>App-specific tasks do not expose Plan First until their own
-compatible read-only runner is implemented. The full project/task
-session resume, legacy WebView look parity, and atomic Restore to Before
-Turn are outside this verified follow-on.</p>
+<p>Radio’s <strong>Find and Record</strong> and Cast’s <strong>Find and
+Follow</strong> expose the same Plan First controls. Planning is
+restricted to explicitly audited local reads: Radio favorites, recent
+songs and recording schedules; Cast followed podcasts and their already
+available episode lists. No directory or feed requests, playback,
+recordings, queue changes, following, folder changes, automatic context
+callbacks or vendor tools are offered during this stage. An approved
+execution creates a fresh supervised tool session, rechecks current app
+information and still asks before each protected action. Temporary IDs
+from planning must not be reused to identify a station, podcast or
+episode. Studio’s preflight and mixer task does not yet offer this
+option, and an ordinary project turn’s informational plan message is not
+the explicit Plan First gate. The full project/task session resume,
+legacy WebView look parity, and atomic Restore to Before Turn are
+outside this verified follow-on.</p>
 <h2 id="verification">Verification</h2>
 <p>Core and fake-worker host tests exercise the actual document/project
 registries, one-time edited review authorization, read-only broker
