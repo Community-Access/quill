@@ -1,4 +1,4 @@
-"""On-demand NOAA reports that share the Weather home reading pane."""
+"""On-demand weather reports that share the Weather home reading pane."""
 
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ def is_hazard(view: str) -> bool:
 def _fetch(host: Any, key: str, place: Any) -> Any:
     safe = host._safe_mode
     if key == "recent_rain":
+        from quill.core.weather.cocorahs import nearby_gauge_report
         from quill.core.weather.rain_recent import recent_rain_details, recent_rain_report
 
         inches = host._home_settings().temperature_unit != "C"
@@ -43,10 +44,12 @@ def _fetch(host: Any, key: str, place: Any) -> Any:
         time_zone = report.time_zone if report is not None else ""
 
         def fetch() -> tuple[str, str]:
-            return (
-                recent_rain_report(place, safe_mode=safe, inches=inches, time_zone=time_zone),
-                recent_rain_details(place, safe_mode=safe, inches=inches, time_zone=time_zone),
-            )
+            summary = recent_rain_report(place, safe_mode=safe, inches=inches, time_zone=time_zone)
+            details = recent_rain_details(place, safe_mode=safe, inches=inches, time_zone=time_zone)
+            gauges = nearby_gauge_report(place, safe_mode=safe, inches=inches, time_zone=time_zone)
+            if gauges:
+                return f"{summary}\n\n{gauges}", f"{details}\n\n{gauges}"
+            return summary, details
 
         return fetch
     if key == "storms_nearby":
