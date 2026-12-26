@@ -274,21 +274,30 @@ class Harness:
         """Play *path* through the helper to ten seconds before its end."""
         self.start()
         assert self.route.load(path)
-        assert _until(lambda: self.loaded == [600_000])
+        assert self.wait_for(lambda: self.loaded == [600_000])
         self.route.play()
         self.route.seek(590_000)
-        assert _until(lambda: self.route.position_ms() >= 590_000)
+        assert self.wait_for(lambda: self.route.position_ms() >= 590_000)
 
     def _call_soon(self, fn: Callable[[], None]) -> None:
         with self._lock:  # one at a time, as the UI thread would run them
             fn()
+
+    def wait_for(self, check: Callable[[], bool], seconds: float = 10.0) -> bool:
+        # Test commands act like the UI thread: never observe a callback halfway
+        # through updating the route, including startup and failure recovery.
+        def after_callback() -> bool:
+            with self._lock:
+                return check()
+
+        return _until(after_callback, seconds)
 
     def _finished(self) -> None:
         self.finished += 1
 
     def start(self, *entries: ChainEntry) -> None:
         assert self.route.start(list(entries) or [ChainEntry("C:/p/Nova.vst3", "TDR Nova")])
-        assert _until(lambda: self.route.helper is not None or not self.route.starting, 20)
+        assert self.wait_for(lambda: not self.route.starting, 20)
         assert self.route.helper is not None, self.said
 
 
@@ -304,7 +313,7 @@ def test_starting_moves_a_playing_file_onto_the_helper_where_it_was() -> None:
     h.route.load("book.mp3")
     h.start()
     assert h.route.on_helper and h.mpv.closed >= 1
-    assert _until(lambda: h.route.position_ms() >= 42_000)  # the fake adds 12.5 s
+    assert h.wait_for(lambda: h.route.position_ms() >= 42_000)  # the fake adds 12.5 s
     assert h.route.is_playing()
     assert h.loaded == []  # a handover is not a new load: the panel is not told
     h.route.pause()
@@ -315,7 +324,7 @@ def test_a_new_file_through_the_helper_reports_its_length() -> None:
     h = Harness()
     h.start()
     assert h.route.load("song.flac")
-    assert _until(lambda: h.loaded == [600_000])
+    assert h.wait_for(lambda: h.loaded == [600_000])
 
 
 def test_a_crash_goes_back_to_libmpv_at_the_heard_position_and_says_so_once() -> None:
@@ -323,11 +332,11 @@ def test_a_crash_goes_back_to_libmpv_at_the_heard_position_and_says_so_once() ->
     h.mpv.now, h.mpv.length, h.mpv.playing = 30_000, 600_000, True
     h.route.load("book.mp3")
     h.start()
-    assert _until(lambda: h.route.position_ms() >= 42_000)
+    assert h.wait_for(lambda: h.route.position_ms() >= 42_000)
     session = h.route.session
     assert session is not None
     session.send("crash")
-    assert _until(lambda: h.route.helper is None)
+    assert h.wait_for(lambda: h.route.helper is None)
     assert h.mpv.loads[-1] == "book.mp3" and not h.route.on_helper
     h.route.direct_loaded(600_000)  # libmpv finished loading: it resumes in place
     ms, resume = h.mpv.seeks[-1]
@@ -349,7 +358,7 @@ def test_a_hung_plugin_is_ended_and_libmpv_takes_over() -> None:
     session = h.route.session
     assert session is not None
     session.send("hang")
-    assert _until(lambda: h.route.helper is None)
+    assert h.wait_for(lambda: h.route.helper is None)
     assert h.said == ["The plugin chain stopped responding; playing without it."]
     assert h.mpv.loads[-1] == "book.mp3"
 
@@ -357,7 +366,7 @@ def test_a_hung_plugin_is_ended_and_libmpv_takes_over() -> None:
 def test_a_plugin_that_will_not_load_is_said_and_set_aside() -> None:
     h = Harness()
     assert h.route.start([ChainEntry("C:/p/broken.vst3", "Broken")])
-    assert _until(lambda: not h.route.starting)
+    assert h.wait_for(lambda: not h.route.starting)
     assert h.route.helper is None
     assert h.said and h.said[0].startswith("Broken could not be loaded")
     assert "C:/p/broken.vst3" in h.route.needs_attention
@@ -381,12 +390,12 @@ def test_another_speed_stays_on_the_helper_and_nothing_is_said() -> None:
     h = Harness()
     h.start()
     h.route.load("book.mp3")
-    assert _until(lambda: h.loaded == [600_000])
+    assert h.wait_for(lambda: h.loaded == [600_000])
     h.route.play()
     for speed in (1.5, 0.25, 5.0, 1.0):
         h.route.set_rate(speed)
         assert h.route.on_helper and h.mpv.rate == speed  # libmpv knows too, for a fallback
-    assert _until(lambda: [m["rate"] for m in h.asked("speed")] == [1.5, 0.25, 5.0, 1.0])
+    assert h.wait_for(lambda: [m["rate"] for m in h.asked("speed")] == [1.5, 0.25, 5.0, 1.0])
     assert h.mpv.loads == [] and h.said == []  # never back to libmpv, never a sentence
     assert len(h.asked("open")) == 1  # and the file was not started again
     assert "speed" not in FALLBACK_WORDS
@@ -399,7 +408,7 @@ def test_a_helper_started_at_another_speed_is_told_the_speed() -> None:
     h.route.set_rate(2.0)  # chosen before plugins were turned on
     h.start()
     assert h.route.on_helper
-    assert _until(lambda: [m["rate"] for m in h.asked("speed")] == [2.0])
+    assert h.wait_for(lambda: [m["rate"] for m in h.asked("speed")] == [2.0])
 
 
 class _Reports:
@@ -469,7 +478,7 @@ def test_near_the_end_the_helper_is_told_what_follows() -> None:
     h = Harness()
     h.next = NextTrack("two.mp3")
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     cue = h.asked("cue")[0]
     assert (cue["path"], cue["start"], cue["fade"]) == ("two.mp3", 0.0, 0.0)
     assert not h.route.crossfade_cued  # gapless: no mix asked for
@@ -482,7 +491,7 @@ def test_far_from_the_end_nothing_is_asked() -> None:
     h.next = NextTrack("two.mp3")
     h.start()
     h.route.load("one.mp3")
-    assert _until(lambda: h.loaded == [600_000])
+    assert h.wait_for(lambda: h.loaded == [600_000])
     h.route.play()
     time.sleep(0.5)  # the fake is 12.5 s in, of 600
     assert h.asked("cue") == []
@@ -492,29 +501,29 @@ def test_the_helper_going_on_is_player_moving_on_with_no_second_open() -> None:
     h = Harness()
     h.next = NextTrack("two.mp3")
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     session = h.route.session
     assert session is not None
     session.send("advance")  # the next file's first block is heard
-    assert _until(lambda: h.loaded == [600_000, 300_000])
+    assert h.wait_for(lambda: h.loaded == [600_000, 300_000])
     # While Player moved on, the file it was leaving stood at its end.
     assert h.at_advance == [(600_000, 600_000)]
     assert h.route.carried_over and h.route.on_helper and h.route.is_playing()
     assert h.route.length_ms() == 300_000
-    assert _until(lambda: 400 <= h.route.position_ms() <= 2_000)  # the new file's own place
+    assert h.wait_for(lambda: 400 <= h.route.position_ms() <= 2_000)  # the new file's own place
     assert [m["path"] for m in h.asked("open")] == ["one.mp3"]  # handed over, not reopened
     assert h.finished == 0 and h.said == [] and h.mpv.loads == []
     # The next load is an ordinary one again.
     h.route.load("three.mp3")
     assert not h.route.carried_over
-    assert _until(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "three.mp3"])
+    assert h.wait_for(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "three.mp3"])
 
 
 def test_a_crossfade_is_asked_of_the_helper_and_libmpv_is_not_doubled() -> None:
     h = Harness()
     h.next = NextTrack("two.mp3", fade_ms=4_000)
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     assert h.asked("cue")[0]["fade"] == 4.0
     assert h.route.crossfade_cued
     assert h.route.refuses_handoff()  # no second libmpv beside the helper
@@ -525,12 +534,12 @@ def test_what_follows_can_change_or_go_away_before_the_end() -> None:
     h = Harness()
     h.next = NextTrack("two.mp3", fade_ms=4_000)
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     h.next = NextTrack("three.mp3")  # the listener moved a row
-    assert _until(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3"])
+    assert h.wait_for(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3"])
     assert not h.route.crossfade_cued
     h.next = None  # Stop After This Track
-    assert _until(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3", ""])
+    assert h.wait_for(lambda: [m["path"] for m in h.asked("cue")] == ["two.mp3", "three.mp3", ""])
     session = h.route.session
     assert session is not None
     session.send("advance")  # nothing is cued: the fake has nothing to go on to
@@ -551,17 +560,17 @@ def test_a_cued_file_that_starts_part_way_in_is_not_sought_twice() -> None:
     h.next = NextTrack("two.mp3", start_ms=90_000)
     h.route._on_loaded = lambda length: (h.loaded.append(length), h.route.seek(90_000))[0]  # type: ignore[method-assign]
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1 and h.asked("cue")[0]["start"] == 90.0)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1 and h.asked("cue")[0]["start"] == 90.0)
     seeks = len(h.asked("seek"))
     session = h.route.session
     assert session is not None
     session.send("advance")
-    assert _until(lambda: h.loaded[-1] == 300_000)
+    assert h.wait_for(lambda: h.loaded[-1] == 300_000)
     h.route.pause()  # one more command, so every earlier one has been answered
-    assert _until(lambda: len(h.asked("pause")) == 1)
+    assert h.wait_for(lambda: len(h.asked("pause")) == 1)
     assert len(h.asked("seek")) == seeks  # the helper began it there already
     h.route.seek(90_000)  # a later seek to the same place is the listener's own
-    assert _until(lambda: len(h.asked("seek")) == seeks + 1)
+    assert h.wait_for(lambda: len(h.asked("seek")) == seeks + 1)
 
 
 def test_player_loading_something_else_opens_it_the_plain_way() -> None:
@@ -569,13 +578,13 @@ def test_player_loading_something_else_opens_it_the_plain_way() -> None:
     h.next = NextTrack("two.mp3")
     h.then_load = "other.mp3"  # the order changed in the last moment
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     session = h.route.session
     assert session is not None
     session.send("advance")
-    assert _until(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "other.mp3"])
+    assert h.wait_for(lambda: [m["path"] for m in h.asked("open")] == ["one.mp3", "other.mp3"])
     assert not h.route.carried_over
-    assert _until(lambda: h.loaded == [600_000, 600_000])
+    assert h.wait_for(lambda: h.loaded == [600_000, 600_000])
 
 
 def test_player_loading_nothing_puts_the_helper_back_at_the_end_of_its_file() -> None:
@@ -583,11 +592,11 @@ def test_player_loading_nothing_puts_the_helper_back_at_the_end_of_its_file() ->
     h.next = NextTrack("two.mp3")
     h.then_load = ""  # Stop After This Track, pressed in the last moment
     h.near_the_end()
-    assert _until(lambda: len(h.asked("cue")) == 1)
+    assert h.wait_for(lambda: len(h.asked("cue")) == 1)
     session = h.route.session
     assert session is not None
     session.send("advance")
-    assert _until(lambda: len(h.asked("open")) == 2)
+    assert h.wait_for(lambda: len(h.asked("open")) == 2)
     again = h.asked("open")[1]
     assert (again["path"], again["start"], again["paused"]) == ("one.mp3", 600.0, True)
     assert not h.route.is_playing()
@@ -599,7 +608,7 @@ def test_a_file_the_helper_cannot_open_plays_through_libmpv() -> None:
     h = Harness()
     h.start()
     h.route.load("missing.mp3")
-    assert _until(lambda: not h.route.on_helper)
+    assert h.wait_for(lambda: not h.route.on_helper)
     assert h.mpv.loads == ["missing.mp3"]
     assert h.said == [FALLBACK_WORDS["open"]]
 
@@ -618,7 +627,7 @@ def test_turning_plugins_off_hands_back_quietly() -> None:
     h.mpv.now, h.mpv.length, h.mpv.playing = 1_000, 600_000, False
     h.route.load("song.flac")
     h.start()
-    assert _until(lambda: h.route.position_ms() >= 13_000)
+    assert h.wait_for(lambda: h.route.position_ms() >= 13_000)
     h.route.stop_plugins()
     assert h.route.helper is None and h.mpv.loads[-1] == "song.flac"
     h.route.direct_loaded(600_000)
@@ -646,7 +655,7 @@ def test_a_new_sound_card_moves_the_plugins_with_it_quietly() -> None:
     h.route._device_for = lambda name: "Headphones (USB)" if name else ""
     h.route.set_audio_device("wasapi/{headset}")
     assert h.mpv.device == "wasapi/{headset}"
-    assert _until(lambda: h.route.device_name == "Headphones (USB)")
+    assert h.wait_for(lambda: h.route.device_name == "Headphones (USB)")
     assert h.route.helper is not None and h.route.on_helper  # plugins kept
     assert h.said == []  # the listener chose it
 
@@ -658,6 +667,6 @@ def test_a_sound_card_the_helper_cannot_open_falls_back_once() -> None:
     h.start()
     h.route._device_for = lambda name: "broken card"
     h.route.set_audio_device("wasapi/{gone}")
-    assert _until(lambda: h.route.helper is None)
+    assert h.wait_for(lambda: h.route.helper is None)
     assert not h.route.on_helper and h.mpv.loads[-1] == "book.mp3"
     assert h.said == [FALLBACK_WORDS["device"]]
