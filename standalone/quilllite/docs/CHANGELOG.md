@@ -2,6 +2,8 @@
 
 ## 1.1.2 — current published release (temporary Weather release hold)
 
+- **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Lite never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
+
 - **Two access keys in the AI task window fixed.** Alt+K was claimed by both Allowed for This Task and Spoken progress, and Alt+N by both Answer Question and Turn Status, so Windows moved between each pair and pressed neither. Spoken progress is now Alt+G. Turn Status has no access key in the window; Alt+Shift+8 presses it there as everywhere. Alt+K and Alt+N now press Allowed for This Task and Answer Question at once. The same as QUILL.
 
 - **What an AI task used, and budgets.** When a turn of an AI task ends, one line under its summary says what it used: steps and commands counted on this computer, and requests and tokens as your AI reported them. When your AI reports none the line says so, never zero, and never money. The line is written, not announced; Turn Status says it on request. AI Usage now has a row for Codex with what OpenAI reports is left, or a plain statement that it reports nothing, and the Google Gemini row says its limits are per project. Two optional budgets for a project task, steps and requests, tell you once at 80 percent and ask once at the limit, between steps. The same as QUILL.

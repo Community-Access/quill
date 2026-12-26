@@ -11,6 +11,8 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since 1.0.0 is here,
 newest first.
 
+- **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Player never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
+
 ### Plugins (2026-12-24)
 
 - **VST3 plugins, off until you turn them on** (Sound > Plugins). Use Plugins

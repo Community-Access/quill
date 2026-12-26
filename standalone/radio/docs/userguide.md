@@ -9268,6 +9268,12 @@ The same file, THIRD-PARTY-NOTICES.txt, and Quill Radio's own licence, LICENSE.t
 are also in the folder where Quill Radio is installed or unpacked, so you can open
 them without starting the app.
 
+When QuillVille is not on this computer, the About window also says that
+QuillVille installs and updates the whole QUILL family in one place, with a Get
+QuillVille button that opens its download page in your browser. QuillVille is
+free and optional: Quill Radio works the same without it, and once QuillVille is
+installed the line and the button are no longer shown.
+
 ## Keyboard reference
 
 Every menu item shows its own key, and if you changed a key, it shows yours.

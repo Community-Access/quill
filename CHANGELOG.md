@@ -25,6 +25,10 @@
   They are now on **Tools > Local Git**, in the Developer profile.
 - **Mastodon stays.** Posting to Mastodon from QUILL has not changed.
 
+### About recommends QuillVille (2026-12-25)
+
+- **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL never asks for it anywhere else; once it is installed, the line and the button are gone. The same in QUILL Lite and every other app in the family.
+
 ### See and take back what you allowed for a task (2026-12-25)
 
 - **Allowed for This Task.** In Do a Document Task, Do a Project Task and

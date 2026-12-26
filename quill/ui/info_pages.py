@@ -19,6 +19,7 @@ def show_about_quill_native(
     open_notices_fn: Callable[[], None],
     show_modal_dialog: Callable[[Any, str], int],
     on_ready: Callable[[Any], None] | None = None,
+    announce: Callable[[str], object] = lambda _message: None,
 ) -> None:
     """Modal About Quill dialog backed by a ``wx.Notebook``.
 
@@ -164,6 +165,11 @@ def show_about_quill_native(
     notebook.AddPage(links_panel, "Links")
 
     sizer.Add(notebook, 1, wx.EXPAND | wx.ALL, 8)
+    # QuillVille's line and Get QuillVille, when it is not installed: the
+    # family's one offer (quill.ui.about_notices), after the tabs.
+    from quill.ui.about_notices import add_quillville_offer
+
+    add_quillville_offer(dialog, sizer, app="quill", announce=announce)
 
     btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
     btn_sizer.AddStretchSpacer()

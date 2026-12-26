@@ -7700,6 +7700,7 @@ class MainFrame(
             self.open_third_party_notices,
             self._show_modal_dialog,
             on_ready=self.ai_about_usage,
+            announce=self._announce_result,
         )
         self._set_status("Opened About Quill")
 

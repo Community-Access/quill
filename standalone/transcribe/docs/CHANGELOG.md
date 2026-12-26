@@ -6,6 +6,8 @@ file is the itemized list.
 
 ## 1.0.0 - not yet released
 
+- **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Transcribe never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
+
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while QUILL Transcribe is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Choose Your AI.
 
 - **Updates wait for unfinished AI work.** If an AI reply is still arriving, or you have typed a message to the AI and not sent it, Install and restart now does not restart QUILL Transcribe. A box says what is unfinished, and the update is installed when you close the app.

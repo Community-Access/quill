@@ -970,6 +970,12 @@ The same file, THIRD-PARTY-NOTICES.txt, and Quill Inkwell's own licence, LICENSE
 are also in the folder where Quill Inkwell is installed or unpacked, so you can open
 them without starting the app.
 
+When QuillVille is not on this computer, the About window also says that
+QuillVille installs and updates the whole QUILL family in one place, with a Get
+QuillVille button that opens its download page in your browser. QuillVille is
+free and optional: Quill Inkwell works the same without it, and once QuillVille
+is installed the line and the button are no longer shown.
+
 ## Getting help
 
 Support is run by **Community Access**, and the address is

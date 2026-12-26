@@ -9,6 +9,7 @@ import wx.adv
 from quill import get_short_version
 from quill.apps.scan_version import BUILD, VERSION
 from quill.core.app_version import describe_version
+from quill.ui.about_notices import add_quillville_offer
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
 
@@ -65,6 +66,15 @@ def show_about(frame):
             link = wx.adv.HyperlinkCtrl(dialog, wx.ID_ANY, label, url)
             link.SetHelpText("Press Enter to open " + label + " in your browser.")
             layout.Add(link, 0, wx.ALL, 5)
+        # QuillVille's line and Get QuillVille when it is not installed, as in
+        # every family About (quill.ui.about_notices).
+        add_quillville_offer(
+            dialog,
+            layout,
+            app="quillscan",
+            announce=getattr(frame, "_announce", lambda _message: None),
+            border=5,
+        )
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL, 5)
         dialog.SetSizerAndFit(layout)
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_OK)

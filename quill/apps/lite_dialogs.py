@@ -433,13 +433,14 @@ def show_text_window(
     )
     if notices is not None:  # About: the licences, one button away (quill.ui.about_notices)
         from quill.core.lite import APP_NAME
-        from quill.ui.about_notices import NOTICES_BUTTON_LABEL, open_notices
+        from quill.ui.about_notices import NOTICES_BUTTON_LABEL, add_quillville_offer, open_notices
 
         licences = wx.Button(dialog, label=NOTICES_BUTTON_LABEL)
         licences.SetHelpText("Open the licences of QUILL Lite and what it includes, as text.")
         speak = getattr(parent, "_announce", lambda _message: None)
         licences.Bind(wx.EVT_BUTTON, lambda _e: open_notices(notices, APP_NAME, speak))
         root.Add(licences, 0, wx.ALIGN_RIGHT | wx.LEFT | wx.RIGHT, _PAD)
+        add_quillville_offer(dialog, root, app="quilllite", announce=speak, border=_PAD)  # As QUILL
     close_btn = wx.Button(dialog, wx.ID_CANCEL, "Close")
     close_btn.SetHelpText("Close this window and go back to your document.")
     root.Add(close_btn, 0, wx.ALIGN_RIGHT | wx.ALL, _PAD)

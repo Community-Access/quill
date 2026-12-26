@@ -184,10 +184,13 @@ class QuillGitHubFrame(AppShellFrame, HostedAiMixin):
 
     def show_about(self) -> None:
         from quill.core.app_version import describe_version
+        from quill.ui.about_notices import show_app_about
 
-        self._show_message_box(
+        show_app_about(
+            self,
             f"Quill GitHub\nVersion {describe_version(_VERSION, build=_BUILD)}",
-            "About Quill GitHub",
+            app="quillgithub",
+            app_name="Quill GitHub",
         )
 
     def exit_app(self) -> None:

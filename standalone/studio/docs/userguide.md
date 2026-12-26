@@ -802,6 +802,12 @@ The same file, THIRD-PARTY-NOTICES.txt, and QUILL Studio's own licence, LICENSE.
 are also in the folder where QUILL Studio is installed or unpacked, so you can open
 them without starting the app.
 
+When QuillVille is not on this computer, the About window also says that
+QuillVille installs and updates the whole QUILL family in one place, with a Get
+QuillVille button that opens its download page in your browser. QuillVille is
+free and optional: QUILL Studio works the same without it, and once QuillVille
+is installed the line and the button are no longer shown.
+
 ## Thanks
 
 Several things in Studio's recording and screenshot features come from lessons Kelly Ford shared in [Quick Describe](https://github.com/TheIdeaPlace/QuickDescribe), a free, open-source app that describes the screen with Windows' own AI. Among them: keeping the Recording status window visible to magnifiers, drawing fewer video frames bigger so the AI guesses less, replacing a face detector that stops answering, saying a lasting limitation once rather than with every result, and keeping your user name out of diagnostic bundles. Thank you, Kelly, for the ideas and for all you give to the community.

@@ -527,10 +527,13 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
 
     def show_about(self) -> None:
         from quill.core.app_version import describe_version
+        from quill.ui.about_notices import show_app_about
 
-        self._show_message_box(
+        show_app_about(
+            self,
             f"QuillPress\nVersion {describe_version(_VERSION, build=_BUILD)}",
-            "About QuillPress",
+            app="quillpress",
+            app_name="QuillPress",
         )
 
     def exit_app(self) -> None:
