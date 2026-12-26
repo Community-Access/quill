@@ -355,6 +355,7 @@
   "quill.ui.modal_scope": "reachable",
   "quill.ui.modal_stack": "reachable",
   "quill.ui.model_transfer_progress": "reachable",
+  "quill.ui.native_agent_views": "reachable",
   "quill.ui.next_step_box": "reachable",
   "quill.ui.notification_center": "reachable",
   "quill.ui.notification_open": "reachable",

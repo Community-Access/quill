@@ -30,6 +30,7 @@ from quill.ui.agent_look_position import classic_capture, classic_restore
 from quill.ui.agent_views_host import AgentViewsHost, ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.menu_lifetime import replace_menu_bar
 
 # All simple Ctrl+Shift and Alt+Shift letters are already taken in one editor.
 # Ctrl+Shift+L belongs to the editors' list formatting, never to an agent prompt.
@@ -213,7 +214,7 @@ class NativeAgentViews(AgentViewsHost):
         if bar is None:
             bar = wx.MenuBar()
             bar.Append(menu, "View")
-            self.window.SetMenuBar(bar)
+            replace_menu_bar(self.window, bar)
         else:
             bar.Append(menu, "View")
 

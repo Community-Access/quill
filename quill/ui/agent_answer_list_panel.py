@@ -24,13 +24,13 @@ from quill.core.ai.answer_list import (
 )
 from quill.core.ai.chat_navigation import ChatMessage
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 from quill.ui.list_stay_still import capture_report, restore_report
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import reading_field
+from quill.ui.spoken_name import set_spoken_name
 
 _PAD = 8
 _STATES = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
@@ -96,8 +96,8 @@ class _StableReport:
 def _report(parent: wx.Window, name: str, help_text: str, *, height: int) -> wx.ListCtrl:
     control = wx.ListCtrl(parent, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.LC_NO_HEADER)
     control.InsertColumn(0, name)
-    control.SetColumnWidth(0, 400)
-    set_accessible_name(control, name)
+    control.SetColumnWidth(0, dip(control, 400))
+    set_spoken_name(control, name)
     control.SetHelpText(help_text)
     control.SetMinSize(dip_size(control, 360, height))
     control.Bind(
@@ -108,7 +108,9 @@ def _report(parent: wx.Window, name: str, help_text: str, *, height: int) -> wx.
 
 
 def _fit_column(control: wx.ListCtrl, event: Any) -> None:
-    control.SetColumnWidth(0, max(80, control.GetClientSize().width - 4))
+    control.SetColumnWidth(
+        0, max(dip(control, 80), control.GetClientSize().width - dip(control, 4))
+    )
     event.Skip()
 
 
