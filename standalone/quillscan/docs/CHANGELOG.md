@@ -132,12 +132,13 @@
   names what is sent and requires a separate Send choice. Sensitive card sides
   stay local; AI never silently changes OCR, tables, mail fields or sessions.
 
-- **Book, margin and duplex support.** Page > Arrange > Split book spread
-  splits a spread at the middle, in the page order you choose. A Book scanner
-  profile can also split at a detected gutter and keep only the left or right
-  side. Undo retains the original. Page > Arrange > Estimate margins
-  proposes a reversible content crop. A named manual-duplex feeder profile
-  validates equal front/back counts before interleaving passes.
+- **Book, margin and duplex support.** Image > Split book spread
+  (Ctrl+Shift+K) splits a spread at the middle, in the page order you choose.
+  A Book scanner profile can also split at a detected gutter and keep only the
+  left or right side. Undo retains the original. Image > Crop (Ctrl+Shift+X)
+  can crop from estimated margins, which you can undo. A named manual-duplex
+  feeder profile checks that the front and back passes have the same number of
+  pages before it puts them in order.
 
 - **Safer automatic second readings.** Scan no longer assumes that Windows
   OCR, multilingual RapidOCR or a non-English Tesseract configuration is
@@ -187,7 +188,7 @@
   work, keep originals and follow the guide when recovering from a failure.
 
 
-- **Optional working-image correction.** **Page > Arrange > Correct page image** offers grayscale, inversion, contrast, median noise removal, slight deskew, content crop and global, local or manual black-and-white thresholding. Press Escape to request a cooperative stop while processing; an individual image operation may need to finish first. A stopped correction preserves the prior image, text and undo history. The original is retained; earlier text is kept and marked for review, and old OCR positions are cleared rather than incorrectly mapped. Undo can restore the preceding working image and recognition, including one snapshot after reopening a session. Automatic corrections are estimates, and corrected sessions need the updated session reader. See the user guide for limits and operation.
+- **Optional working-image correction.** **Image > Clean up image** (Ctrl+Shift+I) offers grayscale, inversion, contrast, median noise removal, slight deskew, content crop and global, local or manual black-and-white thresholding. Press Escape to request a cooperative stop while processing; an individual image operation may need to finish first. A stopped correction preserves the prior image, text and undo history. The original is retained; earlier text is kept and marked for review, and old OCR positions are cleared rather than incorrectly mapped. Undo can restore the preceding working image and recognition, including one snapshot after reopening a session. Automatic corrections are estimates, and corrected sessions need the updated session reader. See the user guide for limits and operation.
 - **Correction presets.** Optional light cleanup, uneven-lighting and
   straightening presets reset the correction controls to a starting point;
   they do not apply changes until confirmed and can be adjusted individually.

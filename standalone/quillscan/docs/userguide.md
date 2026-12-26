@@ -69,7 +69,7 @@ compound-file parser.
 
 Somewhere near you is a pile of paper: a letter from the bank, a recipe in a grandparent's handwriting, a manual for something that beeps. QUILL Scan turns that paper into words you can read, correct and keep. Lay a page on the scanner, press **F5**, and a moment later the text is waiting in an ordinary editor, ready for your screen reader, your braille display or your eyes. Each scan adds a page to the same window, so a whole stack becomes one document.
 
-This guide covers QUILL Scan 1.3.0 for Windows x64. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there.
+This guide covers QUILL Scan 1.3.0, for Windows 10 or later, 64-bit. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there.
 
 The portable copy keeps everything it writes in the `data` folder beside `QuillScan.exe`: settings, logs, the recovery copy, downloaded reading models, the face model, saved keys and temporary files. It never writes to the computer's AppData folder and never adds itself to Windows sign-in, so it can run from a USB stick and leave the computer as it found it. Keep `data` with `QuillScan.exe`; delete it to start afresh.
 
@@ -332,7 +332,7 @@ Feedback on a beta feature is especially welcome: what worked, what was confusin
 
 Perspective Connect is an online service where a person, or an AI agent working for them, sends a *job* to an app you have signed in to. For QUILL Scan a job is one or more pictures or PDFs with a title and, often, a few words of instructions: "Chapter 3, please read these pages". Scan takes the job, reads the pages on your computer like any other pictures, and, when you choose, sends the text back to whoever sent the job.
 
-This is a beta feature: turn on **Show beta features** first (see above). In Safe Mode (`--safe-mode`) it is off, and both commands say "Perspective Connect is off in Safe Mode."
+This is a beta feature: turn on **Show beta features** first (see above). In Safe Mode it is off, and both commands say "Perspective Connect is off in Safe Mode."
 
 ### What is sent, what is kept
 
@@ -403,7 +403,18 @@ Every problem is one plain sentence, and nothing is lost: your pages stay in Sca
 
 ## Find commands and help
 
-Use Alt to reach the menu bar. **File** starts a new session, saves text, exports a PDF, an image or the session, and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All, the Find commands and the Spelling submenu. **View** focuses the editor, reports status and repeats the last message. **Scan** gets pages in: it scans, opens the camera or your phone, refreshes scanners and stops a scan. **Page** acts on the page in front of you, with Describe, Arrange and Card sides submenus; Arrange keeps page order only. **Image** (Alt+M) changes the current page's picture: crop, straighten, rotate, flip, clean up, split, replace, undo and revert. **Read** reads a page again, moves to lines to check and headings, compares reading models and holds the reading models and settings. **Batch** adds pictures or PDFs, reads many pages at once and saves the batch report. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, the keyboard reference, **What's new** (the changes in this release), Check this PC, the face model, **Check for updates** (Ctrl+Alt+U), **Report an issue** (Ctrl+Alt+F2), **Email support**, command search and About.
+Use Alt to reach the menu bar. **File** starts a new session, saves text, exports a PDF, an image or the session, and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All, the Find commands and the Spelling submenu. **View** focuses the editor, reports status and repeats the last message. **Scan** gets pages in: it scans, opens the camera or your phone, refreshes scanners and stops a scan. **Page** acts on the page in front of you, with Describe, Arrange and Card sides submenus; Arrange keeps page order only. **Image** (Alt+M) changes the current page's picture: crop, straighten, rotate, flip, clean up, split, replace, undo and revert. **Read** reads a page again, moves to lines to check and headings, compares reading models and holds the reading models and settings. **Batch** adds pictures or PDFs, reads many pages at once and saves the batch report. **AI** holds Ask and the other AI commands.
+
+**Help** offers:
+
+- contextual help (F1) and the user guide (Ctrl+F1);
+- the **Key card** (Alt+Shift+/) and the keyboard reference;
+- **What's new**, the changes in this release;
+- Check this PC and the face model;
+- **Check for updates** (Ctrl+Alt+U);
+- **Family news** (Ctrl+Alt+PageDown);
+- **Report an issue** (Ctrl+Alt+F2) and **Email support**;
+- command search (Ctrl+Shift+P) and About.
 
 **Help > Check for updates** asks QUILL Scan's own releases on GitHub whether a newer version exists. If one does, it shows what changed and offers to download it; the download is checked against its published SHA-256 before Scan offers to install it and restart. An installed copy is offered the installer, a portable copy the portable ZIP. Nothing is downloaded until you say so. **Help > Report an issue** opens the QUILL support form: choose what kind of problem it is, describe it, and Scan writes the whole message, with your Scan and Windows versions, into your own mail program, addressed to support@community-access.org; nothing is sent until you press Send there. **Help > Email support** opens a blank message to the same address, for anything you would rather say in your own words. The address and the subject are put on the clipboard first, so if no mail program opens you can paste them into any email.
 
@@ -535,7 +546,7 @@ Open **Read > Reading models and settings**. The **OCR models** list names every
   - **When you confirm**, setup downloads a private Python runtime, Docling, CPU-only PyTorch and the model, several gigabytes in all. Every package comes from a fixed list and is checked against its SHA-256 before it is installed, and so is each model file. Nothing that needs a graphics card is downloaded.
   - **Before the model files are fetched**, setup checks that PyTorch can calculate on this computer's processor. If it can't, setup stops, says why, and suggests RapidOCR, so you don't wait for a model that couldn't run.
   - **Last**, setup reads a generated test image offline to prove recognition works. Then choose **Use Selected Model**.
-  - **If you already installed Docling yourself**, enter its executable in the Docling box. Scan always uses the program you name there first. Next comes the QUILL_DOCLING_PATH environment variable, then the private installation, then Docling on your PATH. Setup never clears what you entered.
+  - **If you already installed Docling yourself**, enter its executable in the Docling box. Scan always uses the program you name there first. If you name none, Scan uses its own installation, or a Docling it finds already installed. Setup never clears what you entered.
   - A picture inside a page comes back as a short marker, its description in square brackets or "[Image]", instead of a long run of image data in your text.
   - **Remove Model** removes only the private installation.
   - Check math and code against the original page.
@@ -821,7 +832,7 @@ Select a page and choose **Page > Alternative text for page image**, press **Shi
 
 The window is laid out in that order, top to bottom, and Tab follows it: Purpose, Nearby context, Description length, Suggest alt text, Alternative text, Save alternative text as, Copy picture with description, Close. The window can be resized, and the text boxes grow with it.
 
-**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request. It works with either of two choices in **AI > Choose Your AI** (Ctrl+4): your **ChatGPT plan**, signed in with **AI > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's allowance and needs no API key; or a billing-enabled API key for an image-capable provider under **My own key**, whose charges are separate from a chat subscription. Either way, choose a model that accepts pictures.
+**Suggest alt text** is optional. It asks an online service for drafts of all four lengths in one request. It works with either of two choices in **AI > Choose Your AI** (Ctrl+4): your **ChatGPT plan**, signed in with **AI > Accounts and Usage > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's allowance and needs no API key; or a billing-enabled API key for an image-capable provider under **My own key**, whose charges are separate from a chat subscription. Either way, choose a model that accepts pictures.
 
 Before anything is sent, a question names the service (on the plan, your account too) and the exact picture. Choose **Don't send**, or press Escape, and nothing leaves the computer. Check **Don't ask again before sending to AI** to stop being asked; **Scanning options > Ask before sending to AI** turns the question back on.
 
@@ -893,7 +904,7 @@ Using**, **Choose Your AI** and **Accounts and Usage** remain available.
 
 - **Ask** (Ctrl+6) opens a conversation about the selected page. Each question carries the page number, the OCR model and the page's text as the editor has it, shortened when it is long. It never carries the page picture or a file path, and for a sensitive card side it carries no text at all.
 - **Which AI Am I Using** (Ctrl+8) says which connection is in use. **Choose Your AI** (Ctrl+4) changes it.
-- **Accounts and Usage** holds **Use My ChatGPT Subscription** (Alt+F5), **Use My Own AI Key** (Alt+F2), **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Ctrl+Alt+Shift+K).
+- **Accounts and Usage** holds **Use My Own AI Key** (Alt+F2), **Use My ChatGPT Subscription** (Alt+F5), **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Ctrl+Alt+Shift+K).
 
 **Choose Your AI** in QUILL Scan offers **My ChatGPT plan**, **My own key**, and **Auto**. From **AI > Accounts and Usage > Use My ChatGPT Subscription**, sign in to an eligible plan, grant plan usage, and choose a model that accepts pictures. Ask About This Page and Suggest alt text can then use your plan without an API key. Each request uses your plan allowance. For the same commands you can instead use a picture-capable **OpenAI**, **Google Gemini**, or **Anthropic Claude** API key. Picture Maker and the existing own-key online reading options are not unlocked by the ChatGPT plan. Local OCR is unchanged.
 
@@ -1027,7 +1038,7 @@ Nothing is sent until you approve it. Safe Mode and AI turned off refuse every p
 ### Make a picture from words
 
 1. Press **Ctrl+Alt+Shift+J**. Focus is in **Describe the picture, or the change you want** (Alt+D).
-2. Type what you want, for example `A warm watercolour holiday card: Santa and Mrs. Claus in a red sleigh over a snowy village at night`. Choose the **Shape** (Alt+H): wide, square or tall.
+2. Type what you want, for example `A warm watercolour of a lighthouse on a rocky shore at sunset, with two people walking a dog on the beach`. Choose the **Shape** (Alt+H): wide, square or tall.
 3. Choose **Make the picture** (Alt+M). A question names the company, the model and the address it is sent to, and says that a billing-enabled API key is needed. No is the default answer.
 4. After Yes, the picture arrives as **Version 1** in the **Versions** list (Alt+V), and is checked at once (see [Check with AI](#check-with-ai) below).
 
@@ -1051,7 +1062,7 @@ Changing a picture needs your own **OpenAI** key: OpenAI is the one company with
 
 ### Check with AI
 
-Every new version is checked by itself. The check is sent to your picture AI, the one **Ask About This Page** uses, which you approve once per window. The AI first describes what the picture shows, then gives a verdict: **Yes**, **Partly** or **No**, does it now do what you asked? You hear "Version 2 checked: Partly. Both have curly mustaches.", and the answer is added to the version's description, which you can read in **Description of the chosen version**.
+Every new version is checked by itself. The check is sent to your picture AI, the one **Ask About This Page** uses, which you approve once per window. The AI first describes what the picture shows, then gives a verdict: **Yes**, **Partly** or **No**, does it now do what you asked? You hear "Version 2 checked: Partly. The coffee stain is gone, but some of the text is blurred.", and the answer is added to the version's description, which you can read in **Description of the chosen version**.
 
 **Check with AI** (Alt+C) checks the chosen version again. A check is one AI's opinion, and AIs make mistakes about small details, such as seeing something that is no longer in the picture. When it matters, check again after choosing another AI in **Choose Your AI**, or use **View in browser** so someone who can see the picture can look.
 

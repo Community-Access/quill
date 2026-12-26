@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QUILL Scan: paper in, words out, with your screen reader</title>
-  <meta name="description" content="QUILL Scan is a free scanning and reading app for Windows that works with your screen reader. Scan a page, read and correct the words, make and describe pictures, and keep everything on your own computer. Version 1.2 is out now.">
+  <meta name="description" content="QUILL Scan is a free scanning and reading app for Windows that works with your screen reader. Scan a page or open a file, read and correct the words, review a letter's details, and keep everything on your own computer. Version 1.2 is out now.">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -59,30 +59,21 @@
 
     <section class="band">
       <div class="wrap">
-        <h2 id="new12-h">New in QUILL Scan 1.2</h2>
-        <p>Version 1.2 lets your ChatGPT plan read the page with you, with no API key.</p>
+        <h2 id="new13-h">New in QUILL Scan 1.3</h2>
+        <p>Version 1.3 handles the whole job, not just the page: it sets itself up for the paper in front of you, opens the files you already have, picks out what matters in a letter, and keeps everything on a shelf you can search.</p>
         <ul>
-          <li><strong>Your ChatGPT plan for pictures and alternative text.</strong> In AI, sign in to your ChatGPT subscription (<kbd>Alt+F5</kbd>) and choose a model that accepts images. Ask About This Page (<kbd>Ctrl+F5</kbd>) and Suggest alt text show you the page image and the request before anything is sent. It counts toward your plan's allowance, and your own provider key still works.</li>
-          <li><strong>Describe this page</strong> (<kbd>Ctrl+D</kbd>) works on your plan too.</li>
-          <li><strong>More secure sites connect</strong>, the way a web browser connects to them.</li>
+          <li><strong>A profile for each kind of job.</strong> Book, Mail Sorter, Timed Flatbed and Archive are ready to use, or make your own in Scan &gt; Manage scanner profiles. A profile remembers the scanner, one side or both, the resolution, how a book spread is split, the reading language and more.</li>
+          <li><strong>Letters read as mail.</strong> Page &gt; Review mail fields lists the sender, the dates, the amount due and the minimum payment, each beside the words on the page it came from. Scan never pays, files or forwards anything.</li>
+          <li><strong>No scanner needed for files.</strong> Add files (<kbd>Ctrl+Shift+O</kbd>) opens pictures, PDFs (including password-protected ones), multipage TIFFs, text files, saved sessions and Kurzweil 1000 documents.</li>
+          <li><strong>A library you can search.</strong> Save each document to your session library, then search your corrected text, notes, tags, bookmarks and mail fields, and open a result where you left it.</li>
+          <li><strong>More ways to keep the words.</strong> Save all text saves plain text, Markdown, HTML, Word, EPUB or braille-ready BRF, and Export as PDF can make an images-only PDF with no extra software.</li>
+          <li><strong>Spelling, the same as in QUILL.</strong> <kbd>F7</kbd> checks the page text with the spell checker and personal dictionary QUILL and QUILL Lite use.</li>
+          <li><strong>An Image menu</strong> (<kbd>Alt+M</kbd>) for cropping, straightening, rotating, flipping and cleaning up a page's picture, each on its own key.</li>
+          <li><strong>One document after another.</strong> New session (<kbd>Ctrl+N</kbd>) clears the pages for the next letter, and asks first if you have not saved.</li>
+          <li><strong>Help everywhere.</strong> <kbd>F1</kbd> answers for every control in every window.</li>
         </ul>
-        <p>If you have 1.1.1, Help &gt; Check for updates (<kbd>Ctrl+Alt+U</kbd>) offers 1.2. <a href="/docs/quillscan-changelog.html">The changelog</a> lists every change.</p>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap">
-        <h2 id="new-h">New in QUILL Scan 1.1</h2>
-        <p>Version 1.1 is about trust: a page with something on it is read, and a page called blank says why.</p>
-        <ul>
-          <li><strong>Faint pages are read.</strong> A page number, a faint line or a yellow highlight is enough to keep a page for reading. QUILL Scan checks the whole page, every colour and the margins, and skips only a sheet that is white throughout. With Skip blank pages turned off, every page is read.</li>
-          <li><strong>Diagnose blank page</strong> (<kbd>Ctrl+Shift+B</kbd>) says which check called a page blank, gives the facts about the picture, and says what to try, including when a scanner sends only white pages. <strong>Read it anyway</strong> reads the page regardless. Nothing is sent anywhere.</li>
-          <li><strong>TWAIN scanners, as a preview.</strong> <kbd>F4</kbd> also lists 64-bit TWAIN sources after your WIA scanners. This is new and not yet tried on a real scanner, so please tell us how it goes.</li>
-          <li><strong>Add files</strong> has a key: <kbd>Ctrl+Shift+O</kbd>.</li>
-          <li><strong>The status window</strong> (<kbd>F9</kbd>) names the reading model and copies a page's text.</li>
-          <li><strong>Granite Docling</strong> installs in one step.</li>
-        </ul>
-        <p><a href="/docs/quillscan-announcement.html">The QUILL Scan 1.1 announcement</a> tells the story, and <a href="/docs/quillscan-release-notes.html">the QUILL Scan 1.1 release notes</a> list everything.</p>
+        <p>Some keys moved so that QUILL Scan matches QUILL: Scan next book page is now <kbd>Ctrl+Shift+F5</kbd>, and Find a Setting or Command is <kbd>Ctrl+Shift+P</kbd>. <a href="/docs/quillscan-release-notes.html">The QUILL Scan 1.3 release notes</a> list every change, starting with the keys that moved.</p>
+        <p>Versions 1.1 and 1.2 brought Check for updates, blank-page diagnosis, TWAIN scanners and your ChatGPT plan for pictures. <a href="/docs/quillscan-changelog.html">the QUILL Scan changelog</a> has them all.</p>
       </div>
     </section>
 
@@ -105,33 +96,16 @@
         <ul class="intro">
           <li><strong>Read whole stacks.</strong> Scan a book page by page with <kbd>Ctrl+Shift+F5</kbd>, run a document feeder, or add pictures and PDFs you already have. QUILL Scan reads them while you keep reading.</li>
           <li><strong>Notice what you cannot see.</strong> It turns upside-down pages, skips blank ones, and tells you when the paper is cut off or tilted, and which way to move it.</li>
-          <li><strong>Check the words.</strong> <kbd>F7</kbd> goes straight to the lines the reading was unsure of, and <kbd>Ctrl+F7</kbd> spells a word letter by letter.</li>
-          <li><strong>Choose who reads.</strong> Windows OCR, the built-in RapidOCR, Tesseract in many languages, or an optional extra model, all on your computer. When a page reads poorly, QUILL Scan quietly tries a second one.</li>
+          <li><strong>Check the words.</strong> <kbd>Ctrl+Alt+.</kbd> goes straight to the next line the reading was unsure of, <kbd>Ctrl+Alt+;</kbd> spells a word letter by letter, and <kbd>F7</kbd> checks the spelling.</li>
+          <li><strong>Choose who reads.</strong> Windows OCR, the built-in RapidOCR, Tesseract in many languages, or an optional extra model, all on your computer. When a page reads poorly, QUILL Scan can try a second one.</li>
           <li><strong>Describe pictures.</strong> <kbd>Ctrl+D</kbd> describes a page's picture, and alternative text comes in four lengths for sharing.</li>
           <li><strong>Make a picture, change it, check it.</strong> The Picture Maker (<kbd>Ctrl+Alt+Shift+J</kbd>) makes a picture from your words, changes it as often as you like, and has every version checked by an AI that did not make it: Yes, Partly or No, did it do what you asked?</li>
           <li><strong>Words that travel with the picture.</strong> Save a picture with its alternative text written inside it, so iPhone Photos shows it and VoiceOver reads it wherever it goes. Copy a web tag with Short, Medium or Long alternative text, and press Try again until you like it.</li>
           <li><strong>Make a video.</strong> Add an MP3 greeting or a podcast episode to a picture and get a video ready for YouTube, made on your own computer.</li>
           <li><strong>Show it to someone beside you.</strong> A sighted friend sees the page you scanned beside its text, the camera's view while you line up, and the picture you made. Your screen reader skips them all, because the words beside each already say what it shows.</li>
-          <li><strong>Find any command by name.</strong> Press <kbd>Ctrl+Alt+Shift+S</kbd> and type part of what you want. <kbd>F1</kbd> explains whatever has focus.</li>
+          <li><strong>Find any command by name.</strong> Press <kbd>Ctrl+Shift+P</kbd> and type part of what you want. <kbd>F1</kbd> explains whatever has focus.</li>
         </ul>
-        <p>Every AI feature is optional and uses your own key from OpenAI, Google Gemini or Anthropic Claude, the companies whose keys read pictures; choose Auto and QUILL Scan uses the key you saved. Before anything is sent it says what and to whom, with <strong>Send</strong> and <strong>Don't send</strong>, and a check box to stop asking when you are sure. A sensitive card side is never sent, and Safe Mode turns every AI feature off.</p>
-      </div>
-    </section>
-
-    <section class="band">
-      <div class="wrap">
-        <h2 id="story-h">Mrs. Claus makes a card</h2>
-        <p>Mrs. Claus asked the Picture Maker for a holiday card: Santa and Mrs. Claus in a red sleigh over a snowy village. While she fetched the cocoa, Rudolph asked it to give everyone a big curly mustache.</p>
-        <figure class="scan-card">
-          <img src="/docs/announcement-card-rudolph.jpg" width="960" height="640" alt="Version 2 of the card: Santa and Mrs. Claus in the sleigh, both now wearing big curly mustaches.">
-          <figcaption>Rudolph's version. The check said "Partly": the mustaches were there, and the teddy bear had escaped.</figcaption>
-        </figure>
-        <p>She asked for her own mustache to be removed, and the check confirmed it.</p>
-        <figure class="scan-card">
-          <img src="/docs/announcement-card-fixed.jpg" width="960" height="640" alt="Version 3 of the card: Mrs. Claus is clean-shaven again, and Santa keeps his curly mustache.">
-          <figcaption>The card she kept, saved with its description inside, so it travels to any phone.</figcaption>
-        </figure>
-        <p>Then she made a video with her spoken greeting and copied the web tag for the North Pole website. The whole story is in <a href="/docs/quillscan-announcement.html">the QUILL Scan announcement</a>.</p>
+        <p>Every AI feature is optional. Use your ChatGPT plan, or your own key from OpenAI, Google Gemini or Anthropic Claude, the companies whose keys read pictures. Before anything is sent, QUILL Scan says what and to whom, with <strong>Send</strong> and <strong>Don't send</strong>, and a check box to stop asking when you are sure. A sensitive card side is never sent, and Safe Mode turns every AI feature off.</p>
       </div>
     </section>
 
@@ -143,22 +117,22 @@
           <div class="card">
             <h3><a href="/docs/quillscan-userguide.html">User guide</a></h3>
             <p>Start here. Every task, one step at a time.</p>
-            <p><a href="/docs/quillscan-userguide.epub">Download the user guide as an EPUB (58 KB)</a></p>
+            <p><a href="/docs/quillscan-userguide.epub">Download the user guide as an EPUB</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-announcement.html">Announcement</a></h3>
-            <p>The letter that was almost lost: what is new in QUILL Scan 1.1, followed by the Twelve Days of QUILLMas story of 1.0, with Mrs. Claus's card.</p>
-            <p><a href="/docs/quillscan-announcement.epub">Download the announcement as an EPUB (394 KB)</a></p>
+            <p>What QUILL Scan 1.3 can do for you, from the post on the table to a library you can search.</p>
+            <p><a href="/docs/quillscan-announcement.epub">Download the announcement as an EPUB</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-keyboard-reference.html">Keyboard reference</a></h3>
             <p>Every key in one place.</p>
-            <p><a href="/docs/quillscan-keyboard-reference.epub">Download the keyboard reference as an EPUB (13 KB)</a></p>
+            <p><a href="/docs/quillscan-keyboard-reference.epub">Download the keyboard reference as an EPUB</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-release-notes.html">Release notes</a></h3>
-            <p>What is new in 1.1, then the tour of version 1.0.</p>
-            <p><a href="/docs/quillscan-release-notes.epub">Download the release notes as an EPUB (14 KB)</a></p>
+            <p>Everything new in 1.3, grouped by what you are doing, with the keys that moved first.</p>
+            <p><a href="/docs/quillscan-release-notes.epub">Download the release notes as an EPUB</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-changelog.html">Changelog</a></h3>
@@ -179,8 +153,8 @@
         <strong class="quill" style="color:var(--accent)">QUILL Scan</strong> is a free scanning and reading app for Windows,
         made by Community Access for people who use screen readers. Scanning is powered by PageScan from Pneuma Solutions.
       </p>
-      <nav aria-label="Documentation">
-        <h2>Documentation</h2>
+      <nav aria-label="All QUILL Scan documents">
+        <h2>All QUILL Scan documents</h2>
         <ul>
           <li><a href="/docs/quillscan-announcement.html">Announcement</a></li>
           <li><a href="/docs/quillscan-userguide.html">User guide</a></li>
