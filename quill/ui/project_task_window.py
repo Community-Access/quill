@@ -96,7 +96,7 @@ class ProjectTaskWindow(AgentWindow):
             self.instruction,
             "Type what you want done in this project: a change, a question about the "
             "code, or what to test. While a task runs, sending queues what you type for "
-            "when the turn ends, and Control Shift Enter steers the running turn with it",
+            "when the turn ends, and Steer adds it to the running turn",
         )
         self._add_project_controls()
         self._set_status("")

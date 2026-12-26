@@ -174,8 +174,8 @@ class AgentWindow(
             name="Instruction",
             purpose=(
                 "Type what you want done to this document. While a task runs, sending "
-                "queues what you type for when the turn ends, and Control Shift Enter "
-                "steers the running turn with it"
+                "queues what you type for when the turn ends, and Steer adds it to the "
+                "running turn"
             ),
             send=lambda: self.send(),
             announce=hooks.announce,
