@@ -750,6 +750,6 @@ def test_the_new_rows_are_on_the_menus(player: Any) -> None:
         "Say T&itle\tAlt+Shift+6",
         "One Percent L&eft\tCtrl+Alt+Shift+PgUp",
         "Import Bookmarks from a &File...\tCtrl+Alt+Shift+I",
-        "Remove &All Bookmarks for This Item...\tAlt+Shift+Delete",
+        "&Remove All Bookmarks for This Item...\tAlt+Shift+Delete",
     ):
         assert label in labels
