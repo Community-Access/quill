@@ -208,6 +208,39 @@ def test_switching_rebuilds_the_window_keys_so_a_hidden_key_stops_answering(fram
     assert frame.frame.GetMenuBar() is bar and bar.GetFrame() is frame.frame
 
 
+def test_rebuilding_destroys_retired_hidden_rows_and_preserves_new_toggle(frame) -> None:
+    from quill.apps.converter_preferences import set_auphonic_beta
+
+    # Keep Python references so this tests explicit C++ retirement rather than
+    # waiting for their wrappers to be collected during repeated menu builds.
+    retired = [item for _menu, item, _position in frame._auphonic_rows]
+    assert all(not wx.siplib.isdeleted(item) for item in retired)
+    frame._build_menu_bar()
+    assert all(wx.siplib.isdeleted(item) for item in retired)
+    new_rows = [item for _menu, item, _position in frame._auphonic_rows]
+    assert len(new_rows) == len(retired)
+    assert all(not wx.siplib.isdeleted(item) for item in new_rows)
+    set_auphonic_beta(frame, True)
+    assert len(_auphonic_rows(frame)) == len(AUPHONIC_ROWS)
+    set_auphonic_beta(frame, False)
+    assert _auphonic_rows(frame) == []
+    assert all(not wx.siplib.isdeleted(item) for item in new_rows)
+
+
+def test_frame_teardown_destroys_detached_rows(quill_data_dir, monkeypatch, request) -> None:
+    from tests.unit.docs._app_menu_bar import real_app_shell
+
+    with real_app_shell(
+        monkeypatch, request, "quill.apps.converter", "QuillConverterFrame"
+    ) as host:
+        retained = [item for _menu, item, _position in host._auphonic_rows]
+        assert not host._auphonic_shown
+    for _ in range(3):
+        wx.GetApp().ProcessPendingEvents()
+        wx.Yield()
+    assert all(wx.siplib.isdeleted(item) for item in retained)
+
+
 def test_preferences_has_the_checkbox_off_with_its_help(frame, monkeypatch) -> None:
     from quill.apps import converter_preferences
     from quill.ui import app_preferences_dialog
