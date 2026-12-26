@@ -72,6 +72,15 @@ def test_spoken_summary_reads_naturally() -> None:
     assert WakeUpSetting().spoken_summary() == "No wake-up timer is set."
 
 
+def _stop_and_join(watcher: wake_timer.WakeUpWatcher) -> None:
+    # The app's shutdown only signals the daemon. A test must also wait for
+    # its in-flight check, before pytest restores the module's patched clock
+    # or callbacks and the next test starts another watcher.
+    watcher.shutdown()
+    watcher._thread.join(2)
+    assert not watcher._thread.is_alive()
+
+
 def _freeze_clock(monkeypatch) -> str:
     # The assertions span multiple ticks, including when CI runs at midnight.
     class Morning(datetime):
@@ -82,6 +91,38 @@ def _freeze_clock(monkeypatch) -> str:
     monkeypatch.setattr(wake_timer, "datetime", Morning)
     monkeypatch.setattr(wake_timer, "_CHECK_SECONDS", 0.01)
     return "07:00"
+
+
+def test_teardown_joins_a_check_already_in_flight(tmp_path: Path, monkeypatch) -> None:
+    # Force an in-flight old check; teardown must not return until the thread
+    # is gone and can no longer reach the next test's patched clock/callback.
+    monkeypatch.setattr(wake_timer, "_CHECK_SECONDS", 0.01)
+    entered, release = threading.Event(), threading.Event()
+    woken: list[RadioStation] = []
+
+    def can_run() -> bool:
+        entered.set()
+        assert release.wait(2)
+        return False
+
+    watcher = wake_timer.WakeUpWatcher(tmp_path, on_wake=woken.append, can_run=can_run)
+
+    def let_check_finish() -> None:
+        assert watcher._stop.wait(2)
+        release.set()
+
+    releaser = threading.Thread(target=let_check_finish)
+    releaser.start()
+    try:
+        assert entered.wait(2)
+        _stop_and_join(watcher)
+        assert not watcher._thread.is_alive()
+        assert woken == []
+    finally:
+        release.set()
+        _stop_and_join(watcher)
+        releaser.join(2)
+        assert not releaser.is_alive()
 
 
 def test_watcher_does_not_fire_while_automatic_runtime_is_disabled(
@@ -114,12 +155,13 @@ def test_watcher_does_not_fire_while_automatic_runtime_is_disabled(
         assert woken == [_STATION]
         assert not load_wake_setting(tmp_path).enabled
     finally:
-        watcher.shutdown()
+        _stop_and_join(watcher)
 
 
 def test_cancel_in_another_window_wins_before_playback(tmp_path: Path, monkeypatch) -> None:
     save_wake_setting(tmp_path, _setting(time_of_day=_freeze_clock(monkeypatch)))
     checked_again = threading.Event()
+    cancellation_written = threading.Event()
     cancelled = WakeUpSetting()
     woken: list[RadioStation] = []
     due_date = wake_timer._due_date
@@ -127,8 +169,9 @@ def test_cancel_in_another_window_wins_before_playback(tmp_path: Path, monkeypat
     def cancel_when_due(setting: WakeUpSetting, now: datetime) -> str:
         day = due_date(setting, now)
         if day:
-            save_wake_setting(tmp_path, cancelled)
-        else:
+            assert save_wake_setting(tmp_path, cancelled)
+            cancellation_written.set()
+        elif cancellation_written.is_set() and setting == cancelled:
             checked_again.set()
         return day
 
@@ -139,7 +182,7 @@ def test_cancel_in_another_window_wins_before_playback(tmp_path: Path, monkeypat
         assert woken == []
         assert load_wake_setting(tmp_path) == cancelled
     finally:
-        watcher.shutdown()
+        _stop_and_join(watcher)
 
 
 def test_failed_save_does_not_kill_watcher_or_start_uncommitted_alarm(
@@ -171,7 +214,7 @@ def test_failed_save_does_not_kill_watcher_or_start_uncommitted_alarm(
         assert attempts == 2
         assert persisted == [True]
     finally:
-        watcher.shutdown()
+        _stop_and_join(watcher)
 
 
 def test_loaded_time_is_normalized_and_invalid_times_do_not_fire(tmp_path: Path) -> None:
@@ -219,8 +262,7 @@ def test_watcher_claims_sunday_after_midnight_and_still_fires_monday_night(
         watcher._check_once()
         assert dates == ["2026-12-13", "2026-12-14"]
     finally:
-        watcher.shutdown()
-        watcher._thread.join(2)
+        _stop_and_join(watcher)
 
 
 def test_daylight_saving_gap_and_repeated_hour_follow_real_minutes() -> None:
