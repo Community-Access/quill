@@ -43,8 +43,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 command="weather.now",
                 hear=(
-                    "Source: National Weather Service office, then zone and the "
-                    "code, then the observing station."
+                    "Sources: the National Weather Service office and any other "
+                    "source, then Zone and the code, then the observing station."
                 ),
             ),
             Step(

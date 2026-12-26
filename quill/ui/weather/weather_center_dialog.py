@@ -39,10 +39,9 @@ from quill.ui.weather.center_text import (
     _temp_words,
     current_conditions_text,
     failed_report_status,
-    status_line,
 )
 from quill.ui.weather.fetch_task import submit_report_fetch
-from quill.ui.weather.report_text import alert_status_problem, compose_view
+from quill.ui.weather.report_text import alert_status_problem, compose_view, source_line
 
 
 class WeatherCenterDialog:
@@ -504,7 +503,8 @@ class WeatherCenterDialog:
         )
         self._show_field(self._daily_detail_label, self._daily_detail, bool(result.daily))
 
-        self._status.SetValue(status_line(result, checked=self._checked_at))
+        line = source_line(result, self._settings, "all", self._checked_at, names_station=False)
+        self._status.SetValue(line)
         self._surface.Layout()
 
         n = len(alerts)

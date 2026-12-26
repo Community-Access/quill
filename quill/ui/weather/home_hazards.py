@@ -37,16 +37,26 @@ def _fetch(host: Any, key: str, place: Any) -> Any:
     safe = host._safe_mode
     if key == "recent_rain":
         from quill.core.weather.cocorahs import nearby_gauge_report
-        from quill.core.weather.rain_recent import recent_rain_details, recent_rain_report
+        from quill.core.weather.rain_recent import recent_rain
 
         inches = host._home_settings().temperature_unit != "C"
         report = host._home_result
         time_zone = report.time_zone if report is not None else ""
 
-        def fetch() -> tuple[str, str]:
-            summary = recent_rain_report(place, safe_mode=safe, inches=inches, time_zone=time_zone)
-            details = recent_rain_details(place, safe_mode=safe, inches=inches, time_zone=time_zone)
-            gauges = nearby_gauge_report(place, safe_mode=safe, inches=inches, time_zone=time_zone)
+        # The task manager calls every task with cancellation_token=,
+        # operation_id= and progress_callback=. Weather 3.2.1 shipped this as
+        # ``def fetch()``, so every Recent Rain request raised TypeError before
+        # it asked NOAA anything, and every place read "unavailable".
+        def fetch(**_kwargs: Any) -> tuple[str, str]:
+            summary, details = recent_rain(
+                place, safe_mode=safe, inches=inches, time_zone=time_zone
+            )
+            try:
+                gauges = nearby_gauge_report(
+                    place, safe_mode=safe, inches=inches, time_zone=time_zone
+                )
+            except Exception:  # noqa: BLE001 - the NOAA estimate still stands
+                gauges = ""
             if gauges:
                 return f"{summary}\n\n{gauges}", f"{details}\n\n{gauges}"
             return summary, details
@@ -64,6 +74,19 @@ def _fetch(host: Any, key: str, place: Any) -> Any:
 
     data_dir = host._weather_data_dir()
     return lambda **_kwargs: flood_report(place, safe_mode=safe, data_dir=data_dir)
+
+
+def failure_text(title: str, place: str, error: BaseException) -> str:
+    """A fetch that could not finish: unavailable, and why when that is known."""
+    from quill.core.weather._http import HTTP_ERRORS
+
+    if isinstance(error, TimeoutError):
+        why = "The weather service took too long to answer."
+    elif isinstance(error, HTTP_ERRORS):
+        why = "The weather service could not be reached."
+    else:
+        why = "Something went wrong while getting it."
+    return f"{title} is unavailable for {place}. {why} Try again with Refresh (F5)."
 
 
 def select(host: Any, key: str, *, force: bool = False) -> None:
@@ -112,8 +135,8 @@ def select(host: Any, key: str, *, force: bool = False) -> None:
             host._home_rain_details_text = text
         host._home_set_text(text, place_id=place.id, is_report=True, reset_caret=True)
 
-    def failed(_op: str, _error: BaseException) -> None:
-        wx.CallAfter(landed, f"{title} data is unavailable for {place.label}.")
+    def failed(_op: str, error: BaseException) -> None:
+        wx.CallAfter(landed, failure_text(title, place.label, error))
 
     try:
         host._task_manager.submit(

@@ -23,6 +23,7 @@ from typing import Any, Literal
 
 from quill.core.weather import data_feed_health, nowcast, sea_and_pollen
 from quill.core.weather._http import HTTP_ERRORS
+from quill.core.weather.attribution import OPEN_METEO
 from quill.core.weather.models import WeatherLocation, WeatherReport
 from quill.core.weather.settings import WeatherSettings
 
@@ -62,6 +63,12 @@ class Extras:
             self.marine,
         )
         return [line for line in lines if line] + self.problems
+
+    def sources(self) -> list[str]:
+        """Who supplied the lines: every extra here is Open-Meteo's (a failure is
+        a sentence about a source, not a figure from it)."""
+        shown = (self.rain_soon, self.glance, self.daylight, self.fields, self.pollen, self.marine)
+        return [OPEN_METEO] if any(shown) else []
 
 
 def wind_word(settings: WeatherSettings) -> str:
@@ -323,6 +330,7 @@ def attach(report: Any, settings: WeatherSettings, data_dir: Any) -> Any:
     health = data_feed_health.shared(data_dir) if data_dir is not None else None
     extras = gather(report.location, settings, health=health)
     report.extras = extras.lines(fresh_observation=fresh_observation(report))
+    report.extra_sources = extras.sources()
     report.next_hour_grid = extras.next_hour_grid
     report.next_hour_checked = extras.next_hour_checked
     if health is not None:
@@ -356,6 +364,7 @@ def fetch_report(
         extras = extras_future.result()
     if isinstance(report, WeatherReport):
         report.extras = extras.lines(fresh_observation=fresh_observation(report))
+        report.extra_sources = extras.sources()
         report.next_hour_grid = extras.next_hour_grid
         report.next_hour_checked = extras.next_hour_checked
     if health is not None:

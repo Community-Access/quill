@@ -31,6 +31,7 @@ from quill.core.weather import (
     severe_outlook,
 )
 from quill.core.weather._http import HTTP_ERRORS
+from quill.core.weather.attribution import NHC, OPEN_METEO, SPC
 from quill.core.weather.models import WeatherLocation, WeatherReport
 from quill.core.weather.nws import WeatherError
 from quill.core.weather.settings import WeatherSettings
@@ -42,6 +43,8 @@ class Spoken:
     text: str
     #: True when the text says a source could not be reached.
     failed: bool = False
+    #: Who supplied the text (``attribution`` names); '' for a "not covered" note.
+    source: str = ""
 
 
 @dataclass(slots=True)
@@ -132,7 +135,7 @@ def uv_line(location: WeatherLocation, ctx: Context) -> Spoken:
         return Spoken(problem, True)
     if uv is None:
         return Spoken("Open-Meteo has no UV forecast for this place.")
-    return Spoken(open_meteo_extra.uv_sentence(uv))
+    return Spoken(open_meteo_extra.uv_sentence(uv), source=OPEN_METEO)
 
 
 def _forecast_high_c(report: WeatherReport | None) -> float | None:
@@ -190,13 +193,13 @@ def compared_with_usual(
     high = _forecast_high_c(report)
     line = open_meteo_extra.compare_sentence(high, normals, today, fahrenheit=fahrenheit)
     if not always:
-        return Spoken(line)
+        return Spoken(line, source=OPEN_METEO)
     usual = open_meteo_extra.usual_sentence(normals, today, fahrenheit=fahrenheit)
     if high is None:
         line = "Today's forecast high could not be had just now, so it cannot be compared."
     elif not line:
         line = "Today is about as warm as usual."
-    return Spoken(" ".join(s for s in (line, usual) if s))
+    return Spoken(" ".join(s for s in (line, usual) if s), source=OPEN_METEO)
 
 
 def severe_outlook_text(location: WeatherLocation, ctx: Context, *, always: bool) -> Spoken:
@@ -212,7 +215,8 @@ def severe_outlook_text(location: WeatherLocation, ctx: Context, *, always: bool
     )
     if problem:
         return Spoken(problem, True)
-    return Spoken(severe_outlook.full_text(days) if always else severe_outlook.summary_line(days))
+    text = severe_outlook.full_text(days) if always else severe_outlook.summary_line(days)
+    return Spoken(text, source=SPC)
 
 
 def storms_text(
@@ -230,8 +234,8 @@ def storms_text(
         return Spoken(problem, True)
     metric = settings.temperature_unit == "C"
     if always:
-        return Spoken(severe_outlook.storms_full_text(storms, lat, lon, metric=metric))
-    return Spoken(severe_outlook.storms_summary(storms, lat, lon, metric=metric))
+        return Spoken(severe_outlook.storms_full_text(storms, lat, lon, metric=metric), source=NHC)
+    return Spoken(severe_outlook.storms_summary(storms, lat, lon, metric=metric), source=NHC)
 
 
 # -- Weather Now ---------------------------------------------------------------------
@@ -247,6 +251,18 @@ def report_lines(
 ) -> list[str]:
     """What Weather Now appends: UV, warmer or colder than usual, a severe storm
     outlook and nearby storms. Only what has something to say."""
+    return [item.text for item in report_items(location, settings, ctx, report, today=today)]
+
+
+def report_items(
+    location: WeatherLocation,
+    settings: WeatherSettings,
+    ctx: Context,
+    report: WeatherReport | None = None,
+    *,
+    today: date | None = None,
+) -> list[Spoken]:
+    """:func:`report_lines` with each line's source, for the source line."""
     jobs: list[Callable[[], Spoken]] = [
         lambda: uv_line(location, ctx),
         lambda: compared_with_usual(location, settings, ctx, report, today=today),
@@ -258,17 +274,17 @@ def report_lines(
     with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="weather-area") as pool:
         futures = [pool.submit(work) for work in jobs]
         spoken = [future.result() for future in futures]
-    lines: list[str] = []
-    for item in spoken:
-        if item.text:
-            lines.append(item.text)
-    return lines
+    return [item for item in spoken if item.text]
 
 
 def attach(report: Any, settings: WeatherSettings, ctx: Context) -> Any:
     """Add the sources' lines to a fetched report."""
     if not isinstance(report, WeatherReport):
         return report
-    report.extras.extend(report_lines(report.location, settings, ctx, report))
+    items = report_items(report.location, settings, ctx, report)
+    report.extras.extend(item.text for item in items)
+    for item in items:
+        if item.source and not item.failed and item.source not in report.extra_sources:
+            report.extra_sources.append(item.source)
     ctx.save_health()
     return report

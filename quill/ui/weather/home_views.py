@@ -195,7 +195,7 @@ def copy_rain_details(host: Any) -> None:
 
 
 def open_rain_details(host: Any) -> None:
-    from datetime import UTC, datetime
+    from datetime import UTC, datetime, timedelta
     from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
     import wx
@@ -220,12 +220,18 @@ def open_rain_details(host: Any) -> None:
             except ZoneInfoNotFoundError:
                 zone = UTC
             now = datetime.now(zone)
-            end = now.replace(hour=hour, minute=0, second=0, microsecond=0).astimezone(UTC)
+            local_end = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+            if local_end > now - timedelta(hours=2):
+                # Pass 2 is published about two hours after its window ends, so
+                # a window ending later than that today means yesterday's.
+                local_end -= timedelta(days=1)
+            end = local_end.astimezone(UTC)
         from quill.core.weather.rain_recent import recent_rain_details
 
         inches = host._home_settings().temperature_unit != "C"
 
-        def fetch() -> str:
+        # Called with the task manager's keyword arguments (see home_hazards).
+        def fetch(**_kwargs: Any) -> str:
             return recent_rain_details(
                 place,
                 safe_mode=host._safe_mode,

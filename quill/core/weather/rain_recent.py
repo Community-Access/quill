@@ -1,4 +1,18 @@
-"""Recent precipitation estimates from NOAA MRMS radar and multi-sensor QPE."""
+"""Recent precipitation estimates from NOAA MRMS radar and multi-sensor QPE.
+
+Three outcomes, and the summary never confuses them (Weather 3.2.2): the data
+was fetched and rain fell (the amount is said); it was fetched and none fell
+("No rain in the 24 hours ending ..."); or it could not be had ("unavailable",
+with the reason when it is known). MRMS writes an explicit zero where its radars
+saw no rain, so zero is a real answer, while a negative pixel (-3) or a null is
+"no coverage here" and stays unavailable.
+
+Units: both the radar-only ImageServer mosaics and the Pass 2 COG hold
+millimeters. The ImageServer's description says inches, but its pixels are the
+raw MRMS millimeters -- checked live on 2026-12-26 in Seattle, where the radar
+24-hour pixel was 6.8 beside a Pass 2 value of 6.6 mm and CoCoRaHS gauges of
+0.11 to 0.14 inches. Read as inches, Weather had said 6.80 inches of rain.
+"""
 
 from __future__ import annotations
 
@@ -10,6 +24,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from quill.core.weather._http import HTTP_ERRORS, http_json
+from quill.core.weather.attribution import source_label
 from quill.core.weather.models import WeatherLocation
 
 _BASE = "https://mapservices.weather.noaa.gov/raster/rest/services/obs/mrms_qpe/ImageServer/"
@@ -104,7 +119,7 @@ def parse_pixel(data: object, raster: Raster) -> float | None:
         value = float(raw)
     except (ValueError, OverflowError):
         return None
-    return value if math.isfinite(value) and 0 <= value <= 150 else None
+    return value if math.isfinite(value) and 0 <= value <= 1500 else None
 
 
 def _read_pixel(location: WeatherLocation, raster: Raster) -> float | None:
@@ -210,37 +225,7 @@ def _sample_multi_sensor(
     feature = _conus_feature(data)
     if feature is None:
         return None, "No exact NOAA MRMS 24-hour Pass 2 item was available for this end time."
-    actual_end = _feature_end(feature)
-    assets = feature.get("assets")
-    if actual_end is None or not isinstance(assets, dict):
-        return None, "NOAA MRMS 24-hour Pass 2 item metadata was incomplete."
-    cog = assets.get("cog")
-    if not isinstance(cog, dict) or not isinstance(cog.get("href"), str):
-        return None, "NOAA MRMS 24-hour Pass 2 had no point-readable COG."
-    item_id = str(feature.get("id") or "")
-    url = (_TILER_BASE + f"/{location.longitude:.6f},{location.latitude:.6f}? ").replace("? ", "?")
-    parameters = urllib.parse.urlencode({
-        "collection": _PASS2_COLLECTION,
-        "item": item_id,
-        "assets": "cog",
-    })
-    try:
-        point = http_json(url + parameters)
-    except HTTP_ERRORS:
-        return None, "NOAA MRMS 24-hour Pass 2 could not be sampled."
-    if not isinstance(point, dict) or not isinstance(values := point.get("values"), list):
-        return None, "NOAA MRMS 24-hour Pass 2 returned no point value."
-    if len(values) != 1 or isinstance(values[0], bool):
-        return None, "NOAA MRMS 24-hour Pass 2 returned an ambiguous point value."
-    try:
-        raw_mm = float(values[0])
-    except (TypeError, ValueError, OverflowError):
-        return None, "NOAA MRMS 24-hour Pass 2 returned an unreadable point value."
-    if not math.isfinite(raw_mm) or raw_mm < 0 or raw_mm == -1:
-        return None, "NOAA MRMS 24-hour Pass 2 reported missing or no-coverage data."
-    if raw_mm > 1500:
-        return None, "NOAA MRMS 24-hour Pass 2 returned an implausible point value."
-    return MultiSensorEstimate(item_id, actual_end, raw_mm), ""
+    return _sample_feature(location, feature)
 
 
 def _latest_multi_sensor(
@@ -297,15 +282,33 @@ def _sample_feature(
         return None, "NOAA MRMS 24-hour Pass 2 returned no point value."
     if len(values) != 1 or isinstance(values[0], bool):
         return None, "NOAA MRMS 24-hour Pass 2 returned an ambiguous point value."
+    if values[0] is None:
+        # A masked (nodata) pixel comes back as null: no coverage, not "no rain".
+        return None, NO_COVERAGE_STATUS
     try:
         raw_mm = float(values[0])
     except (TypeError, ValueError, OverflowError):
         return None, "NOAA MRMS 24-hour Pass 2 returned an unreadable point value."
-    if not math.isfinite(raw_mm) or raw_mm < 0 or raw_mm == -1:
-        return None, "NOAA MRMS 24-hour Pass 2 reported missing or no-coverage data."
+    if not math.isfinite(raw_mm) or raw_mm < 0:
+        return None, NO_COVERAGE_STATUS
     if raw_mm > 1500:
         return None, "NOAA MRMS 24-hour Pass 2 returned an implausible point value."
     return MultiSensorEstimate(item_id, actual_end, raw_mm), ""
+
+
+NO_COVERAGE_STATUS = "NOAA MRMS 24-hour Pass 2 reported missing or no-coverage data."
+_UNREACHABLE = "NOAA's rain estimates could not be reached just now"
+_NO_COVERAGE = "NOAA has no rain estimate for this exact location"
+
+
+def plain_reason(pass2_status: str, radar_status: str) -> str:
+    """Why nothing could be said, in words a listener can act on."""
+    statuses = (pass2_status, radar_status)
+    if any("could not be" in s or "data was unavailable" in s for s in statuses):
+        return f"{_UNREACHABLE}. Try again with Refresh (F5)."
+    if any("coverage" in s or "no radar value" in s for s in statuses):
+        return f"{_NO_COVERAGE}."
+    return "NOAA's rain estimates for this location could not be read."
 
 
 def _local_zone_name(end: datetime, time_zone: str) -> str:
@@ -360,6 +363,35 @@ def format_rain_amount(amount: float, *, inches: bool) -> str:
     return f"{amount:.1f} millimeters"
 
 
+def rain_phrase(amount: float, *, inches: bool) -> str:
+    """Like :func:`format_rain_amount`, but a measured zero is "no rain"."""
+    return "no rain" if amount == 0 else format_rain_amount(amount, inches=inches)
+
+
+def _window_sentence(amount_mm: float, end: str, *, inches: bool) -> str:
+    """The headline: fetched with rain, or fetched with none."""
+    amount = amount_mm / 25.4 if inches else amount_mm
+    if amount == 0:
+        return f"No rain in the 24 hours ending {end}."
+    formatted = format_rain_amount(amount, inches=inches)
+    if formatted.startswith("a trace"):
+        return (
+            f"Only a trace of rain, {formatted[len('a trace, ') :]}, in the 24 hours ending {end}."
+        )
+    return f"About {formatted} of rain in the 24 hours ending {end}."
+
+
+@dataclass(frozen=True, slots=True)
+class RainEvidence:
+    """Everything one Recent Rain fetch learned, for the summary and the details."""
+
+    rows: dict[int, tuple[Raster, float | None]]
+    pass2: MultiSensorEstimate | None
+    pass2_status: str
+    radar_status: str
+    requested_end: datetime | None = None
+
+
 def describe_rain(
     location: str,
     rows: dict[int, tuple[Raster, float | None]],
@@ -368,80 +400,78 @@ def describe_rain(
     time_zone: str = "",
     pass2: MultiSensorEstimate | None = None,
     requested_end: datetime | None = None,
+    pass2_status: str = "",
+    radar_status: str = "",
 ) -> str:
+    """The spoken summary. Radar values are millimeters, like Pass 2's."""
     lines = [f"{location}."]
-    if pass2 is not None:
-        amount = pass2.inches if inches else pass2.raw_mm
-        formatted = format_rain_amount(amount, inches=inches)
-        if not requested_end or pass2.ending == requested_end:
-            lines.append(
-                f"About {formatted} in the 24 hours ending "
-                f"{local_end_phrase(pass2.ending, time_zone)}."
-            )
-            lines.append(
-                f"NOAA MRMS gauge-informed Pass 2 estimate, ending "
-                f"{local_end_phrase(pass2.ending, time_zone)}."
-            )
-        else:
-            lines.append(
-                f"Nearby 24-hour NOAA MRMS gauge-informed Pass 2 estimate: "
-                f"{formatted}, ending {local_end_phrase(pass2.ending, time_zone)} "
-                f"not the requested ending."
-            )
-    else:
-        lines.append("Previous 24 hours: gauge-informed estimate unavailable.")
     radar_24 = rows.get(24)
-    if pass2 is not None and radar_24 is not None:
-        radar_raster, radar_raw = radar_24
-        if radar_raw is not None:
-            same_ending = pass2.ending == radar_raster.ending
-            if not same_ending:
-                lines.append(
-                    "The gauge-informed and radar-only 24-hour estimates use "
-                    "different ending times, so they are not a direct comparison."
-                )
-            elif abs(pass2.inches - radar_raw) >= 0.50:
-                lines.append(
-                    "The gauge-informed and radar-only estimates differ materially "
-                    "for the same 24-hour window; both values are shown in details."
-                )
-    for hours in (1, 24):
-        label = "Previous hour" if hours == 1 else "Previous 24 hours"
-        row = rows.get(hours)
-        if row is None or row[1] is None:
-            lines.append(f"{label}: radar estimate unavailable.")
-            continue
-        raster, value = row
-        if value is None:
-            continue
-        amount = value if inches else value * 25.4
-        formatted = format_rain_amount(amount, inches=inches)
-        ending = (
-            local_end_phrase(raster.ending, time_zone)
-            if hours == 1
-            else f"{raster.ending:%Y-%m-%d %H:%M} UTC"
+    radar_24_mm = radar_24[1] if radar_24 is not None else None
+    pass2_fits = pass2 is not None and (not requested_end or pass2.ending == requested_end)
+    headline_from_radar = False
+    if pass2 is not None and pass2_fits:
+        lines.append(
+            _window_sentence(pass2.raw_mm, local_end_phrase(pass2.ending, time_zone), inches=inches)
         )
-        if hours == 24:
-            ending = f"{raster.ending:%Y-%m-%d %H:%M} UTC"
-        lines.append(f"{label}: {formatted}, ending {ending}.")
-    lines.append("Source: NOAA MRMS radar-estimated precipitation, not a rain gauge or forecast.")
+    elif pass2 is not None:
+        amount = pass2.inches if inches else pass2.raw_mm
+        lines.append(
+            f"Nearby 24-hour NOAA MRMS gauge-informed Pass 2 estimate: "
+            f"{rain_phrase(amount, inches=inches)}, ending "
+            f"{local_end_phrase(pass2.ending, time_zone)}, not the requested ending."
+        )
+    elif radar_24 is not None and radar_24_mm is not None and requested_end is None:
+        headline_from_radar = True
+        sentence = _window_sentence(
+            radar_24_mm, local_end_phrase(radar_24[0].ending, time_zone), inches=inches
+        )
+        lines.append(f"{sentence[:-1]}, by radar estimate.")
+    elif not any(value is not None for _raster, value in rows.values()):
+        # Nothing at all: one line, not three that each say "unavailable".
+        lines.append(f"Recent rain is unavailable. {plain_reason(pass2_status, radar_status)}")
+        return "\n".join(lines)
+    else:
+        lines.append("The 24-hour gauge-informed estimate is unavailable.")
+    radar_shown = False
+    for hours in (1, 24):
+        if hours == 24 and headline_from_radar:
+            radar_shown = True
+            continue
+        window = "hour" if hours == 1 else "24 hours"
+        row = rows.get(hours)
+        value = row[1] if row is not None else None
+        if row is None or value is None:
+            lines.append(f"Radar estimate, {window}: unavailable.")
+            continue
+        raster = row[0]
+        radar_shown = True
+        amount = value / 25.4 if inches else value
+        lines.append(
+            f"Radar estimate, {window} ending {local_end_phrase(raster.ending, time_zone)}: "
+            f"{rain_phrase(amount, inches=inches)}."
+        )
+    if pass2 is not None and radar_24 is not None and radar_24_mm is not None:
+        if pass2.ending != radar_24[0].ending:
+            if pass2.raw_mm != radar_24_mm:
+                lines.append("The radar and gauge-informed totals cover different hours.")
+        elif abs(pass2.raw_mm - radar_24_mm) >= 12.7:
+            lines.append(
+                "The gauge-informed and radar-only estimates differ materially "
+                "for the same 24-hour window; both values are shown in details."
+            )
+    used = []
+    if pass2 is not None:
+        used.append("NOAA's gauge-informed estimate")
+    if radar_shown:
+        used.append("NOAA radar estimates")
+    if used:
+        lines.append(f"{source_label(used)}. Estimates, not forecasts.")
     return "\n".join(lines)
 
 
-def recent_rain_report(
-    location: WeatherLocation,
-    *,
-    safe_mode: bool,
-    inches: bool = True,
-    time_zone: str = "",
-    end_utc: datetime | None = None,
-) -> str:
-    if safe_mode:
-        return "Recent rain is unavailable in Safe Mode. No request was sent."
-    if not (24 <= location.latitude <= 50 and -125 <= location.longitude <= -66):
-        return (
-            "Recent rain is not available for this location. This preview covers the contiguous US."
-        )
+def _radar_rows(
+    location: WeatherLocation, now: datetime
+) -> tuple[dict[int, tuple[Raster, float | None]], str]:
     try:
         data = http_json(
             _url(
@@ -455,33 +485,81 @@ def recent_rain_report(
             )
         )
     except HTTP_ERRORS:
-        data = None
-    records = rasters_for_point(data, datetime.now(UTC))
+        return {}, "The NOAA MRMS radar service could not be reached."
+    records = rasters_for_point(data, now)
+    if not records:
+        return {}, "NOAA MRMS radar had no current 1-hour or 24-hour mosaic."
     rows: dict[int, tuple[Raster, float | None]] = {}
-    if records:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            for raster, value in zip(
-                records.values(),
-                pool.map(lambda row: _read_pixel(location, row), records.values()),
-                strict=True,
-            ):
-                rows[raster.hours] = (raster, value)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for raster, value in zip(
+            records.values(),
+            pool.map(lambda row: _read_pixel(location, row), records.values()),
+            strict=True,
+        ):
+            rows[raster.hours] = (raster, value)
+    if all(value is None for _raster, value in rows.values()):
+        return rows, "NOAA MRMS radar returned no radar value for this location."
+    return rows, ""
+
+
+def gather_evidence(location: WeatherLocation, *, end_utc: datetime | None = None) -> RainEvidence:
+    """Fetch the radar mosaics and the Pass 2 estimate once (network)."""
     now = datetime.now(UTC)
+    rows, radar_status = _radar_rows(location, now)
     if end_utc is not None:
         requested = end_utc.astimezone(UTC).replace(minute=0, second=0, microsecond=0)
-        pass2, _pass2_status = _sample_multi_sensor(location, requested)
-        requested_end = requested
-    else:
-        pass2, _pass2_status = _latest_multi_sensor(location, now)
-        requested_end = None
+        pass2, pass2_status = _sample_multi_sensor(location, requested)
+        return RainEvidence(rows, pass2, pass2_status, radar_status, requested)
+    pass2, pass2_status = _latest_multi_sensor(location, now)
+    return RainEvidence(rows, pass2, pass2_status, radar_status)
+
+
+def _not_covered(location: WeatherLocation) -> bool:
+    return not (24 <= location.latitude <= 50 and -125 <= location.longitude <= -66)
+
+
+def recent_rain_report(
+    location: WeatherLocation,
+    *,
+    safe_mode: bool,
+    inches: bool = True,
+    time_zone: str = "",
+    end_utc: datetime | None = None,
+    evidence: RainEvidence | None = None,
+) -> str:
+    if safe_mode:
+        return "Recent rain is unavailable in Safe Mode. No request was sent."
+    if _not_covered(location):
+        return (
+            "Recent rain is not available for this location. This preview covers the contiguous US."
+        )
+    found = evidence if evidence is not None else gather_evidence(location, end_utc=end_utc)
     return describe_rain(
         location.label,
-        rows,
+        found.rows,
         inches=inches,
         time_zone=time_zone,
-        pass2=pass2,
-        requested_end=requested_end,
+        pass2=found.pass2,
+        requested_end=found.requested_end,
+        pass2_status=found.pass2_status,
+        radar_status=found.radar_status,
     )
+
+
+def recent_rain(
+    location: WeatherLocation, *, safe_mode: bool, inches: bool = True, time_zone: str = ""
+) -> tuple[str, str]:
+    """The summary and the details from one fetch (half the requests of two calls)."""
+    from quill.core.weather.rain_details import recent_rain_details as build_details
+
+    evidence = None if safe_mode or _not_covered(location) else gather_evidence(location)
+    summary = recent_rain_report(
+        location, safe_mode=safe_mode, inches=inches, time_zone=time_zone, evidence=evidence
+    )
+    details = build_details(
+        location, safe_mode=safe_mode, inches=inches, time_zone=time_zone, evidence=evidence
+    )
+    return summary, details
 
 
 def recent_rain_details(

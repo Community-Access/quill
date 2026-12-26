@@ -249,6 +249,27 @@ href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="unreleased">Unreleased</h2>
+<h2 id="322">[3.2.2]</h2>
+<ul>
+<li><p><strong>Recent Rain works again, and “no rain” is no longer
+“unavailable”.</strong> In 3.2.1, Recent Rain said its data was
+unavailable for every place, even when NOAA had answered. It now gives
+one of three answers: how much rain fell; “No rain in the 24 hours
+ending” a time you hear; or “unavailable”, only when NOAA could not be
+reached or has no estimate for your spot, with the reason. Choosing a 7
+a.m. window in Rain Details works too.</p></li>
+<li><p><strong>Radar rain amounts are right.</strong> The radar-only
+figures in Recent Rain were read in the wrong unit, so a wet day in
+Seattle could show 6.80 inches when about a quarter of an inch fell.
+They now match NOAA’s gauge-informed estimate and nearby gauges. A dry
+gauge now says “No rain”.</p></li>
+<li><p><strong>Every source is named.</strong> The last line of the
+weather report and of Current conditions used to name only the National
+Weather Service, even when lines above it came from Open-Meteo or the
+NOAA Storm Prediction Center. It now lists every source whose figures
+are shown, once each, and reads as plain sentences rather than fields
+joined by dashes.</p></li>
+</ul>
 <h2 id="321">[3.2.1]</h2>
 <ul>
 <li><p><strong>About recommends QuillVille.</strong> When QuillVille is

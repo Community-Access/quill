@@ -20,6 +20,12 @@ time of its reading -- and, once, under them all, that figures from different
 sources can differ (``DIFFERENT_SOURCES_NOTE``). The note is shown only when
 the report really holds figures from more than one source.
 
+**The source line names everyone (Weather 3.2.2).** A tester saw the current
+conditions end "Source: National Weather Service" under lines from Open-Meteo
+and the NOAA Storm Prediction Center. The last line now lists, once, every
+provider whose figures are in the view on screen (``shown_sources``), built from
+what was shown rather than typed in; the sections keep their own labels.
+
 **Two styles.** ``sentences`` (the default) is the report as it always read.
 ``compact`` -- for a braille reader on a 40-cell display -- gives each section
 a heading line and then one "Label: value" line per figure, in the order and
@@ -36,6 +42,7 @@ from datetime import datetime
 from typing import Any
 
 from quill.core.weather import render
+from quill.core.weather.attribution import NWS, OPEN_METEO, spoken_list, unique
 from quill.core.weather.history_text import DIFFERENT_SOURCES_NOTE
 from quill.core.weather.render_fields import current_conditions_fields, daily_text, hourly_text
 from quill.ui.weather.center_text import (
@@ -47,13 +54,18 @@ from quill.ui.weather.center_text import (
     status_line,
 )
 
-__all__ = ["DIFFERENT_SOURCES_NOTE", "HomeReport", "compose", "headline", "sources_of"]
+__all__ = [
+    "DIFFERENT_SOURCES_NOTE",
+    "HomeReport",
+    "compose",
+    "headline",
+    "shown_sources",
+    "source_line",
+    "sources_of",
+]
 
 #: The heading that starts the alerts section; Active Alerts puts the caret on it.
 ALERTS_HEADING = "Active alerts"
-
-NWS = "National Weather Service"
-OPEN_METEO = "Open-Meteo"
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,13 +162,70 @@ def sources_of(report: Any, settings: Any) -> set[str]:
         found.add(NWS if current.station_id else OPEN_METEO)
         if _model_parts_line(report, settings):
             found.add(OPEN_METEO)
-    if report.extras:
-        found.add(OPEN_METEO)
+    found.update(getattr(report, "extra_sources", ()))
     if report.periods[: settings.forecast_period_count] or report.hourly:
         found.add(NWS if report.office else OPEN_METEO)
     if report.daily:
         found.add(OPEN_METEO)
     return found
+
+
+def shown_sources(report: Any, settings: Any, view: str = "all") -> list[str]:
+    """Every provider whose figures *view* shows, in reading order, each once.
+
+    ``view`` is a home view key ("current", "forecast", "hourly", "daily") or
+    "all" for the whole report. The National Weather Service is named with its
+    forecast office when the forecast is on screen.
+    """
+    names: list[str] = []
+    nws_office = False
+    if view in ("all", "current"):
+        current = report.current
+        if current is not None:
+            names.append(NWS if current.station_id else OPEN_METEO)
+            if _model_parts_line(report, settings):
+                names.append(OPEN_METEO)
+        names.extend(getattr(report, "extra_sources", ()))
+    periods = report.periods[: settings.forecast_period_count]
+    forecast = view in ("all", "forecast") and bool(periods)
+    hourly = view in ("all", "hourly") and bool(report.hourly)
+    if forecast or hourly:
+        names.append(NWS if report.office else OPEN_METEO)
+        nws_office = bool(report.office)
+    if view in ("all", "daily") and report.daily:
+        names.append(OPEN_METEO)
+    nws = f"{NWS} office {report.office}" if nws_office else NWS
+    return unique(nws if name == NWS else name for name in names)
+
+
+def source_line(
+    report: Any, settings: Any, view: str, checked: object, *, names_station: bool = True
+) -> str:
+    """The last line: every provider on screen, then zone and checked time.
+    *names_station* is False where the screen does not name the station (the
+    Weather Center), so the line keeps it."""
+    station_shown = (
+        names_station
+        and view in ("all", "current")
+        and report.current is not None
+        and bool(report.current.station_id)
+    )
+    return status_line(
+        report,
+        checked=checked,
+        sources=shown_sources(report, settings, view),
+        station_shown=station_shown,
+    )
+
+
+def _extras_heading(report: Any) -> str:
+    """The line above the extras, naming who supplied them."""
+    names = list(getattr(report, "extra_sources", ()))
+    if names == [OPEN_METEO]:
+        return f"From the {OPEN_METEO} forecast for this location:"
+    if names:
+        return f"Also for this location, from {spoken_list(names)}:"
+    return "Also for this location:"
 
 
 # -- sections --------------------------------------------------------------------
@@ -201,7 +270,7 @@ def _current_section(place: str, report: Any, settings: Any, checked: object) ->
     else:
         lines.append("Current conditions are unavailable right now.")
     if report.extras:
-        lines.append(f"From the {OPEN_METEO} forecast for this location:")
+        lines.append(_extras_heading(report))
         for extra in report.extras:
             lines.extend(extra.split("\n"))  # compact Report Fields: one to a line
     return [line for line in lines if line]
@@ -260,7 +329,7 @@ def compose(place: str, report: Any, settings: Any, checked: object = None) -> H
     lines.append("")
     if len(sources_of(report, settings)) > 1:
         lines.append(DIFFERENT_SOURCES_NOTE)
-    lines.append(status_line(report, checked=checked))
+    lines.append(source_line(report, settings, "all", checked))
     return HomeReport("\n".join(lines), alerts_at, tuple(a.id for a in alerts))
 
 
@@ -290,7 +359,7 @@ def compose_view(place: str, report: Any, settings: Any, view: str, checked: obj
         "",
         *lines,
         "",
-        status_line(report, checked=checked),
+        source_line(report, settings, view, checked),
     ])
 
 

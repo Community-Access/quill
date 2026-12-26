@@ -273,6 +273,9 @@ class WeatherReport:
     #: Rain soon, the glance ahead, daylight, chosen fields, pollen, sea
     #: (report_extras); a failed feed is a sentence here, never a silent gap.
     extras: list[str] = field(default_factory=list)
+    #: The providers whose lines are in ``extras`` (``core/weather/attribution``
+    #: names), so the source line says who really supplied them.
+    extra_sources: list[str] = field(default_factory=list)
     #: Session-only Open-Meteo nowcast reused by the explicit Next hour view.
     next_hour_grid: dict[str, object] | None = None
     next_hour_checked: float = 0.0
