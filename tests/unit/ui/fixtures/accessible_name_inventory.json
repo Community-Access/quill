@@ -336,6 +336,8 @@
   "quill/ui/agent_grants_dialog.py::AgentGrantsDialog.__init__::wx.ListBox": "named",
   "quill/ui/agent_grants_dialog.py::AgentGrantsDialog.__init__::wx.ListBox#2": "named",
   "quill/ui/agent_grants_dialog.py::AgentGrantsDialog.__init__::wx.TextCtrl": "named",
+  "quill/ui/agent_plan_review.py::AgentPlanReviewDialog.__init__::wx.TextCtrl": "named",
+  "quill/ui/agent_plan_review.py::AgentPlanReviewDialog.__init__::wx.TextCtrl#2": "named",
   "quill/ui/agent_validator_dialog.py::AgentValidatorDialog._build_ui::wx.ListBox": "named",
   "quill/ui/agent_validator_dialog.py::AgentValidatorDialog._build_ui::wx.TextCtrl": "named",
   "quill/ui/agent_window.py::AgentWindow.__init__::wx.TextCtrl": "named",

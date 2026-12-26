@@ -49,6 +49,7 @@ from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
+from quill.ui.dpi import dip_size
 from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -172,7 +173,24 @@ class ProjectTaskWindow(AgentWindow):
         sizer.Insert(
             sizer.GetItemCount() - 1, row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )
+        # The inherited frame is sized before the project and Plan First rows
+        # exist. Recalculate with all controls present, and keep the reading
+        # field large enough even when the project buttons wrap to a new row.
+        self.transcript.SetMinSize(dip_size(self.transcript, -1, 100))
+        panel.InvalidateBestSize()
+        self.InvalidateBestSize()
+        needed = self.ClientToWindowSize(panel.GetBestSize())
+        size = self.GetSize()
+        self.SetInitialSize(wx.Size(max(size.width, needed.width), max(size.height, needed.height)))
+        self.Layout()
         panel.Layout()
+        if self.transcript.IsShown():
+            shortfall = self.transcript.GetMinSize().height - self.transcript.GetSize().height
+            if shortfall > 0:
+                size = self.GetSize()
+                self.SetInitialSize(wx.Size(size.width, size.height + shortfall))
+                self.Layout()
+                panel.Layout()
 
     # -- the task ------------------------------------------------------------------ #
 

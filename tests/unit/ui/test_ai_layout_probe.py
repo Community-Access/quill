@@ -296,6 +296,27 @@ def _second_opinion() -> Any:
     return SecondOpinionDialog(None, service, LONG, "Done. " * 40, choices, lambda _t: None)
 
 
+def _legacy_answer_review() -> Any:
+    from quill.core.ai.conversation_model import ConversationModel, RecordKind
+    from quill.ui.agent_legacy_review import show_legacy_answer_review
+
+    model = ConversationModel()
+    model.start_turn(LONG)
+    model.append(RecordKind.ANSWER, "A synthetic answer. " * 20)
+    return layout.capture_modal(
+        lambda: show_legacy_answer_review(None, model, lambda _text: None)
+    )()
+
+
+def _plan_review() -> Any:
+    from quill.core.ai.plan_first import PlanSnapshot
+    from quill.ui.agent_plan_review import AgentPlanReviewDialog
+
+    return AgentPlanReviewDialog(
+        None, PlanSnapshot("probe", LONG, "# Proposed plan\n\n1. Review the document.\n2. Edit it.")
+    )
+
+
 def _in_tmp(build: Callable[[Path], Any]) -> Callable[[], Any]:
     import tempfile
 
@@ -385,6 +406,14 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
     "second-opinion": (
         "quill/ui/hosted_ai_second_opinion.py::SecondOpinionDialog::subclass:wx.Dialog",
         _second_opinion,
+    ),
+    "legacy-answer-list-review": (
+        "quill/ui/agent_legacy_review.py::show_legacy_answer_review::wx.Dialog",
+        _legacy_answer_review,
+    ),
+    "review-plan": (
+        "quill/ui/agent_plan_review.py::AgentPlanReviewDialog::subclass:wx.Dialog",
+        _plan_review,
     ),
     "do-a-document-task": ("", _document_task),
     "do-a-project-task": ("", _project_task),

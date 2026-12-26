@@ -47,13 +47,14 @@ def test_actual_review_panel_is_read_only_and_preserves_original_draft(wx_sessio
 
     parent = wx.Frame(None)
     original = wx.TextCtrl(parent, value="Unsent draft")
-    original.SetSelection(2, 5)
     model = ConversationModel()
     first = model.start_turn("Question")
     model.append(RecordKind.ANSWER, "Answer")
     parent.Show()
     original.SetFocus()
     wx.Yield()
+    original.SetSelection(2, 5)
+    assert original.GetSelection() == (2, 5)
 
     def inspect(dialog, _title):
         panel = next(
@@ -68,6 +69,9 @@ def test_actual_review_panel_is_read_only_and_preserves_original_draft(wx_sessio
         model.append(RecordKind.ANSWER, "Late answer")
         assert panel.review.GetValue() == "Question"
         panel.quote_message()
+        # Exercise MSW focus restoration even when the native edit control
+        # selects all as focus returns.
+        original.SelectAll()
         return wx.ID_CANCEL
 
     monkeypatch.setattr(agent_legacy_review, "show_modal_dialog", inspect)

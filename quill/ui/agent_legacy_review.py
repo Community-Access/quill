@@ -25,6 +25,8 @@ def show_legacy_answer_review(
 ) -> None:
     """Review this actual model, preserving the original UI on return."""
     launcher = wx.Window.FindFocus()
+    # On MSW, returning focus to a text control can select its entire text.
+    selection = launcher.GetSelection() if isinstance(launcher, wx.TextCtrl) else None
     dialog = wx.Dialog(
         parent, title="Answer List Review", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
     )
@@ -72,3 +74,5 @@ def show_legacy_answer_review(
         dialog.Destroy()
         if launcher and parent and launcher.IsShownOnScreen():
             launcher.SetFocus()
+            if selection is not None and isinstance(launcher, wx.TextCtrl):
+                launcher.SetSelection(*selection)

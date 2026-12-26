@@ -14,6 +14,7 @@ from dataclasses import dataclass
 import wx
 
 from quill.core.ai.plan_first import ApprovedPlan, PlanChoice, PlanFirst, PlanSnapshot
+from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -47,6 +48,7 @@ class AgentPlanReviewDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(wx.StaticText(self, label="&Plan text"), 0, wx.LEFT | wx.TOP, 8)
         self.plan = wx.TextCtrl(self, value=snapshot.text, style=wx.TE_MULTILINE)
+        set_accessible_name(self.plan, "Editable plan")
         set_spoken_name(self.plan, "Editable plan")
         self.plan.SetHelpText(
             "Read and edit the proposed plan before approving. "
@@ -55,6 +57,7 @@ class AgentPlanReviewDialog(wx.Dialog):
         sizer.Add(self.plan, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Add(wx.StaticText(self, label="Planning &note"), 0, wx.LEFT | wx.TOP, 8)
         self.note = wx.TextCtrl(self)
+        set_accessible_name(self.note, "Optional planning note")
         set_spoken_name(self.note, "Optional planning note")
         self.note.SetHelpText("Optional clarification to use only if you choose Keep Planning.")
         sizer.Add(self.note, 0, wx.EXPAND | wx.ALL, 8)
@@ -82,7 +85,9 @@ class AgentPlanReviewDialog(wx.Dialog):
         buttons.Add(cancel, 0)
         sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(sizer)
-        self.SetSize(dip_size(self, 780, 500))
+        size = dip_size(self, 780, 500)
+        best = self.GetBestSize()
+        self.SetInitialSize(wx.Size(max(best.width, size.width), max(best.height, size.height)))
         apply_modal_ids(self, escape_id=wx.ID_CANCEL)
         self.SetAffirmativeId(wx.ID_NONE)
         self.plan.SetFocus()
