@@ -605,13 +605,13 @@ deployment tags to these release patterns: <code>v*</code>,
 <code>quill-converter-v*</code>, <code>quill-transcribe-v*</code>,
 <code>quill-cast-v*</code>, and <code>quill-studio-v*</code> (the same
 list as the <code>prepare</code> job’s <code>if:</code> in the
-workflow). Do not allow pull-request refs to deploy this environment. A
-manual run deploys from the ref it was started on, so start one from the
-release tag
-(<code>gh workflow run winget-submit.yml --ref &lt;tag&gt; ...</code>).
-Perspective Meetings’ tag lives in its own repository, so its manual run
-starts from <code>main</code> and needs <code>main</code> allowed too,
-or an owner’s one-off approval.</li>
+workflow), and also allow the <code>main</code> branch. Do not allow
+pull-request refs to deploy this environment. <code>main</code> is
+needed because a manual run uses the workflow and scripts of the ref it
+starts from: every release tag made before 2026-12-25 has no copy of
+this workflow at all, and Perspective Meetings’ tags live in its own
+repository. Start manual runs from <code>main</code>; the required
+reviewer is the protection.</li>
 <li>Create a <strong>classic</strong> GitHub personal access token with
 only <code>public_repo</code> and an expiration date. GitHub does not
 accept a fine-grained token for this cross-repository pull request flow.

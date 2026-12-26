@@ -190,12 +190,13 @@ packages have merged:
    `quill-weather-v*`, `quill-quillscan-v*`, `quill-player-v*`,
    `quill-capture-v*`, `quill-inkwell-v*`, `quill-converter-v*`,
    `quill-transcribe-v*`, `quill-cast-v*`, and `quill-studio-v*` (the same
-   list as the `prepare` job's `if:` in the workflow). Do not allow
-   pull-request refs to deploy this environment. A manual run deploys from the
-   ref it was started on, so start one from the release tag (`gh workflow run
-   winget-submit.yml --ref <tag> ...`). Perspective Meetings' tag lives in its
-   own repository, so its manual run starts from `main` and needs `main`
-   allowed too, or an owner's one-off approval.
+   list as the `prepare` job's `if:` in the workflow), and also allow the
+   `main` branch. Do not allow pull-request refs to deploy this environment.
+   `main` is needed because a manual run uses the workflow and scripts of the
+   ref it starts from: every release tag made before 2026-12-25 has no copy of
+   this workflow at all, and Perspective Meetings' tags live in its own
+   repository. Start manual runs from `main`; the required reviewer is the
+   protection.
 2. Create a **classic** GitHub personal access token with only `public_repo`
    and an expiration date. GitHub does not accept a fine-grained token for
    this cross-repository pull request flow. `public_repo` can write to every
