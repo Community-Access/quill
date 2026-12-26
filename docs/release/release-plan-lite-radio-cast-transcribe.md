@@ -285,11 +285,11 @@ python scripts/publish_release.py --app weather --version 3.2.0 --build 1 --chan
 python scripts/promote_release.py --app weather --version 3.2.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.0.md
 
-python scripts/publish_release.py --app weather --version 3.2.1 --build 1 --channel beta `
+python scripts/publish_release.py --app weather --version 3.2.1 --build 2 --channel beta `
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.1.md --dry-run
-python scripts/publish_release.py --app weather --version 3.2.1 --build 1 --channel beta `
+python scripts/publish_release.py --app weather --version 3.2.1 --build 2 --channel beta `
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.1.md
-python scripts/promote_release.py --app weather --version 3.2.1+1 --to stable `
+python scripts/promote_release.py --app weather --version 3.2.1+2 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.1.md
 ```
 

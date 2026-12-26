@@ -15,6 +15,12 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and Quill Weather never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
 
+- **Nearby volunteer rain gauges.** For a place in the United States, Recent
+  Rain also lists up to three CoCoRaHS volunteer gauges within about 25 miles,
+  with what each one measured and when, labelled separately from NOAA's
+  estimate. Quill Weather asks CoCoRaHS only for your state's daily reports;
+  your coordinates stay on your computer. Safe Mode turns it off.
+
 - **Recent Rain is clearer and better labeled.** The summary now leads with the
   place, amount, 24-hour window and local ending time. When available, it prefers
   NOAA MRMS 24-hour gauge-informed Pass 2 estimates and clearly labels the

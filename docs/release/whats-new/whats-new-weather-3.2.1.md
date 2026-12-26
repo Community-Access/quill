@@ -10,8 +10,13 @@ When NOAA has it, Quill Weather now uses its gauge-informed 24-hour estimate, wh
 
 While Recent Rain is showing, choose **Rain Details** below the report. It names the place and the point it measured, the NOAA source and product, the exact times in local time and UTC, and the units. You can pick a 24-hour window that ends at 7 a.m., the time many people read a morning rain gauge. **Copy Rain Details** puts the same text on the clipboard, and focus stays where it was.
 
+## Nearby rain gauges
+
+For a place in the United States, Recent Rain now also lists up to three CoCoRaHS volunteer rain gauges within about 25 miles, with what each one measured and when. They are people's own daily readings, so they are labelled separately from NOAA's estimate and may be read at a different time. Quill Weather asks CoCoRaHS only for your state's daily reports; your coordinates stay on your computer, and Safe Mode turns it off.
+
 ## Also in this build
 
+- When QuillVille is not on this computer, Help > About says it can install and update the whole QUILL family in one place, with a Get QuillVille button. It is free and never required.
 - If an AI reply is still arriving, or you have typed a message to the AI and not sent it, **Install and restart now** waits and installs the update when you close the app.
 - You can choose whether a Windows notification tells you when an AI task needs your answer or finishes while Quill Weather is in the background. It is off unless you turn it on, in Choose Your AI.
 - Get Help from Support now says how the last announcement reached you, without including what was said.

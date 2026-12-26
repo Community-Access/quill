@@ -2732,7 +2732,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
-**Recent Rain Details.** Review the source and exact evidence behind Recent Rain. The window-end choice selects a 24-hour observation window, including 7 a.m. local time for a common morning gauge reading. The read-only details name the place and coordinate basis, sample point, NOAA source and product, raster or item ID, accumulation window, local and UTC valid times, and raw and displayed units. Copy Rain Details puts the same evidence on the clipboard.
+**Recent Rain Details.** Review the source and exact evidence behind Recent Rain. The window-end choice selects a 24-hour observation window, including 7 a.m. local time for a common morning gauge reading. The read-only details name the place and coordinate basis, sample point, NOAA source and product, raster or item ID, accumulation window, local and UTC valid times, and raw and displayed units. For a place in the United States they also list up to three nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy Rain Details puts the same evidence on the clipboard.
 
 **Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 

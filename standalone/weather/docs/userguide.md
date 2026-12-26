@@ -236,8 +236,11 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   rain gauge may differ. No reading is not zero rain. While Recent Rain is
   showing, **Rain Details** below the report names the source, the exact
   times and the place it measured, and lets you choose a 24-hour window that
-  ends at 7 a.m. to match a morning gauge reading. **Copy Rain Details** puts
-  the same text on the clipboard.
+  ends at 7 a.m. to match a morning gauge reading. For a place in the United
+  States, Recent Rain also lists up to three nearby CoCoRaHS volunteer rain
+  gauges within about 25 miles, with what each measured and when. Those are
+  people's own daily readings, labelled separately from NOAA's estimate.
+  **Copy Rain Details** puts the same text on the clipboard.
 - **Flood Risk** puts any applicable official flood alert first; **Weather >
   Active Alerts** opens the full alert and its instructions. A regional outlook
   below it might say, for example, “Slight risk of excessive rainfall, valid
