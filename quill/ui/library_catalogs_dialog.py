@@ -1,4 +1,12 @@
-"""**Catalogs...** -- adding a library QUILL has never heard of.
+"""**Catalogs...** -- the ebook catalogs a search visits, and switching them off.
+
+**Adding a catalog is not offered yet** (issue #5193, after 1.0). A catalog
+added here used to be stored and listed but never searched, so the window
+promised something it could not do; the Add button is gone until searching
+one is built (a plain-http home catalog is a new kind of network request, with
+its own audit entry and consent). One added before then stays listed, says it
+is not searched, and can be removed. :meth:`add_catalog` and its plain-http
+opt-in stay for that work and are reached by nothing in this window.
 
 The payoff for building the ebook half on OPDS rather than on one adapter per
 provider: a catalogue is a name and a URL, so a personal Calibre library, a
@@ -33,8 +41,27 @@ from quill.ui.dpi import dip_size
 TITLE = "Book Catalogs"
 
 
+PURPOSE = (
+    "The ebook catalogs QUILL searches besides its other libraries. Switch one off to "
+    "leave it out of your searches. Adding your own catalog is not available yet."
+)
+
+NOT_SEARCHED = "added earlier, not searched: adding catalogs is not available yet"
+
+
+def is_builtin(catalog: catalogs_module.Catalog) -> bool:
+    return catalog.id in catalogs_module.BUILTIN_CATALOGS
+
+
+def row_text(catalog: catalogs_module.Catalog) -> str:
+    """The row. One added before the Add button was withdrawn says it is not searched."""
+    if not is_builtin(catalog):
+        return f"{catalog.name} -- {NOT_SEARCHED}"
+    return catalog.display
+
+
 class LibraryCatalogsDialog:
-    """Add, switch off, or remove an OPDS catalogue."""
+    """Switch an OPDS catalogue off or on, or remove one added earlier."""
 
     def __init__(
         self,
@@ -57,32 +84,33 @@ class LibraryCatalogsDialog:
         self._dialog = wx.Dialog(
             parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
+        self._dialog.SetHelpText(PURPOSE)
         root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(
-            wx.StaticText(
-                self._dialog,
-                label=(
-                    "Catalogs QUILL searches for ebooks. Any library that publishes "
-                    "an OPDS feed can be added, including one on your own computer."
-                ),
-            ),
-            0,
-            wx.ALL,
-            10,
-        )
+        root.Add(wx.StaticText(self._dialog, label=PURPOSE), 0, wx.ALL, 10)
         root.Add(wx.StaticText(self._dialog, label="&Catalogs:"), 0, wx.LEFT | wx.RIGHT, 10)
         self._list = wx.ListBox(self._dialog, style=wx.LB_SINGLE)
         self._list.SetName("Book catalogs QUILL searches")
+        self._list.SetHelpText(
+            "Each row is a catalog and whether it is searched. A switched-off catalog is "
+            "left out of every search until you switch it on again."
+        )
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        self._add_btn = wx.Button(self._dialog, label="&Add Catalog...")
         self._toggle_btn = wx.Button(self._dialog, label="&Switch Off")
+        self._toggle_btn.SetHelpText(
+            "Switches the selected catalog off, so searches leave it out, or back on."
+        )
         self._remove_btn = wx.Button(self._dialog, label="&Remove")
-        buttons.Add(self._add_btn, 0, wx.RIGHT, 6)
+        self._remove_btn.SetHelpText(
+            "Removes a catalog added earlier. A catalog that comes with QUILL is switched "
+            "off instead, because it would come back the next time QUILL starts."
+        )
+        close = wx.Button(self._dialog, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Closes this window. Your changes apply to your next search.")
         buttons.Add(self._toggle_btn, 0, wx.RIGHT, 6)
         buttons.Add(self._remove_btn, 0, wx.RIGHT, 6)
-        buttons.Add(wx.Button(self._dialog, wx.ID_CANCEL, "Cl&ose"), 0)
+        buttons.Add(close, 0)
         root.Add(buttons, 0, wx.ALL, 10)
 
         self._dialog.SetSizer(root)
@@ -90,7 +118,6 @@ class LibraryCatalogsDialog:
         self._dialog.Fit()
         apply_modal_ids(self._dialog, cancel_id=wx.ID_CANCEL, cancel_label="Close")
 
-        self._add_btn.Bind(wx.EVT_BUTTON, lambda _e: self.add_catalog())
         self._toggle_btn.Bind(wx.EVT_BUTTON, lambda _e: self.toggle_selected())
         self._remove_btn.Bind(wx.EVT_BUTTON, lambda _e: self.remove_selected())
         self._list.Bind(wx.EVT_LISTBOX, lambda _e: self._sync_buttons())
@@ -107,7 +134,7 @@ class LibraryCatalogsDialog:
 
     def _refresh(self) -> None:
         selection = max(0, self._list.GetSelection())
-        self._list.Set([catalog.display for catalog in self._catalogs])
+        self._list.Set([row_text(catalog) for catalog in self._catalogs])
         if self._catalogs:
             self._list.SetSelection(min(selection, len(self._catalogs) - 1))
         self._sync_buttons()
@@ -121,13 +148,18 @@ class LibraryCatalogsDialog:
     def _sync_buttons(self) -> None:
         """Name the toggle after what it will do to *this* catalogue."""
         catalog = self._selected()
-        self._toggle_btn.Enable(catalog is not None)
+        # One added earlier is never searched (#5193), so switching it does nothing.
+        self._toggle_btn.Enable(catalog is not None and is_builtin(catalog))
         self._remove_btn.Enable(catalog is not None)
         if catalog is not None:
             self._toggle_btn.SetLabel("&Switch On" if not catalog.enabled else "&Switch Off")
 
     def add_catalog(self) -> bool:
-        """Ask for a name and an address, and add it."""
+        """Ask for a name and an address, and add it.
+
+        Reached by nothing in the window until #5193 makes an added catalog
+        searchable; kept, with its plain-http opt-in (#4699 D111), for that work.
+        """
         wx = self._wx
         ask = self._ask or self._prompt
         name = ask("What is this catalog called?", "Add Catalog")
@@ -184,7 +216,7 @@ class LibraryCatalogsDialog:
 
     def toggle_selected(self) -> bool:
         catalog = self._selected()
-        if catalog is None:
+        if catalog is None or not is_builtin(catalog):
             return False
         catalog.enabled = not catalog.enabled
         catalogs_module.save(self._data_dir, self._catalogs)

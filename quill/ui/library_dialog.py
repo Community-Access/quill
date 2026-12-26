@@ -360,8 +360,13 @@ class LibraryDialog(wx.Dialog):
         # used to leave them, so the Show filter brought them back (#4698 row 17).
         self.results.Clear()
         self._results, self._works, self._shown = [], [], []
+        # A catalog switched off in Catalogs is left out, as that window says.
+        off = catalogs_module.switched_off(catalogs_module.load(self._data_dir))
+        sources = tuple(s for s in self._selected_sources() if s not in off)
+        if not sources:
+            self._set_status("That catalog is switched off. Switch it on with Catalogs (Alt+G).")
+            return
         self._set_status("Searching the library. Press Alt+S to cancel.")
-        sources = self._selected_sources()
         job = _Job("Search")
         search = self._search_fn
         data_dir, safe = self._data_dir, self._safe_mode

@@ -267,6 +267,16 @@ def enabled_urls(catalogs: list[Catalog]) -> dict[str, str]:
     }
 
 
+def switched_off(catalogs: list[Catalog]) -> set[str]:
+    """The ids of built-in catalogues switched off, which a search must leave out.
+
+    ``enabled_urls`` alone cannot say so: the search merges these with its own
+    list of built-ins, so a switched-off one was still searched while the
+    Catalogs window said it would not be.
+    """
+    return {c.id for c in catalogs if c.id in BUILTIN_CATALOGS and not c.enabled}
+
+
 def _builtin_name(catalog_id: str) -> str:
     return {
         "standard-ebooks": "Standard Ebooks",
