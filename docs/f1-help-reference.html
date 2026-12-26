@@ -3790,7 +3790,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 97 audited sites (97 helped).</p>
+<p>Control coverage: 101 audited sites (101 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4254,6 +4254,22 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
+(<code>quill/apps/player_speech_prefs.py</code>)</h4>
+<ul>
+<li><code>show_line</code>: Show playback status on the braille display
+after each key: after a playback key, your braille display shows the
+play state, position, speed and chapter or track, starting with whatever
+changed, while speech says only what changed. It stays until your screen
+reader’s message time runs out, then the display returns to where you
+were. It updates by itself, when a chapter or track changes, only while
+the Player is the active window. NVDA and JAWS show it; Narrator cannot
+braille without speaking, so under Narrator the display shows the spoken
+words. Ctrl+F6 shows the line at any time. Saved for next time.</li>
+<li><code>sample</code>: Play a Sample: says a sentence in the voice and
+at the rate chosen above, so you can hear them before you press OK. It
+plays even with a screen reader running.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
 <p>Control coverage: 417 audited sites (417 helped).</p>

@@ -328,6 +328,11 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         view_menu.Append(focus_deck_id, "Go to the &Deck\tCtrl+Alt+P")
         view_menu.Append(review_field_id, "Review Status &Field\tF6")
         view_menu.Append(read_status_id, "&Read Status Bar\tShift+F6")
+        # The braille status line, on the display now (quill.apps.player_speech).
+        braille_line_id = wx.NewIdRef()
+        view_menu.Append(braille_line_id, "&Braille Status Line\tCtrl+F6")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._braille_status_now(), id=braille_line_id)
+        self._keep_menu_ids(braille_line_id)
         self.frame.Bind(wx.EVT_MENU, self._on_open_mini_player, id=mini_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_compact, id=compact_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_magical, id=magical_id)

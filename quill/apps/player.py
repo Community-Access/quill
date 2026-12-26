@@ -43,9 +43,11 @@ from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_sleep import PlayerSleepMixin
 from quill.apps.player_sound import PlayerSoundMixin
+from quill.apps.player_speech import PlayerSpeechMixin, apply_self_voice
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_status import PlayerStatusMixin
 from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
+from quill.apps.player_tray import PlayerTrayMixin
 from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
 from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
@@ -87,6 +89,8 @@ class QuillMediaPlayerFrame(
     PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
     PlayerSleepMixin,
     PlayerHistoryMixin,
+    PlayerSpeechMixin,  # verbosity, the braille line, the Windows voice: shapes _say
+    PlayerTrayMixin,  # what is playing and the transport, on the tray menu
     PlayerTransportMixin,  # the Deck as home: Escape, the keys window-wide, what is said
     PlayerCrossfadeMixin,  # before the Winamp keys: it wraps the end of a track
     PlayerStatusMixin,  # the status bar's fields, which F6 reads
@@ -151,6 +155,7 @@ class QuillMediaPlayerFrame(
         self._build_menu_bar()
         self._build_main_panel()
         self._apply_saved_layout()  # minimal until you show more (player_layout)
+        apply_self_voice()  # Preferences > Speech and Feedback (player_speech)
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_media_keys()  # Play/Pause, Stop, Next, Previous (player_media_keys)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
@@ -171,16 +176,6 @@ class QuillMediaPlayerFrame(
         wx.CallAfter(self._restore_plugins_at_start)
 
     # -- menu bar --------------------------------------------------------------
-
-    def _build_tray_menu(self, menu: wx.Menu) -> None:
-        """Nothing of its own, and that is the whole entry (#1465).
-
-        The shared tray menu already opens with "Show <title>" and closes with
-        "Exit <title>". This used to add a second row that did the same thing as
-        the first -- and did not even do it, because it was bound on the frame,
-        which is not where a tray menu's commands are routed.
-        """
-        return
 
     def _choose_output_device(self) -> None:
         """Playback > Audio Output Device...: which sound card to play through."""
@@ -366,6 +361,7 @@ class QuillMediaPlayerFrame(
             self._refresh_deck()  # silent: the reader is never told the clock moved
             self._sync_chapter_buttons()
             self._sleep_tick()  # the end of the chapter, crossed (player_sleep)
+            self._speech_status_tick()  # the braille line and the tray tooltip
         except Exception:  # noqa: BLE001 - a status update must never break playback
             pass
 
