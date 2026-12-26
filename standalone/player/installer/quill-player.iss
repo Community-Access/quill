@@ -1,8 +1,8 @@
 ; QUILL Player installer -- shared-runtime layout.
 ;
-; QUILL Player (Quill Media Player before 2.0) got its own installer on
+; QUILL Player (Quill Media Player before 1.0) got its own installer on
 ; 2026-12-15 (owner decision); until then it ran only as a feature of its host.
-; The 2.0 rename changes what a person sees -- AppName, the shortcuts, the
+; The 1.0 rename changes what a person sees -- AppName, the shortcuts, the
 ; uninstall entry, the launcher's file name -- and never the ids: AppId,
 ; AppRefId "player", the data folder and the AppUserModelID's key. It follows
 ; standalone\weather\installer\quill-weather.iss exactly: the per-app C
@@ -27,7 +27,7 @@
 ; manual ISCC run and must be kept in step with build_release.ps1's $version
 ; (and with _VERSION in quill\apps\player.py).
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "1.0.0"
 #endif
 ; The build of this version and the Windows file version (X.Y.Z.B)
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
@@ -36,7 +36,7 @@
   #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "2.0.0.1"
+  #define AppFileVersion "1.0.0.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill"

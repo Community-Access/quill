@@ -9,7 +9,7 @@
 #                               [-LibmpvDir <dir>] [-SkipSharedRuntime]
 #                               [-SkipPublishedCheck] [-Build <n>] [-Sign]
 #
-# QUILL Player (Quill Media Player before 2.0) got its own installer on
+# QUILL Player (Quill Media Player before 1.0) got its own installer on
 # 2026-12-15 (owner decision). It is
 # packaged exactly like Quill Weather (per-app C launcher + docs, the program in
 # the shared QuillVille Runtime), plus the one media tool it declares: libmpv,
@@ -35,7 +35,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$version = "2.0.0"
+$version = "1.0.0"
 if ($DevVersion) { $version = $DevVersion }
 
 # Authenticode code signing is opt-in (docs/code-signing.md). -Sign turns it on

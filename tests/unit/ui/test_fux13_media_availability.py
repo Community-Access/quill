@@ -148,7 +148,7 @@ def test_auto_advance_onto_a_missing_file_does_not_say_next(tmp_path: Path) -> N
     said: list[str] = []
     status: list[str] = []
 
-    # What plays next is the shared order rules' answer (QUILL Player 2.0), so
+    # What plays next is the shared order rules' answer (QUILL Player 1.0), so
     # the host carries the mixin that asks them.
     class _Host(MediaWinampKeysMixin):
         pass

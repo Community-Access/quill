@@ -9,12 +9,12 @@ It is honest about what lasts. Compact mode, Magical mode, Always on top and
 the sleep timer have always reset when the player closes, so they sit in a
 box labelled **This session only** rather than beside the output device,
 which is saved. Each row drives the same handler its menu row does, and the
-check marks are kept true. Since 2.0.0 the keyboard's media keys and Windows'
+check marks are kept true. Since 1.0.0 the keyboard's media keys and Windows'
 now-playing card live only here (:mod:`quill.apps.player_media_keys`), and so
 do the Deck's steps, the crossfade and what each kind of key says
 (:mod:`quill.apps.player_deck_prefs`).
 
-Since 2.0.0 it also holds Shift+V's fade (how long, and whether plain V fades
+Since 1.0.0 it also holds Shift+V's fade (how long, and whether plain V fades
 too) and the **Winamp Keys** box: each key QUILL Player answers differently
 from Winamp, with Winamp's way one choice away, and "Use Winamp's keys
 wherever they differ" to set them all (:mod:`quill.apps.player_winamp_switches`).

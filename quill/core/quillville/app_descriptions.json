@@ -225,7 +225,7 @@
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "uninstall_display_name": "QUILL Player",
       "supports_start_with_windows": false,
-      "whats_new_from": "2.0.0"
+      "whats_new_from": "1.0.0"
     },
     "inkwell": {
       "summary": "Type a short abbreviation in any program and get the whole phrase.",

@@ -1,6 +1,6 @@
 # QUILL Player (standalone)
 
-QUILL Player (called Quill Media Player before 2.0) as its own tray-resident
+QUILL Player (called Quill Media Player before 1.0) as its own tray-resident
 app — music, audiobooks and audio on the Winamp keys, with a Deck, a Playlist,
 chapter navigation, resume, bookmarks, and a precise **Go to Position (H:M:S)**
 command. Keyboard- and screen-reader-first.

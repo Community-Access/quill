@@ -1,6 +1,6 @@
-# Quill Converter 1.0.0 Release Notes
+# Quill Converter 2.0.0 Release Notes
 
-*Version 1.0.0, the first public release, which is being prepared now. Help >
+*Version 2.0.0, the first public release, which is being prepared now. Help >
 About shows the exact build you have.*
 
 A podcaster finishes an interview at midnight. The recording is a two-hour WAV
@@ -404,10 +404,10 @@ you ask.
 
 There are two downloads. Choose one.
 
-- **Quill-Converter-Setup-Shared-1.0.0.exe** is the installer, and the one we
+- **Quill-Converter-Setup-Shared-2.0.0.exe** is the installer, and the one we
   recommend. It installs the shared QuillVille runtime if the computer does not
   already have it, then the app, with a Start Menu entry and an uninstaller.
-- **Quill-Converter-Portable-1.0.0.zip** unpacks anywhere, a USB stick or a
+- **Quill-Converter-Portable-2.0.0.zip** unpacks anywhere, a USB stick or a
   folder with spaces in its name included. It always unpacks into one
   `QuillConverter` folder, whichever unzipping program you use, keeps its
   settings in its own `data` folder next to the app, and writes nothing to the
@@ -451,7 +451,7 @@ before anyone else met them.
 
 ## Your version, and updates
 
-Help > About says your version and build, such as **1.0.0 (build 2)**. If a fix
+Help > About says your version and build, such as **2.0.0 (build 1)**. If a fix
 comes out without a new version number, it is a newer build, and **Help > Check
 for Updates...** (**Ctrl+Alt+U**) offers it to you. Check for Updates only looks
 when you ask, and it offers the same kind of download you already have, the

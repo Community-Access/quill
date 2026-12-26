@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>What's new in QUILL Player 2.0</title>
+  <title>What's new in Quill Converter 2.0</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,80 +242,68 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="whats-new-in-quill-player-20">What’s new in QUILL Player
+<h1 id="whats-new-in-quill-converter-20">What’s new in Quill Converter
 2.0</h1>
-<p>You open an audiobook and focus lands on the Deck, which says the
-title and where you are. Press X to play, hold Right to go forward, and
-when you let go you hear where you landed, once. Press Ctrl+B to mark
-the place. This is QUILL Player’s first public release: the family’s
-player for music, audiobooks and DAISY books, built for screen readers,
-on the keys Winamp taught.</p>
-<h2 id="the-deck-and-the-winamp-keys">The Deck and the Winamp keys</h2>
-<p>The Deck is home: the player opens on it, and Escape brings you back
-to it from anywhere in the window. It holds no text for the arrow keys
-to read: its name is what is playing, Enter says where you are, and Up
-and Down say only the new volume. X plays or restarts, C pauses, V
-stops, Z and B change track, J jumps to a file, and Ctrl+G (or Ctrl+J)
-goes to a time you type. Left and Right seek, Ctrl+Left and Ctrl+Right
-make a long jump, Up and Down change the volume, and Home and End go to
-the start and end of the track, all over the window except in a list, a
-slider or text. Preferences sets the steps, a crossfade between tracks,
-and what each kind of key says. <strong>Help &gt; Winamp Keys…</strong>
-(Ctrl+F1) lists every key.</p>
-<h2 id="time-chapters-and-the-end">Time, chapters and the end</h2>
-<p>Alt+Shift+1, 2 and 3 say the time so far, the time left and the
-length, and Alt+Shift+5 the play order, changing nothing. Shift+R plays
-the last seconds of the chapter you are in, to check it is complete, and
-Alt+Shift+J jumps by an amount you type, such as +5:00. Alt+Shift+Z sets
-the sleep timer, which fades out and pauses at a time, at the end of the
-chapter or at the end of the track. Ctrl+H opens Play History. The JAWS
-keys for Winamp work too.</p>
-<h2 id="a-window-that-starts-small">A window that starts small</h2>
-<p>The window opens with only what you need: the Deck, the playback
-controls and the title. <strong>View &gt; Playlist</strong> (Alt+E)
-shows the list of what will play, and <strong>View &gt; Tabs (Chapters,
-Bookmarks and Audio)</strong> (Ctrl+Alt+T) shows the chapters, your
-bookmarks and the equalizer. It remembers what you left showing.</p>
-<h2 id="menus-in-the-order-you-need-them">Menus in the order you need
-them</h2>
-<p>File, View, Play, Bookmarks, Playlist, Sound, AI and Help. What you
-do most comes first, and every row says its key.</p>
-<h2 id="books-bookmarks-and-your-place">Books, bookmarks and your
-place</h2>
-<p>Open a file (Ctrl+O), a folder as one book (Shift+L), an address
-(Ctrl+L) or a DAISY book (Ctrl+Alt+D), or find a free LibriVox book in
-the <strong>Book Library</strong> (Alt+L). The player picks up where you
-left off. Ctrl+Alt+Left and Ctrl+Alt+Right change chapter, Ctrl+B adds a
-bookmark, F2 and Shift+F2 move between them, and Alt+Left takes you back
-to where you were before a jump.</p>
-<h2 id="the-media-keys-and-the-tray">The media keys, and the tray</h2>
-<p>The keyboard’s Play/Pause, Stop, Next and Previous keys control QUILL
-Player from any program, and Ctrl+W tucks it into the tray while it
-plays. To leave the media keys to another program, turn them off in
-<strong>File &gt; Preferences…</strong> (Ctrl+,).</p>
-<h2 id="sound">Sound</h2>
-<p>Ctrl+Up and Ctrl+Down change the volume, Alt+Shift+7, 8 and 9 set it
-to 33, 66 and 100 percent, and Ctrl+Shift+Up and Ctrl+Shift+Down change
-the speed. <strong>Sound &gt; Balance</strong> moves the sound between
-your ears and turns on Mono (both channels in each ear).
-<strong>Equalizer and Effects</strong> (Alt+G) has a 10-band equalizer
-that speaks in words, a volume boost, loudness normalizing and skip
-silence. The <strong>Effects</strong> page adds a compressor, voice
-clarity and more, and Shift+N is Night mode.</p>
+<p>Someone hands you a recording in the wrong format. In File Explorer
+you select it, press Shift+F10 and choose Convert with Quill Converter.
+Pick a format in Convert to (Alt+T), press Ctrl+Enter, and listen: Quill
+Converter tells you at 25, 50 and 75 percent, and again when it is done.
+This is the first release of a converter built for screen readers from
+the first line, and the converting happens on your own computer.</p>
+<h2 id="convert-sound-and-video">Convert sound and video</h2>
+<p>Add files with <strong>Add Files</strong> (Ctrl+O), or copy them in
+File Explorer and press Ctrl+V. Choose Convert with Quill Converter on
+fifty files at once, and all fifty arrive in one queue. Convert to
+offers 34 formats, 25 for sound and 9 for video, and reads 82. Each is
+spoken with what it is for, such as “M4B audiobook”, and the list holds
+only what this computer can actually write. MP4, MKV, MOV and WebM keep
+every audio track, so a film’s described-audio track comes through.</p>
+<p><strong>Convert from URL</strong> (Ctrl+U) takes one video, a whole
+playlist or a channel. Changed your mind? Stop ends the conversion at
+once and removes the unfinished file.</p>
+<h2 id="make-it-sound-right">Make it sound right</h2>
+<p>The Effects list is named for the problem it solves: Clean up speech,
+Podcast ready, Audiobook ACX ready, Night listening and more.
+<strong>Custom Effects</strong> (Ctrl+E) changes one thing at a time.
+Before you commit, <strong>Preview with Your Settings</strong> (Ctrl+P)
+plays fifteen seconds exactly as the result will sound, and
+<strong>Preview Original</strong> (Ctrl+Alt+O) plays the same fifteen
+seconds as they are now.</p>
+<h2 id="build-audiobooks-with-chapters">Build audiobooks with
+chapters</h2>
+<p>Chapter marks (Alt+K) keeps a file’s own chapters, reads a chapter
+list you saved beside it, finds chapters at the pauses, or adds one
+every few minutes. <strong>Join into One File</strong> (Ctrl+J) turns a
+folder of tracks into one audiobook, and <strong>Split by
+Chapters</strong> (Ctrl+Shift+S) goes the other way. When a chapter
+starts in the wrong place, the <strong>Chapter Workbench</strong>
+(Ctrl+H) lets you hear it, then rename, split or merge.</p>
+<h2 id="check-a-file-and-a-picture">Check a file, and a picture</h2>
+<p><strong>File Properties</strong> (Alt+Enter) says what is inside a
+file and which drive it is on. If something fails, the
+<strong>Conversion Report</strong> (Ctrl+R) says why in plain words,
+such as “The output drive is full”. <strong>Compare Converted
+Picture</strong> (Ctrl+Alt+P) lets you switch between a frame and its
+converted copy, and save a safe copy with private details covered and
+your own description.</p>
+<p><strong>Convert Documents with Scribe for Documents</strong>
+(Alt+Shift+F6), on the File menu, sends scanned or difficult documents
+to the Scribe service, and only when you ask.</p>
 <h2 id="ai-only-if-you-want-it">AI, only if you want it</h2>
-<p>The AI menu (Alt+I) does nothing until you use it. <strong>Find the
-Part Where</strong> finds a place in a book from its chapters and your
-notes, and asks before it moves. <strong>Summarize This Chapter</strong>
-and <strong>AI Recap of Where I Am</strong> are in <strong>Play &gt;
-Voice Commands and More</strong>.</p>
-<h2 id="updates">Updates</h2>
-<p><strong>Help &gt; Check for Updates…</strong> (Ctrl+Alt+U) reads
-QUILL Player’s own releases, and <strong>Help &gt; Release
-Channel…</strong> chooses Stable, Beta or Dev.</p>
-<p>See everything that changed in Help &gt; What’s New (Ctrl+Shift+F1),
+<p>The AI menu (Alt+I) does nothing until you use it. <strong>Choose
+Your AI</strong> (Ctrl+Shift+F8) picks the free AI, your ChatGPT
+subscription or your own key. <strong>Will This Play on My
+Device?</strong> (Ctrl+Shift+D) asks which device and says what to
+convert to. <strong>Make This Right for My Player</strong> (Ctrl+F3)
+turns a sentence into one conversion, and tells you exactly what it will
+do first. The AI gets file details such as length and format, never your
+folders and never the sound.</p>
+<p>Read the full story in the <a
+href="https://www.quillforall.org/docs/converter-release-notes.html">Quill
+Converter 2.0 release notes</a> or Help &gt; Release Notes (Shift+F1),
 and learn every feature in the <a
-href="https://www.quillforall.org/docs/player-userguide.html">QUILL
-Player user guide</a>.</p>
+href="https://www.quillforall.org/docs/converter-userguide.html">Quill
+Converter user guide</a> or Help &gt; User Guide (Ctrl+F1).</p>
 </main>
 </body>
 </html>

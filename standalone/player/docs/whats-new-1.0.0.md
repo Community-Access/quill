@@ -1,4 +1,4 @@
-# What's new in QUILL Player 2.0
+# What's new in QUILL Player 1.0
 
 You open an audiobook and focus lands on the Deck, which says the title and where you are. Press X to play, hold Right to go forward, and when you let go you hear where you landed, once. Press Ctrl+B to mark the place. This is QUILL Player's first public release: the family's player for music, audiobooks and DAISY books, built for screen readers, on the keys Winamp taught.
 

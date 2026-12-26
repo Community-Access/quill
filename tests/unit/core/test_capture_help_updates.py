@@ -35,7 +35,7 @@ def test_capture_has_own_held_catalogue_identity_and_real_version():
     assert not capture.shared_runtime
     assert capture.wave == "held"
     assert not is_lit(APP_KEY)  # no signed release yet: its house is dark
-    assert version_parts(APP_KEY) == ("0.1.0", 1)
+    assert version_parts(APP_KEY) == ("1.0.0", 1)
 
 
 def test_help_opens_packaged_html_before_source_markdown():

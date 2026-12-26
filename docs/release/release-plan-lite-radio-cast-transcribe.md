@@ -14,7 +14,7 @@ screen reader. Everything else is a command you run in PowerShell at
 | App | Version | Tag | Update path | First release of this version |
 | --- | --- | --- | --- | --- |
 | QUILL Lite | 2.0.0 build 1 (prepared as 1.2.0) | `quill-lite-v2.0.0-build.1` | Release channels (Beta, then Stable) | Yes; 1.1.2 is current |
-| Quill Radio | 4.0.0 build 1 (prepared as 3.2.0) | `quill-radio-v4.0.0-build.1` | Release channels | Yes; 3.0.4 is current |
+| Quill Radio | 4.0.0 build 2 (prepared as 3.2.0) | `quill-radio-v4.0.0-build.2` | Release channels | Yes; 3.0.4 is current |
 | QUILL Cast | 2.0.0 build 5 | `quill-cast-v2.0.0-build.5` | Release channels | Yes; Cast has never been published |
 | QUILL Transcribe | 1.0.0 build 2 | `quill-transcribe-v1.0.0-build.2` | Release channels | Yes; its site page promises 1 November 2026 |
 
@@ -176,9 +176,9 @@ python scripts/publish_release.py --app quilllite --version 2.0.0 --build 1 --ch
 python scripts/publish_release.py --app quilllite --version 2.0.0 --build 1 --channel beta `
     --dist standalone/quilllite/dist --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
 
-python scripts/publish_release.py --app radio --version 4.0.0 --build 1 --channel beta `
+python scripts/publish_release.py --app radio --version 4.0.0 --build 2 --channel beta `
     --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md --dry-run
-python scripts/publish_release.py --app radio --version 4.0.0 --build 1 --channel beta `
+python scripts/publish_release.py --app radio --version 4.0.0 --build 2 --channel beta `
     --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
 
 python scripts/publish_release.py --app cast --version 2.0.0 --build 5 --channel beta `
@@ -214,9 +214,9 @@ python scripts/promote_release.py --app quilllite --version 2.0.0+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
 python scripts/promote_release.py --app quilllite --version 2.0.0+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-quilllite-2.0.0.md
-python scripts/promote_release.py --app radio --version 4.0.0+1 --to stable --dry-run `
+python scripts/promote_release.py --app radio --version 4.0.0+2 --to stable --dry-run `
     --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
-python scripts/promote_release.py --app radio --version 4.0.0+1 --to stable `
+python scripts/promote_release.py --app radio --version 4.0.0+2 --to stable `
     --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md
 python scripts/promote_release.py --app cast --version 2.0.0+5 --to stable --dry-run `
     --notes-file docs/release/whats-new/whats-new-cast-2.0.0.md
@@ -260,7 +260,7 @@ section back to 1.0.0). Commit `docs/site/updates/v2` and push.
 - After one full release cycle with every app on channels, remove the old v1
   feed key from CI (RELEASE.md, "The old v1 list and its CI key").
 
-## Quill Converter 1.0.0 and Quill Weather 3.2.0
+## Quill Converter 2.0.0 and Quill Weather 3.2.0
 
 These two follow the same steps, with their own "What's new" notes. Use the
 build number Help > About shows on the build you publish.
@@ -271,12 +271,12 @@ people on 3.1.1, so its notes cover 3.2.0 only. Promotion needs a sign-off sheet
 `docs/qa/signoffs/weather-3.2.0.md`, not written yet (copy `weather-3.1.1.md`).
 
 ```powershell
-python scripts/publish_release.py --app converter --version 1.0.0 --build <n> --channel beta `
-    --dist standalone/converter/dist --notes-file docs/release/whats-new/whats-new-converter-1.0.0.md --dry-run
-python scripts/publish_release.py --app converter --version 1.0.0 --build <n> --channel beta `
-    --dist standalone/converter/dist --notes-file docs/release/whats-new/whats-new-converter-1.0.0.md
-python scripts/promote_release.py --app converter --version 1.0.0+<n> --to stable `
-    --notes-file docs/release/whats-new/whats-new-converter-1.0.0.md
+python scripts/publish_release.py --app converter --version 2.0.0 --build <n> --channel beta `
+    --dist standalone/converter/dist --notes-file docs/release/whats-new/whats-new-converter-2.0.0.md --dry-run
+python scripts/publish_release.py --app converter --version 2.0.0 --build <n> --channel beta `
+    --dist standalone/converter/dist --notes-file docs/release/whats-new/whats-new-converter-2.0.0.md
+python scripts/promote_release.py --app converter --version 2.0.0+<n> --to stable `
+    --notes-file docs/release/whats-new/whats-new-converter-2.0.0.md
 
 python scripts/publish_release.py --app weather --version 3.2.0 --build 1 --channel beta `
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.0.md --dry-run
@@ -309,22 +309,22 @@ python scripts/promote_release.py --app quillville --version 1.0.0+1 --to stable
     --notes-file docs/release/whats-new/whats-new-quillville-1.0.0.md
 ```
 
-## QUILL Player 2.0.0
+## QUILL Player 1.0.0
 
 QUILL Player's first public release, straight to Stable after its Beta step
 (owner, 2026-12-23). It is `wave="held"` in `quill/core/release_catalog.py`
 until its owner opens the wave, and `publish_release.py` does not know the app
-until then. Its build is 2.0.0 build 1 (`_BUILD = 1` in `quill/apps/player.py`).
-Promotion needs a sign-off sheet, `docs/qa/signoffs/player-2.0.0.md`, not
+until then. Its build is 1.0.0 build 1 (`_BUILD = 1` in `quill/apps/player.py`).
+Promotion needs a sign-off sheet, `docs/qa/signoffs/player-1.0.0.md`, not
 written yet.
 
 ```powershell
-python scripts/publish_release.py --app player --version 2.0.0 --build 1 --channel beta `
-    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-2.0.0.md --dry-run
-python scripts/publish_release.py --app player --version 2.0.0 --build 1 --channel beta `
-    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-2.0.0.md
-python scripts/promote_release.py --app player --version 2.0.0+1 --to stable `
-    --notes-file docs/release/whats-new/whats-new-player-2.0.0.md
+python scripts/publish_release.py --app player --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.0.md --dry-run
+python scripts/publish_release.py --app player --version 1.0.0 --build 1 --channel beta `
+    --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.0.md
+python scripts/promote_release.py --app player --version 1.0.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-player-1.0.0.md
 ```
 
 ## QUILL Scan 1.3.0

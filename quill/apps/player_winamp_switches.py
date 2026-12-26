@@ -142,7 +142,7 @@ def resolve_switch(
     """The action a switched key runs, or None to leave the key alone.
 
     *winamp* names the switches set to Winamp's way. X and Up and Down are not
-    here: since 2.0.0 they are Winamp's everywhere (X restarts what is
+    here: since 1.0.0 they are Winamp's everywhere (X restarts what is
     playing; Up and Down are the volume wherever the focused control does not
     need them itself), so there is nothing left to switch.
     """

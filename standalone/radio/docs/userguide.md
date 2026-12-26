@@ -8092,7 +8092,7 @@ These steps describe the 4.0 preview. If you run Stable 3.0.4, check the
 published Stable version first and read the manual update section below if
 the old updater closes without restarting.
 
-Help > About shows your version with a build number, such as 4.0.0 (build 1). The
+Help > About shows your version with a build number, such as 4.0.0 (build 2). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 

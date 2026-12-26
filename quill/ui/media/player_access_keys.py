@@ -14,7 +14,7 @@ Every letter in the window, after the move (``tests/unit/ui/
 test_menu_bar_versus_controls.py`` builds the real window and checks it):
 
 * menus: F V P B Y S I H W -- File, View, Play, Bookmarks, Playlist, Sound,
-  A&I, Help and Window (QUILL Player 2.0's bar, reordered 2026-12-23) -- and the
+  A&I, Help and Window (QUILL Player 1.0's bar, reordered 2026-12-23) -- and the
   Winamp chords Alt+E (Playlist), Alt+G (equalizer and effects), Alt+L (Book Library) and
   Alt+3 (File Info), which no control may take either;
 * the transport row: Play and Pause A, Stop T, Previous chapter C, Next

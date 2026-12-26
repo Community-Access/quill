@@ -111,7 +111,7 @@ def test_the_launchers_agree_with_the_runtime_table() -> None:
 
 #: The apps QuillVille launched offering, and the version each was offered at:
 #: What's New lists their releases from that version on, and nothing older.
-_WHATS_NEW_FROM = {"weather": "3.2.0", "player": "2.0.0", "perspectivemeetings": "2.1.0"}
+_WHATS_NEW_FROM = {"weather": "3.2.0", "player": "1.0.0", "perspectivemeetings": "2.1.0"}
 
 
 def test_whats_new_is_tagged_for_the_launch_apps_only() -> None:

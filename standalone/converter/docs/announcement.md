@@ -1,4 +1,4 @@
-# Quill Converter 1.0: every sound and video format, from the keyboard
+# Quill Converter 2.0: every sound and video format, from the keyboard
 
 **Announcement draft from Community Access**
 

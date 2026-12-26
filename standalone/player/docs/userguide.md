@@ -8,7 +8,7 @@ behind a mouse-only control. This guide explains every feature and every
 shortcut, names every safeguard, and says honestly what is here today and what
 is still to come.
 
-Until version 2.0 it was called Quill Media Player. Your books, bookmarks,
+Until version 1.0 it was called Quill Media Player. Your books, bookmarks,
 places and settings carried over as they were; only the name changed.
 
 You can use the player two ways — both run the same code and share the same
@@ -495,7 +495,7 @@ Winamp.
 | Window | Key | Winamp | QUILL Player | Match | Why | Winamp's way |
 | --- | --- | --- | --- | --- | --- | --- |
 | Main window | Z | Previous track | Previous track | Same |  |  |
-| Main window | X | Play, restart, or unpause | Play or unpause; while playing, restart the track | Same | Since 2.0.0 X starts whatever is playing again from the top, books included, as Winamp does. |  |
+| Main window | X | Play, restart, or unpause | Play or unpause; while playing, restart the track | Same | Since 1.0.0 X starts whatever is playing again from the top, books included, as Winamp does. |  |
 | Main window | C | Pause or unpause | Pause or unpause | Same |  |  |
 | Main window | V | Stop | Stop | Same |  |  |
 | Main window | Shift+V | Stop with fade-out | Fade out, then stop | Same | Over 2 seconds unless Preferences says otherwise (half a second to 5), and the volume comes back afterwards, so the next play starts at your level. Any other play, pause, stop, seek or volume key ends the fade at once. Preferences can make plain V fade too. |  |
@@ -1410,7 +1410,7 @@ Open **AI > Choose Your AI...** (**Ctrl+Shift+F8**). You can use QUILL's free
 AI, your ChatGPT plan, GitHub Copilot, or your own key. Codex is paused in
 this version while it is checked; if you had chosen it, the player moved you
 to your ChatGPT plan and said so once. The player signs
-in on its own, as QUILL Media Player (its name before 2.0, kept so you stay
+in on its own, as QUILL Media Player (its name before 1.0, kept so you stay
 signed in), so signing in here doesn't sign in any other QuillVille app. To hear which one is in use, press **Ctrl+F8**
 (**AI > Which AI Am I Using**). The AI line in the main window says the same
 thing; press Enter on it to open Choose Your AI.

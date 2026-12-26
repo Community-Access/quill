@@ -372,7 +372,7 @@ def test_from_a_button_the_arrows_still_seek(monkeypatch) -> None:
     assert host._player.position == 105_000
 
 
-# -- QUILL Player 2.0: the book rule, the Deck and the numpad (player.md 3, 4) --
+# -- QUILL Player 1.0: the book rule, the Deck and the numpad (player.md 3, 4) --
 
 
 class _SongHost(_Host):

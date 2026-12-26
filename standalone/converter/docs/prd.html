@@ -244,7 +244,7 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-converter--product-requirements">Quill Converter – Product
 Requirements</h1>
-<p>Version 1.0.0 – status, 2026-11-09: going out as a public beta; not
+<p>Version 2.0.0 – status, 2026-11-09: going out as a public beta; not
 yet a full release (the first public release)</p>
 <p><strong>Proposed Studio integration:</strong> The consolidated Studio
 planning PRD calls for a capability-probed, accessible
@@ -331,7 +331,7 @@ it.</li>
 a window (<code>quill convert</code>).</li>
 </ul>
 <h2 id="4-functional-surface">4. Functional surface</h2>
-<p>In scope for 1.0.0:</p>
+<p>In scope for 2.0.0:</p>
 <ul>
 <li><strong>Queue.</strong> A mixed file and folder queue, restored in
 the same order on the next launch but never started automatically.
@@ -605,9 +605,9 @@ Support, Get FFmpeg (repair), Check for Updates, Release Channel, and
 About. Find a Setting or Command (Ctrl+Shift+P) searches every menu row
 and runs the one chosen (<code>quill/ui/menu_palette.py</code>).</li>
 <li><strong>Version and build.</strong> About shows
-<code>1.0.0 (build 1)</code> (<code>_VERSION</code> and
+<code>2.0.0 (build 1)</code> (<code>_VERSION</code> and
 <code>_BUILD</code> in <code>quill/apps/converter.py</code>). The
-installer stamps file version 1.0.0.1 and writes
+installer stamps file version 2.0.0.1 and writes
 <code>quill-app-version.ini</code> (<code>version</code>,
 <code>version_build</code>) beside the launcher, and the portable build
 writes the same file, so About and Check for Updates read the installed
@@ -631,7 +631,7 @@ surfaces – the Chapter Workbench and the Tag Editor; the Converter
 builds no editor of its own. The rest of Audio Studio – the
 audiobook-from-a-folder journey, the ACX check, captions, documents to
 speech, publishing – is for later.)</li>
-<li>Saving user-defined named presets in 1.0. Custom Effects is one
+<li>Saving user-defined named presets in 2.0. Custom Effects is one
 remembered custom recipe.</li>
 <li>Video effects (picture filters, cropping, rotation) and subtitle
 burn-in.</li>
@@ -711,10 +711,10 @@ program, and only when the user sends them.</li>
 <h2 id="7-packaging-requirements">7. Packaging requirements</h2>
 <ul>
 <li>P-1. Two artifacts:
-<code>Quill-Converter-Setup-Shared-1.0.0.exe</code> (Inno Setup 7;
+<code>Quill-Converter-Setup-Shared-2.0.0.exe</code> (Inno Setup 7;
 installs the shared QuillVille runtime if absent, then the native
 launcher, docs and uninstaller) and
-<code>Quill-Converter-Portable-1.0.0.zip</code>. Both are built by
+<code>Quill-Converter-Portable-2.0.0.zip</code>. Both are built by
 <code>standalone/converter/scripts/build_release.ps1</code>.</li>
 <li>P-2. Nothing downloads at install time or on first use: FFmpeg and
 ffprobe (pinned, SHA-256-verified), libmpv (the Chapter Workbench’s

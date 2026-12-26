@@ -1,6 +1,6 @@
 # Quill Converter User Guide: Converting Audio and Video on Your Own Computer
 
-Version 1.0.0
+Version 2.0.0
 
 ## Introduction
 
@@ -90,11 +90,11 @@ where everything is.
 
 There are two downloads. Choose one.
 
-- **Quill-Converter-Setup-Shared-1.0.0.exe** -- the installer, recommended for
+- **Quill-Converter-Setup-Shared-2.0.0.exe** -- the installer, recommended for
   most people. It installs the shared QuillVille runtime if this computer does
   not have it yet (the same runtime QUILL and Quill Radio use), then the app,
   with a Start Menu entry and an uninstaller.
-- **Quill-Converter-Portable-1.0.0.zip** -- the portable copy. Unpack it
+- **Quill-Converter-Portable-2.0.0.zip** -- the portable copy. Unpack it
   anywhere, including a USB stick or a folder with spaces in its name, and run
   `QuillConverter.exe`. It unpacks into one folder, `QuillConverter`, with
   everything inside it, whichever unzipping program you use. It keeps its
@@ -2133,7 +2133,7 @@ is in.
   that shows or hides Quill Converter from anywhere in Windows. There is no key
   until you choose one. Type the key you want, or leave the box empty for none.
   If another QuillVille app already uses it, Quill Converter tells you whose it
-  is and lets you try another. If you tried a test copy before 1.0.0,
+  is and lets you try another. If you tried a test copy before 2.0.0,
   Ctrl+Alt+Shift+C did this; other QuillVille apps use that key for menu
   commands, so it is off now, and Quill Converter tells you so once.
 - The tray icon's menu has Show and Exit.
@@ -2289,7 +2289,7 @@ folder.
 ### Your version and updates
 
 **Help > About Quill Converter** (Alt+F1) shows your version with a build
-number, such as 1.0.0 (build 2). The build number tells you which build of a
+number, such as 2.0.0 (build 1). The build number tells you which build of a
 version you have: when a fix comes out without a new version number, it is a
 newer build.
 

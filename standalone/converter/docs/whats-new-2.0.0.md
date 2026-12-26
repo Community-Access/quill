@@ -1,4 +1,4 @@
-# What's new in Quill Converter 1.0
+# What's new in Quill Converter 2.0
 
 Someone hands you a recording in the wrong format. In File Explorer you select it, press Shift+F10 and choose Convert with Quill Converter. Pick a format in Convert to (Alt+T), press Ctrl+Enter, and listen: Quill Converter tells you at 25, 50 and 75 percent, and again when it is done. This is the first release of a converter built for screen readers from the first line, and the converting happens on your own computer.
 
@@ -26,4 +26,4 @@ Chapter marks (Alt+K) keeps a file's own chapters, reads a chapter list you save
 
 The AI menu (Alt+I) does nothing until you use it. **Choose Your AI** (Ctrl+Shift+F8) picks the free AI, your ChatGPT subscription or your own key. **Will This Play on My Device?** (Ctrl+Shift+D) asks which device and says what to convert to. **Make This Right for My Player** (Ctrl+F3) turns a sentence into one conversion, and tells you exactly what it will do first. The AI gets file details such as length and format, never your folders and never the sound.
 
-Read the full story in the [Quill Converter 1.0 release notes](https://www.quillforall.org/docs/converter-release-notes.html) or Help > Release Notes (Shift+F1), and learn every feature in the [Quill Converter user guide](https://www.quillforall.org/docs/converter-userguide.html) or Help > User Guide (Ctrl+F1).
+Read the full story in the [Quill Converter 2.0 release notes](https://www.quillforall.org/docs/converter-release-notes.html) or Help > Release Notes (Shift+F1), and learn every feature in the [Quill Converter user guide](https://www.quillforall.org/docs/converter-userguide.html) or Help > User Guide (Ctrl+F1).

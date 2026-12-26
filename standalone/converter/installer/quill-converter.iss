@@ -41,16 +41,16 @@
 ; manual ISCC run and must be kept in step with build_release.ps1's $version
 ; (and with _VERSION in quill\apps\converter.py).
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "2.0.0"
 #endif
 ; The build of this version and the Windows file version (X.Y.Z.B)
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "2"
+  #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
-  #define AppFileVersion "1.0.0.2"
+  #define AppFileVersion "2.0.0.1"
 #endif
 #define AppPublisher "Community Access"
 #define AppURL "https://github.com/Community-Access/quill"

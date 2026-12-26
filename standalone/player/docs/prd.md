@@ -1,9 +1,9 @@
 # QUILL Player — Product Requirements Document (PRD)
 
-**Renamed in 2.0.0.** QUILL Media Player is **QUILL Player** from version 2.0.0
+**Renamed in 1.0.0.** QUILL Media Player is **QUILL Player** from version 1.0.0
 (2026-12-15). The ids underneath keep the old name on purpose: the installer's
 AppId, the data folder and settings keys, the IPC slot `player`, the keymap app
-id and the update-feed app id. Section 9.0 is the 2.0 window, keys and menus,
+id and the update-feed app id. Section 9.0 is the 1.0 window, keys and menus,
 and supersedes 9.1 to 9.3 where they differ.
 
 **Distribution licensing:** QUILL Player has its own installer and portable
@@ -16,12 +16,12 @@ with each release.
 **Product:** QUILL Player (in-QUILL feature **and** the standalone
 `QUILL Player` app — see Section 9.11)
 **Status:** Current authority. Phases 1 to 5 of section 16 are built and ship
-in QUILL Player 2.0.0 (build 1), its first public release, on 2026-12-23; see
+in QUILL Player 1.0.0 (build 1), its first public release, on 2026-12-23; see
 the changelog (`CHANGELOG.md`, beside this document). Phase 6 is in part: the
 Book Library (LibriVox) and folders opened as books are built; the
 cross-source shelves are not. Phase 7 (protected BARD playback) waits on the
 BARD 2.0 contract, and protected BARD content is refused until then. Section
-9.0a records what was built after 2.0.0 build 1, on 2026-12-23 and 2026-12-24:
+9.0a records what was built after 1.0.0 build 1, on 2026-12-23 and 2026-12-24:
 the Winamp screen reader keys, the 18 sound effects and the fixes that
 followed. Updated 2026-12-24
 **Owners:** Community Access
@@ -369,7 +369,7 @@ artwork, elapsed/remaining, and play/pause/skip/next-chapter commands. Global me
 hotkeys work even when the player window isn't focused.
 
 ### 7.14 Playlists and queue
-**Shipped in 2.0.0 (section 9.0):** the Playlist, with add, remove, move, sort,
+**Shipped in 1.0.0 (section 9.0):** the Playlist, with add, remove, move, sort,
 randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Repeat (R),
 Shuffle (S) and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
 is a sequential playlist. Every key on Winamp's documented classic-skin list is
@@ -404,7 +404,7 @@ steps, and the words spoken back must be identical across every surface.
 existing accessible Go to Position dialog rather than a second prompt. Letters are
 never claimed while a text field has focus (`quill/ui/media/winamp_mixin.py`).
 
-**2.0.0** completes the map for the Player alone, in a layer beside the shared one
+**1.0.0** completes the map for the Player alone, in a layer beside the shared one
 (`resolve_player_action`), so Quill Radio and QUILL Cast hear no new keys: the
 Deck's own keys, the numpad, Shift+L (open folder), Shift+T (total length),
 Ctrl+L Open Location, Alt+L Book Library, Alt+3 File Info, Alt+E the Playlist and
@@ -477,7 +477,7 @@ This section is normative, not aspirational.
   reattaches. One playback session app-wide (no double audio), consistent with the
   radio single-controller lesson.
 
-### 9.0 QUILL Player 2.0: the Deck, the Playlist and the menus (shipped)
+### 9.0 QUILL Player 1.0: the Deck, the Playlist and the menus (shipped)
 
 **The Deck** (`quill/ui/media/player_deck.py`) is one focusable window that is the
 player. It exposes a slider role through `wx.Accessible`: its name is the item (and
@@ -519,15 +519,15 @@ and period/comma anywhere, Shift+Up/Down and Backspace on the Deck, and Set Spee
 (Ctrl+Alt+Shift+Up) through `quill.ui.speed_prefs.ask_speed`. A speed between the quarter
 steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`).
 
-**Deferred from 2.0:** Up Next and Q/Shift+Q; Shift+V fade (the engine has no fade);
+**Deferred from 1.0:** Up Next and Q/Shift+Q; Shift+V fade (the engine has no fade);
 the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
 effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half
 of the book threshold; keeping the Playlist across restarts; tag editing.
 Of those, the Shift+V fade and per-item effects are now built (9.0a).
 
-### 9.0a After 2.0.0 build 1: the Winamp screen reader keys, the sound effects and the 2026-12-24 fixes (shipped)
+### 9.0a After 1.0.0 build 1: the Winamp screen reader keys, the sound effects and the 2026-12-24 fixes (shipped)
 
-Built on 2026-12-23 and 2026-12-24, and listed in the changelog under 2.0.0.
+Built on 2026-12-23 and 2026-12-24, and listed in the changelog under 1.0.0.
 The keys come from the screen reader scripts written for Winamp: Freedom
 Scientific's JAWS scripts, NVDA's Winamp support and the NVDA Extended Winamp
 add-on. Only their key maps, descriptions and spoken messages were read; no
@@ -1115,7 +1115,7 @@ UX:
 - Changing a setting announces the new value; anything that needs the libmpv backend or an
   AI connection shows a spoken reason when unavailable, never a silent no-op.
 
-**As built (2.0.0 and later, 2026-12-24).** Preferences (Ctrl+, or Ctrl+P) uses the shared `PreferencesDialog`, with categories (`quill/ui/app_preferences_categories.py`). The pages are chosen in `quill/apps/player_preference_pages.py`, by each setting's index key:
+**As built (1.0.0 and later, 2026-12-24).** Preferences (Ctrl+, or Ctrl+P) uses the shared `PreferencesDialog`, with categories (`quill/ui/app_preferences_categories.py`). The pages are chosen in `quill/apps/player_preference_pages.py`, by each setting's index key:
 
 - **General**
 - **Playback**

@@ -35,7 +35,7 @@ from quill.ui.dpi import dip_size
 
 REQUIRED_COMPONENTS = ("ffmpeg",)
 _TITLE = "QUILL Capture"
-_VERSION = "0.1.0"
+_VERSION = "1.0.0"
 _BUILD = 1
 _MODES = CAPTURE_MODES
 

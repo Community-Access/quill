@@ -11,7 +11,7 @@ Mixed into :class:`quill.ui.audio_studio.player_panel.PlayerPanel`, which
 supplies ``_engine``, ``_volume``, ``_mute_btn``, ``_muted``,
 ``_pre_mute_volume``, ``_announce``, ``_on_mute_cb`` and ``_on_volume_cb``.
 
-Since 2.0.0 it also owns Winamp's Shift+V, the fade-out stop
+Since 1.0.0 it also owns Winamp's Shift+V, the fade-out stop
 (:meth:`PlayerVolumeMixin.fade_out_and_stop`): a fade is the engine's volume
 leaving the slider's for a moment, which is the same relationship.
 """

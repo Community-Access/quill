@@ -68,7 +68,7 @@ class PlayerSpeedMixin:
     def play_at(self, rate: float) -> float:
         """Play at exactly *rate* and show it in the choice; return it.
 
-        For the speed keys and Set Speed (QUILL Player 2.0): a speed reached
+        For the speed keys and Set Speed (QUILL Player 1.0): a speed reached
         by a fine step, such as 1.35, is kept as it is rather than snapped to
         the nearest quarter, so it is added to this panel's choice as a row of
         its own (player.md 7). :meth:`set_speed` keeps snapping, for voice.

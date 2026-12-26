@@ -10,7 +10,7 @@ Accessibility: each of the ten band sliders is a ``wx.Slider`` whose value
 **is** the gain in dB (range -12..+12), so a screen reader speaks a meaningful
 number, and moving one is silent otherwise: the reader says the new value
 (GATE-13). Every control carries a spoken name of its own
-(:func:`quill.ui.spoken_name.set_spoken_name`). Until 2.0.0 the names were
+(:func:`quill.ui.spoken_name.set_spoken_name`). Until 1.0.0 the names were
 only window names, which Windows screen readers never read, so each slider
 was named by whatever label Windows guessed for it (owner report,
 2026-12-23). The band names are spoken in words, "31 hertz", "1 kilohertz",

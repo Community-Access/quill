@@ -136,7 +136,7 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The one-page key card Help > Key Card opens (#2217).
         "key-card": "key-card.html",
         "prd": "prd.html",
-        "release-notes": "release-notes-1.0.html",
+        "release-notes": "release-notes-2.0.html",
         # The changelog joined the site with the 1.0.0 release (2026-09-27).
         "changelog": "CHANGELOG.html",
         # The 1.0 announcement, generated from the repo like Radio's and QUILL

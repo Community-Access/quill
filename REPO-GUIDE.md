@@ -208,7 +208,7 @@ the human sign-off phase is what the acceptance run completes.
   work-list citations resolve in git history. `how.md`'s WordPress walkthrough
   is now `docs/design/wordpress-ux-walkthrough.md`.
 - `in.md` — the evidence ledger for the release work tracked in issue #3842.
-  `player.md` — the parked QUILL Player 2.0 plan. Both are sanctioned by the
+  `player.md` — the parked QUILL Player 1.0 plan. Both are sanctioned by the
   root layout gate (`tests/unit/structure/test_repo_layout.py`).
 - `packaging/` — `RELEASE-VERIFICATION.md` (the per-installer release
   checklist) and `winget/` (the Windows Package Manager manifests and

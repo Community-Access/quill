@@ -97,7 +97,7 @@ CLASSIC_KEYS: Final[tuple[ClassicKey, ...]] = (
         "Play, restart, or unpause",
         "Play or unpause; while playing, restart the track",
         "same",
-        "Since 2.0.0 X starts whatever is playing again from the top, books "
+        "Since 1.0.0 X starts whatever is playing again from the top, books "
         "included, as Winamp does.",
         _m("Play"),
     ),

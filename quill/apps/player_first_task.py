@@ -9,7 +9,7 @@ field (:class:`~quill.ui.empty_state_line.EmptyStateLine`), so a screen reader
 reads the whole sentence on focus, and the app never speaks it. It goes away
 the moment something opens.
 
-Since 2.0.0 focus starts on the Deck either way (owner, 2026-12-23: the Deck is
+Since 1.0.0 focus starts on the Deck either way (owner, 2026-12-23: the Deck is
 home), and the Deck's own name carries the same sentence while nothing is
 open, so it is heard on arrival; the line stays one Shift+Tab before it.
 """

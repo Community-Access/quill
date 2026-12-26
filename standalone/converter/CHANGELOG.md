@@ -2,7 +2,7 @@
 
 All notable changes to Quill Converter are documented here in summary. The
 itemized list is `docs/CHANGELOG.md`, which is the one the app's Help menu
-opens (Help > What's New, Ctrl+Shift+F1); `docs/release-notes-1.0.md` is the narrative version.
+opens (Help > What's New, Ctrl+Shift+F1); `docs/release-notes-2.0.md` is the narrative version.
 
 Quill Converter is the product wrapper; the application code lives in the
 `quill` package, so the entries below are drawn from the history of
@@ -11,11 +11,11 @@ Quill Converter is the product wrapper; the application code lives in the
 `quill/ui/converter_dialogs.py`, the shared conversion engine under
 `quill/core/audio/`, the shared Convert Audio dialog, and this folder.
 
-## 1.0.0
+## 2.0.0
 
 The first public release. The app was first built in July 2026 as an audio
 converter (an entry here once dated it 2026-07-31); that build was never
-published, and everything in it is part of 1.0.0.
+published, and everything in it is part of 2.0.0.
 
 - **Auphonic (beta).** Auphonic is off unless you check **Auphonic (beta)** in
   File > Preferences (Ctrl+,); off, its four Convert menu rows and their keys
@@ -39,9 +39,9 @@ published, and everything in it is part of 1.0.0.
   selected picture as a PNG instead. (#4154)
 
 - **Two downloads**, both with everything bundled and nothing downloaded on
-  first use: `Quill-Converter-Setup-Shared-1.0.0.exe` (Inno Setup 7; installs
+  first use: `Quill-Converter-Setup-Shared-2.0.0.exe` (Inno Setup 7; installs
   the shared QuillVille runtime if it is absent) and
-  `Quill-Converter-Portable-1.0.0.zip`, which unpacks into one
+  `Quill-Converter-Portable-2.0.0.zip`, which unpacks into one
   `QuillConverter` folder under any unzipping program (made with Windows' own
   tar) and keeps its settings in its own `data` folder. FFmpeg and ffprobe,
   libmpv, yt-dlp and deno, mutagen and, when built, the OptiLab Core adapter

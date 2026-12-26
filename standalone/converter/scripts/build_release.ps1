@@ -42,7 +42,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$version = "1.0.0"
+$version = "2.0.0"
 if ($DevVersion) { $version = $DevVersion }
 
 # Authenticode signing is opt-in (docs/code-signing.md); a plain build is unchanged.

@@ -1,4 +1,4 @@
-"""QUILL Player 2.0 in the real window: the Deck, the Playlist and the menus.
+"""QUILL Player 1.0 in the real window: the Deck, the Playlist and the menus.
 
 player.md sections 3 to 5. What is under test is what a listener meets: focus
 starts on the Deck, whose name is the item and whose value is the place; the
@@ -56,7 +56,7 @@ def _fill(player, tmp_path: Path, *names: str) -> None:
 def test_the_version_is_2_0_0_and_the_name_is_quill_player() -> None:
     from quill.apps import player as module
 
-    assert module._VERSION == "2.0.0"
+    assert module._VERSION == "1.0.0"
     assert module._BUILD == 1
     assert module._TITLE == "QUILL Player"
 
@@ -242,7 +242,7 @@ def test_the_menu_bar_is_the_2_0_bar(player) -> None:
 
 
 def test_open_folder_keeps_its_old_key_as_an_alias() -> None:
-    """Shift+L is the row's key now; Ctrl+Shift+O, its key before 2.0, still
+    """Shift+L is the row's key now; Ctrl+Shift+O, its key before 1.0, still
     opens it (rule 5). wx offers no getter for extra accelerators, so this
     reads the one line that adds it."""
     root = Path(__file__).resolve().parents[3]

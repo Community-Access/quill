@@ -1,6 +1,6 @@
 # Quill Converter keyboard reference
 
-Every key in Quill Converter 1.0.0, in one place, grouped by where you use it.
+Every key in Quill Converter 2.0.0, in one place, grouped by where you use it.
 The menus come first, then the main window, then each window Quill Converter
 opens. In the app, **Help > Keyboard Shortcuts...** (Ctrl+Alt+K) lists the menu
 keys in a read-only window you can arrow through, and F1 on any control says

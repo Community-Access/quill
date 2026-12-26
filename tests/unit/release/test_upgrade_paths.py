@@ -125,8 +125,8 @@ def _portable_template(row: dict[str, Any]) -> str | None:
 def _next_number(row: dict[str, Any]) -> tuple[str, int]:
     """The release number the app's source would publish next, and its build.
 
-    When the source has not moved past what this row shipped (QUILL Lite's
-    source still says 1.1.2), the next release is at least the next patch: a
+    When the source has not moved past what this row shipped (as QUILL Lite's
+    source said 1.1.2 while it was held), the next release is at least the next patch: a
     *rebuild* of a shipped number is never offered to copies already on that
     number by the first-page readers, which the contract allows only because
     the next release reaches them (``test_a_rebuild_reaches_copies_on_older_numbers``).

@@ -1,4 +1,4 @@
-"""QUILL Player 2.0's Playlist rules, wx-free (player.md 3.3, 4.3, 16.4)."""
+"""QUILL Player 1.0's Playlist rules, wx-free (player.md 3.3, 4.3, 16.4)."""
 
 from __future__ import annotations
 

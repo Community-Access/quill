@@ -2,7 +2,7 @@
 plays when a track ends.
 
 Split from :mod:`quill.ui.media.winamp_mixin` (which mixes it in) when the
-Player's 2.0 Deck work took that module to its size cap. The order itself is
+Player's 1.0 Deck work took that module to its size cap. The order itself is
 the shared :class:`~quill.core.radio.play_queue.PlayQueue`; this is the
 Player's use of it over its Playlist. Every sentence goes through the host's
 ``_say`` (what is spoken, kind by kind) or ``_announce``.

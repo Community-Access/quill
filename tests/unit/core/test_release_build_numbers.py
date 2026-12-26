@@ -130,9 +130,9 @@ def test_pending_release_build_numbers_match_the_source() -> None:
     from quill.apps import podcasts_menu, radio
     from quill.core import lite
 
-    assert (radio._VERSION, radio._BUILD) == ("4.0.0", 1)
+    assert (radio._VERSION, radio._BUILD) == ("4.0.0", 2)
     assert (podcasts_menu.APP_VERSION, podcasts_menu.APP_BUILD) == ("2.0.0", 1)
-    assert (lite.APP_VERSION, lite.APP_BUILD) == ("1.1.2", 1)  # held for Weather 3.0.0
+    assert (lite.APP_VERSION, lite.APP_BUILD) == ("2.0.0", 1)
     assert __build__ == 2
 
 
@@ -244,7 +244,7 @@ def test_quills_installer_file_version_carries_the_build() -> None:
 
 def test_the_launcher_file_version_carries_the_build() -> None:
     launcher = _script("build_native_launcher")
-    assert launcher.product_file_version(launcher.PRODUCTS["radio"]) == "4.0.0.1"
+    assert launcher.product_file_version(launcher.PRODUCTS["radio"]) == "4.0.0.2"
     assert launcher.product_file_version(launcher.PRODUCTS["cast"]) == "2.0.0.1"
     for product in launcher.PRODUCTS.values():
         parts = launcher.product_file_version(product).split(".")
@@ -274,25 +274,23 @@ def test_gate_vc_reads_the_file_version_fallback(tmp_path: Path) -> None:
 
 def test_the_release_script_takes_the_next_build_and_checks_the_source() -> None:
     script = _script("release_build_number")
-    assert script.source_build("radio") == 1
-    # 3.2.0 builds are history; a new version starts at build 1, which is the
-    # current source build.
+    # Radio 4.0.0 is build 2 in source (owner, 2026-12-25); no 4.0.0 build is
+    # published, so a release build names its build with -Build 2.
+    assert script.source_build("radio") == 2
     tags = [
         "quill-radio-v3.1.1",
         "quill-radio-v3.2.0-build.1",
         "quill-radio-v3.2.0-build.2",
     ]
-    assert script.resolve("radio", "4.0.0", tags=lambda: tags) == (
-        1,
-        "4.0.0.1",
-        "",
-    )
-    # Once build 1 is out, the next release is build 2, which source must match.
-    tags.append("quill-radio-v4.0.0-build.1")
+    # With nothing published for 4.0.0 the next build is 1, which source must match.
     build, file_version, problem = script.resolve("radio", "4.0.0", tags=lambda: tags)
-    assert build == 2 and file_version == "" and "_BUILD = 1" in problem
+    assert build == 1 and file_version == "" and "_BUILD = 2" in problem
+    assert script.resolve("radio", "4.0.0", build=2, tags=lambda: tags) == (2, "4.0.0.2", "")
+    # Once build 1 is out, the next release is build 2, which source matches.
+    tags.append("quill-radio-v4.0.0-build.1")
+    assert script.resolve("radio", "4.0.0", tags=lambda: tags) == (2, "4.0.0.2", "")
     build, file_version, problem = script.resolve("radio", "4.0.0", build=3, tags=lambda: tags)
-    assert build == 3 and file_version == "" and "_BUILD = 1" in problem
+    assert build == 3 and file_version == "" and "_BUILD = 2" in problem
 
 
 def test_the_release_script_refuses_a_published_build() -> None:

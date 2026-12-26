@@ -49,7 +49,7 @@ __all__ = [
 ]
 
 #: What OpenAI and GitHub show on their consent pages for this app.
-#: Kept from before the 2.0 rename on purpose: it is a stored id, not a label.
+#: Kept from before the 1.0 rename on purpose: it is a stored id, not a label.
 #: Its slug ("quill-media-player") names the ChatGPT sign-in state and the
 #: agents' working folders (chatgpt_state.slug_for, agent_workdir.agent_slug),
 #: so changing it would sign every listener out and orphan their AI folders.

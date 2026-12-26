@@ -19,12 +19,12 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a What's New page for 0.1.0",
+        "a What's New page for 1.0.0",
         "a key card",
-        "a screen-reader sign-off for 0.1.0"
+        "a screen-reader sign-off for 1.0.0"
       ],
       "published": "",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "waived": []
     },
     "cast": {
@@ -43,10 +43,10 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a screen-reader sign-off for 1.0.0"
+        "a screen-reader sign-off for 2.0.0"
       ],
       "published": "",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "waived": []
     },
     "inkwell": {
@@ -73,10 +73,10 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a screen-reader sign-off for 2.0.0"
+        "a screen-reader sign-off for 1.0.0"
       ],
       "published": "",
-      "version": "2.0.0",
+      "version": "1.0.0",
       "waived": []
     },
     "quill": {

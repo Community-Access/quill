@@ -1,14 +1,14 @@
 # Changelog
 
-All notable changes to QUILL Player (Quill Media Player before 2.0) are documented in this file.
+All notable changes to QUILL Player (Quill Media Player before 1.0) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 2.0.0 - 2026-12-23
+## 1.0.0 - 2026-12-23
 
-The first public release of QUILL Player. Everything since 1.0.0 is here,
+The first public release of QUILL Player. Everything since the Quill Media Player testing builds is here,
 newest first.
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Player never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
@@ -340,9 +340,9 @@ The Playlist offers Move to Position: top, bottom or a number. Cancel leaves it 
 - Named presentation views and display names survive reopening exact local playlists or books with distinct tracks; streams and ambiguous duplicates remain session-only.
 - Standalone Book Library results support pin/hide/reveal, personal labels, named views and explicit Apply View Changes.
 
-### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
+### QUILL Player 1.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
-Version 2.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
+Version 1.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
 books, bookmarks, places and settings carry over; only the name changed.
 
 - **The Deck.** Focus starts on one control that is the player: its name is
@@ -407,8 +407,8 @@ books, bookmarks, places and settings carry over; only the name changed.
 ### Its own installer (2026-12-15)
 
 - **QUILL Player installs on its own.** It has a Windows installer
-  (`Quill-Player-Setup-Shared-2.0.0.exe`) and a portable zip
-  (`Quill-Player-Portable-2.0.0.zip`), like the other QuillVille apps. The
+  (`Quill-Player-Setup-Shared-1.0.0.exe`) and a portable zip
+  (`Quill-Player-Portable-1.0.0.zip`), like the other QuillVille apps. The
   program is `QuillPlayer.exe` and the Start menu entry is QUILL Player. Both
   carry libmpv, so audio effects, gapless playback and every format the engine
   plays work without downloading anything. The installer offers a desktop
@@ -553,7 +553,7 @@ books, bookmarks, places and settings carry over; only the name changed.
 - **Where am I? lost its Alt letter.** Alt+I now opens the AI menu. Tab to the
   button, or press Shift+F6 to hear the status bar.
 
-## 1.0.0
+## Quill Media Player testing builds (never published)
 
 Testing build: **1.0.0 (build 2)**. Quill Media Player has not been published yet: the other QuillVille apps do not list it in their QuillVille menus, and QUILL's **Tools > Media > Media Player** row appears once it is released. Everything below is in the build.
 

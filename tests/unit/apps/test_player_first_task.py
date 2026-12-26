@@ -50,7 +50,7 @@ def test_focus_starts_on_the_deck_even_while_nothing_is_open(player, monkeypatch
 
 
 def test_focus_goes_to_the_deck_once_something_is_open(player, monkeypatch) -> None:
-    """QUILL Player 2.0 opens on the Deck, which is the player (player.md 3.1)."""
+    """QUILL Player 1.0 opens on the Deck, which is the player (player.md 3.1)."""
     player._now_playing.SetValue("Garden notes")  # what opening a file does
     assert not player._first_task_line.shown
     focused: list[str] = []

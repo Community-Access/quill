@@ -242,7 +242,7 @@ def test_ctrl_a_toggles_always_on_top_when_switched(player, monkeypatch) -> None
 
 
 def test_up_and_down_on_a_button_change_the_volume_with_no_switch(player, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """Winamp's way is the Player's since 2.0.0: there is nothing to switch."""
+    """Winamp's way is the Player's since 1.0.0: there is nothing to switch."""
     import wx
 
     button = player._player._play_btn

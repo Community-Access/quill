@@ -1,11 +1,11 @@
 #ifndef CaptureVersion
-#define CaptureVersion "0.1.0"
+#define CaptureVersion "1.0.0"
 #endif
 #ifndef CaptureBuild
 #define CaptureBuild "1"
 #endif
 #ifndef CaptureFileVersion
-#define CaptureFileVersion "0.1.0.1"
+#define CaptureFileVersion "1.0.0.1"
 #endif
 
 [Setup]

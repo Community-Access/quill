@@ -6,7 +6,7 @@ listener's place -- and left two ``wx.Timer`` objects running, owned by a frame
 that was gone. The timer-ownership gate (``tests/unit/ui/test_timer_ownership.py``)
 found it. Kept out of ``player.py``, which is at its GATE-11 budget.
 
-Since 2.0.0 destroying the frame stops them as well (``EVT_WINDOW_DESTROY``),
+Since 1.0.0 destroying the frame stops them as well (``EVT_WINDOW_DESTROY``),
 and so does the panel and the seek coalescer: a test, or any path that calls
 ``Destroy()`` without closing, otherwise left the status tick (1 s), the resume
 save (15 s) and the hand-over poll (600 ms) armed on a window that was gone.

@@ -12,7 +12,7 @@ Bootstrap mirrors the sibling apps (Converter / Radio / Weather): single-instanc
 via ``core.ipc`` and an :class:`~quill.ui.app_shell.AppShellFrame` host that
 supplies ``_announce`` / ``_show_modal_dialog`` / tray / updates.
 
-QUILL Player 2.0 (``player.md`` at the repository root): the window opens on
+QUILL Player 1.0 (``player.md`` at the repository root): the window opens on
 the Deck (:mod:`quill.apps.player_deck`), the Playlist follows it
 (:mod:`quill.apps.player_playlist`), and the Winamp keys run both.
 """
@@ -65,7 +65,7 @@ from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
 _TITLE = "QUILL Player"  # was Quill Media Player; ids, data and AppId keep "player"
-_VERSION = "2.0.0"
+_VERSION = "1.0.0"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "player"

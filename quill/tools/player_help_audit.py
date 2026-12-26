@@ -47,7 +47,7 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "player_help_
 #: opens.
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/media",)
 # Every Player module: the Deck, the Playlist and their windows live in
-# quill/apps/player_*.py since 2.0, beside the frame.
+# quill/apps/player_*.py since 1.0, beside the frame.
 # The transport row is the shared PlayerPanel, gated by QUILL Studio's audit.
 _SCAN_GLOBS: tuple[str, ...] = ("quill/apps/player*.py",)
 

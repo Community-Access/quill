@@ -13,16 +13,16 @@ nothing is uploaded unless you ask for one of the optional online features
 (Auphonic, a beta that is off until you check Auphonic (beta) in Preferences;
 Scribe for Documents; the AI menu; WordPress; or a download link).
 
-Version 1.0.0. See `docs/userguide.md`, `docs/keyboard-reference.md`,
-`docs/release-notes-1.0.md` and `docs/CHANGELOG.md`.
+Version 2.0.0. See `docs/userguide.md`, `docs/keyboard-reference.md`,
+`docs/release-notes-2.0.md` and `docs/CHANGELOG.md`.
 
 ## Downloads
 
-- `Quill-Converter-Setup-Shared-1.0.0.exe` -- the installer (recommended).
+- `Quill-Converter-Setup-Shared-2.0.0.exe` -- the installer (recommended).
   Installs the shared QuillVille runtime if it is absent, then the app, and
   offers (checked by default) a "Convert with Quill Converter" entry on the
   File Explorer right-click menu for audio and video files.
-- `Quill-Converter-Portable-1.0.0.zip` -- unpack anywhere; it unpacks into one
+- `Quill-Converter-Portable-2.0.0.zip` -- unpack anywhere; it unpacks into one
   `QuillConverter` folder, and settings stay in its own `data` folder next to
   the app.
 
@@ -96,10 +96,10 @@ mutagen are inside it, adds the OptiLab Core adapter when it can be built, and
 writes:
 
 - `dist\QuillConverter\` -- the staged portable folder,
-- `dist\Quill-Converter-Portable-1.0.0.zip` -- made with Windows' own
+- `dist\Quill-Converter-Portable-2.0.0.zip` -- made with Windows' own
   `tar.exe`, so it unpacks into one `QuillConverter` folder with forward-slash
   paths under any unzipping program,
-- `dist\Quill-Converter-Setup-Shared-1.0.0.exe` -- compiled with **Inno Setup
+- `dist\Quill-Converter-Setup-Shared-2.0.0.exe` -- compiled with **Inno Setup
   7** (`ISCC.exe`) from `installer\quill-converter.iss`.
 
 Options: `-Python`, `-FfmpegDir` (a vetted FFmpeg folder; never taken from

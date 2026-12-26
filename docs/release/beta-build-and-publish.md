@@ -76,7 +76,7 @@ GitHub secret.
    build, add a new file the same way rather than pasting a section of the
    release notes, which run far longer.
 2. Rehearse first, nothing is created:
-   `python scripts/publish_release.py --app radio --version 4.0.0 --build 1 --channel beta --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md --dry-run`
+   `python scripts/publish_release.py --app radio --version 4.0.0 --build 2 --channel beta --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.0.md --dry-run`
 3. Publish for real (same command without `--dry-run`). It hashes the files,
    creates a GitHub **prerelease** (never "Latest"), uploads the installer and
    portable zip, adds the build to the **Beta** update list and signs it.

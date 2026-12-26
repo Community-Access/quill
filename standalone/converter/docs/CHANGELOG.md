@@ -1,7 +1,7 @@
 # Quill Converter Changelog
 
 All notable changes to Quill Converter are recorded here, newest first. The
-release notes (`release-notes-1.0.md`) tell the same story as a narrative; this
+release notes (`release-notes-2.0.md`) tell the same story as a narrative; this
 file is the itemized list.
 
 Quill Converter runs the same conversion code as QUILL from the shared `quill`
@@ -12,7 +12,7 @@ engine under `quill/core/audio/` -- so a fix to the engine lands in QUILL's
 Audio Studio at the same time. The `standalone/converter` folder carries only
 the launcher, installer, icon and these documents.
 
-## 1.0.0
+## 2.0.0
 
 - **Auphonic multitrack: a ducking track needs a track to duck under.** A mix with a ducking track and no foreground or automatic track is now refused before anything is uploaded, and Review and OK say why, instead of it being sent for Auphonic to ignore.
 
@@ -27,7 +27,7 @@ the launcher, installer, icon and these documents.
 The first public release of Quill Converter, for Windows x64: sound to sound,
 video to sound and video to video, on your own computer. The app was first
 built in July 2026 as an audio converter; that build was never published, and
-everything it had is part of 1.0.0, along with everything below.
+everything it had is part of 2.0.0, along with everything below.
 
 ### F1 help and window IDs (2026-12-23 and 2026-12-24)
 
@@ -200,9 +200,9 @@ everything it had is part of 1.0.0, along with everything below.
 
 ### In brief
 
-- **Two downloads.** `Quill-Converter-Setup-Shared-1.0.0.exe` (the installer,
+- **Two downloads.** `Quill-Converter-Setup-Shared-2.0.0.exe` (the installer,
   Inno Setup 7, installs the shared QuillVille runtime if it is absent) and
-  `Quill-Converter-Portable-1.0.0.zip` (unpack anywhere; settings stay in its
+  `Quill-Converter-Portable-2.0.0.zip` (unpack anywhere; settings stay in its
   own `data` folder).
 - **Nothing downloads on first use.** FFmpeg and ffprobe, libmpv, yt-dlp and
   deno, mutagen and, when built, the OptiLab Core adapter are inside both

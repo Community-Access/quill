@@ -1,7 +1,7 @@
 """QUILL Player and the keyboard's media keys, and Windows' now-playing card.
 
 Two settings the media config has always reserved
-(:data:`quill.core.media.config.MEDIA_DEFAULTS`) and nothing read until 2.0.0:
+(:data:`quill.core.media.config.MEDIA_DEFAULTS`) and nothing read until 1.0.0:
 
 * ``media_global_media_keys`` -- Play/Pause, Stop, Next and Previous on the
   keyboard drive the Player from anywhere, the tray included. The keys go

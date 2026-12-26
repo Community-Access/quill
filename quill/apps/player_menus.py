@@ -42,7 +42,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         open_list_id, save_list_id, info_id = (wx.NewIdRef() for _ in range(3))
         file_menu.Append(open_id, "&Open File...\tCtrl+O")
         folder = file_menu.Append(folder_id, "Open &Folder as Book...\tShift+L")
-        # Shift+L is Winamp's; Ctrl+Shift+O, this row's key before 2.0, still
+        # Shift+L is Winamp's; Ctrl+Shift+O, this row's key before 1.0, still
         # opens it (rule 5: an alias, not a move).
         folder.AddExtraAccel(wx.AcceleratorEntry(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord("O")))
         # Ctrl+L is Winamp's Open Location; the Book Library it used to open

@@ -35,7 +35,7 @@ _SANCTIONED_ROOT_MARKDOWN = frozenset({
     "report.md",
     # Human/live acceptance and external confirmations.
     "report2.md",
-    # The QUILL Player 2.0 plan of record is intentionally kept here.
+    # The QUILL Player 1.0 plan of record is intentionally kept here.
     "player.md",
 })
 

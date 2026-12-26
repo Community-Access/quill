@@ -23,12 +23,12 @@ what it plays rather than invented for it:
 * **L (Open)** is Open File..., which is what Open means on a player whose
   content is files rather than a subscribed library.
 
-Shift+V is stop-with-fade in Winamp, and since 2.0.0 the Player fades too
+Shift+V is stop-with-fade in Winamp, and since 1.0.0 the Player fades too
 (the panel's ``fade_out_and_stop``). Radio's Recordings list and Cast still
 stop cleanly: their volume setters save the listener's level, so a fade there
 needs an engine-level ramp first.
 
-**QUILL Player 2.0 (player.md sections 3 and 4).** The Deck answers the
+**QUILL Player 1.0 (player.md sections 3 and 4).** The Deck answers the
 shared map's Deck layer first (:func:`~quill.ui.radio.winamp_keys.resolve_player_action`):
 Home, End and the top-row digits jump, Space plays and pauses, Enter says
 where you are. The arrows, Home and End work all over the window, wherever

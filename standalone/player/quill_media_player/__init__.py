@@ -1,4 +1,4 @@
-"""QUILL Player standalone launcher (Quill Media Player before 2.0; the
+"""QUILL Player standalone launcher (Quill Media Player before 1.0; the
 package, data folder and installer ids keep the old name on purpose).
 
 The application itself lives in the ``quill`` package (``quill.apps.player``) and

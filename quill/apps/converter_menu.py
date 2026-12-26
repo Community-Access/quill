@@ -27,7 +27,7 @@ from quill.ui.whats_new import open_whats_new
 #: Which document each Help item opens, by file stem -> window title.
 DOC_TITLES: dict[str, str] = {
     "userguide": "Quill Converter User Guide",
-    "release-notes-1.0": "Quill Converter Release Notes",
+    "release-notes-2.0": "Quill Converter Release Notes",
     "prd": "Quill Converter Product Requirements",
 }
 
@@ -193,7 +193,7 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     # The one-page card of the keys used most (#2217). E: K is Keyboard Shortcuts.
     card = lambda: open_shell_key_card(host, "converter", title)  # noqa: E731
     add(help_menu, "K&ey Card\tAlt+Shift+/", card)
-    add(help_menu, "&Release Notes\tShift+F1", lambda: open_doc(host, "release-notes-1.0"))
+    add(help_menu, "&Release Notes\tShift+F1", lambda: open_doc(host, "release-notes-2.0"))
     # What every QuillVille app calls its changelog door (quill.ui.whats_new);
     # it was "Changelog" here, on the same key, until 2026-10-25.
     add(

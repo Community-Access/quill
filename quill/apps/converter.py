@@ -50,8 +50,8 @@ from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 
 _TITLE = "Quill Converter"
-_VERSION = "1.0.0"
-_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_VERSION = "2.0.0"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "converter"
 http_client.set_product_identity(
