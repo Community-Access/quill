@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 23,
-  "generated_at": "2026-12-26T22:36:08Z",
-  "expires_at": "2027-03-26T22:36:08Z",
+  "sequence": 24,
+  "generated_at": "2026-12-26T22:58:52Z",
+  "expires_at": "2027-03-26T22:58:52Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.1+2"
+      "current": "3.2.2+1"
     },
     "beta": {
       "current": "3.2.2+1"
@@ -19,6 +19,7 @@
       "version": "3.2.2+1",
       "tag": "quill-weather-v3.2.2-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-26T22:36:08Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-26T22:58:52Z",
+          "by": "promote_release.py",
+          "reason": "Weather fixes go straight to Stable; owner approval 2026-12-26 (docs/qa/signoffs/weather-3.2.2.md)"
         }
       ],
       "published_at": "2026-12-26T22:36:08Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.2-build.1",
-      "notes_summary": "# What's new in Quill Weather 3.2.2\n\nIt hasn't rained all day and you want to be sure. In Quill Weather 3.2.2 you choose **Recent Rain** in the Show weather list and hear \"No rain in the 24 hours ending 9:00 AM Eastern time.\" Your places, alert choices and settings carry over when you update.\n\n## Recent Rain answers again\n\nIn 3.2.1, Recent Rain said its data was unavailable for every place, even when NOAA had answered. That is fixed. Recent Rain now gives one of three answers:\n\n- If rain fell, how much, for example \"About 0.26 inches of rain in the 24 hours ending 6:00 AM Pacific time.\"\n- If none fell, \"No rain in the 24 hours ending\" and the time.\n- If NOAA could not be reached, or has no estimate for your spot, \"Recent rain is unavailable\" and the reason. Unavailable never means it stayed dry.\n\nChoosing a 24-hour window that ends at 7 a.m. in **Rain Details** works again too.\n\n## Radar amounts you can believe\n\nThe radar-only amounts in Recent Rain were read in the wrong unit. On a wet day in Seattle, the 24-hour radar line said 6.80 inches when about a quarter of an inch fell. The radar figures now agree with NOAA's gauge-informed estimate and with nearby volunteer gauges. A gauge that measured nothing now says \"No rain\".\n\n## Every source, named once\n\nThe last line of the weather report, and of Current conditions, used to name only the National Weather Service, even when lines above it came from Open-Meteo or the NOAA Storm Prediction Center. It now lists every source whose figures are shown, each once, for example \"Sources: National Weather Service, Open-Meteo and NOAA Storm Prediction Center.\" It reads as plain sentences instead of fields joined by dashes.\n\nFor every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the [Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.\n\n",
+      "notes_summary": "What's new since 3.2.1\n----------------------\n\n- Recent Rain works again, and \"no rain\" is no longer \"unavailable\". In\n  3.2.1, Recent Rain said its data was unavailable for every place, even when\n  NOAA had answered. It now gives one of three answers: how much rain fell; \"No\n  rain in the 24 hours ending\" a time you hear; or \"unavailable\", only when NOAA\n  could not be reached or has no estimate for your spot, with the reason.\n  Choosing a 7 a.m. window in Rain Details works too.\n\n- Radar rain amounts are right. The radar-only figures in Recent Rain were\n  read in the wrong unit, so a wet day in Seattle could show 6.80 inches when\n  about a quarter of an inch fell. They now match NOAA's gauge-informed estimate\n  and nearby gauges. A dry gauge now says \"No rain\".\n\n- Every source is named. The last line of the weather report and of Current\n  conditions used to name only the National Weather Service, even when lines\n  above it came from Open-Meteo or the NOAA Storm Prediction Center. It now\n  lists every source whose figures are shown, once each, and reads as plain\n  sentences rather than fields joined by dashes.",
       "assets": [
         {
           "kind": "portable",
