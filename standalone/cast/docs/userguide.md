@@ -5316,8 +5316,9 @@ The list has four rows: QUILL's free AI, My ChatGPT plan, My GitHub Copilot
 and My own key. Each says its state, such as "in use" or "not
 set up". Enter uses a row or signs in to it, and Delete signs a signed-in one
 out. If you were already signed in to ChatGPT in Cast, nothing changes: it
-stays in use. Codex is paused in this version while it is checked. If you had
-chosen it, Cast moved you to your ChatGPT plan and said so once.
+stays in use. Codex is paused in this version. If you had chosen it, Cast
+moved you to My ChatGPT plan, which now answers your requests and runs your
+tasks, and said so once.
 
 **Which AI Am I Using** (**Ctrl+F8**) says which AI is in use, its model and
 how much is left where the service says; press it twice quickly to open Choose
@@ -5380,7 +5381,8 @@ want in plain words and have the AI do it with Cast's own tools. For example:
 folder", or "Queue the newest episode of each podcast in my News folder."
 
 Like every row here, it needs AI help turned on in Preferences. It also needs
-an AI that can carry out tasks: My GitHub Copilot. With any other AI in use,
+an AI that can carry out tasks: My ChatGPT plan, My GitHub Copilot, or My own
+key with a provider that runs tasks. With any other AI in use,
 the row says "(needs an AI that runs tasks)", and
 pressing it sends nothing and offers to switch.
 

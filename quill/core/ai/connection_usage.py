@@ -307,7 +307,9 @@ def which_ai_sentence(
         )
     if active == CHATGPT:
         lead = f"{name}, {chosen}" if chosen else name
-        return f"{lead}. {_capital(_chatgpt_clause(chatgpt_count, app_name))}"
+        return (
+            f"{lead}, for answers and tasks. {_capital(_chatgpt_clause(chatgpt_count, app_name))}"
+        )
     if active == OWN_KEY:
         provider = facts.own_key_provider
         company = _PROVIDER_NAMES.get(provider, provider)

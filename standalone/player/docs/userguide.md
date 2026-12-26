@@ -1464,7 +1464,7 @@ the audio for it to search, so "the part where the captain gets angry" works
 only if a chapter title or one of your bookmark notes says so, or if the AI
 already knows the book. Good bookmark notes make it much better at this.
 
-This needs an AI that can run tasks, which today means GitHub Copilot.
+This needs an AI that can run tasks, such as My ChatGPT plan or GitHub Copilot.
 With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything. Nothing is sent but the book's title, the
 chapter titles, your bookmark notes and times; never the audio.

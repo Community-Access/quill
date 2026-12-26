@@ -476,9 +476,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "their last question and the last answer, and nothing else. The "
         "window shows that exact text and names the destination before Send for "
         "Review, the only thing that sends; never Auto, never retried elsewhere."
-        " Only with QUILL_CHATGPT_TASKS_LIVE_CHECK=1 (the owner's live check, off for "
-        "everyone else): a Do a Document Task the person starts sends QUILL's tools as "
-        "function tools here, one request per step (core/ai/harness/chatgpt_tools.py)."
+        " An agent task the person starts on this connection (Do a Document Task, Do a "
+        "Project Task, an app's own task) sends QUILL's tools as function tools here, "
+        "one request per step, never retried (core/ai/harness/chatgpt_tools.py)."
     ),
     "core/ai/oauth_poster.py::_real_opener": (
         "OAuth 2.0 device-flow form POST (AI-19 accessible sign-in). Runs only "

@@ -3,7 +3,7 @@
 ## What this chapter covers
 
 The engine is the AI that does the work: it plans, reads, proposes changes and
-asks to run commands. This chapter covers the three that can run a project
+asks to run commands. This chapter covers the ones that can run a project
 task, how to choose one, what each costs and where your text goes, why every
 engine behaves the same in front of you, and how to let an engine use its own
 tools as well as QUILL's, if you want that.
@@ -14,6 +14,11 @@ A project task needs an AI that can use tools. In **Choose Your AI**
 (`Ctrl+4`), each row's About line ends with "Agent tasks: yes." or "Agent
 tasks: no." These say yes:
 
+- **My ChatGPT plan.** Runs on your own ChatGPT plan. QUILL runs the task loop
+  itself and sends OpenAI your task and QUILL's own project tools, and nothing
+  else: OpenAI's own tools, such as its web search, are never offered to a
+  task. Each step counts toward your plan's usage. "Goes to OpenAI and counts
+  toward your ChatGPT plan."
 - **My GitHub Copilot.** Runs on your own Copilot plan, through the GitHub
   Copilot runtime QUILL ships with. "Billed to your Copilot plan."
 - **My own key, with Anthropic Claude.** QUILL drives Claude through the
@@ -28,12 +33,12 @@ These say no, and do not run tasks:
 
 - **QUILL's free AI.** It answers questions about a selection, but never runs
   an agent.
-- **My ChatGPT plan,** the chat connection.
 - **My own key** with any other provider: OpenAI, Google Gemini, OpenRouter,
   Ollama Cloud or a service of your own. These answer in text only.
 
-Codex is paused in this version while it is checked. If you had chosen it,
-QUILL moved you to your ChatGPT plan and said so once.
+Codex is paused in this version. If you had chosen it, QUILL moved you to My
+ChatGPT plan, which now answers your requests and runs your tasks, and said so
+once.
 
 If you chose a specific AI that cannot run tasks, nothing is sent: QUILL tells
 you and offers to switch. You can instead choose **Auto** in Choose Your AI.
@@ -54,6 +59,8 @@ Some plain advice:
 
 - **Already pay for Copilot?** Start there. It is the main path, and the one
   most tested.
+- **Have a ChatGPT plan?** Sign in to it and it runs tasks too, with no key
+  to look after.
 - **Have an Anthropic key?** Claude works well for code, and you pay per
   request.
 - **Learning, teaching a class, or want to try without an account?** Ollama
@@ -85,6 +92,9 @@ from what the model says it did.
   account can. MCP and unsupported permissions are refused and logged.
 - **Claude** gets QUILL's tools as a set named `quill`. Every one of Claude's
   own tools is denied by name.
+- **My ChatGPT plan** runs in QUILL's own loop, the same one Ollama uses, and
+  is offered only QUILL's tools. If your plan's usage limit is reached, the
+  task pauses with the limit sound; QUILL cannot tell when the limit resets.
 - **Ollama** runs in QUILL's own loop, which stops on Stop, on a plain answer,
   or after 60 requests. QUILL refuses to send it to any address but your own
   computer.

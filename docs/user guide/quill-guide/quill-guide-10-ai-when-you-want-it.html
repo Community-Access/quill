@@ -1538,7 +1538,7 @@ use”, “My ChatGPT plan, signed in”, “My GitHub Copilot, not set up”, �
 own key, OpenAI, signed in”, “Auto, not set up”.</li>
 <li><strong>About this connection</strong>, a short read-only line: what
 it can do, and who gets your text and what it costs. For example “Text
-and pictures, per model. Agent tasks: no. Goes to OpenAI and counts
+and pictures, per model. Agent tasks: yes. Goes to OpenAI and counts
 toward your ChatGPT plan.”</li>
 <li><strong>Model</strong>, the models that connection offers, from its
 own list. The first one is the service’s recommendation and says
@@ -1638,8 +1638,9 @@ require GitHub Copilot sign-in. The Auto provider choice can also route
 a task, but only to a ready provider that can run tasks, and it tells
 you the destination before starting. Copilot Auto priority never chooses
 or switches providers for you.</p>
-<p>Codex is paused in this version while it is checked. If you had
-chosen it, QUILL moved you to your ChatGPT plan and said so once.</p>
+<p>Codex is paused in this version. If you had chosen it, QUILL moved
+you to My ChatGPT plan, which now answers your requests and runs your
+tasks, and said so once.</p>
 <p>While your ChatGPT plan’s row is selected and signed in, one more
 button appears beside the action button: <strong>Plan Options…</strong>.
 It opens two choices that used to live in the plan’s own window.
@@ -1710,14 +1711,20 @@ a row that can.</p>
 <p>Some jobs take more than one step: “Fix the heading levels, then
 build a table of contents, then list broken links”, or “Turn these notes
 into actions grouped by owner.” <strong>AI &gt; Do a Document
-Task…</strong> (<code>Ctrl+3</code>) hands a job like that to
-<strong>GitHub Copilot</strong> or a supported provider in My own key,
-whichever is in use, and it works through the steps with QUILL’s own
-editing tools.</p>
-<p>GitHub Copilot and supported providers in My own key can do tasks. On
-another AI the menu says <strong>Do a Document Task (needs an AI that
-runs tasks)…</strong>, and pressing it sends nothing and offers to
-switch, the same way as any other AI command.</p>
+Task…</strong> (<code>Ctrl+3</code>) hands a job like that to <strong>My
+ChatGPT plan</strong>, <strong>GitHub Copilot</strong> or a supported
+provider in My own key, whichever is in use, and it works through the
+steps with QUILL’s own editing tools.</p>
+<p>My ChatGPT plan, GitHub Copilot and supported providers in My own key
+can do tasks. On My ChatGPT plan, QUILL sends your task and QUILL’s own
+tools to OpenAI, and every step still asks before it changes anything,
+the same as on any other AI. Each step counts toward your plan’s usage.
+If your plan’s usage limit is reached, the task pauses and QUILL plays
+the limit sound; QUILL cannot tell when the limit resets, and nothing is
+sent again until you ask. On another AI the menu says <strong>Do a
+Document Task (needs an AI that runs tasks)…</strong>, and pressing it
+sends nothing and offers to switch, the same way as any other AI
+command.</p>
 <p>The window has these things in it, in Tab order:</p>
 <ul>
 <li><strong>Conversation</strong>, a read-only record of the task: what
@@ -1812,9 +1819,9 @@ steered note never answers a question the task has asked you:
 <li>If the turn ends before your note is read, it comes back to
 <strong>Instruction</strong> and QUILL says so. If you have typed
 something else by then, it is queued instead.</li>
-<li>GitHub Copilot, Ollama and an AI on your own key that runs tasks can
-be steered. An AI that cannot, such as Claude, queues your message
-instead and says so once.</li>
+<li>My ChatGPT plan, GitHub Copilot, Ollama and an AI on your own key
+that runs tasks can be steered. An AI that cannot, such as Claude,
+queues your message instead and says so once.</li>
 </ul>
 <p><code>Alt+Q</code> moves to <strong>Queued messages</strong>. Each
 row is one message, in the order they will be sent. On a row,
@@ -2173,6 +2180,9 @@ Safe Mode, project tasks are off with the rest of AI.</p>
 task</h3>
 <p>A project task needs an AI that can use tools. These can:</p>
 <ul>
+<li><strong>My ChatGPT plan</strong>, on your own ChatGPT plan. QUILL
+sends only its own project tools to OpenAI; OpenAI’s own tools are never
+offered.</li>
 <li><strong>GitHub Copilot</strong>, on your own Copilot plan.</li>
 <li><strong>Claude</strong>, on My own key with the Anthropic Claude
 provider. QUILL drives it through the Claude Agent SDK, with your own

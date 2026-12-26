@@ -227,7 +227,10 @@ def test_which_ai_speaks_connection_model_and_one_clause() -> None:
     plan = ConnectionFacts(stored="chatgpt", chatgpt_signed_in=True)
     assert usage.which_ai_sentence(
         plan, model="gpt-6", chatgpt_count=LocalCount(requests_today=1)
-    ) == ("My ChatGPT plan, gpt-6. 1 request today from QUILL, counted on this computer.")
+    ) == (
+        "My ChatGPT plan, gpt-6, for answers and tasks. "
+        "1 request today from QUILL, counted on this computer."
+    )
     codex = ConnectionFacts(stored="codex", chatgpt_signed_in=True, codex_available=True)
     assert usage.which_ai_sentence(codex).startswith(
         "Codex, on your ChatGPT plan. Single requests go to the plan directly."

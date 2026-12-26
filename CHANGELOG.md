@@ -2,6 +2,24 @@
 
 ## 1.0.0
 
+### Agent tasks on your ChatGPT plan (2026-12-25)
+
+- **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a
+  Project Task now work on My ChatGPT plan, and so do the AI tasks in Quill
+  Radio, QUILL Cast, QUILL Studio, QUILL Player, Quill Inkwell, Quill
+  Converter, QUILL Transcribe and Quill Beacon. QUILL sends your task and its
+  own tools to OpenAI and nothing else: OpenAI's own tools are never offered
+  to a task. Every step that changes something still asks first, and every
+  edit still opens the review. Each step counts toward your plan's usage.
+- **A usage limit pauses the task.** When your plan's limit is reached, the
+  task pauses with the limit sound. QUILL cannot tell when the limit resets,
+  so it says so, and nothing is sent again until you ask.
+- **What you see.** Choose Your AI's About line for My ChatGPT plan now says
+  "Agent tasks: yes.", Which AI Am I Using adds "for answers and tasks", and
+  the task window's status says "Using your ChatGPT plan". If you had chosen
+  Codex, which is paused in this version, QUILL moves you to My ChatGPT plan
+  and says once that it now answers your requests and runs your tasks.
+
 ### When the AI declines, and a sound for a usage limit (2026-12-25)
 
 - **Ask says Declined.** In the AI Conversation window, a reply that refuses,

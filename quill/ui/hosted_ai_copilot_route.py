@@ -16,9 +16,11 @@ what Phase 2 and Phase 4 need from the service and nothing else:
   no switch (10A.5).
 * **GitHub's count**, fetched on a worker and kept for this session, so the
   Usage list and Which AI Am I Using can say it without blocking the window.
-* **The agent engine for the connection in use**: Copilot's tool harness, or
+* **The agent engine for the connection in use**: Copilot's tool harness,
   Codex given this app's own ChatGPT access token -- never another app's
-  (5.4, decision 21).
+  (5.4, decision 21) -- or, on My ChatGPT plan, QUILL's own loop with QUILL's
+  tools sent as function tools on that same sign-in
+  (:mod:`quill.core.ai.harness.chatgpt_tools`).
 """
 
 from __future__ import annotations
@@ -313,10 +315,7 @@ class CopilotRouteMixin:
         if chosen == OWN_KEY:
             return self._own_key_agent_harness()
         if chosen == CHATGPT:
-            from quill.core.ai.chatgpt_tasks_live import chatgpt_tasks_on
-
-            if not chatgpt_tasks_on():
-                return None  # the plan runs no tasks outside the owner's live check
+            # QUILL's own loop, QUILL's tools as function tools (no Codex program).
             from quill.core.ai.harness.chatgpt_tools import ChatGptToolHarness
 
             return ChatGptToolHarness(self.chatgpt)

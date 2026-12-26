@@ -1,7 +1,7 @@
-"""Agent tasks on My ChatGPT plan through QUILL's own tool loop -- live check only.
+"""Agent tasks on My ChatGPT plan through QUILL's own tool loop.
 
-Behind ``QUILL_CHATGPT_TASKS_LIVE_CHECK=1`` (:mod:`quill.core.ai.chatgpt_tasks_live`);
-off, nothing in this module is reached. There is no Codex program here: the
+Do a Document Task, Do a Project Task and every app's own task run here when
+My ChatGPT plan is the connection in use. There is no Codex program: the
 engine is :class:`~quill.core.ai.harness.loop_session.LoopToolSession`, the same
 loop Ollama practice mode runs, so every tool call goes through the family tool
 registry, the permission broker, the approval window and the activity log
@@ -29,7 +29,7 @@ before answering, busy or unavailable, climbs the shared retry ladder in
 limit, an unsupported capability and an unsupported route never do.) The
 access token is asked of the account for each request and kept nowhere here.
 
-**The live-check log.** Lines starting ``ChatGPT tasks:`` go to quill.log:
+**The log.** Lines starting ``ChatGPT tasks:`` go to quill.log:
 the model, the function tool names offered, each tool call's name and call
 id, each turn's end with its count of QUILL tool calls, and any
 ``subscription_sharing_*`` code with its ``error.param``. Never a token, the
@@ -54,6 +54,7 @@ __all__ = [
     "FORBIDDEN_FIELDS",
     "HARNESS_ID",
     "LOG_PREFIX",
+    "SINGLE_REQUEST_SENTENCE",
     "ChatGptLoopSession",
     "ChatGptToolHarness",
     "PlanStep",
@@ -65,9 +66,13 @@ __all__ = [
 
 _log = logging.getLogger(__name__)
 
-#: Every line the live check reads starts with this (quill.log).
+#: Every line of this route's log starts with this (quill.log).
 LOG_PREFIX = "ChatGPT tasks:"
 HARNESS_ID = "chatgpt"
+#: Said when something asks this engine for a one-shot session instead of a task.
+SINGLE_REQUEST_SENTENCE = (
+    "My ChatGPT plan runs agent tasks here. Single requests go to the plan directly."
+)
 
 #: Fields a request on this route never carries (OpenAI's plan-sharing rules).
 FORBIDDEN_FIELDS: frozenset[str] = frozenset({
@@ -274,7 +279,7 @@ def stream_step(
 
 @dataclass
 class ChatGptLoopSession(LoopToolSession):
-    """The shared loop, with the live check's closing log line."""
+    """The shared loop, with the closing log line."""
 
     plan_run: Any = None
 
@@ -394,7 +399,7 @@ class _PlanRun:
 
 
 class ChatGptToolHarness:
-    """Do a Document Task on My ChatGPT plan, through QUILL's own loop (live check only)."""
+    """Agent tasks on My ChatGPT plan, through QUILL's own loop."""
 
     def __init__(
         self,
@@ -417,8 +422,20 @@ class ChatGptToolHarness:
     def display_name(self) -> str:
         return "My ChatGPT plan, QUILL's own tool loop"
 
+    def is_available(self) -> tuple[bool, str | None]:
+        """Always here: nothing to install. The sign-in is Choose Your AI's to ask for."""
+        return True, None
+
     def capabilities(self) -> HarnessCapabilities:
         return HarnessCapabilities(requires_oauth=True, app_tools=True)
+
+    def start_session(
+        self, agent: AgentSpec, ctx: AIContext, gateway: Any, broker: Any, emit: Any
+    ) -> Any:
+        """Single requests take the plan's direct route, as Codex's do (decision 21)."""
+        from quill.core.ai.harness.codex_parts import RefusedSession
+
+        return RefusedSession(SINGLE_REQUEST_SENTENCE, emit)
 
     def start_tool_session(
         self,

@@ -140,6 +140,10 @@ _SRC_OWN_SEE = "AiService.own_key_can_see (hosted_ai_own_key_route.py); own_key_
 _SRC_OWN_STREAM = "own_key_gemini.stream_answer streams; the OpenAI own-key client does not"
 _SRC_OWN_MEDIA = "image_generation.py, cloud_tts.py, gemini_tts.py: own key only (codex.md 7)"
 _SRC_LAYER = "codex.md 10A.7: this layer runs no agent tools on a direct route"
+_SRC_SIWC_TASKS = (
+    "developers.openai.com/siwc/token-sharing-open-source/models-and-inference: function "
+    "tools on the Responses API; QUILL's own loop, quill/core/ai/harness/chatgpt_tools.py"
+)
 #: Agent tasks on My own key (code.md 3.3, 3.5), by the selected provider.
 _SRC_OWN_AGENT: dict[str, tuple[str, str]] = {
     "openai": (
@@ -264,14 +268,11 @@ def _free(web_search_enabled: bool) -> ConnectionRecord:
 
 
 def _chatgpt() -> ConnectionRecord:
-    # No agent tasks on the plan unless the owner's live-check switch is on.
-    from quill.core.ai.chatgpt_tasks_live import tasks_claim
-
     return _record(
         CHATGPT,
         text=Claim(True, _SRC_SIWC_STREAM),
         pictures=Claim(True, _SRC_SIWC_MODELS, "per model"),
-        agent_tools=Claim(*tasks_claim(_SRC_LAYER)),
+        agent_tools=Claim(True, _SRC_SIWC_TASKS),
         web_search=Claim(True, _SRC_SIWC_LIMITS, "if your account allows it"),
         streaming=Claim(True, _SRC_SIWC_STREAM),
         image_generation=Claim(False, _SRC_PLAN_MEDIA),

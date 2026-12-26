@@ -45,7 +45,6 @@ _USING: dict[str, str] = {
     COPILOT: "Using GitHub Copilot",
     CODEX: "Using Codex on your ChatGPT plan",
     OWN_KEY: "Using your selected AI",
-    # Only under the hidden live-check switch (quill/core/ai/chatgpt_tasks_live.py).
     CHATGPT: "Using your ChatGPT plan",
 }
 

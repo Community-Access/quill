@@ -1055,7 +1055,7 @@ one in use, and the window has five things in it, in Tab order:
   key, OpenAI, signed in", "Auto, not set up".
 - **About this connection**, a short read-only line: what it can do, and who
   gets your text and what it costs. For example "Text and pictures, per model.
-  Agent tasks: no. Goes to OpenAI and counts toward your ChatGPT plan."
+  Agent tasks: yes. Goes to OpenAI and counts toward your ChatGPT plan."
 - **Model**, the models that connection offers, from its own list. The first
   one is the service's recommendation and says "(recommended)". The free AI
   says "QUILL chooses the model", and a row you have not signed in to says
@@ -1153,8 +1153,9 @@ provider choice can also route a task, but only to a ready provider that can
 run tasks, and it tells you the destination before starting. Copilot Auto
 priority never chooses or switches providers for you.
 
-Codex is paused in this version while it is checked. If you had chosen it,
-QUILL moved you to your ChatGPT plan and said so once.
+Codex is paused in this version. If you had chosen it, QUILL moved you to My
+ChatGPT plan, which now answers your requests and runs your tasks, and said so
+once.
 
 While your ChatGPT plan's row is selected and signed in, one more
 button appears beside the action button: **Plan Options...**. It
@@ -1226,10 +1227,16 @@ switches and carries on. If nothing you have set up can do it, **Yes** opens
 Some jobs take more than one step: "Fix the heading levels, then build a table
 of contents, then list broken links", or "Turn these notes into actions grouped
 by owner." **AI > Do a Document Task...** (`Ctrl+3`) hands a job like that to
-**GitHub Copilot** or a supported provider in My own key, whichever is in use,
-and it works through the steps with QUILL's own editing tools.
+**My ChatGPT plan**, **GitHub Copilot** or a supported provider in My own key,
+whichever is in use, and it works through the steps with QUILL's own editing
+tools.
 
-GitHub Copilot and supported providers in My own key can do tasks. On
+My ChatGPT plan, GitHub Copilot and supported providers in My own key can do
+tasks. On My ChatGPT plan, QUILL sends your task and QUILL's own tools to
+OpenAI, and every step still asks before it changes anything, the same as on
+any other AI. Each step counts toward your plan's usage. If your plan's usage
+limit is reached, the task pauses and QUILL plays the limit sound; QUILL
+cannot tell when the limit resets, and nothing is sent again until you ask. On
 another AI the menu says **Do a Document Task (needs an AI that runs
 tasks)...**, and pressing it sends nothing and offers to switch, the same way
 as any other AI command.
@@ -1311,8 +1318,8 @@ to change its direction, and nothing you type is lost.
 - If the turn ends before your note is read, it comes back to **Instruction**
   and QUILL says so. If you have typed something else by then, it is queued
   instead.
-- GitHub Copilot, Ollama and an AI on your own key that runs tasks
-  can be steered. An AI that cannot, such as Claude, queues your message
+- My ChatGPT plan, GitHub Copilot, Ollama and an AI on your own key that runs
+  tasks can be steered. An AI that cannot, such as Claude, queues your message
   instead and says so once.
 
 `Alt+Q` moves to **Queued messages**. Each row is one message, in the order
@@ -1558,6 +1565,8 @@ with the rest of AI.
 
 A project task needs an AI that can use tools. These can:
 
+- **My ChatGPT plan**, on your own ChatGPT plan. QUILL sends only its own
+  project tools to OpenAI; OpenAI's own tools are never offered.
 - **GitHub Copilot**, on your own Copilot plan.
 - **Claude**, on My own key with the Anthropic Claude provider. QUILL drives it
   through the Claude Agent SDK, with your own Anthropic key, and only QUILL's

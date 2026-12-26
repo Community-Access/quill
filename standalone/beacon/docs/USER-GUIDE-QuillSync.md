@@ -567,8 +567,8 @@ press it.
   what it has now and what it will have after. Nothing changes until you press
   Apply, and Ctrl+Z takes each change back. It never deletes, trashes, archives,
   opens or publishes anything, and a file you saved is named as "a file on this
-  computer", never by its path. This needs an AI that can run tasks, which
-  today means GitHub Copilot; with any other AI the item says "(needs an AI
+  computer", never by its path. This needs an AI that can run tasks, such as
+  My ChatGPT plan or GitHub Copilot; with any other AI the item says "(needs an AI
   that runs tasks)" and offers to switch instead of sending anything.
 - **Assist > Accounts and Usage > Use My ChatGPT Subscription...** (Alt+F5),
   **Assist > Accounts and Usage > Use My Own AI Key...** (Alt+F2), **Assist > Accounts and Usage > AI Usage...**

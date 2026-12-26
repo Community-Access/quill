@@ -282,7 +282,8 @@ def test_which_ai_and_usage_read_the_live_state(world, tmp_path) -> None:
     record_request(tmp_path, "quill", input_tokens=3, output_tokens=2)
     service = world.make("chatgpt", account=_Account(signed_in=True))
     assert service.which_ai() == (
-        "My ChatGPT plan, gpt-6. 1 request today from QUILL, counted on this computer."
+        "My ChatGPT plan, gpt-6, for answers and tasks. "
+        "1 request today from QUILL, counted on this computer."
     )
     assert service.status_cell() == "AI: ChatGPT plan"
     sentences = [row.sentence for row in service.usage_rows()]
@@ -308,14 +309,19 @@ def test_auto_routes_by_capability_and_announces_the_recipient_before_work(world
 
     assert service.request_connection(("text",), lambda _message: None) == "chatgpt"
     assert said == ["Auto chose your ChatGPT subscription. Your request will go to OpenAI."]
-    assert service.request_connection((AGENT_TOOLS,), lambda _message: None) == "copilot"
-    assert said[-1].startswith("Auto chose your GitHub Copilot.")
+    # The plan runs tasks itself now, so Auto keeps a task on it.
+    assert service.request_connection((AGENT_TOOLS,), lambda _message: None) == "chatgpt"
+    assert said[-1] == "Auto chose your ChatGPT subscription. Your request will go to OpenAI."
 
     service.connection_facts = lambda: ConnectionFacts(
-        stored="auto", chatgpt_signed_in=True, codex_available=True
+        stored="auto",
+        own_key_ready=True,
+        own_key_provider="gemini",
+        copilot_available=True,
+        copilot_signed_in=True,
     )
-    assert service.request_connection((AGENT_TOOLS,), lambda _message: None) == "codex"
-    assert said[-1] == "Auto chose Codex, for tasks. Your request will go to OpenAI."
+    assert service.request_connection((AGENT_TOOLS,), lambda _message: None) == "copilot"
+    assert said[-1].startswith("Auto chose your GitHub Copilot.")
 
 
 def test_auto_retries_after_connectivity_failure_only_after_confirmation(world) -> None:

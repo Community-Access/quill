@@ -916,7 +916,7 @@ already have is listed separately as left out, with yours beside it, so
 nothing here can replace one of yours. Press Apply to add them all, or Don't
 Apply to add none; they go into the same library QUILL uses.
 
-This needs an AI that can run tasks, which today means GitHub Copilot.
+This needs an AI that can run tasks, such as My ChatGPT plan or GitHub Copilot.
 With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything.
 

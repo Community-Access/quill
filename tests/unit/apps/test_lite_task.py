@@ -235,3 +235,50 @@ def test_turn_status_with_no_task_says_so(lite_window):
     (lambda w: w.cmd_ai_turn_status())(win)
 
     assert win.announcements == [NO_TASK_OPEN]
+
+
+def test_on_my_chatgpt_plan_ctrl_3_reaches_quills_own_task_loop(
+    lite_window, agent_window, monkeypatch, tmp_path
+):
+    """My ChatGPT plan runs tasks in QUILL Lite through the shared service, unfaked."""
+    from types import SimpleNamespace
+
+    from quill.core.ai.harness.chatgpt_tools import ChatGptToolHarness
+    from quill.ui.hosted_ai_service import AiService
+
+    class _Account:
+        signed_in = True
+        ended_by_openai = False
+        model = "gpt-6"
+        slug = "quill-lite"
+
+        def access_token(self) -> str:
+            return "token"
+
+    app = SimpleNamespace(
+        ai_agent_name="QUILL Lite",
+        data_dir=tmp_path,
+        settings=SimpleNamespace(
+            ai_connection="chatgpt",
+            ai_own_key_model="",
+            ai_own_key_provider="openai",
+            ai_copilot_model="",
+            ai_codex_model="",
+        ),
+        save_settings=lambda: None,
+    )
+    service = AiService(app)
+    service._chatgpt = _Account()
+    service.route_announce = lambda _s: None
+    win = lite_window("Shopping list. Apples. Bread.")
+    monkeypatch.setattr(win, "_ai_service", lambda: service)
+    monkeypatch.setattr(win, "_ai_safe_mode", lambda: False)
+
+    (lambda w: w.cmd_ai_task())(win)
+
+    hooks = agent_window.last["args"][1]
+    assert hooks.connection == "chatgpt"
+    runner = hooks.make_runner(object(), SimpleNamespace(bridge=None))
+    assert isinstance(runner.harness, ChatGptToolHarness)
+    assert runner.harness.account is service._chatgpt
+    assert win.announcements == []

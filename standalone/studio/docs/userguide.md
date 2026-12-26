@@ -413,7 +413,7 @@ All downloads are disabled in Safe Mode.
 
 ### Choose Your AI, and the AI menu
 
-Studio uses the same AI choice as the rest of the family. **AI > Choose Your AI...** (Ctrl+4) picks where Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Arrow through the list; each row says whether it is in use, signed in or not set up, and Enter uses the one you are on or signs in to it. Studio signs in on its own, as QUILL Studio, and choosing here changes nothing in QUILL or the other apps. If you had already signed Studio in to your ChatGPT plan, it stays in use. Codex is paused in this version while it is checked. If you had chosen it, Studio moved you to your ChatGPT plan and said so once.
+Studio uses the same AI choice as the rest of the family. **AI > Choose Your AI...** (Ctrl+4) picks where Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Arrow through the list; each row says whether it is in use, signed in or not set up, and Enter uses the one you are on or signs in to it. Studio signs in on its own, as QUILL Studio, and choosing here changes nothing in QUILL or the other apps. If you had already signed Studio in to your ChatGPT plan, it stays in use. Codex is paused in this version. If you had chosen it, Studio moved you to My ChatGPT plan, which now answers your requests and runs your tasks, and said so once.
 
 Picture commands use the selected connection when it supports the task. **Describe a Picture**, **Describe a Folder** and **Describe Again** can use a supported picture connection. Manual questions and alternative text suggestions in **Screenshot Inspector**, including questions about a sheet of video frames, require **My own key** with a billing-enabled API key. Automatic screenshot analysis has a separate approval setting.
 
@@ -485,7 +485,7 @@ Two things it can do along the way, and each asks you first (Allow once, Allow f
 - **Look at one picture of what would be recorded.** Only when the AI in use can see. The question names what is captured, like "Take one picture of Notepad and send it to My ChatGPT plan." The first picture on a connection also asks where pictures go, as Describe a Picture does. For a whole display, Studio's own windows are kept out of the picture.
 - **Open the Studio Mixer**, so you can change a device or a level yourself. The AI never changes one.
 
-Sound and video never leave this computer. This needs GitHub Copilot; with another AI in use the menu row says "(needs an AI that runs tasks)" and pressing it offers to switch.
+Sound and video never leave this computer. This needs an AI that runs tasks, such as My ChatGPT plan or GitHub Copilot; with another AI in use the menu row says "(needs an AI that runs tasks)" and pressing it offers to switch.
 
 ### Narrate a recording
 
@@ -493,7 +493,7 @@ Sound and video never leave this computer. This needs GitHub Copilot; with anoth
 
 What is said comes from the captions beside the video, an .srt or .vtt file with the same name. What is seen comes from contact sheets: up to 16 frames from a stretch of the video as one picture, each labelled with its time, the same sheets Ask AI questions about a video makes. Each sheet asks you first, naming the file and the stretch, and only goes to an AI that can see. With an AI that cannot see, the narrative is written from the captions alone, and says so.
 
-When it is done, you read the whole narrative before anything is saved. Enter applies it: Studio saves it as a Markdown file beside the video, named after it, like "Demo narrative.md", and opens it in QUILL. An existing file is never replaced; the new one gets a number. Escape saves nothing. Sound and video never leave this computer. Like the pre-flight check, this needs GitHub Copilot.
+When it is done, you read the whole narrative before anything is saved. Enter applies it: Studio saves it as a Markdown file beside the video, named after it, like "Demo narrative.md", and opens it in QUILL. An existing file is never replaced; the new one gets a number. Escape saves nothing. Sound and video never leave this computer. Like the pre-flight check, this needs an AI that runs tasks, such as My ChatGPT plan or GitHub Copilot.
 
 ### Watching for changes
 

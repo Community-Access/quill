@@ -12,9 +12,10 @@ is the one line below.
 check only. It is not a setting and no guide mentions it.
 
 Someone who had Codex chosen moves to My ChatGPT plan -- the same sign-in, and
-where Codex's single requests already went (decision 21) -- and hears
-:data:`PAUSED_SENTENCE` once: the stored choice changes, so the next launch has
-nothing to say.
+where Codex's single requests already went (decision 21), which now runs agent
+tasks through QUILL's own loop (:mod:`quill.core.ai.harness.chatgpt_tools`) --
+and hears :data:`PAUSED_SENTENCE` once: the stored choice changes, so the next
+launch has nothing to say.
 
 wx-free and strict-typed.
 """
@@ -44,7 +45,8 @@ LIVE_CHECK_ENV = "QUILL_CODEX_LIVE_CHECK"
 
 #: Said once to someone whose stored choice was Codex.
 PAUSED_SENTENCE = (
-    "Codex is paused in this version while it is checked, so your ChatGPT plan is used instead."
+    "Codex is paused in this version, so My ChatGPT plan now answers your requests "
+    "and runs your tasks."
 )
 
 

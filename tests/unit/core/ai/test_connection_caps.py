@@ -29,7 +29,7 @@ def test_the_table_of_10a7() -> None:
     assert caps.can(caps.record_for("free", web_search_enabled=True), "web_search")
     plan = caps.record_for("chatgpt")
     assert caps.can(plan, "pictures") and caps.can(plan, "streaming")
-    assert not caps.can(plan, "agent_tools") and not caps.can(plan, "image_generation")
+    assert caps.can(plan, "agent_tools") and not caps.can(plan, "image_generation")
     assert caps.can(caps.record_for("own_key", own_key_provider="gemini"), "pictures")
     assert caps.can(caps.record_for("own_key", own_key_provider="openai"), "pictures")
     assert caps.can(caps.record_for("own_key", own_key_provider="claude"), "pictures")
@@ -118,7 +118,7 @@ def test_the_offer_lists_who_could_when_nothing_set_up_can() -> None:
     assert offer.target == "" and offer.open_row == "chatgpt"
     tasks = caps.switch_offer("agent_tools", set_up=["free"], in_use="free")
     assert tasks.sentence == (
-        "Agent tasks need My GitHub Copilot, Codex or My own key. Choose one now?"
+        "Agent tasks need My ChatGPT plan, My GitHub Copilot, Codex or My own key. Choose one now?"
     )
 
 

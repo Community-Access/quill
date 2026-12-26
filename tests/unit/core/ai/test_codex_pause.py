@@ -159,3 +159,13 @@ def test_other_choices_are_left_alone(paused: None, tmp_path: Path) -> None:
         service.connection  # noqa: B018 - the read is the act under test
         assert app.settings.ai_connection == choice
         assert said == []
+
+
+def test_the_sentence_says_the_plan_now_runs_their_tasks() -> None:
+    # One sentence, said once: the plan answers and runs tasks through QUILL's own loop.
+    said = codex_pause.PAUSED_SENTENCE
+    assert said == (
+        "Codex is paused in this version, so My ChatGPT plan now answers your requests "
+        "and runs your tasks."
+    )
+    assert said.count(".") == 1

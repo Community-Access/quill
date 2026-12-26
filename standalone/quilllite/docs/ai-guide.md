@@ -901,8 +901,8 @@ shows what it is for.
 ## Do a Document Task
 
 **Do a Document Task** (**Ctrl+3**, in **Tools > AI**) hands a job with several
-steps to GitHub Copilot or a supported provider you chose in My own key:
-"Fix the heading levels, then build a table of contents", or "Turn these notes
+steps to My ChatGPT plan, GitHub Copilot or a supported provider you chose in
+My own key: "Fix the heading levels, then build a table of contents", or "Turn these notes
 into actions grouped by owner." On another AI its name says "(needs an AI that
 runs tasks)", and pressing it sends nothing and offers to switch.
 

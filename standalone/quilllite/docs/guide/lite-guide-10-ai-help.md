@@ -688,8 +688,9 @@ that provider's limits or billing. **No** sends no retry. A limit, sign-in
 failure or document task is never automatically retried. Selecting a specific
 provider instead of Auto means failures never switch you to another provider.
 
-Codex is paused in this version while it is checked. If you had chosen it,
-QUILL Lite moved you to your ChatGPT plan and said so once.
+Codex is paused in this version. If you had chosen it, QUILL Lite moved you to
+My ChatGPT plan, which now answers your requests and runs your tasks, and said
+so once.
 
 **Plan Options.** While your ChatGPT plan's row is selected and
 signed in, a **Plan Options...** button appears beside the action button. It
@@ -726,14 +727,20 @@ nothing and asks whether to switch to one that can, with **Yes** as the default.
 ## Do a Document Task
 
 **Do a Document Task** (**Ctrl+3**), in **Tools > AI**, hands a job with several
-steps to GitHub Copilot or a supported provider you chose in My own key:
-"Fix the heading levels, then build a table of contents", or "Turn these notes
-into actions grouped by owner." On another AI its name says "(needs an AI that
-runs tasks)" and pressing it offers to switch.
+steps to My ChatGPT plan, GitHub Copilot or a supported provider you chose in
+My own key: "Fix the heading levels, then build a table of contents", or "Turn
+these notes into actions grouped by owner." On another AI its name says
+"(needs an AI that runs tasks)" and pressing it offers to switch.
+
+On My ChatGPT plan, QUILL Lite sends your task and its own document tools to
+OpenAI, and every step still asks before it changes anything. Each step counts
+toward your plan's usage. If your plan's usage limit is reached, the task
+pauses and you hear the limit sound; QUILL Lite cannot tell when the limit
+resets, and nothing is sent again until you ask.
 
 The window has these things, in Tab order: **Conversation**, a read-only record
-of the task; **Status**, which names GitHub Copilot or your selected
-own-key AI; **Instruction**, where focus starts; the check box **Enter makes a
+of the task; **Status**, which names the AI doing the task, such as "Using
+your ChatGPT plan"; **Instruction**, where focus starts; the check box **Enter makes a
 new line; Control+Enter sends**; **Queued messages**, a list that is there only
 while a message is waiting; **Messages...**, **Read in QUILL Lite**
 (**Alt+R**) and **Ask Aside...**; **Send**; **Steer**; **Stop**; and **Close**.
@@ -750,8 +757,8 @@ the turn that is running. The step in hand is never interrupted; the AI reads
 your note when that step ends, and you hear "Steering taken in." A steered
 note never answers **Allow This Step?** for you. If the turn ends before your
 note is read, it comes back to **Instruction**, or is queued if you have
-typed something else. GitHub Copilot, Ollama and an own-key AI that
-runs tasks can be steered; an AI that cannot queues your message instead and
+typed something else. My ChatGPT plan, GitHub Copilot, Ollama and an own-key
+AI that runs tasks can be steered; an AI that cannot queues your message instead and
 says so once.
 
 **Alt+Q** moves to **Queued messages**. On a row, **Enter** sends it now,
@@ -1609,8 +1616,8 @@ Choose the **Developer** profile in **Tools > Customize Features**
 own. Either way the project commands appear in the menus below, and they leave
 again when you choose another profile.
 
-Project tasks need a connection that runs tasks: **My GitHub Copilot**
-or a supported provider selected in **My own
+Project tasks need a connection that runs tasks: **My ChatGPT plan**,
+**My GitHub Copilot** or a supported provider selected in **My own
 key**, including OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, custom
 OpenAI-compatible services or Ollama on this computer. QUILL's free AI does
 not run tasks. Choose with **Choose Your AI** (**Ctrl+4**).
@@ -1772,6 +1779,8 @@ disk without Review Changes. A turn that has any on says so in its plan.
 
 ### Engines
 
+- **My ChatGPT plan** runs tasks on your plan, with only QUILL Lite's own tools
+  offered to OpenAI. Each step counts toward your plan's usage.
 - **My GitHub Copilot** runs tasks on your account.
 - **Claude**, on your own Anthropic key, runs through the Claude Agent SDK (software development kit)
   with QUILL's tools and none of Claude Code's own unless you turn them on.

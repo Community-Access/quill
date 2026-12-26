@@ -384,29 +384,73 @@ report.)</p>
 <code>docs/release/RELEASE.md</code>.</p>
 <h2 id="later-notes">Later notes</h2>
 <ul>
-<li><strong>Later note, 2026-12-25 (issue #2570).</strong> The pinned
+<li><p><strong>Later note, 2026-12-25 (issue #2570).</strong> The pinned
 Codex program’s protocol is now recorded from the program itself, in
 <code>tests/unit/core/ai/fixtures/codex_protocol.json</code>, and a test
 fails when QUILL disagrees with it. The procedure for moving the pin is
-in <code>docs/engineering/codex-pin-bump.md</code>.</li>
-<li><strong>Later note, 2026-12-25, on gate G3 and risk R3.</strong>
+in <code>docs/engineering/codex-pin-bump.md</code>.</p></li>
+<li><p><strong>Later note, 2026-12-25, on gate G3 and risk R3.</strong>
 That recording found that the pinned program offers the model tools of
 its own, and offers QUILL’s tools only from inside one of them. It was
 made without a sign-in, so it may not be what a real plan does. It is
 written up as an open finding in
 <code>docs/engineering/codex-pin-bump.md</code> and needs a real run to
-settle.</li>
-<li><strong>Later note, 2026-12-25, on
+settle.</p></li>
+<li><p><strong>Later note, 2026-12-25, on
 <code>account/rateLimits/read</code>.</strong> Still unknown under Sign
 in with ChatGPT. Without a sign-in the pinned program refuses the
 request (“codex account authentication required to read rate
-limits”).</li>
-<li><strong>Later note, 2026-12-25, on the launch line.</strong> The
+limits”).</p></li>
+<li><p><strong>Later note, 2026-12-25, on the launch line.</strong> The
 standalone <code>codex-app-server.exe</code> takes no
 <code>app-server</code> subcommand. QUILL starts it as
 <code>codex-app-server.exe --listen stdio://</code> with the
 <code>-c</code> overrides
-(<code>quill/core/ai/codex_app_server.py</code>).</li>
+(<code>quill/core/ai/codex_app_server.py</code>).</p></li>
+<li><p><strong>Later note, 2026-12-25: the terms read again, and agent
+tasks on the plan without Codex.</strong> The Sign in with ChatGPT terms
+were read on the live page on 2026-12-25 (the version effective 4
+November 2026), with the developer docs for open-source token sharing.
+What that reading settled:</p>
+<ul>
+<li><strong>Function tools are supported on this route.</strong> A
+Responses API request on the plan may carry the app’s own function
+tools. Hosted and built-in tools (image generation, file search, code
+interpreter, hosted MCP, computer use, tool search) and
+<code>programmatic_tool_calling</code> are not.</li>
+<li><strong>Plan usage is open at launch to open-source
+projects.</strong> QUILL is public under the MIT licence, so it
+qualifies.</li>
+<li><strong>The request rules, unchanged and now applied to
+tasks:</strong> <code>store: false</code> and <code>stream: true</code>
+on every request; the whole conversation in <code>input</code> every
+time, never <code>previous_response_id</code>; system text in
+<code>instructions</code>, never a system-role item; none of
+<code>background</code>, <code>conversation</code>,
+<code>max_output_tokens</code>, <code>max_tool_calls</code>,
+<code>metadata</code>, <code>temperature</code>, <code>top_p</code>,
+<code>truncation</code>, <code>user</code>,
+<code>safety_identifier</code>, <code>prompt</code> or
+<code>multi_agent</code>; a turn succeeds only on
+<code>response.completed</code>; the model is one the account lists
+(<code>/v1/models</code>, visibility “list”); requests only from the
+person’s own action, and no background use.</li>
+<li><strong>The errors:</strong>
+<code>subscription_sharing_usage_limit_exceeded</code> (429) is a limit
+pause with no reset time inferred from it;
+<code>subscription_sharing_unsupported_capability</code> (400) names the
+refused part in <code>error.param</code>;
+<code>subscription_sharing_route_not_supported</code> (403) means the
+route is refused.</li>
+</ul>
+<p>So My ChatGPT plan now runs Do a Document Task, Do a Project Task and
+every app’s own task through QUILL’s own tool loop
+(<code>quill/core/ai/harness/chatgpt_tools.py</code>), the loop Ollama
+practice mode uses, with QUILL’s tools sent as function tools and no
+Codex program involved. Codex stays paused
+(<code>quill/core/ai/codex_pause.py</code>). How the route was verified,
+and the log lines that show it working, are in
+<code>docs/engineering/chatgpt-tasks-live-check.md</code>.</p></li>
 </ul>
 <h2 id="where-these-came-from">Where these came from</h2>
 <p><code>codex.md</code> sections 2, 2B, 2C, 7, 9, 10 and 11, and

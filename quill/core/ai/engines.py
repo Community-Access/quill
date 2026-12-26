@@ -33,7 +33,8 @@ def _selection_only(agent: AgentSpec, ctx: AIContext) -> str:
 
 
 def build_engine_registry(agent_name: str = "QUILL") -> HarnessRegistry:
-    """Return a registry of Native, every optional SDK pack and Codex, for selection."""
+    """Return a registry of Native, every optional SDK pack, My ChatGPT plan's task
+    engine and Codex, for selection."""
     registry = HarnessRegistry()
     registry.register(NativeHarness(_selection_only))
     # Imported here (not at module load) to keep the dependency direction clean:
@@ -41,6 +42,11 @@ def build_engine_registry(agent_name: str = "QUILL") -> HarnessRegistry:
     from quill.ai_packs import register_all
 
     register_all(registry, agent_name=agent_name)
+    # My ChatGPT plan's tasks: QUILL's own loop, nothing to install; the account
+    # is the service's, so this entry is for listing and choosing only.
+    from quill.core.ai.harness.chatgpt_tools import ChatGptToolHarness
+
+    registry.register(ChatGptToolHarness(None))
     # Codex is core, not a pack: its engine is the bundled app-server child,
     # with no SDK to install (codex.md 5.2, Phase 4b). It is left out while it
     # is paused in this version (#2570, quill.core.ai.codex_pause).

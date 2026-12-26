@@ -1,4 +1,4 @@
-"""Agent tasks on My ChatGPT plan through QUILL's own loop, behind the live-check switch.
+"""Agent tasks on My ChatGPT plan through QUILL's own loop, for everyone.
 
 Offline only: fake openers stand in for OpenAI's ``/models`` and streamed
 ``/responses``, scripted to ask for a function call, take the tool's output
@@ -20,7 +20,6 @@ from quill.core.ai import connection_caps as caps
 from quill.core.ai.activity_log import ActivityLog
 from quill.core.ai.app_task import AppTaskRunner, AppTaskSpec
 from quill.core.ai.approvals import ApprovalChoice
-from quill.core.ai.chatgpt_tasks_live import LIVE_CHECK_ENV, chatgpt_tasks_on
 from quill.core.ai.family_tools import FamilyTool, FamilyToolRegistry
 from quill.core.ai.harness import AgentSpec, AIContext, supports_app_tools
 from quill.core.ai.harness.chatgpt_tools import (
@@ -42,8 +41,9 @@ _LOGGER = "quill.core.ai.harness.chatgpt_tools"
 
 
 @pytest.fixture(autouse=True)
-def _switch_off_unless_asked(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(LIVE_CHECK_ENV, raising=False)
+def _no_model_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The hidden switch of the live check is gone; nothing in the environment matters.
+    monkeypatch.delenv("QUILL_CHATGPT_TASKS_LIVE_CHECK", raising=False)
     caps.clear_model_capabilities()
 
 
@@ -217,35 +217,48 @@ def _log_lines(caplog: pytest.LogCaptureFixture) -> list[str]:
     return [r.getMessage() for r in caplog.records if r.name == _LOGGER]
 
 
-# -- the switch ------------------------------------------------------------------- #
+# -- on for everyone -------------------------------------------------------------- #
 
 
-def test_the_switch_is_off_unless_set_to_one() -> None:
-    assert chatgpt_tasks_on({}) is False
-    assert chatgpt_tasks_on({LIVE_CHECK_ENV: "0"}) is False
-    assert chatgpt_tasks_on({LIVE_CHECK_ENV: " 1 "}) is True
-    assert LIVE_CHECK_ENV == "QUILL_CHATGPT_TASKS_LIVE_CHECK"
+def test_no_switch_is_needed_and_the_switch_module_is_gone() -> None:
+    import importlib.util
+
+    assert importlib.util.find_spec("quill.core.ai.chatgpt_tasks_live") is None
 
 
-def test_switch_off_the_plan_claims_no_tasks_and_offers_no_engine(tmp_path: Path) -> None:
-    record = caps.record_for(caps.CHATGPT)
-    assert not caps.can(record, caps.AGENT_TOOLS)
-    assert record.claim(caps.AGENT_TOOLS).source == caps._SRC_LAYER  # exactly as before
-    assert caps.auto_connection((caps.AGENT_TOOLS,), caps.all_records(), set_up=["chatgpt"]) == ""
-    service = _service(tmp_path)
-    assert service.agent_harness(caps.CHATGPT) is None
-
-
-def test_switch_on_the_plan_runs_tasks_through_quills_loop(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv(LIVE_CHECK_ENV, "1")
+def test_the_plan_claims_agent_tasks_with_a_documented_source() -> None:
     record = caps.record_for(caps.CHATGPT)
     assert caps.can(record, caps.AGENT_TOOLS)
-    assert "QUILL_CHATGPT_TASKS_LIVE_CHECK" in record.claim(caps.AGENT_TOOLS).source
+    source = record.claim(caps.AGENT_TOOLS).source
+    assert "developers.openai.com/siwc" in source and "chatgpt_tools.py" in source
+    assert record.claim(caps.AGENT_TOOLS).note == ""
+    # Auto picks the plan for a task when it is the one set up.
+    assert (
+        caps.auto_connection((caps.AGENT_TOOLS,), caps.all_records(), set_up=["chatgpt"])
+        == caps.CHATGPT
+    )
+
+
+def test_the_plan_runs_tasks_through_quills_loop(tmp_path: Path) -> None:
     harness = _service(tmp_path).agent_harness(caps.CHATGPT)
     assert isinstance(harness, ChatGptToolHarness) and supports_app_tools(harness)
-    assert harness.id == "chatgpt"
+    assert harness.id == "chatgpt" and harness.account is not None
+
+
+def test_the_ai_hub_lists_the_plans_task_engine() -> None:
+    from quill.core.ai.engines import build_engine_registry
+    from quill.core.ai.harness.chatgpt_tools import SINGLE_REQUEST_SENTENCE
+
+    engine = build_engine_registry().get("chatgpt")
+    assert engine is not None and engine.is_available() == (True, None)
+    said: list[Any] = []
+    result = engine.start_session(None, None, None, None, said.append).run()  # type: ignore[arg-type]
+    assert result.status == "error" and result.error == SINGLE_REQUEST_SENTENCE
+
+
+def test_the_switch_offer_for_tasks_names_the_plan() -> None:
+    offer = caps.switch_offer(caps.AGENT_TOOLS, set_up=["free", "chatgpt"], in_use="free")
+    assert offer.target == caps.CHATGPT and "My ChatGPT plan can" in offer.sentence
 
 
 def _service(tmp_path: Path) -> Any:
@@ -502,3 +515,74 @@ def test_stop_mid_turn_closes_the_stream_and_ends_cancelled(
     assert _log_lines(caplog)[-1] == (
         f"{LOG_PREFIX} turn ended (stopped); QUILL tool calls in this turn: 0."
     )
+
+
+# -- Do a Project Task ------------------------------------------------------------ #
+
+
+class _ProjectUi:
+    def __init__(self) -> None:
+        self.reviews = 0
+
+    def review(self, _changes: Any) -> bool:
+        self.reviews += 1
+        return True
+
+    def approve_command(self, _assessment: Any, _question: str) -> str:
+        return "deny"
+
+    def keep_waiting(self, _seconds: float) -> bool:
+        return False
+
+    def keep_going(self, _steps: int) -> bool:
+        return False
+
+    def plan_ready(self, _steps: list[str]) -> None:
+        pass
+
+    def note(self, _text: str) -> None:
+        pass
+
+    def command_done(self, _sentence: str, _output: Path, ok: bool = True) -> None:
+        pass
+
+    def files_changed(self, _paths: list[Path]) -> None:
+        pass
+
+
+def test_a_project_task_on_the_plan_reads_and_edits_through_review(tmp_path: Path) -> None:
+    from quill.core.ai.project import Project
+    from quill.core.ai.project_task import ProjectTaskRunner
+
+    root = tmp_path / "sample"
+    root.mkdir()
+    (root / "cli.py").write_text("def add(a, b):\n    return a - b\n", encoding="utf-8")
+    edit = {
+        "path": "cli.py",
+        "edits": [{"old": "return a - b", "new": "return a + b"}],
+        "reason": "add should add.",
+    }
+    script = _Script(
+        _call("call_r", "project_read", {"path": "cli.py"}),
+        _call("call_e", "project_edit", edit),
+        _answer("Fixed add."),
+    )
+    ui = _ProjectUi()
+    runner = ProjectTaskRunner(
+        harness=_harness(script),
+        approver=_Approver(ApprovalChoice.ONCE),
+        project=Project(root),
+        ui=ui,
+        data_dir=tmp_path / "data",
+    )
+
+    outcome = runner.finish(runner.start("Make add add.").run())
+
+    assert (root / "cli.py").read_text(encoding="utf-8") == "def add(a, b):\n    return a + b\n"
+    assert ui.reviews == 1 and "Changed cli.py" in outcome.summary
+    assert len(script.bodies) == 3
+    tools = {t["name"] for t in script.bodies[0]["tools"]}
+    assert {"project_read", "project_edit"} <= tools
+    assert all(t["type"] == "function" for t in script.bodies[0]["tools"])
+    read_back = script.bodies[1]["input"][-1]
+    assert read_back["type"] == "function_call_output" and "return a - b" in read_back["output"]

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>The ChatGPT tasks live check</title>
+  <title>Verifying agent tasks on My ChatGPT plan</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -307,57 +307,38 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="the-chatgpt-tasks-live-check">The ChatGPT tasks live check</h1>
-<p><strong>Status:</strong> written 2026-12-25. This is a hidden test
-route, off for everyone. This page is how to run the one check that
-needs a real ChatGPT sign-in, and how to read the answer.</p>
-<h2 id="what-the-check-answers">What the check answers</h2>
-<p>Codex tasks are paused (see <code>codex-g3-live-check.md</code>).
-This route runs Do a Document Task on My ChatGPT plan without Codex at
-all. QUILL runs its own tool loop, the one Ollama practice mode already
-uses, and sends QUILL’s tools to OpenAI as plain function tools. Every
-tool call still goes through QUILL’s approvals, the activity log and
-Review AI Changes.</p>
-<p>The question is whether OpenAI accepts this on a real plan: does the
-model call QUILL’s tool, and does the request come back completed?</p>
-<p>The route follows OpenAI’s rules for plan requests from other apps.
-Each request has <code>store</code> off and <code>stream</code> on. It
-sends the whole conversation every time, puts the instructions in
+<h1 id="verifying-agent-tasks-on-my-chatgpt-plan">Verifying agent tasks
+on My ChatGPT plan</h1>
+<p><strong>Status:</strong> written 2026-12-25. The route is on for
+everyone in QUILL 1.0 and QUILL Lite 2.0. It began behind a hidden
+switch for a live check; the owner turned it on for everyone the same
+day, so the switch is gone. This note says how the route works, how to
+verify it on a real plan, and how to read the log.</p>
+<h2 id="what-the-route-is">What the route is</h2>
+<p>Do a Document Task, Do a Project Task and every app’s own AI task run
+on My ChatGPT plan without Codex. QUILL runs its own tool loop, the one
+Ollama practice mode uses, and sends QUILL’s tools to OpenAI as function
+tools. Every tool call still goes through QUILL’s approvals, the
+activity log and Review AI Changes.</p>
+<p>The route follows OpenAI’s rules for plan requests from other apps
+(the terms read on 2026-12-25 are recorded in
+<code>docs/design/ai-platform-facts.md</code>). Each request has
+<code>store</code> off and <code>stream</code> on. It sends the whole
+conversation every time, puts the instructions in
 <code>instructions</code>, and offers function tools only. Requests are
-sent only while a task you started is running, and a task is never
-repeated.</p>
-<h2 id="before-you-start">Before you start</h2>
-<ul>
-<li>You need a ChatGPT plan you are willing to use for testing. The task
-is a few requests on it.</li>
-<li>You run QUILL from the source folder, <code>C:\QUILL</code>.</li>
-</ul>
-<h2 id="step-1-turn-the-route-on-for-one-session">Step 1: turn the route
-on for one session</h2>
-<p>The switch is a setting called
-<code>QUILL_CHATGPT_TASKS_LIVE_CHECK</code>. It lasts only as long as
-the PowerShell window you set it in.</p>
+sent only while a task the person started is running, and a task is
+never repeated.</p>
+<h2 id="verifying-it-on-a-real-plan">Verifying it on a real plan</h2>
+<p>You need a ChatGPT plan you are willing to use for testing. The task
+is a few requests on it.</p>
 <ol type="1">
-<li><p>Close QUILL.</p></li>
-<li><p>Open PowerShell. Press Windows, type PowerShell, and press
-Enter.</p></li>
-<li><p>Type these three lines, pressing Enter after each:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">QUILL_CHATGPT_TASKS_LIVE_CHECK</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\QUILL</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m quill</span></code></pre></div></li>
-</ol>
-<p>QUILL starts. Leave the PowerShell window open while you test.</p>
-<p>To start the log with a clean slate, close QUILL first and rename
-<code>quill.log</code> in <code>%APPDATA%\Quill\logs</code> to
-<code>quill-before-check.log</code>. QUILL makes a new one when it
-starts.</p>
-<h2 id="step-2-run-the-task">Step 2: run the task</h2>
-<ol type="1">
-<li><p>In QUILL, press Ctrl+4 for Choose Your AI.</p></li>
-<li><p>Go to My ChatGPT plan. Sign in to your ChatGPT plan if it asks.
-Press Use This, then close Choose Your AI. It uses the same model as Ask
-on My ChatGPT plan.</p></li>
+<li><p>Start QUILL. To start the log with a clean slate first, close
+QUILL and rename <code>quill.log</code> in
+<code>%APPDATA%\Quill\logs</code> to
+<code>quill-before-check.log</code>.</p></li>
+<li><p>Press Ctrl+4 for Choose Your AI. Go to My ChatGPT plan and sign
+in if it asks. Its About line says “Agent tasks: yes.” Press Use This,
+then close Choose Your AI.</p></li>
 <li><p>Press Ctrl+N for a new document. Type these three lines:</p>
 <pre class="text"><code>Shopping list
 Apples
@@ -367,72 +348,62 @@ press Enter:</p>
 <pre class="text"><code>Read this document with your tool and tell me how many lines it has. Do not change anything.</code></pre></li>
 <li><p>Answer any approval QUILL asks. Allow reading the
 document.</p></li>
-<li><p>Wait until the task says it finished, or failed.</p></li>
-<li><p>Close QUILL, so the last log lines are written.</p></li>
+<li><p>Wait until the task says it finished, or failed, then close QUILL
+so the last log lines are written.</p></li>
 </ol>
-<p>If Ctrl+3 says agent tasks need a connection that runs tasks, the
-switch was not set in the PowerShell window QUILL was started from. Go
-back to step 1.</p>
-<h2 id="step-3-read-the-log">Step 3: read the log</h2>
-<p>In the same PowerShell window, type this line, then press Enter:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;ChatGPT tasks:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
-<p>It reads out only the lines for this check. They never contain your
-sign-in, the task you typed or the document’s text. If you moved QUILL’s
-data folder, use the <code>logs</code> folder inside it instead.</p>
+<p>The same steps work in QUILL Lite.</p>
+<h2 id="reading-the-log">Reading the log</h2>
+<p>In PowerShell, type this line, then press Enter:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;ChatGPT tasks:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
+<p>The lines never contain the sign-in, the task you typed or the
+document’s text. If the data folder was moved, use the <code>logs</code>
+folder inside it instead.</p>
 <p>The first two lines say which model was used and which tools were
 offered:</p>
 <pre class="text"><code>ChatGPT tasks: model gpt-6.
 ChatGPT tasks: function tools offered: doc_read_outline, doc_read_section, doc_read_document, ...</code></pre>
-<p>The model you see is the one chosen for My ChatGPT plan. The tool
-list is longer than shown here, and its order may differ. Every name
-should start <code>doc_</code>: those are QUILL’s own tools, and no
-other kind is ever offered.</p>
-<p>There are four kinds of answer after that.</p>
-<h3 id="answer-a-quills-tool-is-called-and-the-turn-completes">Answer A:
-QUILL’s tool is called and the turn completes</h3>
+<p>The model is the one chosen for My ChatGPT plan. The tool list is
+longer than shown here, and its order may differ. Every name starts
+<code>doc_</code> in a document task and <code>project_</code> in a
+project task: those are QUILL’s own tools, and no other kind is ever
+offered.</p>
+<h3 id="it-works-a-tool-call-then-a-completed-turn">It works: a tool
+call, then a completed turn</h3>
 <pre class="text"><code>ChatGPT tasks: tool call doc_read_document, call id call_abc123.
 ChatGPT tasks: turn ended (completed); QUILL tool calls in this turn: 1.</code></pre>
 <p>The tool name may differ, and the count may be more than 1. The task
-window says the document has three lines. <strong>The route works on a
-real plan.</strong></p>
-<h3 id="answer-b-the-turn-completes-with-no-tool-call">Answer B: the
-turn completes with no tool call</h3>
+window says the document has three lines.</p>
+<h3 id="a-completed-turn-with-no-tool-call">A completed turn with no
+tool call</h3>
 <pre class="text"><code>ChatGPT tasks: turn ended (completed); QUILL tool calls in this turn: 0.</code></pre>
 <p>OpenAI accepted the tools, but the model answered without calling
-one. Run the task once more. If it happens again, the route works but
-this model does not use tools; try another model for My ChatGPT plan in
-Choose Your AI.</p>
-<h3 id="answer-c-openai-refused-the-request">Answer C: OpenAI refused
-the request</h3>
+one. Run the task once more. If it happens again, try another model for
+My ChatGPT plan in Choose Your AI.</p>
+<h3 id="openai-refused-the-request">OpenAI refused the request</h3>
 <p>A line names OpenAI’s own code, then the turn ends with an error:</p>
 <pre class="text"><code>ChatGPT tasks: OpenAI error subscription_sharing_unsupported_capability; error.param: tools.
 ChatGPT tasks: turn ended (error, QUILL-AI-CHATGPT-UNSUPPORTED); QUILL tool calls in this turn: 0.</code></pre>
 <ul>
 <li><code>subscription_sharing_unsupported_capability</code>: the plan
 does not take something in the request. <code>error.param</code> names
-the part, such as <code>tools</code>. Record it; that is what to
-change.</li>
-<li><code>subscription_sharing_route_not_supported</code>: OpenAI does
-not take plan requests of this kind from other apps. <strong>The route
-is not allowed.</strong></li>
-<li><code>subscription_sharing_usage_limit_exceeded</code>: your plan’s
+the part, such as <code>tools</code>; that is what to change. File it as
+a bug with the line.</li>
+<li><code>subscription_sharing_route_not_supported</code>: OpenAI
+refused plan requests of this kind from other apps. File it at once: the
+route is refused for everyone.</li>
+<li><code>subscription_sharing_usage_limit_exceeded</code>: the plan’s
 usage limit is reached. The task pauses with the limit sound, and QUILL
-says it cannot tell when the limit resets. Try again after it resets;
-this says nothing about the route.</li>
+says it cannot tell when the limit resets. This says nothing about the
+route.</li>
 </ul>
-<h3 id="answer-d-no-chatgpt-tasks-lines-at-all">Answer D: no
-<code>ChatGPT tasks:</code> lines at all</h3>
-<p>The route did not run. Either the switch was not set (see the end of
-step 2), or the task stopped before its first request, for example
-because the model chosen for My ChatGPT plan is not one your plan lists.
-The task window says which.</p>
+<h3 id="no-chatgpt-tasks-lines-at-all">No <code>ChatGPT tasks:</code>
+lines at all</h3>
+<p>The task stopped before its first request, for example because the
+model chosen for My ChatGPT plan is not one the plan lists. The task
+window says which.</p>
 <p>A line ending <code>turn ended (stopped)</code> means Stop was
 pressed during the task.</p>
-<h2 id="step-4-turn-the-route-off-again">Step 4: turn the route off
-again</h2>
-<p>Close QUILL and close the PowerShell window. The switch goes with it.
-Nothing was saved, so the next start is exactly as before.</p>
 <h2 id="where-each-piece-lives">Where each piece lives</h2>
 <table>
 <thead>
@@ -443,10 +414,6 @@ Nothing was saved, so the next start is exactly as before.</p>
 </thead>
 <tbody>
 <tr>
-<td>The switch</td>
-<td><code>quill/core/ai/chatgpt_tasks_live.py</code></td>
-</tr>
-<tr>
 <td>The request, the parse and the log lines</td>
 <td><code>quill/core/ai/harness/chatgpt_tools.py</code></td>
 </tr>
@@ -455,7 +422,7 @@ Nothing was saved, so the next start is exactly as before.</p>
 <td><code>quill/core/ai/harness/loop_session.py</code></td>
 </tr>
 <tr>
-<td>The claim that depends on the switch</td>
+<td>The plan’s claim that it runs tasks</td>
 <td><code>quill/core/ai/connection_caps.py</code></td>
 </tr>
 <tr>
@@ -464,7 +431,8 @@ Nothing was saved, so the next start is exactly as before.</p>
 </tr>
 <tr>
 <td>The tests, all offline</td>
-<td><code>tests/unit/core/ai/test_chatgpt_tasks_live.py</code></td>
+<td><code>tests/unit/core/ai/test_chatgpt_plan_tasks.py</code>,
+<code>tests/unit/apps/test_lite_task.py</code></td>
 </tr>
 </tbody>
 </table>

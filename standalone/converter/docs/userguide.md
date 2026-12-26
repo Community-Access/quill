@@ -2087,8 +2087,8 @@ so you can see exactly what it picked, and starts Convert Now, Join into One
 File or Split by Chapters, the same as if you had pressed them. A joined file
 goes in the output folder under a new name; nothing is ever written over.
 
-This needs an AI that can run tasks: GitHub Copilot, or your own key
-with a provider that runs tasks. With any other AI in use the menu item says
+This needs an AI that can run tasks: My ChatGPT plan, GitHub Copilot, or
+your own key with a provider that runs tasks. With any other AI in use the menu item says
 "(needs an AI that runs tasks)", and choosing it offers to switch instead
 of sending anything. While a task runs,
 anything you type goes to it as a follow-up. When it finishes it tells you what

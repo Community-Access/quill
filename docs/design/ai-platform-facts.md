@@ -78,6 +78,38 @@ The checklist entries are pre-tag items 8 and 9 in `docs/release/RELEASE.md`.
   `codex-app-server.exe` takes no `app-server` subcommand. QUILL starts it as
   `codex-app-server.exe --listen stdio://` with the `-c` overrides
   (`quill/core/ai/codex_app_server.py`).
+- **Later note, 2026-12-25: the terms read again, and agent tasks on the plan
+  without Codex.** The Sign in with ChatGPT terms were read on the live page
+  on 2026-12-25 (the version effective 4 November 2026), with the developer
+  docs for open-source token sharing. What that reading settled:
+  - **Function tools are supported on this route.** A Responses API request on
+    the plan may carry the app's own function tools. Hosted and built-in tools
+    (image generation, file search, code interpreter, hosted MCP, computer use,
+    tool search) and `programmatic_tool_calling` are not.
+  - **Plan usage is open at launch to open-source projects.** QUILL is public
+    under the MIT licence, so it qualifies.
+  - **The request rules, unchanged and now applied to tasks:** `store: false`
+    and `stream: true` on every request; the whole conversation in `input`
+    every time, never `previous_response_id`; system text in `instructions`,
+    never a system-role item; none of `background`, `conversation`,
+    `max_output_tokens`, `max_tool_calls`, `metadata`, `temperature`, `top_p`,
+    `truncation`, `user`, `safety_identifier`, `prompt` or `multi_agent`; a
+    turn succeeds only on `response.completed`; the model is one the account
+    lists (`/v1/models`, visibility "list"); requests only from the person's own
+    action, and no background use.
+  - **The errors:** `subscription_sharing_usage_limit_exceeded` (429) is a
+    limit pause with no reset time inferred from it;
+    `subscription_sharing_unsupported_capability` (400) names the refused part
+    in `error.param`; `subscription_sharing_route_not_supported` (403) means
+    the route is refused.
+
+  So My ChatGPT plan now runs Do a Document Task, Do a Project Task and every
+  app's own task through QUILL's own tool loop
+  (`quill/core/ai/harness/chatgpt_tools.py`), the loop Ollama practice mode
+  uses, with QUILL's tools sent as function tools and no Codex program
+  involved. Codex stays paused (`quill/core/ai/codex_pause.py`). How the route
+  was verified, and the log lines that show it working, are in
+  `docs/engineering/chatgpt-tasks-live-check.md`.
 
 ## Where these came from
 

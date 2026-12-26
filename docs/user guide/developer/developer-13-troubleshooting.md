@@ -54,8 +54,8 @@ off; see the start of this chapter.
 
 ## The task will not start, or says your AI cannot run tasks
 
-Project tasks need My GitHub Copilot or a supported provider selected
-in My own key: OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, a custom
+Project tasks need My ChatGPT plan, My GitHub Copilot or a supported provider
+selected in My own key: OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, a custom
 OpenAI-compatible service, or Ollama on this computer. If the menu says
 "(needs an AI that runs tasks)", press `Ctrl+4` and choose one. QUILL's free
 AI does not run tasks.

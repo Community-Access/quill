@@ -445,8 +445,8 @@ anywhere else.
 so your screen reader reads it one character at a time, and it is already on
 the clipboard, so you only need to paste it on GitHub's page. QUILL Lite does
 not provide a Copilot subscription; GitHub decides what your account can use.
-**Codex** uses the same sign-in as your ChatGPT plan, so once you are signed in
-it is one key away.
+**Codex** is paused in this version. Your ChatGPT plan runs your tasks
+instead, on the same sign-in.
 
 Three keys keep you informed. **Which AI Am I Using** (**Ctrl+8**) tells you in
 one line which AI and model are in use; press it twice to open Choose Your AI.
@@ -458,7 +458,10 @@ free AI's monthly web searches remain.
 
 **Do a Document Task** (**Ctrl+3**) gives an AI a job with several steps, such
 as "fix the heading levels, then build a table of contents." It works with
-GitHub Copilot, Codex, or a supported provider on your own key. QUILL Lite's
+your ChatGPT plan, GitHub Copilot, or a supported provider on your own key.
+On your ChatGPT plan only QUILL Lite's own tools go to OpenAI, each step
+counts toward your plan's usage, and a usage limit pauses the task with the
+limit sound. QUILL Lite's
 own document tools ask before every change and send each edit through **Review
 AI Changes**, where **Ctrl+Z** undoes it, and **Words in this change** lets you
 keep some word edits and drop others. If you allow Copilot's own file and

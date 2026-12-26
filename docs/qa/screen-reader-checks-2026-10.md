@@ -2824,3 +2824,44 @@ Key, asked for something it refuses, is enough.
 - [ ] Checks 1 to 4 with NVDA, in QUILL and QUILL Lite (check 3's switch in QUILL only).
 - [ ] Checks 1 to 4 with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1 and 3 with Narrator.
+
+## Agent tasks on My ChatGPT plan (2026-12-25)
+
+These need a real ChatGPT plan, signed in on My ChatGPT plan in Choose Your AI.
+
+1. **The About line.** Press Ctrl+4 and arrow to My ChatGPT plan. The About
+   line reads "Agent tasks: yes." Press Use This and close the window.
+2. **Which AI Am I Using.** Press Ctrl+8. You hear "My ChatGPT plan", the
+   model, then "for answers and tasks", then the request count.
+3. **No needs-label.** Open the AI menu (Tools > AI in QUILL Lite). Do a
+   Document Task reads its name and Ctrl+3, with no "(needs an AI that runs
+   tasks)".
+4. **A document task.** Press Ctrl+N, type "Shopping list", "Apples" and
+   "Bread" on three lines, press Ctrl+3 and send "Read this document with your
+   tool and tell me how many lines it has. Do not change anything." The status
+   reads "Using your ChatGPT plan". The conversation's replies are labelled
+   ChatGPT. The task says the document has three lines, and the summary says
+   nothing was changed.
+5. **An approval.** Send "Add a fourth line, Milk." Allow This Step? asks
+   first; Don't allow leaves the document as it was and the summary says one
+   proposed step was not taken. Send it again and choose Allow once: Review AI
+   Changes opens, and Ctrl+Z takes the line back after you accept it.
+6. **Stop.** Send a long task, such as "Rewrite every line as a full
+   sentence", and press Stop while it works. You hear that ChatGPT stopped,
+   once, and nothing in the document changed.
+7. **A project task.** With the Developer profile on, open a small practice
+   project and press Ctrl+3. The status names your ChatGPT plan and the
+   project. A read and a proposed edit behave exactly as on GitHub Copilot:
+   the edit waits in Review Changes.
+8. **An app's task.** In Quill Radio, QUILL Cast or Quill Inkwell, on My
+   ChatGPT plan, run its AI task (for example Find and Record in Radio). It
+   opens the same task window and asks before each change.
+9. **Codex moved over.** Only if Codex was chosen before this version: on
+   first start you hear once "Codex is paused in this version, so My ChatGPT
+   plan now answers your requests and runs your tasks." A second start says
+   nothing.
+
+- [ ] Checks 1 to 7 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 7 with JAWS, in QUILL and QUILL Lite.
+- [ ] Check 8 with NVDA in Radio and Cast.
+- [ ] Checks 2 and 4 with Narrator.
