@@ -97,7 +97,9 @@ class ProjectTaskWindow(AgentWindow):
         set_purpose(
             self.instruction,
             "Type what you want done in this project: a change, a question about the "
-            "code, or what to test. While a task runs, sending queues what you type for "
+            "code, or what to test. The first non-Coach task plans read-only for your "
+            "review. Plan First repeats that review on a later turn. While a task runs, "
+            "sending queues what you type for "
             "when the turn ends, and Steer adds it to the running turn",
         )
         self._add_project_controls()
@@ -216,6 +218,11 @@ class ProjectTaskWindow(AgentWindow):
                 session = self._runner.start_plan(instruction)
             else:
                 session = self._runner.start(instruction, coach=coach)
+            # The real runner may have routed the first ordinary task into its
+            # read-only stage even when Plan First is unchecked. Park the queue
+            # and expose review before launching any worker.
+            if not read_only and getattr(self._runner, "planning_active", False):
+                read_only = self._plan_launch(planning=True, approved=None)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             self._plan_launch_failed()
             said = str(error) or task_words.NO_ENGINE
@@ -498,7 +505,9 @@ class ProjectTaskWindow(AgentWindow):
         parts = [state] if state else []
         if self._granted:
             parts.append(task_words.GRANTS_STATUS)
-        if self._bypass_on():
+        if self._plan_running:
+            parts.append("Read-only planning")
+        elif self._bypass_on() and not (self._plan_protected or self._plan_review_waiting()):
             parts.append(words.BYPASS_ON_STATUS)
         if self.coach.GetValue():
             parts.append(words.COACH_STATUS)

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from quill.core.ai.plan_first import ApprovedPlan, PlanFirst
 
 if TYPE_CHECKING:
+    from quill.core.ai.document_task import DocumentTaskOutcome
     from quill.core.ai.family_tools import FamilyToolRegistry
     from quill.core.ai.harness import HarnessResult, ToolSession
     from quill.core.ai.project_transcript import TurnLog
@@ -64,6 +66,29 @@ class PlanRunnerMixin:
             self._supervised_before_plan = None
 
 
+class ProjectPlanRunnerMixin(PlanRunnerMixin):
+    """The optional repeatable stage and first ordinary task share one consent path."""
+
+    review_initial_plan: bool
+    _initial_plan_started: bool
+    coach: bool
+
+    @property
+    def planning_active(self) -> bool:
+        """The host must park at a real planning boundary, not a checkbox guess."""
+        return self._planning
+
+    def requires_initial_plan(self, *, coach: bool | None = None) -> bool:
+        """A non-Coach first turn cannot bypass the task's configured review gate."""
+        coaching = self.coach if coach is None else coach
+        return (
+            self.review_initial_plan
+            and not coaching
+            and not self._initial_plan_started
+            and self._supervised_before_plan is None
+        )
+
+
 def settle_project_plan(
     controller: PlanFirst,
     turn: TurnLog,
@@ -89,3 +114,45 @@ def settle_project_plan(
         "Plan ready for review. No execution started." if snapshot else "Planning stopped."
     )
     return snapshot is not None
+
+
+def finish_project_planning(
+    controller: PlanFirst,
+    turn: TurnLog,
+    result: HarnessResult,
+    registry: FamilyToolRegistry | None,
+    *,
+    pending: bool,
+) -> DocumentTaskOutcome:
+    """Close a read-only stage and never issue a review for a stopped/failed turn."""
+    from quill.core.ai.document_task import DocumentTaskOutcome
+    from quill.core.ai.failure_record import remember_settled
+    from quill.core.ai.task_failures import settle
+
+    if registry is None:
+        controller.cancel()
+        return DocumentTaskOutcome("error", "No planning session was started.")
+    stopped = registry.guard.closed
+    registry.end_turn()
+    if stopped:
+        result = replace(result, status="stopped")
+    settled = settle(
+        result.status,
+        result.error,
+        result.error_code,
+        result.final_text or "\n".join(turn.plan),
+        acted=False,
+        reset_at=result.reset_at,
+    )
+    remember_settled("Project planning", settled)
+    ready = settle_project_plan(
+        controller, turn, replace(result, status=settled.status), registry, pending=pending
+    )
+    return DocumentTaskOutcome(
+        status="stopped" if settled.status == "completed" and not ready else settled.status,
+        summary=turn.result,
+        answer=turn.answer,
+        error=settled.said or result.error,
+        detail=settled.detail,
+        status_text=settled.status_text,
+    )
