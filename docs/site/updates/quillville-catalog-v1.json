@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T04:34:11Z",
+  "generated_at": "2026-12-26T04:42:12Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -38,7 +38,8 @@
           "version": "1.0.0",
           "published_at": "2026-12-26T04:34:07Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
           "notes": "# QuillVille 1.0 Release Notes\n\n*Version 1.0.0 was released on 24 December 2026; build 2 followed the same\nday, and build 3 on 25 December. Help > About QuillVille shows the exact build\nyou have.*\n\n## Build 3: Perspective Meetings installs as a portable copy\n\nIf you chose portable copies, build 2 could not install Perspective Meetings:\nit said the download could not be verified. Perspective Meetings is made\noutside the QUILL family's own build, and its portable copy carries libraries\nas their makers shipped them, some signed by Microsoft or the Python Software\nFoundation and some not signed at all. Build 2 expected every one of them to\ncarry the family's signature. Build 3 accepts, for an app released from its own\nrepository, a library that is unsigned or properly signed by its maker. A\ndamaged signature is still refused, and the app's own program must still carry\nthe family's signature. Apps the family builds are checked as strictly as\nbefore.\n\nWhen a portable copy cannot be installed, or an app publishes none, and the app\nhas an installer, QuillVille now asks whether to install it with its installer\ninstead. Nothing else happens unless you say yes.\n\nGet Help from Support now puts the address, the subject and your whole message\non the clipboard every time, before it asks Windows to open your mail program,\nand tells you so. If no mail program opens, paste them into any email or\nwebmail. **Copy Message and Address** (Alt+C) copies them and opens nothing.\n\nA computer that had never fetched one of the certificates behind the family's\nsignature could also refuse a correctly signed download. QuillVille now lets\nWindows fetch the missing certificate and checks again, still refusing any\nsignature Windows does not trust or that was revoked. If it still cannot\ncheck, it tells you to connect to the internet, let Windows Update finish, and\ntry again.\n\nHelp > Check for Updates offers build 3 to builds 1 and 2.\n\n## Build 2: installing an app finishes\n\nBuild 1 could not install Quill Weather 3.2.0. Weather's installer brings a\nnewer copy of the QuillVille Runtime, the shared program QuillVille itself\nruns on, so it has to close QuillVille to replace it -- and build 1 had\nstarted the installer in a way that closed it as well, leaving Weather\nuninstalled. In build 2 the installer runs on its own. It finishes, QuillVille\nopens again when it is done, and QuillVille tells you what was installed. An\ninstaller that does not replace the runtime leaves QuillVille open, as\nbefore. Installers now run one at a time, so the apps you check in the welcome\nare installed one after another, and an app QuillVille opens stays open when\nQuillVille closes.\n\nBuild 2 also fixes Install after a restart. Opened again within twelve hours\nof its last check, build 1 said \"Could not check for a version to install\" for\nevery app you did not have, and Install stayed dimmed until you pressed F5.\nQuillVille now reads the published versions at every start while Check for\nUpdates Automatically is on; with it off, Install reads them first.\n\nHelp > Check for Updates offers build 2 to build 1. If Weather did not\ninstall, install it again from QuillVille after updating.\n\nA friend tells you about the QUILL app that records podcasts. You go looking\nfor it, find a release page, wonder which file is the right one, and somewhere\nalong the way forget whether you already have Quill Radio, or which version of\nit. Every QUILL app used to start like that: as something you had to find on\nyour own.\n\nQuillVille is where that ends. It is one window that knows the whole QUILL\nfamily. It tells you which apps you have, which you do not, and which have\nsomething new, and it gets any of them for you with one key.\n\n## Start here\n\nOpen QuillVille and you land on a list of every app in the family, with the\nsearch box above it. Type what you want to do, select the app it finds, and\npress its main button: Open, Install or Update. That is the whole idea, and\nthe rest of these notes are the details that m"
         }
@@ -875,5 +876,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "j6UQuz0q4qeKOGv5W1K6K+3huxe5A/SFBQ11e7LMEClyrXKQ7VFSr4gQjTreWieOaBHIiLsuYvvNhckR5tEWAA=="
+  "signature_ed25519": "qrq1t9nB/D0LMS7x/n05HS84JShtt95U2O5qkfhX6lfW4kmzpTSeZXAWeAcN/uMoby4UxmiWusSfzEefC/PBDA=="
 }
