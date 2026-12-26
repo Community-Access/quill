@@ -20,6 +20,7 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.core.ai import copilot_auth  # noqa: E402
+from quill.core.ai.device_login import TRANSIENT_POLL_LIMIT  # noqa: E402
 from quill.core.github.oauth_sign_in import WorkbenchSignIn  # noqa: E402
 from quill.ui import github_device_sign_in  # noqa: E402
 from quill.ui.github_device_sign_in import TITLE, sign_in_with_github  # noqa: E402
@@ -34,7 +35,9 @@ _CODE_REPLY = {
 
 
 class _Harness:
-    def __init__(self, monkeypatch, polls: list[dict[str, Any]], *, browser: bool = True) -> None:
+    def __init__(
+        self, monkeypatch, polls: list[dict[str, Any] | Exception], *, browser: bool = True
+    ) -> None:
         self.polls = list(polls)
         self.jobs: list[tuple[str, Any, Any, Any]] = []
         self.ui: list[tuple[Any, tuple[Any, ...]]] = []
@@ -50,8 +53,16 @@ class _Harness:
             github_device_sign_in, "_launch", lambda url: self.opened.append(url) or browser
         )
         monkeypatch.setattr("quill.ui.dialog_contract.show_modal_dialog", self.modal)
-        self.flow = WorkbenchSignIn("QUILL", poster=self.post)
-        self.flow._sleep = lambda _s: None  # type: ignore[method-assign]
+        self.elapsed = 0.0
+        self.flow = WorkbenchSignIn("QUILL", poster=self.post, clock=lambda: self.elapsed)
+        self.flow._sleep = self.sleep  # type: ignore[method-assign]
+
+    def sleep(self, seconds: float) -> None:
+        if self.flow.cancelled.is_set():
+            from quill.core.github.oauth_sign_in import GitHubSignInCancelled
+
+            raise GitHubSignInCancelled("Sign-in cancelled.")
+        self.elapsed += seconds
 
     def post(self, url: str, _form: dict[str, str]) -> dict[str, Any]:
         if url == copilot_auth.GITHUB_DEVICE_AUTH_URL:
@@ -143,7 +154,8 @@ def test_success_copies_the_code_opens_the_page_and_returns_the_token(monkeypatc
     ],
 )
 def test_github_saying_no_leaves_one_sentence_and_no_token(monkeypatch, reply, sentence) -> None:
-    harness = _Harness(monkeypatch, [reply])
+    replies = [reply] * (TRANSIENT_POLL_LIMIT + 1) if isinstance(reply, OSError) else [reply]
+    harness = _Harness(monkeypatch, replies)
 
     assert harness.run() is None
 
