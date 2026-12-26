@@ -191,7 +191,10 @@ class ProjectTaskWindow(AgentWindow):
             session = self._runner.start(instruction, coach=coach)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             said = str(error) or task_words.NO_ENGINE
-            self._write(said)
+            from quill.core.ai.conversation_model import RecordKind
+
+            self._write(said, kind=RecordKind.ERROR)
+            self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
         self._write(words.turn_started(len(self._runner.turns), coach))
@@ -204,6 +207,9 @@ class ProjectTaskWindow(AgentWindow):
         runner = self._runner
         self._attach_queue(session)
         self._running = True
+        from quill.core.ai.conversation_model import SessionState
+
+        self._model.set_state(SessionState.WORKING)
         self._reply = []
         self._replied = False
         self._speech_budget = self._new_budget()
@@ -236,8 +242,7 @@ class ProjectTaskWindow(AgentWindow):
         for waiting in self._present_next:
             waiting.answer(waiting.default)
         self._present_next = []
-        self._pending_withdraw_all()  # their rows stay, and stop waiting (#2576)
-        super()._halt()
+        super()._halt()  # their rows stay, and stop waiting (#2576)
 
     def explain_last_turn(self) -> None:
         if self._running:
@@ -277,6 +282,10 @@ class ProjectTaskWindow(AgentWindow):
         if waiting.future.done():
             return
         waiting.item = self._pending_add(waiting.sentence)
+        if waiting.changes is not None:
+            from quill.core.ai.conversation_changes import add_review
+
+            waiting.model_change_ids = list(add_review(self._model, waiting.changes))
         if self.IsActive():
             self._ask_now(waiting)
             return
@@ -333,8 +342,20 @@ class ProjectTaskWindow(AgentWindow):
                 self._park(lambda: self._ask_now(waiting))
             else:
                 value = waiting.default if value == LATER else value
+                # Snapshot reviewed hunk choices before releasing the worker.
+                if waiting.changes is not None:
+                    from quill.core.ai.conversation_changes import settle_review
+
+                    settle_review(
+                        self._model,
+                        waiting.changes,
+                        waiting.model_change_ids,
+                        approved=bool(value) and not waiting.future.done(),
+                    )
                 waiting.answer(value)
-                self._pending_done(waiting.item, answer_words(value))
+                self._pending_done(
+                    waiting.item, answer_words(value), accepted=bool(value) and str(value) != "deny"
+                )
                 self._notice_answered()  # its notice is no longer New (#2559)
                 if self and self._running:
                     self._set_status(task_words.WORKING)
@@ -376,7 +397,11 @@ class ProjectTaskWindow(AgentWindow):
             return
         self._flush_reply()
         self._mark("plan")
-        self._write("Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)))
+        from quill.core.ai.conversation_model import RecordKind
+
+        self._write(
+            "Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)), kind=RecordKind.PLAN
+        )
         self._stream_plan(steps)
         self._tell(self._speech_budget.notice(words.plan_ready(len(steps))) or "")
 
@@ -390,7 +415,9 @@ class ProjectTaskWindow(AgentWindow):
         if not self:
             return
         self._flush_reply()
-        self._write(sentence)
+        from quill.core.ai.conversation_model import RecordKind
+
+        self._write(sentence, kind=RecordKind.COMMAND if ok else RecordKind.ERROR)
         self._stream_add(streams.ACTION if ok else streams.PROBLEM, sentence)
         self._say_result(sentence, ok)  # a failure in every mode; and its cue
 

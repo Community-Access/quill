@@ -223,7 +223,6 @@ class AppAskFrame(AiChatFrame):
         answer = answer.strip() or "There is no help written for this window yet."
         self._conversation.add("user", row.label)
         self._conversation.add("assistant", answer)
-        self._show_transcript()
         self._status.SetValue(_LOCAL_STATUS)
         self._message.SetFocus()
         self._announce(f"{speakable_line(answer)} {_LOCAL_STATUS}")

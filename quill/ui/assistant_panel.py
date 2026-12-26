@@ -150,8 +150,11 @@ class AskQuillChatDialog(
         active_row.Add(self._change_provider_btn, 0)
         outer.Add(active_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
 
-        self._full_messages: list[str] = []
-        self._transcript: list[tuple[str, str]] = []
+        from quill.core.ai.conversation_model import ConversationModel, Session
+        from quill.ui.agent_views_host import AgentViewsHost
+
+        self._model = ConversationModel(Session(title="Ask QUILL"))
+        self._views = AgentViewsHost(self._model, self._append_classic)
         # Hey QUILL Phase 4: a voice question routed here pre-fills the composer
         # so the user can confirm and send; voice never fires an AI request on
         # its own (a person stays in the loop for every network call).
@@ -506,9 +509,20 @@ class AskQuillChatDialog(
 
     # -- Conversation ---------------------------------------------------------
 
+    @property
+    def _transcript(self) -> list[tuple[str, str]]:
+        return self._model.messages()
+
     def _append(self, speaker: str, text: str) -> None:
-        self._full_messages.append(text)
-        self._transcript.append((speaker, text))
+        from quill.core.ai.conversation_model import RecordKind
+
+        if speaker == "You":
+            self._model.start_turn(text, classic_text=text)
+        else:
+            self._model.append(RecordKind.ANSWER, text, speaker=speaker, classic_text=text)
+
+    def _append_classic(self, record) -> None:
+        speaker, text = record.speaker, record.full_text
         if getattr(self, "_insert_button", None) is not None:
             self._insert_button.Enable(True)
         if self._webview is not None:
@@ -518,6 +532,10 @@ class AskQuillChatDialog(
         self._fallback_show(display, len(self._transcript) - 1)
 
     def _set_busy(self, busy: bool) -> None:
+        from quill.core.ai.conversation_model import SessionState
+
+        if hasattr(self, "_model"):
+            self._model.set_state(SessionState.WORKING if busy else SessionState.IDLE)
         self._update_thinking(busy)
         if self._webview is not None:
             self._webview.set_input_enabled(not busy)

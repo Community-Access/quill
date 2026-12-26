@@ -45,6 +45,11 @@ class AgentQuestionsMixin:
         launcher = wx.Window.FindFocus()
         if launcher is None or not self.IsDescendant(launcher):
             launcher = self.instruction
+        from quill.core.ai.conversation_model import RecordKind
+
+        model = self._model  # type: ignore[attr-defined]
+        record = model.open_request(RecordKind.QUESTION, question)
+        answer: UserInputAnswer | None = None
         self._notify_needs_you()
         try:
             if choices:
@@ -53,7 +58,6 @@ class AgentQuestionsMixin:
                 if allow_freeform:
                     options.append("Enter a different answer")
                 dialog = wx.SingleChoiceDialog(self, question, title, options)
-                answer: UserInputAnswer | None = None
                 choose_freeform = False
                 try:
                     apply_modal_ids(
@@ -79,12 +83,14 @@ class AgentQuestionsMixin:
                 finally:
                     dialog.Destroy()
                 if choose_freeform:
-                    return self._present_text_answer(question, title, asker)
+                    answer = self._present_text_answer(question, title, asker)
                 return answer
             if not allow_freeform:
                 raise ValueError(f"{asker} requested input without choices or freeform answers.")
-            return self._present_text_answer(question, title, asker)
+            answer = self._present_text_answer(question, title, asker)
+            return answer
         finally:
+            model.resolve_request(record.id, accepted=answer is not None)
             self._notice_answered()
             if self and not self.IsBeingDeleted():
                 focus_on(self, launcher)

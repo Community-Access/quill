@@ -121,6 +121,7 @@ class ChatRepliesMixin:
 
     def _on_closing(self, event: Any) -> None:
         self._closing = True
+        self._views.close()  # type: ignore[attr-defined]
         event.Skip()
 
     def _gone(self) -> bool:
@@ -151,8 +152,10 @@ class ChatRepliesMixin:
         self._busy = False
         self._conversation.add("user", message)
         self._conversation.add("assistant", words, declined=True)
+        from quill.core.ai.conversation_model import SessionState
+
+        self._conversation.model.set_state(SessionState.DONE)
         self._save_exchange(message, words)
-        self._show_transcript()  # type: ignore[attr-defined]
         self._take_sent(message)
         self._send_button.Enable()
         self._status.SetValue("Declined.")  # type: ignore[attr-defined]
@@ -168,6 +171,7 @@ class ChatRepliesMixin:
             self._declined(sent, refusal, detail=message)  # declined, not broken
             return
         remember_failure(message)
+        self._conversation.model.finish("error", error=True)
         self._busy = False
         if self._gone():
             self._announce(message)
@@ -225,12 +229,13 @@ class ChatRepliesMixin:
             # (and one session object keeps writing the file).
             self._conversation.add("user", message)
             self._conversation.add("assistant", text, declined=reads_as_declined(text))
+            self._conversation.model.finish("completed")
             self._save_exchange(message, text)
-            self._show_transcript()  # type: ignore[attr-defined]
             self._announce(f"{LATE_SAME} {spoken_delivery(text)}")
             return
         asked.conversation.add("user", message)
         asked.conversation.add("assistant", text, declined=reads_as_declined(text))
+        asked.conversation.model.finish("completed")
         before = asked.session
         after = self._record(asked.conversation, before, message, text)
         saved = self._store is not None and after is not None and after is not before

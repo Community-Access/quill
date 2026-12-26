@@ -45,9 +45,11 @@ import wx
 from quill.core.ai import agent_task_words as words
 from quill.core.ai import task_notify
 from quill.core.ai.approvals import UiApprovalBridge
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session, SessionState
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_views_host import AgentViewsHost
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
@@ -136,7 +138,13 @@ class AgentWindow(
         self._reply: list[str] = []
         self._replied = False
         #: Every instruction and reply, for Messages and Read in QUILL (#2530).
-        self._messages: list[tuple[str, str]] = []
+        self._model = ConversationModel(
+            Session(
+                title=hooks.title,
+                engine=hooks.connection,
+                folder_or_document=getattr(hooks, "project", ""),
+            )
+        )
         self._turn_reply = ""
         self._speech_budget = self._new_budget()
         #: The instruction last sent, and the one held at a provider's limit (#2617).
@@ -153,6 +161,9 @@ class AgentWindow(
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
         self.transcript = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self._views = AgentViewsHost(
+            self._model, lambda row: self._append_classic(row.classic_text or "")
+        )
         set_accessible_name(self.transcript, "Conversation")
         self.transcript.SetHelpText(
             "Everything said in this task: what you asked, each step taken, and the "
@@ -302,6 +313,7 @@ class AgentWindow(
             self._release_hold()
             self.stop_button.Disable()
             self._write(words.HOLD_ENDED)
+            self._model.set_state(SessionState.STOPPED)
             self._set_status("Stopped.")
             self._hooks.announce(words.HOLD_ENDED)
             return
@@ -318,6 +330,7 @@ class AgentWindow(
         """End the task touching no control: Stop's work, and a window destroyed under it."""
         self._parked = []  # each is answered Don't allow just below
         self._approval.cancel()
+        self._pending_withdraw_all()
         if self._host_bridge is not None:
             self._host_bridge.cancel()  # a worker waiting on the editor is released too
         if self._runner is not None:
@@ -328,6 +341,8 @@ class AgentWindow(
         if event.GetEventObject() is self and self._running:
             self._running = False
             self._halt()
+        if event.GetEventObject() is self:
+            self._views.close()
         self._forget_notice(event)
         event.Skip()
 
@@ -346,12 +361,14 @@ class AgentWindow(
             session = runner.start(instruction)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             said = str(error) or words.NO_ENGINE
-            self._write(said)
+            self._write(said, kind=RecordKind.ERROR)
+            self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
         self._runner = runner
         self._attach_queue(session)
         self._running = True
+        self._model.set_state(SessionState.WORKING)
         self._stream_begin(instruction)
         self._reply = []
         self._replied = False
@@ -379,11 +396,18 @@ class AgentWindow(
             self._replied = True
         elif event.kind in _STEP_EVENTS and event.summary:
             self._flush_reply()
-            self._write(event.summary)
+            self._record_event(event, visible=True)
             self._stream_event(event)
             message = self._speech_budget.message(event)
             if message:
                 self._tell(message)
+        elif event.summary:
+            self._record_event(event, visible=False)
+
+    def _record_event(self, event: AgentEvent, *, visible: bool) -> None:
+        from quill.core.ai.conversation_event_adapter import record_event
+
+        record_event(self._model, event, visible=visible)
 
     def _flush_reply(self) -> None:
         text = "".join(self._reply).strip()
@@ -407,13 +431,14 @@ class AgentWindow(
         summary = str(outcome.summary)
         if outcome.error:
             summary = f"{summary} {outcome.error}".strip()
-        self._write(summary)
+        self._write(summary, kind=RecordKind.ERROR if outcome.error else RecordKind.NOTE)
         self._write_usage()  # what the turn used: written, not announced (#2564)
         detail = str(getattr(outcome, "detail", "") or "")
         if detail:  # the raw words, one line below, never spoken (#2612)
             self._write(words.details_line(detail))
         self._granted = False  # a "for this task" grant ends with the task
         paused = getattr(outcome, "status", "") == "paused"
+        self._model.finish(str(getattr(outcome, "status", "") or ""), error=bool(outcome.error))
         if paused:  # held, never resubmitted: Resume or Stop is the person's (#2617)
             self._held = self._last_instruction
             self.resume_button.Enable(bool(self._held))
@@ -436,7 +461,8 @@ class AgentWindow(
         said = str(getattr(error, "sentence", "") or error) or "The task could not finish."
         if self:
             self._forget_questions()
-            self._write(said)
+            self._write(said, kind=RecordKind.ERROR)
+            self._model.finish("error", error=True)
             self.stop_button.Disable()
             self._set_status("Stopped.")
             self._stream_failed(said)
@@ -447,9 +473,14 @@ class AgentWindow(
 
     # -- plumbing ---------------------------------------------------------------- #
 
-    def _write(self, line: str) -> None:
+    def _write(self, line: str, *, kind: RecordKind = RecordKind.NOTE) -> None:
         """Add a line to the transcript, silently (the reader reaches it by Shift+Tab)."""
         if not self or not line.strip():
+            return
+        self._model.append(kind, line.strip(), classic_text=line.strip())
+
+    def _append_classic(self, line: str) -> None:
+        if not self:
             return
         selection = self.transcript.GetSelection()
         prefix = "\n\n" if self.transcript.GetLastPosition() else ""

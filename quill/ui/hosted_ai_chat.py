@@ -44,7 +44,9 @@ from typing import Any
 
 import wx
 
+from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
+from quill.ui.agent_views_host import AgentViewsHost
 from quill.ui.ai_conversation_tools import (
     RecentMessageReader,
     bind_recent_message_keys,
@@ -121,6 +123,9 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             lines=10,
         )
 
+        self._views = AgentViewsHost(
+            self._conversation.model, lambda row: self._append_classic(row.classic_text or "")
+        )
         self._add_before_message(panel, sizer)  # an app's quick list (hosted_ai_app_ask)
         label = wx.StaticText(panel, label="Your &message")
         self._message = make_prompt_box(  # Enter, Shift+Enter, code blocks (#2549)
@@ -298,6 +303,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
                 self._conversation.excerpts = []
         history = self._conversation.history_for(message, limit)
         self._busy = True
+        self._conversation.model.set_state(SessionState.WORKING)
         self._send_button.Disable()
         self._status.SetValue("Working...")
         self._announce("Working.")
@@ -333,9 +339,9 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         self._busy = False
         self._conversation.add("user", message)
         self._conversation.add("assistant", text)
+        self._conversation.model.set_state(SessionState.DONE)
         self._save_exchange(message, text)
         self._conversation.set_aside += max(0, int(dropped or 0))
-        self._show_transcript()
         self._take_sent(message)
         self._send_button.Enable()
         used = "Ready."
@@ -357,17 +363,16 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             self.on_reply(spoken)
         self._announce(spoken)
 
-    def _show_transcript(self) -> None:
-        """Put the conversation in the transcript without moving a reader in it.
-
-        The transcript only grows, so somebody arrowing through it when a reply
-        lands keeps their place; otherwise it shows its end.
-        """
+    def _append_classic(self, line: str) -> None:
+        if self._gone():
+            return
+        selection = self._transcript.GetSelection()
+        end = self._transcript.GetLastPosition()
         reading = wx.Window.FindFocus() is self._transcript
-        where = self._transcript.GetInsertionPoint()
-        self._transcript.SetValue(self._conversation.transcript())
-        if reading:
-            self._transcript.SetInsertionPoint(where)
+        prefix = "\n\n" if end else ""
+        self._transcript.AppendText(prefix + line)
+        if reading or selection != (end, end):
+            self._transcript.SetSelection(*selection)
         else:
             self._transcript.SetInsertionPointEnd()
 
@@ -431,7 +436,11 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             if turn.role in ("user", "assistant") and turn.text.strip():
                 refused = turn.role == "assistant" and reads_as_declined(turn.text)
                 conversation.add(turn.role, turn.text, declined=refused)
+        self._views.close()
         self._conversation = conversation
+        self._views = AgentViewsHost(
+            conversation.model, lambda row: self._append_classic(row.classic_text or "")
+        )
         self._session = session
         self._list_position = None
         self._told_set_aside = False
@@ -448,7 +457,11 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     def _start_over(self) -> None:
         self._leave_pending_behind()
+        self._views.close()
         self._conversation = Conversation()
+        self._views = AgentViewsHost(
+            self._conversation.model, lambda row: self._append_classic(row.classic_text or "")
+        )
         self._session = None
         self._list_position = None
         self._told_set_aside = False

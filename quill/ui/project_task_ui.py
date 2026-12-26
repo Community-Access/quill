@@ -33,12 +33,21 @@ __all__ = ["ProjectWindowUi"]
 class _Waiting:
     """One question the task is waiting on, held until the person is in the window."""
 
-    def __init__(self, ask: Callable[[], Any], default: Any, sentence: str = "") -> None:
+    def __init__(
+        self,
+        ask: Callable[[], Any],
+        default: Any,
+        sentence: str = "",
+        *,
+        changes: Any = None,
+    ) -> None:
         self.ask = ask
         self.default = default
         #: The request in one sentence, and its row in Agent Activity (#2576).
         self.sentence = sentence
         self.item: Any = None
+        self.changes = changes
+        self.model_change_ids: list[str] = []
         self.future: Future[Any] = Future()
 
     def answer(self, value: Any) -> None:
@@ -62,8 +71,15 @@ class ProjectWindowUi:
 
     # -- answers ---------------------------------------------------------------- #
 
-    def _ask(self, ask: Callable[[], Any], default: Any, sentence: str = "") -> Any:
-        waiting = _Waiting(ask, default, sentence)
+    def _ask(
+        self,
+        ask: Callable[[], Any],
+        default: Any,
+        sentence: str = "",
+        *,
+        changes: Any = None,
+    ) -> Any:
+        waiting = _Waiting(ask, default, sentence, changes=changes)
         with self._lock:
             if self._cancelled:
                 return default
@@ -97,6 +113,7 @@ class ProjectWindowUi:
                 lambda: review_project_changes(window, changes, window.announce),
                 False,
                 REVIEW_REQUEST,
+                changes=changes,
             )
         )
         if not accepted:

@@ -142,7 +142,7 @@ def test_appending_200_rows_moves_nothing_and_says_nothing(
 
 _REBUILDERS = {"SetValue", "ChangeValue", "Clear", "Remove", "Replace", "ShowPosition", "Cut"}
 #: The only places allowed to move the conversation's caret: the person asked.
-_MAY_MOVE_CARET = {"_write": {"SetSelection"}, "_go_to": {"SetInsertionPoint", "SetFocus"}}
+_MAY_MOVE_CARET = {"_append_classic": {"SetSelection"}, "_go_to": {"SetInsertionPoint", "SetFocus"}}
 
 
 def _transcript_calls(module: Any) -> list[tuple[str, str]]:
@@ -181,14 +181,14 @@ def test_no_code_in_the_task_windows_can_rebuild_or_move_the_conversation() -> N
     calls: list[tuple[str, str]] = []
     for module in modules:
         calls.extend(_transcript_calls(module))
-    assert ("_write", "AppendText") in calls  # the one way text is added
+    assert ("_append_classic", "AppendText") in calls  # the one way text is added
     assert [c for c in calls if c[1] in _REBUILDERS] == []
     movers = {"SetSelection", "SetInsertionPoint", "SetInsertionPointEnd", "SetFocus"}
     for function, method in calls:
         if method in movers:
             assert method in _MAY_MOVE_CARET.get(function, set()), (function, method)
     appenders = {function for function, method in calls if method == "AppendText"}
-    assert appenders == {"_write"}  # every append goes through the path that restores
+    assert appenders == {"_append_classic"}  # every append goes through the path that restores
 
 
 # -- Review Changes: rows update in place ------------------------------------------ #
@@ -278,3 +278,26 @@ def test_accepting_a_change_leaves_the_caret_where_the_details_are_being_read(
         assert dialog.details.GetValue() != text and dialog.details.GetInsertionPoint() == 0
     finally:
         dialog.Destroy()
+
+
+def test_hosted_classic_append_preserves_selection_and_never_rebuilds(wx_session_app, monkeypatch):
+    """Exercise the other shared editor entry point, not a substitute widget."""
+    from quill.ui.hosted_ai_chat import AiChatFrame
+    from tests.unit.ui.test_hosted_ai_chat import _Service
+
+    frame = AiChatFrame(None, _Service(), announce=lambda _text: None)
+    try:
+        frame._conversation.add("user", "An earlier question.")
+        frame._conversation.add("assistant", "An earlier answer to park inside.")
+        frame._transcript.SetSelection(4, 9)
+        selection = frame._transcript.GetSelection()
+        rebuilt = []
+        monkeypatch.setattr(frame._transcript, "SetValue", lambda *_: rebuilt.append(True))
+        for i in range(200):
+            frame._conversation.add("user", f"Question {i}")
+            frame._conversation.add("assistant", f"Answer {i}")
+        assert frame._transcript.GetSelection() == selection
+        assert not rebuilt
+        assert frame._transcript.GetValue().endswith("AI: Answer 199")
+    finally:
+        frame.Destroy()
