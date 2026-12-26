@@ -66,9 +66,14 @@ from quill.core.ai.harness import (
 )
 from quill.core.ai.harness.codex_errors import ACTED_THEN_SIGNED_OUT, turn_outcome
 from quill.core.ai.harness.codex_errors import SIGNED_OUT as _SIGNED_OUT
+from quill.core.ai.harness.codex_parts import DECLINE_ANSWERS as _DECLINE_ANSWERS
+from quill.core.ai.harness.codex_parts import G3_LOG_PREFIX, g3_call_route
+from quill.core.ai.harness.codex_parts import VENDOR_KINDS as _VENDOR_KINDS
+from quill.core.ai.harness.codex_parts import RefusedSession as _RefusedSession
+from quill.core.ai.harness.codex_parts import plain_error as _plain
+from quill.core.ai.harness.codex_parts import with_vendor_shell as _with_vendor_shell
 from quill.core.ai.harness.codex_requests import approval_detail, refusal_words, remember_item
 from quill.core.ai.harness.codex_steer import CodexSteering
-from quill.core.error_codes import CodedError
 from quill.core.missing_parts import CODEX_MISSING
 from quill.stability.safe_mode import should_enable_safe_mode
 
@@ -83,9 +88,11 @@ if TYPE_CHECKING:
 __all__ = [
     "CodexHarness",
     "CodexToolSession",
+    "G3_LOG_PREFIX",
     "ServerFactory",
     "SINGLE_REQUEST_SENTENCE",
     "LIMIT_SENTENCE",
+    "g3_call_route",
 ]
 
 _log = logging.getLogger(__name__)
@@ -98,62 +105,6 @@ LIMIT_SENTENCE = (
 
 #: ``(folders, token, on_notification, on_request) -> CodexAppServer`` (not started).
 ServerFactory = Callable[[AgentFolders, str, NotificationHandler, RequestHandler], CodexAppServer]
-
-#: Built-in approvals: each is declined and logged as a defect (5.3).
-_DECLINE_ANSWERS: dict[str, dict[str, Any]] = {
-    "item/commandExecution/requestApproval": {"decision": "decline"},
-    "item/fileChange/requestApproval": {"decision": "decline"},
-    "execCommandApproval": {"decision": "denied"},
-    "applyPatchApproval": {"decision": "denied"},
-    "mcpServer/elicitation/request": {"action": "decline"},
-}
-
-
-#: Built-in approvals a project may turn on (decision 4), by permission kind.
-_VENDOR_KINDS: dict[str, str] = {
-    "item/commandExecution/requestApproval": "shell",
-    "item/fileChange/requestApproval": "write",
-}
-
-
-def _with_vendor_shell(config: dict[str, Any], tools: Any) -> dict[str, Any]:
-    """Codex's own shell back on for this thread, only when the project allows it."""
-    if "shell" in getattr(tools, "vendor_kinds", frozenset()):
-        config = {**config, "features.shell_tool": True}
-    return config
-
-
-class _RefusedSession:
-    """A session that will not start (Safe Mode, no engine, single request)."""
-
-    def __init__(self, reason: str, emit: Emit) -> None:
-        self._id = uuid.uuid4().hex
-        self._reason = reason
-        self._emit = emit
-
-    @property
-    def session_id(self) -> str:
-        return self._id
-
-    def run(self) -> HarnessResult:
-        self._emit(AgentEvent(AgentEventKind.ERROR, self._reason))
-        return HarnessResult(status="error", error=self._reason)
-
-    def cancel(self) -> None:
-        return None
-
-    def send(self, follow_up: str) -> None:
-        return None
-
-    def end(self) -> None:
-        return None
-
-
-def _plain(exc: BaseException) -> str:
-    """A coded error's own sentence, without the ``[QUILL-...]`` prefix."""
-    if isinstance(exc, CodedError) and exc.args:
-        return str(exc.args[0])
-    return "The Codex engine could not complete."
 
 
 class CodexToolSession(CodexSteering):
@@ -293,6 +244,12 @@ class CodexToolSession(CodexSteering):
         self._thread_id = self._server.thread_start(self._thread_params)
         if not self._thread_id:
             raise CodexProtocolError("The Codex engine did not start a conversation.")
+        _log.info(
+            "%s thread started on model %s with %d QUILL tools.",
+            G3_LOG_PREFIX,
+            self._model or "(Codex's default)",
+            len(self._thread_params.get("dynamicTools") or ()),
+        )
         self.rate_limits = self._server.read_rate_limits(timeout=2.0)
         prompt: str | None = f"{self._ctx.prompt}\n\n{self._ctx.context_text}".strip()
         while prompt is not None:
@@ -344,6 +301,7 @@ class CodexToolSession(CodexSteering):
         assert server is not None
         self._turn_done.clear()
         self._turn_outcome, self._turn_message, self._turn_acted = "", "", False
+        self._g3_calls = 0
         if self._cancelled:
             return "cancelled"
         turn_id = server.turn_start(self._thread_id, prompt)
@@ -424,6 +382,12 @@ class CodexToolSession(CodexSteering):
             self._turn_outcome, self._turn_message = turn_outcome(
                 turn if isinstance(turn, dict) else {}, LIMIT_SENTENCE
             )
+            _log.info(
+                "%s turn ended (%s); QUILL tool calls in this turn: %d.",
+                G3_LOG_PREFIX,
+                self._turn_outcome or "unknown",
+                getattr(self, "_g3_calls", 0),
+            )
             self._turn_done.set()
         elif method == "item/started":
             remember_item(self._items, params)
@@ -433,6 +397,11 @@ class CodexToolSession(CodexSteering):
         elif method == "account/rateLimits/updated":
             self.rate_limits = params
             codex_usage.remember_codex_limits(params)  # the Usage row (#2564)
+        elif method == "warning":
+            # The engine's own warnings say, for one, that its exec helper is
+            # missing (gate G3, docs/engineering/codex-g3-live-check.md).
+            warned = str(params.get("message", ""))[:300]
+            _log.info("%s the engine warned: %s", G3_LOG_PREFIX, warned)
 
     def _usage(self, params: dict[str, Any]) -> None:
         usage = params.get("tokenUsage")
@@ -473,6 +442,8 @@ class CodexToolSession(CodexSteering):
             except ValueError:
                 args = {}
         call_id = str(params.get("callId", "") or "")
+        self._g3_calls = getattr(self, "_g3_calls", 0) + 1
+        _log.info("%s QUILL tool %s was %s.", G3_LOG_PREFIX, name, g3_call_route(call_id))
         if self._cancelled:
             return codex_tool_response(ToolCallResult(text="The task was stopped.", ok=False))
         if self._tools.get(name) is None:

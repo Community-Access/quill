@@ -80,9 +80,16 @@ class CopilotRouteMixin:
 
     @property
     def codex_available(self) -> bool:
-        """Whether this build carries the Codex app-server (decision 1)."""
+        """Whether this build carries the Codex app-server (decision 1) and offers it.
+
+        False while Codex is paused in this version (#2570).
+        """
         try:
             from quill.core.ai.codex_binary import find_codex_app_server
+            from quill.core.ai.codex_pause import codex_paused
+
+            if codex_paused():
+                return False
 
             return find_codex_app_server() is not None
         except Exception:  # noqa: BLE001 - an unreadable folder is "not here"
@@ -292,6 +299,10 @@ class CopilotRouteMixin:
                 CopilotHarness(agent_name=self.agent_name, data_dir=self.data_dir), model
             )
         if chosen == CODEX:
+            from quill.core.ai.codex_pause import codex_paused
+
+            if codex_paused():
+                return None  # paused in this version (#2570): no Codex task starts
             from quill.core.ai.harness.codex import CodexHarness
 
             model = str(getattr(settings, "ai_codex_model", "") or "")

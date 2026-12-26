@@ -2,6 +2,14 @@
 
 ## 1.0.0
 
+### Codex is paused in this version (2026-12-25)
+
+- **Codex, for tasks, is not offered for now.** Choose Your AI has no Codex
+  row, Auto never picks it, and document and project tasks never run on it,
+  in every QuillVille app, while it is checked. If you had chosen Codex,
+  QUILL moves you to your ChatGPT plan, which uses the same sign-in, and says
+  so once. Codex will come back in an update once the check is done.
+
 ### GitHub, WordPress and Forms have their own apps (2026-12-25)
 
 - **Quill GitHub and QuillPress.** The GitHub, WordPress and Forms features

@@ -42,8 +42,12 @@ def build_engine_registry(agent_name: str = "QUILL") -> HarnessRegistry:
 
     register_all(registry, agent_name=agent_name)
     # Codex is core, not a pack: its engine is the bundled app-server child,
-    # with no SDK to install (codex.md 5.2, Phase 4b).
-    from quill.core.ai.harness.codex import CodexHarness
+    # with no SDK to install (codex.md 5.2, Phase 4b). It is left out while it
+    # is paused in this version (#2570, quill.core.ai.codex_pause).
+    from quill.core.ai.codex_pause import codex_paused
 
-    registry.register(CodexHarness(agent_name=agent_name))
+    if not codex_paused():
+        from quill.core.ai.harness.codex import CodexHarness
+
+        registry.register(CodexHarness(agent_name=agent_name))
     return registry

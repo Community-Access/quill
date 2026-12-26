@@ -316,6 +316,26 @@ def test_tool_call_round_trips_through_the_registry(tmp_path: Path) -> None:
     assert registry.calls[0].name == "studio.read_levels" and registry.calls[0].ok
 
 
+def test_the_live_check_can_read_how_each_quill_tool_was_reached(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Gate G3's live check reads quill.log: a direct call versus one from exec."""
+    from quill.core.ai.harness.codex import G3_LOG_PREFIX, g3_call_route
+
+    assert g3_call_route("call_1") == "called directly by the model"
+    assert g3_call_route("exec-0199") == "called from inside exec"
+    registry = _registry(tmp_path, [_levels_tool([])])
+    child = Child(tmp_path, "tool", tool="studio_read_levels")
+    session, _folders = _session(tmp_path, child, registry=registry)
+    with caplog.at_level(logging.INFO, logger="quill.core.ai.harness.codex"):
+        assert session.run().status == "completed"
+    lines = [r.getMessage() for r in caplog.records if r.getMessage().startswith(G3_LOG_PREFIX)]
+    assert any("thread started on model" in line for line in lines)
+    direct = f"{G3_LOG_PREFIX} QUILL tool studio_read_levels was called directly by the model."
+    assert direct in lines
+    assert any("QUILL tool calls in this turn: 1." in line for line in lines)
+
+
 def test_only_quill_tools_reach_the_thread(tmp_path: Path) -> None:
     """G3, as far as a fake can show it: the recorded thread config."""
     registry = _registry(tmp_path, [_levels_tool([])])

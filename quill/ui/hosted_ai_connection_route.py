@@ -120,6 +120,7 @@ class ConnectionRouteMixin:
         A choice this app never offers reads as Auto. For example, Scan excludes
         the free AI but can choose its own key or its ChatGPT plan.
         """
+        self._fall_back_from_paused()
         choice = migrate_choice(
             self._settings(),
             chatgpt_signed_in=self._chatgpt_signed_in,
@@ -127,9 +128,45 @@ class ConnectionRouteMixin:
             save=self._save_settings,
             ask_first=(OWN_KEY,),  # the family-wide key; a plan sign-in is this app's own
         )
-        if choice in frozenset(getattr(self._app, "ai_excluded_connections", None) or ()):
+        if choice in self._excluded_connections():
             return AUTO
         return choice
+
+    def _excluded_connections(self) -> frozenset[str]:
+        """What this app never offers, plus what no app offers in this version.
+
+        Codex is paused for every app while gate G3 is checked
+        (:mod:`quill.core.ai.codex_pause`); the editors carry no app list of
+        their own, so the pause is added here, where both of them read it.
+        """
+        from quill.core.ai.codex_pause import paused_connections
+
+        own = frozenset(getattr(self._app, "ai_excluded_connections", None) or ())
+        return own | paused_connections()
+
+    def _fall_back_from_paused(self) -> None:
+        """A stored Codex choice moves to My ChatGPT plan, said once (#2570).
+
+        The move is saved at once, so a later launch has nothing to say. The
+        sentence waits for the window's announcer when there is none yet, and
+        is said after the current event, never in the middle of a menu build.
+        """
+        from quill.core.ai.codex_pause import fall_back_from_paused
+
+        sentence = fall_back_from_paused(self._settings(), save=self._save_settings)
+        if sentence:
+            self._paused_note = sentence
+        note = str(getattr(self, "_paused_note", "") or "")
+        announce = getattr(self, "route_announce", None)
+        if not note or not callable(announce):
+            return
+        self._paused_note = ""
+        try:
+            from quill.ui.hosted_ai_service_support import _call_after
+
+            _call_after(announce, note)
+        except Exception:  # noqa: BLE001 - no event loop (a test): say it now
+            announce(note)
 
     def _first_choice_pending(self) -> bool:
         """Whether this app has never stored a choice, and would inherit one."""
@@ -233,7 +270,7 @@ class ConnectionRouteMixin:
             chatgpt_ended=ended,
             own_key_ready=bool(self.own_key_ready),
             own_key_provider=self.own_key_provider or "openai",
-            excluded=frozenset(getattr(self._app, "ai_excluded_connections", None) or ()),
+            excluded=self._excluded_connections(),
             **self._engine_facts(),
         )
 

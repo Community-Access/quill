@@ -7,6 +7,9 @@ Quill Weather reads forecasts, so offering them there is two rows every listener
 hears on every visit and nobody can use (Jeff, 2026-12-07). A choice of one
 made before this reads as no AI in use until another is chosen.
 
+Codex is also excluded in every app while it is paused in this version
+(:mod:`quill.core.ai.codex_pause`, #2570).
+
 QUILL Scan offers My ChatGPT plan for supported requests and keeps its own-key
 picture providers. The free AI and coding-only connections stay out.
 
@@ -41,8 +44,14 @@ APP_OWN_KEY_PROVIDERS: dict[str, tuple[str, ...]] = {
 
 
 def excluded_connections(app: str) -> frozenset[str]:
-    """The connections *app* never offers; empty for an app with no entry."""
-    return APP_EXCLUDED_CONNECTIONS.get(app, frozenset())
+    """The connections *app* never offers; empty for an app with no entry.
+
+    A connection paused in this version for every app (Codex, while gate G3 is
+    checked: :mod:`quill.core.ai.codex_pause`) is excluded everywhere too.
+    """
+    from quill.core.ai.codex_pause import paused_connections
+
+    return APP_EXCLUDED_CONNECTIONS.get(app, frozenset()) | paused_connections()
 
 
 def own_key_providers(app: str) -> tuple[str, ...] | None:
