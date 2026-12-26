@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T15:44:29Z",
+  "generated_at": "2026-12-26T19:56:37Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -793,6 +793,36 @@
     }
   ],
   "news": [
+    {
+      "id": "2026-12-26-perspective-meetings-2-1-2",
+      "kind": "news",
+      "date": "2026-12-26",
+      "title": "Perspective Meetings 2.1.2 now installs from QuillVille",
+      "summary": "Perspective Meetings 2.1.2 signs every program in its download, so QuillVille now installs it, the portable edition included. Nothing else changes.",
+      "url": "https://community-access.github.io/quill/news/2026-12-26-perspective-meetings-2-1-2.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Perspective Meetings 2.1.2 is the same app as 2.1.1, with every program in its download signed. QuillVille checks every program inside a portable download before it installs it. In 2.1.1 only Perspective Meetings.exe was signed, so QuillVille refused the portable edition with \"the download could not be verified\". In 2.1.2 every program in the installer and in the portable edition is signed, so QuillVille installs either one.\n\nThere is nothing new to learn and nothing to set up again: your meetings, calendar, contacts and settings stay as they are. If 2.1.1 is already working for you, 2.1.2 changes nothing you will notice.\n\nTo get it, press F5 in QuillVille, select Perspective Meetings and press Install, or update it if it is already there.",
+      "more_url": "https://www.quillforall.org/meetings",
+      "more_label": "Perspective Meetings"
+    },
+    {
+      "id": "2026-12-25-weather-3-2-1",
+      "kind": "news",
+      "date": "2026-12-25",
+      "title": "Quill Weather 3.2.1 makes Recent Rain clearer",
+      "summary": "Quill Weather 3.2.1 makes Recent Rain clearer, prefers NOAA's gauge-checked estimate and lists nearby volunteer rain gauges in the United States. QuillVille and Check for Updates offer it now.",
+      "url": "https://community-access.github.io/quill/news/2026-12-25-weather-3-2-1.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Quill Weather 3.2.1 improves Recent Rain. It now says the place, the amount, the 24-hour window and the local time it ended, prefers NOAA's estimate that is checked against rain gauges, and says plainly when only the radar estimate is available or a value is missing. For a place in the United States it also lists up to three nearby CoCoRaHS volunteer rain gauges and what each one measured. Rain Details, below the report, names the source and the exact times, and Copy Rain Details puts them on the clipboard. To get it, press F5 in QuillVille and update Quill Weather, or choose Check for Updates in Quill Weather's Help menu. Your places and settings stay as they are.",
+      "more_url": "https://www.quillforall.org/weather",
+      "more_label": "Quill Weather"
+    },
     {
       "id": "2026-12-24-weather-3-2-build-2",
       "kind": "news",
