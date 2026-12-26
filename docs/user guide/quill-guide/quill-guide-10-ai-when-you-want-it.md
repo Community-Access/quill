@@ -33,7 +33,7 @@ key wherever it sits.
 | `Ctrl+6` | Ask AI a Question... | Ask: a conversation about this document, with the AI in use |
 | `Ctrl+7` | Prompt Library... | Run one of your saved prompts on the selection, on the AI in use |
 | `Ctrl+F5` | Ask About an Image... | A picture described, on any AI in use that can see pictures |
-| AI menu | Find in Saved Conversations... | Search the text of every saved conversation, and open the one you choose on the message that matched |
+| `Ctrl+Shift+Grave, J` | Find in Saved Conversations... | Search the text of every saved conversation, and open the one you choose on the message that matched |
 
 **Work on your document:**
 
@@ -492,7 +492,7 @@ from it. With no question on its way, `Escape` closes the window.
 
 When you remember "the answer about the regex" but not which conversation it
 was in, **Find in Saved Conversations...** searches the text of every saved
-conversation. It is in the **AI** menu (`Alt+Shift+\`), so you can search
+conversation. It is in the **AI** menu (`Ctrl+Shift+Grave, J`: press the QUILL key, then J), so you can search
 straight from your document, and it is a button in the conversation window
 (`Alt+F`).
 
@@ -1404,7 +1404,7 @@ words only.
 
 ## What Shapes the AI
 
-**What Shapes the AI** (**Alt+Shift+4**), in the AI menu after Choose Your AI, opens one read-only list of everything that changes what the AI does. Use it when the AI did something you did not expect and you want to know why. It changes nothing and sends nothing.
+**What Shapes the AI** (`Ctrl+Shift+Grave, Shift+Y`), in the AI menu after Choose Your AI, opens one read-only list of everything that changes what the AI does. Use it when the AI did something you did not expect and you want to know why. It changes nothing and sends nothing.
 
 The window has two lists, and they are kept apart on purpose:
 
@@ -1421,7 +1421,7 @@ In a task window, **Loaded** (**Alt+D**) opens the same window on that task.
 
 A long AI task does many small things, and what you want to know is simple: is it working, waiting for you, done, or stopped? Two commands in the AI menu answer that without your having to read the whole conversation.
 
-**Agent Activity** (**Alt+Shift+7**) opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
+**Agent Activity** (`Ctrl+Shift+Grave, E`) opens the current task as two lists. In a task window, the **Activity** button (**Alt+V**) opens the same window.
 
 - **Waiting for you** lists every approval and question the task has asked, oldest first, one sentence each. Press **Enter** on one that is waiting, or choose **Answer**, to open its own question with its own buttons. Nothing is allowed until you choose there. An answered request stays in its place and says "Answered", and a new one joins the end, so the list never moves under you.
 - **Activity** is the task as an outline, one sentence a row: what you asked, each plan item, each action, each permission decision, each question, each changed file, the answer and how the turn ended. New rows are added at the end.
@@ -1434,7 +1434,7 @@ The buttons below the lists:
 - **Open as Document** opens the whole outline as a document, with a heading for each turn and for each part of it, so your heading keys move through it.
 - **Stop** stops the task. **Redirect** goes to the task's instruction field, where what you type is sent to the task.
 
-**Answer Waiting Request** (**Alt+Shift+3**) works from any window. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Press **Alt+Shift+3** again there, or choose **Go Back**, to return to the exact place you were. If nothing is waiting, QUILL says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
+**Answer Waiting Request** (`Ctrl+Shift+Grave, Shift+W`) works from the document. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Choose **Go Back** there to return to the exact place you were. If nothing is waiting, QUILL says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
 
 ## How much an AI task says aloud
 
@@ -1450,8 +1450,8 @@ Change it in the task window with **Spoken progress** (**Alt+G**). The change ap
 
 Two commands say things again, only when you ask:
 
-- **Turn Status** (**Alt+Shift+8**, in the AI menu and in a task window, where it is also a button) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
-- **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** and **Alt+Shift+8** also work inside the task window.
+- **Turn Status** (`Ctrl+Shift+Grave, N`, in the AI menu, and a button in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
+- **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** also works inside the task window.
 
 ## The sounds of an AI task
 
@@ -1479,7 +1479,7 @@ When a turn of an AI task ends, QUILL writes one line under its summary that say
 
 Each number says whose it is. Steps and commands are counted on this computer. Requests and tokens are your AI's own figures. When your AI reports none, the line says "did not report its requests or tokens". It never says zero in place of a number it does not have, and it never shows money.
 
-The line is written, not announced: the turn's summary is the one thing spoken. To hear it, press **Turn Status** (**Alt+Shift+8**), which says where the task stands and then the usage so far.
+The line is written, not announced: the turn's summary is the one thing spoken. To hear it, choose **Turn Status** (`Ctrl+Shift+Grave, N`), which says where the task stands and then the usage so far.
 
 AI Usage has a row for each AI you have set up, and now says more for one of them:
 

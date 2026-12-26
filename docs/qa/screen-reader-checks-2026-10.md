@@ -2538,9 +2538,11 @@ the reader stopping halfway or spelling anything out.
 Checks for the agent visibility features, in QUILL and QUILL Lite. Each needs
 an AI connection that runs tasks.
 
+The keys below are QUILL's: press the QUILL key (Ctrl+Shift+Grave), let go, then the letter. QUILL Lite has no key for these commands; choose each one in Tools > AI instead. Neither works from inside a task window or Agent Activity: use the buttons there.
+
 ### What Shapes the AI (#2538)
 
-1. Press Alt+Shift+4. The reader says the window title and the first list,
+1. Press Ctrl+Shift+Grave, Shift+Y. The reader says the window title and the first list,
    **Set up on this computer**, with its first row. QUILL says nothing itself.
 2. Arrow down the list. Each row is read as one whole sentence.
 3. Tab to **Loaded by the current task**. With no task open the one row says
@@ -2566,15 +2568,15 @@ so the task asks before it runs.
 
 1. Send the instruction, then go to the document before the question opens.
    The status bar's Project cell says waiting.
-2. Press Alt+Shift+3. Agent Activity opens and the reader says the list
+2. Press Ctrl+Shift+Grave, Shift+W. Agent Activity opens and the reader says the list
    **Waiting for you** and the request as one sentence. QUILL says nothing.
-3. Press Alt+Shift+3 again. Focus is back in the document, at the same place.
-4. Press Alt+Shift+3, then Enter on the request. Its own question opens with
+3. Choose Go Back. Focus is back in the document, at the same place.
+4. Press Ctrl+Shift+Grave, Shift+W, then Enter on the request. Its own question opens with
    its own buttons. Choose Allow once. The row now says Answered and has not
    moved.
-5. Press Alt+Shift+3 with nothing waiting. QUILL says "Nothing is waiting for
+5. Press Ctrl+Shift+Grave, Shift+W with nothing waiting. QUILL says "Nothing is waiting for
    you." once, and it is on the braille display.
-6. Press Alt+Shift+7. Arrow through **Activity**: each row is one sentence
+6. Press Ctrl+Shift+Grave, E. Arrow through **Activity**: each row is one sentence
    beginning with its turn. A row added while you read does not move you.
 7. Choose **Repeat Status**. One sentence says working, waiting, ended or
    stopped.
@@ -2601,8 +2603,8 @@ command.
    the braille display.
 4. Choose Steps and send again. Each finished command is said once, and the
    edit is said with its size ("Changed ..., 1 line added.").
-5. While a turn runs, press Alt+Shift+8 in the task window, then from the
-   document. Each
+5. While a turn runs, choose Turn Status in the task window, then press
+   Ctrl+Shift+Grave, N from the document. Each
    says one sentence beginning "Working on turn", and nothing is said until
    you press.
 6. In Quiet, send an instruction whose command fails. The failure is spoken.
@@ -2636,15 +2638,15 @@ several commands, one of which fails.
 ### Access keys in the AI task window (2026-12-25)
 
 Two letters were each claimed by two controls. Spoken progress moved to Alt+G
-and Turn Status now has no access key (Alt+Shift+8 presses it).
+and Turn Status now has no access key (Tab reaches it).
 
 1. In Do a Document Task press Alt+K. Allowed for This Task opens at once;
    focus does not move between two controls.
 2. With a question kept for later, press Alt+N. Answer Question asks again at
    once.
 3. Press Alt+G. Focus lands on the Spoken progress list.
-4. Press Alt+Shift+8. Turn Status is spoken. Tab reaches the Turn Status
-   button and the reader says its name with no access key.
+4. Tab to the Turn Status button. The reader says its name with no access
+   key. Press Space: Turn Status is spoken.
 
 - [ ] All four with NVDA.
 - [ ] All four with JAWS.
@@ -2653,7 +2655,7 @@ and Turn Status now has no access key (Alt+Shift+8 presses it).
 
 1. Run a document task to its end. The reader says the summary once. The usage
    line is in the conversation below it and is not spoken on its own.
-2. Press Alt+Shift+8. Turn Status says where the task stands and then the
+2. Choose Turn Status. Turn Status says where the task stands and then the
    usage line.
 3. With an AI that reports no tokens, the line says it did not report them. It
    never says zero.
@@ -2725,9 +2727,9 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    has not changed. With only one AI set up, Alt+O says no other AI is set up
    and no window opens.
 
-9. **Find in Saved Conversations** from the AI menu.
+9. **Find in Saved Conversations from the AI menu** (Ctrl+Shift+Grave, J in QUILL; no key in QUILL Lite).
    With the caret in a document and no conversation window open, press the
-   key (it is also in the AI menu, with its key in the label). The same find
+   key, or choose it in the AI menu (Tools > AI in QUILL Lite). The same find
    window opens. Search and press Enter on a row: a conversation window
    opens, the reader says the window and then the matching message, not the
    message box, and you hear "Opened ..., on message N of M." once. Escape

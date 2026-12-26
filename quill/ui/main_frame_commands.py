@@ -1408,19 +1408,19 @@ class CommandRegistryMixin:
             "tools.manage_mastodon_accounts",
             "Mastodon Accounts...",
             self.manage_mastodon_accounts,
-            None,
+            self._binding_for("tools.manage_mastodon_accounts"),
         )
         self.commands.register(
             "tools.view_mastodon_profile",
             "View Mastodon Profile...",
             self.view_mastodon_profile,
-            None,
+            self._binding_for("tools.view_mastodon_profile"),
         )
         self.commands.register(
             "tools.mastodon_add_user_to_list",
             "Add a User to a Mastodon List...",
             self.mastodon_add_user_to_list,
-            None,
+            self._binding_for("tools.mastodon_add_user_to_list"),
         )
         self.commands.register(
             "tools.open_welcome_guide",

@@ -149,7 +149,7 @@ def test_with_ai_switched_off_it_says_so_and_no_window_opens(
     assert win.announcements[-1].startswith("AI help is switched off.")
 
 
-def test_it_is_in_the_ai_menu_and_unbound_in_both_editors() -> None:
+def test_it_is_in_the_ai_menu_and_quill_has_it_on_the_leader() -> None:
     from quill.core.keymap import DEFAULT_KEYMAP
     from quill.core.lite.commands import COMMANDS
     from quill.core.lite.parity import COMMAND_EQUIVALENTS
@@ -158,4 +158,5 @@ def test_it_is_in_the_ai_menu_and_unbound_in_both_editors() -> None:
     assert row[0] == "&Tools|&AI" and row[1] == "&Find in Saved Conversations..."
     quill_id = COMMAND_EQUIVALENTS["cmd_ai_find_conversations"]
     assert quill_id == "tools.hosted_ai_find_conversations"
-    assert row[2] == DEFAULT_KEYMAP[quill_id] == ""
+    # No plain chord is free in both editors: QUILL's leader, and the menu here.
+    assert row[2] == "" and DEFAULT_KEYMAP[quill_id] == "Ctrl+Shift+Grave, J"

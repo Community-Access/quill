@@ -134,8 +134,6 @@ NOT_EDITOR_COMMANDS: dict[str, str] = {
 }
 
 UNBOUND_WITH_REASON: dict[str, str] = {
-    "tools.hosted_ai_find_conversations": "Transcribe owns the former chord system-wide "
-    "for dictation. Users can find saved conversations from Tools > AI.",
     "tools.manage_mastodon_accounts": "Reached through Tools > Share; account setup is "
     "an occasional action with its own dialog.",
     "tools.view_mastodon_profile": "Reached through Tools > Share; the profile command "

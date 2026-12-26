@@ -332,7 +332,7 @@ Workbench. The last four also apply to the GitHub Workbench.
 
 ### Seeing what the AI is doing (2026-12-25)
 
-- **What Shapes the AI.** A new read-only window (Alt+Shift+4, in the AI
+- **What Shapes the AI.** A new read-only window (Ctrl+Shift+Grave, Shift+Y, in the AI
   menu after Choose Your AI) lists everything that changes what the AI does:
   the AI in use, custom instructions you changed, your writing instructions,
   saved prompts, skills and agents, and for an open project its agent
@@ -344,17 +344,17 @@ Workbench. The last four also apply to the GitHub Workbench.
   button (Alt+D) that opens it on that task. The same window is in QUILL
   Lite on the same key.
 - **Agent Activity, and Answer Waiting Request.** Agent Activity
-  (Alt+Shift+7, or the Activity button in a task window) shows the current
+  (Ctrl+Shift+Grave, E, or the Activity button in a task window) shows the current
   AI task as an outline, one sentence a row: what you asked, the plan, each
   action, permission decision and changed file, the answer and how the turn
   ended. Open as Document turns it into a document with a heading for each
   turn. A second list holds every approval and question the task asked;
   Enter opens one that is waiting, an answered one stays in its place, and
-  the list never reorders. Answer Waiting Request (Alt+Shift+3) goes from
-  any window to the oldest request a task is waiting on, and pressed again
+  the list never reorders. Answer Waiting Request (Ctrl+Shift+Grave, Shift+W) goes from
+  the document to the oldest request a task is waiting on, and Go Back
   returns you to the exact place you were. It never answers for you, and
-  with nothing waiting it says so once. Both are in QUILL Lite on the same
-  keys.
+  with nothing waiting it says so once. Both are in QUILL Lite, in Tools >
+  AI.
 - **Outcomes, Steps or Quiet.** One setting, Spoken progress of AI tasks,
   chooses how much an AI task says aloud. Outcomes, the default, says what
   each turn came to and each problem once. Steps also says each finished
@@ -362,7 +362,7 @@ Workbench. The last four also apply to the GitHub Workbench.
   removed."). Quiet says only failures, results that carry a count, and
   questions for you; no choice silences a failure. Change it in a task
   window with Spoken progress (Alt+G) or in Settings, AI and Assistant.
-  Turn Status (Alt+Shift+8, also a button in a task window) says in one sentence
+  Turn Status (Ctrl+Shift+Grave, N, also a button in a task window) says in one sentence
   whether the task is working, waiting, finished or stopped, only when you
   ask. Repeat Last Result (F9) now repeats a turn's outcome, including one
   Quiet did not speak, and works inside the task window. All of it is in
@@ -371,7 +371,7 @@ Workbench. The last four also apply to the GitHub Workbench.
   Allowed for This Task and Spoken progress, and Alt+N by both Answer
   Question and Turn Status, so Windows moved between each pair and pressed
   neither. Spoken progress is now Alt+G. Turn Status has no access key in
-  the window; Alt+Shift+8 presses it there as everywhere. Alt+K and Alt+N
+  the window; Tab reaches it there. Alt+K and Alt+N
   now press Allowed for This Task and Answer Question at once. The same in
   QUILL Lite.
 - **What an AI task used, and budgets.** When a turn of an AI task ends, one line under its summary says what it used: steps and commands counted on this computer, and requests and tokens as your AI reported them. When your AI reports none the line says so, never zero, and never money. The line is written, not announced; Turn Status says it on request. AI Usage now has a row for Codex with what OpenAI reports is left, or a plain statement that it reports nothing, and the Google Gemini row says its limits are per project. Two optional budgets for a project task, steps and requests, tell you once at 80 percent and ask once at the limit, between steps. The same in QUILL Lite.
@@ -494,7 +494,7 @@ Workbench. The last four also apply to the GitHub Workbench.
   until the conversation window closes. (#2534)
 - **Find in saved conversations.** **Find in Saved Conversations...** is a
   button in the AI Conversation window (`Alt+F`) and a command in the AI
-  menu (`Alt+Shift+\`). It searches the text of every saved conversation, on
+  menu (`Ctrl+Shift+Grave, J`). It searches the text of every saved conversation, on
   every branch, for the words you remember. Each result is a
   sentence, for example "Build, yesterday 10:42, AI: ...the database
   migration ran...", and `Enter` opens that conversation on that message. The

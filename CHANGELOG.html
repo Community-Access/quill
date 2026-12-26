@@ -655,28 +655,29 @@ refused says so.</li>
 doing (2026-12-25)</h3>
 <ul>
 <li><strong>What Shapes the AI.</strong> A new read-only window
-(Alt+Shift+4, in the AI menu after Choose Your AI) lists everything that
-changes what the AI does: the AI in use, custom instructions you
-changed, your writing instructions, saved prompts, skills and agents,
-and for an open project its agent instruction files, engine tools and
-commands that run without asking. A second list, kept apart, says what
-the current task’s latest turn was actually sent, so a file that exists
-and was not sent is easy to spot. Edit in Your Editor opens a row’s file
-as a document and Show in Folder finds it. The window changes nothing.
-Every task window has a Loaded button (Alt+D) that opens it on that
-task. The same window is in QUILL Lite on the same key.</li>
+(Ctrl+Shift+Grave, Shift+Y, in the AI menu after Choose Your AI) lists
+everything that changes what the AI does: the AI in use, custom
+instructions you changed, your writing instructions, saved prompts,
+skills and agents, and for an open project its agent instruction files,
+engine tools and commands that run without asking. A second list, kept
+apart, says what the current task’s latest turn was actually sent, so a
+file that exists and was not sent is easy to spot. Edit in Your Editor
+opens a row’s file as a document and Show in Folder finds it. The window
+changes nothing. Every task window has a Loaded button (Alt+D) that
+opens it on that task. The same window is in QUILL Lite on the same
+key.</li>
 <li><strong>Agent Activity, and Answer Waiting Request.</strong> Agent
-Activity (Alt+Shift+7, or the Activity button in a task window) shows
-the current AI task as an outline, one sentence a row: what you asked,
-the plan, each action, permission decision and changed file, the answer
-and how the turn ended. Open as Document turns it into a document with a
-heading for each turn. A second list holds every approval and question
-the task asked; Enter opens one that is waiting, an answered one stays
-in its place, and the list never reorders. Answer Waiting Request
-(Alt+Shift+3) goes from any window to the oldest request a task is
-waiting on, and pressed again returns you to the exact place you were.
-It never answers for you, and with nothing waiting it says so once. Both
-are in QUILL Lite on the same keys.</li>
+Activity (Ctrl+Shift+Grave, E, or the Activity button in a task window)
+shows the current AI task as an outline, one sentence a row: what you
+asked, the plan, each action, permission decision and changed file, the
+answer and how the turn ended. Open as Document turns it into a document
+with a heading for each turn. A second list holds every approval and
+question the task asked; Enter opens one that is waiting, an answered
+one stays in its place, and the list never reorders. Answer Waiting
+Request (Ctrl+Shift+Grave, Shift+W) goes from the document to the oldest
+request a task is waiting on, and Go Back returns you to the exact place
+you were. It never answers for you, and with nothing waiting it says so
+once. Both are in QUILL Lite, in Tools &gt; AI.</li>
 <li><strong>Outcomes, Steps or Quiet.</strong> One setting, Spoken
 progress of AI tasks, chooses how much an AI task says aloud. Outcomes,
 the default, says what each turn came to and each problem once. Steps
@@ -684,8 +685,8 @@ also says each finished step and the size of each edit (“Changed cli.py:
 3 lines added, 1 line removed.”). Quiet says only failures, results that
 carry a count, and questions for you; no choice silences a failure.
 Change it in a task window with Spoken progress (Alt+G) or in Settings,
-AI and Assistant. Turn Status (Alt+Shift+8, also a button in a task
-window) says in one sentence whether the task is working, waiting,
+AI and Assistant. Turn Status (Ctrl+Shift+Grave, N, also a button in a
+task window) says in one sentence whether the task is working, waiting,
 finished or stopped, only when you ask. Repeat Last Result (F9) now
 repeats a turn’s outcome, including one Quiet did not speak, and works
 inside the task window. All of it is in QUILL Lite on the same
@@ -694,9 +695,9 @@ keys.</li>
 was claimed by both Allowed for This Task and Spoken progress, and Alt+N
 by both Answer Question and Turn Status, so Windows moved between each
 pair and pressed neither. Spoken progress is now Alt+G. Turn Status has
-no access key in the window; Alt+Shift+8 presses it there as everywhere.
-Alt+K and Alt+N now press Allowed for This Task and Answer Question at
-once. The same in QUILL Lite.</li>
+no access key in the window; Tab reaches it there. Alt+K and Alt+N now
+press Allowed for This Task and Answer Question at once. The same in
+QUILL Lite.</li>
 <li><strong>What an AI task used, and budgets.</strong> When a turn of
 an AI task ends, one line under its summary says what it used: steps and
 commands counted on this computer, and requests and tokens as your AI
@@ -850,7 +851,7 @@ window until the conversation window closes. (#2534)</li>
 <li><strong>Find in saved conversations.</strong> <strong>Find in Saved
 Conversations…</strong> is a button in the AI Conversation window
 (<code>Alt+F</code>) and a command in the AI menu
-(<code>Alt+Shift+\</code>). It searches the text of every saved
+(<code>Ctrl+Shift+Grave, J</code>). It searches the text of every saved
 conversation, on every branch, for the words you remember. Each result
 is a sentence, for example “Build, yesterday 10:42, AI: …the database
 migration ran…”, and <code>Enter</code> opens that conversation on that

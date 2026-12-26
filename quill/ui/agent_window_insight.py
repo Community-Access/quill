@@ -6,7 +6,7 @@ document, app and project task window. One row of controls, above Send:
 * **Loaded** (Alt+D, #2538) opens What Shapes the AI on what this task's
   latest turn was actually sent.
 * **Activity** (Alt+V, #2576) opens Agent Activity on this task.
-* **Turn Status** (Alt+Shift+8) and **Spoken progress** (Alt+G), #2607.
+* **Turn Status** and **Spoken progress** (Alt+G), #2607.
 
 The row is built by :meth:`_add_insight_row`; the app's half of each control
 is ``hooks.insight`` (:class:`~quill.ui.agent_insight_commands.TaskInsight`).

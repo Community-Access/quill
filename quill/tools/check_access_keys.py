@@ -76,7 +76,7 @@ than a duplicate: a duplicate advertises a key that cycles instead of pressing
 and nothing announces the loss, while silence is merely silent and Tab still
 arrives. Two controls are in that state today -- the AI task window's
 **Turn Status** (``agent_window_narration.py``; T, U, R, N, S and A all have
-a better claim there, and Alt+Shift+8 presses it) and
+a better claim there, and Tab reaches it) and
 ``chapter_workbench.py``'s **Split at playhead**, in a window with
 twenty-two mnemonic-bearing controls where every letter of that label is
 claimed by a better claim (S by Save, P by Publish, A by Save As, L by

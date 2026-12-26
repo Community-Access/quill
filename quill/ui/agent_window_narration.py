@@ -8,7 +8,8 @@ document, app and project task window.
   it here changes it for every task in this app, takes effect in the turn
   that is running, and is saved. The choice is a ``wx.Choice``: the reader
   says the new value, so the window says nothing (GATE-13).
-* **Turn Status** (Alt+Shift+8 here as in the editor; no access key): one sentence
+* **Turn Status** (no access key; the app's own chord for it works here when it is
+  a plain one, which QUILL's leader chord is not): one sentence
   on whether the task is working, waiting for you, done or stopped, said only
   when asked for. It is built from what the window knows; a fact it does not
   have is left out.

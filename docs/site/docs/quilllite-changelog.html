@@ -268,9 +268,9 @@ the family.</p></li>
 Alt+K was claimed by both Allowed for This Task and Spoken progress, and
 Alt+N by both Answer Question and Turn Status, so Windows moved between
 each pair and pressed neither. Spoken progress is now Alt+G. Turn Status
-has no access key in the window; Alt+Shift+8 presses it there as
-everywhere. Alt+K and Alt+N now press Allowed for This Task and Answer
-Question at once. The same as QUILL.</p></li>
+has no access key in the window; Tab reaches it there. Alt+K and Alt+N
+now press Allowed for This Task and Answer Question at once. The same as
+QUILL.</p></li>
 <li><p><strong>What an AI task used, and budgets.</strong> When a turn
 of an AI task ends, one line under its summary says what it used: steps
 and commands counted on this computer, and requests and tokens as your
@@ -295,20 +295,21 @@ the default, says what each turn came to and each problem once. Steps
 also says each finished step and the size of each edit. Quiet says only
 failures, results that carry a count, and questions for you; no choice
 silences a failure. Change it in a task window with Spoken progress
-(Alt+K) or in Preferences. Turn Status (Alt+Shift+8, or Alt+N in a task
-window) says in one sentence whether the task is working, waiting,
-finished or stopped, only when you ask. Repeat Last Result (F9) now
-repeats a turn’s outcome, including one Quiet did not speak, and works
-inside the task window. The same as QUILL, on the same keys.</p></li>
+(Alt+K) or in Preferences. Turn Status (in Tools &gt; AI, and a button
+in a task window) says in one sentence whether the task is working,
+waiting, finished or stopped, only when you ask. Repeat Last Result (F9)
+now repeats a turn’s outcome, including one Quiet did not speak, and
+works inside the task window. The same as QUILL, on the same
+keys.</p></li>
 <li><p><strong>Agent Activity, and Answer Waiting Request.</strong>
-Agent Activity (Alt+Shift+7, or the Activity button in a task window)
-shows the current AI task as an outline, one sentence a row, and a
-second list of every approval and question the task asked. Enter opens
+Agent Activity (in Tools &gt; AI, or the Activity button in a task
+window) shows the current AI task as an outline, one sentence a row, and
+a second list of every approval and question the task asked. Enter opens
 one that is waiting, an answered one stays in its place, and the list
 never reorders. Open as Document turns the outline into a document with
-a heading for each turn. Answer Waiting Request (Alt+Shift+3) goes from
-any window to the oldest request a task is waiting on, and pressed again
-returns you to the exact place you were. It never answers for
+a heading for each turn. Answer Waiting Request (in Tools &gt; AI) goes
+from the document to the oldest request a task is waiting on, and Go
+Back returns you to the exact place you were. It never answers for
 you.</p></li>
 <li><p><strong>Allowed for This Task.</strong> In Do a Document Task and
 Do a Project Task, Allowed for This Task… (Alt+K) lists what you allowed
@@ -327,15 +328,15 @@ number. A deny line refuses a command or a tool without asking you.
 Always allow this command here now says which rule it added, and the
 allowed commands you already had carried over as rules that mean the
 same.</p></li>
-<li><p><strong>What Shapes the AI.</strong> A new read-only window
-(Alt+Shift+4, in Tools &gt; AI) lists everything that changes what the
-AI does: the AI in use, your saved prompts, and for an open project its
-agent instruction files, engine tools and commands that run without
-asking. A second list, kept apart, says what the current task’s latest
-turn was actually sent, so a file that exists and was not sent is easy
-to spot. Edit in Your Editor opens a row’s file as a document and Show
-in Folder finds it. The window changes nothing. Every task window has a
-Loaded button (Alt+D) that opens it on that task.</p></li>
+<li><p><strong>What Shapes the AI.</strong> A new read-only window (in
+Tools &gt; AI) lists everything that changes what the AI does: the AI in
+use, your saved prompts, and for an open project its agent instruction
+files, engine tools and commands that run without asking. A second list,
+kept apart, says what the current task’s latest turn was actually sent,
+so a file that exists and was not sent is easy to spot. Edit in Your
+Editor opens a row’s file as a document and Show in Folder finds it. The
+window changes nothing. Every task window has a Loaded button (Alt+D)
+that opens it on that task.</p></li>
 <li><p><strong>Queue a message, or steer a running task.</strong> In Do
 a Document Task and Do a Project Task, Enter during a running turn now
 queues your message and says “Queued.”; it is sent when the turn ends.
@@ -467,17 +468,16 @@ Asides are listed in that window until the conversation window closes.
 (#2534)</li>
 <li><strong>Find in saved conversations.</strong> <strong>Find in Saved
 Conversations…</strong> is a button in the AI Conversation window
-(<strong>Alt+F</strong>) and a command in <strong>Tools &gt; AI</strong>
-(<code>Alt+Shift+\</code>). It searches the text of every saved
-conversation, on every branch, for the words you remember. Each result
-is a sentence, for example “Build, yesterday 10:42, AI: …the database
-migration ran…”, and <strong>Enter</strong> opens that conversation on
-that message. The search runs in the background, says how far it has got
-every ten seconds, and stops on <strong>Escape</strong>. Results are
-kept for ten minutes. Nothing is sent anywhere. From the menu you can
-search from your document without opening a conversation first; the
-conversation you choose opens in a conversation window on that message.
-(#2535)</li>
+(<strong>Alt+F</strong>) and a command in <strong>Tools &gt;
+AI</strong>. It searches the text of every saved conversation, on every
+branch, for the words you remember. Each result is a sentence, for
+example “Build, yesterday 10:42, AI: …the database migration ran…”, and
+<strong>Enter</strong> opens that conversation on that message. The
+search runs in the background, says how far it has got every ten
+seconds, and stops on <strong>Escape</strong>. Results are kept for ten
+minutes. Nothing is sent anywhere. From the menu you can search from
+your document without opening a conversation first; the conversation you
+choose opens in a conversation window on that message. (#2535)</li>
 <li><strong>Second opinion from a different AI.</strong> <strong>Second
 Opinion…</strong> (<strong>Alt+O</strong>) in the AI Conversation window
 asks another AI you have set up to review the last answer and say where

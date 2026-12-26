@@ -54,8 +54,6 @@ def _items() -> list[tuple[str, str, str, str]]:
 #: reason). The route is the menu's own Alt path, which the access-key checks
 #: below keep unique. Shrink this, never grow it without an argument.
 KEYLESS_WITH_REASON: dict[str, str] = {
-    "cmd_ai_find_conversations": "Transcribe takes the former shortcut system-wide for "
-    "dictation. Find in Saved Conversations is reached via Tools > AI in both editors.",
     "cmd_dictation_command": "Deliberately vacated (command-key.md decision 5): F11 is the "
     "Command Key now, commands only, and the command word reaches the same dictation phrases; "
     "a key beside F11 would mix commanding and dictating up again. Alt+T, D, M reaches it.",
@@ -167,6 +165,24 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_ai_alt_text": "As in QUILL (rule 2), where Propose Alt Text has no key either: "
     "Do a Document Task (Ctrl+3) takes the same request, and this row only types it in. "
     "Rule 9: an occasional repair pass gets a way in, not a chord -- Alt+T, A, T.",
+    # Measured 2026-12-25 with the numbered Open Recent rows and every system-wide
+    # key counted (quill/core/keymap_agent_insight.py): no plain chord is free in
+    # both editors, and what is left is AltGr. QUILL has these on its leader (rule 6).
+    "cmd_ai_find_conversations": "No plain chord is free in both editors and the rest are "
+    "AltGr characters, so QUILL has it on its leader (rule 6). Find in Saved "
+    "Conversations: now and then, and Alt+F in the conversation window. Alt+T, A, F.",
+    "cmd_ai_what_shapes": "No plain chord is free in both editors and the rest are AltGr "
+    "characters, so QUILL has it on its leader (rule 6). What Shapes the AI: a window "
+    "read now and then (rule 9). Alt+T, A, S.",
+    "cmd_ai_answer_waiting": "No plain chord is free in both editors and the rest are AltGr "
+    "characters, so QUILL has it on its leader (rule 6). Answer Waiting Request: the task "
+    "window asks in its own right; this is the way back to it. Alt+T, A, W.",
+    "cmd_ai_agent_activity": "No plain chord is free in both editors and the rest are AltGr "
+    "characters, so QUILL has it on its leader (rule 6). Agent Activity: the task window's "
+    "Activity button is Alt+V there. Alt+T, A, V.",
+    "cmd_ai_turn_status": "No plain chord is free in both editors and the rest are AltGr "
+    "characters, so QUILL has it on its leader (rule 6). Turn Status: a button in the task "
+    "window, and F9 repeats the last result anywhere. Alt+T, A, N.",
     **{
         handler: "As in QUILL (rule 2), where the four Describe commands have no in-app key "
         "either: every Ctrl+Alt+Shift letter and digit is taken in one editor or the other "

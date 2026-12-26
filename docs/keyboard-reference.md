@@ -319,7 +319,6 @@ Editor commands with default bindings: 571.
 | (unbound by default) | Describe the Screen | `tools.describe_screen` |
 | (unbound by default) | Describe the Active Window | `tools.describe_window` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
-| (unbound by default) | Find in Saved Conversations... | `tools.hosted_ai_find_conversations` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
 | (unbound by default) | Mastodon Accounts... | `tools.manage_mastodon_accounts` |
 | (unbound by default) | Add a User to a Mastodon List... | `tools.mastodon_add_user_to_list` |
@@ -339,10 +338,6 @@ Editor commands with default bindings: 571.
 | Alt+Shift+' | How to Say It | `tools.word_pronounce` |
 | Alt+Shift+, | Where It Comes From | `tools.word_origin` |
 | Alt+Shift+- | Opposites | `tools.word_opposites` |
-| Alt+Shift+3 | Answer Waiting Request | `tools.ai_answer_waiting` |
-| Alt+Shift+4 | What Shapes the AI... | `tools.ai_what_shapes` |
-| Alt+Shift+7 | Agent Activity... | `tools.ai_agent_activity` |
-| Alt+Shift+8 | Turn Status | `tools.ai_turn_status` |
 | Alt+Shift+; | Dictionary Status... | `tools.dictionary_status` |
 | Alt+Shift+= | Use It in a Sentence | `tools.word_examples` |
 | Alt+Shift+F10 | Windows dictation words | `tools.windows_dictation_words` |
@@ -405,7 +400,10 @@ Editor commands with default bindings: 571.
 | Escape | Stop Dictation (keep speech) | `tools.dictation_emergency_stop` |
 | F7 | Spell Check... | `tools.spell_check_dialog` |
 | QUILL Key + D | Dictation | `tools.dictation_toggle` |
+| QUILL Key + E | Agent Activity... | `tools.ai_agent_activity` |
 | QUILL Key + I | Describe Image... | `tools.describe_image` |
+| QUILL Key + J | Find in Saved Conversations... | `tools.hosted_ai_find_conversations` |
+| QUILL Key + N | Turn Status | `tools.ai_turn_status` |
 | QUILL Key + R | Read Aloud Start/Pause | `tools.read_aloud_start_pause` |
 | QUILL Key + Shift+D | Dictate (Offline) | `tools.speech_dictate` |
 | QUILL Key + Shift+I | Document Intake Report... | `tools.document_intake_report` |
@@ -414,6 +412,8 @@ Editor commands with default bindings: 571.
 | QUILL Key + Shift+O | Find recording chapters | `tools.find_recording_chapters` |
 | QUILL Key + Shift+P | Post to Mastodon... | `tools.post_to_mastodon` |
 | QUILL Key + Shift+R | Read Aloud Stop | `tools.read_aloud_stop` |
+| QUILL Key + Shift+W | Answer Waiting Request | `tools.ai_answer_waiting` |
+| QUILL Key + Shift+Y | What Shapes the AI... | `tools.ai_what_shapes` |
 | QUILL Key + Y | Audiobook  Batch Speech... | `tools.speech_batch_export` |
 | Shift+Escape | Cancel Dictation (discard) | `tools.dictation_cancel` |
 | Shift+F11 | Windows dictation recent | `tools.windows_dictation_recent` |

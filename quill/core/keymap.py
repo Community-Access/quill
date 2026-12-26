@@ -282,8 +282,8 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # 2026-10-15, QUILL Lite's chords (rule 2); core/lite/commands_ai.py says why.
     "tools.hosted_ai_chat_key": "Ctrl+6",
     "tools.hosted_ai_prompt_library": "Ctrl+7",
-    # Find in Saved Conversations (#2535): rules 2 and 9; lite/commands_ai.py says why.
-    "tools.hosted_ai_find_conversations": "",
+    # Find in Saved Conversations (#2535): the leader, J; keymap_agent_insight.py says why.
+    "tools.hosted_ai_find_conversations": "Ctrl+Shift+Grave, J",
     "tools.hosted_ai_web_searches": "Ctrl+9",  # rule 9 wanted longer; none was free
     # Choose Your AI (codex.md 10A.9, 2026-10-31): QUILL Lite's chords (rule 2);
     # core/lite/commands_ai.py explains them. Free in DEFAULT_ALIASES, every
@@ -293,7 +293,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.hosted_ai_which": "Ctrl+8",
     "tools.hosted_ai_choose": "Ctrl+4",
     "tools.ai_hub": "Ctrl+Alt+Shift+?",  # Question mark is free in both editors.
-    **agent_insight_bindings(),  # Alt+Shift+digit, both editors (keymap_agent_insight.py)
+    **agent_insight_bindings(),  # the leader; no key in QUILL Lite (keymap_agent_insight.py)
     # Do a Document Task (codex.md 6.2): the last free plain chord; lite/commands_ai.py says why.
     "tools.hosted_ai_task": "Ctrl+3",
     # Propose Alt Text (codex.md 6.4), Set Up Cloud Transcription: no key; rule 8 in the gate.

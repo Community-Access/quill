@@ -100,7 +100,10 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "AI &Assistant...", "Ctrl+Alt+G", "cmd_ai_assistant", ""),
     (_AI, "Prompt &Library...", "Ctrl+7", "cmd_ai_prompt_library", ""),
     # Find in Saved Conversations (#2535), also a button in the AI Conversation
-    # window. Leave it unbound because Transcribe owns the former dictation chord globally.
+    # window. No key: no plain chord is free in both editors (Alt+Shift+6 beside
+    # Ask reopens a recent file, Alt+Shift+\ is QUILL Transcribe's system-wide
+    # key, and the rest are AltGr; keymap_agent_insight.py has the measurement).
+    # QUILL has it on its leader (rule 6); here it is Alt+T, A, F (rules 8, 9).
     (_AI, "&Find in Saved Conversations...", "", "cmd_ai_find_conversations", ""),
     _SEP,
     # -- What the AI does to the document --------------------------------------

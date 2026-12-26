@@ -4,15 +4,15 @@ A base of :class:`quill.ui.hosted_ai_commands.HostedAiMixin`, like Do a
 Document Task, so both editors get every handler here from one place and
 QUILL's adapter keeps having no commands of its own (rule 10).
 
-* **What Shapes the AI** (Alt+Shift+4, #2538) opens the read-only inventory
+* **What Shapes the AI** (#2538) opens the read-only inventory
   (:mod:`quill.ui.ai_shaping_window`): everything set up on this computer that
   changes what the AI does, and, apart from that, what the current task's
   latest turn was actually sent.
-* **Agent Activity** (Alt+Shift+7, #2576) opens the current task as an outline
+* **Agent Activity** (#2576) opens the current task as an outline
   with its queue of waiting requests (:mod:`quill.ui.agent_activity_window`).
-* **Turn Status** (Alt+Shift+8, #2607) says where the current task stands,
+* **Turn Status** (#2607) says where the current task stands,
   and only when asked.
-* **Answer Waiting Request** (Alt+Shift+3, #2576), from any window: focus goes
+* **Answer Waiting Request** (#2576), from the editor: focus goes
   to the oldest request an AI task is waiting on, which the reader then says.
   Pressed again there, it returns to the exact control it was pressed on.
   With nothing waiting it says so once. It never answers anything itself, and
@@ -22,11 +22,9 @@ QUILL's adapter keeps having no commands of its own (rule 10).
 belongs to (``hooks.insight``). Every app with AI builds one, so the task
 window's own buttons work in Radio or Cast as they do in the editors.
 
-**The chords.** Measured on 2026-12-25 against ``DEFAULT_KEYMAP``,
-``DEFAULT_ALIASES`` and QUILL Lite's command table: Alt+Shift+1 to Alt+Shift+8
-are free in both editors, are not AltGr, and are nothing in Word. Each takes
-the digit of the Ctrl chord it sits beside: Alt+Shift+4 next to Choose Your AI
-(Ctrl+4).
+**The chords.** QUILL's leader, and no key in QUILL Lite:
+``quill/core/keymap_agent_insight.py`` says what was measured and why they
+are not the Alt+Shift digits they were for a day (those reopen recent files).
 """
 
 from __future__ import annotations

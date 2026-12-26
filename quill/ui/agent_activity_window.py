@@ -1,7 +1,7 @@
 """Agent Activity: what a task has done, and what it is waiting on (#2576).
 
 One window for every AI task window in the family, opened by **Agent
-Activity** (Alt+Shift+7) and **Answer Waiting Request** (Alt+Shift+3) in both
+Activity** and **Answer Waiting Request** in both
 editors and by the **Activity** button (Alt+V) of the task window itself.
 
 **The controls, in tab order.**
