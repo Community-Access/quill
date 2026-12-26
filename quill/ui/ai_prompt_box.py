@@ -42,6 +42,7 @@ import wx
 from quill.core.ai import prompt_send
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dpi import dip
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = [
     "add_send_key_toggle",
@@ -145,6 +146,7 @@ def make_prompt_box(
     """
     box = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
     set_accessible_name(box, name)
+    set_spoken_name(box, name)  # no label stands before it: the reader needs this
     box.SetHelpText(prompt_send.field_help(send_mode(), purpose))
     box.SetMinSize(wx.Size(-1, box.GetCharHeight() * max(1, lines) + dip(box, 10)))
     box.Bind(
