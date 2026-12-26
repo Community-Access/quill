@@ -590,3 +590,147 @@ def test_plan_first_uses_real_read_only_runner_and_explicit_edited_start(project
     with pytest.raises(RuntimeError):
         runner.start_approved_plan(approved)
     runner.cancel()
+
+
+def test_actual_command_result_reaches_workbench_report(project, tmp_path, monkeypatch):
+    from quill.core.ai.command_runner import CommandResult
+
+    class ReportUi(_Ui):
+        def __init__(self, command="once"):
+            super().__init__(command=command)
+            self.reports = []
+
+        def command_report(self, report):
+            self.reports.append(report)
+
+    ui = ReportUi()
+    runner, _harness = _runner(
+        project, [("project_run", {"command": "pytest", "reason": "check"})], ui, tmp_path
+    )
+    output = tmp_path / "output.txt"
+    output.write_text("cli.py:2:1: error: real result", encoding="utf-8")
+    ran = []
+
+    def fake_run(command):
+        ran.append(command)
+        return CommandResult(command, 1, output, 0)
+
+    monkeypatch.setattr(runner.commands, "run", fake_run)
+    runner.finish(runner.start("Check").run())
+    assert ran == ["pytest"]
+    assert ui.reports[0] is None
+    report = ui.reports[1]
+    assert report.project_key == project.key
+    assert report.report.problems[0].document == "cli.py"
+    assert len(ui.done) == 1
+    assert ui.questions
+
+    denied = ReportUi(command="deny")
+    other, _harness = _runner(
+        project, [("project_run", {"command": "pytest", "reason": "check"})], denied, tmp_path
+    )
+    monkeypatch.setattr(other.commands, "run", fake_run)
+    other.finish(other.start("Check").run())
+    assert ran == ["pytest"] and denied.reports == []
+
+
+def test_reviewed_project_attachment_is_request_local_across_plan_and_execution(project, tmp_path):
+    from quill.core.ai.plan_first import PlanChoice
+    from quill.core.ai.project_context_draft import ProjectContextDraft
+
+    marker = "Unique attachment prose only for the first request."
+    file = project.root / "notes.txt"
+    file.write_text(marker, encoding="utf-8")
+    draft = ProjectContextDraft(project)
+    item = draft.add_file(project, "notes.txt", pinned=True)
+    prepared = draft.prepare(project)
+    runner, harness = _runner(
+        project,
+        [("project_plan", {"steps": ["Inspect the project"]})],
+        _Ui(),
+        tmp_path,
+    )
+    session = runner.start_plan("Inspect the project", reviewed_context=prepared)
+    assert harness.contexts[0].prompt == "Inspect the project"
+    assert prepared.preview.text in harness.contexts[0].context_text
+    assert marker in harness.contexts[0].context_text
+    assert draft.submitted(project, prepared)
+    assert draft.items == (item,) and not draft.is_current(project, prepared)
+    runner.finish(session.run())
+    snapshot = runner.plan_first.review
+    assert snapshot and snapshot.instruction == "Inspect the project"
+    assert marker not in snapshot.text
+    assert runner.turns[0].attachment_labels == prepared.labels
+    assert marker not in runner.transcript_markdown()
+    assert marker not in "\n".join(runner.turns[0].context_lines())
+
+    # A new read-only planning turn contains the reviewed plan and user's note,
+    # not the attachment bytes from the previous Send.
+    assert runner.plan_first.decide(snapshot, PlanChoice.KEEP_PLANNING, confirmed=True) is None
+    revised = runner.start_plan(snapshot.instruction + "\nRevise the plan: " + snapshot.text)
+    assert marker not in harness.contexts[-1].prompt
+    assert marker not in harness.contexts[-1].context_text
+    assert prepared.labels[0] in harness.contexts[-1].context_text  # label only
+    runner.finish(revised.run())
+    next_review = runner.plan_first.review
+    edited = runner.plan_first.edit(next_review, "# Plan\n1. Inspect without changes")
+    token = runner.plan_first.decide(edited, PlanChoice.APPROVE_START, confirmed=True)
+    execution = runner.start_approved_plan(token)
+    assert edited.text in harness.contexts[-1].prompt
+    assert marker not in harness.contexts[-1].prompt
+    assert marker not in harness.contexts[-1].context_text
+    runner.finish(execution.run())
+    assert marker not in runner.history_path.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="review was used"):
+        runner.start("Do not reuse", reviewed_context=prepared)
+
+    # Pinned items remain chosen, but their next Send requires a fresh preview.
+    replacement = "New attachment prose only for the next explicit review."
+    file.write_text(replacement, encoding="utf-8")
+    next_prepared = draft.prepare(project)
+    assert next_prepared is not prepared and draft.is_current(project, next_prepared)
+    assert replacement in next_prepared.preview.text and marker not in next_prepared.preview.text
+    later = runner.start("Inspect again", reviewed_context=next_prepared)
+    assert replacement in harness.contexts[-1].context_text
+    assert marker not in harness.contexts[-1].context_text
+    assert draft.submitted(project, next_prepared)
+    runner.finish(later.run())
+    assert not draft.is_current(project, next_prepared)
+    assert replacement not in runner.transcript_markdown()
+    assert marker not in runner.transcript_markdown()
+
+
+def test_reviewed_context_is_not_stored_or_replayed_by_normal_project_turn(project, tmp_path):
+    from quill.core.ai.project_context_draft import ProjectContextDraft
+
+    marker = "Separate source prose for only this ordinary Send."
+    (project.root / "notes.txt").write_text(marker, encoding="utf-8")
+    draft = ProjectContextDraft(project)
+    draft.add_file(project, "notes.txt")
+    prepared = draft.prepare(project)
+    runner, harness = _runner(project, [], _Ui(), tmp_path)
+    first = runner.start("Read only", reviewed_context=prepared)
+    assert marker in harness.contexts[0].context_text
+    assert harness.contexts[0].prompt == "Read only"
+    assert draft.submitted(project, prepared) and not draft.items
+    runner.finish(first.run())
+    assert marker not in runner.history_path.read_text(encoding="utf-8")
+    second = runner.start("Another question")
+    assert marker not in harness.contexts[-1].context_text
+    assert marker not in harness.contexts[-1].prompt
+    runner.finish(second.run())
+
+
+def test_foreign_project_attachment_is_refused_before_worker_launch(project, tmp_path):
+    from dataclasses import replace
+
+    from quill.core.ai.project_context_draft import ProjectContextDraft
+
+    draft = ProjectContextDraft(project)
+    draft.add_file(project, "cli.py")
+    prepared = replace(draft.prepare(project), project_key="different-project")
+    runner, harness = _runner(project, [], _Ui(), tmp_path)
+    with pytest.raises(ValueError, match="different project"):
+        runner.start_plan("Inspect", reviewed_context=prepared)
+    assert not harness.sessions and not runner.turns
+    assert runner.plan_first.review is None and runner.plan_first.instruction is None

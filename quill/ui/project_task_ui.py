@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 import wx
 
+from quill.core.ai.project_diagnostics import ProblemRun
 from quill.ui.agent_window_activity import REVIEW_REQUEST
 
 if TYPE_CHECKING:
@@ -154,6 +155,9 @@ class ProjectWindowUi:
 
     def command_done(self, sentence: str, output: Path, ok: bool) -> None:
         wx.CallAfter(self._window.command_finished, sentence, output, ok)
+
+    def command_report(self, run: ProblemRun | None) -> None:
+        wx.CallAfter(self._window.show_problem_run, run)
 
     def files_changed(self, paths: list[Path]) -> None:
         wx.CallAfter(self._window.files_were_changed, list(paths))

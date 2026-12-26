@@ -133,6 +133,48 @@ def _project_task() -> Any:
     return ProjectTaskWindow(None, _hooks(ProjectTaskHooks, project="a-project"))
 
 
+def _project_task_with_context(tmp: Path) -> Any:
+    from quill.core.ai.project import Project
+    from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
+
+    root = tmp / "project"
+    root.mkdir()
+    (root / "notes.txt").write_text("Synthetic context.", encoding="utf-8")
+    project = Project(root)
+    window = ProjectTaskWindow(
+        None,
+        _hooks(
+            ProjectTaskHooks,
+            project=project.name,
+            context_project=project,
+            current_project=lambda: project,
+            context_data=tmp / "private",
+        ),
+    )
+    owner = window._context_owner
+    assert owner is not None
+    owner.draft.add_file(project, "notes.txt")
+    owner.controls.refresh()
+    return window
+
+
+def _project_run_preferences(tmp: Path) -> Any:
+    from quill.core.ai.project import Project
+    from quill.core.ai.project_run_choices import ProjectRunChoice
+    from quill.core.ai.project_run_settings import ProjectRunSettingsStore
+    from quill.ui.project_run_settings_dialog import ProjectRunSettingsDialog
+
+    root = tmp / "project"
+    root.mkdir()
+    store = ProjectRunSettingsStore(tmp / "private", Project(root))
+    return ProjectRunSettingsDialog(
+        None,
+        store,
+        (ProjectRunChoice("test", "python -m pytest", "pytest.ini"),),
+        announce=lambda _text: None,
+    )
+
+
 def _sign_in_step() -> Any:
     from quill.ui.hosted_ai_connections import SignInStep
 
@@ -417,6 +459,11 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
     ),
     "do-a-document-task": ("", _document_task),
     "do-a-project-task": ("", _project_task),
+    "do-a-project-task-with-context": ("", _in_tmp(_project_task_with_context)),
+    "project-run-preferences": (
+        "quill/ui/project_run_settings_dialog.py::ProjectRunSettingsDialog::subclass:wx.Dialog",
+        _in_tmp(_project_run_preferences),
+    ),
     "ai-usage": ("", _usage),
 }
 

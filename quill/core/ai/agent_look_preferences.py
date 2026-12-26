@@ -17,6 +17,9 @@ from quill.core.versioned_store import load_with_migration
 STORE_FILE = "agent-looks.json"
 CLASSIC = "classic"
 ANSWER_LIST = "answer_list"
+TERMINAL = "terminal"
+WORKBENCH = "workbench"
+SUPPORTED_LOOKS = (CLASSIC, ANSWER_LIST, TERMINAL, WORKBENCH)
 SCHEMA_VERSION = 1
 
 
@@ -52,7 +55,7 @@ def load_preference(root: Path, window_kind: str) -> LookPreference:
     look = row.get("look")
     tab = row.get("tab_to_review", True)
     return LookPreference(
-        look if isinstance(look, str) and look in (CLASSIC, ANSWER_LIST) else CLASSIC,
+        look if isinstance(look, str) and look in SUPPORTED_LOOKS else CLASSIC,
         tab if isinstance(tab, bool) else True,
     )
 

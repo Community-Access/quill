@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from quill.core.ai.plan_first import ApprovedPlan, PlanFirst
@@ -9,6 +10,7 @@ from quill.core.ai.plan_first import ApprovedPlan, PlanFirst
 if TYPE_CHECKING:
     from quill.core.ai.family_tools import FamilyToolRegistry
     from quill.core.ai.harness import HarnessResult, ToolSession
+    from quill.core.ai.project_context_draft import PreparedProjectContext
     from quill.core.ai.project_transcript import TurnLog
 
 
@@ -29,11 +31,16 @@ class PlanRunnerMixin:
 
     def start_plan(self, instruction: str, context_text: str = "") -> ToolSession:
         """A distinct read-only stage; never starts the approved task."""
+        return self._begin_plan(
+            instruction, lambda: self.start(instruction, context_text, planning=True)
+        )
+
+    def _begin_plan(self, instruction: str, launch: Callable[[], ToolSession]) -> ToolSession:
         if self._registry is not None and not self._registry.guard.closed:
             raise RuntimeError("Finish or stop the current task first.")
         self.plan_first.begin(instruction)
         try:
-            return self.start(instruction, context_text, planning=True)
+            return launch()
         except Exception:
             self._planning = False
             self.plan_first.cancel()
@@ -62,6 +69,47 @@ class PlanRunnerMixin:
         if self._supervised_before_plan is not None:
             self.supervised = self._supervised_before_plan
             self._supervised_before_plan = None
+
+
+class ProjectContextPlanMixin(PlanRunnerMixin):
+    """A reviewed attachment belongs only to this particular planning request."""
+
+    _used_context_ids: set[str]
+
+    def _take_reviewed_context(
+        self, context: PreparedProjectContext | None, project_key: str
+    ) -> None:
+        if context is None:
+            return
+        if context.project_key != project_key:
+            raise ValueError("The reviewed attachment belongs to a different project.")
+        if context.request_id in self._used_context_ids:
+            raise ValueError("This attachment review was used. Preview it again before sending.")
+        self._used_context_ids.add(context.request_id)
+
+    def start(
+        self,
+        instruction: str,
+        context_text: str = "",
+        *,
+        planning: bool = False,
+        reviewed_context: PreparedProjectContext | None = None,
+    ) -> ToolSession:
+        raise NotImplementedError
+
+    def start_plan(
+        self,
+        instruction: str,
+        context_text: str = "",
+        *,
+        reviewed_context: PreparedProjectContext | None = None,
+    ) -> ToolSession:
+        return self._begin_plan(
+            instruction,
+            lambda: self.start(
+                instruction, context_text, planning=True, reviewed_context=reviewed_context
+            ),
+        )
 
 
 def settle_project_plan(
