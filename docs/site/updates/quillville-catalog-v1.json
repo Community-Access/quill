@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T22:58:58Z",
+  "generated_at": "2026-12-26T23:04:24Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -803,6 +803,21 @@
   ],
   "news": [
     {
+      "id": "2026-12-26-weather-3-2-2",
+      "kind": "news",
+      "date": "2026-12-26",
+      "title": "Quill Weather 3.2.2 says \"No rain\" when it has not rained",
+      "summary": "Quill Weather 3.2.2 says \"No rain\" on a dry day instead of \"unavailable\", and the weather report names every source it used. QuillVille and Check for Updates offer it now.",
+      "url": "https://community-access.github.io/quill/news/2026-12-26-weather-3-2-2.html",
+      "show_in": [
+        "quillville",
+        "family_news"
+      ],
+      "body": "Quill Weather 3.2.2 fixes Recent Rain. In 3.2.1 it could say the rain data was unavailable even when NOAA had answered, including on a day when it simply had not rained. Now, when no rain fell, it says so, for example \"No rain in the 24 hours ending 9:00 AM Eastern time\". When rain fell, it says how much. It says \"unavailable\" only when NOAA could not be reached or has no estimate for your spot, and then it says why. The radar amounts are also corrected: they had been read in the wrong unit, so a wet day could show far more rain than fell.\n\nThe last line of the weather report, and of Current conditions, now names every source whose figures it shows, such as the National Weather Service, Open-Meteo and the NOAA Storm Prediction Center, instead of only the National Weather Service.\n\nTo get it, press F5 in QuillVille and update Quill Weather, or choose Check for Updates in Quill Weather's Help menu. Your places and settings stay as they are.",
+      "more_url": "https://www.quillforall.org/weather",
+      "more_label": "Quill Weather"
+    },
+    {
       "id": "2026-12-26-perspective-meetings-2-1-2",
       "kind": "news",
       "date": "2026-12-26",
@@ -923,6 +938,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "n334QZ1eekSq38e4fvscZH7Z7w3K4D/7NYkF5y+5G+ZxvW/GbS6XuawMRYtl1gPCxKh6ZU3/s7BxDFZEv861CA=="
+  ]
 }
