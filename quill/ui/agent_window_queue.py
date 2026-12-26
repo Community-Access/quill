@@ -217,6 +217,9 @@ class AgentQueueMixin:
             self._refresh_queue()
             return
         if not self._running:
+            if getattr(self, "_plan_review_waiting", lambda: False)():
+                self._hooks.announce("Review the proposed plan first. The queued message is kept.")
+                return
             self._queue.delete(ident)
             self._refresh_queue()
             self._start_queued(item.text)
@@ -325,7 +328,12 @@ class AgentQueueMixin:
         """A turn is starting: its session takes the queue and reports its steers."""
         self._turn_session = session
         self._queue.release()
-        messages.attach(session, self._queue, self._steer_outcome, feed=self._queue_feeds_engine())
+        messages.attach(
+            session,
+            self._queue,
+            self._steer_outcome,
+            feed=self._queue_feeds_engine() and not getattr(self, "_plan_protected", False),
+        )
 
     def _queue_feeds_engine(self) -> bool:
         """Whether the engine takes the next queued message inside its own run.
@@ -345,6 +353,11 @@ class AgentQueueMixin:
         self._turn_session = None
         if not self:
             return
+        protected = getattr(self, "_plan_protected", False)
+        if protected:
+            self._plan_protected = False
+            self._queue.hold()
+            outcome = None  # a protected plan boundary never auto-starts a queued instruction
         waiting = len(self._queue)
         if not waiting:
             return

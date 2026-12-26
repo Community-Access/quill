@@ -110,10 +110,12 @@ class AgentInsightCommandsMixin:
 
             self._announce(SAFE_MODE_ABOUT)  # type: ignore[attr-defined]
             return
-        from quill.core.ai.activity_stream import NOTHING_WAITING
+        from quill.core.ai.activity_stream import NOTHING_WAITING, oldest_waiting_queue
 
-        for window in self._ai_task_windows():
-            if window.pending.waiting():
+        windows = self._ai_task_windows()
+        queue = oldest_waiting_queue([window.pending for window in windows])
+        for window in windows:
+            if queue is not None and window.pending is queue and queue.waiting():
                 import wx
 
                 self._open_agent_activity(window, "waiting", came_from=wx.Window.FindFocus())

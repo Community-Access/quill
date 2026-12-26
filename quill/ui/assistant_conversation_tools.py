@@ -40,6 +40,7 @@ class AssistantConversationToolsMixin:
     _announce: Any
     dialog: Any
     messages: Any
+    _model: Any
 
     def _build_conversation_tools(self, footer: Any) -> None:
         """Add the two buttons to *footer* and start the recent-ten reader."""
@@ -62,6 +63,13 @@ class AssistantConversationToolsMixin:
         )
         export.Bind(wx.EVT_BUTTON, lambda _e: self._on_export_conversation())
         footer.Add(listed, 0, wx.RIGHT, 8)
+        answer_list = wx.Button(self.dialog, label="Answer List Review...")
+        answer_list.SetHelpText(
+            "Open a native, read-only Answer List of this conversation. "
+            "Your existing composer, draft and conversation stay where they are."
+        )
+        answer_list.Bind(wx.EVT_BUTTON, lambda _event: self._on_answer_list_review())
+        footer.Add(answer_list, 0, wx.RIGHT, 8)
         footer.Add(export, 0, wx.RIGHT, 8)
 
     def _read_recent(self, n: int) -> None:
@@ -78,6 +86,11 @@ class AssistantConversationToolsMixin:
         self._list_position = show_message_list(
             self.dialog, self._transcript, self._announce, start=self._list_position
         )
+
+    def _on_answer_list_review(self) -> None:
+        from quill.ui.agent_legacy_review import show_legacy_answer_review
+
+        show_legacy_answer_review(self.dialog, self._model, self._announce)
 
     def _on_export_conversation(self) -> None:
         export_conversation_to_file(self.dialog, self._transcript, self._announce)

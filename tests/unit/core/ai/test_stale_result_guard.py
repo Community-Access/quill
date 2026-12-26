@@ -487,3 +487,39 @@ def test_a_late_steer_is_discarded_and_logged(tmp_path: Path, kind: str, ended_b
     assert runner.send("And one more thing.") is False
     assert harness.session.sent == ["Also the title."]  # never reached the engine
     assert _stale(log)[-1].startswith("Discarded a late follow-up for the task")
+
+
+def test_document_plan_first_uses_real_registry_without_edit_or_command(tmp_path):
+    from quill.core.ai.document_task import DocumentTaskRunner
+    from quill.core.ai.plan_first import PlanChoice
+
+    editor = _Editor()
+    harness = _Harness(_DOCUMENT_SCRIPT, 99)
+    runner = DocumentTaskRunner(
+        harness=harness,
+        host=editor,  # type: ignore[arg-type]
+        approver=_Approver(),
+        broker=PermissionBroker(),
+        activity=ActivityLog(tmp_path / "activity.json"),
+    )
+    session = runner.start_plan("Plan document changes")
+    assert runner.registry
+    assert set(runner.registry.names()) == {
+        "doc.read_outline",
+        "doc.read_section",
+        "doc.read_document",
+        "doc.read_selection",
+    }
+    session.run()
+    runner.finish(HarnessResult("completed", "# Plan\n1. Review the text."))
+    assert editor.text == "Hello world."
+    assert editor.previews == 0 and not editor.commands
+    snapshot = runner.plan_first.review
+    assert snapshot
+    assert runner.plan_first.decide(snapshot, PlanChoice.KEEP_PLANNING, confirmed=True) is None
+    approved = runner.plan_first.decide(snapshot, PlanChoice.APPROVE_START, confirmed=True)
+    assert approved
+    runner.start_approved_plan(approved)
+    assert runner.supervised
+    assert len(harness.sessions) == 2
+    runner.cancel()

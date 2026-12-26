@@ -180,6 +180,7 @@ class AppTaskRunner:
     on_usage: Callable[[TurnUsage], None] | None = None
     #: Facts sent with the first instruction (what is on screen, as text).
     context: Callable[[], str] | None = None
+    supervised: bool = False
     _session: ToolSession | None = field(default=None, init=False, repr=False)
     _registry: FamilyToolRegistry | None = field(default=None, init=False, repr=False)
 
@@ -194,6 +195,7 @@ class AppTaskRunner:
         registry = FamilyToolRegistry(
             self.broker, self.activity, identity, self.emit, app_scope=self.spec.app
         )
+        registry.gate.set_supervised(self.supervised)
         registry.register_app(self.spec.app, self.tools())
         if not context_text and self.context is not None:
             try:

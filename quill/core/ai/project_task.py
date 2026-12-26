@@ -58,6 +58,13 @@ from quill.core.ai.failure_record import remember_settled
 from quill.core.ai.family_tools import FamilyTool, FamilyToolRegistry
 from quill.core.ai.harness import AgentSpec, AIContext, HarnessResult, ToolHarness, ToolSession
 from quill.core.ai.permissions import PermissionBroker, RiskLevel
+from quill.core.ai.plan_first import (
+    PLAN_INSTRUCTIONS,
+    PROJECT_PLAN_TOOLS,
+    PlanFirst,
+    PlanningBroker,
+)
+from quill.core.ai.plan_runner import PlanRunnerMixin, settle_project_plan
 from quill.core.ai.project import Project
 from quill.core.ai.project_store import (
     find_instruction_files,
@@ -106,7 +113,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner:
+class ProjectTaskRunner(PlanRunnerMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -126,6 +133,10 @@ class ProjectTaskRunner:
     #: Optional budgets for one turn (#2564); 0 keeps the standing step cap.
     step_budget: int = 0
     request_budget: int = 0
+    supervised: bool = False
+    plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
+    _planning: bool = field(default=False, init=False, repr=False)
+    _supervised_before_plan: bool | None = field(default=None, init=False, repr=False)
     task_usage: TaskUsage = field(default_factory=TaskUsage, init=False, repr=False)
     _budget: BudgetWatch = field(default_factory=BudgetWatch, init=False, repr=False)
     turns: list[TurnLog] = field(default_factory=list, init=False)
@@ -186,10 +197,20 @@ class ProjectTaskRunner:
         *,
         coach: bool | None = None,
         tools: list[FamilyTool] | None = None,
+        planning: bool = False,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
-        coaching = self.coach if coach is None else coach
-        carried = self.allow_list.take_migration_summary()
+        if planning and tools is not None:
+            raise ValueError("Plan First cannot accept injected tools.")
+        if planning and self.changes.pending:
+            raise RuntimeError("Resolve pending changes before planning.")
+        if not planning:
+            if self._planning:
+                raise RuntimeError("Finish the planning turn before starting execution.")
+            self.plan_first.cancel()
+        self._planning = planning
+        coaching = False if planning else (self.coach if coach is None else coach)
+        carried = None if planning else self.allow_list.take_migration_summary()
         if carried:  # the old allow list became rules: said once, never again (#2616)
             self.ui.note(carried)
         turn = TurnLog(number=len(self.turns) + 1, instruction=instruction, coach=coaching)
@@ -200,15 +221,24 @@ class ProjectTaskRunner:
         self._budget = BudgetWatch(self.step_budget, self.request_budget)
         identity = AgentIdentity(self.agent.id, self.agent.risk, harness=self.harness.id)
         registry = FamilyToolRegistry(
-            self.broker, self.activity, identity, self.emit, app_scope=PROJECT_APP
+            PlanningBroker(self.broker) if planning else self.broker,
+            self.activity,
+            identity,
+            self.emit,
+            app_scope=PROJECT_APP,
         )
         # This project's ``tool`` rules reach every tool call of the turn (#2616).
         registry.gate.rules = self.allow_list.rules
         registry.gate.policy_rules = self.allow_list.policy_rules()
-        chosen = tools if tools is not None else project_tools(self, coach=coaching)
+        registry.gate.set_supervised(self.supervised or planning)
+        chosen = tools if tools is not None else project_tools(self, coach=coaching or planning)
+        if planning:
+            chosen = [
+                tool for tool in chosen if tool.name in PROJECT_PLAN_TOOLS and not tool.mutating
+            ]
         registry.register_app(PROJECT_APP, [self._counted(t) for t in chosen])
-        self._grant_vendor_tools(registry, turn, coaching)
-        extra = words.COACH_INSTRUCTIONS if coaching else ""
+        self._grant_vendor_tools(registry, turn, coaching or planning)
+        extra = PLAN_INSTRUCTIONS if planning else (words.COACH_INSTRUCTIONS if coaching else "")
         spec = replace(
             self.agent,
             system_prompt="\n\n".join(
@@ -228,12 +258,15 @@ class ProjectTaskRunner:
             registry,
             self.approver,
             self.emit,
-            keep_open=self.keep_open,
+            keep_open=self.keep_open and not planning,
             on_usage=self._count_usage,
         )
         self._registry = registry
         self._session = session
         return session
+
+    def _start_plan_execution(self, prompt: str, context_text: str) -> ToolSession:
+        return self.start(prompt, context_text, coach=False)
 
     def explain_last_turn(self) -> ToolSession | None:
         """Explain This Turn: a coach-mode turn about the one before (code.md 5.9)."""
@@ -248,6 +281,12 @@ class ProjectTaskRunner:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
         if self._registry is not None:
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
+        if self._planning:
+            self._planning = False
+            settle_project_plan(
+                self.plan_first, turn, result, self._registry, pending=self.changes.pending
+            )
+            return DocumentTaskOutcome(result.status, turn.result, turn.answer)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         self.checkpoints.close_turn()
@@ -273,6 +312,9 @@ class ProjectTaskRunner:
         turn.answer = result.final_text.strip()
         self._save_history()
         changed = (*turn.written, *turn.created, *turn.deleted)
+        if self._supervised_before_plan is not None:
+            self.supervised = self._supervised_before_plan
+            self._supervised_before_plan = None
         return DocumentTaskOutcome(
             status=settled.status,
             summary=summary,
@@ -299,6 +341,7 @@ class ProjectTaskRunner:
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
+        self.plan_first.cancel()
         if self._registry is not None:
             self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
@@ -366,6 +409,8 @@ class ProjectTaskRunner:
         if decision == "deny":
             self.ui.note(words.denied_by_rule_note(assessment.command))
             return words.DENIED_BY_RULE
+        if self.supervised and decision in ("allow", "bypass"):
+            decision = "ask"  # Guided does not alter the persisted rule or bypass.
         reviewed = self._review_pending()
         if decision == "bypass":
             # Decision 7's deliberate bypass: never silent, always in the record.
@@ -375,7 +420,7 @@ class ProjectTaskRunner:
         elif decision != "allow":
             question = words.command_question(assessment.command, reason, self.project.name)
             choice = self.ui.approve_command(assessment, question)
-            if choice == "deny":
+            if choice == "deny" or (self.supervised and choice != "once"):
                 self.ui.note(f"Not run: {assessment.command}.")
                 return f"{reviewed} The person did not allow this command.".strip()
             if choice == "always" and assessment.may_always_allow:
@@ -413,7 +458,7 @@ class ProjectTaskRunner:
         )
 
         engine = engine_for_harness(self.harness.id)
-        if coach or not engine:
+        if self.supervised or coach or not engine:
             return
         enabled = VendorToolChoices(self.data_dir, self.project.key).enabled(engine)
         if not enabled:

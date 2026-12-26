@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.1.11.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Agent Phase 1 follow-on verification</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="agent-phase-1-follow-on-verification">Agent Phase 1 follow-on
+verification</h1>
+<p>This follow-on adds saved conversation navigation, shared
+oldest-waiting routing, a native read-only Answer List for legacy Ask,
+and Plan First in the document and project task windows.</p>
+<h2 id="saved-conversations-and-waiting-decisions">Saved conversations
+and waiting decisions</h2>
+<p>In QUILL and QUILL Lite, open an AI Conversation or Ask window and
+choose Answer List from Agent Look. Navigate to Sessions. Existing saved
+conversations are listed from the application’s own local store, read in
+the background so typing and review remain responsive. Open
+conversations take precedence over their saved copies. Press Enter on a
+saved row to reopen it using the existing conversation loader. If a
+reply is still running or an unsent draft is present, the row does not
+replace it. Finish or clear the draft first. A removed saved
+conversation is reported rather than opened by stale row number.</p>
+<p>The editor’s Answer Waiting Request command now selects the actual
+oldest unresolved request across the live broker queues rather than the
+first window. It opens the existing Activity row and never answers a
+request. The row stays where it was after the decision.</p>
+<p>Legacy full-editor Ask retains its original WebView or fallback
+composer. Its <strong>Answer List Review</strong> button opens a native,
+read-only projection of the same conversation model, with Messages, a
+full review field, formatted/text review, and Close. It does not rebuild
+the WebView, replace the draft, or silently switch engines. The original
+Message List remains available. This is a review surface, not a complete
+legacy composer/look replacement. Native embedded WebView keyboard/focus
+behavior still needs Windows verification.</p>
+<h2 id="plan-first">Plan First</h2>
+<p>Open Do a Document Task or Do a Project Task in either editor. Choose
+Plan First on the task’s checkbox or local Task menu, enter an
+instruction and Send. This stage uses the existing permission broker
+tightened to allow only read/search tools, no document or project
+mutations, no commands and no vendor tools. Coach mode is separate and
+cannot be used to silently authorize an execution.</p>
+<p>When the plan is ready, its actual text remains in the conversation.
+A real pending decision appears in Agent Activity and the shared
+oldest-waiting route. Review Plan opens the editable, read-only-task
+review with these explicit choices:</p>
+<ul>
+<li><strong>Approve and Start:</strong> the exact reviewed text is sent
+as a new supervised task, still subject to normal permission checks,
+per-action approval, and existing review. No task-wide tool grant
+follows from approving the plan.</li>
+<li><strong>Approve, Don’t Start:</strong> keep the text without
+starting any worker.</li>
+<li><strong>Keep Planning:</strong> send the edited plan and optional
+clarification as another strictly read-only planning turn.</li>
+<li><strong>Answer Later / Escape:</strong> leave the review pending.
+Stop dismisses the review without execution.</li>
+</ul>
+<p>Reading, editing, pressing Enter in the plan text or opening the
+review doesn’t authorize execution. The ordinary screen-reader status
+and pending queue describe the stage. An unsent draft is preserved
+during review, and queued messages remain waiting across the protected
+plan/execution boundary instead of launching another task automatically.
+If the provider pauses an approved turn, resuming goes through read-only
+planning and a new explicit review instead of reusing its approval
+token.</p>
+<p>App-specific tasks do not expose Plan First until their own
+compatible read-only runner is implemented. The full project/task
+session resume, legacy WebView look parity, and atomic Restore to Before
+Turn are outside this verified follow-on.</p>
+<h2 id="verification">Verification</h2>
+<p>Core and fake-worker host tests exercise the actual document/project
+registries, one-time edited review authorization, read-only broker
+floor, Guided supervised policy prerequisite, draft retention, saved
+identity revalidation, global oldest pending broker ordering and
+protected queued-message behavior. No live AI service, microphone or
+cloud account was invoked.</p>
+<p>The Windows native suites must run before claiming native
+accessibility/packaging success. In this checkout, real wx display tests
+cannot initialize the X display; an isolated virtual display also failed
+to establish local sockets. Native test cases remain present for Windows
+CI, not falsely reported as passing.</p>
+</main>
+</body>
+</html>

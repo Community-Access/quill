@@ -49,6 +49,13 @@ from quill.core.ai.harness import (
     TurnUsage,
 )
 from quill.core.ai.permissions import PermissionBroker, RiskLevel
+from quill.core.ai.plan_first import (
+    DOCUMENT_PLAN_TOOLS,
+    PLAN_INSTRUCTIONS,
+    PlanFirst,
+    PlanningBroker,
+)
+from quill.core.ai.plan_runner import PlanRunnerMixin
 from quill.core.ai.tool_gateway import AgentIdentity, EditorHost, Emit, SafeEditorToolGateway
 
 __all__ = [
@@ -224,7 +231,7 @@ _LEADS = {
 
 
 @dataclass
-class DocumentTaskRunner:
+class DocumentTaskRunner(PlanRunnerMixin):
     """Runs document tasks on one editor through one tool harness."""
 
     harness: ToolHarness
@@ -242,6 +249,10 @@ class DocumentTaskRunner:
     #: (codex.md 6.4); None leaves ``doc.image`` out, and alt text is then
     #: proposed from the document's words alone.
     pictures: PictureLoader | None = None
+    supervised: bool = False
+    plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
+    _planning: bool = field(default=False, init=False, repr=False)
+    _supervised_before_plan: bool | None = field(default=None, init=False, repr=False)
     _session: ToolSession | None = field(default=None, init=False, repr=False)
     _registry: FamilyToolRegistry | None = field(default=None, init=False, repr=False)
 
@@ -250,26 +261,43 @@ class DocumentTaskRunner:
         """The current (or last) task's registry, for its record of calls."""
         return self._registry
 
-    def start(self, instruction: str, context_text: str = "") -> ToolSession:
+    def start(
+        self, instruction: str, context_text: str = "", *, planning: bool = False
+    ) -> ToolSession:
         """Build the task's tools and session. Does not launch anything."""
+        if not planning:
+            if self._planning:
+                raise RuntimeError("Finish the planning turn before starting execution.")
+            self.plan_first.cancel()
+        self._planning = planning
         identity = AgentIdentity(self.agent.id, self.agent.risk, harness=self.harness.id)
+        broker = PlanningBroker(self.broker) if planning else self.broker
         registry, gateway = build_document_tools(
-            self.host, self.broker, self.activity, identity, self.emit, web=self.web
+            self.host,
+            broker,
+            self.activity,
+            identity,
+            self.emit,
+            names=DOCUMENT_PLAN_TOOLS if planning else DOCUMENT_TASK_TOOLS,
+            web=None if planning else self.web,
         )
-        # Alt text for the document's own images (codex.md 6.4, decision 13).
-        registry.register_app(
-            EDITOR_APP,
-            doc_image_tools(
-                self.host.get_document,
-                lambda original, revised, label: gateway.apply_text_patch(
-                    original, revised, label=label
+        registry.gate.set_supervised(self.supervised or planning)
+        if not planning:
+            # Alt text for the document's own images (codex.md 6.4, decision 13).
+            registry.register_app(
+                EDITOR_APP,
+                doc_image_tools(
+                    self.host.get_document,
+                    lambda original, revised, label: gateway.apply_text_patch(
+                        original, revised, label=label
+                    ),
+                    self.pictures,
                 ),
-                self.pictures,
-            ),
-        )
+            )
+        instructions = PLAN_INSTRUCTIONS if planning else DOCUMENT_TASK_INSTRUCTIONS
         spec = replace(
             self.agent,
-            system_prompt=f"{self.agent.system_prompt.strip()}\n\n{DOCUMENT_TASK_INSTRUCTIONS}".strip(),
+            system_prompt=f"{self.agent.system_prompt.strip()}\n\n{instructions}".strip(),
         )
         ctx = AIContext(prompt=instruction, context_text=context_text, file_type=self.file_type)
         session = self.harness.start_tool_session(
@@ -278,7 +306,7 @@ class DocumentTaskRunner:
             registry,
             self.approver,
             self.emit,
-            keep_open=self.keep_open,
+            keep_open=self.keep_open and not planning,
             on_usage=self.on_usage,
         )
         self._registry = registry
@@ -291,6 +319,16 @@ class DocumentTaskRunner:
         if registry is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
         registry.end_turn()  # nothing an engine delivers late is applied (#2622)
+        if self._planning:
+            self._planning = False
+            self.plan_first.settle(
+                completed=result.status == "completed"
+                and not any(call.mutating and call.ok for call in registry.calls),
+                text=result.final_text,
+            )
+        if self._supervised_before_plan is not None:
+            self.supervised = self._supervised_before_plan
+            self._supervised_before_plan = None
         return summarize_outcome(result, registry)
 
     def run(self, instruction: str, context_text: str = "") -> DocumentTaskOutcome:
@@ -312,6 +350,7 @@ class DocumentTaskRunner:
             self._session.end()
 
     def cancel(self) -> None:
+        self.plan_first.cancel()
         if self._registry is not None:
             self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         if self._session is not None:

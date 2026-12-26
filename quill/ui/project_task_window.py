@@ -85,6 +85,7 @@ class ProjectTaskWindow(AgentWindow):
 
     def __init__(self, parent: Any, hooks: ProjectTaskHooks) -> None:
         hooks.title = words.TITLE
+        hooks.plan_first_available = True
         super().__init__(parent, hooks)
         self._project_hooks = hooks
         self.ui = ProjectWindowUi(self)
@@ -175,11 +176,14 @@ class ProjectTaskWindow(AgentWindow):
 
     # -- the task ------------------------------------------------------------------ #
 
-    def _start(self, instruction: str) -> None:
+    def _start(
+        self, instruction: str, *, planning: bool | None = None, approved: Any = None
+    ) -> None:
         """Start a turn; the runner, and so the task's history, lives with the window."""
         self._approval.reset()
         self.ui.reset()
         coach = self.coach.GetValue()
+        read_only = self._plan_launch(planning=planning, approved=approved)
         try:
             if self._runner is None:
                 from quill.core.ai.approvals import UiThreadBridge
@@ -188,8 +192,14 @@ class ProjectTaskWindow(AgentWindow):
                 runner = self._hooks.make_runner(self._approval, self.ui)
                 runner.emit = self._emit
                 self._runner = runner
-            session = self._runner.start(instruction, coach=coach)
+            if approved is not None:
+                session = self._runner.start_approved_plan(approved)
+            elif read_only:
+                session = self._runner.start_plan(instruction)
+            else:
+                session = self._runner.start(instruction, coach=coach)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
+            self._plan_launch_failed()
             said = str(error) or task_words.NO_ENGINE
             from quill.core.ai.conversation_model import RecordKind
 
@@ -197,9 +207,9 @@ class ProjectTaskWindow(AgentWindow):
             self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
-        self._write(words.turn_started(len(self._runner.turns), coach))
+        self._write(words.turn_started(len(self._runner.turns), coach and not read_only))
         self._stream_begin(instruction)
-        if self._bypass_on():
+        if self._bypass_on() and not self._plan_protected:
             self._write(words.BYPASS_TURN_NOTE)  # named for the whole turn (#2578)
         self._launch(session)
 
@@ -403,7 +413,8 @@ class ProjectTaskWindow(AgentWindow):
             "Plan:\n" + "\n".join(f"{n}. {s}" for n, s in enumerate(steps, 1)), kind=RecordKind.PLAN
         )
         self._stream_plan(steps)
-        self._tell(self._speech_budget.notice(words.plan_ready(len(steps))) or "")
+        if not self._plan_running:
+            self._tell(self._speech_budget.notice(words.plan_ready(len(steps))) or "")
 
     def write(self, text: str) -> None:
         if self:

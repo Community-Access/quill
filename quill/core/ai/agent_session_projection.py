@@ -109,6 +109,7 @@ class SessionListProjection:
         *,
         reading: bool = False,
         focused_id: str = "",
+        saved: Iterable[Session] = (),
     ) -> RowChanges[SessionRow]:
         """Refresh labels by stable ID, and sort only when the list is not being read.
 
@@ -119,7 +120,7 @@ class SessionListProjection:
         selecting whatever happens to occupy its old numeric row.
         """
 
-        sessions = _sorted_sessions(model.session for model in models)
+        sessions = _sorted_sessions([*(model.session for model in models), *saved])
         by_id = {session.id: session for session in sessions}
         if len(by_id) != len(sessions):
             raise ValueError("The same conversation cannot appear twice in a session list.")

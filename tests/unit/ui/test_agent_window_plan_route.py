@@ -1,0 +1,208 @@
+"""Run the actual task window launch/review routing with fake workers, no provider."""
+
+from types import SimpleNamespace
+
+from quill.core.ai.activity_stream import PendingQueue
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, SessionState
+from quill.core.ai.plan_first import PlanChoice, PlanFirst
+from quill.core.ai.task_messages import QueuedMessages
+from quill.ui import agent_window_plan
+from quill.ui.agent_plan_review import PlanReviewResult
+from quill.ui.agent_window import AgentWindow
+from quill.ui.agent_window_queue import AgentQueueMixin
+from quill.ui.project_task_window import ProjectTaskWindow
+
+
+class FakeRunner:
+    def __init__(self):
+        self.plan_first = PlanFirst()
+        self.calls = []
+
+    def start_plan(self, instruction):
+        self.calls.append(("plan", instruction))
+        self.plan_first.begin(instruction)
+        return object()
+
+    def start(self, instruction, **kwargs):
+        self.calls.append(("ordinary", instruction, kwargs))
+        return object()
+
+    def start_approved_plan(self, approved):
+        self.calls.append(("approved", self.plan_first.consume(approved)))
+        return object()
+
+
+class FakeHost(agent_window_plan.AgentPlanFirstMixin):
+    def __init__(self):
+        self._model = ConversationModel()
+        self._runner = FakeRunner()
+        self._approval = SimpleNamespace(reset=lambda: None)
+        self._host_bridge = SimpleNamespace(reset=lambda: None)
+        self._plan_checkbox = SimpleNamespace(GetValue=lambda: True)
+        self._plan_review_button = SimpleNamespace(Enable=lambda: None, Disable=lambda: None)
+        self.stop_button = self._plan_review_button
+        self._plan_pending_item = None
+        self._plan_running = False
+        self._plan_protected = False
+        self._running = False
+        self._last_instruction = ""
+        self._hooks = SimpleNamespace(
+            make_runner=lambda *_: self._runner,
+            make_host=lambda *_: object(),
+            announce=lambda message: self.said.append(message),
+            submit=lambda *args, **kwargs: self.jobs.append((args, kwargs)),
+        )
+        self._queue = QueuedMessages()
+        self.pending = PendingQueue()
+        self.jobs = []
+        self.said = []
+        self.records = {}
+        self.written = []
+        self.launched = []
+        self.ui = SimpleNamespace(reset=lambda: None)
+        self.coach = SimpleNamespace(GetValue=lambda: False)
+
+    def _pending_add(self, text):
+        item = self.pending.add(text)
+        record = self._model.open_request(RecordKind.APPROVAL, text)
+        self.records[item.id] = record.id
+        return item
+
+    def _pending_done(self, item, outcome, *, withdrawn, accepted):
+        self.pending.resolve(item, outcome, withdrawn=withdrawn)
+        self._model.resolve_request(self.records[item.id], accepted=accepted)
+
+    def _notice_answered(self):
+        pass
+
+    def _write(self, text, **kwargs):
+        self.written.append((text, kwargs))
+
+    def _write_message(self, speaker, text):
+        self.written.append((speaker, text))
+
+    def _set_status(self, _text):
+        pass
+
+    def _tell(self, text):
+        self.said.append(text)
+
+    def _watch_usage(self, _runner):
+        pass
+
+    def _attach_queue(self, _session):
+        pass
+
+    def _stream_begin(self, _instruction):
+        pass
+
+    def _new_budget(self):
+        return object()
+
+    def _emit(self, _event):
+        pass
+
+    def _bypass_on(self):
+        return False
+
+    def _launch(self, session):
+        self.launched.append(session)
+
+    def _start(self, instruction, **kwargs):
+        AgentWindow._start(self, instruction, **kwargs)
+
+
+def test_actual_document_plan_start_and_approved_start_use_real_runner_route(monkeypatch):
+    host = FakeHost()
+    host._model.start_turn("Inspect")
+    AgentWindow._start(host, "Inspect")
+    assert host._runner.calls == [("plan", "Inspect")]
+    assert host._plan_protected and len(host.jobs) == 1
+    host._running = False
+    snapshot = host._runner.plan_first.settle(completed=True, text="# Plan\n1. Read")
+    assert snapshot
+    assert host._review_pending_plan(SimpleNamespace(status="completed"))
+    assert host._model.session.state is SessionState.NEEDS_YOU
+    assert len(host.pending.waiting()) == 1
+    assert host._plan_review_waiting()
+    # Answer later leaves the actual pending queue, draft, and worker unchanged.
+    monkeypatch.setattr(
+        agent_window_plan,
+        "show_agent_plan_review",
+        lambda *args, **kwargs: PlanReviewResult(PlanChoice.ANSWER_LATER, snapshot),
+    )
+    host.review_plan()
+    assert len(host.jobs) == 1 and host.pending.waiting()
+    edited = host._runner.plan_first.edit(snapshot, "# Plan\n1. Keep first heading")
+    token = host._runner.plan_first.decide(edited, PlanChoice.APPROVE_START, confirmed=True)
+    assert token
+    monkeypatch.setattr(
+        agent_window_plan,
+        "show_agent_plan_review",
+        lambda *args, **kwargs: PlanReviewResult(PlanChoice.APPROVE_START, edited, token),
+    )
+    host.answer_pending(host.pending.waiting()[0])
+    assert host._runner.calls[-1][0] == "approved"
+    assert edited.text in host._runner.calls[-1][1]
+    assert len(host.jobs) == 2 and not host.pending.waiting()
+    assert not host._plan_review_waiting()
+
+
+def test_actual_project_start_uses_read_only_plan_then_approved_route():
+    host = FakeHost()
+    host._runner.turns = [object()]
+    ProjectTaskWindow._start(host, "Inspect project")
+    assert host._runner.calls == [("plan", "Inspect project")]
+    assert len(host.launched) == 1
+    snapshot = host._runner.plan_first.settle(completed=True, text="1. Read")
+    assert snapshot
+    token = host._runner.plan_first.decide(snapshot, PlanChoice.APPROVE_START, confirmed=True)
+    assert token
+    ProjectTaskWindow._start(host, "Start reviewed plan", approved=token)
+    assert host._runner.calls[-1][0] == "approved"
+    assert len(host.launched) == 2
+
+
+def test_protected_boundary_keeps_queue_when_completed():
+    host = FakeHost()
+    host._queue.add("Don't auto-run this")
+    host._plan_protected = True
+    AgentQueueMixin._after_turn(host, SimpleNamespace(status="completed"))
+    assert [item.text for item in host._queue.items()] == ["Don't auto-run this"]
+    assert not host._plan_protected
+    assert not host.jobs
+
+
+def test_approve_without_start_and_keep_planning_are_distinct(monkeypatch):
+    for choice in (PlanChoice.APPROVE_DONT_START, PlanChoice.KEEP_PLANNING):
+        host = FakeHost()
+        AgentWindow._start(host, "Inspect")
+        host._running = False
+        snapshot = host._runner.plan_first.settle(completed=True, text="# Plan\n1. Read")
+        assert snapshot and host._review_pending_plan(SimpleNamespace(status="completed"))
+        monkeypatch.setattr(
+            agent_window_plan,
+            "show_agent_plan_review",
+            lambda *args, choice=choice, snapshot=snapshot, **kwargs: PlanReviewResult(
+                choice, snapshot, note="Keep headings"
+            ),
+        )
+        host.review_plan()
+        if choice is PlanChoice.APPROVE_DONT_START:
+            assert len(host.jobs) == 1
+            assert host._runner.calls == [("plan", "Inspect")]
+        else:
+            assert len(host.jobs) == 2
+            assert host._runner.calls[-1][0] == "plan"
+            assert "Keep headings" in host._runner.calls[-1][1]
+        assert not host.pending.waiting()
+
+
+def test_queued_send_now_refuses_pending_plan_without_deleting_row():
+    host = FakeHost()
+    host._queue.add("Keep me")
+    host._plan_pending_item = host.pending.add("Review")
+    host._selected_ident = lambda: host._queue.items()[0].ident
+    AgentQueueMixin.send_queued_now(host)
+    assert [item.text for item in host._queue.items()] == ["Keep me"]
+    assert not host.jobs

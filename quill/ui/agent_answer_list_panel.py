@@ -23,7 +23,7 @@ from quill.core.ai.answer_list import (
     review_message,
 )
 from quill.core.ai.chat_navigation import ChatMessage
-from quill.core.ai.conversation_model import ConversationModel, ModelEvent
+from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
@@ -129,28 +129,39 @@ class AgentAnswerListPanel(wx.Panel):
         sessions: Callable[[], Iterable[ConversationModel]],
         open_session: Callable[[str], None],
         tab_to_review: bool = True,
+        review_only_exit: Callable[[], None] | None = None,
+        saved_sessions: Callable[[], Iterable[Session]] = tuple,
+        request_saved: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(parent, style=wx.TAB_TRAVERSAL)
         self._model = model
         self._composer = composer
         self._announce = announce
         self._sessions = sessions
+        self._saved_sessions = saved_sessions
+        self._request_saved = request_saved
         self._open_session = open_session
         self._tab_to_review = tab_to_review
+        self._review_only_exit = review_only_exit
         self._projection = AnswerListProjection(model)
         self._session_projection = SessionListProjection()
         self._review_id = ""
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(wx.StaticText(self, label="Sessions"), 0, wx.LEFT | wx.TOP, _PAD)
+        sessions_label = wx.StaticText(self, label="Sessions")
+        sizer.Add(sessions_label, 0, wx.LEFT | wx.TOP, _PAD)
         self.sessions = _report(
             self,
             "Sessions",
-            "Open tasks and conversations in this app. Needs you comes first. "
+            "Open tasks and conversations in this app, and saved chats where available. "
+            "Needs you comes first. "
             "Arrow to browse; Enter brings the chosen session forward. "
             "The rows stay still while you read them.",
             height=70,
         )
         sizer.Add(self.sessions, 0, wx.EXPAND | wx.ALL, _PAD)
+        if review_only_exit is not None:
+            sessions_label.Hide()
+            self.sessions.Hide()
         sizer.Add(wx.StaticText(self, label="Messages"), 0, wx.LEFT | wx.TOP, _PAD)
         self.messages = _report(self, "Messages", "Browse conversation messages.", height=120)
         self._set_message_help()
@@ -160,7 +171,11 @@ class AgentAnswerListPanel(wx.Panel):
         self.review.SetHelpText(
             "Read-only: the selected message exactly as it arrived. Arrow through, "
             "select and copy any part. Shift Tab returns to the same message row. "
-            "Tab goes to the composer."
+            + (
+                "Tab goes to Close."
+                if review_only_exit is not None
+                else "Tab goes to the composer."
+            )
         )
         sizer.Add(self.review, 1, wx.EXPAND | wx.ALL, _PAD)
         self.SetSizer(sizer)
@@ -180,6 +195,13 @@ class AgentAnswerListPanel(wx.Panel):
     def _set_message_help(self, *, tab_to_review: bool | None = None) -> None:
         if tab_to_review is not None:
             self._tab_to_review = tab_to_review
+        if self._review_only_exit is not None:
+            self.messages.SetHelpText(
+                "Read-only Answer List. Arrow through messages; Tab reviews original text. "
+                "Enter opens formatted review. C copies, B lists code, Q finds a waiting "
+                "question, D reviews changes. Close returns to the unchanged conversation."
+            )
+            return
         route = (
             "Tab opens the full read-only review field; Enter opens formatted review."
             if self._tab_to_review
@@ -217,11 +239,16 @@ class AgentAnswerListPanel(wx.Panel):
         reading = wx.Window.FindFocus() is self.sessions
         self._session_rows.apply(
             self._session_projection.refresh(
-                self._sessions(), reading=reading, focused_id=self._session_rows.selected()
+                self._sessions(),
+                reading=reading,
+                focused_id=self._session_rows.selected(),
+                saved=self._saved_sessions(),
             )
         )
 
     def _session_focus(self, event: Any) -> None:
+        if self._request_saved is not None:
+            self._request_saved()
         if not self._session_rows.selected():
             self._session_rows.select(self._model.session.id)
         event.Skip()
@@ -271,6 +298,9 @@ class AgentAnswerListPanel(wx.Panel):
         self.review.SetInsertionPoint(0)
 
     def _focus_composer(self) -> None:
+        if self._review_only_exit is not None:
+            self._review_only_exit()
+            return
         composer = self._composer()
         if composer is not None:
             composer.SetFocus()
@@ -298,7 +328,10 @@ class AgentAnswerListPanel(wx.Panel):
         key = event.GetKeyCode()
         if key == wx.WXK_TAB:
             if event.ShiftDown():
-                self.sessions.SetFocus()
+                if self._review_only_exit is not None:
+                    self._review_only_exit()
+                else:
+                    self.sessions.SetFocus()
             elif self._tab_to_review:
                 self.focus_review()
             else:
@@ -425,6 +458,9 @@ class AgentAnswerListPanel(wx.Panel):
             self.focus_messages()
 
     def quote_message(self) -> None:
+        if self._review_only_exit is not None:
+            self._announce("Close this read-only review to write a reply in the conversation.")
+            return
         identity = self._messages.selected()
         composer = self._composer()
         if identity and composer is not None:
