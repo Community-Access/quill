@@ -19,7 +19,22 @@ CLASSIC = "classic"
 ANSWER_LIST = "answer_list"
 TERMINAL = "terminal"
 WORKBENCH = "workbench"
-SUPPORTED_LOOKS = (CLASSIC, ANSWER_LIST, TERMINAL, WORKBENCH)
+OUTLINE = "outline"
+DOCUMENT = "document"
+CHANGES = "changes"
+BRAILLE_FIRST = "braille_first"
+GUIDED = "guided"
+SUPPORTED_LOOKS = (
+    CLASSIC,
+    ANSWER_LIST,
+    TERMINAL,
+    WORKBENCH,
+    OUTLINE,
+    DOCUMENT,
+    CHANGES,
+    BRAILLE_FIRST,
+    GUIDED,
+)
 SCHEMA_VERSION = 1
 
 

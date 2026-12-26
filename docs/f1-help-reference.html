@@ -13905,7 +13905,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 414 audited sites (414 helped).</p>
+<p>Control coverage: 419 audited sites (419 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -15893,6 +15893,45 @@ draft, not the original file.</li>
 <ul>
 <li><code>dialog</code>: Arrow to one look, then press Enter to use it.
 Escape keeps the current look.</li>
+</ul>
+<h4
+id="agentoutlinepanel-quilluiagent_outline_panelpy">AgentOutlinePanel
+(<code>quill/ui/agent_outline_panel.py</code>)</h4>
+<ul>
+<li><code>self.tree</code>: Turns, categories and records. Left and
+Right expand and collapse. Enter or Alt F2 reviews the selected record.
+Q jumps to the next waiting question. Tab moves to the instruction
+prompt.</li>
+</ul>
+<h4
+id="agentdocumentpanel-quilluiagent_document_panelpy">AgentDocumentPanel
+(<code>quill/ui/agent_document_panel.py</code>)</h4>
+<ul>
+<li><code>self.text</code>: Read-only live Markdown conversation
+document. H moves to the next heading, Shift H to the previous heading.
+Arrow through or select text. Alt F2 opens Accessible View. Escape or
+Tab goes to the instruction prompt.</li>
+</ul>
+<h4
+id="agentchangespanel-quilluiagent_changes_panelpy">AgentChangesPanel
+(<code>quill/ui/agent_changes_panel.py</code>)</h4>
+<ul>
+<li><code>self.files</code>: Review decisions, not proof of a write.
+Enter moves to hunks; Alt F2 reviews the current decision.</li>
+<li><code>self.hunks</code>: Enter or Alt F2 opens read-only review. No
+changes are applied here.</li>
+<li><code>self.style</code>: Choose words, symbols, or before and after.
+Original review decisions are unchanged.</li>
+</ul>
+<h4
+id="agentbraillepanel-quilluiagent_braille_panelpy">AgentBraillePanel
+(<code>quill/ui/agent_braille_panel.py</code>)</h4>
+<ul>
+<li><code>self.status</code>: W means working, question mark means
+waiting, OK means done. Alt F2 reads full status.</li>
+<li><code>self.rows</code>: Compact whole-word rows. Enter or Alt F2
+reads the full original message. Tab goes to the instruction
+prompt.</li>
 </ul>
 <h4 id="module-level-quilluiai_prompt_boxpy">(module level)
 (<code>quill/ui/ai_prompt_box.py</code>)</h4>

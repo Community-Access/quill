@@ -6,7 +6,12 @@ import wx
 
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
+    BRAILLE_FIRST,
+    CHANGES,
     CLASSIC,
+    DOCUMENT,
+    GUIDED,
+    OUTLINE,
     TERMINAL,
     WORKBENCH,
     LookPreference,
@@ -14,28 +19,50 @@ from quill.core.ai.agent_look_preferences import (
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
 
-def choose_agent_look(
-    window: wx.Window, current: LookPreference, *, look_key: bool
-) -> LookPreference | None:
-    options = (
-        LookPreference(CLASSIC, current.tab_to_review),
-        LookPreference(ANSWER_LIST, True),
-        LookPreference(ANSWER_LIST, False),
-        LookPreference(TERMINAL, current.tab_to_review),
-        LookPreference(WORKBENCH, current.tab_to_review),
+def look_choices(
+    current: LookPreference, *, guided_available: bool = False
+) -> tuple[tuple[LookPreference, str], ...]:
+    tab = current.tab_to_review
+    choices = (
+        (LookPreference(CLASSIC, tab), "Classic"),
+        (
+            LookPreference(ANSWER_LIST, True),
+            "Answer List: Tab to review; Enter opens formatted view",
+        ),
+        (LookPreference(ANSWER_LIST, False), "Answer List: Enter to review; Tab to composer"),
+        (
+            LookPreference(TERMINAL, tab),
+            "Terminal: read-only event lines and local prompt commands",
+        ),
+        (
+            LookPreference(WORKBENCH, tab),
+            "Workbench: sessions, messages, changes, and recorded problems",
+        ),
+        (LookPreference(OUTLINE, tab), "Outline: grouped conversation records"),
+        (LookPreference(DOCUMENT, tab), "Document: heading-oriented conversation reading"),
+        (LookPreference(CHANGES, tab), "Changes: read-only file and hunk review"),
+        (LookPreference(BRAILLE_FIRST, tab), "Braille-first: compact text reader"),
     )
+    if guided_available:
+        choices += ((LookPreference(GUIDED, tab), "Guided"),)
+    return choices
+
+
+def choose_agent_look(
+    window: wx.Window,
+    current: LookPreference,
+    *,
+    look_key: bool,
+    guided_available: bool = False,
+) -> LookPreference | None:
+    choices = look_choices(current, guided_available=guided_available)
+    options = tuple(option for option, _ in choices)
     dialog = wx.SingleChoiceDialog(
         window,
         "Choose how to read and work in this conversation. Your conversation and draft stay."
         + (" Ctrl Shift L opens this chooser." if look_key else ""),
         "Agent Look",
-        [
-            "Classic",
-            "Answer List: Tab to review; Enter opens formatted view",
-            "Answer List: Enter to review; Tab to composer",
-            "Terminal: read-only event lines and local prompt commands",
-            "Workbench: sessions, messages, changes, and recorded problems",
-        ],
+        [label for _, label in choices],
     )
     dialog.SetHelpText(
         "Arrow to one look, then press Enter to use it. Escape keeps the current look."

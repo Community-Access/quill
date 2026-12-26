@@ -6917,7 +6917,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 414 audited sites (414 helped).
+Control coverage: 419 audited sites (419 helped).
 
 ### Every window, and what it is for
 
@@ -7667,6 +7667,21 @@ Control coverage: 414 audited sites (414 helped).
 #### (module level) (`quill/ui/agent_look_chooser.py`)
 
 - `dialog`: Arrow to one look, then press Enter to use it. Escape keeps the current look.
+#### AgentOutlinePanel (`quill/ui/agent_outline_panel.py`)
+
+- `self.tree`: Turns, categories and records. Left and Right expand and collapse. Enter or Alt F2 reviews the selected record. Q jumps to the next waiting question. Tab moves to the instruction prompt.
+#### AgentDocumentPanel (`quill/ui/agent_document_panel.py`)
+
+- `self.text`: Read-only live Markdown conversation document. H moves to the next heading, Shift H to the previous heading. Arrow through or select text. Alt F2 opens Accessible View. Escape or Tab goes to the instruction prompt.
+#### AgentChangesPanel (`quill/ui/agent_changes_panel.py`)
+
+- `self.files`: Review decisions, not proof of a write. Enter moves to hunks; Alt F2 reviews the current decision.
+- `self.hunks`: Enter or Alt F2 opens read-only review. No changes are applied here.
+- `self.style`: Choose words, symbols, or before and after. Original review decisions are unchanged.
+#### AgentBraillePanel (`quill/ui/agent_braille_panel.py`)
+
+- `self.status`: W means working, question mark means waiting, OK means done. Alt F2 reads full status.
+- `self.rows`: Compact whole-word rows. Enter or Alt F2 reads the full original message. Tab goes to the instruction prompt.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.
