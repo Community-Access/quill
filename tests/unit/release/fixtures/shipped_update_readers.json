@@ -149,12 +149,13 @@
         "3.1.0+1",
         "3.1.1+1",
         "3.2.0+1",
-        "3.2.0+2"
+        "3.2.0+2",
+        "3.2.1+2"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-Weather",
       "channel": "stable",
-      "reports_up_to": "3.2.0+2",
+      "reports_up_to": "3.2.1+2",
       "reports_note": "quill-app-version.ini [app] version/version_build, else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-Weather-Setup-Shared-{version}.exe",
