@@ -26,6 +26,18 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     # own choice, a flat favourite-key -> chord map, additive and
     # self-describing with nothing to migrate; an unreadable file is no keys.
     "core/radio/favorite_hotkeys.py::save_hotkeys": "content",
+    # The Audiobookshelf servers the listener connected (<data>/audiobookshelf/
+    # servers.json, shared by Quill Radio and Quill Player): name, address,
+    # user name, the certificate they chose to trust. Their own list, written
+    # atomically through write_json_atomic; additive and self-describing, an
+    # unreadable file is no servers. Never a token: sign-ins live in Windows'
+    # credential store (servers.py _save_secret), not in this file.
+    "core/audiobookshelf/servers.py::_write": "content",
+    # Places waiting to be sent to an Audiobookshelf server that did not answer
+    # (<data>/audiobookshelf/pending_progress.json), written atomically. A retry
+    # queue: each entry is sent, or dropped when the server already holds a
+    # newer place; lost, the server keeps the last place it was sent.
+    "core/audiobookshelf/progress.py::_write": "cache",
     # Not something the listener wrote, but it lives here beside the other
     # radio entries: the song changes a recording heard, kept beside it
     # (<recording>.songs.json) for Split into Songs. Version-stamped, and an
