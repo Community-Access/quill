@@ -173,8 +173,7 @@ def test_power_tools_manifest_is_consumed_and_conflict_free() -> None:
     # 83 since 2026-09-18: power.keep_unique_lines retired into
     # edit.remove_duplicate_lines -- one core function, two command ids, two
     # chords and two sentences for the same verb (bad.md 7.1, P2.5).
-    assert len(POWER_TOOLS_COMMANDS) == 83
-    assert len(registry.commands) == 83
+    assert set(registry.commands) == {command.id for command in POWER_TOOLS_COMMANDS}
     assert registry.conflicts == ()
     for menu in registry.menus:
         assert menu.parent in FIRST_PARTY_MENU_PARENTS

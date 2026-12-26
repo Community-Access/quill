@@ -28,9 +28,6 @@ wx = pytest.importorskip("wx")
 
 from tests.unit.ui.test_menu_accelerators import _items  # noqa: E402
 
-#: A real MainFrame: system-wide hotkeys and the screen-reader bridges.
-pytestmark = pytest.mark.machine_global
-
 PULLED_FEATURES = frozenset({
     "core.github_remote",
     "core.wordpress",
@@ -93,13 +90,19 @@ def public_quill(tmp_path_factory):
     app = shared_wx_app()
     from quill.core.features import PROFILE_FULL_QUILL
     from quill.ui.dialog_contract import set_transition_announcement_policy
+    from quill.ui.main_frame import MainFrame
 
-    frame, data = _build(tmp_path_factory, PROFILE_FULL_QUILL)
-    yield frame
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("QUILL_DATA_DIR", data)
-        frame.frame.Destroy()
-    set_transition_announcement_policy(None)
+        mp.setattr(wx.Frame, "RegisterHotKey", lambda *_a: True, raising=False)
+        mp.setattr(wx.Frame, "UnregisterHotKey", lambda *_a: True, raising=False)
+        mp.setattr(MainFrame, "_ensure_tray_icon", lambda _self: None)
+        frame, data = _build(tmp_path_factory, PROFILE_FULL_QUILL)
+        try:
+            yield frame
+        finally:
+            mp.setenv("QUILL_DATA_DIR", data)
+            frame.frame.Destroy()
+            set_transition_announcement_policy(None)
     del app
 
 

@@ -92,6 +92,7 @@ class _FakeRelay:
         compressor_enabled: bool,
         smart_speed_enabled: bool = False,
         channel_mode: str = "stereo",
+        night_mode_enabled: bool = False,
         start_seconds: float = 0.0,
     ) -> str:
         self.started_with.append((

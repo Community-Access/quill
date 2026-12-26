@@ -54,6 +54,8 @@ def _items() -> list[tuple[str, str, str, str]]:
 #: reason). The route is the menu's own Alt path, which the access-key checks
 #: below keep unique. Shrink this, never grow it without an argument.
 KEYLESS_WITH_REASON: dict[str, str] = {
+    "cmd_ai_find_conversations": "Transcribe takes the former shortcut system-wide for "
+    "dictation. Find in Saved Conversations is reached via Tools > AI in both editors.",
     "cmd_dictation_command": "Deliberately vacated (command-key.md decision 5): F11 is the "
     "Command Key now, commands only, and the command word reaches the same dictation phrases; "
     "a key beside F11 would mix commanding and dictating up again. Alt+T, D, M reaches it.",

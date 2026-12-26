@@ -412,6 +412,11 @@ class ScribeMixin(ScribeStreamMixin, ScribeEntryPoints):
                 (lambda h=handler: getattr(self, h)()),
                 binding,  # a key the person gave it in the Keymap Editor
             )
+            # The full developer File menu has no spare mnemonic. Tools still has this row.
+            if command_id == "scribe.file_documents" and getattr(
+                self, "_feature_enabled", lambda _feature: False
+            )("core.wordpress"):
+                continue
             label = self._menu_label(title, command_id)  # type: ignore[attr-defined]
             at = positions.get(place)
             if at is None:

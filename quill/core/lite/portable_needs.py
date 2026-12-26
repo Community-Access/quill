@@ -130,6 +130,7 @@ MENU_NEEDS: dict[str, Need] = {
     "&Tools|Dictionar&y": _NOTHING,
     "&Tools|Indentin&g": _NOTHING,
     "&Tools|Inline &Notes": _NOTHING,
+    "&Tools|Share &via Mastodon": _NOTHING,
     "&View": Need(
         ("windows-media",),
         why="Play Media Here plays through the modern Windows Media engine (winrt).",

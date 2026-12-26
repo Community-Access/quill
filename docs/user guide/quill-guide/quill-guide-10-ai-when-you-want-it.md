@@ -33,7 +33,7 @@ key wherever it sits.
 | `Ctrl+6` | Ask AI a Question... | Ask: a conversation about this document, with the AI in use |
 | `Ctrl+7` | Prompt Library... | Run one of your saved prompts on the selection, on the AI in use |
 | `Ctrl+F5` | Ask About an Image... | A picture described, on any AI in use that can see pictures |
-| `Alt+Shift+\` | Find in Saved Conversations... | Search the text of every saved conversation, and open the one you choose on the message that matched |
+| AI menu | Find in Saved Conversations... | Search the text of every saved conversation, and open the one you choose on the message that matched |
 
 **Work on your document:**
 

@@ -283,7 +283,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.hosted_ai_chat_key": "Ctrl+6",
     "tools.hosted_ai_prompt_library": "Ctrl+7",
     # Find in Saved Conversations (#2535): rules 2 and 9; lite/commands_ai.py says why.
-    "tools.hosted_ai_find_conversations": "Alt+Shift+\\",
+    "tools.hosted_ai_find_conversations": "",
     "tools.hosted_ai_web_searches": "Ctrl+9",  # rule 9 wanted longer; none was free
     # Choose Your AI (codex.md 10A.9, 2026-10-31): QUILL Lite's chords (rule 2);
     # core/lite/commands_ai.py explains them. Free in DEFAULT_ALIASES, every
@@ -709,13 +709,13 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # 3.9): the code-editor convention loses to the one in everybody's hands.
     "tools.search_in_files": "Ctrl+Alt+Shift+F",
     "tools.replace_in_files": "Ctrl+Shift+R",
-    # Bare "N" after the QUILL-key prefix is intercepted for browse mode in
-    # QuillKeyMixin (before chord dispatch), so a bare-N chord here is dead.
-    # Sticky-note capture uses the free Shift+N second key (not intercepted).
+    # Browse mode intercepts bare N after the QUILL key, so capture uses Shift+N.
     "tools.sticky_note_capture": "Ctrl+Shift+Grave, Shift+N",
-    # Post to Mastodon: the QUILL-key chord + Shift+P ("Post"). Bare P is taken
-    # by navigate.speak_full_path; Shift+P is free and stays mnemonic.
+    # Bare P speaks the full path, so Post to Mastodon takes Shift+P.
     "tools.post_to_mastodon": "Ctrl+Shift+Grave, Shift+P",
+    "tools.manage_mastodon_accounts": "",
+    "tools.view_mastodon_profile": "",
+    "tools.mastodon_add_user_to_list": "",
     # #262: Batch Conversion wizard. QUILL-key chord (B is free in the
     # second-key space). The entry moved out of the Tools menu and now
     # sits in File > Import > Batch Conversion... and File > Export >

@@ -118,6 +118,7 @@
   "quill/apps/lite_preferences_note_cue.py::NoteLineCuePrefs.__init__::wx.Choice": "named",
   "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.Choice": "named",
   "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.Choice#2": "named",
+  "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.SpinCtrl": "named",
   "quill/apps/lite_preferences_profile.py::ProfileRow.__init__::wx.Choice": "named",
   "quill/apps/lite_preferences_profile.py::ProfileRow.__init__::wx.TextCtrl": "named",
   "quill/apps/lite_preferences_save_folder.py::DocumentFolderPrefs.__init__::wx.TextCtrl": "named",

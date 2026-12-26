@@ -21,8 +21,8 @@ class _Runner:
         output = ""
         if args == ("rev-parse", "--abbrev-ref", "HEAD"):
             output = "main\n"
-        elif args == ("status", "--porcelain=v1"):
-            output = " M README.md\n?? notes.txt\n"
+        elif args == ("status", "--porcelain=v1", "-z"):
+            output = " M README.md\0?? notes.txt\0"
         elif args == ("branch", "--format=%(HEAD)%09%(refname:short)"):
             output = "*\tmain\n"
             if self.conflicting_branch:

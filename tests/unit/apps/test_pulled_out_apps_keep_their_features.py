@@ -21,8 +21,8 @@ import pytest
 
 wx = pytest.importorskip("wx")
 
-#: Real app frames: system-wide hotkeys and the screen-reader bridges.
-pytestmark = pytest.mark.machine_global
+#: Exercise the frames without registering system-wide hotkeys or tray icons.
+pytestmark = pytest.mark.usefixtures("closed_machine_doors")
 
 
 @pytest.fixture
@@ -121,7 +121,7 @@ def test_neither_app_is_released_by_this_change() -> None:
 
 
 def test_quill_github_open_by_url_opens_the_workbench_on_the_repository(
-    wx_session_app, public_writer, monkeypatch: pytest.MonkeyPatch
+    wx_session_app, public_writer, wx_call_after, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """It passed ``node=""`` to an opener that takes none, and raised TypeError."""
     from quill.apps import quillgithub
@@ -142,7 +142,7 @@ def test_quill_github_open_by_url_opens_the_workbench_on_the_repository(
         assert run("github.fork_repository") is False
         called: list[str] = []
         monkeypatch.setattr(app, "manage_accounts", lambda: called.append("accounts"))
-        monkeypatch.setattr(quillgithub.wx, "CallAfter", lambda fn, *a, **k: fn(*a, **k))
+        wx_call_after()
         assert run("file.github_manage_accounts") is True
         assert called == ["accounts"]
     finally:

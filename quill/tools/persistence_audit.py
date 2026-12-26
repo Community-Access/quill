@@ -515,6 +515,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/assistant_ai.py::save_provider_model": "versioned",
     "core/ai/external_engine.py::save_engine_config": "versioned",
     "core/ai/model_manager.py::save_model_choice": "versioned",
+    "core/ai/agent_narration.py::save_mode": "needs-versioning",
     "core/ai/model_tiers.py::_write_raw": "versioned",
     "core/publishing.py::save_publishing_connections": "versioned",
     "core/publishing_linkage.py::save_publishing_linkage_registry": "versioned",

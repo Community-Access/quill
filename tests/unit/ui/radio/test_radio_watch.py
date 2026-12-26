@@ -62,7 +62,7 @@ def radio(quill_data_dir: Path, wx_session_app, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(type(service), "refresh_limits", lambda self, on_done=None: None)
     frame.sent = []
 
-    def describe(path, question, *, on_done, on_error, requires):
+    def describe(path, question, *, on_done, on_error, requires, notify=None):
         frame.sent.append((question, requires))
         on_done("A new slide shows the agenda.")
 

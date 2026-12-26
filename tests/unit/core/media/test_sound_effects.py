@@ -199,9 +199,13 @@ def test_replaygain_is_the_engine_option_and_an_untagged_file_is_measured() -> N
 def test_replaygain_tags_are_found_in_any_spelling(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import mutagen
+    import sys
+    from types import SimpleNamespace
 
     from quill.core.media.audio_facts import has_replaygain_tags
+
+    mutagen = SimpleNamespace(File=None)
+    monkeypatch.setitem(sys.modules, "mutagen", mutagen)
 
     class _Media:
         def __init__(self, tags: list[object]) -> None:

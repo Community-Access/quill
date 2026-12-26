@@ -313,6 +313,7 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     from quill.core.ai import own_key
 
     monkeypatch.setattr(own_key, "has_own_key", lambda provider: False)  # key removed
+    window._ai_service().release_facts()
     window._app_ai_relabel()
     assert not window._app_ai_can_act()
     # The rows that send something dim; the rows that get you an AI never do.
@@ -334,6 +335,7 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     }
 
     monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
+    window._ai_service().release_facts()
     window._app_ai_relabel()
     assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
 
@@ -342,6 +344,7 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
 def test_legacy_scan_routes_preserve_the_users_available_connections(window, before, expected):
     """A free choice falls back to Auto; a signed-in plan is a valid migrated choice."""
     window._ai_host().settings.ai_connection = before
+    window._ai_service().release_facts()
     window._app_ai_relabel()
     assert window._ai_service().connection == expected
     assert window._app_ai_can_act()

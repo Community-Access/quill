@@ -40,7 +40,7 @@ def _frame(chosen: Path, *, answer: int = YES) -> SimpleNamespace:
         boxes.append(message)
         return answer
 
-    return SimpleNamespace(
+    frame = SimpleNamespace(
         _wx=SimpleNamespace(
             FileDialog=_FileDialog,
             FD_SAVE=0,
@@ -67,6 +67,10 @@ def _frame(chosen: Path, *, answer: int = YES) -> SimpleNamespace:
         _set_status=status.append,
         _report_written=lambda _action, _done, path: written.append(Path(path)),
     )
+    frame._start_daisy_export = MainFrame._start_daisy_export.__get__(frame)
+    frame._daisy_export_finished = MainFrame._daisy_export_finished.__get__(frame)
+    frame._daisy_export_failed = MainFrame._daisy_export_failed.__get__(frame)
+    return frame
 
 
 def test_a_dotted_name_is_the_folder_that_gets_the_book(tmp_path: Path) -> None:

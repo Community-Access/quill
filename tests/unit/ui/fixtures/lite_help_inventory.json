@@ -65,6 +65,7 @@
   "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.CheckBox#2": "helped",
   "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.Choice": "helped",
   "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.Choice#2": "helped",
+  "quill/apps/lite_preferences_notify.py::NotifyPrefs.__init__::wx.SpinCtrl": "helped",
   "quill/apps/lite_preferences_problems.py::ProblemsPanePrefs.__init__::wx.CheckBox": "helped",
   "quill/apps/lite_preferences_profile.py::ProfileRow.__init__::wx.Choice": "helped",
   "quill/apps/lite_preferences_profile.py::ProfileRow.__init__::wx.TextCtrl": "helped",

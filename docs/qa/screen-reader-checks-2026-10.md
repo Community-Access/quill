@@ -2725,7 +2725,7 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
    has not changed. With only one AI set up, Alt+O says no other AI is set up
    and no window opens.
 
-9. **Find in Saved Conversations from the AI menu** (Alt+Shift+\).
+9. **Find in Saved Conversations** from the AI menu.
    With the caret in a document and no conversation window open, press the
    key (it is also in the AI menu, with its key in the label). The same find
    window opens. Search and press Enter on a row: a conversation window

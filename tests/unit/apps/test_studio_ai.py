@@ -275,7 +275,8 @@ def test_describe_sends_nothing_where_the_connection_cannot_see(studio, monkeypa
     studio._ai_service().describe_image = lambda *a, **k: sent.append(a)
     studio.cmd_studio_describe_picture()
     assert sent == [] and chose == []
-    assert asked and "My ChatGPT plan can" in asked[0]
+    assert asked and "Pictures need" in asked[0]
+    assert "My ChatGPT plan" in asked[0]
 
 
 def test_describe_asks_the_picture_consent_once_then_fits_and_caches(

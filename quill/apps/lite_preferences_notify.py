@@ -121,11 +121,13 @@ class NotifyPrefs:
         """Write every control back; ``True`` when any changed."""
         from quill.core.ai import agent_narration as narration
         from quill.core.ai import task_notify
+        from quill.ui.spin_value import spin_value
 
         budgets_changed = False
         for key, spin in self.budgets.items():
-            budgets_changed |= int(getattr(self._settings, key, 0) or 0) != int(spin.GetValue())
-            setattr(self._settings, key, int(spin.GetValue()))
+            value = int(spin_value(spin))
+            budgets_changed |= int(getattr(self._settings, key, 0) or 0) != value
+            setattr(self._settings, key, value)
         was = narration.normalize_mode(getattr(self._settings, narration.SETTING, ""))
         self._settings.agent_narration = narration.MODES[max(0, self.narration.GetSelection())]
         before = (

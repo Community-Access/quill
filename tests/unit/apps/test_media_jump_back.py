@@ -198,12 +198,22 @@ class _Player(PlayerJumpsMixin):
         self._player = _Panel()
         self._chapter_tree = _Tree()
         self._playlist: list = []
+        self._now_playing = SimpleNamespace(SetValue=lambda _value: None)
         self.said: list[str] = []
 
     def _announce(self, message: str) -> None:
         self.said.append(message)
 
     def _set_status(self, _text: str) -> None:
+        pass
+
+    def _remember_played(self, _title: str, _location: str) -> None:
+        pass
+
+    def _sync_chapter_buttons(self) -> None:
+        pass
+
+    def _crossfade_after_load(self) -> None:
         pass
 
     _play_payload = QuillMediaPlayerFrame._play_payload
@@ -281,7 +291,6 @@ def test_a_daisy_book_resumes(quill_data_dir: Path, tmp_path: Path, monkeypatch)
     player._now_playing = SimpleNamespace(SetValue=lambda _v: None)
     player._refresh_chapters = player._refresh_bookmarks = lambda: None
     player.frame = None
-    monkeypatch.setattr("quill.apps.player.refresh_player_card", lambda *_a, **_k: None)
 
     QuillMediaPlayerFrame._load_daisy(player, ncx)
 
