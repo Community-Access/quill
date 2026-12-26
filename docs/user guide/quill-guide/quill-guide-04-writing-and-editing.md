@@ -1314,6 +1314,10 @@ follow the same format setting as the Clip Library. Copy as Email Body is also
 on the QUILL key: press the QUILL key and then `C` (**Copy Selection For
 Email**).
 
+Send as Email also puts the whole text on the clipboard before it asks your
+mail program. Windows sometimes says a mail program opened when none did. If
+nothing opens, start a new email anywhere, webmail too, and paste.
+
 ### Using QUILL as an external editor
 
 Some programs, such as Thunderbird, can hand a draft to another editor and

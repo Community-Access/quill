@@ -181,7 +181,15 @@ class WorkbenchHelpCommands:
             self.open_guide(ref, target.removeprefix("chapter:"))
         elif target.startswith("mailto:"):
             # A blank message in the person's own email: nothing of theirs is put in it.
-            self.commands.host.open_in_browser(target)
+            # Through the family's mail handoff, so the address is on the clipboard
+            # even when Windows says a mail program answered and none did.
+            from types import SimpleNamespace
+
+            from quill.core.mail_drafts import draft_from_mailto
+            from quill.ui.mail_handoff import send_mail
+
+            host = SimpleNamespace(_announce=self.say, frame=self.frame)
+            send_mail(host, draft_from_mailto(target), title="Email")
         elif self.frame is not None:
             self.frame.details.SetFocus()
 

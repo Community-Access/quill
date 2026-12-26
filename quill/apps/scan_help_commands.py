@@ -22,10 +22,8 @@ address in the About box. Nothing here is Scan's own implementation:
 from __future__ import annotations
 
 import sys
-import webbrowser
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 import wx
 
@@ -230,18 +228,15 @@ class ScanHelpCommands:
         open_family_news(self, app_key="quillscan")
 
     def email_support(self) -> None:
-        """Help > Email Support...: a blank message to the help desk."""
-        from quill.core.support_message import SUPPORT_EMAIL
+        """Help > Email Support...: a message to the help desk, through the family's handoff.
 
-        subject = quote(f"{TITLE} {installed()}")
-        if webbrowser.open(f"mailto:{SUPPORT_EMAIL}?subject={subject}"):
-            # The mail program's own window says the rest (GATE-13).
-            self._announce("Opening your mail program.")
-            return
-        show_message_box(
-            f"No mail program answered. Write to {SUPPORT_EMAIL}, and say which "
-            f"version of {TITLE} you have: {installed()}.",
-            "Email Support",
-            wx.ICON_INFORMATION | wx.OK,
-            self,
-        )
+        The address and the subject go on the clipboard before the mail program
+        is asked (quill.ui.mail_handoff), because Windows can say a mail program
+        answered when none did.
+        """
+        from quill.core.mail_drafts import draft_to
+        from quill.core.support_message import SUPPORT_EMAIL
+        from quill.ui.mail_handoff import send_mail
+
+        draft = draft_to(SUPPORT_EMAIL, subject=f"{TITLE} {installed()}")
+        send_mail(self, draft, title="Email Support")

@@ -55,7 +55,8 @@ def _opened_urls(monkeypatch) -> list[str]:
         opened.append(url)
         return True
 
-    monkeypatch.setattr("webbrowser.open", _open)
+    # The family's mail handoff opens the address (quill.ui.mail_handoff).
+    monkeypatch.setattr("quill.ui.mail_handoff.launch_address", _open)
     return opened
 
 
@@ -66,7 +67,13 @@ def test_send_as_email_uses_selection_when_present(wx_app, monkeypatch) -> None:
     assert len(opened) == 1
     body = unquote(parse_qs(urlparse(opened[0]).query)["body"][0])
     assert body == "document"
-    assert host.status == ["Opened your mail client with this content as the body."]
+    assert host.status == [
+        "Opened your mail client with this content as the body. It is also on your "
+        "clipboard; if no mail program opens, paste it into any email."
+    ]
+    # The clipboard first, every time: Windows can say a mail program answered
+    # when none did.
+    assert read_clipboard_text(wx, surface_errors=False) == "document"
 
 
 def test_send_as_email_uses_whole_document_when_no_selection(wx_app, monkeypatch) -> None:
@@ -191,17 +198,51 @@ def test_send_as_email_too_long_with_clipboard_held_opens_nothing(wx_app, monkey
 def test_send_as_email_never_reports_success_when_the_system_refused(
     wx_app, monkeypatch, outcome
 ) -> None:
-    """webbrowser.open's result used to be ignored and success said anyway."""
+    """The opener's result used to be ignored and success said anyway."""
 
     def _open(url: str) -> object:
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
 
-    monkeypatch.setattr("webbrowser.open", _open)
+    monkeypatch.setattr("quill.ui.mail_handoff.launch_address", _open)
     host = _Host("short body", selection=(0, 0))
     host.send_as_email()
     assert host.status == [
-        "Could not open your mail client. Check that a default email "
-        "program is set, or use Copy as Email Body."
+        "Could not open your mail client. Check that a default email program is set. "
+        "The content is on your clipboard; paste it into any email."
     ]
+
+
+# ------------------------------------------- Run Target at Cursor, an email address
+
+
+class _TargetEditor(_Editor):
+    def GetInsertionPoint(self) -> int:
+        return 7
+
+
+class _TargetHost(_Host):
+    def __init__(self, text: str) -> None:
+        super().__init__(text, selection=(0, 0))
+        self.editor = _TargetEditor(text, (0, 0))
+        self.said: list[str] = []
+
+    def _announce(self, message: str) -> None:
+        self.said.append(message)
+
+
+def test_run_target_on_an_email_address_goes_through_the_mail_handoff(wx_app, monkeypatch) -> None:
+    """The address is on the clipboard before the mail program is asked
+    (quill.ui.mail_handoff), and one sentence says both."""
+    opened = _opened_urls(monkeypatch)
+    copied: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.mail_handoff.copy_to_clipboard", lambda _h, text: copied.append(text) or True
+    )
+    host = _TargetHost("Write someone@example.org today")
+    host.run_target_at_cursor()
+    assert opened == ["mailto:someone@example.org"]
+    assert copied == ["To: someone@example.org\nSubject: \n\n"]
+    (said,) = host.said
+    assert "clipboard" in said

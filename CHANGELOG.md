@@ -41,7 +41,6 @@
 
 The Book Library is in developer builds of the editor only.
 
-
 - **No Add Catalog button for now.** A catalog added in Book Catalogs was kept
   and listed but never searched, so the button is gone until adding one
   works. A catalog added earlier stays in the list, says it is not searched,
@@ -49,6 +48,11 @@ The Book Library is in developer builds of the editor only.
 - **Switch Off now leaves a catalog out of the search.** Standard Ebooks or
   Feedbooks switched off was still searched by Everywhere free. Now it is not,
   and choosing a switched-off catalog on its own says so instead of searching.
+
+### Every email door copies the message first (2026-12-25)
+
+- **Send as Email and Run Target at Cursor.** Send as Email now puts the whole text on the clipboard every time, before it asks your mail program, and says so. Run Target at Cursor on an email address puts the address on the clipboard first too. Windows can report that a mail program opened when none did; now you can always paste the message into any email, webmail included. A very long message still opens nothing when the clipboard cannot take it. The same as Get Help from Support and the crash report.
+
 ### Codex is paused in this version (2026-12-25)
 
 - **Codex, for tasks, is not offered for now.** Choose Your AI has no Codex
@@ -1620,7 +1624,6 @@ In QUILL Lite's recovery window each row now says how the copy stands against
 its saved file, and **What this would do** says that a file on disk changes
 only when you save it (FUX-05).
 
-
 ### Podcast show notes and transcripts say where they came from (2026-11-24)
 
 In QUILL's podcasts, Send to Editor, Send Show Notes to Editor and Open
@@ -1730,7 +1733,6 @@ sessions with people remain.
 File Explorer's Convert with Quill did nothing at all when Quill Converter was
 not installed beside QUILL. It now shows a message, in front of File
 Explorer, that names the file and says it was not converted (FUX-02).
-
 
 ### Back to the sentence you left, in QUILL and QUILL Lite (2026-11-24)
 
@@ -2129,7 +2131,6 @@ the Practice Site list still said it was not running until you connected it.
   for a real site.
 
 This is the same in QUILL and QUILL Lite.
-
 
 ### Scribe for Documents: groups of options say which group they are (2026-11-23)
 
@@ -2579,7 +2580,6 @@ was done about each.
 - **Media Player bookmarks.** Adding or editing a bookmark keeps your place,
   and Remove moves you to the next bookmark. Before, every change cleared the
   selection.
-
 
 ### Quill Radio: Find Streams remembers, and reads more sites (2026-11-22)
 
@@ -3037,7 +3037,6 @@ what shipped.
   organization's pages say whose credits they are, a DAISY book is unpacked
   so it opens straight away, and the privacy notes say where documents are
   processed, that Pneuma never trains AI on them, and how long they are kept.
-
 
 ### More settings that stick: Studio, Media Player, Transcribe, Beacon, Weather, Radio and QUILL's dialogs (2026-11-20)
 

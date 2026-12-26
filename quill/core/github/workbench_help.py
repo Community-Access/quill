@@ -28,6 +28,7 @@ from quill.core.github.workbench_help_text import (
     SURFACE_PURPOSES,
 )
 from quill.core.github.workbench_node_help import _EMPTY
+from quill.core.mail_handoff import MailDraft
 
 __all__ = [
     "CHOICE_WORDS",
@@ -51,6 +52,7 @@ __all__ = [
     "empty_text_for",
     "explain_result",
     "gaps",
+    "help_report_draft",
     "help_report_mailto",
     "help_rows",
     "is_known_title",
@@ -328,6 +330,15 @@ def help_report_mailto(place: str, last_said: str, version: str) -> str:
     It names where they were and the last sentence the Workbench said, run
     through the diagnostic bundle's redaction so no token or secret is in it.
     """
+    return help_report_draft(place, last_said, version).url
+
+
+def help_report_draft(place: str, last_said: str, version: str) -> MailDraft:
+    """:func:`help_report_mailto` as a draft for the family's mail handoff.
+
+    The handoff (``quill.ui.mail_handoff``) puts the address, the subject and
+    the whole message on the clipboard before it opens the link.
+    """
     from urllib.parse import quote
 
     from quill.stability.redaction import redact_text_for_bundle
@@ -345,7 +356,8 @@ def help_report_mailto(place: str, last_said: str, version: str) -> str:
     ))
     body = redact_text_for_bundle(body)
     subject = "GitHub Workbench help problem"
-    return f"mailto:{SUPPORT}?subject={quote(subject)}&body={quote(body)}"
+    url = f"mailto:{SUPPORT}?subject={quote(subject)}&body={quote(body)}"
+    return MailDraft(to=SUPPORT, subject=subject, body=body, url=url)
 
 
 # ---------------------------------------------------------------------------

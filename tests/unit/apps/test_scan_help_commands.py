@@ -128,21 +128,48 @@ def test_report_an_issue_opens_the_family_support_form(monkeypatch):
     assert opened == [(window, {"source_app": "QUILL Scan", "app_version": "1.1.1+1"})]
 
 
-def test_email_support_writes_to_the_help_desk(monkeypatch, boxes):
+@pytest.fixture
+def mail(monkeypatch):
+    """The family's mail handoff with no real clipboard and no real mail program."""
+    from quill.ui import mail_handoff
+
+    seen = {"copied": [], "opened": [], "answer": True, "boxes": []}
+    monkeypatch.setattr(
+        mail_handoff,
+        "copy_to_clipboard",
+        lambda _host, text: seen["copied"].append(text) or True,
+    )
+    monkeypatch.setattr(
+        mail_handoff,
+        "launch_address",
+        lambda url: seen["opened"].append(url) or seen["answer"],
+    )
+    monkeypatch.setattr(
+        mail_handoff, "_box", lambda _host, text, title: seen["boxes"].append((title, text))
+    )
+    return seen
+
+
+def test_email_support_writes_to_the_help_desk(monkeypatch, mail):
     window = Bare()
-    urls = []
     monkeypatch.setattr(help_commands, "installed", lambda: "1.1.1+1")
-    monkeypatch.setattr(help_commands.webbrowser, "open", lambda url: urls.append(url) or True)
     window.email_support()
-    assert urls == ["mailto:support@community-access.org?subject=QUILL%20Scan%201.1.1%2B1"]
-    assert window.said == ["Opening your mail program."]
-    assert boxes == []
+    assert mail["opened"] == [
+        "mailto:support@community-access.org?subject=QUILL%20Scan%201.1.1%2B1"
+    ]
+    # The clipboard first, whatever the mail program does (quill.ui.mail_handoff).
+    assert mail["copied"] == ["To: support@community-access.org\nSubject: QUILL Scan 1.1.1+1\n\n"]
+    (said,) = window.said
+    assert "clipboard" in said
+    assert mail["boxes"] == []
 
 
-def test_email_support_without_a_mail_program_gives_the_address(monkeypatch, boxes):
+def test_email_support_without_a_mail_program_gives_the_address(monkeypatch, mail):
     window = Bare()
-    monkeypatch.setattr(help_commands.webbrowser, "open", lambda url: False)
+    monkeypatch.setattr(help_commands, "installed", lambda: "1.1.1+1")
+    mail["answer"] = False
     window.email_support()
-    ((caption, message),) = boxes
+    ((caption, message),) = mail["boxes"]
     assert caption == "Email Support"
     assert "support@community-access.org" in message
+    assert mail["copied"]  # copied before Windows was asked

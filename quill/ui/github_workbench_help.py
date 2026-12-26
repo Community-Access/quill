@@ -182,8 +182,9 @@ class GitHubWorkbenchHelpMixin(GitHubWorkbenchWhyMixin):
         elif target.startswith("chapter:"):
             self.open_guide(ref, target.removeprefix("chapter:"))
         elif target.startswith("mailto:"):
-            if not webbrowser.open(target):
-                self._say("Write to support@community-access.org from your own email.")
+            from quill.core.mail_drafts import draft_from_mailto
+
+            self._send_mail(draft_from_mailto(target))
         elif target == catalogue.REPORT_TARGET:
             self._report_help_problem()
         else:
@@ -207,9 +208,22 @@ class GitHubWorkbenchHelpMixin(GitHubWorkbenchWhyMixin):
             except (KeyError, AttributeError):
                 label = place.key
             where = f"{label}{f', {place.instance}' if place.instance else ''}"
-        link = catalogue.help_report_mailto(where, getattr(frame, "last_result", ""), __version__)
-        if not webbrowser.open(link):
-            self._say("Write to support@community-access.org from your own email.")
+        self._send_mail(
+            catalogue.help_report_draft(where, getattr(frame, "last_result", ""), __version__)
+        )
+
+    def _send_mail(self, draft: Any) -> None:
+        """The family's mail handoff: the clipboard first, then the mail program, one sentence.
+
+        Windows can say a mail program answered when none did, so the address,
+        the subject and the message are on the clipboard before it is asked
+        (quill.ui.mail_handoff). The handoff speaks through this window's voice.
+        """
+        from types import SimpleNamespace
+
+        from quill.ui.mail_handoff import send_mail
+
+        send_mail(SimpleNamespace(_announce=self._say, frame=self.frame), draft, title="Email")
 
     def _do_take_me_there(self, _ref: Any, row: object) -> None:
         from quill.ui.workbench_frame import NodeRef

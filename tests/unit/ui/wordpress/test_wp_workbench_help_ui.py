@@ -168,10 +168,22 @@ def test_do_something_takes_you_there_and_the_guide_opens_its_chapter(bench) -> 
     assert "wordpress-forms-07-checking" in bench.commands.host.opened[-1]
 
 
-def test_ask_a_person_opens_only_a_blank_message(bench) -> None:
+def test_ask_a_person_opens_only_a_blank_message(bench, monkeypatch) -> None:
+    """Through the family's mail handoff: the address on the clipboard, then the mail
+    program, then one sentence (quill.ui.mail_handoff)."""
+    opened: list[str] = []
+    copied: list[str] = []
+    monkeypatch.setattr(
+        "quill.ui.mail_handoff.copy_to_clipboard", lambda _h, text: copied.append(text) or True
+    )
+    monkeypatch.setattr(
+        "quill.ui.mail_handoff.launch_address", lambda url: opened.append(url) or True
+    )
     _go(bench, NodeRef("", "help_ask"))
     bench.provider.do_open_topic(None, _pick(bench, "Write to support"))
-    assert bench.commands.host.opened == ["mailto:support@community-access.org"]
+    assert opened == ["mailto:support@community-access.org"]
+    assert copied == ["To: support@community-access.org\nSubject: \n\n"]
+    assert bench.commands.host.opened == []  # not the browser path any more
     assert bench.api.writes == []
 
 

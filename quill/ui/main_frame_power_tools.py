@@ -672,11 +672,12 @@ class PowerToolsActionsMixin(
             self._set_status(target.reason or "Nothing to run at the cursor")
             return
         if target.kind == "email":
-            address = (
-                target.value if target.value.startswith("mailto:") else f"mailto:{target.value}"
-            )
-            webbrowser.open(address)
-            self._set_status(f"Opened email to {target.value}")
+            # The family's mail handoff: the address on the clipboard first, then
+            # the mail program, then one sentence covering both.
+            from quill.core.mail_drafts import draft_from_mailto
+            from quill.ui.mail_handoff import send_mail
+
+            send_mail(self, draft_from_mailto(target.value), title="Run Target at Cursor")
             return
         if target.kind == "url":
             webbrowser.open(target.value)

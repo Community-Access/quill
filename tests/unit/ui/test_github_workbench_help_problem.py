@@ -38,7 +38,14 @@ def test_ask_a_person_offers_the_report_beside_writing_to_support() -> None:
 
 def test_enter_on_the_report_opens_your_own_email_from_where_you_were(bench, monkeypatch) -> None:
     opened: list[str] = []
-    monkeypatch.setattr("quill.ui.github_workbench_help.webbrowser.open", opened.append)
+    copied: list[str] = []
+    # The family's mail handoff: the clipboard first, then the mail program.
+    monkeypatch.setattr(
+        "quill.ui.mail_handoff.copy_to_clipboard", lambda _h, text: copied.append(text) or True
+    )
+    monkeypatch.setattr(
+        "quill.ui.mail_handoff.launch_address", lambda url: opened.append(url) or True
+    )
     _go(bench, NodeRef("repository", "runs", REPO))
     bench.last_result = "Re-ran the workflow."
     _go(bench, NodeRef("", "help_ask", ""))
@@ -47,3 +54,5 @@ def test_enter_on_the_report_opens_your_own_email_from_where_you_were(bench, mon
     body = _body(opened[-1])
     assert f"Where I was: Runs, {REPO}" in body
     assert "The last thing the Workbench said: Re-ran the workflow." in body
+    assert copied and copied[-1].startswith("To: support@community-access.org")
+    assert "The last thing the Workbench said: Re-ran the workflow." in copied[-1]

@@ -9,7 +9,6 @@ speaks and brailles through the announcement service).
 
 from __future__ import annotations
 
-import webbrowser
 from collections.abc import Callable
 from typing import Any
 
@@ -19,32 +18,46 @@ __all__ = ["copy_as_email_body", "send_as_email"]
 def send_as_email(frag: Any, fmt: Any, set_status: Callable[[str], None]) -> None:
     """Open the user's mail client with *frag* rendered in *fmt* as the body.
 
+    Through the family's mail handoff (:mod:`quill.ui.mail_handoff`): the
+    complete rendered text goes on the clipboard *first*, every time, because
+    Windows can say a mail program answered when none did -- and then the
+    ``mailto:`` address is handed over with the handoff's own
+    :func:`~quill.ui.mail_handoff.launch_address`. The clipboard holds the
+    body alone, not the To and Subject lines the support doors copy: this
+    message has no recipient yet, and the body is what is pasted.
+
     C210 (#4695): a body too long for a ``mailto:`` hand-off is shortened to
-    fit, with the complete text put on the clipboard first -- and if the
-    clipboard cannot take it, nothing is opened, because a compose window
-    holding half a document with no way to get the rest is worse than none.
-    Success is reported only when the system accepted the hand-off.
+    fit, and if the clipboard cannot take the complete text, nothing is
+    opened, because a compose window holding half a document with no way to
+    get the rest is worse than none. Success is reported only when the
+    system accepted the hand-off.
     """
     from quill.core.email_handoff import build_mailto_within_limit
+    from quill.ui import mail_handoff
 
     if not frag.markup.strip():
         set_status("Nothing to send: the document is empty.")
         return
     url, shortened = build_mailto_within_limit(frag, fmt, subject=frag.title)
-    if shortened and not _copy_rendered(frag, fmt):
+    copied = _copy_rendered(frag, fmt)
+    if shortened and not copied:
         set_status(
             "Not sent: this is too long for an email link, and another "
             "program is using the clipboard. Try Copy as Email Body."
         )
         return
     try:
-        accepted = bool(webbrowser.open(url))
+        accepted = bool(mail_handoff.launch_address(url))
     except Exception:  # noqa: BLE001 - any handler failure is a refusal
         accepted = False
     if not accepted:
         set_status(
-            "Could not open your mail client. Check that a default email "
-            "program is set, or use Copy as Email Body."
+            "Could not open your mail client. Check that a default email program is set. "
+            + (
+                "The content is on your clipboard; paste it into any email."
+                if copied
+                else "Or use Copy as Email Body."
+            )
         )
         return
     if shortened:
@@ -53,7 +66,12 @@ def send_as_email(frag: Any, fmt: Any, set_status: Callable[[str], None]) -> Non
             "It was too long for an email link; the complete text is on the clipboard."
         )
         return
-    set_status("Opened your mail client with this content as the body.")
+    opened = "Opened your mail client with this content as the body."
+    set_status(f"{opened} {_ALSO_COPIED}" if copied else opened)
+
+
+#: Said after a hand-off the clipboard also holds (the family handoff's promise).
+_ALSO_COPIED = "It is also on your clipboard; if no mail program opens, paste it into any email."
 
 
 def copy_as_email_body(frag: Any, fmt: Any, set_status: Callable[[str], None]) -> None:
