@@ -15,3 +15,4 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-25 00:49 UTC  weather 3.2.0+2 promoted to stable (shortened soak: Owner approval (Jeff, 2026-12-24): Weather fixes go straight to Stable; build 2 carries the window-ID fix)
 2026-12-25 23:10 UTC  perspectivemeetings 2.1.2 promoted to stable (shortened soak: urgent fix: every program in the portable download is now signed, so QuillVille can install it)
 2026-12-26 04:42 UTC  quillville 1.0.0+3 promoted to stable (shortened soak: urgent fix: Perspective Meetings could not be installed from the portable edition)
+2026-12-26 05:08 UTC  weather 3.2.1+2 promoted to stable (shortened soak: Weather fixes go straight to Stable)
