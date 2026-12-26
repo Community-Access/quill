@@ -264,7 +264,7 @@ def install_app(
         problem = download_problem(env, app.key, local_file, release, own_build=own)
         if problem:
             _quietly(env.unlink, local_file)
-            return _fail(action, app, not_verified_sentence(app.name, verb), problem)
+            return _fail(action, app, not_verified_sentence(app.name, verb, problem), problem)
         if portable:
             assert target_parent is not None
             env.make_dir(target_parent)

@@ -236,6 +236,7 @@
   "quill.ui.local_ai_wizard": "reachable",
   "quill.ui.local_git_dialogs": "reachable",
   "quill.ui.lookup_window": "reachable",
+  "quill.ui.mail_handoff": "reachable",
   "quill.ui.main_frame": "reachable",
   "quill.ui.main_frame_abbreviations": "reachable",
   "quill.ui.main_frame_ai_actions": "reachable",

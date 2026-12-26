@@ -8,9 +8,17 @@ download"). :func:`check_signature` is that question, through
 certificate's simple display name (``CertGetNameStringW``), over ctypes: no
 shell, no PowerShell, no subprocess.
 
-Revocation is not checked online (``WTD_REVOKE_NONE`` and
-``WTD_CACHE_ONLY_URL_RETRIEVAL``): the check must not go on the network, and
-the digest already ties the file to the published release.
+The first question is asked from this computer's own certificate stores
+(``WTD_REVOKE_NONE`` and ``WTD_CACHE_ONLY_URL_RETRIEVAL``), which answers for
+almost every computer without going on the network. A computer that has never
+fetched the root or intermediate certificate behind the signing service reads
+a correctly signed file as "untrusted root" or "chain could not be built"
+(:data:`CHAIN_NOT_CACHED`; qv2.md, "one remaining risk"). Only then is it asked
+again the way Windows normally asks (:func:`decide`): Windows may fetch the
+missing certificates, and this time the whole chain's revocation is checked, so
+a revoked certificate, a root Windows does not trust, or a chain that still
+cannot be built is refused as before. The signer's name and a broken
+signature are judged exactly as they always were.
 
 Never raises: anything that stops the question being asked -- not Windows,
 ``wintrust.dll`` missing, a file that cannot be read -- is
@@ -21,11 +29,21 @@ from __future__ import annotations
 
 import ctypes
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-__all__ = ["INVALID", "UNAVAILABLE", "UNSIGNED", "VALID", "SignatureCheck", "check_signature"]
+__all__ = [
+    "CHAIN_NOT_CACHED",
+    "INVALID",
+    "UNAVAILABLE",
+    "UNSIGNED",
+    "VALID",
+    "SignatureCheck",
+    "check_signature",
+    "decide",
+]
 
 Status = Literal["valid", "unsigned", "invalid", "unavailable"]
 
@@ -39,6 +57,14 @@ _TRUST_E_NOSIGNATURE = 0x800B0100
 _TRUST_E_SUBJECT_FORM_UNKNOWN = 0x800B0003
 _TRUST_E_PROVIDER_UNKNOWN = 0x800B0001
 _NO_SIGNATURE = {_TRUST_E_NOSIGNATURE, _TRUST_E_SUBJECT_FORM_UNKNOWN, _TRUST_E_PROVIDER_UNKNOWN}
+
+#: CERT_E_UNTRUSTEDROOT and CERT_E_CHAINING: what a chain built only from this
+#: computer's cache says when a certificate in it was simply never fetched.
+CHAIN_NOT_CACHED = frozenset({0x800B0109, 0x800B010A})
+_WTD_REVOKE_WHOLECHAIN = 1
+
+#: ``attempt(online) -> (WinVerifyTrust result, signer)``: one question to Windows.
+Attempt = Callable[[bool], tuple[int, str]]
 
 _WTD_UI_NONE = 2
 _WTD_REVOKE_NONE = 0
@@ -78,11 +104,27 @@ def check_signature(path: Path) -> SignatureCheck:
         return SignatureCheck(UNAVAILABLE, detail=repr(exc))
 
 
-def _check_windows(path: Path) -> SignatureCheck:  # pragma: no cover - Windows only
-    from ctypes import wintypes
+def decide(attempt: Attempt) -> SignatureCheck:
+    """Ask from the cache first; only a chain the cache could not build is asked again online."""
+    code, signer = attempt(False)
+    if code in CHAIN_NOT_CACHED:
+        code, signer = attempt(True)  # Windows fetches the chain; revocation is checked
+    if code in _NO_SIGNATURE:
+        return SignatureCheck(UNSIGNED, detail=f"WinVerifyTrust 0x{code:08X}")
+    if code != 0:
+        return SignatureCheck(INVALID, detail=f"WinVerifyTrust 0x{code:08X}")
+    return SignatureCheck(VALID, signer=signer)
 
+
+def _check_windows(path: Path) -> SignatureCheck:  # pragma: no cover - Windows only
     if not path.is_file():
         return SignatureCheck(UNAVAILABLE, detail=f"no file at {path}")
+    return decide(lambda online: _ask_windows(path, online=online))
+
+
+def _ask_windows(path: Path, *, online: bool) -> tuple[int, str]:  # pragma: no cover
+    """One WinVerifyTrust question: from the cache alone, or *online* with revocation."""
+    from ctypes import wintypes
 
     class GUID(ctypes.Structure):
         _fields_ = [
@@ -166,18 +208,16 @@ def _check_windows(path: Path) -> SignatureCheck:  # pragma: no cover - Windows 
     data = WINTRUST_DATA()
     data.cbStruct = ctypes.sizeof(WINTRUST_DATA)
     data.dwUIChoice = _WTD_UI_NONE
-    data.fdwRevocationChecks = _WTD_REVOKE_NONE
+    data.fdwRevocationChecks = _WTD_REVOKE_WHOLECHAIN if online else _WTD_REVOKE_NONE
     data.dwUnionChoice = _WTD_CHOICE_FILE
     data.pFile = ctypes.pointer(file_info)
     data.dwStateAction = _WTD_STATEACTION_VERIFY
-    data.dwProvFlags = _WTD_CACHE_ONLY_URL_RETRIEVAL
+    data.dwProvFlags = 0 if online else _WTD_CACHE_ONLY_URL_RETRIEVAL
     result = wintrust.WinVerifyTrust(None, ctypes.byref(action), ctypes.byref(data))
     try:
         code = result & 0xFFFFFFFF
-        if code in _NO_SIGNATURE:
-            return SignatureCheck(UNSIGNED, detail=f"WinVerifyTrust 0x{code:08X}")
         if code != 0:
-            return SignatureCheck(INVALID, detail=f"WinVerifyTrust 0x{code:08X}")
+            return code, ""
         signer = ""
         provider = wintrust.WTHelperProvDataFromStateData(data.hWVTStateData)
         if provider:
@@ -190,7 +230,7 @@ def _check_windows(path: Path) -> SignatureCheck:  # pragma: no cover - Windows 
                         cert, _CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, None, buffer, len(buffer)
                     )
                     signer = buffer.value
-        return SignatureCheck(VALID, signer=signer)
+        return 0, signer
     finally:
         data.dwStateAction = _WTD_STATEACTION_CLOSE
         wintrust.WinVerifyTrust(None, ctypes.byref(action), ctypes.byref(data))

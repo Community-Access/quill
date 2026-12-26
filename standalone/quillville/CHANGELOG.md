@@ -12,7 +12,8 @@ program must still be signed by the family. When the portable copy cannot be
 installed and the app has an installer, QuillVille asks whether to use the
 installer instead. Get Help from Support always puts the address, subject and
 message on the clipboard before it opens your mail program, and has a new Copy
-Message and Address button. The release checks now use the same signature rule
+Message and Address button. A computer missing one of the signing
+certificates now lets Windows fetch it and checks again. The release checks now use the same signature rule
 as QuillVille's installs. Details are in `docs/CHANGELOG.md`.
 
 Build 2 (2026-12-24) fixes installing an app from QuillVille: an installer

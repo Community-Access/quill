@@ -233,7 +233,9 @@ def obtain_companion(
         if problem := _signature_problem(asset, local):
             _log.warning("%s refused: %s", asset.filename, problem)
             return ObtainResult(
-                False, "", message=not_verified_sentence(app_name(asset.app_key), "installed")
+                False,
+                "",
+                message=not_verified_sentence(app_name(asset.app_key), "installed", problem),
             )
 
         if asset.kind == "portable":

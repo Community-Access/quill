@@ -99,4 +99,4 @@ def verified_update(
     except OSError:
         pass
     name = f"Update {version}" if version else "The update"
-    raise UpdateNotVerifiedError(signature_policy.not_verified_sentence(name, "installed"))
+    raise UpdateNotVerifiedError(signature_policy.not_verified_sentence(name, "installed", problem))

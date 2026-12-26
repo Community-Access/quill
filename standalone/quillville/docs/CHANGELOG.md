@@ -30,6 +30,13 @@ new in it.
   clipboard, and says so, because Windows can report that a mail program
   opened when none did. The new **Copy Message and Address** button (Alt+C)
   copies them and opens nothing. The crash report's Copy button does the same.
+- **A computer that has not yet fetched a signing certificate can still
+  install.** Windows first checks a download's signature from the
+  certificates it already has. When one it needs was never fetched, QuillVille
+  now lets Windows fetch it and asks again, this time also checking that no
+  certificate was revoked; an untrusted or revoked signature is still refused.
+  If the check still cannot be completed, the message says to connect to the
+  internet, let Windows Update finish and try again.
 - **The release checks agree with QuillVille.** The check that lets a release
   reach Stable now uses the same signature rule as QuillVille's installs, so a
   download QuillVille would refuse is never offered on Stable.

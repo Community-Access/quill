@@ -69,6 +69,7 @@ if TYPE_CHECKING:
     from quill.platform.windows.authenticode import SignatureCheck
 
 __all__ = [
+    "CHAIN_ADVICE",
     "RUNTIME_SIGNERS",
     "SIGNED_SUFFIXES",
     "VENDOR_SIGNED_TOOL_DIRS",
@@ -125,12 +126,28 @@ def is_prerelease_version(version: str) -> bool:
     return parsed is not None and parsed.is_prerelease
 
 
-def not_verified_sentence(name: str, verb: str) -> str:
-    """The one sentence a refused download says (``qv.md``)."""
-    return (
+#: What a person can do when Windows could not build the signature's chain.
+CHAIN_ADVICE = (
+    "Connect this computer to the internet, let Windows Update finish, and try again; "
+    "if it still fails, write to support@community-access.org."
+)
+_CHAIN_CODES = ("0x800B0109", "0x800B010A", "0x80092012", "0x80092013")
+
+
+def not_verified_sentence(name: str, verb: str, problem: str = "") -> str:
+    """The sentence a refused download says (``qv.md``), and what to do when there is something.
+
+    A *problem* that is Windows unable to build or check the signature's chain
+    (no internet to fetch a certificate, revocation not reachable) adds
+    :data:`CHAIN_ADVICE`; a refusal nothing can change says only the first.
+    """
+    sentence = (
         f"{name} was not {verb}: the download could not be verified. "
         "Nothing on your computer was changed."
     )
+    if any(code in problem for code in _CHAIN_CODES):
+        sentence = f"{sentence} {CHAIN_ADVICE}"
+    return sentence
 
 
 def _broken(check: SignatureCheck) -> str:

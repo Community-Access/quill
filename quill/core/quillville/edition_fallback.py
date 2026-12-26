@@ -52,7 +52,7 @@ def installer_instead(
 
 def was_refused(name: str, message: str) -> bool:
     """True when an install's *message* is the signature refusal for *name*."""
-    return message == not_verified_sentence(name, "installed")
+    return message.startswith(not_verified_sentence(name, "installed"))
 
 
 def refused_question(name: str) -> str:

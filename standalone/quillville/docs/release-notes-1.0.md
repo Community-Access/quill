@@ -26,6 +26,13 @@ on the clipboard every time, before it asks Windows to open your mail program,
 and tells you so. If no mail program opens, paste them into any email or
 webmail. **Copy Message and Address** (Alt+C) copies them and opens nothing.
 
+A computer that had never fetched one of the certificates behind the family's
+signature could also refuse a correctly signed download. QuillVille now lets
+Windows fetch the missing certificate and checks again, still refusing any
+signature Windows does not trust or that was revoked. If it still cannot
+check, it tells you to connect to the internet, let Windows Update finish, and
+try again.
+
 Help > Check for Updates offers build 3 to builds 1 and 2.
 
 ## Build 2: installing an app finishes

@@ -56,3 +56,72 @@ def test_windows_says_a_missing_or_plain_file_is_not_signed(tmp_path: Path) -> N
     fake = tmp_path / "fake.exe"
     fake.write_bytes(b"MZ" + b"\0" * 510)
     assert check_signature(fake).status in (UNSIGNED, INVALID)
+
+
+# -- a chain this computer never fetched (qv2.md, "one remaining risk") ------------------
+
+
+class _Windows:
+    """WinVerifyTrust's answers: from the cache, then online (revocation checked)."""
+
+    def __init__(self, cached: int, online: int | None = None) -> None:
+        self.answers = {False: cached, True: cached if online is None else online}
+        self.asked: list[bool] = []
+
+    def __call__(self, online: bool) -> tuple[int, str]:
+        self.asked.append(online)
+        code = self.answers[online]
+        return code, "Jeffrey Bishop" if code == 0 else ""
+
+
+def test_a_chain_not_in_the_cache_is_fetched_and_then_passes() -> None:
+    for missing in authenticode.CHAIN_NOT_CACHED:
+        windows = _Windows(cached=missing, online=0)
+        check = authenticode.decide(windows)
+        assert windows.asked == [False, True]
+        assert check.signed_by("Jeffrey Bishop")
+
+
+def test_a_good_cached_answer_never_goes_online() -> None:
+    windows = _Windows(cached=0)
+    assert authenticode.decide(windows).status == VALID
+    assert windows.asked == [False]
+
+
+@pytest.mark.parametrize(
+    ("online", "name"),
+    [
+        (0x800B0109, "a root Windows does not trust"),
+        (0x800B010C, "a revoked certificate"),
+        (0x80092013, "revocation that could not be checked"),
+    ],
+)
+def test_online_an_untrusted_root_or_a_revoked_certificate_is_still_refused(
+    online: int, name: str
+) -> None:
+    check = authenticode.decide(_Windows(cached=0x800B0109, online=online))
+    assert check.status == INVALID, name
+    assert f"0x{online:08X}" in check.detail
+
+
+def test_a_broken_signature_is_refused_without_a_second_question() -> None:
+    windows = _Windows(cached=0x80096010)  # TRUST_E_BAD_DIGEST: the file was changed
+    assert authenticode.decide(windows).status == INVALID
+    assert windows.asked == [False]
+
+
+def test_a_chain_refusal_says_what_to_do_and_a_broken_one_does_not() -> None:
+    from quill.core.updater.signature_policy import CHAIN_ADVICE, not_verified_sentence
+
+    chain = not_verified_sentence(
+        "Perspective Meetings", "installed", "Authenticode invalid: WinVerifyTrust 0x800B0109"
+    )
+    assert chain.endswith(CHAIN_ADVICE)
+    assert "internet" in chain and "support@community-access.org" in chain
+    broken = not_verified_sentence(
+        "Perspective Meetings", "installed", "Authenticode invalid: WinVerifyTrust 0x80096010"
+    )
+    assert broken == (
+        "Perspective Meetings was not installed: the download could not be verified. "
+        "Nothing on your computer was changed."
+    )
