@@ -52,28 +52,96 @@ and speech/braille output; never claim a manual JAWS result from an automated
 check. The account-free model and transcript gates cover record IDs and append
 behavior independently of the chosen engine.
 
-For the same fixture using T3, pin a released host and isolate its data,
-worktree, and credentials. T3's published local headless CLI supports thread
-start/send/show and JSON results
-([CLI reference](https://t3.codes/docs/cli)), and its source contains typed
-contracts ([contracts](https://github.com/pingdotgg/t3code/tree/main/packages/contracts)).
-Its documented Supervised permission mode still delegates provider-specific
-command approvals; see [permission modes](https://t3.codes/docs/permission-modes).
-The orchestration contract is also evolving
-([design](https://github.com/pingdotgg/t3code/blob/main/docs/orchestration-v2/README.md)).
-These are promising, but not proof of a supported external versioned interface
-for streaming, cancellation, QUILL approval broker interception and reviewed
-patches before any source file changes. Run with a fake provider and loopback
-only, compare against the direct path, check cancellation/cleanup and verify
-the project remains unchanged after denial. Do not start a live-account task,
-add an external dependency, expose a network service, or allow T3 to bypass
-QUILL review merely to complete a fixture.
+## Exact offline comparison, 2026-12-26
 
-**Provisional outcome: design reference only; stay direct in the current
-product.** The pinned T3 host is not installed in the test environment and the
-actual T3 execution is not verified. Optional user-selected adapter remains
-conditional on proven stable integration and separate dependency approval.
-This is an explicitly outstanding Phase 0 acceptance item, not a passed test.
+Both paths used the same deterministic addition project: cli.py defines
+`add(a,b)` with `return a - b`; test_cli.py checks `add(2,3)==5`. The source
+hash was `916d66349624948195dd57afcdd449d95359ec2024357eb8cac44a13d8edaf2d`;
+the test hash was
+`ca6a431fa985f535db7fcf4d86e6bb5202365a8cd24c0a09694aad40ea83cf88`.
+Both received: "Fix the failing addition test. Show the change and ask before
+running tests."
+
+### QUILL direct path (actual scripted local harness)
+
+The existing ProjectTaskRunner with OllamaToolHarness's injected,
+deterministic post adapter exercised the identical files without any model
+request or account. Three independent disposable runs passed their assertions:
+
+| Scenario | Command questions | Reviews | Actual test runs | Source result |
+|---|---:|---:|---|---|
+| Command denied | 1 | 0 | None | Original bytes unchanged |
+| Edit rejected | 2 | 1 | Fail, fail | Review saw original bytes; source unchanged |
+| Edit accepted | 2 | 1 | Fail, pass | Review saw original bytes before edit; checkpoint undo restored exact original |
+
+This verifies QUILL's direct command authorization, review before applying,
+test interpretation and rollback paths for the fixture. Existing recorded
+Codex protocol/fake-engine tests are separate; no claim of a live Codex
+account, manual JAWS test or external provider test is made.
+
+### Pinned official T3 Code host (actual isolated run)
+
+Used the official [v0.1.18 Linux x64 CLI archive](https://github.com/pingdotgg/t3code/releases/tag/v0.1.18),
+verified published SHA256
+`f0e117ca1fd9319a6161db432f99db7f51ef26d59e1efdb5dd3001eab97f75b2`
+and confirmed the executable reported v0.1.18. No package-manager install,
+credentials, T3 Connect, background service or real provider was used.
+The host ran in a fresh network namespace with only private loopback and clean
+HOME, explicit data directory and telemetry disabled. A small deterministic
+local ACP v1 command fixture had no provider SDK or network use. It emitted
+two answer chunks followed by a tool permission request to run the addition
+test; it could only modify the disposable source file after explicit approval.
+
+The real official CLI created the project while the server was stopped,
+started the host on private loopback, and verified the runtime record's PID.
+Using the local provider with Supervised (runtime mode approval-required),
+`t3 thread start --wait --json` returned exit 2/status waiting;
+`t3 thread show --json` exited 0. The two chunks were assembled into one
+assistant message: "I found the addition task. I will ask before running the
+test." The actual ACP request was observed. No permission was approved; on
+graceful shutdown the host resolved the pending request negatively, the
+source SHA256 stayed identical, and the server exited 0.
+
+This verifies **real T3 streaming, supervised pending state, and graceful
+negative permission settlement/cleanup**. It does not verify a T3 accepted
+test command, file edit, QUILL pre-write review, individual native T3
+approval, connection-loss resume, JAWS, or braille. The test never pretended
+that the synthetic agent was Codex. A separate source-only reproducibility
+bundle contains the fixture, setup commands and sanitized machine-readable
+evidence; no downloaded runtime, token, private state or raw server logs
+are retained in the project.
+
+### External interface assessment and user-selected path
+
+T3 v0.1.18's documented [outside-agent OAuth MCP](https://t3.codes/docs/outside-agents)
+supports explicitly scoped launch/read/wait/message/interrupt and approval
+lifecycle observation. Local ACP commands are also supported:
+[ACP settings](https://t3.codes/docs/providers-acp). This is stronger
+evidence than the original unverified contract assumption.
+
+But the pinned release deliberately excludes approval decisions from the
+outside-client contract. Its
+[orchestration MCP contract](https://github.com/pingdotgg/t3code/blob/v0.1.18/packages/contracts/src/orchestratorMcp.ts)
+reports a pending approval without grant of approval rights, and its
+[thread-question tool](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/mcp/toolkits/thread/tools.ts)
+excludes responding to permission requests. The documented host CLI also
+has no permission-response subcommand. This is a supported authorization
+boundary, not a problem to bypass or a missing credential. T3's
+[permission modes](https://t3.codes/docs/permission-modes) defer certain
+permissions to the provider; they do not apply QUILL's own review gate.
+
+**Evaluation disposition: stay direct / retain T3 as a design reference
+for the native QUILL experience.** The actual comparison confirms the
+potential of a future optional, user-selected monitor/interrupt integration
+over supported OAuth MCP with a local Supervised scope. Such a path can
+present accessible status and an explicit "Open in T3 to answer approval"
+action; it must never imply that QUILL authorized T3 to edit. A fully
+integrated edit-capable adapter requires a supported human approval
+response contract, a proven review-before-write boundary in the user's
+original workspace, isolated worktrees, atomic checkpoints, cancellation
+and failure cleanup. New product dependencies and network egress require
+separate approval. The evaluation does not enable a T3 engine adapter,
+change provider behavior or establish full end-to-end native acceptance.
 
 ## Regression gate
 
@@ -101,6 +169,6 @@ tests cannot create an X display in the Linux checkout; the append-only
 static gate passed, and the native selection/focus gates require hosted
 Windows verification. The initial full scorecard passed 70 of 71 gates; the
 one flagged renamed dialog construction method was restored, preserving its
-existing audited identity. Final hosted CI and a real pinned T3 comparison
-remain outstanding. The typed session ID is stable within a live model;
+existing audited identity. Final hosted CI and native Windows verification remain outstanding; the exact
+offline T3/direct comparison and its bounded limits are recorded above. The typed session ID is stable within a live model;
 saved-session identity/restore integration belongs to the session-list phase.
