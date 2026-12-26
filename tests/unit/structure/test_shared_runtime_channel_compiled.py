@@ -95,7 +95,12 @@ def setups(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     # the probe payload carries a stand-in for each required file.
     for engine, names in {
         "copilot": ("runtime.node", "COPILOT-CLI-LICENSE.txt"),
-        "codex": ("codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt"),
+        "codex": (
+            "codex-app-server.exe",
+            "codex-code-mode-host.exe",
+            "CODEX-LICENSE.txt",
+            "CODEX-NOTICE.txt",
+        ),
     }.items():
         folder = payload / "tools" / engine
         folder.mkdir(parents=True)

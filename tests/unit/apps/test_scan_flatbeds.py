@@ -104,7 +104,7 @@ def frame(monkeypatch, tmp_path):
     f.take_event = lambda: pending.get(timeout=3)
     f.next_event = lambda: f.take_event()()
     f.flatbed_search = FlatbedSearch(f, post)
-    patch_call_after(monkeypatch, post)
+    f.post = post
     monkeypatch.setattr(scan_app, "discover_flatbeds", lambda: list(f.wia))
     monkeypatch.setattr(twain, "discover", lambda stop: ([TWAIN], ""))
     return f
@@ -177,6 +177,17 @@ def test_f4_f5_twain_default_to_saved_page(frame, monkeypatch):
         return output.getvalue()
 
     monkeypatch.setattr(twain, "_run", acquire)
+    # The discovery queue is private to FlatbedSearch. Capture only this
+    # frame's acquisition callback, not stray wx callbacks from other tests.
+    real_post = scan_app.wx.CallAfter
+
+    def post_acquired(callback, *args, **kwargs):
+        if callback == frame.acquired:
+            frame.post(callback, *args, **kwargs)
+        else:
+            real_post(callback, *args, **kwargs)
+
+    patch_call_after(monkeypatch, post_acquired)
     frame.go(False)
     frame.next_event()
     frame.answer_wia()  # the worker also runs the spool that stores the page

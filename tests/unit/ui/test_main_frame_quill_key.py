@@ -422,6 +422,13 @@ def test_prefix_then_n_enters_browse_mode_and_radio_play_pause_is_on_two() -> No
     assert ran == ["radio.play_pause"]
 
 
+def test_prefix_then_shift_u_reaches_turn_status() -> None:
+    frame, ran = _default_keymap_frame()
+    frame._handle_quill_key_mode_event(_Event(_BACKTICK, ctrl=True, shift=True))
+    assert frame._handle_quill_key_mode_event(_Event(ord("U"), shift=True)) is True
+    assert ran == ["tools.ai_turn_status"]
+
+
 def test_no_default_leader_chord_sits_on_a_key_the_handler_answers_itself() -> None:
     # A keymap binding on a reserved second key is dead on arrival: the handler
     # consumes the key before it ever reads the keymap.

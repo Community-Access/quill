@@ -20,8 +20,8 @@ typing them.
 So, as with Stop Agent and Undo Last Agent Turn (``keymap.py``, the project
 rows): QUILL Lite reaches these from Tools > AI with no key, and rule 6 then
 lets QUILL put them on its leader, where a second key costs nothing to find.
-The second keys are the letters free there: N for Tur**n** Status (its letter
-in the menu), Shift+W for Answer **W**aiting Request, E for Ag**e**nt
+The second keys are free there: Shift+U for T**u**rn Status (N is reserved
+for the leader itself), Shift+W for Answer **W**aiting Request, E for Ag**e**nt
 Activity, and Shift+Y for What Shapes the AI -- wh**y** it does what it does.
 Find in Saved Conversations is beside them on J (``keymap.py``).
 
@@ -35,7 +35,7 @@ def default_bindings() -> dict[str, str]:
     return {
         # Turn Status (#2607) and Answer Waiting Request (#2576): the two a
         # person wants while a task runs.
-        "tools.ai_turn_status": "Ctrl+Shift+Grave, N",
+        "tools.ai_turn_status": "Ctrl+Shift+Grave, Shift+U",
         "tools.ai_answer_waiting": "Ctrl+Shift+Grave, Shift+W",
         # Agent Activity (#2576) and What Shapes the AI (#2538): the two windows.
         "tools.ai_agent_activity": "Ctrl+Shift+Grave, E",

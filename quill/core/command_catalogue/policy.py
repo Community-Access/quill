@@ -180,7 +180,12 @@ ASK_MESSAGE = "That's a question for Ask, on the AI menu."
 
 
 def never_message(spec: CommandSpec) -> str:
-    return f"Not from a sentence: it's in {spec.where}."
+    message = f"Not from a sentence: it's in {spec.where}."
+    if len(message.split()) <= 12:
+        return message
+    # Preserve the real menu path when it fits the spoken-feedback budget.
+    message = f"Use its menu: {spec.where}."
+    return message if len(message.split()) <= 12 else "Not from a sentence: use its menu instead."
 
 
 def disabled_message(item: Unavailable) -> str:
