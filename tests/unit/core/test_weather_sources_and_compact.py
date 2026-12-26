@@ -185,7 +185,10 @@ def test_compact_follows_the_same_switches_as_the_sentences() -> None:
 
 
 def test_compact_report_fields_are_one_to_a_line() -> None:
-    report = _us_report(extras=["Wind gusts: 20 miles per hour.\nDew point: 40 degrees."])
+    report = _us_report(
+        extras=["Wind gusts: 20 miles per hour.\nDew point: 40 degrees."],
+        extra_sources=["Open-Meteo"],
+    )
     text = report_text.compose(
         "Asheville", report, WeatherSettings(report_style="compact"), CHECKED
     ).text

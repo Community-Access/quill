@@ -829,7 +829,7 @@ Save a National Weather Service forecast zone or county, instead of a point, so 
 
 2. **Find the code.** A forecast zone looks like MDZ013 and a county like MDC031: two letters for the state, a Z for a zone or a C for a county, and three digits. Once a place is saved, the Weather Center's status line names its zone, after Source and the office, so you can read the code from there.
    - Keys: Ctrl+Shift+W
-   - You should hear: Source: National Weather Service office, then zone and the code, then the observing station.
+   - You should hear: Sources: the National Weather Service office and any other source, then Zone and the code, then the observing station.
 
 3. **Type the code into Add Location.** Open Add Location, type the code into the search field and press Enter. Capital or small letters both work. It is looked up once, to get its name and a point in the middle, so the forecast and conditions still work.
    - Keys: Ctrl+Alt+Shift+L, Enter

@@ -72,10 +72,11 @@ class TestRecentRain(unittest.TestCase):
         for value in ("NoData", -3, None, "NaN", "Infinity"):
             self.assertIsNone(rain.parse_pixel(response(value), raster))
         report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=True)
-        self.assertIn("zero inches", report)
-        self.assertIn("Previous 24 hours: radar estimate unavailable", report)
-        mm_report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=False)
-        self.assertIn("zero millimeters", mm_report)
+        self.assertIn("Radar estimate, hour ending", report)
+        self.assertIn(": no rain.", report)
+        self.assertIn("Radar estimate, 24 hours: unavailable", report)
+        mm_report = rain.describe_rain("Tucson", {1: (raster, 0.3)}, inches=False)
+        self.assertIn("0.3 millimeters", mm_report)
 
     def test_pass2_units_and_window_are_explicit(self) -> None:
         ending = datetime(2026, 12, 25, 12, tzinfo=UTC)
@@ -94,7 +95,7 @@ class TestRecentRain(unittest.TestCase):
         )
         self.assertIn("Asheville, NC", report)
         self.assertIn("24 hours ending 7:00 AM Eastern time", report)
-        self.assertIn("gauge-informed Pass 2", report)
+        self.assertIn("gauge-informed estimate", report)
         mm_report = rain.describe_rain(
             "Asheville, NC",
             {},
@@ -111,7 +112,7 @@ class TestRecentRain(unittest.TestCase):
         radar = rain.Raster(24, 170040438, end)
         report = rain.describe_rain(
             "Asheville, NC",
-            {24: (radar, 4.40)},
+            {24: (radar, 20.0)},  # millimeters, like Pass 2's 2.9
             inches=True,
             time_zone="America/New_York",
             pass2=pass2,

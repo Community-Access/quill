@@ -23,8 +23,11 @@ def test_gauges_use_latest_day_and_preserve_trace_and_zero(monkeypatch):
         _PLACE, safe_mode=False, inches=False, time_zone="America/New_York"
     )
     assert "1.0 millimeters, observed December 25" in output
-    assert "trace precipitation" in output
-    assert "zero millimeters" in output
+    assert "Trace precipitation" in output
+    assert (
+        "Dry gauge (NC-BC-53), 3.3 kilometers north. No rain, observed December 25 at 7:00 AM"
+        in output
+    )
     assert "December 24" not in output
     assert "Missing gauge" not in output
     assert "Distant gauge" not in output

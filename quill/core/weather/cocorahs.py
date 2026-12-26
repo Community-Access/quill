@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from quill.core.weather._http import HTTP_ERRORS, http_get, request_timeout
 from quill.core.weather.geo import bearing_degrees, direction_word, distance_km, km_to_miles
 from quill.core.weather.models import WeatherLocation
-from quill.core.weather.rain_recent import format_rain_amount
+from quill.core.weather.rain_recent import rain_phrase
 
 _EXPORT = "https://data.cocorahs.org/cocorahs/export/exportreports.aspx"
 _HEADING = "Nearby volunteer rain gauges (CoCoRaHS)"
@@ -114,12 +114,13 @@ def _nearby_lines(body: str, place: WeatherLocation, *, state: str, inches: bool
                 continue
             value = row["TotalPrecipAmt"].strip().upper()
             if value == "T":
-                amount = "trace precipitation"
+                amount = "Trace precipitation"
             else:
                 precip = float(value)
                 if not isfinite(precip) or precip < 0:
                     continue
-                amount = format_rain_amount(precip if inches else precip * 25.4, inches=inches)
+                spoken = rain_phrase(precip if inches else precip * 25.4, inches=inches)
+                amount = f"{spoken[0].upper()}{spoken[1:]}"
         except (AttributeError, TypeError, ValueError):
             continue
         km = distance_km(place.latitude, place.longitude, lat, lon)
@@ -133,7 +134,7 @@ def _nearby_lines(body: str, place: WeatherLocation, *, state: str, inches: bool
             km,
             f"{row['StationName'] or station} ({station}), {where}. "
             f"{amount}, observed {observed:%B} {observed.day} at "
-            f"{observed:%I:%M %p} station local time.",
+            f"{observed.hour % 12 or 12}:{observed:%M %p} station local time.",
         )
     if not reports:
         return []

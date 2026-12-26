@@ -478,6 +478,11 @@ button? Tab from the chooser takes you directly to the report.</li>
 read line by line, or Ctrl+Home to return to the start. Alt+R goes
 straight to the report. Shift+Tab goes back through the same controls in
 reverse order. Press F1 for help with the focused control.</li>
+<li>The report’s last line lists every source whose figures it shows,
+each once: for example “Sources: National Weather Service, Open-Meteo
+and NOAA Storm Prediction Center.” Lines in the report still say where
+they came from, such as “Observed at Asheville Regional Airport
+(National Weather Service)”.</li>
 </ol>
 <p>When the window first opens for a saved place, focus is already in
 <strong>Weather report</strong>. Listen for a short current-weather
@@ -523,15 +528,21 @@ forecast, not a countdown or a radar observation. An unavailable
 forecast does not mean dry weather.</li>
 <li><strong>Recent Rain</strong> looks backward. NOAA estimates what
 fell near the saved point in the past hour or 24 hours. Check when the
-period ended; your own rain gauge may differ. No reading is not zero
-rain. While Recent Rain is showing, <strong>Rain Details</strong> below
-the report names the source, the exact times and the place it measured,
-and lets you choose a 24-hour window that ends at 7 a.m. to match a
-morning gauge reading. For a place in the United States, Recent Rain
-also lists up to three nearby CoCoRaHS volunteer rain gauges within
-about 25 miles, with what each measured and when. Those are people’s own
-daily readings, labelled separately from NOAA’s estimate. <strong>Copy
-Rain Details</strong> puts the same text on the clipboard.</li>
+period ended; your own rain gauge may differ. It gives one of three
+answers. If rain fell, you hear how much, for example “About 0.26 inches
+of rain in the 24 hours ending 6:00 AM Pacific time”. If none fell, you
+hear “No rain in the 24 hours ending 9:00 AM Eastern time”. If NOAA
+could not be reached, or it has no estimate for your spot, you hear
+“Recent rain is unavailable” and the reason. “Unavailable” never means
+it stayed dry. The last line names the NOAA estimates it used. While
+Recent Rain is showing, <strong>Rain Details</strong> below the report
+names the source, the exact times and the place it measured, and lets
+you choose a 24-hour window that ends at 7 a.m. to match a morning gauge
+reading. For a place in the United States, Recent Rain also lists up to
+three nearby CoCoRaHS volunteer rain gauges within about 25 miles, with
+what each measured and when. Those are people’s own daily readings,
+labelled separately from NOAA’s estimate. <strong>Copy Rain
+Details</strong> puts the same text on the clipboard.</li>
 <li><strong>Flood Risk</strong> puts any applicable official flood alert
 first; <strong>Weather &gt; Active Alerts</strong> opens the full alert
 and its instructions. A regional outlook below it might say, for
@@ -1548,10 +1559,10 @@ for the United States, <strong>Environment Canada</strong> for Canada,
 for most of the rest of Europe. The period forecast list and the hourly
 forecast list are for the United States only (they come from the
 National Weather Service). For any other place, Weather Now shows the
-Open-Meteo current conditions and daily outlook instead, and its status
-line says “Source: Open-Meteo forecast”. For a place that no alert
-service covers, Quill Weather says so plainly. It does not say “no
-alerts”, because it cannot know.</p>
+Open-Meteo current conditions and daily outlook instead, and its last
+line says “Source: Open-Meteo”. For a place that no alert service
+covers, Quill Weather says so plainly. It does not say “no alerts”,
+because it cannot know.</p>
 <p>Everything comes from free, no-account, no-key sources: the
 <strong>National Weather Service</strong> (api.weather.gov) for
 observations, the forecast, and US alerts; <strong>Environment
@@ -1793,10 +1804,11 @@ list reaching 10 days out by default (0 to 16 in Settings; 0 removes
 it), each day a friendly line: “Monday, July 20: Clear. High 98, low 75
 degrees. Sunrise 5:42 AM, sunset 7:38 PM.” Arrow the list to read each
 day in <strong>Selected day</strong> (Alt+D) below.</li>
-<li>A <strong>status line</strong> naming the National Weather Service
-office and zone and the observation station (“Source: National Weather
-Service office TSA – zone OKZ062 – observed at KTUL”), or “Source:
-Open-Meteo forecast” outside the United States, followed by any notes
+<li>A <strong>status line</strong> naming every source whose figures are
+shown, once each, then the zone, the observation station and when it was
+checked (“Sources: National Weather Service office TSA and Open-Meteo.
+Zone OKZ062. Observed at KTUL. Checked July 20 at 2:00 PM.”), or
+“Source: Open-Meteo” outside the United States, followed by any notes
 about data that could not be fetched. You reach it by Tab; it is
 read-only.</li>
 </ol>

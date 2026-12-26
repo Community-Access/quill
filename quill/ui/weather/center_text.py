@@ -13,6 +13,7 @@ from typing import Any
 
 from quill.core.first_task import NextAction, first_task_line
 from quill.core.weather import render
+from quill.core.weather.attribution import source_label
 
 __all__ = [
     "NO_LOCATIONS",
@@ -149,8 +150,35 @@ def failed_report_status(result: object, *, checked: object, shown_place: str, p
     return failed_status(error, checked=checked, shown_place=shown_place, place=place)
 
 
-def status_line(report: Any, *, checked: object = None) -> str:
-    """The source line under the Weather Center: where this report came from."""
+def status_line(
+    report: Any,
+    *,
+    checked: object = None,
+    sources: list[str] | None = None,
+    station_shown: bool = False,
+) -> str:
+    """The source line under the Weather Center: where this report came from.
+
+    *sources* is every provider whose figures are on screen
+    (``report_text.shown_sources``); the line is then sentences, because JAWS
+    reads " -- " as "dash dash" or runs the fields together, depending on its
+    punctuation level. *station_shown* drops the station, which the screen
+    already names. Without *sources*: the forecast's provider, as before.
+    """
+    if sources:
+        bits = [source_label(sources)]
+        if report.forecast_zone:
+            bits.append(f"Zone {report.forecast_zone}")
+        if report.current and report.current.station_id and not station_shown:
+            bits.append(f"Observed at {report.current.station_id}")
+        when = getattr(report, "retrieved_at", "")
+        if not when and isinstance(checked, datetime):
+            when = checked.isoformat()
+        label = render.friendly_datetime(when, getattr(report, "time_zone", "")) if when else ""
+        if label:
+            bits.append(f"Checked {label}")
+        bits.extend(report.notes)
+        return " ".join(f"{bit.rstrip('.')}." for bit in bits if bit)
     bits = [
         f"Source: National Weather Service office {report.office}"
         if report.office

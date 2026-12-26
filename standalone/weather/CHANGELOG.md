@@ -11,6 +11,26 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 ## Unreleased
 
+## [3.2.2]
+
+- **Recent Rain works again, and "no rain" is no longer "unavailable".** In
+  3.2.1, Recent Rain said its data was unavailable for every place, even when
+  NOAA had answered. It now gives one of three answers: how much rain fell; "No
+  rain in the 24 hours ending" a time you hear; or "unavailable", only when NOAA
+  could not be reached or has no estimate for your spot, with the reason.
+  Choosing a 7 a.m. window in Rain Details works too.
+
+- **Radar rain amounts are right.** The radar-only figures in Recent Rain were
+  read in the wrong unit, so a wet day in Seattle could show 6.80 inches when
+  about a quarter of an inch fell. They now match NOAA's gauge-informed estimate
+  and nearby gauges. A dry gauge now says "No rain".
+
+- **Every source is named.** The last line of the weather report and of Current
+  conditions used to name only the National Weather Service, even when lines
+  above it came from Open-Meteo or the NOAA Storm Prediction Center. It now
+  lists every source whose figures are shown, once each, and reads as plain
+  sentences rather than fields joined by dashes.
+
 ## [3.2.1]
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and Quill Weather never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
