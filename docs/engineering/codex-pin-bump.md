@@ -192,6 +192,12 @@ What this does and does not show:
 - A tool call by name did reach QUILL (`item/tool/call`) and worked. So the
   wire is right. The open question is only which tools a real model is shown.
 
+**Update, later on 2026-12-25:** Codex is paused in this version while this
+is checked (`quill/core/ai/codex_pause.py`). The cause was found offline: every
+model on the pinned program's built-in list except `gpt-5.5` is marked "code
+mode only", which never falls back to plain tools. The step-by-step live check,
+the evidence and the options are in `docs/engineering/codex-g3-live-check.md`.
+
 **What the owner needs to do:** run one real Codex task with a document tool,
 with logging on, and confirm that the model called QUILL's tool. If it did
 not, the Codex engine cannot use QUILL's tools on this pin, and the fix is a
