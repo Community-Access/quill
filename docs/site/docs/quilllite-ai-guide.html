@@ -288,8 +288,7 @@ AI is in use</a></li>
 limits</a></li>
 <li><a href="#using-your-chatgpt-subscription">Using your ChatGPT
 subscription</a></li>
-<li><a href="#github-copilot-and-codex">GitHub Copilot and
-Codex</a></li>
+<li><a href="#github-copilot">GitHub Copilot</a></li>
 <li><a href="#do-a-document-task">Do a Document Task</a></li>
 <li><a href="#ask-about-an-image">Ask About an Image</a></li>
 <li><a href="#web-search">Web search</a></li>
@@ -915,11 +914,12 @@ one window where you choose.</p>
 <h2 id="choose-your-ai-which-ai-is-in-use">Choose Your AI: which AI is
 in use</h2>
 <p>QUILL Lite keeps one record of which AI answers you: QUILL’s free AI,
-your ChatGPT plan, your GitHub Copilot, Codex, or your own key. It is
-the same setting QUILL uses, <code>ai_connection</code>, so the two
-programs agree. Copilot’s and Codex’s models are kept in
-<code>ai_copilot_model</code> and <code>ai_codex_model</code>; empty
-means the service picks.</p>
+your ChatGPT plan, your GitHub Copilot, or your own key. It is the same
+setting QUILL uses, <code>ai_connection</code>, so the two programs
+agree. Copilot’s model is kept in <code>ai_copilot_model</code>; empty
+means the service picks. Codex is paused in this version while it is
+checked. If you had chosen it, QUILL Lite moved you to your ChatGPT plan
+and said so once.</p>
 <p><strong>Choose Your AI</strong> (<strong>Ctrl+4</strong>, or
 <strong>Tools &gt; AI &gt; Choose Your AI…</strong>) is where you see
 and change it. Focus lands on the <strong>Connections</strong> list, on
@@ -933,8 +933,8 @@ row (<strong>Use This</strong>, <strong>Sign In…</strong> or
 <strong>Enter</strong> on a row does what the button says;
 <strong>Delete</strong> on a signed-in row asks whether to sign out,
 with <strong>No</strong> as the default. While your ChatGPT plan’s row
-or Codex’s is selected and signed in, <strong>Plan Options…</strong> is
-there too (see <em>Web search</em>, below).</p>
+is selected and signed in, <strong>Plan Options…</strong> is there too
+(see <em>Web search</em>, below).</p>
 <p>QUILL Lite does not talk over your screen reader in this window. It
 speaks only what happened: “Now using My ChatGPT plan.”, “Signed in to
 My ChatGPT plan. It is now in use.”, or “Signed out. No AI is in use
@@ -949,8 +949,8 @@ it, and press <strong>Enter</strong> to open Choose Your AI.</p>
 <p><strong>When the AI in use cannot do something</strong>, the command
 stays in the menu with its key and its name says what it needs, for
 example <strong>Ask About an Image (needs a connection that
-sees)</strong> or <strong>Do a Document Task (needs Copilot or
-Codex)</strong>. Pressing it sends nothing and asks whether to switch to
+sees)</strong> or <strong>Do a Document Task (needs an AI that runs
+tasks)</strong>. Pressing it sends nothing and asks whether to switch to
 one that can, with <strong>Yes</strong> as the default. If nothing you
 have set up can do it, <strong>Yes</strong> opens Choose Your AI on a
 row that can.</p>
@@ -1131,8 +1131,7 @@ Usage</strong> lets you set a weekly limit for each app. When the limit
 is reached, QUILL Lite says so and does not switch to an API key. You
 also get two things the free service cannot do: <strong>pictures,
 described</strong>, and <strong>web search</strong> for an answer about
-today. The same sign-in also unlocks <strong>Codex</strong>, for
-document tasks.</p>
+today.</p>
 <h3 id="signing-in-step-by-step">Signing in, step by step</h3>
 <ol type="1">
 <li>Press <strong>Alt+F5</strong> (<strong>Tools &gt; AI &gt; Accounts
@@ -1210,9 +1209,9 @@ others as they were.</p>
 where to go next</h3>
 <p>Press Alt+F5, sign in once in your browser, and your AI commands run
 on your ChatGPT plan with no allowance and no key. Next, <em>GitHub
-Copilot and Codex</em> covers the two connections that can carry out
-document tasks.</p>
-<h2 id="github-copilot-and-codex">GitHub Copilot and Codex</h2>
+Copilot</em> covers the connection that can carry out document
+tasks.</p>
+<h2 id="github-copilot">GitHub Copilot</h2>
 <p><strong>My GitHub Copilot</strong> uses the GitHub account you choose
 to sign in with. <strong>Sign In…</strong> on its row in Choose Your AI
 opens the same small sign-in step as the plan, with one more field: a
@@ -1254,14 +1253,6 @@ displayed in the list, and temporary work files are still cleared. You
 can turn retention off and start another Copilot task to remove retained
 session data. Credential-free system proxy settings are honored; QUILL
 Lite does not collect proxy credentials.</p>
-<p><strong>Codex, for tasks</strong> runs on your ChatGPT plan with the
-same sign-in, so once you are signed in to the plan, <strong>Use
-This</strong> on the Codex row is the only key to press. While Codex is
-in use, single requests (the pad, Ask, Ask About an Image) go straight
-to your plan, and Ctrl+8 says “Codex, on your ChatGPT plan. Single
-requests go to the plan directly.” The Codex program itself starts only
-for a document task. If this copy does not include the Codex engine, the
-row says “not available yet”.</p>
 <p>For multi-step tasks, choosing <strong>My own key</strong> can use
 the Copilot SDK with OpenAI-compatible or Gemini providers. Your
 selected provider’s key, terms and billing apply; this does not use or
@@ -1281,25 +1272,24 @@ task is never automatically retried. Selecting a specific provider
 instead of Auto means failures never switch you to another provider.</p>
 <h3 id="what-you-learned-and-where-to-go-next-16">What you learned, and
 where to go next</h3>
-<p>Copilot signs in with a short code from GitHub, and Codex is one
-keypress once your plan is signed in. Next, <em>Do a Document Task</em>
-shows what they are for.</p>
+<p>Copilot signs in with a short code from GitHub. Next, <em>Do a
+Document Task</em> shows what it is for.</p>
 <h2 id="do-a-document-task">Do a Document Task</h2>
 <p><strong>Do a Document Task</strong> (<strong>Ctrl+3</strong>, in
 <strong>Tools &gt; AI</strong>) hands a job with several steps to GitHub
-Copilot, Codex or a supported provider you chose in My own key: “Fix the
+Copilot or a supported provider you chose in My own key: “Fix the
 heading levels, then build a table of contents”, or “Turn these notes
 into actions grouped by owner.” On another AI its name says “(needs an
 AI that runs tasks)”, and pressing it sends nothing and offers to
 switch.</p>
 <p>The window has six things, in Tab order:
 <strong>Conversation</strong>, a read-only record of the task;
-<strong>Status</strong>, which names GitHub Copilot, Codex or your
-selected own-key AI and whether it is working;
-<strong>Instruction</strong>, where focus starts; <strong>Send</strong>;
-<strong>Stop</strong>; and <strong>Close</strong>. Type what you want
-done and press <strong>Enter</strong>. While the task runs,
-<strong>Enter</strong> queues what you type for when the turn ends, and
+<strong>Status</strong>, which names GitHub Copilot or your selected
+own-key AI and whether it is working; <strong>Instruction</strong>,
+where focus starts; <strong>Send</strong>; <strong>Stop</strong>; and
+<strong>Close</strong>. Type what you want done and press
+<strong>Enter</strong>. While the task runs, <strong>Enter</strong>
+queues what you type for when the turn ends, and
 <strong>Ctrl+Shift+Enter</strong> steers the running turn with it.
 <strong>Stop</strong> ends it at once, and <strong>Close</strong> stops
 a task that is still running.</p>
@@ -1370,8 +1360,8 @@ the paragraph you are in, which is a handy way to caption a picture.
 <strong>Copy</strong> puts it on the clipboard, and
 <strong>Ctrl+Z</strong> takes an insert back.</li>
 </ol>
-<p>You need an AI that can see pictures: your ChatGPT plan or Codex, a
-GitHub Copilot model that sees, an OpenAI, Gemini or Claude key, or a
+<p>You need an AI that can see pictures: your ChatGPT plan, a GitHub
+Copilot model that sees, an OpenAI, Gemini or Claude key, or a
 picture-reading model in Ollama on this computer. On any other AI the
 menu says <strong>Ask About an Image (needs a connection that
 sees)</strong>, and pressing it sends nothing and offers to switch. Only
@@ -1432,8 +1422,8 @@ dictated text was. <strong>Ctrl+Z</strong> undoes it in one step. Press
 <strong>Escape</strong> to keep what you had.</li>
 </ol>
 <p>This runs on any AI except the free one: your ChatGPT plan, GitHub
-Copilot, Codex or your own key. On the free AI it tells you so and opens
-Choose Your AI on your plan’s row.</p>
+Copilot or your own key. On the free AI it tells you so and opens Choose
+Your AI on your plan’s row.</p>
 <h3 id="what-you-learned-and-where-to-go-next-20">What you learned, and
 where to go next</h3>
 <p>Ctrl+F3 fixes what dictation misheard and leaves the rest alone.
@@ -1489,11 +1479,11 @@ Answer</strong>, and <strong>Ask Something Else…</strong>, which opens
 the Dictionary submenu again on the same word.</p>
 <h3 id="what-it-needs">What it needs</h3>
 <p><strong>It runs on any AI except the free one: your ChatGPT plan,
-GitHub Copilot, Codex or your own key.</strong> People look words up
-many times a day, and that would use up a free allowance very quickly.
-On the free AI, each command tells you so and opens Choose Your AI. The
-user guide’s <em>Dictionary</em> section has the full table, and
-<em>Look Up</em> in that section is the dictionary without AI.</p>
+GitHub Copilot or your own key.</strong> People look words up many times
+a day, and that would use up a free allowance very quickly. On the free
+AI, each command tells you so and opens Choose Your AI. The user guide’s
+<em>Dictionary</em> section has the full table, and <em>Look Up</em> in
+that section is the dictionary without AI.</p>
 <h3 id="what-you-learned-and-where-to-go-next-21">What you learned, and
 where to go next</h3>
 <p>Tools &gt; Dictionary answers questions about one word in its own
@@ -1517,12 +1507,12 @@ to have pictures described and the web searched.</p>
 <p><strong>Which AI am I using?</strong> Press <strong>Ctrl+8</strong>.
 Press it twice to change it.</p>
 <p><strong>Can it describe a picture?</strong> Yes, on an AI that can
-see: your ChatGPT plan, Codex, a Copilot model that sees, an OpenAI,
-Gemini or Claude key, or a picture-reading Ollama model. Press
+see: your ChatGPT plan, a Copilot model that sees, an OpenAI, Gemini or
+Claude key, or a picture-reading Ollama model. Press
 <strong>Ctrl+F5</strong>, choose the file, and listen. See <em>Ask About
 an Image</em>.</p>
 <p><strong>Can it do a job with several steps?</strong> Yes, on GitHub
-Copilot, Codex or a supported provider selected in My own key. Press
+Copilot or a supported provider selected in My own key. Press
 <strong>Ctrl+3</strong>. See <em>Do a Document Task</em>.</p>
 <p><strong>Can it change my document without asking?</strong> No.
 Nothing goes into your document until you press <strong>Replace My

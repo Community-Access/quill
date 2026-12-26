@@ -3,7 +3,7 @@
 ## What this chapter covers
 
 The engine is the AI that does the work: it plans, reads, proposes changes and
-asks to run commands. This chapter covers the four that can run a project
+asks to run commands. This chapter covers the three that can run a project
 task, how to choose one, what each costs and where your text goes, why every
 engine behaves the same in front of you, and how to let an engine use its own
 tools as well as QUILL's, if you want that.
@@ -16,8 +16,6 @@ tasks: no." These say yes:
 
 - **My GitHub Copilot.** Runs on your own Copilot plan, through the GitHub
   Copilot runtime QUILL ships with. "Billed to your Copilot plan."
-- **Codex, for tasks.** Runs on your ChatGPT plan, through OpenAI's Codex
-  app server. "Runs tasks on your ChatGPT plan."
 - **My own key, with Anthropic Claude.** QUILL drives Claude through the
   Claude Agent SDK on your own Anthropic key, which goes only to the SDK's own
   process. Claude's own tools are all turned off; only QUILL's project tools
@@ -30,10 +28,12 @@ These say no, and do not run tasks:
 
 - **QUILL's free AI.** It answers questions about a selection, but never runs
   an agent.
-- **My ChatGPT plan,** the chat connection. Use **Codex, for tasks** on the
-  same plan instead.
+- **My ChatGPT plan,** the chat connection.
 - **My own key** with any other provider: OpenAI, Google Gemini, OpenRouter,
   Ollama Cloud or a service of your own. These answer in text only.
+
+Codex is paused in this version while it is checked. If you had chosen it,
+QUILL moved you to your ChatGPT plan and said so once.
 
 If you chose a specific AI that cannot run tasks, nothing is sent: QUILL tells
 you and offers to switch. You can instead choose **Auto** in Choose Your AI.
@@ -54,7 +54,6 @@ Some plain advice:
 
 - **Already pay for Copilot?** Start there. It is the main path, and the one
   most tested.
-- **Have a ChatGPT plan?** Codex runs tasks on it.
 - **Have an Anthropic key?** Claude works well for code, and you pay per
   request.
 - **Learning, teaching a class, or want to try without an account?** Ollama
@@ -84,9 +83,6 @@ from what the model says it did.
   off until you enable them for this project; each use still asks first.
   Vendor edits bypass Review Changes, and the shell can do anything your
   account can. MCP and unsupported permissions are refused and logged.
-- **Codex** runs with a read-only sandbox, asks for approval of anything
-  untrusted, and has its built-in tools off. Its file changes arrive as a
-  unified diff, which goes to Review Changes like any other.
 - **Claude** gets QUILL's tools as a set named `quill`. Every one of Claude's
   own tools is denied by name.
 - **Ollama** runs in QUILL's own loop, which stops on Stop, on a plain answer,
@@ -108,8 +104,6 @@ The window lists the engine's own tools, one check box each:
 - **GitHub Copilot:** Read files (view), Search file contents (grep), Find
   files by name (glob), Edit files (edit), Run shell commands (bash), Fetch
   web pages (web_fetch) and Search the web (web_search).
-- **Codex:** Run commands (Codex's shell) and Change files (Codex's
-  apply_patch).
 - **Claude:** Read files (Read), Search file contents (Grep), Find files by
   name (Glob), Edit files (Edit and Write), Run shell commands (Bash) and Fetch
   web pages (WebFetch).

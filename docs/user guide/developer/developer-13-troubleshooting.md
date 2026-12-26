@@ -28,7 +28,7 @@ Features.
   Artificial Intelligence." Check **AI > Use Artificial Intelligence**.
 - **In QUILL Lite:** "AI help is switched off. Turn it on in Tools, Customize
   Features." The Developer profile leaves the AI help area off. Check **AI
-  help** in Customize Features. With Copilot, Codex or your own key, your text
+  help** in Customize Features. With Copilot or your own key, your text
   does not go to QUILL's servers, whatever the area's name says.
 
 ## In QUILL Lite, Ctrl+3 does nothing
@@ -54,7 +54,7 @@ off; see the start of this chapter.
 
 ## The task will not start, or says your AI cannot run tasks
 
-Project tasks need My GitHub Copilot, Codex, or a supported provider selected
+Project tasks need My GitHub Copilot or a supported provider selected
 in My own key: OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, a custom
 OpenAI-compatible service, or Ollama on this computer. If the menu says
 "(needs an AI that runs tasks)", press `Ctrl+4` and choose one. QUILL's free
@@ -65,8 +65,8 @@ expired, the conversation says why, and so does what you hear.
 
 ## With Claude or Ollama, the window says "No engine" or "GitHub Copilot"
 
-In this version, the task window's status line names only GitHub Copilot and
-Codex, so with My own key it starts "No engine", and the agent's replies in
+In this version, the task window's status line names only GitHub Copilot,
+so with My own key it starts "No engine", and the agent's replies in
 the conversation are labelled "GitHub Copilot". The task is still running on
 your own key, with the engine you chose in Choose Your AI.
 

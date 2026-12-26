@@ -8,7 +8,7 @@ and no key. If you already pay for ChatGPT or GitHub Copilot, or have your own
 key, you can use those instead: **Choose Your AI** (`Ctrl+4`) is the one place
 to pick, and **Which AI Am I Using** (`Ctrl+8`) tells you which one answers.
 Further on you will find document tasks, which hand a job with several steps to
-Copilot, Codex or a supported provider you chose in My own key, and the library
+Copilot or a supported provider you chose in My own key, and the library
 where you can save your own prompts, skills and agents. Every answer is text:
 no AI in QUILL draws charts, diagrams or pictures.
 
@@ -74,7 +74,7 @@ Which AI Am I Using and Do a Document Task (`Ctrl+4`, `Ctrl+8` and `Ctrl+3`)
 are on the same keys in both.
 
 Each command runs on whichever AI is in use: QUILL's free AI, your ChatGPT
-plan, GitHub Copilot, Codex or your own key. *Choose Your AI*, later in this
+plan, GitHub Copilot or your own key. *Choose Your AI*, later in this
 chapter, is where you pick. A few need something the free AI does not have
 (pictures, document tasks, the dictionary, Tidy Dictated Text), and when the AI
 in use cannot do a command, its menu name says what it needs.
@@ -964,7 +964,7 @@ the key you saved. **Test the Key** tells you which.
 ## Which AI is in use
 
 QUILL keeps one record of which AI answers you: QUILL's free AI, your ChatGPT
-plan, your GitHub Copilot, Codex, or your own key. The choice is saved with
+plan, your GitHub Copilot, or your own key. The choice is saved with
 your settings as `ai_connection`.
 
 The first time you start this version, QUILL keeps what you already had. If you
@@ -995,8 +995,8 @@ along with the token counts OpenAI reports back. That count stays on this
 computer and is always called a local count. OpenAI's own usage page is the
 real answer about your plan.
 
-Two more settings hold a model each: `ai_copilot_model` for GitHub Copilot and
-`ai_codex_model` for Codex. Empty means the service picks.
+One more setting holds a model: `ai_copilot_model` for GitHub Copilot. Empty
+means the service picks.
 
 Answers are always plain text. QUILL asks every AI not to draw charts, graphs or
 diagrams, and if one sends something like that anyway, you get it as text, not
@@ -1010,7 +1010,7 @@ one in use, and the window has five things in it, in Tab order:
 
 - **Connections**, a list. Each row says its name, then whether it is in use,
   signed in or not set up: "QUILL's free AI, in use", "My ChatGPT plan, signed
-  in", "My GitHub Copilot, not set up", "Codex, for tasks, signed in", "My own
+  in", "My GitHub Copilot, not set up", "My own
   key, OpenAI, signed in", "Auto, not set up".
 - **About this connection**, a short read-only line: what it can do, and who
   gets your text and what it costs. For example "Text and pictures, per model.
@@ -1032,7 +1032,7 @@ does nothing.
 A row can say three more things. "Signed out by OpenAI" or "signed out by
 GitHub" means the company ended the sign-in itself; **Sign In...** starts it
 again. "Not available yet" means this copy of QUILL cannot offer that
-connection; the Copilot and Codex paragraphs below say when. "Not available for your
+connection; the Copilot paragraphs below say when. "Not available for your
 account" means your organisation has switched Copilot off for you; About says
 so in one sentence.
 
@@ -1112,16 +1112,10 @@ provider choice can also route a task, but only to a ready provider that can
 run tasks, and it tells you the destination before starting. Copilot Auto
 priority never chooses or switches providers for you.
 
-**Codex, for tasks** runs on your ChatGPT plan, with the same sign-in. Once you
-are signed in to your plan, **Use This** on the Codex row is the only key to
-press. Codex is there for document tasks (below). While it is in use, single
-requests such as a rewrite, Ask or Ask About an Image go straight to your plan,
-the same as on the ChatGPT row, and the Codex program itself starts only when
-you begin a document task. Its usage is your plan's, so AI Usage shows it on
-the ChatGPT row. If this copy of QUILL does not include the Codex engine, the
-row says "not available yet" and About says so.
+Codex is paused in this version while it is checked. If you had chosen it,
+QUILL moved you to your ChatGPT plan and said so once.
 
-While your ChatGPT plan's row, or Codex's, is selected and signed in, one more
+While your ChatGPT plan's row is selected and signed in, one more
 button appears beside the action button: **Plan Options...**. It
 opens two choices that used to live in the plan's own window. **Allow web
 search** is a check box: when it is checked, the model may search the web
@@ -1129,7 +1123,7 @@ through OpenAI to answer you, and it is saved as soon as you change it.
 **Forget on This Computer** forgets the sign-in here without telling OpenAI,
 for a computer that is offline or a sign-in you already removed in ChatGPT's
 settings. QUILL stays listed under Apps in ChatGPT's settings until you remove
-it there. If your plan, or Codex, was the AI in use, no AI is in use afterwards.
+it there. If your plan was the AI in use, no AI is in use afterwards.
 **Close** closes the options; every choice is already saved.
 
 The older commands keep their keys and now open this window on their own row,
@@ -1146,15 +1140,14 @@ one thing about usage when there is something to say. On your ChatGPT plan that
 is the plan, the model you chose, and "3 requests today from QUILL, counted on
 this computer." On GitHub Copilot it adds GitHub's own count, such as "41 of 300
 premium requests this month, by GitHub's count." The first time, that waits a
-moment for GitHub's answer; after that it is said at once. On Codex it says
-"Codex, on your ChatGPT plan. Single requests go to the plan directly." Press
+moment for GitHub's answer; after that it is said at once. Press
 `Ctrl+8` twice quickly and it opens **Choose Your AI** instead. With no AI in
 use it says so: "No AI is in use. Choose one."
 
 ### The AI cell in the status bar
 
 The status bar has a cell called **AI**, near the end, that says the same thing
-shorter: "AI: free", "AI: ChatGPT plan", "AI: Copilot, Auto", "AI: Codex" or
+shorter: "AI: free", "AI: ChatGPT plan", "AI: Copilot, Auto" or
 "AI: own key". It says "AI: none" when no AI is in use, and "AI: off" when AI
 help is switched off. Press `F6` to reach the status bar, arrow to it, and press
 `Enter` to open **Choose Your AI**.
@@ -1192,10 +1185,10 @@ switches and carries on. If nothing you have set up can do it, **Yes** opens
 Some jobs take more than one step: "Fix the heading levels, then build a table
 of contents, then list broken links", or "Turn these notes into actions grouped
 by owner." **AI > Do a Document Task...** (`Ctrl+3`) hands a job like that to
-**GitHub Copilot** or **Codex**, whichever is in use, and it works through the
-steps with QUILL's own editing tools.
+**GitHub Copilot** or a supported provider in My own key, whichever is in use,
+and it works through the steps with QUILL's own editing tools.
 
-GitHub Copilot, Codex, and supported providers in My own key can do tasks. On
+GitHub Copilot and supported providers in My own key can do tasks. On
 another AI the menu says **Do a Document Task (needs an AI that runs
 tasks)...**, and pressing it sends nothing and offers to switch, the same way
 as any other AI command.
@@ -1204,8 +1197,7 @@ The window has these things in it, in Tab order:
 
 - **Conversation**, a read-only record of the task: what you asked, each step,
   and the summary at the end.
-- **Status**, which says "Using GitHub Copilot" or "Using Codex on your ChatGPT
-  plan", and whether it is working.
+- **Status**, which says "Using GitHub Copilot", and whether it is working.
 - **Instruction**, where focus starts. Type what you want done and press
   `Enter`. While a task is running, `Enter` queues what you typed for when the
   turn ends.
@@ -1250,7 +1242,7 @@ to change its direction, and nothing you type is lost.
 - If the turn ends before your note is read, it comes back to **Instruction**
   and QUILL says so. If you have typed something else by then, it is queued
   instead.
-- Codex, GitHub Copilot, Ollama and an AI on your own key that runs tasks
+- GitHub Copilot, Ollama and an AI on your own key that runs tasks
   can be steered. An AI that cannot, such as Claude, queues your message
   instead and says so once.
 
@@ -1417,9 +1409,8 @@ Each number says whose it is. Steps and commands are counted on this computer. R
 
 The line is written, not announced: the turn's summary is the one thing spoken. To hear it, press **Turn Status** (**Alt+Shift+8**), which says where the task stands and then the usage so far.
 
-AI Usage has a row for each AI you have set up, and now says more for two of them:
+AI Usage has a row for each AI you have set up, and now says more for one of them:
 
-- **Codex** says what OpenAI reports is left on your plan's limits, for example "62 percent of the 5-hour limit left, by OpenAI's count." Codex sends that figure while it works. Before it has worked in this session the row says there is no count yet, and if your plan sends none the row says "Codex does not report usage for plan sharing."
 - **Your own Google Gemini key** says "limits are per project; this app cannot see what is left." Google keeps those limits by project and gives no count to read.
 
 ### Budgets for a project task
@@ -1496,7 +1487,6 @@ with the rest of AI.
 A project task needs an AI that can use tools. These can:
 
 - **GitHub Copilot**, on your own Copilot plan.
-- **Codex**, on your ChatGPT plan.
 - **Claude**, on My own key with the Anthropic Claude provider. QUILL drives it
   through the Claude Agent SDK, with your own Anthropic key, and only QUILL's
   project tools are open to it.
@@ -1772,8 +1762,8 @@ By default the AI uses only QUILL's own project tools, which is what makes
 review and approval work the same on every engine. **AI > Engine Tools for
 This Project...**, or `Alt+L` in the task window, lists the engine's own tools
 as check boxes: for GitHub Copilot, its file reader, search, file finder,
-editor, shell and web tools; for Codex, its command runner and patch tool; for
-Claude, its own reader, search, editor, shell and web fetch.
+editor, shell and web tools; for Claude, its own reader, search, editor, shell
+and web fetch.
 
 All of them are off until you check them, for that engine and that project
 only. Each use still asks you first. Know what you are turning on: an engine's
@@ -1931,7 +1921,7 @@ GIF picture, ask a question about it or none, and hear what the model sees: a
 description written for a blind reader, with any text in the picture copied out
 exactly. The answer opens in an Image Description window with Insert Below and
 Copy, and `Ctrl+Z` takes an insert back. It needs an AI that can see pictures:
-your ChatGPT plan or Codex, a GitHub Copilot model that sees, a Gemini key, or a
+your ChatGPT plan, a GitHub Copilot model that sees, a Gemini key, or a
 picture-reading model in Ollama on this computer. On any other AI the menu says
 **Ask About an Image (needs a connection that sees)...**, and pressing it sends
 nothing and offers to switch to one that can. Only the picture and your
@@ -2002,7 +1992,7 @@ recognition got wrong (sound-alike words, names, words run together,
 punctuation, capitals, fillers and false starts) and to change nothing else.
 The Tidied Dictation window offers Replace My Selection, and `Ctrl+Z` takes it
 back in one step. It runs on any AI except the free one: your ChatGPT plan,
-GitHub Copilot, Codex or your own key, and never on the free allowance. On the
+GitHub Copilot or your own key, and never on the free allowance. On the
 free AI it says so and opens Choose Your AI on your plan's row.
 
 #### My Dictation Instructions

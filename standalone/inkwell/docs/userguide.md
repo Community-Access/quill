@@ -842,7 +842,9 @@ the privacy agreement. Inkwell signs in on its own, as QUILL Inkwell, so its
 choice does not change QUILL's.
 
 - **Choose Your AI** (Ctrl+Shift+F8) picks where the AI comes from: QUILL's
-  free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key.
+  free AI, your ChatGPT plan, GitHub Copilot or your own key. Codex is paused
+  in this version while it is checked. If you had chosen it, Inkwell moved you
+  to your ChatGPT plan and said so once.
 - **Which AI Am I Using** (Ctrl+F8) says which one is in use. The **AI** line
   in Inkwell's window says the same thing; Tab to it and press Enter to open
   Choose Your AI.
@@ -914,8 +916,8 @@ already have is listed separately as left out, with yours beside it, so
 nothing here can replace one of yours. Press Apply to add them all, or Don't
 Apply to add none; they go into the same library QUILL uses.
 
-This needs an AI that can run tasks, which today means GitHub Copilot or Codex.
-With any other AI the menu item says "(needs Copilot or Codex)" and offers to
+This needs an AI that can run tasks, which today means GitHub Copilot.
+With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything.
 
 The AI never types for you. Expansion in other programs works exactly as it

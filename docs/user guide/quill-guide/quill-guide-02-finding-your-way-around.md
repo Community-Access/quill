@@ -155,7 +155,7 @@ may do. There are three equal answers:
   When Jev cannot answer, your own AI is asked next, if you have one.
 - **Use My Own AI Instead.** The request goes to the AI you chose in Choose
   Your AI (**Ctrl+4**), when it is one of your own: your ChatGPT plan, GitHub
-  Copilot, Codex or your own key. It is asked one question, to pick one of
+  Copilot or your own key. It is asked one question, to pick one of
   this window's commands or none, and nothing goes to Jev. QUILL's free AI is
   never asked this question.
 - **Match on This Computer Only.** Nothing is ever sent. Escape gives the same

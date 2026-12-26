@@ -68,7 +68,7 @@ switched off. Turn it on in Tools, Customize Features."
 
 The area's name talks about QUILL's servers because that is where the free AI
 sends your text. A project task never runs on the free AI. With GitHub
-Copilot, Codex or your own key, your text goes to that service and not to
+Copilot or your own key, your text goes to that service and not to
 QUILL's.
 
 ## In QUILL, Use Artificial Intelligence must be on

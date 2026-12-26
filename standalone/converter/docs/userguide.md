@@ -1986,10 +1986,12 @@ send the safe copy of the frame you are working on.
 ### Choosing your AI
 
 **AI > Choose Your AI...** (Ctrl+Shift+F8) lists where the AI can come from:
-QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex, or your own key from
+QUILL's free AI, your ChatGPT plan, GitHub Copilot, or your own key from
 a provider. Arrow to one and press Enter to use it, or to sign in to it. Quill
 Converter signs in on its own, as QUILL Converter, so signing it in or out does
-not touch QUILL or any other app in the family.
+not touch QUILL or any other app in the family. Codex is paused in this version
+while it is checked. If you had chosen it, Quill Converter moved you to your
+ChatGPT plan and said so once.
 
 **AI > Which AI Am I Using** (Ctrl+F8) says which one is in use. The same words
 are on the **AI** line near the bottom of the main window; Tab to it and press
@@ -2084,7 +2086,7 @@ so you can see exactly what it picked, and starts Convert Now, Join into One
 File or Split by Chapters, the same as if you had pressed them. A joined file
 goes in the output folder under a new name; nothing is ever written over.
 
-This needs an AI that can run tasks: GitHub Copilot, Codex, or your own key
+This needs an AI that can run tasks: GitHub Copilot, or your own key
 with a provider that runs tasks. With any other AI in use the menu item says
 "(needs an AI that runs tasks)", and choosing it offers to switch instead
 of sending anything. While a task runs,

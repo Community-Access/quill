@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The Codex live check (gate G3)</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="the-codex-live-check-gate-g3">The Codex live check (gate
+G3)</h1>
+<p><strong>Status:</strong> written 2026-12-25 for issue #2570. Codex is
+paused in this version. This page is how to run the one check that needs
+a real ChatGPT sign-in, how to read the answer, and what to do next.</p>
+<h2 id="what-the-check-answers">What the check answers</h2>
+<p>Gate G3 says the model must be offered QUILL’s own tools, such as the
+one that reads the document. Offline, the pinned Codex program
+(<code>rust-v0.166.0</code>) did not offer them by name. It offered its
+own tool, <code>exec</code>, which runs a small script, and listed
+QUILL’s tools only inside it. <code>exec</code> needs a helper program,
+<code>codex-code-mode-host.exe</code>, which QUILL does not ship. So
+<code>exec</code> failed, and the model could not reach QUILL’s tools at
+all.</p>
+<p>The one open question is whether a real ChatGPT plan changes that.
+This check answers it with one short task.</p>
+<h2 id="what-the-offline-work-already-found">What the offline work
+already found</h2>
+<p>Read this first. It says what result to expect.</p>
+<ol type="1">
+<li><strong>The choice is made from the model’s own details, not from a
+switch.</strong> The Codex program keeps a list of models, and each one
+carries a “tool mode”. Every model on its list is marked “code mode
+only”, except the older <code>gpt-5.5</code>. The
+<code>features.code_mode</code> switches only matter for a model with no
+tool mode, which is why turning them off changed nothing.</li>
+<li><strong>“Code mode only” never falls back.</strong> When the helper
+is missing, the program falls back to plain tools only for “code mode”,
+not for “code mode only”. It says “Code mode will fail closed” in a
+warning instead.</li>
+<li><strong>QUILL’s setup never asks OpenAI for the model list.</strong>
+In every offline run the program made no request for a model list. It
+used the list built into it. QUILL’s connection is set up as its own
+provider, so a real plan very likely gets the same built-in list and the
+same result. The live check confirms this.</li>
+<li><strong>A newer release does not change it.</strong> The latest
+release, <code>rust-v0.180.0</code> (23 December), has the same rule and
+marks its models the same way.</li>
+<li><strong>Three ways out were tried offline, and all three reached
+QUILL:</strong>
+<ul>
+<li><strong>The helper beside the program.</strong> The script ran,
+called QUILL’s tool, and the answer came back to the model. QUILL saw an
+ordinary tool call, with its approval, exactly as before.</li>
+<li><strong>A model list of QUILL’s own</strong> (the
+<code>model_catalog_json</code> setting) that marks every model
+“direct”. The model was offered QUILL’s tool by name.</li>
+<li><strong>Choosing <code>gpt-5.5</code>.</strong> The model was
+offered QUILL’s tool by name.</li>
+</ul></li>
+</ol>
+<p>The full record, with every run, is in the evidence section at the
+end.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>You need a ChatGPT plan you are willing to use for testing.</li>
+<li>You need an installed copy of QUILL that includes Codex. Codex lives
+in the <code>tools\codex</code> folder of QUILL’s shared runtime, as
+<code>codex-app-server.exe</code>.</li>
+<li>The check uses one short task, a few requests on your plan.</li>
+</ul>
+<h2 id="step-1-turn-codex-on-for-the-check">Step 1: turn Codex on for
+the check</h2>
+<p>Codex stays paused for everyone else. This turns it on only on your
+computer, only while a setting called
+<code>QUILL_CODEX_LIVE_CHECK</code> is there.</p>
+<ol type="1">
+<li><p>Close QUILL.</p></li>
+<li><p>Open PowerShell. Press Windows, type PowerShell, and press
+Enter.</p></li>
+<li><p>Type this line and press Enter:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>Environment<span class="op">]::</span>SetEnvironmentVariable<span class="op">(</span><span class="st">&quot;QUILL_CODEX_LIVE_CHECK&quot;</span><span class="op">,</span> <span class="st">&quot;1&quot;</span><span class="op">,</span> <span class="st">&quot;User&quot;</span><span class="op">)</span></span></code></pre></div></li>
+<li><p>Close PowerShell.</p></li>
+<li><p>Start QUILL from the Start menu as usual.</p></li>
+</ol>
+<p>To check it worked: press Ctrl+4 for Choose Your AI. A row named
+“Codex, for tasks” is in the list. If it is not, sign out of Windows and
+back in, then start QUILL again.</p>
+<h2 id="step-2-logging">Step 2: logging</h2>
+<p>Nothing needs switching on. QUILL already writes what the check needs
+to its log, and every line for this check starts with
+<code>Codex G3:</code>.</p>
+<p>The log is <code>quill.log</code> in
+<code>%APPDATA%\Quill\logs</code>. To open the folder, press Windows+R,
+type <code>%APPDATA%\Quill\logs</code> and press Enter.</p>
+<p>To start with a clean slate, close QUILL, then rename
+<code>quill.log</code> to <code>quill-before-check.log</code>. QUILL
+makes a new one when it starts.</p>
+<h2 id="step-3-run-the-task">Step 3: run the task</h2>
+<ol type="1">
+<li><p>In QUILL, press Ctrl+4 for Choose Your AI.</p></li>
+<li><p>Go to “Codex, for tasks” and sign in to your ChatGPT plan if it
+asks. Press Use This.</p></li>
+<li><p>Close Choose Your AI.</p></li>
+<li><p>Press Ctrl+N for a new document. Type these three lines:</p>
+<pre class="text"><code>Shopping list
+Apples
+Bread</code></pre></li>
+<li><p>Press Ctrl+3 for Do a Document Task. Type this task exactly, then
+press Enter:</p>
+<pre class="text"><code>Read this document with your tool and tell me how many lines it has. Do not change anything.</code></pre></li>
+<li><p>Answer any approval QUILL asks. Allow reading the
+document.</p></li>
+<li><p>Wait until the task says it finished, or failed.</p></li>
+<li><p>Close QUILL, so the last log lines are written.</p></li>
+</ol>
+<h2 id="step-4-read-the-log">Step 4: read the log</h2>
+<p>Open PowerShell and type this line, then press Enter:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;Codex G3:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
+<p>It reads out only the lines for this check. There are three kinds of
+answer.</p>
+<h3 id="answer-a-quills-tools-are-called-directly">Answer A: QUILL’s
+tools are called directly</h3>
+<p>You hear a line ending:</p>
+<pre class="text"><code>Codex G3: QUILL tool &lt;a tool name&gt; was called directly by the model.</code></pre>
+<p>and then:</p>
+<pre class="text"><code>Codex G3: turn ended (completed); QUILL tool calls in this turn: 1.</code></pre>
+<p>(The count may be more than 1.) The model was offered QUILL’s tools
+by name and used one. <strong>G3 passes on this pin.</strong></p>
+<h3 id="answer-b-quills-tools-are-reached-only-through-exec">Answer B:
+QUILL’s tools are reached only through exec</h3>
+<p>You hear a line ending <code>was called from inside exec.</code></p>
+<p>The model used <code>exec</code>, and the helper was there. This
+cannot happen on a build without the helper, so it means the helper was
+added (see the decision tree). <strong>G3 is met the way OpenAI’s
+current models expect.</strong></p>
+<h3 id="answer-c-no-quill-tool-is-reached">Answer C: no QUILL tool is
+reached</h3>
+<p>You hear a warning like this:</p>
+<pre class="text"><code>Codex G3: the engine warned: Code Mode is unavailable because failed to spawn code-mode host ... Code mode will fail closed ...</code></pre>
+<p>and then:</p>
+<pre class="text"><code>Codex G3: turn ended (completed); QUILL tool calls in this turn: 0.</code></pre>
+<p>The model was offered only <code>exec</code>, and <code>exec</code>
+could not run. This is what the offline work predicts. <strong>G3 fails
+on this pin as shipped.</strong></p>
+<p>The task may also say the AI could not read the document. That is the
+same answer.</p>
+<h2 id="step-5-turn-codex-off-again">Step 5: turn Codex off again</h2>
+<ol type="1">
+<li><p>Open PowerShell and type this line, then press Enter:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>Environment<span class="op">]::</span>SetEnvironmentVariable<span class="op">(</span><span class="st">&quot;QUILL_CODEX_LIVE_CHECK&quot;</span><span class="op">,</span> <span class="va">$null</span><span class="op">,</span> <span class="st">&quot;User&quot;</span><span class="op">)</span></span></code></pre></div></li>
+<li><p>Restart QUILL. The “Codex, for tasks” row is gone again.</p></li>
+</ol>
+<p>Signing out of ChatGPT is not needed; Codex shares the sign-in with
+My ChatGPT plan.</p>
+<h2 id="what-to-do-with-the-answer">What to do with the answer</h2>
+<h3 id="if-it-was-answer-a">If it was answer A</h3>
+<p>Turn Codex back on for everyone. In
+<code>quill/core/ai/codex_pause.py</code>, change
+<code>CODEX_PAUSED: bool = True</code> to <code>False</code>. That is
+the only line. Then:</p>
+<ul>
+<li>run <code>pytest tests/unit/core/ai/test_codex_pause.py -q</code>
+and change its first test to expect <code>False</code>;</li>
+<li>add a changelog line saying Codex is back;</li>
+<li>record the result on issue #2570.</li>
+</ul>
+<h3 id="if-it-was-answer-c">If it was answer C</h3>
+<p>The options, best first:</p>
+<ol type="1">
+<li><strong>Ship the helper, <code>codex-code-mode-host.exe</code>, from
+the same release (recommended).</strong> It is OpenAI’s own program from
+the pinned release, signed by OpenAI (checked: signature valid, “OpenAI
+OpCo, LLC”). It is 79,101,744 bytes unpacked, and the zipped release
+asset is 29,505,185 bytes, so about 29 MB more to download. Offline it
+worked: the script called QUILL’s tool, QUILL’s approval ran as usual,
+and the answer came back. It is how OpenAI’s current models are built to
+use tools, so it follows the program rather than fighting it. The work:
+add it to <code>scripts/fetch_build_deps.py</code> with its two hashes,
+stage it beside <code>codex-app-server.exe</code>, add it to the runtime
+inventory, and record the protocol again.
+<code>scripts/code_signing.py</code> already leaves the whole
+<code>tools\codex</code> folder alone. One thing to decide at the same
+time: those models are also offered six tools for working with other
+agents (see the evidence). They do not reach outside QUILL’s tools, but
+they are not QUILL’s tools either, so G3 needs a sentence about
+them.</li>
+<li><strong>A model list of QUILL’s own.</strong> The
+<code>model_catalog_json</code> setting points the program at a model
+list QUILL writes, marking every model “direct” and leaving out the
+agent tools. Offline, the model was offered QUILL’s tool by name, with
+no <code>exec</code> and no agent tools. The cost: the list replaces the
+program’s own, so QUILL must update it at every pin bump, a new model
+OpenAI adds does not appear until then, and the program warns that a
+model built for code mode may do worse without it. Use this only if
+option 1 is refused.</li>
+<li><strong>Choose <code>gpt-5.5</code> for every task.</strong> The
+only model on the list without code mode. Offline it was offered QUILL’s
+tool by name. It ties everyone to an older model, and OpenAI can retire
+it at any time.</li>
+<li><strong>Another pin.</strong> Not useful today:
+<code>rust-v0.180.0</code> behaves the same. Look again at the next pin
+bump.</li>
+</ol>
+<p><strong>Recommendation:</strong> ship
+<code>codex-code-mode-host.exe</code> from <code>rust-v0.166.0</code>,
+which adds about 29 MB to the download and worked offline with QUILL’s
+tool calls and approvals unchanged. Then run this check once more with
+the helper in place, expect answer B, and turn Codex back on.</p>
+<h3 id="if-it-was-answer-b">If it was answer B</h3>
+<p>The helper is in place and works on a real plan. Turn Codex back on
+as in answer A.</p>
+<h2 id="evidence">Evidence</h2>
+<p>All runs were made on 2026-12-25 on the build machine, offline, with
+the scripted model on 127.0.0.1 from
+<code>scripts/record_codex_protocol.py</code>, and a made-up token.
+Nothing signed in and nothing called OpenAI.</p>
+<h3 id="what-the-model-was-offered">What the model was offered</h3>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Offered by name</th>
+<th>Inside exec</th>
+<th>QUILL tool reached</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>As shipped (default model <code>gpt-6.1-sol</code>)</td>
+<td><code>exec</code>, <code>wait</code>,
+<code>request_user_input</code>, <code>request_user_input_async</code>,
+six agent tools</td>
+<td>QUILL’s tool, <code>apply_patch</code>, three MCP readers, a
+clock</td>
+<td>Only by a scripted direct call</td>
+</tr>
+<tr>
+<td><code>code_mode.disable_in_process_fallback=false</code></td>
+<td>Same as shipped</td>
+<td>Same</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Model <code>gpt-5.5</code></td>
+<td>QUILL’s tool, <code>apply_patch</code>,
+<code>request_user_input</code></td>
+<td>Nothing</td>
+<td>Yes, by name</td>
+</tr>
+<tr>
+<td>QUILL’s own model list, “direct”</td>
+<td>QUILL’s tool, <code>apply_patch</code>,
+<code>request_user_input</code>, <code>request_user_input_async</code>,
+a clock, six agent tools</td>
+<td>Nothing</td>
+<td>Yes, by name</td>
+</tr>
+<tr>
+<td>QUILL’s own model list, “direct”, no agent tools</td>
+<td>QUILL’s tool, <code>apply_patch</code>,
+<code>request_user_input</code>, <code>request_user_input_async</code>,
+a clock</td>
+<td>Nothing</td>
+<td>Yes, by name</td>
+</tr>
+<tr>
+<td>The helper beside the program</td>
+<td>Same as shipped</td>
+<td>Same</td>
+<td>Yes, from a script <code>exec</code> ran</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-exec-answered">What exec answered</h3>
+<ul>
+<li><strong>Without the helper:</strong> “failed to spawn code-mode host
+… codex-code-mode-host.exe: The system cannot find the file
+specified.”</li>
+<li><strong>With the helper:</strong> “Script completed”, then QUILL’s
+answer, “Peaks at minus 12 dB.” QUILL saw an ordinary
+<code>item/tool/call</code> for its tool, with a call id starting
+<code>exec-</code>. A direct call’s id starts <code>call_</code>; that
+is how the log tells the two apart.</li>
+</ul>
+<h3 id="where-the-rule-is-in-openais-source">Where the rule is in
+OpenAI’s source</h3>
+<p>Read at the tags <code>rust-v0.166.0</code> and
+<code>rust-v0.180.0</code> on GitHub:</p>
+<ul>
+<li><code>codex-rs/core/src/tools/mod.rs</code>:
+<code>requested_tool_mode</code> takes the model’s tool mode first and
+the <code>code_mode</code> switches only when it has none;
+<code>effective_tool_mode</code> falls back to plain tools only for
+“code mode”.</li>
+<li><code>codex-rs/models-manager/models.json</code>: the built-in model
+list, with <code>"tool_mode": "code_mode_only"</code> on every listed
+model except <code>gpt-5.5</code>.</li>
+<li><code>codex-rs/core/src/config/mod.rs</code>:
+<code>model_catalog_json</code>, a full model list that replaces the
+built-in one.</li>
+</ul>
+<h3 id="the-helper-that-was-tested">The helper that was tested</h3>
+<ul>
+<li>Downloaded from the <code>rust-v0.166.0</code> release of
+<code>openai/codex</code> on GitHub, as
+<code>codex-code-mode-host-x86_64-pc-windows-msvc.exe.zip</code>.</li>
+<li>SHA-256 of the zip:
+<code>bc98c781efea7410f8f92a8dd2474783c04f1b2563140233cb1dfb599c032a28</code>,
+the digest GitHub publishes.</li>
+<li>SHA-256 of the exe:
+<code>977c1f01c9efac0bfe1b9032717c95f92e1c965c8441a8dacbfe824c5c79a527</code>,
+the digest GitHub publishes for the unzipped asset.</li>
+<li>Kept in
+<code>build\deps\codex-candidate\v0.166.0-code-mode-host</code>. It was
+run only against the scripted model on 127.0.0.1. The pin was not
+changed.</li>
+</ul>
+<h2 id="where-each-piece-lives">Where each piece lives</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The pause, and its one line</td>
+<td><code>quill/core/ai/codex_pause.py</code></td>
+</tr>
+<tr>
+<td>The log lines this check reads</td>
+<td><code>quill/core/ai/harness/codex_parts.py</code>,
+<code>quill/core/ai/harness/codex.py</code></td>
+</tr>
+<tr>
+<td>The tests of the pause</td>
+<td><code>tests/unit/core/ai/test_codex_pause.py</code></td>
+</tr>
+<tr>
+<td>The pin and its procedure</td>
+<td><code>docs/engineering/codex-pin-bump.md</code></td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

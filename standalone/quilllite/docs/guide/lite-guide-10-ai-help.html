@@ -1,14 +1,20 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>lite-guide-10-ai-help</title>
+  <title>Chapter 10: AI help</title>
   <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     html {
       color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -33,12 +39,16 @@
     }
     @media print {
       html {
-        background-color: white;
+        color-scheme: light only;
       }
-      body {
+      html, body, pre, code {
         background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
         color: black;
-        font-size: 12pt;
+      }
+      pre, code {
+        padding: 0;
       }
       p, h2, h3 {
         orphans: 3;
@@ -51,11 +61,8 @@
     p {
       margin: 1em 0;
     }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
+    a, a:visited {
+      color: inherit;
     }
     img {
       max-width: 100%;
@@ -84,10 +91,14 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
       color: #606060;
+      color: light-dark(#606060, #b6b6b6);
     }
     code {
+      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -107,8 +118,8 @@
      overflow: visible;
     }
     hr {
-      background-color: #1a1a1a;
       border: none;
+      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -125,11 +136,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
     }
     th {
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid currentColor;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -151,10 +162,13 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -165,10 +179,69 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
 <h1 id="chapter-10-ai-help">Chapter 10: AI help</h1>
 <p>AI (artificial intelligence) help can summarize a passage, tidy your
 wording, answer a question about your document, translate, and more. It
@@ -248,88 +321,88 @@ things the pad can do. Arrow through it, or press a letter to jump:</li>
 </ol>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Choose</th>
 <th>You get</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Summarize</strong></td>
 <td>A few plain sentences saying what this passage says</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Rewrite</strong></td>
 <td>The same meaning, clearer and shorter</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Proofread</strong></td>
 <td>Spelling, grammar and punctuation corrected, wording left alone</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Explain</strong></td>
 <td>What this passage means, in plain language</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Shorten</strong></td>
 <td>The same passage at about half the length, every important fact
 kept</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Simplify</strong></td>
 <td>Plain, easy-to-read language: short sentences, everyday words,
 technical terms explained</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Make more formal</strong></td>
 <td>The same meaning in a professional tone, for work or official
 letters</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Make friendlier</strong></td>
 <td>The same meaning in a warmer tone, as if to someone you know</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Turn into a list</strong></td>
 <td>A bulleted list, or numbered steps when the passage describes a
 process</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Find action items</strong></td>
 <td>Every task, who does it and by when, and every date or deadline, one
 per line</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Suggest headings</strong></td>
 <td>Headings that divide a long passage into sections you can jump
 between by heading, and where each goes</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Continue writing</strong></td>
 <td>A next paragraph in the same voice, for you to keep, change or throw
 away</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Write an email reply</strong></td>
 <td>Select an email you received; get a polite reply to edit, with
 decisions left in [square brackets]</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Translate</strong></td>
 <td>The passage in the language you choose, from twenty, meaning and
 formatting kept</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Ask a question about the document</strong></td>
 <td>You type a question; QUILL Lite finds the parts of the document that
 answer it and sends only those</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Ask a general question</strong></td>
 <td>You type any question; only the question is sent, nothing from your
 document</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Have a conversation</strong></td>
 <td>A window where you talk back and forth; each reply remembers what
 was said before</td>
@@ -359,16 +432,16 @@ does not remember the last one. If you want it to remember, choose
 conversation</em>, below).</li>
 <li>Answers to a general question and conversation replies can be longer
 than the others: about 1,000 tokens, which is roughly 750 words.</li>
-<li>Any of the seventeen can be switched off on QUILL's service from
+<li>Any of the seventeen can be switched off on QUILL’s service from
 time to time. If the one you chose is off, the pad tells you when you
 press Send, and nothing is used.</li>
-<li>QUILL's free service can add a tool without a new version of QUILL
+<li>QUILL’s free service can add a tool without a new version of QUILL
 Lite. A tool it offers that your copy does not have built in appears at
 the end of the list, after <strong>Have a conversation</strong>. Press
 <code>F1</code> on it to hear what it does; <strong>Send</strong> runs
 it like any other choice, and it uses one request. The first time you
 open the pad, a new tool can take a moment to appear. These tools are
-offered only on QUILL's free service, not with your own API (application
+offered only on QUILL’s free service, not with your own API (application
 programming interface) key or your ChatGPT plan.</li>
 </ul>
 <h3 id="what-comes-back-and-what-you-can-do-with-it">What comes back,
@@ -418,29 +491,29 @@ edit: the original words stay there, and the rest of the change still
 goes in. <code>Alt+C</code> takes you back to <strong>Changes</strong>,
 and <code>Alt+D</code> to <strong>Change details</strong>, which shows
 the sentence before and after for the word edit you are on.</p>
-<p>For example, the AI rewrote "The quick brown fox jumps over the lazy
-dog. It was very tired that day." The Words list says:</p>
+<p>For example, the AI rewrote “The quick brown fox jumps over the lazy
+dog. It was very tired that day.” The Words list says:</p>
 <ul>
-<li>Changed "quick" to "rapid", in: The rapid brown fox leaps over the
+<li>Changed “quick” to “rapid”, in: The rapid brown fox leaps over the
 lazy dog.</li>
-<li>Changed "jumps" to "leaps", in: The rapid brown fox leaps over the
+<li>Changed “jumps” to “leaps”, in: The rapid brown fox leaps over the
 lazy dog.</li>
-<li>Changed "very" to "rather", in: It was rather tired that day.</li>
+<li>Changed “very” to “rather”, in: It was rather tired that day.</li>
 </ul>
 <p>Uncheck the first and choose <strong>Apply Checked</strong>. Your
-document now says "The quick brown fox leaps over the lazy dog. It was
-rather tired that day." You hear "Applied 1 change, 1 of them in part,
-as one undo step", and <code>Ctrl+Z</code> takes the whole thing
+document now says “The quick brown fox leaps over the lazy dog. It was
+rather tired that day.” You hear “Applied 1 change, 1 of them in part,
+as one undo step”, and <code>Ctrl+Z</code> takes the whole thing
 back.</p>
 <p>A few things to know:</p>
 <ul>
 <li>Drop every word edit in a change and the change itself is unchecked;
-you hear "No word edits left in this change, so it will not be applied".
+you hear “No word edits left in this change, so it will not be applied”.
 Check one back and the change is checked again. Checking or unchecking a
 whole change in the Changes list checks or unchecks all its word
 edits.</li>
 <li><strong>Accept All</strong> still takes every change and every word
-edit, checked or not, and the result is exactly the AI's version.
+edit, checked or not, and the result is exactly the AI’s version.
 <strong>Reject All</strong> still changes nothing.</li>
 <li>A change with only one word edit has no Words list, because its own
 check box already says everything. A change shown as whole lines (a
@@ -450,7 +523,7 @@ change whenever any of its word edits does; nobody is asked about a
 space.</li>
 </ul>
 <h3 id="where-the-answer-goes">Where the answer goes</h3>
-<p>The pad's <strong>Put the answer in</strong> list has three
+<p>The pad’s <strong>Put the answer in</strong> list has three
 choices:</p>
 <ul>
 <li><strong>The AI Result window.</strong> The starting choice: you read
@@ -470,8 +543,8 @@ every answer: from the pad, the Chat Key and the Prompt Library.</p>
 <p>AI answers usually come written in Markdown, with <code>#</code>
 before a heading, <code>**</code> around bold words and <code>-</code>
 before each item of a list. When QUILL Lite reads an answer aloud, it
-reads the words and leaves those symbols out, so you never hear "star
-star" or "hash hash", or a link's whole web address.</p>
+reads the words and leaves those symbols out, so you never hear “star
+star” or “hash hash”, or a link’s whole web address.</p>
 <p>That happens wherever an answer is spoken: an answer put <strong>at
 the cursor</strong> or <strong>on the clipboard</strong>, and every
 reply in an <strong>AI Conversation</strong>.</p>
@@ -486,17 +559,17 @@ exactly as it came, symbols and all.</p>
 
 - Costs went down.
 - See [the report](https://example.com/report).</code></pre>
-<p>goes into your document as those six lines, and you hear: "Answer
+<p>goes into your document as those six lines, and you hear: “Answer
 inserted at the cursor. Press Control Z to undo. Summary Three points:
-Costs went down. See the report."</p>
+Costs went down. See the report.”</p>
 <p>A few things are worth knowing. A link is read by its words, never
-its address. A picture is read as "image" and its description. A block
-of code is read as "code block": the code itself is in your document,
+its address. A picture is read as “image” and its description. A block
+of code is read as “code block”: the code itself is in your document,
 where you can read it a character at a time. The answer window is not
 read out for you; your screen reader reads it as text, so you can check
 the formatting first.</p>
 <h3 id="your-saved-prompts">Your saved prompts</h3>
-<p><strong>Prompt Library</strong> (<strong>Ctrl+7</strong>) is QUILL's
+<p><strong>Prompt Library</strong> (<strong>Ctrl+7</strong>) is QUILL’s
 library of prompts: the ones QUILL comes with, such as Make Concise and
 Formal Tone, and any you write with <strong>New Prompt</strong>. Choose
 one and press <strong>Run with AI</strong>, or <strong>Enter</strong>.
@@ -506,21 +579,21 @@ question, using one request. If the prompt with your text in it is
 bigger than the free limit allows, you are told and nothing is sent.
 <strong>Import</strong> and <strong>Export</strong> share prompts with
 QUILL and with other people as a prompt pack file.</p>
-<p><strong>Your prompts are QUILL's prompts too.</strong> The Prompt
+<p><strong>Your prompts are QUILL’s prompts too.</strong> The Prompt
 Library reads the one list the whole family shares,
-<code>prompts.json</code> in QUILL's data folder, so a prompt you save
+<code>prompts.json</code> in QUILL’s data folder, so a prompt you save
 here shows up in QUILL and the other way round. The first time this
 version starts, the prompts QUILL Lite kept in its own folder are
 brought into that list once, in the background. A prompt both had
 becomes one; two different prompts with the same name are both kept, and
-the second is named after where it came from, such as "Tighten (from
-QUILL Lite)". The old file is left as it was for one release. On a
-computer without QUILL, nothing is written to QUILL's folder until you
+the second is named after where it came from, such as “Tighten (from
+QUILL Lite)”. The old file is left as it was for one release. On a
+computer without QUILL, nothing is written to QUILL’s folder until you
 have a prompt to keep.</p>
 <h3 id="what-is-sent-and-when">What is sent, and when</h3>
 <p>Text is only sent when you press Send in the pad, or send a message
 in a conversation. Then the text you asked about, either the selection
-or the document, goes to the AI in use (QUILL's own service, unless you
+or the document, goes to the AI in use (QUILL’s own service, unless you
 chose another in Choose Your AI) and the answer comes back. Nothing is
 sent while you type, nothing is sent in the background, and closing the
 pad without asking sends nothing at all.</p>
@@ -542,16 +615,16 @@ window</h3>
 <li><strong>About this conversation.</strong> What goes with each
 message, and which service answers it.</li>
 <li><strong>Conversation.</strong> Everything said so far, newest at the
-end, as "You:" and "AI:" paragraphs. It is read-only. Press Shift+Tab
+end, as “You:” and “AI:” paragraphs. It is read-only. Press Shift+Tab
 from the message box to reach it.</li>
 <li><strong>Your message.</strong> This is where you start. Type, then
 press <strong>Enter</strong> to send.</li>
 <li>The buttons: <strong>Send</strong>, <strong>New
 Conversation</strong>, <strong>Copy Last Reply</strong>,
-<strong>Messages...</strong>, <strong>Export Conversation...</strong>,
+<strong>Messages…</strong>, <strong>Export Conversation…</strong>,
 <strong>Saved Conversations</strong> and <strong>Insert Last Reply
 Below</strong>; then, on a second row, <strong>Read in QUILL
-Lite</strong>, <strong>Links and Files...</strong> and Close.</li>
+Lite</strong>, <strong>Links and Files…</strong> and Close.</li>
 <li><strong>Status.</strong> Whether it is working, what answered, or
 what went wrong.</li>
 </ol>
@@ -585,13 +658,13 @@ conversation</h3>
 <li><strong>Alt+1</strong> reads the newest message aloud,
 <strong>Alt+2</strong> the one before it, and so on up to
 <strong>Alt+0</strong> for the tenth newest. Each is said with its place
-and its speaker, for example "Message 4 of 9, AI: ...", and the newest
-starts with "Newest". Focus stays in <strong>Your message</strong> and
+and its speaker, for example “Message 4 of 9, AI: …”, and the newest
+starts with “Newest”. Focus stays in <strong>Your message</strong> and
 your half-typed message stays where it is. With fewer messages than the
-key asks for, you hear how many there are, for example "There are only 2
-messages so far. Alt+2 reads the oldest."</li>
-<li><strong>Messages...</strong> (<strong>Alt+G</strong>) lists every
-message, oldest first, one row each. A row is the message's place, its
+key asks for, you hear how many there are, for example “There are only 2
+messages so far. Alt+2 reads the oldest.”</li>
+<li><strong>Messages…</strong> (<strong>Alt+G</strong>) lists every
+message, oldest first, one row each. A row is the message’s place, its
 speaker and then the whole message, so arrowing to a row reads it all;
 press the arrow again when you have heard enough. <strong>Hear First
 Sentence</strong> (<strong>Alt+F</strong>) says only how the chosen
@@ -602,13 +675,13 @@ moves by heading and <strong>T</strong> by table), or <strong>Read as
 Text</strong> to see it exactly as it arrived in a plain text box. Close
 it with <strong>Escape</strong> and you are back on the same row; the
 list opens on that row again next time.</li>
-<li><strong>Export Conversation...</strong> (<strong>Alt+X</strong>)
-saves the whole conversation as a <strong>Word document</strong> or a
+<li><strong>Export Conversation…</strong> (<strong>Alt+X</strong>) saves
+the whole conversation as a <strong>Word document</strong> or a
 <strong>Text file</strong> you name. Every message is kept in order with
-who said it: in Word, each message is a level-2 heading such as "Message
-3 of 8, AI" with the message beneath it and its tables as real Word
-tables; in a text file, each message is a paragraph starting "You:" or
-"AI:". The Save As window asks before replacing a file,
+who said it: in Word, each message is a level-2 heading such as “Message
+3 of 8, AI” with the message beneath it and its tables as real Word
+tables; in a text file, each message is a paragraph starting “You:” or
+“AI:”. The Save As window asks before replacing a file,
 <strong>Cancel</strong> writes nothing, and your document is never
 changed. If the file cannot be written, you hear why and any file
 already there is left as it was.</li>
@@ -616,23 +689,23 @@ already there is left as it was.</li>
 <strong>Conversation</strong> box does not move your place in it. If you
 are not in the box, it shows the end, as before.</li>
 </ul>
-<p>Example: you ask "Plan a three-day trip to Lisbon", then "Make day
-two cheaper". Press <strong>Alt+3</strong> to hear the first plan again,
-and <strong>Export Conversation...</strong> to keep both plans in a Word
+<p>Example: you ask “Plan a three-day trip to Lisbon”, then “Make day
+two cheaper”. Press <strong>Alt+3</strong> to hear the first plan again,
+and <strong>Export Conversation…</strong> to keep both plans in a Word
 file, each under its own heading.</p>
-<p>These work the same on QUILL's free AI, your own key, your ChatGPT
+<p>These work the same on QUILL’s free AI, your own key, your ChatGPT
 plan and GitHub Copilot, and every one saves to the same <strong>Saved
 Conversations</strong>.</p>
 <h3 id="long-answers">Long answers</h3>
 <p>A long reply is not read out when it arrives. For a reply of more
 than about 60 words, QUILL Lite says its first sentence and then how
-much more there is, for example "The migration ran cleanly. And 412 more
-words." If the reply starts with a heading, you hear the heading and the
+much more there is, for example “The migration ran cleanly. And 412 more
+words.” If the reply starts with a heading, you hear the heading and the
 sentence under it. The whole reply is in the
 <strong>Conversation</strong> box exactly as it arrived. There is no
 setting for this.</p>
 <p>A block of code is never read out as part of a reply. You hear what
-it is and how long it is, for example "Code block, Python, 14 lines".
+it is and how long it is, for example “Code block, Python, 14 lines”.
 The code itself is in the conversation, where you can read it line by
 line.</p>
 <p>To hear or read the rest:</p>
@@ -642,10 +715,10 @@ line.</p>
 box, where you can read by line, word or character.</li>
 <li><strong>Read in QUILL Lite</strong> (<strong>Alt+R</strong>) opens
 the whole conversation as a document. Each message is under its own
-level-2 heading, such as "Message 4 of 9, AI", and a reply's own
+level-2 heading, such as “Message 4 of 9, AI”, and a reply’s own
 headings sit beneath it, so heading navigation, Find, bookmarks, braille
 and Read Aloud all work. The cursor starts on the newest message. The
-document is a read-only copy kept in QUILL Lite's own data folder, so
+document is a read-only copy kept in QUILL Lite’s own data folder, so
 you cannot change the conversation by typing in it. Press
 <strong>Escape</strong> in that document to go back to the conversation
 window.</li>
@@ -654,17 +727,17 @@ window.</li>
 or <strong>on the clipboard</strong>: a long one is announced by its
 first sentence and its length.</p>
 <p>Example: you ask for a migration plan and the reply is 600 words with
-three headings. You hear "Migration plan. Start by backing up the
-database. And 588 more words." Press <strong>Alt+R</strong>, move by
+three headings. You hear “Migration plan. Start by backing up the
+database. And 588 more words.” Press <strong>Alt+R</strong>, move by
 heading to <strong>Rollback</strong>, and press <strong>Escape</strong>
 to return and ask your next question.</p>
 <h3 id="links-and-files-in-a-reply">Links and files in a reply</h3>
 <p>AI replies often name a file or a web address. <strong>Links and
-Files...</strong> (<strong>Alt+K</strong>) in the conversation window
-lists every one the AI's replies have named, newest reply first, so you
+Files…</strong> (<strong>Alt+K</strong>) in the conversation window
+lists every one the AI’s replies have named, newest reply first, so you
 do not have to retype a path. Each row says the name, what kind of thing
-it is and the folder it is in, for example "notes.md, document, in
-C:\Work" or "setup.exe, program, in C:\Downloads".</p>
+it is and the folder it is in, for example “notes.md, document, in
+C:\Work” or “setup.exe, program, in C:\Downloads”.</p>
 <p>Three buttons act on the chosen row:</p>
 <ul>
 <li>The <strong>Open</strong> button (<strong>Alt+O</strong>, or
@@ -693,8 +766,8 @@ means a file Windows can run, such as a <code>.bat</code>,
 <strong>Open</strong> asks first and then opens it in QUILL Lite like
 any document. It is opened in the editor only and is never run.</li>
 <li>The item is checked again at the moment you press the button. If the
-file was replaced after the list was made, you hear "It has changed
-since it was listed" and it is judged as what it is now. A program that
+file was replaced after the list was made, you hear “It has changed
+since it was listed” and it is judged as what it is now. A program that
 has been renamed to look like a document is still refused.</li>
 <li>A path on the network is listed without being contacted. It is
 checked only when you ask to open it.</li>
@@ -710,15 +783,15 @@ the folder of the document you are working on.</p>
 <p>Example: the AI says it wrote its notes to
 <code>C:\Work\plan.md</code> and that you should run
 <code>C:\Work\setup.vbs</code>. Press <strong>Alt+K</strong>. On
-"plan.md, document", press <strong>Enter</strong> and answer
-<strong>Yes</strong> to read it. On "setup.vbs, script",
+“plan.md, document”, press <strong>Enter</strong> and answer
+<strong>Yes</strong> to read it. On “setup.vbs, script”,
 <strong>Open</strong> says it is a script and will not be opened;
 <strong>Open Folder</strong> shows you where it is.</p>
 <h3 id="ask-aside-a-question-that-is-not-recorded">Ask Aside: a question
 that is not recorded</h3>
 <p>In a long conversation you sometimes want to check something, such as
-"what was the second option again?", without that question becoming part
-of the conversation. <strong>Ask Aside...</strong>
+“what was the second option again?”, without that question becoming part
+of the conversation. <strong>Ask Aside…</strong>
 (<strong>Alt+A</strong>) in the conversation window opens a small window
 for exactly that.</p>
 <p>Type the question and press <strong>Enter</strong>. It is sent to the
@@ -738,8 +811,8 @@ saved.</p>
 answered, and nothing is kept from it. With no question on its way,
 <strong>Escape</strong> closes the window.</p>
 <h3 id="find-in-saved-conversations">Find in saved conversations</h3>
-<p>When you remember "the answer about the regex" but not which
-conversation it was in, <strong>Find in Saved Conversations...</strong>
+<p>When you remember “the answer about the regex” but not which
+conversation it was in, <strong>Find in Saved Conversations…</strong>
 searches the text of every saved conversation. It is in <strong>Tools
 &gt; AI</strong> (<code>Alt+Shift+\</code>), so you can search straight
 from your document, and it is a button in the conversation window
@@ -747,7 +820,7 @@ from your document, and it is a button in the conversation window
 <p>Type the words you remember and press <strong>Enter</strong>. A
 message matches when it contains every word, in any order and in
 capitals or not. Put words in double quotes to find them together, for
-example "look behind". Every conversation is searched, including earlier
+example “look behind”. Every conversation is searched, including earlier
 branches of a conversation that you went back and continued
 differently.</p>
 <p>The search runs in the background. You hear how many conversations
@@ -756,8 +829,8 @@ takes that long, and the number of matches when it ends.
 <strong>Escape</strong> stops a search that is running and keeps what it
 had found.</p>
 <p>Each result is one sentence: the conversation, when the message was
-said, who said it, and the words around the match, for example "Build,
-yesterday 10:42, AI: ...the database migration ran...".
+said, who said it, and the words around the match, for example “Build,
+yesterday 10:42, AI: …the database migration ran…”.
 <strong>Enter</strong> on a result opens that conversation in the
 conversation window with the cursor on that message, so your screen
 reader reads it, and your next message carries that conversation on.
@@ -770,7 +843,7 @@ computer.</p>
 opinion: ask another AI to review an answer</h3>
 <p>If you have more than one AI set up in Choose Your AI, you can ask a
 second one to review what the first one said. <strong>Second
-Opinion...</strong> (<strong>Alt+O</strong>) in the conversation window
+Opinion…</strong> (<strong>Alt+O</strong>) in the conversation window
 opens a window for the last answer in the conversation.</p>
 <ol type="1">
 <li><strong>Review with</strong> lists the other AIs you have set up.
@@ -779,14 +852,14 @@ here. Choose one.</li>
 <li><strong>Before you send</strong> says what will go, how many words,
 and to which AI. <strong>What will be sent</strong> holds the exact
 text, all of it: one instruction asking for a review, your last
-question, and the AI's last answer. Nothing else from the conversation
+question, and the AI’s last answer. Nothing else from the conversation
 and nothing from your document is sent.</li>
 <li><strong>Send for Review</strong> is the next stop with
 <strong>Tab</strong> after those two, and has no access key, so you pass
 what will be sent before you reach it. It sends the text to the AI you
 chose, and only to that one. Nothing is sent before you choose this
 button, and you hear where it is going as it goes. It counts against
-that AI's own limits or cost, like any other request to it.</li>
+that AI’s own limits or cost, like any other request to it.</li>
 </ol>
 <p>The review appears in <strong>Second opinion</strong>, under a line
 that says which AI wrote it and that these are not your words. It is
@@ -807,49 +880,49 @@ own monthly share: 40 of your 100 requests.</p>
 <p>To stay within the size limit, each message carries as much of the
 conversation so far as will fit, newest first. That means a very long
 conversation slowly forgets how it began. The first time that happens,
-the window tells you: "The beginning of this conversation is no longer
-sent, to stay within the free limit." Press <strong>New
+the window tells you: “The beginning of this conversation is no longer
+sent, to stay within the free limit.” Press <strong>New
 Conversation</strong> whenever you want a fresh start.</p>
 <p>With your own AI key there is no such limit. The whole conversation
-goes with every message and is billed to your provider's account, so a
+goes with every message and is billed to your provider’s account, so a
 long conversation costs more per reply. It is only shortened if it grows
 past what the model can read at once, and the window tells you if that
 happens.</p>
 <h2 id="choose-your-ai">Choose Your AI</h2>
 <p><strong>Choose Your AI</strong> is the one window for where your AI
-comes from: QUILL's free AI, your ChatGPT plan, your GitHub Copilot,
-Codex, your own key or the optional Auto choice. Press <strong>Choose
-Your AI</strong> (<strong>Ctrl+4</strong>), or choose <strong>Tools &gt;
-AI &gt; Choose Your AI...</strong>. Focus lands on the list, on the one
-in use. There are five things in the window, in Tab order:</p>
+comes from: QUILL’s free AI, your ChatGPT plan, your GitHub Copilot,
+your own key or the optional Auto choice. Press <strong>Choose Your
+AI</strong> (<strong>Ctrl+4</strong>), or choose <strong>Tools &gt; AI
+&gt; Choose Your AI…</strong>. Focus lands on the list, on the one in
+use. There are five things in the window, in Tab order:</p>
 <ul>
 <li><strong>Connections</strong>, a list. Each row says its name and
-then "in use", "signed in" or "not set up".</li>
+then “in use”, “signed in” or “not set up”.</li>
 <li><strong>About this connection</strong>, one short line: what it can
 do, who gets your text and what it costs.</li>
-<li><strong>Model</strong>, that connection's own models, the
-recommended one first. The free AI says "QUILL chooses the model". Arrow
+<li><strong>Model</strong>, that connection’s own models, the
+recommended one first. The free AI says “QUILL chooses the model”. Arrow
 through the list to hear what is there; your choice is saved when you
 leave the list with <strong>Tab</strong> or close the window.</li>
 <li><strong>One button</strong> that follows the row: <strong>Use
-This</strong>, <strong>Sign In...</strong> or <strong>Sign
+This</strong>, <strong>Sign In…</strong> or <strong>Sign
 Out</strong>.</li>
 <li><strong>Close</strong>, or press <strong>Escape</strong>.</li>
 </ul>
 <p><strong>Enter</strong> on a row does what the button says.
 <strong>Delete</strong> on a row you are signed in to asks whether to
 sign out, with <strong>No</strong> as the default.</p>
-<p>A row can also say "signed out by OpenAI" or "signed out by GitHub"
-(the company ended the sign-in; <strong>Sign In...</strong> starts it
-again), "not available yet" (this copy cannot offer it yet; see below),
-or "not available for your account" (your organisation has switched
+<p>A row can also say “signed out by OpenAI” or “signed out by GitHub”
+(the company ended the sign-in; <strong>Sign In…</strong> starts it
+again), “not available yet” (this copy cannot offer it yet; see below),
+or “not available for your account” (your organisation has switched
 Copilot off for you).</p>
 <p>QUILL Lite says nothing when the window opens or as you move along
 the list, because your screen reader already reads each row. It speaks
-only what happened: "Now using My ChatGPT plan.", "Signed in to My
-ChatGPT plan. It is now in use.", or "Signed out. No AI is in use until
-you choose one." If no AI is in use, the next AI command opens this
-window and says "No AI is in use. Choose one." When you select a
+only what happened: “Now using My ChatGPT plan.”, “Signed in to My
+ChatGPT plan. It is now in use.”, or “Signed out. No AI is in use until
+you choose one.” If no AI is in use, the next AI command opens this
+window and says “No AI is in use. Choose one.” When you select a
 specific AI, QUILL Lite never moves you to another one by itself: not
 when you sign out, a key goes missing, a sign-in ends or a limit is
 reached. Each is said once, nothing is sent, and the choice stays
@@ -860,12 +933,12 @@ and <strong>Connect or Sign Out</strong>
 (<strong>Ctrl+Alt+Shift+F10</strong>) keep their keys and open this
 window on their own row, with the sign-in ready.</p>
 <p><strong>Signing in to GitHub Copilot.</strong> <strong>Sign
-In...</strong> on <strong>My GitHub Copilot</strong> opens a small step
+In…</strong> on <strong>My GitHub Copilot</strong> opens a small step
 with a short code from GitHub. The code is spaced out so your screen
 reader reads one character at a time, it is said once, and it is already
 on the clipboard. Press <strong>Open the Page</strong>, paste or type
-the code on GitHub's page and approve QUILL Lite. The step closes by
-itself and you hear "Signed in to My GitHub Copilot. It is now in use."
+the code on GitHub’s page and approve QUILL Lite. The step closes by
+itself and you hear “Signed in to My GitHub Copilot. It is now in use.”
 <strong>Cancel</strong> stops waiting at once. GitHub determines which
 Copilot models and usage allowance are available to your account, and
 bills any usage under that account. QUILL Lite does not provide free
@@ -900,7 +973,7 @@ system proxy settings are honored; QUILL Lite does not collect proxy
 credentials.</p>
 <p>For multi-step tasks, choosing <strong>My own key</strong> can use
 the Copilot SDK with OpenAI-compatible or Gemini providers. Your
-selected provider's key, terms and billing apply; this does not use or
+selected provider’s key, terms and billing apply; this does not use or
 require GitHub Copilot sign-in.</p>
 <p><strong>Auto is optional and never selected for you.</strong> Choose
 its row in Choose Your AI to use a ready provider that supports each
@@ -911,41 +984,36 @@ different providers. If none can perform an action, nothing is sent.</p>
 <p>For a connectivity failure during a one-off request, conversation or
 image request, QUILL Lite may offer one retry through another eligible
 provider. The confirmation says where the same request will go and that
-it may count toward that provider's limits or billing.
+it may count toward that provider’s limits or billing.
 <strong>No</strong> sends no retry. A limit, sign-in failure or document
 task is never automatically retried. Selecting a specific provider
 instead of Auto means failures never switch you to another provider.</p>
-<p><strong>Codex</strong> runs on your ChatGPT plan with the same
-sign-in, so once you are signed in to your plan, <strong>Use
-This</strong> on <strong>Codex, for tasks</strong> is one key. While
-Codex is in use, single requests (the pad, Ask, Ask About an Image) go
-straight to your plan, and the Codex program starts only for a document
-task. Its usage is your plan's. If this copy does not include the Codex
-engine, the row says "not available yet".</p>
-<p><strong>Plan Options.</strong> While your ChatGPT plan's row, or
-Codex's, is selected and signed in, a <strong>Plan Options...</strong>
-button appears beside the action button. It has <strong>Allow web
-search</strong>, a check box saved as soon as you change it, and
-<strong>Forget on This Computer</strong>, which forgets the sign-in here
-without telling OpenAI. QUILL Lite stays listed under Apps in ChatGPT's
-settings until you remove it there.</p>
+<p>Codex is paused in this version while it is checked. If you had
+chosen it, QUILL Lite moved you to your ChatGPT plan and said so
+once.</p>
+<p><strong>Plan Options.</strong> While your ChatGPT plan’s row is
+selected and signed in, a <strong>Plan Options…</strong> button appears
+beside the action button. It has <strong>Allow web search</strong>, a
+check box saved as soon as you change it, and <strong>Forget on This
+Computer</strong>, which forgets the sign-in here without telling
+OpenAI. QUILL Lite stays listed under Apps in ChatGPT’s settings until
+you remove it there.</p>
 <h3 id="which-ai-am-i-using">Which AI Am I Using</h3>
 <p><strong>Which AI Am I Using</strong> (<strong>Ctrl+8</strong>) says
 in one line which AI is in use, the model, and one thing about usage. On
-GitHub Copilot that is GitHub's own count; the first time it waits a
-moment for GitHub's answer. On Codex it says "Codex, on your ChatGPT
-plan. Single requests go to the plan directly." Press it twice quickly
+GitHub Copilot that is GitHub’s own count; the first time it waits a
+moment for GitHub’s answer. Press it twice quickly to open
+<strong>Choose Your AI</strong>.</p>
+<p>The status bar’s last cell before the message, <strong>AI</strong>,
+says the same thing shorter: “AI: free”, “AI: ChatGPT plan”, “AI:
+Copilot, Auto”, “AI: own key”, or “AI: none” when nothing is in use.
+Press <strong>F6</strong>, arrow to it and press <strong>Enter</strong>
 to open <strong>Choose Your AI</strong>.</p>
-<p>The status bar's last cell before the message, <strong>AI</strong>,
-says the same thing shorter: "AI: free", "AI: ChatGPT plan", "AI:
-Copilot, Auto", "AI: Codex", "AI: own key", or "AI: none" when nothing
-is in use. Press <strong>F6</strong>, arrow to it and press
-<strong>Enter</strong> to open <strong>Choose Your AI</strong>.</p>
 <h3 id="one-usage-list">One Usage list</h3>
 <p><strong>Usage</strong> (<strong>Ctrl+Alt+Shift+F9</strong>) opens one
 list with a sentence for each AI you have set up, each saying whose
-count it is: QUILL's, your provider's, or a count kept on this computer.
-<strong>Manage Usage</strong> opens the selected one's own page. It is
+count it is: QUILL’s, your provider’s, or a count kept on this computer.
+<strong>Manage Usage</strong> opens the selected one’s own page. It is
 all text, with no meter or chart.</p>
 <h3 id="when-the-ai-in-use-cannot-do-something">When the AI in use
 cannot do something</h3>
@@ -956,33 +1024,33 @@ one that can, with <strong>Yes</strong> as the default.</p>
 <h2 id="do-a-document-task">Do a Document Task</h2>
 <p><strong>Do a Document Task</strong> (<strong>Ctrl+3</strong>), in
 <strong>Tools &gt; AI</strong>, hands a job with several steps to GitHub
-Copilot, Codex or a supported provider you chose in My own key: "Fix the
-heading levels, then build a table of contents", or "Turn these notes
-into actions grouped by owner." On another AI its name says "(needs an
-AI that runs tasks)" and pressing it offers to switch.</p>
+Copilot or a supported provider you chose in My own key: “Fix the
+heading levels, then build a table of contents”, or “Turn these notes
+into actions grouped by owner.” On another AI its name says “(needs an
+AI that runs tasks)” and pressing it offers to switch.</p>
 <p>The window has these things, in Tab order:
 <strong>Conversation</strong>, a read-only record of the task;
-<strong>Status</strong>, which names GitHub Copilot, Codex or your
-selected own-key AI; <strong>Instruction</strong>, where focus starts;
+<strong>Status</strong>, which names GitHub Copilot or your selected
+own-key AI; <strong>Instruction</strong>, where focus starts;
 <strong>Queued messages</strong>, a list that is there only while a
 message is waiting; <strong>Send</strong>; <strong>Steer</strong>;
 <strong>Stop</strong>; and <strong>Close</strong>. Type what you want
 done and press <strong>Enter</strong>. <strong>Stop</strong> ends the
 task at once, and <strong>Close</strong> stops a task that is still
 running.</p>
-<p>You can change a task's direction without stopping it, and nothing
+<p>You can change a task’s direction without stopping it, and nothing
 you type is lost. Press <strong>Enter</strong> while a task runs and
-your message is queued: you hear "Queued.", and it goes out as the next
+your message is queued: you hear “Queued.”, and it goes out as the next
 turn when the current one ends. Press <strong>Ctrl+Shift+Enter</strong>,
 or <strong>Alt+E</strong> for <strong>Steer</strong>, and your message
 is added to the turn that is running. The step in hand is never
 interrupted; the AI reads your note when that step ends, and you hear
-"Steering taken in." A steered note never answers <strong>Allow This
+“Steering taken in.” A steered note never answers <strong>Allow This
 Step?</strong> for you. If the turn ends before your note is read, it
 comes back to <strong>Instruction</strong>, or is queued if you have
-typed something else. Codex, GitHub Copilot, Ollama and an own-key AI
-that runs tasks can be steered; an AI that cannot queues your message
-instead and says so once.</p>
+typed something else. GitHub Copilot, Ollama and an own-key AI that runs
+tasks can be steered; an AI that cannot queues your message instead and
+says so once.</p>
 <p><strong>Alt+Q</strong> moves to <strong>Queued messages</strong>. On
 a row, <strong>Enter</strong> sends it now, <strong>F2</strong> opens
 <strong>Edit Queued Message</strong>, and <strong>Delete</strong>
@@ -994,7 +1062,7 @@ stays in the list, and QUILL Lite tells you how many were not sent.</p>
 Choose <strong>Allow once</strong> (<strong>Alt+O</strong>),
 <strong>Allow for this task</strong> (<strong>Alt+T</strong>), which
 stops it asking about that kind of step until the task ends, or
-<strong>Don't allow</strong> (<strong>Alt+D</strong>).
+<strong>Don’t allow</strong> (<strong>Alt+D</strong>).
 <strong>Enter</strong> on the sentence answers nothing, so reading it
 can never allow a step by accident. <strong>Escape</strong> is
 <strong>Answer later</strong>: nothing is allowed or refused, the task
@@ -1002,43 +1070,43 @@ waits, and <strong>Answer Question</strong> (<strong>Alt+N</strong>) in
 the task window asks again. Every edit then opens <strong>Review AI
 Changes</strong>, so you accept or reject each change, and each one
 undoes with <strong>Ctrl+Z</strong>. The next task asks again.</p>
-<p><strong>Allowed for This Task...</strong> (<strong>Alt+K</strong>)
+<p><strong>Allowed for This Task…</strong> (<strong>Alt+K</strong>)
 lists what you allowed with Allow for this task, one row to each kind of
 step with the time you allowed it. <strong>Remove</strong>, or
 <strong>Delete</strong> in the list, takes the selected one back, and
 <strong>Remove All</strong> takes them all. A removal counts from the
 next step: a step that is already running is not stopped. In a project
-task the same window lists the project's permission rules that apply,
+task the same window lists the project’s permission rules that apply,
 for reading only.</p>
-<p>When the task ends you hear its summary, such as "Done. 1 change
-applied: Changed the document. Each is one Undo." It is built from what
-really happened and says how many changes you declined; the AI's own
+<p>When the task ends you hear its summary, such as “Done. 1 change
+applied: Changed the document. Each is one Undo.” It is built from what
+really happened and says how many changes you declined; the AI’s own
 summary follows in the conversation. Nothing else is spoken; the
 conversation fills in quietly, one <strong>Shift+Tab</strong> away.</p>
-<p>By default, the task uses QUILL Lite's document tools: read the
+<p>By default, the task uses QUILL Lite’s document tools: read the
 outline, sections, selection or whole document; check accessibility;
 propose an edit; and run a short list of safe QUILL Lite commands.
-Copilot's own file, shell and web tools are off until enabled for a
+Copilot’s own file, shell and web tools are off until enabled for a
 project. Each use still asks first, but a vendor edit writes directly to
 disk without Review AI Changes, and the vendor shell runs with your
 account permissions. MCP and unsupported permissions are refused. QUILL
-Lite's own edits remain reviewed. The task answers in plain text, never
+Lite’s own edits remain reviewed. The task answers in plain text, never
 charts.</p>
 <p>By default, the SDK session and temporary work folder are deleted
 when the task ends, when you press <strong>Stop</strong>, and before the
 next task. If you opt into session retention in <strong>AI Hub &gt;
-Sessions</strong>, Copilot history stays in this app's local data until
+Sessions</strong>, Copilot history stays in this app’s local data until
 you delete it; the Hub lets you list, resume and permanently delete
 sessions. Temporary task work files are still cleared. Long-task context
 summaries are separately opt-in, require retention and may use
 additional Copilot account usage. If an engine cannot start, QUILL Lite
 says so and leaves your other AI choices available.</p>
 <h2 id="propose-alt-text">Propose Alt Text</h2>
-<p><strong>Tools &gt; AI &gt; Propose Alt Text...</strong> opens the
-same window with the request already typed in: give alt text to every
-picture in this document that has none. Press <strong>Enter</strong> to
-send it, or change it first. It has no key of its own;
-<strong>Ctrl+3</strong> reaches the same window.</p>
+<p><strong>Tools &gt; AI &gt; Propose Alt Text…</strong> opens the same
+window with the request already typed in: give alt text to every picture
+in this document that has none. Press <strong>Enter</strong> to send it,
+or change it first. It has no key of its own; <strong>Ctrl+3</strong>
+reaches the same window.</p>
 <p>The task proposes short alt text for each Markdown or HTML picture
 that is missing it, one at a time, and each proposal opens
 <strong>Review AI Changes</strong> on that one change, undone with
@@ -1049,14 +1117,14 @@ company. Only pictures saved on this computer are sent, never one from a
 web address. On an AI that cannot see, the proposals come from the words
 around each picture. QUILL has the same command in its AI menu.</p>
 <h2 id="propose-alt-text-1">Propose Alt Text</h2>
-<p><strong>Tools &gt; AI &gt; Propose Alt Text...</strong> opens the
-same window as Do a Document Task with the request already typed in:
-give alt text to every picture in this document that has none. Press
+<p><strong>Tools &gt; AI &gt; Propose Alt Text…</strong> opens the same
+window as Do a Document Task with the request already typed in: give alt
+text to every picture in this document that has none. Press
 <strong>Enter</strong> to send it as it is, or change it first. It has
 no key of its own, because <strong>Ctrl+3</strong> gets you to the same
 window; from the menu it is <strong>Alt+T</strong>, <strong>A</strong>,
 <strong>T</strong>.</p>
-<p>The task finds the document's pictures, in Markdown and HTML alike,
+<p>The task finds the document’s pictures, in Markdown and HTML alike,
 and proposes short alt text for each one that is missing it, one picture
 at a time. Each proposal opens <strong>Review AI Changes</strong> on
 just that change, so you hear exactly what will be written, and each one
@@ -1068,8 +1136,8 @@ pictures saved on this computer are ever sent; a picture on a web
 address is never fetched. On an AI that cannot see pictures, every
 proposal comes from the words around the picture, and the summary says
 so. Like Do a Document Task, it needs a task-capable AI connection.</p>
-<h2 id="quills-free-ai">QUILL's free AI</h2>
-<p>Unless you choose otherwise, AI help runs on QUILL's own free
+<h2 id="quills-free-ai">QUILL’s free AI</h2>
+<p>Unless you choose otherwise, AI help runs on QUILL’s own free
 service. There is no account, no password and no email address to give.
 You connect each computer once, and then you have a monthly
 allowance.</p>
@@ -1093,10 +1161,10 @@ connected, and you will hear that it worked. Your focus stays where it
 was.</li>
 </ol>
 <p>Afterwards, the window says you are connected and tells you this
-computer's <strong>support ID</strong>, which is what to give if you
+computer’s <strong>support ID</strong>, which is what to give if you
 ever write to support about AI. It is also in <strong>Help &gt; About
 QUILL Lite</strong>. To disconnect this computer, open <strong>Choose
-Your AI</strong> (<strong>Ctrl+4</strong>), arrow to <strong>QUILL's
+Your AI</strong> (<strong>Ctrl+4</strong>), arrow to <strong>QUILL’s
 free AI</strong> and press <strong>Delete</strong>, or <strong>Sign
 Out</strong> when it is the AI in use.</p>
 <p>Each computer connects separately. Signing one out does not sign out
@@ -1112,8 +1180,8 @@ roughly <strong>2,250 words</strong> or <strong>12,000
 characters</strong>, counting your document text, your question and the
 instructions together.</p>
 <p>If what you chose is bigger than that, the pad tells you before
-anything is sent, in words rather than tokens: "that is about 4,000
-words, and the free limit is about 2,250". Select less and try again.
+anything is sent, in words rather than tokens: “that is about 4,000
+words, and the free limit is about 2,250”. Select less and try again.
 Nothing is sent in the meantime.</p>
 <p>The answer is capped at about 500 tokens, which is a few hundred
 words. For a general question it is about 1,000.</p>
@@ -1131,11 +1199,11 @@ what each AI you have set up has used, the free AI included. Look here
 before you run out, rather than finding out when a request is turned
 down.</li>
 <li><strong>Web Searches Left</strong> (<strong>Ctrl+9</strong>) says
-how many of this month's web searches are left. See <em>Searching the
+how many of this month’s web searches are left. See <em>Searching the
 web on the free AI</em>, below.</li>
 <li><strong>Help &gt; About QUILL Lite</strong> shows the same
-allowance, and this computer's <strong>support ID</strong>, under
-<strong>QUILL's free AI</strong>. The numbers are fetched fresh each
+allowance, and this computer’s <strong>support ID</strong>, under
+<strong>QUILL’s free AI</strong>. The numbers are fetched fresh each
 time, so give it a moment after About opens.</li>
 <li><strong>Connect or Sign Out</strong>
 (<strong>Ctrl+Alt+Shift+F10</strong>) connects this computer, or
@@ -1153,46 +1221,46 @@ again</h3>
 <p>The free AI is shared by everyone who uses it, so it has limits. Here
 is every one of them in one place.</p>
 <h4 id="your-allowance-at-a-glance">Your allowance at a glance</h4>
-<p>These are the service's current settings. They can change without an
+<p>These are the service’s current settings. They can change without an
 update to QUILL Lite, and <strong>Usage</strong> always shows the
 numbers that apply to you right now.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Limit</th>
 <th>How many</th>
 <th>Starts again</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Requests a month</td>
 <td>100</td>
 <td>The 1st of the month</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Requests a day</td>
 <td>20</td>
 <td>Every night</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Requests an hour</td>
 <td>8</td>
 <td>At the top of each hour</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Any one kind of request a month</td>
 <td>60</td>
 <td>The 1st of the month</td>
 </tr>
-<tr class="odd">
-<td>A new connection's first 48 hours</td>
+<tr>
+<td>A new connection’s first 48 hours</td>
 <td>15</td>
 <td>Rises to 100 on its own</td>
 </tr>
 </tbody>
 </table>
-<p>"Any one kind" means that Summarize, Rewrite, Proofread, Explain and
+<p>“Any one kind” means that Summarize, Rewrite, Proofread, Explain and
 Ask About This Document each have a monthly share of 60, so no single
 one can use up your whole month. The daily and hourly limits are there
 to catch something running away by mistake. Ordinary work stays well
@@ -1205,7 +1273,7 @@ zone:</p>
 <li><strong>The day</strong> starts again at <strong>midnight
 UTC</strong>. That is <strong>8 PM Eastern</strong> or <strong>5 PM
 Pacific</strong> in summer, and an hour earlier in winter. So in North
-America, your new day's requests arrive in the evening.</li>
+America, your new day’s requests arrive in the evening.</li>
 <li><strong>The month</strong> starts again at <strong>midnight UTC on
 the 1st</strong>. Usage shows the exact date.</li>
 </ul>
@@ -1232,7 +1300,7 @@ instead, up to 20 seconds. If it asks for longer, QUILL tells you now
 rather than leave you listening to silence.</li>
 <li>It <strong>never sends a request twice when the service says not
 to</strong>, because a second copy might be counted, or charged, twice.
-Your free AI allowance being used up, or your ChatGPT plan's usage, is
+Your free AI allowance being used up, or your ChatGPT plan’s usage, is
 said at once too: trying again cannot change it.</li>
 <li><strong>You only hear the end of it.</strong> While QUILL is trying
 again you hear nothing new; if the last try fails, you hear that one
@@ -1242,7 +1310,7 @@ your answer.</li>
 started again, so you never hear the beginning twice.</li>
 </ul>
 <p>For example, you press Summarize at a busy moment. The first try is
-answered "the service is busy", QUILL waits a second and tries again,
+answered “the service is busy”, QUILL waits a second and tries again,
 and the answer arrives. All you notice is that it took a second
 longer.</p>
 <h4 id="when-you-reach-a-limit">When you reach a limit</h4>
@@ -1254,7 +1322,7 @@ you write to support.</p>
 <p>Nothing is used, nothing in your document changes, and the rest of
 the editor carries on as normal. Wait until the time it names, or ask
 for more (see <em>Asking for more</em>, below).</p>
-<p>If the message says QUILL's free AI is <strong>paused</strong>, it is
+<p>If the message says QUILL’s free AI is <strong>paused</strong>, it is
 not about you. The service has a spending limit for everyone together,
 and when that is reached, the free AI pauses for everyone until the 1st.
 This is rare, and you are told when it happens.</p>
@@ -1298,7 +1366,7 @@ ID</strong> button, if you would rather write from somewhere else.</p>
 <h2 id="using-your-own-ai-key">Using your own AI key</h2>
 <p>If you have a key from OpenAI, Google Gemini, Anthropic, OpenRouter,
 Ollama Cloud or another OpenAI-compatible service, or Ollama on your own
-computer, you can use <strong>your own key</strong> instead of QUILL's
+computer, you can use <strong>your own key</strong> instead of QUILL’s
 free service. Then <strong>every limit goes away</strong>: no monthly,
 daily or hourly allowance, no 2,250-word ceiling, and no smaller first
 48 hours. You pay the provider for what you use.</p>
@@ -1329,13 +1397,13 @@ text, filled in from your account once the key is checked. For OpenAI,
 Gemini, <strong>the newest Flash comes first, then the newest
 Pro</strong>. The rest follow by name. Models their maker has shut down,
 or set a date to shut down, are left out. Each row says roughly what it
-costs, for example "gpt-6-luna, about $0.57 per 100 requests
-(estimate)", so you can compare them just by arrowing down. Models that
+costs, for example “gpt-6-luna, about $0.57 per 100 requests
+(estimate)”, so you can compare them just by arrowing down. Models that
 cannot answer in text, such as speech, transcription, image and
 embedding models, are left out.</li>
 <li><strong>Cost estimate.</strong> What the chosen model costs per
-request and per 100 requests, at the chosen provider's prices.
-<strong>These are estimates to help you compare, not the provider's
+request and per 100 requests, at the chosen provider’s prices.
+<strong>These are estimates to help you compare, not the provider’s
 actual prices.</strong> A typical request is about a page of text in and
 a paragraph back. The real prices are at openai.com/api/pricing and
 ai.google.dev/pricing.</li>
@@ -1346,30 +1414,30 @@ provider is saved too.</li>
 fills in the model list, then sends one tiny request to the chosen model
 and tells you whether it answered. That request costs a fraction of a
 cent.</li>
-<li><strong>Remove the Saved Key.</strong> Forgets the chosen provider's
+<li><strong>Remove the Saved Key.</strong> Forgets the chosen provider’s
 key <strong>straight away</strong>. If your own key was the AI in use,
 no AI is in use until you choose one.</li>
 </ol>
-<p>Press <strong>OK</strong> to save. QUILL Lite says "AI help uses your
-own OpenAI key, with no limits", or "your own Google Gemini key".</p>
+<p>Press <strong>OK</strong> to save. QUILL Lite says “AI help uses your
+own OpenAI key, with no limits”, or “your own Google Gemini key”.</p>
 <p><strong>To change the model later</strong>, press
 <strong>Alt+F2</strong> again. With a key saved, your models are listed
 straight away. Pick another and press OK.</p>
 <p><strong>Saving a key is choosing it.</strong> Press OK with a key
 saved and your own key is the AI in use. Remove it while it is in use
 and no AI is in use until you pick one in <strong>Choose Your
-AI</strong>; the next AI command says "No AI is in use. Choose one."
+AI</strong>; the next AI command says “No AI is in use. Choose one.”
 Your text never moves to the free AI unless you choose it.</p>
 <p><strong>Ollama on this computer needs no key.</strong> Install Ollama
 from ollama.com, pull a model, and choose <strong>Ollama on this
-computer</strong>. The About box starts with "Runs on this computer.
-Nothing is sent.", and that is exactly what happens: the model runs on
+computer</strong>. The About box starts with “Runs on this computer.
+Nothing is sent.”, and that is exactly what happens: the model runs on
 your computer, nothing is billed and nothing leaves it. The key box is
 off, a <strong>Server address</strong> box says where Ollama listens
 (usually <code>http://localhost:11434</code>), the Model list is
 whatever Ollama has, and the test button reads <strong>Test the
 Connection</strong>. A custom service has a Server address too. These
-providers used to be set up in QUILL's AI Hub; they are the same
+providers used to be set up in QUILL’s AI Hub; they are the same
 providers, with the same saved keys, in this one window in both
 editors.</p>
 <p><strong>You can save both keys.</strong> The Provider list decides
@@ -1378,7 +1446,7 @@ there unused. The status line tells you it is there, and choosing Google
 Gemini is how you use it. Your text only ever goes to the company you
 chose.</p>
 <p><strong>With a Gemini key, Ask About an Image works too.</strong>
-Gemini's models can read pictures, and so can a picture-reading model in
+Gemini’s models can read pictures, and so can a picture-reading model in
 Ollama on this computer. The free service and the other providers here
 cannot, so with a Gemini key, <strong>Ctrl+F5</strong> works just as it
 does with a ChatGPT subscription.</p>
@@ -1386,7 +1454,7 @@ does with a ChatGPT subscription.</p>
 key</h3>
 <ul>
 <li>Your text goes <strong>straight from your computer to the provider
-you chose</strong>, on your account. Nothing passes through QUILL's
+you chose</strong>, on your account. Nothing passes through QUILL’s
 servers, so QUILL records nothing at all, not even the request count it
 keeps for the free service. With Ollama on this computer, nothing leaves
 the computer.</li>
@@ -1395,16 +1463,16 @@ own terms and privacy policy. Ollama on this computer bills
 nothing.</li>
 <li>While an answer is on its way, <strong>Send</strong> becomes
 <strong>Stop</strong> (<code>Alt+S</code>). Stopping closes a Gemini
-stream immediately; for another route it discards that request's
+stream immediately; for another route it discards that request’s
 eventual answer. It never stops a request from another AI window.</li>
 <li><strong>Usage</strong> (<strong>Ctrl+Alt+Shift+F9</strong>) has a
 row for your key, and <strong>Manage Usage</strong> opens your
-provider's usage page, such as your OpenAI or Google AI Studio account,
+provider’s usage page, such as your OpenAI or Google AI Studio account,
 where your requests and charges are listed. <strong>Help &gt; About
-QUILL Lite</strong> shows the model and that page's address instead of
+QUILL Lite</strong> shows the model and that page’s address instead of
 the free allowance.</li>
 <li>You do not need to connect this computer, and you are not asked to
-accept the free service's agreement. That agreement is about QUILL's
+accept the free service’s agreement. That agreement is about QUILL’s
 servers, and your text never goes there.</li>
 <li>The pad, its seventeen choices, and what comes back are all the
 same, down to the instructions sent along with your text.</li>
@@ -1421,7 +1489,7 @@ large, that it may be more than the model can read at once. In that
 case, the provider turns the request down and charges nothing.</li>
 </ul>
 <h3 id="where-the-key-is-kept">Where the key is kept</h3>
-<p>Your key is kept in Windows' own credential store, not in a settings
+<p>Your key is kept in Windows’ own credential store, not in a settings
 file. Once saved, it is never shown again: the box stays empty and says
 a key is saved. A portable copy of QUILL Lite keeps it in an encrypted
 file instead.</p>
@@ -1439,14 +1507,14 @@ available</h3>
 <p>QUILL Lite never quietly sends your text to a different company from
 the one you chose. Every AI command goes to the one AI chosen in
 <strong>Choose Your AI</strong>. If that AI cannot take a request, for
-example because your Gemini key has gone from Windows' credential store
+example because your Gemini key has gone from Windows’ credential store
 or OpenAI ended your ChatGPT sign-in, nothing is sent and you hear why,
 once:</p>
 <blockquote>
 <p>Your ChatGPT plan sign-in has ended. Nothing was sent. Press Ctrl+4
 to sign in again or choose another.</p>
 </blockquote>
-<p>If no AI is in use at all, you hear "No AI is in use. Choose one."
+<p>If no AI is in use at all, you hear “No AI is in use. Choose one.”
 and Choose Your AI opens. QUILL Lite does not offer the free AI, or
 anything else, in place of a specific provider. Auto is a separate
 choice you can opt into.</p>
@@ -1467,8 +1535,8 @@ key. You sign in once, in your browser, just as you sign in to ChatGPT
 itself.</p>
 <p>From then on, the pad, its seventeen choices, Ask About This Document
 and conversations all run on your plan. There is <strong>no per-request
-bill</strong>, and nothing passes through QUILL's servers.</p>
-<p>Requests draw on your plan's own usage limits, which are shared with
+bill</strong>, and nothing passes through QUILL’s servers.</p>
+<p>Requests draw on your plan’s own usage limits, which are shared with
 ChatGPT itself and any other app you have connected. In ChatGPT,
 <strong>Settings &gt; Usage</strong> shows how much each app used and
 lets you set a weekly limit for it. When the limit is reached, QUILL
@@ -1477,25 +1545,24 @@ reset, or choose another AI yourself.</p>
 <p>You also get two things the free service cannot do:
 <strong>descriptions of pictures</strong>, and <strong>web
 search</strong> when you want an answer about something current. Both
-are described later in this chapter. The same sign-in also unlocks
-<strong>Codex</strong>, for document tasks.</p>
+are described later in this chapter.</p>
 <h3 id="signing-in">Signing in</h3>
 <ol type="1">
 <li>Press <strong>Use My ChatGPT Subscription</strong>
 (<strong>Alt+F5</strong>), in <strong>Tools &gt; AI</strong>.
 <strong>Choose Your AI</strong> opens on <strong>My ChatGPT
-plan</strong>, with the sign-in step ready. (<strong>Sign In...</strong>
+plan</strong>, with the sign-in step ready. (<strong>Sign In…</strong>
 on that row does the same.)</li>
-<li>The step says "To use My ChatGPT plan, approve QUILL Lite on
-OpenAI's page." Press <strong>Open the Page</strong>. Your browser opens
-on OpenAI's own sign-in page. Sign in as you would to ChatGPT. When the
+<li>The step says “To use My ChatGPT plan, approve QUILL Lite on
+OpenAI’s page.” Press <strong>Open the Page</strong>. Your browser opens
+on OpenAI’s own sign-in page. Sign in as you would to ChatGPT. When the
 page asks whether <strong>QUILL Lite</strong> may use your plan, allow
 it.</li>
 <li>Come back to QUILL Lite. The step closes by itself and you hear
-"Signed in to My ChatGPT plan. It is now in use." You are done.</li>
+“Signed in to My ChatGPT plan. It is now in use.” You are done.</li>
 </ol>
-<p>You stay signed in until you sign out or remove the app in ChatGPT's
-settings; a brief problem on OpenAI's side no longer signs you out.</p>
+<p>You stay signed in until you sign out or remove the app in ChatGPT’s
+settings; a brief problem on OpenAI’s side no longer signs you out.</p>
 <p>If the browser did not open, the step shows the address to paste into
 any browser on this computer. <strong>Cancel</strong> gives up without
 changing anything.</p>
@@ -1503,23 +1570,23 @@ changing anything.</p>
 <p>Everything about the plan is in <strong>Choose Your AI</strong>
 (<strong>Ctrl+4</strong>):</p>
 <ol type="1">
-<li><strong>Model</strong>, on the plan's row. Every model your plan
-offers, read from your account, the first marked "(recommended)".
+<li><strong>Model</strong>, on the plan’s row. Every model your plan
+offers, read from your account, the first marked “(recommended)”.
 Whichever you choose is saved at once.</li>
-<li><strong>Plan Options...</strong>, beside the action button while the
-plan's row is selected. <strong>Allow web search</strong> is off until
+<li><strong>Plan Options…</strong>, beside the action button while the
+plan’s row is selected. <strong>Allow web search</strong> is off until
 you check it; when it is on, the model may look things up on the web
 through OpenAI to answer a question. <strong>Forget on This
 Computer</strong> forgets the sign-in here without telling OpenAI, for a
-computer that is offline or a sign-in you already removed in ChatGPT's
+computer that is offline or a sign-in you already removed in ChatGPT’s
 settings.</li>
 <li><strong>Sign Out</strong>, the action button while the plan is in
-use. It asks OpenAI to cancel QUILL Lite's sign-in and forgets it on
+use. It asks OpenAI to cancel QUILL Lite’s sign-in and forgets it on
 this computer. Afterwards no AI is in use until you choose one; QUILL
 Lite does not move you to the free service or to a key by itself.</li>
 <li><strong>Usage</strong> (<strong>Ctrl+Alt+Shift+F9</strong>) has your
-plan's row, and <strong>Manage Usage</strong> opens ChatGPT's own usage
-page, the place to see your plan's limits and what you have left.</li>
+plan’s row, and <strong>Manage Usage</strong> opens ChatGPT’s own usage
+page, the place to see your plan’s limits and what you have left.</li>
 </ol>
 <p>Being signed in to your plan and having a saved key do not fight:
 whichever one you chose is the one in use, and the other waits until you
@@ -1527,22 +1594,22 @@ choose it.</p>
 <h3 id="what-changes-on-your-plan">What changes on your plan</h3>
 <ul>
 <li>Your text goes <strong>straight from your computer to
-OpenAI</strong>, on your account, under OpenAI's terms and privacy
-policy. Nothing passes through QUILL's servers, and QUILL keeps no
+OpenAI</strong>, on your account, under OpenAI’s terms and privacy
+policy. Nothing passes through QUILL’s servers, and QUILL keeps no
 copy.</li>
-<li><strong>What you use counts toward your plan's own usage
+<li><strong>What you use counts toward your plan’s own usage
 limits</strong>, which OpenAI sets. When you reach one, QUILL Lite tells
 you in plain words, with the error code
 <code>QUILL-AI-CHATGPT-LIMIT</code>. Manage Usage, in the Usage window,
 shows when it resets.</li>
 <li><strong>Usage</strong> (<strong>Ctrl+Alt+Shift+F9</strong>) has a
 row for your plan with the requests QUILL Lite sent today, counted on
-this computer, and <strong>Manage Usage</strong> opens your plan's own
+this computer, and <strong>Manage Usage</strong> opens your plan’s own
 page. <strong>Help &gt; About QUILL Lite</strong> shows the account and
 the model instead of the free allowance.</li>
 <li>You do not need to connect this computer to the free service, and
-you are not asked to accept the free service's agreement, because your
-text never goes to QUILL's servers. <strong>About this
+you are not asked to accept the free service’s agreement, because your
+text never goes to QUILL’s servers. <strong>About this
 connection</strong> in Choose Your AI tells you where it does go.</li>
 <li>The pad, its seventeen choices, and what comes back are
 <strong>exactly the same</strong>, down to the instructions sent with
@@ -1554,19 +1621,19 @@ message, so a long one remembers its beginning for as long as the model
 can read it.</li>
 </ul>
 <h3 id="where-the-sign-in-is-kept">Where the sign-in is kept</h3>
-<p>QUILL Lite keeps only a sign-in token, in Windows' credential store
-(or an encrypted file in a portable copy), under QUILL Lite's own name.
+<p>QUILL Lite keeps only a sign-in token, in Windows’ credential store
+(or an encrypted file in a portable copy), under QUILL Lite’s own name.
 QUILL Lite never sees your ChatGPT password.</p>
 <p><strong>Each QUILL app signs in on its own.</strong> QUILL Lite,
-QUILL and Quill Radio each appear separately under Apps in ChatGPT's
+QUILL and Quill Radio each appear separately under Apps in ChatGPT’s
 settings, and signing one out leaves the others as they were.</p>
 <h3 id="if-a-request-fails-1">If a request fails</h3>
 <p>You hear what went wrong, followed by an error code:</p>
 <ul>
 <li><code>QUILL-AI-CHATGPT-SIGNED-OUT</code>: OpenAI no longer accepts
-this computer's sign-in. The row says "signed out by OpenAI"; press
-<strong>Sign In...</strong> on it again.</li>
-<li><code>QUILL-AI-CHATGPT-LIMIT</code>: your plan's usage is used up
+this computer’s sign-in. The row says “signed out by OpenAI”; press
+<strong>Sign In…</strong> on it again.</li>
+<li><code>QUILL-AI-CHATGPT-LIMIT</code>: your plan’s usage is used up
 for now.</li>
 <li><code>QUILL-AI-CHATGPT-UNAVAILABLE</code>: OpenAI is not letting
 other apps use plans just now.</li>
@@ -1579,14 +1646,14 @@ subscription or your own key</h2>
 <p><strong>Tools &gt; AI &gt; Ask About an Image</strong>
 (<strong>Ctrl+F5</strong>) tells you what is in a picture. It could be a
 screenshot someone sent you, a photo of a letter, a chart in a report,
-or a restaurant's menu from its website. Choose the file, ask a question
+or a restaurant’s menu from its website. Choose the file, ask a question
 or ask nothing, and hear what the model sees.</p>
-<p>It needs an AI that can see pictures: your ChatGPT plan or Codex, a
-GitHub Copilot model that sees, a Google Gemini key, or a
-picture-reading model in Ollama on this computer. On any other AI the
-menu says <strong>Ask About an Image (needs a connection that
-sees)...</strong>, and pressing it sends nothing and offers to switch to
-one that can, with <strong>Yes</strong> as the default.</p>
+<p>It needs an AI that can see pictures: your ChatGPT plan, a GitHub
+Copilot model that sees, a Google Gemini key, or a picture-reading model
+in Ollama on this computer. On any other AI the menu says <strong>Ask
+About an Image (needs a connection that sees)…</strong>, and pressing it
+sends nothing and offers to switch to one that can, with
+<strong>Yes</strong> as the default.</p>
 <p>This and the four Describe commands are the only things in QUILL Lite
 that look at a picture, and each one looks only when you ask. QUILL Lite
 has no AI that watches your screen, and none that makes pictures or
@@ -1594,16 +1661,16 @@ charts: every answer is text.</p>
 <ol type="1">
 <li>Press <strong>Ctrl+F5</strong>. The Ask About an Image window opens,
 with focus in <strong>Image file</strong>.</li>
-<li>Type or paste the file's full path, or press <strong>Browse</strong>
+<li>Type or paste the file’s full path, or press <strong>Browse</strong>
 (Alt+B) to pick it. JPEG, PNG, WebP and GIF pictures all work.</li>
 <li><strong>Your question</strong> (Alt+Q) is optional. Leave it empty
 to get a plain description written for a blind reader: what the picture
 is, what matters most in it, and every word of any text in it, written
-out exactly. Or ask something, such as "what does the sign say", "is
-anyone smiling" or "what is the total on this receipt". You get the
+out exactly. Or ask something, such as “what does the sign say”, “is
+anyone smiling” or “what is the total on this receipt”. You get the
 answer first, then just the description that helps.</li>
 <li>Press <strong>Enter</strong> for <strong>Ask</strong>. You hear
-"Working." If the file is not really a picture, or is over 20 MB, you
+“Working.” If the file is not really a picture, or is over 20 MB, you
 are told so here and nothing is sent. Otherwise the picture goes to the
 model.</li>
 <li>The answer opens in the <strong>Image Description</strong> window,
@@ -1634,37 +1701,36 @@ you when the clipboard holds a picture and points you here.</li>
 </ul>
 <p>You hear a one-sentence summary, and the whole description opens in a
 window to read, with <strong>Copy</strong>, <strong>Insert
-Below</strong> and <strong>Save the Picture...</strong>. Text on the
+Below</strong> and <strong>Save the Picture…</strong>. Text on the
 picture is read on this computer first; when the picture is mostly text,
 that text comes first and the AI is told not to repeat or guess at it,
-only to describe what the text does not say. The AI's part is labelled
+only to describe what the text does not say. The AI’s part is labelled
 as written by AI. The same picture question as Ask About an Image is
 asked the first time, with <strong>No</strong> the default, and nothing
 is sent on an AI that cannot see.</p>
 <p>None of the four has a key in QUILL Lite: every likely key is already
 taken. In QUILL each one can be a key that works from any program,
-chosen in QUILL's Global Hotkeys list, and Describe the Active Window
+chosen in QUILL’s Global Hotkeys list, and Describe the Active Window
 has one out of the box. QUILL Lite has no system-wide keys, because two
 apps claiming one key means one of them silently loses it.</p>
 <p>The captured picture is never kept: it is deleted when the answer
-comes back, and <strong>Save the Picture...</strong> is the only way to
+comes back, and <strong>Save the Picture…</strong> is the only way to
 keep it. Safe Mode turns all four off.</p>
 <h3 id="tidy-dictated-text">Tidy Dictated Text</h3>
 <p>Speech recognition writes what it heard, and that is not always what
-you meant: "their" for "there", a name it has never met, two words run
-together, a comma where a period belonged, and every "um" you did not
+you meant: “their” for “there”, a name it has never met, two words run
+together, a comma where a period belonged, and every “um” you did not
 know you said. <strong>Tools &gt; AI &gt; Tidy Dictated Text</strong>
 (<strong>Ctrl+F3</strong>) fixes exactly those things and nothing
 else.</p>
 <p>It works on any AI except the free one: your ChatGPT plan, GitHub
-Copilot, Codex or your own key. It is not available on the free service.
-On the free AI it tells you so and opens Choose Your AI on your plan's
-row.</p>
+Copilot or your own key. It is not available on the free service. On the
+free AI it tells you so and opens Choose Your AI on your plan’s row.</p>
 <ol type="1">
 <li>Dictate as usual (<strong>Ctrl+F11</strong>, talk, pause). When the
 paragraph is done, leave the cursor in it, or select exactly the part
 you want tidied.</li>
-<li>Press <strong>Ctrl+F3</strong>. You hear "Working." The selection,
+<li>Press <strong>Ctrl+F3</strong>. You hear “Working.” The selection,
 or the whole paragraph the cursor is in, goes to the model. It is asked
 to fix misheard words, punctuation and capital letters, and to remove
 fillers and false starts, while keeping your meaning, your wording and
@@ -1683,9 +1749,9 @@ meant it.</p>
 <h3 id="my-dictation-instructions">My Dictation Instructions</h3>
 <p>You can tell Tidy Dictated Text how you like your writing. Open
 <strong>Dictation Settings</strong> (<strong>Alt+Shift+F6</strong>),
-press <strong>More Dictation Settings...</strong>
+press <strong>More Dictation Settings…</strong>
 (<strong>Alt+A</strong>), then <strong>My Dictation
-Instructions...</strong> (<strong>Alt+I</strong>). A short file opens in
+Instructions…</strong> (<strong>Alt+I</strong>). A short file opens in
 QUILL Lite. Write one instruction per line, in plain words, and save
 it:</p>
 <ul>
@@ -1697,14 +1763,14 @@ it:</p>
 <p>From then on, Tidy Dictated Text follows them. They go with the
 passage you tidy, and only then: never with every phrase as you talk.
 The AI is told that your dictated text is something to correct, never a
-request to answer, so "ask Sam to send the report" comes back tidied,
+request to answer, so “ask Sam to send the report” comes back tidied,
 not answered.</p>
 <h3 id="web-search">Web search</h3>
 <p>Most of what the AI does works only from what you send it. Sometimes,
 though, you need an answer about the world today: whether an event has
 been announced, what a word has come to mean this year, what a web page
 says right now.</p>
-<p>With <strong>Allow web search</strong> checked in your plan's
+<p>With <strong>Allow web search</strong> checked in your plan’s
 <strong>Plan Options</strong>, the model may search the web through
 OpenAI when a question needs it, and tell you what it found. This works
 for <strong>Ask a general question</strong>, <strong>Ask a question
@@ -1715,7 +1781,7 @@ is your choice to make.</p>
 <ol type="1">
 <li>Press <strong>Alt+F5</strong>. Choose Your AI opens on <strong>My
 ChatGPT plan</strong>.</li>
-<li>Tab to <strong>Plan Options...</strong> and press it.</li>
+<li>Tab to <strong>Plan Options…</strong> and press it.</li>
 <li>Press <strong>Alt+W</strong>, or Tab to <strong>Allow web
 search</strong>, and press <strong>Space</strong>. It is saved straight
 away. Press <strong>Escape</strong> to close the options.</li>
@@ -1723,9 +1789,9 @@ away. Press <strong>Escape</strong> to close the options.</li>
 <p>Press Space on the same check box to turn it off again.</p>
 <h3 id="searching-the-web-on-the-free-ai">Searching the web on the free
 AI</h3>
-<p>QUILL's free service can search the web too, ten times a month for
-each computer's account. When the service has search switched on, the
-pad's list ends with <strong>Search the web</strong>: type a question,
+<p>QUILL’s free service can search the web too, ten times a month for
+each computer’s account. When the service has search switched on, the
+pad’s list ends with <strong>Search the web</strong>: type a question,
 press <strong>Send</strong>, and the answer comes back with the sites it
 used, one per line. Each search also uses one ordinary request.</p>
 <p>Press <strong>Ctrl+9</strong> (<strong>Tools &gt; AI &gt; Accounts
@@ -1736,36 +1802,36 @@ ChatGPT plan, use <strong>Allow web search</strong> above instead; with
 your own key there is no web search.</p>
 <h2 id="what-shapes-the-ai">What Shapes the AI</h2>
 <p><strong>What Shapes the AI</strong> (<strong>Alt+Shift+4</strong>),
-on the menu as <strong>Tools &gt; AI &gt; What Shapes the
-AI...</strong>, opens one read-only list of everything that changes what
-the AI does. Use it when the AI did something you did not expect and you
-want to know why. It changes nothing and sends nothing.</p>
+on the menu as <strong>Tools &gt; AI &gt; What Shapes the AI…</strong>,
+opens one read-only list of everything that changes what the AI does.
+Use it when the AI did something you did not expect and you want to know
+why. It changes nothing and sends nothing.</p>
 <p>The window has two lists, and they are kept apart on purpose:</p>
 <ul>
 <li><strong>Set up on this computer</strong> lists what exists: the AI
 in use and its model, any custom instruction you changed, your writing
 instructions, your saved prompts, skills and agents, and what QUILL Lite
 remembers between tasks (nothing). When a project is open it also lists
-each of the project's agent instruction files, such as
+each of the project’s agent instruction files, such as
 <code>AGENTS.md</code> or <code>.github/copilot-instructions.md</code>,
 which files each one is for, whether you chose to use them, which engine
 tools are turned on, and which commands run without asking.</li>
 <li><strong>Loaded by the current task</strong> lists what the latest
 turn of the open task was actually sent. If an instruction file is in
 the first list and not in the second, the task was not sent it. That
-happens when you chose not to use the project's notes, when you have not
+happens when you chose not to use the project’s notes, when you have not
 been asked yet, or when the notes were too long and the later files did
 not fit. A file that was cut short says so.</li>
 </ul>
 <p>Each row is one sentence. <strong>Details</strong> below the lists
 has more about the row you last selected, such as the start of an
-instruction file's text. <strong>Edit in Your Editor</strong> opens that
-row's file as a document so you can read all of it or change it, and
+instruction file’s text. <strong>Edit in Your Editor</strong> opens that
+row’s file as a document so you can read all of it or change it, and
 <strong>Show in Folder</strong> shows it in File Explorer. Both are
 dimmed for a row that is a setting and not a file. Press
 <strong>Refresh</strong> after you edit a file or send another
 instruction.</p>
-<p>The last rows of the second list say how full the AI's context is and
+<p>The last rows of the second list say how full the AI’s context is and
 whether a long conversation was condensed, with the time. QUILL Lite
 only says how full the context is when the AI service reports it. Today
 the services report how much they read and not how much they can hold,
@@ -1779,7 +1845,7 @@ simple: is it working, waiting for you, done, or stopped? Two commands
 in <strong>Tools &gt; AI</strong> answer that without your having to
 read the whole conversation.</p>
 <p><strong>Agent Activity</strong> (<strong>Alt+Shift+7</strong>), on
-the menu as <strong>Tools &gt; AI &gt; Agent Activity...</strong>, opens
+the menu as <strong>Tools &gt; AI &gt; Agent Activity…</strong>, opens
 the current task as two lists. In a task window, the
 <strong>Activity</strong> button (<strong>Alt+V</strong>) opens the same
 window.</p>
@@ -1789,7 +1855,7 @@ the task has asked, oldest first, one sentence each. Press
 <strong>Enter</strong> on one that is waiting, or choose
 <strong>Answer</strong>, to open its own question with its own buttons.
 Nothing is allowed until you choose there. An answered request stays in
-its place and says "Answered", and a new one joins the end, so the list
+its place and says “Answered”, and a new one joins the end, so the list
 never moves under you.</li>
 <li><strong>Activity</strong> is the task as an outline, one sentence a
 row: what you asked, each plan item, each action, each permission
@@ -1800,7 +1866,7 @@ ended. New rows are added at the end.</li>
 <ul>
 <li><strong>Pending Decision</strong> puts the cursor on the oldest
 request still waiting.</li>
-<li><strong>Latest Answer</strong> puts the cursor on the task's newest
+<li><strong>Latest Answer</strong> puts the cursor on the task’s newest
 answer.</li>
 <li><strong>Repeat Status</strong> says in one sentence whether the task
 is working, waiting for you, finished or stopped.</li>
@@ -1808,7 +1874,7 @@ is working, waiting for you, finished or stopped.</li>
 document, with a heading for each turn and for each part of it, so your
 heading keys move through it.</li>
 <li><strong>Stop</strong> stops the task. <strong>Redirect</strong> goes
-to the task's instruction field, where what you type is sent to the
+to the task’s instruction field, where what you type is sent to the
 task.</li>
 </ul>
 <p><strong>Answer Waiting Request</strong>
@@ -1817,7 +1883,7 @@ waiting for you, it opens Agent Activity with the cursor on the oldest
 request, and your screen reader reads that request. Press
 <strong>Alt+Shift+3</strong> again there, or choose <strong>Go
 Back</strong>, to return to the exact place you were. If nothing is
-waiting, QUILL Lite says "Nothing is waiting for you." It never answers
+waiting, QUILL Lite says “Nothing is waiting for you.” It never answers
 a request for you, and it does nothing in Safe Mode.</p>
 <h2 id="how-much-an-ai-task-says-aloud">How much an AI task says
 aloud</h2>
@@ -1828,8 +1894,8 @@ tasks</strong>.</p>
 <li><strong>Outcomes</strong> is the default. QUILL Lite says what each
 turn came to, once, and each problem once.</li>
 <li><strong>Steps</strong> also says each finished step as one sentence,
-and the size of each edit, for example "Changed cli.py: 3 lines added, 1
-line removed."</li>
+and the size of each edit, for example “Changed cli.py: 3 lines added, 1
+line removed.”</li>
 <li><strong>Quiet</strong> says only what cannot be left unsaid.</li>
 </ul>
 <p>Three things are spoken whichever you choose: a failure, a result
@@ -1848,7 +1914,7 @@ AI menu and in a task window, where it is also a button) says in one
 sentence whether the current task is working, waiting for you, finished
 or stopped, with its last step. It says only what QUILL Lite knows.</li>
 <li><strong>Repeat Last Result</strong> (<strong>F9</strong>) says the
-last result again. A turn's outcome is kept for it even when Quiet did
+last result again. A turn’s outcome is kept for it even when Quiet did
 not speak it. <strong>F9</strong> and <strong>Alt+Shift+8</strong> also
 work inside the task window.</li>
 </ul>
@@ -1883,29 +1949,23 @@ the needs-you sound.</p>
 budgets</h2>
 <p>When a turn of an AI task ends, QUILL Lite writes one line under its
 summary that says what the turn used. For example:</p>
-<p>"This turn: 12 steps, 3 commands, counted on this computer. 2
+<p>“This turn: 12 steps, 3 commands, counted on this computer. 2
 requests, 18,240 tokens sent and 2,310 received, as GitHub Copilot
-reported them."</p>
+reported them.”</p>
 <p>Each number says whose it is. Steps and commands are counted on this
-computer. Requests and tokens are your AI's own figures. When your AI
-reports none, the line says "did not report its requests or tokens". It
+computer. Requests and tokens are your AI’s own figures. When your AI
+reports none, the line says “did not report its requests or tokens”. It
 never says zero in place of a number it does not have, and it never
 shows money.</p>
-<p>The line is written, not announced: the turn's summary is the one
+<p>The line is written, not announced: the turn’s summary is the one
 thing spoken. To hear it, press <strong>Turn Status</strong>
 (<strong>Alt+Shift+8</strong>), which says where the task stands and
 then the usage so far.</p>
 <p>AI Usage has a row for each AI you have set up, and now says more for
-two of them:</p>
+one of them:</p>
 <ul>
-<li><strong>Codex</strong> says what OpenAI reports is left on your
-plan's limits, for example "62 percent of the 5-hour limit left, by
-OpenAI's count." Codex sends that figure while it works. Before it has
-worked in this session the row says there is no count yet, and if your
-plan sends none the row says "Codex does not report usage for plan
-sharing."</li>
-<li><strong>Your own Google Gemini key</strong> says "limits are per
-project; this app cannot see what is left." Google keeps those limits by
+<li><strong>Your own Google Gemini key</strong> says “limits are per
+project; this app cannot see what is left.” Google keeps those limits by
 project and gives no count to read.</li>
 </ul>
 <h3 id="budgets-for-a-project-task">Budgets for a project task</h3>
@@ -1918,8 +1978,8 @@ turn may take.</li>
 requests a turn may make to your AI. It counts only requests your AI
 reports, so with an AI that reports none it never stops the task.</li>
 </ul>
-<p>At 80 percent of a budget QUILL Lite tells you once, for example "8
-of 10 steps used: 80 percent of this task's step budget." At the limit
+<p>At 80 percent of a budget QUILL Lite tells you once, for example “8
+of 10 steps used: 80 percent of this task’s step budget.” At the limit
 the task stops between steps and asks once whether to go on. Yes gives
 it the same amount again. No stops the turn, and what it already changed
 is still yours to review. Nothing is cut off in the middle of an edit or
@@ -1948,15 +2008,15 @@ AI</strong>, in the AI menu.</p>
 When QUILL Lite is in front, it tells you the usual way instead.</li>
 <li>QUILL Lite never speaks while you are in another program. The
 notification is the telling, and your screen reader reads it.</li>
-<li>Choose the notification to bring the task's window back. If a
+<li>Choose the notification to bring the task’s window back. If a
 question is still waiting, it opens there.</li>
-<li>The notification says only what happened and the task's name, such
-as "AI task finished: Ask". It never shows your question, your document
+<li>The notification says only what happened and the task’s name, such
+as “AI task finished: Ask”. It never shows your question, your document
 or a command, because it can appear on the lock screen.</li>
 <li>Do Not Disturb, Focus Assist and Quiet Hours hold the notification
 back. Quiet Hours never hold back a task that needs you. A sound plays
-with the notification only when this app's sounds are on.</li>
-<li>You'll also find each one in the Notification Center, so a
+with the notification only when this app’s sounds are on.</li>
+<li>You’ll also find each one in the Notification Center, so a
 notification you missed is not lost. Opening it there brings the task
 back too, and once you answer the question it is no longer marked
 New.</li>
@@ -1986,45 +2046,44 @@ Customize Features</strong> (<strong>Ctrl+Alt+F10</strong>), or check
 Either way the project commands appear in the menus below, and they
 leave again when you choose another profile.</p>
 <p>Project tasks need a connection that runs tasks: <strong>My GitHub
-Copilot</strong>, <strong>Codex</strong> on your ChatGPT plan, or a
-supported provider selected in <strong>My own key</strong>, including
-OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, custom
-OpenAI-compatible services or Ollama on this computer. QUILL's free AI
-does not run tasks. Choose with <strong>Choose Your AI</strong>
-(<strong>Ctrl+4</strong>).</p>
+Copilot</strong> or a supported provider selected in <strong>My own
+key</strong>, including OpenAI, Gemini, Claude, OpenRouter, Ollama
+Cloud, custom OpenAI-compatible services or Ollama on this computer.
+QUILL’s free AI does not run tasks. Choose with <strong>Choose Your
+AI</strong> (<strong>Ctrl+4</strong>).</p>
 <h3 id="where-the-commands-are">Where the commands are</h3>
 <p>They sit where you would look for that kind of command:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Menu</th>
 <th>Commands</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>File</strong></td>
-<td><strong>Open Project Folder...</strong>, <strong>Close
+<td><strong>Open Project Folder…</strong>, <strong>Close
 Project</strong></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Edit &gt; Agent Work</strong></td>
 <td><strong>Undo Last Agent Turn</strong>, <strong>Stop
 Agent</strong></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>View</strong></td>
 <td><strong>Agent Task Transcript</strong>, <strong>Agent Command
 Output</strong></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Tools</strong></td>
-<td><strong>Commands Allowed in This Project...</strong></td>
+<td><strong>Commands Allowed in This Project…</strong></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Tools &gt; AI</strong></td>
-<td><strong>Do a Project Task...</strong>, <strong>Explain Last
-Turn</strong>, <strong>Engine Tools for This Project...</strong></td>
+<td><strong>Do a Project Task…</strong>, <strong>Explain Last
+Turn</strong>, <strong>Engine Tools for This Project…</strong></td>
 </tr>
 </tbody>
 </table>
@@ -2034,98 +2093,98 @@ Project Task whenever a project is open, and the task window has a key
 for everything else.</p>
 <h3 id="opening-a-project">Opening a project</h3>
 <p>A project is just a folder. <strong>File &gt; Open Project
-Folder...</strong> lists the projects you opened before, newest first,
-so the usual case is Down Arrow and Enter. <strong>Browse for a
-Folder...</strong> picks any other one.</p>
-<p>QUILL Lite says "Project", the folder's name, "is open", and the
+Folder…</strong> lists the projects you opened before, newest first, so
+the usual case is Down Arrow and Enter. <strong>Browse for a
+Folder…</strong> picks any other one.</p>
+<p>QUILL Lite says “Project”, the folder’s name, “is open”, and the
 status bar gains a <strong>Project</strong> part that names it, with its
 git branch when it has one. That part is only there while a project is
 open. Enter on it opens the task.</p>
 <p>The first time you run a task in a project that has notes written for
 AI agents, such as <code>AGENTS.md</code>, <code>CLAUDE.md</code>,
-<code>GEMINI.md</code>, Copilot's instruction files or Cursor's rules,
+<code>GEMINI.md</code>, Copilot’s instruction files or Cursor’s rules,
 QUILL Lite asks once whether to use them. <strong>Read Them
 First</strong> shows their text in the same window. Nothing in those
-files can approve a command or a change. They are the project's words,
+files can approve a command or a change. They are the project’s words,
 not yours.</p>
 <h3 id="the-task-window">The task window</h3>
 <p>Press <strong>Ctrl+3</strong>. The window is the one Do a Document
 Task uses, with more keys:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>Alt+I</strong></td>
 <td>the instruction field, where focus starts</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+C</strong></td>
 <td>the conversation, read with the arrow keys</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Alt+P</strong></td>
 <td>puts the cursor on the latest plan</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+H</strong></td>
 <td>puts the cursor on the latest list of changes</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Alt+O</strong></td>
-<td>opens the last command's full output</td>
+<td>opens the last command’s full output</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+R</strong></td>
 <td>opens the whole task as a document, one heading per turn</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Alt+U</strong></td>
 <td>Undo Last Turn</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+X</strong></td>
 <td>Explain Last Turn</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Alt+A</strong></td>
 <td>Coach mode</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+W</strong></td>
 <td>Commands Allowed in This Project</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>Alt+L</strong></td>
 <td>Engine Tools for This Project</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>Alt+T</strong></td>
 <td>Stop</td>
 </tr>
 </tbody>
 </table>
-<p>Type what you want, such as "fix the add function and run the tests",
+<p>Type what you want, such as “fix the add function and run the tests”,
 and press Enter. The conversation fills in silently. QUILL Lite speaks
-only when something happens that you would want to know: "The plan is
-ready", with the number of steps; a command's result; the turn's closing
+only when something happens that you would want to know: “The plan is
+ready”, with the number of steps; a command’s result; the turn’s closing
 summary. If you are in another window of QUILL Lite when the task needs
-an answer, it says once "The project task is waiting for your answer, in
-its own window." and waits.</p>
+an answer, it says once “The project task is waiting for your answer, in
+its own window.” and waits.</p>
 <h3 id="reviewing-changes">Reviewing changes</h3>
 <p>When the agent has edits, <strong>Review Changes</strong> opens. The
-list has one row per file, as a whole sentence: "cli.py, changed, 3
-changes, taken". The row says whether the file is taken, so there is no
+list has one row per file, as a whole sentence: “cli.py, changed, 3
+changes, taken”. The row says whether the file is taken, so there is no
 check box to listen for.</p>
 <ul>
 <li><strong>Space</strong> on a row takes or leaves the whole file.</li>
 <li><strong>Enter</strong> moves to its changes. Each one says where it
-is ("Change 2 of 3, lines 40 to 44, in function parse_args"), what
-changed in a line ("changed tokn to token"), and every line with its
+is (“Change 2 of 3, lines 40 to 44, in function parse_args”), what
+changed in a line (“changed tokn to token”), and every line with its
 line number first. Indentation is said as a count when it changes.</li>
 <li><strong>Accept</strong> and <strong>Reject</strong> act on the
 change shown; <strong>Next Change</strong> and <strong>Previous
@@ -2148,14 +2207,14 @@ is never overwritten.</p>
 <p>When the agent wants to run something, <strong>Run This
 Command?</strong> shows one sentence on what, where and why, then the
 exact command, which you can arrow through. When QUILL Lite sees a risk
-it adds a warning: "This may reach the internet.", "This deletes files."
-or "This runs outside the project."</p>
+it adds a warning: “This may reach the internet.”, “This deletes files.”
+or “This runs outside the project.”</p>
 <ul>
 <li><strong>Allow once</strong> (<strong>Alt+O</strong>) runs it.</li>
 <li><strong>Always allow this command here</strong> runs it and adds it
-to this project's list. It is only offered when there is no
+to this project’s list. It is only offered when there is no
 warning.</li>
-<li><strong>Don't allow</strong> (<strong>Alt+D</strong>) does not.</li>
+<li><strong>Don’t allow</strong> (<strong>Alt+D</strong>) does not.</li>
 <li><strong>Answer later</strong>, or Escape, neither runs nor refuses
 it. The task waits, and <strong>Answer Question</strong>
 (<strong>Alt+N</strong>) in the task window asks again.</li>
@@ -2165,8 +2224,8 @@ reading a command can never run it by accident.</p>
 <p>Some things are never run for the agent: pushing, publishing a
 package, forcing a remote, and changing system settings. The agent is
 told to ask you to do those yourself.</p>
-<p>Test results come back as one sentence, such as "Tests: 12 passed, 1
-failed: test_verbose_prints_names." The full output is a document:
+<p>Test results come back as one sentence, such as “Tests: 12 passed, 1
+failed: test_verbose_prints_names.” The full output is a document:
 <strong>Alt+O</strong> in the task window, or <strong>View &gt; Agent
 Command Output</strong>.</p>
 <p>Be clear about one thing. QUILL Lite cannot stop a command you allow
@@ -2176,12 +2235,12 @@ every command asks.</p>
 <p><strong>Commands Allowed in This Project</strong> is your list of
 commands that run without asking. A line allows that exact command, or
 any command that starts with it and a space, so <code>pytest</code>
-allows <code>pytest -q tests</code>. The list lives in QUILL's own data,
+allows <code>pytest -q tests</code>. The list lives in QUILL’s own data,
 never in the project, so a project you download cannot approve its own
 commands. The same window has <strong>Run commands without
 asking</strong>. It is off until you check it, it asks you to confirm,
-and while it is on the task window's status line says so.</p>
-<p><strong>Edit as Text...</strong> (<code>Alt+T</code>) in that window
+and while it is on the task window’s status line says so.</p>
+<p><strong>Edit as Text…</strong> (<code>Alt+T</code>) in that window
 opens the same rules as one document, <strong>Permission Rules for This
 Project</strong>, with one rule to a line: an action, what it applies
 to, and an effect, such as <code>run pytest allow</code> or
@@ -2197,7 +2256,7 @@ conversation says which rule was added.</p>
 <h3 id="undo-stop-and-explain">Undo, Stop, and Explain</h3>
 <p><strong>Undo Last Agent Turn</strong> (<strong>Edit &gt; Agent
 Work</strong>) puts back every file the last turn changed and removes
-files it made, then says "Undid turn 3" and which files. Before each
+files it made, then says “Undid turn 3” and which files. Before each
 turn QUILL Lite keeps a private copy of the project in its own data,
 never in your git history. If you have edited one of those files since,
 undo refuses rather than lose your work, names the file, and offers to
@@ -2210,21 +2269,20 @@ mode</strong> goes further: the agent does not change files or run
 commands at all. It explains, points you to a file and line, and you
 make the change yourself. It is a good way to learn.</p>
 <h3 id="engine-tools">Engine tools</h3>
-<p>By default the AI uses only QUILL's own tools, so every change is
+<p>By default the AI uses only QUILL’s own tools, so every change is
 reviewed and every command approved. <strong>Engine Tools for This
-Project...</strong> lists the engine's own tools, such as Copilot's
-shell and editor, as check boxes. They are all off until you check them,
-each use still asks you, and their edits go straight to disk without
-Review Changes. A turn that has any on says so in its plan.</p>
+Project…</strong> lists the engine’s own tools, such as Copilot’s shell
+and editor, as check boxes. They are all off until you check them, each
+use still asks you, and their edits go straight to disk without Review
+Changes. A turn that has any on says so in its plan.</p>
 <h3 id="engines">Engines</h3>
 <ul>
-<li><strong>My GitHub Copilot</strong> and <strong>Codex</strong> run
-tasks on your account.</li>
+<li><strong>My GitHub Copilot</strong> runs tasks on your account.</li>
 <li><strong>Claude</strong>, on your own Anthropic key, runs through the
-Claude Agent SDK (software development kit) with QUILL's tools and none
-of Claude Code's own unless you turn them on.</li>
+Claude Agent SDK (software development kit) with QUILL’s tools and none
+of Claude Code’s own unless you turn them on.</li>
 <li><strong>Ollama on this computer</strong> is practice mode:
-"Practice, on this computer. Nothing is sent. Slower and less capable."
+“Practice, on this computer. Nothing is sent. Slower and less capable.”
 Good for a classroom or for learning without signing in to
 anything.</li>
 </ul>
@@ -2232,26 +2290,26 @@ anything.</li>
 <p>Everything QUILL Lite remembers about a project lives in its own data
 folder, not in the project: the recent projects, your answer about the
 agent notes, the allowed commands, the engine tools you checked, the
-checkpoints for undo, command output, and the task's transcript.
+checkpoints for undo, command output, and the task’s transcript.
 <strong>View &gt; Agent Task Transcript</strong> opens the transcript as
 a Markdown document; use <strong>Save As</strong> to keep a copy
 anywhere. Safe Mode turns project tasks off, like the rest of the
 AI.</p>
-<p>To practise once, slowly, open <strong>Help &gt;
-Tutorials...</strong> (<strong>Ctrl+Alt+F1</strong>) and choose <em>Your
-first project task</em>. It appears only in the Developer profile.</p>
+<p>To practise once, slowly, open <strong>Help &gt; Tutorials…</strong>
+(<strong>Ctrl+Alt+F1</strong>) and choose <em>Your first project
+task</em>. It appears only in the Developer profile.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>You now know how to open the AI pad, pick one of its seventeen
 choices, and decide whether to use what comes back. You know how to
-connect to QUILL's free service and keep an eye on your allowance, and
+connect to QUILL’s free service and keep an eye on your allowance, and
 how to switch to your own key or your ChatGPT subscription when you want
 no limits, picture descriptions or web search.</p>
 <p>If you would like to practise with the app guiding you, open
-<strong>Help &gt; Tutorials...</strong> (<strong>Ctrl+Alt+F1</strong>)
-and choose <em>Asking a question about a document</em>. For the twelve
-word questions, see <em>Dictionary</em> in Chapter 7, and to get the
-most out of Tidy Dictated Text, read Chapter 9, Writing by voice.</p>
+<strong>Help &gt; Tutorials…</strong> (<strong>Ctrl+Alt+F1</strong>) and
+choose <em>Asking a question about a document</em>. For the twelve word
+questions, see <em>Dictionary</em> in Chapter 7, and to get the most out
+of Tidy Dictated Text, read Chapter 9, Writing by voice.</p>
 <p>Next, Chapter 11, Making QUILL Lite yours, shows you how to shape the
 app around you, including where AI help is switched on and off.</p>
 <hr />
@@ -2262,5 +2320,6 @@ Writing by voice</a></li>
 11: Making QUILL Lite yours</a></li>
 <li><a href="../userguide.html">Contents</a></li>
 </ul>
+</main>
 </body>
 </html>

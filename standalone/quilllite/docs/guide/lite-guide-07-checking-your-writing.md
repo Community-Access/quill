@@ -479,7 +479,7 @@ not available and tells you why. Copy still works.
 #### What you need for it
 
 The AI dictionary works on any AI except the free one: your ChatGPT plan,
-GitHub Copilot, Codex or your own key. It does not use QUILL's free AI service,
+GitHub Copilot or your own key. It does not use QUILL's free AI service,
 because a dictionary gets asked many times a day and would use up the free
 allowance quickly. On the free AI, every row tells you so and opens Choose Your
 AI. All

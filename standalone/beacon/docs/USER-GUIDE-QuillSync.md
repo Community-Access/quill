@@ -521,9 +521,11 @@ commands every QuillVille app now shares. None of them sends anything until you
 press it.
 
 - **Assist > Choose Your AI...** (Ctrl+4) picks where the AI comes from:
-  QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key.
+  QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key.
   QuillBeacon signs in on its own, as QUILL Beacon, so signing in here does not
-  sign in any other app, and the other way round.
+  sign in any other app, and the other way round. Codex is paused in this
+  version while it is checked. If you had chosen it, QuillBeacon moved you to
+  your ChatGPT plan and said so once.
 - **Assist > Which AI Am I Using** (Ctrl+8) tells you which one is in use.
   Press it twice quickly to open Choose Your AI.
 - **Assist > Ask...** (Ctrl+6) opens a conversation about what is in front of
@@ -566,8 +568,8 @@ press it.
   Apply, and Ctrl+Z takes each change back. It never deletes, trashes, archives,
   opens or publishes anything, and a file you saved is named as "a file on this
   computer", never by its path. This needs an AI that can run tasks, which
-  today means GitHub Copilot or Codex; with any other AI the item says "(needs
-  Copilot or Codex)" and offers to switch instead of sending anything.
+  today means GitHub Copilot; with any other AI the item says "(needs an AI
+  that runs tasks)" and offers to switch instead of sending anything.
 - **Assist > Accounts and Usage > Use My ChatGPT Subscription...** (Alt+F5),
   **Assist > Accounts and Usage > Use My Own AI Key...** (Alt+F2), **Assist > Accounts and Usage > AI Usage...**
   (Ctrl+Alt+Shift+F2) and **Assist > Accounts and Usage > Privacy Agreement...**
