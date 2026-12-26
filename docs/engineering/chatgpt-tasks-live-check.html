@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>The ChatGPT tasks live check</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="the-chatgpt-tasks-live-check">The ChatGPT tasks live check</h1>
+<p><strong>Status:</strong> written 2026-12-25. This is a hidden test
+route, off for everyone. This page is how to run the one check that
+needs a real ChatGPT sign-in, and how to read the answer.</p>
+<h2 id="what-the-check-answers">What the check answers</h2>
+<p>Codex tasks are paused (see <code>codex-g3-live-check.md</code>).
+This route runs Do a Document Task on My ChatGPT plan without Codex at
+all. QUILL runs its own tool loop, the one Ollama practice mode already
+uses, and sends QUILL’s tools to OpenAI as plain function tools. Every
+tool call still goes through QUILL’s approvals, the activity log and
+Review AI Changes.</p>
+<p>The question is whether OpenAI accepts this on a real plan: does the
+model call QUILL’s tool, and does the request come back completed?</p>
+<p>The route follows OpenAI’s rules for plan requests from other apps.
+Each request has <code>store</code> off and <code>stream</code> on. It
+sends the whole conversation every time, puts the instructions in
+<code>instructions</code>, and offers function tools only. Requests are
+sent only while a task you started is running, and a task is never
+repeated.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>You need a ChatGPT plan you are willing to use for testing. The task
+is a few requests on it.</li>
+<li>You run QUILL from the source folder, <code>C:\QUILL</code>.</li>
+</ul>
+<h2 id="step-1-turn-the-route-on-for-one-session">Step 1: turn the route
+on for one session</h2>
+<p>The switch is a setting called
+<code>QUILL_CHATGPT_TASKS_LIVE_CHECK</code>. It lasts only as long as
+the PowerShell window you set it in.</p>
+<ol type="1">
+<li><p>Close QUILL.</p></li>
+<li><p>Open PowerShell. Press Windows, type PowerShell, and press
+Enter.</p></li>
+<li><p>Type these three lines, pressing Enter after each:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">QUILL_CHATGPT_TASKS_LIVE_CHECK</span> <span class="op">=</span> <span class="st">&quot;1&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\QUILL</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m quill</span></code></pre></div></li>
+</ol>
+<p>QUILL starts. Leave the PowerShell window open while you test.</p>
+<p>To start the log with a clean slate, close QUILL first and rename
+<code>quill.log</code> in <code>%APPDATA%\Quill\logs</code> to
+<code>quill-before-check.log</code>. QUILL makes a new one when it
+starts.</p>
+<h2 id="step-2-run-the-task">Step 2: run the task</h2>
+<ol type="1">
+<li><p>In QUILL, press Ctrl+4 for Choose Your AI.</p></li>
+<li><p>Go to My ChatGPT plan. Sign in to your ChatGPT plan if it asks.
+Press Use This, then close Choose Your AI. It uses the same model as Ask
+on My ChatGPT plan.</p></li>
+<li><p>Press Ctrl+N for a new document. Type these three lines:</p>
+<pre class="text"><code>Shopping list
+Apples
+Bread</code></pre></li>
+<li><p>Press Ctrl+3 for Do a Document Task. Type this task exactly, then
+press Enter:</p>
+<pre class="text"><code>Read this document with your tool and tell me how many lines it has. Do not change anything.</code></pre></li>
+<li><p>Answer any approval QUILL asks. Allow reading the
+document.</p></li>
+<li><p>Wait until the task says it finished, or failed.</p></li>
+<li><p>Close QUILL, so the last log lines are written.</p></li>
+</ol>
+<p>If Ctrl+3 says agent tasks need a connection that runs tasks, the
+switch was not set in the PowerShell window QUILL was started from. Go
+back to step 1.</p>
+<h2 id="step-3-read-the-log">Step 3: read the log</h2>
+<p>In the same PowerShell window, type this line, then press Enter:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;ChatGPT tasks:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
+<p>It reads out only the lines for this check. They never contain your
+sign-in, the task you typed or the document’s text. If you moved QUILL’s
+data folder, use the <code>logs</code> folder inside it instead.</p>
+<p>The first two lines say which model was used and which tools were
+offered:</p>
+<pre class="text"><code>ChatGPT tasks: model gpt-6.
+ChatGPT tasks: function tools offered: doc_read_outline, doc_read_section, doc_read_document, ...</code></pre>
+<p>The model you see is the one chosen for My ChatGPT plan. The tool
+list is longer than shown here, and its order may differ. Every name
+should start <code>doc_</code>: those are QUILL’s own tools, and no
+other kind is ever offered.</p>
+<p>There are four kinds of answer after that.</p>
+<h3 id="answer-a-quills-tool-is-called-and-the-turn-completes">Answer A:
+QUILL’s tool is called and the turn completes</h3>
+<pre class="text"><code>ChatGPT tasks: tool call doc_read_document, call id call_abc123.
+ChatGPT tasks: turn ended (completed); QUILL tool calls in this turn: 1.</code></pre>
+<p>The tool name may differ, and the count may be more than 1. The task
+window says the document has three lines. <strong>The route works on a
+real plan.</strong></p>
+<h3 id="answer-b-the-turn-completes-with-no-tool-call">Answer B: the
+turn completes with no tool call</h3>
+<pre class="text"><code>ChatGPT tasks: turn ended (completed); QUILL tool calls in this turn: 0.</code></pre>
+<p>OpenAI accepted the tools, but the model answered without calling
+one. Run the task once more. If it happens again, the route works but
+this model does not use tools; try another model for My ChatGPT plan in
+Choose Your AI.</p>
+<h3 id="answer-c-openai-refused-the-request">Answer C: OpenAI refused
+the request</h3>
+<p>A line names OpenAI’s own code, then the turn ends with an error:</p>
+<pre class="text"><code>ChatGPT tasks: OpenAI error subscription_sharing_unsupported_capability; error.param: tools.
+ChatGPT tasks: turn ended (error, QUILL-AI-CHATGPT-UNSUPPORTED); QUILL tool calls in this turn: 0.</code></pre>
+<ul>
+<li><code>subscription_sharing_unsupported_capability</code>: the plan
+does not take something in the request. <code>error.param</code> names
+the part, such as <code>tools</code>. Record it; that is what to
+change.</li>
+<li><code>subscription_sharing_route_not_supported</code>: OpenAI does
+not take plan requests of this kind from other apps. <strong>The route
+is not allowed.</strong></li>
+<li><code>subscription_sharing_usage_limit_exceeded</code>: your plan’s
+usage limit is reached. The task pauses with the limit sound, and QUILL
+says it cannot tell when the limit resets. Try again after it resets;
+this says nothing about the route.</li>
+</ul>
+<h3 id="answer-d-no-chatgpt-tasks-lines-at-all">Answer D: no
+<code>ChatGPT tasks:</code> lines at all</h3>
+<p>The route did not run. Either the switch was not set (see the end of
+step 2), or the task stopped before its first request, for example
+because the model chosen for My ChatGPT plan is not one your plan lists.
+The task window says which.</p>
+<p>A line ending <code>turn ended (stopped)</code> means Stop was
+pressed during the task.</p>
+<h2 id="step-4-turn-the-route-off-again">Step 4: turn the route off
+again</h2>
+<p>Close QUILL and close the PowerShell window. The switch goes with it.
+Nothing was saved, so the next start is exactly as before.</p>
+<h2 id="where-each-piece-lives">Where each piece lives</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The switch</td>
+<td><code>quill/core/ai/chatgpt_tasks_live.py</code></td>
+</tr>
+<tr>
+<td>The request, the parse and the log lines</td>
+<td><code>quill/core/ai/harness/chatgpt_tools.py</code></td>
+</tr>
+<tr>
+<td>The loop it shares with Ollama practice mode</td>
+<td><code>quill/core/ai/harness/loop_session.py</code></td>
+</tr>
+<tr>
+<td>The claim that depends on the switch</td>
+<td><code>quill/core/ai/connection_caps.py</code></td>
+</tr>
+<tr>
+<td>Where the task engine is chosen</td>
+<td><code>quill/ui/hosted_ai_copilot_route.py</code></td>
+</tr>
+<tr>
+<td>The tests, all offline</td>
+<td><code>tests/unit/core/ai/test_chatgpt_tasks_live.py</code></td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>

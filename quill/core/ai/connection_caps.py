@@ -264,11 +264,14 @@ def _free(web_search_enabled: bool) -> ConnectionRecord:
 
 
 def _chatgpt() -> ConnectionRecord:
+    # No agent tasks on the plan unless the owner's live-check switch is on.
+    from quill.core.ai.chatgpt_tasks_live import tasks_claim
+
     return _record(
         CHATGPT,
         text=Claim(True, _SRC_SIWC_STREAM),
         pictures=Claim(True, _SRC_SIWC_MODELS, "per model"),
-        agent_tools=Claim(False, _SRC_LAYER),
+        agent_tools=Claim(*tasks_claim(_SRC_LAYER)),
         web_search=Claim(True, _SRC_SIWC_LIMITS, "if your account allows it"),
         streaming=Claim(True, _SRC_SIWC_STREAM),
         image_generation=Claim(False, _SRC_PLAN_MEDIA),

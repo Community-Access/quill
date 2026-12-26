@@ -146,6 +146,10 @@ class LoopToolSession:
         self._cancelled.set()
         self._follow_ups.put(None)
 
+    def stopped(self) -> bool:
+        """Whether Stop was pressed: an engine polls it while an answer streams."""
+        return self._cancelled.is_set()
+
     def _cancelled_result(self) -> HarnessResult:
         self.emit(AgentEvent(AgentEventKind.AGENT_CANCELLED, f"{self.name} stopped."))
         return HarnessResult(status="cancelled")
@@ -202,6 +206,8 @@ class LoopToolSession:
             try:
                 step = self.chat(messages, tools)
             except Exception as error:  # noqa: BLE001 - the engine's failure, said plainly
+                if self._cancelled.is_set():  # Stop closed the answer mid-stream
+                    return self._cancelled_result()
                 from quill.core.ai.task_failures import failure_code
 
                 said = str(error) or f"{self.name} could not answer."

@@ -15,7 +15,7 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
-from quill.core.ai.connection_caps import CODEX, COPILOT, OWN_KEY
+from quill.core.ai.connection_caps import CHATGPT, CODEX, COPILOT, OWN_KEY
 
 __all__ = [
     "ALREADY_ASKING",
@@ -45,6 +45,8 @@ _USING: dict[str, str] = {
     COPILOT: "Using GitHub Copilot",
     CODEX: "Using Codex on your ChatGPT plan",
     OWN_KEY: "Using your selected AI",
+    # Only under the hidden live-check switch (quill/core/ai/chatgpt_tasks_live.py).
+    CHATGPT: "Using your ChatGPT plan",
 }
 
 WORKING = "Working."
@@ -103,6 +105,8 @@ def engine_name(connection: str) -> str:
         return "Codex"
     if connection == OWN_KEY:
         return "Your selected AI"
+    if connection == CHATGPT:
+        return "ChatGPT"
     return "GitHub Copilot"
 
 

@@ -221,6 +221,11 @@ EXPLANATIONS: dict[str, tuple[Layer, str, str]] = {
         "kind of request.",
         f"{_NOTHING_RETRIED} Use an AI with your own key for it.",
     ),
+    "QUILL-AI-CHATGPT-ROUTE": (
+        Layer.PROVIDER,
+        "OpenAI does not let a ChatGPT plan be used this way from other apps, so the task stopped.",
+        f"{_NOTHING_RETRIED} {_CHOOSE_ANOTHER}",
+    ),
     # -- GitHub Copilot ---------------------------------------------------------------
     "QUILL-AI-COPILOT-CHAT-FAILED": (
         Layer.PROVIDER,

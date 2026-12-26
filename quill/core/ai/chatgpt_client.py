@@ -26,18 +26,14 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.ai.chatgpt_account import API_BASE
-from quill.core.ai.chatgpt_errors import (
-    ChatGptError,
-    ChatGptLimitError,
-    ChatGptUnsupportedError,
-    ChatGptUsageUnavailableError,
-)
+from quill.core.ai.chatgpt_errors import ChatGptError, plan_error
 from quill.core.ai.chatgpt_http import Opener, StreamOpener, get_json, stream_sse
 
 __all__ = [
     "IMAGE_SUFFIXES",
     "ChatGptAnswer",
     "ChatGptModel",
+    "failure_from_event",
     "image_part",
     "list_models",
     "respond",
@@ -290,12 +286,13 @@ def _failure(payload: dict[str, Any]) -> ChatGptError:
         error = {"message": str(error)}
     code = str(error.get("code", "") or "response_failed")
     message = str(error.get("message", "") or "").strip()
-    if code == "subscription_sharing_usage_limit_exceeded":
-        return ChatGptLimitError(message or "Your ChatGPT plan's usage limit was reached.")
-    if code == "subscription_sharing_usage_unavailable":
-        return ChatGptUsageUnavailableError(
-            message or "ChatGPT plan usage is not available right now."
-        )
-    if code == "subscription_sharing_unsupported_capability":
-        return ChatGptUnsupportedError(message or "Your ChatGPT plan does not take this request.")
-    return ChatGptError(f"OpenAI did not answer ({code}). {message}".strip())
+    coded = plan_error(code, message, str(error.get("param", "") or ""))
+    if coded is not None:
+        return coded
+    failed = ChatGptError(f"OpenAI did not answer ({code}). {message}".strip())
+    failed.provider_code = code
+    return failed
+
+
+#: The failure a ``response.failed`` or ``error`` event stands for, for the task loop.
+failure_from_event = _failure

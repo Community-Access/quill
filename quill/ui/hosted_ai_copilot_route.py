@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.core.ai.connection_caps import AUTO, CODEX, COPILOT, OWN_KEY
+from quill.core.ai.connection_caps import AUTO, CHATGPT, CODEX, COPILOT, OWN_KEY
 
 __all__ = ["CopilotRouteMixin"]
 
@@ -312,6 +312,14 @@ class CopilotRouteMixin:
             return _ModelHarness(harness, model)
         if chosen == OWN_KEY:
             return self._own_key_agent_harness()
+        if chosen == CHATGPT:
+            from quill.core.ai.chatgpt_tasks_live import chatgpt_tasks_on
+
+            if not chatgpt_tasks_on():
+                return None  # the plan runs no tasks outside the owner's live check
+            from quill.core.ai.harness.chatgpt_tools import ChatGptToolHarness
+
+            return ChatGptToolHarness(self.chatgpt)
         return None
 
     def _own_key_agent_harness(self) -> Any:

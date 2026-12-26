@@ -16,11 +16,13 @@ __all__ = [
     "ChatGptBusyError",
     "ChatGptError",
     "ChatGptLimitError",
+    "ChatGptRouteUnsupportedError",
     "ChatGptSignInError",
     "ChatGptSignedOutError",
     "ChatGptUnavailableError",
     "ChatGptUnsupportedError",
     "ChatGptUsageUnavailableError",
+    "plan_error",
 ]
 
 
@@ -32,6 +34,10 @@ class ChatGptError(CodedError):
         "Check the model in Use My ChatGPT Subscription, or sign in again there. "
         "Your ChatGPT plan's own usage page says whether the plan is available."
     )
+    #: OpenAI's own ``error.code`` and ``error.param``, when it sent them: the
+    #: words a live check logs, never shown to a person as they are.
+    provider_code: str = ""
+    provider_param: str = ""
 
 
 class ChatGptSignInError(ChatGptError):
@@ -107,3 +113,42 @@ class ChatGptUnsupportedError(ChatGptError):
         "ChatGPT plans used from other apps do not take this kind of request. "
         "Nothing was retried; use an AI provider with your own key for it instead."
     )
+
+
+class ChatGptRouteUnsupportedError(ChatGptError):
+    """``subscription_sharing_route_not_supported`` (403): OpenAI does not take
+    plan requests on this route at all. Final, like an unsupported capability."""
+
+    code = "QUILL-AI-CHATGPT-ROUTE"
+    user_hint = (
+        "OpenAI does not let a ChatGPT plan be used this way from other apps. "
+        "Nothing was retried; choose another AI for this."
+    )
+
+
+def plan_error(code: str, message: str = "", param: str = "") -> ChatGptError | None:
+    """The coded error for one of OpenAI's ``subscription_sharing_*`` codes, else None.
+
+    Carries OpenAI's code and ``error.param`` (:attr:`ChatGptError.provider_code`,
+    :attr:`ChatGptError.provider_param`) so a log can name them; the sentence a
+    person hears is OpenAI's message, or ours when it sent none.
+    """
+    said = message.strip()
+    error: ChatGptError
+    if code == "subscription_sharing_usage_limit_exceeded":
+        error = ChatGptLimitError(said or "Your ChatGPT plan's usage limit was reached.")
+    elif code == "subscription_sharing_usage_unavailable":
+        error = ChatGptUsageUnavailableError(
+            said or "ChatGPT plan usage is not available right now."
+        )
+    elif code == "subscription_sharing_unsupported_capability":
+        error = ChatGptUnsupportedError(said or "Your ChatGPT plan does not take this request.")
+    elif code == "subscription_sharing_route_not_supported":
+        error = ChatGptRouteUnsupportedError(
+            said or "OpenAI does not take ChatGPT plan requests of this kind from other apps."
+        )
+    else:
+        return None
+    error.provider_code = code
+    error.provider_param = str(param or "").strip()
+    return error

@@ -28,10 +28,8 @@ from typing import Any
 from quill.core.ai.chatgpt_errors import (
     ChatGptBusyError,
     ChatGptError,
-    ChatGptLimitError,
     ChatGptSignedOutError,
-    ChatGptUnsupportedError,
-    ChatGptUsageUnavailableError,
+    plan_error,
 )
 from quill.core.ai.response_read import MAX_RESPONSE_BYTES
 from quill.core.ai.retry_ladder import pause, wait_before_retry
@@ -129,16 +127,9 @@ def _error_for_status(status: int, raw: bytes, url: str) -> ChatGptError:
         if isinstance(error, dict):
             message = str(error.get("message", "")).strip()
             code = str(error.get("code", "")).strip()
-            if code == "subscription_sharing_usage_limit_exceeded":
-                return ChatGptLimitError(message or "Your ChatGPT plan's usage limit was reached.")
-            if code == "subscription_sharing_usage_unavailable":
-                return ChatGptUsageUnavailableError(
-                    message or "ChatGPT plan usage is not available right now."
-                )
-            if code == "subscription_sharing_unsupported_capability":
-                return ChatGptUnsupportedError(
-                    message or "Your ChatGPT plan does not take this request."
-                )
+            coded = plan_error(code, message, str(error.get("param", "") or ""))
+            if coded is not None:
+                return coded
         elif isinstance(error, str):
             message = error.strip()
     except ValueError:
@@ -169,6 +160,7 @@ def _http_failure(status: int, raw: bytes, url: str, headers: Any) -> ChatGptErr
     error.retry_final = (  # type: ignore[attr-defined]
         b"subscription_sharing_usage_limit_exceeded" in raw
         or b"subscription_sharing_unsupported_capability" in raw
+        or b"subscription_sharing_route_not_supported" in raw
     )
     return error
 
