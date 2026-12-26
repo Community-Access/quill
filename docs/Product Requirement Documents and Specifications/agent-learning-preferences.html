@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Agent learning preferences</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<header id="title-block-header">
+<h1 class="title">Agent learning preferences (technical
+specification)</h1>
+</header>
+<h1 id="agent-learning-preferences">Agent learning preferences</h1>
+<p>The shared editor settings store the agent-only preferences for QUILL
+and QUILL Lite. Defaults preserve the existing Classic workflow. The
+registered native UI must only offer a capability its current host can
+actually provide.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent_signal_mode</code></td>
+<td>Inherit the editor feedback or choose an agent-only signal
+mode.</td>
+</tr>
+<tr>
+<td><code>agent_signal_pack</code></td>
+<td>Current scheme or installed, explicitly supported VS Code Signals
+scheme.</td>
+</tr>
+<tr>
+<td><code>agent_voice_input_enabled</code></td>
+<td>False by default; permits only a deliberate local voice
+capture.</td>
+</tr>
+<tr>
+<td><code>agent_voice_output_enabled</code></td>
+<td>False by default; permits only installed local voice reply
+playback.</td>
+</tr>
+<tr>
+<td><code>agent_first_run_seen</code></td>
+<td>True for existing profiles, and after a new profile chooses or skips
+the chooser. Only a genuinely absent profile begins with False; this
+machine-local value persists until first use.</td>
+</tr>
+<tr>
+<td><code>agent_last_preset</code></td>
+<td>History of the last explicit preset choice, not a current
+configuration claim.</td>
+</tr>
+<tr>
+<td><code>agent_local_voice_choices</code></td>
+<td>Validated machine-local voice identifiers only, excluded from
+portable backups.</td>
+</tr>
+<tr>
+<td><code>agent_voice_aliases</code></td>
+<td>Validated exact phrases for safe local commands; reserved safety
+phrases are not editable.</td>
+</tr>
+<tr>
+<td><code>agent_voice_review_corrections</code></td>
+<td>Optional correction of the previous unchanged manual voice review
+only.</td>
+</tr>
+</tbody>
+</table>
+<p>Presets preview a proposed setting change and apply only checked
+settings to the existing live settings object. Existing narration and
+prompt-send keys are reused. No preset enables a wake word, starts a
+microphone, selects a cloud provider, or grants an approval. Guided is
+Supervised only when the underlying permission path genuinely enforces
+that constraint. A sample practice exercise must use a separate
+in-memory conversation and document.</p>
+<h2 id="continuous-local-voice-conversation">Continuous local voice
+conversation</h2>
+<p>In the native text-only AI Conversation and editor Ask windows,
+<strong>View &gt; Start voice conversation</strong> asks for explicit
+consent and a silence interval (0.2 to 10 seconds, initially 1.2). It
+requires local voice input and output to be enabled first. Audio stays
+on this computer; ordinary recognition after a real silence endpoint is
+sent through the normal text conversation route, including any document
+excerpts already configured. This is not available in document or
+project task windows that can execute tools. Those windows keep explicit
+capture and review.</p>
+<p>A completed local reply starts the next turn only when its actual
+conversation record matches the submitted turn and the local playback
+worker has exited. A forced maximum-length recognition segment is not a
+silence endpoint. Ctrl+F9 can finish listening, and it pauses playback
+or a waiting turn. “Hold on” pauses; “that’s all” ends. Resume from the
+View menu after a pause. Leaving the window, closing, changing the
+draft, a pending or declined request, or loss of the local speech path
+prevents an automatic microphone restart. There is no wake word, stored
+microphone audio, cloud voice, spoken approval, or local slash-command
+action in this loop.</p>
+<h2 id="choosing-an-installed-voice">Choosing an installed voice</h2>
+<p>In <strong>View &gt; Agent voice controls</strong>, use <strong>Find
+installed voices</strong>, then choose the preference scope and voice.
+The default applies across AI connections. A current-connection override
+applies just to that engine; the agent-answer role can override both.
+Choose the inherit/automatic row to remove an override without changing
+the other scopes. The voice identifiers and scope choices remain
+machine-local, and an unavailable choice falls back only to an available
+local voice, never to a cloud provider. Both editors use the same
+preferences and catalogue.</p>
+<p>Installed local playback can use system voices, Phonon, Kokoro ONNX,
+Piper with its installed model and configuration, eSpeak or DECtalk when
+their local runtime is ready. Agent WAV playback owns its output stream;
+stopping it does not purge an independent reader. Audio must drain
+before a continuous conversation can listen again. The learning sample
+uses the same installed voice policy and plays only after an explicit
+Play action.</p>
+<p><strong>Save this recap as local WAV</strong> reviews the text and
+asks for a new destination filename. It uses the selected local voice
+and its local synthesis settings; the WAV is staged, validated and
+published without overwriting a file. There is no cloud voice or
+automatic model download. If a local voice is no longer available, the
+user can review the text or choose another installed voice.</p>
+<h2 id="my-voice-commands-and-review-corrections">My Voice Commands and
+review corrections</h2>
+<p>Open <strong>View &gt; Agent voice controls &gt; My Voice
+Commands</strong> to add or remove exact aliases for implemented local
+reading commands. Changes take effect only when <strong>Save local
+commands</strong> succeeds. Built-in safety-sensitive phrases, including
+assent, send, approvals, and execution commands, cannot be reassigned.
+These aliases work only in explicit voice-command mode (or an explicitly
+started text-only voice conversation); ordinary dictation does not
+interpret aliases.</p>
+<p>Enable <strong>spoken corrections to the previous review</strong> in
+that dialog, then enable local command recognition. In manual capture,
+say the initial instruction and stop to review it. Further ordinary
+capture extends the held review without modifying the composer. Say
+“change heading to header” (or quote the two phrases) to correct one
+unique literal occurrence; multiple or uncertain matches do not change
+it. “Read it back” reads that review and “scratch that” discards it. The
+existing composer changes only when the person explicitly selects
+<strong>Append reviewed text to draft</strong>. A changed composer,
+waiting permission, or uncertain/action-capable command is not silently
+applied. Review or copy the recognized words instead.</p>
+<p>This does not enable spoken approval or automatic tool execution in
+task windows. Optional send-on-release is available only for ordinary
+text chat. In the optional text-only voice conversation, a correction or
+other unhandled command pauses automatic submission for review.</p>
+<h2 id="practice-an-agent-look">Practice an Agent Look</h2>
+<p>In <strong>View &gt; Practice an Agent Look</strong>, choose any look
+currently supported in that window. The menu is built from the native
+reader capabilities, not from a list of planned looks. In particular, a
+host that cannot enforce Guided supervision and Outcomes narration does
+not offer Guided practice.</p>
+<p>Every exercise has a separate synthetic newsletter, a fixed sample
+request, the real native conversation reader for the chosen look, and
+sample-only review controls. Press <strong>Run sample request</strong>
+to populate the conversation. Read the result using the chosen look,
+then press <strong>Review changes</strong>. Select the Community news
+change, accept it, then select the Coming events change and reject it.
+The Sample page shows the actual resulting text. <strong>Undo sample
+change</strong> restores the original sample. Pause/Resume is local to
+the exercise; Close discards every sample change. No provider,
+microphone, real document, task, saved session, terminal command, or
+global preference is used by the exercise. The ordinary session list,
+where present, contains only the sample session. Copying text remains an
+explicit user action.</p>
+<p>Tab travels through the native controls, Control+Tab changes notebook
+pages, and F1 reads contextual help. The same reader-specific reading
+actions used on real conversations work on the sample, including Alt+F2
+full record review when the reader provides it. The following guide
+distinguishes the reader from the common sample review buttons.</p>
+<table>
+<thead>
+<tr>
+<th>Look</th>
+<th>What to practise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classic</td>
+<td>Arrow through the native read-only transcript.</td>
+</tr>
+<tr>
+<td>Answer list</td>
+<td>Arrow through Messages; Tab to original text or Enter for formatted
+review.</td>
+</tr>
+<tr>
+<td>Terminal</td>
+<td>Arrow through tagged event lines; Alt+F2 opens a full record. Escape
+returns to the instruction. In a real Terminal host, prompt history and
+supported slash commands are also available.</td>
+</tr>
+<tr>
+<td>Workbench</td>
+<td>Tab between Sessions, Messages, review, Changes and Problems. Enter
+reads a selected row. Sample Problems is empty because no real check
+runs.</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>Left/Right collapse/expand; Enter reviews a record. Q finds a
+waiting question where present.</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>H/Shift+H moves between headings; Alt+F2 opens Accessible View.</td>
+</tr>
+<tr>
+<td>Changes</td>
+<td>Select a file, Enter moves to its hunks, Enter reads a hunk. Apply
+decisions using the explicit sample review controls.</td>
+</tr>
+<tr>
+<td>Braille-first</td>
+<td>Read compact status/rows; Enter or Alt+F2 opens the full
+record.</td>
+</tr>
+<tr>
+<td>Guided</td>
+<td>Read the plain result; use explicit review buttons to decide one
+sample change at a time. Offered only on a genuinely supervised
+host.</td>
+</tr>
+</tbody>
+</table>
+<p>The alternate VS Code signal pack is not enabled merely by selecting
+a Workbench preset. The existing supported signal mode remains unchanged
+where that optional pack is unavailable.</p>
+<h2 id="send-ordinary-text-on-key-release">Send ordinary text on key
+release</h2>
+<p>This option is off in every new conversation or window. In the native
+text-only AI Conversation (including the editor Ask conversation), first
+enable local voice input and the existing <strong>Hold the dictation key
+to talk</strong> setting. Choose <strong>View &gt; Send ordinary text on
+key release</strong> and explicitly confirm. With an empty, idle
+instruction field focused, hold Ctrl+F9 for at least half a second,
+speak an ordinary request, then release the key. Local recognition
+finishes before the recognized text goes through the existing text-only
+AI send route. Configured document context accompanies an ordinary
+request as usual; audio stays on the device.</p>
+<p>A brief press, a separate Stop and review, or starting with a button
+does not send. An existing draft or prior unhandled review is never
+overwritten or sent; review the result instead. Recognized commands,
+ambiguous assent, action-like phrases and slash commands remain in
+review. A changed draft, connection, session, waiting question, focus
+loss, cancellation or failed recognition prevents automatic submission.
+If a provider rejects a request after it has been placed in the draft,
+review that draft; no automatic retry occurs. Task windows have no
+send-on-release option, and voice cannot grant permissions or execute
+tools. Turn the option off through the same View menu. It does not
+persist or activate a microphone by itself.</p>
+</main>
+</body>
+</html>

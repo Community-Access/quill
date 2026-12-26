@@ -46,6 +46,7 @@ from quill.core.markdown_breaks import normalise_hard_break_style
 from quill.core.recent_documents import clamp_limit, remember
 from quill.core.recovery_triage import DEFAULT_KEEP_DAYS as RECOVERY_KEEP_DAYS
 from quill.core.session_restore import ASK_MODES, ASK_WHEN_IT_MATTERS
+from quill.core.settings_import import AGENT_MACHINE_SETTINGS
 from quill.core.settings_portable import (
     PortabilityReport,
     portable_export,
@@ -522,7 +523,7 @@ LOCAL_SETTINGS: frozenset[str] = frozenset({
     "window_width",
     "window_height",
     "window_maximized",
-})
+}) | AGENT_MACHINE_SETTINGS
 
 
 def export_portable(settings: Settings) -> tuple[dict[str, object], PortabilityReport]:
@@ -547,7 +548,7 @@ def import_portable(raw: object) -> tuple[Settings, PortabilityReport]:
 def load(path: Path | None = None) -> Settings:
     """Read the settings file. A missing, corrupt or foreign file gives defaults."""
     target = path if path is not None else settings_path()
-    settings = Settings()
+    settings = Settings(agent_first_run_seen=target.exists())
     try:
         raw = json.loads(target.read_text(encoding="utf-8"))
     except (OSError, ValueError):

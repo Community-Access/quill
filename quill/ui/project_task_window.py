@@ -110,6 +110,7 @@ class ProjectTaskWindow(AgentWindow):
             "when the turn ends, and Steer adds it to the running turn",
         )
         self._add_project_controls()
+        self.refresh_guided_controls()
         self._context_owner = None
         if (
             hooks.context_project is not None
@@ -195,6 +196,14 @@ class ProjectTaskWindow(AgentWindow):
             sizer.GetItemCount() - 1, row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )
 
+    def refresh_guided_controls(self) -> None:
+        from quill.ui.agent_guided_host import guided_selected
+
+        for name in ("Allowed Commands", "Engine Tools"):
+            button = getattr(self, "project_buttons", {}).get(name)
+            if button is not None:
+                button.Enable(not guided_selected(self))
+
     def _fit_project_controls(self) -> None:
         """Fit after all project rows, including real attached-context controls."""
         panel = self.instruction.GetParent()
@@ -229,6 +238,8 @@ class ProjectTaskWindow(AgentWindow):
         """Start a turn; the runner, and so the task's history, lives with the window."""
         self._approval.reset()
         self.ui.reset()
+        from quill.ui.agent_guided_host import configure_supervision
+
         coach = self.coach.GetValue()
         read_only = self._plan_launch(planning=planning, approved=approved)
         try:
@@ -239,6 +250,7 @@ class ProjectTaskWindow(AgentWindow):
                 runner = self._hooks.make_runner(self._approval, self.ui)
                 runner.emit = self._emit
                 self._runner = runner
+            configure_supervision(self, self._runner)
             context_args = (
                 {"reviewed_context": reviewed_context} if reviewed_context is not None else {}
             )
@@ -560,13 +572,16 @@ class ProjectTaskWindow(AgentWindow):
 
     def _bypass_on(self) -> bool:
         allow = getattr(self._runner, "allow_list", None)
-        return bool(allow is not None and allow.bypass)
+        return bool(
+            allow is not None and allow.bypass and not getattr(self._runner, "supervised", False)
+        )
 
     def _drop_broader_modes(self) -> bool:
         """Ask First turns the project's Run Commands Without Asking off, too."""
-        if not self._bypass_on():
+        allow = getattr(self._runner, "allow_list", None)
+        if allow is None or not allow.bypass:
             return False
-        self._runner.allow_list.set_bypass(False)
+        allow.set_bypass(False)
         return True
 
 

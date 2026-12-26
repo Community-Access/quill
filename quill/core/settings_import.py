@@ -25,7 +25,10 @@ if TYPE_CHECKING:
     from quill.core.settings import Settings
     from quill.core.settings_portable import PortabilityReport
 
-__all__ = ["PROGRAM_PATH_SETTINGS", "import_onto_current"]
+__all__ = ["AGENT_MACHINE_SETTINGS", "PROGRAM_PATH_SETTINGS", "import_onto_current"]
+
+#: Installed voice IDs and the current machine's onboarding decision never travel.
+AGENT_MACHINE_SETTINGS = frozenset({"agent_local_voice_choices", "agent_first_run_seen"})
 
 #: Settings naming a program QUILL starts. Trusted only when set on this machine.
 PROGRAM_PATH_SETTINGS: frozenset[str] = frozenset({

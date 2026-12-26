@@ -14,6 +14,30 @@ from __future__ import annotations
 __all__ = ["CONVERSATION_PURPOSES"]
 
 CONVERSATION_PURPOSES: dict[str, str] = {
+    "Choose how you work with an AI agent": (
+        "Review a preset and keep only the changes you want. The sample is illustrative "
+        "and plays only when you choose Play; nothing is sent to the AI."
+    ),
+    "Practice an Agent Look": (
+        "Learn the selected native reader using a synthetic newsletter. Review and decide "
+        "each sample change, undo or close without changing any real file or task."
+    ),
+    "My Voice Commands": (
+        "Manage your exact local voice phrases and optional review corrections. "
+        "Nothing listens, sends, or approves an action until you explicitly use a "
+        "supported control."
+    ),
+    "Start local voice conversation": (
+        "Choose whether recognized ordinary text may be submitted automatically in this "
+        "text-only conversation. No microphone opens until you give consent and start."
+    ),
+    "Voice conversation silence": (
+        "Choose how long ordinary speech must be quiet before a text-only request can send."
+    ),
+    "Send ordinary text on release": (
+        "Enable automatic ordinary text requests only after a deliberate hold and release "
+        "of the local dictation key in this conversation. Commands and approvals stay in review."
+    ),
     "Second Opinion": (
         "Ask a different AI you have set up to review the last answer. Choose the AI, "
         "read exactly what will be sent, then choose Send for Review; nothing is sent "

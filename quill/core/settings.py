@@ -2055,14 +2055,17 @@ def load_settings() -> Settings:
         to_versioned,
     )
 
-    adopt_legacy_settings_file(settings_path())  # before the load drops the moved keys
+    path = settings_path()
+    adopt_legacy_settings_file(path)  # before the load drops the moved keys
+    # A real new data profile is distinct from an existing profile with no new field.
+    fresh_profile = not path.exists()
     return load_with_migration(
-        settings_path(),
+        path,
         store_name="settings",
         parse=load_with_timeout_notice,
         serialize=to_versioned,
         is_legacy=is_legacy_settings_document,
-        default=Settings,
+        default=lambda: Settings(agent_first_run_seen=not fresh_profile),
         reconcile_unknown=reconcile_unknown_overrides,
         is_future=is_future_settings_document,
     )

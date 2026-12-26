@@ -109,7 +109,9 @@ class CommandApprovalDialog(wx.Dialog):
         self.once.SetHelpText("Runs this command now. The next command asks again.")
         row.Add(self.once, 0, wx.LEFT, _PAD)
         self.always: Any = None
-        if assessment.may_always_allow:
+        from quill.ui.agent_guided_host import guided_selected
+
+        if assessment.may_always_allow and not guided_selected(parent):
             self.always = wx.Button(self, _ALWAYS, "&Always allow this command here")
             self.always.SetHelpText(
                 "Runs it now and adds it to this project's allowed commands, so it "
@@ -154,7 +156,9 @@ def ask_command(parent: Any, assessment: CommandAssessment, question: str) -> st
     if result == wx.ID_OK:
         return "once"
     if result == _ALWAYS and assessment.may_always_allow:
-        return "always"
+        from quill.ui.agent_guided_host import guided_selected
+
+        return "deny" if guided_selected(parent) else "always"
     if result in (wx.ID_NO, _ALWAYS):
         return "deny"
     return LATER  # Escape, the close box, Answer later: no answer at all

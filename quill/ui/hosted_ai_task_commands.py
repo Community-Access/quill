@@ -81,6 +81,7 @@ class AgentTaskMixin:
         if engine is None:
             return
         connection, harness = engine
+        from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
         hooks = AgentTaskHooks(
@@ -92,10 +93,12 @@ class AgentTaskMixin:
             make_host=self._ai_task_host,
             starter=starter,
             plan_first_available=True,
+            guided_available=True,
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
             # Read in QUILL (#2530): the same door the conversation window is lent.
             chat_tools=self._ai_chat_tools() if hasattr(self, "_ai_chat_tools") else None,
+            voice=voice_hooks_for(self),
         )
         self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
 
@@ -134,6 +137,7 @@ class AgentTaskMixin:
             ),
             make_host=lambda bridge, note: AppTaskContext(bridge, note, self._ai_parent),
             title=spec.title,
+            guided_available=True,
             instruction_help=instruction_help,
             starter=starter,
             notifier=self._ai_task_notifier(),

@@ -50,6 +50,7 @@ from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.core.ai.plan_first import ApprovedPlan
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
+from quill.ui.agent_voice_host import AgentVoiceHooks, notify_composer_changed, speak_task_outcome
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
@@ -111,6 +112,8 @@ class AgentTaskHooks:
     #: #2530); ``None`` in an app with no editor, and the button is not built.
     chat_tools: Any = None
     plan_first_available: bool = False
+    guided_available: bool = False
+    voice: AgentVoiceHooks | None = None
 
 
 class AgentWindow(
@@ -193,6 +196,7 @@ class AgentWindow(
             if type(self).__name__ == "ProjectTaskWindow"
             else "agent_task",
             chord_for=getattr(hooks.insight, "chord_for", None),
+            guided_available=hooks.guided_available,
         )
         field_label = wx.StaticText(panel, label="&Instruction")
         self.instruction = make_prompt_box(  # the send key and its rules (#2549)
@@ -212,6 +216,7 @@ class AgentWindow(
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(panel, sizer, border=_PAD)
+        self._views.attach_voice(hooks.voice)
         self._build_plan_first(panel, sizer)
         self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 
@@ -285,6 +290,7 @@ class AgentWindow(
             return
         raw = self.instruction.GetValue()
         views = getattr(self, "_views", None)
+        notify_composer_changed(views)
         if views is not None and views.handle_terminal_command(raw):
             return
         text = raw.strip()
@@ -312,11 +318,10 @@ class AgentWindow(
             self._start(text)
         else:
             self._start(text, reviewed_context=prepared)
-        if prepared is not None:
-            if self._running:
-                owner.submitted(prepared)
-            elif not self.instruction.GetValue():
-                self.instruction.ChangeValue(raw)
+        if prepared is not None and self._running:
+            owner.submitted(prepared)
+        elif prepared is not None and not self.instruction.GetValue():
+            self.instruction.ChangeValue(raw)
 
     def resume(self) -> None:
         """Carry on a task held at a limit -- only ever because the person asked."""
@@ -405,6 +410,7 @@ class AgentWindow(
         reviewed_context: Any = None,
     ) -> None:
         from quill.core.ai.approvals import UiThreadBridge
+        from quill.ui.agent_guided_host import configure_supervision
 
         self._approval.reset()
         read_only = self._plan_launch(planning=planning, approved=approved)
@@ -413,12 +419,14 @@ class AgentWindow(
                 raise ValueError("Project attachments require a project task.")
             if approved is not None:
                 runner = self._runner
+                configure_supervision(self, runner)
                 self._host_bridge.reset()
                 session = runner.start_approved_plan(approved)
             else:
                 self._host_bridge = UiThreadBridge(wx.CallAfter)
                 host = self._hooks.make_host(self._host_bridge, self._write)
                 runner = self._hooks.make_runner(self._approval, host)
+                configure_supervision(self, runner)
                 runner.emit = self._emit
                 self._watch_usage(runner)
                 session = runner.start_plan(instruction) if read_only else runner.start(instruction)
@@ -515,7 +523,9 @@ class AgentWindow(
             self._after_turn(None)  # never auto-start a queued instruction after planning
             return
         # The outcome: spoken and brailled once, in front, as the mode allows.
-        self._tell(self._with_reply(self._outcome_words(summary, outcome), outcome))  # #2530
+        speak_task_outcome(
+            self, outcome, self._with_reply(self._outcome_words(summary, outcome), outcome), paused
+        )  # #2530
         # A turn held at a limit waits on Resume or Stop: that is needing you.
         if paused:
             self._notify(task_notify.EVENT_NEEDS_YOU)

@@ -64,7 +64,7 @@ def _read(root: Path) -> dict[str, object]:
 def load_preference(root: Path, window_kind: str) -> LookPreference:
     raw = _read(root)
     windows = raw.get("windows")
-    row = windows.get(window_kind) if isinstance(windows, dict) else None
+    row = windows.get(window_kind, windows.get("default")) if isinstance(windows, dict) else None
     if not isinstance(row, dict):
         return LookPreference()
     look = row.get("look")

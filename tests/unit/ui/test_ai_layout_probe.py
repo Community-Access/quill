@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,6 +36,7 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.tools import dialog_inventory  # noqa: E402
+from tests.unit.ui import agent_voice_layout_builders as voice_layout  # noqa: E402
 from tests.unit.ui import ai_layout_probe as layout  # noqa: E402
 
 LONG = (
@@ -453,6 +455,31 @@ SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
         "quill/ui/agent_legacy_review.py::show_legacy_answer_review::wx.Dialog",
         _legacy_answer_review,
     ),
+    "agent-learning-first-run": (
+        "quill/ui/agent_learning_dialog.py::AgentLearningDialog::subclass:wx.Dialog",
+        lambda: voice_layout.learning(True),
+    ),
+    "agent-learning-dynamic-settings": (
+        "quill/ui/agent_learning_dialog.py::AgentLearningDialog::subclass:wx.Dialog",
+        lambda: voice_layout.learning(False),
+    ),
+    "agent-voice-aliases": (
+        "quill/ui/agent_voice_alias_dialog.py::AgentVoiceAliasDialog::subclass:wx.Dialog",
+        voice_layout.aliases,
+    ),
+    "agent-practice-sample": (
+        "quill/ui/agent_practice_dialog.py::AgentPracticeDialog::subclass:wx.Dialog",
+        voice_layout.practice("classic", 0),
+    ),
+    "agent-practice-workbench-conversation": (
+        "quill/ui/agent_practice_dialog.py::AgentPracticeDialog::subclass:wx.Dialog",
+        voice_layout.practice("workbench", 1),
+    ),
+    "agent-practice-guided-review": (
+        "quill/ui/agent_practice_dialog.py::AgentPracticeDialog::subclass:wx.Dialog",
+        voice_layout.practice("guided", 2),
+    ),
+    "do-a-document-task-with-voice-controls": ("", voice_layout.voice_task),
     "review-plan": (
         "quill/ui/agent_plan_review.py::AgentPlanReviewDialog::subclass:wx.Dialog",
         _plan_review,
@@ -498,6 +525,13 @@ def out_folder(tmp_path: Path) -> Path:
     return Path(chosen) if chosen else tmp_path / "layout"
 
 
+DISPLAY_REQUIRED = pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native geometry and High Contrast need a display",
+)
+
+
+@DISPLAY_REQUIRED
 @pytest.mark.parametrize("surface", sorted(SURFACES))
 @pytest.mark.parametrize("scale", layout.SCALES, ids=lambda s: f"{round(s * 100)}pct")
 def test_every_control_is_whole_at_every_scale(
@@ -510,6 +544,7 @@ def test_every_control_is_whole_at_every_scale(
     assert layout.problems(report) == []
 
 
+@DISPLAY_REQUIRED
 @pytest.mark.parametrize("surface", sorted(SURFACES))
 def test_no_control_chooses_its_own_colours_so_high_contrast_can_repaint(
     wx_session_app: Any, surface: str
@@ -518,6 +553,7 @@ def test_no_control_chooses_its_own_colours_so_high_contrast_can_repaint(
     assert layout.contrast_problems(report) == []
 
 
+@DISPLAY_REQUIRED
 def test_a_larger_scale_makes_a_larger_window_with_the_same_controls(wx_session_app: Any) -> None:
     reports = [layout.probe(_approval, "allow-this-step", scale) for scale in layout.SCALES]
     widths = [report["client"][0] for report in reports]

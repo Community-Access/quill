@@ -344,6 +344,7 @@ class ProjectTaskMixin(AgentTaskMixin):
         connection, harness = engine
         if not self._ask_about_instruction_files(project):
             return
+        from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
 
         hooks = ProjectTaskHooks(
@@ -359,6 +360,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             cue=self._ai_cue,
             project=project.name,
             context_project=project,
+            guided_available=True,
             current_project=self._ai_project,
             context_data=self._project_data_dir(),
             explain_first=explain,
@@ -367,6 +369,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             undo_refused=lambda report: self._offer_undo_comparison(project, report),
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
+            voice=voice_hooks_for(self),
         )
         window = ProjectTaskWindow(self._ai_parent(), hooks)  # type: ignore[attr-defined]
         host = self._ai_host()  # type: ignore[attr-defined]

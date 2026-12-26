@@ -6917,7 +6917,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 419 audited sites (419 helped).
+Control coverage: 456 audited sites (456 helped).
 
 ### Every window, and what it is for
 
@@ -6954,6 +6954,8 @@ Control coverage: 419 audited sites (419 helped).
 **ChatGPT Plan Options.** Whether your ChatGPT plan may search the web, and Forget on This Computer.
 
 **Choose Your AI.** Choose where your AI comes from: QUILL's free AI, your ChatGPT plan or your own key. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+
+**Choose how you work with an AI agent.** Review a preset and keep only the changes you want. The sample is illustrative and plays only when you choose Play; nothing is sent to the AI.
 
 **Clear Recent Documents.** Asks before the recent list is emptied. No is the default, so Enter keeps the list; pinned documents stay either way.
 
@@ -7055,6 +7057,8 @@ Control coverage: 419 audited sites (419 helped).
 
 **Move QUILL Lite to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
+**My Voice Commands.** Manage your exact local voice phrases and optional review corrections. Nothing listens, sends, or approves an action until you explicitly use a supported control.
+
 **My Words and Phrases.** Everything dictation has been taught: words spelled your way, phrases that write something longer, and corrections. Each change is saved at once. Import adds the new entries from a Markdown or CSV file after showing them, and Export saves the list to a file.
 
 **New Prompt.** Write a prompt to keep: its name, its category and the instruction itself. Type {selection} where the text you run it on should go.
@@ -7070,6 +7074,8 @@ Control coverage: 419 audited sites (419 helped).
 **Paste Copied Files.** Choose what goes in for the files you copied in File Explorer: each file's text, read the way the editor opens it, or each file's full path. Files that are too large or are not text are left out and named.
 
 **Plain Language.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
+
+**Practice an Agent Look.** Learn the selected native reader using a synthetic newsletter. Review and decide each sample change, undo or close without changing any real file or task.
 
 **Preferences.** Every setting QUILL Lite has, in one window. Two of them live only here: what Control N creates, and how often unsaved work is copied aside. The rest -- theme, word wrap, and the editor font -- are also on the View menu, where you will reach them faster.
 
@@ -7117,6 +7123,8 @@ Control coverage: 419 audited sites (419 helped).
 
 **Second Opinion.** Ask a different AI you have set up to review the last answer. Choose the AI, read exactly what will be sent, then choose Send for Review; nothing is sent before that. The review is labelled with which AI wrote it, is shown only here, and is not added to the conversation or sent to the first AI.
 
+**Send ordinary text on release.** Enable automatic ordinary text requests only after a deliberate hold and release of the local dictation key in this conversation. Commands and approvals stay in review.
+
 **Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -7132,6 +7140,8 @@ Control coverage: 419 audited sites (419 helped).
 **Spelling Review.** Every word in this document that is not in the dictionary, one at a time, with suggestions you can arrow through. Change it, change every one like it, ignore it, or add it to your dictionary so it is never questioned again.
 
 **Spelling Suggestions.** Better spellings for the word the cursor was in, closest first. Choose one and press Enter to replace the word; press Escape to leave it as you wrote it. Alt F7 adds it to your dictionary instead, if it was right all along.
+
+**Start local voice conversation.** Choose whether recognized ordinary text may be submitted automatically in this text-only conversation. No microphone opens until you give consent and start.
 
 **Suggested Headings.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
@@ -7152,6 +7162,8 @@ Control coverage: 419 audited sites (419 helped).
 **Use This Project's Agent Notes?.** This project has notes written for AI agents. Use them, leave them out, or read them first. QUILL asks once per project, and nothing in them can approve a command or a change.
 
 **Use the Shared Word List.** Which of your words will be added to the list QUILL, QUILL Transcribe and Quill Inkwell share, before QUILL Lite starts using it. Use the Shared List goes ahead; Cancel keeps QUILL Lite's own list.
+
+**Voice conversation silence.** Choose how long ordinary speech must be quiet before a text-only request can send.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
@@ -7682,6 +7694,66 @@ Control coverage: 419 audited sites (419 helped).
 
 - `self.status`: W means working, question mark means waiting, OK means done. Alt F2 reads full status.
 - `self.rows`: Compact whole-word rows. Enter or Alt F2 reads the full original message. Tab goes to the instruction prompt.
+#### AgentGuidedPanel (`quill/ui/agent_guided_panel.py`)
+
+- `self.answer`: Read the answer in plain words. Alt F2 reads the original answer. Escape or Tab returns to the instruction prompt. A new answer does not move your reading position.
+#### AgentLearningDialog (`quill/ui/agent_learning_dialog.py`)
+
+- `self`: Review a preset and check only the settings to apply. No sample plays automatically.
+- `self.cards`: Arrow through the presets. Unavailable cards cannot be applied.
+- `self.description`: Read the sample and capability information. Nothing is sent.
+- `self.play`: Play this illustrative text with an installed local voice.
+- `self.stop`: Stop only this sample preview.
+- `self.apply`: Confirm only the checked setting changes.
+- `self.cancel`: Leave without applying the preset.
+- `box`: Uncheck to leave this setting unchanged.
+#### AgentPracticeDialog (`quill/ui/agent_practice_dialog.py`)
+
+- `self`: Practice with a sample newsletter. No real document or settings change.
+- `self.instruction`: This is the fixed, read-only instruction for the sample.
+- `self.pages`: Use Control Tab to change pages. Review the sample and the result.
+- `self.guidance`: Read the next sample step and the selected look’s reading keys.
+- `self.document`: Read the current in-memory sample; accepted and undone edits appear here.
+- `self.review_text`: Read the selected sample heading change before deciding.
+- `self.hunks`: Select a change to read before accepting or rejecting it.
+- `close`: Discard all sample changes and close.
+#### ClassicSampleReader (`quill/ui/agent_practice_reader.py`)
+
+- `self.text`: Read the sample conversation. Nothing here can affect a real task.
+#### AgentVoiceControls (`quill/ui/agent_voice_controls.py`)
+
+- `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions.
+- `self.input_enabled`: Opt in to explicit local capture; never starts listening.
+- `self.command_mode`: Explicit session-only mode: read the last answer, status, changes, Brief Me, or switch looks. It never sends, steers, undoes or grants an approval.
+- `self.my_commands`: Edit safe voice aliases and optional review corrections. No recording starts.
+- `self.output_enabled`: Use installed local voice for completed replies.
+- `self.start`: Explicitly start local capture, after voice playback stops.
+- `self.stop`: Keep final local recognition for review.
+- `self.cancel`: Discard captured speech and close the microphone.
+- `self.review`: Provisional text is never inserted. Copy or explicitly append final review.
+- `self.insert`: Append only if the original composer and draft are unchanged.
+- `self.refresh`: List installed system voices only, without downloading anything.
+- `self.voice_scope`: Choose default, current AI connection, or the agent answer role. A role override takes precedence over a connection, then default.
+- `self.voice`: Choose an installed voice or remove this scope's override.
+- `self.stop_reply`: Stop this agent's local playback.
+#### AgentVoiceAliasDialog (`quill/ui/agent_voice_alias_dialog.py`)
+
+- `self`: Customize exact phrasing for safe local commands. No phrase grants or sends anything.
+- `self.rows`: Arrow through your assigned aliases. Remove deletes only that alias.
+- `self.phrase`: Enter a new whole-utterance phrase, up to 120 characters.
+- `self.action`: Select an implemented safe local command. Fixed approval and send phrases cannot be changed.
+- `add`: Validate and add this exact phrase to the list, not the saved settings yet.
+- `self.remove`: Remove the selected custom phrase only.
+- `self.corrections`: In manual voice command mode, change quoted words if uniquely present; scratch that discards this review; read it back reads the review. The actual composer remains unchanged until Append is pressed.
+- `ok`: Save these aliases and review correction setting. Recording stays off.
+- `cancel`: Leave previous saved preferences unchanged.
+#### NativeVoiceConversation (`quill/ui/agent_voice_conversation_host.py`)
+
+- `dialog`: Choose Yes to opt into automatic text-only requests for this session.
+- `silence`: 12 means 1.2 seconds. 2 to 100 tenths are supported.
+#### NativeReleaseSend (`quill/ui/agent_release_send_host.py`)
+
+- `dialog`: Enable automatic ordinary text-only requests for this window only.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.

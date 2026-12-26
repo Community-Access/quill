@@ -84,6 +84,9 @@ class RecognizedPhrase:
     #: only, so "correct that" can ask the other built-in engine (D-19). Never
     #: compared, never shown, dropped at the next phrase.
     audio: Any = field(default=None, compare=False, repr=False)
+    #: True only when the local detector ended this phrase on silence, not a forced
+    #: length boundary or explicit flush. Other recognizers leave it False.
+    endpoint_silence: bool = field(default=False, compare=False, repr=False)
 
 
 @dataclass(frozen=True, slots=True)

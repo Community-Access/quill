@@ -1,0 +1,391 @@
+"""Real Full/Lite native voice hooks, preserving existing speech fallback and draft."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import wx
+
+from quill.core.announce.adapters import BrailleSink
+from quill.core.announce.service import AnnouncementService
+from quill.core.dictation_owner import microphone_holder
+from quill.core.lite.settings import Settings as LiteSettings
+from quill.core.settings import Settings, save_settings
+from quill.core.transcription_settings import EditorDictationSettings
+from quill.core.windows_dictation.hold import HoldAction
+from quill.ui.agent_voice_controls import AgentVoiceControls
+from quill.ui.agent_voice_layout import reveal_voice_panel
+from quill.ui.dpi import dip
+
+
+@dataclass(frozen=True)
+class AgentVoiceHooks:
+    settings: EditorDictationSettings
+    save: Callable[[], None]
+    announcements: AnnouncementService
+    app: str
+
+
+def voice_hooks_for(editor: Any) -> AgentVoiceHooks | None:
+    get_host = getattr(editor, "_ai_host", None)
+    if not callable(get_host):
+        return None
+    host = get_host()
+    settings = getattr(host, "settings", None)
+    if isinstance(settings, Settings):
+        make = getattr(editor, "_announce_service", None)
+        service = make() if callable(make) else None
+        if not isinstance(service, AnnouncementService):
+            return None
+
+        def save() -> None:
+            if host.settings is not settings:
+                raise OSError("The active settings object changed.")
+            save_settings(settings)
+
+        return AgentVoiceHooks(settings, save, service, "quill")
+    if isinstance(settings, LiteSettings):
+        voice = getattr(host, "voice", None)
+        braille = getattr(voice, "braille", None)
+        save_lite = getattr(host, "save_settings", None)
+        if not callable(braille) or not callable(save_lite):
+            return None
+
+        def mirror(text: str) -> str:
+            braille(text)
+            return ""
+
+        def save() -> None:
+            if host.settings is not settings or not save_lite():
+                raise OSError("QUILL Lite settings could not be saved.")
+
+        return AgentVoiceHooks(settings, save, AnnouncementService([BrailleSink(mirror)]), "lite")
+    return None
+
+
+class AgentVoiceBinding:
+    def __init__(
+        self,
+        window: wx.Frame,
+        parent: wx.Window,
+        sizer: wx.Sizer,
+        *,
+        composer: Callable[[], wx.TextCtrl | None],
+        pending: Callable[[], object | None],
+        hooks: AgentVoiceHooks,
+        announce: Callable[[str], None],
+        key_available: Callable[[], bool],
+    ) -> None:
+        self.window = window
+        self.parent = parent
+        self.sizer = sizer
+        self.composer = composer
+        self.pending = pending
+        self.hooks = hooks
+        self._announce = announce
+        self.key_available = key_available
+        self.closed = False
+        self.continuous: Any = None
+        self._blocked_key_down = False
+        self.panel = AgentVoiceControls(
+            parent,
+            composer=composer,
+            pending=pending,
+            settings=hooks.settings,
+            save_settings=hooks.save,
+            announcements=hooks.announcements,
+            announce=announce,
+            app=hooks.app,
+        )
+        self.panel.current_engine = lambda: str(
+            getattr(getattr(window, "_hooks", None), "connection", "")
+            or getattr(getattr(window, "_service", None), "connection_in_use", "")
+            or ""
+        )
+        sizer.Add(self.panel, 1, wx.EXPAND | wx.ALL, dip(parent, 4))
+        sizer.Show(self.panel, False)
+        self.timer = wx.Timer(window)
+        window.Bind(wx.EVT_TIMER, self._poll, self.timer)
+        window.Bind(wx.EVT_ACTIVATE, self._activate)
+
+    def toggle_panel(self) -> None:
+        if self.closed:
+            return
+        if self.panel.IsShown():
+            if self.continuous is not None:
+                self.continuous.stop()
+            if self.panel.capture.active:
+                self.panel.cancel_listening()
+            self.sizer.Show(self.panel, False)
+            self.parent.Layout()
+            if (composer := self.composer()) is not None:
+                composer.SetFocus()
+        else:
+            self.panel.sync_preferences()
+            self.sizer.Show(self.panel, True)
+            reveal_voice_panel(self.window, self.parent)
+            self.panel.input_enabled.SetFocus()
+
+    def handle_key(self, event: wx.KeyEvent) -> bool:
+        if (
+            not self.closed
+            and event.GetKeyCode() == wx.WXK_F1
+            and not event.HasAnyModifiers()
+            and self.panel.IsShown()
+        ):
+            focus = wx.Window.FindFocus()
+            if focus and (focus is self.panel or self.panel.IsDescendant(focus)):
+                self._announce(focus.GetHelpText() or self.panel.GetHelpText())
+                return True
+        conversation = getattr(self, "continuous", None)
+        if (
+            conversation is not None
+            and conversation.active
+            and not self.closed
+            and self.key_available()
+            and event.GetKeyCode() == wx.WXK_F9
+            and event.ControlDown()
+            and not event.AltDown()
+            and not event.ShiftDown()
+        ):
+            if not self._blocked_key_down:
+                self._blocked_key_down = True
+                conversation.key()
+            if not self.timer.IsRunning():
+                self.timer.Start(50)
+            return True
+        if (
+            self.closed
+            or not self.key_available()
+            or not self.hooks.settings.agent_voice_input_enabled
+            or wx.Window.FindFocus() is not self.composer()
+            or event.GetKeyCode() != wx.WXK_F9
+            or not event.ControlDown()
+            or event.AltDown()
+            or event.ShiftDown()
+        ):
+            return False
+        if self.pending() is not None:
+            if not self._blocked_key_down:
+                self._blocked_key_down = True
+                self._announce("Answer the waiting question before starting voice input.")
+            if not self.timer.IsRunning():
+                self.timer.Start(50)
+            return True
+        if not self.panel.IsShown():
+            self.sizer.Show(self.panel, True)
+            reveal_voice_panel(self.window, self.parent)
+        self.panel.key_pressed(key_down=True)
+        if not self.timer.IsRunning():
+            self.timer.Start(50)
+        return True
+
+    def _poll(self, _event: wx.TimerEvent) -> None:
+        if self._blocked_key_down:
+            if not wx.GetKeyState(wx.WXK_F9):
+                self._blocked_key_down = False
+                self.timer.Stop()
+            return
+        action = self.panel.key_polled(key_down=wx.GetKeyState(wx.WXK_F9))
+        if action in (HoldAction.DONE, HoldAction.RELEASE):
+            self.timer.Stop()
+
+    def _activate(self, event: wx.ActivateEvent) -> None:
+        if not event.GetActive() and not self.closed:
+            self.timer.Stop()
+            self._blocked_key_down = False
+            if self.continuous is not None:
+                self.continuous.stop()
+            if self.panel.capture.active:
+                self.panel.cancel_listening(notify=False)
+            self.panel.readback.stop()
+        event.Skip()
+
+    def pending_changed(self) -> None:
+        conversation = getattr(self, "continuous", None)
+        if conversation is not None:
+            conversation.changed()
+        if not self.closed and self.pending() is not None and self.panel.capture.active:
+            self.panel.cancel_listening(notify=False)
+
+    def composer_changed(self) -> None:
+        if not self.closed:
+            if self.continuous is not None:
+                self.continuous.composer_changed()
+            self.panel.composer_changed()
+
+    def deliver_reply(
+        self,
+        text: str,
+        fallback_text: str,
+        *,
+        engine: str,
+        fallback_announce: Callable[[str], None],
+    ) -> bool:
+        conversation = getattr(self, "continuous", None)
+        if conversation is not None and conversation.active:
+            return conversation.reply(text)
+        if (
+            self.closed
+            or not self.hooks.settings.agent_voice_output_enabled
+            or not text.strip()
+            or not self.window.IsActive()
+        ):
+            return False
+        if self.panel.capture.active:
+            return True
+        try:
+            if microphone_holder() is not None:
+                return False
+        except Exception:  # noqa: BLE001
+            return False
+        self.panel.deliver_reply(
+            text,
+            agent_engine=engine,
+            fallback_text=fallback_text,
+            fallback_announce=fallback_announce,
+        )
+        return True
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            if self.continuous is not None:
+                self.continuous.stop()
+            self.timer.Stop()
+            self.panel.close()
+
+
+class AgentVoiceViewsMixin:
+    _voice: AgentVoiceBinding | None
+    window: Any
+    _parent: Any
+    _sizer: Any
+    _composer: Callable[[], Any]
+    model: Any
+    _announce: Callable[[str], None]
+    _chord_for: Callable[[str], str] | None
+    _view_menu: Any
+
+    def _voice_key_available(self) -> bool:
+        return bool(self._available_key(self._chord_for, "Ctrl+F9"))
+
+    def attach_voice(
+        self, hooks: AgentVoiceHooks | None, *, continuous_send: Callable[[], bool] | None = None
+    ) -> None:
+        if hooks is None or self._voice is not None:
+            return
+        from quill.core.ai.conversation_model import RecordState
+
+        self._voice = AgentVoiceBinding(
+            self.window,
+            self._parent,
+            self._sizer,
+            composer=self._composer,
+            pending=lambda: next(
+                (row for row in self.model.records if row.state is RecordState.PENDING), None
+            ),
+            hooks=hooks,
+            announce=self._announce,
+            key_available=self._voice_key_available,
+        )
+        item = self._view_menu.Append(wx.ID_ANY, "Agent voice controls...")
+        binding = self._voice
+        self.window.Bind(wx.EVT_MENU, lambda _event: binding.toggle_panel(), item)
+        from quill.ui.agent_learning_host import install_learning_actions
+
+        install_learning_actions(self, hooks)
+        from quill.ui.agent_brief_host import install_brief_actions
+
+        actions = install_brief_actions(self, hooks)
+        from quill.ui.agent_voice_command_host import dispatch_local_command
+
+        binding.panel.command = lambda intent: dispatch_local_command(
+            self, intent, brief=actions.brief
+        )
+        if continuous_send is not None:
+            from quill.ui.agent_voice_conversation_host import install_voice_conversation
+
+            install_voice_conversation(self, binding, continuous_send)
+
+    def deliver_local_reply(
+        self,
+        text: str,
+        fallback_text: str,
+        *,
+        engine: str,
+        fallback_announce: Callable[[str], None],
+    ) -> bool:
+        return self._voice is not None and self._voice.deliver_reply(
+            text, fallback_text, engine=engine, fallback_announce=fallback_announce
+        )
+
+    def composer_changed(self) -> None:
+        if self._voice is not None:
+            self._voice.composer_changed()
+
+
+def notify_composer_changed(views: Any) -> None:
+    changed = getattr(views, "composer_changed", None)
+    if callable(changed):
+        changed()
+
+
+def deliver_native_reply(
+    views: Any,
+    text: str,
+    fallback_text: str,
+    *,
+    engine: str,
+    fallback_announce: Callable[[str], None],
+) -> bool:
+    deliver = getattr(views, "deliver_local_reply", None)
+    # Only the native adapter's explicit True means it handled the reply.
+    # Unknown adapter objects must not silence the ordinary announcement.
+    return callable(deliver) and (
+        deliver(text, fallback_text, engine=engine, fallback_announce=fallback_announce) is True
+    )
+
+
+def _conversation_store(host: Any) -> Path | None:
+    """The editor's ``ai-sessions`` folder: QUILL's is the one Ask Quill writes."""
+    from quill.core.ai.sessions import SESSIONS_FOLDER
+
+    data_dir = getattr(host._ai_host(), "data_dir", None)
+    return Path(data_dir) / SESSIONS_FOLDER if data_dir else None
+
+
+def _talk_to_it(frame: Any, host: Any) -> None:
+    """Dictation in the message box, on the Talking to AI profile (dict.md 3.2)."""
+    frame._setup_recordings = getattr(host, "cmd_cloud_transcription_setup", None)
+    if not callable(getattr(host, "cmd_dictation_into", None)):
+        return
+    from quill.ui.windows_dictation_tools import bind_field_dictation
+
+    box = frame.message_box
+    box._quill_dictation_profile = "ai"  # type: ignore[attr-defined]
+    box._quill_dictation_after_phrase = frame.send_dictated  # type: ignore[attr-defined]
+    bind_field_dictation(frame, [box], host)
+    mute = getattr(host, "_dictation_mute_for_reply", None)
+    if callable(mute):
+        frame.on_reply = lambda text: mute(text, box)
+
+
+def speak_task_outcome(window: Any, outcome: Any, said: str, paused: bool) -> None:
+    """Mirror the normal outcome path; errors, limits and silence stay unchanged."""
+    if (
+        outcome.error
+        or paused
+        or not said
+        or not deliver_native_reply(
+            getattr(window, "_views", None),
+            window._turn_reply,
+            said,
+            engine=window._hooks.connection,
+            fallback_announce=window._tell,
+        )
+    ):
+        window._tell(said)

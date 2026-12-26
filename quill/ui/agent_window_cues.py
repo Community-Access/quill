@@ -57,6 +57,9 @@ class AgentWindowCuesMixin:
         self._schedule_cues()
 
     def _play_agent_cue(self, event: str | None) -> None:
+        settings = getattr(getattr(self._hooks, "voice", None), "settings", None)
+        if getattr(settings, "agent_signal_mode", "inherit") in ("speech", "silent"):
+            return  # words and required warnings still travel through the normal path
         clip = agent_cues.clip_for(event) if event else ""
         cue = self._cue_player()
         if not clip or cue is None:

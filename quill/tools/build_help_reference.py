@@ -254,6 +254,14 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/agent_changes_panel.py",
             "quill/ui/agent_braille_panel.py",
             "quill/ui/agent_guided_panel.py",
+            "quill/ui/agent_learning_dialog.py",
+            "quill/ui/agent_practice_dialog.py",
+            "quill/ui/agent_practice_reader.py",
+            "quill/ui/agent_voice_controls.py",
+            "quill/ui/agent_voice_alias_dialog.py",
+            "quill/ui/agent_voice_conversation_host.py",
+            "quill/ui/agent_release_send_host.py",
+            "quill/ui/agent_brief_host.py",
             "quill/ui/ai_prompt_box.py",
             "quill/ui/agent_window_replies.py",
             "quill/ui/paste_file.py",
@@ -276,10 +284,6 @@ HELD_BACK: frozenset[tuple[str, str]] = frozenset({
     ("quill/ui/radio/youtube_comments_write.py", "*"),
     ("quill/ui/radio/youtube_live_chat_window.py", "self._send_box"),
     ("quill/ui/radio/youtube_live_chat_window.py", "self._send_button"),
-    # The Guided reader is audited, but its chooser and panel registration
-    # stay unavailable until actual supervised execution and Outcomes work.
-    # Remove only when the host capability has been implemented and verified.
-    ("quill/ui/agent_guided_panel.py", "*"),
 })
 
 

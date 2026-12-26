@@ -847,7 +847,7 @@ def test_load_settings_missing_file_returns_defaults_without_writing(
 ) -> None:
     monkeypatch.setenv("QUILL_DATA_DIR", str(tmp_path))
     loaded = load_settings()
-    assert loaded == Settings()
+    assert loaded == Settings(agent_first_run_seen=False)
     # A fresh install must not eagerly create settings.json on read.
     assert not settings_path().exists()
 

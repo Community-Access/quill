@@ -1,0 +1,154 @@
+"""Bind explicit learning and sample practice to the native host's real preferences."""
+
+from __future__ import annotations
+
+import sys
+from typing import Any
+
+import wx
+
+from quill.core.ai.agent_learning_chooser import LearningCapabilities
+from quill.core.ai.agent_learning_commit import (
+    persist_learning,
+    preference_snapshot,
+    restore_preferences,
+)
+from quill.core.ai.agent_local_capture import installed_local_engines
+from quill.core.ai.agent_local_voice_runtime import installed_agent_voices
+from quill.core.ai.agent_look_preferences import LookPreference, save_preference
+from quill.core.ai.agent_practice_guide import practice_guides
+from quill.ui.agent_guided_host import can_switch_guided
+from quill.ui.agent_learning_dialog import choose_learning_preset
+from quill.ui.agent_practice_dialog import open_practice
+
+
+def capabilities_for(view: Any) -> LearningCapabilities:
+    try:
+        local_input = bool(
+            installed_local_engines(view._voice.hooks.settings.windows_dictation_language or "en")
+        )
+    except Exception:  # noqa: BLE001
+        local_input = False
+    try:
+        local_output = any(
+            row.installed
+            for rows in installed_agent_voices(view._voice.hooks.settings).values()
+            for row in rows
+        )
+    except Exception:  # noqa: BLE001
+        local_output = False
+    return LearningCapabilities(
+        frozenset(("classic", *view._panels)),
+        local_voice_input=local_input,
+        local_voice_output=local_output,
+        vscode_signals=False,
+    )
+
+
+def screen_reader_active() -> bool:
+    try:
+        if sys.platform == "win32":
+            from quill.platform.windows.sr_detect import cached_screen_reader_active
+        elif sys.platform == "darwin":
+            from quill.platform.macos.sr_detect import cached_screen_reader_active
+        else:
+            return False
+        return cached_screen_reader_active()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def open_learning(view: Any, hooks: Any, *, first_run: bool = False) -> bool:
+    settings = hooks.settings
+    previous = preference_snapshot(settings)
+    current = view.look
+    result = choose_learning_preset(
+        view.window,
+        settings,
+        current.look,
+        capabilities_for(view),
+        first_run=first_run,
+        screen_reader_active=screen_reader_active() if first_run else False,
+        announce=view._announce,
+    )
+    if result is None:
+        return False
+    if not can_switch_guided(view, result.look):
+        restore_preferences(settings, previous)
+        view._announce("Finish or stop the current turn before applying this preset.")
+        return False
+    choice = LookPreference(result.look, current.tab_to_review)
+    committed = persist_learning(
+        settings,
+        previous,
+        result,
+        current.look,
+        save=hooks.save,
+        save_look=lambda _: save_preference(
+            view._root, "default" if first_run else view._kind, choice
+        ),
+    )
+    if not committed.accepted:
+        view._announce(committed.message)
+        return False
+    view.use(choice, remember=False)
+    view._voice.panel.sync_preferences()
+    view._announce("Selected learning preferences applied.")
+    return True
+
+
+def install_learning_actions(view: Any, hooks: Any) -> None:
+    menu = view._view_menu
+    item = menu.Append(wx.ID_ANY, "Agent learning presets...")
+    view.window.Bind(wx.EVT_MENU, lambda _: open_learning(view, hooks), item)
+    practice = wx.Menu()
+    for guide in practice_guides(("classic", *view._panels)):
+        item = practice.Append(wx.ID_ANY, f"Practice {guide.label}...")
+
+        def run(_event: wx.CommandEvent, look=guide.look) -> None:
+            current = ("classic", *view._panels)
+            if look not in current:
+                view._announce("That look is not available in this window.")
+                return
+            open_practice(view.window, look=look, supported=current, announce=view._announce)
+
+        view.window.Bind(wx.EVT_MENU, run, item)
+    menu.AppendSubMenu(practice, "Practice an Agent Look")
+    install_first_run(view, hooks)
+
+
+_ONBOARDING: set[int] = set()
+
+
+def install_first_run(view: Any, hooks: Any) -> None:
+    """Show only for a new, actually shown editor profile, once at a safe idle moment."""
+    if hooks.settings.agent_first_run_seen:
+        return
+
+    def show_once() -> None:
+        if (
+            hooks.settings.agent_first_run_seen
+            or view._closed
+            or not view.window.IsShownOnScreen()
+            or not can_switch_guided(view, "guided")
+            or getattr(view.window, "_running", False)
+            or getattr(view.window, "_busy", False)
+        ):
+            return
+        identity = id(hooks.settings)
+        if identity in _ONBOARDING:
+            return
+        _ONBOARDING.add(identity)
+        try:
+            open_learning(view, hooks, first_run=True)
+        finally:
+            _ONBOARDING.discard(identity)
+
+    def shown(event: wx.ShowEvent) -> None:
+        if event.GetEventObject() is view.window and event.IsShown():
+            wx.CallAfter(show_once)
+        event.Skip()
+
+    view.window.Bind(wx.EVT_SHOW, shown)
+    if view.window.IsShownOnScreen():
+        wx.CallAfter(show_once)

@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import asdict, fields
 
 from quill.core.settings import Settings
-from quill.core.settings_import import PROGRAM_PATH_SETTINGS
+from quill.core.settings_import import AGENT_MACHINE_SETTINGS, PROGRAM_PATH_SETTINGS
 from quill.core.settings_portable import (
     PortabilityReport,
     portable_export,
@@ -160,7 +160,7 @@ _MACHINE_PATHS: frozenset[str] = frozenset({
     "vault_templates_folder",
     "watch_folder_path",
 })
-LOCAL_SETTINGS: frozenset[str] = _MACHINE_PATHS | PROGRAM_PATH_SETTINGS
+LOCAL_SETTINGS = _MACHINE_PATHS | PROGRAM_PATH_SETTINGS | AGENT_MACHINE_SETTINGS
 
 
 def export_settings(settings: Settings) -> dict[str, object]:
