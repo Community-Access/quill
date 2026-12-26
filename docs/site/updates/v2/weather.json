@@ -2,19 +2,78 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 20,
-  "generated_at": "2026-12-25T00:49:47Z",
-  "expires_at": "2027-03-25T00:49:47Z",
+  "sequence": 21,
+  "generated_at": "2026-12-26T05:01:18Z",
+  "expires_at": "2027-03-26T05:01:18Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "3.2.0+2"
     },
     "beta": {
-      "current": "3.2.0+2"
+      "current": "3.2.1+2"
     }
   },
   "releases": [
+    {
+      "version": "3.2.1+2",
+      "tag": "quill-weather-v3.2.1-build.2",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-26T05:01:18Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-26T05:01:18Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.1-build.2",
+      "notes_summary": "# What's new in Quill Weather 3.2.1\n\nIt rained hard overnight and you want to know how much fell at home. In Quill Weather 3.2.1 you choose **Recent Rain** in the Show weather list and hear the place, the amount, the 24-hour window and the local time it ended, in that order. Your places, alert choices and settings carry over when you update.\n\n## Recent Rain you can trust\n\nWhen NOAA has it, Quill Weather now uses its gauge-informed 24-hour estimate, which is checked against rain gauges and is usually closer to what your own gauge says. When only the radar-only estimate is available, the report says so. It also tells you when the nearest estimate does not quite match the time you asked for, when a value is missing, and when older data is no longer available. No reading is never reported as no rain.\n\n## See where the number came from\n\nWhile Recent Rain is showing, choose **Rain Details** below the report. It names the place and the point it measured, the NOAA source and product, the exact times in local time and UTC, and the units. You can pick a 24-hour window that ends at 7 a.m., the time many people read a morning rain gauge. **Copy Rain Details** puts the same text on the clipboard, and focus stays where it was.\n\n## Nearby rain gauges\n\nFor a place in the United States, Recent Rain now also lists up to three CoCoRaHS volunteer rain gauges within about 25 miles, with what each one measured and when. They are people's own daily readings, so they are labelled separately from NOAA's estimate and may be read at a different time. Quill Weather asks CoCoRaHS only for your state's daily reports; your coordinates stay on your computer, and Safe Mode turns it off.\n\n## Also in this build\n\n- When QuillVille is not on this computer, Help > About says it can install and update the whole QUILL family in one place, with a Get QuillVille button. It is free and never required.\n- If an AI reply is still arriving, or you have typed a message to the AI and not sent it, **Install and restart now** waits and installs the update when you close the app.\n- You can choose whether a Windows notification tells you when an AI task needs your answer or finishes while Quill Weather is in the background. It is off unless you turn it on, in Choose Your AI.\n- Get Help from Support now says how the last announcement reached you, without including what was said.\n\nFor every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the [Quill Weather user guide](https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.\n\n",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.2.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.1-build.2/Quill-Weather-Portable-3.2.1.zip",
+          "size": 122061888,
+          "sha256": "d131ffcae4b61675366f1e86d8b6780c61e897eb2cae622e771c6478da9a7185"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.2.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.1-build.2/Quill-Weather-Setup-Shared-3.2.1.exe",
+          "size": 318752096,
+          "sha256": "bda22710e1999389de016fc36e632057d550dfcf531fd35831fd85ad264aa7d5"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.2.0+2",
+        "3.2.0+1",
+        "3.1.1+1",
+        "3.1.0+1",
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.2.0+2",
       "tag": "quill-weather-v3.2.0-build.2",
