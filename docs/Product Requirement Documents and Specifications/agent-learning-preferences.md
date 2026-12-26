@@ -50,7 +50,10 @@ or local slash-command action in this loop.
 
 ## Choosing an installed voice
 
-In **View > Agent voice controls**, use **Find installed voices**, then choose
+In **View > Agent voice controls**, Tab navigates the scrollable controls, with
+context help on F1. The focused control scrolls into view without displacing
+the composer; the panel does not claim the task window’s Alt shortcuts.
+Use **Find installed voices**, then choose
 the preference scope and voice. The default applies across AI connections.
 A current-connection override applies just to that engine; the agent-answer
 role can override both. Choose the inherit/automatic row to remove an

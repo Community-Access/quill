@@ -7704,6 +7704,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.description`: Read the sample and capability information. Nothing is sent.
 - `self.play`: Play this illustrative text with an installed local voice.
 - `self.stop`: Stop only this sample preview.
+- `self.check_panel`: Tab to each optional change. Scroll to reach more changes.
 - `self.apply`: Confirm only the checked setting changes.
 - `self.cancel`: Leave without applying the preset.
 - `box`: Uncheck to leave this setting unchanged.
@@ -7722,7 +7723,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.text`: Read the sample conversation. Nothing here can affect a real task.
 #### AgentVoiceControls (`quill/ui/agent_voice_controls.py`)
 
-- `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions.
+- `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions. Tab through these controls; the focused control scrolls into view.
 - `self.input_enabled`: Opt in to explicit local capture; never starts listening.
 - `self.command_mode`: Explicit session-only mode: read the last answer, status, changes, Brief Me, or switch looks. It never sends, steers, undoes or grants an approval.
 - `self.my_commands`: Edit safe voice aliases and optional review corrections. No recording starts.
