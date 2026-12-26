@@ -24,6 +24,7 @@ from quill.core.ai.answer_list import (
 )
 from quill.core.ai.chat_navigation import ChatMessage
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent
+from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
@@ -97,6 +98,7 @@ def _report(parent: wx.Window, name: str, help_text: str, *, height: int) -> wx.
     control = wx.ListCtrl(parent, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.LC_NO_HEADER)
     control.InsertColumn(0, name)
     control.SetColumnWidth(0, dip(control, 400))
+    set_accessible_name(control, name)
     set_spoken_name(control, name)
     control.SetHelpText(help_text)
     control.SetMinSize(dip_size(control, 360, height))
