@@ -18,6 +18,7 @@ Every control has its F1 sentence at construction.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import wx
 
@@ -62,13 +63,19 @@ def row_label(summary: store.SessionSummary) -> str:
 class SavedConversationsDialog(wx.Dialog):
     """The saved conversations in *directory*, grouped by explicit placement."""
 
-    def __init__(self, parent: wx.Window, directory: Path, announce) -> None:  # noqa: ANN001
+    def __init__(
+        self, parent: wx.Window, directory: Path, announce, *, placement_owner: Any = None
+    ) -> None:  # noqa: ANN001
         super().__init__(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._directory = directory
         self._announce = announce
         self.chosen: store.WritingSession | None = None
         self._rows: list[store.SessionSummary] = []
-        self._placement_owner = getattr(parent, "_saved_placement_owner", None)
+        self._placement_owner = (
+            placement_owner
+            if placement_owner is not None
+            else getattr(parent, "_saved_placement_owner", None)
+        )
         self._placement = None
 
         sizer = wx.BoxSizer(wx.VERTICAL)

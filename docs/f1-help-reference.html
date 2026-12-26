@@ -11892,6 +11892,14 @@ per file.</p>
 allows.</p>
 <p><strong>Why Can’t I Merge?.</strong> Whether it can merge, or each
 rule that blocks it, for the commit it is at.</p>
+<p><strong>Watch This Pull Request.</strong> Check this pull request
+about every two minutes while this window is open.</p>
+<p><strong>Stop Watching This Pull Request.</strong> Stop this window’s
+pull request watch.</p>
+<p><strong>Review Watched Failures.</strong> Verify the same commit and
+failed checks, then read their names.</p>
+<p><strong>Inspect Watched Failure Log.</strong> Choose one verified
+failed Actions job and confirm a bounded local log review.</p>
 <p><strong>Watch Readiness.</strong> Say when it can merge, or
 stops.</p>
 <p><strong>Merge Selected.</strong> Merge the selected pull requests one
@@ -13905,7 +13913,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 456 audited sites (456 helped).</p>
+<p>Control coverage: 457 audited sites (457 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14328,9 +14336,13 @@ in your project folder. The exact command is below the sentence, and a
 warning appears when QUILL sees a risk. QUILL cannot stop an allowed
 command from doing what your account can do.</p>
 <p><strong>Saved AI Conversations.</strong> Your saved AI conversations,
-newest first. Every conversation with the AI is saved on this computer
-as it goes. Press Enter on one to open it and carry on where it left
-off; Delete removes one after asking.</p>
+pinned, active, settled, then snoozed, newest first within each group.
+Enter opens one; Delete removes one after asking. Placement lets you
+pin, settle, or snooze a closed saved conversation when available.</p>
+<p><strong>Saved Conversation Placement.</strong> Choose how to organize
+the selected closed saved conversation. Pin, settle, or return it to
+active; snooze is available when AI task notifications are on. No new
+work starts, and the saved messages remain unchanged.</p>
 <p><strong>Second Opinion.</strong> Ask a different AI you have set up
 to review the last answer. Choose the AI, read exactly what will be
 sent, then choose Send for Review; nothing is sent before that. The
@@ -15033,9 +15045,10 @@ message uses one request.</li>
 id="savedconversationsdialog-quilluihosted_ai_saved_chatspy">SavedConversationsDialog
 (<code>quill/ui/hosted_ai_saved_chats.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Your saved AI conversations, newest first:
-how each one began, how many messages it holds and when it was last
-used. Press Enter to open one.</li>
+<li><code>self._list</code>: Your saved AI conversations: pinned,
+active, settled, then snoozed, newest first within each group. How each
+began, how many messages it holds and when it was last used. Press Enter
+to open one.</li>
 <li><code>self._open</code>: Opens the chosen conversation in the
 conversation window, so you can read it and carry on where it left
 off.</li>
@@ -15043,6 +15056,9 @@ off.</li>
 computer, after asking. It cannot be brought back.</li>
 <li><code>close</code>: Closes this window and leaves the conversation
 you had open.</li>
+<li><code>self._placement</code>: Pin, settle, or snooze the selected
+closed saved conversation. Snooze needs AI task notifications. No
+conversation starts or resumes.</li>
 </ul>
 <h4
 id="secondopiniondialog-quilluihosted_ai_second_opinionpy">SecondOpinionDialog
@@ -15852,8 +15868,8 @@ applied stay, and each can be undone with Control Z.</li>
 <li><code>self.resume_button</code>: Carries on a task that paused at
 your AI’s usage limit, from where it stopped. Nothing is sent again
 until you press it.</li>
-<li><code>self.answer_button</code>: Asks again the question you left
-for later. While it waits, nothing is allowed or refused, and the task
+<li><code>self.answer_button</code>: Opens the oldest waiting question
+or review. While it waits, nothing is allowed or refused, and the task
 does not go on.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
@@ -15972,6 +15988,8 @@ information. Nothing is sent.</li>
 <li><code>self.play</code>: Play this illustrative text with an
 installed local voice.</li>
 <li><code>self.stop</code>: Stop only this sample preview.</li>
+<li><code>self.check_panel</code>: Tab to each optional change. Scroll
+to reach more changes.</li>
 <li><code>self.apply</code>: Confirm only the checked setting
 changes.</li>
 <li><code>self.cancel</code>: Leave without applying the preset.</li>
@@ -16010,7 +16028,8 @@ id="agentvoicecontrols-quilluiagent_voice_controlspy">AgentVoiceControls
 <ul>
 <li><code>self</code>: Enable local voice explicitly. Review final text
 before adding to the native draft. Text-only conversations have separate
-opt-in send modes. Voice never approves actions.</li>
+opt-in send modes. Voice never approves actions. Tab through these
+controls; the focused control scrolls into view.</li>
 <li><code>self.input_enabled</code>: Opt in to explicit local capture;
 never starts listening.</li>
 <li><code>self.command_mode</code>: Explicit session-only mode: read the

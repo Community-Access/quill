@@ -198,7 +198,7 @@ def _ask_image() -> Any:
 def _saved_chats(tmp: Path) -> Any:
     from quill.ui.hosted_ai_saved_chats import SavedConversationsDialog
 
-    return SavedConversationsDialog(None, tmp, lambda _text: None)
+    return SavedConversationsDialog(None, tmp, lambda _text: None, placement_owner=object())
 
 
 def _usage() -> Any:
@@ -628,6 +628,7 @@ def _broken(kind: str) -> Callable[[], Any]:
     ("kind", "words"),
     [("overlap", "overlaps"), ("cut-off", "is cut off"), ("off-window", "outside the window")],
 )
+@DISPLAY_REQUIRED
 def test_the_probe_reports_each_kind_of_broken_layout(
     wx_session_app: Any, kind: str, words: str
 ) -> None:
@@ -637,6 +638,7 @@ def test_the_probe_reports_each_kind_of_broken_layout(
     assert all(line.startswith(f"{kind} at 100 percent: ") for line in found)
 
 
+@DISPLAY_REQUIRED
 def test_the_probe_reports_a_control_with_its_own_colours(wx_session_app: Any) -> None:
     report = layout.probe(_broken("colour"), "colour", 1.0)
     assert layout.contrast_problems(report) == [
@@ -645,6 +647,7 @@ def test_the_probe_reports_a_control_with_its_own_colours(wx_session_app: Any) -
     assert layout.problems(report) == []  # colour is not a layout fault
 
 
+@DISPLAY_REQUIRED
 def test_a_fixed_pixel_size_is_caught_at_200_percent(wx_session_app: Any) -> None:
     """Why GATE-DPI and this gate need each other: a raw size does not grow with the text."""
 

@@ -336,15 +336,18 @@ prevents an automatic microphone restart. There is no wake word, stored
 microphone audio, cloud voice, spoken approval, or local slash-command
 action in this loop.</p>
 <h2 id="choosing-an-installed-voice">Choosing an installed voice</h2>
-<p>In <strong>View &gt; Agent voice controls</strong>, use <strong>Find
-installed voices</strong>, then choose the preference scope and voice.
-The default applies across AI connections. A current-connection override
-applies just to that engine; the agent-answer role can override both.
-Choose the inherit/automatic row to remove an override without changing
-the other scopes. The voice identifiers and scope choices remain
-machine-local, and an unavailable choice falls back only to an available
-local voice, never to a cloud provider. Both editors use the same
-preferences and catalogue.</p>
+<p>In <strong>View &gt; Agent voice controls</strong>, Tab navigates the
+scrollable controls, with context help on F1. The focused control
+scrolls into view without displacing the composer; the panel does not
+claim the task window’s Alt shortcuts. Use <strong>Find installed
+voices</strong>, then choose the preference scope and voice. The default
+applies across AI connections. A current-connection override applies
+just to that engine; the agent-answer role can override both. Choose the
+inherit/automatic row to remove an override without changing the other
+scopes. The voice identifiers and scope choices remain machine-local,
+and an unavailable choice falls back only to an available local voice,
+never to a cloud provider. Both editors use the same preferences and
+catalogue.</p>
 <p>Installed local playback can use system voices, Phonon, Kokoro ONNX,
 Piper with its installed model and configuration, eSpeak or DECtalk when
 their local runtime is ready. Agent WAV playback owns its output stream;

@@ -125,7 +125,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         set_accessible_name(self, "Agent voice controls")
         self.SetHelpText(
             "Enable local voice explicitly. Review final text before adding to the native draft. "
-            "Text-only conversations have separate opt-in send modes. Voice never approves actions."
+            "Text-only conversations have separate opt-in send modes. "
+            "Voice never approves actions. "
+            "Tab through these controls; the focused control scrolls into view."
         )
         root = wx.BoxSizer(wx.VERTICAL)
         pad = dip(self, 3)

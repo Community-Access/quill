@@ -674,6 +674,7 @@
   "quill/ui/hosted_ai_reply_links.py::ReplyLinksDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/hosted_ai_reply_links.py::_ask::wx.MessageDialog": "native",
   "quill/ui/hosted_ai_saved_chats.py::SavedConversationsDialog._on_delete::wx.MessageDialog": "native",
+  "quill/ui/hosted_ai_saved_chats.py::SavedConversationsDialog._on_placement::wx.SingleChoiceDialog": "native",
   "quill/ui/hosted_ai_saved_chats.py::SavedConversationsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/hosted_ai_second_opinion.py::SecondOpinionDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/ui/html_export_commands.py::HtmlExportCommandsMixin.cmd_export_html::wx.FileDialog": "native",

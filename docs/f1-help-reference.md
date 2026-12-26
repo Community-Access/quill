@@ -5550,6 +5550,14 @@ Control coverage: 449 audited sites (449 helped).
 
 **Why Can't I Merge?.** Whether it can merge, or each rule that blocks it, for the commit it is at.
 
+**Watch This Pull Request.** Check this pull request about every two minutes while this window is open.
+
+**Stop Watching This Pull Request.** Stop this window's pull request watch.
+
+**Review Watched Failures.** Verify the same commit and failed checks, then read their names.
+
+**Inspect Watched Failure Log.** Choose one verified failed Actions job and confirm a bounded local log review.
+
 **Watch Readiness.** Say when it can merge, or stops.
 
 **Merge Selected.** Merge the selected pull requests one at a time, each checked on its own, after a preview of which will merge and which will not.
@@ -6917,7 +6925,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 456 audited sites (456 helped).
+Control coverage: 457 audited sites (457 helped).
 
 ### Every window, and what it is for
 
@@ -7119,7 +7127,9 @@ Control coverage: 456 audited sites (456 helped).
 
 **Run This Command?.** The agent wants to run a command in your project folder. The exact command is below the sentence, and a warning appears when QUILL sees a risk. QUILL cannot stop an allowed command from doing what your account can do.
 
-**Saved AI Conversations.** Your saved AI conversations, newest first. Every conversation with the AI is saved on this computer as it goes. Press Enter on one to open it and carry on where it left off; Delete removes one after asking.
+**Saved AI Conversations.** Your saved AI conversations, pinned, active, settled, then snoozed, newest first within each group. Enter opens one; Delete removes one after asking. Placement lets you pin, settle, or snooze a closed saved conversation when available.
+
+**Saved Conversation Placement.** Choose how to organize the selected closed saved conversation. Pin, settle, or return it to active; snooze is available when AI task notifications are on. No new work starts, and the saved messages remain unchanged.
 
 **Second Opinion.** Ask a different AI you have set up to review the last answer. Choose the AI, read exactly what will be sent, then choose Send for Review; nothing is sent before that. The review is labelled with which AI wrote it, is shown only here, and is not added to the conversation or sent to the first AI.
 
@@ -7388,10 +7398,11 @@ Control coverage: 456 audited sites (456 helped).
 - `follow`: Carries on from this answer in a conversation: ask for it shorter, ask about one part of it, or ask something new. Each message uses one request.
 #### SavedConversationsDialog (`quill/ui/hosted_ai_saved_chats.py`)
 
-- `self._list`: Your saved AI conversations, newest first: how each one began, how many messages it holds and when it was last used. Press Enter to open one.
+- `self._list`: Your saved AI conversations: pinned, active, settled, then snoozed, newest first within each group. How each began, how many messages it holds and when it was last used. Press Enter to open one.
 - `self._open`: Opens the chosen conversation in the conversation window, so you can read it and carry on where it left off.
 - `self._delete`: Deletes the chosen conversation from this computer, after asking. It cannot be brought back.
 - `close`: Closes this window and leaves the conversation you had open.
+- `self._placement`: Pin, settle, or snooze the selected closed saved conversation. Snooze needs AI task notifications. No conversation starts or resumes.
 #### SecondOpinionDialog (`quill/ui/hosted_ai_second_opinion.py`)
 
 - `self.who`: The other AIs you have set up. Choose the one to ask for a review of the last answer. The AI that wrote the answer is not listed, and nothing is sent by choosing.
@@ -7655,7 +7666,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.send_button`: Starts a task with what you typed. While a task runs, it queues your message to be sent when the turn ends.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
-- `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
+- `self.answer_button`: Opens the oldest waiting question or review. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
 #### AgentAnswerListPanel (`quill/ui/agent_answer_list_panel.py`)
 
@@ -7704,6 +7715,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.description`: Read the sample and capability information. Nothing is sent.
 - `self.play`: Play this illustrative text with an installed local voice.
 - `self.stop`: Stop only this sample preview.
+- `self.check_panel`: Tab to each optional change. Scroll to reach more changes.
 - `self.apply`: Confirm only the checked setting changes.
 - `self.cancel`: Leave without applying the preset.
 - `box`: Uncheck to leave this setting unchanged.
@@ -7722,7 +7734,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.text`: Read the sample conversation. Nothing here can affect a real task.
 #### AgentVoiceControls (`quill/ui/agent_voice_controls.py`)
 
-- `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions.
+- `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions. Tab through these controls; the focused control scrolls into view.
 - `self.input_enabled`: Opt in to explicit local capture; never starts listening.
 - `self.command_mode`: Explicit session-only mode: read the last answer, status, changes, Brief Me, or switch looks. It never sends, steers, undoes or grants an approval.
 - `self.my_commands`: Edit safe voice aliases and optional review corrections. No recording starts.
