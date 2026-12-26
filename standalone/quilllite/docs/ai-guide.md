@@ -557,8 +557,9 @@ QUILL Lite keeps one record of which AI answers you: QUILL's free AI, your
 ChatGPT plan, your GitHub Copilot, or your own key. It is the same
 setting QUILL uses, `ai_connection`, so the two programs agree. Copilot's
 model is kept in `ai_copilot_model`; empty means the service picks. Codex is
-paused in this version while it is checked. If you had chosen it, QUILL Lite
-moved you to your ChatGPT plan and said so once.
+paused in this version. If you had chosen it, QUILL Lite moved you to My
+ChatGPT plan, which now answers your requests and runs your tasks, and said so
+once.
 
 **Choose Your AI** (**Ctrl+4**, or **Tools > AI > Choose Your AI...**) is where
 you see and change it. Focus lands on the **Connections** list, on the one in
