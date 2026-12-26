@@ -38,6 +38,15 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     # queue: each entry is sent, or dropped when the server already holds a
     # newer place; lost, the server keeps the last place it was sent.
     "core/audiobookshelf/progress.py::_write": "cache",
+    # Public Project Gutenberg catalogue in machine_local_dir()/
+    # radio-gutenberg-shelf.json; an atomic snapshot of downloadable book
+    # metadata, never a listener's work, credentials or settings. Losing it
+    # costs an offline list until a successful explicit refresh.
+    "core/radio/gutenberg_shelf.py::save": "cache",
+    # machine_local_dir()/radio-gutenberg-shelf-prompt.json records the
+    # listener's Not now (one boolean and a timestamp). An unreadable or
+    # absent marker permits the next explicit question, never a download.
+    "core/radio/gutenberg_shelf.py::remember_declined": "marker",
     # Not something the listener wrote, but it lives here beside the other
     # radio entries: the song changes a recording heard, kept beside it
     # (<recording>.songs.json) for Split into Songs. Version-stamped, and an
