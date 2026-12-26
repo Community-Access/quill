@@ -61,7 +61,7 @@ class AgentRepliesMixin:
 
     _hooks: Any
     _runner: Any
-    _messages: list[tuple[str, str]]
+    _model: Any
     _turn_reply: str
 
     # -- the messages ------------------------------------------------------------ #
@@ -70,15 +70,22 @@ class AgentRepliesMixin:
         """Write one message to the conversation and keep it for Messages and Read."""
         if not text.strip():
             return
-        self._messages.append((speaker, text.strip()))
+        from quill.core.ai.conversation_model import RecordKind
+
+        line = words.transcript_line(speaker, shown if shown is not None else text).strip()
         if speaker == "You":
             self._turn_reply = ""  # the next reply is the answer to this
+            self._model.start_turn(text.strip(), classic_text=line)
         else:
             self._turn_reply = text.strip()
-        self._write(words.transcript_line(speaker, shown if shown is not None else text))  # type: ignore[attr-defined]
+            self._model.append(RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line)
+
+    @property
+    def _messages(self) -> list[tuple[str, str]]:
+        return self._model.messages()
 
     def _pairs(self) -> list[tuple[str, str]]:
-        return list(self._messages)
+        return self._model.messages()
 
     def _with_reply(self, said: str, outcome: Any) -> str:
         """The closing words, then the AI's reply as :func:`spoken_delivery` says it."""

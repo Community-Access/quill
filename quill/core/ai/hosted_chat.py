@@ -40,8 +40,9 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, RecordState, Session
 from quill.core.ai.gateway_context import estimate_tokens
 
 __all__ = [
@@ -109,16 +110,32 @@ def chat_message(
     return "\n\n".join(parts)
 
 
-@dataclass
 class Conversation:
-    """What has been said, plus any document excerpts it is about."""
+    """Provider history is a projection of the same records every view reads."""
 
-    #: Excerpts from the document the conversation started from (a follow-up
-    #: to a question about the document). Sent with every turn, never trimmed.
-    excerpts: list[str] = field(default_factory=list)
-    turns: list[Turn] = field(default_factory=list)
-    #: How many of the oldest turns were left out of the last request.
-    set_aside: int = 0
+    def __init__(
+        self,
+        excerpts: list[str] | None = None,
+        turns: list[Turn] | None = None,
+        set_aside: int = 0,
+    ) -> None:
+        self.excerpts = list(excerpts or ())
+        self.set_aside = set_aside
+        self.model = ConversationModel(Session(title="AI Conversation"))
+        for turn in turns or ():
+            self.add(turn.role, turn.text, declined=turn.declined)
+
+    @property
+    def turns(self) -> list[Turn]:
+        return [
+            Turn(
+                "user" if row.speaker == "You" else "assistant",
+                row.full_text,
+                row.state == RecordState.DECLINED,
+            )
+            for row in self.model.records
+            if row.speaker
+        ]
 
     @property
     def is_empty(self) -> bool:
@@ -127,7 +144,18 @@ class Conversation:
     def add(self, role: str, text: str, *, declined: bool = False) -> None:
         if role not in HISTORY_SPEAKERS:
             raise ValueError(f"unknown speaker {role!r}")
-        self.turns.append(Turn(role, text.strip(), declined and role == "assistant"))
+        text = text.strip()
+        if role == "user":
+            self.model.start_turn(text, classic_text=f"You: {text}")
+        else:
+            speaker = DECLINED_SPEAKER if declined else TRANSCRIPT_SPEAKERS[role]
+            self.model.append(
+                RecordKind.ANSWER,
+                text,
+                speaker=speaker,
+                classic_text=f"{speaker}: {text}",
+                state=RecordState.DECLINED if declined else RecordState.DONE,
+            )
 
     def history_for(self, message: str, max_input_tokens: int) -> list[dict[str, str]]:
         """The newest turns that fit beside *message* and the excerpts.

@@ -99,6 +99,7 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
     def _stream_outcome(self, outcome: Any) -> None:
         """A turn ended: its answer, its changes and how it ended. Nothing waits now."""
         self.pending.withdraw_all()
+        self._withdraw_model_pending()
         answer = str(getattr(outcome, "answer", "") or "") or "".join(getattr(self, "_reply", []))
         self.stream.add(streams.ANSWER, answer)
         for change in getattr(outcome, "changes", ()) or ():
@@ -117,6 +118,7 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
 
     def _stream_failed(self, said: str) -> None:
         self.pending.withdraw_all()
+        self._withdraw_model_pending()
         self.stream.add(streams.PROBLEM, said)
         self._activity_changed()
         self._agent_cue(agent_cues.ERROR)
@@ -142,7 +144,11 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
                 items.pop(id(request), None)
                 future = getattr(request, "_future", None)
                 choice = future.result() if future is not None and future.done() else ""
-                self._pending_done(item, _CHOICE_WORDS.get(str(choice), ""))
+                self._pending_done(
+                    item,
+                    _CHOICE_WORDS.get(str(choice), ""),
+                    accepted=str(choice) in ("once", "task"),
+                )
 
     def _stream_add(self, kind: str, text: str) -> None:
         if self.stream.add(kind, text) is not None:
@@ -166,16 +172,32 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
     def _pending_add(self, sentence: str) -> Any:
         """A request joins the end of the queue; the row is also in the outline."""
         item = self.pending.add(sentence)
+        model = getattr(self, "_model", None)
+        if model is not None:
+            from quill.core.ai.conversation_model import RecordKind
+
+            record = model.open_request(RecordKind.APPROVAL, item.sentence)
+            self.__dict__.setdefault("_pending_model_ids", {})[item.id] = record.id
         self.stream.add(streams.QUESTION, item.sentence)
         self._activity_changed()
         review = sentence == REVIEW_REQUEST
         self._agent_cue(agent_cues.CHANGES_READY if review else agent_cues.NEEDS_YOU)
         return item
 
-    def _pending_done(self, item: Any, outcome: str = "", *, withdrawn: bool = False) -> None:
+    def _pending_done(
+        self,
+        item: Any,
+        outcome: str = "",
+        *,
+        withdrawn: bool = False,
+        accepted: bool = False,
+    ) -> None:
         if item is None or not item.waiting:
             return
         self.pending.resolve(item, outcome, withdrawn=withdrawn)
+        record_id = self.__dict__.get("_pending_model_ids", {}).pop(item.id, None)
+        if record_id is not None:
+            self._model.resolve_request(record_id, accepted=accepted and not withdrawn)
         if outcome and item.state == streams.ANSWERED:
             self.stream.add(streams.DECISION, f"{item.sentence} {outcome}")
         self._activity_changed()
@@ -183,7 +205,14 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
     def _pending_withdraw_all(self) -> None:
         """Stop: nothing waits any more; every row keeps its place."""
         self.pending.withdraw_all()
+        self._withdraw_model_pending()
         self._activity_changed()
+
+    def _withdraw_model_pending(self) -> None:
+        model = getattr(self, "_model", None)
+        if model is not None:
+            model.withdraw_pending()
+        self.__dict__.get("_pending_model_ids", {}).clear()
 
     def _activity_changed(self) -> None:
         frame = self.__dict__.get("_activity_frame")
