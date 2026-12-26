@@ -219,6 +219,7 @@ def test_collect_files_never_returns_vendor_signed_tools(tmp_path: Path) -> None
     vendor = (
         "tools/copilot/runtime.node",
         "tools/codex/codex-app-server.exe",
+        "tools/codex/codex-code-mode-host.exe",
     )
     for rel in vendor:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -236,6 +237,8 @@ def test_collect_files_never_returns_vendor_signed_tools(tmp_path: Path) -> None
 def test_is_vendor_signed_matches_only_the_vendor_tool_dirs() -> None:
     assert cs.is_vendor_signed(Path("dist/R/tools/copilot/runtime.node"))
     assert cs.is_vendor_signed(Path("dist/R/TOOLS/Codex/codex-app-server.exe"))
+    # OpenAI's code-mode helper sits in the same folder and is left alone too.
+    assert cs.is_vendor_signed(Path("dist/R/tools/codex/codex-code-mode-host.exe"))
     assert not cs.is_vendor_signed(Path("dist/R/tools/deno/deno.exe"))
     assert not cs.is_vendor_signed(Path("dist/R/copilot/copilot.exe"))
 

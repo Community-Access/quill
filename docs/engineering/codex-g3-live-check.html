@@ -309,20 +309,26 @@
 <main id="main-content" tabindex="-1">
 <h1 id="the-codex-live-check-gate-g3">The Codex live check (gate
 G3)</h1>
-<p><strong>Status:</strong> written 2026-12-25 for issue #2570. Codex is
-paused in this version. This page is how to run the one check that needs
-a real ChatGPT sign-in, how to read the answer, and what to do next.</p>
+<p><strong>Status:</strong> written 2026-12-25 for issue #2570, and
+changed the same day. Codex was paused while this was checked; the owner
+then turned it back on (“We will test it before we ship”) and QUILL now
+ships the helper this page recommended,
+<code>codex-code-mode-host.exe</code>, beside the Codex program (option
+1 below). There is no switch any more. This page is how to run the
+owner’s test on a real ChatGPT plan, how to read the answer, and what to
+do next.</p>
 <h2 id="what-the-check-answers">What the check answers</h2>
 <p>Gate G3 says the model must be offered QUILL’s own tools, such as the
 one that reads the document. Offline, the pinned Codex program
 (<code>rust-v0.166.0</code>) did not offer them by name. It offered its
 own tool, <code>exec</code>, which runs a small script, and listed
 QUILL’s tools only inside it. <code>exec</code> needs a helper program,
-<code>codex-code-mode-host.exe</code>, which QUILL does not ship. So
+<code>codex-code-mode-host.exe</code>, which QUILL did not ship then. So
 <code>exec</code> failed, and the model could not reach QUILL’s tools at
 all.</p>
-<p>The one open question is whether a real ChatGPT plan changes that.
-This check answers it with one short task.</p>
+<p>QUILL now ships that helper. The test confirms, with one short task
+on a real plan, that QUILL’s tools are reached: by name (answer A) or
+from inside <code>exec</code> (answer B, the one to expect).</p>
 <h2 id="what-the-offline-work-already-found">What the offline work
 already found</h2>
 <p>Read this first. It says what result to expect.</p>
@@ -365,28 +371,11 @@ end.</p>
 <li>You need a ChatGPT plan you are willing to use for testing.</li>
 <li>You need an installed copy of QUILL that includes Codex. Codex lives
 in the <code>tools\codex</code> folder of QUILL’s shared runtime, as
-<code>codex-app-server.exe</code>.</li>
+<code>codex-app-server.exe</code>, with its helper
+<code>codex-code-mode-host.exe</code> beside it.</li>
 <li>The check uses one short task, a few requests on your plan.</li>
 </ul>
-<h2 id="step-1-turn-codex-on-for-the-check">Step 1: turn Codex on for
-the check</h2>
-<p>Codex stays paused for everyone else. This turns it on only on your
-computer, only while a setting called
-<code>QUILL_CODEX_LIVE_CHECK</code> is there.</p>
-<ol type="1">
-<li><p>Close QUILL.</p></li>
-<li><p>Open PowerShell. Press Windows, type PowerShell, and press
-Enter.</p></li>
-<li><p>Type this line and press Enter:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>Environment<span class="op">]::</span>SetEnvironmentVariable<span class="op">(</span><span class="st">&quot;QUILL_CODEX_LIVE_CHECK&quot;</span><span class="op">,</span> <span class="st">&quot;1&quot;</span><span class="op">,</span> <span class="st">&quot;User&quot;</span><span class="op">)</span></span></code></pre></div></li>
-<li><p>Close PowerShell.</p></li>
-<li><p>Start QUILL from the Start menu as usual.</p></li>
-</ol>
-<p>To check it worked: press Ctrl+4 for Choose Your AI. A row named
-“Codex, for tasks” is in the list. If it is not, sign out of Windows and
-back in, then start QUILL again.</p>
-<h2 id="step-2-logging">Step 2: logging</h2>
+<h2 id="step-1-logging">Step 1: logging</h2>
 <p>Nothing needs switching on. QUILL already writes what the check needs
 to its log, and every line for this check starts with
 <code>Codex G3:</code>.</p>
@@ -396,7 +385,7 @@ type <code>%APPDATA%\Quill\logs</code> and press Enter.</p>
 <p>To start with a clean slate, close QUILL, then rename
 <code>quill.log</code> to <code>quill-before-check.log</code>. QUILL
 makes a new one when it starts.</p>
-<h2 id="step-3-run-the-task">Step 3: run the task</h2>
+<h2 id="step-2-run-the-task">Step 2: run the task</h2>
 <ol type="1">
 <li><p>In QUILL, press Ctrl+4 for Choose Your AI.</p></li>
 <li><p>Go to “Codex, for tasks” and sign in to your ChatGPT plan if it
@@ -414,10 +403,10 @@ document.</p></li>
 <li><p>Wait until the task says it finished, or failed.</p></li>
 <li><p>Close QUILL, so the last log lines are written.</p></li>
 </ol>
-<h2 id="step-4-read-the-log">Step 4: read the log</h2>
+<h2 id="step-3-read-the-log">Step 3: read the log</h2>
 <p>Open PowerShell and type this line, then press Enter:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;Codex G3:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">&quot;</span><span class="va">$env</span><span class="op">:</span><span class="va">APPDATA</span><span class="st">\Quill\logs\quill.log&quot;</span> <span class="op">-</span>Pattern <span class="st">&quot;Codex G3:&quot;</span> <span class="op">|</span> <span class="fu">ForEach-Object</span> Line</span></code></pre></div>
 <p>It reads out only the lines for this check. There are three kinds of
 answer.</p>
 <h3 id="answer-a-quills-tools-are-called-directly">Answer A: QUILL’s
@@ -431,10 +420,9 @@ by name and used one. <strong>G3 passes on this pin.</strong></p>
 <h3 id="answer-b-quills-tools-are-reached-only-through-exec">Answer B:
 QUILL’s tools are reached only through exec</h3>
 <p>You hear a line ending <code>was called from inside exec.</code></p>
-<p>The model used <code>exec</code>, and the helper was there. This
-cannot happen on a build without the helper, so it means the helper was
-added (see the decision tree). <strong>G3 is met the way OpenAI’s
-current models expect.</strong></p>
+<p>The model used <code>exec</code>, and the helper ran it. This is the
+answer to expect now that QUILL ships the helper. <strong>G3 is met the
+way OpenAI’s current models expect.</strong></p>
 <h3 id="answer-c-no-quill-tool-is-reached">Answer C: no QUILL tool is
 reached</h3>
 <p>You hear a warning like this:</p>
@@ -442,32 +430,24 @@ reached</h3>
 <p>and then:</p>
 <pre class="text"><code>Codex G3: turn ended (completed); QUILL tool calls in this turn: 0.</code></pre>
 <p>The model was offered only <code>exec</code>, and <code>exec</code>
-could not run. This is what the offline work predicts. <strong>G3 fails
-on this pin as shipped.</strong></p>
+could not run. With the helper shipped this should not happen: it means
+the helper is missing from <code>tools\codex</code> or would not start.
+<strong>G3 fails on this build.</strong></p>
 <p>The task may also say the AI could not read the document. That is the
 same answer.</p>
-<h2 id="step-5-turn-codex-off-again">Step 5: turn Codex off again</h2>
-<ol type="1">
-<li><p>Open PowerShell and type this line, then press Enter:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>Environment<span class="op">]::</span>SetEnvironmentVariable<span class="op">(</span><span class="st">&quot;QUILL_CODEX_LIVE_CHECK&quot;</span><span class="op">,</span> <span class="va">$null</span><span class="op">,</span> <span class="st">&quot;User&quot;</span><span class="op">)</span></span></code></pre></div></li>
-<li><p>Restart QUILL. The “Codex, for tasks” row is gone again.</p></li>
-</ol>
-<p>Signing out of ChatGPT is not needed; Codex shares the sign-in with
-My ChatGPT plan.</p>
 <h2 id="what-to-do-with-the-answer">What to do with the answer</h2>
-<h3 id="if-it-was-answer-a">If it was answer A</h3>
-<p>Turn Codex back on for everyone. In
-<code>quill/core/ai/codex_pause.py</code>, change
-<code>CODEX_PAUSED: bool = True</code> to <code>False</code>. That is
-the only line. Then:</p>
-<ul>
-<li>run <code>pytest tests/unit/core/ai/test_codex_pause.py -q</code>
-and change its first test to expect <code>False</code>;</li>
-<li>add a changelog line saying Codex is back;</li>
-<li>record the result on issue #2570.</li>
-</ul>
+<h3 id="if-it-was-answer-a-or-b">If it was answer A or B</h3>
+<p>Codex works on a real plan. Record the result on issue #2570, with
+the <code>Codex G3:</code> lines.</p>
 <h3 id="if-it-was-answer-c">If it was answer C</h3>
+<p>First check that <code>codex-code-mode-host.exe</code> is in the
+runtime’s <code>tools\codex</code> folder; the runtime inventory gate
+fails a build without it. If it is there and still does not start,
+withhold Codex again with the one line in
+<code>quill/core/ai/codex_pause.py</code>
+(<code>CODEX_PAUSED = True</code>) and consider the other options below.
+They were written before the helper shipped; option 1 is what QUILL now
+does.</p>
 <p>The options, best first:</p>
 <ol type="1">
 <li><strong>Ship the helper, <code>codex-code-mode-host.exe</code>, from
@@ -504,14 +484,14 @@ it at any time.</li>
 <code>rust-v0.180.0</code> behaves the same. Look again at the next pin
 bump.</li>
 </ol>
-<p><strong>Recommendation:</strong> ship
+<p><strong>Recommendation, now done:</strong> ship
 <code>codex-code-mode-host.exe</code> from <code>rust-v0.166.0</code>,
 which adds about 29 MB to the download and worked offline with QUILL’s
-tool calls and approvals unchanged. Then run this check once more with
-the helper in place, expect answer B, and turn Codex back on.</p>
-<h3 id="if-it-was-answer-b">If it was answer B</h3>
-<p>The helper is in place and works on a real plan. Turn Codex back on
-as in answer A.</p>
+tool calls and approvals unchanged. QUILL ships it as of 2026-12-25
+(<code>scripts/fetch_build_deps.py</code>, the runtime inventory gate
+and the third-party notices), and G3’s rule now has a sentence on the
+agent tools code mode adds
+(<code>docs/design/ai-platform-facts.md</code>).</p>
 <h2 id="evidence">Evidence</h2>
 <p>All runs were made on 2026-12-25 on the build machine, offline, with
 the scripted model on 127.0.0.1 from
@@ -628,8 +608,12 @@ changed.</li>
 </thead>
 <tbody>
 <tr>
-<td>The pause, and its one line</td>
+<td>The one line that withholds Codex (off)</td>
 <td><code>quill/core/ai/codex_pause.py</code></td>
+</tr>
+<tr>
+<td>The helper’s pins and staging</td>
+<td><code>scripts/fetch_build_deps.py</code></td>
 </tr>
 <tr>
 <td>The log lines this check reads</td>
@@ -637,7 +621,7 @@ changed.</li>
 <code>quill/core/ai/harness/codex.py</code></td>
 </tr>
 <tr>
-<td>The tests of the pause</td>
+<td>The tests that Codex is offered</td>
 <td><code>tests/unit/core/ai/test_codex_pause.py</code></td>
 </tr>
 <tr>

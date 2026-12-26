@@ -2856,12 +2856,15 @@ These need a real ChatGPT plan, signed in on My ChatGPT plan in Choose Your AI.
 8. **An app's task.** In Quill Radio, QUILL Cast or Quill Inkwell, on My
    ChatGPT plan, run its AI task (for example Find and Record in Radio). It
    opens the same task window and asks before each change.
-9. **Codex moved over.** Only if Codex was chosen before this version: on
-   first start you hear once "Codex is paused in this version, so My ChatGPT
-   plan now answers your requests and runs your tasks." A second start says
-   nothing.
+9. **Codex is offered, and kept.** Choose Your AI lists "Codex, for tasks".
+   If Codex was your choice before this version, it still is, and nothing is
+   said about it on start. With Auto, and both your ChatGPT plan and Codex
+   ready, a task's status reads "Using your ChatGPT plan".
+10. **A Codex task.** Choose Codex, press Ctrl+3 and send the task from check
+    4. The status reads "Using Codex on your ChatGPT plan", Allow This Step?
+    asks before the read, and the task says the document has three lines.
 
-- [ ] Checks 1 to 7 with NVDA, in QUILL and QUILL Lite.
-- [ ] Checks 1 to 7 with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 7, 9 and 10 with NVDA, in QUILL and QUILL Lite.
+- [ ] Checks 1 to 7, 9 and 10 with JAWS, in QUILL and QUILL Lite.
 - [ ] Check 8 with NVDA in Radio and Cast.
 - [ ] Checks 2 and 4 with Narrator.

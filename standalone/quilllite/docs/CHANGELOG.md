@@ -2,7 +2,9 @@
 
 ## 2.0.0
 
-- **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a Project Task now work on My ChatGPT plan. QUILL Lite sends your task and its own tools to OpenAI and nothing else, every step that changes something still asks first, and each step counts toward your plan's usage. When your plan's usage limit is reached, the task pauses with the limit sound; QUILL Lite cannot tell when the limit resets, and nothing is sent again until you ask. Choose Your AI says "Agent tasks: yes." for the plan, and if you had chosen Codex, which is paused in this version, QUILL Lite moves you to My ChatGPT plan and says once that it now answers your requests and runs your tasks. The same as QUILL.
+- **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a Project Task now work on My ChatGPT plan. QUILL Lite sends your task and its own tools to OpenAI and nothing else, every step that changes something still asks first, and each step counts toward your plan's usage. When your plan's usage limit is reached, the task pauses with the limit sound; QUILL Lite cannot tell when the limit resets, and nothing is sent again until you ask. Choose Your AI says "Agent tasks: yes." for the plan. The same as QUILL.
+
+- **Codex runs tasks.** Codex, for tasks, is in Choose Your AI, and a document or project task can run on it; if you chose Codex, it stays your choice. QUILL Lite now ships OpenAI's code-mode helper beside the Codex program, without which every tool call in a Codex task failed. Codex is being verified on real plans. With both your ChatGPT plan and Codex available, Auto runs a task on your ChatGPT plan. The same as QUILL.
 
 - **Ask says Declined.** In the AI Conversation window, a reply that refuses, an empty reply, or a service refusing a message under its content or safety policy is marked "AI, declined" in the conversation, said once with the AI's own reason, saved with the conversation, and never sent again or sent to another AI. OpenAI, Google Gemini, Anthropic, a ChatGPT plan and a local model are each recognised, and an empty answer no longer reads "None". The same as QUILL.
 

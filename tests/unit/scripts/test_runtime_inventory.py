@@ -210,6 +210,33 @@ def test_a_missing_tool_says_how_to_restage_it(tmp_path: Path, capsys) -> None:
     assert "stage_runtime_tools.ps1" in out
 
 
+def test_codex_without_its_code_mode_helper_fails(tmp_path: Path, capsys) -> None:
+    dist = _make_dist(tmp_path, ["wx"], tools=["codex"])
+    codex = dist / "tools" / "codex"
+    for name in inv.REQUIRED_TOOL_FILES["codex"]:
+        (codex / name).write_bytes(b"x")
+    manifest = tmp_path / "inventory.json"
+    assert _run([str(dist), "--manifest", str(manifest), "--write"]) == 0
+    assert _run([str(dist), "--manifest", str(manifest)]) == 0
+    (codex / "codex-code-mode-host.exe").unlink()
+    assert _run([str(dist), "--manifest", str(manifest)]) == 1
+    out = capsys.readouterr().out
+    assert "missing file: tools/codex/codex-code-mode-host.exe" in out
+    assert "stage_runtime_tools.ps1" in out
+
+
+def test_the_code_mode_helper_is_required_everywhere_codex_is_staged() -> None:
+    assert "codex-code-mode-host.exe" in inv.REQUIRED_TOOL_FILES["codex"]
+    root = _SCRIPT.parents[1]
+    for path in (
+        "scripts/StageMediaTools.ps1",
+        "installer/shared-runtime.iss",
+        "standalone/studio/scripts/build_portable.py",
+        "scripts/build_fingerprint.py",
+    ):
+        assert "codex-code-mode-host.exe" in (root / path).read_text(encoding="utf-8"), path
+
+
 def test_a_missing_package_does_not_mention_restaging_tools(tmp_path: Path, capsys) -> None:
     dist = _make_dist(tmp_path, ["wx", "winrt"])
     manifest = tmp_path / "inventory.json"

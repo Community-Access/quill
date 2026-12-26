@@ -265,6 +265,9 @@ usage. “Goes to OpenAI and counts toward your ChatGPT plan.”</li>
 <li><strong>My GitHub Copilot.</strong> Runs on your own Copilot plan,
 through the GitHub Copilot runtime QUILL ships with. “Billed to your
 Copilot plan.”</li>
+<li><strong>Codex, for tasks.</strong> Runs on your ChatGPT plan,
+through OpenAI’s Codex app server. “Runs tasks on your ChatGPT
+plan.”</li>
 <li><strong>My own key, with Anthropic Claude.</strong> QUILL drives
 Claude through the Claude Agent SDK on your own Anthropic key, which
 goes only to the SDK’s own process. Claude’s own tools are all turned
@@ -283,9 +286,6 @@ selection, but never runs an agent.</li>
 Gemini, OpenRouter, Ollama Cloud or a service of your own. These answer
 in text only.</li>
 </ul>
-<p>Codex is paused in this version. If you had chosen it, QUILL moved
-you to My ChatGPT plan, which now answers your requests and runs your
-tasks, and said so once.</p>
 <p>If you chose a specific AI that cannot run tasks, nothing is sent:
 QUILL tells you and offers to switch. You can instead choose
 <strong>Auto</strong> in Choose Your AI. Auto is an opt-in provider
@@ -306,7 +306,8 @@ have performed an approved action.</p>
 <li><strong>Already pay for Copilot?</strong> Start there. It is the
 main path, and the one most tested.</li>
 <li><strong>Have a ChatGPT plan?</strong> Sign in to it and it runs
-tasks too, with no key to look after.</li>
+tasks too, with no key to look after. Codex runs tasks on the same plan,
+through OpenAI’s own program, and is being verified on real plans.</li>
 <li><strong>Have an Anthropic key?</strong> Claude works well for code,
 and you pay per request.</li>
 <li><strong>Learning, teaching a class, or want to try without an
@@ -339,6 +340,10 @@ shell and web tools are off until you enable them for this project; each
 use still asks first. Vendor edits bypass Review Changes, and the shell
 can do anything your account can. MCP and unsupported permissions are
 refused and logged.</li>
+<li><strong>Codex</strong> runs with a read-only sandbox, asks for
+approval of anything untrusted, and has its built-in tools off. Its file
+changes arrive as a unified diff, which goes to Review Changes like any
+other.</li>
 <li><strong>Claude</strong> gets QUILL’s tools as a set named
 <code>quill</code>. Every one of Claude’s own tools is denied by
 name.</li>
@@ -370,6 +375,8 @@ each:</p>
 contents (grep), Find files by name (glob), Edit files (edit), Run shell
 commands (bash), Fetch web pages (web_fetch) and Search the web
 (web_search).</li>
+<li><strong>Codex:</strong> Run commands (Codex’s shell) and Change
+files (Codex’s apply_patch).</li>
 <li><strong>Claude:</strong> Read files (Read), Search file contents
 (Grep), Find files by name (Glob), Edit files (Edit and Write), Run
 shell commands (Bash) and Fetch web pages (WebFetch).</li>

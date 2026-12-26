@@ -101,7 +101,9 @@ DEFAULT_SIGN_PATTERNS = ("*.exe", "*.dll")
 # redistributed only unmodified: runtime.node is pinned in
 # quill.core.ai.copilot_runtime and vendor-signed by GitHub, Inc. The
 # OpenAI Codex app-server (signed by OpenAI) is checked against its pinned
-# SHA-256 before every launch (quill.core.ai.codex_binary). Re-signing any of
+# SHA-256 before every launch (quill.core.ai.codex_binary); its code-mode
+# helper, codex-code-mode-host.exe, also signed by OpenAI, sits in the same folder.
+# Re-signing any of
 # them would change its bytes and replace the vendor's signature with ours. The
 # skip is by directory, not by pattern, so a .node file -- a PE DLL that a
 # wider pattern list could reach -- is covered as well as the exes. We never re-sign a third-party

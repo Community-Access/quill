@@ -84,7 +84,7 @@ class CopilotRouteMixin:
     def codex_available(self) -> bool:
         """Whether this build carries the Codex app-server (decision 1) and offers it.
 
-        False while Codex is paused in this version (#2570).
+        False while Codex is withheld by its switch (#2570; off in this version).
         """
         try:
             from quill.core.ai.codex_binary import find_codex_app_server
@@ -304,7 +304,7 @@ class CopilotRouteMixin:
             from quill.core.ai.codex_pause import codex_paused
 
             if codex_paused():
-                return None  # paused in this version (#2570): no Codex task starts
+                return None  # withheld by its switch (#2570): no Codex task starts
             from quill.core.ai.harness.codex import CodexHarness
 
             model = str(getattr(settings, "ai_codex_model", "") or "")

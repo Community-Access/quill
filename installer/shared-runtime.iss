@@ -132,6 +132,11 @@ Source: "{#RuntimeSourceDir}\tools\copilot\COPILOT-CLI-LICENSE.txt"; DestDir: "{
 Source: "{#RuntimeSourceDir}\tools\codex\codex-app-server.exe"; DestDir: "{code:RuntimeDir}\tools\codex"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall
+; Codex's code-mode helper: the pinned models call tools only from inside the
+; exec tool, which runs in it (docs\engineering\codex-g3-live-check.md, option 1).
+Source: "{#RuntimeSourceDir}\tools\codex\codex-code-mode-host.exe"; DestDir: "{code:RuntimeDir}\tools\codex"; \
+  Components: runtime; \
+  Flags: ignoreversion uninsneveruninstall
 Source: "{#RuntimeSourceDir}\tools\codex\CODEX-LICENSE.txt"; DestDir: "{code:RuntimeDir}\tools\codex"; \
   Components: runtime; \
   Flags: ignoreversion uninsneveruninstall

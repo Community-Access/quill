@@ -16,9 +16,7 @@
   so it says so, and nothing is sent again until you ask.
 - **What you see.** Choose Your AI's About line for My ChatGPT plan now says
   "Agent tasks: yes.", Which AI Am I Using adds "for answers and tasks", and
-  the task window's status says "Using your ChatGPT plan". If you had chosen
-  Codex, which is paused in this version, QUILL moves you to My ChatGPT plan
-  and says once that it now answers your requests and runs your tasks.
+  the task window's status says "Using your ChatGPT plan".
 
 ### When the AI declines, and a sound for a usage limit (2026-12-25)
 
@@ -71,13 +69,19 @@ The Book Library is in developer builds of the editor only.
 
 - **Send as Email and Run Target at Cursor.** Send as Email now puts the whole text on the clipboard every time, before it asks your mail program, and says so. Run Target at Cursor on an email address puts the address on the clipboard first too. Windows can report that a mail program opened when none did; now you can always paste the message into any email, webmail included. A very long message still opens nothing when the clipboard cannot take it. The same as Get Help from Support and the crash report.
 
-### Codex is paused in this version (2026-12-25)
+### Codex runs tasks (2026-12-25)
 
-- **Codex, for tasks, is not offered for now.** Choose Your AI has no Codex
-  row, Auto never picks it, and document and project tasks never run on it,
-  in every QuillVille app, while it is checked. If you had chosen Codex,
-  QUILL moves you to your ChatGPT plan, which uses the same sign-in, and says
-  so once. Codex will come back in an update once the check is done.
+- **Codex, for tasks, is offered.** Choose Your AI has its row again in
+  QUILL, QUILL Lite and every QuillVille app that offers it, and a document or
+  project task can run on it. If you chose Codex, it stays your choice. Codex
+  is being verified on real plans.
+- **Codex's tools work.** QUILL now ships OpenAI's code-mode helper from the
+  same Codex release, beside the Codex program in the shared runtime. The
+  models Codex uses call tools only through it, so without it every tool call
+  in a Codex task failed. It is OpenAI's own program, unmodified and signed by
+  OpenAI, and adds about 29 MB to the download.
+- **Auto and tasks.** With both your ChatGPT plan and Codex available, Auto
+  runs a task on your ChatGPT plan. Choose Codex in Choose Your AI to use it.
 
 ### Sending an AI prompt: Enter, or Control+Enter if you prefer (2026-12-25)
 

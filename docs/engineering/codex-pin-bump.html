@@ -492,13 +492,17 @@ not apply.</li>
 and worked. So the wire is right. The open question is only which tools
 a real model is shown.</li>
 </ul>
-<p><strong>Update, later on 2026-12-25:</strong> Codex is paused in this
-version while this is checked
-(<code>quill/core/ai/codex_pause.py</code>). The cause was found
-offline: every model on the pinned program’s built-in list except
-<code>gpt-5.5</code> is marked “code mode only”, which never falls back
-to plain tools. The step-by-step live check, the evidence and the
-options are in <code>docs/engineering/codex-g3-live-check.md</code>.</p>
+<p><strong>Update, later on 2026-12-25:</strong> Codex was paused while
+this was checked, then turned back on the same day: QUILL now ships the
+code-mode helper, <code>codex-code-mode-host.exe</code>, beside the
+program, and Codex is being verified on real plans
+(<code>quill/core/ai/codex_pause.py</code>). At a pin bump, move the
+helper’s two pins in <code>scripts/fetch_build_deps.py</code> with the
+program’s. The cause was found offline: every model on the pinned
+program’s built-in list except <code>gpt-5.5</code> is marked “code mode
+only”, which never falls back to plain tools. The step-by-step live
+check, the evidence and the options are in
+<code>docs/engineering/codex-g3-live-check.md</code>.</p>
 <p><strong>What the owner needs to do:</strong> run one real Codex task
 with a document tool, with logging on, and confirm that the model called
 QUILL’s tool. If it did not, the Codex engine cannot use QUILL’s tools

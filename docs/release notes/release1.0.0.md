@@ -71,8 +71,8 @@ QUILL has its own free AI, with no account and no key. Already paying for
 something? **Choose Your AI** (**Ctrl+4**) puts your ChatGPT plan, GitHub
 Copilot, Codex and your own key side by side, each saying what it costs and who
 gets your text. **Which AI Am I Using** (**Ctrl+8**) answers in one line, and
-**Do a Document Task** (**Ctrl+3**) hands your ChatGPT plan, Copilot or your
-own key a job with several steps, asking before every change. Never set it up, and nothing nags you. See
+**Do a Document Task** (**Ctrl+3**) hands your ChatGPT plan, Copilot, Codex or
+your own key a job with several steps, asking before every change. Never set it up, and nothing nags you. See
 "The AI Suite".
 
 ### For people who write code
@@ -1103,8 +1103,8 @@ from:
   models, allowances and billing belong to your GitHub account; QUILL does not
   provide free Copilot usage. The SDK runtime is included, but not a Copilot
   subscription.
-- **Codex, for tasks**, is paused in this version. My ChatGPT plan runs
-  your tasks instead, on the same sign-in.
+- **Codex, for tasks**, one key once your ChatGPT plan is signed in. It is
+  being verified on real plans.
 - **My own key**: OpenAI, Google Gemini, Anthropic Claude, OpenRouter, Ollama
   Cloud, a custom OpenAI-compatible service, or Ollama on this computer, which
   needs no key and sends nothing anywhere.
@@ -1125,7 +1125,7 @@ that sees)", and pressing it offers to switch. Every answer is text; nothing
 in QUILL's AI draws a chart, a diagram or a picture.
 
 **Do a Document Task** (**Ctrl+3**) hands a job with several steps to your
-ChatGPT plan, GitHub Copilot or a supported provider you chose in My own key: "Fix the heading levels, then build a table of contents,
+ChatGPT plan, GitHub Copilot, Codex or a supported provider you chose in My own key: "Fix the heading levels, then build a table of contents,
 then list broken links." It works only with QUILL's own document tools. Every
 step that changes something asks first (Allow once, Allow for this task, Don't
 allow), every edit opens the review you already know and undoes with Ctrl+Z,
@@ -1491,7 +1491,7 @@ Nothing is written until you accept it. **Review Changes** lists each file as a 
 
 Coach mode has the agent explain and point to the line instead of editing, so you make the change yourself. The transcript is a document with a heading per turn that you can save as Markdown. Allow lists, undo copies and transcripts stay in QUILL's own data, never in your project. One thing said plainly: Windows gives QUILL no way to fence in a command you allow, so it can reach the internet and do anything your account can. Your approval is the safety line.
 
-It works on your ChatGPT plan and GitHub Copilot, on Claude with your own Anthropic key, and on Ollama on your own computer as a slower practice mode. QUILL's free AI does not do project tasks. The tutorial "Your first project task" walks you through one in about twelve minutes. QUILL Lite has the same feature in its own Developer profile. See "Project tasks: coding with an AI" in the [user guide](https://www.quillforall.org/docs/userguide.html).
+It works on your ChatGPT plan, GitHub Copilot and Codex, on Claude with your own Anthropic key, and on Ollama on your own computer as a slower practice mode. QUILL's free AI does not do project tasks. The tutorial "Your first project task" walks you through one in about twelve minutes. QUILL Lite has the same feature in its own Developer profile. See "Project tasks: coding with an AI" in the [user guide](https://www.quillforall.org/docs/userguide.html).
 
 To get there, choose Help > Feature Profiles > Switch Profile... and pick Developer. If you want the coding tools without the rest of the profile, check Developer Tools in Help > Feature Profiles > Manage Individual Features... instead. A Project cell appears in the status bar the first time you open a project; it names the project and its git branch, and says "waiting for you" when the agent has a question.
 

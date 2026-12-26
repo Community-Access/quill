@@ -30,7 +30,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 - MIT License: 81 components
 - BSD 3-Clause License: 26 components
-- Apache License, version 2.0: 23 components
+- Apache License, version 2.0: 24 components
 - GNU General Public License, version 2: 11 components
 - GNU General Public License, version 3: 8 components
 - GNU Lesser General Public License, version 2.1: 7 components
@@ -1272,6 +1272,17 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 ### OpenAI Codex app-server (codex-app-server.exe)
 
 - **What it is:** The Codex agent engine, run as a separate program. Ships unmodified, signed by OpenAI, in the shared runtime's tools\codex with its licence as CODEX-LICENSE.txt and its NOTICE as CODEX-NOTICE.txt.
+- **Included in:** The QuillVille Runtime and installed app editions that include it. Standalone portable editions are scoped by their own dependency inventories.
+- **Version:** 0.166.0
+- **Licence:** Apache-2.0
+- **Copyright:** Copyright 2025 OpenAI
+- **Upstream:** https://github.com/openai/codex
+- **How it reaches you:** Bundled in the QuillVille Runtime used by installed app editions. A standalone portable includes it only when that app's declared dependencies require it.
+- **What the licence asks of us:** Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
+### OpenAI Codex code-mode host (codex-code-mode-host.exe)
+
+- **What it is:** The helper the Codex app-server runs its exec tool in, from the same release. Ships unmodified, signed by OpenAI, beside codex-app-server.exe in the shared runtime's tools\codex, under the same CODEX-LICENSE.txt and CODEX-NOTICE.txt.
 - **Included in:** The QuillVille Runtime and installed app editions that include it. Standalone portable editions are scoped by their own dependency inventories.
 - **Version:** 0.166.0
 - **Licence:** Apache-2.0
@@ -2718,7 +2729,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers: speaker cache and audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
+Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), OpenAI Codex code-mode host (codex-code-mode-host.exe), Find speakers: speaker cache and audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

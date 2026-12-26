@@ -172,18 +172,23 @@ def test_ai_engines_are_offered_pinned_and_official(fbd, component) -> None:
         assert re.fullmatch(r"[0-9a-f]{64}", value)
 
 
-def _fake_engine_download(fbd, monkeypatch, *, member: str, exe: bytes, extra: bool = False):
+def _fake_engine_download(
+    fbd, monkeypatch, *, member: str, exe: bytes, extra: bool = False, by_url=None
+):
+    """Fake downloads; *by_url* maps a zip's URL to its own (member, exe)."""
     import zipfile
 
     calls: list[tuple[str, str]] = []
+    by_url = by_url or {}
 
     def fake_download(url, dest, *, sha256="", progress=None, **_kw):
         calls.append((url, sha256))
         dest = Path(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
         if url.endswith(".zip"):
+            name, body = by_url.get(url, (member, exe))
             with zipfile.ZipFile(dest, "w") as zf:
-                zf.writestr(member, exe)
+                zf.writestr(name, body)
                 if extra:
                     zf.writestr("extra.dll", b"y")
         else:
@@ -296,21 +301,75 @@ def test_fetch_codex_renames_the_exe_and_stages_licence_and_notice(
 
     monkeypatch.setenv("QUILL_BUILD_DEPS_DIR", str(tmp_path / "deps"))
     monkeypatch.setattr(fbd, "CODEX_APP_SERVER_SHA256", hashlib.sha256(b"MZ codex").hexdigest())
+    monkeypatch.setattr(
+        fbd, "CODEX_CODE_MODE_HOST_EXE_SHA256", hashlib.sha256(b"MZ host").hexdigest()
+    )
     calls = _fake_engine_download(
-        fbd, monkeypatch, member=fbd.CODEX_ARCHIVE_MEMBER, exe=b"MZ codex"
+        fbd,
+        monkeypatch,
+        member=fbd.CODEX_ARCHIVE_MEMBER,
+        exe=b"MZ codex",
+        by_url={fbd.CODEX_CODE_MODE_HOST_URL: (fbd.CODEX_CODE_MODE_HOST_MEMBER, b"MZ host")},
     )
     out = fbd.fetch_codex()
     assert sorted(p.name for p in out.iterdir()) == [
         "CODEX-LICENSE.txt",
         "CODEX-NOTICE.txt",
         "codex-app-server.exe",
+        "codex-code-mode-host.exe",
     ]
+    assert (out / "codex-code-mode-host.exe").read_bytes() == b"MZ host"
     assert calls == [
         (fbd.CODEX_URL, fbd.CODEX_SHA256),
         (fbd.CODEX_LICENSE_URL, fbd.CODEX_LICENSE_SHA256),
         (fbd.CODEX_NOTICE_URL, fbd.CODEX_NOTICE_SHA256),
+        (fbd.CODEX_CODE_MODE_HOST_URL, fbd.CODEX_CODE_MODE_HOST_SHA256),
     ]
     assert fbd.is_complete("codex")
+
+
+def test_the_code_mode_helper_is_pinned_from_the_same_release(fbd) -> None:
+    assert fbd.CODEX_CODE_MODE_HOST_URL == (
+        f"https://github.com/openai/codex/releases/download/rust-v{fbd.CODEX_VERSION}/"
+        "codex-code-mode-host-x86_64-pc-windows-msvc.exe.zip"
+    )
+    assert fbd.CODEX_CODE_MODE_HOST_SHA256 == (
+        "bc98c781efea7410f8f92a8dd2474783c04f1b2563140233cb1dfb599c032a28"
+    )
+    assert fbd.CODEX_CODE_MODE_HOST_EXE_SHA256 == (
+        "977c1f01c9efac0bfe1b9032717c95f92e1c965c8441a8dacbfe824c5c79a527"
+    )
+
+
+def test_codex_without_its_code_mode_helper_is_not_complete(fbd, tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("QUILL_BUILD_DEPS_DIR", str(tmp_path))
+    staged = tmp_path / "codex"
+    staged.mkdir()
+    for name in ("codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt"):
+        (staged / name).write_bytes(b"x")
+    assert not fbd.is_complete("codex"), "the code-mode helper is missing"
+    (staged / "codex-code-mode-host.exe").write_bytes(b"MZ")
+    assert fbd.is_complete("codex")
+
+
+def test_a_code_mode_helper_that_misses_its_pin_is_not_staged(fbd, tmp_path, monkeypatch) -> None:
+    import hashlib
+
+    monkeypatch.setenv("QUILL_BUILD_DEPS_DIR", str(tmp_path / "deps"))
+    monkeypatch.setattr(fbd, "CODEX_APP_SERVER_SHA256", hashlib.sha256(b"MZ codex").hexdigest())
+    _fake_engine_download(
+        fbd,
+        monkeypatch,
+        member=fbd.CODEX_ARCHIVE_MEMBER,
+        exe=b"MZ codex",
+        by_url={fbd.CODEX_CODE_MODE_HOST_URL: (fbd.CODEX_CODE_MODE_HOST_MEMBER, b"not it")},
+    )
+    with pytest.raises(fbd.ReleaseAssetError, match="pinned SHA-256"):
+        fbd.fetch_codex()
+    staged = fbd.component_dir("codex")
+    assert not (staged / "codex-code-mode-host.exe").exists()
+    assert not (staged / "codex-code-mode-host.exe.part").exists()
+    assert not fbd.is_complete("codex")
 
 
 def test_an_engine_without_its_licence_is_not_complete(fbd, tmp_path, monkeypatch) -> None:

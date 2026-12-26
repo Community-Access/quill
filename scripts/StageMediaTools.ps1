@@ -75,7 +75,8 @@ function Stage-QuillMediaTools {
         # library is staged in every shared runtime, without any CLI wrapper or
         # executable.
         [string]$CopilotDir = "",
-        # A vetted directory holding codex-app-server.exe, CODEX-LICENSE.txt and
+        # A vetted directory holding codex-app-server.exe, its code-mode helper
+        # codex-code-mode-host.exe, CODEX-LICENSE.txt and
         # CODEX-NOTICE.txt (scripts\fetch_build_deps.py --only codex). OpenAI's
         # Codex app-server, found by quill.core.ai.codex_binary; staged by
         # build_runtime.ps1 into every shared runtime, unmodified.
@@ -163,7 +164,8 @@ function Stage-QuillMediaTools {
         @{ Dir = $CopilotDir; Name = "copilot"; Copy = "files"; Files = @(
             "runtime.node", "COPILOT-CLI-LICENSE.txt") },
         @{ Dir = $CodexDir; Name = "codex"; Copy = "files"; Files = @(
-            "codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt") },
+            "codex-app-server.exe", "codex-code-mode-host.exe", "CODEX-LICENSE.txt",
+            "CODEX-NOTICE.txt") },
         @{ Dir = $NodeDir; Name = "nodejs"; Copy = "files"; Files = @(
             "node.exe", "NODE-LICENSE.txt") },
         @{ Dir = $LanguageServersDir; Name = "language-servers"; Copy = "tree"; Files = @(

@@ -51,9 +51,14 @@ together; the runtime file is vendor-signed and is never re-signed.
 8). The zipped release asset is fetched (92 MB rather than 284 MB); it holds
 exactly one file, the exe, which is staged as ``codex-app-server.exe`` and must
 also match the unpacked-exe pin in :mod:`quill.core.ai.codex_binary` -- the
-same constant the app checks before every launch. Signed by OpenAI OpCo, LLC
-and never re-signed. Apache-2.0: ``LICENSE`` and ``NOTICE`` from the same tag
-ship beside it as ``CODEX-LICENSE.txt`` and ``CODEX-NOTICE.txt``.
+same constant the app checks before every launch. Beside it goes OpenAI's
+code-mode helper from the same release, staged as ``codex-code-mode-host.exe``:
+the models of the pinned program use tools only from inside its ``exec`` tool,
+which runs in that helper, so without it every Codex tool call fails
+(docs/engineering/codex-g3-live-check.md, option 1). Its zip and its exe are
+pinned the same way. Both are signed by OpenAI OpCo, LLC and never re-signed.
+Apache-2.0: ``LICENSE`` and ``NOTICE`` from the same tag ship beside them as
+``CODEX-LICENSE.txt`` and ``CODEX-NOTICE.txt``.
 
 ``nodejs``, ``language-servers`` and ``ripgrep`` are IntelliSense layer 4
 (docs/design/intellisense.md): the official Node 24 LTS, the VS Code HTML,
@@ -186,6 +191,17 @@ CODEX_LICENSE_NAME = "CODEX-LICENSE.txt"
 CODEX_NOTICE_URL = f"https://raw.githubusercontent.com/openai/codex/rust-v{CODEX_VERSION}/NOTICE"
 CODEX_NOTICE_SHA256 = "9d71575ecfd9a843fc1677b0efb08053c6ba9fd686a0de1a6f5382fd3c220915"
 CODEX_NOTICE_NAME = "CODEX-NOTICE.txt"
+#: OpenAI's code-mode helper from the same tag, staged beside the app-server
+#: under the name the app-server looks for. Pinned 2026-12-25: the GitHub asset
+#: digests of the zip and of the unpacked exe, and a local download, agreed.
+CODEX_CODE_MODE_HOST_NAME = "codex-code-mode-host.exe"
+CODEX_CODE_MODE_HOST_MEMBER = "codex-code-mode-host-x86_64-pc-windows-msvc.exe"
+CODEX_CODE_MODE_HOST_URL = (
+    f"https://github.com/openai/codex/releases/download/rust-v{CODEX_VERSION}/"
+    f"{CODEX_CODE_MODE_HOST_MEMBER}.zip"
+)
+CODEX_CODE_MODE_HOST_SHA256 = "bc98c781efea7410f8f92a8dd2474783c04f1b2563140233cb1dfb599c032a28"
+CODEX_CODE_MODE_HOST_EXE_SHA256 = "977c1f01c9efac0bfe1b9032717c95f92e1c965c8441a8dacbfe824c5c79a527"
 
 COMPONENTS = (
     "ffmpeg",
@@ -252,6 +268,8 @@ def is_complete(component: str) -> bool:
     if component == "copilot" and not copilot_runtime_staged(component_dir("copilot")):
         return False
     if component == "wp-playground-cli" and not _playground_cli_pin_is_staged():
+        return False
+    if component == "codex" and not (component_dir("codex") / CODEX_CODE_MODE_HOST_NAME).is_file():
         return False
     names = _LICENCE_FILES.get(component, ())
     return all((component_dir(component) / name).is_file() for name in names)
@@ -424,6 +442,46 @@ def fetch_deno(*, force: bool = False) -> Path:
     return dest
 
 
+def _stage_exe_from_zip(
+    component: str,
+    *,
+    url: str,
+    sha256: str,
+    member: str,
+    exe_sha256: str,
+    dest: Path,
+    name: str,
+    tmp: Path,
+) -> None:
+    """Download a one-file zip, check it holds only *member*, and stage it as *name*.
+
+    The exe is written under a ``.part`` name until its SHA-256 matches, so an
+    interrupted or mismatched stage never leaves the staged name behind.
+    """
+    import hashlib
+    import zipfile
+
+    archive = tmp / f"{name}.zip"
+    download_verified(url, archive, sha256=sha256, progress=_progress)
+    with zipfile.ZipFile(archive) as zf:
+        names = zf.namelist()
+        if names != [member]:
+            raise ReleaseAssetError(f"Unexpected {component} archive layout: {names!r}")
+        part = dest / f"{name}.part"
+        digest = hashlib.sha256()
+        with zf.open(member) as src, part.open("wb") as out:
+            for chunk in iter(lambda: src.read(1024 * 1024), b""):
+                digest.update(chunk)
+                out.write(chunk)
+        if digest.hexdigest() != exe_sha256:
+            part.unlink(missing_ok=True)
+            raise ReleaseAssetError(
+                f"{component}: unpacked {member} does not match its pinned SHA-256 "
+                f"(got {digest.hexdigest()}, expected {exe_sha256})."
+            )
+        os.replace(part, dest / name)
+
+
 def _fetch_single_exe_zip(
     component: str,
     *,
@@ -444,9 +502,6 @@ def _fetch_single_exe_zip(
     mismatched stage never leaves a sentinel behind. *licences* is
     ``(url, sha256, staged name)`` per file.
     """
-    import hashlib
-    import zipfile
-
     dest = component_dir(component)
     sentinel = _sentinel(component)
     if is_complete(component) and not force:
@@ -457,25 +512,16 @@ def _fetch_single_exe_zip(
     dest.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="quill-build-dep-"))
     try:
-        archive = tmp / f"{component}.zip"
-        download_verified(url, archive, sha256=sha256, progress=_progress)
-        with zipfile.ZipFile(archive) as zf:
-            names = zf.namelist()
-            if names != [member]:
-                raise ReleaseAssetError(f"Unexpected {component} archive layout: {names!r}")
-            part = dest / f"{sentinel}.part"
-            digest = hashlib.sha256()
-            with zf.open(member) as src, part.open("wb") as out:
-                for chunk in iter(lambda: src.read(1024 * 1024), b""):
-                    digest.update(chunk)
-                    out.write(chunk)
-            if digest.hexdigest() != exe_sha256:
-                part.unlink(missing_ok=True)
-                raise ReleaseAssetError(
-                    f"{component}: unpacked {member} does not match its pinned SHA-256 "
-                    f"(got {digest.hexdigest()}, expected {exe_sha256})."
-                )
-            os.replace(part, dest / sentinel)
+        _stage_exe_from_zip(
+            component,
+            url=url,
+            sha256=sha256,
+            member=member,
+            exe_sha256=exe_sha256,
+            dest=dest,
+            name=sentinel,
+            tmp=tmp,
+        )
         for licence_url, licence_sha, name in licences:
             download_verified(licence_url, dest / name, sha256=licence_sha)
     finally:
@@ -574,8 +620,11 @@ def fetch_copilot(*, force: bool = False) -> Path:
 
 
 def fetch_codex(*, force: bool = False) -> Path:
-    """Stage codex-app-server.exe, its Apache-2.0 licence and NOTICE; return the directory."""
-    return _fetch_single_exe_zip(
+    """Stage codex-app-server.exe, the code-mode helper, the licence and NOTICE."""
+    if is_complete("codex") and not force:
+        print(f"  codex {CODEX_VERSION}: already staged at {component_dir('codex')}")
+        return component_dir("codex")
+    dest = _fetch_single_exe_zip(
         "codex",
         version=CODEX_VERSION,
         url=CODEX_URL,
@@ -586,8 +635,25 @@ def fetch_codex(*, force: bool = False) -> Path:
             (CODEX_LICENSE_URL, CODEX_LICENSE_SHA256, CODEX_LICENSE_NAME),
             (CODEX_NOTICE_URL, CODEX_NOTICE_SHA256, CODEX_NOTICE_NAME),
         ),
-        force=force,
+        force=True,
     )
+    print(f"  codex code-mode helper {CODEX_VERSION}: downloading (SHA-256 pinned)...")
+    tmp = Path(tempfile.mkdtemp(prefix="quill-build-dep-"))
+    try:
+        _stage_exe_from_zip(
+            "codex",
+            url=CODEX_CODE_MODE_HOST_URL,
+            sha256=CODEX_CODE_MODE_HOST_SHA256,
+            member=CODEX_CODE_MODE_HOST_MEMBER,
+            exe_sha256=CODEX_CODE_MODE_HOST_EXE_SHA256,
+            dest=dest,
+            name=CODEX_CODE_MODE_HOST_NAME,
+            tmp=tmp,
+        )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"  codex code-mode helper {CODEX_VERSION}: staged at {dest}")
+    return dest
 
 
 def _fetch_layer4(component: str, *, force: bool = False) -> Path:

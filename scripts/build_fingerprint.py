@@ -74,6 +74,7 @@ _STAGED_BINARIES = (
     # The Copilot SDK's pinned native runtime library.
     "build/deps/copilot/runtime.node",
     "build/deps/codex/codex-app-server.exe",
+    "build/deps/codex/codex-code-mode-host.exe",
 )
 
 #: Built runtime dists worth measuring, relative to the checkout root.

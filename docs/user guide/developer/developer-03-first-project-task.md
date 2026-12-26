@@ -16,9 +16,9 @@ You need three things:
   checked on its own. In QUILL Lite, check **AI help** as well. Chapter 1 has
   the details.
 - **An AI that can run tasks,** chosen in **Choose Your AI** (`Ctrl+4`): My
-  ChatGPT plan, My GitHub Copilot, or My own key with Anthropic Claude or
-  Ollama on this computer. QUILL's free AI does not run tasks. Chapter 4 helps
-  you choose.
+  ChatGPT plan, My GitHub Copilot, Codex, or My own key with Anthropic Claude
+  or Ollama on this computer. QUILL's free AI does not run tasks. Chapter 4
+  helps you choose.
 - **A practice folder.** Use a copy, not your real work, the first time.
   Undo Last Turn puts files back, but practising on a copy costs nothing.
 

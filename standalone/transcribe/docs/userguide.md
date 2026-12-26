@@ -2032,11 +2032,9 @@ QUILL Transcribe has its own **AI** menu (Alt+A), the same one Quill Radio,
 QUILL Cast and the editors have.
 
 - **Choose Your AI** (Ctrl+Shift+F8) picks where the AI comes from: QUILL's
-  free AI, your ChatGPT plan, GitHub Copilot or your own key. Arrow
+  free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Arrow
   through the list; each row says whether it is in use, signed in or not set
-  up. Enter uses the one you are on, or signs in to it. Codex is paused in
-  this version while it is checked. If you had chosen it, QUILL Transcribe
-  moved you to your ChatGPT plan and said so once.
+  up. Enter uses the one you are on, or signs in to it.
 - **Which AI Am I Using** (Ctrl+F8) says the AI in use and its model in one
   line. Press it twice quickly to open Choose Your AI.
 - **Ask** (Ctrl+Shift+8) opens a conversation about your dictation. With each
@@ -2108,7 +2106,7 @@ the proposed text before allowing changes. In Review Dictation, **Undo
 Change** (**Ctrl+Z**) restores the previous words. If you have words kept
 from another session, insert or discard them first.
 
-The task requires GitHub Copilot. With a different AI selected,
+The task requires GitHub Copilot or Codex. With a different AI selected,
 you can switch before starting.
 
 ## Safe Mode

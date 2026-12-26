@@ -48,8 +48,8 @@ def build_engine_registry(agent_name: str = "QUILL") -> HarnessRegistry:
 
     registry.register(ChatGptToolHarness(None))
     # Codex is core, not a pack: its engine is the bundled app-server child,
-    # with no SDK to install (codex.md 5.2, Phase 4b). It is left out while it
-    # is paused in this version (#2570, quill.core.ai.codex_pause).
+    # with no SDK to install (codex.md 5.2, Phase 4b). It is left out only
+    # while its switch is on (#2570, quill.core.ai.codex_pause; off in this version).
     from quill.core.ai.codex_pause import codex_paused
 
     if not codex_paused():

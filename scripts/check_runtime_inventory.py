@@ -97,6 +97,31 @@ KNOWN_ADDITIONS: dict[str, str] = {
 }
 
 
+#: Files a tool folder must hold, below the top-level names the inventory sees.
+#: Codex's code-mode helper is one file beside the app-server, so the name
+#: check alone would pass a runtime without it -- and every Codex tool call
+#: would then fail (docs/engineering/codex-g3-live-check.md, option 1).
+REQUIRED_TOOL_FILES: dict[str, tuple[str, ...]] = {
+    "codex": (
+        "codex-app-server.exe",
+        "codex-code-mode-host.exe",
+        "CODEX-LICENSE.txt",
+        "CODEX-NOTICE.txt",
+    ),
+}
+
+
+def missing_tool_files(dist_dir: Path) -> list[str]:
+    """``tools/<tool>/<file>`` for each required file absent from a present tool."""
+    missing: list[str] = []
+    for tool, files in REQUIRED_TOOL_FILES.items():
+        folder = dist_dir / "tools" / tool
+        if not folder.is_dir():
+            continue  # a missing tool is the inventory's own failure
+        missing.extend(f"tools/{tool}/{name}" for name in files if not (folder / name).is_file())
+    return missing
+
+
 def explain(name: str) -> str:
     """The reason printed beside an unexpected *name*, or an empty string."""
     reason = KNOWN_ADDITIONS.get(name)
@@ -253,6 +278,12 @@ def main() -> int:
             print(f"  missing from {area}: {name} (declared, but this build did not produce it)")
             failures += 1
             missing_tools |= area == "tools"
+
+    if args.layout == "runtime":
+        for path in missing_tool_files(dist_dir):
+            print(f"  missing file: {path} (required beside its tool)")
+            failures += 1
+            missing_tools = True
 
     if failures:
         print(

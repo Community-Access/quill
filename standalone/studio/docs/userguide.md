@@ -413,7 +413,7 @@ All downloads are disabled in Safe Mode.
 
 ### Choose Your AI, and the AI menu
 
-Studio uses the same AI choice as the rest of the family. **AI > Choose Your AI...** (Ctrl+4) picks where Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot or your own key. Arrow through the list; each row says whether it is in use, signed in or not set up, and Enter uses the one you are on or signs in to it. Studio signs in on its own, as QUILL Studio, and choosing here changes nothing in QUILL or the other apps. If you had already signed Studio in to your ChatGPT plan, it stays in use. Codex is paused in this version. If you had chosen it, Studio moved you to My ChatGPT plan, which now answers your requests and runs your tasks, and said so once.
+Studio uses the same AI choice as the rest of the family. **AI > Choose Your AI...** (Ctrl+4) picks where Studio's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Arrow through the list; each row says whether it is in use, signed in or not set up, and Enter uses the one you are on or signs in to it. Studio signs in on its own, as QUILL Studio, and choosing here changes nothing in QUILL or the other apps. If you had already signed Studio in to your ChatGPT plan, it stays in use.
 
 Picture commands use the selected connection when it supports the task. **Describe a Picture**, **Describe a Folder** and **Describe Again** can use a supported picture connection. Manual questions and alternative text suggestions in **Screenshot Inspector**, including questions about a sheet of video frames, require **My own key** with a billing-enabled API key. Automatic screenshot analysis has a separate approval setting.
 
@@ -444,7 +444,7 @@ The window asks for:
 - **Send the photo details with each picture: date, camera and lens.** Checked to begin with. Studio reads these from the picture on this computer and sends one line with it, so a description can say "taken on Christmas morning". A picture with no details just goes without that line.
 - **Also send where it was taken (GPS location).** Not checked, and it starts that way every time. Check it only if you want the picture's coordinates to go to the AI too. They go to the same AI as the picture and to nobody else, and Studio never looks up a place name. Without this box, the location never leaves your computer, not even inside the picture: every picture is shrunk and saved fresh before it is sent, which leaves the camera's hidden details behind.
 - **Try a declined picture again in the Technical, then the Artistic style.** Not checked to begin with. Sometimes an AI declines to describe a picture, often a harmless one, because of how the request was worded. Asking the same way again never helps; asking differently often does. When this is checked and the AI declines, Studio asks again in the Technical style and, if that is declined too, in the Artistic style. Each try is one more request, and the question before sending says so. It is not offered for a prompt style you wrote yourself, because those words are yours.
-- **At most this many pictures in one run.** The run stops after that many are described. A picture the AI declines does not count; the next picture takes its place. It starts at 25 on a ChatGPT plan or Copilot, because a plan is shared with everything else you do on it; 200 on your own key; and 1000 on a model running on this computer.
+- **At most this many pictures in one run.** The run stops after that many are described. A picture the AI declines does not count; the next picture takes its place. It starts at 25 on a ChatGPT plan, Copilot or Codex, because a plan is shared with everything else you do on it; 200 on your own key; and 1000 on a model running on this computer.
 
 Press **Continue** and Studio counts the pictures. Nothing has been sent yet. Then one question names the count and who receives them, for example: "50 pictures will go to OpenAI on your ChatGPT plan, with each picture's date, camera and lens, one at a time. 12 are described already and not sent again. This run stops after 50; 150 are left for the next run. Send them?" No is the default. The first time pictures go to a connection, Studio also asks where pictures go, as Describe a Picture does.
 
@@ -485,7 +485,7 @@ Two things it can do along the way, and each asks you first (Allow once, Allow f
 - **Look at one picture of what would be recorded.** Only when the AI in use can see. The question names what is captured, like "Take one picture of Notepad and send it to My ChatGPT plan." The first picture on a connection also asks where pictures go, as Describe a Picture does. For a whole display, Studio's own windows are kept out of the picture.
 - **Open the Studio Mixer**, so you can change a device or a level yourself. The AI never changes one.
 
-Sound and video never leave this computer. This needs an AI that runs tasks, such as My ChatGPT plan or GitHub Copilot; with another AI in use the menu row says "(needs an AI that runs tasks)" and pressing it offers to switch.
+Sound and video never leave this computer. This needs an AI that runs tasks, such as My ChatGPT plan, GitHub Copilot or Codex; with another AI in use the menu row says "(needs an AI that runs tasks)" and pressing it offers to switch.
 
 ### Narrate a recording
 
@@ -493,7 +493,7 @@ Sound and video never leave this computer. This needs an AI that runs tasks, suc
 
 What is said comes from the captions beside the video, an .srt or .vtt file with the same name. What is seen comes from contact sheets: up to 16 frames from a stretch of the video as one picture, each labelled with its time, the same sheets Ask AI questions about a video makes. Each sheet asks you first, naming the file and the stretch, and only goes to an AI that can see. With an AI that cannot see, the narrative is written from the captions alone, and says so.
 
-When it is done, you read the whole narrative before anything is saved. Enter applies it: Studio saves it as a Markdown file beside the video, named after it, like "Demo narrative.md", and opens it in QUILL. An existing file is never replaced; the new one gets a number. Escape saves nothing. Sound and video never leave this computer. Like the pre-flight check, this needs an AI that runs tasks, such as My ChatGPT plan or GitHub Copilot.
+When it is done, you read the whole narrative before anything is saved. Enter applies it: Studio saves it as a Markdown file beside the video, named after it, like "Demo narrative.md", and opens it in QUILL. An existing file is never replaced; the new one gets a number. Escape saves nothing. Sound and video never leave this computer. Like the pre-flight check, this needs an AI that runs tasks, such as My ChatGPT plan, GitHub Copilot or Codex.
 
 ### Watching for changes
 

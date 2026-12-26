@@ -20,7 +20,7 @@ Got an interview or a lecture? **Transcribe a Recording** (Shift+F5) writes it o
 
 ## Say what you want, with the AI you choose
 
-You know what you want, even when you do not know where it lives. Press F11 for **Say or Type a Command** and type it the way you would say it, such as "go to line 120". AI help starts off, and none of your text goes to an AI until you turn it on in **Customize Features** (Ctrl+Alt+F10). Then **Choose Your AI** (Ctrl+4) lines up the free AI QUILL hosts, your ChatGPT plan, your own key and more, each saying where your text goes. **Which AI Am I Using** (Ctrl+8) answers in one line, and **Do a Document Task** (Ctrl+3) hands an AI a whole job and shows you each change before it is made.
+You know what you want, even when you do not know where it lives. Press F11 for **Say or Type a Command** and type it the way you would say it, such as "go to line 120". AI help starts off, and none of your text goes to an AI until you turn it on in **Customize Features** (Ctrl+Alt+F10). Then **Choose Your AI** (Ctrl+4) lines up the free AI QUILL hosts, your ChatGPT plan, your own key and more, each saying where your text goes. **Which AI Am I Using** (Ctrl+8) answers in one line, and **Do a Document Task** (Ctrl+3) hands an AI a whole job, on your ChatGPT plan too, and shows you each change before it is made.
 
 ## Write and check
 

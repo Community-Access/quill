@@ -277,7 +277,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 <ul>
 <li>MIT License: 81 components</li>
 <li>BSD 3-Clause License: 26 components</li>
-<li>Apache License, version 2.0: 23 components</li>
+<li>Apache License, version 2.0: 24 components</li>
 <li>GNU General Public License, version 2: 11 components</li>
 <li>GNU General Public License, version 3: 8 components</li>
 <li>GNU Lesser General Public License, version 2.1: 7 components</li>
@@ -2293,6 +2293,28 @@ app-server (codex-app-server.exe)</h3>
 separate program. Ships unmodified, signed by OpenAI, in the shared
 runtime’s tools\codex with its licence as CODEX-LICENSE.txt and its
 NOTICE as CODEX-NOTICE.txt.</li>
+<li><strong>Included in:</strong> The QuillVille Runtime and installed
+app editions that include it. Standalone portable editions are scoped by
+their own dependency inventories.</li>
+<li><strong>Version:</strong> 0.166.0</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright 2025 OpenAI</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/openai/codex">https://github.com/openai/codex</a></li>
+<li><strong>How it reaches you:</strong> Bundled in the QuillVille
+Runtime used by installed app editions. A standalone portable includes
+it only when that app’s declared dependencies require it.</li>
+<li><strong>What the licence asks of us:</strong> Ship the licence text
+and keep copyright notices. Pass on any NOTICE file the component
+carries. Say so if we changed the component.</li>
+</ul>
+<h3 id="openai-codex-code-mode-host-codex-code-mode-hostexe">OpenAI
+Codex code-mode host (codex-code-mode-host.exe)</h3>
+<ul>
+<li><strong>What it is:</strong> The helper the Codex app-server runs
+its exec tool in, from the same release. Ships unmodified, signed by
+OpenAI, beside codex-app-server.exe in the shared runtime’s tools\codex,
+under the same CODEX-LICENSE.txt and CODEX-NOTICE.txt.</li>
 <li><strong>Included in:</strong> The QuillVille Runtime and installed
 app editions that include it. Standalone portable editions are scoped by
 their own dependency inventories.</li>
@@ -4369,8 +4391,9 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with
 PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX
 Runtime), tzdata, websocket-client, OpenAI Codex app-server
-(codex-app-server.exe), Find speakers: speaker cache and audio front end
-(adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon
+(codex-app-server.exe), OpenAI Codex code-mode host
+(codex-code-mode-host.exe), Find speakers: speaker cache and audio front
+end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts (Phonon
 text-to-speech runtime), Phonon 31m English model and voices, Vosk small
 English model (vosk-model-small-en-us-0.15), Vosk speech recognition
 (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV

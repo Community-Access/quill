@@ -1198,13 +1198,6 @@ def _no_copilot_or_codex_here(monkeypatch: pytest.MonkeyPatch) -> None:
     nothing = CopilotReadiness(client_id=False, sdk=False, runtime=False, signed_in=False)
     monkeypatch.setattr(route.CopilotRouteMixin, "copilot_readiness", lambda _self: nothing)
     monkeypatch.setattr(route.CopilotRouteMixin, "codex_available", property(lambda _s: False))
-    # Codex is paused in this version (quill/core/ai/codex_pause.py, #2570). The
-    # tests of its rows, its engine and its tasks run as the live check does,
-    # with the pause lifted; tests/unit/core/ai/test_codex_pause.py takes this
-    # away to prove the pause itself.
-    from quill.core.ai.codex_pause import LIVE_CHECK_ENV
-
-    monkeypatch.setenv(LIVE_CHECK_ENV, "1")
 
 
 @pytest.fixture(autouse=True)

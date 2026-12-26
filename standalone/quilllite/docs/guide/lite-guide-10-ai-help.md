@@ -596,7 +596,7 @@ the model can read at once, and the window tells you if that happens.
 ## Choose Your AI
 
 **Choose Your AI** is the one window for where your AI comes from: QUILL's free
-AI, your ChatGPT plan, your GitHub Copilot, your own key or the optional
+AI, your ChatGPT plan, your GitHub Copilot, Codex, your own key or the optional
 Auto choice. Press **Choose Your AI** (**Ctrl+4**), or
 choose **Tools > AI > Choose Your AI...**. Focus lands on the list, on the one
 in use. There are five things in the window, in Tab order:
@@ -688,11 +688,15 @@ that provider's limits or billing. **No** sends no retry. A limit, sign-in
 failure or document task is never automatically retried. Selecting a specific
 provider instead of Auto means failures never switch you to another provider.
 
-Codex is paused in this version. If you had chosen it, QUILL Lite moved you to
-My ChatGPT plan, which now answers your requests and runs your tasks, and said
-so once.
+**Codex** runs on your ChatGPT plan with the same sign-in, so once you are
+signed in to your plan, **Use This** on **Codex, for tasks** is one key. While
+Codex is in use, single requests (the pad, Ask, Ask About an Image) go straight
+to your plan, and the Codex program starts only for a document task. Its usage
+is your plan's, and it is being verified on real plans. If this copy does not
+include the Codex engine, the row says "not available yet". Your ChatGPT plan
+also runs tasks on its own row, through QUILL Lite's own loop.
 
-**Plan Options.** While your ChatGPT plan's row is selected and
+**Plan Options.** While your ChatGPT plan's row, or Codex's, is selected and
 signed in, a **Plan Options...** button appears beside the action button. It
 has **Allow web search**, a check box saved as soon as you change it, and
 **Forget on This Computer**, which forgets the sign-in here without telling
@@ -703,11 +707,12 @@ remove it there.
 
 **Which AI Am I Using** (**Ctrl+8**) says in one line which AI is in use, the
 model, and one thing about usage. On GitHub Copilot that is GitHub's own count;
-the first time it waits a moment for GitHub's answer. Press it twice
+the first time it waits a moment for GitHub's answer. On Codex it says "Codex,
+on your ChatGPT plan. Single requests go to the plan directly." Press it twice
 quickly to open **Choose Your AI**.
 
 The status bar's last cell before the message, **AI**, says the same thing
-shorter: "AI: free", "AI: ChatGPT plan", "AI: Copilot, Auto",
+shorter: "AI: free", "AI: ChatGPT plan", "AI: Copilot, Auto", "AI: Codex",
 "AI: own key", or "AI: none" when nothing is in use. Press **F6**, arrow to it
 and press **Enter** to open **Choose Your AI**.
 
@@ -727,10 +732,10 @@ nothing and asks whether to switch to one that can, with **Yes** as the default.
 ## Do a Document Task
 
 **Do a Document Task** (**Ctrl+3**), in **Tools > AI**, hands a job with several
-steps to My ChatGPT plan, GitHub Copilot or a supported provider you chose in
-My own key: "Fix the heading levels, then build a table of contents", or "Turn
-these notes into actions grouped by owner." On another AI its name says
-"(needs an AI that runs tasks)" and pressing it offers to switch.
+steps to My ChatGPT plan, GitHub Copilot, Codex or a supported provider you
+chose in My own key: "Fix the heading levels, then build a table of contents",
+or "Turn these notes into actions grouped by owner." On another AI its name
+says "(needs an AI that runs tasks)" and pressing it offers to switch.
 
 On My ChatGPT plan, QUILL Lite sends your task and its own document tools to
 OpenAI, and every step still asks before it changes anything. Each step counts
@@ -757,8 +762,8 @@ the turn that is running. The step in hand is never interrupted; the AI reads
 your note when that step ends, and you hear "Steering taken in." A steered
 note never answers **Allow This Step?** for you. If the turn ends before your
 note is read, it comes back to **Instruction**, or is queued if you have
-typed something else. My ChatGPT plan, GitHub Copilot, Ollama and an own-key
-AI that runs tasks can be steered; an AI that cannot queues your message instead and
+typed something else. My ChatGPT plan, Codex, GitHub Copilot, Ollama and an
+own-key AI that runs tasks can be steered; an AI that cannot queues your message instead and
 says so once.
 
 **Alt+Q** moves to **Queued messages**. On a row, **Enter** sends it now,
@@ -1236,7 +1241,8 @@ wait for it to reset, or choose another AI yourself.
 
 You also get two things the free service cannot do: **descriptions of
 pictures**, and **web search** when you want an answer about something
-current. Both are described later in this chapter.
+current. Both are described later in this chapter. The same sign-in also
+unlocks **Codex**, for document tasks.
 
 ### Signing in
 
@@ -1336,7 +1342,7 @@ picture. It could be a screenshot someone sent you, a photo of a letter, a
 chart in a report, or a restaurant's menu from its website. Choose the file,
 ask a question or ask nothing, and hear what the model sees.
 
-It needs an AI that can see pictures: your ChatGPT plan, a GitHub
+It needs an AI that can see pictures: your ChatGPT plan or Codex, a GitHub
 Copilot model that sees, a Google Gemini key, or a picture-reading model in
 Ollama on this computer. On any other AI the menu says **Ask About an Image
 (needs a connection that sees)...**, and pressing it sends nothing and offers
@@ -1409,8 +1415,8 @@ comma where a period belonged, and every "um" you did not know you said.
 **Tools > AI > Tidy Dictated Text** (**Ctrl+F3**) fixes exactly those things
 and nothing else.
 
-It works on any AI except the free one: your ChatGPT plan, GitHub Copilot
-or your own key. It is not available on the free service. On the free
+It works on any AI except the free one: your ChatGPT plan, GitHub Copilot,
+Codex or your own key. It is not available on the free service. On the free
 AI it tells you so and opens Choose Your AI on your plan's row.
 
 1. Dictate as usual (**Ctrl+F11**, talk, pause). When the paragraph is done,
@@ -1559,8 +1565,9 @@ Each number says whose it is. Steps and commands are counted on this computer. R
 
 The line is written, not announced: the turn's summary is the one thing spoken. To hear it, choose **Turn Status**, which says where the task stands and then the usage so far.
 
-AI Usage has a row for each AI you have set up, and now says more for one of them:
+AI Usage has a row for each AI you have set up, and now says more for two of them:
 
+- **Codex** says what OpenAI reports is left on your plan's limits, for example "62 percent of the 5-hour limit left, by OpenAI's count." Codex sends that figure while it works. Before it has worked in this session the row says there is no count yet, and if your plan sends none the row says "Codex does not report usage for plan sharing."
 - **Your own Google Gemini key** says "limits are per project; this app cannot see what is left." Google keeps those limits by project and gives no count to read.
 
 ### Budgets for a project task
@@ -1617,7 +1624,7 @@ own. Either way the project commands appear in the menus below, and they leave
 again when you choose another profile.
 
 Project tasks need a connection that runs tasks: **My ChatGPT plan**,
-**My GitHub Copilot** or a supported provider selected in **My own
+**My GitHub Copilot**, **Codex** on your ChatGPT plan, or a supported provider selected in **My own
 key**, including OpenAI, Gemini, Claude, OpenRouter, Ollama Cloud, custom
 OpenAI-compatible services or Ollama on this computer. QUILL's free AI does
 not run tasks. Choose with **Choose Your AI** (**Ctrl+4**).
@@ -1781,7 +1788,7 @@ disk without Review Changes. A turn that has any on says so in its plan.
 
 - **My ChatGPT plan** runs tasks on your plan, with only QUILL Lite's own tools
   offered to OpenAI. Each step counts toward your plan's usage.
-- **My GitHub Copilot** runs tasks on your account.
+- **My GitHub Copilot** and **Codex** run tasks on your account.
 - **Claude**, on your own Anthropic key, runs through the Claude Agent SDK (software development kit)
   with QUILL's tools and none of Claude Code's own unless you turn them on.
 - **Ollama on this computer** is practice mode: "Practice, on this computer.

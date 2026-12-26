@@ -26,6 +26,6 @@ Choose Tools > Speech > Speech and Dictation, open the Speech (Offline) tab and 
 
 Ctrl+Enter inserts a page break, and Ctrl+Alt+T inserts a table you can read cell by cell. The **Command Palette** (Ctrl+Shift+P) finds commands, recent files and open documents. F11 lets you type a command in your own words.
 
-**Choose Your AI** (Ctrl+4) picks who answers: QUILL's free AI, your ChatGPT plan, Copilot or your own key. **Which AI Am I Using** (Ctrl+8) says which in one line, and **Do a Document Task** (Ctrl+3) hands Copilot or your own key a job with several steps, asking before every change. Scribe for Documents, from Pneuma Solutions, turns an inaccessible file into Word, tagged PDF, audio or braille once you sign in.
+**Choose Your AI** (Ctrl+4) picks who answers: QUILL's free AI, your ChatGPT plan, Copilot, Codex or your own key. **Which AI Am I Using** (Ctrl+8) says which in one line, and **Do a Document Task** (Ctrl+3) hands your ChatGPT plan, Copilot, Codex or your own key a job with several steps, asking before every change. Scribe for Documents, from Pneuma Solutions, turns an inaccessible file into Word, tagged PDF, audio or braille once you sign in.
 
 Help > What's New opens the full changelog. For every key and detail, read the [QUILL 1.0 release notes](https://www.quillforall.org/docs/release1.0.0.html) or the [QUILL user guide](https://www.quillforall.org/docs/userguide.html), also at Help > Open User Guide (Ctrl+Shift+F1).

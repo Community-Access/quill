@@ -149,7 +149,8 @@ def test_the_ai_rows_follow_the_three_local_helpers_in_assist(beacon) -> None:
         "&Ask...\tCtrl+6",
         "&Describe a Saved Picture...\tCtrl+F5",
         "Describe from Ca&mera...\tCtrl+Alt+C",
-        "Or&ganize What I Saved (needs an AI that runs tasks)...\tCtrl+3",
+        # The plan in use runs tasks too now, so Organize carries no "(needs ...)".
+        "Or&ganize What I Saved...\tCtrl+3",
         "&Which AI Am I Using\tCtrl+8",
         "&Choose Your AI...\tCtrl+4",
         "Accounts and &Usage",

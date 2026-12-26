@@ -1,8 +1,11 @@
 # The Codex live check (gate G3)
 
-**Status:** written 2026-12-25 for issue #2570. Codex is paused in this
-version. This page is how to run the one check that needs a real ChatGPT
-sign-in, how to read the answer, and what to do next.
+**Status:** written 2026-12-25 for issue #2570, and changed the same day.
+Codex was paused while this was checked; the owner then turned it back on
+("We will test it before we ship") and QUILL now ships the helper this page
+recommended, `codex-code-mode-host.exe`, beside the Codex program (option 1
+below). There is no switch any more. This page is how to run the owner's test
+on a real ChatGPT plan, how to read the answer, and what to do next.
 
 ## What the check answers
 
@@ -10,11 +13,12 @@ Gate G3 says the model must be offered QUILL's own tools, such as the one that
 reads the document. Offline, the pinned Codex program (`rust-v0.166.0`) did
 not offer them by name. It offered its own tool, `exec`, which runs a small
 script, and listed QUILL's tools only inside it. `exec` needs a helper
-program, `codex-code-mode-host.exe`, which QUILL does not ship. So `exec`
+program, `codex-code-mode-host.exe`, which QUILL did not ship then. So `exec`
 failed, and the model could not reach QUILL's tools at all.
 
-The one open question is whether a real ChatGPT plan changes that. This check
-answers it with one short task.
+QUILL now ships that helper. The test confirms, with one short task on a real
+plan, that QUILL's tools are reached: by name (answer A) or from inside `exec`
+(answer B, the one to expect).
 
 ## What the offline work already found
 
@@ -50,30 +54,11 @@ The full record, with every run, is in the evidence section at the end.
 
 - You need a ChatGPT plan you are willing to use for testing.
 - You need an installed copy of QUILL that includes Codex. Codex lives in the
-  `tools\codex` folder of QUILL's shared runtime, as `codex-app-server.exe`.
+  `tools\codex` folder of QUILL's shared runtime, as `codex-app-server.exe`,
+  with its helper `codex-code-mode-host.exe` beside it.
 - The check uses one short task, a few requests on your plan.
 
-## Step 1: turn Codex on for the check
-
-Codex stays paused for everyone else. This turns it on only on your
-computer, only while a setting called `QUILL_CODEX_LIVE_CHECK` is there.
-
-1. Close QUILL.
-2. Open PowerShell. Press Windows, type PowerShell, and press Enter.
-3. Type this line and press Enter:
-
-   ```powershell
-   [Environment]::SetEnvironmentVariable("QUILL_CODEX_LIVE_CHECK", "1", "User")
-   ```
-
-4. Close PowerShell.
-5. Start QUILL from the Start menu as usual.
-
-To check it worked: press Ctrl+4 for Choose Your AI. A row named "Codex, for
-tasks" is in the list. If it is not, sign out of Windows and back in, then
-start QUILL again.
-
-## Step 2: logging
+## Step 1: logging
 
 Nothing needs switching on. QUILL already writes what the check needs to its
 log, and every line for this check starts with `Codex G3:`.
@@ -84,7 +69,7 @@ Windows+R, type `%APPDATA%\Quill\logs` and press Enter.
 To start with a clean slate, close QUILL, then rename `quill.log` to
 `quill-before-check.log`. QUILL makes a new one when it starts.
 
-## Step 3: run the task
+## Step 2: run the task
 
 1. In QUILL, press Ctrl+4 for Choose Your AI.
 2. Go to "Codex, for tasks" and sign in to your ChatGPT plan if it asks.
@@ -109,7 +94,7 @@ To start with a clean slate, close QUILL, then rename `quill.log` to
 7. Wait until the task says it finished, or failed.
 8. Close QUILL, so the last log lines are written.
 
-## Step 4: read the log
+## Step 3: read the log
 
 Open PowerShell and type this line, then press Enter:
 
@@ -140,9 +125,9 @@ and used one. **G3 passes on this pin.**
 
 You hear a line ending `was called from inside exec.`
 
-The model used `exec`, and the helper was there. This cannot happen on a
-build without the helper, so it means the helper was added (see the decision
-tree). **G3 is met the way OpenAI's current models expect.**
+The model used `exec`, and the helper ran it. This is the answer to expect
+now that QUILL ships the helper. **G3 is met the way OpenAI's current models
+expect.**
 
 ### Answer C: no QUILL tool is reached
 
@@ -158,38 +143,28 @@ and then:
 Codex G3: turn ended (completed); QUILL tool calls in this turn: 0.
 ```
 
-The model was offered only `exec`, and `exec` could not run. This is what the
-offline work predicts. **G3 fails on this pin as shipped.**
+The model was offered only `exec`, and `exec` could not run. With the helper
+shipped this should not happen: it means the helper is missing from
+`tools\codex` or would not start. **G3 fails on this build.**
 
 The task may also say the AI could not read the document. That is the same
 answer.
 
-## Step 5: turn Codex off again
-
-1. Open PowerShell and type this line, then press Enter:
-
-   ```powershell
-   [Environment]::SetEnvironmentVariable("QUILL_CODEX_LIVE_CHECK", $null, "User")
-   ```
-
-2. Restart QUILL. The "Codex, for tasks" row is gone again.
-
-Signing out of ChatGPT is not needed; Codex shares the sign-in with My
-ChatGPT plan.
-
 ## What to do with the answer
 
-### If it was answer A
+### If it was answer A or B
 
-Turn Codex back on for everyone. In `quill/core/ai/codex_pause.py`, change
-`CODEX_PAUSED: bool = True` to `False`. That is the only line. Then:
-
-- run `pytest tests/unit/core/ai/test_codex_pause.py -q` and change its first
-  test to expect `False`;
-- add a changelog line saying Codex is back;
-- record the result on issue #2570.
+Codex works on a real plan. Record the result on issue #2570, with the
+`Codex G3:` lines.
 
 ### If it was answer C
+
+First check that `codex-code-mode-host.exe` is in the runtime's `tools\codex`
+folder; the runtime inventory gate fails a build without it. If it is there and
+still does not start, withhold Codex again with the one line in
+`quill/core/ai/codex_pause.py` (`CODEX_PAUSED = True`) and consider the other
+options below. They were written before the helper shipped; option 1 is what
+QUILL now does.
 
 The options, best first:
 
@@ -222,12 +197,7 @@ The options, best first:
 4. **Another pin.** Not useful today: `rust-v0.180.0` behaves the same.
    Look again at the next pin bump.
 
-**Recommendation:** ship `codex-code-mode-host.exe` from `rust-v0.166.0`, which adds about 29 MB to the download and worked offline with QUILL's tool calls and approvals unchanged. Then run this check once more with the helper in place, expect answer B, and turn Codex back on.
-
-### If it was answer B
-
-The helper is in place and works on a real plan. Turn Codex back on as in
-answer A.
+**Recommendation, now done:** ship `codex-code-mode-host.exe` from `rust-v0.166.0`, which adds about 29 MB to the download and worked offline with QUILL's tool calls and approvals unchanged. QUILL ships it as of 2026-12-25 (`scripts/fetch_build_deps.py`, the runtime inventory gate and the third-party notices), and G3's rule now has a sentence on the agent tools code mode adds (`docs/design/ai-platform-facts.md`).
 
 ## Evidence
 
@@ -284,7 +254,8 @@ Read at the tags `rust-v0.166.0` and `rust-v0.180.0` on GitHub:
 
 | What | Where |
 | --- | --- |
-| The pause, and its one line | `quill/core/ai/codex_pause.py` |
+| The one line that withholds Codex (off) | `quill/core/ai/codex_pause.py` |
+| The helper's pins and staging | `scripts/fetch_build_deps.py` |
 | The log lines this check reads | `quill/core/ai/harness/codex_parts.py`, `quill/core/ai/harness/codex.py` |
-| The tests of the pause | `tests/unit/core/ai/test_codex_pause.py` |
+| The tests that Codex is offered | `tests/unit/core/ai/test_codex_pause.py` |
 | The pin and its procedure | `docs/engineering/codex-pin-bump.md` |

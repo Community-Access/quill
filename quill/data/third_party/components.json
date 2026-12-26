@@ -2308,6 +2308,23 @@
       "delivery": "shared-runtime"
     },
     {
+      "id": "codex-code-mode-host",
+      "name": "OpenAI Codex code-mode host (codex-code-mode-host.exe)",
+      "group": "runtime",
+      "version": "0.166.0",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright 2025 OpenAI",
+      "homepage": "https://github.com/openai/codex",
+      "what": "The helper the Codex app-server runs its exec tool in, from the same release. Ships unmodified, signed by OpenAI, beside codex-app-server.exe in the shared runtime's tools\\codex, under the same CODEX-LICENSE.txt and CODEX-NOTICE.txt.",
+      "products": [
+        "all"
+      ],
+      "delivery": "shared-runtime"
+    },
+    {
       "id": "ffmpeg",
       "name": "FFmpeg (ffmpeg.exe and ffprobe.exe)",
       "group": "audio-video",

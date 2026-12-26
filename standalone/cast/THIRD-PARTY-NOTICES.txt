@@ -16,7 +16,7 @@ Summary by licence
 
   MIT License: 65 components
   BSD 3-Clause License: 23 components
-  Apache License, version 2.0: 16 components
+  Apache License, version 2.0: 17 components
   Python Software Foundation License, version 2: 6 components
   BSD 2-Clause License: 4 components
   GNU Lesser General Public License, version 2.1: 4 components
@@ -1199,6 +1199,17 @@ Upstream: https://github.com/openai/codex
 How it reaches you: Bundled in the QuillVille Runtime used by installed app editions. A standalone portable includes it only when that app's declared dependencies require it.
 What the licence asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
+OpenAI Codex code-mode host (codex-code-mode-host.exe)
+------------------------------------------------------
+
+What it is: The helper the Codex app-server runs its exec tool in, from the same release. Ships unmodified, signed by OpenAI, beside codex-app-server.exe in the shared runtime's tools\codex, under the same CODEX-LICENSE.txt and CODEX-NOTICE.txt.
+Version: 0.166.0
+Licence: Apache-2.0
+Copyright: Copyright 2025 OpenAI
+Upstream: https://github.com/openai/codex
+How it reaches you: Bundled in the QuillVille Runtime used by installed app editions. A standalone portable includes it only when that app's declared dependencies require it.
+What the licence asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
+
 ONNX Runtime (Python package)
 -----------------------------
 
@@ -2228,7 +2239,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers: speaker cache and audio front end (adapted code), ptts (Phonon text-to-speech runtime), Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi).
+Used by: KNOBE Protocol reference verifier (adapted), cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), OpenAI Codex code-mode host (codex-code-mode-host.exe), Find speakers: speaker cache and audio front end (adapted code), ptts (Phonon text-to-speech runtime), Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi).
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

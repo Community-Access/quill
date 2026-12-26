@@ -7087,13 +7087,11 @@ Quill Radio uses the same Choose Your AI window as QUILL and QUILL Lite, and it
 keeps its own choice: choosing an AI here changes nothing in the other apps.
 
 - **Choose Your AI...** (**Ctrl+Shift+F8**, Community > AI) opens the window
-  on the AI in use. The list has four rows: QUILL's free AI, My ChatGPT plan,
-  My GitHub Copilot and My own key. Each says its state,
+  on the AI in use. The list has five rows: QUILL's free AI, My ChatGPT plan,
+  My GitHub Copilot, Codex, for tasks, and My own key. Each says its state,
   such as "in use" or "not set up". Press Enter on a row to use it or sign in
   to it, and Delete to sign a signed-in one out. Copilot says "not available
-  yet" until Quill Radio has its GitHub sign-in. Codex is paused in this
-  version while it is checked. If you had chosen it, Quill Radio moved you to
-  your ChatGPT plan and said so once.
+  yet" until Quill Radio has its GitHub sign-in.
 - **Which AI Am I Using** (**Ctrl+F8**) says which AI is in use, its model, and
   how much is left where the service says. Press it twice quickly and it opens
   Choose Your AI.
@@ -7182,8 +7180,8 @@ example: "Find a jazz station from New Orleans and record it tonight from 8 for
 an hour", or "Record WBGO every Friday at 7:30 PM for half an hour", or "What
 was that song on the station I'm listening to?"
 
-It needs an AI that can carry out tasks, such as My ChatGPT plan or My GitHub
-Copilot. With any other AI
+It needs an AI that can carry out tasks, such as My ChatGPT plan, My GitHub
+Copilot or Codex. With any other AI
 in use, the menu item says "(needs an AI that runs tasks)", and pressing it
 sends nothing and offers to switch.
 

@@ -1407,9 +1407,7 @@ itself never leaves your computer.
 ### Picking an AI
 
 Open **AI > Choose Your AI...** (**Ctrl+Shift+F8**). You can use QUILL's free
-AI, your ChatGPT plan, GitHub Copilot, or your own key. Codex is paused in
-this version while it is checked; if you had chosen it, the player moved you
-to your ChatGPT plan and said so once. The player signs
+AI, your ChatGPT plan, GitHub Copilot, Codex, or your own key. The player signs
 in on its own, as QUILL Media Player (its name before 1.0, kept so you stay
 signed in), so signing in here doesn't sign in any other QuillVille app. To hear which one is in use, press **Ctrl+F8**
 (**AI > Which AI Am I Using**). The AI line in the main window says the same
@@ -1464,7 +1462,7 @@ the audio for it to search, so "the part where the captain gets angry" works
 only if a chapter title or one of your bookmark notes says so, or if the AI
 already knows the book. Good bookmark notes make it much better at this.
 
-This needs an AI that can run tasks, such as My ChatGPT plan or GitHub Copilot.
+This needs an AI that can run tasks, such as My ChatGPT plan, GitHub Copilot or Codex.
 With any other AI the menu item says "(needs an AI that runs tasks)" and offers to
 switch instead of sending anything. Nothing is sent but the book's title, the
 chapter titles, your bookmark notes and times; never the audio.

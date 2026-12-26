@@ -47,7 +47,7 @@ and dated.
 
 ## Engine gates (each engine passes all)
 
-G1 real-account turn and limit path; G2 token refresh keeps the conversation; G3 the recorded tool list holds only QUILL's tools plus explicitly enabled vendor tools; G4 Safe Mode refuses, Stop and shutdown bounded; G5 ten-minute network capture shows only the vendor's hosts; G6 pictures as attachments only when the model sees.
+G1 real-account turn and limit path; G2 token refresh keeps the conversation; G3 the recorded tool list holds only QUILL's tools plus explicitly enabled vendor tools (on Codex, code mode also offers `exec` and `wait`, which run QUILL's tools from a script, and six tools for working with other agents; none of them can reach anything outside QUILL's tools, so whatever they do arrives as a call to one of QUILL's tools and goes through QUILL's approvals); G4 Safe Mode refuses, Stop and shutdown bounded; G5 ten-minute network capture shows only the vendor's hosts; G6 pictures as attachments only when the model sees.
 
 ## Risks to keep in view
 
@@ -107,9 +107,22 @@ The checklist entries are pre-tag items 8 and 9 in `docs/release/RELEASE.md`.
   app's own task through QUILL's own tool loop
   (`quill/core/ai/harness/chatgpt_tools.py`), the loop Ollama practice mode
   uses, with QUILL's tools sent as function tools and no Codex program
-  involved. Codex stays paused (`quill/core/ai/codex_pause.py`). How the route
+  involved. Codex runs tasks too, on the same plan (see the next note). How the route
   was verified, and the log lines that show it working, are in
   `docs/engineering/chatgpt-tasks-live-check.md`.
+
+- **Later note, 2026-12-25: Codex is not paused.** Owner decision: "We will
+  test it before we ship." Codex is offered again in every app that offers it
+  (`CODEX_PAUSED = False` in `quill/core/ai/codex_pause.py`, kept as the one
+  line that withholds it; no environment switch, no fallback and no sentence
+  any more). The models of the pinned program (`rust-v0.166.0`) are "code mode
+  only", so QUILL now ships OpenAI's code-mode helper from the same release as
+  `tools\codex\codex-code-mode-host.exe` (zip SHA-256
+  `bc98c781efea7410f8f92a8dd2474783c04f1b2563140233cb1dfb599c032a28`, exe
+  `977c1f01c9efac0bfe1b9032717c95f92e1c965c8441a8dacbfe824c5c79a527`),
+  `docs/engineering/codex-g3-live-check.md` option 1. Signed by OpenAI and
+  never re-signed. Auto keeps a task on My ChatGPT plan when both are ready,
+  because the plan comes first in the registry order and runs tasks itself.
 
 ## Where these came from
 

@@ -118,7 +118,15 @@ ENGINE_PRUNE = (
 #: "files" copies exactly the named files, licences included.
 RUNTIME_TOOLS: dict[str, tuple[str, tuple[str, ...]]] = {
     "copilot": ("files", ("runtime.node", "COPILOT-CLI-LICENSE.txt")),
-    "codex": ("files", ("codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt")),
+    "codex": (
+        "files",
+        (
+            "codex-app-server.exe",
+            "codex-code-mode-host.exe",
+            "CODEX-LICENSE.txt",
+            "CODEX-NOTICE.txt",
+        ),
+    ),
     "nodejs": ("files", ("node.exe", "NODE-LICENSE.txt")),
     "language-servers": (
         "tree",

@@ -1,10 +1,8 @@
-"""Codex is paused in this version while gate G3 is checked (#2570).
+"""Codex is offered in this version (#2570); the pause is a switch left off.
 
-Owner decision, 2026-12-25: Codex is not offered anywhere in either editor --
-no Choose Your AI row, never Auto's pick, no engine in the AI Hub, no agent
-harness -- and someone who had it chosen moves to My ChatGPT plan and hears
-one sentence, once. ``tests/conftest.py`` lifts the pause for every other test
-(the way the owner's live check does); each test here takes that away.
+Owner decision, 2026-12-25: Codex is not paused. Choose Your AI offers it in
+both editors and every app that offers it, the AI Hub lists its engine, a task
+can start on it, and someone who chose it keeps it, with nothing said.
 """
 
 from __future__ import annotations
@@ -15,24 +13,11 @@ from types import SimpleNamespace
 import pytest
 
 from quill.core.ai import codex_pause
-from quill.core.ai.app_connections import excluded_connections
+from quill.core.ai.app_connections import APP_EXCLUDED_CONNECTIONS, excluded_connections
 from quill.core.ai.connection_caps import AUTO, CHATGPT, CODEX
 from quill.core.ai.engines import build_engine_registry
 from quill.ui import hosted_ai_copilot_route as route
-from quill.ui import hosted_ai_service_support as support
 from quill.ui.hosted_ai_service import AiService
-
-
-@pytest.fixture(autouse=True)
-def _inline_call_after(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The sentence is said after the current event; here, at once."""
-    monkeypatch.setattr(support, "_call_after", lambda func, *args: func(*args))
-
-
-@pytest.fixture
-def paused(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The pause as it ships: no live-check switch in the environment."""
-    monkeypatch.delenv(codex_pause.LIVE_CHECK_ENV, raising=False)
 
 
 class _Account:
@@ -73,99 +58,72 @@ def _service(tmp_path: Path, connection: str) -> tuple[AiService, _App, list[str
     return service, app, said
 
 
-def test_codex_ships_paused(paused: None) -> None:
-    # The one line that turns Codex back on, and the switch only the live check uses.
-    assert codex_pause.CODEX_PAUSED is True
-    assert codex_pause.codex_paused() is True
-    assert codex_pause.codex_paused({codex_pause.LIVE_CHECK_ENV: "1"}) is False
-    assert codex_pause.paused_connections() == frozenset({CODEX})
+def test_codex_ships_offered() -> None:
+    assert codex_pause.CODEX_PAUSED is False
+    assert codex_pause.codex_paused() is False
+    assert codex_pause.paused_connections() == frozenset()
+    assert not hasattr(codex_pause, "LIVE_CHECK_ENV")
+    assert not hasattr(codex_pause, "PAUSED_SENTENCE")
 
 
-def test_no_app_offers_codex_while_paused(paused: None) -> None:
-    for app in ("quill", "lite", "radio", "studio", ""):
-        assert CODEX in excluded_connections(app)
+def test_every_app_that_offers_codex_offers_it_again() -> None:
+    for app in ("quill", "lite", "radio", "studio", "cast", "player", ""):
+        assert CODEX not in excluded_connections(app), app
+    # Only an app's own reasoned list still leaves it out.
+    for app, own in APP_EXCLUDED_CONNECTIONS.items():
+        assert (CODEX in excluded_connections(app)) == (CODEX in own), app
 
 
-def test_the_ai_hub_lists_no_codex_engine_while_paused(
-    paused: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    assert "codex" not in {h.id for h in build_engine_registry().all()}
-    monkeypatch.setenv(codex_pause.LIVE_CHECK_ENV, "1")
+def test_the_ai_hub_lists_the_codex_engine() -> None:
     assert "codex" in {h.id for h in build_engine_registry().all()}
 
 
-def test_choose_your_ai_has_no_codex_row_and_auto_never_picks_it(
-    paused: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_choose_your_ai_has_the_codex_row_and_a_task_can_start_on_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Even with the engine on disk, a paused Codex is not offered.
     monkeypatch.setattr(route.CopilotRouteMixin, "codex_available", property(lambda _s: True))
-    service, _app, _said = _service(tmp_path, CHATGPT)
+    service, _app, _said = _service(tmp_path, CODEX)
 
     facts = service.connection_facts()
 
-    assert CODEX in facts.excluded
-    assert not facts.available(CODEX)
-    assert CODEX not in {row.connection for row in service.connection_rows()}
-    assert service.auto_connection(("agent_tools",)) != CODEX
-    assert service.agent_harness(CODEX) is None
+    assert CODEX not in facts.excluded
+    assert facts.available(CODEX)
+    assert CODEX in {row.connection for row in service.connection_rows()}
+    assert service.agent_harness(CODEX) is not None
 
 
-def test_a_stored_codex_choice_falls_back_to_the_plan_and_is_said_once(
-    paused: None, tmp_path: Path
-) -> None:
-    service, app, said = _service(tmp_path, CODEX)
-
-    assert service.connection == CHATGPT
-    assert app.settings.ai_connection == CHATGPT  # stored, so no later launch repeats it
-    assert app.saves == 1
-    assert said == [codex_pause.PAUSED_SENTENCE]
-
-    # Read again, and again in a new session on the same settings: nothing more is said.
-    assert service.connection == CHATGPT
-    again = AiService(app)
-    again._chatgpt = _Account()
-    again.route_announce = said.append
-    assert again.connection == CHATGPT
-    assert said == [codex_pause.PAUSED_SENTENCE]
-
-
-def test_the_sentence_waits_for_an_announcer(paused: None, tmp_path: Path) -> None:
-    service, app, said = _service(tmp_path, CODEX)
-    service.route_announce = None
-
-    assert service.connection == CHATGPT
-    assert app.settings.ai_connection == CHATGPT
-
-    service.route_announce = said.append
-    assert service.connection == CHATGPT
-    assert said == [codex_pause.PAUSED_SENTENCE]
-
-
-def test_no_fallback_and_no_sentence_when_codex_is_back(
+def test_auto_keeps_a_task_on_the_plan_when_both_are_there(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv(codex_pause.LIVE_CHECK_ENV, "1")
+    # The plan runs tasks itself, and comes first in the registry order.
+    monkeypatch.setattr(route.CopilotRouteMixin, "codex_available", property(lambda _s: True))
+    service, _app, _said = _service(tmp_path, AUTO)
+    assert service.auto_connection(("agent_tools",)) == CHATGPT
+
+
+def test_a_stored_codex_choice_is_kept_and_nothing_is_said(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(route.CopilotRouteMixin, "codex_available", property(lambda _s: True))
     service, app, said = _service(tmp_path, CODEX)
 
     assert service.connection == CODEX
     assert app.settings.ai_connection == CODEX
+    assert app.saves == 0
     assert said == []
 
 
-def test_other_choices_are_left_alone(paused: None, tmp_path: Path) -> None:
+def test_other_choices_are_left_alone(tmp_path: Path) -> None:
     for choice in ("free", CHATGPT, "own_key", AUTO):
         service, app, said = _service(tmp_path, choice)
-        assert app.settings.ai_connection == choice
         service.connection  # noqa: B018 - the read is the act under test
         assert app.settings.ai_connection == choice
         assert said == []
 
 
-def test_the_sentence_says_the_plan_now_runs_their_tasks() -> None:
-    # One sentence, said once: the plan answers and runs tasks through QUILL's own loop.
-    said = codex_pause.PAUSED_SENTENCE
-    assert said == (
-        "Codex is paused in this version, so My ChatGPT plan now answers your requests "
-        "and runs your tasks."
-    )
-    assert said.count(".") == 1
+def test_the_switch_still_withholds_codex(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The one line, should a check need it again.
+    monkeypatch.setattr(codex_pause, "CODEX_PAUSED", True)
+    assert codex_pause.paused_connections() == frozenset({CODEX})
+    assert CODEX in excluded_connections("quill")
+    assert "codex" not in {h.id for h in build_engine_registry().all()}
