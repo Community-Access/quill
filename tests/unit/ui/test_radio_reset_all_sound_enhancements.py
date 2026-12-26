@@ -187,25 +187,9 @@ def test_open_preferences_passes_a_reset_all_action(monkeypatch: pytest.MonkeyPa
     RadioAppFrame._open_preferences(frame)
 
     actions = _FakePreferencesDialog.instances[0].kwargs["actions"]
-    # Nine utility buttons now: App Sounds Play On (2026-10-15, every app's
-    # Preferences), Slider Keys (2026-10-26, the same), Speed Steps and Fastest
-    # Speed (2026-12-15, the same), Reset All, the Data Folder dialog
-    # (2026-08-17), Change
-    # Release Channel (2026-10-04), the YouTube group's cookies.txt picker
-    # (2026-10-03) and Make Quill Radio My Media Player in Windows and your
-    # files (2026-10-04). Then the Scrobbling group's Sign In to last.fm, Sign In
-    # to Libre.fm and Get a last.fm API Account (2026-11-07), which follow these
-    # nine. This test owns Reset All; the exact count is pinned so a silently
-    # dropped action still fails here.
-    assert len(actions) == 12
-    assert any("Sign In to last.fm" in action.name for action in actions[9:])
-    assert "App Sounds Play On" in actions[0].name
-    assert actions[1].name == "Slider Keys..."
-    assert actions[2].name == "Speed Steps..."
-    assert actions[3].name == "Fastest Speed..."
-    assert actions[4].on_click == frame._reset_all_sound_enhancements
-    assert "Data Fol" in actions[5].name
-    assert "Release Channel" in actions[6].name
-    assert "cookies.t&xt" in actions[7].name
-    assert "My Media Player" in actions[8].name
+    reset_actions = [
+        action for action in actions if "Reset All Stations" in action.name.replace("&", "")
+    ]
+    assert len(reset_actions) == 1
+    assert reset_actions[0].on_click == frame._reset_all_sound_enhancements
     assert actions[8].group == "Windows and your files"

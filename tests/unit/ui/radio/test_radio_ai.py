@@ -265,7 +265,8 @@ def test_describe_the_video_sends_nothing_where_the_connection_cannot_see(
     radio._ai_service().describe_image = lambda *a, **k: sent.append(a)
     radio.cmd_radio_describe_video()
     assert sent == []
-    assert asked and "My ChatGPT plan can" in asked[0]
+    assert asked and "Pictures need" in asked[0]
+    assert "My ChatGPT plan" in asked[0]
     assert engine.shots == 0
 
 

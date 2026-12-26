@@ -263,8 +263,7 @@ BUNDLED_SIGNATURE_REQUIRED = True
 def verify_directory_text(
     text: str | bytes, *, bundled: bool, public_key: PublicKey | None = None
 ) -> PluginDirectory:
-    """Parse and check a directory; refuse a bad signature, and an unsigned one
-    unless it is the copy bundled in the build."""
+    """Parse a directory and enforce its signature policy."""
     from quill.core.quillville.signature import verify_catalogue
 
     try:

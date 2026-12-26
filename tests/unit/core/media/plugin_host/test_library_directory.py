@@ -224,11 +224,11 @@ def test_a_signed_directory_verifies_and_a_changed_one_is_refused() -> None:
         verify_directory_text(text, bundled=False, public_key=lambda: other_public)
 
 
-def test_an_unsigned_directory_is_only_accepted_as_the_bundled_copy() -> None:
+@pytest.mark.parametrize("bundled", [True, False])
+def test_an_unsigned_directory_is_refused(bundled: bool) -> None:
     text = json.dumps({k: v for k, v in _payload().items() if k != SIGNATURE_FIELD})
-    assert not verify_directory_text(text, bundled=True).signed
     with pytest.raises(PluginDirectoryError, match="not signed"):
-        verify_directory_text(text, bundled=False)
+        verify_directory_text(text, bundled=bundled)
 
 
 @pytest.mark.parametrize(

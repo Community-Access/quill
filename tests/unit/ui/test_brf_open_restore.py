@@ -111,6 +111,7 @@ def test_save_reports_preserved_legacy_bytes_only_after_the_write(tmp_path, monk
     frame = Mock(document=doc, settings=SimpleNamespace(), _external_change_watcher=None)
     frame._active_tab.return_value = SimpleNamespace(read_only_remote=False)
     frame._pending_format_redirect.return_value = None
+    frame._refuse_knobe_save.return_value = False
     frame._confirm_unseen_disk_change.return_value = True
     frame._save_rich_document_natively.return_value = False
     frame._write_named_document.side_effect = lambda: MainFrame._write_named_document(frame)
