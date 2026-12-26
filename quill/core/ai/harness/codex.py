@@ -2,10 +2,7 @@
 
 :class:`CodexHarness` is the harness the engine registry lists; its
 :meth:`~CodexHarness.start_tool_session` returns a :class:`CodexToolSession`,
-which drives one :class:`~quill.core.ai.codex_app_server.CodexAppServer` child
-for one task. Mirrors :mod:`quill.ai_packs.copilot_tool_session`, with plain
-threads instead of asyncio because app-server is a JSON-RPC child, not an SDK.
-
+which drives one :class:`~quill.core.ai.codex_app_server.CodexAppServer` child per task.
 How a task runs (codex.md 2, 5.2, 5.3, 5.4, 8, decisions 4 and 21):
 
 - **Token.** This app's own ChatGPT sign-in (its agent name), read when the

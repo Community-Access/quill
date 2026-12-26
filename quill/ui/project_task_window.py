@@ -2,8 +2,7 @@
 
 The document task's window (:class:`~quill.ui.agent_window.AgentWindow`),
 grown rather than copied: the same conversation, status line, instruction
-field, Send, Stop and Close, the same approvals, the same engines. What a
-project adds is reachable by keys, never by a second place to learn:
+field, task controls, approvals, and engines. Project commands have shortcuts:
 
 - **Plan** (Alt+P) and **Changes** (Alt+H) put the cursor on the latest plan
   or list of changes in the conversation.
