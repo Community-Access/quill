@@ -132,6 +132,14 @@ page still uses it, the picture goes missing from that page. Use
 **Download...** first if you want a copy, and By Name > Media Usage (Chapter
 9) to see where a file is used.
 
+**Remove from Library...** in the Media Library window saves a copy first, in
+your Documents folder under "Removed from WordPress", and removes nothing if
+the site sends a web page, an error or nothing at all instead of the file. If
+the copy is a different size from the one the site reports, which happens
+when a site shrinks its files after they are uploaded, QUILL asks: "The copy
+on this computer is a different size from the site's. Remove it from the
+library anyway?" No is the default, and Escape answers No.
+
 ## Replacing a file
 
 You have a new menu PDF, or a better photo, and pages already use the old

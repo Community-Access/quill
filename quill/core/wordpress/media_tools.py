@@ -55,6 +55,22 @@ class MediaDownloadError(CodedError):
     code = "QUILL-WP-MEDIA-DOWNLOAD"
 
 
+class CopySizeDiffers(MediaDownloadError):
+    """The copy downloaded whole, but not at the size the site's library reports.
+
+    Not a refusal: a site that optimises or re-encodes its files after upload
+    often reports the original size, so the person is asked (B21, owner
+    decision 2026-12-25). *data* is the copy, kept so a Yes writes it without
+    downloading it again.
+    """
+
+    code = "QUILL-WP-MEDIA-SIZE-DIFFERS"
+
+    def __init__(self, message: str, data: bytes = b"", got: int = 0, expected: int = 0) -> None:
+        super().__init__(message)
+        self.data, self.got, self.expected = data, got, expected
+
+
 class MediaImageError(CodedError):
     """A picture this computer could not read or re-encode."""
 

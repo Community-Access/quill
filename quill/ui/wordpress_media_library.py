@@ -24,7 +24,13 @@ from quill.core.wordpress.site import human_size, plain_text
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_item_dialogs as idlg
 from quill.ui import wordpress_media_dialogs as mdlg
-from quill.ui.wordpress_site_commands import backup_media, picture_markup, picture_size_text
+from quill.ui.wordpress_site_commands import (
+    backup_media,
+    picture_markup,
+    picture_size_text,
+    remove_anyway,
+    save_backup,
+)
 
 if TYPE_CHECKING:
     from quill.core.wordpress import sites as st
@@ -469,24 +475,31 @@ class WordPressMediaLibrary:
             ):
                 return None
 
-            def work() -> Path:
-                saved = backup_media(api, m, profile.name)
+            def work(data: bytes | None = None) -> Path | mt.CopySizeDiffers:
+                try:
+                    if data is None:
+                        saved = backup_media(api, m, profile.name)
+                    else:  # the copy already downloaded, after Yes to the size question
+                        saved = save_backup(data, m, profile.name)
+                except mt.CopySizeDiffers as differs:
+                    return differs  # asked below, never refused (B21, 2026-12-25)
                 wpm.delete_media(api, m.id)
                 return saved
 
-            def removed(saved: Path) -> None:
+            def removed(saved: Path | mt.CopySizeDiffers) -> None:
                 if holder.get("closed"):
+                    return
+                if isinstance(saved, mt.CopySizeDiffers):
+                    if remove_anyway(self.host):
+                        data = saved.data
+                        self.background("removing the file", lambda: work(data), removed)  # type: ignore[attr-defined]
                     return
                 items[:] = [item for item in items if item.id != m.id]
                 shown[:] = [item for item in shown if item.id != m.id]
                 refresh()
                 self.host.announce(f"Removed from the library. A copy is in {saved.parent}.")
 
-            self.background(  # type: ignore[attr-defined]
-                "removing the file",
-                work,
-                removed,
-            )
+            self.background("removing the file", work, removed)  # type: ignore[attr-defined]
             return None
 
         window = dlg.show_list_window(

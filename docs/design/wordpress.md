@@ -495,7 +495,11 @@ write its transcript.
     use it, if Used In has run.
   - **Back up first:** WordPress media has no Trash, so removal is
     permanent. QUILL downloads a copy to a local "Removed from Site Name"
-    folder first, and the confirmation says so.
+    folder first, and the confirmation says so. A copy that is not the file
+    (no web address, not a 200 answer, a web page, empty) removes nothing; a
+    whole copy of a different size from the library's asks "Remove it from
+    the library anyway?", No by default and on Escape (B21, owner decision
+    2026-12-25).
   - **Many at once:** several files can be chosen and removed together, with
     one confirmation that gives the count.
 - **Download:** saves a copy locally.

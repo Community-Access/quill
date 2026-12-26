@@ -585,15 +585,15 @@ def confirm(
     yes_label: str,
     no_label: str = "Cancel",
 ) -> bool:
-    """A named confirmation: the sentence says the site and the item (4.4). No is the default.
-
-    *no_label* is "Cancel" for an action; a question that offers a choice
-    rather than guarding one says "No" (the Practice Site's default offer).
+    """A named confirmation: the sentence says the site and the item (4.4). No is the default
+    and Escape answers No. *no_label* is "Cancel" for an action; a question that offers a
+    choice rather than guarding one says "No" (the Practice Site's default offer).
     """
     dialog = wx.MessageDialog(
         parent, message, title, style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
     )
     dialog.SetYesNoLabels(yes_label, no_label)
+    apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
     try:
         return show_modal(dialog, title) == wx.ID_YES
     finally:

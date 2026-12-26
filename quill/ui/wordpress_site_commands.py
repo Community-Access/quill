@@ -71,9 +71,8 @@ def backup_media(
     """
     from urllib.request import Request
 
-    from quill.core.safe_paths import safe_filename, unique_path
     from quill.core.url_guard import web_url
-    from quill.core.wordpress.media_tools import MediaDownloadError
+    from quill.core.wordpress.media_tools import CopySizeDiffers, MediaDownloadError
 
     # The copy is the only thing left once the file is removed, so it is proved
     # before the caller deletes anything (#3820 row 8): a sign-in page, an
@@ -82,9 +81,6 @@ def backup_media(
     address = web_url(media.source_url)
     if not address:
         raise MediaDownloadError(f"{site_name} gave no web address for this file. {kept}")
-    base = root if root is not None else Path.home() / "Documents"
-    folder = base / "Removed from WordPress" / safe_filename(site_name, fallback="WordPress site")
-    name = safe_filename(media.filename or "", fallback=f"media-{media.id}")
     request = Request(address, headers={"User-Agent": "QUILL"})
     with api._opener(request, timeout=api.timeout) as response:
         status = int(getattr(response, "status", 200) or 200)
@@ -100,10 +96,29 @@ def backup_media(
             f"{site_name} sent a web page instead of the file, so there is no copy. {kept}"
         )
     if expected and len(data) != expected:
-        raise MediaDownloadError(
+        # Asked, not refused (owner decision 2026-12-25): a site that optimises
+        # its files after upload often reports the original size.
+        raise CopySizeDiffers(
             f"The copy from {site_name} is {wp.human_size(len(data))}, but the library says "
-            f"the file is {wp.human_size(expected)}, so the copy is not complete. {kept}"
+            f"the file is {wp.human_size(expected)}.",
+            data,
+            len(data),
+            expected,
         )
+    return save_backup(data, media, site_name, root=root)
+
+
+def save_backup(
+    data: bytes, media: wpm.MediaItem, site_name: str, *, root: Path | None = None
+) -> Path:
+    """Write the downloaded *data* as the copy, never over an earlier one, and read it back."""
+    from quill.core.safe_paths import safe_filename, unique_path
+    from quill.core.wordpress.media_tools import MediaDownloadError
+
+    kept = "Nothing was removed."
+    base = root if root is not None else Path.home() / "Documents"
+    folder = base / "Removed from WordPress" / safe_filename(site_name, fallback="WordPress site")
+    name = safe_filename(media.filename or "", fallback=f"media-{media.id}")
     folder.mkdir(parents=True, exist_ok=True)
     for _attempt in range(100):
         target = unique_path(folder, name)
@@ -117,3 +132,28 @@ def backup_media(
             raise MediaDownloadError(f"The copy could not be written to {folder}. {kept}")
         return target
     raise FileExistsError(f"No free name for {name} in {folder}.")
+
+
+def remove_anyway(host: Any) -> bool:
+    """Ask before removing a file whose whole copy is not the size the site reports (B21).
+
+    Owner decision 2026-12-25: asked, never refused, because a site that
+    optimises its files after upload often reports the original size. No is
+    the default and Escape answers No, which removes nothing and says so.
+    """
+    from quill.ui import wordpress_dialogs as dlg
+
+    if dlg.confirm(
+        host.parent,
+        host.show_modal,
+        title="Remove from Library",
+        message=(
+            "The copy on this computer is a different size from the site's. "
+            "Remove it from the library anyway?"
+        ),
+        yes_label="Yes",
+        no_label="No",
+    ):
+        return True
+    host.announce("Nothing was removed.")
+    return False
