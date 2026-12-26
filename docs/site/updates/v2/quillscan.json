@@ -1,0 +1,61 @@
+{
+  "format": "quillville-release-feed/2",
+  "app": "quillscan",
+  "app_name": "QUILL Scan",
+  "sequence": 1,
+  "generated_at": "2026-12-26T23:31:41Z",
+  "expires_at": "2027-03-26T23:31:41Z",
+  "security_floor": "",
+  "channels": {
+    "stable": {
+      "current": "1.2.0-build.1"
+    }
+  },
+  "releases": [
+    {
+      "version": "1.2.0-build.1",
+      "tag": "quill-quillscan-v1.2.0-build.1",
+      "channels": [
+        "stable"
+      ],
+      "history": [
+        {
+          "channel": "stable",
+          "at": "2026-12-14T19:16:06Z",
+          "by": "bootstrap_release_feeds.py"
+        }
+      ],
+      "published_at": "2026-12-14T19:16:06Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-quillscan-v1.2.0-build.1",
+      "notes_summary": "QUILL Scan 1.2.0 lets your ChatGPT plan read the page with you. Ask about a page, have it described, or get alternative text for a picture with your signed-in ChatGPT subscription, and no API key.\n\n- **Use your ChatGPT plan for image questions and alternative text.** In AI, sign in to your ChatGPT subscription (Alt+F5) and choose a model that accepts images. Ask About This Page (Ctrl+F5) and Suggest alt text review the selected page image and the request with you before anything is sent. This counts toward your plan's allowance and needs no API key. Your own provider key still works if you prefer it. Local reading and the safeguards for sensitive cards are unchanged.\n- **Describe this page (Ctrl+D) works on your ChatGPT plan too.** With only a ChatGPT plan signed in, Describe used to say it needed your own AI key and never opened. It now opens and describes the page on your plan, after the same review of the page image and request.\n- **More secure sites connect.** A site address with capital letters in its name now connects. When a site's first address drops the connection, Scan tries its next address, the way a web browser does.\n\n**Downloads:** `QuillScan-Setup-1.2.0-x64os.exe` installs QUILL Scan; run it over an earlier version to update. `QuillScan-Portable-1.2.0-amd64.zip` runs from any folder; to update a portable copy, extract it to a new folder and copy your old `data` folder into it. Both are signed, for Windows 10 or later, 64-bit. If you have 1.1.1, Help > Check for updates (Ctrl+Alt+U) offers this update.\n\n### Read more\n\n- [Changelog](https://quillforall.org/docs/quillscan-changelog.html): every change\n- [User guide](https://quillforall.org/docs/quillscan-userguide.html): every task, step by step\n- [Keyboard reference](https://quillforall.org/docs/quillscan-keyboard-reference.html)\n\nScanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions.\n",
+      "assets": [
+        {
+          "kind": "installer",
+          "name": "QuillScan-Setup-1.2.0-x64os.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Setup-1.2.0-x64os.exe",
+          "size": 217420944,
+          "sha256": "b1dd4d6691969e082852e1af33bbe04e501b96d347396378b1cbfd7861da4fd4"
+        },
+        {
+          "kind": "portable",
+          "name": "QuillScan-Portable-1.2.0-amd64.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Portable-1.2.0-amd64.zip",
+          "size": 306727903,
+          "sha256": "6f200e825eb96191d4040aab02a932f15a08005fd3c66dcf1373ddc5fe53edd7"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {},
+      "reads_formats": {},
+      "lossy_formats": {},
+      "can_roll_back_to": [],
+      "min_safe_downgrade": "",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    }
+  ]
+}
