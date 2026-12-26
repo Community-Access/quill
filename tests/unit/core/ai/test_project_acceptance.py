@@ -81,7 +81,8 @@ def test_a_scripted_engine_fixes_a_bug_until_the_tests_pass(tmp_path: Path) -> N
     (root / "cli.py").write_text(_CLI, encoding="utf-8")
     (root / "test_cli.py").write_text(_TEST, encoding="utf-8")
     project = Project(root)
-    run_tests = f'"{sys.executable}" -m unittest -q test_cli'
+    # A same-length edit during one filesystem timestamp tick can leave valid-looking bytecode.
+    run_tests = f'"{sys.executable}" -B -X pycache_prefix=unused-cache -m unittest -q test_cli'
     script = iter([
         _call("project_plan", steps=["Read cli.py", "Fix add", "Run the tests"]),
         _call("project_read", path="cli.py"),

@@ -191,9 +191,12 @@ class PluginParamsDialog(wx.Dialog):
         slider = wx.Slider(
             panel, minValue=0, maxValue=_SLIDER_MAX, value=round(info.normalized * _SLIDER_MAX)
         )
+        from quill.ui.slider_keys import bind_up_means_more
+
         slider.SetLineSize(_SLIDER_MAX // 100)
         slider.SetPageSize(_SLIDER_MAX // 10)
         slider.SetHelpText(info.help_text)
+        bind_up_means_more(slider, home_is_lowest=True)
         accessible = _slider_accessible(slider, info.name, lambda k=info.key: self._words(k))
         if accessible is not None:
             slider.SetAccessible(accessible)

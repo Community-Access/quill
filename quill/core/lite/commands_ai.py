@@ -100,11 +100,8 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "AI &Assistant...", "Ctrl+Alt+G", "cmd_ai_assistant", ""),
     (_AI, "Prompt &Library...", "Ctrl+7", "cmd_ai_prompt_library", ""),
     # Find in Saved Conversations (#2535), also a button in the AI Conversation
-    # window. Alt+Shift+\ in both editors (rule 2), measured 2026-12-25: free in
-    # both tables and in DEFAULT_ALIASES, not AltGr, nothing in Word, and three
-    # keys for a command used now and then (rule 9). Not Alt+Shift+6 beside Ask:
-    # Alt+Shift+1 to 8 reopen recent files (recent_documents.NUMBERED).
-    (_AI, "&Find in Saved Conversations...", "Alt+Shift+\\", "cmd_ai_find_conversations", ""),
+    # window. Leave it unbound because Transcribe owns the former dictation chord globally.
+    (_AI, "&Find in Saved Conversations...", "", "cmd_ai_find_conversations", ""),
     _SEP,
     # -- What the AI does to the document --------------------------------------
     (_AI, "&Do a Document Task...", "Ctrl+3", "cmd_ai_task", ""),

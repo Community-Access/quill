@@ -111,8 +111,11 @@ def test_the_first_week_does_nothing_destructive() -> None:
 def test_quill_teaches_every_wordpress_track_and_quill_lite_none() -> None:
     """#3986 took WordPress out of QUILL Lite, so a lesson there would teach a menu
     that is not on its bar."""
+    from quill.core.quill_tutorials import CATALOGUE
+
     for track in (FIRST_WEEK_TRACK_ID, PRACTICE_TRACK_ID, BREAK_TRACK_ID):
-        assert [t for t in catalogue_for("quill").tutorials if t.track == track], track
+        assert [t for t in CATALOGUE.tutorials if t.track == track], track
+        assert not [t for t in catalogue_for("quill").tutorials if t.track == track], track
         assert [t for t in catalogue_for("quilllite").tutorials if t.track == track] == [], track
 
 

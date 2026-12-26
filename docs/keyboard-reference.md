@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 566.
+Editor commands with default bindings: 569.
 
 ## The QUILL editor
 
@@ -319,9 +319,13 @@ Editor commands with default bindings: 566.
 | (unbound by default) | Describe the Screen | `tools.describe_screen` |
 | (unbound by default) | Describe the Active Window | `tools.describe_window` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
+| (unbound by default) | Find in Saved Conversations... | `tools.hosted_ai_find_conversations` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
+| (unbound by default) | Mastodon Accounts... | `tools.manage_mastodon_accounts` |
+| (unbound by default) | Add a User to a Mastodon List... | `tools.mastodon_add_user_to_list` |
 | (unbound by default) | Read Transcript... | `tools.read_transcript` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |
+| (unbound by default) | View Mastodon Profile... | `tools.view_mastodon_profile` |
 | (unbound by default) | Voice Command (Offline) | `tools.voice_command` |
 | (unbound by default) | Voice Conversation Mode | `tools.voice_conversation` |
 | (unbound by default) | Speak Voice Status | `tools.voice_status` |
@@ -349,7 +353,6 @@ Editor commands with default bindings: 566.
 | Alt+Shift+M | App Sounds On or Off | `tools.sound_toggle` |
 | Alt+Shift+Q | Ask Quill by Voice... | `tools.ask_quill_conversation` |
 | Alt+Shift+R | Misspelling List (Ranked by Frequency)... | `tools.misspelling_list_ranked` |
-| Alt+Shift+\ | Find in Saved Conversations... | `tools.hosted_ai_find_conversations` |
 | Ctrl+3 | Do a Document Task... | `tools.hosted_ai_task` |
 | Ctrl+4 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+6 | Ask AI a Question... | `tools.hosted_ai_chat_key` |

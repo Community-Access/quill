@@ -16,6 +16,9 @@ def test_every_offered_command_and_example_is_on_the_page() -> None:
     text = ref.render()
     for app in ("quill", "lite", "radio"):
         for spec in rows_for_app(app):
+            if app == "quill" and not ref._in_public_build(spec):
+                assert spec.title not in text, spec.id
+                continue
             assert spec.title in text, spec.id
             for example in spec.examples if spec.offered else ():
                 assert f'"{example}"' in text, (spec.id, example)

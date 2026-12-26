@@ -13,6 +13,7 @@ from quill.core.studio_capture import verify_capture
 from quill.stability.task_manager import UiLifetimeToken
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
+from quill.ui.spin_value import spin_value
 
 PORTIONS = {
     "Whole image": (0, 0, 100, 100),
@@ -323,7 +324,7 @@ class ScreenshotEditorDialog(wx.Dialog):
         self._edit(lambda: self.project.move(index, dx, dy, grow))
 
     def _resize(self, event):
-        scale = self.size.GetValue() / 100
+        scale = spin_value(self.size) / 100
 
         def work():
             image = self.project.render()

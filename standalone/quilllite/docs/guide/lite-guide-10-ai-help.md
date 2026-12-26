@@ -24,7 +24,7 @@ seventeen things, and two keys open it:
   the title and the headings, read fresh every time, and never the whole file.
 - **Prompt Library** (**Ctrl+7**) runs one of your saved prompts on the
   selection. See *Your saved prompts*, below.
-- **Find in Saved Conversations** (`Alt+Shift+\`) searches the text of every
+- **Find in Saved Conversations** in Tools > AI searches the text of every
   saved conversation and opens the one you choose on the message that
   matched. See *Find in saved conversations*, below.
 

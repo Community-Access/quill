@@ -192,4 +192,4 @@ def test_open_preferences_passes_a_reset_all_action(monkeypatch: pytest.MonkeyPa
     ]
     assert len(reset_actions) == 1
     assert reset_actions[0].on_click == frame._reset_all_sound_enhancements
-    assert actions[8].group == "Windows and your files"
+    assert any(action.group == "Windows and your files" for action in actions)

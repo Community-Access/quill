@@ -85,6 +85,7 @@ def test_plugins_stay_off_where_they_cannot_run(
 def test_turning_plugins_on_asks_first_and_no_keeps_them_off(
     player: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("quill.apps.player_plugins.plugins_available", lambda: "")
     monkeypatch.setattr(player, "_plugins_refusal", lambda: "")
     asked: list[str] = []
 
@@ -101,6 +102,7 @@ def test_turning_plugins_on_asks_first_and_no_keeps_them_off(
 def test_yes_turns_them_on_and_remembers_the_answer(
     player: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr("quill.apps.player_plugins.plugins_available", lambda: "")
     monkeypatch.setattr(player, "_plugins_refusal", lambda: "")
     monkeypatch.setattr(player, "_show_modal_dialog", lambda *_a: wx.ID_YES)
     player._on_toggle_plugins()
