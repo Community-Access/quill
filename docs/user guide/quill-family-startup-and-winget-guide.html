@@ -386,10 +386,25 @@ WinGet</h2>
 <p>The following IDs are being prepared for the public WinGet
 catalog:</p>
 <ul>
-<li><code>CommunityAccess.QuillLite</code></li>
-<li><code>CommunityAccess.QuillRadio</code></li>
-<li><code>CommunityAccess.Quill</code> and the other family IDs are
-proposals for later Stable releases.</li>
+<li>QUILL Lite: <code>CommunityAccess.QuillLite</code></li>
+<li>Quill Radio: <code>CommunityAccess.QuillRadio</code></li>
+<li>Quill Weather: <code>CommunityAccess.QuillWeather</code></li>
+<li>QuillVille: <code>CommunityAccess.QuillVille</code></li>
+<li>QUILL Scan: <code>CommunityAccess.QuillScan</code></li>
+<li>Perspective Meetings:
+<code>CommunityAccess.PerspectiveMeetings</code></li>
+</ul>
+<p>These IDs are planned for later, once each app has a Stable
+release:</p>
+<ul>
+<li>QUILL: <code>CommunityAccess.Quill</code></li>
+<li>QUILL Player: <code>CommunityAccess.QuillPlayer</code></li>
+<li>QUILL Capture: <code>CommunityAccess.QuillCapture</code></li>
+<li>Quill Inkwell: <code>CommunityAccess.QuillInkwell</code></li>
+<li>Quill Converter: <code>CommunityAccess.QuillConverter</code></li>
+<li>QUILL Transcribe: <code>CommunityAccess.QuillTranscribe</code></li>
+<li>QUILL Cast: <code>CommunityAccess.QuillCast</code></li>
+<li>QUILL Studio: <code>CommunityAccess.QuillAudioStudio</code></li>
 </ul>
 <p>No package is published yet. Once an app’s package has been accepted,
 its release page and this guide will be updated with the approved ID.
@@ -405,9 +420,11 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>winget uninstall <span class="op">--</span>id <span class="op">&lt;</span>approved-package-id<span class="op">&gt;</span> <span class="op">--</span>exact</span></code></pre></div>
 <p>The WinGet package will target the signed, installed Setup edition.
 Portable ZIPs, beta builds and the shared runtime are not WinGet
-packages. The package manifest will prevent an automatic WinGet upgrade
-from racing with an app’s own updater; a named upgrade remains
-available.</p>
+packages. Most family installers are 200 to 300 MB, because each one
+carries everything the app needs to run, so expect the download to take
+a while on a slow connection. The package manifest will prevent an
+automatic WinGet upgrade from racing with an app’s own updater; a named
+upgrade remains available.</p>
 </main>
 </body>
 </html>

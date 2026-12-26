@@ -9,6 +9,13 @@ on:
         description: Exact published Stable release tag to prepare
         required: true
         type: string
+      app:
+        description: >-
+          App key, only for an app released from its own repository
+          (perspectivemeetings); leave empty for every other app
+        required: false
+        default: ""
+        type: string
       submit:
         description: Request the protected public submission job
         required: true
@@ -20,9 +27,28 @@ permissions:
 
 jobs:
   prepare:
+    # A release event prepares only the apps in packaging/winget/apps.json.
+    # One prefix per in-tree app; tests/unit/scripts/test_winget_manifests.py
+    # fails when this list and the catalogue disagree. Beacon and Social were
+    # removed from the catalogue on 2026-12-25, so their releases skip here.
+    # Perspective Meetings releases from its own repository, so only a manual
+    # run (with app: perspectivemeetings) prepares it.
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
-          (github.event_name == 'release' && github.event.release.prerelease == false) }}
+          (github.event_name == 'release' && github.event.release.prerelease == false &&
+           (startsWith(github.event.release.tag_name, 'v') ||
+            startsWith(github.event.release.tag_name, 'quill-lite-v') ||
+            startsWith(github.event.release.tag_name, 'quill-quillville-v') ||
+            startsWith(github.event.release.tag_name, 'quill-radio-v') ||
+            startsWith(github.event.release.tag_name, 'quill-weather-v') ||
+            startsWith(github.event.release.tag_name, 'quill-quillscan-v') ||
+            startsWith(github.event.release.tag_name, 'quill-player-v') ||
+            startsWith(github.event.release.tag_name, 'quill-capture-v') ||
+            startsWith(github.event.release.tag_name, 'quill-inkwell-v') ||
+            startsWith(github.event.release.tag_name, 'quill-converter-v') ||
+            startsWith(github.event.release.tag_name, 'quill-transcribe-v') ||
+            startsWith(github.event.release.tag_name, 'quill-cast-v') ||
+            startsWith(github.event.release.tag_name, 'quill-studio-v'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -32,15 +58,17 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install the release-tag parser dependency
-        run: python -m pip install packaging
+      - name: Install the release-tag parser and YAML checker
+        run: python -m pip install packaging PyYAML
       - name: Prepare and validate the local manifest set
         env:
           QUILL_RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          QUILL_WINGET_APP: ${{ inputs.app }}
           QUILL_WINGET_OUTPUT: ${{ runner.temp }}/winget-manifests
         run: >-
           python -m scripts.winget.prepare
           --tag "$QUILL_RELEASE_TAG"
+          ${QUILL_WINGET_APP:+--app "$QUILL_WINGET_APP"}
           --output "$QUILL_WINGET_OUTPUT"
       - name: Keep the prepared manifests for review
         uses: actions/upload-artifact@v7
@@ -66,13 +94,15 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install the release-tag parser dependency
-        run: python -m pip install packaging
+      - name: Install the release-tag parser and YAML checker
+        run: python -m pip install packaging PyYAML
       - name: Submit one approved package version
         env:
           QUILL_RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+          QUILL_WINGET_APP: ${{ inputs.app }}
           WINGET_SUBMIT_TOKEN: ${{ secrets.WINGET_SUBMIT_TOKEN }}
         run: >-
           python -m scripts.winget.submit
           --tag "$QUILL_RELEASE_TAG"
+          ${QUILL_WINGET_APP:+--app "$QUILL_WINGET_APP"}
           --submit

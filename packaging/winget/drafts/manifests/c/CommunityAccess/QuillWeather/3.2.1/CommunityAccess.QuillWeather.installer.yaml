@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# All current app setup files use Inno Setup. These apps self-update by running
+# the next signed Setup installer, so keep the explicit-upgrade guard.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
+PackageIdentifier: CommunityAccess.QuillWeather
+PackageVersion: 3.2.1
+Platform:
+  - Windows.Desktop
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+Installers:
+  - Architecture: x64
+    InstallerType: inno
+    Scope: user
+    InstallerUrl: https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.1-build.2/Quill-Weather-Setup-Shared-3.2.1.exe
+    InstallerSha256: BDA22710E1999389DE016FC36E632057D550DFCF531FD35831FD85AD264AA7D5
+    ProductCode: '{7B0C2E14-9A3D-4F6B-B1E2-8C5D3A9F0E21}}_is1'
+    ReleaseDate: 2026-12-26
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
+    RequireExplicitUpgrade: true
+    AppsAndFeaturesEntries:
+      - DisplayName: Quill Weather 3.2.1
+        Publisher: Community Access
+        ProductCode: '{7B0C2E14-9A3D-4F6B-B1E2-8C5D3A9F0E21}}_is1'
+ManifestType: installer
+ManifestVersion: 1.28.0

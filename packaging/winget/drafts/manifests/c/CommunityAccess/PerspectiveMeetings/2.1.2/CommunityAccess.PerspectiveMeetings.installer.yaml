@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# All current app setup files use Inno Setup. These apps self-update by running
+# the next signed Setup installer, so keep the explicit-upgrade guard.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
+PackageIdentifier: CommunityAccess.PerspectiveMeetings
+PackageVersion: 2.1.2
+Platform:
+  - Windows.Desktop
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+Installers:
+  - Architecture: x64
+    InstallerType: inno
+    Scope: user
+    InstallerUrl: https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.1.2/Perspective-Meetings-2.1.2-setup.exe
+    InstallerSha256: EE6E834B298F927855AFAB4D8735DF390C3C37A500E0D00FE40E1380CF5E55F3
+    ProductCode: '{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1'
+    ReleaseDate: 2026-12-25
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
+    RequireExplicitUpgrade: true
+    AppsAndFeaturesEntries:
+      - DisplayName: Perspective Meetings 2.1.2
+        Publisher: Perspective Meetings contributors
+        ProductCode: '{BCB09648-4E72-4267-85E8-06BCE475AB6C}_is1'
+ManifestType: installer
+ManifestVersion: 1.28.0

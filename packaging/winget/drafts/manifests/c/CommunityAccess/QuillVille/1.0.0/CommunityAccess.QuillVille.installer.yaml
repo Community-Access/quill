@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# All current app setup files use Inno Setup. These apps self-update by running
+# the next signed Setup installer, so keep the explicit-upgrade guard.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
+PackageIdentifier: CommunityAccess.QuillVille
+PackageVersion: 1.0.0
+Platform:
+  - Windows.Desktop
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+Installers:
+  - Architecture: x64
+    InstallerType: inno
+    Scope: user
+    InstallerUrl: https://github.com/Community-Access/quill/releases/download/quill-quillville-v1.0.0-build.3/Quill-QuillVille-Setup-1.0.0.exe
+    InstallerSha256: 6FBEC43C2612FC5F7AF8613C4EC75145888356DCE62A6A8D9E8A0CC62CE0BC14
+    ProductCode: '{29E58428-3465-422F-9699-EC8310798F73}}_is1'
+    ReleaseDate: 2026-12-26
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
+    RequireExplicitUpgrade: true
+    AppsAndFeaturesEntries:
+      - DisplayName: QuillVille 1.0.0
+        Publisher: Community Access
+        ProductCode: '{29E58428-3465-422F-9699-EC8310798F73}}_is1'
+ManifestType: installer
+ManifestVersion: 1.28.0

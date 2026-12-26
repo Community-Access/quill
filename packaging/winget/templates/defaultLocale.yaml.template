@@ -4,10 +4,10 @@
 PackageIdentifier: ${PackageIdentifier}
 PackageVersion: ${PackageVersion}
 PackageLocale: en-US
-Publisher: Community Access
-PublisherUrl: https://quillforall.org/
-PublisherSupportUrl: https://github.com/Community-Access/quill/issues
-PrivacyUrl: https://quillforall.org/docs/privacy.html
+Publisher: ${Publisher}
+PublisherUrl: ${PublisherUrl}
+PublisherSupportUrl: ${PublisherSupportUrl}
+PrivacyUrl: ${PrivacyUrl}
 PackageName: ${PackageName}
 PackageUrl: ${PackageUrl}
 License: MIT

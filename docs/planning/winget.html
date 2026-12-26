@@ -312,15 +312,17 @@ QuillVille apps</h1>
 <p><strong>Status:</strong> Local preparation only. No package has been
 submitted to <code>microsoft/winget-pkgs</code> and WinGet install
 commands are not public yet. <strong>Last checked:</strong>
-2026-11-12.</p>
+2026-12-25.</p>
 <p>This is the operating guide for adding every first-party QuillVille
 Windows desktop app to WinGet, keeping its package current, and avoiding
 conflicts with QuillVille’s own updater. It is also the checklist to use
 when a new Windows app joins the family.</p>
 <h2 id="current-package-state">Current package state</h2>
 <p>The repository has a local manifest generator, templates, an app
-catalogue, and complete draft manifests for the latest signed Stable
-Setup assets found on 2026-11-12:</p>
+catalogue, and complete draft manifests for every app with a published,
+signed Stable Setup asset found on 2026-12-25. Every draft passed
+<code>winget validate</code> with the WinGet 1.30.320 client that
+day.</p>
 <table>
 <thead>
 <tr>
@@ -335,72 +337,91 @@ Setup assets found on 2026-11-12:</p>
 <td>QUILL Lite</td>
 <td>1.1.2</td>
 <td><code>CommunityAccess.QuillLite</code></td>
-<td>Local draft; needs <code>winget validate</code> and disposable-VM
-install check</td>
+<td>Draft validated; needs the Sandbox install check</td>
 </tr>
 <tr>
 <td>Quill Radio</td>
 <td>3.0.4</td>
 <td><code>CommunityAccess.QuillRadio</code></td>
-<td>Local draft; needs <code>winget validate</code> and disposable-VM
-install check</td>
+<td>Draft validated; needs the Sandbox install check</td>
+</tr>
+<tr>
+<td>Quill Weather</td>
+<td>3.2.1 (build 2)</td>
+<td><code>CommunityAccess.QuillWeather</code></td>
+<td>Draft validated; needs the Sandbox install check</td>
+</tr>
+<tr>
+<td>QuillVille</td>
+<td>1.0.0 (build 3)</td>
+<td><code>CommunityAccess.QuillVille</code></td>
+<td>Draft validated; needs the Sandbox install check</td>
+</tr>
+<tr>
+<td>QUILL Scan</td>
+<td>1.2.0 (build 1)</td>
+<td><code>CommunityAccess.QuillScan</code></td>
+<td>Draft validated; needs the Sandbox install check</td>
+</tr>
+<tr>
+<td>Perspective Meetings</td>
+<td>2.1.2</td>
+<td><code>CommunityAccess.PerspectiveMeetings</code></td>
+<td>Draft validated; released from its own repository</td>
 </tr>
 <tr>
 <td>QUILL</td>
 <td>—</td>
 <td><code>CommunityAccess.Quill</code></td>
-<td>No eligible published Stable Setup asset confirmed</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
-<td>Quill Weather</td>
+<td>QUILL Player</td>
 <td>—</td>
-<td><code>CommunityAccess.QuillWeather</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td><code>CommunityAccess.QuillPlayer</code></td>
+<td>Waiting for a Stable Setup release</td>
+</tr>
+<tr>
+<td>QUILL Capture</td>
+<td>—</td>
+<td><code>CommunityAccess.QuillCapture</code></td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
 <td>Quill Inkwell</td>
 <td>—</td>
 <td><code>CommunityAccess.QuillInkwell</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
 <td>Quill Converter</td>
 <td>—</td>
 <td><code>CommunityAccess.QuillConverter</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
 <td>QUILL Transcribe</td>
 <td>—</td>
 <td><code>CommunityAccess.QuillTranscribe</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
 <td>QUILL Cast</td>
 <td>—</td>
 <td><code>CommunityAccess.QuillCast</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 <tr>
 <td>QUILL Studio</td>
 <td>—</td>
 <td><code>CommunityAccess.QuillAudioStudio</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
-</tr>
-<tr>
-<td>Quill Beacon</td>
-<td>—</td>
-<td><code>CommunityAccess.QuillBeacon</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
-</tr>
-<tr>
-<td>QUILL Social</td>
-<td>—</td>
-<td><code>CommunityAccess.QuillSocial</code></td>
-<td>Wait for an eligible Stable Setup asset</td>
+<td>Waiting for a Stable Setup release</td>
 </tr>
 </tbody>
 </table>
+<p>Quill Beacon and QUILL Social were removed from the catalogue on
+2026-12-25 at the owner’s direction; their releases no longer start the
+workflow.</p>
 <p>Package IDs and monikers are durable public names. Every ID in the
 table is a proposal until the publisher checks the catalog and approves
 it. Do not submit a package or describe it as available before that
@@ -408,22 +429,35 @@ decision and a successful merge into the WinGet community
 repository.</p>
 <h2 id="why-winget-packages-the-setup-edition">Why WinGet packages the
 Setup edition</h2>
-<p>Use each app’s signed, version-specific <code>Setup-Shared</code>
-Inno Setup installer. It gives WinGet a stable installed product, an
-Apps &amp; Features entry, and a versioned download URL. Do not package
-portable ZIPs, Beta or Dev releases, a moving <code>latest</code> URL,
-or the shared runtime by itself.</p>
+<p>Use each app’s signed, version-specific Inno Setup installer
+(<code>Setup-Shared</code> for the shared-runtime apps; QuillVille, Scan
+and Perspective Meetings name theirs differently). It gives WinGet a
+stable installed product, an Apps &amp; Features entry, and a versioned
+download URL. Do not package portable ZIPs, Beta or Dev releases, a
+moving <code>latest</code> URL, or the shared runtime by itself.</p>
 <p>Installed QuillVille apps can update themselves. Their installer
 manifests must keep <code>RequireExplicitUpgrade: true</code>; this
 keeps an app from being silently updated a second way by
 <code>winget upgrade --all</code>. A user can still ask WinGet to
-upgrade a named app. Do not invent MSI <code>ProductCode</code> or
-<code>UpgradeCode</code> matching for these Inno installers.</p>
+upgrade a named app. Never add an MSI <code>UpgradeCode</code>. The
+manifests do carry <code>ProductCode</code>, but only the Inno uninstall
+key (<code>{AppId}_is1</code>, computed from the .iss): it is what lets
+WinGet still recognise a copy after the app’s own updater has moved it
+to a version WinGet has never seen. The shared-runtime apps write
+<code>AppId={{GUID}}</code>, and Inno keeps the second closing brace, so
+their key really is <code>{GUID}}_is1</code>; that was read back from
+the installed QuillVille and Weather entries on 2026-12-25.</p>
 <h2 id="repository-layout">Repository layout</h2>
 <ul>
 <li><code>packaging/winget/apps.json</code> is the package catalogue:
-app key, permanent ID proposal, moniker, exact Setup asset prefix,
-product URL and description.</li>
+app key, permanent ID proposal, moniker, exact Setup asset prefix and
+suffix, the Inno <code>AppId</code> and Apps &amp; Features display name
+from the app’s .iss, product URL and description. An app released from
+its own repository also names its <code>repo</code>, its
+<code>release_tag_prefix</code>, and its own publisher, support and
+privacy URLs. Each unconfirmed value has a
+<code>*_verified: false</code> flag beside it, and the generator refuses
+to render an app while any of its three flags is false.</li>
 <li><code>packaging/winget/templates/</code> contains the shared
 version, default-locale, and installer manifest templates. The installer
 template owns the self-updater and Apps &amp; Features safeguards.</li>
@@ -440,8 +474,14 @@ gates below.</li>
 artifact for final Stable releases and manual dry runs. Its public
 submission job is disabled unless the repository variable and protected
 environment are configured.</li>
+<li><code>packaging/winget/sandbox/</code> holds the Windows Sandbox
+install, upgrade and uninstall test (<code>winget-test.wsb</code>,
+<code>sandbox-test.ps1</code>, and the host-side
+<code>start-sandbox-test.ps1</code>).</li>
 <li><code>tests/unit/scripts/test_winget_manifests.py</code> protects
-the shared templates and generator from losing required safeguards.</li>
+the shared templates and generator from losing required safeguards,
+checks that the workflow’s tag patterns are the catalogue’s apps, and
+re-checks every committed draft.</li>
 </ul>
 <h2 id="onboard-another-quillville-app">Onboard another QuillVille
 app</h2>
@@ -467,9 +507,15 @@ moniker after publication without an explicit migration plan.</p></li>
 <code>packaging/winget/apps.json</code>, add the exact
 <code>app_key</code> used by <code>quill.core.release_tags</code>, the
 approved <code>package_id</code>, package name, moniker, case-sensitive
-Setup asset prefix, official product page, concise description, and
-tags. Reuse the family publisher, support, and privacy URLs only if they
-apply to that app. The package ID must be unique. Set
+Setup asset prefix (and suffix, such as Scan’s <code>-x64os</code>), the
+<code>AppId</code> exactly as the .iss spells it, the Apps &amp;
+Features display name with <code>{version}</code> in it, official
+product page, concise description, and tags. Set
+<code>setup_name_verified</code> and
+<code>apps_and_features_verified</code> only from a published asset and
+a real Uninstall entry (or an .iss <code>UninstallDisplayName</code>).
+Reuse the family publisher, support, and privacy URLs only if they apply
+to that app. The package ID must be unique. Set
 <code>package_url_verified</code> to <code>true</code> only after
 checking the exact official product page; the generator refuses an app
 whose page is still unverified. Keep
@@ -485,6 +531,9 @@ tag:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m scripts<span class="op">.</span><span class="fu">winget</span><span class="op">.</span><span class="fu">prepare</span> <span class="op">--</span>tag <span class="op">&lt;</span>exact-stable-release-tag<span class="op">&gt;</span> <span class="op">--</span>dry-run</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m scripts<span class="op">.</span><span class="fu">winget</span><span class="op">.</span><span class="fu">prepare</span> <span class="op">--</span>tag <span class="op">&lt;</span>exact-stable-release-tag<span class="op">&gt;</span></span></code></pre></div>
+<p>For an app released from its own repository, add
+<code>--app &lt;app key&gt;</code> (Perspective Meetings:
+<code>--app perspectivemeetings --tag v2.1.2</code>).</p>
 <p>The first command prints the three manifests without writing files.
 The second writes them under
 <code>packaging/winget/drafts/manifests/</code>.</p></li>
@@ -549,12 +598,20 @@ initial packages have merged:</p>
 <li>In repository Settings &gt; Environments, create
 <code>winget-submission</code>. Require a maintainer review and restrict
 deployment tags to these release patterns: <code>v*</code>,
-<code>quill-lite-v*</code>, <code>quill-radio-v*</code>,
-<code>quill-weather-v*</code>, <code>quill-inkwell-v*</code>,
+<code>quill-lite-v*</code>, <code>quill-quillville-v*</code>,
+<code>quill-radio-v*</code>, <code>quill-weather-v*</code>,
+<code>quill-quillscan-v*</code>, <code>quill-player-v*</code>,
+<code>quill-capture-v*</code>, <code>quill-inkwell-v*</code>,
 <code>quill-converter-v*</code>, <code>quill-transcribe-v*</code>,
-<code>quill-cast-v*</code>, <code>quill-studio-v*</code>,
-<code>quill-beacon-v*</code>, and <code>quill-social-v*</code>. Do not
-allow branches or pull-request refs to deploy this environment.</li>
+<code>quill-cast-v*</code>, and <code>quill-studio-v*</code> (the same
+list as the <code>prepare</code> job’s <code>if:</code> in the
+workflow). Do not allow pull-request refs to deploy this environment. A
+manual run deploys from the ref it was started on, so start one from the
+release tag
+(<code>gh workflow run winget-submit.yml --ref &lt;tag&gt; ...</code>).
+Perspective Meetings’ tag lives in its own repository, so its manual run
+starts from <code>main</code> and needs <code>main</code> allowed too,
+or an owner’s one-off approval.</li>
 <li>Create a <strong>classic</strong> GitHub personal access token with
 only <code>public_repo</code> and an expiration date. GitHub does not
 accept a fine-grained token for this cross-repository pull request flow.
@@ -583,14 +640,24 @@ manifest files. It never syncs the fork. An existing branch without an
 open PR is left alone for a maintainer to inspect rather than
 overwritten.</p>
 <h2 id="local-validation-commands">Local validation commands</h2>
-<p>Validate the two current draft sets from the repository root:</p>
+<p>Validate every draft set from the repository root:</p>
 <div class="sourceCode" id="cb2"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>winget validate <span class="op">--</span>manifest <span class="op">.</span>\packaging\winget\drafts\manifests\c\CommunityAccess\QuillLite\<span class="dv">1.1</span><span class="op">.</span><span class="dv">2</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>winget validate <span class="op">--</span>manifest <span class="op">.</span>\packaging\winget\drafts\manifests\c\CommunityAccess\QuillRadio\<span class="dv">3.0</span><span class="op">.</span><span class="dv">4</span></span></code></pre></div>
-<p>The WinGet client was not available on the development computer
-during this drafting pass, so these commands and disposable-VM
-install/update/uninstall checks are still open. No claim of successful
-validation or public availability is made.</p>
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-ChildItem</span> <span class="op">.</span>\packaging\winget\drafts\manifests\c\CommunityAccess\<span class="op">*</span>\<span class="op">*</span> <span class="op">-</span>Directory <span class="op">|</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ForEach-Object</span> <span class="op">{</span> winget validate <span class="op">--</span>manifest <span class="va">$_</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">}</span></span></code></pre></div>
+<p>On 2026-12-25, with WinGet 1.30.320, all six sets printed “Manifest
+validation succeeded.” The first run failed QuillVille with
+<code>[YAML:Scanner] mapping values are not allowed in this context</code>:
+its description has a colon, and the template wrote it unquoted. The
+generator now quotes free text that YAML would misread and parses every
+file it writes.</p>
+<p><code>winget validate</code> checks only the manifest files. It does
+not download or run the installer, so the install, upgrade and uninstall
+checks are in Windows Sandbox: run
+<code>packaging\winget\sandbox\start-sandbox-test.ps1</code> on a
+computer with Windows Sandbox turned on, and read
+<code>build\winget-sandbox\winget-sandbox-results.txt</code> afterwards.
+Never run those checks with <code>winget install --manifest</code> on a
+development computer.</p>
 <h2 id="upstream-references">Upstream references</h2>
 <ul>
 <li><a

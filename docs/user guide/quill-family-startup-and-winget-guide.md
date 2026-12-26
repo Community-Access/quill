@@ -37,10 +37,23 @@ start dictation by itself.
 
 The following IDs are being prepared for the public WinGet catalog:
 
-- `CommunityAccess.QuillLite`
-- `CommunityAccess.QuillRadio`
-- `CommunityAccess.Quill` and the other family IDs are proposals for later
-  Stable releases.
+- QUILL Lite: `CommunityAccess.QuillLite`
+- Quill Radio: `CommunityAccess.QuillRadio`
+- Quill Weather: `CommunityAccess.QuillWeather`
+- QuillVille: `CommunityAccess.QuillVille`
+- QUILL Scan: `CommunityAccess.QuillScan`
+- Perspective Meetings: `CommunityAccess.PerspectiveMeetings`
+
+These IDs are planned for later, once each app has a Stable release:
+
+- QUILL: `CommunityAccess.Quill`
+- QUILL Player: `CommunityAccess.QuillPlayer`
+- QUILL Capture: `CommunityAccess.QuillCapture`
+- Quill Inkwell: `CommunityAccess.QuillInkwell`
+- Quill Converter: `CommunityAccess.QuillConverter`
+- QUILL Transcribe: `CommunityAccess.QuillTranscribe`
+- QUILL Cast: `CommunityAccess.QuillCast`
+- QUILL Studio: `CommunityAccess.QuillAudioStudio`
 
 No package is published yet. Once an app's package has been accepted, its
 release page and this guide will be updated with the approved ID. The command
@@ -64,6 +77,8 @@ winget uninstall --id <approved-package-id> --exact
 ```
 
 The WinGet package will target the signed, installed Setup edition. Portable
-ZIPs, beta builds and the shared runtime are not WinGet packages. The package
+ZIPs, beta builds and the shared runtime are not WinGet packages. Most family
+installers are 200 to 300 MB, because each one carries everything the app
+needs to run, so expect the download to take a while on a slow connection. The package
 manifest will prevent an automatic WinGet upgrade from racing with an app's
 own updater; a named upgrade remains available.

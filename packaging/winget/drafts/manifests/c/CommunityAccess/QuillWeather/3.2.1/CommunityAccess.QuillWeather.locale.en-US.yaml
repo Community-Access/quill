@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+# Metadata is sourced from the product's official release and website.
+# Verify the URLs load before submitting any generated set.
+PackageIdentifier: CommunityAccess.QuillWeather
+PackageVersion: 3.2.1
+PackageLocale: en-US
+Publisher: Community Access
+PublisherUrl: https://quillforall.org/
+PublisherSupportUrl: https://github.com/Community-Access/quill/issues
+PrivacyUrl: https://quillforall.org/docs/privacy.html
+PackageName: Quill Weather
+PackageUrl: https://quillforall.org/weather/
+License: MIT
+LicenseUrl: https://github.com/Community-Access/quill/blob/quill-weather-v3.2.1-build.2/LICENSE
+ShortDescription: An accessible weather forecast and alert app for Windows.
+Moniker: quill-weather
+Tags:
+  - accessible
+  - screen-reader
+  - weather
+ReleaseNotesUrl: https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.1-build.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

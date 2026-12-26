@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# All current app setup files use Inno Setup. These apps self-update by running
+# the next signed Setup installer, so keep the explicit-upgrade guard.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
+PackageIdentifier: CommunityAccess.QuillScan
+PackageVersion: 1.2.0
+Platform:
+  - Windows.Desktop
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+Installers:
+  - Architecture: x64
+    InstallerType: inno
+    Scope: user
+    InstallerUrl: https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Setup-1.2.0-x64os.exe
+    InstallerSha256: B1DD4D6691969E082852E1AF33BBE04E501B96D347396378B1CBFD7861DA4FD4
+    ProductCode: '{1B55B896-E9BB-5935-9C00-4C1E74CEC01C}_is1'
+    ReleaseDate: 2026-12-14
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
+    RequireExplicitUpgrade: true
+    AppsAndFeaturesEntries:
+      - DisplayName: QUILL Scan 1.2.0
+        Publisher: Community Access
+        ProductCode: '{1B55B896-E9BB-5935-9C00-4C1E74CEC01C}_is1'
+ManifestType: installer
+ManifestVersion: 1.28.0

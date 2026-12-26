@@ -1,0 +1,30 @@
+<!--
+  Windows Sandbox: install, upgrade and uninstall test for the WinGet drafts.
+
+  Start it with start-sandbox-test.ps1 (it makes the results folder first;
+  Sandbox refuses to open when a mapped host folder does not exist).
+  Everything happens inside the disposable Sandbox; closing its window throws
+  the whole machine away. Results are written, as plain text, to
+  C:\QUILL\build\winget-sandbox on this computer.
+
+  The paths assume the main checkout at C:\QUILL. Edit both HostFolder lines
+  if it lives elsewhere.
+-->
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\QUILL\packaging\winget</HostFolder>
+      <SandboxFolder>C:\winget</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+    <MappedFolder>
+      <HostFolder>C:\QUILL\build\winget-sandbox</HostFolder>
+      <SandboxFolder>C:\results</SandboxFolder>
+      <ReadOnly>false</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\winget\sandbox\sandbox-test.ps1</Command>
+  </LogonCommand>
+</Configuration>

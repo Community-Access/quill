@@ -4,6 +4,10 @@ Examples::
 
     python -m scripts.winget.prepare --tag quill-radio-v3.0.4 --dry-run
     python -m scripts.winget.prepare --tag quill-radio-v3.0.4
+    python -m scripts.winget.prepare --app perspectivemeetings --tag v2.1.2
+
+An app released from its own repository (``repo`` in ``apps.json``) needs
+``--app``: its tag, ``v2.1.2``, would otherwise read as one of QUILL's.
 
 This command only reads the public release API and writes into the selected
 local draft folder. It never opens a public pull request.
@@ -20,18 +24,32 @@ from urllib.request import Request, urlopen
 
 from quill.core.release_tags import parse_release_tag
 from scripts.winget.manifests import (
+    MAIN_REPO,
     WINGET_ROOT,
+    app_repo,
     build_manifest_draft,
     load_catalog,
     validate_templates,
     write_manifest_draft,
 )
 
-API_RELEASE = "https://api.github.com/repos/Community-Access/quill/releases/tags/{}"
+API_RELEASE = "https://api.github.com/repos/{}/releases/tags/{}"
 
 
-def fetch_release(tag: str) -> dict[str, object]:
-    url = API_RELEASE.format(quote(tag, safe=""))
+def resolve_app(tag: str, app_key: str | None) -> str:
+    """The catalogue key *tag* belongs to: *app_key* when given, else the tag's app."""
+    if app_key:
+        return app_key
+    parsed = parse_release_tag(tag)
+    if parsed is None:
+        raise ValueError(f"{tag!r} is not a QuillVille release tag.")
+    return parsed.app_key
+
+
+def fetch_release(tag: str, repo: str = MAIN_REPO) -> dict[str, object]:
+    if not repo.startswith("Community-Access/") or repo.count("/") != 1:
+        raise ValueError(f"{repo!r} is not a Community Access repository.")
+    url = API_RELEASE.format(repo, quote(tag, safe=""))
     request = Request(
         url,
         headers={"Accept": "application/vnd.github+json", "User-Agent": "Quill-WinGet-Manifest"},
@@ -47,6 +65,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tag", required=True, help="Exact published GitHub release tag.")
     parser.add_argument(
+        "--app",
+        default=None,
+        help="Catalogue app key; required for an app released from its own repository.",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=WINGET_ROOT / "drafts",
@@ -59,12 +82,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         validate_templates()
-        parsed = parse_release_tag(args.tag)
-        if parsed is None:
-            raise ValueError(f"{args.tag!r} is not a QuillVille release tag.")
-        release = fetch_release(args.tag)
         catalog = load_catalog()
-        draft = build_manifest_draft(release, parsed.app_key, catalog=catalog)
+        app_key = resolve_app(args.tag, args.app)
+        app = catalog["apps"].get(app_key)
+        if not isinstance(app, dict):
+            raise ValueError(f"No WinGet package metadata is configured for {app_key!r}.")
+        release = fetch_release(args.tag, app_repo(catalog, app))
+        draft = build_manifest_draft(release, app_key, catalog=catalog)
         print(f"Package: {draft.package_id} {draft.package_version}")
         print(f"Release: {draft.release_url}")
         print(f"Installer: {draft.asset_name}")

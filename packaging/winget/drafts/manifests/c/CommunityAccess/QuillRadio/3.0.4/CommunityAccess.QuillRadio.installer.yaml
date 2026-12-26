@@ -1,4 +1,9 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+# All current app setup files use Inno Setup. These apps self-update by running
+# the next signed Setup installer, so keep the explicit-upgrade guard.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
 PackageIdentifier: CommunityAccess.QuillRadio
 PackageVersion: 3.0.4
 Platform:
@@ -13,6 +18,8 @@ Installers:
     Scope: user
     InstallerUrl: https://github.com/Community-Access/quill/releases/download/quill-radio-v3.0.4/Quill-Radio-Setup-Shared-3.0.4.exe
     InstallerSha256: 9E76182B7577DD6C0DC44D8CA2C34BB2DA082D8BB36BAAC351BCBC4ACEF1263A
+    ProductCode: '{35DAB52F-94BB-475C-BA97-A5059C85B3D1}}_is1'
+    ReleaseDate: 2026-09-28
     InstallerSwitches:
       Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
       SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
@@ -20,5 +27,6 @@ Installers:
     AppsAndFeaturesEntries:
       - DisplayName: Quill Radio 3.0.4
         Publisher: Community Access
+        ProductCode: '{35DAB52F-94BB-475C-BA97-A5059C85B3D1}}_is1'
 ManifestType: installer
 ManifestVersion: 1.28.0

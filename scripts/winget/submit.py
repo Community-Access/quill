@@ -18,11 +18,12 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 from scripts.winget.manifests import (
+    app_repo,
     build_manifest_draft,
     load_catalog,
     validate_templates,
 )
-from scripts.winget.prepare import fetch_release
+from scripts.winget.prepare import fetch_release, resolve_app
 
 API_ROOT = "https://api.github.com"
 UPSTREAM = "microsoft/winget-pkgs"
@@ -237,6 +238,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tag", required=True, help="Exact published Stable release tag.")
     parser.add_argument(
+        "--app",
+        default=None,
+        help="Catalogue app key; required for an app released from its own repository.",
+    )
+    parser.add_argument(
         "--submit",
         action="store_true",
         help="Create a public pull request (requires catalog approval and WINGET_SUBMIT_TOKEN).",
@@ -245,14 +251,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         validate_templates()
-        release = fetch_release(args.tag)
         catalog = load_catalog()
-        from quill.core.release_tags import parse_release_tag
-
-        parsed = parse_release_tag(args.tag)
-        if parsed is None:
-            raise ValueError(f"{args.tag!r} is not a QuillVille release tag.")
-        draft = build_manifest_draft(release, parsed.app_key, catalog=catalog)
+        app_key = resolve_app(args.tag, args.app)
+        app = catalog["apps"].get(app_key)
+        if not isinstance(app, dict):
+            raise ValueError(f"No WinGet package metadata is configured for {app_key!r}.")
+        release = fetch_release(args.tag, app_repo(catalog, app))
+        draft = build_manifest_draft(release, app_key, catalog=catalog)
         print(f"Package: {draft.package_id} {draft.package_version}")
         print(f"Release: {draft.release_url}")
         print(f"Installer: {draft.asset_name}")

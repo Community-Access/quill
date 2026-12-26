@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 # All current app setup files use Inno Setup. These apps self-update by running
 # the next signed Setup installer, so keep the explicit-upgrade guard.
-# Do not add MSI ProductCode or UpgradeCode fields to this Inno manifest.
+# ProductCode is the Inno uninstall key ({AppId}_is1, from the app's .iss), so
+# WinGet still recognises a copy the app's own updater moved to a version
+# WinGet has never seen. Never add an MSI UpgradeCode to this Inno manifest.
 PackageIdentifier: ${PackageIdentifier}
 PackageVersion: ${PackageVersion}
 Platform:
@@ -16,12 +18,15 @@ Installers:
     Scope: user
     InstallerUrl: ${InstallerUrl}
     InstallerSha256: ${InstallerSha256}
+    ProductCode: '${ProductCode}'
+    ReleaseDate: ${ReleaseDate}
     InstallerSwitches:
       Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
       SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART
     RequireExplicitUpgrade: true
     AppsAndFeaturesEntries:
       - DisplayName: ${AppsAndFeaturesDisplayName}
-        Publisher: Community Access
+        Publisher: ${AppsAndFeaturesPublisher}
+        ProductCode: '${ProductCode}'
 ManifestType: installer
 ManifestVersion: 1.28.0

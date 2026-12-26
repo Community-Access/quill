@@ -16,6 +16,8 @@ from string import Template
 from typing import Any
 from urllib.request import Request, urlopen
 
+import yaml
+
 from quill.core.release_tags import parse_release_tag
 from quill.core.versioning import ReleaseVersion
 
@@ -23,7 +25,17 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WINGET_ROOT = REPO_ROOT / "packaging" / "winget"
 TEMPLATE_ROOT = WINGET_ROOT / "templates"
 _SHA256 = re.compile(r"^[A-Fa-f0-9]{64}$")
-_FORBIDDEN_FIELDS = re.compile(r"(?m)^\s*(?:ProductCode|UpgradeCode):")
+#: Inno installers have no MSI UpgradeCode; one in a manifest is always a mistake.
+_FORBIDDEN_FIELDS = re.compile(r"(?m)^\s*UpgradeCode:")
+#: An Inno AppId exactly as an .iss spells it: ``{{GUID}`` or ``{{GUID}}``.
+_INNO_APP_ID = re.compile(r"^\{\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}{1,2}$")
+#: The Uninstall key Inno writes, which WinGet calls the ProductCode.
+_INNO_PRODUCT_CODE = re.compile(
+    r"(?m)^\s*(?:- )?ProductCode: "
+    r"'\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}{1,2}_is1'$"
+)
+#: The repository every in-tree app releases from.
+MAIN_REPO = "Community-Access/quill"
 
 
 @dataclass(frozen=True)
@@ -47,15 +59,78 @@ def load_catalog(path: Path = WINGET_ROOT / "apps.json") -> dict[str, Any]:
     return data
 
 
-def _asset_sha256(asset: dict[str, Any]) -> str:
+#: A plain YAML scalar that cannot be misread: no ``:`` or ``#`` anywhere, no
+#: leading indicator character, no surrounding space.
+_PLAIN_SCALAR = re.compile(r"[A-Za-z0-9(][^:#\r\n]*(?<! )")
+
+#: Free-text template fields, quoted when they need it.
+_TEXT_FIELDS = (
+    "PackageName",
+    "Publisher",
+    "ShortDescription",
+    "AppsAndFeaturesDisplayName",
+    "AppsAndFeaturesPublisher",
+)
+
+
+def yaml_scalar(text: str) -> str:
+    """*text* as a YAML scalar: plain when that is safe, else single-quoted.
+
+    QuillVille's description ("...the QUILL family: find, install...") broke
+    ``winget validate`` with "mapping values are not allowed" (2026-12-25):
+    an unquoted ``: `` starts a mapping. Quoting is decided here, once, rather
+    than by whoever writes the next description.
+    """
+    if _PLAIN_SCALAR.fullmatch(text):
+        return text
+    return "'" + text.replace("'", "''") + "'"
+
+
+def inno_uninstall_key(app_id: str) -> str:
+    """The Uninstall subkey Inno Setup writes for an .iss ``AppId=`` value.
+
+    Inno reads ``{{`` as one literal brace and leaves everything else alone,
+    so ``{{GUID}}`` (the shared-runtime apps) becomes ``{GUID}}_is1`` and
+    ``{{GUID}`` (Scan, Capture, Perspective Meetings) becomes ``{GUID}_is1``.
+    Both spellings were read back from a real Uninstall key on 2026-12-25.
+    """
+    if not _INNO_APP_ID.fullmatch(app_id):
+        raise ValueError(f"{app_id!r} is not an Inno AppId as an .iss spells it.")
+    return app_id.replace("{{", "{", 1) + "_is1"
+
+
+def app_repo(catalog: dict[str, Any], app: dict[str, Any]) -> str:
+    """``owner/name`` the app releases from: its own repository, or QUILL's."""
+    return str(app.get("repo") or catalog.get("repo") or MAIN_REPO)
+
+
+def release_version_for(tag: str, app_key: str, app: dict[str, Any]) -> str:
+    """The version *tag* names for *app_key*, or ``ValueError``.
+
+    An app released from its own repository names its tag with its own
+    ``release_tag_prefix`` (``v2.1.2``), which the family parser would read
+    as QUILL's; every other app uses :mod:`quill.core.release_tags`.
+    """
+    prefix = str(app.get("release_tag_prefix", "") or "")
+    if prefix:
+        if not tag.startswith(prefix) or len(tag) == len(prefix):
+            raise ValueError(f"Release tag {tag!r} does not identify {app_key!r}.")
+        return tag[len(prefix) :]
+    parsed_tag = parse_release_tag(tag)
+    if parsed_tag is None or parsed_tag.app_key != app_key:
+        raise ValueError(f"Release tag {tag!r} does not identify {app_key!r}.")
+    return parsed_tag.version
+
+
+def _asset_sha256(asset: dict[str, Any], repo: str = MAIN_REPO) -> str:
     digest = str(asset.get("digest", "") or "")
     if digest.lower().startswith("sha256:"):
         value = digest.split(":", 1)[1]
         if _SHA256.fullmatch(value):
             return value.upper()
     url = str(asset.get("browser_download_url", "") or "")
-    if not url.startswith("https://github.com/Community-Access/quill/releases/download/"):
-        raise ValueError("The installer asset does not have a stable Quill release URL.")
+    if not url.startswith(f"https://github.com/{repo}/releases/download/"):
+        raise ValueError("The installer asset does not have a stable release URL.")
     request = Request(url, headers={"User-Agent": "Quill-WinGet-Manifest"})
     checksum = hashlib.sha256()
     with urlopen(request, timeout=60) as response:  # noqa: S310 - fixed HTTPS publisher host
@@ -107,22 +182,27 @@ def build_manifest_draft(
         raise ValueError(
             f"Confirm the official product page for {app_key!r} before generating manifests."
         )
+    for flag, what in (
+        ("setup_name_verified", "Setup asset name"),
+        ("apps_and_features_verified", "Apps & Features name"),
+    ):
+        if app.get(flag) is not True:
+            raise ValueError(f"Confirm the {what} for {app_key!r} before generating manifests.")
     package_url = str(app.get("package_url", "") or "")
     if not package_url.startswith("https://"):
         raise ValueError(f"The official product page for {app_key!r} must use HTTPS.")
     if release.get("draft") or release.get("prerelease"):
         raise ValueError("WinGet submissions are limited to published Stable releases.")
+    repo = app_repo(catalog, app)
     tag = str(release.get("tag_name", "") or "")
-    parsed_tag = parse_release_tag(tag)
-    if parsed_tag is None or parsed_tag.app_key != app_key:
-        raise ValueError(f"Release tag {tag!r} does not identify {app_key!r}.")
-    version = ReleaseVersion.parse(parsed_tag.version)
+    version = ReleaseVersion.parse(release_version_for(tag, app_key, app))
     if version.is_prerelease:
         raise ValueError("WinGet submissions are limited to final, Stable versions.")
     # WinGet follows the Apps & Features version; rebuilds share it.
     package_version = version.plain()
     prefix = str(app.get("setup_prefix", ""))
-    asset_name = f"{prefix}{package_version}.exe"
+    suffix = str(app.get("setup_suffix", "") or "")
+    asset_name = f"{prefix}{package_version}{suffix}.exe"
     assets = release.get("assets")
     if not isinstance(assets, list):
         assets = []
@@ -135,30 +215,45 @@ def build_manifest_draft(
         raise ValueError(f"Expected one {asset_name} Stable installer asset; found {len(matches)}.")
     asset = matches[0]
     asset_url = str(asset.get("browser_download_url", "") or "")
-    if not asset_url.startswith("https://github.com/Community-Access/quill/releases/download/"):
-        raise ValueError("The installer must use a version-specific Community-Access release URL.")
-    if tag not in asset_url:
+    if not asset_url.startswith(f"https://github.com/{repo}/releases/download/"):
+        raise ValueError(
+            "The installer must use a version-specific release URL from its repository."
+        )
+    if f"/download/{tag}/" not in asset_url:
         raise ValueError("The installer URL must name the exact release tag.")
-    sha256 = _asset_sha256(asset)
+    sha256 = _asset_sha256(asset, repo)
     package_id = str(app["package_id"])
     release_url = str(release.get("html_url", "") or "")
-    if not release_url.startswith("https://github.com/Community-Access/quill/releases/tag/"):
+    if release_url != f"https://github.com/{repo}/releases/tag/{tag}":
         raise ValueError("The Stable release page URL is missing or unexpected.")
-    display_name = f"{app['package_name']} {package_version}"
+    published = str(release.get("published_at", "") or "")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T.*", published):
+        raise ValueError("The Stable release has no publication date.")
+    publisher = str(app.get("publisher") or catalog["publisher"])
+    display_name = str(app["apps_and_features_name"]).format(version=package_version)
     values = {
         "PackageIdentifier": package_id,
         "PackageVersion": package_version,
         "PackageName": str(app["package_name"]),
+        "Publisher": publisher,
+        "PublisherUrl": str(app.get("publisher_url") or catalog["publisher_url"]),
+        "PublisherSupportUrl": str(app.get("support_url") or catalog["support_url"]),
+        "PrivacyUrl": str(app.get("privacy_url") or catalog["privacy_url"]),
         "PackageUrl": package_url,
-        "LicenseUrl": f"https://github.com/Community-Access/quill/blob/{tag}/LICENSE",
+        "LicenseUrl": f"https://github.com/{repo}/blob/{tag}/LICENSE",
         "ShortDescription": str(app["short_description"]),
         "Moniker": str(app["moniker"]),
         "Tag": str(app["tag"]),
         "ReleaseNotesUrl": release_url,
         "InstallerUrl": asset_url,
         "InstallerSha256": sha256,
+        "ProductCode": inno_uninstall_key(str(app["inno_app_id"])),
+        "ReleaseDate": published[:10],
         "AppsAndFeaturesDisplayName": display_name,
+        "AppsAndFeaturesPublisher": publisher,
     }
+    for field in _TEXT_FIELDS:
+        values[field] = yaml_scalar(values[field])
     suffixes = _render_templates(values, template_root=template_root)
     files = {
         _manifest_path(package_id, package_version, filename): body
@@ -188,8 +283,14 @@ def validate_manifest_files(
     if "${" in joined:
         raise ValueError("A rendered WinGet manifest still contains template placeholders.")
     if _FORBIDDEN_FIELDS.search(joined):
-        raise ValueError("Inno Setup manifests must not add MSI ProductCode or UpgradeCode fields.")
-    for text in files.values():
+        raise ValueError("Inno Setup manifests must not add an MSI UpgradeCode field.")
+    for path, text in files.items():
+        try:
+            document = yaml.safe_load(text)
+        except yaml.YAMLError as exc:
+            raise ValueError(f"{path} is not valid YAML: {exc}") from None
+        if not isinstance(document, dict):
+            raise ValueError(f"{path} is not a YAML mapping.")
         if f"PackageIdentifier: {package_id}" not in text:
             raise ValueError("The manifest files do not share the configured package identifier.")
         if f"PackageVersion: {package_version}" not in text:
@@ -205,8 +306,16 @@ def validate_manifest_files(
         raise ValueError("The installer manifest must match the exact Apps & Features entry.")
     if "InstallerType: inno" not in installer:
         raise ValueError("Quill setup artifacts must be declared as Inno Setup installers.")
-    installer_prefix = "InstallerUrl: https://github.com/Community-Access/quill/releases/download/"
-    if installer_prefix not in installer:
+    codes = [line for line in installer.splitlines() if "ProductCode:" in line]
+    if len(codes) != 2 or not all(_INNO_PRODUCT_CODE.match(line) for line in codes):
+        raise ValueError(
+            "The installer and its Apps & Features entry must both carry the Inno "
+            "uninstall key ({AppId}_is1) as ProductCode."
+        )
+    if len({line.split(":", 1)[1].strip() for line in codes}) != 1:
+        raise ValueError("The installer and Apps & Features ProductCode must be the same key.")
+    installer_prefix = "InstallerUrl: https://github.com/Community-Access/"
+    if installer_prefix not in installer or "/releases/download/" not in installer:
         raise ValueError("The installer URL must be an official, version-specific release asset.")
 
 
@@ -233,7 +342,9 @@ def validate_templates(template_root: Path = TEMPLATE_ROOT) -> None:
     if "RequireExplicitUpgrade: true" not in installer:
         raise ValueError("WinGet installer template lost the explicit-upgrade safeguard.")
     if _FORBIDDEN_FIELDS.search(installer):
-        raise ValueError("WinGet installer template must not match Inno packages by MSI codes.")
+        raise ValueError("WinGet installer template must not carry an MSI UpgradeCode.")
+    if installer.count("ProductCode: '${ProductCode}'") != 2:
+        raise ValueError("WinGet installer template must match the Inno uninstall key twice.")
     if "AppsAndFeaturesEntries:" not in installer:
         raise ValueError("WinGet installer template must match Apps & Features.")
 
@@ -250,10 +361,15 @@ def write_manifest_draft(draft: ManifestDraft, output_root: Path) -> list[Path]:
 
 
 __all__ = [
+    "MAIN_REPO",
     "ManifestDraft",
+    "app_repo",
     "build_manifest_draft",
+    "inno_uninstall_key",
     "load_catalog",
+    "release_version_for",
     "validate_manifest_files",
     "validate_templates",
     "write_manifest_draft",
+    "yaml_scalar",
 ]

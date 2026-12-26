@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+# Metadata is sourced from the product's official release and website.
+# Verify the URLs load before submitting any generated set.
+PackageIdentifier: CommunityAccess.PerspectiveMeetings
+PackageVersion: 2.1.2
+PackageLocale: en-US
+Publisher: Perspective Meetings contributors
+PublisherUrl: https://github.com/Community-Access/perspective-meetings-windows
+PublisherSupportUrl: https://github.com/Community-Access/perspective-meetings-windows/issues
+PrivacyUrl: https://github.com/Community-Access/perspective-meetings-windows/blob/main/PRIVACY.md
+PackageName: Perspective Meetings
+PackageUrl: https://github.com/Community-Access/perspective-meetings-windows
+License: MIT
+LicenseUrl: https://github.com/Community-Access/perspective-meetings-windows/blob/v2.1.2/LICENSE
+ShortDescription: Accessible meeting links, local calendars and reminders for Windows, built for keyboard and screen-reader users.
+Moniker: perspective-meetings
+Tags:
+  - accessible
+  - screen-reader
+  - calendar
+ReleaseNotesUrl: https://github.com/Community-Access/perspective-meetings-windows/releases/tag/v2.1.2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
