@@ -376,6 +376,7 @@ class MenuBuilderMixin:
             self._id_export_other,
             self._menu_label(_("Other Pandoc Format..."), "file.export_other_pandoc"),
         )
+        self._append_power_tools_group(export_menu, "file_export")  # KNOBE (#4155)
         file_menu.AppendSubMenu(export_menu, _("&Export"))  # X belongs to Exit
 
         file_menu.Append(

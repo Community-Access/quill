@@ -292,10 +292,37 @@ As, a Save As name ending in <code>.knobe.md</code> is refused, and
 <code>write_document_as</code> refuses the name as a last line of
 defence.</li>
 </ul>
-<p>Not built yet, and planned for QUILL only in the first release:
-Export as KNOBE and Save as KNOBE Adaptation, the two commands that
-would call <code>create_knobe</code> and <code>derive_knobe</code>. The
-functions and their tests are in place; no command reaches them.</p>
+<p>Authoring is in QUILL only in the first release, as the issue plans
+it (QUILL Lite may follow; it may never lead):</p>
+<ul>
+<li><strong>Export as KNOBE</strong> (<code>power.export_knobe</code>,
+File &gt; Export &gt; KNOBE File, keyless by rule 9) and <strong>Save as
+KNOBE Adaptation</strong> (<code>power.save_knobe_adaptation</code>,
+File &gt; Export &gt; KNOBE Adaptation): in the Export submenu because
+the File menu has no free Alt letter left. The rows are declared in
+<code>quill/ui/knobe_commands.py</code>; the handlers are on
+<code>quill/ui/main_frame_knobe.py</code>.</li>
+<li><code>quill/core/knobe/export.py</code> (wx-free) holds the form
+(<code>KnobeForm</code>), turns it into fields and a finished file
+(<code>build_from_form</code>), writes the review text
+(<code>review_text</code>: the destination, what a reader will see, and
+the sealed record as stored) and writes the file
+(<code>write_knobe_file</code>: a temporary file beside the destination,
+read back and verified, then <code>os.replace</code>).</li>
+<li><code>quill/ui/knobe_export.py</code> is the conversation: form,
+destination, review, write, each step a callable so the order is tested
+without a window. A refused form comes back with what was typed; any
+cancel saves nothing.</li>
+<li><code>quill/ui/knobe_export_dialog.py</code> is the two windows: the
+metadata form and the read-only review.</li>
+<li>Save as KNOBE Adaptation on an opened KNOBE opens its text as an
+editable copy linked to it; run again on the copy (or on any document,
+after choosing the source) it opens the form with the source’s terms
+above, read-only. Its contributors and use conditions are prefilled for
+review; its license and privacy label are not. A source that cannot be a
+parent is refused before any copy, with the way to cite it by hand. An
+adaptation cannot be saved over its source.</li>
+</ul>
 <h2 id="three-results-never-merged">Three results, never merged</h2>
 <ul>
 <li><strong>Metadata</strong> (<code>integrity</code>):
@@ -353,10 +380,18 @@ written. On the day of the pin, QUILL’s verifier and
 <code>lens.py</code> agreed on status, body result, conformance,
 computed hash, block count and issue count for all 123
 <code>.knobe.md</code> files in the upstream repository.</li>
-<li>Not yet done: a cross-runtime run against <code>knobe-core.js</code>
-under Node. No Node runtime is part of QUILL’s test environment; the
-JavaScript engine’s results reach the tests only through the published
-vector verdicts, which both upstream engines produced.</li>
+<li>Cross-check of QUILL-made files (2026-12-25):
+<code>tests/unit/core/test_knobe_export_form.py</code> verifies files
+QUILL creates, originals and adaptations, with Unicode, an empty body
+and CRLF text, by an independent reading of the v1 rules written in the
+test from the specification (it shares no code with
+<code>quill.core.knobe</code>), and holds that reading to the upstream
+vectors’ verdicts. Not done: a run against <code>knobe-core.js</code>
+under Node or the browser Lens. Node is installed on the development
+machine, but the upstream JavaScript is not vendored and the run was to
+be made without network access, so the issue’s acceptance item “a QUILL
+export verifies in upstream Lens” still needs a person to open an
+exported file in Lens.</li>
 </ul>
 <h2 id="compatibility-matrix">Compatibility matrix</h2>
 <p>Each row is an upstream question, what QUILL does, and the test that

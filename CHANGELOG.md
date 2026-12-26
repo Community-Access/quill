@@ -293,6 +293,25 @@ Workbench. The last four also apply to the GitHub Workbench.
   instruction field. A steered note never answers an approval question.
   Codex, GitHub Copilot, Ollama and an AI on your own key can be steered; an
   AI that cannot queues the message and says so once.
+
+### Make your own KNOBE file, or an adaptation of one (2026-12-25)
+
+- **File > Export > KNOBE File saves your document with a record you fill in.**
+  A form asks for the title, a summary, the contributors, any AI tools that
+  helped, the license and the privacy label, and offers use conditions,
+  consent notes, fidelity limits and source links. The license and privacy
+  label are never filled in for you. A review window then shows the exact
+  destination and everything that will be written, before anything is. The
+  file is checked on the disk before it replaces anything, and your document
+  is not changed.
+- **File > Export > KNOBE Adaptation links your version to its source.** On an
+  opened KNOBE file it opens the text as an editable copy; run it again to
+  save your changes as a separate file that names the source by its seal,
+  says what kind of adaptation it is, who made it and what changed. A source
+  whose record does not verify is never named as verified lineage, and a
+  source whose text differs from its seal asks you to acknowledge that first.
+  In QUILL; QUILL Lite reads these files.
+
 ### KNOBE files open with their provenance checked (2026-12-25)
 
 - **A `.knobe.md` file opens as its text, read-only, with one result.** A

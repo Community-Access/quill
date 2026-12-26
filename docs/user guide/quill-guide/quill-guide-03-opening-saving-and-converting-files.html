@@ -986,6 +986,76 @@ and opens <strong>Save As</strong>, where you save your text as
 Markdown, Word, HTML, RTF or text; a name ending in
 <code>.knobe.md</code> is refused there, because the new file would
 claim a record it does not have.</p>
+<h4 id="making-your-own-knobe-file">Making your own KNOBE file</h4>
+<p><strong>File &gt; Export &gt; KNOBE File…</strong> (Alt+F, E, K), the
+command Export as KNOBE, saves the document you are writing as a new
+KNOBE file, with a record you fill in. Your document itself is not
+changed.</p>
+<p>A form opens. Tab moves through its fields:</p>
+<ul>
+<li><strong>Title</strong>, <strong>Summary</strong> and
+<strong>Contributors</strong> are required. Put one person or role on
+each line of Contributors, with a colon and what they did if you like:
+“Ana Ruiz: wrote the lesson”.</li>
+<li><strong>AI tools that helped</strong> is where you declare any AI
+help, the same way. QUILL records only what you write there.</li>
+<li><strong>License</strong> and <strong>Privacy label</strong> are
+required, and QUILL never fills them in for you. Type any license or
+choose one from the list. The privacy label travels with the document as
+a request; it does not lock the file or stop anyone opening it.</li>
+<li><strong>Use conditions</strong>, <strong>Consent notes</strong>,
+<strong>Fidelity limits</strong> (what a reader should not assume, such
+as “a summary, not the full text”) and <strong>Source links</strong>
+(one web address a line) are optional.</li>
+</ul>
+<p>Press <strong>Enter</strong> or choose <strong>Review</strong>. If
+something is missing, a message says what, and the form comes back with
+everything you typed. Then choose where to save; the name ends in
+<code>.knobe.md</code>. Before anything is written, a review window
+shows the exact destination, everything a reader of the file will see,
+and the sealed record exactly as it will be stored. Read it with the
+arrow keys. <strong>Save</strong> writes the file, checks it on the
+disk, and says the result, such as “Metadata and document text
+verified.” <strong>Change Details</strong> goes back to the form;
+<strong>Cancel</strong> or <strong>Escape</strong> saves nothing.</p>
+<p>The text is saved exactly as it is in the editor. A line that is
+exactly a KNOBE marker (<code>-----BEGIN KNOBE B64-----</code>) would
+make the file ambiguous, so it is refused with its line number. If the
+save fails, any file already at that name is left as it was.</p>
+<h4 id="saving-an-adaptation-of-a-knobe-file">Saving an adaptation of a
+KNOBE file</h4>
+<p>An adaptation is your own version of someone else’s KNOBE file, such
+as a plain-language or screen-reader-friendly rewrite, saved as a
+separate file that names the original as its source.</p>
+<ol type="1">
+<li>Open the source KNOBE file and choose <strong>File &gt; Export &gt;
+KNOBE Adaptation…</strong> (Alt+F, E, A), the command Save as KNOBE
+Adaptation. Its text opens as a new untitled document you can change,
+linked to the source. The source file is never changed.</li>
+<li>Make your changes.</li>
+<li>Choose <strong>File &gt; Export &gt; KNOBE Adaptation…</strong>
+again. The form opens with the source’s record at the top, read-only:
+its license, privacy label, use conditions and what was checked about
+it. The source’s contributors and use conditions are filled in for you
+to review; the license and privacy label of your adaptation are yours to
+state.</li>
+<li>Choose the <strong>Kind of adaptation</strong>, say <strong>Who made
+the adaptation</strong>, and describe <strong>What changed or was left
+out</strong>. A <strong>Review date</strong> is optional.</li>
+<li>Review and save as for Export as KNOBE.</li>
+</ol>
+<p>You can also run the command on any ordinary document and choose the
+source KNOBE file when asked.</p>
+<p>Only a source whose record verified can be named as the verified
+source. If its text differs from its seal, or has no seal, the form says
+so and asks you to check <strong>I have read what this says about the
+source</strong> before it will link to it. A source whose record does
+not verify is refused; you can still credit it by name under
+Contributors or Source links with <strong>Export as KNOBE</strong>,
+which records it as an ordinary source and not a verified one. An
+adaptation cannot be saved over its source.</p>
+<p>QUILL Lite reads KNOBE files and shows Document Provenance; making
+them is in QUILL.</p>
 <h3 id="powerpoint-pptx-and-ppt">PowerPoint (.pptx and .ppt)</h3>
 <p>QUILL keeps a presentation’s structure when it brings it in. Every
 slide starts with its own heading, “Slide 3: Quarterly results” (just

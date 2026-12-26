@@ -24,6 +24,7 @@ from collections.abc import Callable
 
 from quill.core.contributions import FirstPartyCommand, FirstPartyRegistrar
 from quill.ui.features import line_transforms
+from quill.ui.knobe_commands import add_knobe_commands
 
 # Command ids whose handler has been migrated off the power-tools mixin onto the
 # contribution grammar (migration plan Wave 2). For these, the registration table
@@ -207,15 +208,7 @@ def _build_power_tools_registrar() -> FirstPartyRegistrar:
         label="Copy as E&mail Body",
         separator_before=False,
     )
-    # KNOBE provenance (#4155): the record of a .knobe.md, in both editors.
-    add(
-        id="power.document_provenance",
-        title="Document Provenance",
-        top_level="File",
-        group="file_ops",
-        label="Docu&ment Provenance...",
-        separator_before=True,
-    )
+    add_knobe_commands(add)  # File > Document Provenance and the KNOBE authoring pair
 
     # Format > Line operations ------------------------------------------
     add(

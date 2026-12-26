@@ -85,6 +85,8 @@ _POWER_TOOLS_COMMAND_IDS = [
     "power.copy_as_email_body",
     # KNOBE provenance (#4155)
     "power.document_provenance",
+    "power.export_knobe",
+    "power.save_knobe_adaptation",
     # §4.22/§4.23 TextMonkey/EdSharp-parity additions
     "power.trim_blank_lines",
     # Its companion, added 2026-09-10 with the shared format_ops helper
@@ -161,6 +163,7 @@ def test_every_command_is_menu_wired() -> None:
         "edit",
         "copy_tray",
         "file_ops",
+        "file_export",  # File > Export: the KNOBE pair (#4155)
         "format_line",
         "sort_filter",
         "trim_blank",

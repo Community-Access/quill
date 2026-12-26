@@ -846,6 +846,8 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "file.open_from_clipboard": "Ctrl+Alt+Shift+Enter",  # Ctrl+V pastes (rule 1); rule 5
     "file.open_url": "",  # no key in either editor; rule 8 reason in the family gate
     "power.document_provenance": "",  # KNOBE record (#4155): keyless in both, same gate
+    "power.export_knobe": "",  # KNOBE authoring (#4155), QUILL only: keyless, same gate
+    "power.save_knobe_adaptation": "",  # as export_knobe
     "file.import_convert": "",  # as open_url: no key in either; the reason is in the family gate
     # The Say commands (ui/say_commands.py, shared; lite/commands_say.py says why these
     # four, measured 2026-11-06). Plain, not the leader: QUILL Lite reaches them plainly (rule 6).

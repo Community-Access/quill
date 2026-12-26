@@ -175,6 +175,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Documents in My Scribe Account: Tools, Scribe for Documents.
 - Documents in My Scribe Account (File): File.
 - Exit: File, Exit.
+- Export as KNOBE: File, Export, KNOBE File.
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
 - Import with Scribe: File, Import.
@@ -188,6 +189,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
+- Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.
 - Save to Remote: File, Save to Remote.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.

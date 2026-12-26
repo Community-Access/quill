@@ -84,6 +84,22 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         group="Tools",
         where="Tools, Share, Add a User to a Mastodon List",
     ),
+    CommandSpec(
+        "power.export_knobe",
+        "Export as KNOBE",
+        aliases=("knobe", "seal", "provenance record", "publish with provenance"),
+        risk=_N,
+        group="File",
+        where="File, Export, KNOBE File",
+    ),
+    CommandSpec(
+        "power.save_knobe_adaptation",
+        "Save as KNOBE Adaptation",
+        aliases=("knobe adaptation", "accessible adaptation", "derivative"),
+        risk=_N,
+        group="File",
+        where="File, Export, KNOBE Adaptation",
+    ),
     *SCRIBE_ROWS,  # Scribe for Documents (editor_scribe.py)
     *INSIGHT_ROWS,  # seeing what an AI task is doing (editor_insight.py)
     # Find in Saved Conversations (#2535): a search window the person types in,

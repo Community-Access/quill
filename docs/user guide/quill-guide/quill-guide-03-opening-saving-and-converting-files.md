@@ -668,6 +668,73 @@ A KNOBE file is never saved over. **Ctrl+S** says why and opens **Save As**,
 where you save your text as Markdown, Word, HTML, RTF or text; a name ending in `.knobe.md` is
 refused there, because the new file would claim a record it does not have.
 
+#### Making your own KNOBE file
+
+**File > Export > KNOBE File...** (Alt+F, E, K), the command Export as KNOBE, saves the document you are writing as a new
+KNOBE file, with a record you fill in. Your document itself is not changed.
+
+A form opens. Tab moves through its fields:
+
+- **Title**, **Summary** and **Contributors** are required. Put one person or
+  role on each line of Contributors, with a colon and what they did if you
+  like: "Ana Ruiz: wrote the lesson".
+- **AI tools that helped** is where you declare any AI help, the same way.
+  QUILL records only what you write there.
+- **License** and **Privacy label** are required, and QUILL never fills
+  them in for you. Type any license or choose one from the list. The privacy
+  label travels with the document as a request; it does not lock the file or
+  stop anyone opening it.
+- **Use conditions**, **Consent notes**, **Fidelity limits** (what a reader
+  should not assume, such as "a summary, not the full text") and **Source
+  links** (one web address a line) are optional.
+
+Press **Enter** or choose **Review**. If something is missing, a message says
+what, and the form comes back with everything you typed. Then choose where to
+save; the name ends in `.knobe.md`. Before anything is written, a review window
+shows the exact destination, everything a reader of the file will see, and the
+sealed record exactly as it will be stored. Read it with the arrow keys.
+**Save** writes the file, checks it on the disk, and says the result, such as
+"Metadata and document text verified." **Change Details** goes back to the
+form; **Cancel** or **Escape** saves nothing.
+
+The text is saved exactly as it is in the editor. A line that is exactly a
+KNOBE marker (`-----BEGIN KNOBE B64-----`) would make the file ambiguous, so it
+is refused with its line number. If the save fails, any file already at that
+name is left as it was.
+
+#### Saving an adaptation of a KNOBE file
+
+An adaptation is your own version of someone else's KNOBE file, such as a
+plain-language or screen-reader-friendly rewrite, saved as a separate file that
+names the original as its source.
+
+1. Open the source KNOBE file and choose **File > Export > KNOBE
+   Adaptation...** (Alt+F, E, A), the command Save as KNOBE Adaptation. Its text opens as a new untitled document you can change,
+   linked to the source. The source file is never changed.
+2. Make your changes.
+3. Choose **File > Export > KNOBE Adaptation...** again. The form opens with
+   the source's record at the top, read-only: its license, privacy label, use
+   conditions and what was checked about it. The source's contributors and use
+   conditions are filled in for you to review; the license and privacy label of
+   your adaptation are yours to state.
+4. Choose the **Kind of adaptation**, say **Who made the adaptation**, and
+   describe **What changed or was left out**. A **Review date** is optional.
+5. Review and save as for Export as KNOBE.
+
+You can also run the command on any ordinary document and choose the source
+KNOBE file when asked.
+
+Only a source whose record verified can be named as the verified source. If its
+text differs from its seal, or has no seal, the form says so and asks you to
+check **I have read what this says about the source** before it will link to
+it. A source whose record does not verify is refused; you can still credit it
+by name under Contributors or Source links with **Export as KNOBE**, which
+records it as an ordinary source and not a verified one. An adaptation cannot
+be saved over its source.
+
+QUILL Lite reads KNOBE files and shows Document Provenance; making them is in
+QUILL.
+
 ### PowerPoint (.pptx and .ppt)
 
 QUILL keeps a presentation's structure when it brings it in. Every slide starts
