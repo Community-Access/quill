@@ -58,7 +58,7 @@ Node id grammar, all opaque to the caller (see :mod:`browse_nodes`)::
     archiveitem:<identifier>        ...then that item's files
     librivox | librivoxgenre:<g> | librivoxauthors:<L> | librivoxauthor:<name>
     librivoxbook:<id>               ...a book's sections
-    gutenberg | gutenbergtopic:<t> | gutenberglang:<code>
+    gutenberg | gutenbergtopic:<t> | gutenberglang:<code> | gutenbergbook:<id>
     audiopub | audiopubdiscover:<page>  AudioPub community audio (Discover)
     audius | audius:<genre>
     mixcloud | mixcloudfmt:<music|talk> | mixcloudcat:<slug>
@@ -163,6 +163,7 @@ from quill.core.radio.browse_libraries import (
     _browse_audiopub,
     _browse_audiopub_discover,
     _browse_gutenberg,
+    _browse_gutenberg_book,
     _browse_gutenberg_lang,
     _browse_gutenberg_topic,
     _browse_my_podcast_folder,
@@ -575,6 +576,7 @@ _HANDLERS: dict[str, Callable[..., list[BrowseNode]]] = {
     "gutenberg": _browse_gutenberg,
     "gutenbergtopic": _browse_gutenberg_topic,
     "gutenberglang": _browse_gutenberg_lang,
+    "gutenbergbook": _browse_gutenberg_book,
     "audius": _browse_audius,
     "audiustrending": _browse_audius_trending,
     "mixcloud": _browse_mixcloud,

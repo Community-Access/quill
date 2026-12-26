@@ -45,6 +45,11 @@ def build_settings_items(app: Any, station_menu: Any, wx: Any) -> tuple[Any, ...
     update_catalog_id = wx.NewIdRef()
     station_menu.Append(update_catalog_id, "Update Station Catalo&g\tCtrl+Alt+Shift+G")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.radio_update_catalog(), id=update_catalog_id)
+    # Project Gutenberg's audiobook list, downloaded on request since 4.0.0
+    # rather than shipped in the seed (ui/radio/gutenberg_shelf_ui.py pins it).
+    from quill.ui.radio import gutenberg_shelf_ui
+
+    gutenberg_shelf_ui.append_menu_item(app, station_menu, wx)
     return (sources_id, browse_sources_id, update_catalog_id)
 
 

@@ -13,14 +13,21 @@ the installers cannot balloon silently. Measured baseline 2026-08-15: the
 full 62,377-station Radio Browser dump plus SomaFM compresses to 6.4 MB
 against the 10 MB budget.
 
-Also builds the library shelf (Project Gutenberg audio, ~1,100 records,
-freely redistributable; LibriVox stays live in v1 - see the note in
-``_build_libraries``) and, when Wikidata answers, the RadioDNS identity
-enrichment - resolved here, once, on the build machine, so no listener's
-computer ever issues those DNS queries.
+Also builds, when Wikidata answers, the RadioDNS identity enrichment -
+resolved here, once, on the build machine, so no listener's computer ever
+issues those DNS queries.
+
+**No library shelf is seeded.** Project Gutenberg's audiobooks shipped here
+until 4.0.0; on 2026-12-26 Gutendex answered 503 after 105 seconds on two
+builds in a row and both staged an empty shelf, and even a good shelf was only
+as fresh as the release. Radio now downloads that list on the listener's
+request (``quill/core/radio/gutenberg_shelf.py``: asked once at launch, and
+Station > Refresh Audiobook List). LibriVox was never seeded: its full shelf is
+8,978+ books with 194,501 section rows - 60 MB of chapter listings that alone
+blow the 10 MB budget (measured 2026-08-15) - so it stays live.
 
 Usage:
-    python scripts/build_radio_catalog.py [--out DIR] [--skip-libraries]
+    python scripts/build_radio_catalog.py [--out DIR]
                                           [--skip-identities] [--budget-mb 10]
                                           [--from-cache FILE]
 
@@ -101,32 +108,6 @@ def _build_stations(writer, *, from_cache: Path | None) -> dict[str, int]:
     return counts
 
 
-def _build_libraries(writer) -> None:
-    # LibriVox is deliberately NOT seeded in v1. Measured 2026-08-15: the full
-    # shelf is 8,978+ books with 194,501 section rows -- 60 MB of chapter
-    # listings that alone blow the 10 MB seed budget. Its shelf stays live
-    # (exactly as 3.0 served it) until sections get a compact format of their
-    # own; ``librivox.fetch_book_page`` is already in place for that follow-up.
-    from quill.core.radio import gutendex
-
-    print("  gutenberg: fetching the audio shelf...")
-    g_books: list[tuple[str, str, str, str, str]] = []
-    g_sections: list[tuple[str, int, str, str]] = []
-    page = 1
-    while True:
-        rows = gutendex.audiobooks(limit=100, page=page)
-        for station in rows:
-            g_books.append((station.stream_url, station.name, "", "", ""))
-            g_sections.append((station.stream_url, 0, station.name, station.stream_url))
-        if len(rows) < 32:  # gutendex pages are 32; a short page is the end
-            break
-        page += 1
-        time.sleep(0.4)
-    writer.replace_audiobooks("gutenberg", g_books, g_sections)
-    writer.record_source("gutenberg", status="ok" if g_books else "stale", now=time.time())
-    print(f"  gutenberg: {len(g_books):,} records")
-
-
 def _build_identities(writer) -> None:
     """RadioDNS resolution at build time: Wikidata supplies frequency+country,
     the resolver runs here, and listeners get a local join instead of DNS."""
@@ -161,7 +142,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", 1)[0])
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--budget-mb", type=float, default=BUDGET_MB_DEFAULT)
-    parser.add_argument("--skip-libraries", action="store_true")
     parser.add_argument("--skip-identities", action="store_true")
     parser.add_argument("--from-cache", type=Path, default=None)
     args = parser.parse_args()
@@ -176,8 +156,6 @@ def main() -> int:
         writer = store.begin_generation()
         try:
             _build_stations(writer, from_cache=args.from_cache)
-            if not args.skip_libraries:
-                _build_libraries(writer)
             if not args.skip_identities:
                 _build_identities(writer)
             built_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")

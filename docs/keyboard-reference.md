@@ -805,6 +805,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+B | Internet Radio: Lyrics... | `radio.lyrics` |
 | Ctrl+Alt+F1 | Internet Radio: Tutorials... | `radio.tutorials` |
+| Ctrl+Alt+F11 | Refresh audiobooks | `radio.refresh_audiobooks` |
 | Ctrl+Alt+F5 | Save all songs | `radio.save_all_songs` |
 | Ctrl+Alt+F6 | Save previous song | `radio.save_previous_song` |
 | Ctrl+Alt+F7 | Save next song | `radio.save_next_song` |

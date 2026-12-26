@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 396 audited sites (396 helped).
+Control coverage: 398 audited sites (398 helped).
 
 ### Every window, and what it is for
 
@@ -71,6 +71,8 @@ Control coverage: 396 audited sites (396 helped).
 **Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Check Remember my choice to stop being asked for that one receiver.
 
 **Delete Lineup.** Deleting a lineup removes its rules and its order, never the stations, episodes or files in it. Undo brings it back.
+
+**Download Audiobook List.** Asked once, while Project Gutenberg's audiobook list is not on this computer yet. Download fetches it in the background, and you can keep listening; Not now leaves it and does not ask again. Refresh Audiobook List on the Station menu fetches it at any time.
 
 **Download Preferences.** Where downloads land, how they are filed, and whether the queue keeps going when the window closes. These settings govern every download, from any source.
 
@@ -364,6 +366,11 @@ Control coverage: 396 audited sites (396 helped).
 - `add_btn`: Puts the highlighted pool entry into the menu, at the end. Ten places at most -- the number row is the ceiling.
 - `ok_btn`: Saves this arrangement; Ctrl+G shows it immediately.
 - `cancel_btn`: Closes without changing your Go To menu.
+#### (module level) (`quill/ui/radio/gutenberg_shelf_ui.py`)
+
+- `dialog`: Quill Radio can list Project Gutenberg's audiobooks, human-read recordings of public-domain books, in Browse Stations. Download fetches the list now, in the background; Not now leaves it, and Refresh Audiobook List on the Station menu fetches it whenever you like.
+- `download`: Fetches the list of audiobooks from Project Gutenberg now, in the background. You hear how many books arrived when it finishes.
+- `not_now`: Leaves the list for now and does not ask again. Refresh Audiobook List on the Station menu downloads it whenever you like.
 #### (module level) (`quill/ui/radio/import_stations_dialog.py`)
 
 - `combo`: Where the imported stations land in your favorites: pick an existing folder, or type a new name to create one.

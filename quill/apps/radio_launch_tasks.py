@@ -72,6 +72,12 @@ def schedule(app: Any, wx: Any, *, safe_mode: bool = False) -> Any:
 
         wx.CallAfter(open_start_lineup, app)
     wx.CallAfter(maybe_run_first_run, app)
+    # 4b. The one question about Project Gutenberg's audiobook list, while it is
+    #     not downloaded yet; it waits for the welcome above to close.
+    if not safe_mode:
+        from quill.ui.radio.gutenberg_shelf_ui import maybe_ask_at_launch
+
+        wx.CallAfter(maybe_ask_at_launch, app)
     # Shared family choices newer than Radio's own, adopted and said, as Cast
     # does at its launch (qc.md X-05; plan.md, shared desktop settings review).
     from quill.ui.family_sharing import at_launch
@@ -127,6 +133,10 @@ def register_surfaces(app: Any) -> None:
     from quill.ui.radio import whats_new_wiring
 
     whats_new_wiring.register(app)
+    # Refresh Audiobook List: Project Gutenberg's list, downloaded on request.
+    from quill.ui.radio import gutenberg_shelf_ui
+
+    gutenberg_shelf_ui.register(app)
     # System-wide keys the listener gave favourites (xradio2 4.9); none by default.
     from quill.ui.radio import favorite_hotkeys_ui
 

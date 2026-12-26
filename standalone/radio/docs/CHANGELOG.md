@@ -8,6 +8,8 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 
 ## [4.0.0] - not yet released
 
+- **The Project Gutenberg audiobook list is downloaded when you ask, so it is always current.** It is no longer built into Quill Radio, where it was only as new as the release. The first time you open Quill Radio it asks once whether to download it, which takes up to a minute in the background while you keep listening; Not now is remembered. Station > Refresh Audiobook List (Ctrl+Alt+F11) downloads the newest list at any time, and until it is downloaded the Project Gutenberg branch of Browse Stations has one row, Download the Audiobook List. You hear how many books arrived. If a download fails or looks incomplete, Quill Radio says why and keeps the list you have. A book is now a folder of all its recordings, in order, instead of only the first one. Nothing is downloaded in Safe Mode.
+
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and Quill Radio never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
 
 - **AI task notifications.** Choose whether a Windows notification tells you when an AI task needs your answer, stops or finishes while Quill Radio is in the background: Off (the default), Only when a task needs me, or Every finished turn. Choosing it brings the task back, nothing is spoken while you are in another program, and each one is also kept in the Notification Center. In Preferences, or in Choose Your AI.

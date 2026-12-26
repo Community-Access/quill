@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 396 audited sites (396 helped).</p>
+<p>Control coverage: 398 audited sites (398 helped).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -371,6 +371,11 @@ receiver.</p>
 <p><strong>Delete Lineup.</strong> Deleting a lineup removes its rules
 and its order, never the stations, episodes or files in it. Undo brings
 it back.</p>
+<p><strong>Download Audiobook List.</strong> Asked once, while Project
+Gutenberg’s audiobook list is not on this computer yet. Download fetches
+it in the background, and you can keep listening; Not now leaves it and
+does not ask again. Refresh Audiobook List on the Station menu fetches
+it at any time.</p>
 <p><strong>Download Preferences.</strong> Where downloads land, how they
 are filed, and whether the queue keeps going when the window closes.
 These settings govern every download, from any source.</p>
@@ -1039,6 +1044,21 @@ at the end. Ten places at most – the number row is the ceiling.</li>
 immediately.</li>
 <li><code>cancel_btn</code>: Closes without changing your Go To
 menu.</li>
+</ul>
+<h4 id="module-level-quilluiradiogutenberg_shelf_uipy">(module level)
+(<code>quill/ui/radio/gutenberg_shelf_ui.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Quill Radio can list Project Gutenberg’s
+audiobooks, human-read recordings of public-domain books, in Browse
+Stations. Download fetches the list now, in the background; Not now
+leaves it, and Refresh Audiobook List on the Station menu fetches it
+whenever you like.</li>
+<li><code>download</code>: Fetches the list of audiobooks from Project
+Gutenberg now, in the background. You hear how many books arrived when
+it finishes.</li>
+<li><code>not_now</code>: Leaves the list for now and does not ask
+again. Refresh Audiobook List on the Station menu downloads it whenever
+you like.</li>
 </ul>
 <h4 id="module-level-quilluiradioimport_stations_dialogpy">(module
 level) (<code>quill/ui/radio/import_stations_dialog.py</code>)</h4>

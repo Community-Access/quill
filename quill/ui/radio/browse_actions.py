@@ -35,6 +35,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.radio.browse_nodes import make_id
+from quill.ui.radio.gutenberg_shelf_ui import refresh_from_tree
 
 #: The clipboard is offered as the default because the address somebody is
 #: adding is almost always the one they just copied from a station's website.
@@ -575,6 +576,8 @@ _ACTIONS: dict[str, Callable[[Any], None]] = {
     "antennaweb": _antennaweb,
     "tvrefresh": _tv_refresh,
     "searchyoutube": _search_youtube,
+    # The Gutenberg branch's not-downloaded row: Refresh Audiobook List.
+    "gutenbergdownload": refresh_from_tree,
 }
 
 

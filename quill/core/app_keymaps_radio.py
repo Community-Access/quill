@@ -187,6 +187,9 @@ RADIO_KEYMAPS: dict[str, str] = {
     "media.sound_enhancements": "",
     "media.sleep_timer": "Ctrl+Shift+Z",
     "radio.update_catalog": "Ctrl+Alt+Shift+G",
+    # Beside Update Radio Reading Services (Ctrl+Alt+F10): both fetch a
+    # directory on request. A rare command gets a key, not a short one (rule 9).
+    "radio.refresh_audiobooks": "Ctrl+Alt+F11",
     "radio.catalog_status": "Ctrl+Alt+Shift+S",
     "radio.browse_sources": "Ctrl+Alt+Shift+O",
     "radio.download_preferences": "Ctrl+Alt+Shift+D",

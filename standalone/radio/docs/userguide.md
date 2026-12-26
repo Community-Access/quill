@@ -985,6 +985,8 @@ rather than something to learn.
   Stations shows.
 - **Update Station Catalog** (Ctrl+Alt+Shift+G): bring the station catalog on
   your computer up to date now.
+- **Refresh Audiobook List** (Ctrl+Alt+F11): download the newest list of
+  Project Gutenberg audiobooks for Browse Stations, in the background.
 - **Connect to Spotify...** (Ctrl+Alt+P) and **Browse Spotify...**
   (Ctrl+Alt+O): experimental, and on the menu from the start; nothing is sent
   to Spotify until you connect. See "Spotify (experimental)" in Chapter 9.
@@ -2767,7 +2769,16 @@ described later in this chapter.
 - **LibriVox Audiobooks** offers **Recently Added**, **By Genre** (43 genres)
   and **By Author**, A to Z. A book with chapters is a folder of chapters.
 - **Project Gutenberg Audiobooks** offers All Audiobooks, twelve topics and
-  eight languages, with a "More audiobooks" row to see the next page.
+  eight languages. A book is a folder of its recordings, in order, looked up
+  the first time you open it. The list of audiobooks is downloaded to your
+  computer when you ask, not built in, so it is always current. The first
+  time you open Quill Radio, it asks once whether to download it; it takes up
+  to a minute in the background, and you can keep listening. If you choose
+  Not now, you are not asked again. Until the list is downloaded, the branch
+  has one row, **Download the Audiobook List**; press Enter on it. To get the
+  newest list at any time, use **Station > Refresh Audiobook List**
+  (Ctrl+Alt+F11). If a download fails, Quill Radio says why and keeps the list
+  you already have.
 - **AudioPub (Community Audio)** has one shelf, **Discover**: a random fifty,
   different every time. Nothing from AudioPub is stored on your computer.
 - **Audius** offers Trending Now and 27 genres, and leaves out tracks you have
@@ -3326,8 +3337,8 @@ server is often in no directory at all. You can add it yourself.
 ### The Station Catalog
 
 Quill Radio comes with a directory of working stations built in: more than
-62,000 stations from 240 countries, plus the Project Gutenberg
-audiobook shelf. It keeps them in a catalog on your own computer. That makes a
+62,000 stations from 240 countries. It keeps them in a catalog on your own
+computer. That makes a
 real difference:
 
 - **Browsing answers at once, with or without the internet.** By Country, By
@@ -3349,8 +3360,10 @@ real difference:
 
 #### What is stored, and what is not
 
-The catalog holds Radio Browser's stations and every way of browsing them,
-and the Project Gutenberg audiobook shelf. Everything else stays live
+The catalog holds Radio Browser's stations and every way of browsing them.
+The Project Gutenberg audiobook list is kept on your computer too, but it is
+downloaded when you ask (Station > Refresh Audiobook List) rather than built
+in. Everything else stays live
 and needs the internet, each for a reason: **Apple Podcasts** (Apple's terms
 do not allow storing its charts), **TuneIn** (its folders may not be stored),
 **iHeart** (Radio looks up listings online), the **Internet
@@ -9380,6 +9393,7 @@ In every other window, Alt+S is the Station menu and Alt+W is the Window menu. S
 | Search Sources | Ctrl+Alt+Shift+U |
 | Choose Browse Sources | Ctrl+Shift+Alt+O |
 | Update Station Catalog | Ctrl+Alt+Shift+G |
+| Refresh Audiobook List | Ctrl+Alt+F11 |
 | Update Radio Reading Services | Ctrl+Alt+F10 |
 | Station Catalog Status | Ctrl+Alt+Shift+S |
 | Station Details | Alt+Shift+I |

@@ -497,6 +497,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
+- Refresh the Audiobook List: the Stations menu.
 - Reset the Favorites View: the View menu.
 - Save the Favorites View: the View menu.
 - Say or Type a Command: the Help menu, Alt+F11.

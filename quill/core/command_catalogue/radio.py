@@ -508,6 +508,14 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         apps=_R,
     ),
     CommandSpec(
+        "radio.refresh_audiobooks",
+        "Refresh the Audiobook List",
+        risk=_N,
+        group="Stations",
+        where="the Stations menu",
+        apps=_R,
+    ),
+    CommandSpec(
         "radio.download_preferences",
         "Download Preferences",
         risk=_N,

@@ -4,6 +4,16 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 
 ## [4.0.0] - not yet released
 
+### The audiobook list is downloaded when you ask (2026-12-26)
+
+The Project Gutenberg audiobook list is no longer built into Quill Radio,
+where it was only as new as the release. The first time you open Quill Radio
+it asks once whether to download it; it takes up to a minute in the
+background, and you can keep listening. **Station > Refresh Audiobook List**
+(**Ctrl+Alt+F11**) downloads the newest list at any time. If a download fails,
+Quill Radio says why and keeps the list you have. A book is now a folder of
+all its recordings, in order.
+
 ### Spotify player startup (2026-12-16)
 
 If the Spotify player cannot open, QUILL now closes the local player

@@ -254,6 +254,12 @@ PURPOSES: dict[str, str] = {
         "checkbox makes your answer permanent -- changeable later in "
         "Preferences."
     ),
+    "Download Audiobook List": (
+        "Asked once, while Project Gutenberg's audiobook list is not on this "
+        "computer yet. Download fetches it in the background, and you can keep "
+        "listening; Not now leaves it and does not ask again. Refresh Audiobook "
+        "List on the Station menu fetches it at any time."
+    ),
     "Download Preferences": (
         "Where downloads land, how they are filed, and whether the queue "
         "keeps going when the window closes. These settings govern every "
