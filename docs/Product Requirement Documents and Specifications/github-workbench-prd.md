@@ -2985,9 +2985,11 @@ The fastest help is the one that does the first step for you.
   through QUILL's own braille output, ready to emboss or read on a display.
 - **The guide as a book:** Word, EPUB and DAISY exports of the whole guide,
   from the same source as F1.
-- **Listen to the tour:** the guide's introduction and each chapter as spoken
-  audio, made with the family's voices, and short episodes of the QUILL
-  podcast walking through each Workbench.
+- **The spoken tour:** Help > Take the Tour, a step per pane, spoken through
+  the screen reader, and short episodes of the QUILL podcast walking through
+  each Workbench. Recorded audio of the key card and the guide was dropped by
+  the owner on 2026-12-25: the key card, its braille file and the guide's
+  EPUB and DAISY editions are read by the person's own screen reader.
 - **Offline:** all of help is on this computer; nothing needs the internet
   except Ask a Person and the optional AI answers of D18.
 
