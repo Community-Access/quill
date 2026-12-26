@@ -520,6 +520,7 @@ def build_windows_distribution(
     # Optional tools may be staged explicitly when their IDs are supported.
     bundled_tools = _stage_bundled_tools(portable_dir, effective_bundled_tools)
     bundled_tools.extend(_stage_practice_site_tools(portable_dir, resolved_source_root))
+    bundled_tools.extend(_stage_codex_tools(portable_dir, resolved_source_root))
     # Kokoro is NO LONGER bundled by default (PRD 10.2.4 unbundle): fresh installs
     # download it on demand from QUILL's pinned, SHA-256-verified release asset, and
     # the runtime prefers the %APPDATA% copy. A build may still opt to stage a local
@@ -749,6 +750,10 @@ def build_windows_distribution(
     # decision says so once, and both calls below then do nothing.
     _signing_decision(version)
     _sign_paths([portable_dir], label="portable payload", version=version)
+    # Signing leaves tools\codex alone (code_signing.VENDOR_SIGNED_TOOL_DIRS);
+    # check again afterwards that both of OpenAI's programs are still byte for
+    # byte the pinned ones, so a QUILL without a working Codex never packages.
+    _assert_codex_staged(portable_dir)
 
     result = {
         "portable_dir": str(portable_dir),
@@ -1048,13 +1053,45 @@ _NOTEPAD_UNINSTALL_CODE: tuple[str, ...] = (
     "  NotepadIfeoKey = 'SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File"
     " Execution Options\\notepad.exe';",
     "",
+    "  NotepadRemovalToolHint = 'To put Notepad back, run the QUILL Emergency Removal Tool ' +",
+    "    '(QuillRemovalTool.ps1, from"
+    " https://github.com/Community-Access/quill/blob/main/docs/emergency-removal.md) ' +",
+    "    'and allow administrator rights when Windows asks.';",
+    "",
+    "function CommandExeStem(Command: String): String;",
+    "var",
+    "  Text: String;",
+    "  Stop: Integer;",
+    "begin",
+    "  Text := Trim(Command);",
+    "  if Copy(Text, 1, 1) = '\"' then",
+    "  begin",
+    "    Text := Copy(Text, 2, Length(Text));",
+    "    Stop := Pos('\"', Text);",
+    "  end",
+    "  else",
+    "    Stop := Pos(' ', Text);",
+    "  if Stop > 0 then",
+    "    Text := Copy(Text, 1, Stop - 1);",
+    "  Result := Lowercase(ChangeFileExt(ExtractFileName(Text), ''));",
+    "end;",
+    "",
+    "// QUILL's Notepad command wherever it points -- this folder, an older install",
+    '// elsewhere, or a source run\'s "python -m quill" -- by the rule the app itself',
+    "// uses (quill/platform/windows/windows_editor.py): --notepad, and a quill",
+    "// launcher or the quill module. Matching only {app}\\ left a hook from a",
+    "// previous install path behind, and with it a Notepad that no longer opened",
+    "// (#5101). QUILL Lite's hook (QuillLite.exe, -m quill.apps.lite) is its own.",
     "function DebuggerPointsHere(Key: String): Boolean;",
     "var",
-    "  Value: String;",
+    "  Value, Text: String;",
     "begin",
-    "  Result := RegQueryStringValue(HKLM64, Key, 'Debugger', Value) and",
-    "    (Pos(Lowercase(ExpandConstant('{app}\\')), Lowercase(Value)) > 0) and",
-    "    (Pos('--notepad', Lowercase(Value)) > 0);",
+    "  Result := False;",
+    "  if not RegQueryStringValue(HKLM64, Key, 'Debugger', Value) then",
+    "    Exit;",
+    "  Text := Lowercase(' ' + Value + ' ');",
+    "  Result := (Pos(' --notepad ', Text) > 0) and",
+    "    ((CommandExeStem(Value) = 'quill') or (Pos(' -m quill ', Text) > 0));",
     "end;",
     "",
     "function NotepadKeysPointingHere(var Keys: TArrayOfString): Integer;",
@@ -1121,17 +1158,25 @@ _NOTEPAD_UNINSTALL_CODE: tuple[str, ...] = (
     "    Params := Params + '\"';",
     "    MsgBox('QUILL is still opening in place of Notepad. To put Notepad back, ' +",
     "      'Windows will ask for administrator approval next.', mbInformation, MB_OK);",
-    "    ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,",
-    "      ewWaitUntilTerminated, ResultCode);",
+    "    if not ShellExec('runas', ExpandConstant('{cmd}'), Params, '', SW_HIDE,",
+    "      ewWaitUntilTerminated, ResultCode) then",
+    "      Log('The administrator prompt to put Notepad back was declined or failed:"
+    " ' + SysErrorMessage(ResultCode));",
     "  end;",
     "  if NotepadKeysPointingHere(Keys) > 0 then",
     "  begin",
     "    Result := False;",
-    "    Log('Uninstall stopped: Notepad still opens QUILL and that could not be undone.');",
+    "    // A silent uninstall stops too, and says why where it can: the log, and",
+    "    // the exit code the caller sees.",
+    "    Log('Uninstall stopped: Notepad is still set to open QUILL, and removing that needs ' +",
+    "      'administrator rights. ' + NotepadRemovalToolHint);",
     "    if not UninstallSilent then",
-    "      MsgBox('Notepad still opens QUILL, and Windows did not allow that to be undone. ' +",
-    "        'The uninstall has stopped so that Notepad keeps working. Turn off Open QUILL ' +",
-    "        'Instead of Notepad in QUILL, or uninstall as an administrator.', mbError, MB_OK);",
+    "      MsgBox('Notepad is still set to open QUILL, because Windows did not allow"
+    " the change. ' +",
+    "        'The uninstall has stopped so that Notepad keeps working.' + #13#10 + #13#10 +",
+    "        'Turn off Open QUILL Instead of Notepad in QUILL, or uninstall as an"
+    " administrator. ' +",
+    "        NotepadRemovalToolHint, mbError, MB_OK);",
     "  end;",
     "end;",
     "",
@@ -2893,6 +2938,7 @@ def _stage_bundled_tools(portable_dir: Path, bundled_tool_dirs: dict[str, Path])
     if not bundled_tool_dirs:
         return []
     supported_tools = frozenset({
+        "codex",
         "nodejs",
         "wp-playground-cli",
         "pandoc",
@@ -2950,6 +2996,85 @@ def _stage_practice_site_tools(portable_dir: Path, source_root: Path) -> list[st
         "Bundled Node.js, WordPress Playground, PHP.wasm and WordPress core for the Practice Site."
     )
     return ["nodejs", "wp-playground-cli"]
+
+
+#: OpenAI's Codex app-server, its code-mode helper and their licence and NOTICE,
+#: staged into tools\codex beside quill.exe, where quill.core.ai.codex_binary
+#: looks under QUILL_APP_ROOT. The same pinned files fetch_build_deps.py stages
+#: for the shared runtime (``--only codex``); the installer takes them with the
+#: rest of portable\*. Codex runs tasks in QUILL, so a build without both
+#: programs is refused rather than shipped with Codex silently missing.
+CODEX_TOOL_FILES = (
+    "codex-app-server.exe",
+    "codex-code-mode-host.exe",
+    "CODEX-LICENSE.txt",
+    "CODEX-NOTICE.txt",
+)
+
+
+def _codex_pins() -> dict[str, str]:
+    """The pinned SHA-256 of each Codex program, from the one place that pins them."""
+    try:
+        from scripts.fetch_build_deps import (
+            CODEX_APP_SERVER_SHA256,
+            CODEX_CODE_MODE_HOST_EXE_SHA256,
+        )
+    except ImportError:  # pragma: no cover - run as a plain script from scripts/
+        from fetch_build_deps import (  # type: ignore[no-redef]
+            CODEX_APP_SERVER_SHA256,
+            CODEX_CODE_MODE_HOST_EXE_SHA256,
+        )
+    return {
+        "codex-app-server.exe": CODEX_APP_SERVER_SHA256,
+        "codex-code-mode-host.exe": CODEX_CODE_MODE_HOST_EXE_SHA256,
+    }
+
+
+def _assert_codex_staged(portable_dir: Path) -> None:
+    """Refuse a bundle whose tools/codex lacks either Codex program or carries a changed one."""
+    codex_dir = portable_dir / "tools" / "codex"
+    problems: list[str] = []
+    for name, pin in _codex_pins().items():
+        path = codex_dir / name
+        if not path.is_file():
+            problems.append(f"{name} is missing")
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != pin:
+            problems.append(f"{name} is not the pinned build (SHA-256 {digest})")
+    if problems:
+        raise RuntimeError(
+            f"QUILL's tools\\codex is incomplete at {codex_dir}: "
+            + "; ".join(problems)
+            + ". Run python scripts/fetch_build_deps.py --only codex."
+        )
+
+
+def _stage_codex_tools(portable_dir: Path, source_root: Path) -> list[str]:
+    """Bundle OpenAI's Codex app-server and code-mode helper into QUILL's tools/codex."""
+    fetcher = source_root / "scripts" / "fetch_build_deps.py"
+    result = subprocess.run(
+        [sys.executable, str(fetcher), "--only", "codex"],
+        cwd=source_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError("Could not stage Codex:\n" + (result.stderr or result.stdout))
+    deps_override = os.environ.get("QUILL_BUILD_DEPS_DIR", "").strip()
+    deps = Path(deps_override) if deps_override else source_root / "build" / "deps"
+    source = deps / "codex"
+    missing = [name for name in CODEX_TOOL_FILES if not (source / name).is_file()]
+    if missing:
+        raise RuntimeError(f"Staged Codex at {source} is missing: {', '.join(missing)}")
+    target = portable_dir / "tools" / "codex"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in CODEX_TOOL_FILES:
+        shutil.copy2(source / name, target / name)
+    _assert_codex_staged(portable_dir)
+    print("Bundled OpenAI's Codex app-server and code-mode helper in tools\\codex.")
+    return ["codex"]
 
 
 def _stage_offline_extras(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -78,16 +79,127 @@ def _no_model_downloads(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
     def _fake_dictation(portable_dir: Path, source_root: Path) -> None:
         _DICTATION_STAGED.append(portable_dir)
 
+    def _fake_codex(portable_dir: Path, source_root: Path) -> list[str]:
+        _CODEX_STAGED.append(portable_dir)
+        return ["codex"]
+
+    def _fake_codex_gate(portable_dir: Path) -> None:
+        _CODEX_CHECKED.append(portable_dir)
+
     _DICTATION_STAGED.clear()
+    _CODEX_STAGED.clear()
+    _CODEX_CHECKED.clear()
     monkeypatch.setattr("scripts.build_windows_distribution._stage_vosk_model", _fake_stage)
     monkeypatch.setattr(
         "scripts.build_windows_distribution._stage_dictation_models", _fake_dictation
     )
+    # Codex is about 360 MB from OpenAI's releases; the staging and its gate are
+    # covered directly below and by test_a_plain_build_stages_and_checks_codex.
+    monkeypatch.setattr("scripts.build_windows_distribution._stage_codex_tools", _fake_codex)
+    monkeypatch.setattr("scripts.build_windows_distribution._assert_codex_staged", _fake_codex_gate)
     return staged
 
 
 #: Where the stubbed dictation staging was asked to put the models, per test.
 _DICTATION_STAGED: list[Path] = []
+#: Where the stubbed Codex staging and its gate were asked to act, per test.
+_CODEX_STAGED: list[Path] = []
+_CODEX_CHECKED: list[Path] = []
+
+
+def test_a_plain_build_stages_and_checks_codex(tmp_path: Path) -> None:
+    """Every QUILL build stages tools/codex and checks it after signing.
+
+    Codex runs tasks in QUILL, which finds the app-server in tools/codex beside
+    quill.exe (quill.core.ai.codex_binary). The 2026-12-26 signed build shipped
+    without it, because only the shared runtime staged Codex.
+    """
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "quill"\nversion = "3.0.0"\n', encoding="utf-8"
+    )
+
+    build_windows_distribution(tmp_path / "pyproject.toml", tmp_path / "dist")
+
+    portable = tmp_path / "dist" / "portable"
+    assert _CODEX_STAGED == [portable]
+    assert _CODEX_CHECKED == [portable]
+
+
+def _real_codex_gate():
+    import importlib
+
+    import scripts.build_windows_distribution as bwd
+
+    return importlib.reload(bwd)
+
+
+def test_codex_gate_refuses_a_bundle_without_both_programs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bwd = _real_codex_gate()
+    pins = {
+        "codex-app-server.exe": hashlib.sha256(b"server").hexdigest(),
+        "codex-code-mode-host.exe": hashlib.sha256(b"helper").hexdigest(),
+    }
+    monkeypatch.setattr(bwd, "_codex_pins", lambda: pins)
+    codex = tmp_path / "portable" / "tools" / "codex"
+    codex.mkdir(parents=True)
+    (codex / "codex-app-server.exe").write_bytes(b"server")
+
+    with pytest.raises(RuntimeError, match="codex-code-mode-host.exe is missing"):
+        bwd._assert_codex_staged(tmp_path / "portable")
+
+    (codex / "codex-code-mode-host.exe").write_bytes(b"changed")
+    with pytest.raises(RuntimeError, match="not the pinned build"):
+        bwd._assert_codex_staged(tmp_path / "portable")
+
+    (codex / "codex-code-mode-host.exe").write_bytes(b"helper")
+    bwd._assert_codex_staged(tmp_path / "portable")
+
+
+def test_codex_pins_are_the_fetchers() -> None:
+    bwd = _real_codex_gate()
+    from scripts import fetch_build_deps
+
+    assert bwd._codex_pins() == {
+        "codex-app-server.exe": fetch_build_deps.CODEX_APP_SERVER_SHA256,
+        "codex-code-mode-host.exe": fetch_build_deps.CODEX_CODE_MODE_HOST_EXE_SHA256,
+    }
+
+
+def test_codex_staging_copies_the_fetched_files_and_refuses_a_partial_set(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import subprocess as sp
+
+    bwd = _real_codex_gate()
+    deps = tmp_path / "deps"
+    (deps / "codex").mkdir(parents=True)
+    monkeypatch.setenv("QUILL_BUILD_DEPS_DIR", str(deps))
+    monkeypatch.setattr(bwd.subprocess, "run", lambda *a, **k: sp.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(bwd, "_codex_pins", lambda: {})
+    for name in bwd.CODEX_TOOL_FILES[:-1]:
+        (deps / "codex" / name).write_text(name, encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="CODEX-NOTICE.txt"):
+        bwd._stage_codex_tools(tmp_path / "portable", tmp_path)
+
+    (deps / "codex" / "CODEX-NOTICE.txt").write_text("notice", encoding="utf-8")
+    assert bwd._stage_codex_tools(tmp_path / "portable", tmp_path) == ["codex"]
+    staged = sorted(p.name for p in (tmp_path / "portable" / "tools" / "codex").iterdir())
+    assert staged == sorted(bwd.CODEX_TOOL_FILES)
+
+
+def test_signing_leaves_quills_codex_alone(tmp_path: Path) -> None:
+    from scripts.code_signing import collect_files
+
+    codex = tmp_path / "portable" / "tools" / "codex"
+    codex.mkdir(parents=True)
+    (codex / "codex-app-server.exe").write_bytes(b"MZ")
+    (codex / "codex-code-mode-host.exe").write_bytes(b"MZ")
+    (tmp_path / "portable" / "quill.exe").write_bytes(b"MZ")
+
+    assert [p.name for p in collect_files(tmp_path / "portable")] == ["quill.exe"]
 
 
 def test_a_plain_build_still_stages_the_vosk_model(
@@ -227,8 +339,9 @@ version = "2.4.6"
     # Nothing auto-stages any more (PRD 10.2.x footprint unbundle): Pandoc, Piper,
     # Node.js, the braille pack, whisper.cpp, Kokoro, DECtalk, and eSpeak-NG all
     # download on demand. The one exception, since 2026-11-13, is the WordPress
-    # Practice Site runtime (Node.js and WordPress Playground), bundled always.
-    assert sorted(manifest["bundledTools"]) == ["nodejs", "wp-playground-cli"]
+    # Practice Site runtime (Node.js and WordPress Playground), bundled always,
+    # and since 2026-12-26 OpenAI's Codex, which runs QUILL's agent tasks.
+    assert sorted(manifest["bundledTools"]) == ["codex", "nodejs", "wp-playground-cli"]
     # manifest["docs"] is str(path.relative_to(portable_dir)), which uses the
     # BUILD HOST's os.sep -- always backslash in the real shipped product
     # (this script only ever really runs on windows-latest CI), but this test
