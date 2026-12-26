@@ -246,12 +246,19 @@ def respond(
         body["tools"] = list(tools)
     answer = ChatGptAnswer()
     parts: list[str] = []
+    refusal: list[str] = []
+    filtered = False
     completed = False
 
     def on_event(kind: str, payload: dict[str, Any]) -> None:
-        nonlocal completed
+        nonlocal completed, filtered
         answer.events.append(kind)
-        if kind == "response.output_text.delta":
+        if kind == "response.refusal.delta":  # a refusal comes instead of text (#2612)
+            refusal.append(str(payload.get("delta", "") or ""))
+        elif kind == "response.incomplete":
+            details = (payload.get("response") or {}).get("incomplete_details") or {}
+            filtered = str(details.get("reason", "") or "") == "content_filter"
+        elif kind == "response.output_text.delta":
             delta = str(payload.get("delta", "") or "")
             parts.append(delta)
             if on_delta is not None and delta:
@@ -265,11 +272,15 @@ def respond(
             raise _failure(payload)
 
     stream_sse(RESPONSES_URL, body, token=token, on_event=on_event, stop=stop, opener=opener)
+    answer.text = "".join(parts).strip()
+    if not answer.text and (refusal or filtered):  # a decline, said as one, never a fault
+        from quill.core.ai.provider_refusals import declined_by
+
+        raise ChatGptError(declined_by("ChatGPT", "".join(refusal)))
     if not completed:
         raise ChatGptError("OpenAI's answer ended before it was complete. Nothing was kept.")
-    answer.text = "".join(parts).strip()
     if not answer.text:
-        raise ChatGptError("OpenAI sent back an empty answer.")
+        raise ChatGptError("OpenAI sent back an empty answer, so ChatGPT declined the request.")
     return answer
 
 

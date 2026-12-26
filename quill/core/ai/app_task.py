@@ -127,6 +127,7 @@ def summarize_app_outcome(
     ending it. Before 2026-12-25 an app's task said the engine's raw words.
     """
     from quill.core.ai.document_task import _LEADS
+    from quill.core.ai.failure_record import remember_settled
     from quill.core.ai.task_failures import settle
 
     done = tuple(_done(spec, r.name) for r in registry.calls if r.mutating and r.ok)
@@ -139,6 +140,7 @@ def summarize_app_outcome(
         acted=bool(done),
         reset_at=result.reset_at,
     )
+    remember_settled("App task", settled)  # raw words for a bug report (#2612)
     lead = _LEADS.get(settled.status, "Done.")
     if done:
         noun = spec.noun if len(done) == 1 else f"{spec.noun}s"

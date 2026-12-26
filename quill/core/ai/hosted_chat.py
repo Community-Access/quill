@@ -22,6 +22,13 @@ Either way, :attr:`Conversation.set_aside` counts the turns no longer sent, so
 the window can *say* when a conversation starts forgetting its opening instead
 of letting somebody discover it from a puzzling answer.
 
+**A declined reply is its own row** (#2612): a refusal, a content-filter
+answer or an empty one is kept as a turn marked :attr:`Turn.declined`, and the
+transcript names it "AI, declined" -- so a person reading back can tell a
+refusal from an answer without having to judge the wording. A saved
+conversation keeps only the words, so :func:`reads_as_declined` finds the mark
+again when one is opened.
+
 :func:`chat_message` builds the text the model reads. It is the gateway's
 ``app/prompts.py::chat_message`` word for word -- an own-key conversation is
 built here, on the user's computer -- and ``tests/unit/core/ai/test_own_key.py``
@@ -41,9 +48,11 @@ __all__ = [
     "CHAT_FEATURE",
     "HISTORY_SPEAKERS",
     "TRANSCRIPT_SPEAKERS",
+    "DECLINED_SPEAKER",
     "Conversation",
     "Turn",
     "chat_message",
+    "reads_as_declined",
 ]
 
 #: The gateway's id for a conversation.
@@ -55,6 +64,17 @@ HISTORY_SPEAKERS: dict[str, str] = {"user": "User", "assistant": "Assistant"}
 #: Who said a turn, as a person reads the transcript.
 TRANSCRIPT_SPEAKERS: dict[str, str] = {"user": "You", "assistant": "AI"}
 
+#: How the transcript names a reply that was a decline (#2612).
+DECLINED_SPEAKER = "AI, declined"
+
+
+def reads_as_declined(text: str) -> bool:
+    """Whether a saved reply's words are a decline: a refusal, or QUILL's own sentence for one."""
+    from quill.core.ai.picture_declines import is_declined
+    from quill.core.ai.provider_refusals import is_declined_sentence
+
+    return not text.strip() or is_declined(text) or is_declined_sentence(text)
+
 
 @dataclass(frozen=True, slots=True)
 class Turn:
@@ -62,6 +82,12 @@ class Turn:
 
     role: str  # "user" or "assistant"
     text: str
+    declined: bool = False  # a reply that was a refusal, not an answer (#2612)
+
+    @property
+    def speaker(self) -> str:
+        """Who said it, as the transcript names them."""
+        return DECLINED_SPEAKER if self.declined else TRANSCRIPT_SPEAKERS[self.role]
 
     def wire(self) -> dict[str, str]:
         """The shape the gateway accepts in ``history``."""
@@ -98,10 +124,10 @@ class Conversation:
     def is_empty(self) -> bool:
         return not self.turns
 
-    def add(self, role: str, text: str) -> None:
+    def add(self, role: str, text: str, *, declined: bool = False) -> None:
         if role not in HISTORY_SPEAKERS:
             raise ValueError(f"unknown speaker {role!r}")
-        self.turns.append(Turn(role, text.strip()))
+        self.turns.append(Turn(role, text.strip(), declined and role == "assistant"))
 
     def history_for(self, message: str, max_input_tokens: int) -> list[dict[str, str]]:
         """The newest turns that fit beside *message* and the excerpts.
@@ -128,4 +154,4 @@ class Conversation:
 
     def transcript(self) -> str:
         """The conversation as a person reads it: one paragraph per turn."""
-        return "\n\n".join(f"{TRANSCRIPT_SPEAKERS[turn.role]}: {turn.text}" for turn in self.turns)
+        return "\n\n".join(f"{turn.speaker}: {turn.text}" for turn in self.turns)

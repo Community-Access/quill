@@ -176,6 +176,7 @@ def summarize_outcome(result: HarnessResult, registry: FamilyToolRegistry) -> Do
     Built from the registry's record of calls, not from the model's claims;
     the model's own summary follows as ``answer``.
     """
+    from quill.core.ai.failure_record import remember_settled
     from quill.core.ai.task_failures import settle
 
     changes = tuple(_change_sentence(r.name) for r in registry.calls if r.mutating and r.ok)
@@ -188,6 +189,7 @@ def summarize_outcome(result: HarnessResult, registry: FamilyToolRegistry) -> Do
         acted=bool(changes),
         reset_at=result.reset_at,
     )
+    remember_settled("Document task", settled)  # raw words for a bug report (#2612)
     lead = _LEADS.get(settled.status, "Done.")
     if changes:
         count = len(changes)

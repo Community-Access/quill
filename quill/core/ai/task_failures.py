@@ -506,6 +506,7 @@ class Settled:
     detail: str = ""  # the raw words, one transcript line below, never spoken
     layer: Layer | None = None
     status_text: str = ""  # the status cell's words while paused
+    code: str = ""  # the error code it was filed under, for the diagnostic bundle
 
 
 def settle(
@@ -527,7 +528,7 @@ def settle(
     if status == "error":
         found = explain(error, code)
         if found.layer is Layer.DECLINED:
-            return Settled("declined", found.spoken, found.detail, found.layer)
+            return Settled("declined", found.spoken, found.detail, found.layer, code=found.code)
         if found.is_limit:
             return Settled(
                 "paused",
@@ -535,8 +536,9 @@ def settle(
                 found.detail,
                 found.layer,
                 paused_status(found, reset_at),
+                found.code,
             )
-        return Settled("error", found.spoken, found.detail, found.layer)
+        return Settled("error", found.spoken, found.detail, found.layer, code=found.code)
     if status == "completed" and is_declined_reply(final_text, acted=acted):
         said = f"{DECLINED_SENTENCE} {DECLINED_REMEDY}"
         return Settled("declined", said, "", Layer.DECLINED)

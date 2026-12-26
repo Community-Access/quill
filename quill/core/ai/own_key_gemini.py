@@ -119,8 +119,17 @@ def _failure(error: HTTPError, model: str, key: str) -> OwnKeyError:
     return OwnKeyError(f"Google Gemini refused the request (HTTP {status}).{said}")
 
 
-def _watched(lines: Iterable[bytes], cancel: Any) -> Iterator[bytes]:
-    """Each raw line, checking for Stop *before* each read, not after it."""
+def _watched(
+    lines: Iterable[bytes], cancel: Any, refused: list[str] | None = None
+) -> Iterator[bytes]:
+    """Each raw line, checking for Stop *before* each read, not after it.
+
+    Each event is also read for Gemini's refusal signal (a ``SAFETY`` finish,
+    a blocked prompt), noted in *refused*: it carries no text, so the text
+    reader alone would only see an empty answer (#2612).
+    """
+    from quill.core.ai.provider_refusals import gemini_event_refusal
+
     iterator = iter(lines)
     while True:
         _stop_if_cancelled(cancel)
@@ -128,6 +137,10 @@ def _watched(lines: Iterable[bytes], cancel: Any) -> Iterator[bytes]:
             line = next(iterator)
         except StopIteration:
             return
+        if refused is not None and not refused:
+            text = line.decode("utf-8", errors="replace").strip()
+            if text.startswith("data:") and (said := gemini_event_refusal(text[5:].strip())):
+                refused.append(said)
         yield line
 
 
@@ -139,6 +152,7 @@ def _open_stream(
     timeout: float,
     cancel: Any,
     on_delta: Callable[[str], None] | None,
+    refused: list[str] | None = None,
 ) -> str:
     """POST once and read the streamed answer. The one egress site."""
     from quill.core.assistant_ai import iter_stream_text
@@ -148,7 +162,7 @@ def _open_stream(
     request = Request(endpoint, data=body, headers=headers, method="POST")
     pieces: list[str] = []
     with urlopen(request, timeout=timeout, context=context) as response:
-        for delta in iter_stream_text(GEMINI, _watched(response, cancel)):
+        for delta in iter_stream_text(GEMINI, _watched(response, cancel, refused)):
             pieces.append(delta)
             if on_delta is not None:
                 on_delta(delta)
@@ -192,9 +206,16 @@ def stream_answer(
         payload = build_chat_body(GEMINI, model, user, max_tokens=None, system_prompt=system)
         body = json.dumps(payload).encode("utf-8")
         attempt += 1
+        refused: list[str] = []
         try:
             text = _open_stream(
-                endpoint, headers, body, timeout=timeout, cancel=cancel, on_delta=on_delta
+                endpoint,
+                headers,
+                body,
+                timeout=timeout,
+                cancel=cancel,
+                on_delta=on_delta,
+                refused=refused,
             )
         except HTTPError as error:
             # The shared ladder (quill.core.ai.retry_ladder). An HTTPError
@@ -216,6 +237,8 @@ def stream_answer(
                 "Google Gemini could not be reached. Check the internet connection and try again."
             ) from None
         _stop_if_cancelled(cancel)
+        if not text.strip() and refused:  # withheld under its safety settings: a decline
+            raise OwnKeyError(refused[0])
         if not text.strip():
             raise OwnKeyError(
                 "Google Gemini sent back no answer. It may have declined the request; "

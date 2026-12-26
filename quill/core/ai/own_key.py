@@ -55,6 +55,7 @@ from typing import Any
 from quill.core.ai import model_fallback, word_tools
 from quill.core.ai import own_key_providers as _providers
 from quill.core.ai.gateway_client import GatewayLimits
+from quill.core.ai.provider_refusals import is_declined_sentence as _declined
 from quill.core.error_codes import CodedError
 
 __all__ = [
@@ -517,8 +518,8 @@ def ask_with_own_key(
     )
     _stop_if_cancelled(cancel)  # it arrived after Stop: not shown
     if error or not text:
-        reason = scrub(error or "the answer was empty", key)
-        raise OwnKeyError(f"{name} did not answer: {reason}.")
+        reason = scrub(error or "the answer was empty", key)  # a decline is said whole (#2612)
+        raise OwnKeyError(reason if _declined(reason) else f"{name} did not answer: {reason}.")
     return text.strip()
 
 

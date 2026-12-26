@@ -47,7 +47,7 @@ from typing import Any
 
 import wx
 
-from quill.core.ai.hosted_chat import Conversation
+from quill.core.ai.hosted_chat import Conversation, reads_as_declined
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.ai_conversation_tools import (
     RecentMessageReader,
@@ -309,7 +309,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             list(self._conversation.excerpts),
             history,
             on_done=lambda text, quota, dropped: self._reply(message, text, quota, dropped, asked),
-            on_error=lambda problem: self._failed(problem, asked),
+            on_error=lambda problem: self._failed(problem, asked, message),
             requires=("text",),
         )
 
@@ -329,17 +329,16 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             # way: it goes with the conversation it answers (hosted_ai_chat_replies).
             self._late_reply(asked, message, text, closed=self._gone())
             return
+        if reads_as_declined(text):  # a refusal is its own row, never an answer (#2612)
+            self._declined(message, text)
+            return
         self._busy = False
         self._conversation.add("user", message)
         self._conversation.add("assistant", text)
         self._save_exchange(message, text)
         self._conversation.set_aside += max(0, int(dropped or 0))
         self._show_transcript()
-        # Only what was sent goes: anything said or typed while waiting stays.
-        current = self._message.GetValue().strip()
-        if current.startswith(message):
-            self._message.SetValue(current[len(message) :].strip())
-        self._message.SetInsertionPointEnd()
+        self._take_sent(message)
         self._send_button.Enable()
         used = "Ready."
         if quota is not None:
@@ -376,9 +375,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     def _pairs(self) -> list[tuple[str, str]]:
         """The conversation as ``(speaker, text)``, as the transcript names them."""
-        from quill.core.ai.hosted_chat import TRANSCRIPT_SPEAKERS
-
-        return [(TRANSCRIPT_SPEAKERS[turn.role], turn.text) for turn in self._conversation.turns]
+        return [(turn.speaker, turn.text) for turn in self._conversation.turns]
 
     def _list_messages(self) -> None:
         self._list_position = show_message_list(
@@ -409,16 +406,6 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             "the free limit. New Conversation starts fresh."
         )
 
-    def _failed(self, message: str, asked: Any = None) -> None:
-        if asked is not None and not self._is_current(asked):
-            return  # the conversation it failed in was left: nothing to report here
-        self._busy = False
-        if self._gone():
-            self._announce(message)
-            return
-        self._send_button.Enable()
-        show_problem(self, self._status, message, self._announce)
-
     # -- the other buttons -------------------------------------------------- #
 
     def _open_saved(self) -> None:
@@ -444,7 +431,8 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         conversation = Conversation()
         for turn in current_path(session):
             if turn.role in ("user", "assistant") and turn.text.strip():
-                conversation.add(turn.role, turn.text)
+                refused = turn.role == "assistant" and reads_as_declined(turn.text)
+                conversation.add(turn.role, turn.text, declined=refused)
         self._conversation = conversation
         self._session = session
         self._list_position = None

@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
-from quill.core.ai import model_fallback, openai_reasoning
+from quill.core.ai import model_fallback, openai_reasoning, provider_refusals
 from quill.core.ai.endpoints import (
     chat_endpoint as chat_endpoint,
 )
@@ -1128,7 +1128,7 @@ def parse_chat_response(provider: str, payload: object) -> str | None:
     if normalized == "ollama":
         message = payload.get("message")
         if isinstance(message, dict):
-            text = str(message.get("content", "")).strip()
+            text = str(message.get("content") or "").strip()
             return text or None
         response = payload.get("response")
         if isinstance(response, str):
@@ -1141,7 +1141,7 @@ def parse_chat_response(provider: str, payload: object) -> str | None:
         if isinstance(first, dict):
             message = first.get("message")
             if isinstance(message, dict):
-                text = str(message.get("content", "")).strip()
+                text = str(message.get("content") or "").strip()
                 if text:
                     return text
                 # Reasoning models (e.g. gpt-oss on Ollama Cloud, some OpenRouter
@@ -1204,7 +1204,8 @@ def _post_chat(
     text = parse_chat_response(provider, payload)
     if text is not None:
         return text, None
-    reason = _message_for_category("bad_response", endpoint=endpoint)
+    refused = provider_refusals.chat_payload_refusal(provider, payload)  # a decline (#2612)
+    reason = refused or _message_for_category("bad_response", endpoint=endpoint)
     return None, _FetchError("bad_response", reason)
 
 
@@ -1398,7 +1399,7 @@ def parse_stream_event(provider: str, data: str) -> str | None:
     if normalized == "ollama":
         message = payload.get("message")
         if isinstance(message, dict):
-            text = str(message.get("content", ""))
+            text = str(message.get("content") or "")
             return text or None
         return None
     # OpenAI-compatible delta: openai, openrouter, custom, ollama_cloud, azure.
@@ -1413,7 +1414,7 @@ def parse_stream_event(provider: str, data: str) -> str | None:
             # Some compatible servers send full messages even when streaming.
             message = first.get("message")
             if isinstance(message, dict):
-                text = str(message.get("content", ""))
+                text = str(message.get("content") or "")
                 return text or None
     return None
 

@@ -67,7 +67,9 @@ _DECLINE = re.compile(
 _POLICY = re.compile(
     r"content[ _-]?(?:policy|filter|management|moderation)|safety (?:system|filter|policy|"
     r"settings?)|responsible ai|usage polic(?:y|ies)|blocked (?:by|for) safety|"
-    r"finish_?reason\W+(?:safety|content_filter)|flagged as (?:unsafe|inappropriate)",
+    r"finish_?reason\W+(?:safety|content_filter)|flagged as (?:unsafe|inappropriate)|"
+    # The words every provider's decline is said in (provider_refusals, #2612).
+    r"declined (?:the|this|your) request",
     re.IGNORECASE,
 )
 _FIRST_SENTENCE = re.compile(r"^(.+?[.!?])(?:\s|$)", re.DOTALL)

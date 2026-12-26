@@ -221,6 +221,15 @@ def build_diagnostic_bundle(
             redaction_stats[label] = file_stats
             redacted_texts[label] = redacted
 
+        # #2612: the last AI failures and declines -- where, which layer, the
+        # code and the engine's raw words -- redacted again on the way out.
+        failures_text = _ai_failures_text()
+        if failures_text:
+            label = "ai-recent-failures.txt"
+            redacted, file_stats = redact_text_for_bundle_with_stats(failures_text)
+            redaction_stats[label] = file_stats
+            redacted_texts[label] = redacted
+
         if redaction_stats:
             payload["redaction"] = {
                 label: stats.as_dict() for label, stats in redaction_stats.items()
@@ -258,6 +267,17 @@ def _ai_description_check_text() -> str:
         return bundle_text()
     except Exception:  # noqa: BLE001 - a bundle never fails on an optional section
         logger.debug("Check AI Description result unavailable", exc_info=True)
+        return ""
+
+
+def _ai_failures_text() -> str:
+    """The recent AI failures as text, or "" (never raises)."""
+    try:
+        from quill.core.ai.failure_record import bundle_text
+
+        return bundle_text()
+    except Exception:  # noqa: BLE001 - a bundle never fails on an optional section
+        logger.debug("AI failure records unavailable", exc_info=True)
         return ""
 
 

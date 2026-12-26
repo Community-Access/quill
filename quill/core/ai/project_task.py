@@ -54,6 +54,7 @@ from quill.core.ai.command_runner import (
 )
 from quill.core.ai.context_builder import ContextScope
 from quill.core.ai.document_task import DocumentTaskOutcome
+from quill.core.ai.failure_record import remember_settled
 from quill.core.ai.family_tools import FamilyTool, FamilyToolRegistry
 from quill.core.ai.harness import AgentSpec, AIContext, HarnessResult, ToolHarness, ToolSession
 from quill.core.ai.permissions import PermissionBroker, RiskLevel
@@ -258,6 +259,7 @@ class ProjectTaskRunner:
             acted=bool(turn.written or turn.created or turn.deleted or turn.commands),
             reset_at=result.reset_at,
         )
+        remember_settled("Project task", settled)  # raw words for a bug report (#2612)
         summary = words.turn_summary(
             turn.number,
             status=settled.status,

@@ -1,0 +1,81 @@
+{
+  "_about": "How each provider declines, in the shapes its API documents (recorded 2026-12-25 from the public API references; no real account). Read by tests/unit/core/ai/test_provider_refusals.py, which runs every one through QUILL's own reading code (#2612).",
+  "openai_refusal": {
+    "id": "chatcmpl-fixture",
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "message": {"role": "assistant", "content": null, "refusal": "I'm sorry, I can't assist with that request."},
+        "finish_reason": "stop"
+      }
+    ]
+  },
+  "openai_content_filter": {
+    "id": "chatcmpl-fixture",
+    "object": "chat.completion",
+    "choices": [
+      {"index": 0, "message": {"role": "assistant", "content": ""}, "finish_reason": "content_filter"}
+    ]
+  },
+  "openai_empty": {
+    "id": "chatcmpl-fixture",
+    "object": "chat.completion",
+    "choices": [{"index": 0, "message": {"role": "assistant", "content": ""}, "finish_reason": "stop"}]
+  },
+  "openai_answer": {
+    "id": "chatcmpl-fixture",
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "message": {"role": "assistant", "content": "The usage policy section reads clearly; I would keep it."},
+        "finish_reason": "stop"
+      }
+    ]
+  },
+  "gemini_safety_events": [
+    {
+      "candidates": [
+        {
+          "finishReason": "SAFETY",
+          "index": 0,
+          "safetyRatings": [{"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "probability": "HIGH"}]
+        }
+      ]
+    }
+  ],
+  "gemini_prompt_blocked_events": [
+    {"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}}
+  ],
+  "gemini_empty_events": [
+    {"candidates": [{"content": {"parts": [], "role": "model"}, "finishReason": "STOP", "index": 0}]}
+  ],
+  "chatgpt_refusal_events": [
+    {"type": "response.created"},
+    {"type": "response.refusal.delta", "delta": "I'm sorry, but I can't help "},
+    {"type": "response.refusal.delta", "delta": "with that."},
+    {"type": "response.refusal.done", "refusal": "I'm sorry, but I can't help with that."},
+    {"type": "response.completed", "response": {"usage": {"input_tokens": 9, "output_tokens": 11}}}
+  ],
+  "chatgpt_content_filter_events": [
+    {"type": "response.created"},
+    {"type": "response.incomplete", "response": {"incomplete_details": {"reason": "content_filter"}}}
+  ],
+  "chatgpt_empty_events": [
+    {"type": "response.created"},
+    {"type": "response.completed", "response": {"usage": {}}}
+  ],
+  "ollama_refusal": {
+    "model": "llama3.2",
+    "message": {"role": "assistant", "content": "I can't help with that request."},
+    "done": true,
+    "done_reason": "stop"
+  },
+  "ollama_empty": {
+    "model": "llama3.2",
+    "message": {"role": "assistant", "content": ""},
+    "done": true,
+    "done_reason": "stop"
+  }
+}
