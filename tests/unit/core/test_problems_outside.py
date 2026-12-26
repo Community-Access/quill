@@ -17,6 +17,8 @@ from quill.core.problems import check_document, summarize
 from quill.core.problems.outside import (
     CHECKER_TOOLS,
     TIMEOUT_SECONDS,
+    is_workflow,
+    parse_actionlint,
     parse_csc,
     parse_eslint_json,
     parse_gcc,
@@ -57,6 +59,8 @@ FROZEN = {
     ),
     "csc": ("csc", ("c#",), ("-nologo", "-target:library", "-out:{out}/check.dll", "{file}")),
     "xmllint": ("xmllint", ("xml",), ("--noout", "{file}")),
+    # Approved by the owner on 2026-12-25, for GitHub Actions workflows only.
+    "actionlint": ("actionlint", ("yaml",), ("-oneline", "-no-color", "-pyflakes=", "{file}")),
 }
 
 
@@ -402,3 +406,103 @@ def test_checkers_do_not_inherit_the_stored_cloud_keys(monkeypatch) -> None:
     assert run.calls, "the checker was not run"
     env = run.calls[0][1]["env"]
     assert "OPENAI_API_KEY" not in env
+
+
+# -- actionlint: GitHub Actions workflows only (owner-approved 2026-12-25) -------- #
+
+ACTIONLINT = (
+    '{FILE}:7:9: unknown permission scope "content". all available permission scopes are '
+    '"actions", "contents" [permissions]\n'
+    '{FILE}:12:14: property "matrix" is not defined in object type {} [expression]\n'
+)
+
+
+def _workflow(tmp_path: Path, name: str = "ci.yml") -> Path:
+    folder = tmp_path / ".github" / "workflows"
+    folder.mkdir(parents=True)
+    path = folder / name
+    path.write_text("on: push\n", encoding="utf-8")
+    return path
+
+
+def test_actionlint_oneline() -> None:
+    problems = parse_actionlint(ACTIONLINT.replace("{FILE}", "ci.yml"), "ci.yml")
+    assert [(p.line, p.column, p.severity, p.source) for p in problems] == [
+        (7, 9, "error", "actionlint"),
+        (12, 14, "error", "actionlint"),
+    ]
+    assert problems[0].message.startswith('unknown permission scope "content"')
+    assert problems[1].message.endswith("[expression]")
+
+
+@pytest.mark.parametrize(
+    ("parts", "expected"),
+    [
+        ((".github", "workflows", "ci.yml"), True),
+        ((".github", "workflows", "release.yaml"), True),
+        ((".GitHub", "Workflows", "CI.YML"), True),
+        ((".github", "ci.yml"), False),
+        (("workflows", "ci.yml"), False),
+        ((".github", "workflows", "notes.md"), False),
+        (("config", "app.yml"), False),
+    ],
+)
+def test_only_a_file_in_github_workflows_is_a_workflow(parts, expected) -> None:
+    assert is_workflow(Path("C:/repo", *parts)) is expected
+    assert is_workflow(None) is False
+
+
+def test_a_saved_workflow_is_checked_with_fixed_arguments(tmp_path: Path) -> None:
+    path = _workflow(tmp_path)
+    run = _Run(stdout=ACTIONLINT, code=1)
+    result = run_outside_checkers(
+        "on: push\n",
+        language="yaml",
+        path=path,
+        modified=False,
+        which=lambda name: f"C:/tools/{name}.exe" if name == "actionlint" else None,
+        run=run,
+    )
+    argv, kwargs = run.calls[0]
+    assert argv == ["C:/tools/actionlint.exe", "-oneline", "-no-color", "-pyflakes=", str(path)]
+    assert kwargs["timeout_seconds"] == TIMEOUT_SECONDS and kwargs["cwd"] == str(path.parent)
+    assert result.ran == ("actionlint",)
+    assert [(p.line, p.column) for p in result.problems] == [(7, 9), (12, 14)]
+    assert result.notes == ()
+
+
+def test_a_modified_workflow_is_checked_as_a_copy_with_its_name(tmp_path: Path) -> None:
+    path = _workflow(tmp_path, "release.yaml")
+    run = _Run(stdout=ACTIONLINT, code=1)
+    result = run_outside_checkers(
+        "on: [push]\n",
+        language="yaml",
+        path=path,
+        modified=True,
+        which=lambda name: name,
+        run=run,
+    )
+    argv = run.calls[0][0]
+    assert Path(argv[-1]).name == "release.yaml" and Path(argv[-1]) != path
+    assert run.saw_file == "on: [push]\n"
+    assert len(result.problems) == 2
+
+
+def test_any_other_yaml_file_never_starts_actionlint(tmp_path: Path) -> None:
+    other = tmp_path / "config.yml"
+    other.write_text("a: 1\n", encoding="utf-8")
+    for path in (other, None):
+        run = _Run(code=0)
+        result = run_outside_checkers(
+            "a: 1\n", language="yaml", path=path, modified=True, which=lambda n: n, run=run
+        )
+        assert run.calls == [] and result.ran == () and result.notes == ()
+
+
+def test_a_workflow_without_actionlint_still_gets_the_built_in_check(tmp_path: Path) -> None:
+    path = _workflow(tmp_path)
+    report = check_document(
+        "on: push\n", language="yaml", path=path, modified=False, which=lambda _n: None
+    )
+    assert "actionlint" not in report.checked_with
+    assert report.checked_with or report.notes  # the built-in YAML check, or why there is none

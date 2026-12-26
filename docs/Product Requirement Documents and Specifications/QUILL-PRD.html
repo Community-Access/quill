@@ -7708,7 +7708,9 @@ TOML, YAML when PyYAML is importable, Python via <code>compile</code>,
 INI, CSV, Markdown via GLOW’s rules plus link checks). Tiers 2 and 3 run
 outside tools the user already has, from one frozen allowlist
 (<code>CHECKER_TOOLS</code>): node, tsc, eslint, ruff, php, ruby, perl,
-shellcheck, gcc, clang, gofmt, rustc, csc and xmllint. Found with
+shellcheck, gcc, clang, gofmt, rustc, csc and xmllint, and actionlint
+for GitHub Actions workflows only (<code>.github/workflows/*.yml</code>
+and <code>*.yaml</code>, owner-approved 2026-12-25). Found with
 <code>shutil.which</code> only, run through <code>safe_subprocess</code>
 with a 15-second timeout in the file’s folder, on a temporary copy when
 the buffer is unsaved; local only, so no network egress entry. QUILL

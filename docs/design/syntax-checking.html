@@ -499,6 +499,13 @@ caret</td>
 <td><code>--noout FILE</code></td>
 <td><code>file:line: parser error : message</code>, caret column</td>
 </tr>
+<tr>
+<td><code>actionlint</code></td>
+<td>YAML, only a <code>.yml</code> or <code>.yaml</code> file in
+<code>.github/workflows</code></td>
+<td><code>-oneline -no-color -pyflakes= FILE</code></td>
+<td><code>file:line:col: message [rule]</code>, every one an error</td>
+</tr>
 </tbody>
 </table>
 <p>Notes per tool:</p>
@@ -515,13 +522,22 @@ installed for C#” with that reason.</li>
 is JavaScript, and <strong>perl -c</strong> runs the file’s
 <code>BEGIN</code> blocks and <code>use</code> statements. The guide
 says so in plain words.</li>
+<li><strong>actionlint</strong> (owner-approved 2026-12-25) checks
+GitHub Actions workflows: only a <code>.yml</code> or <code>.yaml</code>
+file whose folder is <code>.github/workflows</code>, never any other
+YAML and never an untitled buffer, which has no folder.
+<code>-pyflakes=</code> switches off its pyflakes integration, so it
+starts nothing outside this table; it does run <code>shellcheck</code>
+(already allowlisted) on the workflow’s <code>run:</code> scripts when
+shellcheck is installed. The guide says so.</li>
 <li>A tool that exits with an error and no output the parser understands
 (an ESLint with no configuration, say) is reported as “eslint could not
 check this file: <its first line>” rather than silently passing.</li>
 </ul>
 <h2 id="security-model">Security model</h2>
-<p>Approved by the user on 2026-11-06. CLAUDE.md records it as the
-“Syntax-checker allowlist” invariant.</p>
+<p>Approved by the user on 2026-11-06; actionlint added with the owner’s
+approval on 2026-12-25. CLAUDE.md records it as the “Syntax-checker
+allowlist” invariant.</p>
 <ul>
 <li><strong>A fixed, frozen allowlist.</strong>
 <code>CHECKER_TOOLS</code> is a <code>MappingProxyType</code>; each

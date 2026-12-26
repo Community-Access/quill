@@ -2,7 +2,8 @@
 
 **The allowlist is** :data:`CHECKER_TOOLS` **and nothing else.** Each entry is a
 fixed executable name, the fixed arguments it is run with, and the parser that
-reads what it says. Approved by the user on 2026-11-06; a new executable is a
+reads what it says. Approved by the user on 2026-11-06 (actionlint, for GitHub
+Actions workflows, on 2026-12-25); a new executable is a
 deliberate change here *and* in ``tests/unit/core/test_problems_outside.py``,
 which freezes the table. This is not the external-engine allowlist
 (``quill/core/ai/external_engine.py``), which answers a different question and
@@ -87,6 +88,22 @@ def parse_gcc(output: str, name: str) -> list[Problem]:
 
 def parse_shellcheck(output: str, name: str) -> list[Problem]:
     return parse_gcc_style(output, name, source="shellcheck", default="warning")
+
+
+def parse_actionlint(output: str, name: str) -> list[Problem]:
+    """``actionlint -oneline``: ``file:line:column: message [rule]``, every one an error."""
+    return parse_gcc_style(output, name, source="actionlint")
+
+
+def is_workflow(path: Path | None) -> bool:
+    """A GitHub Actions workflow: a ``.yml`` or ``.yaml`` file in ``.github/workflows``.
+
+    Any other YAML file is not one, so actionlint would only report noise on it;
+    an untitled buffer has no folder, so it is never treated as one.
+    """
+    if path is None or path.suffix.lower() not in {".yml", ".yaml"}:
+        return False
+    return path.parent.name.lower() == "workflows" and path.parent.parent.name.lower() == ".github"
 
 
 def parse_gofmt(output: str, name: str) -> list[Problem]:
@@ -328,6 +345,8 @@ class CheckerTool:
     parser: Parser
     #: Said in the design note and the guide: what running it does beyond reading.
     caveat: str = ""
+    #: Which files of its languages it checks, when not all of them.
+    applies_to: Callable[[Path | None], bool] | None = None
 
 
 CHECKER_TOOLS: Mapping[str, CheckerTool] = MappingProxyType({
@@ -374,6 +393,16 @@ CHECKER_TOOLS: Mapping[str, CheckerTool] = MappingProxyType({
         parse_csc,
     ),
     "xmllint": CheckerTool("xmllint", ("xml",), ("--noout", "{file}"), parse_xmllint),
+    # pyflakes is switched off so actionlint starts nothing outside this table;
+    # shellcheck, which is in it, checks the run: scripts when it is installed.
+    "actionlint": CheckerTool(
+        "actionlint",
+        ("yaml",),
+        ("-oneline", "-no-color", "-pyflakes=", "{file}"),
+        parse_actionlint,
+        caveat="also runs shellcheck on the workflow's run: scripts, when shellcheck is installed",
+        applies_to=is_workflow,
+    ),
 })
 
 #: Languages where only one of several tools needs to run: the first found wins.
@@ -389,9 +418,13 @@ NEEDS_A_PROJECT: Mapping[str, str] = MappingProxyType({
 })
 
 
-def tools_for(language: str) -> tuple[str, ...]:
-    """The allowlisted tools that check *language*, in the order they run."""
-    return tuple(name for name, tool in CHECKER_TOOLS.items() if language in tool.languages)
+def tools_for(language: str, path: Path | None = None) -> tuple[str, ...]:
+    """The allowlisted tools that check *language* (and the file at *path*), in run order."""
+    return tuple(
+        name
+        for name, tool in CHECKER_TOOLS.items()
+        if language in tool.languages and (tool.applies_to is None or tool.applies_to(path))
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,7 +449,7 @@ def run_outside_checkers(
     run: Runner | None = None,
 ) -> OutsideResult:
     """Every allowlisted tool for *language* that :func:`shutil.which` finds."""
-    names = tools_for(language)
+    names = tools_for(language, path)
     if not names:
         return OutsideResult((), (), ())
     found: list[tuple[str, str]] = []
@@ -508,6 +541,7 @@ _EXTENSIONS = {
     "rust": ".rs",
     "c#": ".cs",
     "xml": ".xml",
+    "yaml": ".yml",
 }
 
 

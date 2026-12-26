@@ -114,7 +114,7 @@ def check_document(
             problems.extend(result.problems)
             ran.extend(result.ran)
             notes.extend(result.notes)
-            if tools_for(key) and not result.ran and not result.notes and builtin is None:
+            if tools_for(key, path) and not result.ran and not result.notes and builtin is None:
                 missing = f"No checker installed for {language_label(key)}"
                 if key in NEEDS_A_PROJECT:
                     missing += f" ({NEEDS_A_PROJECT[key]})"

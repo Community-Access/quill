@@ -1305,6 +1305,7 @@ can find it on your PATH. QUILL never downloads or installs one:
 | Rust | `rustc`, which writes nothing you keep |
 | C# | `csc`, the C# compiler, for a single file. A whole project needs `dotnet build`, which QUILL does not run |
 | XML | `xmllint`, as well as the built-in check |
+| GitHub Actions workflows (a `.yml` or `.yaml` file in a `.github\workflows` folder) | actionlint, as well as the built-in YAML check |
 
 When a language needs a tool and none is installed, you hear "No checker
 installed for Ruby" (or whichever language it is). When QUILL has its own check
@@ -1323,6 +1324,9 @@ A few things are worth knowing about the tools:
 - `perl -c` runs a script's `BEGIN` blocks and `use` statements, as it always
   does, and ESLint loads your project's ESLint configuration, which is itself
   JavaScript. Only check files you trust with those two.
+- actionlint also runs ShellCheck on a workflow's `run:` scripts, when you have
+  ShellCheck installed. Any other YAML file is checked by the built-in check
+  only.
 
 ### Abbreviation expansion
 

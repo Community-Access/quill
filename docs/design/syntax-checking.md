@@ -88,6 +88,7 @@ mechanism and one allowlist, `CHECKER_TOOLS` in `quill/core/problems/outside.py`
 | `rustc` | Rust | `--error-format=json --emit=metadata --out-dir TEMP FILE` | rustc JSON diagnostics, primary span |
 | `csc` | C# | `-nologo -target:library -out:TEMP/check.dll FILE` | `file(line,col): error CS1234: message` |
 | `xmllint` | XML | `--noout FILE` | `file:line: parser error : message`, caret column |
+| `actionlint` | YAML, only a `.yml` or `.yaml` file in `.github/workflows` | `-oneline -no-color -pyflakes= FILE` | `file:line:col: message [rule]`, every one an error |
 
 Notes per tool:
 
@@ -99,13 +100,20 @@ Notes per tool:
 - **eslint** loads the project's own configuration, which is JavaScript, and
   **perl -c** runs the file's `BEGIN` blocks and `use` statements. The guide
   says so in plain words.
+- **actionlint** (owner-approved 2026-12-25) checks GitHub Actions workflows:
+  only a `.yml` or `.yaml` file whose folder is `.github/workflows`, never any
+  other YAML and never an untitled buffer, which has no folder. `-pyflakes=`
+  switches off its pyflakes integration, so it starts nothing outside this
+  table; it does run `shellcheck` (already allowlisted) on the workflow's
+  `run:` scripts when shellcheck is installed. The guide says so.
 - A tool that exits with an error and no output the parser understands (an
   ESLint with no configuration, say) is reported as "eslint could not check
   this file: <its first line>" rather than silently passing.
 
 ## Security model
 
-Approved by the user on 2026-11-06. CLAUDE.md records it as the
+Approved by the user on 2026-11-06; actionlint added with the owner's approval
+on 2026-12-25. CLAUDE.md records it as the
 "Syntax-checker allowlist" invariant.
 
 - **A fixed, frozen allowlist.** `CHECKER_TOOLS` is a `MappingProxyType`; each

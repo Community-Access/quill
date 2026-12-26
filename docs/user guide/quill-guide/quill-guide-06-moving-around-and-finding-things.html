@@ -1787,6 +1787,11 @@ project needs <code>dotnet build</code>, which QUILL does not run</td>
 <td>XML</td>
 <td><code>xmllint</code>, as well as the built-in check</td>
 </tr>
+<tr>
+<td>GitHub Actions workflows (a <code>.yml</code> or <code>.yaml</code>
+file in a <code>.github\workflows</code> folder)</td>
+<td>actionlint, as well as the built-in YAML check</td>
+</tr>
 </tbody>
 </table>
 <p>When a language needs a tool and none is installed, you hear “No
@@ -1808,6 +1813,9 @@ QUILL stays usable.</li>
 <code>use</code> statements, as it always does, and ESLint loads your
 project’s ESLint configuration, which is itself JavaScript. Only check
 files you trust with those two.</li>
+<li>actionlint also runs ShellCheck on a workflow’s <code>run:</code>
+scripts, when you have ShellCheck installed. Any other YAML file is
+checked by the built-in check only.</li>
 </ul>
 <h3 id="abbreviation-expansion">Abbreviation expansion</h3>
 <p>If you write HTML or CSS, three commands on the <strong>Edit</strong>
