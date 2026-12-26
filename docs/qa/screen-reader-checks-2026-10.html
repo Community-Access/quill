@@ -1,20 +1,14 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Checks to Try With Your Screen Reader, October 2026</title>
+  <title>screen-reader-checks-2026-10</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +33,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +51,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,14 +84,10 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
-      white-space: pre-wrap;
       font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
       font-size: 85%;
       margin: 0;
@@ -118,8 +107,8 @@
      overflow: visible;
     }
     hr {
+      background-color: #1a1a1a;
       border: none;
-      border-top: 1px solid currentColor;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +125,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -162,13 +151,10 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     /* The extra [class] is a hack that increases specificity enough to
        override a similar rule in reveal.js */
@@ -179,69 +165,10 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-  </style>
-  <style>
-    /* Accessible skip link: off-screen until it receives keyboard focus. */
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 0.5em 1em;
-      border: 2px solid #1a1a1a;
-      z-index: 1000;
-    }
-    .skip-link:focus { left: 0; }
-    /* The skip link above targets main, and a focusable main needs a ring for
-       the sighted keyboard user. These pages load no external stylesheet, so it
-       has to be inline; the colour is the site theme's --focus, hardcoded
-       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
-       makes main the click-focus target for every paragraph inside it, so
-       :focus would box the whole page on any ordinary click. The offset is inset
-       because main is full-bleed and an outset ring gets clipped into two
-       vertical lines. */
-    main[tabindex="-1"]:focus-visible {
-      outline: 3px solid #b8540a;
-      outline-offset: -3px;
-    }
-    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
-       low-contrast default syntax-highlight token colors. */
-    code span.al, code span.er { color: #c00000; }
-    code span.an, code span.co, code span.cv { color: #5a5a5a; }
-    code span.ss { color: #8a3a5a; }
-    /* Pandoc's own styles.html partial, injected near the top of this template,
-       ships `table { display: block; overflow-x: auto; }`. display: block takes
-       the table role out of the accessibility tree in Blink and Gecko, and the
-       row and cell roles go with it, so every rendered table reads as a flat run
-       of words -- 62 of them in QUILL Lite's user guide alone, all of them
-       keyboard reference tables, on a site whose readers are overwhelmingly
-       screen-reader users. Restoring display: table is not a preference.
-
-       The scroll affordance it was there for is given up rather than moved,
-       because Pandoc emits a bare table with no wrapper element to hang overflow
-       on -- the wrapper pattern compare.html uses is not available here. So the
-       exchange is a certain and total loss of table semantics against a possible
-       sideways page scroll on the widest tables, and the cells are taught to
-       break so that stays possible rather than likely.
-
-       This override also covers the governance pages built by
-       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
-       version nobody pins -- whatever styles.html that ships, this wins. */
-    table {
-      display: table;
-      overflow-x: visible;
-    }
-    table th,
-    table td {
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<main id="main-content" tabindex="-1">
 <h1 id="checks-to-try-with-your-screen-reader-october-2026">Checks to
 Try With Your Screen Reader, October 2026</h1>
 <p>These are the hands-on checks for everything built in late September
@@ -257,10 +184,10 @@ report.</p>
 sentence it should have said</strong>, and the reader and version. The
 second part is the acceptance record. A fix is done when this check is
 run again and the app says that sentence; passing automated tests do not
-close it on their own (see “How we respond” in <a
+close it on their own (see "How we respond" in <a
 href="../ACCESSIBILITY.md#how-we-respond">ACCESSIBILITY.md</a>). For
-example: heard “Edit, multi-line, blank”; should have said “Reply ready,
-3 lines. Press F6 to read it.”; NVDA 2026.4.</p>
+example: heard "Edit, multi-line, blank"; should have said "Reply ready,
+3 lines. Press F6 to read it."; NVDA 2026.4.</p>
 <p>This list used to live in the working file qc.md, which was retired
 on 2026-10-03 once all its code work was done. The app-by-app sign-off
 sheets in this folder are still the place to start for a release; this
@@ -268,23 +195,23 @@ page covers what is new since they were written.</p>
 <h2 id="release-blockers">Release blockers</h2>
 <ul>
 <li><strong>QUILL Transcribe 1.0, releasing 1 November 2026: the
-screen-reader pass in Outlook, Word, Notepad and the browsers is Jeff’s,
+screen-reader pass in Outlook, Word, Notepad and the browsers is Jeff's,
 and it blocks the release.</strong> Every Notepad, Word, Outlook, Edge,
-Chrome and Firefox box under “QUILL Transcribe Into Other Programs”
+Chrome and Firefox box under "QUILL Transcribe Into Other Programs"
 below must be checked, with NVDA, JAWS and Narrator, before the 1.0.0
 packages are published. QUILL Transcribe is in
 <code>RELEASED_APPS</code> on the branch from 2026-10-16, so a build
 made now already shows Dictate Here in Quill Cast and Quill Radio; that
-does not make the pass optional. The checks under “QUILL Transcribe in
-the Rest of the Family” are part of the same pass.</li>
+does not make the pass optional. The checks under "QUILL Transcribe in
+the Rest of the Family" are part of the same pass.</li>
 </ul>
 <h2 id="still-to-do-in-the-code">Still to do in the code</h2>
 <ul>
-<li><strong>QUILL’s own documentation</strong> – its user guide, release
-notes, tutorials and the QUILL pages of the website – gets the same
-people-first, beginner-first rewrite that QUILL Cast, Quill Radio, QUILL
-Lite and the site received on 2026-10-03. Jeff asked for QUILL to come
-last.</li>
+<li><strong>QUILL's own documentation</strong> -- its user guide,
+release notes, tutorials and the QUILL pages of the website -- gets the
+same people-first, beginner-first rewrite that QUILL Cast, Quill Radio,
+QUILL Lite and the site received on 2026-10-03. Jeff asked for QUILL to
+come last.</li>
 </ul>
 <p>This section records user-experience changes implemented in source,
 not a release announcement. Test the current source build; older
@@ -302,7 +229,7 @@ test report.</p>
 <p>Implemented in commit <code>1822e4c</code>. Search navigates existing
 controls; it does not edit settings, press action buttons, or save the
 dialog.</p>
-<p>Entry points: open the app’s existing Preferences or Settings
+<p>Entry points: open the app's existing Preferences or Settings
 command. In QUILL and Lite, Preferences is Control+Comma. Radio, Cast,
 Studio, Weather, and Beacon use their existing Preferences/Settings menu
 routes. Native modal and sanctioned modeless Settings/Preferences
@@ -312,7 +239,7 @@ surfaces use the same search implementation.</p>
 <strong>Find a setting</strong> field by Tab; confirm its name and
 editable role are spoken once and F1 gives useful control
 help.</label></li>
-<li><label><input type="checkbox" />Type a word from a setting’s label
+<li><label><input type="checkbox" />Type a word from a setting's label
 or help, such as <strong>recovery</strong> in Lite or <strong>auto
 sync</strong> in Beacon. Focus must stay in the search field as results
 update. Changing the query must not change or save a
@@ -322,7 +249,7 @@ settings</strong>, then arrow through results. Confirm each name and
 selection is read naturally without duplicate app speech.</label></li>
 <li><label><input type="checkbox" />Press Enter on a match. Its actual
 control receives focus, with its current value/state spoken by the
-reader. Enter in search must not trigger the dialog’s default OK/Apply
+reader. Enter in search must not trigger the dialog's default OK/Apply
 or activate an action button.</label></li>
 <li><label><input type="checkbox" />Choose a match on a hidden
 notebook/book page. Confirm that page is revealed before focus moves. In
@@ -341,7 +268,7 @@ available. Its result identifies it as disabled; Enter must not enable
 it, edit it, or move focus to an unusable control.</label></li>
 <li><label><input type="checkbox" />While search has text, press Escape:
 it clears the query and keeps the window open. Press Escape again with
-an empty query: the original window’s cancel/close behavior applies,
+an empty query: the original window's cancel/close behavior applies,
 with no unintended save.</label></li>
 <li><label><input type="checkbox" />Change a setting normally, return to
 search, then Cancel. Existing cancel semantics must remain intact.
@@ -357,42 +284,42 @@ and increased display scaling.</label></li>
 </ul>
 <p>Coverage: 67 Preferences/dialog/Beacon tests, followed by 29
 search/dialog tests after modeless onboarding and 12 search/Beacon tests
-after helper extraction. These include real wx controls, Lite’s
-constructed Preferences, Beacon’s hidden Sync panel, disabled controls,
+after helper extraction. These include real wx controls, Lite's
+constructed Preferences, Beacon's hidden Sync panel, disabled controls,
 and value/cancel preservation.</p>
 <p>Limits: Converter, Player, and Inkwell do not yet have unified
 Preferences entry points. Web forms and unopened nested dialogs are not
-indexed. QUILL’s hub search finds categories and descriptions, not
+indexed. QUILL's hub search finds categories and descriptions, not
 controls in unopened child dialogs. Do not report this as completed
 all-app/global settings search.</p>
 <h2 id="radio-and-cast-transport-state">Radio and Cast Transport
 State</h2>
 <p>The primary transport action must say what pressing it will do,
 <strong>and to what, in its visible label</strong> (implemented
-2026-10-01, X-06). Radio’s main-window contract is a single button:
-stopped offers “Play <selected
-favorite>” (Alt+L), active offers “Stop <what is playing>” (Alt+T), and
-paused offers “Resume <it>” (Alt+U); with a folder or nothing selected
-it reads “Play – nothing selected” and pressing it says what would work.
-Cast has a primary “Play <selection>” / “Pause <episode>” / “Resume
-<episode>” button (Alt+Y, Alt+S) plus a separate Stop (Alt+T) that is
-disabled when nothing is playing or paused. The object is in the label
-because an accessible name on a wxMSW button is never read. The label,
-enablement, and action must agree. Do not announce a state the focused
-native control says. The Volume slider in Radio’s main window is now
-Alt+O.</p>
-<p>Entry points: Radio’s main player window and Cast’s main podcast
+2026-10-01, X-06). Radio's main-window contract is a single button:
+stopped offers "Play <selected
+favorite>" (Alt+L), active offers "Stop <what is playing>" (Alt+T), and
+paused offers "Resume <it>" (Alt+U); with a folder or nothing selected
+it reads "Play -- nothing selected" and pressing it says what would
+work. Cast has a primary "Play <selection>" / "Pause <episode>" /
+"Resume <episode>" button (Alt+Y, Alt+S) plus a separate Stop (Alt+T)
+that is disabled when nothing is playing or paused. The object is in the
+label because an accessible name on a wxMSW button is never read. The
+label, enablement, and action must agree. Do not announce a state the
+focused native control says. The Volume slider in Radio's main window is
+now Alt+O.</p>
+<p>Entry points: Radio's main player window and Cast's main podcast
 window. Test a playable station/show, a local or recorded item, and a
 bounded Cast episode.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />With playback stopped and a playable
 target selected, Tab to the primary transport. It must be enabled and
-read “Play” followed by the name of the selected station/show/episode –
+read "Play" followed by the name of the selected station/show/episode --
 the name you gave a renamed favorite, in Radio. In Cast, separate Stop
 must be disabled, never an enabled dead action.</label></li>
 <li><label><input type="checkbox" />Arrow the list to a folder (Radio),
 a folder, an empty show or a view with nothing playable (Cast). The
-button must read “Play – nothing selected”; pressing it must say which
+button must read "Play -- nothing selected"; pressing it must say which
 two things would work and start nothing. Arrow back to a playable row:
 the label must follow without anything else being said.</label></li>
 <li><label><input type="checkbox" />Select a podcast whose title is
@@ -401,17 +328,17 @@ the button must not change width; Tab onward and confirm the buttons
 after it did not move. A title containing an ampersand must read
 naturally and not create a stray Alt key.</label></li>
 <li><label><input type="checkbox" />In Cast, select a podcast: the
-Unfollow button must read “Unfollow” and that podcast’s name. Select one
-of its episodes: the same. Select a folder: plain “Unfollow”,
+Unfollow button must read "Unfollow" and that podcast's name. Select one
+of its episodes: the same. Select a folder: plain "Unfollow",
 disabled.</label></li>
-<li><label><input type="checkbox" />Start playback. Radio’s primary
-button changes to Stop; Cast’s changes to Pause, with separate Stop
+<li><label><input type="checkbox" />Start playback. Radio's primary
+button changes to Stop; Cast's changes to Pause, with separate Stop
 available only when it can stop active playback.</label></li>
 <li><label><input type="checkbox" />Pause a bounded Cast episode. Resume
-and the episode’s name must be offered (Alt+S, the same letter Pause
+and the episode's name must be offered (Alt+S, the same letter Pause
 had) and continue at the saved position; no control may be mislabeled as
 Stop. In Radio, pause a podcast or recording with Ctrl+Space: the main
-window’s button must read “Resume” and its name, Alt+U must press it,
+window's button must read "Resume" and its name, Alt+U must press it,
 and Playback &gt; Play must read Resume too.</label></li>
 <li><label><input type="checkbox" />Stop playback. Radio returns to
 Play. Cast returns its primary button to Play and makes separate Stop
@@ -432,18 +359,19 @@ rows on fake hosts, every state),
 frame against its real menu bar), and GATE-15 with run-time labels. This
 cross-app physical reader and main-window enablement matrix remains
 unrun; record exact speech after running it. Two conscious gaps to
-listen for: Radio’s status-bar Play cell and the player panel’s
+listen for: Radio's status-bar Play cell and the player panel's
 Play/Stop button still say the bare verb.</p>
 <h2 id="cast-find-in-library">Cast Find in Library</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />In Cast’s main window press Ctrl+F:
-focus is in “Find in library”. Type part of a podcast name: nothing is
+<li><label><input type="checkbox" />In Cast's main window press Ctrl+F:
+focus is in "Find in library". Type part of a podcast name: nothing is
 spoken per letter; when you stop, the count is spoken once.</label></li>
 <li><label><input type="checkbox" />Down Arrow: the first match is read
-with what it is (“– a podcast”, “– an episode of …”). Enter plays it;
-the Play button names it; Shift+F10 opens the usual menu.</label></li>
-<li><label><input type="checkbox" />Escape from the box: “Back to your
-library”, and the cursor is on the row it was on before
+with what it is ("-- a podcast", "-- an episode of ..."). Enter plays
+it; the Play button names it; Shift+F10 opens the usual
+menu.</label></li>
+<li><label><input type="checkbox" />Escape from the box: "Back to your
+library", and the cursor is on the row it was on before
 searching.</label></li>
 <li><label><input type="checkbox" />View menu: Find in Library shows
 Ctrl+F; Customize Features shows Ctrl+Alt+C and opens with that
@@ -451,78 +379,79 @@ key.</label></li>
 </ul>
 <h2 id="cast-episode-filter-tests">Cast Episode Filter Tests</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />Open a podcast’s Episode Filters,
-Add Rule. Alt+S reaches “More tests”; Alt+A opens “Episode Filter Test”
-with focus on “Look at”. Choose Show notes, Test “contains”, Value
-“sponsor”, Save: the list reads “Show notes contains “sponsor”” and
-“Test added” is spoken.</label></li>
+<li><label><input type="checkbox" />Open a podcast's Episode Filters,
+Add Rule. Alt+S reaches "More tests"; Alt+A opens "Episode Filter Test"
+with focus on "Look at". Choose Show notes, Test "contains", Value
+"sponsor", Save: the list reads "Show notes contains "sponsor"" and
+"Test added" is spoken.</label></li>
 <li><label><input type="checkbox" />In Episode Filter Test choose Look
-at: Episode type. The Test list becomes whole phrases (“is a trailer”)
-and Value is dimmed. Choose Length in minutes, type “ten” and Save:
+at: Episode type. The Test list becomes whole phrases ("is a trailer")
+and Value is dimmed. Choose Length in minutes, type "ten" and Save:
 refused with the reason, focus on Value.</label></li>
-<li><label><input type="checkbox" />Set Match when (Alt+W) to “Any one
-test is enough” with two tests, then Try It on Recent Episodes (Alt+Y):
+<li><label><input type="checkbox" />Set Match when (Alt+W) to "Any one
+test is enough" with two tests, then Try It on Recent Episodes (Alt+Y):
 the count and up to five titles are spoken once; Alt+U reads the same
-sentence. The rules list row starts “Any one of:”.</label></li>
+sentence. The rules list row starts "Any one of:".</label></li>
 <li><label><input type="checkbox" />On an episode you do not want,
 Shift+F10, F: Episode Filters opens and the rule window appears on its
 own; its first line says why the rule was chosen and how many of the
-newest it catches. Save the rule: “Rule added and filtering switched
-on”. Cancel Episode Filters: nothing was stored.</label></li>
+newest it catches. Save the rule: "Rule added and filtering switched
+on". Cancel Episode Filters: nothing was stored.</label></li>
 </ul>
 <h2 id="cast-phase-1-small-fixes">Cast Phase 1 Small Fixes</h2>
-<p>Each row is one small Phase 1 fix, checked by ear in QUILL Cast’s
+<p>Each row is one small Phase 1 fix, checked by ear in QUILL Cast's
 main window or the named dialog. Record exact speech.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />Press Ctrl+, in Cast. In the
-Podcasts group, “Where to land on launch” (Alt+U) reads “What is new…”;
-choose Favorites, OK, close and reopen Cast: focus lands on Favorites
-even when it is empty. Set it back to What is new.</label></li>
-<li><label><input type="checkbox" />Open an episode’s Show Notes, choose
-View as: Rich text, then Tab. The formatted notes are announced as “Show
-notes, formatted”; Alt+F reaches them; choosing Plain text hides the
+Podcasts group, "Where to land on launch" (Alt+U) reads "What is
+new..."; choose Favorites, OK, close and reopen Cast: focus lands on
+Favorites even when it is empty. Set it back to What is
+new.</label></li>
+<li><label><input type="checkbox" />Open an episode's Show Notes, choose
+View as: Rich text, then Tab. The formatted notes are announced as "Show
+notes, formatted"; Alt+F reaches them; choosing Plain text hides the
 label with them.</label></li>
 <li><label><input type="checkbox" />Press F1 in the main window (focus
 on the library) and in Feed Check. The first paragraph describes the
-window as it is now: the main window’s buttons name their object, places
+window as it is now: the main window's buttons name their object, places
 are in the View menu, F6 reaches the status bar; Feed Check is worst
 first and opening it checks nothing.</label></li>
 <li><label><input type="checkbox" />With the network off, Preview a
 search result in Add Podcast: the failure is spoken once, and Preview is
 usable again. Import an OPML file with feed checking on while offline:
-either per-feed results, or “The feed check could not run. Everything
-you imported is kept” – never “checked 0 feeds”.</label></li>
+either per-feed results, or "The feed check could not run. Everything
+you imported is kept" -- never "checked 0 feeds".</label></li>
 <li><label><input type="checkbox" />Shift+F10 on a podcast in the
-library: the menu says Unfollow… (Delete). Preview a search result in
+library: the menu says Unfollow... (Delete). Preview a search result in
 Add Podcast: the button says Follow. Podcasts menu: Follow ACB Media
-Podcasts. Unfollow a podcast, press Ctrl+Z: “Undid Unfollow” and what
+Podcasts. Unfollow a podcast, press Ctrl+Z: "Undid Unfollow" and what
 came back. No surface says Subscribe except where it names the OPML
 subscription-list file.</label></li>
 <li><label><input type="checkbox" />Open Settings for This Podcast on a
 podcast with its own speed. Beside the speed field, the button reads
-“Use shared default for” and the setting’s name; pressing it drops only
+"Use shared default for" and the setting's name; pressing it drops only
 that answer. Use Shared Defaults (Alt+D) asks first and says how many it
 dropped.</label></li>
-<li><label><input type="checkbox" />In the main window’s library tree,
+<li><label><input type="checkbox" />In the main window's library tree,
 press Shift+F10 on a podcast, a folder, a pinned view and an episode,
 then the Applications key on each. Each opens the same menu a
 right-click does, once (not twice).</label></li>
 <li><label><input type="checkbox" />Open Downloads, Podcasts &gt; Feed
-Check…, an episode’s Show Notes, Listening Statistics, and Year in
+Check..., an episode's Show Notes, Listening Statistics, and Year in
 Review from Statistics. Each opens with focus on its list, notes or
-report – the first thing read after the title is content, not a filter
+report -- the first thing read after the title is content, not a filter
 or a button.</label></li>
 <li><label><input type="checkbox" />Press Ctrl+Shift+Q (or View &gt;
-Play Queue…): the Play Queue opens with focus in the queue list and its
-title read once. In QUILL, open the Sticky Notes Browser: it opens with
-focus in the search field.</label></li>
+Play Queue...): the Play Queue opens with focus in the queue list and
+its title read once. In QUILL, open the Sticky Notes Browser: it opens
+with focus in the search field.</label></li>
 <li><label><input type="checkbox" />In Simple mode (View &gt; Advanced
-Features unchecked), open Help: Keyboard Shortcuts… (Ctrl+Alt+Shift+W)
-and Global Hotkeys… (Ctrl+Alt+Shift+H) are present and open their
+Features unchecked), open Help: Keyboard Shortcuts... (Ctrl+Alt+Shift+W)
+and Global Hotkeys... (Ctrl+Alt+Shift+H) are present and open their
 windows; the Advanced Features announcement now counts two fewer
 rows.</label></li>
 <li><label><input type="checkbox" />Smart Playlist Rules, Podcast
-Settings, Settings for This Podcast: the OK button is announced as “OK”
+Settings, Settings for This Podcast: the OK button is announced as "OK"
 with no shortcut; Alt+O does nothing; Enter saves and
 closes.</label></li>
 </ul>
@@ -531,13 +460,13 @@ and the 2.0 Follow-Ups</h2>
 <p>Checked by ear in QUILL Cast with a scratch folder you can drop files
 into. Record exact speech.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />Press Ctrl+Alt+W. “Watched Folders”
-opens on “No folders yet. Press Add Folder to choose one.” Press Alt+A,
+<li><label><input type="checkbox" />Press Ctrl+Alt+W. "Watched Folders"
+opens on "No folders yet. Press Add Folder to choose one." Press Alt+A,
 choose the scratch folder, and Save the settings page as it opens. Cast
 says it is watching the folder.</label></li>
 <li><label><input type="checkbox" />Copy a 40-second MP3 into the
-folder. Within about ten seconds Cast says “New in <folder>: <title>, 1
-minute.” Ctrl+Shift+U shows it in Personal Audio. The original is still
+folder. Within about ten seconds Cast says "New in <folder>: <title>, 1
+minute." Ctrl+Shift+U shows it in Personal Audio. The original is still
 in the folder.</label></li>
 <li><label><input type="checkbox" />Copy the same file in again under
 another name: nothing is said and no second episode appears. Copy a
@@ -546,13 +475,13 @@ two-second file: nothing arrives.</label></li>
 slow link (or a network share): nothing is said until the copy finishes;
 then it arrives once.</label></li>
 <li><label><input type="checkbox" />Folder Settings (Alt+S): set Tell me
-to “Say how many arrived”, copy two files: “2 new recordings in
-<folder>.” Set it to Quietly: nothing is said, and Notifications
+to "Say how many arrived", copy two files: "2 new recordings in
+<folder>." Set it to Quietly: nothing is said, and Notifications
 (Ctrl+Shift+N) has the arrival.</label></li>
 <li><label><input type="checkbox" />Pause (Alt+U), copy a file: nothing
 arrives. Resume: it arrives.</label></li>
 <li><label><input type="checkbox" />Rename the folder in File Explorer:
-Cast says once that it is unavailable, “Still watching.” Help &gt;
+Cast says once that it is unavailable, "Still watching." Help &gt;
 Recent Problems lists it. Rename it back and press Scan Now: it recovers
 silently.</label></li>
 <li><label><input type="checkbox" />Remove (Alt+M): the question starts
@@ -561,10 +490,10 @@ do.</label></li>
 <li><label><input type="checkbox" />Ctrl+Alt+Shift+F12 from another
 program shows and hides Cast. Ctrl+Alt+Shift+Down in Cast marks the
 playing episode played and moves to the next.</label></li>
-<li><label><input type="checkbox" />Episode menu: Player Information…
+<li><label><input type="checkbox" />Episode menu: Player Information...
 (Ctrl+I) opens the report; Bookmark This Moment (Ctrl+Alt+A) saves a
 bookmark; Skip Silence (Ctrl+Shift+9) says it is on, then off. Podcasts
-menu: Carry My Place Between Machines… (H) opens its
+menu: Carry My Place Between Machines... (H) opens its
 window.</label></li>
 </ul>
 <h2 id="cast-listening-extensions-phase-7">Cast Listening Extensions
@@ -572,55 +501,55 @@ window.</label></li>
 <p>Checked by ear in QUILL Cast while an episode plays. Record exact
 speech.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />Ctrl+Shift+T: “<position> of
-<length>, <n> minutes left.” At 1.5x it adds the real time; with a sleep
+<li><label><input type="checkbox" />Ctrl+Shift+T: "<position> of
+<length>, <n> minutes left." At 1.5x it adds the real time; with a sleep
 timer it adds when it stops.</label></li>
 <li><label><input type="checkbox" />Ctrl+Home from the Places list, an
-episode list and the status bar lands on the launch place’s first row.
+episode list and the status bar lands on the launch place's first row.
 In the show notes it moves to the top of the text instead.</label></li>
-<li><label><input type="checkbox" />Shift+Space on an episode: “<title>
-plays next, after this one.” It plays when the current episode ends. In
+<li><label><input type="checkbox" />Shift+Space on an episode: "<title>
+plays next, after this one." It plays when the current episode ends. In
 Find, Shift+Space types a space.</label></li>
 <li><label><input type="checkbox" />Ten seconds before an episode ends
-with more queued: “Next: <title> from <podcast>.” Not during Quiet
+with more queued: "Next: <title> from <podcast>." Not during Quiet
 Hours; not with Stop After This Episode on; never twice for one
 episode.</label></li>
 <li><label><input type="checkbox" />Copy a feed address, press Ctrl+N:
 Add Podcast opens with it filled in, the cursor on it, and it says so.
 Enter follows.</label></li>
 <li><label><input type="checkbox" />Ctrl+Shift+D, type a note, Enter:
-“Bookmarked <time> in <episode>.” Ctrl+Shift+J lists only this episode’s
-bookmarks; Now Playing’s Bookmarks (Alt+O) does the same; About This
+"Bookmarked <time> in <episode>." Ctrl+Shift+J lists only this episode's
+bookmarks; Now Playing's Bookmarks (Alt+O) does the same; About This
 Episode has a Bookmarks tab whose Go There plays from that
 moment.</label></li>
 <li><label><input type="checkbox" />Space on an episode plays a short
 sound and speaks. Preferences &gt; Telling you &gt; When a one-key
-action works: Play a sound – only the sound; Neither – silence, the
+action works: Play a sound -- only the sound; Neither -- silence, the
 status bar still shows the words.</label></li>
 <li><label><input type="checkbox" />Help &gt; Global Hotkeys lists only
-Cast’s commands, including Podcasts: Now Playing window and Podcasts:
+Cast's commands, including Podcasts: Now Playing window and Podcasts:
 Time Remaining; a key given to each works from another
 program.</label></li>
 <li><label><input type="checkbox" />Unfollow two podcasts. Edit &gt;
 Undo History lists both, newest first; Undo This One on the older one
 brings back only that one. The same in Quill Radio.</label></li>
 </ul>
-<h2 id="cast-nothing-silent-phase-3--the-per-window-listen">Cast Nothing
-Silent (Phase 3) – the per-window listen</h2>
+<h2 id="cast-nothing-silent-phase-3----the-per-window-listen">Cast
+Nothing Silent (Phase 3) -- the per-window listen</h2>
 <p>Open each surface, press each button, and write down exactly what was
 heard. A button that changes something and says nothing is a bug to
 file.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />Add Podcast: Find with an empty
-field (“Type a podcast name to find.”), Find (“Searching…”, then the
-count), Find with the network off (“Find failed: …”), Add with an empty
-address (“Type a feed URL first.”), Add a bad address (“Fetching …”,
-then “Could not follow it: …”).</label></li>
-<li><label><input type="checkbox" />Preview a result: “Loading
-<title>…”; with the network off, the failure is said once and appears in
-Help &gt; Recent Problems.</label></li>
+field ("Type a podcast name to find."), Find ("Searching...", then the
+count), Find with the network off ("Find failed: ..."), Add with an
+empty address ("Type a feed URL first."), Add a bad address ("Fetching
+...", then "Could not follow it: ...").</label></li>
+<li><label><input type="checkbox" />Preview a result: "Loading
+<title>..."; with the network off, the failure is said once and appears
+in Help &gt; Recent Problems.</label></li>
 <li><label><input type="checkbox" />Search Everywhere: a search says its
-count; clearing says “Search cleared.”</label></li>
+count; clearing says "Search cleared."</label></li>
 <li><label><input type="checkbox" />Import OPML with feed checking on:
 the percentage is said every few per cent; the end says how many were
 checked and how many were unreachable.</label></li>
@@ -637,15 +566,15 @@ button once; record any that is silent.</label></li>
 <h2 id="cast-earshot-parity-r8-r10">Cast Earshot Parity R8-R10</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Rename an episode with F2, press F5:
-the name stays. Rename it to nothing: “Back to the feed’s own name, …”.
-The same for a podcast.</label></li>
+the name stays. Rename it to nothing: "Back to the feed's own name,
+...". The same for a podcast.</label></li>
 <li><label><input type="checkbox" />In the Notifications place and the
 Notifications window, on a new-episode notice: Ctrl+Enter plays it;
-Space says “Added … to the Play Queue.” with the added
+Space says "Added ... to the Play Queue." with the added
 sound.</label></li>
 <li><label><input type="checkbox" />Podcasts &gt; Clear All Podcast Data
 from This Computer (Advanced): both questions say this computer only,
-and start on No; cancelling says “Nothing was cleared.”</label></li>
+and start on No; cancelling says "Nothing was cleared."</label></li>
 </ul>
 <h2 id="cast-ai-verbs-and-tidy-the-podcasts-i-follow">Cast AI Verbs and
 Tidy the Podcasts I Follow</h2>
@@ -653,18 +582,18 @@ Tidy the Podcasts I Follow</h2>
 otherwise.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />Organise My Podcasts: the review
-list reads “Accept: Move: …” rows; Space says Skip/Accept; Apply
-Selected says how many folders and moves; Escape says “Nothing was
-changed.”</label></li>
+list reads "Accept: Move: ..." rows; Space says Skip/Accept; Apply
+Selected says how many folders and moves; Escape says "Nothing was
+changed."</label></li>
 <li><label><input type="checkbox" />What Is This Podcast About and
 Summarise This Episode: the answer is spoken, then shown read-only with
-Copy; the summary starts “From the transcript” or “From the show
-notes”.</label></li>
+Copy; the summary starts "From the transcript" or "From the show
+notes".</label></li>
 <li><label><input type="checkbox" />Is This Episode for Me with no note
 set: asks for the note first. With a note: one sentence starting Yes,
 Probably, Probably not or No.</label></li>
 <li><label><input type="checkbox" />Build Me a Listening Run, 30
-minutes: the run’s total is said, the list fits, Apply adds them to the
+minutes: the run's total is said, the list fits, Apply adds them to the
 queue in order.</label></li>
 <li><label><input type="checkbox" />Smart Playlist from a Sentence: the
 rules are read as sentences; Apply saves a smart playlist that shows the
@@ -680,12 +609,12 @@ switched off.</label></li>
 Progress, Results, and the Cursor</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Cast, 8 or more podcasts: F5 says
-“Checking feeds, 25 percent” and so on, then one sentence; F9 repeats
+"Checking feeds, 25 percent" and so on, then one sentence; F9 repeats
 it; Shift+F9 lists it; with a broken feed, the row offers
 Retry.</label></li>
 <li><label><input type="checkbox" />Cast: Download All Episodes on a
-podcast with 4 or more missing: quarters, then “Downloaded 4 of 4
-episodes of …”; Activity’s Open Folder opens the download
+podcast with 4 or more missing: quarters, then "Downloaded 4 of 4
+episodes of ..."; Activity's Open Folder opens the download
 folder.</label></li>
 <li><label><input type="checkbox" />Cast: Export OPML, Export My Data,
 Year in Review Save: each appears in Activity with Open Folder.
@@ -694,18 +623,18 @@ Following a podcast appears too.</label></li>
 Inbox: the cursor is on the row that moved up, not the
 first.</label></li>
 <li><label><input type="checkbox" />Radio: a recording that finishes is
-in Activity, “Recording saved: <station>, started <day time>, <length>,
-in <folder>.”, with the file name and Open Folder; one that captured
+in Activity, "Recording saved: <station>, started <day time>, <length>,
+in <folder>.", with the file name and Open Folder; one that captured
 nothing is listed as failed with its reason.</label></li>
 <li><label><input type="checkbox" />Radio: record a station, then
 disconnect the network until the reconnect attempts run out. One
-message, on the error sound: “<station> recording ended early. Saved N
-of M minutes, in <folder>. Reason: …”. No “Recording saved” was heard at
-any reconnect. Activity lists it as partial. On a 40-cell braille
+message, on the error sound: "<station> recording ended early. Saved N
+of M minutes, in <folder>. Reason: ...". No "Recording saved" was heard
+at any reconnect. Activity lists it as partial. On a 40-cell braille
 display the saved amount is on the first line.</label></li>
 <li><label><input type="checkbox" />Radio: while a dropped recording is
-waiting to reconnect, Ctrl+Alt+X says “Stopping all 1 recording,
-including 1 waiting to reconnect…” and the recording does not start
+waiting to reconnect, Ctrl+Alt+X says "Stopping all 1 recording,
+including 1 waiting to reconnect..." and the recording does not start
 again.</label></li>
 <li><label><input type="checkbox" />Radio: with Format set to Raw
 stream, the finished recording appears in Radio Recordings
@@ -718,8 +647,8 @@ network drive; Shift+F9 while it opens, and again after: Opened
 Tutorials (Phase 6)</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />On a fresh profile with no podcasts:
-one welcome window. Tab reaches “Where would you like to land each
-time?”; choose Favorites, Done; reopen Cast: it lands on Favorites. Skip
+one welcome window. Tab reaches "Where would you like to land each
+time?"; choose Favorites, Done; reopen Cast: it lands on Favorites. Skip
 (Escape) changes nothing and never returns.</label></li>
 <li><label><input type="checkbox" />Add Your First Podcast (Alt+A)
 closes the welcome and opens Add Podcast.</label></li>
@@ -731,15 +660,15 @@ what the step says.</label></li>
 <h2 id="epub-maths-x-08">EPUB Maths (X-08)</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Open an EPUB whose MathML has a
-less-than sign (x &lt; 3): the equation reads “x less than 3”, not “x
-3”.</label></li>
+less-than sign (x &lt; 3): the equation reads "x less than 3", not "x
+3".</label></li>
 </ul>
 <h2
 id="settings-search-reach-recipes-and-working-modes-x-01-to-x-04">Settings
 Search Reach, Recipes and Working Modes (X-01 to X-04)</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Cast Preferences on When Cast opens:
-type “original” in Find a setting; the Data section’s watched-folder row
+type "original" in Find a setting; the Data section's watched-folder row
 is listed; Enter shows Data and puts focus on it.</label></li>
 <li><label><input type="checkbox" />Converter, Media Player and Inkwell:
 Ctrl+Alt+Shift+S opens Find a Setting or Command; typing narrows; an
@@ -754,9 +683,9 @@ says how many changed; Put Back restores them. Turn Focus on for this
 session only, restart QUILL: Focus is off and every setting is
 back.</label></li>
 <li><label><input type="checkbox" />Shift+F9 during a Download All batch
-in Cast: the summary says “Still working: Downloading …”.</label></li>
-<li><label><input type="checkbox" />Cast’s Play Queue: an episode
-Auto-Queue added reads “…; queued by Auto-Queue”; one you added with
+in Cast: the summary says "Still working: Downloading ...".</label></li>
+<li><label><input type="checkbox" />Cast's Play Queue: an episode
+Auto-Queue added reads "...; queued by Auto-Queue"; one you added with
 Space says nothing extra.</label></li>
 </ul>
 <h2 id="shared-choices-between-apps-x-05">Shared Choices Between Apps
@@ -789,22 +718,22 @@ Playlists).</label></li>
 the library with Alt+Tab or the Window menu, come back; the results are
 still there.</label></li>
 <li><label><input type="checkbox" />Read Transcript on one episode, then
-on another: one window, showing the second; Radio’s transcript is still
+on another: one window, showing the second; Radio's transcript is still
 a dialog.</label></li>
 <li><label><input type="checkbox" />Podcast Sound Enhancements: Apply
 changes the sound and the window stays open; Close leaves it as
 applied.</label></li>
-<li><label><input type="checkbox" />QUILL’s Podcast Manager (modal):
+<li><label><input type="checkbox" />QUILL's Podcast Manager (modal):
 open Episode Filters and Show Notes from a row; both are usable and
 close with the Manager.</label></li>
 <li><label><input type="checkbox" />New Folder from the tree, the picker
-and Move to Folder: the same “Folder name:” box each time.</label></li>
+and Move to Folder: the same "Folder name:" box each time.</label></li>
 </ul>
 <h2 id="earshot-b1-b3">Earshot B1-B3</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Listen to an episode in Earshot with
-Listening Places on; Sync Now in Cast; Continue Listening’s row ends
-“last played on Earshot”. Play it in Cast; the phrase goes.</label></li>
+Listening Places on; Sync Now in Cast; Continue Listening's row ends
+"last played on Earshot". Play it in Cast; the phrase goes.</label></li>
 <li><label><input type="checkbox" />Two Cast machines, both with Also
 share the podcasts I follow on: follow a podcast in a folder on one,
 Sync Now on both; it appears on the other in that folder, and the sync
@@ -820,15 +749,15 @@ on this device.</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" />Ctrl+Shift+R: change Show the
 library as to Folders only; Escape; the Podcasts place lists only
-folders, closed, and “Podcasts in no folder” last; Right Arrow opens
+folders, closed, and "Podcasts in no folder" last; Right Arrow opens
 one.</label></li>
 <li><label><input type="checkbox" />Podcasts only and Together by name
 read as described; no podcast is missing in any layout.</label></li>
 <li><label><input type="checkbox" />Counts say: No counts; rows read
 names only.</label></li>
 <li><label><input type="checkbox" />Show the Inbox as Folders first:
-folder rows lead (“News, folder, 5 in the Inbox”); Enter shows that
-folder’s episodes; Backspace returns to the row.</label></li>
+folder rows lead ("News, folder, 5 in the Inbox"); Enter shows that
+folder's episodes; Backspace returns to the row.</label></li>
 <li><label><input type="checkbox" />Preferences &gt; The library holds
 the same choices; changing one there redraws the library after
 Save.</label></li>
@@ -838,10 +767,10 @@ Voice (Cast, Radio, Lite, the site)</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Read one chapter of each guide aloud
 with the screen reader: no sentence sounds machine-written; the closing
-“What you learned, and where to go next” names a real next chapter and a
+"What you learned, and where to go next" names a real next chapter and a
 real lesson.</label></li>
 <li><label><input type="checkbox" />Heading navigation (H, then 2/3/4)
-in each guide’s HTML walks a true outline: subtopics sit one level under
+in each guide's HTML walks a true outline: subtopics sit one level under
 their topic, nothing skips a level.</label></li>
 <li><label><input type="checkbox" />Help &gt; Tutorials in Cast, Radio
 and Lite: the lessons read warmly and say what you will
@@ -861,7 +790,7 @@ read-only. It closes as usual. Restore the folder and start Cast: one
 sentence says it could not finish saving and names what; it is not
 repeated on the next launch.</label></li>
 <li><label><input type="checkbox" />Help &gt; Recent Problems: a
-“Closing” row is there; Retry says the library and statistics were saved
+"Closing" row is there; Retry says the library and statistics were saved
 now.</label></li>
 <li><label><input type="checkbox" />Repeat in Radio: the sentence names
 noting when it closed or the recording note; Retry while recording keeps
@@ -874,9 +803,9 @@ nothing at the next launch.</label></li>
 any small file on a network share.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />File &gt; Open the large file. A new
-window’s title says its number and “Opening”; “Opening” and the name is
+window's title says its number and "Opening"; "Opening" and the name is
 spoken once; typing does nothing until the text arrives; then focus is
-at the top of the text and the title is the file’s.</label></li>
+at the top of the text and the title is the file's.</label></li>
 <li><label><input type="checkbox" />Open it again while it is still
 opening: focus moves to that window; no second window
 opens.</label></li>
@@ -908,7 +837,7 @@ separate from document saving.</p>
 <p>Entry points: Tools &gt; Preferences (Control+Comma), plus ordinary
 settings changes such as word wrap or appearance. Use a disposable
 development/test profile and a controlled write failure; do not make the
-real user profile read-only or fill the machine’s disk to test this.</p>
+real user profile read-only or fill the machine's disk to test this.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />Accept a setting while its store
 cannot be written. Expect: <strong>Settings could not be saved. They
@@ -918,7 +847,7 @@ saved</strong>.</label></li>
 <li><label><input type="checkbox" />Confirm the chosen setting works in
 the current session despite the persistence failure. The editor remains
 usable and the document is unchanged.</label></li>
-<li><label><input type="checkbox" />Use F6 to review the status bar’s
+<li><label><input type="checkbox" />Use F6 to review the status bar's
 Message cell. The failure remains reviewable after another action,
 document editing, and ordinary message expiry.</label></li>
 <li><label><input type="checkbox" />Repeat a failed change. Check
@@ -1027,9 +956,9 @@ update, or exception may target the closed surface. Record the specific
 task and app, not merely a generic pass.</label></li>
 <li><label><input type="checkbox" />Reopen a replacement surface and
 start another task. It must receive its own result, never the old
-surface’s callback.</label></li>
+surface's callback.</label></li>
 <li><label><input type="checkbox" />Confirm that cancellation feedback
-and completed results follow the feature’s documented policy;
+and completed results follow the feature's documented policy;
 suppressing stale UI callbacks must not silently erase work that the
 feature promises to retain.</label></li>
 </ul>
@@ -1056,12 +985,12 @@ to provoke that programming-error path manually.</p>
 R4</h2>
 <ul class="task-list">
 <li><label><input type="checkbox" />Shift+F10 on an episode, Refresh
-Episode Audio…: Cast says it is checking the feed, then asks once,
+Episode Audio...: Cast says it is checking the feed, then asks once,
 naming the download; Yes downloads it again and says so; your place in
 the episode is unchanged.</label></li>
 <li><label><input type="checkbox" />Preferences &gt; Data, turn on
 Delete its downloaded file; in the Inbox, Delete on a downloaded episode
-says “Its download was deleted.” and the file is gone; an episode marked
+says "Its download was deleted." and the file is gone; an episode marked
 Keep This Episode keeps its file.</label></li>
 </ul>
 <h2
@@ -1071,34 +1000,34 @@ Radio YouTube, Live Against Real YouTube (before 3.2.0 ships)</h2>
 on real YouTube with JAWS and with NVDA. Note anything that is silent,
 chatty, or moves your place when it should not.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />Station &gt; Search YouTube…
+<li><label><input type="checkbox" />Station &gt; Search YouTube...
 (Ctrl+Shift+6): search for a channel you know. The count is said once;
 rows read title first, then the kind (video, playlist, channel). Enter
 on a video plays it; Enter on a channel opens Uploads, Shorts, Live and
 Playlists.</label></li>
 <li><label><input type="checkbox" />Video &gt; YouTube &gt; Search
-YouTube with Filters… (Ctrl+Alt+Shift+0): try “This week”, “Over 20
-minutes” and sort by views; then a YouTube Music song search. Results
+YouTube with Filters... (Ctrl+Alt+Shift+0): try "This week", "Over 20
+minutes" and sort by views; then a YouTube Music song search. Results
 land under Search Results.</label></li>
-<li><label><input type="checkbox" />Video &gt; Read Comments…
+<li><label><input type="checkbox" />Video &gt; Read Comments...
 (Ctrl+Shift+7) on a popular video: rows read author first; replies say
-who they answer; emoji are read as words; a link reads as “link to …”.
+who they answer; emoji are read as words; a link reads as "link to ...".
 Search filters as you type and the count is said once. Load More adds
 rows and your place does not move. Escape returns you where you
 were.</label></li>
-<li><label><input type="checkbox" />Video &gt; YouTube &gt; Live Chat…
+<li><label><input type="checkbox" />Video &gt; YouTube &gt; Live Chat...
 (Ctrl+Alt+Shift+7) on a busy live stream:</label>
 <ul>
 <li>Arrow through the list while messages arrive: nothing moves you and
 nothing re-reads.</li>
 <li>Space pauses; on resume the waiting count is said once.</li>
-<li>Ctrl+Up and Ctrl+Down jump between one person’s messages; Ctrl+J
+<li>Ctrl+Up and Ctrl+Down jump between one person's messages; Ctrl+J
 goes to the newest; Ctrl+L reads the newest without moving; Ctrl+T says
 when the selected message was sent.</li>
-<li>Turn on Speak new messages: a burst is summarised (“12 new
-messages”), nothing is spoken more than once every 4 seconds, and Ctrl+S
+<li>Turn on Speak new messages: a burst is summarised ("12 new
+messages"), nothing is spoken more than once every 4 seconds, and Ctrl+S
 turns it off.</li>
-<li>Try “only messages mentioning a word” with a word likely to
+<li>Try "only messages mentioning a word" with a word likely to
 appear.</li>
 <li>F6 and Shift+F6 move between the list, Full text and the
 filter.</li>
@@ -1107,8 +1036,8 @@ filter.</li>
 stream that had chat: messages appear in step with
 playback.</label></li>
 <li><label><input type="checkbox" />Video &gt; YouTube &gt; YouTube
-Video… (Ctrl+Alt+Shift+8): the status line (live, finished, or “Starts
-in …”), the description, and Moments in the description: Enter jumps
+Video... (Ctrl+Alt+Shift+8): the status line (live, finished, or "Starts
+in ..."), the description, and Moments in the description: Enter jumps
 when that video is playing. On a premiere, Remind Me When It Goes Live
 sets a reminder. Save Audio queues a download.</label></li>
 <li><label><input type="checkbox" />Preferences, YouTube group: turn on
@@ -1120,12 +1049,12 @@ Radio says so once in plain words.</label></li>
 video your account can watch plays with the browser sign-in on, and is
 refused politely with it off.</label></li>
 <li><label><input type="checkbox" />Video &gt; YouTube &gt; Skip Sponsor
-Segments… (Ctrl+Alt+Shift+9): turn it on and play a video known to have
-a sponsor segment. “Skipped a sponsor segment.” is said once per
+Segments... (Ctrl+Alt+Shift+9): turn it on and play a video known to
+have a sponsor segment. "Skipped a sponsor segment." is said once per
 skip.</label></li>
 <li><label><input type="checkbox" />On a followed channel, Notify Me
 About New Videos: after its next upload and the next podcast refresh,
-one “New on <channel>” notice; Enter on it in Notifications plays the
+one "New on <channel>" notice; Enter on it in Notifications plays the
 video.</label></li>
 <li><label><input type="checkbox" />Hidden until Google approves: none
 of these appear anywhere in a public build: Connect YouTube Account,
@@ -1149,9 +1078,9 @@ said once.</label></li>
 lists Quill Radio. Nothing changed which app opens any type until you
 chose it there.</label></li>
 <li><label><input type="checkbox" />Preferences &gt; Windows and your
-files &gt; Make Quill Radio My Media Player… (Alt+Q) on a portable copy:
-Windows’ Default apps page opens on Quill Radio, and the button’s result
-is said in one sentence.</label></li>
+files &gt; Make Quill Radio My Media Player... (Alt+Q) on a portable
+copy: Windows' Default apps page opens on Quill Radio, and the button's
+result is said in one sentence.</label></li>
 <li><label><input type="checkbox" />With Quill Radio already running and
 minimised, open a file from Explorer. It plays in the running copy, the
 window does not jump in front, and no second copy starts.</label></li>
@@ -1159,7 +1088,7 @@ window does not jump in front, and no second copy starts.</label></li>
 press Enter. They become one Opened files list in Local Media, playing
 from the first; Next and Previous move through them. Opening another
 file afterwards replaces the list, unless you kept it with Save as
-Playlist… (Ctrl+S in Local Media).</label></li>
+Playlist... (Ctrl+S in Local Media).</label></li>
 <li><label><input type="checkbox" />A file in a folder with a space in
 its name (for example C:\My Music) plays, rather than being said as
 missing.</label></li>
@@ -1186,23 +1115,23 @@ selected text on the editor still inserts it.</label></li>
 web link copied, Open from URL asks first, naming the website and the
 size. With nothing usable copied, one plain sentence says
 so.</label></li>
-<li><label><input type="checkbox" />QUILL’s File menu: Alt+F, P opens
+<li><label><input type="checkbox" />QUILL's File menu: Alt+F, P opens
 Print. Alt+F, X still exits and Alt+F, E still opens
 Export.</label></li>
 <li><label><input type="checkbox" />QUILL, File &gt; Open Recent:
 Alt+Shift+1 reopens the most recent document, Alt+Shift+2 the one
 before, through Alt+Shift+8 (Alt+Shift+9 is AutoCorrect Entries);
 Alt+Shift+0 opens Recent Documents. Each row of Open Recent says the
-file’s name first, then its folder, and says how to reach it from the
+file's name first, then its folder, and says how to reach it from the
 keyboard.</label></li>
 </ul>
-<h3 id="quill-lites-outside-change-watcher">QUILL Lite’s outside-change
+<h3 id="quill-lites-outside-change-watcher">QUILL Lite's outside-change
 watcher</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Open a .md file in QUILL Lite, then
 change and save it in Notepad. Within a second or two QUILL Lite asks
-once: Keep Mine, Reload from Disk or Save As…, with Keep Mine on Enter.
-Keep Mine leaves your text and your place alone.</label></li>
+once: Keep Mine, Reload from Disk or Save As..., with Keep Mine on
+Enter. Keep Mine leaves your text and your place alone.</label></li>
 <li><label><input type="checkbox" />With Preferences &gt; When another
 program changes the file &gt; Reload automatically when you have no
 unsaved edits turned on, an untouched document reloads quietly, your
@@ -1224,7 +1153,7 @@ folder with a space</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Unpack a portable Quill Radio, QUILL
 Lite and QUILL Cast to a folder such as C:\Portable Apps\Quill Radio and
-start each from there. Each starts; none shows the “did not start”
+start each from there. Each starts; none shows the "did not start"
 window.</label></li>
 <li><label><input type="checkbox" />From that folder, open a file whose
 own path has a space through Open with. It opens as one
@@ -1249,23 +1178,23 @@ nothing about skipped items at all.</label></li>
 <p>Everything here passed its automated tests on 2026-10-05 and has not
 been tried by hand. Try each one in both QUILL (Tools &gt; Speech &gt;
 Live Dictation) and QUILL Lite (Tools &gt; Dictation), with NVDA and
-with JAWS, at the screen reader’s default punctuation level and again at
+with JAWS, at the screen reader's default punctuation level and again at
 its lowest. Use headphones so the microphone does not hear the
 read-back.</p>
 <h3 id="the-read-back-says-the-punctuation">The read-back says the
 punctuation</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />Dictate “hello comma world period”.
-The read-back says “Hello comma world period” with the marks spoken as
+<li><label><input type="checkbox" />Dictate "hello comma world period".
+The read-back says "Hello comma world period" with the marks spoken as
 words, at every punctuation level, and your screen reader does not also
 read the same line a second time. The status bar and a braille display
-show “Dictated: Hello, world.”</label></li>
+show "Dictated: Hello, world."</label></li>
 <li><label><input type="checkbox" />Dictate a quotation and a question.
-You hear “open quote”, “close quote” and “question mark” in the
-read-back; “new paragraph” is said as words too.</label></li>
-<li><label><input type="checkbox" />Dictate “it’s 3.5 percent of 1,000”
-and “example dot com”: the apostrophe and the marks inside the numbers
-are silent, and the address is read as “example dot com”.</label></li>
+You hear "open quote", "close quote" and "question mark" in the
+read-back; "new paragraph" is said as words too.</label></li>
+<li><label><input type="checkbox" />Dictate "it's 3.5 percent of 1,000"
+and "example dot com": the apostrophe and the marks inside the numbers
+are silent, and the address is read as "example dot com".</label></li>
 <li><label><input type="checkbox" />Uncheck Say punctuation marks in the
 read-back in More Dictation Settings (Alt+S there). The read-back now
 says only the words.</label></li>
@@ -1274,59 +1203,59 @@ says only the words.</label></li>
 voice</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />With a few lines of text, say
-“select” and two words that are above the cursor. You hear “Selected:”
-and the words once, not twice, and your screen reader’s own selection
+"select" and two words that are above the cursor. You hear "Selected:"
+and the words once, not twice, and your screen reader's own selection
 announcement does not talk over it. Say new words: they replace the
 selection.</label></li>
-<li><label><input type="checkbox" />Say “go to” and words near the
-cursor: you hear “Before” and the words. Say “go after” and words: you
-hear “After” and the words. For words three or more lines away, the line
-number is added, such as “, line 40”.</label></li>
-<li><label><input type="checkbox" />Say “select” and words that are not
-in the document. You hear “Not found, written as text.” and the phrase
-is in the document; “scratch that” removes it.</label></li>
-<li><label><input type="checkbox" />Say “correct” and words: you hear
-“Correcting” and the words, then “Say the new words”.</label></li>
+<li><label><input type="checkbox" />Say "go to" and words near the
+cursor: you hear "Before" and the words. Say "go after" and words: you
+hear "After" and the words. For words three or more lines away, the line
+number is added, such as ", line 40".</label></li>
+<li><label><input type="checkbox" />Say "select" and words that are not
+in the document. You hear "Not found, written as text." and the phrase
+is in the document; "scratch that" removes it.</label></li>
+<li><label><input type="checkbox" />Say "correct" and words: you hear
+"Correcting" and the words, then "Say the new words".</label></li>
 </ul>
 <h3 id="capitals-spelling-and-language">Capitals, spelling and
 language</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />Say “caps on”. You hear “Caps on.”
+<li><label><input type="checkbox" />Say "caps on". You hear "Caps on."
 and the status bar shows it. Dictate a sentence: every word starts with
-a capital. “Caps off” ends it.</label></li>
-<li><label><input type="checkbox" />Say “no space on”, dictate “example
-dot com”, then “no space off”. The words are joined with no spaces and
+a capital. "Caps off" ends it.</label></li>
+<li><label><input type="checkbox" />Say "no space on", dictate "example
+dot com", then "no space off". The words are joined with no spaces and
 no capital.</label></li>
 <li><label><input type="checkbox" />Press Ctrl+Shift+F11. You hear
-“Español.” once. Press it again: you hear “English.” once. Say “switch
-to Spanish”, then “cambiar a inglés”: the same two words, once each.
+"Español." once. Press it again: you hear "English." once. Say "switch
+to Spanish", then "cambiar a inglés": the same two words, once each.
 Restart the program: it starts in the language you left it
 in.</label></li>
 </ul>
 <h3 id="live-transcripts">Live transcripts</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Press Ctrl+Alt+Shift+PageDown. A new
-untitled document opens and you hear “Live transcript on, in a new
-document.” The first time ever, you then hear “Please record other
-people only when they have agreed.” Start a second transcript later:
+untitled document opens and you hear "Live transcript on, in a new
+document." The first time ever, you then hear "Please record other
+people only when they have agreed." Start a second transcript later:
 that sentence is not said again.</label></li>
 <li><label><input type="checkbox" />Talk for a minute with a long pause
 in the middle. No tone or read-back after each phrase; the pause starts
-a new paragraph. The status bar says “Live transcript:” with minutes and
+a new paragraph. The status bar says "Live transcript:" with minutes and
 words, and Alt+F9 says the same.</label></li>
 <li><label><input type="checkbox" />Switch to another document and keep
 talking. Nothing is announced in the document you are working in, and
 the words land at the end of the transcript.</label></li>
 <li><label><input type="checkbox" />Press Ctrl+Alt+Shift+PageDown again.
-You hear “Live transcript stopped,” and the number of words, once. The
+You hear "Live transcript stopped," and the number of words, once. The
 transcript stays open and unsaved.</label></li>
 </ul>
 <h3 id="dictation-context">Dictation Context</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Press Ctrl+Alt+Shift+PageUp. The
-Dictation Context window opens with focus in “This document is:”, and
-its title is read once. Tab reaches “Start from a saved context:”, “Also
-save it as a context named:” and the read-only “Who uses it:” box, each
+Dictation Context window opens with focus in "This document is:", and
+its title is read once. Tab reaches "Start from a saved context:", "Also
+save it as a context named:" and the read-only "Who uses it:" box, each
 with its own name. Escape closes it and returns you to the
 document.</label></li>
 <li><label><input type="checkbox" />With Moonshine or Whisper chosen,
@@ -1336,11 +1265,11 @@ context.</label></li>
 <h3 id="dictation-status">Dictation Status</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />With dictation off, press Alt+F9.
-You hear “Dictation is off.” with the engine and the language,
+You hear "Dictation is off." with the engine and the language,
 once.</label></li>
-<li><label><input type="checkbox" />With dictation on and “caps on”
-said, press Alt+F9. You hear “Dictation on,” the engine, the language
-and “Caps on.” In QUILL Lite, Tools &gt; Dictation</label>
+<li><label><input type="checkbox" />With dictation on and "caps on"
+said, press Alt+F9. You hear "Dictation on," the engine, the language
+and "Caps on." In QUILL Lite, Tools &gt; Dictation</label>
 <blockquote>
 <p>Dictation Status does the same. In QUILL, while Locked Dictation is
 recording, Alt+F9 still answers for Locked Dictation.</p>
@@ -1355,28 +1284,28 @@ starts and, with no key chosen yet, the Dictate Anywhere Key chooser
 opens with focus in it.</label></li>
 <li><label><input type="checkbox" />Choose a key, go to a text field in
 your web browser, press the key and dictate a sentence. It is typed at
-the cursor. The read-back is a tone only, and your screen reader’s
+the cursor. The read-back is a tone only, and your screen reader's
 typing echo is the only speech you hear for the words.</label></li>
-<li><label><input type="checkbox" />In the browser field, say “scratch
-that”: the phrase is erased. Say “select” and a word: you hear “That
-works in QUILL’s own documents. In another program, say the words again,
-or scratch that.”</label></li>
+<li><label><input type="checkbox" />In the browser field, say "scratch
+that": the phrase is erased. Say "select" and a word: you hear "That
+works in QUILL's own documents. In another program, say the words again,
+or scratch that."</label></li>
 <li><label><input type="checkbox" />Move to a password field and press
-the key. You hear “That is a password field, so nothing is typed there.”
+the key. You hear "That is a password field, so nothing is typed there."
 and nothing is typed.</label></li>
 <li><label><input type="checkbox" />Press the key while QUILL or QUILL
-Lite is in front: you hear “This is a QUILL window: press Ctrl+F11 to
-dictate here.”</label></li>
+Lite is in front: you hear "This is a QUILL window: press Ctrl+F11 to
+dictate here."</label></li>
 <li><label><input type="checkbox" />In Inkwell, the Dictation menu reads
 Dictate Anywhere as a checked or unchecked item, and Dictation Settings
 (Ctrl+Alt+D) opens the same window the editors use.</label></li>
 <li><label><input type="checkbox" />(2026-10-17) In Inkwell, open
 Dictation Settings (Ctrl+Alt+D), then More Dictation Settings (Alt+A).
-Tab through the whole window: there is no “Allow polishing my dictation
-with AI” box, every other box still answers to its Alt letter, and Alt+G
-does nothing. In QUILL’s More Dictation Settings the box is still there
+Tab through the whole window: there is no "Allow polishing my dictation
+with AI" box, every other box still answers to its Alt letter, and Alt+G
+does nothing. In QUILL's More Dictation Settings the box is still there
 on Alt+G. With polishing on in QUILL and sharing on, choose Clean in
-Inkwell’s Dictation style and press OK: QUILL’s Review Dictation still
+Inkwell's Dictation style and press OK: QUILL's Review Dictation still
 offers Polish.</label></li>
 </ul>
 <h2 id="the-october-11-integration">The October 11 Integration</h2>
@@ -1388,11 +1317,11 @@ and Cast)</h3>
 <li><label><input type="checkbox" />In Quill Radio, find a podcast
 episode whose notes have apostrophes or quotes (most WordPress-hosted
 shows do). Station Details reads them as words. You should never hear
-“ampersand number 8 2 1 7”.</label></li>
+"ampersand number 8 2 1 7".</label></li>
 <li><label><input type="checkbox" />On that episode row, press the
-Applications key. <strong>View Show Notes…</strong> is there. Choose it:
-Cast’s Show Notes window opens, Tab moves between the links, and Links
-in These Notes lists them.</label></li>
+Applications key. <strong>View Show Notes...</strong> is there. Choose
+it: Cast's Show Notes window opens, Tab moves between the links, and
+Links in These Notes lists them.</label></li>
 <li><label><input type="checkbox" />Ask for View Show Notes on a second
 episode. The same window comes back with the new notes; a second copy
 does not open.</label></li>
@@ -1402,9 +1331,9 @@ what is greyed out</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />In any Preferences window with Find
 a setting, type a word that matches a setting that is currently
-unavailable. Its row ends in “(disabled)”.</label></li>
+unavailable. Its row ends in "(disabled)".</label></li>
 <li><label><input type="checkbox" />Press Enter on that row. You hear
-“This setting is disabled” and focus stays in the search, rather than
+"This setting is disabled" and focus stays in the search, rather than
 landing on a control you cannot change.</label></li>
 </ul>
 <h3 id="feed-checks-you-can-follow-and-stop">Feed checks you can follow
@@ -1412,11 +1341,11 @@ and stop</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />In Cast, open the command palette
 and run Podcasts: Check All Feeds Now. You hear the count up front, for
-example “Checking 42 feeds…”.</label></li>
+example "Checking 42 feeds...".</label></li>
 <li><label><input type="checkbox" />The Feed Refresh Progress window
 opens. Its status list and progress bar are both named when you Tab to
-them (“Feed refresh status and active podcasts”, “Feed refresh
-progress”).</label></li>
+them ("Feed refresh status and active podcasts", "Feed refresh
+progress").</label></li>
 <li><label><input type="checkbox" />Press Stop (Alt+S). The check stops
 and the end sentence says how far it got. Closing Cast during a check is
 silent.</label></li>
@@ -1434,14 +1363,14 @@ in shortly after.</label></li>
 appears only once the library has loaded, not over an empty
 window.</label></li>
 </ul>
-<h3 id="quill-lites-default-document-folder">QUILL Lite’s default
+<h3 id="quill-lites-default-document-folder">QUILL Lite's default
 document folder</h3>
 <ul class="task-list">
 <li><label><input type="checkbox" />Preferences: <strong>Default
 document folder</strong> has a text field and a <strong>Choose default
-folder…</strong> button, both read with their labels.</label></li>
+folder...</strong> button, both read with their labels.</label></li>
 <li><label><input type="checkbox" />Leave it blank and open a new
-document’s Save As: the dialog starts in your Documents folder. Set a
+document's Save As: the dialog starts in your Documents folder. Set a
 folder, and Open and Save As start there.</label></li>
 </ul>
 <h3 id="inkwell-saves-preferences-without-a-pause">Inkwell saves
@@ -1467,7 +1396,7 @@ on</strong> checked, say a long phrase and wait. Check on NVDA, JAWS and
 Narrator:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />NVDA: after four seconds you hear
-“Still working on that phrase.”; when the text arrives, its read-back
+"Still working on that phrase."; when the text arrives, its read-back
 cuts that sentence short rather than waiting behind it, and nothing the
 screen reader was saying of its own is cancelled.</label></li>
 <li><label><input type="checkbox" />JAWS: the same.</label></li>
@@ -1481,40 +1410,40 @@ Transcribe Into Other Programs (D-4, 2026-10-15)</h2>
 <p>An automated test
 (<code>tests/integration/test_transcribe_targets.py</code>) types the
 same phrases into each program below and reads the text back, and its
-results are the table in QUILL Transcribe’s user guide, “Programs it has
-been tested with”. It can tell whether the keys arrived. It cannot tell
+results are the table in QUILL Transcribe's user guide, "Programs it has
+been tested with". It can tell whether the keys arrived. It cannot tell
 what your screen reader said, so these checks are for that, and for the
 programs the test has not reached yet.</p>
 <p>Before you start:</p>
 <ul>
 <li>Dictate only into a new, empty document, or a new message addressed
 to nobody. Never into anything you would mind losing or sending.</li>
-<li>Use QUILL Transcribe’s defaults: the start and stop key is
+<li>Use QUILL Transcribe's defaults: the start and stop key is
 Alt+Shift+Backslash, and <strong>What you hear after each
 phrase</strong> is a tone.</li>
-<li>Say the same thing each time: “Hello everyone period this is a test
+<li>Say the same thing each time: "Hello everyone period this is a test
 comma of dictation period new line numbers like forty two arrive intact
-period”.</li>
-<li>Write down the program’s version (Help &gt; About) beside anything
+period".</li>
+<li>Write down the program's version (Help &gt; About) beside anything
 that goes wrong, and whether letters went missing, came out of order, or
-turned into the program’s own shortcuts. A program that drops keys is
+turned into the program's own shortcuts. A program that drops keys is
 what decides the per-program fallback (D-3).</li>
 </ul>
 <p>In each program, with each screen reader, all of these must hold:</p>
 <ol type="1">
 <li>Pressing Alt+Shift+Backslash plays the start tone, and the reader
-says nothing extra: no “c”, no stray letter.</li>
+says nothing extra: no "c", no stray letter.</li>
 <li>The text arrives exactly as said, with its capitals, commas, full
-stops, the line break and “42”.</li>
+stops, the line break and "42".</li>
 <li>After each phrase you hear the tone and nothing else: the reader
-does not say “period” or the last letter typed.</li>
+does not say "period" or the last letter typed.</li>
 <li>Switch <strong>What you hear after each phrase</strong> to words:
 the reader, or QUILL Transcribe, reads the phrase once, not twice.</li>
 <li>Press Alt+Tab to another program while dictating and say a phrase:
-you hear “Dictation paused”, nothing is typed in the other program, and
+you hear "Dictation paused", nothing is typed in the other program, and
 choosing Resume from the tray menu types the held words back in the
 first field.</li>
-<li>“scratch that” takes back the last phrase and nothing before
+<li>"scratch that" takes back the last phrase and nothing before
 it.</li>
 </ol>
 <p>Then check a box for each program and reader once all six held:</p>
@@ -1526,7 +1455,7 @@ it.</li>
 Windows 11 before version 24H2, which removed it).</label></li>
 <li><label><input type="checkbox" />WordPad with JAWS.</label></li>
 <li><label><input type="checkbox" />WordPad with Narrator.</label></li>
-<li><label><input type="checkbox" />Word with NVDA. Word’s own curly
+<li><label><input type="checkbox" />Word with NVDA. Word's own curly
 quotes and capitals are fine; a doubled capital or a lost space is
 not.</label></li>
 <li><label><input type="checkbox" />Word with JAWS.</label></li>
@@ -1556,7 +1485,7 @@ Edge.</label></li>
 <li><label><input type="checkbox" />Firefox with Narrator.</label></li>
 <li><label><input type="checkbox" />Visual Studio Code with NVDA, in a
 new untitled file. A bracket or quote typed by dictation must not be
-doubled by the editor’s automatic closing.</label></li>
+doubled by the editor's automatic closing.</label></li>
 <li><label><input type="checkbox" />Visual Studio Code with
 JAWS.</label></li>
 <li><label><input type="checkbox" />Visual Studio Code with
@@ -1577,8 +1506,8 @@ and the tray menus of Quill Radio, Quill Weather and Quill Inkwell list
 no other app.</label></li>
 <li><label><input type="checkbox" />In Quill Cast and Quill Radio, Edit
 reads Dictate Here, Ctrl+F11. On a computer without QUILL Transcribe,
-Ctrl+F11 in Search Stations says “Dictate Here needs QUILL Transcribe,
-which is not installed with this copy.” once, and nothing
+Ctrl+F11 in Search Stations says "Dictate Here needs QUILL Transcribe,
+which is not installed with this copy." once, and nothing
 else.</label></li>
 </ul>
 <h3
@@ -1588,15 +1517,15 @@ the command word and command mode (2026-10-15)</h3>
 (strict mode on), and in a QUILL Lite document. Check on NVDA, JAWS and
 Narrator:</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />NVDA: “QUILL scratch that” takes the
+<li><label><input type="checkbox" />NVDA: "QUILL scratch that" takes the
 last phrase back, with the short rising tone and nothing typed; bare
-“scratch that” is typed as words in QUILL Transcribe and works as a
+"scratch that" is typed as words in QUILL Transcribe and works as a
 command in QUILL Lite.</label></li>
-<li><label><input type="checkbox" />NVDA: “QUILL pancakes” types
-nothing; you hear the error sound and “Not a command”, once; “QUILL type
-that” then types “pancakes”.</label></li>
-<li><label><input type="checkbox" />NVDA: “QUILL command mode” says
-“Command mode” once; the State field (or the Dictation cell) shows
+<li><label><input type="checkbox" />NVDA: "QUILL pancakes" types
+nothing; you hear the error sound and "Not a command", once; "QUILL type
+that" then types "pancakes".</label></li>
+<li><label><input type="checkbox" />NVDA: "QUILL command mode" says
+"Command mode" once; the State field (or the Dictation cell) shows
 Command mode and is not read again on its own; eight seconds later a
 falling tone plays, nothing is said, and the next phrase is
 typed.</label></li>
@@ -1605,7 +1534,7 @@ typed.</label></li>
 <li><label><input type="checkbox" />F11 in QUILL Lite and the Command
 Key in QUILL Transcribe: one press arms one command (the tone), two
 presses command mode, a third back to dictation.</label></li>
-<li><label><input type="checkbox" />How often each engine hears “QUILL”
+<li><label><input type="checkbox" />How often each engine hears "QUILL"
 as something else (Moonshine tiny, Whisper, Windows speech): note any
 that never match.</label></li>
 </ul>
@@ -1615,14 +1544,14 @@ review before inserting (D-2, 2026-10-15)</h3>
 Notepad through QUILL Transcribe, with an own key or a ChatGPT sign-in.
 Check on NVDA, JAWS and Narrator:</p>
 <ul class="task-list">
-<li><label><input type="checkbox" />NVDA: “QUILL review that” opens
+<li><label><input type="checkbox" />NVDA: "QUILL review that" opens
 Review Dictation; the title and the text are read by the screen reader
 and nothing else is said; the text reads by line, word and character,
 and a braille display shows it.</label></li>
-<li><label><input type="checkbox" />NVDA: “QUILL make it shorter” says
-“Working.” once, then a summary of no more than two sentences; the
-reader’s speech is not heard as the next instruction; “QUILL what
-changed” repeats it.</label></li>
+<li><label><input type="checkbox" />NVDA: "QUILL make it shorter" says
+"Working." once, then a summary of no more than two sentences; the
+reader's speech is not heard as the next instruction; "QUILL what
+changed" repeats it.</label></li>
 <li><label><input type="checkbox" />NVDA: Ctrl+Enter in QUILL and QUILL
 Lite inserts once, and one Ctrl+Z takes it out; in QUILL Transcribe the
 words are typed into the field you started in, and nothing was typed
@@ -1630,9 +1559,9 @@ while reviewing.</label></li>
 <li><label><input type="checkbox" />JAWS: the same.</label></li>
 <li><label><input type="checkbox" />Narrator: the same.</label></li>
 <li><label><input type="checkbox" />The consent question appears once,
-with No as the default; No sends nothing and says “Nothing was
-sent.”</label></li>
-<li><label><input type="checkbox" />From the tray, QUILL Transcribe’s
+with No as the default; No sends nothing and says "Nothing was
+sent."</label></li>
+<li><label><input type="checkbox" />From the tray, QUILL Transcribe's
 review window comes to the front rather than flashing on the
 taskbar.</label></li>
 <li><label><input type="checkbox" />End QUILL Transcribe from Task
@@ -1649,30 +1578,30 @@ Narrator:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />NVDA: pause QUILL Transcribe by
 moving the focus, say two phrases, then end it from Task Manager. On the
-next start it says “2 dictated phrases were not written last time and
-are kept. Recent Phrases, Shift+F11, brings them back.” once, and Recent
-Phrases lists them after this run’s phrases.</label></li>
+next start it says "2 dictated phrases were not written last time and
+are kept. Recent Phrases, Shift+F11, brings them back." once, and Recent
+Phrases lists them after this run's phrases.</label></li>
 <li><label><input type="checkbox" />NVDA: in Recent Phrases, each kept
-row is read with its label (“Not written, held while paused”, the time,
-the words); Discard says “Discarded.” once and the list reads the next
+row is read with its label ("Not written, held while paused", the time,
+the words); Discard says "Discarded." once and the list reads the next
 row; Insert Again types it and the row is gone next time.</label></li>
 <li><label><input type="checkbox" />NVDA: with Keep a dictation history
 on Seven days, close and reopen, and the earlier phrases are listed as
-“Earlier”; Clear History asks with No as the default, and Yes says
-“Dictation history cleared.”</label></li>
-<li><label><input type="checkbox" />NVDA: in Edge, “QUILL insert snippet
-bug report” says the snippet’s name, its count and “Summary?”; each
+"Earlier"; Clear History asks with No as the default, and Yes says
+"Dictation history cleared."</label></li>
+<li><label><input type="checkbox" />NVDA: in Edge, "QUILL insert snippet
+bug report" says the snippet's name, its count and "Summary?"; each
 answer is not typed; after the last blank the whole snippet is typed
-once and the reader echoes it; “QUILL scratch that” takes all of it
+once and the reader echoes it; "QUILL scratch that" takes all of it
 back.</label></li>
 <li><label><input type="checkbox" />NVDA: a choice reads its options;
-“choose two” picks the second.</label></li>
-<li><label><input type="checkbox" />NVDA: in a QUILL document, “read
-last sentence”, “read last paragraph” and “read selection” each say the
-text once, punctuation by name; “read that” after a snippet reads all of
+"choose two" picks the second.</label></li>
+<li><label><input type="checkbox" />NVDA: in a QUILL document, "read
+last sentence", "read last paragraph" and "read selection" each say the
+text once, punctuation by name; "read that" after a snippet reads all of
 it.</label></li>
-<li><label><input type="checkbox" />NVDA: Review Transcript’s Type into
-a Field says “Switch to the field you want.” and types the selection, or
+<li><label><input type="checkbox" />NVDA: Review Transcript's Type into
+a Field says "Switch to the field you want." and types the selection, or
 all of it, in the field.</label></li>
 <li><label><input type="checkbox" />JAWS: the same.</label></li>
 <li><label><input type="checkbox" />Narrator: the same.</label></li>
@@ -1688,14 +1617,14 @@ Check on NVDA, JAWS and Narrator:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />NVDA: type <code>I saw teh</code>
 and a space. The reader echoes the space, then the word-corrected sound
-plays and “Corrected to the” is said once. Read the line: it says “I saw
-the”.</label></li>
+plays and "Corrected to the" is said once. Read the line: it says "I saw
+the".</label></li>
 <li><label><input type="checkbox" />NVDA: press Ctrl+Z straight away.
-Read the line: “I saw teh”, no space. Type a space: nothing is said
-about a correction and the word stays; the status bar says “Kept teh as
-you typed it”.</label></li>
+Read the line: "I saw teh", no space. Type a space: nothing is said
+about a correction and the word stays; the status bar says "Kept teh as
+you typed it".</label></li>
 <li><label><input type="checkbox" />NVDA: type <code>Teh</code> at the
-start of a line and a space: “Corrected to The”. Type <code>TEH</code>
+start of a line and a space: "Corrected to The". Type <code>TEH</code>
 and a space: no correction.</label></li>
 <li><label><input type="checkbox" />NVDA: type
 <code>teh.example.com</code> and a space, then
@@ -1705,30 +1634,30 @@ nothing is said.</label></li>
 and type <code>teh</code> and a space: nothing is
 corrected.</label></li>
 <li><label><input type="checkbox" />NVDA: press Alt+Shift+9. The reader
-says “AutoCorrect Entries” and the focused row of the Corrections list
-(“abscence becomes absence, built in”). F1 says what the window is for,
-then the list’s help. Type <code>teh</code> in Find (Alt+F): the list
+says "AutoCorrect Entries" and the focused row of the Corrections list
+("abscence becomes absence, built in"). F1 says what the window is for,
+then the list's help. Type <code>teh</code> in Find (Alt+F): the list
 narrows and the row is read when you Tab back to it.</label></li>
 <li><label><input type="checkbox" />NVDA: Add a correction
-(<code>qill</code>, <code>QUILL</code>): the AutoCorrect Entry window’s
-two fields and checkbox are read with their labels; OK says “Added: qill
-becomes QUILL” once. Turn Off on <code>teh</code> says “Turned off: teh
-will no longer be corrected”; the button is then read as “Turn On”.
-Remove on <code>teh</code> says “Restored the built-in correction: teh
-becomes the”. Close with Escape and type <code>qill</code> and a space
-in the document: “Corrected to QUILL”.</label></li>
+(<code>qill</code>, <code>QUILL</code>): the AutoCorrect Entry window's
+two fields and checkbox are read with their labels; OK says "Added: qill
+becomes QUILL" once. Turn Off on <code>teh</code> says "Turned off: teh
+will no longer be corrected"; the button is then read as "Turn On".
+Remove on <code>teh</code> says "Restored the built-in correction: teh
+becomes the". Close with Escape and type <code>qill</code> and a space
+in the document: "Corrected to QUILL".</label></li>
 <li><label><input type="checkbox" />NVDA: in the <code>.md</code>
 document type <code>1. bread milk</code>, put the cursor before
-<code>milk</code> and press Enter. “Continued list item” is said once;
-read the two lines: “1. bread”, “2. milk”. Ctrl+Z puts back the single
+<code>milk</code> and press Enter. "Continued list item" is said once;
+read the two lines: "1. bread", "2. milk". Ctrl+Z puts back the single
 line.</label></li>
 <li><label><input type="checkbox" />NVDA: on an empty <code>2. </code>
-item press Enter: “Exited list” once, and the marker is
+item press Enter: "Exited list" once, and the marker is
 gone.</label></li>
 <li><label><input type="checkbox" />NVDA: in the <code>.txt</code>
 document, <code>1. one</code> and Enter starts a plain new line and says
 nothing; with <strong>Continue lists in plain text</strong> on, the same
-Enter says “Continued list item” and the new line starts
+Enter says "Continued list item" and the new line starts
 <code>2. </code>.</label></li>
 <li><label><input type="checkbox" />NVDA: QUILL Lite Preferences: both
 new checkboxes are read with their labels and states, Tab reaches them,
@@ -1750,13 +1679,13 @@ typed after you let go, none arrives as an Alt shortcut, and dictation
 stops. A quick press still turns it on and off.</label></li>
 <li><label><input type="checkbox" />NVDA: with the wake phrase on, the
 tray says Listening for your wake phrase while Notepad is in front;
-ordinary speech types nothing; “Quill dictate dear Sam” starts dictation
-and types “Dear Sam”. With QUILL Lite in front, Ctrl+F11 in QUILL Lite
+ordinary speech types nothing; "Quill dictate dear Sam" starts dictation
+and types "Dear Sam". With QUILL Lite in front, Ctrl+F11 in QUILL Lite
 starts its own dictation rather than being refused.</label></li>
 <li><label><input type="checkbox" />NVDA with a braille display:
-“Hearing: …” appears while you speak in Outlook, is not spoken, and does
-not fight the reader’s own messages; Command mode appears on the display
-when the Command Key is pressed twice.</label></li>
+"Hearing: ..." appears while you speak in Outlook, is not spoken, and
+does not fight the reader's own messages; Command mode appears on the
+display when the Command Key is pressed twice.</label></li>
 <li><label><input type="checkbox" />NVDA: Alt+F9 in the window, and a
 Dictation Status Key chosen in the File menu pressed in Outlook, say one
 sentence with the state, the program, the model and the held
@@ -1772,37 +1701,37 @@ appear).</label></li>
 <h3
 id="quill-transcribe-the-six-moments-on-every-reader-b-6-2026-10-16">QUILL
 Transcribe: the six moments, on every reader (B-6, 2026-10-16)</h3>
-<p>The dictation benchmark (the design record’s section 26) measures the
+<p>The dictation benchmark (the design record's section 26) measures the
 words and how fast they arrive. It cannot hear your screen reader, so
 these are the checks it leaves to you. Use a microphone, QUILL
-Transcribe’s defaults, and a new, empty Notepad document. Each moment
+Transcribe's defaults, and a new, empty Notepad document. Each moment
 must be announced once, in plain words, and the reader must not repeat
 what QUILL Transcribe already said.</p>
 <ol type="1">
 <li><strong>Start.</strong> Press Alt+Shift+Backslash: the start tone
-plays and you hear “Dictation on.” once. The reader says no stray
+plays and you hear "Dictation on." once. The reader says no stray
 letter.</li>
 <li><strong>Stop.</strong> Press Alt+Shift+Backslash again while you are
 still speaking: the phrase you were saying is still typed, then you hear
-“Dictation off.” once.</li>
+"Dictation off." once.</li>
 <li><strong>Pause.</strong> While dictating, press Alt+Tab to another
-program and say a phrase: you hear “Dictation paused.” and the reason,
+program and say a phrase: you hear "Dictation paused." and the reason,
 once; nothing is typed in the other program; Resume in the tray menu
 types the held words in Notepad and says how many phrases it wrote.</li>
 <li><strong>Refusal.</strong> Start dictation in a password field (a
 browser sign-in page you do not submit), then in QUILL Lite: you hear
-“That is a password field, so nothing is typed there.” and “This is a
-QUILL window: press Ctrl+F11 to dictate here.” Each is said once, and
+"That is a password field, so nothing is typed there." and "This is a
+QUILL window: press Ctrl+F11 to dictate here." Each is said once, and
 nothing is typed.</li>
-<li><strong>Command mode.</strong> Say “QUILL command mode”: you hear
-“Command mode” once; the next phrase is a command, not typed; after
+<li><strong>Command mode.</strong> Say "QUILL command mode": you hear
+"Command mode" once; the next phrase is a command, not typed; after
 eight seconds of quiet a falling tone plays and nothing is said.</li>
-<li><strong>Review surface.</strong> Say “QUILL review that” (with an AI
+<li><strong>Review surface.</strong> Say "QUILL review that" (with an AI
 engine set up): the Review Dictation window opens; the reader says its
 title and the text, and QUILL Transcribe says nothing over it; closing
 it puts you back in Notepad.</li>
 </ol>
-<p>Check a box once all six held, and write the reader’s version beside
+<p>Check a box once all six held, and write the reader's version beside
 it:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />All six with NVDA.</label></li>
@@ -1820,12 +1749,12 @@ tried with a screen reader yet.</p>
 QUILL Lite)</h3>
 <ol type="1">
 <li><strong>Toggle.</strong> Open a saved document, press
-Ctrl+Alt+Backspace: you hear “Document is read-only” once, and nothing
+Ctrl+Alt+Backspace: you hear "Document is read-only" once, and nothing
 else. Type a letter: nothing is typed and the reader says nothing odd.
-Press it again: “Document is editable”.</li>
+Press it again: "Document is editable".</li>
 <li><strong>A refused command.</strong> With the guard on, press Ctrl+V
-(QUILL Lite) or insert a snippet (QUILL): you hear “Document is
-read-only” once and no success sentence follows.</li>
+(QUILL Lite) or insert a snippet (QUILL): you hear "Document is
+read-only" once and no success sentence follows.</li>
 <li><strong>Remembered.</strong> Turn it on, close the app, double-click
 the same file in File Explorer: it opens locked (type a letter to
 check), with no extra announcement beyond the usual open.</li>
@@ -1848,15 +1777,15 @@ promptly.</li>
 <h3 id="save-as-by-typed-name">Save As by typed name</h3>
 <ol type="1">
 <li><strong>QUILL.</strong> In an untitled document, Save As
-<code>minutes.docx</code>: you hear the “Saved as minutes.docx, Word
-format” sentence; open the file in Word and move by heading.</li>
+<code>minutes.docx</code>: you hear the "Saved as minutes.docx, Word
+format" sentence; open the file in Word and move by heading.</li>
 <li><strong>QUILL Lite.</strong> Save As <code>minutes.docx</code>: one
 message box saying QUILL Lite cannot save Word documents, naming Rich
 Text; Enter closes it and focus returns to the document. Nothing is
 written.</li>
 <li><strong>QUILL Lite, rich document.</strong> In a rich text window,
-Save As <code>minutes.docx</code>: the same message, and no “removes all
-formatting” question first.</li>
+Save As <code>minutes.docx</code>: the same message, and no "removes all
+formatting" question first.</li>
 </ol>
 <ul class="task-list">
 <li><label><input type="checkbox" />All three with NVDA.</label></li>
@@ -1867,21 +1796,21 @@ Narrator.</label></li>
 <h3 id="typing-a-name-in-a-list">Typing a name in a list</h3>
 <ol type="1">
 <li><strong>QUILL Lite Snippets</strong> (Ctrl+Alt+Shift+Home) with two
-snippets whose names start the same (“meeting agenda”, “meeting notes”):
+snippets whose names start the same ("meeting agenda", "meeting notes"):
 type <code>meeting notes</code> at an ordinary pace. The reader reads
 the rows as the selection moves, the space does not insert anything, and
-the list ends on “meeting notes”. Enter inserts it.</li>
+the list ends on "meeting notes". Enter inserts it.</li>
 <li><strong>A pause.</strong> Type <code>mee</code>, wait two seconds,
 press Space: the selected row opens, as before.</li>
-<li><strong>No match.</strong> Type <code>zzz</code>: you hear “No match
-for z” (or the letters typed) once, and the selection stays.</li>
+<li><strong>No match.</strong> Type <code>zzz</code>: you hear "No match
+for z" (or the letters typed) once, and the selection stays.</li>
 <li><strong>QUILL Insert Snippet</strong> with a large library (a few
 thousand snippets): the window opens without a long wait, the line above
 the list says how many matched and that only the first 200 are shown,
 and typing narrows it.</li>
 <li><strong>Manage Abbreviations</strong> (QUILL Lite Ctrl+Alt+A, QUILL
 Ctrl+Shift+Grave then Shift+A, Inkwell Ctrl+M) with a large list: rows
-read as “name, N of total”, typing a few letters in the list moves to
+read as "name, N of total", typing a few letters in the list moves to
 the abbreviation, and searching keeps the selected row when it still
 matches.</li>
 </ol>
@@ -1897,23 +1826,23 @@ and its automated tests are done; none of the checks below has been
 tried with a screen reader yet, so none is checked.</p>
 <h3 id="ai-conversations-recent-ten-message-list-export">AI
 conversations: recent ten, message list, export</h3>
-<p>In QUILL’s Ask Quill (AI menu, with advanced features shown) and in
-the AI Conversation window of both editors (the free AI pad’s Have a
+<p>In QUILL's Ask Quill (AI menu, with advanced features shown) and in
+the AI Conversation window of both editors (the free AI pad's Have a
 conversation). Have a conversation of at least four messages, one reply
-containing a heading and a table (ask “Compare tea and coffee in a
-table, with a heading”).</p>
+containing a heading and a table (ask "Compare tea and coffee in a
+table, with a heading").</p>
 <ol type="1">
 <li><strong>Alt+1 to Alt+0.</strong> In the message box, press Alt+1:
-you hear “Newest, Message 4 of 4, …” once, and focus stays in the
+you hear "Newest, Message 4 of 4, ..." once, and focus stays in the
 message box with any typed text intact. Alt+3 reads the second message.
-Alt+7 says “There are only 4 messages so far. Alt+4 reads the oldest.”
+Alt+7 says "There are only 4 messages so far. Alt+4 reads the oldest."
 No beep, no menu opening.</li>
 <li><strong>Ask Quill, inside the page.</strong> With focus in Ask
-Quill’s in-page message field, Alt+2 reads the second newest message
+Quill's in-page message field, Alt+2 reads the second newest message
 once (not twice).</li>
-<li><strong>Message list.</strong> Press Messages… (Alt+G) or Message
-List…: the list opens on the newest row; the row reads “Message 4 of 4,
-AI: …”. Arrow up, press Enter: the reading window opens; H moves by
+<li><strong>Message list.</strong> Press Messages... (Alt+G) or Message
+List...: the list opens on the newest row; the row reads "Message 4 of
+4, AI: ...". Arrow up, press Enter: the reading window opens; H moves by
 heading, T to the table, and table navigation reads the column headers.
 Escape returns to the same row, and the reader says that row, nothing
 extra.</li>
@@ -1922,9 +1851,9 @@ as it arrived, in an edit field you can arrow through; Escape returns to
 the row.</li>
 <li><strong>Reopen.</strong> Close the list, reopen it: it opens on the
 row you left.</li>
-<li><strong>Export.</strong> Export Conversation… (Alt+X): the Save As
-window opens with “AI conversation.docx”. Save, open the file in Word,
-and move by heading: level 2 per message, the reply’s heading at level
+<li><strong>Export.</strong> Export Conversation... (Alt+X): the Save As
+window opens with "AI conversation.docx". Save, open the file in Word,
+and move by heading: level 2 per message, the reply's heading at level
 3, the table as a table. Export again to the same name: Windows asks
 before replacing. Cancel: you hear nothing more and focus is back where
 it was. Export as a .txt and read it in Notepad. Your document is
@@ -1946,24 +1875,24 @@ flickering.</li>
 <li><label><input type="checkbox" />All nine with JAWS
 (QUILL).</label></li>
 <li><label><input type="checkbox" />Steps 1, 3 to 7 and 9 in QUILL
-Lite’s AI Conversation window with NVDA.</label></li>
+Lite's AI Conversation window with NVDA.</label></li>
 <li><label><input type="checkbox" />Steps 1, 3 to 7 and 9 in QUILL
-Lite’s AI Conversation window with JAWS.</label></li>
+Lite's AI Conversation window with JAWS.</label></li>
 <li><label><input type="checkbox" />All nine with Narrator.</label></li>
 </ul>
 <h3 id="the-drive-in-file-properties">The drive in file properties</h3>
 <ol type="1">
 <li><strong>Quill Radio.</strong> Local Media, highlight a song on the C
-drive, Alt+Enter: arrow to the end of the box; four lines: “Drive: C:\
-…”, capacity, used with percent, free. Sizes match File Explorer’s This
-PC view for that drive.</li>
+drive, Alt+Enter: arrow to the end of the box; four lines: "Drive: C:\
+...", capacity, used with percent, free. Sizes match File Explorer's
+This PC view for that drive.</li>
 <li><strong>A USB stick.</strong> Add a song from a USB stick,
-Alt+Enter: “removable drive”. Pull the stick out and press Alt+Enter
-again: the box opens, says “On this computer: no, missing” and one
-“Drive: not available” line.</li>
+Alt+Enter: "removable drive". Pull the stick out and press Alt+Enter
+again: the box opens, says "On this computer: no, missing" and one
+"Drive: not available" line.</li>
 <li><strong>A network share.</strong> A song on a mapped or
-<code>\\server\share</code> path: “network drive”. Disconnect the
-network and repeat: one “network location could not be reached” line;
+<code>\\server\share</code> path: "network drive". Disconnect the
+network and repeat: one "network location could not be reached" line;
 note how long the box takes to open.</li>
 <li><strong>Quill Converter.</strong> Highlight a queued file,
 Alt+Enter: the drive lines end the File Properties text.</li>
@@ -1979,11 +1908,11 @@ in QUILL Lite: page breaks, Import / Convert, the portable copy
 (2026-10-17)</h2>
 <p>The code and its automated tests are done; none of the checks below
 has been tried with a screen reader yet. What the code establishes: a
-PDF’s text reaches the Rich Edit control with one U+000C (form feed)
+PDF's text reaches the Rich Edit control with one U+000C (form feed)
 between pages, directly after the last character of a page and directly
 before the first character of the next, in plain mode and after a switch
-to rich; the Page cell and Go To’s Page list count those characters and
-show only numbers; announcements, braille and QUILL Lite’s status-bar
+to rich; the Page cell and Go To's Page list count those characters and
+show only numbers; announcements, braille and QUILL Lite's status-bar
 message now carry a line break instead. What only listening can
 establish is what each reader does with the character itself.</p>
 <h3 id="page-breaks-heard">Page breaks, heard</h3>
@@ -1994,7 +1923,7 @@ multi-page PDF with text). Then:</p>
 Enter. Press Up Arrow once, then Down Arrow once. Write down exactly
 what is said on each line: is the last line of page 1 read on its own,
 or run together with the first line of page 2? Is anything said for the
-page break itself (“form feed”, “page break”, a symbol name, a pause,
+page break itself ("form feed", "page break", a symbol name, a pause,
 nothing)?</li>
 <li><strong>By character.</strong> From the top of page 2, press Left
 Arrow once and then Right Arrow once: write down what is said for the
@@ -2002,19 +1931,19 @@ character.</li>
 <li><strong>Say All.</strong> From the top of page 1, read continuously
 across into page 2: is anything extra spoken at the boundary?</li>
 <li><strong>Ctrl+Shift+C on it.</strong> Put the cursor on the page
-break (step 2) and press Ctrl+Shift+C: you hear “Page break” and U+000C,
-not “Unnamed character”. Ctrl+Alt+C opens the details window saying one
+break (step 2) and press Ctrl+Shift+C: you hear "Page break" and U+000C,
+not "Unnamed character". Ctrl+Alt+C opens the details window saying one
 page ends there.</li>
 <li><strong>An announcement across it.</strong> Select from the middle
 of the last line of page 1 to the middle of the first line of page 2
-(Shift+Down Arrow), then use a command that quotes the selection’s start
+(Shift+Down Arrow), then use a command that quotes the selection's start
 (for example Edit &gt; Selection &gt; Review Buffer, Alt+Shift+U).
-Nothing says “form feed”.</li>
+Nothing says "form feed".</li>
 <li><strong>The status bar.</strong> After step 5, press Insert+Page
 Down (JAWS) or read the status bar (NVDA: Insert+End): no
 control-character name.</li>
 <li><strong>The Line cell.</strong> On the first line of page 2, compare
-the status bar’s Line number with the line count you would expect: if
+the status bar's Line number with the line count you would expect: if
 Rich Edit draws the page break as a line of its own, the two may differ
 by one per page. Note it if so.</li>
 <li><strong>Rich mode.</strong> Switch the PDF to rich text with Format
@@ -2032,19 +1961,19 @@ Narrator.</label></li>
 <h3 id="import--convert-document-in-quill-lite">Import / Convert
 Document in QUILL Lite</h3>
 <ol type="1">
-<li><strong>The row.</strong> Alt+F: the File menu has “Import / Convert
-Document (OCR)…” after “Open from URL…”, with no key shown; I selects
-it.</li>
-<li><strong>A Word file.</strong> Choose a .docx: you hear “Converting
-name.docx”, then “Opened name.docx as editable text, read by QUILL’s own
-Word reader. Nothing was uploaded.” The title is “name (converted)”, and
+<li><strong>The row.</strong> Alt+F: the File menu has "Import / Convert
+Document (OCR)..." after "Open from URL...", with no key shown; I
+selects it.</li>
+<li><strong>A Word file.</strong> Choose a .docx: you hear "Converting
+name.docx", then "Opened name.docx as editable text, read by QUILL's own
+Word reader. Nothing was uploaded." The title is "name (converted)", and
 closing asks to save.</li>
 <li><strong>A busy window.</strong> With text in the window, import
 again: a new window opens with the result and your text is
 untouched.</li>
 <li><strong>A scanned PDF.</strong> Choose a scanned PDF: the question
 box names QUILL Lite, Yes is the default, Escape cancels and nothing
-opens. Yes: “Reading name.pdf with OCR on this computer”, the status bar
+opens. Yes: "Reading name.pdf with OCR on this computer", the status bar
 counts pages, and the result is announced once.</li>
 <li><strong>A photo of a page.</strong> Choose a .jpg of printed text,
 on a computer without Tesseract: it is read with Windows OCR, no
@@ -2060,12 +1989,12 @@ said.</li>
 <h3 id="the-portable-copy-after-the-next-build">The portable copy, after
 the next build</h3>
 <p>These need the next real portable build (see
-<code>docs/building-windows-family.md</code>, “QUILL Lite portable: the
-PDF reader and OCR”).</p>
+<code>docs/building-windows-family.md</code>, "QUILL Lite portable: the
+PDF reader and OCR").</p>
 <ol type="1">
 <li>Unzip QuillLite-Portable on a computer with no QUILL installed,
 start QuillLite.exe, Ctrl+O a text PDF: it opens with its pages, not
-“This copy of QUILL Lite has no PDF reader”.</li>
+"This copy of QUILL Lite has no PDF reader".</li>
 <li>Ctrl+O a scanned PDF and answer Yes: Windows OCR reads it.</li>
 <li>File &gt; Import / Convert Document on a .png of text: it is
 read.</li>
@@ -2082,34 +2011,34 @@ everybody. Until then they work only in a development build with
 <code>QUILL_DICTATION_SPANISH_COMMANDS=1</code>, and Spanish dictation
 uses the English commands. The full drafted table is
 <code>quill/core/windows_dictation/vocabulary_es.py</code>; the design
-record’s section 9 explains each choice. For each item, say whether a
+record's section 9 explains each choice. For each item, say whether a
 Spanish speaker would say it naturally, and what you would say
 instead.</p>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>“Polish that”
-(2026-10-17).</strong> Drafted as “QUILL pule eso”, “QUILL púlelo” and
-“QUILL mejora eso”. It asks the AI to tidy punctuation, capital letters
+<li><label><input type="checkbox" /><strong>"Polish that"
+(2026-10-17).</strong> Drafted as "QUILL pule eso", "QUILL púlelo" and
+"QUILL mejora eso". It asks the AI to tidy punctuation, capital letters
 and small slips in a phrase in Review Dictation, keeping the words. Is
-“pulir” the word you would use for that, or does “mejora eso” (or
-something else, such as “arregla eso”) sound more natural? “Corrige eso”
-was avoided because “corrige” followed by words already means “correct
-these words”.</label></li>
-<li><label><input type="checkbox" /><strong>“Yes” and “no” to “Add a
-correction?” (2026-10-17).</strong> In QUILL Transcribe, after you
+"pulir" the word you would use for that, or does "mejora eso" (or
+something else, such as "arregla eso") sound more natural? "Corrige eso"
+was avoided because "corrige" followed by words already means "correct
+these words".</label></li>
+<li><label><input type="checkbox" /><strong>"Yes" and "no" to "Add a
+correction?" (2026-10-17).</strong> In QUILL Transcribe, after you
 correct the same word the same way twice, dictation asks (in English)
 whether to remember the correction, and you answer after the command
-word. Drafted as “QUILL sí” and “QUILL no”. Would you say “sí”, or
-something longer such as “sí, añádela” or “vale”? Should “vale” or
-“claro” count as yes?</label></li>
+word. Drafted as "QUILL sí" and "QUILL no". Would you say "sí", or
+something longer such as "sí, añádela" or "vale"? Should "vale" or
+"claro" count as yes?</label></li>
 <li><label><input type="checkbox" /><strong>The wake and stop
-phrases</strong>, “Quill dicta” and “deja de dictar”.</label></li>
+phrases</strong>, "Quill dicta" and "deja de dictar".</label></li>
 <li><label><input type="checkbox" /><strong>The punctuation
-words</strong> (“coma”, “punto”, “punto y aparte”, “abrir interrogación”
+words</strong> ("coma", "punto", "punto y aparte", "abrir interrogación"
 and the rest), as listed in Dictation Commands.</label></li>
 <li><label><input type="checkbox" /><strong>The command table</strong>
 (<code>SPANISH_COMMAND_HELP</code> and
-<code>SPANISH_PREFIX_HELP</code>), from “borra eso” to “inserta
-fragmento”.</label></li>
+<code>SPANISH_PREFIX_HELP</code>), from "borra eso" to "inserta
+fragmento".</label></li>
 </ul>
 <h2
 id="highlighted-passages-chapters-for-any-recording-and-feed-position-todo-39-42-43-2026-10-16">Highlighted
@@ -2122,14 +2051,14 @@ in different colours (yellow, pink, teal), one inside a table.</p>
 (QUILL and QUILL Lite)</h3>
 <ol type="1">
 <li><strong>QUILL, Word document edited as Rich Text.</strong> Alt+Page
-Down: you hear “Yellow highlight, 1 of 3: …” once, and the reader does
+Down: you hear "Yellow highlight, 1 of 3: ..." once, and the reader does
 not also repeat the whole line unasked. Alt+Page Up from the first wraps
 to the last.</li>
 <li><strong>Describe Formatting</strong> (Ctrl+Shift+D) inside a
-highlighted word says “…, yellow highlight”; outside one it does not
+highlighted word says "..., yellow highlight"; outside one it does not
 mention highlighting.</li>
 <li><strong>Ctrl+F2</strong> opens Highlighted Passages on the passage
-the cursor is in; rows read words first, then colour, then “in:” and the
+the cursor is in; rows read words first, then colour, then "in:" and the
 paragraph. Enter lands on the passage (the reader reads that line);
 Escape returns with the caret unmoved; Alt+Left returns after
 Enter.</li>
@@ -2137,7 +2066,7 @@ Enter.</li>
 on a word, then Ctrl+F2: it is listed. Ctrl+Shift+N on it: it is gone.
 Save, reopen: the colours are the ones you saved (pink stays pink).</li>
 <li><strong>QUILL Lite, the same <code>.docx</code></strong> (opened
-read-only as text): the three keys behave as above, the table cell’s
+read-only as text): the three keys behave as above, the table cell's
 passage included.</li>
 <li><strong>Braille.</strong> With a braille display, the arrival
 sentence appears as a flash message and the display then shows the line
@@ -2152,16 +2081,16 @@ Narrator.</label></li>
 <h3 id="find-chapters-in-a-recording-quill-quill-studio">Find Chapters
 in a Recording (QUILL, Quill Studio)</h3>
 <ol type="1">
-<li>QUILL: Tools &gt; Speech &gt; Find Chapters in a Recording… on a
+<li>QUILL: Tools &gt; Speech &gt; Find Chapters in a Recording... on a
 30-minute MP3 with no chapters. The silence window opens on top of the
-Workbench; after OK you hear “Proposing chapters from silences started”
-and, later, the count. Rows read “Proposed chapter 1 …”.</li>
+Workbench; after OK you hear "Proposing chapters from silences started"
+and, later, the count. Rows read "Proposed chapter 1 ...".</li>
 <li>Press the button again during a scan of a long recording (an hour or
-more): it reads “Stop proposing chapters” while running and you hear the
+more): it reads "Stop proposing chapters" while running and you hear the
 stopped sentence; the list is unchanged.</li>
 <li>A recording with chapters: the Keep / Replace question reads both
 choices; Enter keeps.</li>
-<li>Quill Studio: Studio &gt; Find Chapters in a Recording…
+<li>Quill Studio: Studio &gt; Find Chapters in a Recording...
 (Ctrl+Shift+R), and Edit a Book (Ctrl+E) now opens; Ctrl+Shift+T and
 Ctrl+Shift+Q work inside the Workbench while a book plays.</li>
 </ol>
@@ -2173,16 +2102,16 @@ Ctrl+Shift+Q work inside the Workbench while a book plays.</li>
 categories and podcast position</h3>
 <ol type="1">
 <li>Quill Radio Browse Stations: open By Country &gt; Ireland, arrow
-onto a station, Escape: focus is on “Ireland”, folded; Escape again: “By
-Country”; Escape again closes. Playback continues throughout; a query in
+onto a station, Escape: focus is on "Ireland", folded; Escape again: "By
+Country"; Escape again closes. Playback continues throughout; a query in
 the Find box is still there when you Tab back to it.</li>
-<li>Apple country rows read “…, Apple chart for this country, any
-language”.</li>
+<li>Apple country rows read "..., Apple chart for this country, any
+language".</li>
 <li>QUILL Cast: Favorites &gt; Enter on a podcast, arrow to its fifth
 episode, Backspace, Enter again: the cursor is on the fifth episode.
 Close and reopen Cast: still there. Refresh the podcast: still
 there.</li>
-<li>QUILL’s Podcast Manager: choose a podcast, arrow to an episode,
+<li>QUILL's Podcast Manager: choose a podcast, arrow to an episode,
 close the window, open it and choose the podcast again: the same episode
 is selected and read.</li>
 </ol>
@@ -2195,29 +2124,31 @@ Lite Word Documents and Table Navigation (2026-10-17)</h2>
 <p>Real <code>.docx</code> files, made in Word: one plain (headings 1 to
 6, a list, bold, a link), and one with a table and a comment.</p>
 <ol type="1">
-<li>QUILL Lite, Ctrl+O, the plain file: “Opening …” then “Opened as Rich
-Text. Headings and bold are shown formatted.” Ctrl+Alt+H walks Heading 1
-to Heading 6 with their levels.</li>
-<li>Type a line, Ctrl+S: “Saved …”. Open it in Word: headings are still
-headings in the navigation pane; nothing grey in dark mode.</li>
+<li>QUILL Lite, Ctrl+O, the plain file: "Opening ..." then "Opened as
+Rich Text. Headings and bold are shown formatted." Ctrl+Alt+H walks
+Heading 1 to Heading 6 with their levels.</li>
+<li>Type a line, Ctrl+S: "Saved ...". Open it in Word: headings are
+still headings in the navigation pane; nothing grey in dark mode.</li>
 <li>The file with a comment: the Open Word document window reads its
 sentence and the first row; Escape opens it as text, and Ctrl+S offers
 Save As.</li>
-<li>Open it again, choose Edit as Rich Text, Ctrl+S: “Backed up the
-original to …” then “Saved …”; the backup opens in Word with the
+<li>Open it again, choose Edit as Rich Text, Ctrl+S: "Backed up the
+original to ..." then "Saved ..."; the backup opens in Word with the
 comment.</li>
-<li>A long document: Ctrl+S twice quickly: the second says “Still saving
-…”.</li>
-<li>In the table: Ctrl+Alt+Right, Down, Alt+Home, Ctrl+Alt+End read “Row
-N of M, column C of D: text”; past the edge, “No more cells”; outside,
-“Not in a table”. Note whether the screen reader takes Ctrl+Alt+arrows
+<li>A long document: Ctrl+S twice quickly: the second says "Still saving
+...".</li>
+<li>In the table: Ctrl+Alt+Right, Down, Alt+Home, Ctrl+Alt+End read "Row
+N of M, column C of D: text"; past the edge, "No more cells"; outside,
+"Not in a table". Note whether the screen reader takes Ctrl+Alt+arrows
 first.</li>
 <li>QUILL: the same file opens with the same question in the same
 words.</li>
 </ol>
 <ul class="task-list">
-<li><label><input type="checkbox" />All seven with NVDA.</label></li>
-<li><label><input type="checkbox" />All seven with JAWS.</label></li>
+<li><p><label><input type="checkbox" />All seven with
+NVDA.</label></p></li>
+<li><p><label><input type="checkbox" />All seven with
+JAWS.</label></p></li>
 </ul>
 <h3
 id="word-level-review-ai-retries-the-note-line-cue-and-browse-m-and-f-2026-10-17">Word-level
@@ -2226,15 +2157,15 @@ review, AI retries, the note-line cue, and browse M and F
 <ol type="1">
 <li>QUILL and QUILL Lite: select a paragraph, ask the free AI to Rewrite
 it, and choose Review Changes in the AI Result window. On a change with
-several word edits, Alt+W reaches “Words in this change”; each row reads
+several word edits, Alt+W reaches "Words in this change"; each row reads
 the edit and its sentence. Space on one row says only its state (nothing
 else spoken). Apply Checked: the dropped word stays as it was, and you
-hear “Applied 1 change, 1 of them in part, as one undo step”. Ctrl+Z
+hear "Applied 1 change, 1 of them in part, as one undo step". Ctrl+Z
 takes the whole edit back.</li>
-<li>In the same window, uncheck every row of one change: you hear “No
-word edits left in this change, so it will not be applied”, and the
+<li>In the same window, uncheck every row of one change: you hear "No
+word edits left in this change, so it will not be applied", and the
 Changes row is unchecked when you Alt+C back to it. Check one row again:
-“This change will be applied again”. Accept All gives exactly the AI’s
+"This change will be applied again". Accept All gives exactly the AI's
 text.</li>
 <li>A one-word change shows no Words list and Tab goes from Changes to
 Change details. F1 on the Words list reads its help.</li>
@@ -2247,17 +2178,17 @@ once.</li>
 and arrow down: the two-tap sound plays on that line only, once; Left,
 Right, Home and End on that line are silent. Next Inline Note to it
 plays no tap.</li>
-<li>Settings &gt; Editing (QUILL) and Preferences (QUILL Lite), “When
-the caret reaches a line with an inline note”: Say “note” speaks the
+<li>Settings &gt; Editing (QUILL) and Preferences (QUILL Lite), "When
+the caret reaches a line with an inline note": Say "note" speaks the
 word once on arrival; Nothing is silent. With a braille display and the
-sound chosen, “note” flashes on the display without being spoken.</li>
+sound chosen, "note" flashes on the display without being spoken.</li>
 <li>QUILL: open a PDF with several pages, lock Quick Nav
-(Ctrl+Shift+Grave twice): F says “Page 2 of N”; Shift+F from mid-page
+(Ctrl+Shift+Grave twice): F says "Page 2 of N"; Shift+F from mid-page
 goes to the top of the page; the cheat sheet (?) lists M and F. Press
-Escape and arrow down across a page break: “Page 3 of N” is said once,
+Escape and arrow down across a page break: "Page 3 of N" is said once,
 and not again on the next arrows.</li>
 <li>QUILL: in a document with typing mistakes, Quick Nav M selects the
-next misspelled word and says “Misspelled: word, line N”; Shift+M goes
+next misspelled word and says "Misspelled: word, line N"; Shift+M goes
 back; in a clean document M says there are none.</li>
 </ol>
 <ul class="task-list">
@@ -2278,18 +2209,18 @@ checks need the first installers built after that change (see
 from the section above.</p>
 <ol type="1">
 <li>Installed QUILL Lite (from its installer, not the portable ZIP):
-Ctrl+O, the plain file. You hear “Opened as Rich Text. Headings and bold
-are shown formatted.”, not the file as text. Type a line, Ctrl+S, “Saved
-…”, and the file opens in Word with its headings.</li>
+Ctrl+O, the plain file. You hear "Opened as Rich Text. Headings and bold
+are shown formatted.", not the file as text. Type a line, Ctrl+S, "Saved
+...", and the file opens in Word with its headings.</li>
 <li>Installed QUILL: the same file, the same result.</li>
 <li>Installed QUILL, with GLOW turned on (Settings &gt; Experimental):
-<strong>GLOW Audit File…</strong> (from the Command Palette) on the Word
-file, then a PDF, then a PowerPoint file. Each produces a report; none
-says a module is missing.</li>
+<strong>GLOW Audit File...</strong> (from the Command Palette) on the
+Word file, then a PDF, then a PowerPoint file. Each produces a report;
+none says a module is missing.</li>
 <li>Both portable ZIPs, on a computer with nothing installed: checks 1
 and 2.</li>
 <li>In either editor, open an Excel <code>.xlsx</code>: it opens as text
-with “Sheet:” headings; Ctrl+S explains why and opens Save As with a
+with "Sheet:" headings; Ctrl+S explains why and opens Save As with a
 <code>.txt</code> name.</li>
 </ol>
 <ul class="task-list">
@@ -2304,15 +2235,15 @@ in one menu share an access letter. Start each app from source with an
 empty data folder.</p>
 <ol type="1">
 <li>Quill Beacon: walk every menu with Alt and the arrows. Each row
-reads its name and then its key, for example “Sync Now F9” and “Find
-Duplicates Ctrl+Alt+D”; no row is read without a key, and Help &gt;
+reads its name and then its key, for example "Sync Now F9" and "Find
+Duplicates Ctrl+Alt+D"; no row is read without a key, and Help &gt;
 About says Alt+F1.</li>
-<li>Quill Beacon: press F9. You hear “Synced. Pushed 0, pulled 0.” once,
+<li>Quill Beacon: press F9. You hear "Synced. Pushed 0, pulled 0." once,
 or the sync error in a message box if no sync is set up. Ctrl+F9 opens
 Sync Settings, Shift+F9 Sync History and Ctrl+Shift+F9 Auto Sync; Escape
 closes each and focus returns to where it was.</li>
-<li>Quill Beacon: press Alt+E, then P: duplicates are found (or “No
-duplicates found”) without any other Edit item running first. Press
+<li>Quill Beacon: press Alt+E, then P: duplicates are found (or "No
+duplicates found") without any other Edit item running first. Press
 Alt+E, then H on a selected bookmark: it is archived. Alt+V, then L
 opens the Command Palette, which shows Ctrl+Alt+D beside Find
 Duplicates.</li>
@@ -2322,7 +2253,7 @@ Manager; Ctrl+Alt+I the Status Center. With focus in the search box,
 type ordinary text after each: nothing else opens.</li>
 <li>QUILL Social: walk every menu. Each row reads its key, including
 Listen &gt; Play / Pause (Ctrl+Shift+Space), Next article
-(Ctrl+Shift+Period) and Studio &gt; Drafts… (Ctrl+Shift+D). Note how
+(Ctrl+Shift+Period) and Studio &gt; Drafts... (Ctrl+Shift+D). Note how
 your screen reader speaks the period and comma keys.</li>
 <li>QUILL Social: open a feed with unread articles, press Ctrl+Shift+L,
 then Ctrl+Shift+Period (the next article starts), Ctrl+Shift+Comma (back
@@ -2333,7 +2264,7 @@ question is asked and No leaves the folder. Select a feed, Ctrl+Alt+U:
 the same.</li>
 <li>QUILL Social: close the app, change
 <code>"drafts": "Ctrl+Shift+D"</code> in keymap.json to
-<code>"drafts": "Ctrl+J"</code>, start it again: Studio &gt; Drafts…
+<code>"drafts": "Ctrl+J"</code>, start it again: Studio &gt; Drafts...
 reads Ctrl+J, Ctrl+J opens Drafts, Ctrl+Shift+D does nothing, and F1
 lists it.</li>
 <li>QUILL Social: Alt+I, then K bookmarks the focused post; Alt+D, then
@@ -2350,45 +2281,47 @@ Narrator.</label></li>
 id="quill-radio-one-file-per-song-and-marks-in-three-more-lists-d3-2026-10-17">Quill
 Radio: One File per Song, and Marks in Three More Lists (D.3,
 2026-10-17)</h2>
-<p>Use a music station that sends song names (What’s Playing, Ctrl+T,
+<p>Use a music station that sends song names (What's Playing, Ctrl+T,
 names the song) and a recordings folder with a few finished recordings
 in it.</p>
 <ol type="1">
-<li>Record &gt; Recording Settings… (Ctrl+Alt+Shift+I), Alt+N: the check
-box reads “Split the recording at each song change”, not checked; F1 on
-it explains the split and its limit. Check it and choose OK: you hear
-“Recording settings saved”.</li>
+<li>Record &gt; Recording Settings... (Ctrl+Alt+Shift+I), Alt+N: the
+check box reads "Split the recording at each song change", not checked;
+F1 on it explains the split and its limit. Check it and choose OK: you
+hear "Recording settings saved".</li>
 <li>Press Ctrl+R, let at least two songs play, press Ctrl+R again. After
-a few seconds you hear “Split … into N songs, starting with …”, said
+a few seconds you hear "Split ... into N songs, starting with ...", said
 once. Open Radio Recordings (Ctrl+Shift+R): the songs are there,
 numbered in order, and the long recording is gone. Play two neighbouring
 songs: no music is missing between them.</li>
-<li>Repeat check 2 on a talk station: you hear “Kept … as one recording:
-no song change was heard while it recorded.”</li>
+<li>Repeat check 2 on a talk station: you hear "Kept ... as one
+recording: no song change was heard while it recorded."</li>
 <li>Radio Recordings: arrow to a finished recording and press period.
-You hear “Marked. 1 marked.” and the row reads “(marked)” when you arrow
-away and back. Mark a second one, press Delete: the question “Delete 2
-recordings?” has No chosen; Yes says “Deleted 2 recordings.” and focus
+You hear "Marked. 1 marked." and the row reads "(marked)" when you arrow
+away and back. Mark a second one, press Delete: the question "Delete 2
+recordings?" has No chosen; Yes says "Deleted 2 recordings." and focus
 is on a real row. Ctrl+Z in the main window brings both back.</li>
 <li>Radio Recordings: mark one recording, arrow to another and press
-Enter. It plays and you hear, once, “That used the selected row only; 1
-row is still marked for Delete.” Press Enter again: no second
+Enter. It plays and you hear, once, "That used the selected row only; 1
+row is still marked for Delete." Press Enter again: no second
 explanation.</li>
 <li>Schedule Recording (Ctrl+Shift+S) with three schedules: mark two
 with period, then Shift+F10: the menu lists Mark for Deleting, Remove 2
-Marked… (Delete) and Clear Marks (Ctrl+Shift+Delete) and no one-row
-Delete. Escape, then Ctrl+Shift+Delete: “Cleared 2 marks.” and no row
-says “(marked)”.</li>
+Marked... (Delete) and Clear Marks (Ctrl+Shift+Delete) and no one-row
+Delete. Escape, then Ctrl+Shift+Delete: "Cleared 2 marks." and no row
+says "(marked)".</li>
 <li>Browse Stations: in your saved YouTube videos (or among favorites),
-mark two rows with period and press Delete: one question, then “Deleted
-2 items.” and the rows are gone. On a country row, period says which
+mark two rows with period and press Delete: one question, then "Deleted
+2 items." and the rows are gone. On a country row, period says which
 rows can be marked.</li>
 </ol>
 <ul class="task-list">
-<li><label><input type="checkbox" />All seven with NVDA.</label></li>
-<li><label><input type="checkbox" />All seven with JAWS.</label></li>
-<li><label><input type="checkbox" />Checks 2, 4 and 7 with
-Narrator.</label></li>
+<li><p><label><input type="checkbox" />All seven with
+NVDA.</label></p></li>
+<li><p><label><input type="checkbox" />All seven with
+JAWS.</label></p></li>
+<li><p><label><input type="checkbox" />Checks 2, 4 and 7 with
+Narrator.</label></p></li>
 </ul>
 <h2
 id="choose-your-ai-which-ai-and-ai-usage-quill-and-quill-lite-codexmd-10a-2026-10-31">Choose
@@ -2397,108 +2330,109 @@ Your AI, Which AI and AI Usage, QUILL and QUILL Lite (codex.md 10A,
 <p>Run each check in both editors. Have the free AI connected and, if
 you can, a ChatGPT plan or an own key signed in.</p>
 <ol type="1">
-<li>Press Ctrl+4. You hear the title “Choose Your AI” and the row in
-use, such as “QUILL’s free AI, in use”, and nothing else. Arrow down the
+<li>Press Ctrl+4. You hear the title "Choose Your AI" and the row in
+use, such as "QUILL's free AI, in use", and nothing else. Arrow down the
 list: each row reads its name and state; the app adds nothing.</li>
 <li>Tab once: the About line reads what the row can do and who gets the
-text. Tab again: Model. On the free AI it reads “QUILL chooses the
-model” and is unavailable. Tab again: the one button, whose name follows
-the row (Use This, Sign In…, Sign Out). Tab again: Close. F1 on each of
-the five says what it is for.</li>
+text. Tab again: Model. On the free AI it reads "QUILL chooses the
+model" and is unavailable. Tab again: the one button, whose name follows
+the row (Use This, Sign In..., Sign Out). Tab again: Close. F1 on each
+of the five says what it is for.</li>
 <li>On a signed-in row that is not in use, press Enter. You hear once
-“Now using …” and the row now reads “in use” when you arrow away and
+"Now using ..." and the row now reads "in use" when you arrow away and
 back.</li>
-<li>On a signed-in row, press Delete. The question “Sign out of …?” has
-No chosen; Enter changes nothing. Yes signs out and says so once.</li>
+<li>On a signed-in row, press Delete. The question "Sign out of ...?"
+has No chosen; Enter changes nothing. Yes signs out and says so
+once.</li>
 <li>Close the window. Press Ctrl+8: one line naming the AI in use and
 its model. Press Ctrl+8 twice quickly: Choose Your AI opens and nothing
 is spoken over it.</li>
-<li>Press F6 and arrow to the AI cell: it reads “AI: …” matching Ctrl+8.
-Enter opens Choose Your AI.</li>
+<li>Press F6 and arrow to the AI cell: it reads "AI: ..." matching
+Ctrl+8. Enter opens Choose Your AI.</li>
 <li>Press Alt+F5 while not signed in to ChatGPT: Choose Your AI opens on
-“My ChatGPT plan” with the sign-in step over it; Escape closes the step
+"My ChatGPT plan" with the sign-in step over it; Escape closes the step
 and nothing is said. Alt+F2 opens the window with Use My Own AI Key over
 it.</li>
 <li>Open AI Usage (QUILL Ctrl+Alt+Shift+F2, QUILL Lite
 Ctrl+Alt+Shift+F9): one list, a sentence per AI, focus on the one in
-use. When the free AI’s count arrives it is said once.</li>
+use. When the free AI's count arrives it is said once.</li>
 <li>With the free AI in use, open the AI menu: Ask About an Image reads
-“(needs a connection that sees)” after its name and still shows its key.
+"(needs a connection that sees)" after its name and still shows its key.
 Press Ctrl+F5: nothing is sent, the switch question has Yes chosen.</li>
-<li>Press Ctrl+6: the AI Conversation opens; the About field’s first
-line says “Asking … about this document.” Each reply is spoken and
+<li>Press Ctrl+6: the AI Conversation opens; the About field's first
+line says "Asking ... about this document." Each reply is spoken and
 brailled.</li>
 </ol>
 <ul class="task-list">
-<li><label><input type="checkbox" />All ten with NVDA, in both
-editors.</label></li>
-<li><label><input type="checkbox" />All ten with JAWS, in both
-editors.</label></li>
-<li><label><input type="checkbox" />Checks 1, 3, 5 and 8 with
-Narrator.</label></li>
+<li><p><label><input type="checkbox" />All ten with NVDA, in both
+editors.</label></p></li>
+<li><p><label><input type="checkbox" />All ten with JAWS, in both
+editors.</label></p></li>
+<li><p><label><input type="checkbox" />Checks 1, 3, 5 and 8 with
+Narrator.</label></p></li>
 </ul>
 <h2
 id="github-copilot-codex-own-key-tasks-plan-options-and-do-a-document-task-quill-and-quill-lite-codexmd-10a12-10a13-62-2026-11-01">GitHub
 Copilot, Codex, own-key tasks, Plan Options and Do a Document Task,
 QUILL and QUILL Lite (codex.md 10A.12, 10A.13, 6.2, 2026-11-01)</h2>
 <p>Run each check in both editors. Copilot checks need a build with this
-app’s GitHub registration and a Copilot account (Free and paid if you
+app's GitHub registration and a Copilot account (Free and paid if you
 can); the Codex checks need a ChatGPT plan and a build with the Codex
 engine. Own-key task checks need a saved supported provider key and
 selected model that supports tool use; do not use live credentials in
 automated tests.</p>
 <ol type="1">
-<li>Ctrl+4, arrow to “My GitHub Copilot”. In a build without the GitHub
-registration it reads “not available yet”, and Tab to About reads one
+<li>Ctrl+4, arrow to "My GitHub Copilot". In a build without the GitHub
+registration it reads "not available yet", and Tab to About reads one
 sentence saying why. Nothing is spoken by the app.</li>
 <li>With the registration, press Enter on the Copilot row. The sign-in
 step opens with Open the Page focused. When the code arrives you hear it
-once, spaced out (“The code is A B C D … It is on the clipboard.”), and
-the Code field reads the same spaced characters. Ctrl+V in the browser
-pastes it.</li>
-<li>Approve on GitHub’s page. The step closes by itself and you hear
-once “Signed in to My GitHub Copilot. It is now in use.” The row reads
-“in use”. Press Escape in a fresh step instead: nothing is said and
+once, spaced out ("The code is A B C D ... It is on the clipboard."),
+and the Code field reads the same spaced characters. Ctrl+V in the
+browser pastes it.</li>
+<li>Approve on GitHub's page. The step closes by itself and you hear
+once "Signed in to My GitHub Copilot. It is now in use." The row reads
+"in use". Press Escape in a fresh step instead: nothing is said and
 nothing changes.</li>
-<li>On Copilot Free, Tab to Model: it reads “Auto (Copilot Free
-chooses)” and is unavailable. Press Ctrl+8: one line naming Copilot and
-GitHub’s count, said once even when it waits a moment for GitHub.</li>
-<li>Open AI Usage: the Copilot row says GitHub’s count; when it arrives
+<li>On Copilot Free, Tab to Model: it reads "Auto (Copilot Free
+chooses)" and is unavailable. Press Ctrl+8: one line naming Copilot and
+GitHub's count, said once even when it waits a moment for GitHub.</li>
+<li>Open AI Usage: the Copilot row says GitHub's count; when it arrives
 it is said once and the selection does not move.</li>
-<li>Signed in to your ChatGPT plan, arrow to “Codex, for tasks”: it
-reads “signed in”. Enter: “Now using Codex, for tasks.” Ctrl+8 says
-“Codex, on your ChatGPT plan. Single requests go to the plan
-directly.”</li>
+<li>Signed in to your ChatGPT plan, arrow to "Codex, for tasks": it
+reads "signed in". Enter: "Now using Codex, for tasks." Ctrl+8 says
+"Codex, on your ChatGPT plan. Single requests go to the plan
+directly."</li>
 <li>On the ChatGPT or Codex row, Tab past the action button: Plan
-Options… is there; on any other row it is not. Its window has Allow web
-search (a check box; Space changes it and only your reader speaks) and
-Forget on This Computer. Forget says once that the sign-in was forgotten
-here.</li>
+Options... is there; on any other row it is not. Its window has Allow
+web search (a check box; Space changes it and only your reader speaks)
+and Forget on This Computer. Forget says once that the sign-in was
+forgotten here.</li>
 <li>On a connection that cannot run tasks, open the AI menu: Do a
-Document Task reads “(needs an AI that runs tasks)” after its name and
+Document Task reads "(needs an AI that runs tasks)" after its name and
 still shows Ctrl+3. Press Ctrl+3: nothing is sent and the switch
 question has Yes chosen.</li>
 <li>On Copilot, Codex or a selected supported own-key provider, press
 Ctrl+3: Do a Document Task opens with focus in Instruction and nothing
 spoken by the app. Shift+Tab reaches Status (the selected connection is
 named) and Conversation.</li>
-<li>Type “Make the first heading level 1” and Enter. Allow This Step?
+<li>Type "Make the first heading level 1" and Enter. Allow This Step?
 opens with focus on its sentence, which your reader says. Enter allows
 once; Review AI Changes opens; accept. When the task ends you hear the
 summary once and Ctrl+Z in the document takes the change back in one
 step.</li>
 <li>Start a task and press Stop (Alt+T) while it works, or while Allow
 This Step? is open: the question closes, the task ends within a second
-and you hear “Stopped. …” once. Escape in the window closes it and stops
-a task.</li>
+and you hear "Stopped. ..." once. Escape in the window closes it and
+stops a task.</li>
 </ol>
 <ul class="task-list">
-<li><label><input type="checkbox" />All eleven with NVDA, in both
-editors.</label></li>
-<li><label><input type="checkbox" />All eleven with JAWS, in both
-editors.</label></li>
-<li><label><input type="checkbox" />Checks 2, 3, 9 and 10 with
-Narrator.</label></li>
+<li><p><label><input type="checkbox" />All eleven with NVDA, in both
+editors.</label></p></li>
+<li><p><label><input type="checkbox" />All eleven with JAWS, in both
+editors.</label></p></li>
+<li><p><label><input type="checkbox" />Checks 2, 3, 9 and 10 with
+Narrator.</label></p></li>
 </ul>
 <h2
 id="choose-your-ai-ask-and-pictures-quill-radio-and-quill-cast-codexmd-phase-3-2026-11-01">Choose
@@ -2512,43 +2446,43 @@ AI in use.</p>
 <ol type="1">
 <li>Press Ctrl+Shift+8. Ask opens with focus in Your message, and the
 window is on the Window menu. Shift+Tab to About this conversation: it
-starts “Asking My ChatGPT plan about this station.” Nothing is spoken on
+starts "Asking My ChatGPT plan about this station." Nothing is spoken on
 open.</li>
-<li>With a station playing, type “What is this song?” and press Enter.
-You hear “Working.” and then the reply, once. Wait for the next song and
-ask again: you hear “Now playing changed since your last question.”
-once, before “Working.”</li>
+<li>With a station playing, type "What is this song?" and press Enter.
+You hear "Working." and then the reply, once. Wait for the next song and
+ask again: you hear "Now playing changed since your last question."
+once, before "Working."</li>
 <li>Shift+Tab to Quick questions and arrow through it: nothing is said
-but the rows, and focus stays put. The first nine are Ask QUILL Radio’s.
-Press Enter on “Recommend stations like my favorites”: focus moves to
+but the rows, and focus stays put. The first nine are Ask QUILL Radio's.
+Press Enter on "Recommend stations like my favorites": focus moves to
 Your message and you hear what will be sent with it. Press Enter on
-“What can I do here?”: the answer is read once, ending “Answered on this
-computer. Nothing was sent.”</li>
+"What can I do here?": the answer is read once, ending "Answered on this
+computer. Nothing was sent."</li>
 <li>Press Ctrl+F8: one line naming the AI in use. Press it twice
 quickly: Choose Your AI opens on the row in use. Press Alt+F5: Choose
 Your AI opens on the ChatGPT row.</li>
-<li>Press F6 to the status bar and move to the last cell: it reads “AI:
-ChatGPT plan”. Enter opens Choose Your AI. Choose another AI there: the
-cell’s text follows the next time you read it, and nothing extra is
+<li>Press F6 to the status bar and move to the last cell: it reads "AI:
+ChatGPT plan". Enter opens Choose Your AI. Choose another AI there: the
+cell's text follows the next time you read it, and nothing extra is
 spoken.</li>
 <li>With the free AI in use, open the Video menu: Describe the Video
-reads “(needs a connection that sees)” and still shows Ctrl+F5. Play a
+reads "(needs a connection that sees)" and still shows Ctrl+F5. Play a
 video and press Ctrl+F5: nothing is sent and the switch question has Yes
 chosen.</li>
 <li>On your ChatGPT plan with a video showing, press Ctrl+F5: you hear
-“Working.”, then “Looked at 1 picture … Described by My ChatGPT plan.”
+"Working.", then "Looked at 1 picture ... Described by My ChatGPT plan."
 and the description, once, and a result window opens. Press Ctrl+F5
 again without the picture changing: the answer comes straight back,
-ending “Nothing was sent”.</li>
-<li>Start Quill Radio with –safe-mode and press Ctrl+Shift+8 and
-Ctrl+Shift+F8: each says “AI is off in Safe Mode.” and nothing
+ending "Nothing was sent".</li>
+<li>Start Quill Radio with --safe-mode and press Ctrl+Shift+8 and
+Ctrl+Shift+F8: each says "AI is off in Safe Mode." and nothing
 opens.</li>
 </ol>
 <p>QUILL Cast:</p>
 <ol start="9" type="1">
 <li>Select an episode you have started and press Ctrl+Shift+8. About
-this conversation starts “Asking My ChatGPT plan about this episode.”
-The first quick question is “What did I miss in this episode?”</li>
+this conversation starts "Asking My ChatGPT plan about this episode."
+The first quick question is "What did I miss in this episode?"</li>
 <li>Help &gt; AI Features: the first three rows are Ask (Ctrl+Shift+8),
 Which AI Am I Using (Ctrl+F8) and Choose Your AI (Ctrl+Shift+F8), each
 letter works, and What Did I Miss in This Episode? (D) is near the end.
@@ -2560,13 +2494,13 @@ you have not started you hear that there is nothing to miss, and nothing
 is sent.</li>
 <li>With the free AI in use, on an episode whose show notes have a
 described picture, press Ctrl+Alt+F5: the switch question comes first;
-answer No and the notes’ own description is read.</li>
+answer No and the notes' own description is read.</li>
 <li>On your ChatGPT plan, press Ctrl+Alt+F5: the chooser lists the
-artwork and the show-note pictures by name, then “A picture file on this
-computer…”. Choose the artwork: you hear “Fetching the picture.”,
-“Working.”, then the description, once.</li>
-<li>The status bar’s last cell reads “AI: ChatGPT plan”; with AI help
-off it reads “AI: off”.</li>
+artwork and the show-note pictures by name, then "A picture file on this
+computer...". Choose the artwork: you hear "Fetching the picture.",
+"Working.", then the description, once.</li>
+<li>The status bar's last cell reads "AI: ChatGPT plan"; with AI help
+off it reads "AI: off".</li>
 </ol>
 <ul class="task-list">
 <li><label><input type="checkbox" />All fourteen with NVDA.</label></li>
@@ -2596,32 +2530,32 @@ press Ctrl+8: it names My ChatGPT plan without asking you to choose
 again. Press it twice quickly: Choose Your AI opens on that row, and
 nothing is spoken on open.</li>
 <li>Press Ctrl+6. Ask opens with focus in Your message. Shift+Tab to
-About this conversation: it starts “Asking My ChatGPT plan about your
-recording setup.” The first two quick questions are “Is my setup ready?”
-and “Does this recording look right?”.</li>
+About this conversation: it starts "Asking My ChatGPT plan about your
+recording setup." The first two quick questions are "Is my setup ready?"
+and "Does this recording look right?".</li>
 <li>Run a demonstration check in Record a Demonstration, close it, then
-ask “Is my setup ready?”: the answer refers to what the check found. You
-hear “Working.” and the reply, once.</li>
-<li>Press F6 to the status bar and move to the last cell: it reads “AI:
-ChatGPT plan”. Enter opens Choose Your AI.</li>
+ask "Is my setup ready?": the answer refers to what the check found. You
+hear "Working." and the reply, once.</li>
+<li>Press F6 to the status bar and move to the last cell: it reads "AI:
+ChatGPT plan". Enter opens Choose Your AI.</li>
 <li>With the free AI in use, open the AI menu: Describe a Picture reads
-“(needs a connection that sees)” and still shows Ctrl+F5. Press Ctrl+F5:
+"(needs a connection that sees)" and still shows Ctrl+F5. Press Ctrl+F5:
 nothing opens, nothing is sent, and the switch question has Yes
 chosen.</li>
 <li>On your ChatGPT plan, press Ctrl+F5 for the first time: you hear
-“Pictures you ask about in QUILL Studio go to OpenAI on your ChatGPT
-plan. Nothing is sent until you ask.” with No chosen. Choose Yes, pick a
-picture: you hear “Working.”, then “Looked at 1 picture … Described by
-My ChatGPT plan.” and the description, once, and a result window opens.
+"Pictures you ask about in QUILL Studio go to OpenAI on your ChatGPT
+plan. Nothing is sent until you ask." with No chosen. Choose Yes, pick a
+picture: you hear "Working.", then "Looked at 1 picture ... Described by
+My ChatGPT plan." and the description, once, and a result window opens.
 Press Ctrl+F5 on the same picture: no consent question, and the answer
-ends “Nothing was sent”.</li>
+ends "Nothing was sent".</li>
 <li>Press Ctrl+F5 and pick a video, type 1:30 and press Enter: the
 description names 1:30.</li>
 <li>In the Screenshot Inspector, choose Ask AI: the confirmation names
 My ChatGPT plan and says it goes to OpenAI on your ChatGPT plan. No is
 chosen.</li>
-<li>Start Studio with –safe-mode and press Ctrl+6, Ctrl+4 and Ctrl+F5:
-each says “AI is off in Safe Mode.” and nothing opens.</li>
+<li>Start Studio with --safe-mode and press Ctrl+6, Ctrl+4 and Ctrl+F5:
+each says "AI is off in Safe Mode." and nothing opens.</li>
 </ol>
 <p>QUILL Transcribe:</p>
 <ol start="11" type="1">
@@ -2631,23 +2565,23 @@ each says “AI is off in Safe Mode.” and nothing opens.</li>
 (Alt+F2), AI Usage (Ctrl+Alt+Shift+F2) and Privacy Agreement
 (Alt+Shift+F2). Ctrl+2 still reaches window 2 on the Window menu.</li>
 <li>On a copy that has never signed in as QUILL Transcribe, with the
-free AI in use, open Review Dictation (Shift+F4): you hear once “QUILL
-Transcribe now signs in to your AI on its own and no longer uses QUILL’s
-sign-in; press Ctrl+Shift+F8 to sign in as QUILL Transcribe.” The Status
+free AI in use, open Review Dictation (Shift+F4): you hear once "QUILL
+Transcribe now signs in to your AI on its own and no longer uses QUILL's
+sign-in; press Ctrl+Shift+F8 to sign in as QUILL Transcribe." The Status
 line starts with the same sentence, then says why the AI cannot change
 the words. Close and open it again: the sentence is not said again.</li>
 <li>Press Ctrl+Shift+F8, sign in to My ChatGPT plan: the browser page
-names QUILL Transcribe, not QUILL. You hear “Signed in to My ChatGPT
-plan. It is now in use.” once.</li>
-<li>Tab through the main window to the AI line: it reads “AI” and “AI:
-ChatGPT plan”, and F1 says Enter opens Choose Your AI. Press Enter: it
+names QUILL Transcribe, not QUILL. You hear "Signed in to My ChatGPT
+plan. It is now in use." once.</li>
+<li>Tab through the main window to the AI line: it reads "AI" and "AI:
+ChatGPT plan", and F1 says Enter opens Choose Your AI. Press Enter: it
 opens.</li>
 <li>Open a finished transcript from Notifications, close it, and press
-Ctrl+Shift+8. Ask “What was decided?”: the answer is about that
-transcript. About this conversation starts “Asking My ChatGPT plan about
-your dictation.”</li>
-<li>Start QUILL Transcribe with –safe-mode and press Ctrl+Shift+8 and
-Ctrl+F8: each says “AI is off in Safe Mode.”</li>
+Ctrl+Shift+8. Ask "What was decided?": the answer is about that
+transcript. About this conversation starts "Asking My ChatGPT plan about
+your dictation."</li>
+<li>Start QUILL Transcribe with --safe-mode and press Ctrl+Shift+8 and
+Ctrl+F8: each says "AI is off in Safe Mode."</li>
 </ol>
 <ul class="task-list">
 <li><label><input type="checkbox" />All sixteen with NVDA.</label></li>
@@ -2660,7 +2594,7 @@ id="choose-your-ai-ask-and-first-features-quill-weather-quill-converter-quill-me
 Your AI, Ask and first features, Quill Weather, Quill Converter, Quill
 Media Player, Quill Inkwell and QuillBeacon (codex.md Phase 3,
 2026-11-01)</h2>
-<p>Run each app’s checks in that app. A ChatGPT plan signed in for each
+<p>Run each app's checks in that app. A ChatGPT plan signed in for each
 app makes most checks possible; the checks that offer a switch want the
 free AI in use. Each app signs in on its own, so the browser page should
 name that app, for example QUILL Weather, never QUILL.</p>
@@ -2673,63 +2607,63 @@ AI Ctrl+Shift+F8, and Ctrl+2 still reaches window 2 on the Window menu.
 In QuillBeacon they are Ctrl+6, Ctrl+8 and Ctrl+4.</li>
 <li>Which AI says one line; pressed twice quickly it opens Choose Your
 AI, focus in the list on the row in use.</li>
-<li>Tab to the AI line in the main window: it reads “AI” and the AI in
+<li>Tab to the AI line in the main window: it reads "AI" and the AI in
 use, F1 says Enter opens Choose Your AI, and Enter opens it.</li>
-<li>Start the app with –safe-mode: Ask, Which AI and the app’s own AI
-command each say “AI is off in Safe Mode.” and nothing opens.</li>
+<li>Start the app with --safe-mode: Ask, Which AI and the app's own AI
+command each say "AI is off in Safe Mode." and nothing opens.</li>
 </ol>
 <p>Quill Weather:</p>
 <ol start="5" type="1">
-<li>Ctrl+Shift+G (Should I Go Out?): you hear “Getting weather for” your
-place, then the answer, and a window titled “Should I Go Out?” takes
-focus. With an active alert, the answer starts “Active alert, as the
-Weather Service wrote it:” and the alert’s own words.</li>
-<li>Ctrl+Shift+8, then “Do I need a coat at 5?” from Quick questions:
-the answer uses your place’s name. Alt+A still presses Add
+<li>Ctrl+Shift+G (Should I Go Out?): you hear "Getting weather for" your
+place, then the answer, and a window titled "Should I Go Out?" takes
+focus. With an active alert, the answer starts "Active alert, as the
+Weather Service wrote it:" and the alert's own words.</li>
+<li>Ctrl+Shift+8, then "Do I need a coat at 5?" from Quick questions:
+the answer uses your place's name. Alt+A still presses Add
 Location.</li>
 </ol>
 <p>Quill Converter:</p>
 <ol start="7" type="1">
 <li>With an empty queue, Ctrl+Shift+D says the queue is empty and opens
 nothing. With files queued, the device question takes focus; Escape
-cancels quietly; Enter with “iPhone” says “Reading the queued files”,
-then the answer is spoken and its window is titled “Will This Play on My
-Device?”.</li>
+cancels quietly; Enter with "iPhone" says "Reading the queued files",
+then the answer is spoken and its window is titled "Will This Play on My
+Device?".</li>
 <li>Alt+A still presses Add Files. With Advanced Options shown,
 Broadcast polish is reached by Tab and no longer announces an access
 key.</li>
 </ol>
 <p>Quill Media Player:</p>
 <ol start="9" type="1">
-<li>Ctrl+Alt+C in a book: “Summarizing this chapter. This may take a
-moment.”, then the answer is spoken and a “Chapter Summary” window
+<li>Ctrl+Alt+C in a book: "Summarizing this chapter. This may take a
+moment.", then the answer is spoken and a "Chapter Summary" window
 opens. Pressed again, it answers at once. With no AI chosen, Ctrl+Alt+R
 opens Choose Your AI and says once that no AI is in use.</li>
-<li>Alt+A still plays or pauses. “Where am I?” no longer has an access
+<li>Alt+A still plays or pauses. "Where am I?" no longer has an access
 key; Tab and Shift+F6 still reach it.</li>
 </ol>
 <p>Quill Inkwell:</p>
 <ol start="11" type="1">
 <li>Ctrl+Shift+A on a .docx: the Yes/No question names the file, about
 how many words go and to which AI, and focus starts on No. Yes, then
-Suggest Abbreviations opens: every check box reads “not checked”, Space
-checks it, and after OK you hear “Added” and the number.</li>
+Suggest Abbreviations opens: every check box reads "not checked", Space
+checks it, and after OK you hear "Added" and the number.</li>
 <li>Alt+N presses Quick Insert (it was Alt+I).</li>
 </ol>
 <p>QuillBeacon:</p>
 <ol start="13" type="1">
 <li>Select a beacon with a picture and press Ctrl+F5: the first time on
 this AI you are asked where pictures go, No the default; then the
-description is spoken, its window takes focus, and “Add this to the
-beacon’s note?” follows with No the default. Yes, then Ctrl+Z restores
+description is spoken, its window takes focus, and "Add this to the
+beacon's note?" follows with No the default. Yes, then Ctrl+Z restores
 the note.</li>
-<li>On the free AI, Ctrl+F5 offers the switch; answer No and “Read on
-This Computer” opens with the words OCR found, and nothing is sent.</li>
+<li>On the free AI, Ctrl+F5 offers the switch; answer No and "Read on
+This Computer" opens with the words OCR found, and nothing is sent.</li>
 </ol>
 <p>Quill Radio and QUILL Cast, the picture consent:</p>
 <ol start="15" type="1">
 <li>In Quill Radio, show a video and press Ctrl+F5 on an AI that sees:
-the first time you hear “Pictures you ask about in QUILL Radio go to”
+the first time you hear "Pictures you ask about in QUILL Radio go to"
 and the company, Yes or No with No the default. No sends nothing; Yes
 describes it, and the next Ctrl+F5 does not ask again.</li>
 <li>In QUILL Cast, press Ctrl+Alt+F5 on an AI that sees: the same
@@ -2743,7 +2677,7 @@ Narrator.</label></li>
 </ul>
 <h2
 id="my-own-key-gains-the-ai-hubs-providers-and-one-prompt-list-for-the-family-quill-and-quill-lite-codexmd-decisions-18-and-20-2026-11-01">My
-own key gains the AI Hub’s providers, and one prompt list for the
+own key gains the AI Hub's providers, and one prompt list for the
 family, QUILL and QUILL Lite (codex.md decisions 18 and 20,
 2026-11-01)</h2>
 <p>Use My Own AI Key (Alt+F2), in QUILL and then in QUILL Lite:</p>
@@ -2753,45 +2687,45 @@ Claude, OpenRouter, Ollama Cloud, Custom OpenAI-compatible service,
 Ollama on this computer. Each is read once, with nothing else spoken
 over it.</li>
 <li>Choose Ollama on this computer and Tab to About this: the first
-words read are “Runs on this computer. Nothing is sent.” The API key box
+words read are "Runs on this computer. Nothing is sent." The API key box
 reads as unavailable and its label says none is needed; Server address
 reads http://localhost:11434 (or your saved address); the test button
-reads “Test the Connection” and Remove the Saved Key reads as
+reads "Test the Connection" and Remove the Saved Key reads as
 unavailable.</li>
-<li>With Ollama running, press Test the Connection: you hear “Ollama on
-this computer is running”, the number of models and which one answered.
+<li>With Ollama running, press Test the Connection: you hear "Ollama on
+this computer is running", the number of models and which one answered.
 With Ollama stopped, you hear that it did not answer, and nothing
 else.</li>
 <li>Choose Anthropic Claude: the key box is available again and its
 label names Anthropic Claude; Server address reads as unavailable; Alt+V
 does nothing useful there and Alt+K lands in the key box.</li>
-<li>Press OK on Ollama: you hear “AI help uses Ollama on this computer.
-Runs on this computer. Nothing is sent.” Ctrl+4 then reads “My own key,
-Ollama on this computer” and its About line ends with “Runs on this
-computer. Nothing is sent.”</li>
+<li>Press OK on Ollama: you hear "AI help uses Ollama on this computer.
+Runs on this computer. Nothing is sent." Ctrl+4 then reads "My own key,
+Ollama on this computer" and its About line ends with "Runs on this
+computer. Nothing is sent."</li>
 <li>With an Ollama model that reads pictures chosen, Ctrl+F5 asks once
-where pictures go and names “Ollama on this computer, and nowhere else”;
+where pictures go and names "Ollama on this computer, and nowhere else";
 with a text-only model it says pictures need a connection that can
 see.</li>
 </ol>
 <p>The AI Hub (QUILL only):</p>
 <ol start="7" type="1">
-<li>Open AI &gt; AI Hub. The Provider page reads “Provider in use” and
-the sentence naming the provider and model; the next Tab stop is “Open
-Use My Own AI Key”, Alt+K. There is no provider list, key box or model
+<li>Open AI &gt; AI Hub. The Provider page reads "Provider in use" and
+the sentence naming the provider and model; the next Tab stop is "Open
+Use My Own AI Key", Alt+K. There is no provider list, key box or model
 box.</li>
 <li>Press Open Use My Own AI Key: the Hub closes and Choose Your AI
-opens on the own key’s row with Use My Own AI Key on top. Focus lands in
+opens on the own key's row with Use My Own AI Key on top. Focus lands in
 that window, not back in the editor.</li>
 <li>The On-Device page reads as one paragraph with no address box. The
 Advanced page has no Reset AI Settings button.</li>
 </ol>
 <p>One prompt list:</p>
 <ol start="10" type="1">
-<li>On a profile with prompts in QUILL Lite’s own prompts.json, start
+<li>On a profile with prompts in QUILL Lite's own prompts.json, start
 QUILL Lite: nothing is spoken about the move. Ctrl+7 lists those
-prompts, and a name QUILL already had with different words reads “(from
-QUILL Lite)”.</li>
+prompts, and a name QUILL already had with different words reads "(from
+QUILL Lite)".</li>
 <li>Start QUILL afterwards: Ctrl+7 lists the same prompts. Quit and
 start again: nothing is added twice.</li>
 </ol>
@@ -2810,39 +2744,39 @@ Keyboard only.</p>
 <ol type="1">
 <li>Open a Markdown file with two pictures, one with alt text and one
 without, saved beside it. On the free AI, AI &gt; Propose Alt Text reads
-“(needs Copilot or Codex)” and pressing it offers to switch; say No and
+"(needs Copilot or Codex)" and pressing it offers to switch; say No and
 nothing opens.</li>
 <li>On a selected task-capable connection, press it: the window title is
 Do a Document Task, focus lands in Instruction and the reader says the
 filled-in request. Nothing is spoken by QUILL itself.</li>
 <li>Press Enter. If the AI can see, Allow This Step? names the picture
-(“Send the picture … from this document”); the first time on this AI a
+("Send the picture ... from this document"); the first time on this AI a
 Yes/No about pictures follows, No the default.</li>
 <li>Review AI Changes opens on one change only, the alt text for the
 picture without it. Accept: Ctrl+Z after the task removes exactly that
 change.</li>
-<li>The closing summary is spoken once, for example “Done. 1 change
-applied: Set alt text for an image.” The picture that already had alt
+<li>The closing summary is spoken once, for example "Done. 1 change
+applied: Set alt text for an image." The picture that already had alt
 text is untouched.</li>
 </ol>
-<p>Each app’s task (Quill Radio Find and Record and QUILL Cast Find and
+<p>Each app's task (Quill Radio Find and Record and QUILL Cast Find and
 Follow on Ctrl+F3; QUILL Transcribe Speakers, Sections and Summary on
 Ctrl+F3; QUILL Studio Recording Pre-flight Check on Ctrl+3 and Narrate a
 Recording on Ctrl+Shift+3; Quill Converter, Quill Media Player and Quill
 Inkwell on Ctrl+F3; QuillBeacon Organize What I Saved on Ctrl+3):</p>
 <ol start="6" type="1">
-<li>On a connection that cannot run tasks, the row says “(needs an AI
-that runs tasks)” and the key offers to switch, sending nothing. In Safe
+<li>On a connection that cannot run tasks, the row says "(needs an AI
+that runs tasks)" and the key offers to switch, sending nothing. In Safe
 Mode the key says AI is off.</li>
 <li>On a selected task-capable connection the key opens the agent window
-with the app’s own title; the reader says the title and the Instruction
-field, and the app says nothing. F1 on Instruction gives the app’s own
+with the app's own title; the reader says the title and the Instruction
+field, and the app says nothing. F1 on Instruction gives the app's own
 sentence.</li>
 <li>Ask for something that changes data (follow a show, schedule a
 recording, tag an item, add abbreviations, write sections). Allow This
 Step? asks in one specific sentence; for a data change Review Proposed
 Change then shows the whole change as text, Enter applies and Escape
-does not. Say Don’t allow once and confirm nothing changed.</li>
+does not. Say Don't allow once and confirm nothing changed.</li>
 <li>The summary is spoken once and brailled; the conversation fills in
 silently and Shift+Tab reaches it. Stop ends a running task within a
 second; Close does the same.</li>
@@ -2852,17 +2786,18 @@ naming what is captured.</li>
 </ol>
 <p>Tell Me When This Changes (QUILL Studio, Quill Radio):</p>
 <ol start="11" type="1">
-<li>Studio: choose a window in Capture, press Ctrl+F9. Hear “Watching …
-for changes.” once. Change the words in that window: within a few
+<li>Studio: choose a window in Capture, press Ctrl+F9. Hear "Watching
+... for changes." once. Change the words in that window: within a few
 seconds one sentence says what the words changed to, read on this
 computer.</li>
-<li>Press Ctrl+F9 again: “Already watching”. Press Ctrl+Shift+F9:
-“Stopped watching …”. Press it again: “Nothing was being watched.”</li>
+<li>Press Ctrl+F9 again: "Already watching". Press Ctrl+Shift+F9:
+"Stopped watching ...". Press it again: "Nothing was being
+watched."</li>
 <li>Radio: with no video showing, Ctrl+F9 says there is no picture to
 watch. With a video stream showing, start a watch; hide the video and
 hear the watch stop with a reason.</li>
-<li>On the free AI, Start Watching reads “(needs a connection that
-sees)” and offers to switch. In Safe Mode it is refused aloud. Declining
+<li>On the free AI, Start Watching reads "(needs a connection that
+sees)" and offers to switch. In Safe Mode it is refused aloud. Declining
 the picture consent starts nothing.</li>
 <li>Close the window while watching: nothing more is said or sent. AI
 Usage counts each question the watch asked.</li>
@@ -2883,7 +2818,7 @@ own Claude key.</p>
 <li>AI menu: Describe a Folder (Ctrl+Shift+F5), Stop Describing the
 Folder (Alt+Shift+F5), Describe Again (Ctrl+Alt+F5) and Save Described
 Copies (Ctrl+Alt+F6) are read with their keys. On the free AI, Describe
-a Folder and Describe Again add “(needs a connection that sees)” and
+a Folder and Describe Again add "(needs a connection that sees)" and
 offer to switch; Stop and Save Described Copies do not.</li>
 <li>Ctrl+Shift+F5: the window opens on Folder of pictures. Tab reaches
 Browse, Include the pictures in subfolders, Prompt style (Accessibility
@@ -2892,34 +2827,34 @@ checked), At most this many pictures in one run (25 on the plan),
 Continue and Cancel, each read with its name and state. F1 on each says
 what it does. Unchecking photo details disables and clears the GPS check
 box.</li>
-<li>Continue: hear “Counting the pictures.” then one Yes/No question
-naming the count and “OpenAI on your ChatGPT plan”, No the default. No
+<li>Continue: hear "Counting the pictures." then one Yes/No question
+naming the count and "OpenAI on your ChatGPT plan", No the default. No
 sends nothing and says nothing more.</li>
-<li>Yes: hear “Describing 11 pictures. Press Alt+Shift+F5 to stop.” then
+<li>Yes: hear "Describing 11 pictures. Press Alt+Shift+F5 to stop." then
 a count now and then, never once per picture. At the end: the count, the
 unreadable file by name, and QUILL opens on the document; heading
 navigation moves picture to picture.</li>
 <li>Run the same folder again: the question says how many are described
 already, and only new pictures are sent. Add one picture and confirm
 only it goes.</li>
-<li>Start a run and press Alt+Shift+F5 during it: “Stopping after the
-picture being described.” then “Stopped. Described …” and QUILL does not
-open. Alt+Shift+F5 with nothing running: “No folder is being
-described.”</li>
-<li>With the GPS box checked, the question adds “and the place it was
-taken”.</li>
+<li>Start a run and press Alt+Shift+F5 during it: "Stopping after the
+picture being described." then "Stopped. Described ..." and QUILL does
+not open. Alt+Shift+F5 with nothing running: "No folder is being
+described."</li>
+<li>With the GPS box checked, the question adds "and the place it was
+taken".</li>
 <li>Ctrl+F5 on a picture, then Ctrl+Alt+F5: the Describe again list
-starts with “The picture you described last”. Choose Technical; the new
+starts with "The picture you described last". Choose Technical; the new
 description is spoken and the result window holds both, newest first,
-each labelled. Ctrl+Alt+F5 again with Technical: “Nothing was
-sent”.</li>
+each labelled. Ctrl+Alt+F5 again with Technical: "Nothing was
+sent".</li>
 <li>Ctrl+Alt+F5 on the folder with Concise: the count question comes
 first; the document lists Description 1 and Description 2 under each
 picture.</li>
 <li>Ctrl+Alt+F6: choose the described folder, then the same folder
 again: a message says the copies need a different folder. Choose
-another: hear “Saved N described copies in …”, with WebP or HEIC
-pictures named as left out. In Explorer’s Details for a copied JPEG,
+another: hear "Saved N described copies in ...", with WebP or HEIC
+pictures named as left out. In Explorer's Details for a copied JPEG,
 Comments holds the description; the original has none.</li>
 <li>On an OpenAI key and then a Claude key, Describe a Picture and
 Describe a Folder work; the first picture asks the picture question
@@ -2946,43 +2881,43 @@ Coding track. Choose Developer: they appear, and leave again when you
 switch back.</li>
 <li>File &gt; Open Project Folder: focus is on Recent projects (or
 Browse for a Folder when there are none). Enter opens the selected one.
-QUILL says “Project … is open.” once; the status bar’s Project cell
+QUILL says "Project ... is open." once; the status bar's Project cell
 names it.</li>
 <li>Ctrl+3: the window title is Do a Project Task, focus is in
 Instruction, and QUILL says nothing on top of the reader. If the folder
-has an AGENTS.md, Use This Project’s Agent Notes? comes first; Read Them
+has an AGENTS.md, Use This Project's Agent Notes? comes first; Read Them
 First fills the Notes field and moves focus there.</li>
-<li>Ask “fix the add function and run the tests”. “The plan is ready, N
-steps” is spoken once and brailled. Alt+P puts the cursor on “Plan:” in
+<li>Ask "fix the add function and run the tests". "The plan is ready, N
+steps" is spoken once and brailled. Alt+P puts the cursor on "Plan:" in
 the conversation.</li>
-<li>Review Changes: each row is one sentence ending “taken” or “not
-taken”. Space changes it and the row is re-read; Enter moves to Change
+<li>Review Changes: each row is one sentence ending "taken" or "not
+taken". Space changes it and the row is re-read; Enter moves to Change
 details, which leads with line numbers and says indentation as a count.
-Accept and Reject say “Change 1 accepted” or “rejected”. No button is
-the default. Enter in Change details writes nothing and says “Tab to
+Accept and Reject say "Change 1 accepted" or "rejected". No button is
+the default. Enter in Change details writes nothing and says "Tab to
 Accept or Reject, or on to Apply Accepted Changes. Escape answers
-later.” Escape closes the review with your marks kept: QUILL says “Not
-answered. Nothing was allowed or refused, and the task is waiting…”
-once, the status line ends “Waiting for your answer”, and Alt+N (Answer
+later." Escape closes the review with your marks kept: QUILL says "Not
+answered. Nothing was allowed or refused, and the task is waiting..."
+once, the status line ends "Waiting for your answer", and Alt+N (Answer
 Question) opens the review again with the same marks.</li>
 <li>Run This Command?: focus is on the sentence; Tab reaches the exact
 command, which arrows character by character. For
-<code>pip install x</code> a Warning field says “This may reach the
-internet.” and there is no Always allow button. Enter on the sentence,
-on Command and on Warning runs nothing and says “Tab to Allow once or
-Don’t allow. Escape answers later.” once, with no second announcement
-from the reader. The reader names Don’t allow as the default button.
+<code>pip install x</code> a Warning field says "This may reach the
+internet." and there is no Always allow button. Enter on the sentence,
+on Command and on Warning runs nothing and says "Tab to Allow once or
+Don't allow. Escape answers later." once, with no second announcement
+from the reader. The reader names Don't allow as the default button.
 Escape: nothing runs, the kept-for-later sentence is said once, and
 Alt+N asks again. Alt+O, Allow once: the result is spoken, such as
-“Tests: 1 passed.” Then repeat, answer later, and press Stop: the task
+"Tests: 1 passed." Then repeat, answer later, and press Stop: the task
 stops and no question opens afterwards.</li>
 <li>Alt+O opens the full output as a document; Alt+R opens the
 transcript with a heading per turn, and H moves between turns.</li>
 <li>Switch to the editor while a question is pending: QUILL says once
-“The project task is waiting for your answer, in its own window.” The
-Project cell adds “waiting for you”. Ctrl+3 brings the window back and
+"The project task is waiting for your answer, in its own window." The
+Project cell adds "waiting for you". Ctrl+3 brings the window back and
 the question opens.</li>
-<li>Edit &gt; Agent Work &gt; Undo Last Agent Turn: “Undid turn 1” and
+<li>Edit &gt; Agent Work &gt; Undo Last Agent Turn: "Undid turn 1" and
 the files are back. Edit <code>cli.py</code> yourself, run a turn, then
 undo: it refuses, names the file, and Yes opens the file as it was
 before the turn.</li>
@@ -2994,8 +2929,8 @@ command is gone from Task Manager.</li>
 points to a file and line in the conversation.</li>
 <li>Commands Allowed in This Project: add <code>pytest</code>, then
 check Run commands without asking; a Yes/No confirms it, and the task
-window’s status line says “Commands run without asking”.</li>
-<li>Live engine runs, on Jeff’s accounts: repeat 3 to 6 on Codex, on
+window's status line says "Commands run without asking".</li>
+<li>Live engine runs, on Jeff's accounts: repeat 3 to 6 on Codex, on
 Claude (own Anthropic key, with the Claude Agent SDK installed) and on
 Ollama on this computer with a tool-capable model. Note anything an
 engine did with its own tools that QUILL did not offer (it should be
@@ -3015,22 +2950,22 @@ line, that line numbers lead, and that no window uses a column list or
 colour. On a 40-cell display, with NVDA and then JAWS:</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />Review Changes, the file list: each
-row reads as one line that starts with the file’s name and ends “taken”,
-“not taken” or “1 of 3 taken”. Panning right reaches the end of the row;
+row reads as one line that starts with the file's name and ends "taken",
+"not taken" or "1 of 3 taken". Panning right reaches the end of the row;
 nothing is laid out in columns and no cell is used for
 padding.</label></li>
 <li><label><input type="checkbox" />Change details: every line of code
-starts with its line number and a colon (“41: indent 8, total +=
-value”). Indentation appears as the word “indent” and a count, never as
-blank cells. “Now:” and “Was:” are lines of their own.</label></li>
+starts with its line number and a colon ("41: indent 8, total +=
+value"). Indentation appears as the word "indent" and a count, never as
+blank cells. "Now:" and "Was:" are lines of their own.</label></li>
 <li><label><input type="checkbox" />The conversation in the task window:
 each step, command result and summary is one line; panning never lands
 on a row of blanks.</label></li>
 <li><label><input type="checkbox" />AI &gt; Accounts and Usage &gt;
-Usage: each connection is one sentence that starts with the connection’s
+Usage: each connection is one sentence that starts with the connection's
 name. No number sits in a column of its own.</label></li>
-<li><label><input type="checkbox" />A spoken result (“Change 1
-accepted.”, a command’s result, the turn’s summary) appears on the
+<li><label><input type="checkbox" />A spoken result ("Change 1
+accepted.", a command's result, the turn's summary) appears on the
 display as it is spoken.</label></li>
 </ul>
 <p>Reading while the task works (#2611). The gate
@@ -3044,7 +2979,7 @@ while steps are still arriving: the reader never jumps to the new text,
 never re-reads the line you are on, and the braille display stays on
 your line.</label></li>
 <li><label><input type="checkbox" />In Review Changes, read part way
-into Change details, then press Alt+R for Reject: “Change 1 rejected.”
+into Change details, then press Alt+R for Reject: "Change 1 rejected."
 is said once and the cursor is still where you were
 reading.</label></li>
 </ul>
@@ -3053,9 +2988,9 @@ reading.</label></li>
 the sentences.</p>
 <ul class="task-list">
 <li><label><input type="checkbox" />With no agent connection, start a
-task: QUILL says “… Choose one in Choose Your AI.” and names no key.
-After a task with changes, the summary ends “Each is one
-Undo.”</label></li>
+task: QUILL says "... Choose one in Choose Your AI." and names no key.
+After a task with changes, the summary ends "Each is one
+Undo."</label></li>
 </ul>
 <p>Closing (#2562). The gates
 <code>tests/unit/ui/test_task_window_close_kills_tree.py</code> and
@@ -3095,11 +3030,11 @@ disabled.</label></li>
 monitors at different scales: it redraws at the new scale and nothing is
 cut off.</label></li>
 </ul>
-<h2 id="quill-converters-auphonic-backlog-2026-10-17">Quill Converter’s
+<h2 id="quill-converters-auphonic-backlog-2026-10-17">Quill Converter's
 Auphonic backlog (2026-10-17)</h2>
 <p>Production History, the account view, tags with cover art and chapter
 marks, Custom processing, a second format and a transcript, all in Quill
-Converter (the user guide’s Chapter 7, and section 14 of
+Converter (the user guide's Chapter 7, and section 14 of
 <code>docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md</code>).
 The code and its automated tests are done against recorded Auphonic
 answers; nothing below has been tried with a screen reader or a real
@@ -3108,35 +3043,36 @@ credits and two short WAV files.</p>
 <h3 id="the-account">The account</h3>
 <ol type="1">
 <li><strong>Ctrl+Alt+Shift+A with no token stored.</strong> The Auphonic
-Account window opens with focus in the token box; Alt+D reads “Not
-signed in: no Auphonic token is stored on this computer.” Nothing is
+Account window opens with focus in the token box; Alt+D reads "Not
+signed in: no Auphonic token is stored on this computer." Nothing is
 sent on opening.</li>
-<li><strong>Paste a wrong token, Alt+S.</strong> You hear “Sign-in
-failed; nothing was stored: …” and Process with Auphonic still shows no
-token.</li>
-<li><strong>Paste the real token, Alt+S.</strong> You hear “Signed in.
-The token is stored on this computer. Account: (name). Plan: …”; the
+<li><strong>Paste a wrong token, Alt+S.</strong> You hear "Sign-in
+failed; nothing was stored: ..." and Process with Auphonic still shows
+no token.</li>
+<li><strong>Paste the real token, Alt+S.</strong> You hear "Signed in.
+The token is stored on this computer. Account: (name). Plan: ..."; the
 details list the credits, one-time and recurring hours, and the plan as
 the website shows them.</li>
 <li><strong>Alt+C (Check Account)</strong> says the same from the stored
 token. Compare the credit hours and the plan sentence with auphonic.com,
 for a free account and a paid one if you can.</li>
 <li><strong>Alt+O (Sign Out), answer No, then Yes.</strong> No changes
-nothing; Yes says “Signed out …”, and the Audio Studio’s publish dialog
-no longer has the token. Sign in again before the next checks.</li>
+nothing; Yes says "Signed out ...", and the Audio Studio's publish
+dialog no longer has the token. Sign in again before the next
+checks.</li>
 </ol>
 <h3 id="tags-cover-and-chapter-marks">Tags, cover and chapter marks</h3>
 <ol start="6" type="1">
 <li><strong>Queue one WAV, Ctrl+Shift+A, Alt+M.</strong> Tags, Cover and
 Chapter Marks opens on Artist. Type an artist and album, Alt+C and
 choose a PNG, check Alt+M and type two chapter lines. OK, then Review:
-the confirmation lists the tags, the cover’s name and “Chapter marks:
-the 2 you edited.”</li>
+the confirmation lists the tags, the cover's name and "Chapter marks:
+the 2 you edited."</li>
 <li><strong>Upload and Process.</strong> The downloaded MP3 has the
 artist, album, cover art and both chapters (Alt+Enter on it in the
 queue).</li>
 <li><strong>Bad input.</strong> Choose a GIF as the cover, then type
-“hello” as a chapter line and press OK: each is refused in one spoken
+"hello" as a chapter line and press OK: each is refused in one spoken
 sentence and the window stays open.</li>
 </ol>
 <h3 id="more-options">More options</h3>
@@ -3153,21 +3089,21 @@ validation error.</li>
 <li><strong>The results.</strong> The folder holds a FLAC, an MP3, an
 SRT and a TXT; the FLAC measures about -20 LUFS. The summary does not
 claim other files.</li>
-<li><strong>A transcript without a format.</strong> Use the preset’s
+<li><strong>A transcript without a format.</strong> Use the preset's
 outputs and check Make captions and a transcript: Review refuses, saying
 an output format is needed.</li>
 </ol>
 <h3 id="production-history">Production History</h3>
 <ol start="13" type="1">
 <li><strong>Ctrl+Alt+H.</strong> The history lists the productions from
-checks 7 and 11, newest first, as “title: results saved, N files, sent
-…”; Alt+E reads the details. Nothing is sent on opening.</li>
-<li><strong>Alt+R (Refresh from Auphonic).</strong> You hear “Auphonic
-listed N recent productions: … brought up to date, … added.”;
+checks 7 and 11, newest first, as "title: results saved, N files, sent
+..."; Alt+E reads the details. Nothing is sent on opening.</li>
+<li><strong>Alt+R (Refresh from Auphonic).</strong> You hear "Auphonic
+listed N recent productions: ... brought up to date, ... added.";
 productions made on the website appear, and the statuses match the
 website.</li>
-<li><strong>Enter (Download Again) on check 7’s production.</strong> It
-runs as a job with progress and Stop; the new file is numbered “(2)”
+<li><strong>Enter (Download Again) on check 7's production.</strong> It
+runs as a job with progress and Stop; the new file is numbered "(2)"
 beside the first, and the details list both files.</li>
 <li><strong>Alt+O, then Alt+M.</strong> Open Folder opens the results
 folder in File Explorer; Remove from List removes the row, says it is
@@ -3184,7 +3120,7 @@ JAWS.</label></li>
 <li><label><input type="checkbox" />Checks 1, 6, 9 and 13 with
 Narrator.</label></li>
 <li><label><input type="checkbox" />F1 in each of the four new windows
-gives the window’s purpose, then the focused control’s
+gives the window's purpose, then the focused control's
 help.</label></li>
 </ul>
 <h2
@@ -3195,11 +3131,11 @@ or Type a Command: Jev, your own AI, and the lines you hear
 (<code>docs/release/jev-live-test-2026-11-09.md</code>), but nobody has
 yet heard the new windows and lines with a screen reader. Start with a
 profile that has never answered the question (no
-<code>command-key.json</code> in the app’s data folder), signed in to
-QUILL’s free AI.</p>
+<code>command-key.json</code> in the app's data folder), signed in to
+QUILL's free AI.</p>
 <ol type="1">
-<li><strong>The question.</strong> In QUILL, press F11, type “make the
-words a bit bigger”, press Enter. The question opens once: its text is
+<li><strong>The question.</strong> In QUILL, press F11, type "make the
+words a bit bigger", press Enter. The question opens once: its text is
 read, and the three buttons are Use Jev, Use My Own AI Instead and Match
 on This Computer Only, with no access keys. Tab reaches each; F1 on each
 gives its help.</li>
@@ -3207,26 +3143,26 @@ gives its help.</li>
 This Computer Only: the request is matched on the computer, nothing is
 said about Jev, and the question never comes back.</li>
 <li><strong>Use Jev.</strong> Answer Use Jev. The request runs (or Did
-You Mean opens) with no extra announcement. Press F11 again with “make
-it bowled”: Did You Mean, or a plain “I can’t” line; never a silent
+You Mean opens) with no extra announcement. Press F11 again with "make
+it bowled": Did You Mean, or a plain "I can't" line; never a silent
 nothing.</li>
 <li><strong>Jev unavailable.</strong> Disconnect from the network, press
-F11, type “the thing that counts words”. You hear one line, once, “…so I
-matched it here” (or “…so I’m asking your AI” with your own AI chosen),
-and not again for the rest of the day.</li>
+F11, type "the thing that counts words". You hear one line, once, "...so
+I matched it here" (or "...so I'm asking your AI" with your own AI
+chosen), and not again for the rest of the day.</li>
 <li><strong>Use My Own AI Instead.</strong> With your ChatGPT plan or
 Copilot chosen in Choose Your AI, on a fresh profile, answer Use My Own
-AI Instead, type “the thing that counts words”. You hear “Asking your
-AI.” once, then Word Count runs or Did You Mean opens. Typing during the
+AI Instead, type "the thing that counts words". You hear "Asking your
+AI." once, then Word Count runs or Did You Mean opens. Typing during the
 wait goes nowhere.</li>
 <li><strong>Free AI only.</strong> With only the free AI and no sign-in,
 F11 never asks the question.</li>
-<li><strong>Quill Radio.</strong> Alt+F11, “turn it up a lot”: the same
+<li><strong>Quill Radio.</strong> Alt+F11, "turn it up a lot": the same
 question, once per profile, offering only Use Jev and Match on This
 Computer Only.</li>
 <li><strong>QUILL Lite.</strong> Checks 1, 3 and 5 in QUILL Lite.</li>
 <li><strong>Changing the answer.</strong> In each app,
-Ctrl+Alt+Shift+F1, then Alt+H: the question opens with “Right now: …”
+Ctrl+Alt+Shift+F1, then Alt+H: the question opens with "Right now: ..."
 read first; Escape keeps the answer, and a new answer is followed by one
 line saying where requests go now.</li>
 </ol>
@@ -3240,8 +3176,8 @@ Narrator.</label></li>
 id="github-workbench-review-threads-explore-and-job-logs-1778-2026-11-07">GitHub
 Workbench: review threads, Explore and job logs (#1778, 2026-11-07)</h2>
 <p>Shipped in QUILL 1.0 and QUILL Lite 2.0 without a recorded
-screen-reader pass. Its notes used to say “native screen-reader
-acceptance is pending”; this is that acceptance. Use a repository with
+screen-reader pass. Its notes used to say "native screen-reader
+acceptance is pending"; this is that acceptance. Use a repository with
 an open pull request that has review comments, and a signed-in
 account.</p>
 <ol type="1">
@@ -3289,7 +3225,7 @@ heard whole, without the reader stopping halfway or spelling anything
 out.</p>
 <ol type="1">
 <li><strong>Runners.</strong> Repository &gt; Actions &gt; Runners: each
-row says the runner’s name, online or offline, busy or idle, and its
+row says the runner's name, online or offline, busy or idle, and its
 system. Signed in without administration, the node note says why the
 list is empty.</li>
 <li><strong>Software bill of materials.</strong> Ctrl+Alt+B saves a file
@@ -3305,10 +3241,10 @@ contributor rows read as sentences.</li>
 <li><strong>My Packages.</strong> Each row says type, name, visibility,
 versions and repository. Delete Package Version lists versions with
 their tags.</li>
-<li><strong>Star Lists.</strong> Ctrl+N makes a list; Star Lists… on a
+<li><strong>Star Lists.</strong> Ctrl+N makes a list; Star Lists... on a
 repository shows a check list in which the lists it is on are already
 checked, and the reader says checked and not checked.</li>
-<li><strong>Profiles.</strong> People &gt; My Profile: the year’s total,
+<li><strong>Profiles.</strong> People &gt; My Profile: the year's total,
 the busiest day, both streaks and one row a month, with no calendar of
 squares anywhere.</li>
 <li><strong>Unlink Branch and Not a Duplicate</strong> on an issue: the
@@ -3320,19 +3256,19 @@ severity and state; New Here walks through the four questions; Search
 <li><strong>My Keys.</strong> Each key with its fingerprint, which is
 read as letters and numbers without stalling. Ctrl+N with a .pub file:
 the file dialog opens in the .ssh folder.</li>
-<li><strong>Settings &gt; Webhooks.</strong> A new webhook’s secret is
+<li><strong>Settings &gt; Webhooks.</strong> A new webhook's secret is
 typed in a password box and is never echoed: the reader says only that
 characters were typed. Recent Deliveries lists results newest
 first.</li>
 <li><strong>Deploy Keys and Autolinks.</strong> Ctrl+N in each, then
 Delete on the new row.</li>
-<li><strong>An organization’s webhooks</strong> under Organizations &gt;
+<li><strong>An organization's webhooks</strong> under Organizations &gt;
 org &gt; Webhooks.</li>
-<li><strong>Sponsors.</strong> A person’s Sponsor node reads each tier’s
+<li><strong>Sponsors.</strong> A person's Sponsor node reads each tier's
 price; Sponsor at This Tier says the price twice and wants the login
 typed. Cancel there.</li>
 <li><strong>The wiki.</strong> Repository &gt; Wiki says whether it is
-on; Ctrl+Alt+W opens the clone window with the wiki’s address already in
+on; Ctrl+Alt+W opens the clone window with the wiki's address already in
 the box.</li>
 <li><strong>QUILL Lite.</strong> Checks 1, 5, 7, 10 and 12 from Tools
 &gt; GitHub Workbench.</li>
@@ -3365,7 +3301,7 @@ selected and reads by line with the arrow keys.</li>
 Task, answer Yes to using the notes, send an instruction, then press
 Alt+D (<strong>Loaded</strong>) in the task window. The second list has
 focus and names <code>AGENTS.md</code> as sent.</li>
-<li>Press <strong>Refresh</strong>. QUILL says “Refreshed” and the two
+<li>Press <strong>Refresh</strong>. QUILL says "Refreshed" and the two
 counts, once, and it is on the braille display.</li>
 </ol>
 <ul class="task-list">
@@ -3380,7 +3316,7 @@ and Answer Waiting Request (#2576)</h3>
 command, so the task asks before it runs.</p>
 <ol type="1">
 <li>Send the instruction, then go to the document before the question
-opens. The status bar’s Project cell says waiting.</li>
+opens. The status bar's Project cell says waiting.</li>
 <li>Press Alt+Shift+3. Agent Activity opens and the reader says the list
 <strong>Waiting for you</strong> and the request as one sentence. QUILL
 says nothing.</li>
@@ -3389,8 +3325,8 @@ place.</li>
 <li>Press Alt+Shift+3, then Enter on the request. Its own question opens
 with its own buttons. Choose Allow once. The row now says Answered and
 has not moved.</li>
-<li>Press Alt+Shift+3 with nothing waiting. QUILL says “Nothing is
-waiting for you.” once, and it is on the braille display.</li>
+<li>Press Alt+Shift+3 with nothing waiting. QUILL says "Nothing is
+waiting for you." once, and it is on the braille display.</li>
 <li>Press Alt+Shift+7. Arrow through <strong>Activity</strong>: each row
 is one sentence beginning with its turn. A row added while you read does
 not move you.</li>
@@ -3421,9 +3357,9 @@ it carries a count of files changed.</li>
 <li>Press F9 in the task window. The closing sentence is said again, and
 is on the braille display.</li>
 <li>Choose Steps and send again. Each finished command is said once, and
-the edit is said with its size (“Changed …, 1 line added.”).</li>
+the edit is said with its size ("Changed ..., 1 line added.").</li>
 <li>While a turn runs, press Alt+Shift+8 in the task window, then from
-the document. Each says one sentence beginning “Working on turn”, and
+the document. Each says one sentence beginning "Working on turn", and
 nothing is said until you press.</li>
 <li>In Quiet, send an instruction whose command fails. The failure is
 spoken.</li>
@@ -3494,7 +3430,7 @@ needs more. At 4 steps the notice is spoken once and is on the braille
 display. At 5 one question asks whether to go on. No stops the
 turn.</li>
 <li>Open AI Usage with Codex signed in. The Codex row is read as one
-sentence and names OpenAI’s count, or says Codex does not report
+sentence and names OpenAI's count, or says Codex does not report
 usage.</li>
 </ol>
 <ul class="task-list">
@@ -3512,66 +3448,67 @@ conversation features (2026-12-25, #2530, #2533, #2534, #2535,
 <p>In QUILL and in QUILL Lite, with an AI connected. Open Ask with
 Ctrl+6.</p>
 <ol type="1">
-<li><p><strong>A long reply.</strong> Ask for “a 300-word explanation of
-Markdown headings”. When the reply arrives you hear one sentence and
-“And N more words”, once, and it is on the braille display. The rest is
+<li><p><strong>A long reply.</strong> Ask for "a 300-word explanation of
+Markdown headings". When the reply arrives you hear one sentence and
+"And N more words", once, and it is on the braille display. The rest is
 not read. Alt+1 then reads all of it.</p></li>
-<li><p><strong>A reply with code.</strong> Ask for “a ten-line Python
-example”. The code is not read out; you hear “Code block, Python, 10
-lines” (the count may differ).</p></li>
+<li><p><strong>A reply with code.</strong> Ask for "a ten-line Python
+example". The code is not read out; you hear "Code block, Python, 10
+lines" (the count may differ).</p></li>
 <li><p><strong>Read in QUILL</strong> (Alt+R; Read in QUILL Lite in
 QUILL Lite). Focus moves to the editor, the reader says the document,
-and QUILL says “Opened for reading, on the newest message. Escape goes
-back to the conversation.” H (or the editor’s heading keys) moves by
+and QUILL says "Opened for reading, on the newest message. Escape goes
+back to the conversation." H (or the editor's heading keys) moves by
 message. Typing changes nothing. Escape puts focus back in Your
 message.</p></li>
 <li><p><strong>Messages</strong> (Alt+G). Arrowing reads each whole
 message. Alt+F on a long message says its first sentence and how many
 more words, and nothing else.</p></li>
-<li><p><strong>Links and Files</strong> (Alt+K). Ask “Write the path
+<li><p><strong>Links and Files</strong> (Alt+K). Ask "Write the path
 C:\Windows\notepad.exe and the link <a
-href="https://example.com">https://example.com</a> on separate lines”.
+href="https://example.com">https://example.com</a> on separate lines".
 Each row reads as name, kind, folder. On notepad.exe, Open says it is a
 program and why, and no question appears. A reply that names an existing
 .py or .js file lists it as a document: Open asks, and Yes opens it in
 the editor as text; nothing runs. On the link, Open asks with the whole
-address, and No is the default button. Copy says “Copied.”</p></li>
+address, and No is the default button. Copy says "Copied."</p></li>
 <li><p><strong>Ask Aside</strong> (Alt+A). In a conversation with at
-least one reply, press Alt+A, type “What was my first question?” and
-press Enter. You hear “Working. Escape stops.”, then the answer once,
+least one reply, press Alt+A, type "What was my first question?" and
+press Enter. You hear "Working. Escape stops.", then the answer once,
 and it is on the braille display; focus stays in the question box. Tab
-reaches Answer and Earlier asides, where the row reads “You asked …
-Answer …”. Close the window: the conversation’s transcript and Messages
-list do not contain the aside. Ask another and press Escape at once: you
-hear “Stopped. Nothing was kept.” and the window stays open.</p></li>
+reaches Answer and Earlier asides, where the row reads "You asked ...
+Answer ...". Close the window: the conversation's transcript and
+Messages list do not contain the aside. Ask another and press Escape at
+once: you hear "Stopped. Nothing was kept." and the window stays
+open.</p></li>
 <li><p><strong>Find in Saved Conversations</strong> (Alt+F). With at
 least two saved conversations, press Alt+F, type a word one of them
-contains and press Enter. You hear “Searching N conversations.” and then
+contains and press Enter. You hear "Searching N conversations." and then
 the number of matches, once, and focus moves to Results, where each row
 reads as conversation, when, who, and the words around the match. Enter
 on a row: the conversation window shows that conversation, the reader
-reads the matching message, and you hear “Opened …, on message N of M.”
-once. Press Alt+F again within ten minutes: the words and results are
-still there.</p></li>
+reads the matching message, and you hear "Opened ..., on message N of
+M." once. Press Alt+F again within ten minutes: the words and results
+are still there.</p></li>
 <li><p><strong>Second Opinion</strong> (Alt+O). Needs two AIs set up.
 After a reply, press Alt+O. Focus is on Review with, which lists the
 other AI; nothing has been sent. Tab to Before you send and What will be
 sent and read them: the AI named is the one chosen, and the text is one
 instruction, your question and the answer. Tab to Send for Review (it
-has no access key) and press Space: you hear “Sending the question and
-the answer to …” and then “Second opinion from …” with the review, once,
-and it is on the braille display. Second opinion starts with the line
-saying which AI wrote it and that these are not your words. Close: the
-conversation has not changed. With only one AI set up, Alt+O says no
+has no access key) and press Space: you hear "Sending the question and
+the answer to ..." and then "Second opinion from ..." with the review,
+once, and it is on the braille display. Second opinion starts with the
+line saying which AI wrote it and that these are not your words. Close:
+the conversation has not changed. With only one AI set up, Alt+O says no
 other AI is set up and no window opens.</p></li>
-<li><p><strong>Find in Saved Conversations from the AI menu</strong>
-(Alt+Shift+). With the caret in a document and no conversation window
-open, press the key (it is also in the AI menu, with its key in the
-label). The same find window opens. Search and press Enter on a row: a
-conversation window opens, the reader says the window and then the
-matching message, not the message box, and you hear “Opened …, on
-message N of M.” once. Escape in the find window returns to the document
-and says nothing.</p></li>
+<li><p><strong>Find in Saved Conversations</strong> from the AI menu.
+With the caret in a document and no conversation window open, press the
+key (it is also in the AI menu, with its key in the label). The same
+find window opens. Search and press Enter on a row: a conversation
+window opens, the reader says the window and then the matching message,
+not the message box, and you hear "Opened ..., on message N of M." once.
+Escape in the find window returns to the document and says
+nothing.</p></li>
 </ol>
 <ul class="task-list">
 <li><label><input type="checkbox" />Checks 1 to 9 with NVDA, in QUILL
@@ -3581,6 +3518,5 @@ and QUILL Lite.</label></li>
 <li><label><input type="checkbox" />Checks 1, 3, 5, 6 and 8 with
 Narrator.</label></li>
 </ul>
-</main>
 </body>
 </html>
