@@ -180,7 +180,7 @@ class AiConversationToolsMixin:
 
         def on_shown(frame: Any) -> None:
             sentence = frame._place_at(*found)
-            focus_on(frame, frame._transcript)  # the message that matched, not the box
+            focus_on(frame, frame._reading_control())  # match in the active look, not the composer
             # After focus lands: the reader says the window and the line, and
             # only the app knows which conversation and which message it is.
             _after_focus(self._announce, sentence)  # type: ignore[attr-defined]

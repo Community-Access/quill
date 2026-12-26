@@ -49,7 +49,6 @@ from quill.core.ai.conversation_model import ConversationModel, RecordKind, Sess
 from quill.core.ai.events import AgentEvent, AgentEventKind
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_approval
-from quill.ui.agent_views_host import AgentViewsHost
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
@@ -59,6 +58,7 @@ from quill.ui.agent_window_replies import AgentRepliesMixin
 from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box, set_purpose
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
+from quill.ui.native_agent_views import NativeAgentViews
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
 
@@ -161,9 +161,6 @@ class AgentWindow(
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
         self.transcript = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self._views = AgentViewsHost(
-            self._model, lambda row: self._append_classic(row.classic_text or "")
-        )
         set_accessible_name(self.transcript, "Conversation")
         self.transcript.SetHelpText(
             "Everything said in this task: what you asked, each step taken, and the "
@@ -178,6 +175,20 @@ class AgentWindow(
             words.status_line(hooks.connection),
             "Which AI is doing the task, and whether it is working, stopping or done.",
             grow=False,
+        )
+        self._views = NativeAgentViews(
+            self._model,
+            lambda row: self._append_classic(row.classic_text or ""),
+            window=self,
+            parent=panel,
+            sizer=sizer,
+            classic=self.transcript,
+            composer=lambda: getattr(self, "instruction", None),
+            announce=hooks.announce,
+            window_kind="project_task"
+            if type(self).__name__ == "ProjectTaskWindow"
+            else "agent_task",
+            chord_for=getattr(hooks.insight, "chord_for", None),
         )
         field_label = wx.StaticText(panel, label="&Instruction")
         self.instruction = make_prompt_box(  # the send key and its rules (#2549)

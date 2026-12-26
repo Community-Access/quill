@@ -436,6 +436,7 @@ class ProjectTaskWindow(AgentWindow):
         if where is None:
             self._hooks.announce(missing)
             return
+        self._views.show_classic_for_navigation()
         self.transcript.SetFocus()
         self.transcript.SetInsertionPoint(min(where, self.transcript.GetLastPosition()))
 

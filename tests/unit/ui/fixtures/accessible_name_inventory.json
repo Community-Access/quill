@@ -330,6 +330,8 @@
   "quill/ui/activity_window.py::show_activity::wx.TextCtrl": "named",
   "quill/ui/agent_activity_window.py::ActivityFrame.__init__::wx.ListBox": "named",
   "quill/ui/agent_activity_window.py::ActivityFrame.__init__::wx.ListBox#2": "named",
+  "quill/ui/agent_answer_list_panel.py::AgentAnswerListPanel.__init__::wx.TextCtrl": "named",
+  "quill/ui/agent_answer_list_panel.py::_report::wx.ListCtrl": "named",
   "quill/ui/agent_approval.py::ApprovalDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/agent_grants_dialog.py::AgentGrantsDialog.__init__::wx.ListBox": "named",
   "quill/ui/agent_grants_dialog.py::AgentGrantsDialog.__init__::wx.ListBox#2": "named",
