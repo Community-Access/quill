@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "quillville",
   "app_name": "QuillVille",
-  "sequence": 5,
-  "generated_at": "2026-12-26T04:34:07Z",
-  "expires_at": "2027-03-26T04:34:07Z",
+  "sequence": 6,
+  "generated_at": "2026-12-26T04:42:05Z",
+  "expires_at": "2027-03-26T04:42:05Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "1.0.0+2"
+      "current": "1.0.0+3"
     },
     "beta": {
       "current": "1.0.0+3"
@@ -19,6 +19,7 @@
       "version": "1.0.0+3",
       "tag": "quill-quillville-v1.0.0-build.3",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,6 +27,12 @@
           "channel": "beta",
           "at": "2026-12-26T04:34:07Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-26T04:42:05Z",
+          "by": "promote_release.py",
+          "reason": "urgent fix: Perspective Meetings could not be installed from the portable edition"
         }
       ],
       "published_at": "2026-12-26T04:34:07Z",
