@@ -17,6 +17,7 @@
   "ai_own_key_provider": "documented",
   "ai_privacy_accepted_version": "documented",
   "ai_prompt_default_model": "documented",
+  "ai_prompt_send_key": "documented",
   "ai_tts_model": "grandfathered",
   "ai_tts_provider": "documented",
   "ai_tts_speed": "grandfathered",

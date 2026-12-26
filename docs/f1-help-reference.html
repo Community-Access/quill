@@ -13840,7 +13840,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 399 audited sites (399 helped).</p>
+<p>Control coverage: 402 audited sites (402 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL's free AI to summarize,
@@ -13884,10 +13884,10 @@ like, a question about it. The picture goes to OpenAI on your ChatGPT
 subscription and the description comes back in a window you can read,
 copy or insert into your document.</p>
 <p><strong>Ask Aside.</strong> Ask a side question about the
-conversation without adding it to the conversation. The question is sent
-with the conversation so far, and the answer is shown and kept here only
-until the conversation window closes. Escape stops a question that is
-still being answered.</p>
+conversation or task without adding it to either. The question is sent
+with what has been said so far, and the answer is shown and kept here
+only until that window closes; in a task the AI may only read. Escape
+stops a question that is still being answered.</p>
 <p><strong>AutoCorrect Entries.</strong> Every correction AutoCorrect
 makes as you type, built in and your own, one per row: teh becomes the.
 Type in Find to narrow the list. Add makes a correction of your own,
@@ -14588,6 +14588,13 @@ works. Outcomes, the default, says what each turn came to and each
 problem once. Steps also says each finished step and the size of each
 edit. Quiet says only failures, results that carry a count, and
 questions for you. The task window has the same choice.</li>
+<li><code>self.send_key</code>: Which key sends what you type in an AI
+prompt box: the AI Conversation window, Ask, Ask Aside and the AI task
+windows. Enter sends is the default; Shift+Enter then makes a new line,
+and inside a code block opened with three backticks Enter makes a new
+line until the block is closed. With Control+Enter sends, Enter always
+makes a new line. Control+Enter always sends, and pasting never
+sends.</li>
 </ul>
 <h4 id="profilerow-quillappslite_preferences_profilepy">ProfileRow
 (<code>quill/apps/lite_preferences_profile.py</code>)</h4>
@@ -14683,25 +14690,18 @@ sent yet.</li>
 <h4 id="asidedialog-quilluihosted_ai_asidepy">AsideDialog
 (<code>quill/ui/hosted_ai_aside.py</code>)</h4>
 <ul>
-<li><code>self.question</code>: Type a question about the conversation
-so far and press Enter. It is answered here and is not added to the
-conversation. Escape stops a question that is still being answered.</li>
 <li><code>self.earlier</code>: The side questions asked from this
 conversation window since it was opened, newest first, each with its
 whole answer. They are not saved anywhere, and they go when the
 conversation window closes.</li>
 <li><code>self._ask</code>: Sends your side question with the
-conversation so far. The same as pressing Enter in the question
-box.</li>
+conversation so far. The same as the send key in the question box.</li>
 <li><code>close</code>: Closes this window and goes back to the
 conversation, which is as it was.</li>
 </ul>
 <h4 id="aichatframe-quilluihosted_ai_chatpy">AiChatFrame
 (<code>quill/ui/hosted_ai_chat.py</code>)</h4>
 <ul>
-<li><code>self._message</code>: Type what you want to say and press
-Enter to send it. The reply is read aloud and added to the conversation
-above.</li>
 <li><code>self._send_button</code>: Sends your message, with as much of
 the conversation so far as fits.</li>
 <li><code>fresh</code>: Forgets this conversation and starts again.
@@ -15082,10 +15082,6 @@ again. Escape does the same.</li>
 id="projecttaskwindow-quilluiproject_task_windowpy">ProjectTaskWindow
 (<code>quill/ui/project_task_window.py</code>)</h4>
 <ul>
-<li><code>self.instruction</code>: Type what you want done in this
-project, then press Enter: a change, a question about the code, or what
-to test. While a task runs, Enter queues what you type for when the turn
-ends, and Control Shift Enter steers the running turn with it.</li>
 <li><code>self.coach</code>: When checked, the agent does not change
 files or run commands. It reads the project, explains, and points you to
 the file and line, and you make the change yourself. Good for
@@ -15742,10 +15738,6 @@ kept.</li>
 <li><code>self.transcript</code>: Everything said in this task: what you
 asked, each step taken, and the summary at the end. Read it with the
 arrow keys.</li>
-<li><code>self.instruction</code>: Type what you want done to this
-document, then press Enter. While a task runs, Enter queues what you
-type for when the turn ends, and Control Shift Enter steers the running
-turn with it.</li>
 <li><code>self.send_button</code>: Starts a task with what you typed.
 While a task runs, it queues your message to be sent when the turn
 ends.</li>
@@ -15759,6 +15751,28 @@ for later. While it waits, nothing is allowed or refused, and the task
 does not go on.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
+</ul>
+<h4 id="module-level-quilluiai_prompt_boxpy">(module level)
+(<code>quill/ui/ai_prompt_box.py</code>)</h4>
+<ul>
+<li><code>toggle</code>: When checked, Enter makes a new line in the box
+above and Control Enter sends. When not checked, the default, Enter
+sends and Shift Enter makes a new line. The same choice as Key that
+sends an AI prompt in the settings, and it changes every AI window at
+once.</li>
+</ul>
+<h4
+id="agentrepliesmixin-quilluiagent_window_repliespy">AgentRepliesMixin
+(<code>quill/ui/agent_window_replies.py</code>)</h4>
+<ul>
+<li><code>listed</code>: Lists every instruction you gave and every
+reply in this task, each row the whole message. Enter opens one with its
+headings and tables; the list also has Hear First Sentence. Nothing is
+sent.</li>
+<li><code>aside</code>: Asks a side question about this task, such as
+what did you change in the last file, and shows the answer in its own
+window. It may only read, never change anything, and neither the
+question nor the answer is added to the task.</li>
 </ul>
 <h4 id="module-level-quilluipaste_filepy">(module level)
 (<code>quill/ui/paste_file.py</code>)</h4>

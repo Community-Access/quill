@@ -4,14 +4,11 @@ Shared by both editors, like the pad (:mod:`quill.ui.hosted_ai_pad`), and built
 from the same furniture (:mod:`quill.ui.hosted_ai_dialogs`): a modeless frame,
 Close bound by hand, every sentence in a read-only field Tab can reach.
 
-**Where focus lives.** In the message box, the whole time. Type, press Enter,
-and keep typing: the reply is read aloud when it arrives, because it lands in
-the transcript, which does not have focus -- the one case GATE-13 says the app
-must speak. The transcript is one Shift+Tab away for reading it again, word by
-word, and the last reply can be copied or put into the document from here.
-
-For supported transcription setup questions, Ask offers the setup window
-locally before reading context or sending a chat request.
+**Where focus lives.** In the message box, the whole time. Type, send (Enter
+unless changed, :mod:`quill.ui.ai_prompt_box`), and keep typing: the reply is
+read aloud when it arrives in the transcript, which does not have focus -- the
+one case GATE-13 says the app must speak. Supported transcription setup
+questions are offered the setup window locally, before anything is sent.
 
 Nothing here edits the document without a button press, and that edit goes
 through the ordinary undo stack like every other AI edit.
@@ -48,13 +45,13 @@ from typing import Any
 import wx
 
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
-from quill.ui.accessible_names import set_accessible_name
 from quill.ui.ai_conversation_tools import (
     RecentMessageReader,
     bind_recent_message_keys,
     export_conversation_to_file,
     show_message_list,
 )
+from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box, remember_host
 from quill.ui.hosted_ai_chat_more import ChatMoreMixin
 from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 from quill.ui.hosted_ai_choose_commands import choose_first
@@ -126,15 +123,16 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
         self._add_before_message(panel, sizer)  # an app's quick list (hosted_ai_app_ask)
         label = wx.StaticText(panel, label="Your &message")
-        self._message = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
-        set_accessible_name(self._message, "Your message")
-        self._message.SetHelpText(
-            "Type what you want to say and press Enter to send it. The reply is "
-            "read aloud and added to the conversation above."
+        self._message = make_prompt_box(  # Enter, Shift+Enter, code blocks (#2549)
+            panel,
+            name="Your message",
+            purpose="Type what you want to say. The reply is added to the conversation above",
+            send=lambda: self._send(),
+            announce=announce,
         )
-        self._message.Bind(wx.EVT_TEXT_ENTER, lambda _e: self._send())
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self._message, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_send_key_toggle(panel, sizer, border=_PAD)
 
         self._send_button = wx.Button(panel, label="&Send")
         self._send_button.SetHelpText(
@@ -502,6 +500,7 @@ def open_for(
     """
     if choose_first(host) or not host._ai_ready():
         return
+    remember_host(host)  # the send key is kept in this editor's settings (#2549)
     service = host._ai_service()
     if not _direct_service(service) and not service.signed_in:
         host._announce(

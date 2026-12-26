@@ -52,7 +52,9 @@ class AgentTaskMixin:
         (codex.md 10A.8).
         """
         from quill.core.ai.connection_caps import AGENT_TOOLS
+        from quill.ui.ai_prompt_box import remember_host
 
+        remember_host(self)  # every task window's send key is this editor's (#2549)
         if not self._ai_switched_on():
             return None
         if self._ai_safe_mode():
@@ -91,6 +93,8 @@ class AgentTaskMixin:
             starter=starter,
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
+            # Read in QUILL (#2530): the same door the conversation window is lent.
+            chat_tools=self._ai_chat_tools() if hasattr(self, "_ai_chat_tools") else None,
         )
         self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
 

@@ -340,11 +340,13 @@ def test_control_shift_enter_steers_and_plain_keys_do_not(world, monkeypatch) ->
     monkeypatch.setattr(window, "steer", lambda: steered.append(True))
     event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
     event.SetKeyCode(wx.WXK_RETURN)
-    window._on_instruction_key(event)  # Enter alone is Send's, not Steer's
+    monkeypatch.setattr(window, "send", lambda: None)
+    window.instruction.SetValue("Skip the tests.")
+    window.instruction.GetEventHandler().ProcessEvent(event)  # Enter alone sends
     assert steered == []
     event.SetControlDown(True)
     event.SetShiftDown(True)
-    window._on_instruction_key(event)
+    window.instruction.GetEventHandler().ProcessEvent(event)
     assert steered == [True]
 
 

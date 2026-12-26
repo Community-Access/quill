@@ -618,7 +618,10 @@ message, and which service answers it.</li>
 end, as “You:” and “AI:” paragraphs. It is read-only. Press Shift+Tab
 from the message box to reach it.</li>
 <li><strong>Your message.</strong> This is where you start. Type, then
-press <strong>Enter</strong> to send.</li>
+press <strong>Enter</strong> to send; <strong>Shift+Enter</strong> makes
+a new line (see <em>Sending a prompt, and new lines</em>, below). Under
+it is the check box <strong>Enter makes a new line; Control+Enter
+sends</strong>.</li>
 <li>The buttons: <strong>Send</strong>, <strong>New
 Conversation</strong>, <strong>Copy Last Reply</strong>,
 <strong>Messages…</strong>, <strong>Export Conversation…</strong>,
@@ -696,6 +699,37 @@ file, each under its own heading.</p>
 <p>These work the same on QUILL’s free AI, your own key, your ChatGPT
 plan and GitHub Copilot, and every one saves to the same <strong>Saved
 Conversations</strong>.</p>
+<h3 id="sending-a-prompt-and-new-lines">Sending a prompt, and new
+lines</h3>
+<p>Every AI prompt box in QUILL Lite works the same way: <strong>Your
+message</strong> here and in Ask, <strong>Your side question</strong> in
+Ask Aside, and <strong>Instruction</strong> in Do a Document Task and Do
+a Project Task. Each box holds more than one line.</p>
+<p>These are the rules, and there are no others:</p>
+<ul>
+<li><strong>Enter</strong> sends. <strong>Shift+Enter</strong> makes a
+new line.</li>
+<li><strong>Ctrl+Enter</strong> always sends, whichever way you have set
+the keys.</li>
+<li>While the cursor is inside a code block you opened with three
+backticks and have not closed yet, <strong>Enter</strong> makes a new
+line instead of sending. Type the closing three backticks and
+<strong>Enter</strong> sends again. Only what is before the cursor
+counts. The first time this happens, QUILL Lite says once: “New line,
+not sent: you are inside a code block.”</li>
+<li><strong>Enter</strong> in an empty box does nothing, and says
+nothing.</li>
+<li>Pasting never sends, even text with line breaks.</li>
+<li>While a task is running, sending queues your message, and
+<strong>Ctrl+Shift+Enter</strong> steers the task.</li>
+</ul>
+<p>If you would rather <strong>Enter</strong> always made a new line,
+check <strong>Enter makes a new line; Control+Enter sends</strong>, one
+<strong>Tab</strong> after the prompt box. Then
+<strong>Ctrl+Enter</strong> sends and <strong>Enter</strong> makes a new
+line. It is the same choice as <strong>Key that sends an AI
+prompt</strong> in Preferences: change it in either place and every AI
+window follows at once.</p>
 <h3 id="long-answers">Long answers</h3>
 <p>A long reply is not read out when it arrives. For a reply of more
 than about 60 words, QUILL Lite says its first sentence and then how
@@ -1031,13 +1065,17 @@ AI that runs tasks)” and pressing it offers to switch.</p>
 <p>The window has these things, in Tab order:
 <strong>Conversation</strong>, a read-only record of the task;
 <strong>Status</strong>, which names GitHub Copilot or your selected
-own-key AI; <strong>Instruction</strong>, where focus starts;
+own-key AI; <strong>Instruction</strong>, where focus starts; the check
+box <strong>Enter makes a new line; Control+Enter sends</strong>;
 <strong>Queued messages</strong>, a list that is there only while a
-message is waiting; <strong>Send</strong>; <strong>Steer</strong>;
-<strong>Stop</strong>; and <strong>Close</strong>. Type what you want
-done and press <strong>Enter</strong>. <strong>Stop</strong> ends the
-task at once, and <strong>Close</strong> stops a task that is still
-running.</p>
+message is waiting; <strong>Messages…</strong>, <strong>Read in QUILL
+Lite</strong> (<strong>Alt+R</strong>) and <strong>Ask Aside…</strong>;
+<strong>Send</strong>; <strong>Steer</strong>; <strong>Stop</strong>;
+and <strong>Close</strong>. Type what you want done and press
+<strong>Enter</strong>; <strong>Shift+Enter</strong> makes a new line
+(see <em>Sending a prompt, and new lines</em>). <strong>Stop</strong>
+ends the task at once, and <strong>Close</strong> stops a task that is
+still running.</p>
 <p>You can change a task’s direction without stopping it, and nothing
 you type is lost. Press <strong>Enter</strong> while a task runs and
 your message is queued: you hear “Queued.”, and it goes out as the next
@@ -1080,9 +1118,29 @@ task the same window lists the project’s permission rules that apply,
 for reading only.</p>
 <p>When the task ends you hear its summary, such as “Done. 1 change
 applied: Changed the document. Each is one Undo.” It is built from what
-really happened and says how many changes you declined; the AI’s own
-summary follows in the conversation. Nothing else is spoken; the
+really happened and says how many changes you declined. The AI’s own
+reply is said after it: all of a short reply, and the first sentence and
+its length of a long one, such as “The headings now run in order. And
+230 more words.” The whole reply is in the conversation. With
+<strong>Spoken progress</strong> set to Quiet the reply is not said, and
+a task that failed or paused says only why. Nothing else is spoken; the
 conversation fills in quietly, one <strong>Shift+Tab</strong> away.</p>
+<p><strong>Messages…</strong> lists every instruction you gave and every
+reply, each row the whole message, with <strong>Hear First
+Sentence</strong>. <strong>Read in QUILL Lite</strong>
+(<strong>Alt+R</strong>) opens the task as a read-only document with a
+heading for each message and the cursor on the newest;
+<strong>Escape</strong> there comes back to the task window. In a
+project task, <strong>Transcript</strong> (<strong>Alt+R</strong>) does
+the same.</p>
+<p><strong>Ask Aside…</strong> asks a side question about the task, such
+as “what did you change in the last file?”, in the same Ask Aside window
+as the conversation window. It goes to the AI doing the task, with the
+task so far, in a separate request that may only read the project’s
+files, never change, write or run anything. Neither the question nor the
+answer is added to the task. <strong>Escape</strong> stops a question
+still being answered. Before any task has run, there is nothing to ask
+about, and nothing is sent.</p>
 <p>By default, the task uses QUILL Lite’s document tools: read the
 outline, sections, selection or whole document; check accessibility;
 propose an edit; and run a short list of safe QUILL Lite commands.

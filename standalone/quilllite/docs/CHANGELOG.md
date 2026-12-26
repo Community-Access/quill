@@ -33,6 +33,18 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Sending an AI prompt: Enter, or Control+Enter if you prefer (2026-12-25)
+
+- **Enter sends, Shift+Enter makes a new line.** Every AI prompt box (the AI Conversation window, Ask, Ask Aside, Do a Document Task and Do a Project Task) now holds more than one line. **Enter** sends, as before, and **Shift+Enter** makes a new line. **Control+Enter** always sends, in either setting. Pasting text with line breaks never sends, and **Enter** in an empty box does nothing. (#2549)
+- **Code blocks keep their line breaks.** While the cursor is inside a code block you opened with three backticks and have not closed, **Enter** makes a new line instead of sending; close the block and **Enter** sends again. The first time this happens, QUILL Lite says why, once.
+- **Key that sends an AI prompt.** A new choice in Preferences, the same setting as QUILL's: **Enter sends** (the default) or **Control+Enter sends**, where **Enter** always makes a new line. A check box under every prompt box, **Enter makes a new line; Control+Enter sends**, changes the same setting.
+
+### Long answers and Ask Aside in AI task windows (2026-12-25)
+
+- **A task's reply is said, briefly.** When a turn of Do a Document Task or Do a Project Task ends, its summary is followed by the AI's own reply: all of a short one, the first sentence and its length of a long one. The whole reply is in the conversation. With Spoken progress set to Quiet, the reply is not said. (#2530)
+- **Messages... and Read in QUILL Lite.** **Messages...** in the task window lists every instruction and reply, each row the whole message. In Do a Document Task, **Read in QUILL Lite** (**Alt+R**) opens the task as a read-only document with a heading for each message; **Escape** there comes back to the task.
+- **Ask Aside in a task.** **Ask Aside...** in the task window asks a side question about the task and shows the answer in its own window. It may only read, never change anything, and neither the question nor the answer is added to the task. **Escape** stops it. (#2534)
+
 ### AI conversations: long answers, links, asides, search and second opinions (2026-12-25)
 
 - **A long AI reply is no longer read out in full when it arrives.** In the AI Conversation window, a reply of more than about 60 words is announced by its first sentence and its length, for example "The migration ran cleanly. And 412 more words." The whole reply stays in the conversation, **Alt+1** still reads all of it, and a short reply is read aloud as before. An answer put at the cursor or on the clipboard follows the same rule. There is no setting.

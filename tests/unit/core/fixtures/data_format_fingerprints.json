@@ -568,6 +568,7 @@
             "agent_narration": "str",
             "agent_step_budget": "int",
             "agent_request_budget": "int",
+            "ai_prompt_send_key": "str",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -661,7 +662,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "agent_step_budget and agent_request_budget added (#2564): optional, default 0, older files read unchanged"
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -727,6 +728,7 @@
             "agent_narration": "str",
             "agent_step_budget": "int",
             "agent_request_budget": "int",
+            "ai_prompt_send_key": "str",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1153,6 +1155,7 @@
           "agent_narration": "ai",
           "agent_step_budget": "ai",
           "agent_request_budget": "ai",
+          "ai_prompt_send_key": "ai",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1530,7 +1533,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": "agent_step_budget and agent_request_budget added (#2564): optional, default 0, older files read unchanged"
+      "note": ""
     },
     "quillville.settings": {
       "current": 1,

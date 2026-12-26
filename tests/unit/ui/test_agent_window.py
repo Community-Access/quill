@@ -104,7 +104,9 @@ def world(wx_session_app, monkeypatch, wx_call_after, tmp_path: Path):
     monkeypatch.setattr(module, "ask_approval", answer)
     built: list[AgentWindow] = []
 
-    def make(harness: _Harness, *, submit=None, connection: str = "copilot") -> AgentWindow:
+    def make(
+        harness: _Harness, *, submit=None, connection: str = "copilot", chat_tools=None
+    ) -> AgentWindow:
         hooks = AgentTaskHooks(
             announce=said.append,
             connection=connection,
@@ -123,6 +125,7 @@ def world(wx_session_app, monkeypatch, wx_call_after, tmp_path: Path):
                 run_command=commands.append,
             ),
             submit=submit or _inline,
+            chat_tools=chat_tools,
         )
         window = AgentWindow(None, hooks)
         built.append(window)
@@ -177,13 +180,15 @@ def test_allow_once_runs_the_step_and_the_summary_is_spoken_once(world) -> None:
 
     assert world.asked and "format.bold" in world.asked[0]
     assert world.commands == ["format.bold"]
-    assert world.said == ["Done. 1 change applied: Ran a command. Each is one Undo."]
+    # The summary, then the AI's own short reply, said whole (#2530).
+    summary_words = "Done. 1 change applied: Ran a command. Each is one Undo."
+    assert world.said == [f"{summary_words} I bolded the selection."]
     transcript = window.transcript.GetValue()
     assert "You: Bold the selection." in transcript
     assert "GitHub Copilot: I bolded the selection." in transcript
     # The summary, then what the turn used: written under it, never spoken (#2564).
     summary, _gap, usage = transcript.rstrip().rpartition("This turn: ")
-    assert summary.rstrip().endswith(world.said[0]) and usage.startswith("1 step, ")
+    assert summary.rstrip().endswith(summary_words) and usage.startswith("1 step, ")
     assert len(world.said) == 1
 
 
@@ -195,7 +200,8 @@ def test_dont_allow_runs_nothing_and_says_so_in_the_summary(world) -> None:
 
     assert world.commands == []
     assert world.said == [
-        "Done. No changes were made to the document. 1 proposed change was not applied."
+        "Done. No changes were made to the document. 1 proposed change was not applied. "
+        "I bolded the selection."
     ]
 
 

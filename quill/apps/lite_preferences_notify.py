@@ -23,6 +23,11 @@ key either, for the same reason.
 
 **Spoken progress of AI tasks** (#2607) follows that: QUILL's
 ``agent_narration``, under the family's label table.
+
+**Key that sends an AI prompt** (#2549) follows that: QUILL's
+``ai_prompt_send_key``, under the family's label table
+(:mod:`quill.core.ai.prompt_send`). The check box beside every AI prompt box
+switches the same field.
 """
 
 from __future__ import annotations
@@ -97,6 +102,25 @@ class NotifyPrefs:
         self.narration.SetSelection(narration.MODES.index(mode))
         sizer.Add(spoken, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
         sizer.Add(self.narration, 0, wx.LEFT | wx.RIGHT, pad)
+        from quill.core.ai import prompt_send
+
+        send_label = wx.StaticText(dialog, label=prompt_send.SEND_KEY_TITLE)
+        self.send_key = wx.Choice(
+            dialog, choices=[prompt_send.SEND_KEY_LABELS[mode] for mode in prompt_send.MODES]
+        )
+        set_accessible_name(self.send_key, prompt_send.SEND_KEY_TITLE)
+        self.send_key.SetHelpText(
+            "Which key sends what you type in an AI prompt box: the AI Conversation "
+            "window, Ask, Ask Aside and the AI task windows. Enter sends is the default; "
+            "Shift+Enter then makes a new line, and inside a code block opened with three "
+            "backticks Enter makes a new line until the block is closed. With Control+Enter "
+            "sends, Enter always makes a new line. Control+Enter always sends, and pasting "
+            "never sends."
+        )
+        chosen = prompt_send.normalize_mode(getattr(settings, prompt_send.SETTING, ""))
+        self.send_key.SetSelection(prompt_send.MODES.index(chosen))
+        sizer.Add(send_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, pad)
+        sizer.Add(self.send_key, 0, wx.LEFT | wx.RIGHT, pad)
         from quill.core.ai import task_usage
 
         self.budgets: dict[str, Any] = {}
@@ -130,6 +154,10 @@ class NotifyPrefs:
             setattr(self._settings, key, value)
         was = narration.normalize_mode(getattr(self._settings, narration.SETTING, ""))
         self._settings.agent_narration = narration.MODES[max(0, self.narration.GetSelection())]
+        from quill.core.ai import prompt_send
+
+        key_was = prompt_send.normalize_mode(getattr(self._settings, prompt_send.SETTING, ""))
+        self._settings.ai_prompt_send_key = prompt_send.MODES[max(0, self.send_key.GetSelection())]
         before = (
             bool(getattr(self._settings, "notify_transcription_finished", True)),
             bool(getattr(self._settings, "toasts_enabled", True)),
@@ -142,6 +170,7 @@ class NotifyPrefs:
         return (
             budgets_changed
             or was != self._settings.agent_narration
+            or key_was != self._settings.ai_prompt_send_key
             or before
             != (
                 self._settings.notify_transcription_finished,

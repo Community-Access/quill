@@ -16,9 +16,8 @@ field, task controls, approvals, and engines. Project commands have shortcuts:
 - **Allowed Commands** (Alt+W) and **Engine Tools** (Alt+L) are this
   project's own settings, kept in QUILL and never in the repository.
 
-**One task, many turns.** The runner lives as long as the window, so each
-turn hears what the earlier ones did and Undo Last Turn knows which turn was
-last.
+**One task, many turns.** The runner lives as long as the window, so each turn
+hears what the earlier ones did and Undo Last Turn knows which turn was last.
 
 **Focus (5.3).** Nothing here moves focus except a question the person is
 waiting on in this window. When the task needs an answer while the person is
@@ -29,9 +28,8 @@ opt-in AI task notification is the telling (#2559, :mod:`quill.ui.ai_task_notify
 and coming back to QUILL says the waiting sentence once.
 
 **Spoken (GATE-13):** the plan is ready, the task needs you, a distinct command failure,
-a turn applied, undone or done. Everything else fills in
-silently, and every spoken line goes through the editor's announcement
-service, so it is brailled too (GATE-BRAILLE).
+a turn applied, undone or done. Everything else fills in silently, and every
+spoken line goes through the announcement service, so it is brailled too.
 """
 
 from __future__ import annotations
@@ -52,6 +50,7 @@ from quill.core.ai import project_task_words as words
 from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import REVIEW_REQUEST, answer_words
+from quill.ui.ai_prompt_box import set_purpose
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
 
@@ -212,11 +211,11 @@ class ProjectTaskWindow(AgentWindow):
         self._present_next: list[_Waiting] = []
         self._told_waiting = False
         self.SetTitle(words.TITLE)  # the project is in the status line
-        self.instruction.SetHelpText(
-            "Type what you want done in this project, then press Enter: a change, a "
-            "question about the code, or what to test. While a task runs, Enter "
-            "queues what you type for when the turn ends, and Control Shift Enter "
-            "steers the running turn with it."
+        set_purpose(
+            self.instruction,
+            "Type what you want done in this project: a change, a question about the "
+            "code, or what to test. While a task runs, sending queues what you type for "
+            "when the turn ends, and Control Shift Enter steers the running turn with it",
         )
         self._add_project_controls()
         self._set_status("")
@@ -367,7 +366,7 @@ class ProjectTaskWindow(AgentWindow):
             return
         self._approval.reset()
         self.ui.reset()
-        self._write(task_words.transcript_line("You", words.EXPLAIN_REQUEST))
+        self._write_message("You", words.EXPLAIN_REQUEST)
         self._stream_begin(words.EXPLAIN_REQUEST)
         session = self._runner.explain_last_turn()
         if session is not None:

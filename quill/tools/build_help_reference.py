@@ -244,6 +244,8 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/prompt_edit_dialog.py",
             "quill/ui/autocorrect_entries_dialog.py",
             "quill/ui/agent_window.py",
+            "quill/ui/ai_prompt_box.py",
+            "quill/ui/agent_window_replies.py",
             "quill/ui/paste_file.py",
             "quill/ui/replace_jobs*.py",
             "quill/ui/fill_in_dialog.py",

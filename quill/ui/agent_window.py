@@ -53,6 +53,8 @@ from quill.ui.agent_window_insight import AgentWindowInsightMixin
 from quill.ui.agent_window_notices import AgentNoticesMixin
 from quill.ui.agent_window_questions import AgentQuestionsMixin
 from quill.ui.agent_window_queue import AgentQueueMixin
+from quill.ui.agent_window_replies import AgentRepliesMixin
+from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box, set_purpose
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 
@@ -101,9 +103,13 @@ class AgentTaskHooks:
     #: The app's :class:`~quill.ui.agent_insight_commands.TaskInsight`: what the
     #: window's own insight controls ask of the app (#2538).
     insight: Any = None
+    #: What the editor lends for Read in QUILL (:class:`~quill.ui.hosted_ai_chat_more.ChatTools`,
+    #: #2530); ``None`` in an app with no editor, and the button is not built.
+    chat_tools: Any = None
 
 
 class AgentWindow(
+    AgentRepliesMixin,
     AgentQueueMixin,
     AgentGrantsMixin,
     AgentWindowInsightMixin,
@@ -129,6 +135,9 @@ class AgentWindow(
         self._running = False
         self._reply: list[str] = []
         self._replied = False
+        #: Every instruction and reply, for Messages and Read in QUILL (#2530).
+        self._messages: list[tuple[str, str]] = []
+        self._turn_reply = ""
         self._speech_budget = self._new_budget()
         #: The instruction last sent, and the one held at a provider's limit (#2617).
         self._last_instruction = ""
@@ -160,18 +169,23 @@ class AgentWindow(
             grow=False,
         )
         field_label = wx.StaticText(panel, label="&Instruction")
-        self.instruction = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
-        set_accessible_name(self.instruction, "Instruction")
-        self.instruction.SetHelpText(
-            "Type what you want done to this document, then press Enter. While a "
-            "task runs, Enter queues what you type for when the turn ends, and "
-            "Control Shift Enter steers the running turn with it."
+        self.instruction = make_prompt_box(  # the send key and its rules (#2549)
+            panel,
+            name="Instruction",
+            purpose=(
+                "Type what you want done to this document. While a task runs, sending "
+                "queues what you type for when the turn ends, and Control Shift Enter "
+                "steers the running turn with it"
+            ),
+            send=lambda: self.send(),
+            announce=hooks.announce,
+            steer=lambda: self.steer(),
         )
         if hooks.instruction_help != _DOCUMENT_HELP:
-            self.instruction.SetHelpText(hooks.instruction_help)  # an app task's own
-        self.instruction.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.send())
+            set_purpose(self.instruction, hooks.instruction_help)  # an app task's own
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_send_key_toggle(panel, sizer, border=_PAD)
         self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 
         self.send_button = wx.Button(panel, label="&Send")
@@ -215,6 +229,7 @@ class AgentWindow(
         )
         close.SetHelpText("Closes this window, stopping a task that is still running.")
         self._add_insight_row(panel, sizer)  # quill/ui/agent_window_insight.py
+        self._add_reply_row(panel, sizer, self.send_button)  # agent_window_replies.py
 
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_ACTIVATE, self._on_notice_activate)
@@ -245,7 +260,7 @@ class AgentWindow(
             self._send_while_running(text)  # queued, or kept (#2549, #2622)
             return
         self.instruction.Clear()
-        self._write(words.transcript_line("You", text))
+        self._write_message("You", text)
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
         self._start(text)
@@ -377,7 +392,7 @@ class AgentWindow(
             from quill.core.ai.text_only import as_text
 
             name = words.engine_name(self._hooks.connection)
-            self._write(words.transcript_line(name, as_text(text)))
+            self._write_message(name, text, shown=as_text(text))
 
     def _finished(self, outcome: Any) -> None:
         self._running = False
@@ -407,7 +422,7 @@ class AgentWindow(
         self._set_status(status_text or summary.split(".", 1)[0] + ".")
         self._log_result(summary, failed=bool(outcome.error) or paused)  # for F9
         # The outcome: spoken and brailled once, in front, as the mode allows.
-        self._tell(self._outcome_words(summary, outcome))
+        self._tell(self._with_reply(self._outcome_words(summary, outcome), outcome))  # #2530
         # A turn held at a limit waits on Resume or Stop: that is needing you.
         if paused:
             self._notify(task_notify.EVENT_NEEDS_YOU)

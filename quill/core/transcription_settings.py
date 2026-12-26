@@ -27,6 +27,8 @@ class EditorDictationSettings(DictationSettings):
     #: Optional budgets for one turn of a project task (#2564); 0 is none.
     agent_step_budget: int = 0
     agent_request_budget: int = 0
+    #: The key that sends an AI prompt (#2549): enter | ctrl_enter.
+    ai_prompt_send_key: str = "enter"
 
 
 def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -38,6 +40,7 @@ def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
         "agent_narration": _narration(data.get("agent_narration")),
         "agent_step_budget": _budget(data.get("agent_step_budget")),
         "agent_request_budget": _budget(data.get("agent_request_budget")),
+        "ai_prompt_send_key": _send_key(data.get("ai_prompt_send_key")),
     }
 
 
@@ -45,6 +48,12 @@ def _budget(value: Any) -> int:
     from quill.core.ai.task_usage import clean_budget
 
     return clean_budget(value)
+
+
+def _send_key(value: Any) -> str:
+    from quill.core.ai.prompt_send import normalize_mode
+
+    return normalize_mode(value)
 
 
 def _narration(value: Any) -> str:
@@ -62,9 +71,19 @@ def _ai_level(value: Any) -> str:
 def notification_specs(spec: type[SettingSpec]) -> tuple[SettingSpec, ...]:
     """Keep the preferences next to the defaults they edit."""
     from quill.core.ai.agent_narration import NARRATION_HELP, NARRATION_LABELS, NARRATION_TITLE
+    from quill.core.ai.prompt_send import SEND_KEY_HELP, SEND_KEY_LABELS, SEND_KEY_TITLE
     from quill.core.ai.task_notify import LEVEL_LABELS
 
     return (
+        spec(
+            "ai_prompt_send_key",
+            SEND_KEY_TITLE,
+            "ai",
+            "choice",
+            SEND_KEY_HELP,
+            choices=tuple(SEND_KEY_LABELS.items()),
+            keywords=("AI", "prompt", "send", "Enter", "Control Enter", "new line", "chat"),
+        ),
         spec(
             "agent_narration",
             NARRATION_TITLE,

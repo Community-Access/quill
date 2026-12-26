@@ -21,10 +21,10 @@ CONVERSATION_PURPOSES: dict[str, str] = {
         "here, and is not added to the conversation or sent to the first AI."
     ),
     "Ask Aside": (
-        "Ask a side question about the conversation without adding it to the "
-        "conversation. The question is sent with the conversation so far, and the "
-        "answer is shown and kept here only until the conversation window closes. "
-        "Escape stops a question that is still being answered."
+        "Ask a side question about the conversation or task without adding it to "
+        "either. The question is sent with what has been said so far, and the answer "
+        "is shown and kept here only until that window closes; in a task the AI may "
+        "only read. Escape stops a question that is still being answered."
     ),
     "Find in Saved Conversations": (
         "Search the text of every saved AI conversation for words you remember. Each "

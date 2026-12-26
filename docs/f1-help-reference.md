@@ -6917,7 +6917,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 399 audited sites (399 helped).
+Control coverage: 402 audited sites (402 helped).
 
 ### Every window, and what it is for
 
@@ -6941,7 +6941,7 @@ Control coverage: 399 audited sites (399 helped).
 
 **Ask About an Image.** Choose a picture and, if you like, a question about it. The picture goes to OpenAI on your ChatGPT subscription and the description comes back in a window you can read, copy or insert into your document.
 
-**Ask Aside.** Ask a side question about the conversation without adding it to the conversation. The question is sent with the conversation so far, and the answer is shown and kept here only until the conversation window closes. Escape stops a question that is still being answered.
+**Ask Aside.** Ask a side question about the conversation or task without adding it to either. The question is sent with what has been said so far, and the answer is shown and kept here only until that window closes; in a task the AI may only read. Escape stops a question that is still being answered.
 
 **AutoCorrect Entries.** Every correction AutoCorrect makes as you type, built in and your own, one per row: teh becomes the. Type in Find to narrow the list. Add makes a correction of your own, Edit changes the one you are on, Turn Off stops one without deleting it, and Remove deletes one of yours or puts a built-in one back. QUILL has the same window on the same key.
 
@@ -7234,6 +7234,7 @@ Control coverage: 399 audited sites (399 helped).
 #### NotifyPrefs (`quill/apps/lite_preferences_notify.py`)
 
 - `self.narration`: How much an AI task says aloud while it works. Outcomes, the default, says what each turn came to and each problem once. Steps also says each finished step and the size of each edit. Quiet says only failures, results that carry a count, and questions for you. The task window has the same choice.
+- `self.send_key`: Which key sends what you type in an AI prompt box: the AI Conversation window, Ask, Ask Aside and the AI task windows. Enter sends is the default; Shift+Enter then makes a new line, and inside a code block opened with three backticks Enter makes a new line until the block is closed. With Control+Enter sends, Enter always makes a new line. Control+Enter always sends, and pasting never sends.
 #### ProfileRow (`quill/apps/lite_preferences_profile.py`)
 
 - `self.impact`: What the profile above would change: which parts of the app it keeps, which it removes, and anything else it sets.
@@ -7269,13 +7270,11 @@ Control coverage: 399 audited sites (399 helped).
 - `use`: Puts the highlighted quick question into the message box and says what else, if anything, will go with it. Nothing is sent yet.
 #### AsideDialog (`quill/ui/hosted_ai_aside.py`)
 
-- `self.question`: Type a question about the conversation so far and press Enter. It is answered here and is not added to the conversation. Escape stops a question that is still being answered.
 - `self.earlier`: The side questions asked from this conversation window since it was opened, newest first, each with its whole answer. They are not saved anywhere, and they go when the conversation window closes.
-- `self._ask`: Sends your side question with the conversation so far. The same as pressing Enter in the question box.
+- `self._ask`: Sends your side question with the conversation so far. The same as the send key in the question box.
 - `close`: Closes this window and goes back to the conversation, which is as it was.
 #### AiChatFrame (`quill/ui/hosted_ai_chat.py`)
 
-- `self._message`: Type what you want to say and press Enter to send it. The reply is read aloud and added to the conversation above.
 - `self._send_button`: Sends your message, with as much of the conversation so far as fits.
 - `fresh`: Forgets this conversation and starts again. Nothing is sent.
 - `copy`: Puts the most recent reply on the clipboard.
@@ -7430,7 +7429,6 @@ Control coverage: 399 audited sites (399 helped).
 - `self.later_button`: Closes this review without deciding. Nothing is written and nothing is rejected; your marks are kept, the task waits, and Answer Question in the task window opens the review again. Escape does the same.
 #### ProjectTaskWindow (`quill/ui/project_task_window.py`)
 
-- `self.instruction`: Type what you want done in this project, then press Enter: a change, a question about the code, or what to test. While a task runs, Enter queues what you type for when the turn ends, and Control Shift Enter steers the running turn with it.
 - `self.coach`: When checked, the agent does not change files or run commands. It reads the project, explains, and points you to the file and line, and you make the change yourself. Good for learning.
 #### CloudProvidersMixin (`quill/ui/windows_dictation_cloud.py`)
 
@@ -7631,12 +7629,18 @@ Control coverage: 399 audited sites (399 helped).
 #### AgentWindow (`quill/ui/agent_window.py`)
 
 - `self.transcript`: Everything said in this task: what you asked, each step taken, and the summary at the end. Read it with the arrow keys.
-- `self.instruction`: Type what you want done to this document, then press Enter. While a task runs, Enter queues what you type for when the turn ends, and Control Shift Enter steers the running turn with it.
 - `self.send_button`: Starts a task with what you typed. While a task runs, it queues your message to be sent when the turn ends.
 - `self.stop_button`: Stops the task now. Changes already applied stay, and each can be undone with Control Z.
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
 - `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
+#### (module level) (`quill/ui/ai_prompt_box.py`)
+
+- `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.
+#### AgentRepliesMixin (`quill/ui/agent_window_replies.py`)
+
+- `listed`: Lists every instruction you gave and every reply in this task, each row the whole message. Enter opens one with its headings and tables; the list also has Hear First Sentence. Nothing is sent.
+- `aside`: Asks a side question about this task, such as what did you change in the last file, and shows the answer in its own window. It may only read, never change anything, and neither the question nor the answer is added to the task.
 #### (module level) (`quill/ui/paste_file.py`)
 
 - `listbox`: Each file's text puts in what the file says, read the way this editor opens it, with a blank line between files; files that are too large or are not text are left out and named. Each file's full path puts in one path per line. Enter pastes.

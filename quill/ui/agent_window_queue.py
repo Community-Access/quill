@@ -77,14 +77,7 @@ class AgentQueueMixin:
             "Shift Enter in the instruction field does the same."
         )
         self.steer_button.Bind(wx.EVT_BUTTON, lambda _e: self.steer())
-        self.instruction.Bind(wx.EVT_CHAR_HOOK, self._on_instruction_key)
-
-    def _on_instruction_key(self, event: Any) -> None:
-        enter = event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
-        if enter and event.ControlDown() and event.ShiftDown() and not event.AltDown():
-            self.steer()
-            return
-        event.Skip()
+        # Control Shift Enter in the instruction field is the prompt box's (ai_prompt_box).
 
     # -- queueing ---------------------------------------------------------------- #
 
@@ -242,7 +235,7 @@ class AgentQueueMixin:
 
     def _start_queued(self, text: str) -> None:
         self._write(messages.SENT_QUEUED)  # type: ignore[attr-defined]
-        self._write(words.transcript_line("You", text))  # type: ignore[attr-defined]
+        self._write_message("You", text)  # type: ignore[attr-defined]
         self._last_instruction = text
         self._queue.release()
         self._start(text)  # type: ignore[attr-defined]
@@ -253,7 +246,7 @@ class AgentQueueMixin:
             return
         self._flush_reply()  # type: ignore[attr-defined]
         self._write(messages.SENT_QUEUED)  # type: ignore[attr-defined]
-        self._write(words.transcript_line("You", text))  # type: ignore[attr-defined]
+        self._write_message("You", text)  # type: ignore[attr-defined]
         self._stream_begin(text)  # type: ignore[attr-defined]  # a new turn in Activity (#2576)
         self._refresh_queue()
         self._tell(messages.SENT_QUEUED)  # type: ignore[attr-defined]

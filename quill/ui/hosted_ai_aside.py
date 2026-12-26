@@ -10,13 +10,13 @@ asides asked from this conversation window since it opened, newest first, each
 row the question and the whole answer; then Ask, and Close.
 
 **Focus stays in the question box**, as it does in the conversation: type,
-press Enter, and the answer is announced when it arrives -- all of a short one,
+send it, and the answer is announced when it arrives -- all of a short one,
 the first sentence and the length of a long one (:func:`spoken_delivery`) --
 because it lands in a field that does not have focus, the one case GATE-13 says
 to speak. The whole answer is one Tab away.
 
 **The Ask button is never disabled** while a question is being answered: a
-button disabled under focus throws focus somewhere else. A second Enter says
+button disabled under focus throws focus somewhere else. A second send says
 "Still working. Escape stops." instead.
 
 **Escape stops a question that is still being answered**, at once: the request
@@ -41,6 +41,7 @@ import wx
 from quill.core.ai.aside import AsideHistory, aside_prompt
 from quill.core.ai.hosted_chat import Conversation
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _read_only
@@ -65,6 +66,7 @@ class AsideDialog(wx.Dialog):
         *,
         ceiling: int,
         direct: bool = False,
+        about: str = "",
     ) -> None:
         super().__init__(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._service = service
@@ -86,7 +88,8 @@ class AsideDialog(wx.Dialog):
             self,
             sizer,
             "About asides",
-            "A side question is sent to the AI with this conversation so far, so it can "
+            about  # a task's aside says what it may read (agent_window_replies)
+            or "A side question is sent to the AI with this conversation so far, so it can "
             f"answer about it. {uses} Neither the question nor the answer is added to the "
             "conversation, its transcript or the saved conversation, and an aside cannot "
             "change anything. Asides are kept in this list only until the conversation "
@@ -96,16 +99,21 @@ class AsideDialog(wx.Dialog):
         )
 
         label = wx.StaticText(self, label="Your side &question")
-        self.question = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
-        set_accessible_name(self.question, "Your side question")
-        self.question.SetHelpText(
-            "Type a question about the conversation so far and press Enter. It is "
-            "answered here and is not added to the conversation. Escape stops a "
-            "question that is still being answered."
+        self.question = make_prompt_box(  # the send key and its rules (#2549)
+            self,
+            name="Your side question",
+            purpose=(
+                "Type a question about the conversation so far. It is answered here and "
+                "is not added to the conversation. Escape stops a question that is still "
+                "being answered"
+            ),
+            send=lambda: self.ask(),
+            announce=announce,
+            lines=2,
         )
-        self.question.Bind(wx.EVT_TEXT_ENTER, lambda _e: self.ask())
         sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.question, 0, wx.EXPAND | wx.ALL, _PAD)
+        add_send_key_toggle(self, sizer, border=_PAD)
 
         self.answer = _read_only(
             self,
@@ -133,7 +141,7 @@ class AsideDialog(wx.Dialog):
         self._ask = wx.Button(self, label="A&sk")
         self._ask.SetHelpText(
             "Sends your side question with the conversation so far. The same as "
-            "pressing Enter in the question box."
+            "the send key in the question box."
         )
         self._ask.Bind(wx.EVT_BUTTON, lambda _e: self.ask())
         close = wx.Button(self, wx.ID_CANCEL, label="Close")

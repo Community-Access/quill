@@ -293,7 +293,9 @@ From top to bottom:
    "AI:" paragraphs. It is read-only. Press Shift+Tab from the message box to
    reach it.
 3. **Your message.** This is where you start. Type, then press **Enter** to
-   send.
+   send; **Shift+Enter** makes a new line (see *Sending a prompt, and new
+   lines*, below). Under it is the check box **Enter makes a new line;
+   Control+Enter sends**.
 4. The buttons: **Send**, **New Conversation**, **Copy Last Reply**,
    **Messages...**, **Export Conversation...**, **Saved Conversations** and
    **Insert Last Reply Below**; then, on a second row, **Read in QUILL Lite**,
@@ -364,6 +366,32 @@ heading.
 
 These work the same on QUILL's free AI, your own key, your ChatGPT plan and
 GitHub Copilot, and every one saves to the same **Saved Conversations**.
+
+### Sending a prompt, and new lines
+
+Every AI prompt box in QUILL Lite works the same way: **Your message** here
+and in Ask, **Your side question** in Ask Aside, and **Instruction** in Do a
+Document Task and Do a Project Task. Each box holds more than one line.
+
+These are the rules, and there are no others:
+
+- **Enter** sends. **Shift+Enter** makes a new line.
+- **Ctrl+Enter** always sends, whichever way you have set the keys.
+- While the cursor is inside a code block you opened with three backticks and
+  have not closed yet, **Enter** makes a new line instead of sending. Type the
+  closing three backticks and **Enter** sends again. Only what is before the
+  cursor counts. The first time this happens, QUILL Lite says once: "New line,
+  not sent: you are inside a code block."
+- **Enter** in an empty box does nothing, and says nothing.
+- Pasting never sends, even text with line breaks.
+- While a task is running, sending queues your message, and
+  **Ctrl+Shift+Enter** steers the task.
+
+If you would rather **Enter** always made a new line, check **Enter makes a
+new line; Control+Enter sends**, one **Tab** after the prompt box. Then
+**Ctrl+Enter** sends and **Enter** makes a new line. It is the same choice as
+**Key that sends an AI prompt** in Preferences: change it in either place and
+every AI window follows at once.
 
 ### Long answers
 
@@ -696,9 +724,12 @@ runs tasks)" and pressing it offers to switch.
 
 The window has these things, in Tab order: **Conversation**, a read-only record
 of the task; **Status**, which names GitHub Copilot or your selected
-own-key AI; **Instruction**, where focus starts; **Queued messages**, a list
-that is there only while a message is waiting; **Send**; **Steer**; **Stop**;
-and **Close**. Type what you want done and press **Enter**. **Stop** ends the
+own-key AI; **Instruction**, where focus starts; the check box **Enter makes a
+new line; Control+Enter sends**; **Queued messages**, a list that is there only
+while a message is waiting; **Messages...**, **Read in QUILL Lite**
+(**Alt+R**) and **Ask Aside...**; **Send**; **Steer**; **Stop**; and **Close**.
+Type what you want done and press **Enter**; **Shift+Enter** makes a new line
+(see *Sending a prompt, and new lines*). **Stop** ends the
 task at once, and **Close** stops a task that is still running.
 
 You can change a task's direction without stopping it, and nothing you type is
@@ -739,9 +770,26 @@ lists the project's permission rules that apply, for reading only.
 
 When the task ends you hear its summary, such as "Done. 1 change applied:
 Changed the document. Each is one Undo." It is built from what
-really happened and says how many changes you declined; the AI's own summary
-follows in the conversation. Nothing else is spoken; the conversation fills in
-quietly, one **Shift+Tab** away.
+really happened and says how many changes you declined. The AI's own reply is
+said after it: all of a short reply, and the first sentence and its length of a
+long one, such as "The headings now run in order. And 230 more words." The
+whole reply is in the conversation. With **Spoken progress** set to Quiet the
+reply is not said, and a task that failed or paused says only why. Nothing else
+is spoken; the conversation fills in quietly, one **Shift+Tab** away.
+
+**Messages...** lists every instruction you gave and every reply, each row the
+whole message, with **Hear First Sentence**. **Read in QUILL Lite** (**Alt+R**)
+opens the task as a read-only document with a heading for each message and the
+cursor on the newest; **Escape** there comes back to the task window. In a
+project task, **Transcript** (**Alt+R**) does the same.
+
+**Ask Aside...** asks a side question about the task, such as "what did you
+change in the last file?", in the same Ask Aside window as the conversation
+window. It goes to the AI doing the task, with the task so far, in a separate
+request that may only read the project's files, never change, write or run
+anything. Neither the question nor the answer is added to the task. **Escape**
+stops a question still being answered. Before any task has run, there is
+nothing to ask about, and nothing is sent.
 
 By default, the task uses QUILL Lite's document tools: read the outline,
 sections, selection or whole document; check accessibility; propose an edit;

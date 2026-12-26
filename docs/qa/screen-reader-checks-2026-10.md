@@ -2736,3 +2736,63 @@ In QUILL and in QUILL Lite, with an AI connected. Open Ask with Ctrl+6.
 - [ ] Checks 1 to 9 with NVDA, in QUILL and QUILL Lite.
 - [ ] Checks 1 to 9 with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1, 3, 5, 6 and 8 with Narrator.
+
+### Sending an AI prompt, and new lines (#2549)
+
+In QUILL and in QUILL Lite, in the AI Conversation window, then in Do a
+Document Task.
+
+1. In Your message, the reader says it is a multi-line edit. Type "First
+   line", press Shift+Enter, type "second line" and press Enter. The message
+   is sent with both lines, and the reply is said as usual.
+2. Press Enter in the empty box: nothing is said, nothing is sent, and no
+   blank line appears.
+3. Type "Fix this:", press Shift+Enter, type three backticks and "python",
+   and press Enter. You hear "New line, not sent: you are inside a code
+   block." once, and the cursor is on a new line. Type "x = 1", press Enter:
+   a new line again, and nothing is said. Type three backticks and press
+   Enter: the message is sent.
+4. Do the same in a second AI window: the sentence in step 3 is not said
+   again in this run of the app.
+5. Tab once from the box: the check box "Enter makes a new line; Control+Enter
+   sends, not checked" is reached. Press Space: the reader says checked, and
+   nothing else is said. Shift+Tab, type a word and press Enter: a new line.
+   Press Control+Enter: it is sent. Open Settings (or Preferences in QUILL
+   Lite): Key that sends an AI prompt says Control+Enter sends. Set it back
+   to Enter sends and OK; the check box in an open AI window is not checked.
+6. Copy three lines from a document and paste them into the box: nothing is
+   sent until you press Enter.
+7. In Do a Document Task, start a task, then type a message and press Enter
+   while it runs: you hear "Queued." Control+Shift+Enter still steers.
+
+- [ ] All seven with NVDA, in QUILL and QUILL Lite.
+- [ ] All seven with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1, 3 and 5 with Narrator.
+
+### Long answers and Ask Aside in AI task windows (#2530, #2534)
+
+In QUILL and in QUILL Lite, in Do a Document Task, then in Do a Project Task.
+
+1. Ask a question that needs a long answer, such as "Explain every heading in
+   this document." When the turn ends you hear the summary, then the reply's
+   first sentence and "And N more words." The whole reply is in Conversation.
+   Ask a short question: the whole short reply is said after the summary.
+2. Set Spoken progress (Alt+G) to Quiet and ask again: the reply is not said.
+3. Tab to Messages... and press Space. Each row is a message with its
+   speaker, and arrowing to a reply reads the whole reply. Alt+F says only
+   its first sentence and how many more words.
+4. In Do a Document Task, press Alt+R. The task opens in the editor as a
+   read-only document, on the newest message; H and Shift+H move between
+   messages. Press Escape: you are back in the task window, in Instruction.
+   In Do a Project Task, Alt+R is still Transcript.
+5. Tab to Ask Aside... and press Space. Type "What did you just do?" and press
+   Enter. You hear "Working. Escape stops.", then the answer once, also on the
+   braille display. Close the window: the task's Conversation and Messages do
+   not contain the aside. Ask another and press Escape at once: "Stopped.
+   Nothing was kept."
+6. In a new task window, before any task, ask an aside: you hear that no task
+   has run yet and nothing was sent.
+
+- [ ] All six with NVDA, in QUILL and QUILL Lite.
+- [ ] All six with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1, 4 and 5 with Narrator.

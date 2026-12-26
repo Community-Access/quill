@@ -700,7 +700,8 @@ Conversation</strong> window opens. Here you can talk back and forth,
 and each reply remembers what was said before.</p>
 <ol type="1">
 <li>Focus is in <strong>Your message</strong>. Type, then press
-<code>Enter</code>.</li>
+<code>Enter</code>. <code>Shift+Enter</code> makes a new line (see
+<em>Sending a prompt, and new lines</em>, below).</li>
 <li>Each reply is added to the <strong>Conversation</strong> above. A
 short reply is read aloud as it arrives; a long one is announced by its
 first sentence and its length (see <em>Long answers</em>, below). Press
@@ -770,6 +771,42 @@ each under its own heading.</p>
 <p>These work the same on QUILL’s free AI, your own key, your ChatGPT
 plan and GitHub Copilot, and every one saves to the same <strong>Saved
 Conversations</strong>.</p>
+<h4 id="sending-a-prompt-and-new-lines">Sending a prompt, and new
+lines</h4>
+<p>Every AI prompt box in QUILL works the same way: <strong>Your
+message</strong> here and in Ask, <strong>Your side question</strong> in
+Ask Aside, and <strong>Instruction</strong> in Do a Document Task, Do a
+Project Task and the AI task of every other QuillVille app. Each box
+holds more than one line, so you can write a prompt in paragraphs.</p>
+<p>These are the rules, and there are no others:</p>
+<ul>
+<li><code>Enter</code> sends. <code>Shift+Enter</code> makes a new
+line.</li>
+<li><code>Ctrl+Enter</code> always sends, whichever way you have set the
+keys, so you never have to remember which way that is.</li>
+<li>While the cursor is inside a code block you opened with three
+backticks (<code>```</code>) and have not closed yet, <code>Enter</code>
+makes a new line instead of sending, because inside code the line break
+is what you meant. Type the closing three backticks and
+<code>Enter</code> sends again. Only what is before the cursor counts.
+The first time this happens, QUILL says once: “New line, not sent: you
+are inside a code block.”</li>
+<li><code>Enter</code> in an empty box does nothing, and says
+nothing.</li>
+<li>Pasting never sends. Text with line breaks that you paste stays in
+the box, line breaks and all, until you press a key that sends.</li>
+<li>While a task is running, sending queues your message, and
+<code>Ctrl+Shift+Enter</code> steers the task, as described under Do a
+Document Task.</li>
+</ul>
+<p>If you would rather <code>Enter</code> always made a new line, check
+<strong>Enter makes a new line; Control+Enter sends</strong>, one
+<code>Tab</code> after the prompt box in each of these windows. Then
+<code>Ctrl+Enter</code> sends and <code>Enter</code> and
+<code>Shift+Enter</code> both make a new line. It is the same choice as
+<strong>Key that sends an AI prompt</strong> on the <strong>AI and
+Assistant</strong> page of Settings (<code>ai_prompt_send_key</code>):
+change it in either place and every AI window follows at once.</p>
 <h4 id="long-answers">Long answers</h4>
 <p>A long reply is not read out when it arrives. For a reply of more
 than about 60 words, QUILL says its first sentence and then how much
@@ -1676,8 +1713,12 @@ you asked, each step, and the summary at the end.</li>
 <li><strong>Status</strong>, which says “Using GitHub Copilot”, and
 whether it is working.</li>
 <li><strong>Instruction</strong>, where focus starts. Type what you want
-done and press <code>Enter</code>. While a task is running,
-<code>Enter</code> queues what you typed for when the turn ends.</li>
+done and press <code>Enter</code>; <code>Shift+Enter</code> makes a new
+line, and <code>Ctrl+Enter</code> always sends (see <em>Sending a
+prompt, and new lines</em>). While a task is running, <code>Enter</code>
+queues what you typed for when the turn ends.</li>
+<li><strong>Enter makes a new line; Control+Enter sends</strong>, the
+check box that chooses the send key for every AI window.</li>
 <li><strong>Queued messages</strong>, a list that is there only while a
 message is waiting.</li>
 <li><strong>Send</strong>, which does the same as
@@ -1686,6 +1727,9 @@ message is waiting.</li>
 is running.</li>
 <li><strong>Stop</strong>, which stops the task straight away. Changes
 already made stay, and each one undoes with <code>Ctrl+Z</code>.</li>
+<li><strong>Messages…</strong>, <strong>Read in QUILL</strong>
+(<code>Alt+R</code>) and <strong>Ask Aside…</strong>, described
+below.</li>
 <li><strong>Close</strong>, which also stops a task that is still
 running.</li>
 </ul>
@@ -1709,9 +1753,34 @@ Changed the document; Ran a command. Each is one Undo.” The summary is
 built from what actually happened, not from what the AI says it did, and
 it also tells you how many changes you declined. A task you stop starts
 “Stopped.”; one that could not finish starts “The task could not
-finish.” The AI’s own short summary follows in the conversation. The
-conversation and status fill in quietly; <code>Shift+Tab</code> takes
-you to them.</p>
+finish.” The AI’s own reply is said after the summary: all of a short
+reply, and the first sentence and its length of a long one, for example
+“The headings now run in order. And 230 more words.” The whole reply is
+in the conversation. With <strong>Spoken progress</strong> set to Quiet
+the reply is not said, and a task that failed or paused says only why.
+The conversation and status fill in quietly; <code>Shift+Tab</code>
+takes you to them.</p>
+<p><strong>Reading the task back.</strong> <strong>Messages…</strong>
+lists every instruction you gave and every reply, oldest first, each row
+the whole message, the same list as in the AI Conversation window, with
+<strong>Hear First Sentence</strong>. <strong>Read in QUILL</strong>
+(<code>Alt+R</code>) opens the task as a read-only document with a
+heading for each message and the cursor on the newest, so you can move
+by heading and use Find; <code>Escape</code> in that document comes back
+to the task window. (A project task has <strong>Transcript</strong> on
+<code>Alt+R</code> instead, which does the same for a project.)</p>
+<p><strong>Ask Aside in a task.</strong> <strong>Ask Aside…</strong>
+asks a side question about the task, such as “what did you change in the
+last file?”, without it becoming part of the task. It opens the same Ask
+Aside window as the conversation window. The question goes to the AI
+doing the task, with the task so far, in a separate request that may
+only read the project’s files (read, search and list), never change,
+write or run anything; anything more it asks for is refused. Neither the
+question nor the answer is added to the task, its conversation or
+Messages. <code>Escape</code> stops a question still being answered.
+Asides are kept in that window’s list until the task window closes.
+Before any task has run, there is nothing to ask about, and nothing is
+sent.</p>
 <p><strong>Queue a message, or steer the running task.</strong> You do
 not have to stop a task to change its direction, and nothing you type is
 lost.</p>
@@ -2150,6 +2219,9 @@ document.</li>
 <li><code>Alt+T</code> Stop.</li>
 <li><code>Alt+N</code> Answer Question, when you left a question for
 later with <code>Escape</code>.</li>
+<li><strong>Messages…</strong> and <strong>Ask Aside…</strong> have no
+key; <code>Tab</code> reaches them. They work as in Do a Document
+Task.</li>
 </ul>
 <p>The status line says which AI is working, the project, and what is
 happening: working, waiting for you, coach mode, or “Commands run

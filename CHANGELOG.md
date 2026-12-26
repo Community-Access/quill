@@ -10,6 +10,49 @@
   QUILL moves you to your ChatGPT plan, which uses the same sign-in, and says
   so once. Codex will come back in an update once the check is done.
 
+### Sending an AI prompt: Enter, or Control+Enter if you prefer (2026-12-25)
+
+These apply to every AI prompt box in QUILL and QUILL Lite: the AI
+Conversation window, Ask, Ask Aside, Do a Document Task, Do a Project Task and
+the AI task in every other QuillVille app.
+
+- **Enter sends, Shift+Enter makes a new line.** The prompt boxes now hold more
+  than one line, so a prompt can be written in paragraphs. `Enter` sends, as
+  before, and `Shift+Enter` makes a new line. (#2549)
+- **Control+Enter always sends.** In either setting, so you never have to
+  remember which one you chose. Pasting text with line breaks never sends, and
+  `Enter` in an empty box does nothing at all.
+- **Code blocks keep their line breaks.** While the cursor is inside a code
+  block you opened with three backticks and have not closed, `Enter` makes a
+  new line instead of sending. Close the block with three backticks and
+  `Enter` sends again. The first time this happens, QUILL says why, once.
+- **Key that sends an AI prompt.** A new setting, on the **AI and Assistant**
+  page of Settings and in QUILL Lite's Preferences, chooses **Enter sends**
+  (the default) or **Control+Enter sends**, where `Enter` always makes a new
+  line (`ai_prompt_send_key`). A check box under every prompt box, **Enter
+  makes a new line; Control+Enter sends**, changes the same setting.
+- While a task is running, sending queues your message as before, and
+  `Control+Shift+Enter` still steers.
+
+### Long answers and Ask Aside in AI task windows (2026-12-25)
+
+- **A task's reply is said, briefly.** When a turn of Do a Document Task or Do
+  a Project Task ends, its summary is followed by the AI's own reply: all of a
+  short one, and the first sentence and its length of a long one ("And 412
+  more words."). The whole reply is in the conversation. With Spoken progress
+  set to Quiet, the reply is not said. (#2530)
+- **Messages... and Read in QUILL.** **Messages...** in the task window lists
+  every instruction and reply, each row the whole message, with Hear First
+  Sentence. In Do a Document Task, **Read in QUILL** (`Alt+R`) opens the task
+  as a read-only document with a heading for each message; `Escape` there comes
+  back to the task. A project task already has **Transcript** (`Alt+R`).
+- **Ask Aside in a task.** **Ask Aside...** in the task window asks a side
+  question about the task, such as "what did you change in the last file?",
+  and shows the answer in its own window. It runs on the same AI with the task
+  so far, may only read the project, never change, write or run anything, and
+  neither the question nor the answer is added to the task. `Escape` stops it.
+  (#2534)
+
 ### GitHub, WordPress and Forms have their own apps (2026-12-25)
 
 - **Quill GitHub and QuillPress.** The GitHub, WordPress and Forms features
