@@ -298,7 +298,12 @@ def test_radio_setup_upgrade_repair_and_return_to_stable(
     payload = _runtime(tmp_path / "stage", PYTHON_MAJOR, harness["fakeproc"])
     for engine, names in {
         "copilot": ("runtime.node", "COPILOT-CLI-LICENSE.txt"),
-        "codex": ("codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt"),
+        "codex": (
+            "codex-app-server.exe",
+            "codex-code-mode-host.exe",
+            "CODEX-LICENSE.txt",
+            "CODEX-NOTICE.txt",
+        ),
     }.items():
         folder = payload / "tools" / engine
         folder.mkdir(parents=True)

@@ -167,6 +167,16 @@ def test_a_never_row_is_refused_with_where_it_is() -> None:
     assert host.registry.ran == []
 
 
+def test_long_never_menu_path_is_spoken_without_exceeding_budget() -> None:
+    from quill.core.command_catalogue.policy import never_message
+
+    spec = row("tools.mastodon_add_user_to_list")
+    assert spec is not None
+    message = never_message(spec)
+    assert message == "Use its menu: Tools, Share, Add a User to a Mastodon List."
+    assert len(message.split()) <= 12
+
+
 def test_a_disabled_command_says_the_probes_reason_and_is_not_swapped() -> None:
     host = host_for(
         "quill", disabled={"format.bold": "Bold needs a rich document. This one is plain text."}

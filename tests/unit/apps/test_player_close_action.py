@@ -7,7 +7,6 @@ setting Quill Radio and QUILL Cast have, in the same words, through the shared
 
 from __future__ import annotations
 
-import gc
 from pathlib import Path
 from typing import Any
 
@@ -34,9 +33,9 @@ def player(quill_data_dir: Path, wx_session_app: Any, monkeypatch: pytest.Monkey
     try:
         yield frame
     finally:
-        for timer in [o for o in gc.get_objects() if isinstance(o, wx.Timer)]:
-            if timer.IsRunning():
-                timer.Stop()
+        from quill.apps.player_close import stop_player_clocks
+
+        stop_player_clocks(frame)
         frame.frame.Destroy()
 
 
@@ -197,7 +196,7 @@ def test_minimize_hides_the_window_and_says_where_it_went(
         assert said[-1].startswith("QUILL Player is in the tray")
     finally:
         app._tray_icon = real_icon
-        for timer in [o for o in gc.get_objects() if isinstance(o, wx.Timer)]:
-            if timer.IsRunning():
-                timer.Stop()
+        from quill.apps.player_close import stop_player_clocks
+
+        stop_player_clocks(app)
         app.frame.Destroy()

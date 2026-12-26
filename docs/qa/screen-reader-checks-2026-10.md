@@ -2604,7 +2604,7 @@ command.
 4. Choose Steps and send again. Each finished command is said once, and the
    edit is said with its size ("Changed ..., 1 line added.").
 5. While a turn runs, choose Turn Status in the task window, then press
-   Ctrl+Shift+Grave, N from the document. Each
+   Ctrl+Shift+Grave, Shift+U from the document. Each
    says one sentence beginning "Working on turn", and nothing is said until
    you press.
 6. In Quiet, send an instruction whose command fails. The failure is spoken.

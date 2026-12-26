@@ -54,7 +54,7 @@ def test_a_failed_library_search_leaves_no_old_books_behind(monkeypatch) -> None
     dialog._results = ["an old book"]  # type: ignore[list-item]
     dialog._works = ["an old work"]  # type: ignore[list-item]
     dialog._shown = ["an old work"]  # type: ignore[list-item]
-    dialog._selected_sources = lambda: ()  # type: ignore[method-assign]
+    dialog._selected_sources = lambda: ("gutenberg",)  # type: ignore[method-assign]
     dialog._safe_mode = False
     dialog._data_dir = Path(".")
     monkeypatch.setattr(mod.catalogs_module, "load", lambda _d: [])

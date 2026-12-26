@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T05:08:20Z",
+  "generated_at": "2026-12-26T15:44:29Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -335,7 +335,7 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a screen-reader sign-off for 2.0.0"
+        "a screen-reader sign-off for 1.0.0"
       ],
       "module": "quill.apps.player",
       "summary": "Play music and audiobooks on the Winamp keys, with a playlist, chapters, bookmarks and resume.",
@@ -361,7 +361,7 @@
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "min_quillville": "1.0.0",
       "supports_start_with_windows": false,
-      "whats_new_from": "2.0.0",
+      "whats_new_from": "1.0.0",
       "release_notes": []
     },
     {
@@ -487,9 +487,9 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a What's New page for 0.1.0",
+        "a What's New page for 1.0.0",
         "a key card",
-        "a screen-reader sign-off for 0.1.0"
+        "a screen-reader sign-off for 1.0.0"
       ],
       "module": "quill.apps.capture",
       "summary": "Record your screen, your microphone or an app's sound to a file on your computer.",
@@ -523,7 +523,7 @@
       "missing_signs": [
         "held by its owner",
         "a download on a signed update feed",
-        "a screen-reader sign-off for 1.0.0"
+        "a screen-reader sign-off for 2.0.0"
       ],
       "module": "quill.apps.converter",
       "summary": "Convert audio and video files, join or split them, and keep their chapters.",
@@ -884,6 +884,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "vDoyNVlbUCHx9O8P09p9Ad5fJHeIRIOgVPlh5G+PeuI3xKJxAVlB7fULmoZqjHnd8Or4nvr9+IDSYZJH6DamBw=="
+  ]
 }

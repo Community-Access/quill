@@ -9,7 +9,6 @@ and the directory says what each plugin does and how it is installed.
 
 from __future__ import annotations
 
-import gc
 from pathlib import Path
 from typing import Any
 
@@ -39,9 +38,9 @@ def player(quill_data_dir: Path, wx_session_app: Any):  # type: ignore[no-untype
     try:
         yield frame
     finally:
-        for timer in [o for o in gc.get_objects() if isinstance(o, wx.Timer)]:
-            if timer.IsRunning():
-                timer.Stop()
+        from quill.apps.player_close import stop_player_clocks
+
+        stop_player_clocks(frame)
         frame.frame.Destroy()
 
 

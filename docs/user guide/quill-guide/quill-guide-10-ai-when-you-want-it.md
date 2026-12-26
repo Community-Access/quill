@@ -1467,7 +1467,7 @@ Change it in the task window with **Spoken progress** (**Alt+G**). The change ap
 
 Two commands say things again, only when you ask:
 
-- **Turn Status** (`Ctrl+Shift+Grave, N`, in the AI menu, and a button in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
+- **Turn Status** (`Ctrl+Shift+Grave, Shift+U`, in the AI menu, and a button in a task window) says in one sentence whether the current task is working, waiting for you, finished or stopped, with its last step. It says only what QUILL knows.
 - **Repeat Last Result** (**F9**) says the last result again. A turn's outcome is kept for it even when Quiet did not speak it. **F9** also works inside the task window.
 
 ## The sounds of an AI task
@@ -1496,7 +1496,7 @@ When a turn of an AI task ends, QUILL writes one line under its summary that say
 
 Each number says whose it is. Steps and commands are counted on this computer. Requests and tokens are your AI's own figures. When your AI reports none, the line says "did not report its requests or tokens". It never says zero in place of a number it does not have, and it never shows money.
 
-The line is written, not announced: the turn's summary is the one thing spoken. To hear it, choose **Turn Status** (`Ctrl+Shift+Grave, N`), which says where the task stands and then the usage so far.
+The line is written, not announced: the turn's summary is the one thing spoken. To hear it, choose **Turn Status** (`Ctrl+Shift+Grave, Shift+U`), which says where the task stands and then the usage so far.
 
 AI Usage has a row for each AI you have set up, and now says more for two of them:
 

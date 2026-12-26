@@ -403,7 +403,6 @@ Editor commands with default bindings: 571.
 | QUILL Key + E | Agent Activity... | `tools.ai_agent_activity` |
 | QUILL Key + I | Describe Image... | `tools.describe_image` |
 | QUILL Key + J | Find in Saved Conversations... | `tools.hosted_ai_find_conversations` |
-| QUILL Key + N | Turn Status | `tools.ai_turn_status` |
 | QUILL Key + R | Read Aloud Start/Pause | `tools.read_aloud_start_pause` |
 | QUILL Key + Shift+D | Dictate (Offline) | `tools.speech_dictate` |
 | QUILL Key + Shift+I | Document Intake Report... | `tools.document_intake_report` |
@@ -412,6 +411,7 @@ Editor commands with default bindings: 571.
 | QUILL Key + Shift+O | Find recording chapters | `tools.find_recording_chapters` |
 | QUILL Key + Shift+P | Post to Mastodon... | `tools.post_to_mastodon` |
 | QUILL Key + Shift+R | Read Aloud Stop | `tools.read_aloud_stop` |
+| QUILL Key + Shift+U | Turn Status | `tools.ai_turn_status` |
 | QUILL Key + Shift+W | Answer Waiting Request | `tools.ai_answer_waiting` |
 | QUILL Key + Shift+Y | What Shapes the AI... | `tools.ai_what_shapes` |
 | QUILL Key + Y | Audiobook  Batch Speech... | `tools.speech_batch_export` |
