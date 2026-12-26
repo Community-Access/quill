@@ -247,7 +247,13 @@ def test_every_usage_row_is_one_sentence_line() -> None:
                 own_key_limits=limits if counted else None,
                 copilot_quota=quota if counted else None,
             )
-            assert len(rows) == 4
+            assert {row.connection for row in rows} == {
+                "free",
+                "chatgpt",
+                "copilot",
+                "codex",
+                "own_key",
+            }
             for row in rows:
                 text = f"{row.sentence} {row.detail}".strip()  # as the Usage list shows it
                 assert _one_line(text), text
@@ -255,7 +261,7 @@ def test_every_usage_row_is_one_sentence_line() -> None:
                 assert len(text) <= MAX_USAGE_ROW, (len(text), text)
                 assert ": " in row.sentence[:40] or ", " in row.sentence[:40]  # whose row, first
                 seen += 1
-    assert seen == 32
+    assert seen == 40
 
 
 # -- the windows: no column control, no colour, no styled text ------------------------ #

@@ -77,7 +77,7 @@ def append_bookmark_rows(host: Any, sync_menu: Any, bookmarks_menu: Any) -> None
     _row(
         host,
         bookmarks_menu,
-        "Remove &All Bookmarks for This Item...\tAlt+Shift+Delete",
+        "&Remove All Bookmarks for This Item...\tAlt+Shift+Delete",
         host._on_remove_all_bookmarks,
     )
 
