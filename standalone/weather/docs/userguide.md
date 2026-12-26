@@ -2135,11 +2135,11 @@ The same file, THIRD-PARTY-NOTICES.txt, and Quill Weather's own licence, LICENSE
 are also in the folder where Quill Weather is installed or unpacked, so you can open
 them without starting the app.
 
-When QuillVille is not on this computer, the About window also says that
-QuillVille installs and updates the whole QUILL family in one place, with a Get
-QuillVille button that opens its download page in your browser. QuillVille is
-free and optional: Quill Weather works the same without it, and once QuillVille
-is installed the line and the button are no longer shown.
+If QuillVille is not on this computer, About tells you about it in one line,
+with a Get QuillVille button. The button opens the QuillVille download page in
+your browser. QuillVille is free, and you do not need it: Quill Weather works
+the same without it. Once QuillVille is installed, the line and the button go
+away.
 
 ## Getting help
 
