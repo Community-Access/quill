@@ -1,6 +1,6 @@
 # What's new in QUILL Scan 1.3.0
 
-You have a stack of mail to get through. In QUILL Scan 1.3.0 you choose the Mail Sorter profile, scan the first letter, and Review mail fields tells you who sent it, the date, and the amount due, each with the words on the page it came from. Press Ctrl+N for the next letter, and save each one into your library so you can search for it later. Your scanner, reading model and settings carry over when you update.
+You have a stack of mail to get through. In QUILL Scan 1.3.0 you choose the Mail Sorter profile, scan the first letter, and Review mail fields tells you who sent it, the date, and the amount due, each with the words on the page it came from. Press Ctrl+N for the next letter, and save each one into your library so you can search for it later. Your scanner, reading model and settings carry over when you update. QUILL Scan is now in QuillVille, and Help > Release Channel (Alt+H, then R) works as in every QUILL app.
 
 ## Profiles and a library
 
@@ -24,7 +24,7 @@ Scan next book page moved from F8 to Ctrl+Shift+F5, so the F8 keys no longer do 
 
 ## Help where you are
 
-F1 now answers for every control in every QUILL Scan window. It reads the help for the control you are on first, then what the window is for. In the watch-folders window, Retry failed staging is now Alt+S and Refresh is Alt+E, so Alt+R reaches Resume watching again.
+F1 now answers for every control in every QUILL Scan window. It reads the help for the control you are on first, then what the window is for.
 
 ## Fixed
 

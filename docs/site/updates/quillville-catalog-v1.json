@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T23:04:24Z",
+  "generated_at": "2026-12-26T23:23:42Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -592,7 +592,7 @@
       "user_guide_url": "https://community-access.github.io/quill/docs/quillscan-userguide.html",
       "min_quillville": "1.0.0",
       "supports_start_with_windows": false,
-      "whats_new_from": "",
+      "whats_new_from": "1.3.0",
       "release_notes": []
     },
     {

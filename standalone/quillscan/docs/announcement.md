@@ -92,11 +92,13 @@ words, tables, mail fields or library by itself, and Safe Mode turns AI off.
 
 ## Updating
 
-If you have 1.1.1 or 1.2.0, **Help > Check for updates** (**Ctrl+Alt+U**)
-offers 1.3.0, and your scanner, reading model and settings carry over. An
+QUILL Scan is now in QuillVille, the QUILL family's app store, which installs
+it and keeps it up to date. If you have 1.1.1 or 1.2.0, **Help > Check for
+updates** (**Ctrl+Alt+U**) offers 1.3.0, and your scanner, reading model and settings carry over. An
 update from 1.2.0 with **Install and restart now** now finishes as soon as
 Scan opens, without the two-minute wait. A portable copy is now offered the
-portable ZIP, never the installer.
+portable ZIP, never the installer. **Help > Release Channel...** is new
+too, the same window as in every QUILL app.
 
 Some of this release was tested with simulated scanners and phones, not yet
 with real ones: profiles, manual duplex, timed flatbed sequences and connected

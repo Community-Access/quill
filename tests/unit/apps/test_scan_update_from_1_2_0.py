@@ -184,7 +184,14 @@ def test_a_frozen_scan_is_scan_and_quill_exe_is_quill() -> None:
 
 
 def test_scan_1_3_0_updates_as_itself(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """1.3.0 to the next: no check armed under QUILL's name, no QUILL installer."""
+    """1.3.0 to the next: the check is armed under Scan's own name, never QUILL's,
+    and QUILL's kept installer is never the undo.
+
+    Since 1.3.0 Scan is on the signed v2 feed and has an updater profile, so its
+    own updates get the family's health check, as every channel app's do. That
+    is safe because Scan's start answers it (``confirm_update_start``, tested
+    above): the marker is written for an update whose installer is QuillScan-.
+    """
     quill_data = tmp_path / "Quill"
     kept = _quill_books(quill_data / "updates")
     install = tmp_path / "QUILL Scan"
@@ -204,8 +211,10 @@ def test_scan_1_3_0_updates_as_itself(monkeypatch: pytest.MonkeyPatch, tmp_path:
     su.begin_self_update(
         download_path=setup, portable=False, app_data_dir=quill_data, pid=7, version="1.4.0-build.1"
     )
-    assert ":healthloop" not in captured["script"]
-    assert str(kept) not in captured["script"]
+    script = captured["script"]
+    assert ":healthloop" in script  # Scan's own check, waiting for Scan's marker
+    assert apply.started_marker(quill_data / "updates", "1.4.0-build.1").name in script
+    assert str(kept) not in script  # QUILL's kept installer is never Scan's undo
     pending = json.loads(apply.pending_path(quill_data / "updates").read_text("utf-8"))
     assert pending["app"] == "quillscan"
     # ...and 1.4.0, starting, clears its note.
@@ -311,3 +320,25 @@ def test_scan_1_3_0_answers_and_the_portable_update_stays(
     assert not apply.result_path(install / "data" / "updates").exists()
     log = (install / "data" / "updates" / "apply-update.log").read_text("utf-8", errors="replace")
     assert f"{NEW} started" in log
+
+
+def test_quills_own_update_still_keeps_quills_undo(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The guard that keeps Scan off QUILL's books leaves QUILL's own undo alone."""
+    quill_data = tmp_path / "Quill"
+    kept = _quill_books(quill_data / "updates")
+    install = tmp_path / "QUILL app"
+    install.mkdir()
+    monkeypatch.setattr(su, "install_root_and_exe", lambda: (install, install / "quill.exe"))
+    monkeypatch.setattr(su, "running_app_key", lambda: "quill")
+    monkeypatch.setattr("quill.core.updater.update_trust.verified_update", lambda *a, **k: None)
+    captured: dict[str, str] = {}
+    monkeypatch.setattr(su, "write_and_launch_helper", lambda s, f: captured.update(script=s))
+    setup = tmp_path / "Quill-Setup-1.0.5-x64os.exe"
+    setup.write_bytes(b"new")
+    su.begin_self_update(
+        download_path=setup, portable=False, app_data_dir=quill_data, pid=7, version="1.0.5"
+    )
+    assert ":healthloop" in captured["script"]
+    assert str(kept) in captured["script"]

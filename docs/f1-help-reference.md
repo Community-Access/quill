@@ -2995,11 +2995,19 @@ Control coverage: 156 audited sites (156 helped).
 
 **Failed recognition jobs.** Pages that background reading could not read after three tries. Retry queues a page again; Remove forgets the job and keeps the page.
 
+**Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
 **Library and processing settings.** Where saved sessions are kept, how much disk space Scan leaves free, how many threads reading uses, and how Braille files are laid out. None of these change or delete your originals.
 
 **Local border diagram.** How much margin the page has on each side, worked out on this computer. It describes framing only, not blur, glare or text, and nothing is sent anywhere.
 
 **Misspellings.** Every word on this page the dictionary does not know, in reading order. Choose one to go to it in the page text.
+
+**Move QUILL Scan to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**Move QUILL Scan to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **Page labels.** Choose what each row of the page list says after its page number, and in what order. Add an item, move it up or down, or remove it.
 
@@ -3016,6 +3024,8 @@ Control coverage: 156 audited sites (156 helped).
 **QUILL Scan status.** What Scan is doing now, which reading model is chosen, and which one read the current page. Copy Text puts the current page's text on the clipboard.
 
 **Receive from phone.** Send photos and files from your phone to Scan over your Wi-Fi. Open the address shown, or scan its QR code, in the phone's browser, then take or choose pictures and send them. They arrive as pages here; the code changes each time this window opens.
+
+**Release Channel: QUILL Scan.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
 **Review AI quality check.** Check the masked card picture before it goes to an AI for a quality check. Only the picture shown is sent, and only after you approve it; Cancel sends nothing.
 
@@ -3040,6 +3050,8 @@ Control coverage: 156 audited sites (156 helped).
 **Spelling suggestions.** Spellings for the word at the caret. Choose one to replace the word in the page text; Escape leaves it as it is.
 
 **Suggest Table Structure with AI.** The AI's suggestion for how the table on this page is laid out. Read it, then correct the table yourself in Review table.
+
+**Update History: QUILL Scan.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Verify Mail Fields with AI.** The AI's check of the fields Scan found on this letter or bill. Use it to decide what to correct in Review mail fields.
 
