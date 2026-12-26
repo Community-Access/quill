@@ -63,6 +63,27 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         group="File",
         where="File, Document Provenance",
     ),
+    CommandSpec(
+        "tools.manage_mastodon_accounts",
+        "Mastodon Accounts",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Mastodon Accounts",
+    ),
+    CommandSpec(
+        "tools.view_mastodon_profile",
+        "View Mastodon Profile",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, View Mastodon Profile",
+    ),
+    CommandSpec(
+        "tools.mastodon_add_user_to_list",
+        "Add a User to a Mastodon List",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Add a User to a Mastodon List",
+    ),
     *SCRIBE_ROWS,  # Scribe for Documents (editor_scribe.py)
     *INSIGHT_ROWS,  # seeing what an AI task is doing (editor_insight.py)
     # Find in Saved Conversations (#2535): a search window the person types in,

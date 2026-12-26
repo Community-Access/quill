@@ -379,7 +379,7 @@ def test_quill_has_the_command_in_its_ai_menu_and_no_second_implementation() -> 
     from quill.ui.main_frame_hosted_ai import HostedAiCommandsMixin
 
     command = "tools.hosted_ai_find_conversations"
-    assert DEFAULT_KEYMAP[command] == "Alt+Shift+\\"
+    assert DEFAULT_KEYMAP[command] == ""
     assert HostedAiCommandsMixin._HOSTED_ROWS[command] == (
         "Find in Saved Conversations...",
         "cmd_ai_find_conversations",

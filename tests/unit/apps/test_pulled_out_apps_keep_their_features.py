@@ -21,8 +21,8 @@ import pytest
 
 wx = pytest.importorskip("wx")
 
-#: Real app frames: system-wide hotkeys and the screen-reader bridges.
-pytestmark = pytest.mark.machine_global
+#: Exercise the frames without registering system-wide hotkeys or tray icons.
+pytestmark = pytest.mark.usefixtures("closed_machine_doors")
 
 
 @pytest.fixture

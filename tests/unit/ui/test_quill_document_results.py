@@ -134,7 +134,7 @@ def test_batch_conversion_no_longer_opens_a_window_when_it_finishes() -> None:
 
 
 def test_exports_and_conversions_report_through_the_kept_result() -> None:
-    main = (_UI / "main_frame.py").read_text(encoding="utf-8")
+    main = (_UI / "main_frame_pandoc_routes.py").read_text(encoding="utf-8")
     assert '_report_written("Export", "Exported", target)' in main
     assert '"Exported the DAISY talking book", book_dir' in main
     convert = (_UI / "main_frame_convert_file.py").read_text(encoding="utf-8")

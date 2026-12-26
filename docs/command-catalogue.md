@@ -156,6 +156,7 @@ Each command has a name, its key when it has one, what it does, and some of the 
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - About Scribe for Documents: Tools, Scribe for Documents.
+- Add a User to a Mastodon List: Tools, Share, Add a User to a Mastodon List.
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
@@ -178,6 +179,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Find in Saved Conversations: AI, Find in Saved Conversations.
 - Import with Scribe: File, Import.
 - Language Servers: Navigate, Code, Language Servers.
+- Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Preferences Hub: Tools, Preferences Hub.
@@ -197,6 +199,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Speech and Braille Self-Test: Help, Troubleshooting.
 - Translate with Scribe: Tools, Braille.
 - Turn Status: AI, Turn Status.
+- View Mastodon Profile: Tools, Share, View Mastodon Profile.
 - What Shapes the AI: AI, What Shapes the AI.
 - Where Am I, in Detail: Navigate, Where Am I.
 
@@ -329,6 +332,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - About Scribe for Documents: Tools, Scribe for Documents.
+- Add a User to a Mastodon List: Tools, Share, Add a User to a Mastodon List.
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
@@ -346,6 +350,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
 - Language Servers: Navigate, Code, Language Servers.
+- Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
@@ -356,6 +361,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Sign In to Scribe: Tools, Scribe for Documents.
 - Sign Out of Scribe: Tools, Scribe for Documents.
 - Turn Status: AI, Turn Status.
+- View Mastodon Profile: Tools, Share, View Mastodon Profile.
 - What Shapes the AI: AI, What Shapes the AI.
 
 ## Quill Radio
