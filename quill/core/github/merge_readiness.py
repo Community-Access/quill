@@ -27,7 +27,7 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -51,7 +51,7 @@ class MergeReadinessError(CodedError):
 
 
 _QUERY = """
-query($o: String!, $n: String!, $i: Int!) {
+query($o: String!, $n: String!, $i: Int!, $c: String) {
   repository(owner: $o, name: $n) {
     mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed
     pullRequest(number: $i) {
@@ -59,10 +59,11 @@ query($o: String!, $n: String!, $i: Int!) {
       headRefOid baseRefName headRefName viewerCanMergeAsAdmin
       autoMergeRequest { mergeMethod enabledBy { login } }
       mergeQueueEntry { position state }
-      commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { nodes {
+      commits(last: 1) { nodes { commit { oid statusCheckRollup { state
+        contexts(first: 100, after: $c) { totalCount pageInfo { hasNextPage endCursor } nodes {
         __typename
-        ... on CheckRun { name status conclusion isRequired(pullRequestNumber: $i) }
-        ... on StatusContext { context state isRequired(pullRequestNumber: $i) }
+        ... on CheckRun { id name status conclusion isRequired(pullRequestNumber: $i) }
+        ... on StatusContext { id context state isRequired(pullRequestNumber: $i) }
       } } } } } }
     }
   }
@@ -80,6 +81,7 @@ class Check:
     state: str
     """``passed``, ``failed`` or ``pending``."""
     required: bool
+    id: str = ""
 
 
 def _check(node: Mapping[str, Any]) -> Check:
@@ -99,7 +101,7 @@ def _check(node: Mapping[str, Any]) -> Check:
         state = "failed"
     else:
         state = "pending"
-    return Check(name, state, bool(node.get("isRequired")))
+    return Check(name, state, bool(node.get("isRequired")), str(node.get("id") or ""))
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,16 @@ class Readiness:
     empty when GitHub did not say, and then all three are offered."""
     rules: NamedRules | None = None
     """The blocking rules by name, when they were asked for (``named=True``)."""
+    check_head_matches: bool = False
+    """The check nodes belong to the reported pull request head."""
+    checks_complete: bool = False
+    """True only if every returned check context is verified to be on this head."""
+    check_rollup_state: str = ""
+    """GitHub's own rollup state, never inferred from an incomplete first page."""
+    check_total: int | None = None
+    next_check_cursor: str = ""
+    check_page_valid: bool = False
+    check_page_ended: bool = False
 
     @property
     def short_head(self) -> str:
@@ -240,7 +252,13 @@ def _listed(noun: str, names: list[str], verb: str) -> str:
 
 
 def load_readiness(
-    api: GitHubApi, repository: str, number: int, *, named: bool = False
+    api: GitHubApi,
+    repository: str,
+    number: int,
+    *,
+    named: bool = False,
+    complete_checks: bool = False,
+    checks_continue: Callable[[], bool] | None = None,
 ) -> Readiness:
     """GitHub's answer for #*number* now; with *named*, its blocking rules by name too.
 
@@ -248,6 +266,8 @@ def load_readiness(
     and cannot merge, or merges only through a queue.
     """
     ready = _load(api, repository, number)
+    if complete_checks:
+        ready = _complete_checks(api, repository, number, ready, checks_continue)
     if not named or ready.state != "OPEN" or (ready.can_merge and not ready.queue_required):
         return ready
     from quill.core.github.merge_rules import name_blockers
@@ -259,15 +279,43 @@ def load_readiness(
     return replace(ready, rules=rules)
 
 
-def _load(api: GitHubApi, repository: str, number: int) -> Readiness:
+def _load(api: GitHubApi, repository: str, number: int, *, cursor: str = "") -> Readiness:
     owner, _slash, name = repository.partition("/")
-    data = api.graphql(_QUERY, {"o": owner, "n": name, "i": int(number)})
+    variables: dict[str, object] = {"o": owner, "n": name, "i": int(number)}
+    if cursor:
+        variables["c"] = cursor
+    data = api.graphql(_QUERY, variables)
     pull = ((data or {}).get("repository") or {}).get("pullRequest")
     if not isinstance(pull, Mapping):
         raise MergeReadinessError(f"{repository} has no pull request #{number}.")
     commits = (pull.get("commits") or {}).get("nodes") or []
-    rollup = ((commits[-1] or {}).get("commit") or {}).get("statusCheckRollup") if commits else {}
-    nodes = ((rollup or {}).get("contexts") or {}).get("nodes") or []
+    commit = ((commits[-1] or {}).get("commit") or {}) if commits else {}
+    rollup = commit.get("statusCheckRollup") or {}
+    contexts = rollup.get("contexts") or {}
+    nodes = contexts.get("nodes") or []
+    checks = tuple(_check(node) for node in nodes if isinstance(node, Mapping))
+    page_info = contexts.get("pageInfo") or {}
+    total_count = contexts.get("totalCount")
+    check_head_matches = bool(pull.get("headRefOid")) and commit.get("oid") == pull.get(
+        "headRefOid"
+    )
+    page_valid = (
+        check_head_matches
+        and type(total_count) is int
+        and total_count >= len(nodes) == len(checks)
+        and all(
+            isinstance(node, Mapping)
+            and node.get("__typename") in ("CheckRun", "StatusContext")
+            and bool(check.name)
+            for node, check in zip(nodes, checks, strict=False)
+        )
+    )
+    checks_complete = (
+        page_valid and total_count == len(nodes) and page_info.get("hasNextPage") is False
+    )
+    next_cursor = (
+        str(page_info.get("endCursor") or "") if page_info.get("hasNextPage") is True else ""
+    )
     repo = (data or {}).get("repository") or {}
     allowed = tuple(
         method
@@ -290,13 +338,77 @@ def _load(api: GitHubApi, repository: str, number: int) -> Readiness:
         mergeable=str(pull.get("mergeable") or "UNKNOWN"),
         merge_state=str(pull.get("mergeStateStatus") or "UNKNOWN"),
         review=str(pull.get("reviewDecision") or ""),
-        checks=tuple(_check(node) for node in nodes if isinstance(node, Mapping)),
+        checks=checks,
+        check_head_matches=check_head_matches,
+        checks_complete=checks_complete,
+        check_rollup_state=str(rollup.get("state") or ""),
+        check_total=total_count if type(total_count) is int else None,
+        next_check_cursor=next_cursor,
+        check_page_valid=page_valid,
+        check_page_ended=page_info.get("hasNextPage") is False,
         auto_merge=str(auto.get("mergeMethod") or "") if isinstance(auto, Mapping) else "",
         queue_position=int(position) if isinstance(position, int) else None,
         admin_can_merge=bool(pull.get("viewerCanMergeAsAdmin")),
         queue_required=bool(pull.get("isMergeQueueEnabled")),
         methods=allowed,
     )
+
+
+_MAX_CHECK_PAGES = 5
+
+
+def _complete_checks(
+    api: GitHubApi,
+    repository: str,
+    number: int,
+    ready: Readiness,
+    checks_continue: Callable[[], bool] | None,
+) -> Readiness:
+    """Bounded pagination for the opt-in watcher only; fail closed on head drift.
+
+    The existing single-page merge-readiness callers do not fetch extra pages.
+    A watch may read at most five pages of 100 contexts. An incomplete result
+    can report verified head-matching failures, never terminal success.
+    """
+    if ready.checks_complete or not ready.check_page_valid or ready.state != "OPEN":
+        return ready
+    checks = list(ready.checks)
+    seen_ids = {check.id for check in checks if check.id}
+    if len(seen_ids) != len(checks):
+        return ready
+    cursor = ready.next_check_cursor
+    seen_cursors: set[str] = set()
+    for _page in range(1, _MAX_CHECK_PAGES):
+        if checks_continue is not None and not checks_continue():
+            break
+        if not cursor or cursor in seen_cursors:
+            break
+        seen_cursors.add(cursor)
+        page = _load(api, repository, number, cursor=cursor)
+        if page.head != ready.head or page.state != ready.state or not page.check_head_matches:
+            return replace(ready, checks=(), check_head_matches=False, checks_complete=False)
+        # A rerun or new context can change the rollup mid-pagination. Do not
+        # assemble a terminal result from different revisions of the rollup.
+        if (
+            not page.check_page_valid
+            or page.check_rollup_state != ready.check_rollup_state
+            or page.check_total != ready.check_total
+            or not page.checks
+        ):
+            return ready
+        ids = {check.id for check in page.checks if check.id}
+        if len(ids) != len(page.checks) or ids & seen_ids:
+            return ready
+        checks.extend(page.checks)
+        seen_ids.update(ids)
+        cursor = page.next_check_cursor
+        if not cursor:
+            # Last-page cursor absence alone may be malformed; require exact
+            # total, real page validity, and an actual reported end.
+            if page.check_total == len(checks) and page.check_page_ended:
+                return replace(ready, checks=tuple(checks), checks_complete=True)
+            break
+    return replace(ready, checks=tuple(checks), checks_complete=False)
 
 
 def merge_at(api: GitHubApi, repository: str, number: int, method: str, head: str) -> str:

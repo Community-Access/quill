@@ -4672,7 +4672,11 @@ class MainFrame(
         """
         wx = self._wx
         history = getattr(self, "_spoken_echo_history", None)
-        text = spoken_echo_text(list(history) if history else [], getattr(self, "settings", None))
+        text = spoken_echo_text(
+            list(history) if history else [],
+            getattr(self, "settings", None),
+            presenting=bool(getattr(self._announce_service(), "presentation_active", False)),
+        )
         title = "Spoken Echo"
         dialog = wx.Dialog(
             self.frame,

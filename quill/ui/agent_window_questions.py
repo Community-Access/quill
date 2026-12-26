@@ -14,12 +14,15 @@ window keeps room for the calls that record its activity (#2576).
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import Future, InvalidStateError
 from typing import Any
 
 import wx
 
 from quill.core.ai import agent_task_words as words
 from quill.core.ai.approvals import UserInputAnswer
+from quill.core.ai.conversation_model import RecordKind
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.hosted_ai_dialogs import focus_on
 
@@ -33,7 +36,13 @@ class AgentQuestionsMixin:
     instruction: Any
 
     def _present_user_input(
-        self, question: str, choices: tuple[str, ...], allow_freeform: bool
+        self,
+        question: str,
+        choices: tuple[str, ...],
+        allow_freeform: bool,
+        *,
+        pending_item: Any = None,
+        result_future: Future[UserInputAnswer | None] | None = None,
     ) -> UserInputAnswer | None:
         """Use native wx prompts for agent questions; never guess on dismissal.
 
@@ -45,10 +54,8 @@ class AgentQuestionsMixin:
         launcher = wx.Window.FindFocus()
         if launcher is None or not self.IsDescendant(launcher):
             launcher = self.instruction
-        from quill.core.ai.conversation_model import RecordKind
-
         model = self._model  # type: ignore[attr-defined]
-        record = model.open_request(RecordKind.QUESTION, question)
+        record = model.open_request(RecordKind.QUESTION, question) if pending_item is None else None
         answer: UserInputAnswer | None = None
         self._notify_needs_you()
         try:
@@ -90,12 +97,105 @@ class AgentQuestionsMixin:
             answer = self._present_text_answer(question, title, asker)
             return answer
         finally:
-            model.resolve_request(record.id, accepted=answer is not None)
+            if record is not None:
+                model.resolve_request(record.id, accepted=answer is not None)
+            else:
+                accepted = (
+                    answer is not None and result_future is not None and not result_future.done()
+                )
+                try:
+                    self._pending_done(  # type: ignore[attr-defined]
+                        pending_item,
+                        "Answered." if accepted else "Cancelled.",
+                        accepted=accepted,
+                        withdrawn=result_future is not None and result_future.done(),
+                    )
+                finally:
+                    if result_future is not None:
+                        try:
+                            if not result_future.done():
+                                result_future.set_result(answer if accepted else None)
+                        except InvalidStateError:
+                            pass  # Stop resolved the real future first.
             self._notice_answered()
             if self and not self.IsBeingDeleted():
                 focus_on(self, launcher)
                 if self.IsShown() and launcher and launcher.IsEnabled():
                     launcher.SetFocus()
+
+    def _present_user_input_deferred(
+        self,
+        question: str,
+        choices: tuple[str, ...],
+        allow_freeform: bool,
+        future: Future[UserInputAnswer | None],
+    ) -> None:
+        """Park the same real question while another window owns focus."""
+        if future.done():
+            return
+        if not self:
+            future.set_result(None)
+            return
+        item = self._pending_add(question, kind=RecordKind.QUESTION)  # type: ignore[attr-defined]
+        self._notify_needs_you()  # type: ignore[attr-defined]
+
+        def ask() -> None:
+            if future.done():
+                return
+            try:
+                self._present_user_input(
+                    question, choices, allow_freeform, pending_item=item, result_future=future
+                )
+            except Exception:  # noqa: BLE001 - a broken presenter must release the actual waiter
+                if not future.done():
+                    future.set_result(None)
+                self._pending_done(item, withdrawn=True)  # type: ignore[attr-defined]
+
+        if self._can_present_now():  # type: ignore[attr-defined]
+            ask()
+        else:
+            self._park(ask, item=item, done=future.done)  # type: ignore[attr-defined]
+
+    def _present_document_review(self, review: Callable[[], bool], future: Future[bool]) -> None:
+        """Park actual document review in the existing request ledger."""
+        from quill.ui.agent_window_activity import REVIEW_REQUEST
+
+        if future.done():
+            return
+        if not self:
+            future.set_result(False)
+            return
+        item = self._pending_add(REVIEW_REQUEST)  # type: ignore[attr-defined]
+        self._notify_needs_you()  # type: ignore[attr-defined]
+
+        def ask() -> None:
+            if future.done():
+                return
+            accepted = False
+            try:
+                accepted = bool(review()) and not future.done()
+            except Exception:  # noqa: BLE001 - do not strand the actual worker
+                accepted = False
+            finally:
+                try:
+                    self._pending_done(  # type: ignore[attr-defined]
+                        item,
+                        "Reviewed." if accepted else "Not applied.",
+                        accepted=accepted,
+                        withdrawn=future.done(),
+                    )
+                finally:
+                    try:
+                        if not future.done():
+                            future.set_result(accepted)
+                    except InvalidStateError:
+                        pass
+                self._notice_answered()  # type: ignore[attr-defined]
+
+        if self._can_present_now():  # type: ignore[attr-defined]
+            ask()
+        else:
+            self._park(ask, item=item, done=future.done)  # type: ignore[attr-defined]
 
     def _present_text_answer(self, question: str, title: str, asker: str) -> UserInputAnswer | None:
         dialog = wx.TextEntryDialog(self, question, title)

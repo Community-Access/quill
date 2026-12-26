@@ -18,13 +18,13 @@ from quill.core.ai.chat_navigation import (
     row_label,
 )
 from quill.core.ai.conversation_model import (
-    ConversationModel,
     EventKind,
     ModelEvent,
     Record,
     RecordKind,
     RecordState,
 )
+from quill.core.ai.presented_conversation import ConversationReader
 
 __all__ = [
     "AnswerListProjection",
@@ -48,7 +48,7 @@ class AnswerRow:
     label: str
 
 
-def _visible(model: ConversationModel, record: Record) -> bool:
+def _visible(model: ConversationReader, record: Record) -> bool:
     return (
         bool(record.speaker)
         or record.kind
@@ -63,7 +63,7 @@ def _visible(model: ConversationModel, record: Record) -> bool:
     )
 
 
-def _speaker(model: ConversationModel, record: Record) -> str:
+def _speaker(model: ConversationReader, record: Record) -> str:
     if record.kind is RecordKind.QUESTION:
         return {
             RecordState.PENDING: "Question waiting",
@@ -93,12 +93,12 @@ def _speaker(model: ConversationModel, record: Record) -> str:
     return record.speaker or model.session.engine or "AI"
 
 
-def visible_records(model: ConversationModel) -> tuple[Record, ...]:
+def visible_records(model: ConversationReader) -> tuple[Record, ...]:
     """Records relevant to conversation reading, shared with other looks."""
     return tuple(record for record in model.records if _visible(model, record))
 
 
-def _messages(model: ConversationModel) -> tuple[tuple[Record, ChatMessage], ...]:
+def _messages(model: ConversationReader) -> tuple[tuple[Record, ChatMessage], ...]:
     visible = visible_records(model)
     return tuple(
         (
@@ -109,7 +109,7 @@ def _messages(model: ConversationModel) -> tuple[tuple[Record, ChatMessage], ...
     )
 
 
-def _accepted_by_turn(model: ConversationModel) -> dict[int, set[str]]:
+def _accepted_by_turn(model: ConversationReader) -> dict[int, set[str]]:
     """Count reviewed/accepted file decisions, not claims of completed writes.
 
     Phase 0 snapshots the choices before the worker applies them. They are
@@ -124,7 +124,7 @@ def _accepted_by_turn(model: ConversationModel) -> dict[int, set[str]]:
     return changed
 
 
-def answer_rows(model: ConversationModel) -> tuple[AnswerRow, ...]:
+def answer_rows(model: ConversationReader) -> tuple[AnswerRow, ...]:
     """Numbered, speech-safe message labels; code stays intact in the review field."""
 
     changed = _accepted_by_turn(model)
@@ -145,7 +145,7 @@ class ReviewContent:
     formatted_html: str | None = None
 
 
-def chat_message_for(model: ConversationModel, record_id: str) -> ChatMessage:
+def chat_message_for(model: ConversationReader, record_id: str) -> ChatMessage:
     """The existing native review-dialog contract, with the current model text."""
     record = model.record(record_id)
     found = next((msg for row, msg in _messages(model) if row.id == record_id), None)
@@ -153,7 +153,7 @@ def chat_message_for(model: ConversationModel, record_id: str) -> ChatMessage:
 
 
 def review_message(
-    model: ConversationModel, record_id: str, *, formatted: bool = False
+    model: ConversationReader, record_id: str, *, formatted: bool = False
 ) -> ReviewContent:
     """One original message for review/copy, optionally as safe Markdown HTML.
 
@@ -172,20 +172,20 @@ def review_message(
     return ReviewContent(record.id, record.full_text, rendered)
 
 
-def spoken_recent(model: ConversationModel, n: int) -> str:
+def spoken_recent(model: ConversationReader, n: int) -> str:
     """The existing recent-ten habit, projected onto the visible answer rows."""
 
     return recent_message_sentence([message for _record, message in _messages(model)], n)
 
 
-def reply_quote(model: ConversationModel, record_id: str) -> str:
+def reply_quote(model: ConversationReader, record_id: str) -> str:
     """Quote the selected original text in the composer without sending it."""
 
     text = model.record(record_id).full_text
     return "\n".join(f"> {line}" if line else ">" for line in text.split("\n")) + "\n\n"
 
 
-def next_waiting(model: ConversationModel, after_id: str = "") -> str | None:
+def next_waiting(model: ConversationReader, after_id: str = "") -> str | None:
     """Next actual pending question or approval by record order, wrapping once."""
 
     records = model.records
@@ -207,7 +207,7 @@ class AnswerListProjection:
     never asks it to replace unchanged review text or make an announcement.
     """
 
-    def __init__(self, model: ConversationModel) -> None:
+    def __init__(self, model: ConversationReader) -> None:
         self.model = model
         self.rows: tuple[AnswerRow, ...] = ()
 

@@ -100,11 +100,22 @@ def set_level(ai_host: Any, level: str) -> None:
         save = getattr(ai_host, "save_settings", None)
         if callable(save):
             save()
+            _configure_saved_reminders(ai_host)
             return
     # No settings field, or none that this host can save: the per-app store.
     from quill.core.paths import app_data_dir
 
     task_notify.save_level(app_data_dir(), _app_name(ai_host), value)
+    _configure_saved_reminders(ai_host)
+
+
+def _configure_saved_reminders(ai_host: Any) -> None:
+    notifier = getattr(ai_host, "ai_task_notifier", None)
+    main_window = getattr(notifier, "_main_window", None)
+    if callable(main_window):
+        parent = main_window()
+        for owner in getattr(parent, "_saved_placement_owners", {}).values():
+            owner.configure()
 
 
 def choose_level(owner: Any) -> None:
@@ -450,6 +461,37 @@ class TaskNotifier:
             return  # a record that cannot be written must not stop the task
         if entries:
             self._unread.setdefault(key, []).append(entries[-1].id)
+
+    def saved_reminder_due(self, count: int) -> None:
+        """A due saved-conversation snooze, never an instruction or running task."""
+        if count < 1 or self.level() == task_notify.LEVEL_OFF:
+            return
+        title = "Saved AI conversation reminder"
+        noun = "conversation is" if count == 1 else "conversations are"
+        body = f"{count} saved {noun} ready to revisit."
+        # Generic content only: saved conversation titles can contain the prompt.
+        notice = task_notify.TaskNotice(title, body, task_notify.EVENT_FINISHED)
+        key = "saved-conversation-reminders"
+        self._record(key, notice)
+        if _in_front():
+            announce = getattr(self._owner, "_announce", None)
+            if callable(announce):
+                announce(notice.sentence)
+            return
+        if (
+            self._toasts_on()
+            and _accepts()
+            and not _held_back(task_notify.quiet_kind(task_notify.EVENT_FINISHED))
+        ):
+            self.close(key)
+            toast = _show_toast(
+                title,
+                body,
+                parent=self._main_window(),
+                on_click=lambda: _after(rise, self._main_window()),
+            )
+            if toast:
+                self._live[key] = toast
 
     # -- after -- #
 

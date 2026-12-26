@@ -52,7 +52,7 @@ class DiffReviewDialog:
         title: str,
         original_text: str,
         revised_text: str,
-        on_apply: Callable[[str], None],
+        on_apply: Callable[[str], bool | None],
         announce: Callable[[str], None] | None = None,
         intro: str = "",
         review: DiffReview | None = None,
@@ -376,8 +376,13 @@ class DiffReviewDialog:
             self.status.SetLabel("No changes were applied; the document is unchanged.")
             self._announce("No changes were applied")
             return
+        if self._on_apply(result_text) is False:
+            self.applied = False
+            self.status.SetLabel("This review is no longer current; no change was applied.")
+            self._announce("This review is no longer current. No change was applied.")
+            self.dialog.EndModal(self._wx.ID_CANCEL)
+            return
         self.applied = True
-        self._on_apply(result_text)
         count = len(accepted)
         partial = sum(
             1

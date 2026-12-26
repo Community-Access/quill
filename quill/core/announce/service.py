@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
+from typing import Protocol
 
 from quill.core.announce.message import Announcement, Channel
 from quill.core.announce.policy import AnnouncementPolicy, Decision
@@ -52,6 +53,13 @@ class DeliveryReport:
         return Channel.BRAILLE in self.delivered
 
 
+class PresentationProtection(Protocol):
+    """App-owned presentation-only protection; not a permission or task authority."""
+
+    def announcement(self, announcement: Announcement) -> Announcement: ...
+    def text(self, text: str) -> str: ...
+
+
 class AnnouncementService:
     """Fan one announcement out to every sink the policy allows."""
 
@@ -63,6 +71,7 @@ class AnnouncementService:
     ) -> None:
         self._sinks: list[Sink] = list(sinks or [])
         self._policy = policy or AnnouncementPolicy()
+        self._presentation: PresentationProtection | None = None
         #: One recorded error per channel: the first failure, kept until it
         #: succeeds again, so diagnostics show what broke without a flood.
         self._errors: dict[Channel, str] = {}
@@ -84,6 +93,24 @@ class AnnouncementService:
     def set_policy(self, policy: AnnouncementPolicy) -> None:
         self._policy = policy
 
+    def set_presentation_protection(self, protection: PresentationProtection | None) -> None:
+        """Owner-only future delivery boundary; existing UI/history caches must be rebuilt.
+
+        No setting or automatic toggle: an app may set this only as one part of
+        a complete Presenting entry/exit transaction.
+        """
+        self._presentation = protection
+
+    @property
+    def presentation_active(self) -> bool:
+        return self._presentation is not None
+
+    def protected_cached_text(self, text: str) -> str:
+        """Earlier sink/echo fragments cannot safely be reconstructed or redacted."""
+        if self.presentation_active and text:
+            return "Earlier announcement hidden while presenting"
+        return text
+
     def channels(self) -> frozenset[Channel]:
         """Which channels currently have a sink installed."""
         return frozenset(sink.channel for sink in self._sinks)
@@ -97,6 +124,17 @@ class AnnouncementService:
         channels still reach the user. That is the whole point of routing them
         separately -- a broken display must not cost someone their speech.
         """
+        protection = self._presentation
+        if protection is not None:
+            try:
+                announcement = protection.announcement(announcement)
+            except Exception:  # noqa: BLE001 - never deliver raw data after masking failed
+                if not announcement.severity.is_problem:
+                    return DeliveryReport(skipped=self.channels())
+                announcement = Announcement(
+                    text="An important announcement was hidden because protection failed.",
+                    severity=announcement.severity,
+                )
         decision = self._policy.decide(announcement, record=False)
         delivered: set[Channel] = set()
         skipped: set[Channel] = set()
@@ -116,7 +154,11 @@ class AnnouncementService:
             try:
                 sink.deliver(self._shaped(announcement, decision, channel))
             except Exception as exc:  # noqa: BLE001 - one channel must never take the others
-                message = f"{channel.value} announcement failed: {exc}"
+                message = (
+                    f"{channel.value} announcement failed (details hidden while presenting)"
+                    if protection is not None
+                    else f"{channel.value} announcement failed: {exc}"
+                )
                 failed[channel] = message
                 self._errors.setdefault(channel, message)
                 continue
@@ -185,6 +227,16 @@ class AnnouncementService:
                     backend=status.backend,
                     detail=status.detail,
                     last_error=recorded,
+                )
+            if self._presentation is not None:
+                # A cached backend exception may contain fragments or a raw
+                # token from before Presenting. Keep the real channel state;
+                # never expose backend diagnostics until the owner exits.
+                status = replace(
+                    status,
+                    backend="Backend hidden while presenting" if status.backend else "",
+                    detail="Details hidden while presenting" if status.detail else "",
+                    last_error="Error details hidden while presenting" if status.last_error else "",
                 )
             statuses.append(status)
             seen.add(sink.channel)

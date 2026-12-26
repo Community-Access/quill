@@ -81,11 +81,13 @@ class AgentTaskMixin:
         if engine is None:
             return
         connection, harness = engine
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 
         hooks = AgentTaskHooks(
             announce=self._announce,
+            runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
             make_runner=lambda approver, host: self._ai_task_runner(
                 harness, approver, host, connection=connection
@@ -122,11 +124,13 @@ class AgentTaskMixin:
             return
         connection, harness = engine
         from quill.core.ai.app_task import AppTaskRunner
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
         from quill.ui.app_agent_task import AppTaskContext
 
         hooks = AgentTaskHooks(
             announce=self._announce,
+            runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
             make_runner=lambda approver, ctx: AppTaskRunner(
                 harness=harness,

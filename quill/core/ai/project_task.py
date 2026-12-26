@@ -67,6 +67,7 @@ from quill.core.ai.plan_first import (
 from quill.core.ai.plan_runner import ProjectContextPlanMixin, settle_project_plan
 from quill.core.ai.project import Project
 from quill.core.ai.project_context_draft import PreparedProjectContext
+from quill.core.ai.project_restore_evidence import RestoreEvidenceMixin
 from quill.core.ai.project_store import (
     find_instruction_files,
     instruction_choice,
@@ -76,6 +77,7 @@ from quill.core.ai.project_store import (
 )
 from quill.core.ai.project_tools import PROJECT_APP, project_tools
 from quill.core.ai.project_transcript import TurnLog, render_markdown
+from quill.core.ai.restore_identity import TurnAnchor
 from quill.core.ai.task_failures import settle
 from quill.core.ai.task_usage import BudgetWatch, TaskUsage, steps_question
 from quill.core.ai.test_summary import summarize_output, trim_for_model
@@ -115,7 +117,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner(ProjectContextPlanMixin):
+class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -202,6 +204,7 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         tools: list[FamilyTool] | None = None,
         planning: bool = False,
         reviewed_context: PreparedProjectContext | None = None,
+        restore_anchor: TurnAnchor | None = None,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
         self._take_reviewed_context(reviewed_context, self.project.key)
@@ -213,6 +216,7 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
             if self._planning:
                 raise RuntimeError("Finish the planning turn before starting execution.")
             self.plan_first.cancel()
+        self._bind_restore_anchor(restore_anchor)
         self._planning = planning
         coaching = False if planning else (self.coach if coach is None else coach)
         carried = None if planning else self.allow_list.take_migration_summary()
@@ -300,13 +304,19 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         if self._planning:
             self._planning = False
-            settle_project_plan(
+            completed = settle_project_plan(
                 self.plan_first, turn, result, self._registry, pending=self.changes.pending
+            )
+            self._finish_restore_evidence(
+                turn,
+                self.checkpoints.close_turn() if self._restore_anchor is not None else None,
+                completed=completed,
             )
             return DocumentTaskOutcome(result.status, turn.result, turn.answer)
         if self.changes.pending and result.status != "error":
             self._review_pending()
-        self.checkpoints.close_turn()
+        checkpoint = self.checkpoints.close_turn()
+        self._finish_restore_evidence(turn, checkpoint, completed=result.status == "completed")
         settled = settle(
             result.status,
             result.error,
@@ -329,9 +339,7 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         turn.answer = result.final_text.strip()
         self._save_history()
         changed = (*turn.written, *turn.created, *turn.deleted)
-        if self._supervised_before_plan is not None:
-            self.supervised = self._supervised_before_plan
-            self._supervised_before_plan = None
+        self._restore_supervised_policy()
         return DocumentTaskOutcome(
             status=settled.status,
             summary=summary,
@@ -536,6 +544,7 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         ]
         report = self.changes.apply(self.project.resolve)
         if not report.ok:
+            self._restore_incomplete = True
             self.ui.note(report.error)
             self.changes.clear()
             return f"{outcome} But writing failed, so nothing changed: {report.error}"

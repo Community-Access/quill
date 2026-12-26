@@ -734,3 +734,30 @@ def test_foreign_project_attachment_is_refused_before_worker_launch(project, tmp
         runner.start_plan("Inspect", reviewed_context=prepared)
     assert not harness.sessions and not runner.turns
     assert runner.plan_first.review is None and runner.plan_first.instruction is None
+
+
+def test_actual_project_runner_records_bound_checkpoint_evidence(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.core.ai.restore_readiness import preview_project_restore
+
+    model = ConversationModel()
+    instruction = model.start_turn("Rename main")
+    anchor = TurnAnchor(model.session.id, instruction.id)
+    runner, _harness = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        _Ui(),
+        tmp_path,
+    )
+    session = runner.start("Rename main", restore_anchor=anchor)
+    runner.finish(session.run())
+    model.finish("done")
+    assert len(runner.restore_evidence) == 1
+    item = runner.restore_evidence[0]
+    assert item.anchor == anchor and item.closed and item.complete and item.checkpoint_id
+    result = preview_project_restore(
+        model, runner.checkpoints, runner.restore_evidence, anchor, task_idle=True
+    )
+    assert result.ok and result.files and not result.can_execute
+    assert "def start()" in (project.root / "cli.py").read_text(encoding="utf-8")

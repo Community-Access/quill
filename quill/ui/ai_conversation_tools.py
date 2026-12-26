@@ -366,7 +366,11 @@ def export_conversation_to_file(
     that name as it was, because the writers are atomic.
     """
     from quill.core.ai.chat_export import export_conversation
+    from quill.ui.agent_presenting_output import presenting
 
+    if presenting(parent):
+        announce("Exit Presenting before exporting a conversation.")
+        return None
     if not pairs:
         announce("There is nothing in this conversation to export yet.")
         return None

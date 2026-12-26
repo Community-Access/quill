@@ -14,6 +14,7 @@ from pathlib import Path
 
 from quill.core.ai import sessions
 from quill.core.ai.conversation_model import Session, SessionState
+from quill.core.ai.saved_task_placement import SavedTaskPlacement, edit_placement, take_due_snooze
 
 SAVED_PREFIX = "stored-chat:"
 
@@ -26,15 +27,17 @@ class SavedChat:
     title: str
     last_active: datetime
     message_count: int
+    placement: SavedTaskPlacement | None = None
 
     @property
     def row_id(self) -> str:
         return SAVED_PREFIX + self.session_id
 
     def as_session(self) -> Session:
+        label = self.placement.label() if self.placement else ""
         return Session(
             id=self.row_id,
-            title=f"{self.title} (saved conversation)",
+            title=f"{self.title} (saved conversation)" + (f", {label}" if label else ""),
             state=SessionState.IDLE,
             last_active=self.last_active,
         )
@@ -53,7 +56,7 @@ def saved_chats(directory: Path, *, open_ids: Iterable[str] = ()) -> tuple[Saved
             stamp = datetime(1970, 1, 1, tzinfo=UTC)
         if stamp.tzinfo is None:
             stamp = stamp.replace(tzinfo=UTC)
-        rows.append(SavedChat(item.session_id, item.title, stamp, item.turn_count))
+        rows.append(SavedChat(item.session_id, item.title, stamp, item.turn_count, item.placement))
     return tuple(rows)
 
 
@@ -66,3 +69,41 @@ def load_selected_chat(directory: Path, row_id: str) -> sessions.WritingSession 
         return sessions.load_session(identity, directory=directory)
     except (OSError, ValueError):
         return None
+
+
+def _selected_path(directory: Path, row_id: str) -> tuple[Path, str]:
+    if not row_id.startswith(SAVED_PREFIX):
+        raise ValueError("Select a saved conversation, not an ephemeral task.")
+    identity = row_id[len(SAVED_PREFIX) :]
+    safe = "".join(ch for ch in identity if ch.isalnum() or ch in "-_")
+    if not safe or safe != identity:
+        raise ValueError("Invalid saved conversation identity.")
+    return directory / f"{identity}.json", identity
+
+
+def edit_saved_placement(
+    directory: Path,
+    row_id: str,
+    placement: SavedTaskPlacement,
+    *,
+    now: datetime,
+    approved: bool,
+    open_ids: frozenset[str],
+) -> None:
+    """Edit the actual closed saved row only, without a live task or engine."""
+    path, identity = _selected_path(directory, row_id)
+    edit_placement(path, identity, placement, now=now, approved=approved, open_ids=open_ids)
+
+
+def take_due_saved_snooze(
+    directory: Path,
+    row_id: str,
+    *,
+    now: datetime,
+    notifications_enabled: bool,
+    open_ids: frozenset[str],
+) -> bool:
+    path, identity = _selected_path(directory, row_id)
+    return take_due_snooze(
+        path, identity, now=now, notifications_enabled=notifications_enabled, open_ids=open_ids
+    )

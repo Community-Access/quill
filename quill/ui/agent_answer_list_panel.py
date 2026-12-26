@@ -13,6 +13,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai.agent_fork import prepare_fork
 from quill.core.ai.agent_row_projection import RowChanges
 from quill.core.ai.agent_session_projection import SessionListProjection
 from quill.core.ai.answer_list import (
@@ -25,6 +26,7 @@ from quill.core.ai.answer_list import (
 from quill.core.ai.chat_navigation import ChatMessage
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
@@ -211,7 +213,8 @@ class AgentAnswerListPanel(wx.Panel):
             "Messages oldest first, each with position, speaker, and text. "
             + route
             + " C copies, B lists code blocks, Q jumps to a waiting question, "
-            "D reviews file changes, and R quotes in the composer. Alt F2 opens accessible view."
+            "D reviews file changes, R quotes in the composer, and F reviews fork context. "
+            "Alt F2 opens accessible view."
         )
 
     def reset(self, model: ConversationModel) -> None:
@@ -349,6 +352,9 @@ class AgentAnswerListPanel(wx.Panel):
             ord("D"): self.changed_files,
             ord("R"): self.quote_message,
         }
+        if key == ord("F") and self._review_only_exit is None:
+            self.review_fork_context()
+            return
         route = routes.get(key)
         if route is not None:
             route()
@@ -366,7 +372,7 @@ class AgentAnswerListPanel(wx.Panel):
 
     def _message(self) -> ChatMessage | None:
         identity = self._messages.selected()
-        return chat_message_for(self._model, identity) if identity else None
+        return chat_message_for(reader_for_output(self), identity) if identity else None
 
     def open_message(self) -> None:
         if not self._tab_to_review:
@@ -402,6 +408,9 @@ class AgentAnswerListPanel(wx.Panel):
             previous.SetFocus()
 
     def copy_message(self) -> None:
+        if presenting(self):
+            self._announce("Exit Presenting before copying this message.")
+            return
         message = self._message()
         if message is not None:
             self._announce(
@@ -410,7 +419,9 @@ class AgentAnswerListPanel(wx.Panel):
 
     def code_blocks(self) -> None:
         identity = self._messages.selected()
-        blocks = [block for block in self._model.code_blocks() if block.record_id == identity]
+        blocks = [
+            block for block in reader_for_output(self).code_blocks() if block.record_id == identity
+        ]
         if not blocks:
             self._announce("This message has no code blocks.")
             return
@@ -430,15 +441,48 @@ class AgentAnswerListPanel(wx.Panel):
         elif self._messages.select(identity):
             self._show_review()
 
+    def review_fork_context(self) -> None:
+        """Read the bounded context for an actual selected completed turn, without launching."""
+        if presenting(self):
+            self._announce("Exit Presenting before reviewing fork context.")
+            return
+        identity = self._messages.selected()
+        if not identity:
+            self._announce("Choose a message from a completed turn first.")
+            return
+        try:
+            turn = self._model.record(identity).turn
+            preview = prepare_fork(self._model, turn)
+        except (KeyError, ValueError, UnicodeError) as error:
+            self._announce(str(error))
+            return
+        description = (
+            f"Fork context preview, through turn {preview.turn}. "
+            "Read-only: no new task, engine, attachment, permission, or file change "
+            "is carried over. "
+            "Nothing is sent. A new supervised fork is not available here. "
+            "Review the text yourself. "
+            f"{preview.omitted_turns} earlier turns omitted. "
+            + ("Recognized sensitive text was masked. " if preview.redacted else "")
+            + "\n\n"
+            + preview.text
+        )
+        read_message_as_text(self, ChatMessage(1, 1, "Fork context preview", description))
+        if self and self._model.session.id == preview.session_id:
+            self._messages.select(identity)
+            self._show_review()
+            self.focus_messages()
+
     def changed_files(self) -> None:
         identity = self._messages.selected()
         if not identity:
             return
-        turn = self._model.record(identity).turn
+        reader = reader_for_output(self)
+        turn = reader.record(identity).turn
         changes = [
             change
-            for record in self._model.records
-            if record.turn == turn and (change := self._model.change_for(record.id)) is not None
+            for record in reader.records
+            if record.turn == turn and (change := reader.change_for(record.id)) is not None
         ]
         if not changes:
             self._announce("This turn has no recorded file change decisions.")
@@ -458,6 +502,9 @@ class AgentAnswerListPanel(wx.Panel):
             self.focus_messages()
 
     def quote_message(self) -> None:
+        if presenting(self):
+            self._announce("Exit Presenting before quoting in the composer.")
+            return
         if self._review_only_exit is not None:
             self._announce("Close this read-only review to write a reply in the conversation.")
             return

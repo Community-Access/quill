@@ -36,12 +36,18 @@ import hashlib
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+from uuid import uuid4
 
 from quill.core.ai.change_set import write_bytes_atomic
+from quill.core.ai.checkpoint_capture import read_exact_bytes
 from quill.core.ai.project import Project
+from quill.core.ai.restore_identity import TurnAnchor
 from quill.core.error_codes import CodedError
 from quill.core.storage import read_json, write_json_atomic
+
+if TYPE_CHECKING:
+    from quill.core.ai.checkpoint_preview import RestorePreview
 
 __all__ = [
     "KEEP_TURNS",
@@ -86,6 +92,13 @@ class TurnRecord:
     #: so a path missing from it was made by the turn. False for a record
     #: written before marks existed, and for a project past :data:`MAX_FILES`.
     complete: bool = False
+    # Additive v1 metadata: old files remain undoable but are not safe evidence
+    # for cross-turn restore. Only a bound record receives a durable UUID.
+    checkpoint_id: str = ""
+    session_id: str = ""
+    instruction_record_id: str = ""
+    after_complete: bool = False
+    closed: bool = False
 
     def changed(self) -> list[str]:
         """Every path this turn changed, created or removed."""
@@ -99,6 +112,11 @@ class TurnRecord:
             "before": self.before,
             "after": self.after,
             "complete": self.complete,
+            "checkpoint_id": self.checkpoint_id,
+            "session_id": self.session_id,
+            "instruction_record_id": self.instruction_record_id,
+            "after_complete": self.after_complete,
+            "closed": self.closed,
         }
 
     @classmethod
@@ -109,6 +127,13 @@ class TurnRecord:
             before={str(k): str(v) for k, v in dict(raw.get("before", {})).items()},
             after={str(k): str(v) for k, v in dict(raw.get("after", {})).items()},
             complete=raw.get("complete") is True,
+            checkpoint_id=raw["checkpoint_id"] if isinstance(raw.get("checkpoint_id"), str) else "",
+            session_id=raw["session_id"] if isinstance(raw.get("session_id"), str) else "",
+            instruction_record_id=raw["instruction_record_id"]
+            if isinstance(raw.get("instruction_record_id"), str)
+            else "",
+            after_complete=raw.get("after_complete") is True,
+            closed=raw.get("closed") is True,
         )
 
 
@@ -134,6 +159,8 @@ class CheckpointStore:
         self._index = self._dir / "turns.json"
         self._hash_cache: dict[str, tuple[int, int, str]] = {}
         self._open: TurnRecord | None = None
+        self._anchor: TurnAnchor | None = None
+        self.last_bound_capture_complete = False
 
     @property
     def folder(self) -> Path:
@@ -153,15 +180,34 @@ class CheckpointStore:
         if stat.st_size > MAX_COPY_BYTES:
             return uncopied
         cached = self._hash_cache.get(rel)
-        if cached and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
+        if (
+            self._anchor is None
+            and cached
+            and cached[0] == stat.st_mtime_ns
+            and cached[1] == stat.st_size
+        ):
             return cached[2]
         try:
-            data = path.read_bytes()
-        except OSError:
+            data = read_exact_bytes(path, MAX_COPY_BYTES) if self._anchor else path.read_bytes()
+        except (OSError, ValueError):
             return uncopied
         digest = hashlib.sha256(data).hexdigest()
         stored = self._objects / digest
-        if not stored.exists():
+        if self._anchor is not None:
+            try:
+                if stored.resolve() != stored:
+                    return uncopied
+                if stored.exists():
+                    if (
+                        hashlib.sha256(read_exact_bytes(stored, MAX_COPY_BYTES)).hexdigest()
+                        != digest
+                    ):
+                        return uncopied
+                else:
+                    write_bytes_atomic(stored, data)
+            except (OSError, ValueError):
+                return uncopied
+        elif not stored.exists():
             self._objects.mkdir(parents=True, exist_ok=True)
             temp = stored.with_suffix(".tmp")
             temp.write_bytes(data)
@@ -181,7 +227,14 @@ class CheckpointStore:
             digest = self._hash(rel, path)
             if digest is not None:
                 found[rel] = digest
-        return found, len(files) < MAX_FILES
+        complete = len(files) < MAX_FILES
+        if self._anchor is not None:
+            complete = (
+                complete
+                and len(found) == len(files)
+                and all(_is_copy(mark) for mark in found.values())
+            )
+        return found, complete
 
     # -- turns ------------------------------------------------------------------ #
 
@@ -209,6 +262,21 @@ class CheckpointStore:
                 except OSError:
                     pass
 
+    def bind_turn(self, anchor: TurnAnchor) -> None:
+        """Declare the exact next model turn before any actual project changes."""
+        if self._open is not None or self._anchor is not None:
+            raise CheckpointError("An earlier checkpoint turn has not settled.")
+        if not anchor.session_id or not anchor.instruction_record_id:
+            raise CheckpointError("The conversation turn has no stable identity.")
+        if any(
+            row.session_id == anchor.session_id
+            and row.instruction_record_id == anchor.instruction_record_id
+            for row in self.turns()
+        ):
+            raise CheckpointError("This conversation turn already has a checkpoint.")
+        self._anchor = anchor
+        self.last_bound_capture_complete = False
+
     def ensure_turn(self) -> TurnRecord:
         """Start the current turn's record, once, just before its first change."""
         if self._open is None:
@@ -221,6 +289,9 @@ class CheckpointStore:
                 before=before,
                 after=dict(before),
                 complete=complete,
+                checkpoint_id=uuid4().hex if self._anchor else "",
+                session_id=self._anchor.session_id if self._anchor else "",
+                instruction_record_id=self._anchor.instruction_record_id if self._anchor else "",
             )
         return self._open
 
@@ -232,18 +303,70 @@ class CheckpointStore:
         """Note the project as it is now, as the open turn's result."""
         if self._open is None:
             return
-        self._open.after = self.snapshot()
-        turns = [t for t in self.turns() if t.number != self._open.number]
+        self._open.after, self._open.after_complete = self._snapshot()
+        if self._anchor is not None and not self._open.after_complete:
+            self._open.complete = False
+        prior = self.turns()
+        turns = [t for t in prior if t.number != self._open.number]
         if self._open.changed():
             self._save([*turns, self._open])
+        elif self._anchor is not None and len(turns) != len(prior):
+            # Preserve the baseline while an active turn can edit again. Only
+            # remove the retained entry after its final exact no-op close.
+            self._save(turns if self._open.closed else [*turns, self._open])
 
     def close_turn(self) -> TurnRecord | None:
         """End the turn: the next change starts a new one."""
         turn = self._open
         if turn is not None:
+            turn.closed = True
             self.record_after()
+        if self._anchor is not None:
+            self.last_bound_capture_complete = turn is None or (
+                turn.complete and turn.after_complete
+            )
         self._open = None
+        self._anchor = None
         return turn if turn is not None and turn.changed() else None
+
+    def review_records(self) -> tuple[TurnRecord, ...]:
+        """Strict retained record metadata, without any writes or recovery."""
+        from quill.core.ai.checkpoint_preview import _read_turns
+
+        if self._open is not None or self._anchor is not None:
+            raise CheckpointError("The current turn has not settled.")
+        try:
+            self._index.lstat()
+        except FileNotFoundError:
+            return ()
+        return tuple(_read_turns(self._index, allow_empty=True))
+
+    def preview_files_before(self, checkpoint_number: int) -> RestorePreview:
+        """File-only readiness; says nothing about conversation or authorization."""
+        from quill.core.ai.checkpoint_preview import preview_files_before
+
+        return preview_files_before(
+            self._project,
+            self._index,
+            self._objects,
+            checkpoint_number,
+            open_turn=self._open is not None or self._anchor is not None,
+        )
+
+    def preview_restore_before(
+        self, checkpoint_number: int, *, conversation_prepared: bool = False
+    ) -> RestorePreview:
+        """Validate a retained restore range without reading secrets or writing."""
+        from quill.core.ai.checkpoint_preview import preview_restore_before
+
+        return preview_restore_before(
+            self._project,
+            self._index,
+            self._objects,
+            checkpoint_number,
+            open_turn=self._open is not None or self._anchor is not None,
+            conversation_prepared=conversation_prepared,
+        )
 
     # -- undo -------------------------------------------------------------------- #
 
@@ -253,6 +376,8 @@ class CheckpointStore:
 
     def undo_last(self) -> UndoReport:
         """Put back everything the last recorded turn changed, or say why not."""
+        if self._anchor is not None:
+            return UndoReport(False, "Settle the current restore-bound turn first.")
         if self._open is not None:
             self.close_turn()
         turns = self.turns()

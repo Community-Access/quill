@@ -31,6 +31,7 @@ from typing import Any
 
 from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_narration as narration
+from quill.ui.agent_presenting_output import presenting
 
 __all__ = ["AgentWindowNarrationMixin", "mode_for", "set_mode"]
 
@@ -149,6 +150,9 @@ class AgentWindowNarrationMixin:
 
     def repeat_last(self) -> None:
         """Repeat Last Result, from inside the task window."""
+        if presenting(self):
+            self._hooks.announce("Exit Presenting before replaying the earlier task result.")
+            return
         repeat = getattr(getattr(self._hooks, "insight", None), "repeat_last", None)
         if callable(repeat):
             repeat()

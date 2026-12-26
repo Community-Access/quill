@@ -156,6 +156,30 @@ _ROWS: dict[str, tuple[ActionRow, ...]] = {
             "Why Can't I Merge?",
             help="Whether it can merge, or each rule that blocks it, for the commit it is at.",
         ),
+        _a(
+            "watch_pull_request",
+            "Watch This Pull Request...",
+            _O,
+            "",
+            "Check this pull request about every two minutes while this window is open.",
+        ),
+        _a(
+            "unwatch_pull_request",
+            "Stop Watching This Pull Request",
+            _O,
+            "",
+            "Stop this window's pull request watch.",
+        ),
+        _a(
+            "review_watched_failures",
+            "Review Watched Failures...",
+            help="Verify the same commit and failed checks, then read their names.",
+        ),
+        _a(
+            "inspect_watched_failure_log",
+            "Inspect Watched Failure Log...",
+            help="Choose one verified failed Actions job and confirm a bounded local log review.",
+        ),
         _a("watch_readiness", "Watch Readiness", _O, "", "Say when it can merge, or stops."),
         _a(
             "merge_selected",

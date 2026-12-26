@@ -60,10 +60,12 @@ def echo_history_enabled(settings: object) -> bool:
     return bool(getattr(settings, "announcement_echo_history", True))
 
 
-def spoken_echo_text(entries: Sequence[str], settings: object) -> str:
+def spoken_echo_text(entries: Sequence[str], settings: object, *, presenting: bool = False) -> str:
     """The Echo dialog's text: the history, or why there is none."""
     if not echo_history_enabled(settings):
         return HISTORY_OFF_MESSAGE
+    if presenting and entries:
+        return format_spoken_echo(["Earlier announcement hidden while presenting"] * len(entries))
     return format_spoken_echo(entries)
 
 

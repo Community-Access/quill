@@ -46,6 +46,7 @@ import wx
 
 from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
+from quill.ui.agent_presenting_output import conversation_output_pairs
 from quill.ui.agent_voice_host import (
     AgentVoiceHooks,
     _conversation_store,
@@ -102,11 +103,8 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         self._conversation = conversation or Conversation()
         self._told_set_aside = False
         self._busy = False
-        #: Where exchanges are saved (an ``ai-sessions`` folder), or None.
         self._store = store
-        #: The saved session this conversation is being written to.
         self._session: Any = None
-        #: The row Messages... was left on, so it opens there again.
         self._list_position: int | None = None
 
         panel = wx.Panel(self)
@@ -404,7 +402,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     def _pairs(self) -> list[tuple[str, str]]:
         """The conversation as ``(speaker, text)``, as the transcript names them."""
-        return [(turn.speaker, turn.text) for turn in self._conversation.turns]
+        return conversation_output_pairs(self)
 
     def _list_messages(self) -> None:
         self._list_position = show_message_list(
@@ -556,8 +554,10 @@ def open_for(
         voice=voice_hooks_for(host),
     )
     _talk_to_it(frame, host)
+    from quill.ui.saved_placement_owner import bind_saved_placement_owner
 
     def show() -> None:
+        bind_saved_placement_owner(host, frame)
         host._show_ai_window(frame)
         if shown is not None:  # Find in Saved Conversations, from the AI menu (#2535)
             shown(frame)

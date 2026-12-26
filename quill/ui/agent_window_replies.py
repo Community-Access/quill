@@ -44,6 +44,7 @@ from typing import Any
 import wx
 
 from quill.core.ai import agent_task_words as words
+from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.hosted_ai_aside import AsideDialog
 
 __all__ = ["NO_TASK_YET", "AgentRepliesMixin", "TaskAsideDialog"]
@@ -91,10 +92,10 @@ class AgentRepliesMixin:
 
     @property
     def _messages(self) -> list[tuple[str, str]]:
-        return self._model.messages()
+        return reader_for_output(self).messages()
 
     def _pairs(self) -> list[tuple[str, str]]:
-        return self._model.messages()
+        return reader_for_output(self).messages()
 
     def _with_reply(self, said: str, outcome: Any) -> str:
         """The closing words, then the AI's reply as :func:`spoken_delivery` says it."""
@@ -160,6 +161,9 @@ class AgentRepliesMixin:
         )
 
     def read_in_editor(self) -> None:
+        if presenting(self):
+            self._hooks.announce("Exit Presenting before opening a conversation in the editor.")
+            return
         from quill.core.ai.reading_copy import conversation_markdown, newest_reply_offset
 
         tools = getattr(self._hooks, "chat_tools", None)
@@ -175,6 +179,9 @@ class AgentRepliesMixin:
             self._hooks.announce("The task could not be opened for reading.")
 
     def ask_aside(self) -> None:
+        if presenting(self):
+            self._hooks.announce("Exit Presenting before opening a side question.")
+            return
         from quill.core.ai.aside import AsideHistory
         from quill.ui.dialog_contract import show_modal_dialog
         from quill.ui.hosted_ai_aside import TITLE

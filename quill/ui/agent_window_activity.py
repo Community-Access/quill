@@ -27,7 +27,9 @@ from typing import Any
 
 from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_cues
+from quill.core.ai.conversation_model import RecordKind
 from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window_cues import AgentWindowCuesMixin
 
 __all__ = ["AgentWindowActivityMixin", "answer_words"]
@@ -171,14 +173,12 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
         kind = streams.QUESTION if text.startswith("Question for you:") else streams.NOTE
         self._stream_add(kind, text.removeprefix("Question for you:").strip())
 
-    def _pending_add(self, sentence: str) -> Any:
+    def _pending_add(self, sentence: str, *, kind: RecordKind = RecordKind.APPROVAL) -> Any:
         """A request joins the end of the queue; the row is also in the outline."""
         item = self.pending.add(sentence)
         model = getattr(self, "_model", None)
         if model is not None:
-            from quill.core.ai.conversation_model import RecordKind
-
-            record = model.open_request(RecordKind.APPROVAL, item.sentence)
+            record = model.open_request(kind, item.sentence)
             self.__dict__.setdefault("_pending_model_ids", {})[item.id] = record.id
         self.stream.add(streams.QUESTION, item.sentence)
         self._activity_changed()
@@ -239,6 +239,9 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
 
     def show_activity(self, focus: str = "activity") -> None:
         """Open Agent Activity on this task."""
+        if presenting(self):
+            self._hooks.announce("Exit Presenting before opening unmasked Agent Activity.")
+            return
         insight = getattr(self._hooks, "insight", None)
         show = getattr(insight, "show_activity", None)
         if not callable(show):
@@ -258,8 +261,8 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
         """Open *item*'s own question. A window whose questions open at once has none queued."""
         from quill.ui.agent_activity_window import ALREADY_ANSWERED
 
-        if getattr(self, "_parked", None):  # kept for later (#2541): ask it again
-            self.answer_question()  # type: ignore[attr-defined]
+        answer = getattr(self, "_answer_parked", None)
+        if callable(answer) and answer(item):
             return
         self._hooks.announce(ALREADY_ANSWERED)
 
@@ -278,6 +281,11 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
 
     def turn_status(self) -> str:
         """Where this task stands, in one sentence group. Facts that exist, only."""
+        if presenting(self):
+            count = len(self.pending.waiting())
+            return (
+                "Working. " if self._running else "Not running. "
+            ) + f"{count} requests waiting."
         started = self.__dict__.get("_turn_started_at")
         elapsed = time.monotonic() - started if started is not None and self._running else None
         return streams.turn_status(

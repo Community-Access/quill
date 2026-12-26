@@ -502,3 +502,43 @@ def filter_recent_commands(commands: Sequence[str] | None) -> list[str]:
     if not commands:
         return []
     return [c for c in commands if isinstance(c, str) and _COMMAND_ID_RE.match(c)]
+
+
+_PRESENTING_HIDDEN = "a key, hidden"
+_PRIVATE_KEY_BEGIN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", re.I)
+_PRIVATE_KEY_END = re.compile(r"-----END [A-Z ]*PRIVATE KEY-----", re.I)
+
+
+def redact_presenting_text(text: str) -> str:
+    """Mask secrets without logging's line caps or path/email removal.
+
+    Use existing remembered/token/name/flag rules. When a line contains a
+    credential assignment or secret flag, hide the entire line rather than
+    risk leaving a quoted password's remainder. PEM bodies are hidden until
+    their end, including unfinished blocks. This is a presentation helper,
+    not a guarantee that arbitrary unrecognized private prose is safe.
+    """
+    known = redact_known_secrets(text)
+    rows = []
+    in_private_key = False
+    for raw in known.splitlines(keepends=True):
+        line = raw.rstrip("\r\n")
+        ending = raw[len(line) :]
+        if _PRIVATE_KEY_BEGIN.search(line):
+            in_private_key = not bool(_PRIVATE_KEY_END.search(line))
+            rows.append(_PRESENTING_HIDDEN + ending)
+            continue
+        if in_private_key:
+            in_private_key = not bool(_PRIVATE_KEY_END.search(line))
+            rows.append(_PRESENTING_HIDDEN + ending)
+            continue
+        flags = re.findall(r"(?<!\w)--?([a-zA-Z_-]+)(?=\s|=|$)", line)
+        has_flag = any(flag.lower() in _SECRET_VALUE_FLAGS or flag == "w" for flag in flags)
+        if _SECRET_NAME_RE.search(line) or has_flag:
+            rows.append(_PRESENTING_HIDDEN + ending)
+            continue
+        clean = redact_source_tokens(line)
+        for marker in ("[SECRET]", "[TOKEN]", "[JWT]", "[REDACTED]"):
+            clean = clean.replace(marker, _PRESENTING_HIDDEN)
+        rows.append(clean + ending)
+    return "".join(rows)

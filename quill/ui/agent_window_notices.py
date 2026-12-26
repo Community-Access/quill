@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.ai import task_notify
+from quill.ui.agent_presenting_output import presenting, protected_text
 
 __all__ = ["AgentNoticesMixin"]
 
@@ -39,14 +40,14 @@ class AgentNoticesMixin:
         if not words:
             return
         if _app_in_front():
-            self._hooks.announce(words)
+            self._hooks.announce(protected_text(self, words))
             return
-        self._held_words = words
+        self._held_words = protected_text(self, words)
 
     def _say_in_front(self, words: str) -> None:
         """For a dialog's own cue: in front it is said; outside, the reader has the title."""
         if _app_in_front():
-            self._hooks.announce(words)
+            self._hooks.announce(protected_text(self, words))
 
     def _bind_return(self) -> None:
         import wx
@@ -66,7 +67,7 @@ class AgentNoticesMixin:
         if not self or not self._held_words or not _app_in_front():
             return
         words, self._held_words = self._held_words, ""
-        self._hooks.announce(words)
+        self._hooks.announce(protected_text(self, words))
 
     # -- notices -- #
 
@@ -80,13 +81,15 @@ class AgentNoticesMixin:
     def _notify(self, event: str) -> bool:
         """Tell the app's notifier; it records and raises only in the background."""
         notifier = self._hooks.notifier
-        if notifier is None:
+        if notifier is None or (presenting(self) and event == task_notify.EVENT_FINISHED):
             return False
         try:
             return bool(
                 notifier.tell(
                     event,
-                    self._notice_name(),
+                    "Task details hidden while presenting"
+                    if presenting(self)
+                    else self._notice_name(),
                     project=self._notice_is_project(),
                     window=self if self else None,
                 )

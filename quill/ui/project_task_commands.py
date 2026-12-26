@@ -344,10 +344,12 @@ class ProjectTaskMixin(AgentTaskMixin):
         connection, harness = engine
         if not self._ask_about_instruction_files(project):
             return
+        from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
 
         hooks = ProjectTaskHooks(
+            runtime_owner=runtime_for(self._ai_parent()),  # type: ignore[attr-defined]
             announce=self._announce,  # type: ignore[attr-defined]
             connection=connection,
             make_runner=lambda approver, ui: self._project_runner(harness, approver, ui, project),

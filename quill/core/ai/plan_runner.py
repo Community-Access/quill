@@ -60,6 +60,11 @@ class PlanRunnerMixin:
             self._supervised_before_plan = None
             raise
 
+    def _restore_supervised_policy(self) -> None:
+        if self._supervised_before_plan is not None:
+            self.supervised = self._supervised_before_plan
+            self._supervised_before_plan = None
+
     def abandon_plan_after_worker_failure(self) -> None:
         """Fail closed when a worker errors without reaching runner.finish."""
         if self._registry is not None:
