@@ -11,7 +11,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
 import pytest
@@ -31,6 +31,22 @@ from quill.core.media.plugin_host.router import (
 from quill.core.media.plugin_host.session import HELPER_MODULE, PluginHostSession, helper_argv
 
 FAKE = str(Path(__file__).with_name("fake_helper.py"))
+_sessions: list[PluginHostSession] = []
+
+
+@pytest.fixture(autouse=True)
+def close_test_helpers() -> Iterator[None]:
+    """Every fake helper belongs to one test, even on assertion failure.
+
+    Leaving them running floods the worker with heartbeat threads and child
+    processes, interfering with subsequent tests and watchdog timing.
+    """
+    try:
+        yield
+    finally:
+        for session in reversed(_sessions):
+            session.close()
+        _sessions.clear()
 
 
 def _spawn(argv: Sequence[str]) -> subprocess.Popen[bytes]:
@@ -49,13 +65,15 @@ def _session(
     *,
     stall: float = 2.0,
 ) -> PluginHostSession:
-    return PluginHostSession(
+    session = PluginHostSession(
         argv=[sys.executable, FAKE],
         on_lost=on_lost,
         on_event=on_event,
         spawn=_spawn,
         stall_seconds=stall,
     )
+    _sessions.append(session)
+    return session
 
 
 def _until(check: Callable[[], bool], seconds: float = 10.0) -> bool:
