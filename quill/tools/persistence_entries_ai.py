@@ -32,6 +32,11 @@ AI_ENTRIES: dict[str, str] = {
     # the diagnostic bundle. Overwritten by every check; lost, a bug report
     # simply has no such section.
     "core/ai/description_check.py::save_result": "cache",
+    # The last 20 AI failures and declines (#2612, <data>/diagnostics/ai-recent-
+    # failures.json): where, layer, code, sentence and redacted raw words, read
+    # only by the diagnostic bundle. A capped log; lost, a bug report simply has
+    # no such section, and nothing reads it back as configuration.
+    "core/ai/failure_record.py::remember": "cache",
     # Which retired AI models were swapped for which (#4156, <data>/ai_model_
     # replacements.json): provider -> {retired model: its successor}, written
     # when a provider answers a model 404 and read by every app's request path.
