@@ -112,8 +112,9 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation about your abbreviations, on whichever AI is in use: each "
         "abbreviation by name and expansion, most used first, goes with every "
-        "message, and nothing you type in other programs ever does. Type in Your "
-        "message and press Enter; the reply is read aloud and added to the "
+        "message, and nothing you type in other programs ever does. Type in Your message and send "
+        "it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to "
+        "the "
         "conversation above. Quick questions holds What do I type most? and a few more."
     ),
     "Choose a Document": (

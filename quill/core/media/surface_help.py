@@ -101,8 +101,9 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation about the book you are listening to, on whichever AI is in "
         "use: the book's title, the chapter, your place in it and the list of chapters "
-        "go with every message, and the audio never does. Type in Your message and "
-        "press Enter; the reply is read aloud and added to the conversation above. "
+        "go with every message, and the audio never does. Type in Your message and send it with "
+        "Enter, or Control+Enter if you chose that; the reply is read aloud and added to the "
+        "conversation above. "
         "Quick questions holds Remind me who this character is and a few more."
     ),
     "Chapter Summary": (

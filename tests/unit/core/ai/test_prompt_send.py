@@ -154,3 +154,9 @@ def test_quill_settings_lists_the_choice() -> None:
     spec = next(s for s in SETTING_SPECS if s.key == ps.SETTING)
     assert spec.label == ps.SEND_KEY_TITLE
     assert dict(spec.choices) == ps.SEND_KEY_LABELS
+
+
+def test_send_key_name_follows_the_mode() -> None:
+    assert ps.send_key_name(ps.ENTER) == "Enter"
+    assert ps.send_key_name(ps.CTRL_ENTER) == "Control+Enter"
+    assert ps.send_key_name("nonsense") == "Enter"

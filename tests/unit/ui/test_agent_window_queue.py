@@ -460,3 +460,19 @@ def test_undo_while_a_steer_is_pending_is_refused_and_the_steer_stands(project) 
     assert project.said == [project_task_words.UNDO_WHILE_RUNNING]
     assert project.runner.undone == 0
     assert project.runner.sessions[-1].steers == ["Use argparse."]
+
+
+def test_steer_with_no_task_names_the_send_key_in_use(world, monkeypatch) -> None:
+    from quill.core.ai import prompt_send
+    from quill.ui import ai_prompt_box
+
+    store = ai_prompt_box._Store()
+    store.memory = prompt_send.CTRL_ENTER
+    monkeypatch.setattr(ai_prompt_box, "_STORE", store)
+    window = world.make()
+    window.instruction.SetValue("Nothing to steer.")
+    window.steer()
+    assert world.said == [
+        "No task is running to steer. Press Control+Enter to send this as a new instruction."
+    ]
+    window.instruction.SetValue("")

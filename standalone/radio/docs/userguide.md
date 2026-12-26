@@ -7033,7 +7033,7 @@ the song, and says so.
    menu and one Ctrl+Tab away, and the playing keys still work in it.
 3. **About this conversation**, a few Shift+Tabs back, starts with which AI you
    are asking, for example "Asking My ChatGPT plan about this station."
-4. Type a question and press **Enter**. You hear "Working.", then the reply is
+4. Type a question and send it with **Enter**, or **Control+Enter** if you chose that. You hear "Working.", then the reply is
    read aloud. It is also added to **Conversation**, where you can read it
    again word by word.
 5. The station and what is playing are read again for every message. If the

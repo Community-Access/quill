@@ -49,6 +49,7 @@ from quill.core.ai.app_ask_context import (
 )
 from quill.core.ai.family_prompt_catalogue import QuickPrompt, labelled
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.ai_prompt_box import send_key_name
 from quill.ui.hosted_ai_chat import AiChatFrame, _direct_service, _talk_to_it
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD
@@ -212,7 +213,7 @@ class AppAskFrame(AiChatFrame):
         self._message.SetFocus()
         if said:
             self._status.SetValue(said)
-        self._announce(f"{said} Press Enter in Your message to send it.".strip())
+        self._announce(f"{said} Press {send_key_name()} in Your message to send it.".strip())
 
     def _answer_here(self, row: AskRow) -> None:
         """A question this app answers itself, from its own F1 catalogue."""

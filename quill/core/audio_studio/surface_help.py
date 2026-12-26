@@ -106,7 +106,8 @@ PURPOSES: dict[str, str] = {
         "A conversation about your recording setup, on whichever AI is in use: the last "
         "pre-flight check and what it measured, the last recording check, the recording "
         "running now and the book open go with every message, never a picture or sound. "
-        "Type in Your message and press Enter; the reply is read aloud and added to the "
+        "Type in Your message and send it with Enter, or Control+Enter if you chose that; the "
+        "reply is read aloud and added to the "
         "conversation above. Quick questions holds Is my setup ready? and a few more."
     ),
     "Choose Your AI": (

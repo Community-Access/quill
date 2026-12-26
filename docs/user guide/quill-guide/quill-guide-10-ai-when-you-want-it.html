@@ -608,12 +608,13 @@ so you can check the formatting before you use it.</p>
 Question…</strong>) to open the <strong>AI Conversation</strong> window
 about the document you are in. Its first line says which AI you are
 asking, such as “Asking My ChatGPT plan about this document.” Type your
-question and press <code>Enter</code>. With each message QUILL sends
-your selection, or else the paragraph or section the cursor is in, the
-document’s title and its headings, read fresh every time, so you can
-move around the document between questions. It never sends the whole
-file. <strong>Ask Quill</strong> (<code>Alt+Q</code>) is still there for
-the advanced companion; it has not changed.</p>
+question and send it with <code>Enter</code>, or <code>Ctrl+Enter</code>
+if you chose that. With each message QUILL sends your selection, or else
+the paragraph or section the cursor is in, the document’s title and its
+headings, read fresh every time, so you can move around the document
+between questions. It never sends the whole file. <strong>Ask
+Quill</strong> (<code>Alt+Q</code>) is still there for the advanced
+companion; it has not changed.</p>
 <h3 id="your-prompts-on-the-ai-in-use-ctrl7">Your prompts on the AI in
 use (Ctrl+7)</h3>
 <p><code>Ctrl+7</code> (<strong>AI &gt; Prompt Library…</strong>) opens
@@ -699,9 +700,10 @@ the seventeen built-in choices.</p>
 Conversation</strong> window opens. Here you can talk back and forth,
 and each reply remembers what was said before.</p>
 <ol type="1">
-<li>Focus is in <strong>Your message</strong>. Type, then press
-<code>Enter</code>. <code>Shift+Enter</code> makes a new line (see
-<em>Sending a prompt, and new lines</em>, below).</li>
+<li>Focus is in <strong>Your message</strong>. Type, then send it with
+<code>Enter</code>, or <code>Ctrl+Enter</code> if you chose that.
+<code>Shift+Enter</code> makes a new line (see <em>Sending a prompt, and
+new lines</em>, below).</li>
 <li>Each reply is added to the <strong>Conversation</strong> above. A
 short reply is read aloud as it arrives; a long one is announced by its
 first sentence and its length (see <em>Long answers</em>, below). Press
@@ -732,8 +734,8 @@ Conversations</strong>.</p>
 <p><strong>When the AI declines.</strong> If the AI refuses a message,
 answers with nothing, or its service refuses it under a content or
 safety policy, the reply is not treated as an answer or as a fault. It
-appears in the conversation as "AI, declined:" followed by the AI's own
-reason, and QUILL says "Declined" once, with that reason. The message is
+appears in the conversation as “AI, declined:” followed by the AI’s own
+reason, and QUILL says “Declined” once, with that reason. The message is
 not sent again, and no other AI is asked. Rewording it, or asking for a
 smaller part, often helps. A declined reply is saved with the
 conversation like any other, and is still marked when you open the
@@ -922,11 +924,12 @@ that is not recorded</h4>
 “what was the second option again?”, without that question becoming part
 of the conversation. <strong>Ask Aside…</strong> (<code>Alt+A</code>) in
 the conversation window opens a small window for exactly that.</p>
-<p>Type the question and press <code>Enter</code>. It is sent to the AI
-with the conversation so far, so the AI can answer about it, and it uses
-a request like any other message. The answer is announced when it
-arrives, all of a short answer and the first sentence of a long one, and
-the whole answer is in the <strong>Answer</strong> box.</p>
+<p>Type the question and send it with <code>Enter</code>, or
+<code>Ctrl+Enter</code> if you chose that. It is sent to the AI with the
+conversation so far, so the AI can answer about it, and it uses a
+request like any other message. The answer is announced when it arrives,
+all of a short answer and the first sentence of a long one, and the
+whole answer is in the <strong>Answer</strong> box.</p>
 <p>Neither the question nor the answer is added to the conversation, its
 transcript, an export, or the saved conversation. Your next message goes
 out as if the aside had never been asked. An aside cannot change your
@@ -1722,10 +1725,10 @@ you asked, each step, and the summary at the end.</li>
 <li><strong>Status</strong>, which says “Using GitHub Copilot”, and
 whether it is working.</li>
 <li><strong>Instruction</strong>, where focus starts. Type what you want
-done and press <code>Enter</code>; <code>Shift+Enter</code> makes a new
-line, and <code>Ctrl+Enter</code> always sends (see <em>Sending a
-prompt, and new lines</em>). While a task is running, <code>Enter</code>
-queues what you typed for when the turn ends.</li>
+done and send it with <code>Enter</code>, or <code>Ctrl+Enter</code> if
+you chose that; <code>Shift+Enter</code> makes a new line (see
+<em>Sending a prompt, and new lines</em>). While a task is running,
+sending queues what you typed for when the turn ends.</li>
 <li><strong>Enter makes a new line; Control+Enter sends</strong>, the
 check box that chooses the send key for every AI window.</li>
 <li><strong>Queued messages</strong>, a list that is there only while a
@@ -1794,7 +1797,8 @@ sent.</p>
 not have to stop a task to change its direction, and nothing you type is
 lost.</p>
 <ul>
-<li>Press <code>Enter</code> while a task runs and your message is
+<li>Send while a task runs (<code>Enter</code>, or
+<code>Ctrl+Enter</code> if you chose that) and your message is
 <strong>queued</strong>. You hear “Queued.” It goes out as the next turn
 when the current one ends, and the conversation then says “Sent your
 queued message.”</li>
@@ -1825,11 +1829,11 @@ sign-in, the network, the AI service refusing, one of the task’s tools,
 or a fault in QUILL itself, and what to do next. Nothing is ever retried
 for you. The service’s own words, for a support request, are on the next
 line of the conversation, and are not spoken. They also go into the
-diagnostics bundle <strong>Save Diagnostics...</strong> writes, with any
+diagnostics bundle <strong>Save Diagnostics…</strong> writes, with any
 key or password taken out first; your request and your document never
-do. When the AI declines a
-request, or answers with nothing, the task ends “Declined.” instead:
-nothing was changed, and it is not sent again.</p>
+do. When the AI declines a request, or answers with nothing, the task
+ends “Declined.” instead: nothing was changed, and it is not sent
+again.</p>
 <p><strong>A usage limit pauses the task.</strong> When your plan or
 service says a limit is reached, the task pauses rather than failing,
 and says when the limit resets if the service said so, for example
@@ -1878,9 +1882,10 @@ where <code>Ctrl+Z</code> takes each one back.</p>
 <h2 id="propose-alt-text">Propose Alt Text</h2>
 <p><strong>AI &gt; Propose Alt Text…</strong> opens the same window as
 Do a Document Task with the request already typed in: give alt text to
-every picture in this document that has none. Press <code>Enter</code>
-to send it as it is, or change it first. It has no key of its own,
-because <code>Ctrl+3</code> gets you to the same window.</p>
+every picture in this document that has none. Send it as it is
+(<code>Enter</code>, or <code>Ctrl+Enter</code> if you chose that), or
+change it first. It has no key of its own, because <code>Ctrl+3</code>
+gets you to the same window.</p>
 <p>The task lists the document’s pictures, Markdown and HTML alike, and
 proposes short alt text for each one that is missing it, one picture at
 a time. Each proposal opens <strong>Review AI Changes</strong> on just
@@ -2033,8 +2038,8 @@ task goes on.</li>
 <li><strong>Done</strong>: two ticks and a high bell.</li>
 <li><strong>The task could not finish</strong>: three notes going
 down.</li>
-<li><strong>Paused at a usage limit</strong>: two soft bells going down. Nothing
-failed; the task waits until you choose Resume or Stop.</li>
+<li><strong>Paused at a usage limit</strong>: two soft bells going down.
+Nothing failed; the task waits until you choose Resume or Stop.</li>
 </ul>
 <p>A command that passes, and a task you stop yourself, have no sound
 yet.</p>
@@ -2203,12 +2208,12 @@ Task</strong> instead of Do a Document Task. With no project open,
 <strong>AI &gt; Do a Project Task…</strong>.</p>
 <p>Focus starts in <strong>Instruction</strong>. Type what you want, for
 example “Add a –verbose flag to cli.py that prints each file as it is
-processed, and add a test”, and press <code>Enter</code>. While a task
-runs, <code>Enter</code> queues what you type and
-<code>Ctrl+Shift+Enter</code> steers the running turn with it, as in Do
-a Document Task above. In a project each queued message is a turn of its
-own, so <strong>Undo Last Turn</strong> takes back that message’s
-changes alone.</p>
+processed, and add a test”, and send it with <code>Enter</code>, or
+<code>Ctrl+Enter</code> if you chose that. While a task runs, sending
+queues what you type and <code>Ctrl+Shift+Enter</code> steers the
+running turn with it, as in Do a Document Task above. In a project each
+queued message is a turn of its own, so <strong>Undo Last Turn</strong>
+takes back that message’s changes alone.</p>
 <p>The window’s keys:</p>
 <ul>
 <li><code>Alt+I</code> Instruction, where you type.</li>
@@ -2257,7 +2262,8 @@ steps in plain words, under a Plan heading in the conversation. You hear
 “The plan is ready. 4 steps.” Focus does not move. Press
 <code>Alt+P</code> to land on the plan and read it. If you want
 something different, type it as a follow-up, such as “don’t touch the
-README”, and press <code>Enter</code>.</p>
+README”, and send it with <code>Enter</code>, or <code>Ctrl+Enter</code>
+if you chose that.</p>
 <p>The agent reads your files without asking, but only inside the
 project folder. Secret files, such as <code>.env</code> files, keys,
 certificates and credential files, are never listed, read or sent.</p>

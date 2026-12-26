@@ -95,8 +95,9 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation with whichever AI is in use about the last recording's check: "
         "the recording mode, the check's results and which words were found go with "
-        "every message, never the recording, a picture or a file path. Type in Your "
-        "message and press Enter; the reply is read aloud and added above."
+        "every message, never the recording, a picture or a file path. Type in Your message and "
+        "send it with Enter, or Control+Enter if you chose that; the reply is read aloud and "
+        "added above."
     ),
     "Choose Your AI": (
         "Choose where QUILL Capture's AI comes from: QUILL's free AI, your ChatGPT "

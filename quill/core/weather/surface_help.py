@@ -63,7 +63,8 @@ PURPOSES: dict[str, str] = {
         "A conversation about the weather, on whichever AI is in use: your primary "
         "place's name, never its coordinates, the current conditions, the next hours, "
         "the forecast and any active alerts by their official names go with every "
-        "message. Type in Your message and press Enter; the reply is read aloud and "
+        "message. Type in Your message and send it with Enter, or Control+Enter if you chose "
+        "that; the reply is read aloud and "
         "added to the conversation above. Quick questions holds Do I need a coat at 5? "
         "and a few more."
     ),

@@ -292,8 +292,8 @@ From top to bottom:
 2. **Conversation.** Everything said so far, newest at the end, as "You:" and
    "AI:" paragraphs. It is read-only. Press Shift+Tab from the message box to
    reach it.
-3. **Your message.** This is where you start. Type, then press **Enter** to
-   send; **Shift+Enter** makes a new line (see *Sending a prompt, and new
+3. **Your message.** This is where you start. Type, then send with
+   **Enter**, or **Control+Enter** if you chose that; **Shift+Enter** makes a new line (see *Sending a prompt, and new
    lines*, below). Under it is the check box **Enter makes a new line;
    Control+Enter sends**.
 4. The buttons: **Send**, **New Conversation**, **Copy Last Reply**,
@@ -493,7 +493,7 @@ was the second option again?", without that question becoming part of the
 conversation. **Ask Aside...** (**Alt+A**) in the conversation window opens a
 small window for exactly that.
 
-Type the question and press **Enter**. It is sent to the AI with the
+Type the question and send it with **Enter**, or **Control+Enter** if you chose that. It is sent to the AI with the
 conversation so far, so the AI can answer about it, and it uses a request
 like any other message. The answer is announced when it arrives, all of a
 short answer and the first sentence of a long one, and the whole answer is in
@@ -737,12 +737,13 @@ own-key AI; **Instruction**, where focus starts; the check box **Enter makes a
 new line; Control+Enter sends**; **Queued messages**, a list that is there only
 while a message is waiting; **Messages...**, **Read in QUILL Lite**
 (**Alt+R**) and **Ask Aside...**; **Send**; **Steer**; **Stop**; and **Close**.
-Type what you want done and press **Enter**; **Shift+Enter** makes a new line
+Type what you want done and send it with **Enter**, or **Control+Enter** if you chose that;
+**Shift+Enter** makes a new line
 (see *Sending a prompt, and new lines*). **Stop** ends the
 task at once, and **Close** stops a task that is still running.
 
 You can change a task's direction without stopping it, and nothing you type is
-lost. Press **Enter** while a task runs and your message is queued: you hear
+lost. Send while a task runs (**Enter**, or **Control+Enter** if you chose that) and your message is queued: you hear
 "Queued.", and it goes out as the next turn when the current one ends. Press
 **Ctrl+Shift+Enter**, or **Alt+E** for **Steer**, and your message is added to
 the turn that is running. The step in hand is never interrupted; the AI reads
@@ -822,7 +823,7 @@ says so and leaves your other AI choices available.
 
 **Tools > AI > Propose Alt Text...** opens the same window with the request
 already typed in: give alt text to every picture in this document that has
-none. Press **Enter** to send it, or change it first. It has no key of its own;
+none. Send it (**Enter**, or **Control+Enter** if you chose that), or change it first. It has no key of its own;
 **Ctrl+3** reaches the same window.
 
 The task proposes short alt text for each Markdown or HTML picture that is
@@ -838,8 +839,8 @@ QUILL has the same command in its AI menu.
 
 **Tools > AI > Propose Alt Text...** opens the same window as Do a Document
 Task with the request already typed in: give alt text to every picture in this
-document that has none. Press **Enter** to send it as it is, or change it
-first. It has no key of its own, because **Ctrl+3** gets you to the same
+document that has none. Send it as it is (**Enter**, or **Control+Enter** if you chose that), or
+change it first. It has no key of its own, because **Ctrl+3** gets you to the same
 window; from the menu it is **Alt+T**, **A**, **T**.
 
 The task finds the document's pictures, in Markdown and HTML alike, and

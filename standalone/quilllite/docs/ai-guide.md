@@ -341,7 +341,7 @@ window. The **AI Conversation** window opens. Here is what is in it:
 1. **About this conversation.** What goes with each message and what it uses.
 2. **Conversation.** Everything said so far, newest at the end, as "You:" and
    "AI:" paragraphs. You can read it but not change it.
-3. **Your message.** This is where focus stays. Type and press **Enter**.
+3. **Your message.** This is where focus stays. Type and send with **Enter**, or **Control+Enter** if you chose that.
 4. **Send**, **New Conversation**, **Copy Last Reply**, **Insert Last Reply
    Below**, and **Close**.
 5. **Status.** Still working, what was used, or what went wrong.

@@ -83,8 +83,9 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation about what is playing, on whichever AI is in use: the "
         "station and the title the stream is announcing go with every message, "
-        "so 'what is this song' needs no names typed. Type in Your message and "
-        "press Enter; the reply is read aloud and added to the conversation "
+        "so 'what is this song' needs no names typed. Type in Your message and send it with "
+        "Enter, or Control+Enter if you chose that; the reply is read aloud and added to the "
+        "conversation "
         "above. The Quick questions list holds Radio's nine questions and a few "
         "more: arrow freely and press Enter on one to put it in the message box. "
         "The ones that send something about you say so before anything goes."

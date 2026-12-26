@@ -218,3 +218,24 @@ def test_every_shared_ai_window_uses_the_prompt_box() -> None:
         source = inspect.getsource(module)
         assert "make_prompt_box(" in source and "add_send_key_toggle(" in source
         assert "TE_PROCESS_ENTER" not in source
+
+
+def test_no_ai_prompt_help_tells_you_to_press_plain_enter_to_send() -> None:
+    """Help for an AI prompt box must hold in both send-key modes (#2549)."""
+    import ast
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3] / "quill"
+    wrong = re.compile(
+        r"Your message and press Enter|message box and press Enter"
+        r"|then press Enter\. (?:For|While)|Press Enter in Your message"
+    )
+    found = []
+    for path in root.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if wrong.search(node.value):
+                    found.append(f"{path.relative_to(root)}:{node.lineno}")
+    assert found == [], found

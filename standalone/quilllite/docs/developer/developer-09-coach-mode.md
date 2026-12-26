@@ -67,7 +67,7 @@ result (Chapter 6), and the full output is one key away (`Alt+O`).
 If the agent needs something only you know, it asks. The question goes in the
 conversation, starting "Question for you:", and in the transcript under
 "Questions for you". The agent then ends its turn. Type your answer in
-**Instruction** and press Enter.
+**Instruction** and send it with Enter, or Control+Enter if you chose that.
 
 ## A suggested way to learn
 

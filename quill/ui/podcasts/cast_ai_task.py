@@ -70,7 +70,8 @@ FIND_AND_FOLLOW = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type what you want QUILL Cast to find, follow or organise, then press Enter. "
+    "Type what you want QUILL Cast to find, follow or organise, then send it with Enter, or "
+    "Control+Enter if you chose that. "
     "For example: find a podcast about birds, follow it and put it in a Nature "
     "folder. Each change asks you first and shows you what it will do. While a "
     "task runs, what you type here goes to it as a follow-up."

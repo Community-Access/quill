@@ -68,7 +68,8 @@ MAKE_IT_RIGHT = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type what you want done with the files in the queue, then press Enter. For "
+    "Type what you want done with the files in the queue, then send it with Enter, or "
+    "Control+Enter if you chose that. For "
     "example: make these one M4B audiobook with a chapter per file, small enough "
     "for my phone. The AI reads the files' details, never their sound, and asks "
     "you before it starts anything. While a task runs, what you type here goes to "

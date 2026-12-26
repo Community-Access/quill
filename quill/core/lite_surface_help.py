@@ -377,8 +377,8 @@ for _result_title in (*_AI_RESULT_TITLES.values(), "AI Result"):
 # in them from this same paragraph (quill.ui.context_help).
 PURPOSES.update({
     "AI Conversation": (
-        "Talk back and forth with the AI. Type in the message box and press "
-        "Enter; the reply is read aloud when it arrives and stays in the "
+        "Talk back and forth with the AI. Type in the message box and send it with Enter, or "
+        "Control+Enter if you chose that; the reply is read aloud when it arrives and stays in the "
         "conversation above, so you can read it again. Nothing goes into your "
         "document until you choose to put it there."
     ),

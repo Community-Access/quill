@@ -63,7 +63,7 @@ in **Instruction**. Type one plain request:
 
 > Fix the add function and run the tests.
 
-and press Enter.
+and send it with Enter, or Control+Enter if you chose that.
 
 If your folder has notes for AI agents, such as an `AGENTS.md`, QUILL asks
 once first, in **Use This Project's Agent Notes?** Chapter 8 explains the
@@ -80,7 +80,7 @@ You hear "The plan is ready. 3 steps." Focus does not move.
 Press `Alt+P`. The cursor lands on the plan in the conversation, under a line
 that says "Plan:". Read it with the arrow keys. Nothing has changed yet. If
 you want something different, type it in Instruction, for example "don't
-touch the tests", and press Enter.
+touch the tests", and send it with Enter, or Control+Enter if you chose that.
 
 ## Step 5: review the change
 

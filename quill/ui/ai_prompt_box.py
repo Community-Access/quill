@@ -48,6 +48,7 @@ __all__ = [
     "handle_prompt_key",
     "make_prompt_box",
     "remember_host",
+    "send_key_name",
     "send_mode",
     "set_purpose",
     "set_send_mode",
@@ -88,6 +89,11 @@ def remember_host(host: Any) -> None:
     _STORE.settings = settings
     save = getattr(ai_host, "save_settings", None)
     _STORE.save = save if callable(save) else None
+
+
+def send_key_name() -> str:
+    """The key that sends a prompt now, for a sentence built at run time."""
+    return prompt_send.send_key_name(send_mode())
 
 
 def send_mode() -> str:

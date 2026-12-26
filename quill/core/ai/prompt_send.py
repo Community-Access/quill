@@ -67,6 +67,7 @@ __all__ = [
     "field_help",
     "in_open_code_block",
     "normalize_mode",
+    "send_key_name",
 ]
 
 #: The settings field both editors store the mode in.
@@ -172,6 +173,11 @@ def decide(
     if in_open_code_block(text, caret):
         return FENCE_NEW_LINE
     return SEND
+
+
+def send_key_name(mode: str) -> str:
+    """The key that sends in *mode*, for a sentence built at run time."""
+    return "Control+Enter" if normalize_mode(mode) == CTRL_ENTER else "Enter"
 
 
 def field_help(mode: str, what: str) -> str:

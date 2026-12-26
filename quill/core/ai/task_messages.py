@@ -46,6 +46,7 @@ __all__ = [
     "NOTHING_QUEUED",
     "NOTHING_TO_SEND",
     "NOT_RUNNING",
+    "NOT_RUNNING_WITH",
     "QUEUED",
     "QUEUE_EMPTIED",
     "SENT_QUEUED",
@@ -81,6 +82,8 @@ NOTHING_QUEUED = "No messages are queued."
 ALREADY_SENT = "That message has already been sent."
 NOTHING_TO_SEND = "Type the message first."
 NOT_RUNNING = "No task is running to steer. Press Enter to send this as a new instruction."
+#: :data:`NOT_RUNNING` with the send key in use (#2549): Enter, or Control+Enter.
+NOT_RUNNING_WITH = "No task is running to steer. Press {key} to send this as a new instruction."
 QUEUE_EMPTIED = "No messages are queued now."
 #: Said once a window, the first time a message could not be steered.
 CANNOT_STEER = (

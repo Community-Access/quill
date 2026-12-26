@@ -69,7 +69,7 @@ PREFLIGHT = AppTaskSpec(
 STARTER = "Check my set-up before I record, and tell me anything that is wrong."
 
 INSTRUCTION_HELP = (
-    "Say what you are about to record, or just press Enter to check your set-up. "
+    "Say what you are about to record, or just send the words already here to check your set-up. "
     "The check reads what Record a Demonstration would record, your sound devices "
     "and levels. A picture of the screen is only taken if your AI can see and you "
     "say yes; sound and video never leave this computer. While a task runs, what "

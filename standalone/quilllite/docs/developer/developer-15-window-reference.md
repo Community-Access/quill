@@ -50,7 +50,7 @@ the project's name is in the status line. Chapters 3, 7 and 9.
   state: Working, Waiting for you, Stopping, Coach mode, Commands run without
   asking. For example, "Using GitHub Copilot. Project cli-tool. Working."
 - **Instruction** (edit field): where you type. Focus starts here. Enter
-  sends.
+  sends, or Control+Enter if you chose that.
 - **Coach mode** (check box): the agent teaches and points; you type.
 - **Plan** (button): the cursor to the latest plan in the conversation.
 - **Changes** (button): the cursor to the latest list of changes.

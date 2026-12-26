@@ -42,6 +42,7 @@ The 2.0.0 changes below are in development and are not part of this release.
 - **Enter sends, Shift+Enter makes a new line.** Every AI prompt box (the AI Conversation window, Ask, Ask Aside, Do a Document Task and Do a Project Task) now holds more than one line. **Enter** sends, as before, and **Shift+Enter** makes a new line. **Control+Enter** always sends, in either setting. Pasting text with line breaks never sends, and **Enter** in an empty box does nothing. (#2549)
 - **Code blocks keep their line breaks.** While the cursor is inside a code block you opened with three backticks and have not closed, **Enter** makes a new line instead of sending; close the block and **Enter** sends again. The first time this happens, QUILL Lite says why, once.
 - **Key that sends an AI prompt.** A new choice in Preferences, the same setting as QUILL's: **Enter sends** (the default) or **Control+Enter sends**, where **Enter** always makes a new line. A check box under every prompt box, **Enter makes a new line; Control+Enter sends**, changes the same setting.
+- **Help says which key sends.** F1 and the guides for every AI prompt box no longer say "press Enter" to send. They say Enter, or Control+Enter if you chose that. When a window tells you how to send, it names the key you chose.
 
 ### Long answers and Ask Aside in AI task windows (2026-12-25)
 

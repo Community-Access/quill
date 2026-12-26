@@ -125,7 +125,8 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation about your dictation, on whichever AI is in use: the transcript "
         "you last reviewed, or this session's dictated phrases, go with every message, "
-        "never your voice. Type in Your message and press Enter; the reply is read aloud "
+        "never your voice. Type in Your message and send it with Enter, or Control+Enter if you "
+        "chose that; the reply is read aloud "
         "and added to the conversation above. Quick questions holds Who said what? and "
         "a few more."
     ),

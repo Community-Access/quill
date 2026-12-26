@@ -75,7 +75,8 @@ PURPOSES: dict[str, str] = {
     ),
     "Ask": (
         "A conversation with whichever AI is in use about the document you are writing. "
-        "Type in Your message and press Enter; the reply is read aloud and added above."
+        "Type in Your message and send it with Enter, or Control+Enter if you chose that; the "
+        "reply is read aloud and added above."
     ),
     "Choose Your AI": (
         "Choose where QuillPress's AI comes from: QUILL's free AI, your ChatGPT plan or "

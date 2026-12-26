@@ -30,6 +30,7 @@ import wx
 from quill.core.ai import agent_task_words as words
 from quill.core.ai import task_messages as messages
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.ai_prompt_box import send_key_name
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
 __all__ = ["AgentQueueMixin"]
@@ -260,7 +261,7 @@ class AgentQueueMixin:
             self._hooks.announce(messages.NOTHING_TO_SEND)
             return
         if not self._running:
-            self._hooks.announce(messages.NOT_RUNNING)  # the words stay in the field
+            self._hooks.announce(messages.NOT_RUNNING_WITH.format(key=send_key_name()))  # kept
             return
         if self._turn_is_stopping():
             self._hooks.announce(words.NOT_SENT)  # kept in the field (#2622)

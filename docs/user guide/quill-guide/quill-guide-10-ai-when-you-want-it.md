@@ -172,7 +172,7 @@ the formatting before you use it.
 Press `Ctrl+6` (**AI > Ask AI a Question...**) to open the **AI Conversation**
 window about the document you are in. Its first line says which AI you are
 asking, such as "Asking My ChatGPT plan about this document." Type your
-question and press `Enter`. With each message QUILL sends your selection, or
+question and send it with `Enter`, or `Ctrl+Enter` if you chose that. With each message QUILL sends your selection, or
 else the paragraph or section the cursor is in, the document's title and its
 headings, read fresh every time, so you can move around the document between
 questions. It never sends the whole file. **Ask Quill** (`Alt+Q`) is still
@@ -260,8 +260,8 @@ Choose **Have a conversation** in the pad, or press **Follow Up** in any answer
 window, and the **AI Conversation** window opens. Here you can talk back and
 forth, and each reply remembers what was said before.
 
-1. Focus is in **Your message**. Type, then press `Enter`. `Shift+Enter`
-   makes a new line (see *Sending a prompt, and new lines*, below).
+1. Focus is in **Your message**. Type, then send it with `Enter`, or `Ctrl+Enter` if you chose that.
+   `Shift+Enter` makes a new line (see *Sending a prompt, and new lines*, below).
 2. Each reply is added to the **Conversation** above. A short reply is read
    aloud as it arrives; a long one is announced by its first sentence and its
    length (see *Long answers*, below). Press `Shift+Tab` to reach the
@@ -470,7 +470,7 @@ was the second option again?", without that question becoming part of the
 conversation. **Ask Aside...** (`Alt+A`) in the conversation window opens a
 small window for exactly that.
 
-Type the question and press `Enter`. It is sent to the AI with the
+Type the question and send it with `Enter`, or `Ctrl+Enter` if you chose that. It is sent to the AI with the
 conversation so far, so the AI can answer about it, and it uses a request
 like any other message. The answer is announced when it arrives, all of a
 short answer and the first sentence of a long one, and the whole answer is in
@@ -1239,9 +1239,9 @@ The window has these things in it, in Tab order:
 - **Conversation**, a read-only record of the task: what you asked, each step,
   and the summary at the end.
 - **Status**, which says "Using GitHub Copilot", and whether it is working.
-- **Instruction**, where focus starts. Type what you want done and press
-  `Enter`; `Shift+Enter` makes a new line, and `Ctrl+Enter` always sends (see
-  *Sending a prompt, and new lines*). While a task is running, `Enter` queues
+- **Instruction**, where focus starts. Type what you want done and send
+  it with `Enter`, or `Ctrl+Enter` if you chose that; `Shift+Enter` makes a new line (see
+  *Sending a prompt, and new lines*). While a task is running, sending queues
   what you typed for when the turn ends.
 - **Enter makes a new line; Control+Enter sends**, the check box that chooses
   the send key for every AI window.
@@ -1299,7 +1299,7 @@ there is nothing to ask about, and nothing is sent.
 **Queue a message, or steer the running task.** You do not have to stop a task
 to change its direction, and nothing you type is lost.
 
-- Press `Enter` while a task runs and your message is **queued**. You hear
+- Send while a task runs (`Enter`, or `Ctrl+Enter` if you chose that) and your message is **queued**. You hear
   "Queued." It goes out as the next turn when the current one ends, and the
   conversation then says "Sent your queued message."
 - Press `Ctrl+Shift+Enter`, or `Alt+E` for **Steer**, and your message is
@@ -1380,7 +1380,7 @@ where `Ctrl+Z` takes each one back.
 
 **AI > Propose Alt Text...** opens the same window as Do a Document Task with
 the request already typed in: give alt text to every picture in this document
-that has none. Press `Enter` to send it as it is, or change it first. It has no
+that has none. Send it as it is (`Enter`, or `Ctrl+Enter` if you chose that), or change it first. It has no
 key of its own, because `Ctrl+3` gets you to the same window.
 
 The task lists the document's pictures, Markdown and HTML alike, and proposes
@@ -1596,7 +1596,7 @@ You can also choose **AI > Do a Project Task...**.
 
 Focus starts in **Instruction**. Type what you want, for example "Add a
 --verbose flag to cli.py that prints each file as it is processed, and add a
-test", and press `Enter`. While a task runs, `Enter` queues what you type and
+test", and send it with `Enter`, or `Ctrl+Enter` if you chose that. While a task runs, sending queues what you type and
 `Ctrl+Shift+Enter` steers the running turn with it, as in Do a Document Task
 above. In a project each queued message is a turn of its own, so **Undo Last
 Turn** takes back that message's changes alone.
@@ -1641,7 +1641,7 @@ Before it changes anything, the agent writes its plan as numbered steps in
 plain words, under a Plan heading in the conversation. You hear "The plan is
 ready. 4 steps." Focus does not move. Press `Alt+P` to land on the plan and
 read it. If you want something different, type it as a follow-up, such as
-"don't touch the README", and press `Enter`.
+"don't touch the README", and send it with `Enter`, or `Ctrl+Enter` if you chose that.
 
 The agent reads your files without asking, but only inside the project folder.
 Secret files, such as `.env` files, keys, certificates and credential files,

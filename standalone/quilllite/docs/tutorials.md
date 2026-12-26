@@ -452,7 +452,7 @@ Open a small project, ask for one change, review it, let the agent run the tests
 2. **Open the folder as a project.** Open Project Folder is in the File menu. Choose Browse for a Folder and pick your practice folder. The status bar's Project cell now names it.
    - You should hear: Project, and the folder's name, is open.
 
-3. **Ask for one small change.** Press the task command. With a project open it starts a project task rather than a document task. Type one plain request, such as fix the add function and run the tests, and press Enter.
+3. **Ask for one small change.** Press the task command. With a project open it starts a project task rather than a document task. Type one plain request, such as fix the add function and run the tests, and send it with Enter, or Control+Enter if you chose that.
    - Keys: Ctrl+3
    - You should hear: Nothing at first; then "The plan is ready", with the number of steps.
    - Worth knowing: The first time, QUILL may ask whether to use the project's notes for AI agents, if it has any. Read Them First shows them.

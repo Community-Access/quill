@@ -84,6 +84,10 @@ the AI task in every other QuillVille app.
   makes a new line; Control+Enter sends**, changes the same setting.
 - While a task is running, sending queues your message as before, and
   `Control+Shift+Enter` still steers.
+- **Help says which key sends.** F1 and the guides for every AI prompt box in
+  the QuillVille apps no longer say "press Enter" to send. They say Enter, or
+  Control+Enter if you chose that. When a window tells you how to send, such
+  as after you pick a quick question, it names the key you chose.
 
 ### Long answers and Ask Aside in AI task windows (2026-12-25)
 

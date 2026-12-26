@@ -57,10 +57,10 @@ PURPOSES: dict[str, str] = {
     "Ask": (
         "A conversation about the episode in front of you, on whichever AI is in "
         "use: the episode, its show notes, its chapters and where you are in it go "
-        "with every message, never the audio. Type in Your message and press "
-        "Enter; the reply is read aloud and added to the conversation above. The "
-        "Quick questions list holds What did I miss in this episode? and a few "
-        "more: arrow freely and press Enter on one to put it in the message box."
+        "with every message, never the audio. Type in Your message and send it with Enter, or "
+        "Control+Enter if you chose that; the reply is read aloud and added to the conversation "
+        "above. The Quick questions list holds What did I miss in this episode? and a few more: "
+        "arrow freely and press Enter on one to put it in the message box."
     ),
     "Choose Your AI": (
         "Choose where QUILL Cast's AI comes from: QUILL's free AI, your ChatGPT plan, "

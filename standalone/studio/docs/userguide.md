@@ -476,7 +476,7 @@ Describe a Folder follows the approach of Kelly Ford's Image Description Toolkit
 
 ### Recording pre-flight check
 
-Before a recording that matters, press **Ctrl+3** (**AI > Recording Pre-flight Check...**) and then Enter. An AI goes over your set-up and gives you a short checklist in plain words, most important first. For example: "The microphone is the webcam mic, not the USB headset. The captured window is Settings, not the browser you named." If you say what you are about to record before pressing Enter, like "a demo of Firefox with my headset mic", it checks against that.
+Before a recording that matters, press **Ctrl+3** (**AI > Recording Pre-flight Check...**) and send the words already there: Enter, or Control+Enter if you chose that. An AI goes over your set-up and gives you a short checklist in plain words, most important first. For example: "The microphone is the webcam mic, not the USB headset. The captured window is Settings, not the browser you named." If you say what you are about to record before you send it, like "a demo of Firefox with my headset mic", it checks against that.
 
 It reads the same check Record a Demonstration runs when you press Check, made fresh: what will be recorded, every Stop and Warn, what was measured, and the Studio Mixer's devices, levels and the programs playing sound. It uses the set-up you last checked in Record a Demonstration. If you haven't checked one yet this session, it uses your saved settings on your main display and tells the AI so. All of that is text.
 
@@ -489,7 +489,7 @@ Sound and video never leave this computer. This needs GitHub Copilot; with anoth
 
 ### Narrate a recording
 
-**AI > Narrate a Recording...** (Ctrl+Shift+3) writes an accessible narrative of a recording: what is seen and what is said, in order, with the time of each part. It works on the recording Studio last made. If there isn't one, Studio's file chooser asks for a video the first time it is needed. Press Enter to start, or say what the narrative is for first, like "for a blind colleague who missed the meeting".
+**AI > Narrate a Recording...** (Ctrl+Shift+3) writes an accessible narrative of a recording: what is seen and what is said, in order, with the time of each part. It works on the recording Studio last made. If there isn't one, Studio's file chooser asks for a video the first time it is needed. Send the words already there to start (Enter, or Control+Enter if you chose that), or say what the narrative is for first, like "for a blind colleague who missed the meeting".
 
 What is said comes from the captions beside the video, an .srt or .vtt file with the same name. What is seen comes from contact sheets: up to 16 frames from a stretch of the video as one picture, each labelled with its time, the same sheets Ask AI questions about a video makes. Each sheet asks you first, naming the file and the stretch, and only goes to an AI that can see. With an AI that cannot see, the narrative is written from the captions alone, and says so.
 

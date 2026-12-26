@@ -69,7 +69,8 @@ ORGANIZE = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type how you want what you saved organised, then press Enter. For example: "
+    "Type how you want what you saved organised, then send it with Enter, or Control+Enter if you "
+    "chose that. For example: "
     "tag everything about knitting as crafts and put it in a Crafts collection. "
     "Each change shows you what it will do and waits for you, and Ctrl+Z undoes "
     "it. While a task runs, what you type here goes to it as a follow-up."

@@ -72,7 +72,7 @@ NARRATE = AppTaskSpec(
 NARRATIVE_STARTER = "Write an accessible narrative of this recording, with times."
 
 NARRATIVE_HELP = (
-    "Say what the narrative is for, or press Enter to write one with times. The "
+    "Say what the narrative is for, or send the words already here to write one with times. The "
     "recording is the one Studio last made, or one you choose. Pictures of frames "
     "go only if your AI can see and you say yes; sound and video never leave this "
     "computer. The narrative is shown to you in full, then opens in QUILL. While a "

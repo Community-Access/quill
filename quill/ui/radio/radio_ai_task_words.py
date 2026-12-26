@@ -66,8 +66,9 @@ FIND_AND_RECORD = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type what you want Quill Radio to find, play, record or schedule, then press "
-    "Enter. For example: find a jazz station from New Orleans and record it "
+    "Type what you want Quill Radio to find, play, record or schedule, then send it "
+    "with Enter, or Control+Enter if you chose that. For example: find a jazz "
+    "station from New Orleans and record it "
     "tonight from 8 for an hour. Playing, recording and scheduling each ask you "
     "first. While a task runs, what you type here goes to it as a follow-up."
 )

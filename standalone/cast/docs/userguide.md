@@ -5336,7 +5336,7 @@ you are in, the chapter list and the show notes go with every message, read
 again each time. The audio never does. The first line of the window says which
 AI you are asking, such as "Asking My ChatGPT plan about this episode."
 
-Type a question and press Enter; the reply is read aloud and added to the
+Type a question and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the
 conversation. The **Quick questions** list (Alt+Q) starts with **What did I
 miss in this episode?** and **Is this episode worth my time?**, then **Explain
 this simply**, **What can I do here?**, which Cast answers itself and sends

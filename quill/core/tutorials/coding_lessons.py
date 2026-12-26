@@ -68,7 +68,8 @@ def coding_lessons(ids: Mapping[str, str], *, surfaces: tuple[str, ...]) -> tupl
                     body=(
                         "Press the task command. With a project open it starts a project "
                         "task rather than a document task. Type one plain request, such as "
-                        "fix the add function and run the tests, and press Enter."
+                        "fix the add function and run the tests, and send it with Enter, or "
+                        "Control+Enter if you chose that."
                     ),
                     command=ids["task"],
                     hear='Nothing at first; then "The plan is ready", with the number of steps.',

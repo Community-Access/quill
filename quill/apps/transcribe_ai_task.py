@@ -71,7 +71,8 @@ STARTER = (
 )
 
 INSTRUCTION_HELP = (
-    "Say what you want done with the transcript, then press Enter; the words "
+    "Say what you want done with the transcript, then send it with Enter, or Control+Enter if you "
+    "chose that; the words "
     "already here name the speakers, add headings, a summary and an action list. "
     "Only text goes to your AI, never your voice. The new text is shown to you in "
     "full before it goes into Review Dictation. While a task runs, what you type "

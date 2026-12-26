@@ -151,7 +151,8 @@ PURPOSES: dict[str, str] = {
         "A conversation about what you have saved, on whichever AI is in use. When a "
         "search is typed, the search and its results' titles and notes go with every "
         "message; otherwise the selected beacon's title, note and tags do -- never where "
-        "your library or any file is kept. Type in Your message and press Enter; the "
+        "your library or any file is kept. Type in Your message and send it with Enter, or "
+        "Control+Enter if you chose that; the "
         "reply is read aloud and added to the conversation above."
     ),
     "Describe a Saved Picture": (

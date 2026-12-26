@@ -44,7 +44,7 @@ Control coverage: 396 audited sites (396 helped).
 
 **Add to Lineup.** Choose the lineup to add to, or New Lineup to make one. Items you add stay until you remove them, whatever the rules say.
 
-**Ask.** A conversation about what is playing, on whichever AI is in use: the station and the title the stream is announcing go with every message, so 'what is this song' needs no names typed. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. The Quick questions list holds Radio's nine questions and a few more: arrow freely and press Enter on one to put it in the message box. The ones that send something about you say so before anything goes.
+**Ask.** A conversation about what is playing, on whichever AI is in use: the station and the title the stream is announcing go with every message, so 'what is this song' needs no names typed. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. The Quick questions list holds Radio's nine questions and a few more: arrow freely and press Enter on one to put it in the message box. The ones that send something about you say so before anything goes.
 
 **Audio Health.** Can this installation play and record? Each row names one piece of the media machinery -- the playback engine, the recorder, the converters -- and says plainly whether it is present, with a button to fetch anything missing.
 
@@ -749,7 +749,7 @@ Control coverage: 441 audited sites (441 helped).
 
 **Archive Podcast.** Hide a podcast from Cast's ordinary places without deleting its contents.
 
-**Ask.** A conversation about the episode in front of you, on whichever AI is in use: the episode, its show notes, its chapters and where you are in it go with every message, never the audio. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. The Quick questions list holds What did I miss in this episode? and a few more: arrow freely and press Enter on one to put it in the message box.
+**Ask.** A conversation about the episode in front of you, on whichever AI is in use: the episode, its show notes, its chapters and where you are in it go with every message, never the audio. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. The Quick questions list holds What did I miss in this episode? and a few more: arrow freely and press Enter on one to put it in the message box.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
@@ -1527,7 +1527,7 @@ Control coverage: 97 audited sites (97 helped).
 
 **Add Bookmark.** A note to keep with the bookmark being added at the current position. The note is what the Bookmarks list shows for this bookmark, and what is read aloud when playback reaches it again.
 
-**Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
+**Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
@@ -1737,7 +1737,7 @@ Control coverage: 417 audited sites (417 helped).
 
 **Add marker.** Type an optional label for this moment in the recording, then press Enter.
 
-**Ask.** A conversation about your recording setup, on whichever AI is in use: the last pre-flight check and what it measured, the last recording check, the recording running now and the book open go with every message, never a picture or sound. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Is my setup ready? and a few more.
+**Ask.** A conversation about your recording setup, on whichever AI is in use: the last pre-flight check and what it measured, the last recording check, the recording running now and the book open go with every message, never a picture or sound. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Is my setup ready? and a few more.
 
 **Ask AI questions about a video.** Choose a video and the whole of it or a stretch. Studio takes frames from that stretch, lays them out as one labelled picture with the transcript if there is one, and opens a conversation about it. Nothing is sent until you approve it there.
 
@@ -2390,7 +2390,7 @@ Control coverage: 6 audited sites (6 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
-**Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
+**Ask.** A conversation about your abbreviations, on whichever AI is in use: each abbreviation by name and expansion, most used first, goes with every message, and nothing you type in other programs ever does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds What do I type most? and a few more.
 
 **Choose Your AI.** Choose where Quill Inkwell's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Inkwell signs in on its own, as QUILL Inkwell. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
@@ -2449,7 +2449,7 @@ Control coverage: 49 audited sites (49 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
-**Ask.** A conversation about your dictation, on whichever AI is in use: the transcript you last reviewed, or this session's dictated phrases, go with every message, never your voice. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Who said what? and a few more.
+**Ask.** A conversation about your dictation, on whichever AI is in use: the transcript you last reviewed, or this session's dictated phrases, go with every message, never your voice. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Who said what? and a few more.
 
 **Choose Microphone.** The microphone QUILL Transcribe listens on. The Windows default follows whatever Windows is set to; a named microphone stays chosen.
 
@@ -2712,7 +2712,7 @@ Control coverage: 148 audited sites (148 helped).
 
 **Area Forecast Discussion.** The forecasters' own written discussion of the forecast, from the National Weather Service office for your primary place, cleaned up to read aloud. Read it with the arrow keys; Copy puts it on the clipboard.
 
-**Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
+**Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
 
 **Aurora.** Read local NOAA aurora model guidance. Darkness and a favorable model signal do not guarantee a sighting. Escape closes this report.
 
@@ -3264,7 +3264,7 @@ Control coverage: 140 audited sites (140 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
-**Ask.** A conversation about your queued files, on whichever AI is in use: each file's details as File Properties gives them, by name and never its folder, the Convert to choice and the last conversion's report go with every message. The AI never hears the sound itself. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Will this play in my car?, Make this smaller without losing much, and a few more.
+**Ask.** A conversation about your queued files, on whichever AI is in use: each file's details as File Properties gives them, by name and never its folder, the Convert to choice and the last conversion's report go with every message. The AI never hears the sound itself. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Will this play in my car?, Make this smaller without losing much, and a few more.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
@@ -3576,7 +3576,7 @@ Control coverage: 142 audited sites (142 helped).
 
 **Add Radio Program.** Save a radio program with its schedule: station, program name, host, start and end times in 24-hour HH:MM, and an optional stream address. A station or a program name is enough to save.
 
-**Ask.** A conversation about what you have saved, on whichever AI is in use. When a search is typed, the search and its results' titles and notes go with every message; otherwise the selected beacon's title, note and tags do -- never where your library or any file is kept. Type in Your message and press Enter; the reply is read aloud and added to the conversation above.
+**Ask.** A conversation about what you have saved, on whichever AI is in use. When a search is typed, the search and its results' titles and notes go with every message; otherwise the selected beacon's title, note and tags do -- never where your library or any file is kept. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
@@ -3845,7 +3845,7 @@ Control coverage: 72 audited sites (72 helped).
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
-**Ask.** A conversation with whichever AI is in use about the last recording's check: the recording mode, the check's results and which words were found go with every message, never the recording, a picture or a file path. Type in Your message and press Enter; the reply is read aloud and added above.
+**Ask.** A conversation with whichever AI is in use about the last recording's check: the recording mode, the check's results and which words were found go with every message, never the recording, a picture or a file path. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added above.
 
 **Broadcast live.** Stream to an Icecast or SHOUTcast server. Fill in the server, the show and the sound quality, choose what goes into the stream, and whether to save a copy. Press Check; Go live is available when nothing stops it.
 
@@ -4009,7 +4009,7 @@ Control coverage: 12 audited sites (12 helped).
 
 **About QuillPress.** Which version of QuillPress this is.
 
-**Ask.** A conversation with whichever AI is in use about the document you are writing. Type in Your message and press Enter; the reply is read aloud and added above.
+**Ask.** A conversation with whichever AI is in use about the document you are writing. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added above.
 
 **Check Before Publishing.** The automatic check found something to fix before this page goes out. Fix goes to the first issue, Publish Anyway goes on to the confirmation, and Cancel or Escape publishes nothing.
 
@@ -6923,7 +6923,7 @@ Control coverage: 402 audited sites (402 helped).
 
 **AI Assistant.** Ask QUILL's free AI to summarize, rewrite, proofread or explain the passage shown here, or to answer a question about this document. What you see in 'What will be sent' is exactly what leaves your computer -- nothing else from the document goes with it. Each answer uses one of your free requests, and you keep typing while it works.
 
-**AI Conversation.** Talk back and forth with the AI. Type in the message box and press Enter; the reply is read aloud when it arrives and stays in the conversation above, so you can read it again. Nothing goes into your document until you choose to put it there.
+**AI Conversation.** Talk back and forth with the AI. Type in the message box and send it with Enter, or Control+Enter if you chose that; the reply is read aloud when it arrives and stays in the conversation above, so you can read it again. Nothing goes into your document until you choose to put it there.
 
 **AI Result.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 

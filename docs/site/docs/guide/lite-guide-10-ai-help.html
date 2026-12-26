@@ -618,10 +618,10 @@ message, and which service answers it.</li>
 end, as “You:” and “AI:” paragraphs. It is read-only. Press Shift+Tab
 from the message box to reach it.</li>
 <li><strong>Your message.</strong> This is where you start. Type, then
-press <strong>Enter</strong> to send; <strong>Shift+Enter</strong> makes
-a new line (see <em>Sending a prompt, and new lines</em>, below). Under
-it is the check box <strong>Enter makes a new line; Control+Enter
-sends</strong>.</li>
+send with <strong>Enter</strong>, or <strong>Control+Enter</strong> if
+you chose that; <strong>Shift+Enter</strong> makes a new line (see
+<em>Sending a prompt, and new lines</em>, below). Under it is the check
+box <strong>Enter makes a new line; Control+Enter sends</strong>.</li>
 <li>The buttons: <strong>Send</strong>, <strong>New
 Conversation</strong>, <strong>Copy Last Reply</strong>,
 <strong>Messages…</strong>, <strong>Export Conversation…</strong>,
@@ -657,8 +657,8 @@ Conversations</strong>.</p>
 <p><strong>When the AI declines.</strong> If the AI refuses a message,
 answers with nothing, or its service refuses it under a content or
 safety policy, the reply is not treated as an answer or as a fault. It
-appears in the conversation as "AI, declined:" followed by the AI's own
-reason, and QUILL Lite says "Declined" once, with that reason. The
+appears in the conversation as “AI, declined:” followed by the AI’s own
+reason, and QUILL Lite says “Declined” once, with that reason. The
 message is not sent again, and no other AI is asked. Rewording it, or
 asking for a smaller part, often helps. A declined reply is saved with
 the conversation like any other, and is still marked when you open the
@@ -837,9 +837,10 @@ that is not recorded</h3>
 of the conversation. <strong>Ask Aside…</strong>
 (<strong>Alt+A</strong>) in the conversation window opens a small window
 for exactly that.</p>
-<p>Type the question and press <strong>Enter</strong>. It is sent to the
-AI with the conversation so far, so the AI can answer about it, and it
-uses a request like any other message. The answer is announced when it
+<p>Type the question and send it with <strong>Enter</strong>, or
+<strong>Control+Enter</strong> if you chose that. It is sent to the AI
+with the conversation so far, so the AI can answer about it, and it uses
+a request like any other message. The answer is announced when it
 arrives, all of a short answer and the first sentence of a long one, and
 the whole answer is in the <strong>Answer</strong> box.</p>
 <p>Neither the question nor the answer is added to the conversation, its
@@ -1080,17 +1081,18 @@ box <strong>Enter makes a new line; Control+Enter sends</strong>;
 message is waiting; <strong>Messages…</strong>, <strong>Read in QUILL
 Lite</strong> (<strong>Alt+R</strong>) and <strong>Ask Aside…</strong>;
 <strong>Send</strong>; <strong>Steer</strong>; <strong>Stop</strong>;
-and <strong>Close</strong>. Type what you want done and press
-<strong>Enter</strong>; <strong>Shift+Enter</strong> makes a new line
-(see <em>Sending a prompt, and new lines</em>). <strong>Stop</strong>
-ends the task at once, and <strong>Close</strong> stops a task that is
-still running.</p>
+and <strong>Close</strong>. Type what you want done and send it with
+<strong>Enter</strong>, or <strong>Control+Enter</strong> if you chose
+that; <strong>Shift+Enter</strong> makes a new line (see <em>Sending a
+prompt, and new lines</em>). <strong>Stop</strong> ends the task at
+once, and <strong>Close</strong> stops a task that is still running.</p>
 <p>You can change a task’s direction without stopping it, and nothing
-you type is lost. Press <strong>Enter</strong> while a task runs and
-your message is queued: you hear “Queued.”, and it goes out as the next
-turn when the current one ends. Press <strong>Ctrl+Shift+Enter</strong>,
-or <strong>Alt+E</strong> for <strong>Steer</strong>, and your message
-is added to the turn that is running. The step in hand is never
+you type is lost. Send while a task runs (<strong>Enter</strong>, or
+<strong>Control+Enter</strong> if you chose that) and your message is
+queued: you hear “Queued.”, and it goes out as the next turn when the
+current one ends. Press <strong>Ctrl+Shift+Enter</strong>, or
+<strong>Alt+E</strong> for <strong>Steer</strong>, and your message is
+added to the turn that is running. The step in hand is never
 interrupted; the AI reads your note when that step ends, and you hear
 “Steering taken in.” A steered note never answers <strong>Allow This
 Step?</strong> for you. If the turn ends before your note is read, it
@@ -1171,9 +1173,10 @@ says so and leaves your other AI choices available.</p>
 <h2 id="propose-alt-text">Propose Alt Text</h2>
 <p><strong>Tools &gt; AI &gt; Propose Alt Text…</strong> opens the same
 window with the request already typed in: give alt text to every picture
-in this document that has none. Press <strong>Enter</strong> to send it,
-or change it first. It has no key of its own; <strong>Ctrl+3</strong>
-reaches the same window.</p>
+in this document that has none. Send it (<strong>Enter</strong>, or
+<strong>Control+Enter</strong> if you chose that), or change it first.
+It has no key of its own; <strong>Ctrl+3</strong> reaches the same
+window.</p>
 <p>The task proposes short alt text for each Markdown or HTML picture
 that is missing it, one at a time, and each proposal opens
 <strong>Review AI Changes</strong> on that one change, undone with
@@ -1186,11 +1189,11 @@ around each picture. QUILL has the same command in its AI menu.</p>
 <h2 id="propose-alt-text-1">Propose Alt Text</h2>
 <p><strong>Tools &gt; AI &gt; Propose Alt Text…</strong> opens the same
 window as Do a Document Task with the request already typed in: give alt
-text to every picture in this document that has none. Press
-<strong>Enter</strong> to send it as it is, or change it first. It has
-no key of its own, because <strong>Ctrl+3</strong> gets you to the same
-window; from the menu it is <strong>Alt+T</strong>, <strong>A</strong>,
-<strong>T</strong>.</p>
+text to every picture in this document that has none. Send it as it is
+(<strong>Enter</strong>, or <strong>Control+Enter</strong> if you chose
+that), or change it first. It has no key of its own, because
+<strong>Ctrl+3</strong> gets you to the same window; from the menu it is
+<strong>Alt+T</strong>, <strong>A</strong>, <strong>T</strong>.</p>
 <p>The task finds the document’s pictures, in Markdown and HTML alike,
 and proposes short alt text for each one that is missing it, one picture
 at a time. Each proposal opens <strong>Review AI Changes</strong> on
@@ -2001,8 +2004,8 @@ task goes on.</li>
 <li><strong>Done</strong>: two ticks and a high bell.</li>
 <li><strong>The task could not finish</strong>: three notes going
 down.</li>
-<li><strong>Paused at a usage limit</strong>: two soft bells going down. Nothing
-failed; the task waits until you choose Resume or Stop.</li>
+<li><strong>Paused at a usage limit</strong>: two soft bells going down.
+Nothing failed; the task waits until you choose Resume or Stop.</li>
 </ul>
 <p>A command that passes, and a task you stop yourself, have no sound
 yet.</p>

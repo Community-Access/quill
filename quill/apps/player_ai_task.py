@@ -63,7 +63,8 @@ FIND_THE_PART = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type the part you want to find, then press Enter. For example: the chapter "
+    "Type the part you want to find, then send it with Enter, or Control+Enter if you chose that. "
+    "For example: the chapter "
     "where the storm starts, or the bookmark I left about the map. It finds places "
     "by chapters, bookmarks and times, and asks before it moves. While a task "
     "runs, what you type here goes to it as a follow-up."

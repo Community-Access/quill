@@ -71,7 +71,8 @@ ADD_FROM_DOCUMENT = AppTaskSpec(
 )
 
 INSTRUCTION_HELP = (
-    "Type what you want from a document, then press Enter. For example: add "
+    "Type what you want from a document, then send it with Enter, or Control+Enter if you chose "
+    "that. For example: add "
     "abbreviations for the long names and phrases in my report. You pick the "
     "document, you are asked before its text is sent, and you see every "
     "abbreviation before any is added. While a task runs, what you type here goes "

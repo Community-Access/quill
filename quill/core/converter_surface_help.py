@@ -234,8 +234,9 @@ PURPOSES: dict[str, str] = {
         "A conversation about your queued files, on whichever AI is in use: each "
         "file's details as File Properties gives them, by name and never its folder, "
         "the Convert to choice and the last conversion's report go with every "
-        "message. The AI never hears the sound itself. Type in Your message and press "
-        "Enter; the reply is read aloud and added to the conversation above. Quick "
+        "message. The AI never hears the sound itself. Type in Your message and send it with "
+        "Enter, or Control+Enter if you chose that; the reply is read aloud and added to the "
+        "conversation above. Quick "
         "questions holds Will this play in my car?, Make this smaller without losing "
         "much, and a few more."
     ),
