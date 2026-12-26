@@ -30,12 +30,13 @@ def player(quill_data_dir: Path, wx_session_app: Any, monkeypatch: pytest.Monkey
     monkeypatch.setattr(frame, "_send_to_tray", lambda: trayed.append(True))
     frame.saved_resume = saved  # type: ignore[attr-defined]
     frame.trayed = trayed  # type: ignore[attr-defined]
+    # Capture the real cleanup before a test can replace it to observe whether
+    # minimizing stops any clocks. Fixture teardown runs before monkeypatch undo.
+    stop_clocks = player_close.stop_player_clocks
     try:
         yield frame
     finally:
-        from quill.apps.player_close import stop_player_clocks
-
-        stop_player_clocks(frame)
+        stop_clocks(frame)
         frame.frame.Destroy()
 
 
