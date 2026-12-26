@@ -155,6 +155,12 @@ READ_FIELD_STATUS: dict[str, str] = {
 }
 
 _BACKGROUND_ROLES = frozenset({"background", "ducking"})
+#: The roles a ducking track can be lowered under: speech Auphonic recognises.
+FOREGROUND_ROLES = frozenset({"auto", "foreground"})
+DUCKING_NEEDS_FOREGROUND = (
+    "A ducking track is lowered while another track speaks, so the mix needs "
+    "at least one foreground track."
+)
 _RESERVED_IDS = frozenset({"input_file", options.COVER_FIELD})
 
 
@@ -435,6 +441,11 @@ class MultitrackPlan:
             seen.add(name)
             sync = bool(self.master.sync_tracks)
             found += [f"{label}: {p}" for p in track.settings.problems(sync_tracks=sync)]
+        # #4019: a ducking track with nothing to duck under is refused before
+        # upload, not sent for Auphonic to honour silently or not at all.
+        roles = [t.settings.role or "auto" for t in self.tracks]
+        if "ducking" in roles and not any(r in FOREGROUND_ROLES for r in roles):
+            found.append(DUCKING_NEEDS_FOREGROUND)
         found += [f"Final mix: {p}" for p in self.master.problems()]
         return found
 

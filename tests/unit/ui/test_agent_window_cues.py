@@ -77,7 +77,7 @@ def test_a_turn_plays_start_then_done_and_a_failed_turn_the_ai_error(make) -> No
     assert clips[-1] == "ai_error"
 
 
-def test_a_stopped_turn_plays_no_done_cue_and_a_held_turn_asks_for_you(make) -> None:
+def test_a_stopped_turn_plays_no_done_cue_and_a_held_turn_plays_the_limit_cue(make) -> None:
     window, clips, clock = make()
 
     window._stream_begin("Make it bold.")
@@ -87,7 +87,30 @@ def test_a_stopped_turn_plays_no_done_cue_and_a_held_turn_asks_for_you(make) -> 
 
     clock.now += 2.0
     window._stream_outcome(_outcome(status="paused", summary="Paused at the limit."))
-    assert clips[-1] == "question"
+    assert clips[-1] == "conversation_error"  # its own sound: not a question, not the AI error
+
+
+def test_a_limit_pause_is_one_cue_through_the_gate_and_its_words_still_say_it(make) -> None:
+    """#2617: the pause plays once, through the flood gate; the stream keeps its words."""
+    window, clips, clock = make(project=True)
+
+    window._stream_begin("Add a flag.")
+    clock.now += 2.0
+    paused = _outcome(
+        status="paused",
+        summary="Paused.",
+        error="Your GitHub Copilot limit is reached, it resets at 3:40 PM.",
+    )
+    window._stream_outcome(paused)
+    window._stream_outcome(paused)  # the same moment twice: one sound
+    clock.now += 2.0
+    window._release_cues()
+
+    assert clips.count("conversation_error") == 1
+    assert any("resets at 3:40 PM" in row for row in window.stream.rows())  # words stay
+    assert "ai_error" not in clips and clips.count("question") == 0
+    assert cues.clip_for(cues.LIMIT_REACHED) == "conversation_error"
+    assert cues.PRIORITY[cues.LIMIT_REACHED] == cues.PRIORITY[cues.ERROR]
 
 
 def test_a_request_right_after_the_start_waits_its_turn_and_outranks_the_plan(make) -> None:

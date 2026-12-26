@@ -1338,8 +1338,9 @@ more than one track with Control+Arrow and Control+Space.
   and its settings, then the final mix, and then anything that stops the mix
   from being sent yet. It changes as you edit, so you can read it before you
   press OK. **OK** stays open and tells you why while the mix cannot be sent,
-  such as fewer than two tracks, or a ducking fade on a track that is not a
-  ducking track. Nothing is dropped silently.
+  such as fewer than two tracks, a ducking fade on a track that is not a
+  ducking track, or a ducking track with no foreground or automatic track to
+  be lowered under. Nothing is dropped silently.
 
 Per-track settings cannot be combined with **Quick cleanup** or **Custom
 processing**, because one would replace the other: Review tells you so. Renaming

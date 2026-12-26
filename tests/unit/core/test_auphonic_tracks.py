@@ -161,8 +161,25 @@ def test_ducking_needs_the_ducking_role_and_background_gain_a_background_one() -
     ok = MultitrackPlan((
         TrackPlan("m", TrackSettings(role="ducking", background_gain=-6, ducking_fade_ms=250)),
         TrackPlan("b", TrackSettings(role="background", background_gain=-18)),
+        TrackPlan("v", TrackSettings(role="foreground")),
     ))
     assert ok.problems() == []
+
+
+def test_ducking_with_no_track_to_duck_under_is_refused_before_upload() -> None:
+    """#4019: fail safely rather than send a ducking Auphonic cannot honour."""
+    from quill.core.publish.auphonic_tracks import DUCKING_NEEDS_FOREGROUND
+
+    nothing_speaks = MultitrackPlan((
+        TrackPlan("m", TrackSettings(role="ducking")),
+        TrackPlan("b", TrackSettings(role="background")),
+    ))
+    assert nothing_speaks.problems() == [DUCKING_NEEDS_FOREGROUND]
+    automatic = MultitrackPlan((
+        TrackPlan("m", TrackSettings(role="ducking")),
+        TrackPlan("v"),  # automatic: Auphonic decides, and speech is foreground
+    ))
+    assert automatic.problems() == []
 
 
 def test_track_names_must_be_present_unique_and_not_a_reserved_upload_field() -> None:

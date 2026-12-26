@@ -288,6 +288,15 @@ sentence; it is not added to the conversation in front of you. If you close
 the window while waiting, the reply is read aloud once and saved, so you can
 find it again in **Saved Conversations**.
 
+**When the AI declines.** If the AI refuses a message, answers with nothing,
+or its service refuses it under a content or safety policy, the reply is not
+treated as an answer or as a fault. It appears in the conversation as "AI,
+declined:" followed by the AI's own reason, and QUILL says "Declined" once,
+with that reason. The message is not sent again, and no other AI is asked.
+Rewording it, or asking for a smaller part, often helps. A declined reply is
+saved with the conversation like any other, and is still marked when you open
+the conversation again.
+
 **Going back over the conversation.** In the conversation window:
 
 - `Alt+1` reads the newest message aloud, `Alt+2` the one before it, and so on
@@ -1317,7 +1326,9 @@ finish says, in one sentence, whether it was your sign-in, the network, the
 AI service refusing, one of the task's tools, or a fault in QUILL itself, and
 what to do next. Nothing is ever retried for you. The service's own words,
 for a support request, are on the next line of the conversation, and are not
-spoken. When the AI declines a request, or answers with nothing, the task
+spoken. They also go into the diagnostics bundle **Save Diagnostics...** writes,
+with any key or password taken out first; your request and your document
+never do. When the AI declines a request, or answers with nothing, the task
 ends "Declined." instead: nothing was changed, and it is not sent again.
 
 **A usage limit pauses the task.** When your plan or service says a limit is
@@ -1452,12 +1463,13 @@ If sounds are on, an AI task marks its main moments with a short sound as well a
 - **A command failed**: one soft note sliding down. The task goes on.
 - **Done**: two ticks and a high bell.
 - **The task could not finish**: three notes going down.
+- **Paused at a usage limit**: two soft bells going down. Nothing failed; the task waits until you choose Resume or Stop.
 
 A command that passes, and a task you stop yourself, have no sound yet.
 
 QUILL never plays these on top of each other. In a busy turn it plays at most one sound every fifth of a second, never the same sound twice within a second, and a sound that needs you goes first. A sound never replaces words: failures and counts are still spoken and shown in braille.
 
-These are sounds from your sound scheme, so your volume and your choices apply. Switching off Question, for example, also switches off the needs-you sound.
+These are sounds from your sound scheme, so your volume and your choices apply. Switching off Question, for example, also switches off the needs-you sound. Switching off Something went wrong, under Talking to QUILL, also switches off the limit sound.
 
 ## What an AI task used, and budgets
 

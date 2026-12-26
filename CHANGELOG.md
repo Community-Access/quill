@@ -2,6 +2,32 @@
 
 ## 1.0.0
 
+### When the AI declines, and a sound for a usage limit (2026-12-25)
+
+- **Ask says Declined.** In the AI Conversation window, a reply that refuses,
+  an empty reply, or a service refusing a message under its content or safety
+  policy is no longer read as an answer or as a fault. It is marked "AI,
+  declined" in the conversation, said once with the AI's own reason, saved
+  with the conversation, and never sent again or sent to another AI.
+- **Every AI's refusal is recognised.** OpenAI, Google Gemini, Anthropic, a
+  ChatGPT plan and a local model each signal a refusal differently. QUILL now
+  reads each one, so a task or a conversation ends "Declined" rather than
+  "the answer was empty" or "an invalid response".
+- **A reply the AI left blank no longer reads "None".** Some services send an
+  empty answer as a null value, which QUILL showed as the word None.
+- **Failures go into the diagnostics bundle.** The last 20 AI failures and
+  declines, with the service's own words and with any key or password taken
+  out, now go into the diagnostics bundle Save Diagnostics writes. Your
+  requests and your documents never do.
+- **A usage limit has its own sound.** When an AI task pauses at a usage
+  limit it plays two soft bells going down, instead of the question sound.
+  It borrows the Something went wrong sound from Talking to QUILL, so your
+  sound scheme and its switch apply.
+- **Auphonic multitrack: a ducking track needs a track to duck under.** A
+  mix with a ducking track and no foreground or automatic track is now
+  refused before anything is uploaded, in words, instead of being sent for
+  Auphonic to ignore.
+
 ### Check This File checks GitHub Actions workflows (2026-12-25)
 
 - **actionlint joins Check This File.** A `.yml` or `.yaml` file in a

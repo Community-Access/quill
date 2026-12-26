@@ -82,7 +82,7 @@ def test_every_recipe_and_every_agent_clip_is_a_sound_scheme_event() -> None:
             assert design.recipe_for(cue.clip) is not None, cue.event
 
 
-def test_the_nine_agent_events_and_which_meet_the_convention() -> None:
+def test_the_ten_agent_events_and_which_meet_the_convention() -> None:
     names = [cue.name for cue in agent_cues.AGENT_CUES]
     assert names == [
         "Task started",
@@ -94,6 +94,7 @@ def test_the_nine_agent_events_and_which_meet_the_convention() -> None:
         "Task done",
         "Stopped",
         "Error",
+        "Limit reached",  # #2617
     ]
     meets = {cue.event for cue in agent_cues.AGENT_CUES if cue.meets}
     assert meets == {
@@ -101,6 +102,7 @@ def test_the_nine_agent_events_and_which_meet_the_convention() -> None:
         agent_cues.COMMAND_FAILED,
         agent_cues.TASK_DONE,
         agent_cues.ERROR,
+        agent_cues.LIMIT_REACHED,
     }
     # A row that does not meet it, or plays nothing, says why.
     assert all(cue.why.strip() for cue in agent_cues.AGENT_CUES)

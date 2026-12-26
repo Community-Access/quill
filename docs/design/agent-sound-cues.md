@@ -141,9 +141,20 @@ Each AI task event plays the clip of a sound-scheme event that already exists, s
 - Its shape avoids: Three notes down over a buzz: not the bright answer, not the plain error buzz.
 - Why: The AI family's failure: three notes down over a buzz.
 
+### Limit reached
+
+- Meaning: A usage or rate limit paused the task; it waits for Resume or Stop.
+- Tier: worth knowing. In one turn: Once.
+- The convention asks for: falling.
+- Plays: the conversation_error clip (Conversation family), which is falling.
+- Notes: bell 392 Hz, 150 ms; gap 24 ms; bell 294 Hz, 150 ms.
+- Level: 0.5. Length: 324 ms.
+- Why: Two soft bells falling: the task stopped where it stood. Not the AI error's buzz, because nothing failed, and not the question, because nothing is needed until the limit resets. It borrows the clip Talking to QUILL plays when it has to stop.
+
 ## Open decisions for the owner
 
 - **Needs you** and **Changes ready** rise; the convention asks for a repeated note. A repeated-note clip is a new sound for each pack.
 - **Plan ready** plays a bell that does not move; the convention asks for a rising cue.
 - **Command passed** and **Stopped** play nothing until a pack has clips for them.
+- **Limit reached** (#2617) borrows conversation_error, the clip Talking to QUILL plays when it has to stop. Switching that event off switches the limit cue off too. QUILL Lite's Sound Events window lists neither it nor the other clips the AI task cues borrow (question, ai_error and the rest), so in QUILL Lite none of them can be switched off one by one; that roster question is the owner's.
 - Third-party and custom packs are not judged by the comparison, and nothing here changes them.

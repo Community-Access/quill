@@ -421,6 +421,21 @@ buzz 392 Hz, 80 ms.</li>
 answer, not the plain error buzz.</li>
 <li>Why: The AI family’s failure: three notes down over a buzz.</li>
 </ul>
+<h3 id="limit-reached">Limit reached</h3>
+<ul>
+<li>Meaning: A usage or rate limit paused the task; it waits for Resume
+or Stop.</li>
+<li>Tier: worth knowing. In one turn: Once.</li>
+<li>The convention asks for: falling.</li>
+<li>Plays: the conversation_error clip (Conversation family), which is
+falling.</li>
+<li>Notes: bell 392 Hz, 150 ms; gap 24 ms; bell 294 Hz, 150 ms.</li>
+<li>Level: 0.5. Length: 324 ms.</li>
+<li>Why: Two soft bells falling: the task stopped where it stood. Not
+the AI error’s buzz, because nothing failed, and not the question,
+because nothing is needed until the limit resets. It borrows the clip
+Talking to QUILL plays when it has to stop.</li>
+</ul>
 <h2 id="open-decisions-for-the-owner">Open decisions for the owner</h2>
 <ul>
 <li><strong>Needs you</strong> and <strong>Changes ready</strong> rise;
@@ -430,6 +445,12 @@ sound for each pack.</li>
 convention asks for a rising cue.</li>
 <li><strong>Command passed</strong> and <strong>Stopped</strong> play
 nothing until a pack has clips for them.</li>
+<li><strong>Limit reached</strong> (#2617) borrows conversation_error,
+the clip Talking to QUILL plays when it has to stop. Switching that
+event off switches the limit cue off too. QUILL Lite’s Sound Events
+window lists neither it nor the other clips the AI task cues borrow
+(question, ai_error and the rest), so in QUILL Lite none of them can be
+switched off one by one; that roster question is the owner’s.</li>
 <li>Third-party and custom packs are not judged by the comparison, and
 nothing here changes them.</li>
 </ul>

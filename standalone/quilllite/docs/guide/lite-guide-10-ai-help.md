@@ -326,6 +326,15 @@ sentence; it is not added to the conversation in front of you. If you close
 the window while waiting, the reply is read aloud once and saved, so you can
 find it again in **Saved Conversations**.
 
+**When the AI declines.** If the AI refuses a message, answers with nothing,
+or its service refuses it under a content or safety policy, the reply is not
+treated as an answer or as a fault. It appears in the conversation as "AI,
+declined:" followed by the AI's own reason, and QUILL Lite says "Declined" once,
+with that reason. The message is not sent again, and no other AI is asked.
+Rewording it, or asking for a smaller part, often helps. A declined reply is
+saved with the conversation like any other, and is still marked when you open
+the conversation again.
+
 ### Going back over a conversation
 
 In the conversation window:
@@ -1524,6 +1533,7 @@ If sounds are on, an AI task marks its main moments with a short sound as well a
 - **A command failed**: one soft note sliding down. The task goes on.
 - **Done**: two ticks and a high bell.
 - **The task could not finish**: three notes going down.
+- **Paused at a usage limit**: two soft bells going down. Nothing failed; the task waits until you choose Resume or Stop.
 
 A command that passes, and a task you stop yourself, have no sound yet.
 

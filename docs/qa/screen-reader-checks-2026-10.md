@@ -2796,3 +2796,29 @@ In QUILL and in QUILL Lite, in Do a Document Task, then in Do a Project Task.
 - [ ] All six with NVDA, in QUILL and QUILL Lite.
 - [ ] All six with JAWS, in QUILL and QUILL Lite.
 - [ ] Checks 1, 4 and 5 with Narrator.
+
+## When the AI declines, and the limit sound (2026-12-25, #2612, #2617)
+
+No real account is needed for checks 1 and 2: a local model in Use My Own AI
+Key, asked for something it refuses, is enough.
+
+1. **Declined in Ask.** In the AI Conversation window, send a message the AI
+   refuses. You hear "Declined." then the AI's reason and "It was not sent
+   again", once, and nothing else. Shift+Tab to the conversation: the last
+   row reads "AI, declined:" and the reason. Focus stayed in Your message,
+   which is empty and ready.
+2. **Saved and still marked.** Press New Conversation, then Saved
+   Conversations, and open the one from check 1. The declined row still reads
+   "AI, declined:".
+3. **The limit sound.** Sounds on, the Ink scheme. When an AI task pauses at
+   a usage limit, two soft bells going down play once, not the question
+   sound, and the pause sentence is still spoken and on the braille display.
+   Switch off Something went wrong under Talking to QUILL in Sound Scheme:
+   the pause plays no sound and is still spoken.
+4. **The diagnostics bundle.** After check 1, in QUILL, run Save
+   Diagnostics. The bundle has ai-recent-failures.txt naming Ask and
+   Declined, and no part of your message.
+
+- [ ] Checks 1 to 4 with NVDA, in QUILL and QUILL Lite (check 3's switch in QUILL only).
+- [ ] Checks 1 to 4 with JAWS, in QUILL and QUILL Lite.
+- [ ] Checks 1 and 3 with Narrator.

@@ -1,6 +1,6 @@
-"""The sounds of an AI task: nine events, and the clip each one plays (#2587).
+"""The sounds of an AI task: ten events, and the clip each one plays (#2587, #2617).
 
-Every task window in the family posts the same nine named events, in both
+Every task window in the family posts the same ten named events, in both
 editors and every app. Each row of :data:`AGENT_CUES` says what the event
 means, its tier, how often it can fire in one turn, and which **existing**
 sound-scheme event's clip it plays.
@@ -43,6 +43,7 @@ __all__ = [
     "COMMAND_FAILED",
     "COMMAND_PASSED",
     "ERROR",
+    "LIMIT_REACHED",
     "NEEDS_YOU",
     "PLAN_READY",
     "PRIORITY",
@@ -64,6 +65,7 @@ CHANGES_READY = "agent_changes_ready"
 TASK_DONE = "agent_task_done"
 STOPPED = "agent_stopped"
 ERROR = "agent_error"
+LIMIT_REACHED = "agent_limit_reached"
 
 TIER_NEEDS_YOU = "needs you"
 TIER_WORTH_KNOWING = "worth knowing"
@@ -195,6 +197,19 @@ AGENT_CUES: tuple[AgentCue, ...] = (
         sound_design.FALLING,
         "The AI family's failure: three notes down over a buzz.",
     ),
+    AgentCue(
+        LIMIT_REACHED,
+        "Limit reached",
+        "A usage or rate limit paused the task; it waits for Resume or Stop.",
+        TIER_WORTH_KNOWING,
+        "Once.",
+        "conversation_error",
+        sound_design.FALLING,
+        "Two soft bells falling: the task stopped where it stood. Not the AI "
+        "error's buzz, because nothing failed, and not the question, because "
+        "nothing is needed until the limit resets. It borrows the clip Talking "
+        "to QUILL plays when it has to stop.",
+    ),
 )
 
 #: Which cue wins when several arrive together: needs you, then failure, then
@@ -203,6 +218,7 @@ PRIORITY: dict[str, int] = {
     NEEDS_YOU: 5,
     CHANGES_READY: 5,
     ERROR: 4,
+    LIMIT_REACHED: 4,
     COMMAND_FAILED: 3,
     TASK_DONE: 3,
     PLAN_READY: 2,

@@ -108,8 +108,8 @@ class AgentWindowActivityMixin(AgentWindowCuesMixin):
         self.stream.add(streams.PROBLEM if error else streams.OUTCOME, summary)
         self._activity_changed()
         status = str(getattr(outcome, "status", "") or "")
-        if status == "paused":  # held at a limit: Resume or Stop is the person's
-            self._agent_cue(agent_cues.NEEDS_YOU)
+        if status == "paused":  # held at a limit: its own falling cue (#2617)
+            self._agent_cue(agent_cues.LIMIT_REACHED)
         elif error:
             self._agent_cue(agent_cues.ERROR)
         elif status != "cancelled":  # Stop has its own event

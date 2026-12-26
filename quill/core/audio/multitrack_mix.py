@@ -59,7 +59,6 @@ DEFAULT_LOUDNESS = -16
 #: ``99`` is Auphonic's "automatic" peak limit.
 DEFAULT_TRUE_PEAK = -1.0
 _HIGHPASS_HZ = 80
-_FOREGROUND_ROLES = frozenset({"auto", "foreground"})
 _BACKGROUND_DEFAULT_FADE_MS = 500
 
 NOT_AUPHONIC = (
@@ -149,12 +148,7 @@ def local_problems(plan: MultitrackPlan) -> list[str]:
     found = list(plan.problems())
     if len(plan.tracks) > MAX_TRACKS:
         found.append(f"A local mix takes at most {MAX_TRACKS} tracks.")
-    roles = [role_of(t) for t in plan.tracks]
-    if "ducking" in roles and not any(r in _FOREGROUND_ROLES for r in roles):
-        found.append(
-            "A ducking track is lowered while another track speaks, so the mix needs "
-            "at least one foreground track."
-        )
+    # A ducking track with no foreground is the plan's own problem now (#4019).
     return found
 
 

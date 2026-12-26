@@ -2,6 +2,10 @@
 
 ## 1.1.2 — current published release (temporary Weather release hold)
 
+- **Ask says Declined.** In the AI Conversation window, a reply that refuses, an empty reply, or a service refusing a message under its content or safety policy is marked "AI, declined" in the conversation, said once with the AI's own reason, saved with the conversation, and never sent again or sent to another AI. OpenAI, Google Gemini, Anthropic, a ChatGPT plan and a local model are each recognised, and an empty answer no longer reads "None". The same as QUILL.
+
+- **A usage limit has its own sound.** When an AI task pauses at a usage limit it plays two soft bells going down, instead of the question sound. The same as QUILL.
+
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Lite never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
 
 - **Two access keys in the AI task window fixed.** Alt+K was claimed by both Allowed for This Task and Spoken progress, and Alt+N by both Answer Question and Turn Status, so Windows moved between each pair and pressed neither. Spoken progress is now Alt+G. Turn Status has no access key in the window; Alt+Shift+8 presses it there as everywhere. Alt+K and Alt+N now press Allowed for This Task and Answer Question at once. The same as QUILL.
