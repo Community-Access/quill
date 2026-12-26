@@ -179,12 +179,13 @@
       "app": "quillville",
       "versions": [
         "1.0.0+1",
-        "1.0.0+2"
+        "1.0.0+2",
+        "1.0.0+3"
       ],
       "reader": "v2-feed",
       "asset_prefix": "Quill-QuillVille",
       "channel": "stable",
-      "reports_up_to": "1.0.0+2",
+      "reports_up_to": "1.0.0+3",
       "reports_note": "quill-app-version.ini [app] version/version_build (installed_app_version), else the newest 3.14 runtime's constant",
       "installer": {
         "name": "Quill-QuillVille-Setup-{version}.exe",
@@ -203,7 +204,7 @@
       ],
       "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
       "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own",
-      "rebuild_note": "1.0.0+2 (2026-12-24, published to Stable the same day) is a same-number rebuild that fixes installing an app from QuillVille. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 1.0.0+1 is offered it under the same file names"
+      "rebuild_note": "1.0.0+2 (2026-12-24, published to Stable the same day) is a same-number rebuild that fixes installing an app from QuillVille; 1.0.0+3 (2026-12-25, published to Stable the same day) installs the portable copy of an app released from its own repository. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 1.0.0+1 is offered it under the same file names"
     },
     {
       "app": "quillscan",
