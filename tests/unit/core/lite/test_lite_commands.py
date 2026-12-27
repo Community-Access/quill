@@ -54,6 +54,10 @@ def _items() -> list[tuple[str, str, str, str]]:
 #: reason). The route is the menu's own Alt path, which the access-key checks
 #: below keep unique. Shrink this, never grow it without an argument.
 KEYLESS_WITH_REASON: dict[str, str] = {
+    "cmd_backup_family_settings": "As in QUILL (rules 2/8/9): File > Back Up Family "
+    "Settings... or Ctrl+Shift+P Command Palette; no suitable shared chord.",
+    "cmd_restore_family_settings": "As in QUILL: File > Restore Family Settings... "
+    "or Ctrl+Shift+P Command Palette rather than an unsafe Ctrl+Alt punctuation default.",
     "cmd_dictation_command": "Deliberately vacated (command-key.md decision 5): F11 is the "
     "Command Key now, commands only, and the command word reaches the same dictation phrases; "
     "a key beside F11 would mix commanding and dictating up again. Alt+T, D, M reaches it.",
@@ -232,6 +236,12 @@ KEYLESS_WITH_REASON: dict[str, str] = {
         "publishing a post is occasional and opens a window that asks where it goes "
         "(rule 9). Tools > Share (Alt+T, V), then M or U."
         for handler in ("cmd_publish_to_micropub", "cmd_micropub_sign_out")
+    },
+    **{
+        handler: "As in QUILL (rule 2), where the Ghost commands are keyless too: "
+        "publishing a post is occasional and opens a window that asks where it goes "
+        "(rule 9). Tools > Share (Alt+T, V), then G or H."
+        for handler in ("cmd_publish_to_ghost", "cmd_ghost_sign_out")
     },
     "cmd_open_from_url": "Reached another way, as in QUILL, where Open from URL has "
     "no key either: a link usually arrives on the clipboard, and Open from Clipboard "

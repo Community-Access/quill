@@ -679,7 +679,7 @@ class MainFrame(
     MenuBuilderMixin,
     MenuBindingsMixin,
     MastodonSocialMixin,
-    BlogShareMenuMixin,  # WriteFreely and Micropub, shared with QUILL Lite
+    BlogShareMenuMixin,  # WriteFreely, Micropub and Ghost, shared with QUILL Lite
     TableNavMixin,
     CodeNavMixin,
     StructureAnnounceMixin,

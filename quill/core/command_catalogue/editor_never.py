@@ -133,6 +133,22 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         group="Tools",
         where="Tools, Share, Sign Out of Micro.blog or Micropub",
     ),
+    # Ghost, the same shape again.
+    CommandSpec(
+        "tools.publish_to_ghost",
+        "Publish to Ghost",
+        aliases=("ghost", "ghost blog", "blog post"),
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Publish to Ghost",
+    ),
+    CommandSpec(
+        "tools.ghost_sign_out",
+        "Sign Out of Ghost",
+        risk=_N,
+        group="Tools",
+        where="Tools, Share, Sign Out of Ghost",
+    ),
     CommandSpec(
         "power.export_knobe",
         "Export as KNOBE",

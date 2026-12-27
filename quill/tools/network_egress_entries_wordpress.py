@@ -192,4 +192,18 @@ WORDPRESS_EGRESS: dict[str, str] = {
         "private-network address), the Bearer token kept off redirects. No password "
         "is ever sent or saved. Off in Safe Mode."
     ),
+    # Ghost, the fourth provider in the same registry (owner-approved 2026-12-27):
+    # Tools > Share > Publish to Ghost in both editors.
+    "core/ghost/api.py::_request": (
+        "The single egress site for Ghost publishing (the Ghost Admin API): read the "
+        "site's public /ghost/api/admin/site/ (no key) to prove the address is a "
+        "Ghost site and learn where its Admin API answers, list one post id to "
+        "prove the Admin API key works, and create a post with ?source=html, "
+        "published or as a draft. Only when the person presses Sign In or Publish, "
+        "to the site they typed. The key never travels: each request carries a "
+        "five-minute HS256 token signed with it. HTTPS over a verified TLS context "
+        "(http only for a loopback or private-network address); signed requests go "
+        "to the address the site itself answered from, so no token rides a "
+        "redirect. No password is ever sent or saved. Off in Safe Mode."
+    ),
 }

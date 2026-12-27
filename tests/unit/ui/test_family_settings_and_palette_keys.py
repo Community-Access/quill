@@ -418,3 +418,24 @@ def test_a_shell_menu_label_shows_the_comma_key() -> None:
         "&Settings...\tCtrl+,"
     )
     assert AppShellFrame._menu_label(shell, "&Chord...", "x.chord") == "&Chord..."
+
+
+@pytest.mark.parametrize("app", ("quill", "lite"))
+def test_family_backup_commands_have_reachable_file_rows_without_default_key(
+    app: str, request: pytest.FixtureRequest
+) -> None:
+    leaves = _leaves(_items_for(app, request))
+    for title in ("Back Up Family Settings", "Restore Family Settings"):
+        matches = [
+            item
+            for item in leaves
+            if normalise(item.path[-1]).casefold() == title.casefold()
+            and normalise(item.path[0]).casefold() == "file"
+        ]
+        assert len(matches) == 1
+        assert not matches[0].key
+    assert any(
+        normalise(item.path[-1]).casefold() == "command palette"
+        and _canonical(item.key) == _canonical(PALETTE_KEY)
+        for item in leaves
+    )

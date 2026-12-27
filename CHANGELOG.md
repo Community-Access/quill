@@ -2,6 +2,21 @@
 
 ## 1.0.0
 
+### Publish to Ghost (2026-12-27)
+
+- **Your document, on your Ghost site.** Tools > Share > Publish to Ghost...
+  (Alt+T, R, G) sends the document to any Ghost site, on Ghost(Pro) or your
+  own server. Sign in once with the site's address and an Admin API key (Ghost
+  Admin, Settings, Integrations, Add custom integration), check the title, and
+  choose to publish now or keep a draft. A window says where the post went,
+  with Copy Link and Open in Browser; a draft's link opens it in Ghost's editor.
+- **No password is ever saved.** QUILL keeps only the key, in the Windows
+  Credential Manager, and the key itself never leaves your computer: each
+  request carries a five-minute pass made from it. Tools > Share > Sign Out of
+  Ghost (Alt+T, R, H) forgets it, and says where to delete the integration.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
 ### Publish to Micro.blog or Micropub (2026-12-27)
 
 - **Your document, on Micro.blog or your IndieWeb site.** Tools > Share >

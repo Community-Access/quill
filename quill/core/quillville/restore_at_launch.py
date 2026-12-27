@@ -26,19 +26,30 @@ wx-free and strict-typed; every failure is reported, never raised.
 
 from __future__ import annotations
 
-import json
 import logging
-import shutil
+import os
+import tempfile
+import uuid
+import zipfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.file_lock import serialized_write
 from quill.core.quillville.backup import (
     SECRETS_NOTE,
     BackupSource,
     RestoreResult,
-    describe_backup,
     restore_family_settings,
+)
+from quill.core.quillville.restore_stage_archive import (
+    RestoreReview,
+    copy_approved_archive,
+    move_family_restore_archive,
+    publish_family_restore_archive,
+    review_restore_source,
+    stage_comment,
+    staged_source_name,
 )
 
 __all__ = [
@@ -50,6 +61,7 @@ __all__ = [
     "open_family_apps",
     "pending_restore",
     "ready_message",
+    "review_restore_source",
     "restored_message",
     "stage_restore",
     "waiting_message",
@@ -57,7 +69,7 @@ __all__ = [
 
 logger = logging.getLogger(__name__)
 
-#: The staged copy of the backup, and the note saying which apps it restores.
+#: The staged copy of the backup, and the optional legacy note.
 PENDING_NAME = "pending-family-restore.zip"
 _NOTE_NAME = "pending-family-restore.json"
 
@@ -71,6 +83,7 @@ class PendingRestore:
     source_name: str
     #: ``(key, name)`` of every app it restores.
     apps: tuple[tuple[str, str], ...]
+    fingerprint: str
 
 
 def _folder(folder: Path | None) -> Path:
@@ -89,51 +102,65 @@ def join_names(names: Sequence[str]) -> str:
     return f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-def stage_restore(source: Path, *, folder: Path | None = None) -> PendingRestore | None:
-    """Copy the backup at *source* to wait for the next launch; None when it is not one.
-
-    Replaces any restore already waiting: the last Yes is the one that counts.
-    """
-    contents = describe_backup(source)
-    if contents is None or not contents.apps:
+def stage_restore(
+    source: Path,
+    *,
+    folder: Path | None = None,
+    approved: RestoreReview | None = None,
+) -> PendingRestore | None:
+    """Replace a prior approved restore only after a complete, validated copy."""
+    expected = approved if approved is not None else review_restore_source(source)
+    if expected is None:
         return None
     home = _folder(folder)
     archive = home / PENDING_NAME
+    note = home / _NOTE_NAME
+    temp: Path | None = None
     try:
         home.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, archive)
-        from quill.core.storage import write_json_atomic
-
-        write_json_atomic(
-            home / _NOTE_NAME,
-            {"source": source.name, "apps": [list(item) for item in contents.apps]},
-        )
-    except OSError as error:
+        fd, name = tempfile.mkstemp(prefix=".family-restore-", suffix=".tmp", dir=home)
+        os.close(fd)
+        temp = Path(name)
+        copy_approved_archive(source, temp)
+        actual = review_restore_source(temp)
+        if actual != expected:
+            return None
+        stage_comment(temp, source.name, expected)
+        prepared = review_restore_source(temp)
+        if prepared is None or prepared.contents != expected.contents:
+            return None
+        # Older readers derive apps from the actual ZIP without the optional
+        # note. Refuse an invalid legacy pair rather than grant fresh authority.
+        with serialized_write(archive):
+            if archive.is_file() and note.exists() and pending_restore(folder=home) is None:
+                return None
+            note.unlink(missing_ok=True)
+            publish_family_restore_archive(temp, archive)
+        return PendingRestore(archive, source.name, expected.contents.apps, prepared.fingerprint)
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
         logger.warning("Could not make the restore ready: %s", error)
-        archive.unlink(missing_ok=True)
         return None
-    return PendingRestore(archive, source.name, contents.apps)
+    finally:
+        if temp is not None:
+            try:
+                temp.unlink(missing_ok=True)
+            except OSError as error:
+                logger.warning("Could not remove incomplete restore copy: %s", error)
 
 
 def pending_restore(*, folder: Path | None = None) -> PendingRestore | None:
-    """The restore waiting for a launch, or None. Costs one ``stat`` when there is none."""
+    """The exact approved restore waiting for a launch, never an unchecked note."""
     home = _folder(folder)
     archive = home / PENDING_NAME
     if not archive.is_file():
         return None
-    try:
-        raw = json.loads((home / _NOTE_NAME).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        raw = {}
-    apps: list[tuple[str, str]] = []
-    for item in raw.get("apps") or [] if isinstance(raw, dict) else []:
-        if isinstance(item, list) and len(item) == 2:
-            apps.append((str(item[0]), str(item[1])))
-    if not apps:
-        contents = describe_backup(archive)
-        apps = list(contents.apps) if contents is not None else []
-    source = str(raw.get("source") or archive.name) if isinstance(raw, dict) else archive.name
-    return PendingRestore(archive, source, tuple(apps))
+    reviewed = review_restore_source(archive)
+    if reviewed is None:
+        return None
+    source_name = staged_source_name(archive, reviewed, home / _NOTE_NAME)
+    if source_name is None:
+        return None
+    return PendingRestore(archive, source_name, reviewed.contents.apps, reviewed.fingerprint)
 
 
 def discard_pending_restore(*, folder: Path | None = None) -> None:
@@ -176,17 +203,49 @@ def apply_pending_restore(
     others_open: Callable[[], list[str]] | None = None,
     tell: Callable[[str], None] | None = None,
 ) -> RestoreResult | None:
-    """Write a waiting restore, if there is one and no other QUILL app is open.
-
-    Returns None when nothing was waiting or it must wait longer (another app is
-    open: the copy stays for the next launch). Otherwise the result, and the
-    copy is gone whether it worked or not, so a damaged backup is reported
-    once rather than at every start. *tell* (a launch's native message box) is
-    given the sentence for either outcome.
-    """
-    waiting = pending_restore(folder=folder)
-    if waiting is None:
+    """Claim and apply one approved archive; a partial restore is never auto-retried."""
+    home = _folder(folder)
+    active = home / PENDING_NAME
+    if not active.is_file() and not any(home.glob("pending-family-restore-interrupted-*.zip")):
         return None
+    try:
+        with serialized_write(active):
+            if not active.is_file():
+                _report_interrupted(home, tell)
+                return None
+            return _apply_claim(home, sources, others_open, tell)
+    except OSError as error:
+        logger.warning("Could not acquire the family restore lock: %s", error)
+        if tell is not None:
+            tell("The family settings restore is busy. Its backup remains stored.")
+        return None
+
+
+def _report_interrupted(home: Path, tell: Callable[[str], None] | None) -> None:
+    if tell is None:
+        return
+    for held in home.glob("pending-family-restore-interrupted-*.zip"):
+        recovered = held.with_name(held.name.replace("-interrupted-", "-held-", 1))
+        try:
+            move_family_restore_archive(held, recovered)
+        except OSError:
+            recovered = held
+        tell(
+            "A previous family restore was interrupted before its result was recorded. "
+            f"Some settings may have changed. Its backup is kept at {recovered}. "
+            "Nothing will retry automatically. Review your settings and explicitly choose "
+            "Restore Family Settings again if needed."
+        )
+
+
+def _apply_claim(
+    home: Path,
+    sources: Sequence[BackupSource] | None,
+    others_open: Callable[[], list[str]] | None,
+    tell: Callable[[str], None] | None,
+) -> RestoreResult | None:
+    active = home / PENDING_NAME
+    waiting = pending_restore(folder=home)
     if others_open is None:
         from quill.core.self_update import running_app_key
 
@@ -195,19 +254,80 @@ def apply_pending_restore(
             key = running_app_key()
         except Exception:  # noqa: BLE001 - an unknown app is simply not excluded
             key = ""
-        open_now = open_family_apps(exclude=key)
+
+        def probe() -> list[str]:
+            return open_family_apps(exclude=key)
+
     else:
-        open_now = others_open()
+        probe = others_open
+    open_now = probe()
     if open_now:
         logger.info("Pending family restore deferred: %s open", ", ".join(open_now))
         if tell is not None:
             tell(waiting_message(open_now))
         return None
-    keys = {key for key, _name in waiting.apps} or None
-    result = restore_family_settings(waiting.archive, sources=sources, only_apps=keys)
-    discard_pending_restore(folder=folder)
+    # Claim before writing any settings. A second launch cannot consume the
+    # same active archive, and an interrupted/partial attempt is never
+    # automatically repeated over settings a person may edit afterward.
+    held = home / f"pending-family-restore-interrupted-{uuid.uuid4().hex}.zip"
+    try:
+        move_family_restore_archive(active, held)
+    except OSError as error:
+        logger.warning("Could not claim the waiting restore: %s", error)
+        return None
+    applying = False
+    uncertain = False
+    try:
+        note = home / _NOTE_NAME
+        reviewed = review_restore_source(held)
+        if (
+            waiting is None
+            or reviewed is None
+            or reviewed.fingerprint != waiting.fingerprint
+            or reviewed.contents.apps != waiting.apps
+        ):
+            result = RestoreResult(False, "The waiting restore is damaged or changed.")
+        elif probe():
+            result = RestoreResult(False, "Another family app opened before restoration.")
+        else:
+            note.unlink(missing_ok=True)
+            keys = {key for key, _name in waiting.apps}
+            applying = True
+            result = restore_family_settings(held, sources=sources, only_apps=keys)
+    except (OSError, ValueError) as error:
+        logger.warning("Could not apply the waiting restore: %s", error)
+        uncertain = applying
+        result = RestoreResult(False, "The waiting restore could not be completed.")
+    complete = result.ok and result.restored > 0 and not result.failed and not result.skipped
+    cleanup_failed = False
+    if complete:
+        try:
+            held.unlink()
+        except OSError as error:
+            logger.warning("Could not remove completed restore copy: %s", error)
+            cleanup_failed = True
+    if not complete or cleanup_failed:
+        recovered = held.with_name(held.name.replace("-interrupted-", "-held-", 1))
+        try:
+            move_family_restore_archive(held, recovered)
+            held = recovered
+        except OSError as error:
+            logger.warning("Could not mark the interrupted restore copy: %s", error)
     if tell is not None:
-        tell(restored_message(result, waiting.source_name))
+        name = waiting.source_name if waiting is not None else PENDING_NAME
+        message = (
+            "The restore stopped before its final result. Some settings may have changed."
+            if uncertain
+            else restored_message(result, name)
+        )
+        if cleanup_failed:
+            message += f" The completed backup could not be removed and remains at {held}."
+        if not complete:
+            message += (
+                f" The backup was kept at {held}. It will not retry automatically. "
+                "Review the result and choose Restore Family Settings again if you want to retry."
+            )
+        tell(message)
     return result
 
 
@@ -234,10 +354,10 @@ def restored_message(result: RestoreResult, source_name: str) -> str:
     if not result.restored:
         return (
             f"The settings in {source_name} could not be restored. "
-            "Nothing was changed. " + " ".join(result.failed[:3])
+            "Nothing was changed. " + " ".join([result.message, *result.failed[:3]])
         ).strip()
     message = f"Restored from {source_name}: {join_names(result.apps)}."
-    if result.failed:
-        count = len(result.failed)
+    if result.failed or result.skipped:
+        count = len(result.failed) + len(result.skipped)
         message += f" {count} {'file' if count == 1 else 'files'} could not be restored."
     return f"{message} {SECRETS_NOTE}"

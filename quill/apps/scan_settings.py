@@ -21,7 +21,9 @@ class ScanSettings:
         ]
 
     def settings_states(self):
-        return {"scan_settings": not self.busy}
+        return dict.fromkeys(
+            ("scan_settings", "data_folder", "family_backup", "family_restore"), not self.busy
+        )
 
     def save_scan_options(self, options):
         try:

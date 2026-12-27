@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 580.
+Editor commands with default bindings: 582.
 
 ## The QUILL editor
 
@@ -19,16 +19,16 @@ Editor commands with default bindings: 580.
 
 | Key | Command | Command id |
 | --- | --- | --- |
+| (unbound by default) | Back Up Family Settings | `file.backup_family_settings` |
 | (unbound by default) | Import / Convert Document (OCR) | `file.import_convert` |
 | (unbound by default) | Manage Remote Sites... | `file.manage_remote_sites` |
 | (unbound by default) | Open from Remote... | `file.open_from_remote` |
 | (unbound by default) | Open from URL... | `file.open_url` |
+| (unbound by default) | Restore Family Settings | `file.restore_family_settings` |
 | (unbound by default) | Save to Remote | `file.save_to_remote` |
 | Alt+Shift+0 | Recent Documents | `file.recent_documents` |
 | Alt+Shift+F12 | Reopen Last Session | `file.reopen_last_session` |
 | Alt+Shift+T | New Rich Text Document | `file.new_rich_document` |
-| Ctrl+Alt+' | Restore Family Settings | `file.restore_family_settings` |
-| Ctrl+Alt+; | Back Up Family Settings | `file.backup_family_settings` |
 | Ctrl+Alt+E | File Format | `file.file_format` |
 | Ctrl+Alt+N | New Plain Text Document | `file.new_plain_text_document` |
 | Ctrl+Alt+P | Page Setup... | `file.page_setup` |
@@ -323,11 +323,13 @@ Editor commands with default bindings: 580.
 | (unbound by default) | Describe the Focused Item | `tools.describe_focus` |
 | (unbound by default) | Describe the Screen | `tools.describe_screen` |
 | (unbound by default) | Describe the Active Window | `tools.describe_window` |
+| (unbound by default) | Sign Out of Ghost | `tools.ghost_sign_out` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
 | (unbound by default) | Mastodon Accounts... | `tools.manage_mastodon_accounts` |
 | (unbound by default) | Add a User to a Mastodon List... | `tools.mastodon_add_user_to_list` |
 | (unbound by default) | Sign Out of Micro.blog or Micropub | `tools.micropub_sign_out` |
+| (unbound by default) | Publish to Ghost... | `tools.publish_to_ghost` |
 | (unbound by default) | Publish to Micro.blog or Micropub... | `tools.publish_to_micropub` |
 | (unbound by default) | Publish to WriteFreely... | `tools.publish_to_writefreely` |
 | (unbound by default) | Read Transcript... | `tools.read_transcript` |

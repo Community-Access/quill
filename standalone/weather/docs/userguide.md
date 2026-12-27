@@ -925,8 +925,8 @@ apps.
 
 **Help > What's New (Ctrl+Shift+F1)** opens Quill Weather's changelog in your
 browser: what is in the version you have, grouped by subject. Every QuillVille app
-has the same door on the same key. If the changelog is missing from the build, it
-says "What's New in Quill Weather was not found in this build."
+has the same door on the same key. If your copy has no changelog, it opens the
+Quill Weather changelog on quillforall.org instead and says so.
 
 **Help > Get Help from Support... (Ctrl+Alt+F2)** opens a form that reaches a
 person who can reply. **Help > About Quill Weather (Ctrl+Alt+A)** shows the version

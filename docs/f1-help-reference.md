@@ -6988,7 +6988,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 487 audited sites (487 helped).
+Control coverage: 489 audited sites (489 helped).
 
 ### Every window, and what it is for
 
@@ -7080,6 +7080,8 @@ Control coverage: 487 audited sites (487 helped).
 
 **Friendlier.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Ghost Post.** Where the post went and its address: the post itself, or for a draft its place in Ghost's editor. Copy Link puts the address on the clipboard; Open in Browser opens it.
+
 **Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
 
 **Go to Anything.** One box that searches commands, headings and bookmarks together. Type part of what you want; a hash sign at the front restricts the results to headings.
@@ -7164,6 +7166,8 @@ Control coverage: 487 audited sites (487 helped).
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
+**Publish to Ghost.** Send this document as a post: check its title, then choose to publish it now, or to keep it as a draft only you can see. Nothing is sent until you press Publish or Save Draft.
+
 **Publish to Micro.blog or Micropub.** Send this document as a post: check its title, then choose a blog to publish it on now, or its drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
 
 **Publish to WriteFreely.** Send this document as a post: check its title, then choose one of your blogs to publish it for readers now, or Drafts to keep it where only you can see it. Nothing is sent until you press Publish or Save Draft.
@@ -7212,7 +7216,9 @@ Control coverage: 487 audited sites (487 helped).
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
-**Sign In to Micro.blog or Micropub.** Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, or approve QUILL in your browser. QUILL keeps only the token, never a password, and Sign Out forgets it.
+**Sign In to Ghost.** Sign in to your Ghost site, once: its address and an Admin API key from a custom integration in Ghost Admin. QUILL saves the key, never a password, and Sign Out forgets it.
+
+**Sign In to Micro.blog or Micropub.** Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, or approve QUILL in your browser. QUILL saves the token, never a password, and Sign Out forgets it.
 
 **Sign In to WriteFreely.** Sign in to Write.as or your own WriteFreely instance, once. QUILL keeps only the sign-in the instance gives back, never your password, and Sign Out forgets it.
 
@@ -7915,6 +7921,10 @@ Control coverage: 487 audited sites (487 helped).
 - `self.site`: Your site's address: micro.blog for Micro.blog, or your own site's address. QUILL finds where the site takes posts. https is added for you.
 - `self.token`: A token your site made for QUILL. On Micro.blog it is under Account, then App tokens; on another site, look for app tokens or Micropub in its settings. Leave it empty and press Sign In with Browser instead.
 - `self.browser_button`: Opens your site's sign-in page in your web browser, where you approve QUILL. Then come back here: once the site answers, QUILL says so. Escape stops waiting and closes this window.
+#### GhostSignInDialog (`quill/ui/ghost_dialogs.py`)
+
+- `self.site`: Your Ghost site's address, such as example.com. On Ghost(Pro), the API URL shown beside your key works too. https is added for you.
+- `self.key`: The Admin API key of a custom integration: two codes with a colon between them. In Ghost Admin it is under Settings, then Integrations. It is kept in the Windows Credential Manager, and Sign Out forgets it.
 #### BlogSignInWindow (`quill/ui/blog_publish_dialogs.py`)
 
 - `self.ok_button`: Signs in with what is typed above. The window stays open and says what went wrong if the site refuses.

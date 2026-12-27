@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from quill.tools.persistence_entries_core import CORE_ENTRIES
 
+FAMILY_RESTORE_CALLEES = {"publish_family_restore_archive", "move_family_restore_archive"}
+
 FAMILY_ENTRIES: dict[str, str] = {
     # Capture profiles: the device list and preset carry user choices;
     # optional tray and audio cues are local boolean preferences.
@@ -128,4 +130,10 @@ FAMILY_ENTRIES: dict[str, str] = {
     # show a message once more, not lose the message itself.
     "core/quillville/messages.py::_save": "marker",
     "core/quillville/backup.py::restore_family_settings": "export",
+    # An explicit Yes creates a machine-local durable restore intent. The complete
+    # validated ZIP and its versioned approval comment publish atomically; a claimed
+    # partial/failed restore is preserved for manual review, never auto-retried.
+    "core/quillville/restore_at_launch.py::stage_restore": "content",
+    "core/quillville/restore_at_launch.py::_apply_claim": "content",
+    "core/quillville/restore_at_launch.py::_report_interrupted": "content",
 }

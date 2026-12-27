@@ -17,7 +17,7 @@ class FamilyBackupMixin:
     """The two File-menu rows, for :class:`quill.ui.main_frame.MainFrame`."""
 
     def backup_family_settings(self) -> Any:
-        """File > Back Up Family Settings (Ctrl+Alt+;)."""
+        """File > Back Up Family Settings (or Command Palette)."""
         from quill.ui.family_backup_commands import back_up_family_settings
 
         return back_up_family_settings(
@@ -27,7 +27,7 @@ class FamilyBackupMixin:
         )
 
     def restore_family_settings(self) -> Any:
-        """File > Restore Family Settings (Ctrl+Alt+'): asks, then ready at next launch."""
+        """File > Restore Family Settings (or Command Palette): confirms before staging."""
         from quill.ui.family_backup_commands import restore_family_settings
 
         return restore_family_settings(

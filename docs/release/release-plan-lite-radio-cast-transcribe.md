@@ -402,6 +402,24 @@ python scripts/promote_release.py --app quillscan --version 1.3.2+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quillscan-1.3.2.md
 ```
 
+## Quill Radio 4.0.1
+
+Quill Radio 4.0.0 build 3 went out on 2026-12-27. 4.0.1 build 1 adds Back Up
+and Restore Family Settings and fixes Help > What's New saying "was not found
+in this build": the installer now puts the changelog in the required
+component, Radio opened from another app starts through its own launcher, and
+a copy with no changelog opens the online one. Its notes cover 4.0.1 only.
+Tag it `quill-radio-v4.0.1-build.1`.
+
+```powershell
+python scripts/publish_release.py --app radio --version 4.0.1 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.1.md --dry-run
+python scripts/publish_release.py --app radio --version 4.0.1 --build 1 --channel beta `
+    --dist standalone/radio/dist --notes-file docs/release/whats-new/whats-new-radio-4.0.1.md
+python scripts/promote_release.py --app radio --version 4.0.1+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-radio-4.0.1.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is

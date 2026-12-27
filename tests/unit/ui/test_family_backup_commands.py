@@ -133,3 +133,29 @@ def test_restore_refuses_a_file_that_is_not_a_backup(wx_session_app, tmp_path, m
     _choose(monkeypatch, bogus)
     assert fbc.restore_family_settings(None, app_key="quill", app_name="QUILL") is None
     assert "is not a QUILL family settings backup" in said[0][0]
+
+
+def test_restore_refuses_same_app_archive_changed_while_confirming(
+    backup_file, tmp_path, monkeypatch
+):
+    import zipfile
+
+    _choose(monkeypatch, backup_file)
+    stage = tmp_path / "machine"
+    said = []
+
+    def message(_parent, text, _title, *, show_modal, question=False):
+        said.append(text)
+        if question:
+            with zipfile.ZipFile(backup_file, "a") as archive:
+                archive.comment = b"changed during confirmation"
+            return wx.ID_YES
+        return wx.ID_OK
+
+    monkeypatch.setattr(fbc, "_message", message)
+    result = fbc.restore_family_settings(
+        None, app_key="cast", app_name="QUILL Cast", open_apps=list, stage_folder=stage
+    )
+    assert result is None
+    assert not (stage / "pending-family-restore.zip").exists()
+    assert "could not be made ready" in said[-1]

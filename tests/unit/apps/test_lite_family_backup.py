@@ -1,6 +1,6 @@
 """File > Back Up / Restore Family Settings in QUILL Lite: the family's file, not the .qsf.
 
-The same two commands as QUILL's File menu on the same chords (rule 2), so QUILL
+The same two keyless commands as QUILL's File menu (rule 2), so QUILL
 Lite is never ahead of QUILL (rule 10); the shared work is tested in
 ``tests/unit/ui/test_family_backup_commands.py``.
 """
@@ -53,11 +53,18 @@ def test_restore_of_a_wrong_file_says_so(lite_window, tmp_path: Path, monkeypatc
     assert said and "is not a QUILL family settings backup" in said[0]
 
 
-def test_the_rows_are_in_file_on_quills_chords(wx_session_app) -> None:
+def test_the_rows_are_in_file_without_unsafe_default_chords(wx_session_app) -> None:
     from quill.core.keymap import DEFAULT_KEYMAP
     from quill.core.lite.commands import COMMANDS
 
     rows = {row[3]: row for row in COMMANDS if row[3]}
     assert rows["cmd_backup_family_settings"][0] == "&File"
-    assert rows["cmd_backup_family_settings"][2] == DEFAULT_KEYMAP["file.backup_family_settings"]
-    assert rows["cmd_restore_family_settings"][2] == DEFAULT_KEYMAP["file.restore_family_settings"]
+    assert (
+        rows["cmd_backup_family_settings"][2] == DEFAULT_KEYMAP["file.backup_family_settings"] == ""
+    )
+    assert rows["cmd_restore_family_settings"][0] == "&File"
+    assert (
+        rows["cmd_restore_family_settings"][2]
+        == DEFAULT_KEYMAP["file.restore_family_settings"]
+        == ""
+    )

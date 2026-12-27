@@ -14079,7 +14079,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 487 audited sites (487 helped).</p>
+<p>Control coverage: 489 audited sites (489 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14260,6 +14260,9 @@ minutes.</p>
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Ghost Post.</strong> Where the post went and its address: the
+post itself, or for a draft its place in Ghost’s editor. Copy Link puts
+the address on the clipboard; Open in Browser opens it.</p>
 <p><strong>Go back to Stable?.</strong> How to come back to Stable from
 a newer version. When Stable can read everything you have saved, you can
 go back now. When it can’t, you can wait for Stable to catch up, or go
@@ -14436,6 +14439,10 @@ pack file.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Publish to Ghost.</strong> Send this document as a post:
+check its title, then choose to publish it now, or to keep it as a draft
+only you can see. Nothing is sent until you press Publish or Save
+Draft.</p>
 <p><strong>Publish to Micro.blog or Micropub.</strong> Send this
 document as a post: check its title, then choose a blog to publish it on
 now, or its drafts to keep it where only you can see it. Nothing is sent
@@ -14548,10 +14555,14 @@ agree separately for every recording.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Sign In to Ghost.</strong> Sign in to your Ghost site, once:
+its address and an Admin API key from a custom integration in Ghost
+Admin. QUILL saves the key, never a password, and Sign Out forgets
+it.</p>
 <p><strong>Sign In to Micro.blog or Micropub.</strong> Sign in to
 Micro.blog or your own IndieWeb site, once: paste an app token, or
-approve QUILL in your browser. QUILL keeps only the token, never a
-password, and Sign Out forgets it.</p>
+approve QUILL in your browser. QUILL saves the token, never a password,
+and Sign Out forgets it.</p>
 <p><strong>Sign In to WriteFreely.</strong> Sign in to Write.as or your
 own WriteFreely instance, once. QUILL keeps only the sign-in the
 instance gives back, never your password, and Sign Out forgets it.</p>
@@ -16475,6 +16486,17 @@ Sign In with Browser instead.</li>
 your web browser, where you approve QUILL. Then come back here: once the
 site answers, QUILL says so. Escape stops waiting and closes this
 window.</li>
+</ul>
+<h4 id="ghostsignindialog-quilluighost_dialogspy">GhostSignInDialog
+(<code>quill/ui/ghost_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.site</code>: Your Ghost site’s address, such as
+example.com. On Ghost(Pro), the API URL shown beside your key works too.
+https is added for you.</li>
+<li><code>self.key</code>: The Admin API key of a custom integration:
+two codes with a colon between them. In Ghost Admin it is under
+Settings, then Integrations. It is kept in the Windows Credential
+Manager, and Sign Out forgets it.</li>
 </ul>
 <h4 id="blogsigninwindow-quilluiblog_publish_dialogspy">BlogSignInWindow
 (<code>quill/ui/blog_publish_dialogs.py</code>)</h4>

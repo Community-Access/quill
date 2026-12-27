@@ -1,7 +1,7 @@
 """What the shared editing-tool windows are for: the F1 help's closing paragraph.
 
 Paste Copied Files, the saved replace jobs, the fill-in form and the blog
-windows (WriteFreely, Micropub) are shared by QUILL and QUILL Lite
+windows (WriteFreely, Micropub, Ghost) are shared by QUILL and QUILL Lite
 (``quill/ui/paste_file.py``, ``quill/ui/replace_jobs*.py``,
 ``quill/ui/fill_in_dialog.py``, ``quill/ui/writefreely_*.py``,
 ``quill/ui/micropub_*.py``), so their purposes are written once, here, and
@@ -66,7 +66,7 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
     # Micropub publishing, Tools > Share in both editors (quill/ui/micropub_*).
     "Sign In to Micro.blog or Micropub": (
         "Sign in to Micro.blog or your own IndieWeb site, once: paste an app token, "
-        "or approve QUILL in your browser. QUILL keeps only the token, never a "
+        "or approve QUILL in your browser. QUILL saves the token, never a "
         "password, and Sign Out forgets it."
     ),
     "Publish to Micro.blog or Micropub": (
@@ -77,6 +77,22 @@ EDITOR_TOOL_PURPOSES: dict[str, str] = {
     "Micropub Post": (
         "Where the post went and its address, and whether a draft stayed a draft. "
         "Copy Link puts the address on the clipboard; Open in Browser shows the post."
+    ),
+    # Ghost publishing, Tools > Share in both editors (quill/ui/ghost_*).
+    "Sign In to Ghost": (
+        "Sign in to your Ghost site, once: its address and an Admin API key from a "
+        "custom integration in Ghost Admin. QUILL saves the key, never a "
+        "password, and Sign Out forgets it."
+    ),
+    "Publish to Ghost": (
+        "Send this document as a post: check its title, then choose to publish it "
+        "now, or to keep it as a draft only you can see. Nothing is sent until you "
+        "press Publish or Save Draft."
+    ),
+    "Ghost Post": (
+        "Where the post went and its address: the post itself, or for a draft its "
+        "place in Ghost's editor. Copy Link puts the address on the clipboard; Open "
+        "in Browser opens it."
     ),
 }
 

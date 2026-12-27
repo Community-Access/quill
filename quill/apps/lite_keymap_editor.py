@@ -391,11 +391,12 @@ class KeymapEditorDialog(RecordingExitMixin):
         self._say(f"{title} is back to {default}.")
 
     def _reset_all(self) -> None:
+        defaults = keymap_mod.default_keymap()
         changed = sum(
             1
-            for handler, default in keymap_mod.default_keymap().items()
+            for handler in defaults.keys() | self._keymap.keys()
             if keymap_mod.chord_identity(self._keymap.get(handler, ""))
-            != keymap_mod.chord_identity(default)
+            != keymap_mod.chord_identity(defaults.get(handler, ""))
         )
         if not changed:
             self._say("Nothing to reset. Every key is already the one QUILL Lite ships with.")
@@ -408,7 +409,7 @@ class KeymapEditorDialog(RecordingExitMixin):
         )
         if answer != wx.YES:
             return
-        self._keymap = keymap_mod.default_keymap()
+        self._keymap = defaults
         self._refresh_list("")
         self._say(f"{changed} keys reset. Nothing is saved until you press Save.")
 

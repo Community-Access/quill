@@ -47,11 +47,13 @@ folder on this computer.
 QUILL Lite can take your settings, and those of every other QUILL app on this
 computer, to a new computer in one file.
 
-1. On the old computer, choose **File > Back Up Family Settings...**
-   (**Ctrl+Alt+;**) and save the zip file. Copy it to the new computer by
+1. On the old computer, choose **File > Back Up Family Settings...**,
+   or press **Ctrl+Shift+P** and search for Back Up Family Settings. Save
+   the zip file. Copy it to the new computer by
    memory stick, email or a cloud folder.
-2. On the new computer, install QUILL Lite and choose **File > Restore Family
-   Settings...** (**Ctrl+Alt+'**). Pick the file. QUILL Lite says which apps'
+2. On the new computer, install QUILL Lite and choose
+   **File > Restore Family Settings...**, or press **Ctrl+Shift+P** and
+   search for Restore Family Settings. Pick the file. QUILL Lite says which apps'
    settings it will change. If another QUILL app is open, it asks you to close
    that app first and stops. Then it asks Yes or No, and writes nothing until
    you choose Yes.
@@ -308,7 +310,7 @@ versions.
 
 ## Mastodon
 
-QUILL Lite has QUILL's Mastodon commands, on **Tools > Share** (Alt+T, V).
+QUILL Lite has QUILL's Mastodon commands, on **Tools > Share (V)** (press Alt+T, then V).
 They are the same windows QUILL shows, and an account you add in either editor
 is there in the other.
 
@@ -469,6 +471,59 @@ you sign out.
 If the site stops accepting the token, QUILL Lite says your sign-in has ended and
 asks you to sign in again; nothing is lost. QUILL Lite talks to your site only when
 you sign in or publish, and never in Safe Mode.
+
+## Ghost
+
+Ghost is a publishing platform for blogs and newsletters, on Ghost(Pro) or a
+server of your own. QUILL Lite can send the document you are writing to your Ghost
+site, published or as a draft.
+
+**Before you start, make a key.** In Ghost Admin, go to **Settings**, then
+**Integrations**, then **Add custom integration**. Give it a name such as
+QUILL Lite, and Ghost shows an **Admin API key**: two codes with a colon between
+them. Copy it. (The Content API key beside it can only read, so it will not
+work.)
+
+1. Choose **Tools > Share > Publish to Ghost...** (`Alt+T`, `V`, `G`).
+2. The first time, QUILL Lite asks you to sign in. Type your site's address in the
+   **Site address** box, such as `example.com`, paste the key into the
+   **Admin API key** box, and press **Sign In**. If the address or the key is
+   wrong, the window stays open, QUILL Lite says what is wrong, and the cursor goes
+   to the box to fix.
+3. **Publish to Ghost** opens. The **Title** box holds the document's title,
+   ready to change: a first line such as `# My Post` becomes the title (and is
+   not repeated in the post), and otherwise it is the file's name.
+4. In **Where it goes**, choose your site to publish now, or its drafts to keep
+   the post where only you can see it. The button says **Publish** or **Save
+   Draft** to match.
+5. Press Enter. QUILL Lite says where the post is going, then opens a window that
+   says where it went and gives its address. For a published post that is the
+   post itself; for a draft it is the draft's place in Ghost's editor, where
+   you can finish and publish it. **Copy Link** puts the address on the
+   clipboard, **Open in Browser** opens it, and Escape closes the window.
+
+The first time, the drafts row is chosen, so nothing goes public by accident.
+After that, QUILL Lite starts where your last post went.
+
+**How the post is written.** QUILL Lite sends Ghost HTML, so headings, bold, italic,
+lists and links come through. A Markdown, rich text or HTML document is
+converted first.
+
+**No password is ever saved.** QUILL Lite keeps only the key, in the Windows
+Credential Manager, so you do not have to sign in every time. The key itself
+never leaves your computer: each request carries a short-lived pass made from
+it, which runs out in five minutes. QUILL uses the same sign-in, so signing
+in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of Ghost** (`Alt+T`, `V`,
+`H`), or press **Sign Out** in the Publish window. QUILL Lite forgets the key on
+this computer and keeps your site's address for next time. The key still works
+until you delete the integration in Ghost Admin, under **Settings**, then
+**Integrations**; QUILL Lite says this when you sign out.
+
+If Ghost stops accepting the key, QUILL Lite says so and asks you to sign in again;
+nothing is lost. QUILL Lite talks to your site only when you sign in or publish, and
+never in Safe Mode.
 
 ## What QUILL Lite is not
 

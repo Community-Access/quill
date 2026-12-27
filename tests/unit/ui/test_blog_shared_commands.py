@@ -16,6 +16,7 @@ from quill.core.keymap import DEFAULT_KEYMAP
 from quill.core.lite.commands import COMMANDS, SHARE
 from quill.core.lite.parity import COMMAND_EQUIVALENTS
 from quill.ui.blog_publish_commands import BlogCommandsBase
+from quill.ui.ghost_commands import GHOST_ROWS, GhostCommandsMixin
 from quill.ui.main_frame_blogs import BLOG_SHARE_GROUPS
 from quill.ui.micropub_commands import MICROPUB_ROWS, MicropubCommandsMixin
 from quill.ui.writefreely_commands import WRITEFREELY_ROWS, WriteFreelyCommandsMixin
@@ -24,12 +25,15 @@ ROOT = Path(__file__).resolve().parents[3]
 PROVIDERS = [
     (WRITEFREELY_ROWS, WriteFreelyCommandsMixin),
     (MICROPUB_ROWS, MicropubCommandsMixin),
+    (GHOST_ROWS, GhostCommandsMixin),
 ]
 LITE_HANDLERS = {
     "cmd_publish_to_writefreely": "tools.publish_to_writefreely",
     "cmd_writefreely_sign_out": "tools.writefreely_sign_out",
     "cmd_publish_to_micropub": "tools.publish_to_micropub",
     "cmd_micropub_sign_out": "tools.micropub_sign_out",
+    "cmd_publish_to_ghost": "tools.publish_to_ghost",
+    "cmd_ghost_sign_out": "tools.ghost_sign_out",
 }
 HOST_HOOKS = {"_blog_post_source"}
 

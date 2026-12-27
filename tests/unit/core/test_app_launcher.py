@@ -213,3 +213,81 @@ def test_sibling_environment_leaves_the_caller_environment_alone() -> None:
     base = {"PYTHONFAULTHANDLER": "1", "PATH": "x"}
     assert app_launcher.sibling_environment(base) == {"PATH": "x"}
     assert base == {"PYTHONFAULTHANDLER": "1", "PATH": "x"}
+
+
+# -- a sibling learns its own folder, never the caller's (2026-12-27) ----------
+#
+# Quill Radio 4.0.0 opened from QUILL Cast ran as "<runtime> -m quill.apps.radio"
+# and inherited Cast's QUILL_LAUNCHER_DIR, so it looked for its What's New (and
+# its version file) in Cast's folder.
+
+
+def test_the_launcher_folder_is_not_inherited_by_a_sibling() -> None:
+    base = {"QUILL_LAUNCHER_DIR": r"C:\Apps\QUILL Cast", "PATH": "x"}
+    assert app_launcher.sibling_environment(base) == {"PATH": "x"}
+
+
+def _packaged(monkeypatch, tmp_path, *, frozen: bool):
+    runtime = tmp_path / "Runtime" / ("QuillVilleRuntime.exe" if frozen else "pythonw.exe")
+    runtime.parent.mkdir(parents=True)
+    runtime.write_bytes(b"MZ")
+    monkeypatch.setattr(sys, "frozen", frozen, raising=False)
+    monkeypatch.setattr(sys, "executable", str(runtime), raising=False)
+    return runtime
+
+
+def test_a_packaged_app_starts_a_portable_sibling_through_its_launcher(
+    monkeypatch, tmp_path
+) -> None:
+    _packaged(monkeypatch, tmp_path, frozen=False)
+    cast = tmp_path / "QuillCast"
+    radio = tmp_path / "QuillRadio"
+    cast.mkdir()
+    radio.mkdir()
+    (radio / "QuillRadio.exe").write_bytes(b"MZ")
+    monkeypatch.setenv("QUILL_LAUNCHER_DIR", str(cast))
+    assert app_launcher.build_launch_argv("radio") == [str(radio / "QuillRadio.exe")]
+
+
+def test_a_packaged_app_starts_an_installed_sibling_through_its_launcher(
+    monkeypatch, tmp_path
+) -> None:
+    _packaged(monkeypatch, tmp_path, frozen=True)
+    installed = tmp_path / "Programs" / "Quill Radio" / "QuillRadio.exe"
+    installed.parent.mkdir(parents=True)
+    installed.write_bytes(b"MZ")
+    monkeypatch.setenv("QUILL_LAUNCHER_DIR", str(tmp_path / "Programs" / "QUILL Cast"))
+    from quill.core import runtime_apps
+
+    asked: list[str] = []
+    monkeypatch.setattr(
+        runtime_apps, "installed_launcher", lambda app: asked.append(app.ref_id) or installed
+    )
+    assert app_launcher.build_launch_argv("radio") == [str(installed)]
+    assert asked == ["radio"]
+
+
+def test_with_no_sibling_launcher_the_runtime_runs_it_without_the_callers_folder(
+    monkeypatch, tmp_path
+) -> None:
+    runtime = _packaged(monkeypatch, tmp_path, frozen=True)
+    monkeypatch.setenv("QUILL_LAUNCHER_DIR", str(tmp_path / "QUILL Cast"))
+    from quill.core import runtime_apps
+
+    monkeypatch.setattr(runtime_apps, "installed_launcher", lambda _app: None)
+    assert app_launcher.build_launch_argv("radio") == [str(runtime), "-m", "quill.apps.radio"]
+    spawned: dict = {}
+
+    class _FakePopen:
+        def __init__(self, argv, **kwargs):
+            spawned.update(kwargs)
+
+    monkeypatch.setattr("subprocess.Popen", _FakePopen)
+    assert app_launcher.launch_app("radio") is True
+    assert "QUILL_LAUNCHER_DIR" not in spawned["env"]
+
+
+def test_a_dev_run_keeps_python_dash_m(monkeypatch) -> None:
+    monkeypatch.setattr(sys, "frozen", False, raising=False)
+    monkeypatch.delenv("QUILL_LAUNCHER_DIR", raising=False)
+    assert app_launcher.build_launch_argv("radio") == [sys.executable, "-m", "quill.apps.radio"]

@@ -40,7 +40,7 @@
 ; (docs/release/RELEASE.md, "Build numbers"). build_release.ps1 passes
 ; /dAppBuild= and /dAppFileVersion=; these literals are only the fallback.
 #ifndef AppBuild
-  #define AppBuild "3"
+  #define AppBuild "1"
 #endif
 #ifndef AppFileVersion
   #define AppFileVersion "4.0.1.1"
@@ -176,7 +176,13 @@ Source: "..\dist\QuillRadio-installer\QuillRadio.exe"; DestDir: "{app}"; Compone
 ; rather than guessing from a file extension (a user got the thin setup
 ; after installing the full one; see core/install_edition.py).
 Source: "..\installer\edition-installer-full.txt"; DestDir: "{app}"; DestName: "quill-edition.txt"; Components: main; Flags: ignoreversion
-Source: "..\dist\QuillRadio\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub"
+Source: "..\dist\QuillRadio\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.epub,CHANGELOG.html,CHANGELOG.md"
+; The changelog is in the required component, not in docs: Help > What's New
+; opens it, and a Compact or Custom install without Documentation left What's
+; New with nothing to open (Quill Radio 4.0.0, 2026-12-27). It is excluded
+; from the docs line above so the two never fight over one file.
+Source: "..\dist\QuillRadio\docs\CHANGELOG.html"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion
+Source: "..\dist\QuillRadio\docs\CHANGELOG.md"; DestDir: "{app}\docs"; Components: main; Flags: ignoreversion skipifsourcedoesntexist
 
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall. Defines RuntimeDir/RuntimeExe used by [Icons]/[Run].

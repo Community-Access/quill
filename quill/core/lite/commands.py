@@ -146,10 +146,10 @@ COMMANDS: list[CommandRow] = [
     # QUILL: it answers for one kind of file, and rule 9 asks for a way in.
     ("&File", "Docu&ment Provenance...", "", "cmd_document_provenance", ""),
     # Moving to a new computer: the family's settings in one file, the same as
-    # QUILL's File menu on the same chords (rule 2) and QuillVille's Tools menu.
-    # No access key: every letter in either phrase is taken in File.
-    ("&File", "Back Up Family Settings...", "Ctrl+Alt+;", "cmd_backup_family_settings", ""),
-    ("&File", "Restore Family Settings...", "Ctrl+Alt+'", "cmd_restore_family_settings", ""),
+    # QUILL's File menu and QuillVille's Tools menu. No default chord (rule 8);
+    # use File or Ctrl+Shift+P Command Palette. A user can bind either command.
+    ("&File", "Bac&k Up Family Settings...", "", "cmd_backup_family_settings", ""),
+    ("&File", "Restore Family Settin&gs...", "", "cmd_restore_family_settings", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check
@@ -909,6 +909,9 @@ COMMANDS: list[CommandRow] = [
     (f"&Tools|{SHARE}", "", "", "", "sep"),  # Micropub: quill/ui/micropub_commands.py
     (f"&Tools|{SHARE}", "Publish to &Micro.blog or Micropub...", "", "cmd_publish_to_micropub", ""),
     (f"&Tools|{SHARE}", "Sign O&ut of Micro.blog or Micropub", "", "cmd_micropub_sign_out", ""),
+    (f"&Tools|{SHARE}", "", "", "", "sep"),  # Ghost: quill/ui/ghost_commands.py
+    (f"&Tools|{SHARE}", "Publish to &Ghost...", "", "cmd_publish_to_ghost", ""),
+    (f"&Tools|{SHARE}", "Sign Out of G&host", "", "cmd_ghost_sign_out", ""),
     ("&Tools", "&Dictation", "", "", "sub"),
     *NOTE_SUBMENU_ROWS,  # Tools > Inline Notes (commands_review.py)
     ("&Tools", "", "", "", "sep"),

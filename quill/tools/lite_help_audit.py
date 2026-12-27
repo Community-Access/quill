@@ -133,6 +133,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/writefreely_*.py",
     # Micropub publishing and the windows every blog provider shares (2026-12-27).
     "quill/ui/micropub_*.py",
+    "quill/ui/ghost_*.py",  # Ghost publishing (2026-12-27)
     "quill/ui/blog_publish_*.py",
 )
 
@@ -141,19 +142,21 @@ _SCAN_GLOBS: tuple[str, ...] = (
 TITLE_EXEMPT: dict[str, str] = {
     "quill/ui/blog_publish_dialogs.py::BlogSignInWindow.__init__": (
         "The shared half of every blog provider's sign-in window, titled by the "
-        "subclass's TITLE literal: 'Sign In to WriteFreely' and 'Sign In to "
-        "Micro.blog or Micropub', both answered by the catalogue. One copy is the "
-        "point: the accessibility fixes (label before field, focus once shown, "
-        "read-only while busy, errors after the focus move) land once."
+        "subclass's TITLE literal: 'Sign In to WriteFreely', 'Sign In to "
+        "Micro.blog or Micropub' and 'Sign In to Ghost', all answered by the "
+        "catalogue. One copy is the point: the accessibility fixes (label before "
+        "field, focus once shown, read-only while busy, errors after the focus move) "
+        "land once."
     ),
     "quill/ui/blog_publish_dialogs.py::BlogPublishWindow.__init__": (
         "The shared 'where it goes' window, titled by each provider's subclass with "
-        "a literal the catalogue answers: 'Publish to WriteFreely' and 'Publish to "
-        "Micro.blog or Micropub'."
+        "a literal the catalogue answers: 'Publish to WriteFreely', 'Publish to "
+        "Micro.blog or Micropub' and 'Publish to Ghost'."
     ),
     "quill/ui/blog_publish_dialogs.py::BlogResultWindow.__init__": (
         "The shared result window, titled by each provider's subclass with a "
-        "literal the catalogue answers: 'WriteFreely Post' and 'Micropub Post'."
+        "literal the catalogue answers: 'WriteFreely Post', 'Micropub Post' and "
+        "'Ghost Post'."
     ),
     "quill/apps/lite_check.py::run_check": (
         "The --check diagnostic's frame is built, measured and destroyed without "
