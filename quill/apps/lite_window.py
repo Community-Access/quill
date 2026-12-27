@@ -88,6 +88,7 @@ from quill.ui.highlight_commands import HighlightCommandsMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.html_export_commands import HtmlExportCommandsMixin
 from quill.ui.inline_notes_commands import InlineNotesCommandsMixin
+from quill.ui.presentation_status import lite_action_output, owner_status_text
 from quill.ui.richedit_document_surface import create_braille_ready_document
 from quill.ui.richedit_editing import RICH
 from quill.ui.task_list_commands import TaskListCommandsMixin
@@ -509,7 +510,7 @@ class DocumentFrame(
         """
         # No control character reaches the status cell either: a PDF's page break
         # read there by Insert+Page Down would be "form feed" (2026-10-17).
-        message = speakable_controls(message)
+        message = owner_status_text(self, speakable_controls(message))
         self.app.voice.speak(message, interrupt=interrupt)
         self._set_status_message(message)
 
@@ -534,6 +535,7 @@ class DocumentFrame(
             getattr(self.app.settings, "action_feedback", "sound"),
             has_sound=self._has_sound_for(event),
         )
+        message, play = lite_action_output(self, message, play)
         if play:
             self._cue(event)
         if speak:

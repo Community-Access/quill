@@ -104,7 +104,15 @@ class AnnouncementService:
         if protection is self._presentation:
             return
         self._presentation = protection
+        self._forget_visual_cache()
         self._presentation_transitions.advance()
+
+    def _forget_visual_cache(self) -> None:
+        from quill.core.announce.adapters import VisualSink
+
+        for sink in self._sinks:
+            if isinstance(sink, VisualSink):
+                sink.forget_cached_message()
 
     @property
     def presentation_epoch(self) -> int:

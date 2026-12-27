@@ -52,6 +52,7 @@ from quill.core.ai.chat_navigation import (
     row_label,
 )
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.conversation_read_privacy import HELD, ReadReviewScope, owner_protected
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
@@ -162,6 +163,9 @@ class MessageListDialog(wx.Dialog):
         announce: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent, title=LIST_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self._scope = ReadReviewScope(parent)
+        self._invalidated = False
+        messages = [] if self._scope.protected else list(messages)
         self._messages = messages
         self._announce = announce
         self._view = view or view_message
@@ -221,6 +225,27 @@ class MessageListDialog(wx.Dialog):
             self.list.SetSelection(chosen)
         self.SetInitialSize(dip_size(self, 620, 440))
         self.list.SetFocus()
+        self._scope.bind(self._invalidate)
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+
+    def _invalidate(self) -> None:
+        if self._invalidated or not self:
+            return
+        self._invalidated = True
+        self._scope.close()
+        self._messages.clear()
+        self.list.Clear()
+        for button in (self._open, self._text, self._first):
+            button.Disable()
+        if self.IsModal():
+            self.EndModal(wx.ID_CANCEL)
+        else:
+            self.Hide()
+
+    def _destroyed(self, event: Any) -> None:
+        if event.GetEventObject() is self:
+            self._scope.close()
+        event.Skip()
 
     @property
     def position(self) -> int:
@@ -228,6 +253,9 @@ class MessageListDialog(wx.Dialog):
         return int(self.list.GetSelection())
 
     def _current(self) -> ChatMessage | None:
+        if not self._scope.valid:
+            self._invalidate()
+            return None
         index = self.position
         return self._messages[index] if 0 <= index < len(self._messages) else None
 
@@ -258,7 +286,7 @@ class MessageListDialog(wx.Dialog):
         index = self.position
         how(self, message)
         # Back where the reader left: the same row, with focus on the list.
-        if self:
+        if self and self._scope.valid:
             self.list.SetSelection(index)
             self.list.SetFocus()
 
@@ -271,20 +299,27 @@ def show_message_list(
     start: int | None = None,
 ) -> int | None:
     """Show the list; return the row it was left on, to start there next time."""
+    if owner_protected(parent):
+        announce(HELD)
+        return start
     messages = number_messages(pairs)
     if not messages:
         announce("No messages yet.")
         return start
     dialog = MessageListDialog(parent, messages, start=start, announce=announce)
     try:
-        show_modal_dialog(dialog, LIST_TITLE)
-        return dialog.position
+        if dialog._scope.valid:
+            show_modal_dialog(dialog, LIST_TITLE)
+        return dialog.position if dialog._scope.valid else start
     finally:
         dialog.Destroy()
 
 
 def view_message(parent: wx.Window, message: ChatMessage) -> None:
     """One message, rendered: real headings and tables for browse mode."""
+    if owner_protected(parent):
+        read_message_as_text(parent, ChatMessage(1, 1, "Protected message", HELD))
+        return
     from quill.ui.preview_dialog import MarkdownPreviewDialog
 
     MarkdownPreviewDialog(parent, message.position, message_view_html(message)).show()
@@ -296,7 +331,8 @@ class _MessageTextDialog(wx.Dialog):
     def __init__(self, parent: wx.Window | None, message: ChatMessage) -> None:
         super().__init__(parent, title=TEXT_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(wx.StaticText(self, label=f"&{message.position}"), 0, wx.ALL, 8)
+        self.label = wx.StaticText(self, label=f"&{message.position}")
+        sizer.Add(self.label, 0, wx.ALL, 8)
         self.text = wx.TextCtrl(self, value=message.text, style=wx.TE_MULTILINE | wx.TE_READONLY)
         set_accessible_name(self.text, message.position)
         self.text.SetHelpText(
@@ -320,10 +356,26 @@ class _MessageTextDialog(wx.Dialog):
 
 def read_message_as_text(parent: wx.Window, message: ChatMessage) -> None:
     """Read as Text: the message in a read-only edit field."""
+    scope = ReadReviewScope(parent)
+    if scope.protected:
+        message = ChatMessage(1, 1, "Protected message", HELD)
     dialog = _MessageTextDialog(parent, message)
+
+    def invalidate() -> None:
+        dialog.text.ChangeValue("")
+        dialog.label.SetLabel("Message hidden")
+        set_accessible_name(dialog.text, "Message hidden")
+        if dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+        else:
+            dialog.Hide()
+
     try:
-        show_modal_dialog(dialog, TEXT_TITLE)
+        scope.bind(invalidate)
+        if scope.valid:
+            show_modal_dialog(dialog, TEXT_TITLE)
     finally:
+        scope.close()
         dialog.Destroy()
 
 
