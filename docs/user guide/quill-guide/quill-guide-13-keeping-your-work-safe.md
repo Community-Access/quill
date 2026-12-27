@@ -78,11 +78,11 @@ versions still restore normally.
 ## Restore points, bring back any earlier save
 
 Every time you save, QUILL quietly keeps a snapshot of the document. To get
-one back, choose **File > Restore Previous Version...** (`Ctrl+Alt+Shift+E`).
+one back, choose **File > Backups and Recovery > Restore Previous Version...** (`Ctrl+Alt+Shift+E`).
 The list reads in plain language, newest first, for example "Today at 4:12 PM
 - 2,341 words".
 
-1. Open **File > Restore Previous Version...**.
+1. Open **File > Backups and Recovery > Restore Previous Version...**.
 2. Arrow to the version you want.
 3. Choose one of the three buttons:
    - **Restore** puts that version in the editor in place of your current
@@ -498,7 +498,7 @@ refresh leaves your place alone: the row you arrowed to stays focused.
 ## What you learned, and where to go next
 
 You now know that autosave, backups and restore points run together, that
-**File > Restore Previous Version...** brings back any earlier save, and that
+**File > Backups and Recovery > Restore Previous Version...** brings back any earlier save, and that
 QUILL offers your unsaved work back after a crash or a lost screen reader. You
 know that a destructive question defaults to No, how to close every tab but
 one, where safe mode and the Experimental tab fit, and what a safety advisory

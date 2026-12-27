@@ -225,7 +225,7 @@ class CastMenuBarMixin(
             subs_menu,
             app_key="cast",
             app_name="QUILL Cast",
-            backup_label="Back Up Famil&y Settings...",
+            backup_label="Back Up Family Settings...",
             restore_label="Restore Family Settin&gs...",
         )
         prefs_id = wx.NewIdRef()

@@ -398,28 +398,27 @@ class MenuBuilderMixin:
             ),
         )
         self._id_reopen_last_session = wx.NewIdRef()
-        # No access key: this menu claims 21 of 26 letters and every one in the
-        # phrase is taken (S is Snapshots), so GATE-14's out-of-letters rule
-        # applies -- silence beats a duplicate. Alt+Shift+F12 is in the label.
+        # Dynamic menu routes assign a mnemonic; Alt+Shift+F12 is its shortcut.
         file_menu.Append(
             self._id_reopen_last_session,
             self._menu_label(_("Reopen Last Session..."), "file.reopen_last_session"),
         )
-        file_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
-        file_menu.Append(
+        # Recovery submenu frees scarce File mnemonics for Scribe and printing.
+        recovery_menu = wx.Menu()
+        recovery_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
+        recovery_menu.Append(
             self._id_restore_previous_version,
-            self._menu_label(_("Restore Previous Version..."), "file.restore_previous_version"),
+            self._menu_label(_("Restore &Previous Version..."), "file.restore_previous_version"),
         )
-        # The family's settings in one file, the same as QuillVille's Tools menu and
-        # QUILL Lite's File menu, for moving to a new computer.
-        file_menu.Append(
+        recovery_menu.Append(
             self._id_backup_family_settings,
-            self._menu_label(_("Back Up Family Settings..."), "file.backup_family_settings"),
+            self._menu_label(_("Back &Up Family Settings..."), "file.backup_family_settings"),
         )
-        file_menu.Append(
+        recovery_menu.Append(
             self._id_restore_family_settings,
-            self._menu_label(_("Restore Family Settings..."), "file.restore_family_settings"),
+            self._menu_label(_("Restore &Family Settings..."), "file.restore_family_settings"),
         )
+        file_menu.AppendSubMenu(recovery_menu, _("Backups and Recover&y"))
         file_menu.AppendSeparator()
         # --- Current-file operations (Power Tools recirculation, menus.md Phase 4) ---
         self._append_power_tools_file_ops_items(file_menu)

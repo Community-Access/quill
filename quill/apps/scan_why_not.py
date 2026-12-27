@@ -175,6 +175,8 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "all_pages": ("pages",),
     "scribe_page": ("page", "not_card"),
     "scribe_file": (),
+    "family_backup": (),  # chooser and shared backup report their own outcomes
+    "family_restore": (),  # the shared command checks and confirms the restore
     "exit": (),
     # View
     "editor": (),
@@ -317,6 +319,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "watch_folders": (),
     "scanner_profiles": (),
     "scan_settings": (),
+    "data_folder": (),  # the shared dialog checks and explains the selected folder
     # Help
     "help": (),
     "guide": (),

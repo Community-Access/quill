@@ -19,16 +19,16 @@ Editor commands with default bindings: 582.
 
 | Key | Command | Command id |
 | --- | --- | --- |
+| (unbound by default) | Back Up Family Settings | `file.backup_family_settings` |
 | (unbound by default) | Import / Convert Document (OCR) | `file.import_convert` |
 | (unbound by default) | Manage Remote Sites... | `file.manage_remote_sites` |
 | (unbound by default) | Open from Remote... | `file.open_from_remote` |
 | (unbound by default) | Open from URL... | `file.open_url` |
+| (unbound by default) | Restore Family Settings | `file.restore_family_settings` |
 | (unbound by default) | Save to Remote | `file.save_to_remote` |
 | Alt+Shift+0 | Recent Documents | `file.recent_documents` |
 | Alt+Shift+F12 | Reopen Last Session | `file.reopen_last_session` |
 | Alt+Shift+T | New Rich Text Document | `file.new_rich_document` |
-| Ctrl+Alt+' | Restore Family Settings | `file.restore_family_settings` |
-| Ctrl+Alt+; | Back Up Family Settings | `file.backup_family_settings` |
 | Ctrl+Alt+E | File Format | `file.file_format` |
 | Ctrl+Alt+N | New Plain Text Document | `file.new_plain_text_document` |
 | Ctrl+Alt+P | Page Setup... | `file.page_setup` |

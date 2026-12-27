@@ -133,11 +133,12 @@ def restore_family_settings(
     made ready, or None when nothing was (cancelled, not a backup, another app
     open, or No). Nothing in any data folder is written here.
     """
-    from quill.core.quillville.backup import SECRETS_NOTE, describe_backup
+    from quill.core.quillville.backup import SECRETS_NOTE
     from quill.core.quillville.restore_at_launch import (
         join_names,
         open_family_apps,
         ready_message,
+        review_restore_source,
         stage_restore,
     )
 
@@ -145,8 +146,8 @@ def restore_family_settings(
     source = _choose(parent, RESTORE_TITLE, save=False, show_modal=modal)
     if source is None:
         return None
-    contents = describe_backup(source)
-    if contents is None or not contents.apps:
+    approved = review_restore_source(source)
+    if approved is None:
         _message(
             parent,
             f"{source.name} is not a QUILL family settings backup, or it holds no settings "
@@ -166,7 +167,7 @@ def restore_family_settings(
             show_modal=modal,
         )
         return None
-    names = [name for _key, name in contents.apps]
+    names = [name for _key, name in approved.contents.apps]
     question = (
         f"This backup has the settings of {join_names(names)}. Restoring replaces "
         "their settings on this computer with the backup's.\n\n"
@@ -177,7 +178,7 @@ def restore_family_settings(
     )
     if _message(parent, question, RESTORE_TITLE, show_modal=modal, question=True) != wx.ID_YES:
         return None
-    pending = stage_restore(source, folder=stage_folder)
+    pending = stage_restore(source, folder=stage_folder, approved=approved)
     if pending is None:
         _message(
             parent,

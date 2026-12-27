@@ -101,6 +101,19 @@ def test_startup_update_has_a_command_for_every_enabled_state(window):
     window.scribe_jobs_started = False
     window.timed_flatbed = None
     window.update()
+    keys = ("family_backup", "family_restore", "data_folder")
+    assert all(window.command_allowed(key) for key in keys)
+    window.busy = True
+    window.update()
+    from quill.apps.scan_why_not import BUSY
+
+    ran = []
+    for key in keys:
+        assert not window.command_allowed(key)
+        assert window.commands[key].IsEnabled()  # still speaks the reason on activation
+        window.run_or_explain(key, lambda key=key: ran.append(key))
+    assert ran == []
+    assert window.said[-3:] == [BUSY] * 3
 
 
 def test_f5_with_no_scanner_chosen_reaches_go_not_the_fallback(window):

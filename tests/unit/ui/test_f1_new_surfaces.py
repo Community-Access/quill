@@ -54,6 +54,7 @@ def _resolvers() -> dict[str, Any]:
     from quill.apps.beacon import surface_help as beacon
     from quill.core import converter_surface_help, inkwell_surface_help
     from quill.core.audio_studio import surface_help as studio
+    from quill.core.media import surface_help as player
     from quill.core.podcasts import surface_help as cast
     from quill.core.quillville import surface_help as quillville
     from quill.core.radio import surface_help as radio
@@ -73,6 +74,7 @@ def _resolvers() -> dict[str, Any]:
         "transcribe": combined(transcribe.purpose_for_title),
         "converter": combined(converter_surface_help.purpose_for_title),
         "studio": combined(studio.purpose_for_title),
+        "player": combined(player.purpose_for_title),
         "inkwell": combined(inkwell_surface_help.purpose_for_title),
         "weather": combined(weather.purpose_for_title),
         "beacon": combined(beacon.purpose_for_title),

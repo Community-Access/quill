@@ -2,7 +2,7 @@
 
 The companion to ``network_egress_audit.py``, for *persistence* instead of
 network egress. It AST-scans ``quill/`` for ``write_json_atomic`` call sites --
-the one primitive every JSON store goes through -- and requires each site to be
+plus the family restore ZIP publication/claim primitives -- and requires each site to be
 classified in :data:`_REVIEWED_PERSISTENCE`. When a new store (or a new write
 site) appears unclassified, the gate fails: the author must decide whether the
 new file needs the versioned-delta migration contract
@@ -34,7 +34,7 @@ from pathlib import Path
 from quill.tools.persistence_entries_ai import AI_ENTRIES
 from quill.tools.persistence_entries_converter import CONVERTER_ENTRIES
 from quill.tools.persistence_entries_dictation import DICTATION_ENTRIES
-from quill.tools.persistence_entries_family import FAMILY_ENTRIES
+from quill.tools.persistence_entries_family import FAMILY_ENTRIES, FAMILY_RESTORE_CALLEES
 from quill.tools.persistence_entries_github import GITHUB_ENTRIES
 from quill.tools.persistence_entries_radio import RADIO_LISTENER_ENTRIES
 from quill.tools.persistence_entries_studio import STUDIO_ENTRIES
@@ -42,7 +42,7 @@ from quill.tools.persistence_entries_wordpress import WORDPRESS_ENTRIES
 
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
-_PERSIST_CALLEE = "write_json_atomic"
+_PERSIST_CALLEES = {"write_json_atomic", *FAMILY_RESTORE_CALLEES}
 
 _CLASSIFICATIONS: dict[str, str] = {
     "versioned": "Schema/epoch stamped with a migration path (the contract).",
@@ -568,7 +568,7 @@ def discover_persistence_sites() -> set[str]:
         except (OSError, SyntaxError):
             continue
         for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and _callee_name(node) == _PERSIST_CALLEE:
+            if isinstance(node, ast.Call) and _callee_name(node) in _PERSIST_CALLEES:
                 rel = path.relative_to(_PACKAGE_ROOT).as_posix()
                 sites.add(f"{rel}::{_enclosing_function_name(tree, node)}")
     return sites

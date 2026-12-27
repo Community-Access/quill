@@ -849,16 +849,13 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # The session chooser on demand, so "Not Now" is deferrable rather than
     # lost (rule 9: a once-in-a-while command gets a key, not a short one).
     "file.reopen_last_session": "Alt+Shift+F12",
-    # Moving to a new computer (2026-12). Rule 9: once a year needs a key, not a
-    # short one, but no Ctrl+Alt+Shift letter or F-key past F9 is free in both
-    # editors. Ctrl+Alt+; and Ctrl+Alt+' are, side by side, and type nothing with
-    # AltGr on the common layouts. Not Ctrl+Alt+PageUp, though it is free: it is
-    # the Show and Hide Key picker's suggested system-wide key, which would take
-    # it from every app while the app that chose it runs. Quill Radio, QUILL Cast,
-    # QUILL Player and QUILL Scan use Ctrl+Shift+F10 and Ctrl+Shift+F11 (rule 9's
-    # F-keys), because Ctrl+Alt+; and Ctrl+Alt+' are Radio's YouTube account keys.
-    "file.backup_family_settings": "Ctrl+Alt+;",
-    "file.restore_family_settings": "Ctrl+Alt+'",
+    # Moving to a new computer. These occasional, confirmed file operations
+    # are reachable through File and Ctrl+Shift+P Command Palette in both
+    # editors. Ctrl+Alt+punctuation risks AltGr/screen-reader conflicts and
+    # the suitable function chords are occupied; no default chord (rule 8).
+    # A user may still bind either command in Keyboard Manager.
+    "file.backup_family_settings": "",
+    "file.restore_family_settings": "",
     "file.recent_documents": "Alt+Shift+0",  # beside Alt+Shift+1-9; free in both (rule 5)
     "file.open_from_clipboard": "Ctrl+Alt+Shift+Enter",  # Ctrl+V pastes (rule 1); rule 5
     "file.open_url": "",  # no key in either editor; rule 8 reason in the family gate

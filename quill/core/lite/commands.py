@@ -146,10 +146,10 @@ COMMANDS: list[CommandRow] = [
     # QUILL: it answers for one kind of file, and rule 9 asks for a way in.
     ("&File", "Docu&ment Provenance...", "", "cmd_document_provenance", ""),
     # Moving to a new computer: the family's settings in one file, the same as
-    # QUILL's File menu on the same chords (rule 2) and QuillVille's Tools menu.
-    # No access key: every letter in either phrase is taken in File.
-    ("&File", "Back Up Family Settings...", "Ctrl+Alt+;", "cmd_backup_family_settings", ""),
-    ("&File", "Restore Family Settings...", "Ctrl+Alt+'", "cmd_restore_family_settings", ""),
+    # QUILL's File menu and QuillVille's Tools menu. No default chord (rule 8);
+    # use File or Ctrl+Shift+P Command Palette. A user can bind either command.
+    ("&File", "Bac&k Up Family Settings...", "", "cmd_backup_family_settings", ""),
+    ("&File", "Restore Family Settin&gs...", "", "cmd_restore_family_settings", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check

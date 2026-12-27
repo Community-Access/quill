@@ -275,8 +275,6 @@
   ["QUILL Lite", "core/lite/commands.py Expand Abbreviations", "Alt+Shift+A"],
   ["QUILL Lite", "core/lite/commands.py Expand Selection", "Ctrl+Shift+X"],
   ["QUILL Lite", "core/lite/commands.py Extend Selection Mode", "Alt+Shift+F9"],
-  ["QUILL Lite", "core/lite/commands.py File", "Ctrl+Alt+'"],
-  ["QUILL Lite", "core/lite/commands.py File", "Ctrl+Alt+;"],
   ["QUILL Lite", "core/lite/commands.py File", "Ctrl+Alt+Shift+Enter"],
   ["QUILL Lite", "core/lite/commands.py File", "Ctrl+Alt+Shift+P"],
   ["QUILL Lite", "core/lite/commands.py File", "Ctrl+F4"],

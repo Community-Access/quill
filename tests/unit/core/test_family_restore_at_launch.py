@@ -143,3 +143,289 @@ def test_the_player_and_scan_are_in_the_family_backup() -> None:
     assert "options.json" in keys["quillscan"].files
     for private in ("media_paths.json", "keys.json", "phone.json", "scanner.json"):
         assert all(private not in source.files for source in keys.values())
+
+
+def _held(stage: Path) -> list[Path]:
+    return sorted(stage.glob("pending-family-restore-*.zip"))
+
+
+def test_failed_replacement_keeps_previous_exact_approved_archive(tmp_path, monkeypatch):
+    from quill.core.quillville import restore_at_launch as restore
+
+    source, _sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    original = stage_restore(source, folder=stage)
+    assert original is not None
+    before = original.archive.read_bytes()
+    original_source = source.read_bytes()
+
+    def broken_copy(_source, temp):
+        temp.write_bytes(b"partial zip")
+        raise OSError("full disk")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(restore, "copy_approved_archive", broken_copy)
+        assert stage_restore(source, folder=stage) is None
+    with monkeypatch.context() as patch:
+
+        def broken_replace(_temp, _archive):
+            raise OSError("locked destination")
+
+        patch.setattr(restore, "publish_family_restore_archive", broken_replace)
+        assert stage_restore(source, folder=stage) is None
+    assert original.archive.read_bytes() == before
+    assert pending_restore(folder=stage) == original
+    assert source.read_bytes() == original_source
+    assert not list(stage.glob("*.tmp"))
+
+
+def test_exact_source_changed_after_review_refuses_replacement(tmp_path):
+    import zipfile
+
+    from quill.core.quillville.restore_at_launch import review_restore_source
+
+    source, _sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    existing = stage_restore(source, folder=stage)
+    assert existing is not None
+    approved = review_restore_source(source)
+    before = existing.archive.read_bytes()
+    with zipfile.ZipFile(source, "a") as archive:
+        archive.comment = b"changed after confirmation"
+    assert stage_restore(source, folder=stage, approved=approved) is None
+    assert existing.archive.read_bytes() == before
+    current = stage_restore(source, folder=stage)
+    assert current is not None and pending_restore(folder=stage) == current
+
+
+def test_legacy_note_is_never_authority_and_old_reader_can_use_new_zip(tmp_path):
+    import shutil
+    import zipfile
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    stage.mkdir()
+    legacy = stage / PENDING_NAME
+    shutil.copyfile(source, legacy)
+    note = stage / "pending-family-restore.json"
+    contents = backup.describe_backup(legacy)
+    assert contents is not None
+    note.write_text(
+        json.dumps({"source": "legacy.zip", "apps": [list(item) for item in contents.apps]}),
+        encoding="utf-8",
+    )
+    assert pending_restore(folder=stage).source_name == "legacy.zip"
+    staged = stage_restore(source, folder=stage)
+    assert staged is not None and not note.exists()
+    assert backup.describe_backup(staged.archive) == contents
+    with zipfile.ZipFile(staged.archive) as archive:
+        private = json.loads(archive.comment.split(b"\n", 1)[1])
+        assert private == {"source": source.name, "apps": ["quill", "radio"]}
+    outcome = backup.restore_family_settings(
+        staged.archive, sources=new_sources, only_apps={key for key, _name in contents.apps}
+    )
+    assert outcome.restored == 2 and source.is_file()
+
+
+@pytest.mark.parametrize(
+    "note_text", ["bad JSON", '{"source":"wrong.zip","apps":[["radio","Radio"]]}']
+)
+def test_malformed_or_mismatched_legacy_note_holds_without_applying(tmp_path, note_text):
+    import shutil
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    stage.mkdir()
+    shutil.copyfile(source, stage / PENDING_NAME)
+    (stage / "pending-family-restore.json").write_text(note_text, encoding="utf-8")
+    assert pending_restore(folder=stage) is None
+    said = []
+    result = apply_pending_restore(
+        folder=stage, sources=new_sources, others_open=list, tell=said.append
+    )
+    assert result is not None and not result.restored
+    assert not (stage / PENDING_NAME).exists()
+    assert len(_held(stage)) == 1 and _held(stage)[0].read_bytes() == source.read_bytes()
+    assert "will not retry automatically" in said[0]
+    assert not any((tmp_path / "new" / "shared").iterdir())
+
+
+def test_note_unlink_failure_preserves_previous_legacy_pair(tmp_path, monkeypatch):
+    import shutil
+
+    source, _sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    stage.mkdir()
+    old = stage / PENDING_NAME
+    shutil.copyfile(source, old)
+    note = stage / "pending-family-restore.json"
+    contents = backup.describe_backup(old)
+    assert contents is not None
+    note.write_text(
+        json.dumps({"source": "legacy.zip", "apps": [list(item) for item in contents.apps]}),
+        encoding="utf-8",
+    )
+    before = old.read_bytes(), note.read_bytes()
+    unlink = Path.unlink
+
+    def locked(path, *args, **kwargs):
+        if path == note:
+            raise PermissionError("note locked")
+        return unlink(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", locked)
+    assert stage_restore(source, folder=stage) is None
+    assert (old.read_bytes(), note.read_bytes()) == before
+
+
+def test_partial_actual_restore_holds_backup_and_never_retries(tmp_path, monkeypatch):
+    from quill.core import storage
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    staged = stage_restore(source, folder=stage)
+    assert staged is not None
+    write = storage.write_json_atomic
+
+    def fail_one(path, data, **kwargs):
+        if path.name == "radio_recording_schedule.json":
+            raise OSError("locked file")
+        return write(path, data, **kwargs)
+
+    monkeypatch.setattr(storage, "write_json_atomic", fail_one)
+    said = []
+    result = apply_pending_restore(
+        folder=stage, sources=new_sources, others_open=list, tell=said.append
+    )
+    assert result is not None and result.restored == 1 and len(result.failed) == 1
+    assert not (stage / PENDING_NAME).exists()
+    assert len(_held(stage)) == 1 and "held" in _held(stage)[0].name
+    assert "1 file could not be restored" in said[0] and str(_held(stage)[0]) in said[0]
+    settings = new_sources[0].folder / "settings.json"
+    settings.write_text('{"font": 33}', encoding="utf-8")
+    assert apply_pending_restore(folder=stage, sources=new_sources, others_open=list) is None
+    assert json.loads(settings.read_text()) == {"font": 33}
+    assert source.is_file()
+
+
+def test_crash_after_claim_preserves_archive_and_reports_without_retry(tmp_path, monkeypatch):
+    from quill.core.quillville import restore_at_launch as restore
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    staged = stage_restore(source, folder=stage)
+    assert staged is not None
+    before = staged.archive.read_bytes()
+
+    def crashed(*_a, **_k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(restore, "restore_family_settings", crashed)
+    with pytest.raises(KeyboardInterrupt):
+        apply_pending_restore(folder=stage, sources=new_sources, others_open=list)
+    assert not (stage / PENDING_NAME).exists()
+    assert len(_held(stage)) == 1 and _held(stage)[0].read_bytes() == before
+    said = []
+    assert apply_pending_restore(folder=stage, others_open=list, tell=said.append) is None
+    assert len(said) == 1 and "previous family restore was interrupted" in said[0]
+    assert "Some settings may have changed" in said[0] and str(_held(stage)[0]) in said[0]
+    assert apply_pending_restore(folder=stage, others_open=list, tell=said.append) is None
+    assert len(said) == 1
+
+
+def test_concurrent_launches_claim_exactly_one_restore(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    from quill.core.quillville import restore_at_launch as restore
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    assert stage_restore(source, folder=stage) is not None
+    actual = restore.restore_family_settings
+    entered, resume = Event(), Event()
+    calls = []
+
+    def run(path, **kwargs):
+        calls.append(path)
+        entered.set()
+        assert resume.wait(1)
+        return actual(path, **kwargs)
+
+    monkeypatch.setattr(restore, "restore_family_settings", run)
+
+    def launch():
+        return apply_pending_restore(folder=stage, sources=new_sources, others_open=list)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(launch)
+        assert entered.wait(1)
+        second = pool.submit(launch)
+        resume.set()
+        assert first.result(timeout=3).restored == 2
+        assert second.result(timeout=3) is None
+    assert len(calls) == 1 and not _held(stage)
+
+
+def test_truncated_active_archive_holds_exact_bytes(tmp_path):
+    stage = tmp_path / "machine"
+    stage.mkdir()
+    active = stage / PENDING_NAME
+    active.write_bytes(b"partial zip")
+    said = []
+    result = apply_pending_restore(folder=stage, others_open=list, tell=said.append)
+    assert result is not None and not result.restored
+    assert not active.exists() and len(_held(stage)) == 1
+    assert _held(stage)[0].read_bytes() == b"partial zip"
+    assert "damaged or changed" in said[0]
+
+
+def test_unreviewed_file_or_malformed_comment_is_refused(tmp_path):
+    import zipfile
+
+    from quill.core.quillville.restore_at_launch import review_restore_source
+
+    source, _sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    staged = stage_restore(source, folder=stage)
+    assert staged is not None
+    with zipfile.ZipFile(staged.archive, "a") as archive:
+        archive.comment = b"QUILL-STAGED-RESTORE/99\n{}"
+    assert pending_restore(folder=stage) is None
+    with zipfile.ZipFile(source, "a") as archive:
+        archive.writestr("apps/quill/unreviewed.json", "{}")
+    assert review_restore_source(source) is None
+    assert stage_restore(source, folder=stage) is None
+
+
+def test_unknown_partial_failure_does_not_claim_nothing_changed(tmp_path, monkeypatch):
+    from quill.core.quillville import restore_at_launch as restore
+
+    source, new_sources = _make_backup(tmp_path)
+    stage = tmp_path / "machine"
+    assert stage_restore(source, folder=stage) is not None
+
+    def unknown_outcome(*_args, **_kwargs):
+        target = new_sources[0].folder / "settings.json"
+        target.write_text('{"font": 99}', encoding="utf-8")
+        raise OSError("interrupted after writing")
+
+    monkeypatch.setattr(restore, "restore_family_settings", unknown_outcome)
+    said = []
+    result = apply_pending_restore(
+        folder=stage, sources=new_sources, others_open=list, tell=said.append
+    )
+    assert result is not None and not result.ok
+    assert "Some settings may have changed" in said[0] and "Nothing was changed" not in said[0]
+    assert len(_held(stage)) == 1 and not (stage / PENDING_NAME).exists()
+    assert apply_pending_restore(folder=stage, sources=new_sources, others_open=list) is None
+
+
+def test_family_restore_archive_remains_discovered_as_durable_content():
+    from quill.tools.persistence_audit import _REVIEWED_PERSISTENCE, discover_persistence_sites
+
+    discovered = discover_persistence_sites()
+    for name in ("stage_restore", "_apply_claim", "_report_interrupted"):
+        site = f"core/quillville/restore_at_launch.py::{name}"
+        assert _REVIEWED_PERSISTENCE[site] == "content"
+        assert site in discovered
