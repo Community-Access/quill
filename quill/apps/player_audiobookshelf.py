@@ -36,7 +36,8 @@ __all__ = ["CLIENT_NAME", "MENU_LABEL", "PlayerAudiobookshelfMixin"]
 
 CLIENT_NAME = "Quill Player"
 #: Alt+Shift+K: Quill Radio's Audiobookshelf key too (rule 2: one key, one place).
-MENU_LABEL = "Audiobookshelf Library...\tAlt+Shift+K"
+#: A, free on the File menu: every row there has an access letter.
+MENU_LABEL = "&Audiobookshelf Library...\tAlt+Shift+K"
 
 
 class PlayerAudiobookshelfMixin:
