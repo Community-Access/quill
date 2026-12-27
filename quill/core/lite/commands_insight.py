@@ -24,7 +24,7 @@ INSIGHT_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "Agent Acti&vity...", "", "cmd_ai_agent_activity", ""),
     # Turn Status (#2607).
     (_AI, "Tur&n Status", "", "cmd_ai_turn_status", ""),
-    # Same explicit menu route; no unverified global keyboard chord.
+    # Exact one-use Workbench return receipt, menu-only as in QUILL (rules 2, 8 and 9).
     (_AI, "Return to A&gent", "", "cmd_ai_return_to_agent", ""),
 )
 

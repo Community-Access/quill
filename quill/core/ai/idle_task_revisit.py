@@ -83,7 +83,7 @@ class IdleTaskRevisit:
         own = self._views.get(key)
         if own is None or own.model is not source or not self._idle(key, own):
             return ()
-        result = []
+        result: list[IdleTaskChoice] = []
         before = _revision(source)
         for target, lease in self._views.items():
             if target == key or not self._idle(target, lease):

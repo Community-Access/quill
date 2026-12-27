@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 571.
+Editor commands with default bindings: 572.
 
 ## The QUILL editor
 
@@ -307,6 +307,7 @@ Editor commands with default bindings: 571.
 | Key | Command | Command id |
 | --- | --- | --- |
 | (unbound by default) | Grammar and Style Check... | `tools.ai_grammar_style` |
+| (unbound by default) | Return to Agent | `tools.ai_return_to_agent` |
 | (unbound by default) | Spell Check... | `tools.ai_spell_check` |
 | (unbound by default) | Spell Check Interactive... | `tools.ai_spell_check_interactive` |
 | (unbound by default) | Switch AI Engine | `tools.ai_switch_engine` |

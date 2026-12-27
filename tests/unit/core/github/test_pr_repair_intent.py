@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import subprocess
 from dataclasses import replace
 
@@ -225,6 +226,7 @@ def test_removed_blob_refuses_without_fetch(repo):
     blob = _git(root, "rev-parse", offer.head + ":a.txt")
     loose = root / ".git" / "objects" / blob[:2] / blob[2:]
     assert loose.is_file()
+    loose.chmod(loose.stat().st_mode | stat.S_IWRITE)  # Git marks loose objects read-only.
     loose.unlink()  # synthetic repo only: prove missing object is not fetched.
     runner = ReadOnlyRunner()
     with pytest.raises(ValueError, match="not available locally"):

@@ -66,6 +66,7 @@ def opened(monkeypatch):
 
     class _Window:
         def __init__(self, parent, hooks) -> None:
+            self._hooks = hooks
             made["parent"], made["hooks"] = parent, hooks
 
     monkeypatch.setattr(module, "AgentWindow", _Window)

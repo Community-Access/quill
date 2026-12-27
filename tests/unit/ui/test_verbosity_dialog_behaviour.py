@@ -7,13 +7,12 @@ Save keeps a template that was typed but never applied.
 
 from __future__ import annotations
 
-from datetime import datetime
-from types import SimpleNamespace
-
 import pytest
 
 wx = pytest.importorskip("wx")
 
+from quill.core.verbosity.engine import VerbosityEngine  # noqa: E402
+from quill.core.verbosity.history import AnnouncementHistory  # noqa: E402
 from quill.core.verbosity.library import TemplateLibrary  # noqa: E402
 from quill.core.verbosity.registry import default_registry  # noqa: E402
 from quill.ui import verbosity_history  # noqa: E402
@@ -67,25 +66,17 @@ def test_library_actions_still_speak_their_outcome(frame) -> None:
 # -- Row 31: announcement history ------------------------------------------ #
 
 
-class _History:
+class _History(AnnouncementHistory):
     def __init__(self, count: int) -> None:
-        self.entries = [
-            SimpleNamespace(
-                timestamp=datetime(2026, 12, 19, 9, 0, i),
-                verb_id="save",
-                visual=f"Saved {i}",
-                trace=SimpleNamespace(to_text=lambda i=i: f"trace {i}"),
-            )
-            for i in range(count)
-        ]
+        super().__init__()
+        engine = VerbosityEngine()
+        for i in range(count):
+            self.record_announcement(engine.speak("doc.save", {"name": f"file-{i}.md"}))
         self.cleared = 0
-
-    def all(self):
-        return tuple(self.entries)
 
     def clear(self) -> None:
         self.cleared += 1
-        self.entries = []
+        super().clear()
 
 
 def _history_dialog(frame, history, monkeypatch, answer):

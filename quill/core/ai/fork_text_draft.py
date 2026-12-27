@@ -5,11 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from threading import Event
-from typing import Any
+from typing import Any, Protocol
 
 from quill.core.ai.agent_fork import ForkContext
 from quill.core.ai.connection_caps import COPILOT, OWN_KEY
-from quill.core.ai.connection_choice import ready
+from quill.core.ai.connection_choice import ConnectionFacts, ready
+from quill.core.ai.gateway_client import GatewayQuota
 from quill.core.ai.hosted_chat import Conversation
 from quill.core.ai.project import scrub
 
@@ -28,7 +29,30 @@ class ForkConnection:
     model: str
 
 
-def ready_fork_connections(service: Any) -> tuple[ForkConnection, ...]:
+class NamedTextRoute(Protocol):
+    """The existing AiService named text route and request handle, no UI dependency."""
+
+    def release_facts(self) -> None: ...
+    def connection_facts(self) -> ConnectionFacts: ...
+    def can_do(self, capability: str, connection: str) -> bool: ...
+    def route_names(self, route: str) -> tuple[str, str]: ...
+    def connection_model(self, connection: str) -> str: ...
+    def converse(
+        self,
+        prompt: str,
+        chunks: list[str] | None,
+        history: list[dict[str, str]],
+        *,
+        on_done: Callable[[str, GatewayQuota | None, int], None],
+        on_error: Callable[[str], None],
+        requires: tuple[str, ...],
+        notify: bool,
+        connection: str,
+    ) -> Event: ...
+    def cancel(self, request: Event | None) -> bool: ...
+
+
+def ready_fork_connections(service: NamedTextRoute) -> tuple[ForkConnection, ...]:
     """Actual local readiness only; no Auto, web-search or agent-capable route."""
     service.release_facts()
     facts = service.connection_facts()
@@ -80,12 +104,12 @@ class ForkTextService:
     direct = True
 
     def __init__(
-        self, service: Any, choice: ForkConnection, owner_allowed: Callable[[], bool]
+        self, service: NamedTextRoute, choice: ForkConnection, owner_allowed: Callable[[], bool]
     ) -> None:
         self._service = service
         self._choice = choice
         self._owner_allowed = owner_allowed
-        self._pending: dict[str, Any] | None = None
+        self._pending: dict[str, Event] | None = None
 
     @property
     def connection_in_use(self) -> str:
@@ -134,7 +158,7 @@ class ForkTextService:
             stopped = Event()
             stopped.set()
             return stopped
-        pending: dict[str, Any] = {}
+        pending: dict[str, Event] = {}
         self._pending = pending
 
         def done(*args: Any) -> None:

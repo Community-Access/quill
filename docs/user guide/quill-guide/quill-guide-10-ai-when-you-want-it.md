@@ -1453,6 +1453,12 @@ The buttons below the lists:
 
 **Answer Waiting Request** (`Ctrl+Shift+Grave, Shift+W`) works from the document. If an AI task is waiting for you, it opens Agent Activity with the cursor on the oldest request, and your screen reader reads that request. Choose **Go Back** there to return to the exact place you were. If nothing is waiting, QUILL says "Nothing is waiting for you." It never answers a request for you, and it does nothing in Safe Mode.
 
+## Returning to the agent from its originating editor
+
+In a document or project task, choose the **Workbench** look in the task's **View > Agent Look** menu. When the task is idle and does not need approval, **View > Go to Originating Editor** returns to the exact document from which you opened the task.
+
+Choose **Tools > AI > Return to Agent** (open the menu and choose the command) in that originating editor to return to the same task and reading position. This is a menu command, not a global shortcut. The return works once for that trip; it does not switch to an unrelated task or send the unsent instruction. If the originating document or task has closed, changed identity, or now has pending work, QUILL refuses the stale return. No document or prompt text is replaced.
+
 ## How much an AI task says aloud
 
 An AI task can take dozens of small steps. You choose how many of them QUILL speaks, with one setting: **Spoken progress of AI tasks**.

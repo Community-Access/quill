@@ -87,7 +87,7 @@ class ForkDraftReviewDialog(wx.Dialog):
         cancel.SetDefault()
         for button in ok_cancel_platform_order(create, cancel):
             row.Add(button, 0, wx.RIGHT, _PAD)
-        sizer.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, _PAD)
+        sizer.Add(row, 0, wx.EXPAND | wx.ALL, _PAD)
 
         def changed(_event: Any) -> None:
             choice = self.chosen()

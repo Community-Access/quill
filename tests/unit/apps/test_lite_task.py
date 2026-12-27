@@ -16,8 +16,9 @@ import pytest
 class _Window:
     last: dict | None = None
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        type(self).last = {"args": args, "kwargs": kwargs}
+    def __init__(self, parent: Any, hooks: Any, **kwargs: Any) -> None:
+        self._hooks = hooks
+        type(self).last = {"args": (parent, hooks), "kwargs": kwargs}
 
     def Show(self):  # noqa: N802 - wx API shape
         pass
