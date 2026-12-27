@@ -28,6 +28,7 @@ Wording rules, so the entries stay worth reading:
 
 from __future__ import annotations
 
+from quill.core.audiobookshelf import help_text as _abs_help
 from quill.core.control_help import (
     compose_control_body as compose_control_body,
 )
@@ -503,6 +504,8 @@ from quill.core.updater.wording import window_titles as _channel_windows  # noqa
 PURPOSES.update(_channel_windows("Quill Radio"))
 # QUILL Lineups: one window, one help text, in both apps (core/lineups/help_text).
 PURPOSES.update(LINEUP_PURPOSES)
+# Audiobookshelf: shared windows, shared words (core/audiobookshelf/help_text).
+PURPOSES.update(_abs_help.PURPOSES)
 
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
@@ -548,7 +551,7 @@ PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
         "closes it.",
     ),
 )
-PREFIX_PURPOSES = (*PREFIX_PURPOSES, *LINEUP_PREFIX_PURPOSES)
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *LINEUP_PREFIX_PURPOSES, *_abs_help.PREFIX_PURPOSES)
 
 #: The honest fallback for a surface the catalogue does not know. The gate
 #: keeps this from being reachable from any surface in the tree; it exists so

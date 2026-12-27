@@ -24,7 +24,7 @@ from `topics.json` by `quill/tools/build_docs.py`.
 
 ## Quill Radio
 
-Control coverage: 398 audited sites (398 helped).
+Control coverage: 413 audited sites (413 helped).
 
 ### Every window, and what it is for
 
@@ -50,6 +50,10 @@ Control coverage: 398 audited sites (398 helped).
 
 **Audio and Described Audio.** Choose which audio track plays when what you are watching or listening to carries more than one -- the described-audio track, a different language, a commentary. For described video, this is where the description lives.
 
+**Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
+
+**Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
+
 **Browse Sources.** Choose which sources appear in the Browse Stations tree. A source that is off is not merely hidden -- it is never contacted at all.
 
 **Browse Stations.** A search-free tree for wandering: every source Quill Radio knows -- your favorites, world directories, podcasts, audiobooks, NOAA weather, free music -- as branches you expand to reveal stations. Enter plays the highlighted row, Shift+F10 offers everything else you can do to it, and Ctrl+F finds within the folder you are in.
@@ -67,6 +71,8 @@ Control coverage: 398 audited sites (398 helped).
 **Closing Quill Radio.** A recording is being written right now, and exiting would stop it. Exit finishes the file and quits; Minimize to Tray keeps recording with the window tucked away; Cancel returns to the app. The checkbox makes your answer permanent -- changeable later in Preferences.
 
 **Community Picks.** Stations and podcasts the community recommends, kept as a list on the web so it grows without waiting for an update. It works the same way as ACB Media Podcasts: choose from the left, arrange on the right, and Add These puts them in your Favorites and Subscriptions in that order. When the list cannot be fetched the window says so and shows the copy that came with the app, so it always opens. Anything you have already added says so, and an entry the curators retire simply stops being offered -- nothing you added is ever removed for you.
+
+**Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
 
 **Connect to Receiver.** A question before Radio first connects to a remote receiver. It says who can see your internet address and what is sent. Connect starts listening; Don't Connect, the default, sends nothing. Check Remember my choice to stop being asked for that one receiver.
 
@@ -234,7 +240,11 @@ Control coverage: 398 audited sites (398 helped).
 
 **Windows titled "Rules for ...".** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
+**Windows titled "Sign In to ...".** Sign in to an Audiobookshelf server again, for when its sign-in has expired, its password changed, or its certificate was replaced. The address is filled in; type the password or paste a new API token, and press Connect. The Result box says what happened.
+
 **Windows titled "Song History...".** What each station has played while you listened: every title the stream reported, newest first, with the time it was heard.
+
+**Windows titled "Trust ...".** Decide whether to trust a server certificate Windows does not recognize, which is normal for a server you set up yourself. The details box shows who it was issued to and its SHA-256 fingerprint; Trust pins exactly that certificate, and Quill refuses to connect if it ever changes. Don't Trust sends nothing.
 
 **Windows titled "What the Station Played...".** What the station says it played, from the playlist it publishes itself, newest first, with the time each song started when the station gives one. It is the station's own record, not Song History, which is what Quill Radio heard while you listened. Copy, Send to Clip Library, Song Details and Lyrics work on the highlighted song.
 
@@ -735,6 +745,29 @@ Control coverage: 398 audited sites (398 helped).
 - `self._list`: Everything the updater did for this app, newest first. The box below shows the whole of the selected row.
 - `self._details`: Every detail of the row selected above. Read-only.
 - `close`: Close Update History.
+#### BrowseWindow (`quill/ui/audiobookshelf_browse.py`)
+
+- `self.tree`: Your Audiobookshelf libraries. Right opens a folder. Inside a book, the first row resumes where you left off and the others start at a chapter; Enter plays it and closes this window. Enter on a row ending in three dots does what it says.
+- `play`: Plays the highlighted row, the same as Enter.
+- `close`: Closes this window without playing anything.
+#### (module level) (`quill/ui/audiobookshelf_connect.py`)
+
+- `details`: What the server presented, one fact per line. The fingerprint identifies this exact certificate; compare its last four pairs with the one your server shows (in its own settings, or the reverse proxy's). Copy it with Ctrl+C.
+- `trust`: Trusts this certificate for this server only. Quill then connects to it, and refuses to connect if the certificate ever changes.
+- `refuse`: Leaves the certificate untrusted. Nothing is sent to the server.
+#### ConnectDialog (`quill/ui/audiobookshelf_connect.py`)
+
+- `self._method`: How to sign in. A username and password are exchanged for a token once and never stored. An API token is one you make in Audiobookshelf (called API Keys in newer versions, under Settings); it is stored in Windows' credential store.
+- `self._result`: What the last connection attempt found, in full, so you can read it again.
+- `self._connect`: Checks the address and signs in. Nothing is saved until the server answers.
+- `cancel`: Closes without connecting. A check that is running is abandoned.
+#### ServersDialog (`quill/ui/audiobookshelf_servers.py`)
+
+- `self._list`: The Audiobookshelf servers this computer is connected to, in Quill Radio and Quill Player alike. Press Delete to remove the selected one.
+- `self._add`: Connects another Audiobookshelf server.
+- `self._sign_in`: Signs in to the selected server again, for when its sign-in has expired or you changed your password or token.
+- `self._remove`: Forgets the selected server and its sign-in on this computer, in every app that shares it. Nothing on the server changes.
+- `close`: Closes this window.
 
 ## QUILL Cast
 
@@ -1544,6 +1577,10 @@ Control coverage: 101 audited sites (101 helped).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
+
+**Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
+
 **Book Library.** Search LibriVox, the free public-domain audiobook catalog, and choose a book. Type a title, press Search, pick a result, and Play streams the book's sections here in order. No account is involved and nothing is saved to disk.
 
 **Chapter Summary.** The AI's summary of the chapter you are in, in a sentence or two, made from the book's own text or a short transcript made on this computer. Copy puts it on the clipboard; asking again for the same chapter gives the same answer without sending anything.
@@ -1555,6 +1592,8 @@ Control coverage: 101 audited sites (101 helped).
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
 **Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
+
+**Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
 
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
@@ -1625,6 +1664,10 @@ Control coverage: 101 audited sites (101 helped).
 **Windows titled "Lyrics:...".** The words of the song that is playing, from LRCLIB (lrclib.net), as text to arrow through and copy. When the words are timed, Current line shows the line being sung and Follow playback keeps the cursor on it; nothing is spoken unless you press Say Current Line. Escape closes it.
 
 **Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
+
+**Windows titled "Sign In to ...".** Sign in to an Audiobookshelf server again, for when its sign-in has expired, its password changed, or its certificate was replaced. The address is filled in; type the password or paste a new API token, and press Connect. The Result box says what happened.
+
+**Windows titled "Trust ...".** Decide whether to trust a server certificate Windows does not recognize, which is normal for a server you set up yourself. The details box shows who it was issued to and its SHA-256 fingerprint; Trust pins exactly that certificate, and Quill refuses to connect if it ever changes. Don't Trust sends nothing.
 
 ### Every authored control help sentence
 

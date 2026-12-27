@@ -18,7 +18,10 @@ Song and What the Station Played; By Place in Browse Stations; Radio Receivers
 (Shift+F9); Say or Type a Command (Alt+F11); the Project Gutenberg audiobook
 list downloaded on request (section 33); Add an Audiobook Collection
 (Community menu, Ctrl+Alt+F9), sets of LibriVox books added as podcasts in
-one step, shared with QUILL Cast; and the station catalog refresh
+one step, shared with QUILL Cast; Audiobookshelf (Station > Audiobookshelf
+Servers..., Alt+Shift+K, and a Browse Stations branch), a listener's own
+audiobook server with progress kept in step, shared with QUILL Player; and
+the station catalog refresh
 (Station > Update Station Catalog, Ctrl+Alt+Shift+G; section 11). Removed in
 4.0: the QuillVille menu (section 8, "No family-launcher menu") and the
 built-in SomaFM source (below).

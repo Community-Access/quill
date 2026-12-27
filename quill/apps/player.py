@@ -29,6 +29,7 @@ import wx
 from quill.apps import player_close, player_first_task
 from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
 from quill.apps.player_ai import PlayerAiMixin
+from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
@@ -39,6 +40,7 @@ from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_sho
 from quill.apps.player_listening import PlayerListeningMixin
 from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
+from quill.apps.player_mini import PlayerMiniPlayerMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_sleep import PlayerSleepMixin
@@ -97,7 +99,9 @@ class QuillMediaPlayerFrame(
     MediaPlayerMenuMixin,
     PlayerAddressMixin,
     PlayerBookmarksMixin,
+    PlayerAudiobookshelfMixin,  # before PlayerJumpsMixin: its _save_resume sends to the server
     PlayerJumpsMixin,
+    PlayerMiniPlayerMixin,  # View > Mini-player (player_mini, GATE-11)
     PlayerMediaKeysMixin,
     WinampClassicMixin,
     PlayerLayoutMixin,
@@ -547,6 +551,7 @@ class QuillMediaPlayerFrame(
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
         self._save_resume()  # the file being left keeps its own place (FUX-01)
+        payload, kept = self._abs_payload(payload)  # Audiobookshelf: the token, only here
         ok, said = play_payload(self._player, payload, title, autoplay=autoplay)
         self._set_status(said)
         if not ok:
@@ -555,7 +560,7 @@ class QuillMediaPlayerFrame(
         path = payload_path(payload)
         if path and "://" not in path:  # a LibriVox address is not a file
             self._book_path = Path(path)
-        self._remember_played(title, path)  # Play History, Ctrl+H (player_history)
+        self._remember_played(title, kept or path)  # Play History, Ctrl+H (player_history)
         # B, Z, Enter in the Playlist and the next track: the title follows.
         self._now_playing.SetValue(title)
         self._sync_chapter_buttons()
@@ -659,20 +664,6 @@ class QuillMediaPlayerFrame(
             if payload[0] in ("load", "track")
         ]
         self._replace_playlist(tracks, whole_book=bool(tracks), current=-1)
-
-    def _on_open_mini_player(self, _event: Any) -> None:
-        from quill.ui.media.mini_player import MiniPlayerFrame
-
-        if self._mini_player:
-            self._mini_player.Raise()
-            return
-        self._mini_player = MiniPlayerFrame(self.frame, self._player, announce=self._announce)
-        self._mini_player.Bind(wx.EVT_CLOSE, self._on_mini_close)
-        self._mini_player.Show()
-
-    def _on_mini_close(self, event: Any) -> None:
-        self._mini_player = None
-        event.Skip()
 
     def _prompt_text(self, title: str, prompt: str, default: str) -> str | None:
         with wx.TextEntryDialog(self.frame, prompt, title, default) as dialog:

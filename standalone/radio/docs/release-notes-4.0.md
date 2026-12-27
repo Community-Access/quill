@@ -558,6 +558,28 @@ from Children's Classics. 2 were already in your list." Each book becomes a
 podcast you follow, one episode for each chapter, in its collection's folder
 inside **Audiobooks** under **Subscriptions**, and QUILL Cast has it too.
 
+### Your own audiobook server: Audiobookshelf
+
+If you run Audiobookshelf, the free audiobook server you keep at home or
+online, Quill Radio plays straight from it. Browse Stations has an
+**Audiobookshelf** branch. Its first row, **Connect an Audiobookshelf
+Server...**, asks for the address and your username and password, or an API
+token. **Station > Audiobookshelf Servers...** (**Alt+Shift+K**) adds, signs
+in again or removes a server.
+
+Each library has **Continue Listening**, **Titles**, **Authors**, **Recently
+Added** and a search. Open a book and its first row resumes where you
+stopped, on any device. Quill Radio tells the server your place every 30
+seconds and when you pause, so the phone app picks up where Quill Radio left
+off. If the server is not answering, your place is kept and sent later. The
+book's chapters work with the chapter keys you already know.
+
+Your sign-in is kept in Windows Credential Manager, never in a file. Over the
+internet Quill Radio connects only with HTTPS; plain http is allowed only at
+home, and it asks first. QUILL Player shares the same connection, so a server
+you add in one is there in the other. Nothing is sent in Safe Mode. Chapter 18
+of the user guide walks through setting up a server and connecting.
+
 ### A station catalogue that keeps itself fresh
 
 The stations you browse and search are kept on your computer, so they answer

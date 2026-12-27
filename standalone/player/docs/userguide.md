@@ -38,7 +38,10 @@ A book you start in one continues in the other, at the same place.
 ### Install and launch
 
 Install QUILL Player from QuillVille, the family's app store, or from its own
-installer. Then open **QUILL Player** from the Start Menu.
+installer. Setup offers **Create a desktop icon**; it starts unchecked, and an
+update keeps whatever you chose last time. The last page has **Launch QUILL
+Player now**, already checked, so QUILL Player opens when you choose
+**Finish**. After that, open **QUILL Player** from the Start Menu.
 
 ### First run
 
@@ -264,6 +267,36 @@ Clear pins and restore hidden items before moving rows within the actual playbac
 Shuffle and Repeat are kept for next time; Stop After Current is not.
 
 ---
+
+## 3b. Your Audiobookshelf server
+
+Audiobookshelf is a free server you run yourself for your own audiobooks, with
+an app for your phone. QUILL Player plays its books and keeps your place in
+step with the phone: stop in the car, open the book here, and it starts where
+you stopped.
+
+- **File > Audiobookshelf Library...** (Alt+Shift+K) opens your libraries as a
+  tree. With no server connected yet, its first row is **Connect an
+  Audiobookshelf Server...**: type the address, sign in with a username and
+  password or an API token, and press Connect.
+- Open a library, then a book (Right Arrow). The book's first row resumes
+  where you left off, on any device; the rows after it start at a chapter.
+  Enter plays it and closes the window.
+- A book in one file plays with its chapters in the **Chapters** tab, so
+  Previous and Next Chapter, speed, the sleep timer and **bookmarks** work as
+  for a book on this computer. A book in several files becomes a Playlist of
+  its parts. Bookmarks stay on this computer.
+- Your place goes back to the server every 15 seconds while you listen and when
+  you play something else, and the book is marked finished at its end. If the
+  server cannot be reached, playback carries on and your place is sent later.
+- Podcast libraries are left out here: QUILL Player is the family's book
+  player. Quill Radio plays Audiobookshelf podcasts.
+- QUILL Player and Quill Radio share one connection: a server connected in
+  either is there in both, and removing it in either removes it from both.
+
+Setting up a server, reaching it from away from home, what each message means,
+and the certificate step are all in one place: [Audiobookshelf, your own
+audiobook server, in the Quill Radio user guide](https://www.quillforall.org/docs/radio-userguide.html#chapter-18-audiobookshelf-your-own-audiobook-server).
 
 ## 4. Playback and the keyboard
 
@@ -1032,8 +1065,10 @@ The same **Shift+N** and **Alt+Shift+0** work in Quill Radio's recordings
 player and in QUILL Cast's Now Playing, where they turn on those apps' own
 Night mode and set their Sound Enhancements aside.
 
-The rich audio effects (EQ, boost, skip-silence, gapless and every sound
-effect) run on the bundled **libmpv** engine. On the rare system where libmpv
+The rich audio effects (EQ, boost, skip-silence and every sound effect) run on
+the bundled **libmpv** engine. Joining one track to the next with no gap at all
+happens while **Plugins** are on (section 8a), because the plugin helper opens
+the next file ahead; otherwise there can be a moment's pause between tracks. On the rare system where libmpv
 can't load, the player tells you, naming each effect that is not heard, and
 Shift+N and Alt+Shift+0 say that they need the libmpv playback engine — core
 playback still works.
@@ -1933,9 +1968,10 @@ Per-book overrides and importing or exporting settings are not built yet.
 | Open file / folder / location / DAISY, resume | Always-on hotword (say a wake word to start) |
 | **Hands-free voice (offline, QUILL's speech engines)** | Spoken chapter intros / soundscape |
 | Chapter **tree** (multi-level, DAISY) | Automatic (server) cross-device sync |
-| **Summarize Chapter + AI Recap, Ask, Find the Part Where (AI)** | Zero-gap gapless playback |
+| **Summarize Chapter + AI Recap, Ask, Find the Part Where (AI)** | Zero-gap gapless playback without Plugins on |
 | **Copy/Export bookmarks + Sync bundle** | Embedded in-QUILL player window |
 | Book Library (LibriVox) + multi-track | BARD sources (NLS contract) |
+| **Audiobookshelf server, place kept in step** | |
 | 10-band EQ, boost, normalize, skip-silence | Full DAISY 3 read-along |
 | Go to Position (H:M:S), bookmarks | |
 | Sleep timer, mini-player, status bar (F6) | |

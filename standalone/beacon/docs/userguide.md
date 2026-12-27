@@ -72,6 +72,12 @@ written to your braille display.
 
 ## Getting started
 
+### Installing
+
+Setup offers **Create a desktop icon**; it starts unchecked, and an update
+keeps whatever you chose last time. The last page has **Launch Quill Beacon
+now**, already checked, so QuillBeacon opens when you choose **Finish**.
+
 ### The main window
 
 The main window has three panes:

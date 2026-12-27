@@ -35,6 +35,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.radio.browse_nodes import make_id
+from quill.ui.radio import abs_radio
 from quill.ui.radio.gutenberg_shelf_ui import refresh_from_tree
 
 #: The clipboard is offered as the default because the address somebody is
@@ -57,6 +58,8 @@ def perform(host: Any, node_id: str) -> None:
     action = _ACTIONS.get(node_id)
     if action is not None:
         action(host)
+    elif node_id.startswith("abs"):  # Audiobookshelf rows carry their own arguments
+        abs_radio.perform(host, node_id)
 
 
 def _clipboard_url(wx: Any) -> str:

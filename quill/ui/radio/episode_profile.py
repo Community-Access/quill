@@ -43,6 +43,11 @@ def apply_profile(host: Any) -> None:
     state = getattr(host, "_state", None)
     station = getattr(state, "station", None)
     host._episode_chapters = []
+    from quill.ui.radio import abs_radio
+
+    if abs_radio.apply_chapters(host, station):  # an Audiobookshelf book's own chapters
+        _apply_kind_speed(host, station)
+        return
     from quill.core.podcasts.radio_listens import PODCAST_EPISODE_SOURCES
 
     if station is None or str(getattr(station, "source", "")) not in PODCAST_EPISODE_SOURCES:

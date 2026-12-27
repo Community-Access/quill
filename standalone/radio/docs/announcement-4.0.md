@@ -79,6 +79,11 @@ and Quill Radio tells you how many books it is about to add before it adds
 anything. Each book becomes a podcast you follow, one episode for each
 chapter, and QUILL Cast has them too.
 
+Keep your own books on an **Audiobookshelf** server? Connect it with
+**Station > Audiobookshelf Servers** (**Alt+Shift+K**) and play them from
+Browse Stations. Stop a book on your phone in the car, open it in Quill Radio
+at home, and it starts where you stopped.
+
 ## YouTube, done properly
 
 **Search YouTube** (**Ctrl+Shift+6**) finds videos, playlists and channels.

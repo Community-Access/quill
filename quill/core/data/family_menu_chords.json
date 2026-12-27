@@ -507,6 +507,7 @@
   ["QUILL Lite", "core/lite/commands_words.py Use It in a Sentence", "Alt+Shift+="],
   ["QUILL Lite", "core/lite/commands_words.py Where It Comes From", "Alt+Shift+,"],
   ["QUILL Lite", "core/lite/commands_words.py Word Explorer...", "Ctrl+F10"],
+  ["QUILL Player", "apps/player_audiobookshelf.py Audiobookshelf Library...", "Alt+Shift+K"],
   ["QUILL Player", "apps/player_menus.py About QUILL Player", "Ctrl+Alt+A"],
   ["QUILL Player", "apps/player_menus.py Add Bookmark", "Ctrl+B"],
   ["QUILL Player", "apps/player_menus.py Add Bookmark with Note...", "Ctrl+Shift+B"],

@@ -565,6 +565,16 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the Community menu",
         apps=_R,
     ),
+    # Sign-ins and server credentials stay a deliberate menu choice (NEVER), as
+    # ChatGPT Account is: Say or Type a Command does not open them.
+    CommandSpec(
+        "radio.audiobookshelf_servers",
+        "Audiobookshelf Servers",
+        risk=_N,
+        group="Stations",
+        where="the Station menu",
+        apps=_R,
+    ),
     *RECEIVER_ROWS,
     *FAVORITES_VIEW_ROWS,
 )

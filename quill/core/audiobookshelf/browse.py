@@ -153,14 +153,12 @@ def _server_problem(server: SavedServer, error: AbsError, store: ServerStore) ->
         store.mark_sign_in_needed(server.id)
         return [AbsNode(sign_in, f"Sign In to {server.name} Again...", ACTION)]
     if isinstance(error, (AbsCertificateChangedError, AbsCertificateUntrustedError)):
-        return [
-            AbsNode(
-                sign_in,
-                f"Sign In to {server.name} Again...",
-                ACTION,
-                note=f"{server.name}'s certificate has changed since you trusted it",
-            )
-        ]
+        why = (
+            f"{server.name}'s certificate has changed since you trusted it"
+            if isinstance(error, AbsCertificateChangedError)
+            else f"Windows does not recognize {server.name}'s certificate"
+        )
+        return [AbsNode(sign_in, f"Sign In to {server.name} Again...", ACTION, note=why)]
     if isinstance(error, AbsSafeModeError):
         return [AbsNode("absnote", "Audiobookshelf is turned off in Safe Mode.", NOTE)]
     return [
@@ -170,14 +168,14 @@ def _server_problem(server: SavedServer, error: AbsError, store: ServerStore) ->
     ]
 
 
-def _root(data_dir: Path, safe_mode: bool) -> list[AbsNode]:
+def _root(data_dir: Path, safe_mode: bool, books_only: bool = False) -> list[AbsNode]:
     store = ServerStore(data_dir)
     servers = store.load()
     if not servers:
         return [AbsNode(ACTION_CONNECT, "Connect an Audiobookshelf Server...", ACTION)]
     rows: list[AbsNode] = []
     if len(servers) == 1:
-        rows = _libraries(servers[0], data_dir, safe_mode)
+        rows = _libraries(servers[0], data_dir, safe_mode, books_only)
     else:
         for server in servers:
             label = server.name
@@ -197,7 +195,9 @@ def _root(data_dir: Path, safe_mode: bool) -> list[AbsNode]:
     return rows
 
 
-def _libraries(server: SavedServer, data_dir: Path, safe_mode: bool) -> list[AbsNode]:
+def _libraries(
+    server: SavedServer, data_dir: Path, safe_mode: bool, books_only: bool = False
+) -> list[AbsNode]:
     store = ServerStore(data_dir)
     if server.sign_in_needed:
         return [
@@ -210,8 +210,11 @@ def _libraries(server: SavedServer, data_dir: Path, safe_mode: bool) -> list[Abs
         libraries = client.libraries()
     except AbsError as error:
         return _server_problem(server, error, store)
+    if books_only:  # an app that plays books, not shows (Quill Player)
+        libraries = [lib for lib in libraries if not lib.is_podcast]
     if not libraries:
-        return [AbsNode("absnote", f"{server.name} has no libraries yet.", NOTE)]
+        what = "audiobook libraries" if books_only else "libraries"
+        return [AbsNode("absnote", f"{server.name} has no {what} yet.", NOTE)]
     return [
         AbsNode(
             make_id("abslib", server.id, lib.id, lib.media_type),
@@ -339,19 +342,24 @@ _NEEDS_CLIENT: dict[str, Callable[[SavedServer, list[str], ServerClient], list[A
 }
 
 
-def children(node_id: str, data_dir: Path, *, safe_mode: bool = False) -> list[AbsNode]:
-    """The rows under *node_id*. Never raises for a server problem."""
+def children(
+    node_id: str, data_dir: Path, *, safe_mode: bool = False, books_only: bool = False
+) -> list[AbsNode]:
+    """The rows under *node_id*. Never raises for a server problem.
+
+    *books_only* leaves podcast libraries out, for an app that plays books only.
+    """
     if safe_mode:
         return [AbsNode("absnote", "Audiobookshelf is turned off in Safe Mode.", NOTE)]
     kind, args = split_id(node_id)
     if kind == ROOT_ID:
-        return _root(data_dir, safe_mode)
+        return _root(data_dir, safe_mode, books_only)
     store = ServerStore(data_dir)
     server = store.get(args[0]) if args else None
     if server is None:
         return [AbsNode("absnote", "That server is no longer connected.", NOTE)]
     if kind == "absserver":
-        return _libraries(server, data_dir, safe_mode)
+        return _libraries(server, data_dir, safe_mode, books_only)
     handler = _NEEDS_CLIENT.get(kind)
     if handler is None:
         return []

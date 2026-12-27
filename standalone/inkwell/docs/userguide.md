@@ -58,6 +58,11 @@ Nothing goes near the clipboard during an ordinary expansion.
 
 ## 2. First launch
 
+If you install Inkwell with its installer, Setup offers **Create a desktop
+icon**; it starts unchecked, and an update keeps whatever you chose last time.
+The last page has **Launch Quill Inkwell now**, already checked, so Quill
+Inkwell opens when you choose **Finish**.
+
 Inkwell opens its window, shows the abbreviations you already have -- including
 everything QUILL knows about -- and starts watching for typing. A handful of
 common shorthand entries (`btw`, `imo`, `asap`, and so on) come built in so

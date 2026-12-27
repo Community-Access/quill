@@ -1,7 +1,7 @@
 # QUILL Cast 2.0
 
-*Version 2.0.0 is being prepared. Help > About QUILL Cast shows the exact
-build you have.*
+*These notes cover QUILL Cast 2.0.0. Help > About QUILL Cast shows the exact
+version and build you have.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
 that meant apps where the list I wanted was three windows away, buttons that
@@ -151,6 +151,12 @@ Want a full library to explore straight away? Podcasts > **Follow ACB Media
 Podcasts** (Ctrl+Alt+B) follows the American Council of the Blind's whole
 podcast directory in one step.
 
+Fancy a book instead? Podcasts > **Add an Audiobook Collection...**
+(Ctrl+Alt+F9) adds a set of free audiobooks from LibriVox, such as Children's
+Classics or Science Fiction. Each book becomes a podcast, with one episode
+for each chapter. Cast tells you how many books it is about to add before it
+adds them, and skips any you already have.
+
 ## Find something new to listen to
 
 Press **Ctrl+N** for **Add Podcast**. Type a few words of a podcast's name and
@@ -224,9 +230,10 @@ A handful of keys do most of the work, and they live on the Playback menu
 - **Ctrl+.** (Ctrl+Period) stops. Cast remembers where you were, today or
   next month.
 
-When you want to find the end of an ad break, hold **Shift+Right**. Cast
-races ahead at four times speed, still recognisable as speech, and when you
-let go it drops straight back to your own pace. If you know exactly where
+When you want to find the end of an ad break, open **Now Playing**
+(Ctrl+Alt+2) and hold **Shift+Right**. Cast races ahead at four times speed,
+still recognisable as speech, and when you let go it drops straight back to
+your own pace. If you know exactly where
 you are going, **Ctrl+Alt+J** jumps to a time you type, such as 1:02:03, and
 **Alt+Left** takes you back to where you were before the jump.
 
@@ -245,8 +252,7 @@ up to 100 times. **Set Speed...** (Ctrl+Alt+Shift+Up) takes a number or a
 plain instruction, such as 2.5, "double", "half" or "+20%". **Speed Steps...**,
 also in Preferences, decides how far each press of Ctrl+Shift+Up or
 Ctrl+Shift+Down moves: quarter steps, fine steps of 0.05, a step of your own,
-or a percentage. Earlier builds quietly stopped at 4 times while announcing a
-faster speed; what you choose now is what you hear.
+or a percentage. The speed Cast names is always the speed you hear.
 
 ### Knowing where you are
 
@@ -409,8 +415,8 @@ name. A name alone is never enough, because plenty of podcasts share one.
 Cast makes sure the episodes at any new address really download, then tells
 you once that the podcast is waiting for you. It does the same for a sneakier
 case: a feed that still loads, but whose episodes have all quietly
-disappeared. Feed Check used to call those healthy. Now it says "Episodes
-gone", and Cast goes looking.
+disappeared. Feed Check says "Episodes gone" for those, and Cast goes
+looking.
 
 Waiting podcasts gather in **Needs Review**, right at the top of your
 podcasts, with a count. They stay in their own folders too, and Cast stops
@@ -513,7 +519,7 @@ download in Progress.
 Press **Alt+Shift+R** to read the episode's transcript. If no episode is
 selected, Cast uses the one playing. The transcript opens in a reader where
 your cursor stays put while you listen, so playback never pulls you away from
-the line you are reading. **Ctrl+.** jumps to the part that is playing now.
+the line you are reading. **Ctrl+Period** jumps to the part that is playing now.
 
 The reader has its own single keys for moving through a conversation. **S**
 skips to the next change of speaker, and **Alt+S** stays with one person and
@@ -631,9 +637,8 @@ every message.
 
 ## Getting 2.0, and what carries over
 
-**New to Cast?** When 2.0 is ready, download the installer or the portable
-ZIP from the QUILL Cast page on [the QUILL for All
-website](https://www.quillforall.org/). The installer installs for you alone,
+**New to Cast?** Install it from QuillVille, the QUILL family's app store, or
+download the installer or the portable ZIP. The installer installs for you alone,
 with no administrator prompt. Choose Full, or keep Documentation selected in
 Custom, to have the user guide, the tutorials and these notes on your
 computer. The portable ZIP runs from any folder you extract it to; keep its
@@ -658,10 +663,9 @@ A few things work differently now:
 - **Save and Close instead of OK and Cancel** in windows that change
   settings, so you can try something and adjust it. Ctrl+S saves too.
 
-**Help > Release Channel...** keeps you on Stable, the version we check with
-JAWS and NVDA, unless you choose Beta or Dev. Cast never installs an update
-without asking, and if one ever fails to start, it puts back the version you
-had.
+**Help > Release Channel...** keeps you on Stable unless you choose another
+channel. Cast never installs an update without asking, and if one ever fails
+to start, it puts back the version you had.
 
 ## System requirements
 
@@ -695,9 +699,9 @@ proper introductions.
 
 ## Thank you
 
-Thank you to everyone who tested the previews, sent in a feed that would not
-load, and told me where they got stuck. Every one of those messages made Cast
-better for the next listener.
+Thank you to everyone who sent in a feed that would not load and told me
+where they got stuck. Every one of those messages made Cast better for the
+next listener.
 
 Start with Ctrl+N, follow something you love, and press F1 whenever you
 wonder where you are. Then let me know what you think. Happy listening.

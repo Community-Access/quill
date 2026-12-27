@@ -5,7 +5,10 @@ habits that help you find everything else.
 
 ## 1. Install and first launch
 
-1. Run the QUILL installer and launch QUILL.
+1. Run the QUILL installer and launch QUILL. Setup offers **Create a desktop
+   icon**; it starts unchecked, and an update keeps whatever you chose last
+   time. The last page has **Launch QUILL for All now**, already checked, so
+   QUILL opens when you choose **Finish**.
 2. The startup wizard asks how you like to work and picks a **feature
    profile**. A profile decides which features show in the menus, so they stay
    short. If you are not sure, pick the simpler option. Nothing is removed,
