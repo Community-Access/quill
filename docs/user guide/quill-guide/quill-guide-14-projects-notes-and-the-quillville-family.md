@@ -463,12 +463,12 @@ uses a built-in fallback, and the feature works either way.
 QUILL can take your settings, and those of every other QUILL app on this
 computer, to a new computer in one file.
 
-1. On the old computer, choose **File > Back Up Family Settings...**,
+1. On the old computer, choose **File > Backups and Recovery > Back Up Family Settings...**,
    or press **Ctrl+Shift+P** and search for Back Up Family Settings. Save
    the zip file. Copy it to the new computer by
    memory stick, email or a cloud folder.
 2. On the new computer, install QUILL and choose
-   **File > Restore Family Settings...**, or press **Ctrl+Shift+P** and
+   **File > Backups and Recovery > Restore Family Settings...**, or press **Ctrl+Shift+P** and
    search for Restore Family Settings. Pick the file. QUILL says which apps' settings
    it will change. If another QUILL app is open, it asks you to close that app
    first and stops. Then it asks Yes or No, and writes nothing until you choose

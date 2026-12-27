@@ -405,21 +405,24 @@ class MenuBuilderMixin:
             self._id_reopen_last_session,
             self._menu_label(_("Reopen Last Session..."), "file.reopen_last_session"),
         )
-        file_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
-        file_menu.Append(
+        # Four related recovery commands share a submenu. File's 36 distinct
+        # access letters/digits are already exhausted in some arrangements;
+        # two more keyless leaves would displace Scribe and Print Studio.
+        recovery_menu = wx.Menu()
+        recovery_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
+        recovery_menu.Append(
             self._id_restore_previous_version,
-            self._menu_label(_("Restore Previous Version..."), "file.restore_previous_version"),
+            self._menu_label(_("Restore &Previous Version..."), "file.restore_previous_version"),
         )
-        # The family's settings in one file, the same as QuillVille's Tools menu and
-        # QUILL Lite's File menu, for moving to a new computer.
-        file_menu.Append(
+        recovery_menu.Append(
             self._id_backup_family_settings,
-            self._menu_label(_("Back Up Family Settings..."), "file.backup_family_settings"),
+            self._menu_label(_("Back &Up Family Settings..."), "file.backup_family_settings"),
         )
-        file_menu.Append(
+        recovery_menu.Append(
             self._id_restore_family_settings,
-            self._menu_label(_("Restore Family Settings..."), "file.restore_family_settings"),
+            self._menu_label(_("Restore &Family Settings..."), "file.restore_family_settings"),
         )
+        file_menu.AppendSubMenu(recovery_menu, _("Backups and Recover&y"))
         file_menu.AppendSeparator()
         # --- Current-file operations (Power Tools recirculation, menus.md Phase 4) ---
         self._append_power_tools_file_ops_items(file_menu)

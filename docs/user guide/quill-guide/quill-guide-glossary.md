@@ -99,7 +99,7 @@ did not expect it (a crash, a power cut, an accidental close), it notices the
 unsaved work the next time it starts and offers to bring back the last version
 it kept. Recovery files are kept apart from your own saved files, so a damaged
 recovery file can never overwrite your original. Manage them in
-**File > Restore Backup...**.
+**File > Backups and Recovery > Restore Backup...**.
 
 **Remote Site**
 A saved connection to a server, so QUILL can open and save files there directly.

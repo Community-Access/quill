@@ -434,6 +434,8 @@ def test_family_backup_commands_have_reachable_file_rows_without_default_key(
         ]
         assert len(matches) == 1
         assert not matches[0].key
+        expected_parent = ("file", "backups and recovery") if app == "quill" else ("file",)
+        assert tuple(normalise(part).casefold() for part in matches[0].path[:-1]) == expected_parent
     assert any(
         normalise(item.path[-1]).casefold() == "command palette"
         and _canonical(item.key) == _canonical(PALETTE_KEY)

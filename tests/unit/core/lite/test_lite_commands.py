@@ -54,9 +54,9 @@ def _items() -> list[tuple[str, str, str, str]]:
 #: reason). The route is the menu's own Alt path, which the access-key checks
 #: below keep unique. Shrink this, never grow it without an argument.
 KEYLESS_WITH_REASON: dict[str, str] = {
-    "cmd_backup_family_settings": "As in QUILL (rules 2/8/9): File > Back Up Family "
+    "cmd_backup_family_settings": "As in QUILL, keyless (rules 2/8/9): Lite File > Back Up Family "
     "Settings... or Ctrl+Shift+P Command Palette; no suitable shared chord.",
-    "cmd_restore_family_settings": "As in QUILL: File > Restore Family Settings... "
+    "cmd_restore_family_settings": "As in QUILL, keyless: Lite File > Restore Family Settings... "
     "or Ctrl+Shift+P Command Palette rather than an unsafe Ctrl+Alt punctuation default.",
     "cmd_dictation_command": "Deliberately vacated (command-key.md decision 5): F11 is the "
     "Command Key now, commands only, and the command word reaches the same dictation phrases; "

@@ -1,4 +1,4 @@
-"""MainFrame mixin for restore points — File > Restore Previous Version.
+"""MainFrame mixin for restore points — File > Backups and Recovery > Restore Previous Version.
 
 The first shipped slice of the QUILL Sync plan (docs/planning/quill-sync-plan.md,
 section 7). Every successful save snapshots the document's canonical text via
@@ -102,7 +102,7 @@ class RestorePointsMixin:
         except Exception:  # noqa: BLE001 - a snapshot must never break a save
             _log.warning("restore point not recorded for %s", document, exc_info=True)
 
-    # -- File > Restore Previous Version ------------------------------------- #
+    # -- File > Backups and Recovery > Restore Previous Version ---------------------------- #
 
     def restore_previous_version(self) -> None:
         wx = self._wx

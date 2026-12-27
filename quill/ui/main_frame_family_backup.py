@@ -1,6 +1,6 @@
-"""File > Back Up Family Settings and File > Restore Family Settings, in QUILL.
+"""File > Backups and Recovery, in QUILL.
 
-The same two commands, on the same chords, as QUILL Lite's File menu (rule 2)
+The same two commands, without default chords, as QUILL Lite's File menu (rule 2)
 and the same file as QuillVille's Tools menu: one zip with the settings of every
 QUILL app on this computer. The work is :mod:`quill.ui.family_backup_commands`;
 this adapter only hands it QUILL's window, modal path and announcer.
@@ -17,7 +17,7 @@ class FamilyBackupMixin:
     """The two File-menu rows, for :class:`quill.ui.main_frame.MainFrame`."""
 
     def backup_family_settings(self) -> Any:
-        """File > Back Up Family Settings (or Command Palette)."""
+        """File > Backups and Recovery > Back Up Family Settings (or Command Palette)."""
         from quill.ui.family_backup_commands import back_up_family_settings
 
         return back_up_family_settings(
@@ -27,7 +27,7 @@ class FamilyBackupMixin:
         )
 
     def restore_family_settings(self) -> Any:
-        """File > Restore Family Settings (or Command Palette): confirms before staging."""
+        """File > Backups and Recovery > Restore Family Settings (or Command Palette)."""
         from quill.ui.family_backup_commands import restore_family_settings
 
         return restore_family_settings(
