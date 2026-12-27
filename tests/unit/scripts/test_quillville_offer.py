@@ -139,9 +139,9 @@ def test_a_dark_app_lists_each_missing_sign() -> None:
 
 
 def test_a_held_wave_is_explained() -> None:
-    signs = {"player": {"lit": False, "missing_signs": ["held by its owner"]}}
+    signs = {"quillpress": {"lit": False, "missing_signs": ["held by its owner"]}}
     assert 'wave in quill/core/release_catalog.py is still "held"' in qo.report(
-        "player", "offer", signs
+        "quillpress", "offer", signs
     )
 
 
