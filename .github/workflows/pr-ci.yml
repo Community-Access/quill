@@ -115,7 +115,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e .[dev,ui]
-      - name: Run unit and accessibility tests (shard ${{ matrix.shard }} of 8)
+      - name: Run unit and accessibility tests (pool ${{ matrix.shard }} of 16)
         timeout-minutes: 20
         # -n 4 --dist=loadfile: the single-process run was silently
         # accumulating native Windows window-creation resources across the
@@ -163,7 +163,7 @@ jobs:
         # own file, so each file still stays on one worker (module-scoped
         # wx_app fixtures still work), and the machine_global files share one.
         env:
-          QUILL_TEST_SHARD: ${{ matrix.shard }}/8
+          QUILL_TEST_SHARD: ${{ matrix.shard }}/16
         run: |
           pytest tests\unit tests\accessibility -q -n 4 --dist=loadgroup `
             --timeout=300 --timeout-method=thread `
@@ -177,6 +177,35 @@ jobs:
             --ignore=tests\unit\ui\test_browse_and_download_prefs_dialogs.py `
             --cov=quill.core --cov=quill.io `
             --cov-report=
+      # Keep eight runners, but recycle all four xdist workers halfway through
+      # each runner's balanced share. A fourth unrelated native-window test
+      # crashed a long-lived worker after the three specific files were
+      # isolated (2026-12-27). The existing deterministic file selector
+      # partitions the same complete roster into sixteen smaller pools.
+      # Runner k executes pools k and k+8 in separate processes, never at the
+      # same time; machine-global groups retain their one-worker rule.
+      # This limits cumulative native state without hiding a crash or changing
+      # a test. Both pools must pass and the second appends to the first's
+      # coverage data before the same aggregate check.
+      - name: Run unit and accessibility tests (second pool on runner ${{ matrix.shard }} of 8)
+        timeout-minutes: 20
+        env:
+          QUILL_TEST_SHARD: ${{ matrix.shard }}/16
+        run: |
+          $first = [int](($env:QUILL_TEST_SHARD -split '/')[0])
+          $env:QUILL_TEST_SHARD = "$($first + 8)/16"
+          pytest tests\unit tests\accessibility -q -n 4 --dist=loadgroup `
+            --timeout=300 --timeout-method=thread `
+            --ignore=tests\unit\core\test_thesaurus.py `
+            --ignore=tests\unit\ui\test_dialog_inventory.py `
+            --ignore=tests\unit\ui\test_rich_heading_organizer.py `
+            --ignore=tests\unit\apps\test_cast_peer_windows.py `
+            --ignore=tests\unit\apps\beacon\test_bulk_ops.py `
+            --ignore=tests\unit\apps\test_player_lyrics.py `
+            --ignore=tests\unit\ui\radio\test_clear_recent_searches.py `
+            --ignore=tests\unit\ui\test_browse_and_download_prefs_dialogs.py `
+            --cov=quill.core --cov=quill.io `
+            --cov-append --cov-report=
       - name: Run dialog-inventory gate tests (isolated process)
         if: matrix.shard == 1
         run: |
