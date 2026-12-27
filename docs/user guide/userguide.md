@@ -223,6 +223,7 @@ exactly what is sent where before you send anything.
 - [Document Q&A](quill-guide/quill-guide-10-ai-when-you-want-it.html#document-qa)
 - [Reviewing what the AI suggests](quill-guide/quill-guide-10-ai-when-you-want-it.html#reviewing-what-the-ai-suggests)
 - [AI Privacy Reference](quill-guide/quill-guide-10-ai-when-you-want-it.html#ai-privacy-reference)
+- [Choose how you work with an agent](quill-guide/quill-guide-10-ai-when-you-want-it.html#choose-how-you-work-with-an-agent)
 - [What you learned, and where to go next](quill-guide/quill-guide-10-ai-when-you-want-it.html#what-you-learned-and-where-to-go-next)
 
 ### [Chapter 11: Accessibility, speech and braille](quill-guide/quill-guide-11-accessibility-speech-and-braille.html)
