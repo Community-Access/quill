@@ -144,12 +144,9 @@
     "radio": {
       "lit": true,
       "missing_signs": [],
-      "published": "3.0.4",
-      "version": "3.0.4",
-      "waived": [
-        "whats_new",
-        "guest_book"
-      ]
+      "published": "4.0.0+3",
+      "version": "4.0.0",
+      "waived": []
     },
     "social": {
       "lit": false,
