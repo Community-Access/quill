@@ -55,7 +55,15 @@ def start_poll(host: Any) -> Any:
             host._restore_from_tray()
             open_episode_link(host, link=link)
 
+    from quill.ui.surface_lifetime import stop_timer_on_destroy
+
     timer = wx.Timer(host.frame)
     host.frame.Bind(wx.EVT_TIMER, poll, timer)
+    # Stopped when the frame is destroyed, not when MainLoop returns: the loop
+    # runs on after the frame goes, and a tick in between sent its timer event
+    # to the freed frame -- QUILL Cast's exit crash (0xC0000374, heap
+    # corruption, about one run in two). The frame owns the timer, so the
+    # frame's destroy is what ends it.
+    stop_timer_on_destroy(host.frame, timer)
     timer.Start(500)
     return timer

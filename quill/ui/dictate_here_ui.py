@@ -102,6 +102,7 @@ class DictateHereMixin:
         self._dictate_here_filter = key_filter
         frame = getattr(self, "frame", None)
         if frame is not None:
+            self._dictate_here_frame_id = frame.GetId()
             frame.Bind(wx.EVT_WINDOW_DESTROY, self._on_dictate_here_frame_destroyed)
 
     def _remove_dictate_here_filter(self) -> None:
@@ -111,7 +112,19 @@ class DictateHereMixin:
             self._dictate_here_filter = None
 
     def _on_dictate_here_frame_destroyed(self, event: Any) -> None:
-        if event.GetEventObject() is getattr(self, "frame", None):
+        """Remove the filter before the frame -- and so this host -- is gone.
+
+        Matched by the frame's ID, never by ``GetEventObject() is self.frame``:
+        during destruction wx hands back a fresh Python wrapper, so the
+        identity test was never true, the filter outlived the frame, and when
+        the host was collected its C++ ``wxEventFilter`` was freed while still
+        in wx's filter list. The next event then walked freed memory -- QUILL
+        Cast's exit crash, 0xC0000374 heap corruption about one run in two.
+        """
+        from quill.ui.surface_lifetime import destroy_event_matches
+
+        frame = getattr(self, "frame", None)
+        if destroy_event_matches(event, frame, getattr(self, "_dictate_here_frame_id", None)):
             self._remove_dictate_here_filter()
         event.Skip()
 

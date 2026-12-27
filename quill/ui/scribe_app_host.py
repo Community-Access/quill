@@ -374,6 +374,16 @@ class AppScribeMixin(ScribeEntryPoints):
         wx.CallLater(5000, self._scribe_start)
 
     def _scribe_start(self) -> None:
+        from quill.ui.surface_lifetime import window_is_going
+
+        try:
+            frame = self._scribe_frame()
+        except (AttributeError, RuntimeError):
+            frame = None
+        if frame is not None and window_is_going(frame):
+            # Closed inside the five seconds: building a controller now would
+            # bind to a window that is being torn down.
+            return
         try:
             self._scribe().start_if_jobs_waiting()
         except RuntimeError:  # the window closed before the five seconds were up

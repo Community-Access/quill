@@ -128,7 +128,9 @@ def test_the_controller_is_released_with_its_hosts_window(isolated: Any) -> None
     assert controller_for(host) is made
     service = _Service()
     made._service = service
-    frame.GetEventHandler().ProcessEvent(wx.WindowDestroyEvent(frame))  # as Destroy sends
+    event = wx.WindowDestroyEvent(frame)
+    event.SetId(frame.GetId())  # as wxWindowBase::SendDestroyEvent sends it
+    frame.GetEventHandler().ProcessEvent(event)
     frame.Destroy()
     assert made.released and service.stopped
     assert _INSTANCES.get(id(host)) is not made
@@ -136,6 +138,32 @@ def test_the_controller_is_released_with_its_hosts_window(isolated: Any) -> None
     assert again is not made and not again.released
     made._deliver("error", q.Job(file_name="Gone.pdf", message="late"))
     assert host.said == []  # an event after the window closed is dropped
+
+
+def test_the_controller_is_released_when_wx_hands_back_a_fresh_wrapper(
+    isolated: Any,
+) -> None:
+    """While a window is going, wx gives its destroy event a fresh wrapper, so
+    an identity test never matched and the controller outlived its window."""
+    import wx
+
+    from quill.ui.scribe_controller import controller_for
+
+    frame = wx.Frame(None)
+    try:
+        host = _WindowHost(frame)
+        made = controller_for(host)
+        made._service = _Service()
+        stand_in = wx.Frame(None)  # another wrapper carrying the frame's ID
+        try:
+            event = wx.WindowDestroyEvent(stand_in)
+            event.SetId(frame.GetId())
+            frame.GetEventHandler().ProcessEvent(event)
+        finally:
+            stand_in.Destroy()
+        assert made.released
+    finally:
+        frame.Destroy()
 
 
 def test_a_new_host_with_a_reused_id_never_inherits_a_controller(isolated: Any) -> None:
@@ -161,7 +189,9 @@ def test_the_destroy_of_a_child_window_does_not_release_the_controller(
         host = _WindowHost(frame)
         made = controller_for(host)
         child = wx.Panel(frame)
-        frame.GetEventHandler().ProcessEvent(wx.WindowDestroyEvent(child))
+        event = wx.WindowDestroyEvent(child)
+        event.SetId(child.GetId())  # a child's destroy carries the child's ID
+        frame.GetEventHandler().ProcessEvent(event)
         assert made.released is False
     finally:
         frame.Destroy()

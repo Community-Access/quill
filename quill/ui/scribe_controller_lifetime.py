@@ -34,8 +34,16 @@ class ScribeLifetimeMixin:
         if not isinstance(window, wx.Window):
             return
 
+        from quill.ui.surface_lifetime import destroy_event_matches
+
+        window_id = window.GetId()
+
         def destroyed(event: Any) -> None:
-            if event.GetEventObject() is window:  # not one of its children
+            # By ID, not identity: while the window is going wx hands back a
+            # fresh wrapper, so ``GetEventObject() is window`` never held and
+            # the controller outlived its window. Its children's destroy
+            # events carry their own IDs.
+            if destroy_event_matches(event, window, window_id):
                 self.release()
             event.Skip()
 

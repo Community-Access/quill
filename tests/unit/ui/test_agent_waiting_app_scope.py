@@ -175,6 +175,7 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
 
     from quill.apps.lite_shell import QuillLiteShell
     from quill.apps.lite_window import DocumentFrame
+    from quill.core.ai.app_task import AppTaskSpec
     from quill.core.announce.service import AnnouncementService
     from quill.core.lite.settings import Settings as LiteSettings
     from quill.core.settings import Settings
@@ -248,7 +249,12 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
             # another native task frame on that same app's live registry.
             editor = editors[0]
             editor._open_app_task(
-                SimpleNamespace(title="Second task", agent_id="synthetic"),
+                AppTaskSpec(
+                    app="quill",
+                    agent_id="synthetic",
+                    title="Second task",
+                    instructions="Synthetic task; no work is sent.",
+                ),
                 lambda _context: [],
                 instruction_help="Synthetic task; no work is sent.",
             )
