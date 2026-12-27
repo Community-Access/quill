@@ -17,6 +17,7 @@ from quill.core.ai.agent_looks import (
     SignalPackId,
     apply_preset,
 )
+from quill.core.ai.agent_voice_turns import normalize_silence_tenths
 
 if TYPE_CHECKING:
     from quill.core.transcription_settings import EditorDictationSettings
@@ -121,6 +122,9 @@ def normalize_fields(data: Mapping[str, Any]) -> dict[str, Any]:
             read_voice_aliases(data.get("agent_voice_aliases"))
         ),
         "agent_voice_review_corrections": data.get("agent_voice_review_corrections") is True,
+        "agent_voice_silence_tenths": normalize_silence_tenths(
+            data.get("agent_voice_silence_tenths")
+        ),
     }
 
 

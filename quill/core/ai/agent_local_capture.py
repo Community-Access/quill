@@ -5,9 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Protocol
 
+from quill.core.ai.agent_voice_turns import valid_silence_seconds
 from quill.core.ai.voice_capture import (
     CaptureResult,
     CaptureRoute,
+    CaptureState,
     ComposerTarget,
     VoiceCapture,
     local_engine_candidates,
@@ -171,6 +173,16 @@ class AgentLocalCapture:
     ) -> bool:
         if not enabled or self.active:
             return False
+        continuous = silence_seconds is not None or on_silence is not None
+        if continuous and (
+            not valid_silence_seconds(silence_seconds)
+            or not callable(on_silence)
+            or not voice_mode
+            or send_on_release
+            or pending_read_only
+        ):
+            self.notice("Choose a valid pause in an explicit text-only voice conversation first.")
+            return False
         try:
             target = self._target()
             candidates = self._candidates(language)
@@ -225,7 +237,11 @@ class AgentLocalCapture:
         return False
 
     def phrase_ended(self, number: int) -> None:
-        if self.is_current(number) and self._on_silence is not None:
+        if (
+            self.is_current(number)
+            and self._capture.state is CaptureState.RECORDING
+            and self._on_silence is not None
+        ):
             self._on_silence()
 
     def finish(self, *, released: bool = False) -> bool:

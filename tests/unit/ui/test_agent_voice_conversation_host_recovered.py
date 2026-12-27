@@ -105,7 +105,8 @@ class Chat(ChatRepliesMixin):
 def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     settings = Settings(agent_voice_input_enabled=True, agent_voice_output_enabled=True)
     lock = Lock()
-    notes, devices, players, provider = [], [], [], []
+    notes, devices, players, provider, saves = [], [], [], [], []
+    owner = SimpleNamespace(settings=settings)
     callbacks = Queue()
     chat = Chat()
     chat.active = True
@@ -169,7 +170,13 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     binding.closed = False
     binding.window = chat
     binding.panel = panel
-    binding.hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill")
+    binding.hooks = AgentVoiceHooks(
+        settings,
+        lambda: saves.append(settings.agent_voice_silence_tenths),
+        AnnouncementService([]),
+        "quill",
+        owner=owner,
+    )
     binding.composer = lambda: chat._message
     binding.pending = lambda: None
     view = SimpleNamespace(window=chat, model=chat._conversation.model)
@@ -183,10 +190,15 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     )
     view.model.subscribe(lambda _: binding.pending_changed())
     monkeypatch.setattr(native, "microphone_holder", lambda: "quill" if lock.held else None)
+    monkeypatch.setattr(native, "installed_local_engines", lambda _: ("whisper",))
+    monkeypatch.setattr(
+        native, "installed_agent_voices", lambda _: {"sapi5": [VoiceOption("local", "Local")]}
+    )
 
     assert not devices and not provider
-    continuous.begin_confirmed(1.2)
-    assert lock.held and len(devices) == 1
+    continuous._begin_selected(binding.hooks, view.model, chat._message, 27)
+    assert saves == [27] and settings.agent_voice_silence_tenths == 27
+    assert lock.held and len(devices) == 1 and capture.silence_seconds == 2.7
     devices[-1].listener.on_phrase(RecognizedPhrase((), "What is"))
     assert lock.held and not provider  # forced/unknown endpoint is not auto-submitted
     devices[-1].listener.on_phrase(RecognizedPhrase((), "snow?", endpoint_silence=True))
@@ -210,7 +222,115 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     players[-1].drain.set()
     fn, args = callbacks.get(timeout=2)
     fn(*args)
-    assert len(devices) == 2 and lock.held
+    assert len(devices) == 2 and lock.held and capture.silence_seconds == 2.7
+    assert continuous.key()  # explicit Ctrl+F9 finish works with no elapsed silence
+    assert not lock.held and len(provider) == 1
     continuous.stop()
     assert not lock.held and not continuous.active
     assert view.model.turns[-1].instruction == "What is snow?"
+
+
+def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(monkeypatch):
+    import wx
+
+    settings = Settings(
+        agent_voice_input_enabled=True,
+        agent_voice_output_enabled=True,
+        agent_voice_silence_tenths=37,
+    )
+    owner = SimpleNamespace(settings=settings)
+    model = Conversation().model
+    notes, saved, starts, queued, number_dialogs = [], [], [], [], []
+    composer = Field()
+    window = SimpleNamespace(IsActive=lambda: True, _busy=False)
+    panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(ready_to_listen=lambda: True),
+        _status=notes.append,
+    )
+    binding = SimpleNamespace(
+        closed=False,
+        hooks=AgentVoiceHooks(
+            settings,
+            lambda: saved.append(settings.agent_voice_silence_tenths),
+            AnnouncementService([]),
+            "quill",
+            owner=owner,
+        ),
+        composer=lambda: composer,
+        pending=lambda: None,
+        panel=panel,
+    )
+    view = SimpleNamespace(window=window, model=model)
+    continuous = native.NativeVoiceConversation(view, binding, send=lambda: False)
+    continuous.begin_confirmed = starts.append  # isolate accepted UI route from recorder
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    monkeypatch.setattr(native, "installed_local_engines", lambda _: ("whisper",))
+    monkeypatch.setattr(
+        native, "installed_agent_voices", lambda _: {"sapi5": [VoiceOption("local", "Local")]}
+    )
+    chosen = [54]
+    responses = []
+
+    class Dialog:
+        def SetHelpText(self, _text):
+            pass
+
+        def Destroy(self):
+            pass
+
+        def GetValue(self):
+            return chosen[0]
+
+    def number_dialog(*args):
+        number_dialogs.append(args[-3:])
+        return Dialog()
+
+    monkeypatch.setattr(native.wx, "MessageDialog", lambda *_: Dialog())
+    monkeypatch.setattr(native.wx, "NumberEntryDialog", number_dialog)
+    monkeypatch.setattr(native, "show_modal_dialog", lambda *_: responses.pop(0))
+    monkeypatch.setattr(native.wx, "CallAfter", lambda fn, *args: queued.append((fn, args)))
+
+    responses[:] = [wx.ID_NO]
+    continuous.start()
+    assert not number_dialogs and not queued and not saved
+    responses[:] = [wx.ID_YES, wx.ID_CANCEL]
+    continuous.start()
+    assert number_dialogs[-1] == (37, 2, 100) and not queued and not saved
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    owner.settings = Settings()  # owner changed while callback was queued
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 37 and not saved and not starts
+    owner.settings = settings
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    view.model = Conversation().model
+    fn, args = queued.pop()
+    fn(*args)
+    assert not saved and not starts
+    view.model = model
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 54 and saved == [54] and starts == [5.4]
+
+    def fail_save():
+        raise OSError("Synthetic save failure")
+
+    binding.hooks = AgentVoiceHooks(
+        settings, fail_save, AnnouncementService([]), "quill", owner=owner
+    )
+    chosen[0] = 68
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    assert number_dialogs[-1] == (54, 2, 100)
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 54 and starts == [5.4]

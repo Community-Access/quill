@@ -10,7 +10,14 @@ import wx
 from quill.core.ai.agent_local_capture import installed_local_engines
 from quill.core.ai.agent_local_voice_runtime import installed_agent_voices
 from quill.core.ai.agent_voice_conversation import LocalVoiceConversation
-from quill.core.ai.agent_voice_turns import VoiceTurnState
+from quill.core.ai.agent_voice_turns import (
+    MAX_SILENCE_TENTHS,
+    MIN_SILENCE_TENTHS,
+    VoiceTurnState,
+    normalize_silence_tenths,
+    valid_silence_seconds,
+    valid_silence_tenths,
+)
 from quill.core.ai.conversation_model import SessionState
 from quill.core.dictation_owner import microphone_holder
 from quill.ui.dialog_contract import show_modal_dialog
@@ -35,8 +42,15 @@ class NativeVoiceConversation:
     def active(self) -> bool:
         return self.loop is not None and self.loop.active
 
+    def _settings_current(self) -> bool:
+        hooks = self.binding.hooks
+        owner = getattr(hooks, "owner", None)
+        return self.panel.settings is hooks.settings and (
+            owner is None or getattr(owner, "settings", None) is hooks.settings
+        )
+
     def _idle(self) -> bool:
-        if self.binding.closed or not self.view.window.IsActive():
+        if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
             return False
         composer = self.binding.composer()
         try:
@@ -62,7 +76,7 @@ class NativeVoiceConversation:
         return self.panel.append_continuous(text) and self._send()
 
     def _play(self, text: str, complete: Callable[[bool], None]) -> bool:
-        if self.binding.closed or not self.view.window.IsActive():
+        if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
             return False
         try:
             if microphone_holder() is not None:
@@ -112,6 +126,10 @@ class NativeVoiceConversation:
                 "and clear the idle draft first."
             )
             return
+        hooks = self.binding.hooks
+        settings = hooks.settings
+        model = self.view.model
+        composer = self.binding.composer()
         dialog = wx.MessageDialog(
             self.view.window,
             "In this text-only conversation, ordinary recognized requests will be sent "
@@ -121,7 +139,8 @@ class NativeVoiceConversation:
             "answer, then listening can resume. Voice cannot approve actions or issue "
             "tool commands. Hold on pauses, that's all ends. Ctrl F9 ends listening "
             "or pauses playback. Closing, leaving the window, or a pending question "
-            "stops automatic listening. Start this session?",
+            "stops automatic listening. Resume with Ctrl F9 or the menu; no wake word. "
+            "Start this session?",
             "Start local voice conversation",
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         )
@@ -136,22 +155,63 @@ class NativeVoiceConversation:
             "Pause before sending ordinary speech. Enter tenths of a second.",
             "Tenths of a second",
             "Voice conversation silence",
-            12,
-            2,
-            100,
+            normalize_silence_tenths(settings.agent_voice_silence_tenths),
+            MIN_SILENCE_TENTHS,
+            MAX_SILENCE_TENTHS,
         )
-        silence.SetHelpText("12 means 1.2 seconds. 2 to 100 tenths are supported.")
+        silence.SetHelpText(
+            "12 means 1.2 seconds. 2 to 100 tenths are supported. Your accepted pause "
+            "is remembered for this editor; Cancel does not start listening or change it."
+        )
         try:
             if show_modal_dialog(silence, "Voice conversation silence") != wx.ID_OK:
                 return
-            seconds = silence.GetValue() / 10
+            tenths = silence.GetValue()
         finally:
             silence.Destroy()
 
-        wx.CallAfter(self.begin_confirmed, seconds)
+        if not valid_silence_tenths(tenths):
+            self._report("Choose a pause from 2 to 100 tenths of a second.")
+            return
+        wx.CallAfter(self._begin_selected, hooks, model, composer, tenths)
+
+    def _begin_selected(self, hooks: Any, model: Any, composer: Any, tenths: int) -> None:
+        # Both dialogs are finished; revalidate the exact owner and consented
+        # settings before saving or opening a microphone. Delayed UI callbacks
+        # cannot approve a replacement profile or start a second session.
+        if (
+            self.active
+            or hooks is not self.binding.hooks
+            or model is not self.view.model
+            or composer is not self.binding.composer()
+            or not self._idle()
+            or not self._available()
+            or not valid_silence_tenths(tenths)
+        ):
+            self._report("The conversation or settings changed. Start it again explicitly.")
+            return
+        settings = hooks.settings
+        previous = settings.agent_voice_silence_tenths
+        if type(previous) is not int or previous != tenths:
+            settings.agent_voice_silence_tenths = tenths
+            try:
+                hooks.save()
+            except Exception:  # noqa: BLE001 - do not start after an unverified save
+                settings.agent_voice_silence_tenths = previous
+                self._report("The voice pause preference could not be saved. Nothing started.")
+                return
+        if (
+            hooks is not self.binding.hooks
+            or model is not self.view.model
+            or composer is not self.binding.composer()
+            or not self._settings_current()
+        ):
+            self._report("The conversation or settings changed. Start it again explicitly.")
+            return
+        self.begin_confirmed(tenths / 10)
 
     def begin_confirmed(self, seconds: float) -> None:
-        if self.active or not self._idle():
+        if self.active or not self._idle() or not valid_silence_seconds(seconds):
             return
         if not self.panel.IsShown():
             self.binding.toggle_panel()

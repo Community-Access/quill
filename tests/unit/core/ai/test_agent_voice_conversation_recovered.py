@@ -8,7 +8,7 @@ from quill.core.ai.voice_capture import CaptureResult, CaptureRoute
 from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 
 
-def rig():
+def rig(silence_seconds=1.2):
     chat = Conversation()
     state = SimpleNamespace(
         chat=chat,
@@ -45,6 +45,7 @@ def rig():
         play=play,
         stop_playback=lambda: state.stopped.append(True),
         report=state.notes.append,
+        silence_seconds=silence_seconds,
     )
     return state
 
@@ -133,3 +134,29 @@ def test_playback_failure_and_nonempty_draft_stop_loop():
     assert s.loop.turns.state is VoiceTurnState.PAUSED and len(s.listen) == 1
     s.idle = False
     assert not s.loop.resume()
+
+
+def test_nondefault_pause_hold_and_go_on_never_rearm_inactive_microphone():
+    state = rig(2.7)
+    assert not state.listen
+    assert state.loop.start() and state.listen[-1][0] == 2.7
+    stale_endpoint = state.listen[-1][1]
+    # A key/manual stop works independently of the selected silence.
+    assert state.loop.finish_now()
+    assert state.loop.captured(
+        CaptureResult(CaptureRoute.COMMAND, "Hold on", VoiceIntent(VoiceCommand.HOLD)),
+        unchanged=True,
+    )
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    stale_endpoint()
+    assert len(state.listen) == 1 and not state.sent
+    # A late transcript "Go on" cannot restart a paused listener.
+    resume = CaptureResult(CaptureRoute.COMMAND, "Go on", VoiceIntent(VoiceCommand.RESUME))
+    assert not state.loop.captured(resume, unchanged=True)
+    assert len(state.listen) == 1
+    assert state.loop.resume()  # explicit key/menu action
+    assert state.listen[-1][0] == 2.7
+    state.listen[-1][1]()
+    assert not state.loop.captured(resume, unchanged=True)
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    assert len(state.listen) == 2 and not state.sent

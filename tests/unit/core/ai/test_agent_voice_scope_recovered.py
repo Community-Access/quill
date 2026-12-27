@@ -26,6 +26,8 @@ def test_scoped_choices_persist_on_actual_both_product_settings(store, tmp_path,
     else:
         load, save = lambda: store.load(path), lambda settings: store.save(settings, path)
     live = store.Settings()
+    assert live.agent_voice_silence_tenths == 12
+    live.agent_voice_silence_tenths = 37
     default = VoiceScope()
     engine = VoiceScope("by_engine", "codex")
     role = VoiceScope("by_role", "agent")
@@ -44,6 +46,7 @@ def test_scoped_choices_persist_on_actual_both_product_settings(store, tmp_path,
     )
     save(live)
     loaded = load()
+    assert loaded.agent_voice_silence_tenths == 37
     assert not loaded.agent_voice_input_enabled and not loaded.agent_voice_output_enabled
     assert voice_choice(loaded.agent_local_voice_choices, engine)["voice_id"] == "personal"
     local = {
