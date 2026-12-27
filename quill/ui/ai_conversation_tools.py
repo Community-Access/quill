@@ -315,12 +315,29 @@ def show_message_list(
 
 def view_message(parent: wx.Window, message: ChatMessage) -> bool:
     """One message, rendered: real headings and tables for browse mode."""
-    if owner_protected(parent):
-        return read_message_as_text(parent, ChatMessage(1, 1, "Protected message", HELD))
-    from quill.ui.preview_dialog import MarkdownPreviewDialog
+    scope = ReadReviewScope(parent)
+    try:
+        if scope.protected:
+            return read_message_as_text(parent, ChatMessage(1, 1, "Protected message", HELD))
+        if not scope.check():
+            return False
+        try:
+            from quill.ui.preview_dialog import MarkdownPreviewDialog
 
-    MarkdownPreviewDialog(parent, message.position, message_view_html(message)).show()
-    return True  # formatted WebView retirement is a separate, unverified boundary
+            body = message_view_html(message)
+            if not scope.check():
+                return False
+            result = MarkdownPreviewDialog(parent, message.position, body).show_for_review(scope)
+        except (ImportError, RuntimeError):
+            # Do not offer the old raw snapshot again after its owner changed.
+            result = None
+        if result is not None:
+            return result and scope.check()
+        if not scope.check():
+            return False
+        return read_message_as_text(parent, message) and scope.check()
+    finally:
+        scope.close()
 
 
 class _MessageTextDialog(wx.Dialog):

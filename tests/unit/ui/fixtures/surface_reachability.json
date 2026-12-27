@@ -20,6 +20,7 @@
   "quill.ui.agent_activity_window": "reachable",
   "quill.ui.agent_approval": "reachable",
   "quill.ui.agent_fork_draft_dialog": "reachable",
+  "quill.ui.agent_formatted_review": "reachable",
   "quill.ui.agent_grants_dialog": "reachable",
   "quill.ui.agent_guided_panel": "reachable",
   "quill.ui.agent_learning_dialog": "reachable",
