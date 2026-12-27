@@ -22,6 +22,7 @@ def snapshot(frame):
         "unwatch_pull_request",
         "review_watched_failures",
         "inspect_watched_failure_log",
+        "review_local_repair_setup",
     }
     supports = getattr(frame.provider, "supports", None) if hasattr(frame, "provider") else None
     if not callable(supports):

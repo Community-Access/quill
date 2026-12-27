@@ -1,6 +1,6 @@
 """Native Review Local Repair Setup; review only, never execution.
 
-The future Workbench command supplies its existing authenticated API, selected
+The selected Workbench command supplies its existing authenticated API, selected
 failure offer, current consent/account lease, owner-selected local folders and
 background lane. This seam performs no checkout, task start, log send or write.
 Native selection is checked on the UI thread before/after both background stages.
@@ -75,7 +75,8 @@ def review_text(intent: LocalRepairIntent) -> str:
         "\n".join(f"{label}: {value}" for label, value in fields)
         + "\n\nThe original checkout and any uncommitted work stay as they are. "
         "Continue checks these exact details again. It does not create a worktree, "
-        "read a job log, send anything to an AI, or start a repair."
+        "read a job log, send anything to an AI, or start a repair. "
+        "Supervised Start is unavailable; ordinary Local Worktree is a separate action."
     )
     if len(text) > 32_000:
         raise ValueError("The exact repair context is too long to review safely.")
@@ -158,6 +159,7 @@ class LocalRepairReview:
         show_review: Callable[[LocalRepairIntent], bool],
         on_reviewed: Callable[[LocalRepairIntent], None],
         announce: Callable[[str], None],
+        on_finished: Callable[[], None] | None = None,
     ) -> None:
         self.api = api
         self.target = target
@@ -170,6 +172,7 @@ class LocalRepairReview:
         self._show = show_review
         self._on_reviewed = on_reviewed
         self._announce = announce
+        self._on_finished = on_finished
         self._active = threading.Event()
         self._started = False
         self._stage = "idle"
@@ -194,8 +197,16 @@ class LocalRepairReview:
             return False
 
     def cancel(self) -> None:
+        if self._stage == "done":
+            return
         self._active.clear()
         self._stage = "done"
+        if self._on_finished is not None:
+            self._on_finished()
+
+    def cancel_if_stale(self) -> None:
+        if self._started and self._active.is_set() and not self._is_selected():
+            self.cancel()
 
     def _failed(self, _error: BaseException | None = None) -> None:
         if self._is_selected():

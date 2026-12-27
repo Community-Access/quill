@@ -27,12 +27,14 @@ PR_WATCH_VERBS = {
     "unwatch_pull_request": frozenset({"item"}),
     "review_watched_failures": frozenset({"item"}),
     "inspect_watched_failure_log": frozenset({"item"}),
+    "review_local_repair_setup": frozenset({"item"}),
 }
 PR_WATCH_REASONS = {
     "watch_pull_request": "Choose an open pull request and allow GitHub network access first.",
     "unwatch_pull_request": "Choose a pull request currently watched in this window.",
     "review_watched_failures": "Choose a pull request with a completed failed watch.",
     "inspect_watched_failure_log": "Choose a pull request with a completed failed watch.",
+    "review_local_repair_setup": "Choose one watched failure in a window with local Git access.",
 }
 _MAX_WATCHES = 8
 
@@ -150,7 +152,25 @@ class GitHubWorkbenchPullWatchMixin:
                 watch.stop()
                 self._say(f"Stopped watching {target.repository}#{target.number}.")
 
+    def _fits_review_local_repair_setup(self, row: object) -> bool:
+        from quill.ui.github_workbench_repair_setup import repair_setup_available
+
+        return repair_setup_available(self, row)
+
+    def _do_review_local_repair_setup(self, _ref: Any, row: object) -> None:
+        from quill.ui.github_workbench_repair_setup import begin_local_repair_setup
+
+        begin_local_repair_setup(self, row)
+
+    def review_local_repair_selection_changed(self) -> None:
+        from quill.ui.github_workbench_repair_setup import cancel_local_repair
+
+        cancel_local_repair(self, stale_only=True)
+
     def stop_pr_watches(self) -> None:
+        from quill.ui.github_workbench_repair_setup import cancel_local_repair
+
+        cancel_local_repair(self)
         for watch in self._pr_watches().values():
             watch.close()
         self._pr_watches().clear()
@@ -158,6 +178,7 @@ class GitHubWorkbenchPullWatchMixin:
 
     def run_pr_watch_round(self) -> None:
         """One timer pass. A late result cannot speak after unwatch/close."""
+        self.review_local_repair_selection_changed()
         for target in tuple(self._pr_failure_offers()):
             if not self._pr_watch_allowed(target):
                 self._pr_failure_offers().pop(target, None)
