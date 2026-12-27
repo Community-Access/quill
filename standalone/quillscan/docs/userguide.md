@@ -69,7 +69,7 @@ compound-file parser.
 
 Somewhere near you is a pile of paper: a letter from the bank, a recipe in a grandparent's handwriting, a manual for something that beeps. QUILL Scan turns that paper into words you can read, correct and keep. Lay a page on the scanner, press **F5**, and a moment later the text is waiting in an ordinary editor, ready for your screen reader, your braille display or your eyes. Each scan adds a page to the same window, so a whole stack becomes one document.
 
-This guide covers QUILL Scan 1.3.0, for Windows 10 or later, 64-bit. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there.
+This guide covers QUILL Scan 1.3.0, for Windows 10 or later, 64-bit. Run the installer and open **QUILL Scan** from the Start menu, or unpack the portable ZIP into a folder of your own and run `QuillScan.exe` there. Setup offers **Create a desktop icon**; it starts unchecked, and an update keeps whatever you chose last time. The last page has **Launch QUILL Scan now**, already checked, so QUILL Scan opens when you choose **Finish**.
 
 The portable copy keeps everything it writes in the `data` folder beside `QuillScan.exe`: settings, logs, the recovery copy, downloaded reading models, the face model, saved keys and temporary files. It never writes to the computer's AppData folder and never adds itself to Windows sign-in, so it can run from a USB stick and leave the computer as it found it. Keep `data` with `QuillScan.exe`; delete it to start afresh.
 

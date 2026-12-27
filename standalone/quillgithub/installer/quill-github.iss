@@ -63,6 +63,13 @@ Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillGitHub.exe"; IconFilename: "{app}\quill-github.ico"; AppUserModelID: "CommunityAccess.QuillGitHub"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillGitHub.exe"; IconFilename: "{app}\quill-github.ico"; AppUserModelID: "CommunityAccess.QuillGitHub"; Check: WantsDesktopIcon
+
+; The desktop icon and "Launch ... now" boxes every family installer offers
+; (Additional Tasks page and Finished page). Native checkboxes, not [Tasks] or
+; postinstall [Run] entries: test_installer_accessible_checkboxes.py says why.
+#define FamilyLaunchExe "QuillGitHub.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
 
 [INI]
 Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#AppVersion}"

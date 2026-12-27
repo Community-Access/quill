@@ -169,11 +169,13 @@ the version number, shown below as `<version>`.
    user profile.
 4. The setup wizard opens. Press Enter on each page to accept the usual
    choices. The full installation includes this guide and the release notes.
-   Then choose **Install**.
+   Setup offers **Create a desktop icon**; it starts unchecked, and an update
+   keeps whatever you chose last time. Then choose **Install**.
 5. If the QuillVille Runtime is not on this computer yet, the installer copies
    it first. NVDA, JAWS and Narrator read the progress bar as a percentage.
-6. On the last page, the **Launch Quill Radio** checkbox starts unchecked.
-   Press **Space** to check it, then choose **Finish**.
+6. The last page has **Launch Quill Radio now**, already checked, so Quill
+   Radio opens when you choose **Finish**. Press **Space** to uncheck it if you
+   would rather start Quill Radio later.
 7. Quill Radio opens with your cursor in the Favorite stations list. The very
    first time, a short welcome comes first. Chapter 2 walks you through it.
 

@@ -140,9 +140,11 @@ it, and as a Portable ZIP file you extract and run.
 2. Choose **Full installation** for offline reading. **Compact installation**
    leaves out the bundled documents. With **Custom installation**, keep
    **Documentation** selected if you want the guide and release notes.
-3. **Create a desktop icon** is optional. On the final page, choose **Launch
-   QUILL Cast** if offered, or open QUILL Cast from the Start menu. Both
-   checkboxes start clear.
+3. Setup offers **Create a desktop icon**; it starts unchecked, and an update
+   keeps whatever you chose last time.
+4. The last page has **Launch QUILL Cast now**, already checked, so QUILL
+   Cast opens when you choose **Finish**. Uncheck it to open QUILL Cast from
+   the Start menu later.
 
 For a **Portable** ZIP, extract the entire archive into a new writable
 folder. Open the extracted folder and run `QUILLCast.exe`. Keep its `data`

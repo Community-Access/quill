@@ -38,7 +38,10 @@ A book you start in one continues in the other, at the same place.
 ### Install and launch
 
 Install QUILL Player from QuillVille, the family's app store, or from its own
-installer. Then open **QUILL Player** from the Start Menu.
+installer. Setup offers **Create a desktop icon**; it starts unchecked, and an
+update keeps whatever you chose last time. The last page has **Launch QUILL
+Player now**, already checked, so QUILL Player opens when you choose
+**Finish**. After that, open **QUILL Player** from the Start Menu.
 
 ### First run
 

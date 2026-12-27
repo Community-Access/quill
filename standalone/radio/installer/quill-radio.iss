@@ -190,6 +190,8 @@ Source: "..\dist\QuillRadio\docs\*"; DestDir: "{app}\docs"; Components: docs; Fl
 ; this script builds the same choices, with the same defaults, out of native
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
+; The desktop icon and launch boxes come from installer\desktop-and-launch.isi,
+; included below, and are the same in every family installer.
 ; Every shortcut launches through {app}\QuillRadio.exe -- the native
 ; launcher, which resolves the shared runtime itself and runs
 ; `-m quill.apps.radio` in it (quilllite.iss says why a shortcut straight
@@ -400,25 +402,19 @@ Type: filesandordirs; Name: "{app}"
 ; The full QUILL uninstaller owns that decision (it is the only
 ; uninstaller that knows the user's preferences).
 
-[Code]
-var
-  { Native checkboxes; see the note at the top of [Icons]. }
-  DesktopIconCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
+; The desktop icon and "Launch ... now" boxes every family installer offers.
+#define FamilyLaunchExe "QuillRadio.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
 
+[Code]
 { A desktop icon an earlier Quill Radio left behind (3.0.1, 2026-09-27).
   Installers before 3.0 pointed it straight at the shared runtime,
   "QuillVilleRuntime.exe -m quill.apps.radio", which skips the native
   launcher -- so the app never learns where the runtime folder is and falls
   back to Windows Media instead of the bundled mpv engine. Such an icon is
-  replaced, not kept: the box starts checked when one exists, the old one is
+  replaced, not kept: the box starts checked when one exists (on either
+  desktop: FamilyHadDesktopIcon, in desktop-and-launch.isi), the old one is
   removed, and [Icons] writes a fresh one through QuillRadio.exe. }
-function HadDesktopIcon(): Boolean;
-begin
-  Result := FileExists(ExpandConstant('{commondesktop}\{#AppName}.lnk')) or
-            FileExists(ExpandConstant('{userdesktop}\{#AppName}.lnk'));
-end;
-
 procedure RemoveOldDesktopIcons();
 begin
   { Best effort: a per-user install may not be allowed to touch the public
@@ -431,70 +427,6 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then
     RemoveOldDesktopIcons();
-end;
-
-procedure InitializeWizard;
-var
-  TasksPage: TWizardPage;
-begin
-  { The page the [Tasks] section used to produce, in the same place in the
-    wizard (after the Start Menu folder page), rebuilt from announcing
-    controls. Unchecked by default, as the tasks were. }
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  DesktopIconCheck := TNewCheckBox.Create(TasksPage);
-  DesktopIconCheck.Parent := TasksPage.Surface;
-  DesktopIconCheck.Left := 0;
-  DesktopIconCheck.Top := ScaleY(8);
-  DesktopIconCheck.Width := TasksPage.SurfaceWidth;
-  DesktopIconCheck.Caption := 'Create a &desktop icon';
-  { Unchecked by default, as the task was -- unless an icon is already there,
-    which is then kept (and repaired; see HadDesktopIcon). }
-  DesktopIconCheck.Checked := HadDesktopIcon();
-end;
-
-function WantsDesktopIcon(): Boolean;
-begin
-  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  { Built when the Finished page is reached, because its label is only laid
-    out by then. Unchecked by default, matching the run entry this replaces.
-    Never offered in a silent install (the entry was skipifsilent), nor when
-    the page is asking to restart (Setup hides its run list then too). }
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
-  begin
-    LaunchCheck := TNewCheckBox.Create(WizardForm);
-    LaunchCheck.Parent := WizardForm.FinishedPage;
-    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
-    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16);
-    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
-    LaunchCheck.Caption := '&Launch {#AppName}';
-    LaunchCheck.Checked := False;
-  end;
-end;
-
-{ The Finish button arrives in NextButtonClick as wpFinished. ewNoWait, like
-  the nowait run entry it replaces, and as the original (non-elevated) user,
-  which is what Setup does for a postinstall entry. }
-procedure LaunchIfChosen(CurPageID: Integer);
-var
-  LaunchResult: Integer;
-begin
-  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
-     and not WizardSilent then
-    ExecAsOriginalUser(ExpandConstant('{app}\QuillRadio.exe'), '', ExpandConstant('{app}'),
-      SW_SHOWNORMAL, ewNoWait, LaunchResult);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  LaunchIfChosen(CurPageID);
 end;
 
 #include "..\..\..\installer\license-radio-group.isi"

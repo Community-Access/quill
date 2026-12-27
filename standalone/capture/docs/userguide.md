@@ -487,6 +487,9 @@ Send it to support@community-access.org, or open an issue on the QUILL project o
 ## Installed and portable editions
 
 The installer adds **QUILL Capture** to Start for the current Windows user.
+Setup offers **Create a desktop icon**; it starts unchecked, and an update
+keeps whatever you chose last time. The last page has **Launch QUILL Capture
+now**, already checked, so QUILL Capture opens when you choose **Finish**.
 The installed edition keeps its profile in `%APPDATA%\QUILL Capture`.
 
 For portable use, extract the whole ZIP to a writable folder or USB drive.

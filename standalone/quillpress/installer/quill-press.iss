@@ -87,6 +87,13 @@ Source: "..\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversi
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"; Components: main
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"; Check: WantsDesktopIcon; Components: main
+
+; The desktop icon and "Launch ... now" boxes every family installer offers
+; (Additional Tasks page and Finished page). Native checkboxes, not [Tasks] or
+; postinstall [Run] entries: test_installer_accessible_checkboxes.py says why.
+#define FamilyLaunchExe "QuillPress.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
 
 [UninstallDelete]
 ; Only Press's own payload; the shared runtime is the fragment's to remove.

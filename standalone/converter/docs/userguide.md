@@ -111,9 +111,11 @@ adapter.
 #### The File Explorer right-click menu
 
 The installer offers three choices, each a standard Windows checkbox: **Create
-a desktop icon** (off by default), **Add "Convert with Quill Converter" to the
-File Explorer right-click menu** (on by default), and, on the last page,
-**Launch Quill Converter** (off by default). With the File Explorer entry on,
+a desktop icon** (off on a first install; an update keeps whatever you chose
+last time), **Add "Convert with Quill Converter" to the File Explorer
+right-click menu** (on by default), and, on the last page, **Launch Quill
+Converter now**, already checked, so Quill Converter opens when you choose
+**Finish**. With the File Explorer entry on,
 right-click any audio or video file Quill Converter reads and choose **Convert
 with Quill Converter**. The file opens in Quill Converter, already queued.
 
