@@ -25,11 +25,19 @@ from typing import Any
 
 import wx
 
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_modal_ids, dialog_alive
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
 
 ShowModal = Callable[[Any, str], int]
+
+
+def _destroy(dialog: wx.Window) -> None:
+    """Destroy *dialog* unless quitting the app already destroyed it with its parent
+    (a second Destroy raised "wrapped C/C++ object ... has been deleted" at exit)."""
+    if dialog_alive(dialog):
+        dialog.Destroy()
+
 
 # a11y: needs manual verification -- screen-reader/braille announcements,
 # keyboard focus order, high contrast, and layout at increased Windows scaling.
@@ -214,7 +222,7 @@ def ask_connect(
             return None
         return dialog.answer
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
 
 
 class PastePasswordDialog(wx.Dialog):
@@ -249,7 +257,7 @@ def ask_paste_password(
             return None
         return dialog.password.GetValue().strip() or None
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
 
 
 # --------------------------------------------------------------------------- #
@@ -301,7 +309,7 @@ def ask_choice(
         index = dialog.rows.GetSelection()
         return None if index == wx.NOT_FOUND else index
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
 
 
 @dataclass(frozen=True)
@@ -528,7 +536,7 @@ def show_report(
     try:
         show_modal(dialog, title)
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
 
 
 class TextQuestionDialog(wx.Dialog):
@@ -573,7 +581,7 @@ def ask_text(
             return None
         return dialog.value.GetValue()
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
 
 
 def confirm(
@@ -597,4 +605,4 @@ def confirm(
     try:
         return show_modal(dialog, title) == wx.ID_YES
     finally:
-        dialog.Destroy()
+        _destroy(dialog)
