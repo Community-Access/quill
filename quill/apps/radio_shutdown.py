@@ -56,6 +56,9 @@ def run_radio_shutdown(app: Any) -> None:
     controller = getattr(app, "_radio_controller", None)
     dial = getattr(controller, "_dial_tuning", None)
     for name, action in (
+        # Stop the wake watcher before tearing down the player. Its daemon
+        # signals shutdown without waiting, as the embedded radio does.
+        ("wake_timer", getattr(getattr(app, "_radio_wake_watcher", None), "shutdown", None)),
         ("dial_tuning", getattr(dial, "shutdown", None)),
         ("player", getattr(controller, "shutdown", None)),
         # The receiver relay is a loopback server and an upstream connection to
