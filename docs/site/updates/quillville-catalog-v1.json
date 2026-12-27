@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T16:03:26Z",
+  "generated_at": "2026-12-27T16:06:43Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -308,10 +308,8 @@
       "name": "QUILL Cast",
       "asset_prefix": "Quill-Cast",
       "tag_key": "cast",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.podcasts",
       "summary": "Follow podcasts, download episodes and keep your place in each one.",
       "description": "QUILL Cast is a podcast app made for people who use a screen reader. Follow podcasts by name or feed address, or bring them over from another app's OPML file; private feeds with a password work too. New episodes, Continue Listening, playlists, the play queue and downloads are all in one window, and Cast shares its library with QUILL and Quill Radio.",
@@ -965,6 +963,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "eMQBJWLedRGvAv9O6suuilyO4rbhYXAwk85qkz9L8uObEJBR0KQM/8rJUf+LuPpAN0HduWpWqLWUwsHEPOEPDQ=="
+  ]
 }
