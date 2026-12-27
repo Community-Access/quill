@@ -195,10 +195,10 @@ class AgentGuidedPanel(wx.Panel):
         selection = self.answer.GetSelection()
         self._reviewing = True
         try:
-            read_message_as_text(self, chat_message_for(model, self._shown.record_id))
+            completed = read_message_as_text(self, chat_message_for(model, self._shown.record_id))
         finally:
             self._reviewing = False
-        if self and self._model is model:
+        if completed and self and self._model is model:
             self.answer.SetSelection(*selection)
             self.answer.SetFocus()
 
@@ -223,13 +223,14 @@ class AgentGuidedPanel(wx.Panel):
         selection = self.answer.GetSelection()
         self._reviewing = True
         try:
-            read_message_as_text(self, ChatMessage(1, 1, "What happened?", review.text))
+            completed = read_message_as_text(self, ChatMessage(1, 1, "What happened?", review.text))
         finally:
             self._reviewing = False
         # A background append cannot replace the answer or steal its caret.
         # Restore only if this same model and selected record still own it.
         if (
-            self
+            completed
+            and self
             and self._model is model
             and model.session.id == review.session_id
             and self._shown is not None

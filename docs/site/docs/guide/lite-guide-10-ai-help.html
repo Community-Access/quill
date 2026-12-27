@@ -2642,6 +2642,19 @@ composer when idle, preserving unsent text and selection. These controls
 do not send, approve or undo anything. Existing task approvals and undo
 retain their separate controls and limits. F1 gives the focused
 control’s help; Alt+F1 gives the current look’s reading help.</p>
+<h3 id="read-why-a-recorded-step-was-refused">Read why a recorded step
+was refused</h3>
+<p>Select a recorded plan, step, tool call, command, file change or
+error in a supported agent reader. In that agent window’s own View menu,
+choose <strong>Why did it do that? (recorded step)…</strong>. This reads
+the selected record’s kind, turn and status. A declined tool call can
+also have a recorded permission-decision reason, such as a required
+approval that was not obtained, but only when that decision was actually
+recorded by QUILL. Otherwise the reader says no separate
+permission-decision reason was recorded. The AI’s stated explanation is
+not proof of why it chose the step. Read the original selected record in
+the ordinary Accessible View where available. This opens a read-only
+explanation, not a new AI request, retry, approval or action.</p>
 <h3 id="compare-independent-fork-replies">Compare independent fork
 replies</h3>
 <p>After completing a reviewed text-only fork, choose <strong>Compare
@@ -2679,6 +2692,11 @@ changes can also be announced through its existing safe announcement
 path. QUILL Lite leaves the same status readable without adding a
 separate speech path. No new global Presenting switch or permission to
 expose protected content is provided by these readers.</p>
+<p>A waiting approval still uses the task’s actual native review
+controls. A stale or replaced question cannot use an old dialog to
+authorize a different request. If the same question is held because the
+presentation policy changes during review, answer it again explicitly
+when eligible. Guided does not permit a grant for the whole task.</p>
 <h3 id="optional-local-voice-controls">Optional local voice
 controls</h3>
 <p>In a supported native agent window, choose <strong>Agent voice
@@ -2711,6 +2729,14 @@ speech is optional. Use <strong>Stop readback</strong> to interrupt it.
 Brief me, review a conversation recap or save a local WAV recap from
 View where offered.</li>
 </ul>
+<p>When <strong>Save this recap as local WAV…</strong> is offered,
+review the text and choose a new WAV filename. The installed local voice
+renders it without an AI request or playback. A changed or closed owner,
+changed conversation, reader or settings, or changed presentation
+privacy state cancels a stale review rather than publishing that old
+recap. Select the command again for a fresh review. An existing file is
+never overwritten; recognized secret redaction is not a guarantee that
+personal prose is private.</p>
 <p>Text-only AI Conversation windows also offer explicitly enabled
 <strong>Send ordinary text on release</strong> and a voice conversation
 mode. These are off until you enable them, use local microphone

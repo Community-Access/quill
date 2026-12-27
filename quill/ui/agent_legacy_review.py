@@ -18,7 +18,12 @@ from quill.ui.agent_braille_panel import AgentBraillePanel
 from quill.ui.agent_document_panel import AgentDocumentPanel
 from quill.ui.agent_outline_panel import AgentOutlinePanel
 from quill.ui.agent_views_host import ReaderDispatch, ViewPosition
-from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
+from quill.ui.conversation_read_privacy import HELD, ReadReviewScope
+from quill.ui.dialog_contract import (
+    apply_modal_ids,
+    bind_close_button,
+    show_modal_dialog,
+)
 from quill.ui.dpi import dip, dip_size
 from quill.ui.surface_lifetime import destroy_event_matches
 
@@ -120,6 +125,15 @@ class LegacyReviewViews:
         panel = self.panels.get(look)
         if panel is None:
             panel = self._make_panel(look)
+        if not self._dispatch.active:
+            # A transition can occur while native child controls are constructed.
+            if panel:
+                panel.Hide()
+                self.sizer.Detach(panel)
+                panel.Destroy()
+            self.panels.pop(look, None)
+            self._last_focus.pop(look, None)
+            return
         if self.active is not None:
             self.sizer.Show(self.active, False)
         self.detach()
@@ -142,6 +156,8 @@ class LegacyReviewViews:
             target = ViewPosition()
         if target.pane:
             panel.restore(target)
+            if not self._dispatch.active:
+                return
             # Native text focus may select all on MSW. Reapply the captured
             # review position after focus restoration, not on other panes.
             if look == "Answer List" and target.pane == "review":
@@ -166,12 +182,19 @@ def show_legacy_answer_review(
     model: ConversationModel,
     announce: Callable[[str], None],
 ) -> None:
-    """Review this actual model, preserving the original UI on return."""
+    """Review this actual model, preserving the original UI on ordinary return."""
+    scope = ReadReviewScope(parent)
+    if scope.protected or not scope.valid:
+        scope.close()
+        announce(HELD)
+        return
     launcher = wx.Window.FindFocus()
     # On MSW, returning focus to a text control can select its entire text.
     selection = launcher.GetSelection() if isinstance(launcher, wx.TextCtrl) else None
     dialog = wx.Dialog(
-        parent, title="Answer List Review", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+        parent,
+        title="Answer List Review",
+        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     )
     sizer = wx.BoxSizer(wx.VERTICAL)
     row = wx.BoxSizer(wx.HORIZONTAL)
@@ -200,9 +223,14 @@ def show_legacy_answer_review(
     bind_close_button(dialog, close, modeless=False)
     apply_modal_ids(dialog, escape_id=wx.ID_CANCEL)
     views = LegacyReviewViews(dialog, model, sizer, close, announce)
-    apply.Bind(wx.EVT_BUTTON, lambda _event: views.use(look_choice.GetStringSelection()))
+    apply.Bind(
+        wx.EVT_BUTTON,
+        lambda _event: views.use(look_choice.GetStringSelection()) if scope.check() else None,
+    )
 
     def key_hook(event: Any) -> None:
+        if not scope.check():
+            return
         if event.ControlDown() and event.ShiftDown() and not event.AltDown():
             if event.GetKeyCode() == ord("L"):
                 look_choice.SetFocus()
@@ -217,6 +245,27 @@ def show_legacy_answer_review(
                 return
         event.Skip()
 
+    def retire() -> None:
+        views.close()
+        # These are ordinary native child panels, not the legacy Ask WebView.
+        # Retire all of them, including hidden old looks, before ending the modal.
+        for panel in tuple(views.panels.values()):
+            if panel:
+                panel.Hide()
+                sizer.Detach(panel)
+                panel.Destroy()
+        views.panels.clear()
+        views._positions.clear()
+        views._last_focus.clear()
+        views.active = None
+        if dialog:
+            apply.Disable()
+            look_choice.Disable()
+            if dialog.IsModal():
+                dialog.EndModal(wx.ID_CANCEL)
+            else:
+                dialog.Hide()
+
     dialog_id = dialog.GetId()
 
     def destroyed(event: Any) -> None:
@@ -226,13 +275,25 @@ def show_legacy_answer_review(
 
     dialog.Bind(wx.EVT_CHAR_HOOK, key_hook)
     dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+    completed = False
     try:
-        views.use(_REVIEW_LOOKS[0])
-        show_modal_dialog(dialog, "Answer List Review")
+        scope.bind_native(dialog, retire)
+        if scope.check():
+            views.use(_REVIEW_LOOKS[0])
+            if scope.check():
+                show_modal_dialog(dialog, "Answer List Review")
+        completed = scope.valid
     finally:
+        scope.close()
         views.close()
         dialog.Destroy()
-        if launcher and parent and launcher.IsShownOnScreen() and launcher.IsEnabled():
+        if (
+            completed
+            and launcher
+            and parent
+            and launcher.IsShownOnScreen()
+            and launcher.IsEnabled()
+        ):
             launcher.SetFocus()
             if selection is not None and isinstance(launcher, wx.TextCtrl):
                 launcher.SetSelection(*selection)

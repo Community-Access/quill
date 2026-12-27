@@ -170,11 +170,11 @@ class AgentBraillePanel(wx.Panel):
         self._reviewing = True
         self._reviewing_status = focus is self.status
         try:
-            read_message_as_text(self, message)
+            completed = read_message_as_text(self, message)
         finally:
             self._reviewing = False
             self._reviewing_status = False
-        if self and model is self._model:
+        if completed and self and model is self._model:
             if focus is self.status:
                 self.restore(position)
             elif self._rows.select(selected):

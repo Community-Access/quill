@@ -161,14 +161,14 @@ class MessageListDialog(wx.Dialog):
         messages: list[ChatMessage],
         *,
         start: int | None = None,
-        view: Callable[[wx.Window, ChatMessage], None] | None = None,
+        view: Callable[[wx.Window, ChatMessage], bool | None] | None = None,
         read: Callable[[wx.Window, ChatMessage], None] | None = None,
         announce: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(parent, title=LIST_TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._scope = ReadReviewScope(parent)
         self._invalidated = False
-        messages = [] if self._scope.protected else list(messages)
+        messages = [] if self._scope.protected or not self._scope.valid else list(messages)
         self._messages = messages
         self._announce = announce
         self._view = view or view_message
@@ -228,8 +228,7 @@ class MessageListDialog(wx.Dialog):
             self.list.SetSelection(chosen)
         self.SetInitialSize(dip_size(self, 620, 440))
         self.list.SetFocus()
-        self._scope.bind(self._invalidate)
-        self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+        self._scope.bind_native(self, self._invalidate)
 
     def _invalidate(self) -> None:
         if self._invalidated or not self:
@@ -244,11 +243,6 @@ class MessageListDialog(wx.Dialog):
             self.EndModal(wx.ID_CANCEL)
         else:
             self.Hide()
-
-    def _destroyed(self, event: Any) -> None:
-        if event.GetEventObject() is self:
-            self._scope.close()
-        event.Skip()
 
     @property
     def position(self) -> int:
@@ -287,9 +281,9 @@ class MessageListDialog(wx.Dialog):
         if message is None:
             return
         index = self.position
-        how(self, message)
-        # Back where the reader left: the same row, with focus on the list.
-        if self and self._scope.valid:
+        completed = how(self, message)
+        # Back where the reader left only if this opening and child survive.
+        if completed is not False and self and self._scope.valid:
             self.list.SetSelection(index)
             self.list.SetFocus()
 
@@ -315,17 +309,18 @@ def show_message_list(
             show_modal_dialog(dialog, LIST_TITLE)
         return dialog.position if dialog._scope.valid else start
     finally:
-        dialog.Destroy()
+        if dialog:
+            dialog.Destroy()
 
 
-def view_message(parent: wx.Window, message: ChatMessage) -> None:
+def view_message(parent: wx.Window, message: ChatMessage) -> bool:
     """One message, rendered: real headings and tables for browse mode."""
     if owner_protected(parent):
-        read_message_as_text(parent, ChatMessage(1, 1, "Protected message", HELD))
-        return
+        return read_message_as_text(parent, ChatMessage(1, 1, "Protected message", HELD))
     from quill.ui.preview_dialog import MarkdownPreviewDialog
 
     MarkdownPreviewDialog(parent, message.position, message_view_html(message)).show()
+    return True  # formatted WebView retirement is a separate, unverified boundary
 
 
 class _MessageTextDialog(wx.Dialog):
@@ -357,14 +352,16 @@ class _MessageTextDialog(wx.Dialog):
         self.text.SetFocus()
 
 
-def read_message_as_text(parent: wx.Window, message: ChatMessage) -> None:
-    """Read as Text: the message in a read-only edit field."""
+def read_message_as_text(parent: wx.Window, message: ChatMessage) -> bool:
+    """Read as Text; False means held or retired, so do not restore old focus."""
     scope = ReadReviewScope(parent)
-    if scope.protected:
+    if scope.protected or not scope.valid:
         message = ChatMessage(1, 1, "Protected message", HELD)
     dialog = _MessageTextDialog(parent, message)
 
     def invalidate() -> None:
+        if not dialog:
+            return
         dialog.text.ChangeValue("")
         dialog.label.SetLabel("Message hidden")
         set_accessible_name(dialog.text, "Message hidden")
@@ -374,12 +371,14 @@ def read_message_as_text(parent: wx.Window, message: ChatMessage) -> None:
             dialog.Hide()
 
     try:
-        scope.bind(invalidate)
+        scope.bind_native(dialog, invalidate)
         if scope.valid:
             show_modal_dialog(dialog, TEXT_TITLE)
+        return scope.valid and not scope.protected
     finally:
         scope.close()
-        dialog.Destroy()
+        if dialog:
+            dialog.Destroy()
 
 
 # --------------------------------------------------------------------------- #

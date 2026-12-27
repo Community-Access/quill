@@ -111,6 +111,7 @@ def test_actual_guided_handler_rejects_stale_and_presenting_and_keeps_selection(
         model.start_turn("Later question")
         model.append(RecordKind.ANSWER, "Later reply.")
         AgentGuidedPanel._refresh(panel)
+        return True
 
     monkeypatch.setattr(agent_guided_panel, "read_message_as_text", read)
     AgentGuidedPanel.what_happened(panel)
@@ -171,6 +172,7 @@ def test_native_guided_review_keeps_shown_answer_and_draft_during_append(
             model.start_turn("Second question.")
             model.append(RecordKind.ANSWER, "Second reply.")
             assert panel._shown.record_id == first.id
+            return True
 
         monkeypatch.setattr(agent_guided_panel, "read_message_as_text", read)
         event = wx.CommandEvent(wx.EVT_BUTTON.typeId, panel.outcome_button.GetId())

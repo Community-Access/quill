@@ -141,9 +141,9 @@ class AssistantConversationToolsMixin:
         target = rows[row] if 0 <= row < len(rows) else None
         if target is None:
             return
-        view_message(self.dialog, number_messages(self._transcript)[target])
-        self.messages.SetSelection(row)
-        self.messages.SetFocus()
+        if view_message(self.dialog, number_messages(self._transcript)[target]):
+            self.messages.SetSelection(row)
+            self.messages.SetFocus()
 
     def _hold_updates_back(self) -> None:
         """An update must not restart under this conversation (#2560).

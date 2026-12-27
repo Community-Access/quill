@@ -135,14 +135,14 @@ class AgentDocumentPanel(wx.Panel):
         try:
             if formatted:
                 try:
-                    view_message(self, message)
+                    completed = view_message(self, message)
                 except (ImportError, RuntimeError):
-                    read_message_as_text(self, message)
+                    completed = read_message_as_text(self, message)
             else:
-                read_message_as_text(self, message)
+                completed = read_message_as_text(self, message)
         finally:
             self._reviewing = False
-        if self and model is self._model and self.text.IsShownOnScreen():
+        if completed and self and model is self._model and self.text.IsShownOnScreen():
             # MSW focus can select the whole native text field; restore after focus.
             self.focus_messages()
             self.text.SetSelection(*selection)

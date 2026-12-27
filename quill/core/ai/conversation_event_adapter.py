@@ -34,6 +34,9 @@ def record_event(model: ConversationModel, event: AgentEvent, *, visible: bool) 
             _KINDS.get(event.kind, RecordKind.NOTE),
             event.summary.strip(),
             classic_text=event.summary.strip() if visible else None,
+            refusal_reason=event.refusal_reason
+            if event.kind is AgentEventKind.TOOL_CALL_DENIED
+            else None,
             state=RecordState.DECLINED
             if event.kind == AgentEventKind.TOOL_CALL_DENIED
             else RecordState.DONE,

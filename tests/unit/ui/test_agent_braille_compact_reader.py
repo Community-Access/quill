@@ -201,7 +201,7 @@ def panel(monkeypatch):
     instance._announce = instance.announcements.append
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: instance.status)
     monkeypatch.setattr(
-        braille, "read_message_as_text", lambda _owner, msg: instance.read.append(msg)
+        braille, "read_message_as_text", lambda _owner, msg: instance.read.append(msg) or True
     )
     return instance
 
@@ -218,6 +218,7 @@ def test_status_restore_and_full_status_view_keep_selection_during_append(panel,
         panel.on_model_event(ModelEvent(EventKind.APPENDED))
         assert panel.status.GetValue() == "W12"
         panel.status.SetInsertionPoint(0)  # model native modal focus effects
+        return True
 
     monkeypatch.setattr(braille, "read_message_as_text", review)
     panel.accessible_view()
@@ -280,7 +281,9 @@ def test_native_status_f1_and_selected_part_keep_draft(wx_session_app, monkeypat
     frame.SetSizer(box)
     frame.SetSize((900, 650))
     read = []
-    monkeypatch.setattr(braille, "read_message_as_text", lambda _owner, msg: read.append(msg))
+    monkeypatch.setattr(
+        braille, "read_message_as_text", lambda _owner, msg: read.append(msg) or True
+    )
     try:
         frame.Show()
         panel.status.SetFocus()

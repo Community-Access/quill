@@ -166,8 +166,8 @@ class AgentTerminalPanel(wx.Panel):
             self._announce("No terminal record selected.")
             return
         previous = wx.Window.FindFocus()
-        read_message_as_text(self, chat_message_for(self._model, position.record_id))
-        if previous and previous.IsShownOnScreen():
+        completed = read_message_as_text(self, chat_message_for(self._model, position.record_id))
+        if completed and previous and previous.IsShownOnScreen():
             previous.SetFocus()
 
     def _output_key(self, event: Any) -> None:

@@ -16,6 +16,7 @@ from enum import StrEnum
 from uuid import uuid4
 
 from quill.core.ai.diff_review import DiffHunk
+from quill.core.ai.events import RefusalReason
 from quill.core.ai.spoken_answer import speakable_line, spoken_delivery
 
 
@@ -80,6 +81,7 @@ class Record:
     # answer. None denotes an event not displayed in today's transcript.
     classic_text: str | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    refusal_reason: RefusalReason | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -198,6 +200,7 @@ class ConversationModel:
         classic_text: str | None = None,
         state: RecordState = RecordState.DONE,
         change: Change | None = None,
+        refusal_reason: RefusalReason | None = None,
     ) -> Record:
         if not self._turns:
             self._turns.append(Turn(0, ""))  # welcome or other pre-turn events
@@ -211,6 +214,11 @@ class ConversationModel:
             speaker,
             classic_text,
             state,
+            refusal_reason=refusal_reason
+            if kind is RecordKind.TOOL_CALL
+            and state is RecordState.DECLINED
+            and isinstance(refusal_reason, RefusalReason)
+            else None,
         )
         self._locations[record.id] = (len(self._turns) - 1, len(turn.records))
         self._turns[-1] = replace(turn, records=(*turn.records, record))
@@ -229,6 +237,7 @@ class ConversationModel:
         speaker: str,
         classic_text: str | None,
         state: RecordState,
+        refusal_reason: RefusalReason | None = None,
     ) -> Record:
         summary = " ".join(text.split())
         speech = spoken_delivery(text)
@@ -236,7 +245,17 @@ class ConversationModel:
         if len(braille) > 120:
             braille = braille[:117] + "..."
         return Record(
-            record_id, turn, kind, summary, text, speech, braille, state, speaker, classic_text
+            record_id,
+            turn,
+            kind,
+            summary,
+            text,
+            speech,
+            braille,
+            state,
+            speaker,
+            classic_text,
+            refusal_reason=refusal_reason,
         )
 
     def update(self, record_id: str, *, state: RecordState) -> None:

@@ -54,7 +54,7 @@ def test_fork_preview_key_uses_selected_completed_turn_and_excludes_later_turn(m
     reader = Reader(model, record.id)
     visible, skipped = [], []
     monkeypatch.setattr(
-        panel, "read_message_as_text", lambda _parent, message: visible.append(message)
+        panel, "read_message_as_text", lambda _parent, message: visible.append(message) or True
     )
     reader._set_message_help()
     assert "F reviews fork context" in reader.help[0]
@@ -76,7 +76,7 @@ def test_pending_stale_and_legacy_review_do_not_open_fork_preview(monkeypatch):
     reader = Reader(model, pending.id)
     visible, skipped = [], []
     monkeypatch.setattr(
-        panel, "read_message_as_text", lambda _parent, message: visible.append(message)
+        panel, "read_message_as_text", lambda _parent, message: visible.append(message) or True
     )
     reader._message_key(key_f(skipped))
     assert reader.notes and not visible

@@ -34,7 +34,7 @@ from typing import Protocol
 
 from quill.core.ai.activity_log import ActivityEntry, ActivityLog
 from quill.core.ai.diff_review import DiffReview, build_diff_review
-from quill.core.ai.events import AgentEvent, AgentEventKind
+from quill.core.ai.events import AgentEvent, AgentEventKind, RefusalReason
 from quill.core.ai.permissions import (
     Decision,
     PermissionBroker,
@@ -380,7 +380,7 @@ class SafeEditorToolGateway:
                 f"{label} declined at preview.",
                 {"category": "preview"},
             )
-            self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"{label} declined."))
+            self._emit(AgentEvent.denied(f"{label} declined.", RefusalReason.PREVIEW_NOT_ACCEPTED))
             return False
         return True
 
@@ -399,7 +399,8 @@ class SafeEditorToolGateway:
             f"Denied: {prompt} ({why}).",
             {"category": result.category.value, "decision": result.decision.value},
         )
-        self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Denied: {prompt}"))
+        reason = RefusalReason.NO_APPROVAL if declined else RefusalReason.BROKER_POLICY
+        self._emit(AgentEvent.denied(f"Denied: {prompt}", reason))
 
     def _record(
         self,

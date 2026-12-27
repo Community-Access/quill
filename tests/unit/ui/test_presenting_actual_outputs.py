@@ -18,7 +18,9 @@ def test_presenting_holds_real_executable_permission_until_exit(monkeypatch):
     actor.IsActive = lambda: True
     asked = []
     monkeypatch.setattr(
-        agent_window, "ask_approval", lambda _p, text: (asked.append(text), ApprovalChoice.ONCE)[1]
+        agent_window,
+        "ask_approval",
+        lambda _p, text, **_kw: (asked.append(text), ApprovalChoice.ONCE)[1],
     )
     request = ApprovalRequest(
         FamilyTool("doc.test", "Test", lambda _args: None), "Run sensitive step"
