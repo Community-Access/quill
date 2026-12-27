@@ -26,6 +26,24 @@ INSTALLER_SCRIPTS = sorted(REPO.glob("standalone/*/installer/*.iss")) + [
 
 _DESKTOP = re.compile(r"\{(?:autodesktop|userdesktop|commondesktop)\}", re.IGNORECASE)
 _CHECK_FUNCS = re.compile(r"\bCheck:\s*([^;]+)")
+_INCLUDE = re.compile(r'^#include\s+"([^"]+)"', re.MULTILINE)
+
+
+def _expanded(script: Path) -> str:
+    """The script with the text of every file it ``#include``s, as ISCC reads it.
+
+    The desktop icon and launch boxes live in installer/desktop-and-launch.isi
+    since 2026-12-26, so a script on its own no longer shows them.
+    """
+    text = script.read_text(encoding="utf-8")
+    parts = [text]
+    for name in _INCLUDE.findall(text):
+        target = script.parent / name.replace("\\", "/")
+        if not target.exists():  # the generated quill.iss names its copy
+            target = REPO / "installer" / Path(name.replace("\\", "/")).name
+        if target.exists():
+            parts.append(target.read_text(encoding="utf-8"))
+    return "\n".join(parts)
 
 
 def _entry_lines(text: str) -> list[str]:
@@ -81,7 +99,7 @@ def test_no_tasks_section_and_no_postinstall_entry(script: Path) -> None:
 
 @pytest.mark.parametrize("script", INSTALLER_SCRIPTS, ids=_ids)
 def test_desktop_icon_choice_is_a_native_checkbox(script: Path) -> None:
-    text = script.read_text(encoding="utf-8")
+    text = _expanded(script)
     desktop = [line for line in _entry_lines(text) if _DESKTOP.search(line)]
     if not desktop:
         pytest.skip("no desktop icon")
@@ -91,9 +109,9 @@ def test_desktop_icon_choice_is_a_native_checkbox(script: Path) -> None:
 @pytest.mark.parametrize("script", INSTALLER_SCRIPTS, ids=_ids)
 def test_every_check_function_is_defined(script: Path) -> None:
     """A Check: naming a Wants* checkbox function must have that function."""
-    text = script.read_text(encoding="utf-8")
+    text = _expanded(script)
     code = text.split("[Code]", 1)[1] if "[Code]" in text else ""
-    for line in _entry_lines(text):
+    for line in _entry_lines(script.read_text(encoding="utf-8")):
         for expr in _CHECK_FUNCS.findall(line):
             for name in re.findall(r"\bWants\w+", expr):
                 assert re.search(rf"function {name}\(\): Boolean;", code), (
@@ -103,14 +121,17 @@ def test_every_check_function_is_defined(script: Path) -> None:
 
 @pytest.mark.parametrize("script", INSTALLER_SCRIPTS, ids=_ids)
 def test_launch_checkbox_never_runs_in_a_silent_install(script: Path) -> None:
-    """The replaced run entries were skipifsilent; the checkbox must be too."""
-    text = script.read_text(encoding="utf-8")
+    """The replaced run entries were skipifsilent; the checkbox must be too.
+
+    Its default is the family's (checked, like an Inno postinstall entry; owner
+    request 2026-12-26), set once in desktop-and-launch.isi and pinned by
+    test_installer_desktop_and_launch.py, so it is not asserted here.
+    """
+    text = _expanded(script)
     if "LaunchCheck" not in text:
         pytest.skip("no launch checkbox")
     assert "WizardSilent" in text
     assert "ewNoWait" in text
-    # Every launch default was unchecked; keep it that way.
-    assert "LaunchCheck.Checked := True" not in text
 
 
 def test_build_env_requires_inno_setup_7() -> None:

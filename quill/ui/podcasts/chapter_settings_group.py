@@ -47,12 +47,13 @@ class ChapterSettingsGroup:
 
         self._wx = wx
         box = wx.StaticBoxSizer(wx.VERTICAL, dialog, "Chapters")
+        parent = box.GetStaticBox()  # the box's controls are its children
 
         grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         grid.AddGrowableCol(1, 1)
 
-        grid.Add(wx.StaticText(dialog, label="Work chapters &out:"), 0, wx.ALIGN_CENTER_VERTICAL)
-        self._auto = wx.Choice(dialog, choices=list(_AUTO_LABELS))
+        grid.Add(wx.StaticText(parent, label="Work chapters &out:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._auto = wx.Choice(parent, choices=list(_AUTO_LABELS))
         self._auto.SetName(
             "When QUILL Cast should work chapters out for itself. A published "
             "chapter list is always shown whatever this says; this only governs "
@@ -67,8 +68,8 @@ class ChapterSettingsGroup:
         self._auto.SetSelection(_AUTO_VALUES.index(current) if current in _AUTO_VALUES else 1)
         grid.Add(self._auto, 1, wx.EXPAND)
 
-        grid.Add(wx.StaticText(dialog, label="How hard to &look:"), 0, wx.ALIGN_CENTER_VERTICAL)
-        self._effort = wx.Choice(dialog, choices=[BUDGET_LABELS[name] for name in BUDGETS])
+        grid.Add(wx.StaticText(parent, label="How hard to &look:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._effort = wx.Choice(parent, choices=[BUDGET_LABELS[name] for name in BUDGETS])
         self._effort.SetName(
             "How long you are willing to wait. Quick uses only what is already "
             "here. Thorough fetches a published transcript and works the sections "
@@ -89,13 +90,13 @@ class ChapterSettingsGroup:
         # What the chosen effort will actually do, in a sentence that changes
         # with the choice. "Thorough" on its own does not tell somebody whether
         # their laptop is about to spend a minute on this.
-        self._plan = wx.StaticText(dialog, label=describe_plan(for_budget(effort)))
+        self._plan = wx.StaticText(parent, label=describe_plan(for_budget(effort)))
         self._plan.SetName("What this effort level will do")
         box.Add(self._plan, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         self._effort.Bind(wx.EVT_CHOICE, lambda _event: self._refresh_plan())
 
         self._show_notes = self._check(
-            dialog,
+            parent,
             box,
             "Use timestamps and the running order in the show &notes",
             "Chapter times a publisher typed into the episode description, and "
@@ -104,7 +105,7 @@ class ChapterSettingsGroup:
             bool(getattr(settings, "chapters_use_show_notes", True)),
         )
         self._transcript = self._check(
-            dialog,
+            parent,
             box,
             "Use the episode &transcript",
             "Work the sections out from where the subject changes in the words. "
@@ -112,7 +113,7 @@ class ChapterSettingsGroup:
             bool(getattr(settings, "chapters_use_transcript", True)),
         )
         self._scan_audio = self._check(
-            dialog,
+            parent,
             box,
             "Listen to the audio for &pauses",
             "A last resort, and off unless you choose Deep. Measured against "
@@ -121,7 +122,7 @@ class ChapterSettingsGroup:
             bool(getattr(settings, "chapters_scan_audio", True)),
         )
         self._announce = self._check(
-            dialog,
+            parent,
             box,
             "&Say how many chapters were found",
             "One short sentence when a scan finishes. The list is there when you "
@@ -130,7 +131,7 @@ class ChapterSettingsGroup:
         )
 
         self._notes_headers = self._check(
-            dialog,
+            parent,
             box,
             "Show chapters as &headers in the show notes",
             "Where the show notes list the chapters, show each as a header line "
@@ -141,12 +142,12 @@ class ChapterSettingsGroup:
 
         preview_row = wx.BoxSizer(wx.HORIZONTAL)
         preview_row.Add(
-            wx.StaticText(dialog, label="Chapter pre&view length (seconds):"),
+            wx.StaticText(parent, label="Chapter pre&view length (seconds):"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.RIGHT,
             6,
         )
-        self._preview = wx.SpinCtrl(dialog, min=3, max=60)
+        self._preview = wx.SpinCtrl(parent, min=3, max=60)
         self._preview.SetValue(int(getattr(settings, "chapters_preview_seconds", 10) or 10))
         self._preview.SetName(
             "How much Preview plays when you check a chapter mark in Review "

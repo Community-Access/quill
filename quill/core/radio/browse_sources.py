@@ -58,7 +58,7 @@ Node id grammar, all opaque to the caller (see :mod:`browse_nodes`)::
     archiveitem:<identifier>        ...then that item's files
     librivox | librivoxgenre:<g> | librivoxauthors:<L> | librivoxauthor:<name>
     librivoxbook:<id>               ...a book's sections
-    gutenberg | gutenbergtopic:<t> | gutenberglang:<code>
+    gutenberg | gutenbergtopic:<t> | gutenberglang:<code> | gutenbergbook:<id>
     audiopub | audiopubdiscover:<page>  AudioPub community audio (Discover)
     audius | audius:<genre>
     mixcloud | mixcloudfmt:<music|talk> | mixcloudcat:<slug>
@@ -72,6 +72,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
+from quill.core.radio import browse_audiobookshelf as _abs
 from quill.core.radio import browse_iprd as _iprd
 from quill.core.radio import browse_local_media as _local_media
 from quill.core.radio import browse_places as _places
@@ -163,6 +164,7 @@ from quill.core.radio.browse_libraries import (
     _browse_audiopub,
     _browse_audiopub_discover,
     _browse_gutenberg,
+    _browse_gutenberg_book,
     _browse_gutenberg_lang,
     _browse_gutenberg_topic,
     _browse_my_podcast_folder,
@@ -264,6 +266,7 @@ ROOT_SOURCES: tuple[tuple[str, str], ...] = (
     ("archive", "Internet Archive"),
     ("librivox", "LibriVox Audiobooks"),
     ("gutenberg", "Project Gutenberg Audiobooks"),
+    ("abs", "Audiobookshelf"),  # your own server, 2026-12-26
     ("audiopub", "AudioPub (Community Audio)"),
     ("audius", "Audius (Independent Music)"),
     ("mixcloud", "Mixcloud (Shows & DJ Sets)"),
@@ -575,6 +578,7 @@ _HANDLERS: dict[str, Callable[..., list[BrowseNode]]] = {
     "gutenberg": _browse_gutenberg,
     "gutenbergtopic": _browse_gutenberg_topic,
     "gutenberglang": _browse_gutenberg_lang,
+    "gutenbergbook": _browse_gutenberg_book,
     "audius": _browse_audius,
     "audiustrending": _browse_audius_trending,
     "mixcloud": _browse_mixcloud,
@@ -619,10 +623,9 @@ _HANDLERS: dict[str, Callable[..., list[BrowseNode]]] = {
 }
 # Found channels, live tabs and My YouTube (GATE-11: browse_youtube_more).
 _HANDLERS.update(_youtube_more.HANDLERS)
-# A channel's Shorts and My YouTube's History (browse_youtube_extra).
-_HANDLERS.update(_youtube_extra.HANDLERS)
+_HANDLERS.update(_youtube_extra.HANDLERS)  # a channel's Shorts, My YouTube's History
 _HANDLERS.update(_local_media.HANDLERS)  # Local Media: your playlists
-_HANDLERS.update(_iprd.HANDLERS | _places.HANDLERS)  # IPRD 2026-11-07; By Place 2026-11-28
+_HANDLERS.update(_iprd.HANDLERS | _places.HANDLERS | _abs.HANDLERS)  # IPRD, Places, ABS
 
 
 def is_expandable(node_id: str) -> bool:

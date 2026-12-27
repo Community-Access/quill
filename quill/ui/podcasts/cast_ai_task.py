@@ -61,6 +61,7 @@ FIND_AND_FOLLOW = AppTaskSpec(
         "episode each ask the person, and they may say no. Never suggest "
         "unfollowing or deleting anything."
     ),
+    plan_reads=frozenset({f"{APP}.list_followed", f"{APP}.recent_episodes"}),
     done_words={
         f"{APP}.follow_show": "Followed a podcast",
         f"{APP}.new_folder": "Made a folder",

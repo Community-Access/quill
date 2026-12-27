@@ -10,8 +10,14 @@ Small on purpose (``quillville-hub.md`` section 8):
   between 1 and 168.
 * ``install_automatically`` -- Options > Install Updates Automatically. **Off**
   by default: with it on, updates are installed for apps that are not running.
-* ``seen_app_keys`` -- the apps this person has seen in the list, so an app
-  only a newer catalogue knows is marked **New** until it has been seen once.
+* ``seen_app_keys`` -- the apps this person has selected in the list, so an
+  app newly offered is marked **New** until its row has been selected once.
+* ``offered_app_keys`` -- every app QuillVille has offered this person and
+  told them about. Seeded, on the first check that could read the releases,
+  with everything offered then (into both lists), so the apps already there
+  are never "new"; after that an app offered for the first time is marked New
+  and said, once, by the next Refresh (Jeff, 2026-12-26: "if I press F5 and
+  new apps appear it should give us a message about new apps appearing").
 * ``last_checked`` -- when the list was last checked (ISO-8601, UTC), for the
   status bar; "" when never.
 * ``welcome_shown`` -- the welcome (``qv.md`` 1a) has run once, finished or
@@ -43,8 +49,11 @@ __all__ = [
     "SETTINGS_FILE",
     "QuillVilleSettings",
     "load_settings",
+    "mark_offered",
     "mark_seen",
     "new_app_keys",
+    "seed_offered",
+    "unannounced_app_keys",
     "save_settings",
     "settings_path",
 ]
@@ -66,6 +75,7 @@ class QuillVilleSettings:
     check_interval_hours: int = DEFAULT_INTERVAL_HOURS
     install_automatically: bool = False
     seen_app_keys: list[str] = field(default_factory=list)
+    offered_app_keys: list[str] = field(default_factory=list)
     last_checked: str = ""
     welcome_shown: bool = False
     default_edition: str = ""
@@ -89,6 +99,12 @@ def _interval(value: object) -> int:
     return min(max(hours, _MIN_INTERVAL_HOURS), _MAX_INTERVAL_HOURS)
 
 
+def _keys(raw: object) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    return sorted({str(key) for key in raw if isinstance(key, str) and key.isalnum()})
+
+
 def load_settings(data_dir: Path) -> QuillVilleSettings:
     """The saved settings, each field checked and defaulted on its own."""
     from quill.core.storage import read_json
@@ -104,11 +120,8 @@ def load_settings(data_dir: Path) -> QuillVilleSettings:
     )
     install = raw.get("install_automatically", False)
     settings.install_automatically = install if isinstance(install, bool) else False
-    seen = raw.get("seen_app_keys", [])
-    if isinstance(seen, list):
-        settings.seen_app_keys = sorted({
-            str(key) for key in seen if isinstance(key, str) and key.isalnum()
-        })
+    settings.seen_app_keys = _keys(raw.get("seen_app_keys", []))
+    settings.offered_app_keys = _keys(raw.get("offered_app_keys", []))
     last = raw.get("last_checked", "")
     settings.last_checked = last.strip() if isinstance(last, str) else ""
     shown = raw.get("welcome_shown", False)
@@ -155,6 +168,7 @@ def save_settings(data_dir: Path, settings: QuillVilleSettings) -> None:
                 "check_interval_hours": _interval(settings.check_interval_hours),
                 "install_automatically": settings.install_automatically,
                 "seen_app_keys": sorted(set(settings.seen_app_keys)),
+                "offered_app_keys": sorted(set(settings.offered_app_keys)),
                 "last_checked": settings.last_checked,
                 "welcome_shown": settings.welcome_shown,
                 "default_edition": settings.default_edition,
@@ -167,9 +181,49 @@ def save_settings(data_dir: Path, settings: QuillVilleSettings) -> None:
     )
 
 
-def new_app_keys(settings: QuillVilleSettings, remote_only: frozenset[str]) -> frozenset[str]:
-    """The apps to mark New: known only to the remote catalogue and not yet seen."""
-    return frozenset(remote_only - set(settings.seen_app_keys))
+def seed_offered(settings: QuillVilleSettings, offered: frozenset[str] | set[str]) -> bool:
+    """The first time anything is offered: all of it is old news. True when seeded.
+
+    Each app offered now goes into both lists, so none is marked New and none
+    is said to be new; only an app offered *later* is. Does nothing once seeded.
+    """
+    if settings.offered_app_keys or not offered:
+        return False
+    settings.offered_app_keys = sorted(set(offered))
+    settings.seen_app_keys = sorted(set(settings.seen_app_keys) | set(offered))
+    return True
+
+
+def new_app_keys(
+    settings: QuillVilleSettings, offered: frozenset[str] | set[str]
+) -> frozenset[str]:
+    """The apps to mark New: offered, and their row not yet selected once.
+
+    Nothing before the first seeding: on a first run every app is old news.
+    """
+    if not settings.offered_app_keys:
+        return frozenset()
+    return frozenset(set(offered) - set(settings.seen_app_keys))
+
+
+def unannounced_app_keys(
+    settings: QuillVilleSettings, offered: frozenset[str] | set[str]
+) -> frozenset[str]:
+    """The apps offered that nobody has told this person about, nor have they selected."""
+    if not settings.offered_app_keys:
+        return frozenset()
+    told = set(settings.offered_app_keys) | set(settings.seen_app_keys)
+    return frozenset(set(offered) - told)
+
+
+def mark_offered(settings: QuillVilleSettings, keys: frozenset[str] | set[str]) -> bool:
+    """Remember *keys* as told about; True when anything changed (so the caller saves)."""
+    before = set(settings.offered_app_keys)
+    after = before | set(keys)
+    if after == before:
+        return False
+    settings.offered_app_keys = sorted(after)
+    return True
 
 
 def mark_seen(settings: QuillVilleSettings, keys: frozenset[str] | set[str]) -> bool:

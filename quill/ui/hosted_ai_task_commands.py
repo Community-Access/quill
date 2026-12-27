@@ -134,6 +134,7 @@ class AgentTaskMixin:
             ),
             make_host=lambda bridge, note: AppTaskContext(bridge, note, self._ai_parent),
             title=spec.title,
+            plan_first_available=bool(spec.plan_reads),
             instruction_help=instruction_help,
             starter=starter,
             notifier=self._ai_task_notifier(),

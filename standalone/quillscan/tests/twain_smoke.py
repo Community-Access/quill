@@ -26,20 +26,10 @@ class FrozenDiscovery(unittest.TestCase):
         exe = Path("standalone/quillscan/dist/QuillScan/QuillScan.exe").resolve(strict=True)
         frozen = SimpleNamespace(frozen=True, executable=str(exe), platform=sys.platform)
         app = wx.App(False)
-        # Skip the startup refresh only. Every later call, including the F4 menu
-        # binding made while this patch is in place, runs the real refresh.
+        # Show the workspace without launching its deferred optional services.
+        # The F4 below must be its first scanner discovery, using the real handler.
         wia = ("Office flatbed", "synthetic-wia", "glass")
-        real_refresh = ScanWindow.refresh
-        started = []
-
-        def refresh_after_startup(window, *args, **kwargs):
-            if not started:
-                started.append(True)
-                return None
-            return real_refresh(window, *args, **kwargs)
-
-        with patch.object(ScanWindow, "refresh", refresh_after_startup):
-            frame = ScanWindow()
+        frame = ScanWindow()
         frame.Show()
         try:
             frame.preferred = None
@@ -47,17 +37,23 @@ class FrozenDiscovery(unittest.TestCase):
             wx.Yield()
             self.assertIs(wx.Window.FindFocus(), frame.scanners)
             search = frame.flatbed_search
+            self.assertFalse(getattr(frame, "_scan_startup_queued", False))
+            self.assertFalse(frame.scanner_searching)
+            self.assertFalse(search.pending)
             with (
                 patch.object(twain, "sys", frozen),
-                patch("quill.apps.scan.discover_flatbeds", return_value=[wia]),
+                patch("quill.apps.scan.discover_flatbeds", return_value=[wia]) as discover,
                 patch("quill.apps.scan.save_default") as saved,
             ):
                 frame.ProcessCommand(frame.commands["refresh"].GetId())
                 deadline = time.monotonic() + 15
-                while frame.busy or search.pending:
+                self.assertTrue(frame.scanner_searching)
+                self.assertTrue(search.pending)
+                while frame.scanner_searching or search.pending:
                     self.assertLess(time.monotonic(), deadline, "F4 did not finish")
                     wx.Yield()
                     time.sleep(0.02)
+                discover.assert_called_once_with()
             self.assertEqual(search.problem, twain.MISSING)
             self.assertEqual(frame.devices, [wia])
             # Scan 1.0's rule is kept: a lone WIA scanner is chosen and saved.

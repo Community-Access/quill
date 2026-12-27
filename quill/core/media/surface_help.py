@@ -28,6 +28,8 @@ Wording rules, unchanged from Radio's, so the entries stay worth reading:
 
 from __future__ import annotations
 
+from quill.core.audiobookshelf import help_text as _abs_help
+
 # Re-exported so the Media Player's help code and tests need one import,
 # matching Radio and Cast.
 from quill.core.control_help import (
@@ -247,6 +249,9 @@ GENERIC_PURPOSE: str = (
 # The Scribe for Documents windows, the same in every app (PRD 12).
 PURPOSES.update(SCRIBE_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
+# Audiobookshelf: the windows Quill Radio opens too (core/audiobookshelf/help_text).
+PURPOSES.update(_abs_help.PURPOSES)
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *_abs_help.PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

@@ -309,32 +309,37 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-player--product-requirements-document-prd">QUILL Player —
 Product Requirements Document (PRD)</h1>
+<p>Version 1.0.0. Use Help &gt; About QUILL Player to identify the
+build. This document describes QUILL Player 1.0.0 as built. Where the
+original design below differs from what was built, the “as built”
+sections (9.0, 9.0a, 9.0b, 10.1 and 19) are the authority; anything not
+in this version is labelled <strong>Not in 1.0</strong> where it appears
+(sections 9.10 and 18 are future work).</p>
 <p><strong>Renamed in 1.0.0.</strong> QUILL Media Player is
-<strong>QUILL Player</strong> from version 1.0.0 (2026-12-15). The ids
-underneath keep the old name on purpose: the installer’s AppId, the data
-folder and settings keys, the IPC slot <code>player</code>, the keymap
-app id and the update-feed app id. Section 9.0 is the 1.0 window, keys
-and menus, and supersedes 9.1 to 9.3 where they differ.</p>
+<strong>QUILL Player</strong> from version 1.0.0. The ids underneath
+keep the old name on purpose: the installer’s AppId, the data folder and
+settings keys, the IPC slot <code>player</code>, the keymap app id and
+the update-feed app id. Section 9.0 is the 1.0 window, keys and menus,
+and supersedes 9.1 to 9.3 where they differ.</p>
 <p><strong>Distribution licensing:</strong> QUILL Player has its own
-installer and portable zip (2026-12-15). The installer installs the
-shared QuillVille Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0
-through GLOW; the player does not expose GLOW, and the portable zip does
-not carry it. libmpv, which both downloads bundle, is GPL. The exact
-source of every GPL, LGPL or AGPL part is published with each
-release.</p>
+installer and portable zip. The installer installs the shared QuillVille
+Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW; the
+player does not expose GLOW, and the portable zip does not carry it.
+libmpv, which both downloads bundle, is GPL. The exact source of every
+GPL, LGPL or AGPL part is published with each release.</p>
 <p><strong>Product:</strong> QUILL Player (in-QUILL feature
 <strong>and</strong> the standalone <code>QUILL Player</code> app — see
-Section 9.11) <strong>Status:</strong> Current authority. Phases 1 to 5
-of section 16 are built and ship in QUILL Player 1.0.0 (build 1), its
-first public release, on 2026-12-23; see the changelog
-(<code>CHANGELOG.md</code>, beside this document). Phase 6 is in part:
-the Book Library (LibriVox) and folders opened as books are built; the
-cross-source shelves are not. Phase 7 (protected BARD playback) waits on
-the BARD 2.0 contract, and protected BARD content is refused until then.
-Section 9.0a records what was built after 1.0.0 build 1, on 2026-12-23
-and 2026-12-24: the Winamp screen reader keys, the 18 sound effects and
-the fixes that followed. Updated 2026-12-24 <strong>Owners:</strong>
-Community Access <strong>Date:</strong> 2026-08-04
+Section 9.11) <strong>Status:</strong> Current authority for QUILL
+Player 1.0.0. Phases 1 to 5 of section 16 are built and are in 1.0; the
+changelog (<code>CHANGELOG.md</code>, beside this document) lists every
+feature. Phase 6 is in part: the Book Library (LibriVox), Audiobookshelf
+(File &gt; Audiobookshelf Library…, Alt+Shift+K) and folders opened as
+books are built; the cross-source shelves are <strong>Not in
+1.0</strong>. Phase 7 (protected BARD playback) waits on the BARD 2.0
+contract and is <strong>Not in 1.0</strong>; protected BARD content is
+refused. Section 9.0a records the Winamp screen reader keys, the 18
+sound effects and the fixes that came with them; section 9.0b records
+the VST3 plugins. <strong>Owners:</strong> Community Access
 <strong>Related:</strong> <code>bard.md</code> (BARD 2.0 integration +
 Secrets/Token Manager); the user guide alongside this PRD
 (<code>userguide.md</code>) <strong>Scope:</strong> One rich, accessible
@@ -379,9 +384,10 @@ persists via atomic JSON in <code>app_data_dir()</code>.</li>
 Rich DSP depends on the libmpv backend; the built-in
 <code>wx.media</code> backend degrades gracefully with an announced
 reason (Section 12).</li>
-<li><strong>Robust and gapless.</strong> Large audiobooks, flaky files,
-and long listening sessions are the normal case — resume, integrity, and
-stability are first-order concerns.</li>
+<li><strong>Robust.</strong> Large audiobooks, flaky files, and long
+listening sessions are the normal case — resume, integrity, and
+stability are first-order concerns. Zero-gap joins between tracks are a
+goal, met in 1.0 only with plugins on (Section 7.15).</li>
 </ol>
 <hr />
 <h2 id="2-what-already-exists-the-reuse-map">2. What already exists (the
@@ -406,8 +412,9 @@ called out in Section 3.</p>
 <tr>
 <td>Rich backend</td>
 <td><code>quill/ui/audio/mpv_engine.py</code> —
-<code>MpvAudioEngine</code> (libmpv, gapless, exact seek,
-<code>scaletempo</code>)</td>
+<code>MpvAudioEngine</code> (libmpv, exact seek,
+<code>scaletempo</code>; it loads each track fresh, so joins are gapless
+only through the plugin helper, Section 7.15)</td>
 </tr>
 <tr>
 <td>Transport UI</td>
@@ -698,8 +705,8 @@ current position (one key), optional spoken/typed note, a navigable
 <strong>export</strong>. Built over <code>quill/core/bookmarks.py</code>
 and the Beacon time-point model. Auto-bookmark on sleep-timer stop so
 you never lose your place.</p>
-<h3 id="79a-note-cues-hearing-a-note-when-you-reach-it-shipped">7.9a
-Note cues: hearing a note when you reach it (shipped)</h3>
+<h3 id="79a-note-cues-hearing-a-note-when-you-reach-it-in-10">7.9a Note
+cues: hearing a note when you reach it (in 1.0)</h3>
 <p>A note anchored to 14:32 is only half a feature if the only way to
 meet it again is to open a list. When playback crosses a bookmark that
 <strong>has a note</strong>, the note is spoken. On by default under
@@ -746,11 +753,12 @@ position</h3>
 <p>Every book remembers its exact position via
 <code>listening_positions.py</code> (keyed by <code>path|size</code>),
 restored on load. “Mark as finished” and progress percentage per book
-(reuse library <code>record_play</code>). Optional server-side position
-sync for BARD titles when the API supports it (<code>bard.md</code>
-A.6).</p>
-<h3 id="710a-position-identity-and-sync-readiness-shipped">7.10a
-Position identity and sync-readiness (shipped)</h3>
+(reuse library <code>record_play</code>). <strong>Not in 1.0:</strong>
+optional server-side position sync for BARD titles when the API supports
+it (<code>bard.md</code> A.6). An Audiobookshelf book resumes from the
+server’s place and reports its place back (Section 19).</p>
+<h3 id="710a-position-identity-and-sync-readiness-in-10">7.10a Position
+identity and sync-readiness (in 1.0)</h3>
 <p>A listening position is keyed by the media’s
 <strong>contents</strong> – size plus a digest of its first and last 64
 KB – never by its absolute path. A path key is only meaningful on the
@@ -769,9 +777,13 @@ resolved.</p>
 <code>RecordStore</code> protocol and <code>merge_positions</code> its
 <code>MergeFn</code>, and both act on the same file the players read –
 so a position arriving from another device is immediately the one that
-resumes. The transport itself is not yet wired; this is the data being
-ready for it. Positions are classified <strong>content</strong>, not
-cache: they are the least reproducible data in the media stack
+resumes. In 1.0 the transport is a file the listener carries: File &gt;
+Bookmarks &amp; Sync &gt; Export Sync Bundle… (Ctrl+Alt+S) and Import
+Sync Bundle… (Ctrl+Alt+I)
+(<code>quill/core/sync/places_interchange.py</code>). <strong>Not in
+1.0:</strong> automatic sync of positions and bookmarks between
+computers. Positions are classified <strong>content</strong>, not cache:
+they are the least reproducible data in the media stack
 (<code>quill/core/media/positions.py</code>).</p>
 <h3 id="711-sleep-timer">7.11 Sleep timer</h3>
 <p>Duration-based or <strong>end-of-chapter</strong> sleep, with a
@@ -800,8 +812,8 @@ Playing</strong> / remote command center: title, chapter, artwork,
 elapsed/remaining, and play/pause/skip/next-chapter commands. Global
 media hotkeys work even when the player window isn’t focused.</p>
 <h3 id="714-playlists-and-queue">7.14 Playlists and queue</h3>
-<p><strong>Shipped in 1.0.0 (section 9.0):</strong> the Playlist, with
-add, remove, move, sort, randomise and multi-step undo; open
+<p><strong>In 1.0.0 (section 9.0):</strong> the Playlist, with add,
+remove, move, sort, randomise and multi-step undo; open
 M3U/M3U8/PLS/XSPF and save M3U8; Repeat (R), Shuffle (S) and Stop After
 Current on Quill Radio’s <code>PlayQueue</code> order rules; a folder is
 a sequential playlist. Every key on Winamp’s documented classic-skin
@@ -821,12 +833,12 @@ Preferences &gt; Winamp Keys
 to the seven switchable differing keys, with one switch for all; Undo
 moves to Alt+Backspace and Add Bookmark to Ctrl+Alt+B when their keys go
 to Winamp, and their menu rows are relabelled. Every other differing row
-says in the table why it cannot be switched. <strong>Still to
-come:</strong> Up Next (a queue that plays before the Playlist carries
+says in the table why it cannot be switched. <strong>Not in
+1.0:</strong> Up Next (a queue that plays before the Playlist carries
 on), a Playlist kept across restarts, and <code>.zip</code> expanded to
 a playlist.</p>
-<h3 id="714a-winamp-classic-skin-transport-keys-shipped">7.14a Winamp
-classic-skin transport keys (shipped)</h3>
+<h3 id="714a-winamp-classic-skin-transport-keys-in-10">7.14a Winamp
+classic-skin transport keys (in 1.0)</h3>
 <p>The classic main-window letters — <code>Z X C V B</code> for
 previous/play/pause/stop/next, arrows to seek, <code>T</code>
 elapsed-or-remaining, <code>J</code> jump-to-track, <code>Ctrl+J</code>
@@ -855,40 +867,57 @@ a book is anything with chapters, an M4B, a DAISY book, a folder opened
 as a book, or longer than a threshold the listener sets (10 minutes by
 default).</p>
 <h3 id="715-gapless-and-crossfade">7.15 Gapless and crossfade</h3>
-<p>Gapless playback across a book’s files (libmpv), with an optional
-short crossfade for music/mixed content. Falls back to sequential load
-on <code>wx.media</code>. <strong>Crossfade (shipped
-2026-12-24).</strong> Preferences, box <strong>Crossfade</strong>:
-Crossfade between tracks (off by default), Crossfade length (4 seconds)
-and Crossfade when I skip with B or Z too (off). On libmpv the next
-track starts on a second player while the last seconds of the current
-one play, and both fade together on an equal-power curve, with the sound
-effects on both (<code>quill/apps/player_crossfade.py</code>). It never
-blends between the chapters of one file, at a sleep timer or at a stop
-marker. On the Windows Media engine, which plays one track at a time, it
-is a fade out and then a fade in.</p>
+<p><strong>Gapless, as built.</strong> Zero-gap joins between tracks
+work only with plugins on (Sound &gt; Plugins &gt; Use Plugins,
+Ctrl+Alt+Shift+U): the plugin helper is then the audio engine and fills
+the end of one file with the start of the next in the same 10 ms block
+(Section 9.0b; <code>quill/apps/player_plugins_following.py</code>).
+Without plugins, the libmpv engine starts each track fresh, so a short
+pause can be heard between tracks; the <code>wx.media</code> and Windows
+Media fallbacks load tracks one after another in the same way. The
+<code>media_gapless</code> default in
+<code>quill/core/media/config.py</code> and the <code>gapless</code>
+flag in <code>quill/core/media/capabilities.py</code> change neither.
+<strong>Not in 1.0:</strong> gapless joins on the libmpv engine without
+plugins. <strong>Crossfade (in 1.0).</strong> Preferences, box
+<strong>Crossfade</strong>: Crossfade between tracks (off by default),
+Crossfade length (4 seconds) and Crossfade when I skip with B or Z too
+(off). On libmpv the next track starts on a second player while the last
+seconds of the current one play, and both fade together on an
+equal-power curve, with the sound effects on both
+(<code>quill/apps/player_crossfade.py</code>). It never blends between
+the chapters of one file, at a sleep timer or at a stop marker.
+Crossfade needs no plugins. On the Windows Media engine, which plays one
+track at a time, it is a fade out and then a fade in. With plugins on,
+the helper mixes the two tracks itself, ahead of the plugin chain, and
+Player’s own crossfade stands aside (Section 9.0b).</p>
 <h3 id="716-bard-protected-playback">7.16 BARD protected playback</h3>
-<p>BARD Digital Talking Books play in this same player. Content
-protection is handled per the <strong>sanctioned</strong> mechanism
-agreed with NLS (<code>bard.md</code> A.4/E): any per-title key is
-obtained through the Token Manager / broker, held only in memory for
-playback, and <strong>no decrypted or unprotected copy is ever written
-to disk</strong>. If the sanctioned path is unavailable on a platform,
-the player says so rather than working around it.</p>
+<p><strong>Not in 1.0:</strong> it waits on the BARD 2.0 contract, and
+protected BARD content is refused until then. BARD Digital Talking Books
+play in this same player. Content protection is handled per the
+<strong>sanctioned</strong> mechanism agreed with NLS
+(<code>bard.md</code> A.4/E): any per-title key is obtained through the
+Token Manager / broker, held only in memory for playback, and <strong>no
+decrypted or unprotected copy is ever written to disk</strong>. If the
+sanctioned path is unavailable on a platform, the player says so rather
+than working around it.</p>
 <hr />
 <h2 id="8-accessibility-specification-first-class">8. Accessibility
 specification (first-class)</h2>
 <p>This section is normative, not aspirational.</p>
 <ul>
-<li><strong>Keyboard model.</strong> Every function has a key. Space =
-play/pause; Left/Right = skip interval; <code>[</code> / <code>]</code>
-= prev/next chapter; <code>,</code> / <code>.</code> = speed down/up;
-<code>B</code> = add bookmark; <code>L</code> = chapter list;
-<code>K</code> = bookmark list; <code>S</code> = sleep timer;
-<code>Where am I?</code> on one key. A discoverable, remappable shortcut
-sheet via the keymap registry
-(<code>quill/core/feature_command_map.py</code>); no chord is required
-for core transport.</li>
+<li><strong>Keyboard model.</strong> Every function has a key; no chord
+is required for core transport. As built, the keys are the Winamp map
+and the menus of Section 9.0 (Space play/pause and Enter Where am I? on
+the Deck, X C V Z B the transport, period and comma speed, Ctrl+B Add
+Bookmark, Alt+Shift+Z the sleep timer); the letters first proposed here
+(B bookmark, L chapters, K bookmarks, S sleep, <code>[</code> and
+<code>]</code> chapters) went to Winamp’s meanings. A discoverable,
+remappable shortcut sheet via the keymap registry
+(<code>quill/core/feature_command_map.py</code>). <strong>Not in
+1.0:</strong> a Keyboard Shortcuts editor for the Player; Help &gt;
+Winamp Keys… (Ctrl+F1) and Help &gt; Key Card (Alt+Shift+/) list the
+keys.</li>
 <li><strong>Screen-reader + braille announcements.</strong> All state
 changes route through <code>quill.core.announce</code> →
 <code>prism_bridge.AnnouncementEngine</code> (NVDA/JAWS/Narrator/SAPI
@@ -896,9 +925,14 @@ speech <strong>and</strong> braille). Announced events: load (“M4B, 11
 h, 14 chapters”), play/pause/stop, chapter entry, speed/volume/EQ
 changes (with value), bookmark add/jump, sleep countdown, end of
 book.</li>
-<li><strong>Verbosity levels.</strong> Minimal / Normal / Verbose
-(mirroring Beacon’s <code>Announcer</code>), so power users can silence
-routine chatter while keeping essential cues.</li>
+<li><strong>Verbosity levels.</strong> Minimal / Normal / Verbose, built
+in 1.0 under Preferences &gt; Speech and Feedback. Every Player
+announcement is classified in one table
+(<code>quill/core/media/player_verbosity.py</code>); the three words
+come from the shared <code>quill/core/announce/levels.py</code>, which
+Beacon’s announcer reads too. Minimal shortens and never silences,
+Verbose adds only facts the app knows, and failures and readouts asked
+for are the same at every level.</li>
 <li><strong>Earcons.</strong> Distinct non-speech cues
 (<code>post_cue</code> / <code>sound_events</code>) for
 play/pause/bookmark/chapter/end, independently toggleable from
@@ -913,9 +947,11 @@ expose correct accessible name/role/value
 <li><strong>No mouse-only affordances.</strong> Sliders are
 keyboard-adjustable and announce values; the position bar is
 arrow-seekable; reordering never requires drag.</li>
-<li><strong>Self-voicing option.</strong> Optional built-in speech for
-announcements so the player is usable even without a running screen
-reader (uses the QUILL speech engine).</li>
+<li><strong>Self-voicing option.</strong> Built in 1.0: Player’s own
+voice (<code>quill/platform/windows/self_voice.py</code>, the family’s
+SAPI fallback) speaks Only when no screen reader is running (the
+default), Always, or Never, with a chosen voice and rate, under
+Preferences &gt; Speech and Feedback.</li>
 <li><strong>Visual accessibility.</strong> Honors QUILL/OS high-contrast
 and dark mode; respects reduced-motion; large hit targets and scalable
 text for low-vision mouse users.</li>
@@ -926,7 +962,11 @@ text for low-vision mouse users.</li>
 <li><strong>Entry points.</strong> <code>Tools &gt; Media Player</code>,
 the command palette, and a global hotkey. A
 <code>MediaPlayerMixin</code> in
-<code>quill/ui/main_frame_media.py</code> adds the commands.</li>
+<code>quill/ui/main_frame_media.py</code> adds the commands. As built,
+QUILL’s Tools &gt; Media &gt; Media Player… launches the standalone app
+(<code>quill/ui/main_frame_media_player.py</code>, Section 19), and in
+the Player File &gt; Show and Hide Key… (Ctrl+Alt+Shift+H) sets the
+system-wide key that brings it back.</li>
 <li><strong>Two surfaces.</strong> A full <strong>Player Window</strong>
 (Section 9.1) with a real menu bar, and a compact configurable
 <strong>Mini-Player</strong> (Section 9.4). Modal child dialogs launched
@@ -940,8 +980,8 @@ via the controller; reopening reattaches. One playback session app-wide
 lesson.</li>
 </ul>
 <h3
-id="90-quill-player-10-the-deck-the-playlist-and-the-menus-shipped">9.0
-QUILL Player 1.0: the Deck, the Playlist and the menus (shipped)</h3>
+id="90-quill-player-10-the-deck-the-playlist-and-the-menus-in-10">9.0
+QUILL Player 1.0: the Deck, the Playlist and the menus (in 1.0)</h3>
 <p><strong>The Deck</strong>
 (<code>quill/ui/media/player_deck.py</code>) is one focusable window
 that is the player. It exposes a slider role through
@@ -957,24 +997,24 @@ digits 0 to 90 percent, Ctrl+Alt+Left/Right chapter.</p>
 <p><strong>The Playlist</strong>
 (<code>quill/ui/media/playlist_view.py</code>, rules in
 <code>quill/core/media/player_playlist.py</code>) follows the Deck in
-the Tab order; Up Next will follow it. Columns: number, title, length,
-status. Every edit says one short thing and leaves an undo step; a move
-says only the new place and the neighbour above, because the reader
-already reads the focused row (GATE-13).</p>
+the Tab order (Up Next, which would follow it, is <strong>Not in
+1.0</strong>). Columns: number, title, length, status. Every edit says
+one short thing and leaves an undo step; a move says only the new place
+and the neighbour above, because the reader already reads the focused
+row (GATE-13).</p>
 <p><strong>The menu bar</strong> is File, View, Play, Bookmarks,
-Playlist, Sound, AI, Help and Window (2026-12-23, by how often a
-listener reaches for each; it was File, Play, Sound, Playlist,
-Navigation, View). Navigation’s rows moved without changing a key:
-chapters, Go to Position and Back to Where I Was to Play, the bookmark
-rows to Bookmarks, Go to the Deck and the status bar to View. Every row
-shows its key. The bare Winamp letters are menu accelerators, which is
-safe only because the main window has no editable text field; a test
-holds that. The read-only lines (Now Playing) pass the letters on
-too.</p>
-<p><strong>The window opens minimal</strong> (2026-12-23): the Deck, the
-transport row and Now Playing. The Playlist (View &gt; Playlist, Alt+E)
-and the tabs (View &gt; Tabs (Chapters, Bookmarks and Audio),
-Ctrl+Alt+T) are off until shown, and the choice is remembered
+Playlist, Sound, AI, Help and Window, by how often a listener reaches
+for each (an earlier design had File, Play, Sound, Playlist, Navigation,
+View). Navigation’s rows moved without changing a key: chapters, Go to
+Position and Back to Where I Was to Play, the bookmark rows to
+Bookmarks, Go to the Deck and the status bar to View. Every row shows
+its key. The bare Winamp letters are menu accelerators, which is safe
+only because the main window has no editable text field; a test holds
+that. The read-only lines (Now Playing) pass the letters on too.</p>
+<p><strong>The window opens minimal</strong>: the Deck, the transport
+row and Now Playing. The Playlist (View &gt; Playlist, Alt+E) and the
+tabs (View &gt; Tabs (Chapters, Bookmarks and Audio), Ctrl+Alt+T) are
+off until shown, and the choice is remembered
 (<code>quill/apps/player_layout.py</code>). A held seek key is coalesced
 into a few seeks and one announcement
 (<code>quill/ui/media/seek_coalescer.py</code>), and the position slider
@@ -989,23 +1029,53 @@ Shift+Up/Down and Backspace on the Deck, and Set Speed…
 (Ctrl+Alt+Shift+Up) through <code>quill.ui.speed_prefs.ask_speed</code>.
 A speed between the quarter steps is kept exactly and added to the Speed
 choice (<code>PlayerSpeedMixin.play_at</code>).</p>
-<p><strong>Deferred from 1.0:</strong> Up Next and Q/Shift+Q; Shift+V
-fade (the engine has no fade); the clip keys and skip-amount keys;
-Ctrl+Shift+T (it is Always on Top); per-item effects and speed; a Recent
-submenu; a Plugins menu; global keys; the resume half of the book
-threshold; keeping the Playlist across restarts; tag editing. Of those,
-the Shift+V fade and per-item effects are now built (9.0a).</p>
+<p><strong>Not in 1.0:</strong> Up Next and Q/Shift+Q; the clip keys and
+skip-amount keys; Ctrl+Shift+T as Winamp uses it (it is Always on Top);
+per-item speed; a Recent submenu; the resume half of the book threshold;
+keeping the Playlist across restarts; tag editing. Built in 1.0 after
+all, and described elsewhere: the Shift+V fade and per-item effects
+(9.0a), plugins on Sound &gt; Plugins (9.0b), and the keyboard’s media
+keys, which drive the Player from anywhere, the tray included
+(Preferences &gt; Keyboard;
+<code>quill/apps/player_media_keys.py</code>).</p>
+<p><strong>Also in 1.0.</strong></p>
+<ul>
+<li><strong>The tray.</strong> The tray menu starts with what is
+playing, state first (also the tooltip), then Play or Pause, Stop, Next
+Track, Previous Track, Faster, Slower and Mute or Unmute, each showing
+its window key. A row runs just after the menu closes, or brings an open
+Player dialog forward.</li>
+<li><strong>Verbosity, Player’s own voice and the braille status
+line</strong> (Section 8 and 9.7): Preferences &gt; Speech and Feedback;
+View &gt; Braille Status Line (Ctrl+F6) shows the line on demand.</li>
+<li><strong>Fastest Speed</strong>: the speed keys, Set Speed… and the
+Speed choice reach the family’s Fastest Speed (Section 7.3).</li>
+<li><strong>Audiobookshelf</strong> (File &gt; Audiobookshelf Library…,
+Alt+Shift+K, the key Quill Radio gives its own Audiobookshelf row):
+books from the listener’s own server, with chapters, speed, the sleep
+timer, local bookmarks and resume, through the one connection Quill
+Radio shares (<code>quill/core/audiobookshelf</code>,
+<code>quill/ui/audiobookshelf_*.py</code>,
+<code>quill/apps/player_audiobookshelf.py</code>). The place is reported
+to the server as it plays. Podcasts on the server are <strong>Not in
+1.0</strong>.</li>
+<li><strong>The installer</strong> offers “Create a desktop icon”
+(unchecked on a first install; on an upgrade checked when the icon is
+already there) and “Launch QUILL Player now” when setup finishes, as
+native check boxes a screen reader reads correctly
+(<code>installer/desktop-and-launch.isi</code>, shared by every family
+installer).</li>
+</ul>
 <h3
-id="90a-after-100-build-1-the-winamp-screen-reader-keys-the-sound-effects-and-the-2026-12-24-fixes-shipped">9.0a
-After 1.0.0 build 1: the Winamp screen reader keys, the sound effects
-and the 2026-12-24 fixes (shipped)</h3>
-<p>Built on 2026-12-23 and 2026-12-24, and listed in the changelog under
-1.0.0. The keys come from the screen reader scripts written for Winamp:
-Freedom Scientific’s JAWS scripts, NVDA’s Winamp support and the NVDA
-Extended Winamp add-on. Only their key maps, descriptions and spoken
-messages were read; no script code was copied. JAWS loads those scripts
-only for Winamp itself, so the Player provides the features on its
-own.</p>
+id="90a-the-winamp-screen-reader-keys-the-sound-effects-and-the-playback-fixes-in-10">9.0a
+The Winamp screen reader keys, the sound effects and the playback fixes
+(in 1.0)</h3>
+<p>Listed in the changelog under 1.0.0. The keys come from the screen
+reader scripts written for Winamp: Freedom Scientific’s JAWS scripts,
+NVDA’s Winamp support and the NVDA Extended Winamp add-on. Only their
+key maps, descriptions and spoken messages were read; no script code was
+copied. JAWS loads those scripts only for Winamp itself, so the Player
+provides the features on its own.</p>
 <p><strong>Rules for everything in this section.</strong></p>
 <ul>
 <li><strong>Family where it applies.</strong> A key goes in the shared
@@ -1036,7 +1106,7 @@ already says (GATE-13). Each kind of answer can be turned off under
 Preferences &gt; <strong>What the keys say</strong>, and braille follows
 the same choices.</li>
 </ul>
-<p><strong>The Winamp screen reader keys (2026-12-23).</strong></p>
+<p><strong>The Winamp screen reader keys.</strong></p>
 <table>
 <thead>
 <tr>
@@ -1140,18 +1210,17 @@ as well.</p>
 readouts and “which windows are open” (the Player has one window, which
 the screen reader announces); playlist to HTML (M3U8 is enough); the
 alarm and the Window-Eyes command layer, which would duplicate the sleep
-timer and the menus. <strong>Optional, not built:</strong> Shift+R
+timer and the menus. <strong>Optional, Not in 1.0:</strong> Shift+R
 cycling through review lengths, and a key that opens the Playlist on the
 playing row (Ctrl+Alt+Down already goes there).</p>
-<p><strong>The sound effects (2026-12-24).</strong> Eighteen effects,
-defined in <code>quill/core/media/sound_effects.py</code> and sent to
-libmpv as one <code>lavfi</code> graph. Every effect is a named control
-whose steps are words (Off, Light, Medium, Strong) on an
-<strong>Effects</strong> page after the Audio page; the numbers behind
-each word, and the chain playing now, are on an
-<strong>Advanced</strong> page. On an engine that cannot run filters,
-each effect says it needs the libmpv engine rather than silently doing
-nothing.</p>
+<p><strong>The sound effects.</strong> Eighteen effects, defined in
+<code>quill/core/media/sound_effects.py</code> and sent to libmpv as one
+<code>lavfi</code> graph. Every effect is a named control whose steps
+are words (Off, Light, Medium, Strong) on an <strong>Effects</strong>
+page after the Audio page; the numbers behind each word, and the chain
+playing now, are on an <strong>Advanced</strong> page. On an engine that
+cannot run filters, each effect says it needs the libmpv engine rather
+than silently doing nothing.</p>
 <ol type="1">
 <li><strong>Even loudness between tracks:</strong> Off, ReplayGain
 track, ReplayGain album or Measure; a track with no ReplayGain tags is
@@ -1206,19 +1275,17 @@ Alt+Shift+0 sets their Sound Enhancements aside. Inside a player,
 Alt+Shift+0 is Effects off; in the editor it stays Recent Documents.
 Ctrl+Alt+Shift+E and P are the Player’s alone. Three new switches were
 added under What the keys say. The Effects and Advanced pages carry no
-access keys, because no letters were free (GATE-14). Fixed with this
-round: libmpv refused a bare <code>pan</code>, so turning on Balance or
-Mono silently switched off the equalizer and every effect; the chain now
+access keys, because no letters were free (GATE-14). Fixed with them:
+libmpv refused a bare <code>pan</code>, so turning on Balance or Mono
+silently switched off the equalizer and every effect; the chain now
 reaches the engine as one piece.</p>
-<p><strong>The 2026-12-24 fixes.</strong></p>
+<p><strong>The playback fixes.</strong></p>
 <ul>
-<li><strong>A seek keeps playing.</strong> Every seek used to pause
-afterwards, so the arrows, Home, End, the digits and X all left the
-track paused. A seek while playing now keeps playing, and a seek while
+<li><strong>A seek keeps playing.</strong> A seek while playing (the
+arrows, Home, End, the digits and X) keeps playing, and a seek while
 paused stays paused.</li>
 <li><strong>X restarts in one press.</strong> X on something playing
-goes back to the start and keeps playing; it used to say “Playing from
-the start” and wait for a second X.</li>
+goes back to the start and keeps playing.</li>
 <li><strong>A true crossfade</strong>, described in 7.15.</li>
 <li><strong>Restore Sound Defaults</strong> (Sound &gt; Sound Effects,
 Ctrl+Alt+Shift+0), and a <strong>Restore Defaults</strong> button on the
@@ -1238,22 +1305,21 @@ volume</strong> (off by default). The code is in
 <code>quill/apps/player_default_volume.py</code>.</li>
 <li><strong>Window IDs are given back.</strong> A rebuilt menu bar
 destroys the old one, and popup menus, the tray menu and windows opened
-per use release their window IDs when they close. A long session used to
-end with “Out of window IDs”. GATE-WXID
+per use release their window IDs when they close, so a long session
+never runs out of window IDs. GATE-WXID
 (<code>quill.tools.menu_id_lifetime_audit</code>, in
 <code>platform_report</code>) fails the build if a menu holds on to its
 IDs again.</li>
 </ul>
 <h3
-id="90b-plugins-vst3-effects-in-a-helper-process-design-of-record-2026-12-24">9.0b
-Plugins: VST3 effects in a helper process (design of record,
-2026-12-24)</h3>
+id="90b-plugins-vst3-effects-in-a-helper-process-design-of-record">9.0b
+Plugins: VST3 effects in a helper process (design of record)</h3>
 <p>Player can run VST3 effect plugins. They are off by default. While
 they are off, Player plays through libmpv exactly as before and never
 starts the helper, so plugins cost nothing to someone who does not use
 them. How to use them is in the user guide, section 8a; this section
 records why it is built this way.</p>
-<p><strong>Owner decisions (Jeff, 2026-12-24).</strong></p>
+<p><strong>Owner decisions.</strong></p>
 <ol type="1">
 <li>Pedalboard (GPLv3) may be used, but only inside a separate helper
 process, with its source obligations met the way ffmpeg’s are
@@ -1274,14 +1340,14 @@ adds about 76 MB to every app, measured at 75.1 MB in
 <li>In the first version, Player switched back to libmpv, at the heard
 position, and said so once, for a speed other than normal, a stream or
 private feed, and a crossfade overlap. Speed and crossfade are inside
-the helper since 2026-12-24 (see “Speed, gapless playback and crossfade”
-below); only a stream or private feed still switches back.</li>
+the helper in 1.0 (see “Speed, gapless playback and crossfade” below);
+only a stream or private feed still switches back.</li>
 <li>The consent wording is: “This plugin is native code from <author>;
 it runs with your permissions.”</li>
 <li>The first version had a short pause between tracks while plugins
-were on. Gapless playback is built (2026-12-24, below).</li>
-<li>Not decided yet: whether streams and private feeds can wait until
-someone asks for plugins on them.</li>
+were on. Gapless playback with plugins on is built (below).</li>
+<li>Plugins on streams and private feeds are <strong>Not in
+1.0</strong>; they wait until someone asks for them.</li>
 <li>The plugin directory is signed with the project’s feed key, in CI,
 and once signed Player requires the signature to verify.</li>
 <li>The licence wording is confirmed: the helper process is a GPL-3.0
@@ -1322,9 +1388,8 @@ libmpv and say so.</li>
 <code>quill/core/media/plugin_host/helper.py</code>, which runs only in
 its own process. A test enforces that boundary.</li>
 </ul>
-<p><strong>Speed, gapless playback and crossfade (as built,
-2026-12-24).</strong> All three stay inside the helper, so the plugins
-stay in the sound.</p>
+<p><strong>Speed, gapless playback and crossfade (as built).</strong>
+All three stay inside the helper, so the plugins stay in the sound.</p>
 <ul>
 <li><strong>Speed.</strong> The helper stretches the time and keeps the
 pitch with FFmpeg’s <code>atempo</code>, on the end of the same filter
@@ -1387,7 +1452,7 @@ tones written to disk and turns the audio callback by hand.
 <code>tests/unit/apps/test_player_plugins_following.py</code> cover the
 route and the Player window.</li>
 </ul>
-<p><strong>Where it lives (as built, 2026-12-24).</strong></p>
+<p><strong>Where it lives (as built).</strong></p>
 <ul>
 <li>Sound &gt; Plugins has Use Plugins (Ctrl+Alt+Shift+U), Plugin Chain
 (Ctrl+Alt+G) and Get Plugins (Ctrl+Alt+Shift+G).</li>
@@ -1424,9 +1489,9 @@ verify.</li>
 in <code>quill/data/player_plugins/support.json</code>. It installs per
 user, into a folder only the helper adds to its path, which keeps the
 GPL boundary. The download is pinned by SHA-256, comes from github.com
-only, is blocked in Safe Mode and has a row in the egress audit. Until
-the package is published, a copy without it says the download is not
-available yet.</li>
+only, is blocked in Safe Mode and has a row in the egress audit. While
+the package is not published, a copy without it says the download is not
+available.</li>
 <li>Running from source needs pedalboard, av and sounddevice in the
 system Python. The <code>player-plugins</code> dependency group brings
 them in: <code>pip install -e ".[ui,dev,player-plugins]"</code>.</li>
@@ -1568,27 +1633,27 @@ has:</p>
 <li>OK, which keeps changes, and Cancel, which reverts them.</li>
 </ul>
 <p>A plugin’s own graphical window is never opened.</p>
-<p><strong>Still to do</strong> (tracked in the open list, not
-built):</p>
+<p><strong>Not in 1.0</strong> (tracked in the open issues):</p>
 <ul>
-<li>Streams and private feeds (decision 9). With crossfade on, such an
-item still fades out and the next fades in.</li>
-<li>Listening checks of speed, gapless playback and crossfade with real
-plugins: a plugin with a long tail across a join, and a reverb at 3
-times speed.</li>
+<li>Plugins on streams and private feeds (decision 9). With crossfade
+on, such an item still fades out and the next fades in.</li>
 <li>ReplayGain in the helper.</li>
 <li>A plugin’s factory programs.</li>
 <li>Refreshing the directory from the network.</li>
 <li>CLAP plugins.</li>
 <li>A Job Object for the helper’s process tree.</li>
 <li>Effects Off (Alt+Shift+0) bypassing the chain.</li>
-<li>Building and publishing the plugin support package, then filling in
-<code>support.json</code>.</li>
-<li>Running the directory signing for the first time.</li>
-<li>Regenerating <code>uv.lock</code>, and checking faster-whisper
-against the bundled av 19.0.1.</li>
+<li>The published plugin support package for the portable zip
+(<code>support.json</code> has no download address, so the portable copy
+says the download is not ready).</li>
 </ul>
 <h3 id="91-the-full-player-window">9.1 The full Player Window</h3>
+<p>Sections 9.1 to 9.3 are the original design. Section 9.0 is the
+window, keys and menus as built in 1.0 and wins wherever they differ:
+the window opens on the Deck, the tabs are Chapters, Bookmarks and Audio
+(with Effects and Advanced), and there is no Library or Queue tab (the
+Book Library and Audiobookshelf are windows on the File menu, and the
+Playlist is its own list).</p>
 <p>The Player Window is a top-level
 <strong><code>wx.Frame</code></strong> (not a modal dialog) following
 the standalone <code>AppShellFrame</code> conventions the audio apps
@@ -1639,6 +1704,65 @@ accelerator is remappable</strong> through the keymap editor
 avoid <code>Ctrl+Alt</code> chords (which fight screen readers). Items
 disable with a spoken reason when unavailable (e.g. DAISY navigation on
 a non-DAISY book; EQ on the <code>wx.media</code> fallback).</p>
+<p><strong>As built in 1.0</strong> the menu bar is File, View, Play,
+Bookmarks, Playlist, Sound, AI, Help and Window (Section 9.0), and every
+row shows its key:</p>
+<ul>
+<li><strong>File:</strong> Open File… (Ctrl+O), Open Folder as Book…
+(Shift+L), Open Location… (Ctrl+L), Open DAISY Book… (Ctrl+Alt+D), Book
+Library… (Alt+L), Audiobookshelf Library… (Alt+Shift+K), Open Playlist…
+(Ctrl+Alt+O), Save Playlist… (Ctrl+S), File Info… (Alt+3), Listen to a
+Document with Scribe for Documents… (Alt+Shift+F6), the Scribe for
+Documents submenu, Bookmarks &amp; Sync (Export Bookmarks…, Export Sync
+Bundle…, Import Sync Bundle…, Import Bookmarks from a File…),
+Preferences… (Ctrl+,), Minimize to Tray (Ctrl+W), Show and Hide Key…
+(Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).</li>
+<li><strong>View:</strong> Playlist (Alt+E), Tabs (Chapters, Bookmarks
+and Audio) (Ctrl+Alt+T), Elapsed or Remaining Time (T), Mini Player
+(Ctrl+Shift+M), Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G),
+Always on Top (Ctrl+Shift+T), Go to the Deck (Ctrl+Alt+P), Review Status
+Field (F6), Read Status Bar (Shift+F6) and Braille Status Line
+(Ctrl+F6).</li>
+<li><strong>Play:</strong> Play (X), Pause (C), Stop (V), Stop After
+Current (Ctrl+V), Previous Track (Z), Next Track (B), Previous and Next
+Chapter (Ctrl+Alt+Left and Right), Go to Position… (Ctrl+G), Back to
+Where I Was (Alt+Left), Jump to File… (J), Repeat (R), Shuffle (S), the
+Sleep Timer and Time and Play Order submenus, Play History… (Ctrl+H),
+and Voice Commands and More (Listen for a Command, Ctrl+Shift+L; Type a
+Voice Command…, Ctrl+Shift+V; Lyrics…, Ctrl+Alt+L; Summarize This
+Chapter (AI), Ctrl+Alt+C; AI Recap of Where I Am, Ctrl+Alt+R).</li>
+<li><strong>Bookmarks:</strong> Add Bookmark (Ctrl+B), Add Bookmark with
+Note… (Ctrl+Shift+B), Next and Previous Bookmark (F2, Shift+F2), Go to
+Bookmarks List (Ctrl+Alt+M), Edit Bookmark Note… (Ctrl+Alt+N), Copy
+Bookmark to Clipboard (Ctrl+Shift+C), Read My Notes Aloud as I Reach
+Them, and Remove All Bookmarks for This Item… (Alt+Shift+Delete).</li>
+<li><strong>Playlist:</strong> Add Files… (Shift+Insert), Add Folder…
+(Insert), Remove from Playlist (Delete), Move Up and Down (Alt+Up,
+Alt+Down), Move to Position… (Ctrl+Alt+Shift+J), Undo (Ctrl+Z), Clear
+Playlist (Ctrl+Shift+Delete), Sort, Randomise Order (Ctrl+Shift+R) and
+Views.</li>
+<li><strong>Sound:</strong> Volume Up and Down (Ctrl+Up, Ctrl+Down),
+Mute or Unmute (Ctrl+M), Set Default Volume (Ctrl+Alt+Shift+Home),
+Return to Default Volume (Ctrl+0), Faster and Slower (Ctrl+Shift+Up and
+Down), Set Speed… (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G),
+Audio Output Device… (Ctrl+Shift+K), App Sounds (Alt+Shift+M), Volume
+Presets, Balance, Sound Effects, Say Equalizer and Effects
+(Ctrl+Shift+E) and Plugins (Use Plugins, Ctrl+Alt+Shift+U; Plugin
+Chain…, Ctrl+Alt+G; Get Plugins…, Ctrl+Alt+Shift+G).</li>
+<li><strong>AI:</strong> Ask… (Ctrl+Shift+8), Find the Part Where…
+(Ctrl+F3), Which AI Am I Using (Ctrl+F8), Choose Your AI…
+(Ctrl+Shift+F8) and Accounts and Usage.</li>
+<li><strong>Help:</strong> Find a Setting or Command… (Ctrl+Shift+P),
+Check for Updates… (Ctrl+Alt+U), Winamp Keys… (Ctrl+F1), Key Card
+(Alt+Shift+/), Family News… (Ctrl+Alt+PageDown), Get Help from Support…
+(Ctrl+Alt+F2), What’s New (Ctrl+Shift+F1), Activity… (Shift+F9), Repeat
+Last Result (F9), Release Channel… (Stable, Beta or Dev) and About QUILL
+Player (Ctrl+Alt+A).</li>
+</ul>
+<p>The design list that follows is kept for its reasoning. Its Playback,
+Audio, Navigation, Library, Magical, Tools and Settings menus do not
+exist in 1.0; rows of it that are not in the list above are <strong>Not
+in 1.0</strong>.</p>
 <ul>
 <li><strong>File</strong> — Open File… (Ctrl+O) · Open Folder as Book…
 (Ctrl+Shift+O) · Open URL or Stream… · Open from QUILL Library… · Open
@@ -1749,9 +1873,11 @@ What’s New · About.</li>
 </tr>
 </tbody>
 </table>
-<p>Core transport needs <strong>no chord</strong>. The full sheet is
-discoverable under <strong>Help &gt; Keyboard Reference</strong> and
-editable in the keymap editor.</p>
+<p>Core transport needs <strong>no chord</strong>. This table is the
+original design; the keys as built are the Winamp map of Section 9.0,
+listed under <strong>Help &gt; Winamp Keys…</strong> (Ctrl+F1) and on
+<strong>Help &gt; Key Card</strong> (Alt+Shift+/). A keymap editor for
+the Player is <strong>Not in 1.0</strong>.</p>
 <h3 id="94-mini-player-configurable-home--resolves-open-question-4">9.4
 Mini-Player (configurable home — resolves Open Question 4)</h3>
 <p>A compact always-available transport so playback continues while you
@@ -1762,11 +1888,19 @@ frame</strong> — default docked. It shows title, chapter,
 position/remaining, and Play/Pause/Skip/Chapter controls, announces the
 same events as the full window, and has a one-key <strong>Expand to Full
 Player</strong>.</p>
+<p><strong>As built in 1.0:</strong> one floating Mini Player window
+(View &gt; Mini Player, Ctrl+Shift+M;
+<code>quill/ui/media/mini_player.py</code>). The choice of home (docked
+panel or status-bar strip) is <strong>Not in 1.0</strong>.</p>
 <h3
 id="95-magical-mode-opt-in-delight-never-at-accessibilitys-expense">9.5
 Magical Mode (opt-in delight, never at accessibility’s expense)</h3>
-<p>Off by default; one master toggle plus granular sub-toggles under the
-<strong>Magical</strong> menu. The rule for everything here:
+<p>Off by default. <strong>As built in 1.0:</strong> one switch, View
+&gt; Magical Mode (Ctrl+Shift+G), which speaks the welcome-back recap
+(chapter and place) when a book resumes; the two AI recaps are on Play
+&gt; Voice Commands and More and work with or without it. The
+<strong>Magical</strong> menu, the sub-toggles and the other items below
+are <strong>Not in 1.0</strong>. The rule for everything here:
 <strong>dual-channel</strong> (anything shown is also spoken/earconed),
 <strong>opt-in</strong>, <strong>Safe-Mode-aware</strong> (AI features
 vanish in Safe Mode), and it never blocks or slows a core control. Magic
@@ -1819,13 +1953,16 @@ whose tooltip is the live Now Playing line (“<em>The Return</em> — Ch 12
 reader querying the icon) reads current status.</li>
 <li><strong>Left double-click</strong> restores/raises the Player Window
 (<code>_restore_from_tray</code>).</li>
-<li><strong>Right-click popup menu</strong>, built fresh each open,
-mirroring the essentials of the menu bar: Play/Pause · Skip Back/Forward
-· Previous/Next Chapter · Add Bookmark · Sleep Timer ▸ · Where Am I? ·
-Show Player · Show Mini-Player · <strong>Exit Player</strong>.</li>
+<li><strong>Right-click popup menu</strong>, built fresh each open. As
+built in 1.0 it starts with what is playing, state first (the same line
+as the tooltip), then Play or Pause, Stop, Next Track, Previous Track,
+Faster, Slower and Mute or Unmute, each showing its window key, between
+the app shell’s Show and Exit rows
+(<code>quill/apps/player_tray.py</code>). A row runs just after the menu
+closes, or brings an open Player dialog forward.</li>
 <li><strong>Close-to-tray behavior</strong> is a user setting
-(<code>media_close_action</code>: <em>ask</em> / <em>minimize to
-tray</em> / <em>exit</em>), routed through
+(Preferences &gt; General; <code>media_close_action</code>: <em>ask</em>
+/ <em>minimize to tray</em> / <em>exit</em>), routed through
 <code>AppShellFrame.handle_app_close</code> so the Player shares the
 companion apps’ one close path. A deliberate <strong>Exit</strong> sets
 the exit-requested flag (<code>_exit_application</code>) so it never
@@ -1849,12 +1986,13 @@ notification-area icon and its mouse-style popup are a historically weak
 spot for screen-reader users, so the tray is a <strong>convenience,
 never the only route</strong>:</p>
 <ul>
-<li><strong>Global media hotkeys</strong> (Section 7.13) drive
-Play/Pause, skip, and chapter moves even when the Player is minimized to
-the tray — you never need to open the tray menu to control
-playback.</li>
-<li>A <strong>global “Restore Player” hotkey</strong> brings the window
-back without touching the tray.</li>
+<li><strong>Global media keys</strong> (Section 7.13; Preferences &gt;
+Keyboard) drive Play/Pause, Stop, Next and Previous even when the Player
+is minimized to the tray — you never need to open the tray menu to
+control playback.</li>
+<li>A <strong>system-wide show and hide key</strong> (File &gt; Show and
+Hide Key…, Ctrl+Alt+Shift+H) brings the window back without touching the
+tray.</li>
 <li><strong>State changes are announced</strong> through
 <code>quill.core.announce</code> (speech + braille) while minimized, at
 the chosen verbosity — the spoken cue, not a visual toast, is the
@@ -1876,47 +2014,55 @@ is left”, “sleep in twenty”, “go to one twenty-three”. Reuses QUILL’
 dictation/speech-recognition stack (Whisper / Nemotron; Vosk until
 2026-10-13, now QUILL’s podcast chapter engine only), so it runs
 <strong>offline</strong> with no cloud. Off by default; opt-in with a
-push-to-talk key (and optional wake word). A confirmation earcon marks a
-recognized command; unrecognized input is announced, never guessed.
-Menu: <strong>Playback &gt; Voice Control</strong> (toggle). Voice is
-purely additive — every command has a key too.</li>
-<li><strong>Bookmark → your document or Sticky Note.</strong> Send a
-time-stamped bookmark straight into the open QUILL document or a Sticky
-Note as <code>[1:23:45] your note — Title</code>. This is the
-player-meets-writing bridge no standalone app has; it reuses the Beacon
-capture model. For protected BARD content, only the timestamp and your
-own note travel — never audio. Menu: <strong>Navigation &gt; Send
-Bookmark to Document</strong> (Ctrl+Shift+B).</li>
+push-to-talk key (an always-on wake word is <strong>Not in
+1.0</strong>). A confirmation earcon marks a recognized command;
+unrecognized input is announced, never guessed. Menu: <strong>Play &gt;
+Voice Commands and More &gt; Listen for a Command</strong>
+(Ctrl+Shift+L) and <strong>Type a Voice Command…</strong>
+(Ctrl+Shift+V). Voice is purely additive — every command has a key
+too.</li>
+<li><strong>Bookmark → your document or Sticky Note (Not in
+1.0).</strong> Send a time-stamped bookmark straight into the open QUILL
+document or a Sticky Note as <code>[1:23:45] your note — Title</code>.
+This is the player-meets-writing bridge no standalone app has; it reuses
+the Beacon capture model. For protected BARD content, only the timestamp
+and your own note travel — never audio. In 1.0, Bookmarks &gt; Copy
+Bookmark to Clipboard (Ctrl+Shift+C) is the way to carry a bookmark into
+a document; Ctrl+Shift+B is Add Bookmark with Note….</li>
 <li><strong>Braille status line.</strong> A dedicated Now-Playing /
 chapter / position rendering on the refreshable braille display
 (position in cells, not just speech), via QUILL’s braille infrastructure
-— so deaf-blind users are first-class, not an afterthought.</li>
-<li><strong>Quillin source &amp; command extensibility.</strong> A
-sandboxed contract lets a Quillin register new player
+— so deaf-blind users are first-class, not an afterthought. Built in 1.0
+(<code>quill/core/media/braille_status_line.py</code>,
+<code>quill/apps/player_speech.py</code>): a key’s braille is the line,
+led by the field it changed, while speech stays short; View &gt; Braille
+Status Line (Ctrl+F6) shows it on demand, and Preferences &gt; Speech
+and Feedback chooses whether it shows and which fields.</li>
+<li><strong>Quillin source &amp; command extensibility (Not in
+1.0).</strong> A sandboxed contract lets a Quillin register new player
 <strong>Sources</strong> (a library/source provider) and
 <strong>Commands</strong> (menu / palette entries), gated by its
 manifest capabilities. The community can add a source or an action
 without any core change.</li>
-<li><strong>A–B repeat.</strong> Set point A, set point B, and loop the
-segment — ideal for language learning, memorizing a passage, or
-transcription. Announces “Looping 3 minutes 20.” Menu: <strong>Playback
-&gt; A–B Repeat ▸</strong> (Set A / Set B / Clear).</li>
+<li><strong>A–B repeat (Not in 1.0).</strong> Set point A, set point B,
+and loop the segment — ideal for language learning, memorizing a
+passage, or transcription. Announces “Looping 3 minutes 20.” Proposed
+menu: Play &gt; A–B Repeat (Set A / Set B / Clear).</li>
 <li><strong>Command-palette integration.</strong> Every player command
-is fuzzy-searchable in QUILL’s existing palette
-(<code>quill/ui/palette.py</code>).</li>
-<li><strong>Resume last on launch</strong> (opt-in). Reopen straight
-into the last book at its exact position — a one-setting “pick up where
-I left off”.</li>
-<li><strong>Search within audio.</strong> Search chapter/heading titles
-today; search <strong>spoken phrases</strong> once an optional per-book
-Whisper transcript is generated (an opt-in action, consistent with the
-DAISY-audio-only v1 decision). Jumps to the match and announces its
-chapter.</li>
+is searchable from Help &gt; Find a Setting or Command… (Ctrl+Shift+P),
+the family’s shared palette.</li>
+<li><strong>Resume last on launch</strong> (opt-in; <strong>Not in
+1.0</strong>). Reopen straight into the last book at its exact position
+— a one-setting “pick up where I left off”.</li>
+<li><strong>Search within audio.</strong> In 1.0, AI &gt; Find the Part
+Where… (Ctrl+F3) finds a place by chapters, bookmarks and times and
+moves there after asking. Searching <strong>spoken phrases</strong> in a
+per-book Whisper transcript is <strong>Not in 1.0</strong>.</li>
 </ul>
 <h3 id="98-go-to-position--precise-hms-seek">9.8 Go to Position —
 precise H:M:S seek</h3>
-<p>Menu: <strong>Playback &gt; Go to Position…</strong> (Ctrl+G). An
-accessible seek dialog:</p>
+<p>Menu: <strong>Play &gt; Go to Position…</strong> (Ctrl+G, or Ctrl+J).
+An accessible seek dialog:</p>
 <ul>
 <li><strong>Three labeled spin fields — Hours / Minutes /
 Seconds</strong> — each announced and arrow-adjustable, seconds/minutes
@@ -1930,8 +2076,9 @@ to 11:14:00”).</li>
 <li>On Enter it seeks and announces the landing point in context:
 “Jumped to 1 hour 23 minutes 45 seconds — Chapter 12, <em>The
 Return</em>.”</li>
-<li>A <strong>Go to Percentage…</strong> variant (0–100%) shares the
-dialog.</li>
+<li>A <strong>Go to Percentage…</strong> variant (0–100%) sharing the
+dialog is <strong>Not in 1.0</strong>; the top-row digits on the Deck
+jump to 0 to 90 percent.</li>
 <li>Core: drives <code>MediaController.seek_to(ms)</code>; the
 parse/format helpers (<code>"1:23:45"</code> ↔︎ ms, and the spoken form)
 are <strong>pure, unit-tested</strong> functions, reusing the timestamp
@@ -1959,7 +2106,8 @@ Buffering.</li>
 <li><strong>Backend</strong> — “libmpv” / “wx.media”.</li>
 </ol>
 <ul>
-<li><strong>Keyboard review, exactly like QUILL’s status bar:</strong> a
+<li><strong>Keyboard review, exactly like QUILL’s status bar</strong>
+(View &gt; Review Status Field, F6, and Read Status Bar, Shift+F6): a
 command to <strong>move across the fields</strong> (each announced with
 its label as you land on it — “Chapter: 12 of 14, The Return”) and a
 one-key <strong>read the whole bar</strong>. Nothing here needs the
@@ -1972,18 +2120,18 @@ on the display (Section 9.7).</li>
 </ul>
 <h3 id="910-future--optional-captured-not-v1">9.10 Future / optional
 (captured, not v1)</h3>
-<p>Recorded so the spec is complete without bloating v1: reading
-<strong>goals &amp; pace</strong> (“finish by Friday”), <strong>series
-auto-advance</strong>, <strong>per-narrator preferences</strong>
-(auto-apply your usual speed/EQ for a narrator), <strong>AudiobookShelf
-/ Jellyfin / OPDS server</strong> sources (reusing the OPDS client),
-<strong>rate &amp; annotate</strong> finished books, a
-<strong>Do-Not-Disturb focus session</strong> (mute other QUILL
-notifications while listening), and <strong>QuilleBeacon /
-QuilleSync</strong> cross-device position &amp; bookmark sync (ties to
-<code>bard.md</code> A.6).</p>
-<h3 id="911-standalone-app-quill-media-player">9.11 Standalone app
-(QUILL Media Player)</h3>
+<p>All <strong>Not in 1.0</strong>, recorded so the spec is complete:
+reading <strong>goals &amp; pace</strong> (“finish by Friday”),
+<strong>series auto-advance</strong>, <strong>per-narrator
+preferences</strong> (auto-apply your usual speed/EQ for a narrator),
+<strong>Jellyfin / OPDS server</strong> sources (reusing the OPDS
+client; Audiobookshelf books are in 1.0, Section 9.0), <strong>rate
+&amp; annotate</strong> finished books, a <strong>Do-Not-Disturb focus
+session</strong> (mute other QUILL notifications while listening), and
+<strong>QuilleBeacon / QuilleSync</strong> cross-device position &amp;
+bookmark sync (ties to <code>bard.md</code> A.6).</p>
+<h3 id="911-standalone-app-quill-player">9.11 Standalone app (QUILL
+Player)</h3>
 <p>The player also ships as its <strong>own standalone app</strong>,
 exactly like Quill Radio, QUILL Cast, and Audio Studio:
 <code>standalone/player/</code> wrapping
@@ -2001,17 +2149,19 @@ standalone reads and writes the same stores under
 <code>listening_positions.py</code>, <code>media_*</code> settings), so
 a book you start in QUILL continues in the standalone app and vice versa
 — same position, same bookmarks, same preferences.</li>
-<li><strong>Install &amp; launch.</strong> Start-Menu entry and an
-optional desktop icon via the installer; QUILL’s Tools menu launches it
-(or offers to download-install it if absent, via
-<code>core/companion_install.py</code>); the family-wide QuillVille menu
-that also did so was removed on 2026-12-01. It has <strong>independent
-per-app updates</strong> off the shared
+<li><strong>Install &amp; launch.</strong> Start-Menu entry; the
+installer offers “Create a desktop icon” and, when setup finishes,
+“Launch QUILL Player now”, as native check boxes a screen reader reads
+correctly (<code>installer/desktop-and-launch.isi</code>). QUILL’s Tools
+&gt; Media &gt; Media Player… launches it (or offers to download-install
+it if absent, via <code>core/companion_install.py</code>); the
+family-wide QuillVille menu that also did so was removed on 2026-12-01.
+It has <strong>independent per-app updates</strong> off the shared
 <code>Community-Access/quill</code> releases
 (<code>updates.fetch_app_releases</code>).</li>
 <li><strong>Handoff.</strong> “Open in Media Player” from QUILL hands a
-file/book to the standalone (or plays in-app) — one playback session,
-never double audio.</li>
+file/book to the standalone — one playback session, never double
+audio.</li>
 <li><strong>Build.</strong> Packaged like the other shared-runtime apps
 (<code>standalone/player/scripts/build_release.ps1</code>): a
 shared-runtime installer and a self-contained portable zip, both with
@@ -2020,8 +2170,7 @@ gets the app without the notification-area tray (Dock only), per Section
 9.6.</li>
 </ul>
 <p>So: yes — one codebase, two front doors (inside QUILL and as
-<strong>QUILL Media Player</strong>), identical behavior and shared
-data.</p>
+<strong>QUILL Player</strong>), identical behavior and shared data.</p>
 <hr />
 <h2 id="10-settings-configuration-and-persistence">10. Settings,
 configuration, and persistence</h2>
@@ -2031,7 +2180,7 @@ discoverable the QUILL way: each setting is a spec in
 search keywords, so the whole catalog is <strong>type-to-find</strong>.
 Nothing here is mouse-only.</p>
 <h3 id="101-the-preferences-dialog">10.1 The Preferences dialog</h3>
-<p><strong>Settings &gt; Preferences…</strong> opens a categorized
+<p><strong>File &gt; Preferences…</strong> (Ctrl+,) opens a categorized
 dialog that mirrors QUILL’s own settings UX:</p>
 <ul>
 <li>A <strong>category list</strong> (left) and a <strong>settings
@@ -2052,18 +2201,20 @@ confirmation.</li>
 libmpv backend or an AI connection shows a spoken reason when
 unavailable, never a silent no-op.</li>
 </ul>
-<p><strong>As built (1.0.0 and later, 2026-12-24).</strong> Preferences
-(Ctrl+, or Ctrl+P) uses the shared <code>PreferencesDialog</code>, with
-categories (<code>quill/ui/app_preferences_categories.py</code>). The
-pages are chosen in <code>quill/apps/player_preference_pages.py</code>,
-by each setting’s index key:</p>
+<p><strong>As built (1.0.0).</strong> Preferences (Ctrl+, or Ctrl+P)
+uses the shared <code>PreferencesDialog</code>, with categories
+(<code>quill/ui/app_preferences_categories.py</code>). The pages are
+chosen in <code>quill/apps/player_preference_pages.py</code>, by each
+setting’s index key:</p>
 <ul>
 <li><strong>General</strong></li>
 <li><strong>Playback</strong></li>
 <li><strong>Volume</strong></li>
 <li><strong>Sound and Effects</strong></li>
-<li><strong>Speech and Feedback</strong></li>
-<li><strong>Keyboard</strong></li>
+<li><strong>Speech and Feedback</strong> (what each kind of key says,
+the Verbosity, Player’s own voice and the braille status line)</li>
+<li><strong>Keyboard</strong> (the keyboard’s media keys, Slider Keys
+and Winamp Keys)</li>
 <li><strong>Plugins</strong></li>
 </ul>
 <p>The category list is a <code>wx.Listbook</code> named “Preferences
@@ -2071,13 +2222,15 @@ categories”. Ctrl+Tab and Ctrl+Page Down move between categories from
 anywhere, and so do their Shift and Page Up partners; they wrap around
 and say nothing (GATE-13). The last category opened is remembered. Find
 a setting brings the right category forward before it focuses the
-control. A category with nothing on it is never drawn. Apply, Restore
-Defaults per category, and the per-book scope switch described above are
-not built.</p>
+control. A category with nothing on it is never drawn. <strong>Not in
+1.0:</strong> Apply, Restore Defaults per category, and the per-book
+scope switch described above.</p>
 <h3 id="102-settings-catalog-by-category">10.2 Settings catalog (by
 category)</h3>
 <p>Defaults in <strong>bold</strong>. Setting keys are
-<code>media_*</code> in <code>settings_specs.py</code>.</p>
+<code>media_*</code> in <code>settings_specs.py</code>. This catalogue
+is the design; 1.0 has the rows on the pages listed in 10.1, and a row
+not there is <strong>Not in 1.0</strong>.</p>
 <p><strong>Playback</strong></p>
 <ul>
 <li>Skip-back interval — 5 / 10 / <strong>15</strong> / 30 s /
@@ -2095,8 +2248,9 @@ vs time away).</li>
 book on launch (<strong>off</strong>).</li>
 <li>Stop at end of chapter — <strong>off</strong>; Bookmark on pause —
 <strong>off</strong>.</li>
-<li>Gapless playback — <strong>On</strong> (libmpv); Crossfade —
-<strong>Off</strong> / 1–12 s.</li>
+<li>Gapless playback — with plugins on only (Section 7.15; no setting in
+1.0); Crossfade — <strong>Off</strong> / length <strong>4 s</strong>
+(libmpv or Windows Media, no plugins needed).</li>
 </ul>
 <p><strong>Audio &amp; DSP</strong></p>
 <ul>
@@ -2297,21 +2451,27 @@ capability and graceful degradation</h2>
 <td>No</td>
 </tr>
 <tr>
-<td>Gapless / crossfade</td>
-<td>Yes</td>
-<td>Sequential only</td>
+<td>Gapless</td>
+<td>Only with plugins on (the helper joins the tracks); without plugins
+each track starts fresh</td>
+<td>No (one track at a time)</td>
+</tr>
+<tr>
+<td>Crossfade</td>
+<td>Yes (a second engine overlaps the tracks)</td>
+<td>A fade out, then a fade in</td>
 </tr>
 </tbody>
 </table>
 <p><strong>libmpv is bundled with the default install</strong> (resolves
 Open Question 1), so the rich DSP path — EQ, boost/normalize,
-skip-silence, gapless, pitch-preserving speed — is available out of the
-box and EQ can be on by default. The <code>wx.media</code> column is the
-<strong>fallback</strong> only when libmpv genuinely cannot load (e.g. a
-stripped or blocked environment). The player <strong>detects backend
-capability at load</strong> and, on the fallback, hides or disables
-unsupported controls with a spoken, explained reason. No feature
-silently no-ops.</p>
+skip-silence, crossfade, pitch-preserving speed — is available out of
+the box and EQ can be on by default. The <code>wx.media</code> column is
+the <strong>fallback</strong> only when libmpv genuinely cannot load
+(e.g. a stripped or blocked environment). The player <strong>detects
+backend capability at load</strong> and, on the fallback, hides or
+disables unsupported controls with a spoken, explained reason. No
+feature silently no-ops.</p>
 <hr />
 <h2 id="13-security-and-privacy">13. Security and privacy</h2>
 <ul>
@@ -2369,10 +2529,12 @@ all sources; rich bookmarks with notes and export.</li>
 <li><strong>DAISY navigation</strong> — DAISY audio parser + navigation
 tree (unblocks BARD audio).</li>
 <li><strong>Unified library</strong> — cross-source shelves, folders,
-sequential playback, search.</li>
+sequential playback, search. In 1.0 in part: the Book Library,
+Audiobookshelf and folders opened as books; the cross-source shelves are
+<strong>Not in 1.0</strong>.</li>
 <li><strong>BARD integration</strong> — protected playback via the
 sanctioned mechanism once the BARD 2.0 contract and Token Manager land
-(<code>bard.md</code>).</li>
+(<code>bard.md</code>). <strong>Not in 1.0.</strong></li>
 </ol>
 <p>Each phase ends green on <code>ruff</code>, scoped <code>mypy</code>,
 and its targeted tests before the next.</p>
@@ -2386,23 +2548,27 @@ engine pack? (Affects whether EQ is default-on.)</p>
 <p>Answer: Bundle.</p></li>
 <li><p><strong>DAISY scope</strong> — full DAISY 3 (audio+text sync,
 e.g. read-along highlighting) or audio-navigation-only for v1?</p>
-<p>Answer: Audio only for now.</p></li>
+<p>Answer: Audio only for now; full DAISY 3 read-along is <strong>Not in
+1.0</strong>.</p></li>
 <li><p><strong>BARD content protection</strong> — pending the sanctioned
 mechanism (<code>bard.md</code> E.9); determines the exact playback path
-on Windows vs macOS.</p></li>
+on Windows vs macOS. <strong>Not in 1.0.</strong></p></li>
 <li><p><strong>Mini-player home</strong> — dockable panel, status-bar
 strip, or floating frame as the default?</p>
-<p>Answer: Can we make this configurable please?</p></li>
+<p>Answer: Can we make this configurable please? (In 1.0 the Mini Player
+is one floating window; the configurable home is <strong>Not in
+1.0</strong>, Section 9.4.)</p></li>
 </ol>
 <h2 id="18-future-expansion-deferred-beyond-the-first-release">18.
 Future expansion (deferred beyond the first release)</h2>
-<p>These are intentionally deferred; the shipped player is fully usable
-without them.</p>
+<p>Each item below is marked: built in 1.0, or <strong>Not in
+1.0</strong>. The player is fully usable without the ones that are
+not.</p>
 <ul>
-<li><strong>Voice control — BUILT, including hands-free.</strong> Drive
-the player by voice (“play”, “next chapter”, “skip back thirty”,
-“bookmark this”, “how much is left”, “go to one twenty-three”, “sleep in
-twenty”). Two entry points:
+<li><strong>Voice control — built in 1.0, including
+push-to-talk.</strong> Drive the player by voice (“play”, “next
+chapter”, “skip back thirty”, “bookmark this”, “how much is left”, “go
+to one twenty-three”, “sleep in twenty”). Two entry points:
 <ul>
 <li><strong>Listen for a Command (Ctrl+Shift+L)</strong> — hands-free
 push-to-talk. A <code>wx.ITEM_CHECK</code> toggle: first press starts
@@ -2431,26 +2597,31 @@ modules (<code>quill/core/media/voice.py</code>,
 event styling are <code>quill/ui/media/voice_capture.py</code> +
 <code>quill/ui/media/listen_mixin.py</code>. Every voice command also
 has a key, so voice is purely additive.</li>
-<li><strong>Still future:</strong> an always-on hotword (“hey player”)
-so no key press is needed to start listening — QUILL has the wake-word
-groundwork (#663), not yet wired into the player.</li>
+<li><strong>Not in 1.0:</strong> an always-on hotword (“hey player”) so
+no key press is needed to start listening. QUILL has the wake-word
+groundwork (#663); the Player does not use it.</li>
 </ul></li>
-<li><strong>Full DAISY 3 read-along</strong> (audio + text sync /
-highlighting) — v1 is audio-navigation only (Open Question 2).
+<li><strong>Full DAISY 3 read-along — Not in 1.0</strong> (audio + text
+sync / highlighting); 1.0 is audio-navigation only (Open Question 2).
 Multi-file DAISY <em>navigation and playback</em> ships.</li>
-<li><strong>Magical AI recaps</strong> — an AI summary of the last few
-minutes needs a transcript of the audio; the chapter + position
-welcome-back recap ships, the AI recap is a future item.</li>
-<li><strong>Embedded in-QUILL player window.</strong> Today QUILL opens
-the player via <strong>Tools ▸ Media ▸ Media Player</strong>, which
-launches the standalone <strong>Quill Media Player</strong> (one
-codebase, shared library / bookmarks / positions / settings). A future
-option is an <em>embedded</em> player panel inside the QUILL frame; the
-launch integration ships first because it is low-risk and gives the same
-reach without touching QUILL’s core frame.</li>
-<li><strong>Global media settings in QUILL’s Preferences.</strong>
-Because the in-QUILL entry launches the standalone app, the player
-carries its own settings (<code>media_*</code>,
+<li><strong>AI recaps — built in 1.0.</strong> Play &gt; Voice Commands
+and More &gt; AI Recap of Where I Am (Ctrl+Alt+R) and Summarize This
+Chapter (AI) (Ctrl+Alt+C) run on the AI in use
+(<code>quill/apps/player_ai.py</code>), from the book’s own text or a
+transcript of at most five minutes made on this computer; audio never
+leaves, and protected BARD content is refused. The welcome-back recap of
+chapter and place is Magical Mode’s (Section 9.5).</li>
+<li><strong>Embedded in-QUILL player window — Not in 1.0.</strong> QUILL
+opens the player via <strong>Tools &gt; Media &gt; Media
+Player…</strong>, which launches the standalone <strong>QUILL
+Player</strong> (one codebase, shared library / bookmarks / positions /
+settings). A future option is an <em>embedded</em> player panel inside
+the QUILL frame; the launch integration ships first because it is
+low-risk and gives the same reach without touching QUILL’s core
+frame.</li>
+<li><strong>Global media settings in QUILL’s Preferences — Not in
+1.0.</strong> Because the in-QUILL entry launches the standalone app,
+the player carries its own settings (<code>media_*</code>,
 <code>quill/core/media/config.py</code>); registering them into QUILL’s
 global Preferences dialog is only needed once an embedded window
 lands.</li>
@@ -2461,7 +2632,7 @@ Implementation notes — deltas from this design</h2>
 section is the source of truth where it differs from earlier prose):</p>
 <ul>
 <li><strong>Chapters render as a tree, not a flat list.</strong> Where
-this document says “chapter list”, the shipped UI is a
+this document says “chapter list”, the built UI is a
 <code>wx.TreeCtrl</code>: a multi-level table of contents (DAISY
 headings, nested sections) keeps its hierarchy, and a flat book shows a
 single level. Enter jumps; for a book split across files, the node loads
@@ -2469,66 +2640,69 @@ that file and moves there.</li>
 <li><strong>LibriVox is the initial audio-library source.</strong> The
 unified library (Sections 3 / 7.12) ships against the free,
 public-domain <strong>LibriVox</strong> catalog
-(<code>quill/core/media/librivox.py</code>, File ▸ Book Library), with
-per-section multi-track playback. OPDS/AudiobookShelf and other sources
-remain future additions behind the same shape.</li>
+(<code>quill/core/media/librivox.py</code>, File &gt; Book Library…,
+Alt+L), with per-section multi-track playback. Audiobookshelf (File &gt;
+Audiobookshelf Library…, Alt+Shift+K) is the second source in 1.0,
+through the connection Quill Radio shares (Section 9.0): it plays books
+with chapters, speed, the sleep timer, local bookmarks and resume, and
+reports the place to the server. OPDS and other sources are <strong>Not
+in 1.0</strong>.</li>
 <li><strong>DAISY is single- and multi-file.</strong> A single-audio
 DAISY book seeks within one file; a multi-file book loads the right
 audio and parks at the SMIL offset (audio-navigation only; text+audio
-read-along stays a future item, Section 18).</li>
+read-along is <strong>Not in 1.0</strong>, Section 18).</li>
 <li><strong>In-QUILL entry is launch-based.</strong> QUILL opens the
-player via <strong>Tools ▸ Media ▸ Media Player</strong>, which launches
-the standalone app (shared library / bookmarks / positions). The
-embedded-window design in this PRD is a documented future option
+player via <strong>Tools &gt; Media &gt; Media Player…</strong>, which
+launches the standalone app (shared library / bookmarks / positions).
+The embedded-window design in this PRD is <strong>Not in 1.0</strong>
 (Section 18).</li>
-<li><strong>Settings are mostly menu-driven, with a small Preferences
-window.</strong> <strong>File &gt; Preferences…</strong> (Ctrl+,) holds
-the Audio Output Device…, App Sounds Play On… and Slider Keys… buttons,
-a “This session only” box (Compact mode, Magical mode, Always on top,
-Sleep timer) and a <strong>Find a setting</strong> box that also reaches
-the Audio page’s controls. The full searchable dialog of Section 10 is
-still to come; the other shipped controls live on the Audio page and the
-Playback / View menus, with the full <code>media_*</code> catalogue
-defaulted in <code>quill/core/media/config.py</code>.</li>
-<li><strong>Timed lyrics (2026-10-15).</strong> <strong>Playback &gt;
-Lyrics…</strong> (Ctrl+Alt+L) looks the playing file up on LRCLIB
-through the shared client (<code>quill/core/lyrics/lrclib.py</code>, the
-same one Quill Radio uses): the exact lookup by the file’s artist,
-title, album and length first, then the ranked search, preferring timed
-words. The Lyrics window (<code>quill/ui/media/lyrics_window.py</code>)
-shows the words in one read-only text control; with timed words,
-<strong>Current line</strong> shows the line <code>line_at()</code>
-reports for the playhead and <strong>Follow playback</strong> puts the
-caret on it, Captions-window style. Nothing is announced per line;
-<strong>Say Current Line</strong> speaks it on request. Lookups happen
-only on request, are refused in Safe Mode, and are cached in memory only
+<li><strong>Preferences is the searchable, categorised dialog.</strong>
+<strong>File &gt; Preferences…</strong> (Ctrl+,) has the seven
+categories of Section 10.1 and a <strong>Find a setting</strong> box
+that also reaches the Audio page’s controls. The rest of the controls
+live on the Audio, Effects and Advanced pages and the menus, with the
+full <code>media_*</code> catalogue defaulted in
+<code>quill/core/media/config.py</code>; catalogue rows of Section 10.2
+that are on neither are <strong>Not in 1.0</strong>.</li>
+<li><strong>Timed lyrics.</strong> <strong>Play &gt; Voice Commands and
+More &gt; Lyrics…</strong> (Ctrl+Alt+L) looks the playing file up on
+LRCLIB through the shared client
+(<code>quill/core/lyrics/lrclib.py</code>, the same one Quill Radio
+uses): the exact lookup by the file’s artist, title, album and length
+first, then the ranked search, preferring timed words. The Lyrics window
+(<code>quill/ui/media/lyrics_window.py</code>) shows the words in one
+read-only text control; with timed words, <strong>Current line</strong>
+shows the line <code>line_at()</code> reports for the playhead and
+<strong>Follow playback</strong> puts the caret on it, Captions-window
+style. Nothing is announced per line; <strong>Say Current Line</strong>
+speaks it on request. Lookups happen only on request, are refused in
+Safe Mode, and are cached in memory only
 (<code>lrclib.CACHE_ON_DISK</code>, a default awaiting a decision).</li>
-<li><strong>Access keys and arrows (2026-10-17, todo 48 and
-49).</strong> The transport row is the shared <code>PlayerPanel</code>,
-whose letters (&amp;Play, Pre&amp;vious chapter, Re&amp;wind,
-&amp;Forward) took Alt+P, V, W and F from the Playback, View, Window and
-File menus, and the Audio page’s &amp;Normalize loudness took Alt+N from
-Navigation; on Windows a letter a control and a top-level menu share
-goes to the control. <code>PlayerPanel(labels=...)</code> now takes the
-host’s wording by button name, and the player passes
-<code>quill/ui/media/player_access_keys.py</code> (Play/Pause A,
-Previous chapter C, Rewind R, Forward O, Mute/Unmute U, Add Bookmark M,
-Remove Bookmark K, Normalize loudness L). The Chapter Workbench keeps
-the old letters.
+<li><strong>Access keys and arrows.</strong> The transport row is the
+shared <code>PlayerPanel</code>, whose Chapter Workbench letters
+(&amp;Play, Pre&amp;vious chapter, Re&amp;wind, &amp;Forward) would take
+letters the Player’s top-level menus own; on Windows a letter a control
+and a top-level menu share goes to the control.
+<code>PlayerPanel(labels=...)</code> takes the host’s wording by button
+name, and the player passes
+<code>quill/ui/media/player_access_keys.py</code> (Play A, Pause A,
+Previous chapter C, Rewind R, Forward O, Mute and Unmute U). The Chapter
+Workbench keeps its own letters.
 <code>tests/unit/ui/test_menu_bar_versus_controls.py</code> builds the
 real window and fails on any control letter a menu owns, or two controls
-on one letter. Separately, the frame’s Winamp key hook took Left and
-Right from every control but a text field, so the Chapters tree could
-not open or close a level and the volume slider seeked instead of
-changing the volume: <code>_winamp_focus_takes_arrows</code> now lets a
-tree, a report list, a slider and the notebook tabs keep bare and Shift
-arrows. Still not built, and still listed in section 18: global media
-keys, close behaviour, a Keyboard Shortcuts editor, a Where am I? key,
-the verbosity, earcon, self-voicing and braille status-line settings,
-and per-book overrides with settings import and export.</li>
-<li><strong>Slider Keys and What’s New (2026-10-25,
-2026-10-26).</strong> Preferences has the family’s <strong>Slider
-Keys…</strong> button (<code>quill/ui/slider_keys.py</code>,
+on one letter. The frame’s Winamp key hook lets a tree, a report list, a
+slider and the notebook tabs keep bare and Shift arrows
+(<code>_winamp_focus_takes_arrows</code>), so the Chapters tree opens
+and closes a level and the volume slider changes the volume. Built in
+1.0 since this note was first written: global media keys, close
+behaviour, Where am I? (Enter on the Deck), the Verbosity, Player’s own
+voice and the braille status line. <strong>Not in 1.0:</strong> a
+Keyboard Shortcuts editor, per-event earcon settings beyond App Sounds
+(Alt+Shift+M), and per-book overrides with settings import and
+export.</li>
+<li><strong>Slider Keys and What’s New.</strong> Preferences &gt;
+Keyboard has the family’s <strong>Slider Keys…</strong> button
+(<code>quill/ui/slider_keys.py</code>,
 <code>quill/core/slider_key_layout.py</code>): <strong>Up is
 more</strong>, the default (Up, Page Up and Home raise the position and
 volume sliders, Home being 100 percent on the volume), or <strong>As
@@ -2538,8 +2712,7 @@ and each move raises a value-change event so the screen reader speaks
 the new value. Right is more and Left less in both; Ctrl+Up and
 Ctrl+Down are not changed. <strong>Help &gt; What’s New</strong>
 (Ctrl+Shift+F1, <code>quill/ui/whats_new.py</code>) opens
-<code>docs/CHANGELOG.html</code> in the browser; the player had no
-changelog until then, so one was written for 1.0.0.</li>
+<code>docs/CHANGELOG.html</code> in the browser.</li>
 </ul>
 </main>
 </body>

@@ -71,15 +71,16 @@ class AddPodcastWindow:
         root = wx.BoxSizer(wx.VERTICAL)
 
         search_box = wx.StaticBoxSizer(wx.VERTICAL, panel, "Find a Podcast in a Directory")
+        search_parent = search_box.GetStaticBox()
         source_row = wx.BoxSizer(wx.HORIZONTAL)
         source_row.Add(
-            wx.StaticText(panel, label="&Directory:"),
+            wx.StaticText(search_parent, label="&Directory:"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.ALL,
             6,
         )
         self._source_choice = wx.Choice(
-            panel, choices=[label for _sid, label in directory_search.SOURCE_LABELS]
+            search_parent, choices=[label for _sid, label in directory_search.SOURCE_LABELS]
         )
         self._source_choice.SetHelpText(
             "Which directory to look in. iTunes needs nothing. Podcast Index "
@@ -98,12 +99,12 @@ class AddPodcastWindow:
         # label -- announced correctly. Created before the field, because the
         # association is by creation order and not by sizer position.
         query_row.Add(
-            wx.StaticText(panel, label="Podcast &name:"),
+            wx.StaticText(search_parent, label="Podcast &name:"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.ALL,
             6,
         )
-        self._query_ctrl = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
+        self._query_ctrl = wx.TextCtrl(search_parent, style=wx.TE_PROCESS_ENTER)
         self._query_ctrl.SetName("Podcast name to find")
         self._query_ctrl.SetHelpText(
             "Type part of a podcast's name and press Enter, or choose Find Podcasts. "
@@ -111,7 +112,7 @@ class AddPodcastWindow:
             "until you say so."
         )
         query_row.Add(self._query_ctrl, 1, wx.ALL | wx.EXPAND, 6)
-        self._search_btn = wx.Button(panel, label="Find Podcast&s")
+        self._search_btn = wx.Button(search_parent, label="Find Podcast&s")
         self._search_btn.SetHelpText("Finds podcasts matching this name in the chosen directory")
         query_row.Add(self._search_btn, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         search_box.Add(query_row, 0, wx.EXPAND)
@@ -162,21 +163,22 @@ class AddPodcastWindow:
         root.Add(result_row, 0, wx.ALL, 10)
 
         url_box = wx.StaticBoxSizer(wx.HORIZONTAL, panel, "Add by Feed URL")
+        url_parent = url_box.GetStaticBox()
         # Labelled for the same reason as the search field above it.
         url_box.Add(
-            wx.StaticText(panel, label="&Feed address:"),
+            wx.StaticText(url_parent, label="&Feed address:"),
             0,
             wx.ALIGN_CENTER_VERTICAL | wx.ALL,
             6,
         )
-        self._url_ctrl = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
+        self._url_ctrl = wx.TextCtrl(url_parent, style=wx.TE_PROCESS_ENTER)
         self._url_ctrl.SetName("The podcast's RSS feed URL")
         self._url_ctrl.SetHelpText(
             "Paste a podcast's feed address here when you already have it, then "
             "press Enter or choose Add. Both http and https addresses work."
         )
         url_box.Add(self._url_ctrl, 1, wx.ALL | wx.EXPAND, 6)
-        self._add_url_btn = wx.Button(panel, label="&Add")
+        self._add_url_btn = wx.Button(url_parent, label="&Add")
         self._add_url_btn.SetHelpText("Follow the podcast at this feed address")
         url_box.Add(self._add_url_btn, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
         root.Add(url_box, 0, wx.EXPAND | wx.ALL, 10)

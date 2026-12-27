@@ -49,7 +49,7 @@ _POPUP_NAME = re.compile(r"context|tray|popup", re.IGNORECASE)
 SET_MENU_BAR_SITES: dict[tuple[str, str], str] = {
     # Built once, in the window's constructor.
     ("quill/apps/beacon/app.py", "_build_menu"): "once",
-    ("quill/apps/converter.py", "_build_menu_bar"): "generation",
+    ("quill/apps/converter_menu.py", "install_menu_bar"): "generation",
     # Detaches and reattaches the same bar so wxMSW rebuilds its keys.
     ("quill/apps/converter_menu.py", "show_auphonic_rows"): "once",
     ("quill/apps/inkwell.py", "_build_menu_bar"): "generation",

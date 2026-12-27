@@ -1,0 +1,155 @@
+[Code]
+// The two choices every family installer offers, worded the same everywhere:
+// a desktop icon, and starting the app when setup finishes (owner request,
+// 2026-12-26: "all apps should do this"). This is the one place they are
+// built; tests/unit/scripts/test_installer_desktop_and_launch.py fails an
+// installer that does not #include it, or that words either choice its own way.
+//
+// Neither is a [Tasks] entry or a postinstall [Run] entry. Inno draws both of
+// those in a custom check list that a screen reader reads as "not checked"
+// whatever its state (test_installer_accessible_checkboxes.py), so these are
+// native checkboxes (TNewCheckBox), which announce checked and not checked.
+// They behave as the Inno entries would:
+//
+//   "Create a desktop icon" -- on the Additional Tasks page, after the Start
+//   Menu folder page. Unchecked on a first install (Inno's default for a
+//   desktop task). On an upgrade it starts as the person left it: checked
+//   when the icon is there, which is what UsePreviousTasks gives a [Tasks]
+//   entry. Unchecking it on an upgrade removes the icon. A silent install
+//   (/SILENT or /VERYSILENT: QUILL's and every app's updater) therefore
+//   never creates an icon nobody asked for and never removes one somebody
+//   kept. The uninstaller removes it, as it removes every [Icons] entry.
+//
+//   "Launch <app> now" -- on the Finished page, checked (Inno's default for a
+//   postinstall entry). Never offered or run in a silent install, which is
+//   skipifsilent: the updater starts the app again itself, so a launch here
+//   would start it twice. Not offered when the page is asking to restart.
+//   Started without waiting and as the original, non-elevated user, as a
+//   postinstall nowait entry is.
+//
+// Define before #include-ing this file:
+//   AppName            the name people read; the icon is {autodesktop}\{#AppName}.lnk
+//   FamilyLaunchExe    the program to start, relative to {app} ("QuillScan.exe")
+//   FamilyLaunchParams optional: its arguments
+// or, instead of FamilyLaunchExe, define FamilyLaunchCustom and write
+//   procedure FamilyLaunchApp();
+// in [Code] before the #include (QUILL's generated script does, for its
+// bundled launcher). Then gate the desktop [Icons] entry on
+//   Check: WantsDesktopIcon
+// and #include this file before any [Code] of the script's own that uses
+// FamilyTasksPage, DesktopIconCheck or LaunchCheck. A script with more
+// choices puts them on FamilyTasksPage() under DesktopIconCheck.
+//
+// Comments here must be Pascal comments: this text is inside a Code section.
+
+#ifndef AppName
+  #error Define AppName before including desktop-and-launch.isi
+#endif
+#ifndef FamilyLaunchCustom
+  #ifndef FamilyLaunchExe
+    #error Define FamilyLaunchExe (or FamilyLaunchCustom) before including desktop-and-launch.isi
+  #endif
+  #ifndef FamilyLaunchParams
+    #define FamilyLaunchParams ""
+  #endif
+#endif
+
+var
+  FamilyTasks: TWizardPage;
+  DesktopIconCheck: TNewCheckBox;
+  LaunchCheck: TNewCheckBox;
+  FamilyHadIcon: Boolean;
+
+// An icon an earlier install of this app made, on either desktop: a per-user
+// and an all-users install put it in different places.
+function FamilyHadDesktopIcon(): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{userdesktop}\{#AppName}.lnk')) or
+            FileExists(ExpandConstant('{commondesktop}\{#AppName}.lnk'));
+end;
+
+// The Additional Tasks page, made on first use, with the desktop icon box at
+// its top. A script calls this for the page its own boxes go on.
+function FamilyTasksPage(): TWizardPage;
+begin
+  if FamilyTasks = nil then
+  begin
+    FamilyTasks := CreateCustomPage(wpSelectProgramGroup,
+      SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
+    FamilyHadIcon := FamilyHadDesktopIcon();
+    DesktopIconCheck := TNewCheckBox.Create(FamilyTasks);
+    DesktopIconCheck.Parent := FamilyTasks.Surface;
+    DesktopIconCheck.Left := 0;
+    DesktopIconCheck.Top := ScaleY(8);
+    DesktopIconCheck.Width := FamilyTasks.SurfaceWidth;
+    DesktopIconCheck.Caption := 'Create a &desktop icon';
+    DesktopIconCheck.Checked := FamilyHadIcon;
+  end;
+  Result := FamilyTasks;
+end;
+
+function WantsDesktopIcon(): Boolean;
+begin
+  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
+end;
+
+// The launch box, made when the Finished page is reached (its label is only
+// laid out by then). nil in a silent install and when the page asks to
+// restart. A script with more boxes on that page puts them under it.
+function FamilyLaunchCheck(): TNewCheckBox;
+begin
+  if (LaunchCheck = nil) and not WizardSilent and not WizardForm.YesRadio.Visible then
+  begin
+    LaunchCheck := TNewCheckBox.Create(WizardForm);
+    LaunchCheck.Parent := WizardForm.FinishedPage;
+    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
+    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
+      WizardForm.FinishedLabel.Height + ScaleY(16);
+    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
+    LaunchCheck.Caption := '&Launch {#AppName} now';
+    LaunchCheck.Checked := True;
+  end;
+  Result := LaunchCheck;
+end;
+
+#ifndef FamilyLaunchCustom
+procedure FamilyLaunchApp();
+var
+  LaunchResult: Integer;
+begin
+  ExecAsOriginalUser(ExpandConstant('{app}\{#FamilyLaunchExe}'), '{#FamilyLaunchParams}',
+    ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, LaunchResult);
+end;
+#endif
+
+<event('InitializeWizard')>
+procedure InitializeWizard_FamilyDesktopIcon;
+begin
+  FamilyTasksPage();
+end;
+
+<event('CurPageChanged')>
+procedure CurPageChanged_FamilyLaunch(CurPageID: Integer);
+begin
+  if CurPageID = wpFinished then
+    FamilyLaunchCheck();
+end;
+
+// The Finish button arrives here as wpFinished.
+<event('NextButtonClick')>
+function NextButtonClick_FamilyLaunch(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
+     and not WizardSilent then
+    FamilyLaunchApp();
+end;
+
+// Unchecked on an upgrade that had an icon: take it away, rather than leave an
+// icon on the desktop the box said would not be there. Only this app's own icon.
+<event('CurStepChanged')>
+procedure CurStepChanged_FamilyDesktopIcon(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and FamilyHadIcon and not WantsDesktopIcon() then
+    DeleteFile(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+end;

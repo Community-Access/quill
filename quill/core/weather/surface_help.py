@@ -232,6 +232,12 @@ PURPOSES: dict[str, str] = {
     ),
 }
 
+# Release channels: the shared windows (quill/ui/updates) take their titles and
+# purposes from one place, so a title can never ship without its F1 paragraph.
+from quill.core.updater.wording import window_titles as _channel_windows  # noqa: E402
+
+PURPOSES.update(_channel_windows("Quill Weather"))
+
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
     (

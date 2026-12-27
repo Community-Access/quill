@@ -92,8 +92,20 @@ PURPOSES: dict[str, str] = {
     ),
 }
 
+_DOWNLOAD_PURPOSE = (
+    "What each download QuillVille is doing, in words: one line per app, saying how "
+    "much has arrived and about how long is left, then checking the download and "
+    "starting the installer, and at the end the result, with a bar beside it. "
+    "QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or "
+    "Escape, stops every download still going and deletes what had arrived."
+)
+
 #: Purposes for windows whose titles carry live data, matched by prefix.
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    # The download window (quill/apps/quillville_progress.py): "Downloading QUILL
+    # Scan 1.3.0", "Downloading 2 apps", then "Finished downloading ...".
+    ("Downloading", _DOWNLOAD_PURPOSE),
+    ("Finished downloading", _DOWNLOAD_PURPOSE),
     # The window itself, while its title says how many notifications are new
     # ("QuillVille, 2 new notifications", quill/apps/quillville_messages.py).
     ("QuillVille, ", PURPOSES["QuillVille"]),

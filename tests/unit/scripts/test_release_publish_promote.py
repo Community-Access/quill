@@ -34,6 +34,7 @@ from quill.core.updater.feed_publish import (  # noqa: E402
     validate_feed,
 )
 from quill.tools import release_feed as rf  # noqa: E402
+from quill.tools import release_feed_dev as rfd
 
 REPO = Path(__file__).resolve().parents[3]
 T0 = datetime(2026, 10, 1, 12, 0, tzinfo=UTC)
@@ -210,6 +211,25 @@ def test_dev_build_plan_runs_once_a_day_and_only_when_main_changed() -> None:
         published=published,
     )
     assert not twice.build and "already" in twice.reason
+
+
+def test_the_nightly_dev_build_leaves_out_quill_scan(monkeypatch, capsys) -> None:
+    """Scan is on the signed feed, but its build needs the native PageScan wheel
+    that only quillscan-pagescan.yml makes, so the nightly matrix must not name it
+    -- or every night's Dev build fails on its build script."""
+    assert "quillscan" in rf.APPS
+    assert "quillscan" in rfd.DEV_BUILD_EXCLUDED
+    assert "quillscan" not in rfd.dev_build_apps()
+    assert set(rfd.dev_build_apps()) == set(rf.APPS) - rfd.DEV_BUILD_EXCLUDED
+    plan = _load("dev_build_plan")
+    monkeypatch.setattr(plan.dev_release, "get_release", lambda *_a, **_k: None)
+    monkeypatch.setattr(plan.dev_release, "build_rows", lambda _release: [])
+    monkeypatch.setattr(plan, "_tags", lambda: ["quill-quillscan-v1.2.0-build.1"])
+    assert plan.main(["--sha", "abc1234"]) == 0
+    lines = dict(line.split("=", 1) for line in capsys.readouterr().out.splitlines())
+    apps = json.loads(lines["apps"])
+    assert "quillscan" not in apps and "version_quillscan" not in lines
+    assert "weather" in apps
 
 
 # -- the scripts --------------------------------------------------------------------

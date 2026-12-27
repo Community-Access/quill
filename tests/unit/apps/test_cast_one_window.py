@@ -1113,10 +1113,10 @@ def test_arrange_native_favorite_episode_collection_and_place_number(cast_frame,
         return next(answers)
 
     monkeypatch.setattr(dialog_contract, "show_modal_dialog", answer)
-    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    _arrange_key(frame, ord("U"), alt=True, shift=True)
     assert len(said) == 1 and not saved_places.targets(frame._podcast_library)
     monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *a, **kw: "For the car")
-    _arrange_key(frame, ord("M"), alt=True, shift=True)
+    _arrange_key(frame, ord("U"), alt=True, shift=True)
     assert len(said) == 2
     collection = saved_places.targets(frame._podcast_library)[0]
     frame.show_place("favorites")

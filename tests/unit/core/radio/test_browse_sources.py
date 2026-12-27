@@ -534,6 +534,10 @@ def test_ccmixter_rows_carry_their_licence(monkeypatch) -> None:
 
 
 def test_gutenberg_offers_topics_and_languages(monkeypatch) -> None:
+    from quill.core.radio import gutenberg_shelf as gs
+
+    shelf = gs.Shelf((gs.ShelfBook("1", "Emma", "Austen, Jane", "en", "Fiction"),), 1.0)
+    monkeypatch.setattr(gs, "load", lambda path=None: shelf)
     labels = [n.label for n in bs.browse("gutenberg")]
     assert labels[0] == "All Audiobooks"
     assert "Fiction" in labels and "In French" in labels
