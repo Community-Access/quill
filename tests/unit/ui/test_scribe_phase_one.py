@@ -9,8 +9,7 @@ The defects the phase-one audit found (2026-11-23), each pinned:
   goes to QUILL, or it is saved and the result sentence says once that QUILL
   reads it;
 * a failed hand-off names the app it tried;
-* Media Player opens the MP3 when the DAISY book did not load, and is never
-  handed a DAISY 2.02 book it cannot read;
+* Media Player is never handed a DAISY 2.02 book it cannot read;
 * QUILL's Media Player hand-off waits for the result sentence;
 * a Beacon place opens a document, in the family's app for it.
 """
@@ -247,22 +246,6 @@ def test_other_apps_show_the_accessible_html_readable_in_the_browser(
 
 
 # ------------------------------------------------------------ Media Player
-
-
-def test_the_player_falls_back_to_the_mp3_when_the_daisy_book_fails(tmp_path: Path) -> None:
-    from quill.apps.player_scribe import PlayerScribeHost
-
-    class Owner:
-        def _scribe_load(self, format_id: str, path: Path) -> str:
-            return "" if format_id == "daisy" else "The MP3 audio is open in Media Player"
-
-    host = PlayerScribeHost(Owner(), "Quill Media Player")
-    mp3, daisy = tmp_path / "N.mp3", tmp_path / "N.zip"
-    mp3.write_bytes(b"ID3")
-    daisy.write_bytes(b"not a zip")
-    job = q.Job(outputs={"mp3": str(mp3), "daisy": str(daisy)})
-    assert host.scribe_open_result(job, "daisy", daisy) == ""
-    assert host.scribe_open_result(job, "mp3", mp3) == "The MP3 audio is open in Media Player"
 
 
 def test_a_daisy_202_book_is_never_handed_to_the_player(tmp_path: Path) -> None:

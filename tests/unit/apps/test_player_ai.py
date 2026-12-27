@@ -131,25 +131,25 @@ def test_the_ai_menu_sits_before_help_on_the_fallback_keys(player) -> None:
     assert labels == [
         "&Ask...\tCtrl+Shift+8",
         "&Find the Part Where (needs an AI that runs tasks)...\tCtrl+F3",
+        "&Summarize This Chapter (AI)\tCtrl+Alt+C",
+        "AI &Recap of Where I Am\tCtrl+Alt+R",
         "&Which AI Am I Using\tCtrl+F8",
         "&Choose Your AI...\tCtrl+Shift+F8",
         "Accounts and &Usage",
     ]
 
 
-def test_the_recaps_stay_in_playback_on_their_keys_with_ids(player) -> None:
-    # The Playback menu is the Play menu since QUILL Player 1.0 (player.md 5),
-    # and the recaps are in its last submenu since 2026-12-23 (rule 9).
-    extras = next(
-        item.GetSubMenu()
-        for item in _menu(player, "Play").GetMenuItems()
-        if item.GetSubMenu() is not None and item.GetItemLabelText() == "Voice Commands and More"
+def test_the_recaps_are_in_the_ai_menu_on_their_keys_with_ids(player) -> None:
+    # The Play menu's Voice Commands and More submenu went with voice control
+    # (2026-12-27); the recaps moved to the AI menu on the keys they had (rule 5).
+    play = _menu(player, "Play")
+    assert not any(
+        item.GetSubMenu() is not None and "Voice" in item.GetItemLabelText()
+        for item in play.GetMenuItems()
     )
-    labels = [i.GetItemLabel() for i in extras.GetMenuItems()]
-    assert "Summarize This &Chapter (AI)\tCtrl+Alt+C" in labels
-    assert "AI &Recap of Where I Am\tCtrl+Alt+R" in labels
-    ai_labels = [i.GetItemLabel() for i in _menu(player, "AI").GetMenuItems()]
-    assert not any("Recap" in label or "Summarize" in label for label in ai_labels)
+    play_labels = [i.GetItemLabel() for i in play.GetMenuItems()]
+    assert not any("Recap" in label or "Summarize" in label for label in play_labels)
+    assert "Ly&rics...\tCtrl+Alt+L" in play_labels
     assert player.commands.get("player.ai_chapter_summary") is not None
     assert player.commands.get("player.ai_recap") is not None
 
@@ -215,13 +215,6 @@ def test_recap_is_the_five_minutes_before_the_playhead_and_not_cached_across_pla
     player.cmd_player_recap()
     # A different place in the same chapter is asked again, not served from cache.
     assert len(transcripts) == 2
-
-
-def test_the_voice_commands_reach_the_same_recaps(player, monkeypatch, transcripts) -> None:
-    _open_book(player, monkeypatch)
-    player.voice_summarize()
-    player.voice_recap()
-    assert [p.split("\n")[0][:12] for _f, p, _r in player.sent] == ["Summarize th", "You are help"]
 
 
 def test_no_text_is_said_and_nothing_is_sent(player, monkeypatch) -> None:

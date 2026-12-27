@@ -355,7 +355,6 @@
   "quill.ui.media.go_to_position_dialog": "reachable",
   "quill.ui.media.library_dialog": "reachable",
   "quill.ui.media.list_columns_dialog": "reachable",
-  "quill.ui.media.listen_mixin": "reachable",
   "quill.ui.media.lyrics_window": "reachable",
   "quill.ui.media.mini_player": "reachable",
   "quill.ui.media.output_device": "reachable",

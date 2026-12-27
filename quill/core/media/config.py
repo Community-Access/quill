@@ -118,8 +118,6 @@ MEDIA_DEFAULTS: dict[str, Any] = {
     # The braille status line, and its fields (quill/core/media/braille_status_line.py).
     "media_braille_status": True,
     "media_braille_status_fields": "state,position,speed,place",
-    # Voice control
-    "media_voice_control": False,
     # Sleep timer
     "media_sleep_default_minutes": 30,
     "media_sleep_fade_seconds": 5,

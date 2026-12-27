@@ -274,22 +274,6 @@ def test_the_guided_picker_and_engine_radio_offer_no_vosk() -> None:
     assert all(row["provider"] is None or row["provider"].id != "vosk" for row in rows)
 
 
-def test_voice_capture_never_falls_back_to_vosk() -> None:
-    from quill.ui.media.voice_capture import preferred_provider_ids, resolve_provider_and_model
-
-    assert "vosk" not in preferred_provider_ids("vosk")
-    provider, _model = resolve_provider_and_model(_RegistryWithOnly("vosk"))
-    assert provider is None
-
-
-class _RegistryWithOnly:
-    def __init__(self, pid: str) -> None:
-        self._providers = [_Fake(pid)]
-
-    def available(self) -> list[_Fake]:
-        return self._providers
-
-
 def test_voice_engine_setting_offers_moonshine_tiny_not_vosk() -> None:
     from quill.core.settings_specs import SETTING_SPECS
 

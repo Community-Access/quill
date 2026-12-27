@@ -1,7 +1,7 @@
 """Every app's Scribe for Documents entry point, replayed on Pneuma's real corpus.
 
 Each app's own command -- QUILL's Convert, Explorer's Send To, QUILL Lite,
-the Media Player's Listen, Converter's batch, Studio's Narration, Cast's and
+Converter's batch, Studio's Narration, Cast's and
 Social's linked documents -- goes through the real controller, the fake
 Scribe server (which hands back the corpus files byte for byte) and the real
 queue runner. Then: the files are named after our stem and saved where that
@@ -341,36 +341,6 @@ class _AppFrame:
 
     def _scribe_pick(self, *, multiple: bool) -> list[Path]:
         return [self.source]
-
-
-def test_the_media_player_listens_to_a_document(world: World) -> None:
-    from quill.apps.player_scribe import PlayerScribeMixin
-
-    loaded: list[Path] = []
-
-    class Frame(_AppFrame, PlayerScribeMixin):
-        _chapter_nodes: list[Any] = []
-
-        def _load_daisy(self, ncx: Path, *, quiet: bool = False) -> None:
-            from quill.core.media import parse_ncx
-
-            loaded.append(ncx)
-            self._chapter_nodes = parse_ncx(ncx.read_text(encoding="utf-8"))
-            self._book_key = str(ncx)
-
-    frame = Frame()
-    frame.source = world.source
-    controller = _wire(frame._scribe(), world)
-    frame.scribe_listen()
-    assert controller.queue.jobs()[-1].formats == ["daisy", "mp3"]  # what Listen checks
-    job = _run(controller, world)
-    assert job.open_as == "listen"
-    _check_speech(frame.said, job)
-    if corpus.full_corpus() is not None:  # the real DAISY book, from its dtb.ncx (F3)
-        frame.said.clear()
-        controller.open_job_result(job)
-        assert [p.name for p in loaded] == ["dtb.ncx"]
-        assert frame.said[0].startswith("The DAISY 3 book is open in Media Player, 6 headings")
 
 
 def test_converter_saves_beside_its_own_destination(world: World) -> None:

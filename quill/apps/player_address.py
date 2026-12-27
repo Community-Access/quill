@@ -150,7 +150,7 @@ class PlayerAddressMixin:
             self._load_daisy(path)
             return True
         if suffix == ".zip":
-            from quill.apps.player_scribe import is_daisy2_zip, open_daisy_zip
+            from quill.apps.player_daisy_zip import is_daisy2_zip, open_daisy_zip
 
             entry = open_daisy_zip(path)
             if entry is None or entry.suffix.lower() != ".ncx":

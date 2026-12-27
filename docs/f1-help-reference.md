@@ -1575,8 +1575,6 @@ Control coverage: 101 audited sites (101 helped).
 
 **Ask.** A conversation about the book you are listening to, on whichever AI is in use: the book's title, the chapter, your place in it and the list of chapters go with every message, and the audio never does. Type in Your message and send it with Enter, or Control+Enter if you chose that; the reply is read aloud and added to the conversation above. Quick questions holds Remind me who this character is and a few more.
 
-**Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
-
 **Audiobookshelf Library.** Your Audiobookshelf server's books, as a tree: open a library, then a book. Its first row resumes where you left off, on any device; the rows after it start at a chapter. Your place is sent back to the server as you listen.
 
 **Audiobookshelf Servers.** The Audiobookshelf servers this computer is connected to, shared by Quill Radio and Quill Player. Add another, sign in to one again, or remove one; nothing on the server itself changes.
@@ -1589,21 +1587,9 @@ Control coverage: 101 audited sites (101 helped).
 
 **Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
-**Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
-
 **Closing QUILL Player.** What closing the window should do while something is playing: exit, saving your place, or keep playing with QUILL Player tucked into the system tray. Cancel leaves everything as it was. Don't ask me again remembers your answer, and Preferences > General can set it back to asking.
 
 **Connect an Audiobookshelf Server.** Connect your own Audiobookshelf server, so its audiobooks and podcasts appear in Quill Radio and Quill Player with your place kept in step with its phone apps. Type the server's address, choose how to sign in, and press Connect; the Result box says what happened. Plain http is allowed only on your own network, after a warning.
-
-**Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
-
-**Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
-
-**Convert with Scribe for Documents.** Send a document to Scribe for Documents, Pneuma Solutions' service, and choose what you want back: Word, accessible HTML, tagged PDF, EPUB, Kindle, DAISY with audio, MP3 audio or braille. The first box says exactly what will be sent and where; nothing is sent until you press Send and Convert. Settings for language, voice, braille and pictures follow the formats, and Pages says how many of your Scribe pages it uses.
-
-**Documents in My Scribe Account.** Every document in your Scribe account, and the Trash. Download Formats (Enter) downloads a format or makes a new one, which uses no pages for a document already there. Rename, Move to Trash, Recover, Delete Forever, Ask for Human Review and Copy Details are buttons, and the Applications key lists them.
-
-**Download Again from Scribe for Documents.** The file this place points to is not on this computer. Yes opens the Convert dialog for the document already in your Scribe account; nothing is uploaded and no pages are used.
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
 
@@ -1637,33 +1623,17 @@ Control coverage: 101 audited sites (101 helped).
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
 
-**Rename.** The document's new title in your Scribe account.
-
-**Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
-
-**Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
-
-**Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
-
 **Show and Hide Key.** Choose one key that shows and hides the player from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
-
-**Sign In to Scribe for Documents.** Your browser is open at Scribe's own sign-in page; sign in there and come back. QUILL never sees what you type. Copy Sign-in Link copies the address for another browser, and Continue closes this once you are signed in.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
 **Sleep Timer.** When playback pauses on its own: after a number of minutes, at the end of this chapter (an item with chapters only) or at the end of this track. It fades out first, so you are not woken by a sudden stop, and keeps your place. Custom minutes takes any number from 1 to 720.
-
-**Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
-
-**Voice Command.** Say or type one natural command -- 'skip back thirty', 'next chapter', 'go to 1:20:00', 'bookmark this', 'sleep in twenty' -- and OK carries it out. The same grammar answers the hands-free Listen for a Command toggle; this field is the way to use it without a microphone.
 
 **Winamp Keys.** Every key QUILL Player answers, one to a line, made from the key map itself so it is always current. Review it with the arrow keys; Copy puts the list on the clipboard.
 
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "Lyrics:...".** The words of the song that is playing, from LRCLIB (lrclib.net), as text to arrow through and copy. When the words are timed, Current line shows the line being sung and Follow playback keeps the cursor on it; nothing is spoken unless you press Say Current Line. Escape closes it.
-
-**Windows titled "Password for ...".** The password for this PDF, used for this one upload and never saved. Show password shows what you typed, for braille or typing echo.
 
 **Windows titled "Sign In to ...".** Sign in to an Audiobookshelf server again, for when its sign-in has expired, its password changed, or its certificate was replaced. The address is filled in; type the password or paste a new API token, and press Connect. The Result box says what happened.
 

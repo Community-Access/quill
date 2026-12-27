@@ -1,8 +1,6 @@
-"""Scribe for Documents in each app, through the adapters (PRD 8.3 to 8.8).
+"""Scribe for Documents in each app, through the adapters (PRD 8.4 to 8.8).
 
-Media Player: the DAISY book wins over the MP3 and opens quietly with a
-sentence that says how to play; a DAISY ``.ncx`` or zip on the command line
-opens as a book. Converter: documents added to the audio queue are named in
+Converter: documents added to the audio queue are named in
 one sentence; Add to the Converter Queue says it once. Studio: the chapter
 markers are the result sentence's note, and a narration never opens by
 itself. Cast and Social: the linked documents of the selected episode or
@@ -11,7 +9,6 @@ post. Beacon: the count sentence, and the Scribe Documents destination.
 
 from __future__ import annotations
 
-import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -29,116 +26,6 @@ def worktree_quill_social() -> None:
 
     root = Path(__file__).resolve().parents[3]
     assert Path(social.__file__).resolve() == root / "quill/apps/social/__init__.py"
-
-
-def _daisy_zip(folder: Path) -> Path:
-    path = folder / "Notes.zip"
-    with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("Notes/book.ncx", "<ncx/>")
-        archive.writestr("Notes/book.mp3", b"ID3")
-    return path
-
-
-# ------------------------------------------------------------ Media Player
-
-
-class _Player:
-    """Stands in for the Player frame: what the adapter calls on it."""
-
-    def __init__(self) -> None:
-        self.loaded: list[tuple[str, Path, bool]] = []
-        self.said: list[str] = []
-        self._book_key = ""
-        self._chapter_nodes: list[Any] = []
-
-    def _load_daisy(self, ncx: Path, *, quiet: bool = False) -> None:
-        self.loaded.append(("daisy", ncx, quiet))
-        self._book_key = str(ncx)
-        self._chapter_nodes = [1, 2, 3]
-
-    def _load_book(self, path: Path) -> None:
-        self.loaded.append(("mp3", path, False))
-        self._book_key = str(path)
-
-    def _announce(self, text: str) -> None:
-        self.said.append(text)
-
-    def _show_message_box(self, text: str, _title: str) -> None:
-        self.said.append(text)
-
-
-def test_the_daisy_book_wins_and_opens_quietly_with_how_to_play(tmp_path: Path) -> None:
-    from quill.apps.player_scribe import PlayerScribeHost, PlayerScribeMixin
-
-    class Frame(_Player, PlayerScribeMixin):
-        pass
-
-    frame = Frame()
-    host = PlayerScribeHost(frame, "Quill Media Player")
-    assert host.scribe_opens_on_its_own is True
-    mp3 = tmp_path / "Notes.mp3"
-    mp3.write_bytes(b"ID3")
-    daisy = _daisy_zip(tmp_path)
-    job = q.Job(outputs={"mp3": str(mp3), "daisy": str(daisy)})
-    said = host.scribe_open_result(job, "daisy", daisy)
-    assert said == (
-        "The DAISY 3 book is open in QUILL Player, 3 headings, at the start. Press Alt+A to play"
-    )
-    assert frame.loaded[-1][0] == "daisy" and frame.loaded[-1][2] is True  # quiet
-    only_mp3 = q.Job(outputs={"mp3": str(mp3)})
-    assert host.scribe_open_result(only_mp3, "mp3", mp3).startswith("The MP3 audio is open")
-    assert host.scribe_open_result(job, "docx", tmp_path / "N.docx") == ""
-    labels = [label for label, _run in host.scribe_next_steps(job, {"daisy": daisy, "mp3": mp3})]
-    assert labels[:2] == [
-        "Play in QUILL Player (DAISY (text and audio))",
-        "Play in QUILL Player (MP3 audio)",
-    ]
-
-
-def test_listen_to_a_document_checks_both_audio_formats(monkeypatch: pytest.MonkeyPatch) -> None:
-    from quill.apps.player_scribe import PlayerScribeMixin
-
-    calls: list[Any] = []
-    controller = type(
-        "C",
-        (),
-        {
-            "check_available": lambda _s: True,
-            "convert_files": lambda _s, paths, **k: calls.append((paths, k)),
-        },
-    )()
-
-    class Frame(_Player, PlayerScribeMixin):
-        def _scribe(self) -> Any:
-            return controller
-
-        def _scribe_pick(self, *, multiple: bool) -> list[Path]:
-            assert multiple is False
-            return [Path("Book.pdf")]
-
-    Frame().scribe_listen()
-    assert calls == [([Path("Book.pdf")], {"app_formats": ["mp3", "daisy"], "open_as": "listen"})]
-
-
-def test_a_daisy_book_on_the_command_line_opens_as_a_book(tmp_path: Path) -> None:
-    from quill.apps.player_address import PlayerAddressMixin
-
-    class Frame(_Player, PlayerAddressMixin):
-        pass
-
-    frame = Frame()
-    ncx = tmp_path / "book.ncx"
-    ncx.write_text("<ncx/>", encoding="utf-8")
-    assert frame._open_launch_arguments([str(ncx)]) is True
-    assert frame.loaded[-1][:2] == ("daisy", ncx) and frame.loaded[-1][2] is False
-    assert frame._open_launch_arguments([str(_daisy_zip(tmp_path))]) is True
-    assert frame.loaded[-1][1].name == "book.ncx"
-    other = tmp_path / "photos.zip"
-    with zipfile.ZipFile(other, "w") as archive:
-        archive.writestr("a.jpg", b"x")
-    assert frame._open_launch_arguments([str(other)]) is False
-    assert frame.said[-1] == "photos.zip is not a DAISY book."
-    assert not (tmp_path / "photos").exists()  # nothing unpacked
 
 
 # --------------------------------------------------------------- Converter

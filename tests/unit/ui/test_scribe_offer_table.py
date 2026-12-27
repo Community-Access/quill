@@ -33,10 +33,6 @@ def _host(app: str) -> Any:
         from quill.apps.lite_window_scribe import LiteScribeHost
 
         return LiteScribeHost(mock.MagicMock())
-    if app == "player":
-        from quill.apps.player_scribe import PlayerScribeHost
-
-        return PlayerScribeHost(owner, "Quill Media Player")
     if app == "converter":
         from quill.apps.converter_scribe import ConverterScribeHost
 

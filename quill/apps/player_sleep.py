@@ -192,11 +192,3 @@ class PlayerSleepMixin:
         if not finished and not self._player.fading():
             self._player.pause()  # no engine to fade: pause at once
             done()
-
-    # -- voice commands ("sleep in twenty", "sleep at the end of the chapter") --
-
-    def voice_set_sleep(self, minutes: int) -> None:
-        self._set_sleep(minutes if minutes > 0 else OFF, speak=False)
-
-    def voice_sleep_eoc(self) -> None:
-        self._set_sleep(END_OF_CHAPTER, speak=False)

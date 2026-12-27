@@ -104,7 +104,6 @@ def stop_player_clocks(app: Any) -> None:
         "_resume_timer",
         "_sleep_timer",
         "_status_timer",
-        "_listen_timer",
         "_handover_timer",
         "_crossfade_timer",
     ):

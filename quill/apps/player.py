@@ -62,7 +62,6 @@ from quill.ui.accessible_names import set_accessible_name
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dialog_contract import apply_listbox_activation
 from quill.ui.dpi import dip_size
-from quill.ui.media.listen_mixin import MediaListenMixin
 from quill.ui.media.note_cue_actions import NoteCuesMixin
 from quill.ui.media.winamp_classic import WinampClassicMixin
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
@@ -109,7 +108,6 @@ class QuillMediaPlayerFrame(
     PlayerSpeedKeysMixin,
     PlayerDefaultVolumeMixin,  # Ctrl+0 and Ctrl+Alt+Shift+Home
     PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
-    MediaListenMixin,
     NoteCuesMixin,
     MediaWinampKeysMixin,
     AppShellFrame,
@@ -148,12 +146,6 @@ class QuillMediaPlayerFrame(
         self._bookmarks = BookmarkStore()
         self._magical = False
         self._compact = False
-        # Hands-free voice capture (offline; reuses #617's mic + Whisper stack).
-        self._voice_services: Any = None
-        self._listening = False
-        self._listen_timer: wx.Timer | None = None
-        self._listen_menu_item: Any = None
-        self._listen_last_toggle = 0.0
         # The AI rows and the two recaps read their keys from APP_KEYMAPS.
         self._apply_app_keymap("player")
         self._build_menu_bar()
@@ -401,7 +393,7 @@ class QuillMediaPlayerFrame(
                 return
             self._load_daisy(Path(picker.GetPath()))
 
-    def _load_daisy(self, ncx: Path, *, quiet: bool = False) -> None:
+    def _load_daisy(self, ncx: Path) -> None:
         from quill.core.media import parse_ncx, resolve_heading_times
 
         try:
@@ -446,8 +438,7 @@ class QuillMediaPlayerFrame(
         self._refresh_chapters()
         self._refresh_bookmarks()
         self._set_status(f"DAISY book: {ncx.stem}")
-        if not quiet:  # quiet: a Scribe result says it in its own sentence (8.3)
-            self._announce(f"DAISY book opened. {len(resolved)} headings.{left_out}")
+        self._announce(f"DAISY book opened. {len(resolved)} headings.{left_out}")
 
     @staticmethod
     def _daisy_build(
@@ -573,67 +564,6 @@ class QuillMediaPlayerFrame(
                 self._playlist_index = index
                 break
         self._play_payload(payload, title, autoplay=True)
-
-    # -- voice commands --------------------------------------------------------
-
-    def _on_voice_command(self, _event: Any) -> None:
-        """Say-or-type a natural command; parse it and carry it out.
-
-        The command grammar (``core.media.voice``) and its dispatch
-        (``ui.media.voice_control``) are engine-free and unit-tested. This entry
-        is keyboard- and OS-dictation-friendly today; a hands-free push-to-talk
-        recogniser is the documented next step (PRD Section 18, awaits #617).
-        """
-        from quill.core.media.voice import parse_voice_command
-        from quill.ui.media.voice_control import apply_voice_intent
-
-        prompt = (
-            "Say or type a command\n"
-            "(e.g. 'skip back thirty', 'next chapter', 'go to 1:20:00', "
-            "'bookmark this', 'sleep in twenty'):"
-        )
-        dialog = wx.TextEntryDialog(self.frame, prompt, "Voice Command")
-        try:
-            if self._show_modal_dialog(dialog, "Voice Command") != wx.ID_OK:
-                return
-            phrase = dialog.GetValue()
-        finally:
-            dialog.Destroy()
-        result = apply_voice_intent(self, parse_voice_command(phrase))
-        if result:
-            self._announce(result)
-
-    def _voice_step_chapter(self, delta: int) -> None:
-        """Move one chapter (single-file seek markers) or one track (playlist)."""
-        if self._chapters:
-            index = self._player.current_chapter_index()
-            target = max(0, min(len(self._chapters) - 1, index + delta))
-            self._player.play_chapter(target)
-        elif self._playlist:
-            target = max(0, min(len(self._playlist) - 1, self._playlist_index + delta))
-            if target != self._playlist_index:
-                self._playlist_index = target
-                title, payload = self._playlist[target]
-                self._play_payload(payload, title, autoplay=True)
-
-    # Thin hooks the voice dispatcher calls (see ui.media.voice_control).
-    def voice_next_chapter(self) -> None:
-        self._voice_step_chapter(1)
-
-    def voice_prev_chapter(self) -> None:
-        self._voice_step_chapter(-1)
-
-    def voice_add_bookmark(self) -> None:
-        self._on_add_bookmark(None)
-
-    def voice_where_am_i(self) -> None:
-        self._read_status_bar()
-
-    def voice_summarize(self) -> None:
-        self.cmd_player_chapter_summary()
-
-    def voice_recap(self) -> None:
-        self.cmd_player_recap()
 
     def _on_toggle_compact(self, event: Any) -> None:
         self._compact = event.IsChecked()

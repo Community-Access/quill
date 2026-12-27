@@ -14,9 +14,9 @@ What the player *does* with AI is :class:`PlayerAiFeaturesMixin`:
   the place in it and the list of chapters (``app_ask_context.player_context``
   plus a Chapters fact), read fresh for each question.
 * **Summarize This Chapter (AI)** (Ctrl+Alt+C) and **AI Recap of Where I Am**
-  (Ctrl+Alt+R): the two recaps, on whichever AI is in use. They stay in the
-  Playback menu on the keys they always had (rule 5); they are not repeated in
-  the AI menu, because a key claimed twice in one bar fails the gate.
+  (Ctrl+Alt+R): the two recaps, on whichever AI is in use. They are AI rows,
+  in the AI menu with the app's other features, on the keys they always had
+  (rule 5).
 * **Find the Part Where...** (Ctrl+F3): the agent task
   (:mod:`quill.apps.player_ai_task`): finds a place by chapters, bookmarks and
   times and moves there after asking. There is no transcript source.
@@ -42,7 +42,6 @@ __all__ = [
     "AGENT_NAME",
     "AI_ROWS",
     "CHAPTER_SUMMARY_TITLE",
-    "RECAP_ROWS",
     "RECAP_TITLE",
     "PlayerAiFeaturesMixin",
     "PlayerAiMixin",
@@ -61,14 +60,17 @@ RECAP_TITLE = "Recap"
 _MAX_CHAPTERS = 80
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C F H O S P). The recaps are not here: they live
-#: in the Playback menu (RECAP_ROWS).
+#: unique within the menu (A F S R W C, and U for Accounts and Usage; H O S P in
+#: that submenu). The two recaps joined the features here when the Play menu's
+#: Voice Commands and More submenu went (2026-12-27), keeping their keys.
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
     ("", "", ""),
     ("tools.hosted_ai_task", "&Find the Part Where...", "cmd_ai_task"),
+    ("player.ai_chapter_summary", "&Summarize This Chapter (AI)", "cmd_player_chapter_summary"),
+    ("player.ai_recap", "AI &Recap of Where I Am", "cmd_player_recap"),
     ("", "", ""),
     ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),
@@ -76,35 +78,9 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_privacy", "&Privacy Agreement...", "cmd_ai_privacy"),
 )
 
-#: The two recaps, in the Playback menu where they have always been, with the
-#: same labels and keys (rule 5: nothing moves).
-RECAP_ROWS: tuple[tuple[str, str, str], ...] = (
-    ("player.ai_chapter_summary", "Summarize This &Chapter (AI)", "cmd_player_chapter_summary"),
-    ("player.ai_recap", "AI &Recap of Where I Am", "cmd_player_recap"),
-)
-
 
 class PlayerAiFeaturesMixin:
     """The two recaps and the book facts Ask reads. Mixed in through ``PlayerAiMixin``."""
-
-    # -- the Playback menu's two rows ------------------------------------------ #
-
-    def _append_player_recap_rows(self, menu: Any) -> None:
-        """Summarize This Chapter and AI Recap of Where I Am, labelled with their keys."""
-        import wx
-
-        for command_id, label, handler_name in RECAP_ROWS:
-            item_id = wx.NewIdRef()
-            menu.Append(item_id, self._menu_label(label, command_id))  # type: ignore[attr-defined]
-            handler = getattr(self, handler_name)
-            self.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=item_id)  # type: ignore[attr-defined]
-            self._keep_menu_ids(item_id)  # type: ignore[attr-defined]
-            self.commands.try_register(  # type: ignore[attr-defined]
-                command_id,
-                label.replace("&", ""),
-                handler,
-                self._binding_for(command_id),  # type: ignore[attr-defined]
-            )
 
     # -- the commands ---------------------------------------------------------- #
 

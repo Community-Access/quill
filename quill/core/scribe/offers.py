@@ -34,7 +34,6 @@ from __future__ import annotations
 APPS: tuple[str, ...] = (
     "quill",
     "lite",
-    "player",
     "converter",
     "studio",
     "cast",
@@ -61,7 +60,6 @@ KIND_LABELS: tuple[tuple[str, str], ...] = (
     ("Open in Your Ebook Reader", "ebook_reader"),
     ("Send to Media Player", "player"),
     ("Play in Media Player", "player"),
-    ("Play in QUILL Player", "player"),
     ("Add to the Converter Queue", "converter_queue"),
     ("Open in the Chapter Workbench", "workbench"),
 )
@@ -130,8 +128,6 @@ WITH_QUILL: dict[str, _Row] = {
         "brf": ("open_lite", "quill_braille_view"),
         "offline_html": ("browser_offline",),
     },
-    # The Player plays in itself ("Play in QUILL Player") and hands the rest on.
-    "player": _HAND_OFF,
     "converter": {
         **_HAND_OFF,
         "daisy": ("converter_queue", "player"),
@@ -150,7 +146,6 @@ LITE_ONLY: dict[str, _Row] = {
         "epub": ("ebook_reader",),
         "brf": ("open_lite",),
     },
-    "player": _HAND_OFF_LITE,
     "converter": {
         **WITH_QUILL["converter"],
         **{k: _HAND_OFF_LITE[k] for k in ("docx", "pdf", "epub", "mobi", "brf")},

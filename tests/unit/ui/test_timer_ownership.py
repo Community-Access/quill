@@ -151,7 +151,6 @@ def test_the_player_saves_its_place_and_stops_its_clocks_on_close() -> None:
         _resume_timer=_Timer("resume"),
         _sleep_timer=_Timer("sleep"),
         _status_timer=_Timer("status"),
-        _listen_timer=None,
     )
     skipped: list[bool] = []
     app.handle_app_close = AppShellFrame.handle_app_close.__get__(app)

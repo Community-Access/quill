@@ -66,7 +66,6 @@ def test_the_unscanned_window_titles_are_answered_by_the_catalogue() -> None:
         "Go to Position",  # super().__init__ with a _() title
         "Book Library",  # super().__init__
         "Mini Player",  # super().__init__
-        "Voice Command",  # wx.TextEntryDialog
         "Jump to File",  # wx.TextEntryDialog (winamp_mixin)
         "Add Bookmark",  # wx.TextEntryDialog (_prompt_text)
         "Edit Bookmark",  # wx.TextEntryDialog (_prompt_text)

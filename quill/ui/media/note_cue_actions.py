@@ -59,10 +59,10 @@ def announce_reached(
 class NoteCuesMixin:
     """The Player's half of note cues: one menu toggle and one tick hook.
 
-    A mixin for the same reason ``MediaListenMixin`` and
-    ``MediaWinampKeysMixin`` are: ``quill/apps/player.py`` sits exactly at its
-    GATE-11 budget, and a feature that is four lines of wiring plus thirty of
-    behaviour should put the thirty somewhere else.
+    A mixin for the same reason ``MediaWinampKeysMixin`` is:
+    ``quill/apps/player.py`` sits exactly at its GATE-11 budget, and a feature
+    that is four lines of wiring plus thirty of behaviour should put the thirty
+    somewhere else.
     """
 
     # Provided by the host -- annotations only, never a method body. A raising

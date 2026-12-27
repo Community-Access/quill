@@ -126,7 +126,7 @@ def player_audio(path: Path, _tmp: Path) -> None:
 
 
 def _unpacked(path: Path, tmp: Path) -> Path:
-    from quill.apps.player_scribe import open_daisy_zip
+    from quill.apps.player_daisy_zip import open_daisy_zip
 
     copy = tmp / path.name
     shutil.copyfile(path, copy)

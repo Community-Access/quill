@@ -38,7 +38,6 @@ from quill.core.control_help import (
 from quill.core.control_help import (
     role_usage as role_usage,
 )
-from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -184,13 +183,6 @@ PURPOSES: dict[str, str] = {
         "like at your own pace -- reviewing it never touches playback -- "
         "and Copy takes the whole report to the clipboard."
     ),
-    "Voice Command": (
-        "Say or type one natural command -- 'skip back thirty', 'next "
-        "chapter', 'go to 1:20:00', 'bookmark this', 'sleep in twenty' -- "
-        "and OK carries it out. The same grammar answers the hands-free "
-        "Listen for a Command toggle; this field is the way to use it "
-        "without a microphone."
-    ),
     "Jump to File": (
         "Type any part of a track's title and the first track that matches "
         "starts playing. It searches the Playlist, nothing on disk."
@@ -246,9 +238,6 @@ GENERIC_PURPOSE: str = (
 )
 
 
-# The Scribe for Documents windows, the same in every app (PRD 12).
-PURPOSES.update(SCRIBE_PURPOSES)
-PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 # Audiobookshelf: the windows Quill Radio opens too (core/audiobookshelf/help_text).
 PURPOSES.update(_abs_help.PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *_abs_help.PREFIX_PURPOSES)

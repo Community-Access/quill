@@ -6,9 +6,9 @@ module past its ceiling. The menu bar is the obvious seam: one question --
 what is on the bar, and what does each row do -- and nothing else in the app
 reads any of it.
 
-A mixin rather than a function, for the same reason ``MediaListenMixin`` and
-``NoteCuesMixin`` are: every row binds to the frame's own handlers, and a
-mixin keeps ``self`` meaning the app it has always meant.
+A mixin rather than a function, for the same reason ``NoteCuesMixin`` is:
+every row binds to the frame's own handlers, and a mixin keeps ``self``
+meaning the app it has always meant.
 """
 
 from __future__ import annotations
@@ -17,12 +17,11 @@ import wx
 
 from quill.apps import player_lyrics, player_menus_listening
 from quill.apps.player_preferences import open_preferences
-from quill.apps.player_scribe import PlayerScribeMixin
 
 __all__ = ["MediaPlayerMenuMixin"]
 
 
-class MediaPlayerMenuMixin(PlayerScribeMixin):
+class MediaPlayerMenuMixin:
     """The menu bar for :class:`quill.apps.player.QuillMediaPlayerFrame`."""
 
     def _build_menu_bar(self) -> None:
@@ -54,18 +53,6 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.Append(open_list_id, "Open Pla&ylist...\tCtrl+Alt+O")
         file_menu.Append(save_list_id, "&Save Playlist...\tCtrl+S")
         file_menu.Append(info_id, "File &Info...\tAlt+3")
-        # Scribe for Documents (PRD 8.3): a document as a book to listen to,
-        # and the family's shared rows, on the keys they have in every app.
-        listen_id = wx.NewIdRef()
-        file_menu.Append(
-            listen_id, "Listen to a Doc&ument with Scribe for Documents...\tAlt+Shift+F6"
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.scribe_listen(), id=listen_id)
-        from quill.ui.scribe_app_host import append_scribe_submenu
-
-        self._keep_menu_ids(
-            listen_id, *append_scribe_submenu(self, file_menu, wx, title="Scri&be for Documents")
-        )
         bookmarks_menu = wx.Menu()
         export_bm_id, export_sync_id, import_sync_id = (wx.NewIdRef() for _ in range(3))
         bookmarks_menu.Append(export_bm_id, "Export &Bookmarks...\tCtrl+Alt+E")
@@ -151,28 +138,15 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         # Sleep Timer, Time and Play Order, Play History (player_menus_listening).
         sleep_refs = player_menus_listening.append_play_rows(self, play_menu)
         play_menu.AppendSeparator()
-        # The voice commands, the lyrics and the two AI recaps: each is used now
-        # and then, so they share one submenu and keep their keys (rule 9).
-        extras_menu = wx.Menu()
-        voice_id, listen_id = wx.NewIdRef(), wx.NewIdRef()
-        self._listen_menu_item = extras_menu.AppendCheckItem(
-            listen_id, "&Listen for a Command\tCtrl+Shift+L"
-        )
-        extras_menu.Append(voice_id, "Type a &Voice Command...\tCtrl+Shift+V")
         # The timed words of the playing file, from LRCLIB, only when asked
         # (quill.apps.player_lyrics). Ctrl+Alt+L is free here; Quill Radio,
         # which gives it to Resume Last Station on Launch, uses Ctrl+Alt+B.
+        # The two AI recaps that shared its submenu are in the AI menu now
+        # (quill.apps.player_ai), on the same keys (rule 5).
         lyrics_id = wx.NewIdRef()
-        extras_menu.Append(lyrics_id, "L&yrics...\tCtrl+Alt+L")
-        extras_menu.AppendSeparator()
-        # The two recaps keep their labels and keys (rule 5); they have command
-        # ids and run on the AI in use (quill.apps.player_ai).
-        self._append_player_recap_rows(extras_menu)
-        play_menu.AppendSubMenu(extras_menu, "&Voice Commands and More")
+        play_menu.Append(lyrics_id, "Ly&rics...\tCtrl+Alt+L")
         self.frame.Bind(wx.EVT_MENU, lambda _e: player_lyrics.open_lyrics(self), id=lyrics_id)
-        self.frame.Bind(wx.EVT_MENU, self._on_listen_command, id=listen_id)
-        self.frame.Bind(wx.EVT_MENU, self._on_voice_command, id=voice_id)
-        self._keep_menu_ids(voice_id, listen_id, lyrics_id)
+        self._keep_menu_ids(lyrics_id)
 
         # -- Bookmarks (it was Navigation; the moves went to Play and View) ---
         bookmarks_nav = wx.Menu()

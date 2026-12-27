@@ -1,10 +1,10 @@
-"""Speed for the book player panel: the choice's handler and voice commands.
+"""Speed for the book player panel: the choice's handler and its steps.
 
 Extracted from ``player_panel.py`` on 2026-12-15, when the family's one speed
 scale (:mod:`quill.core.media.speed_scale`) took the panel over its GATE-11
 ceiling. The Speed choice itself is built in the panel, beside its F1 help;
-these methods own what choosing a speed does, and the two ways a voice command
-reaches it (:mod:`quill.ui.media.voice_control`).
+these methods own what choosing a speed does, and the ways a speed is set
+from outside the choice.
 
 Mixed into :class:`quill.ui.audio_studio.player_panel.PlayerPanel`, which
 supplies ``_engine``, ``_rate`` (the choice), ``_rates`` (the speeds it lists)
