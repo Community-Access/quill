@@ -145,10 +145,8 @@
       "waived": []
     },
     "radio": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "3.0.4",
       "version": "3.0.4",
       "waived": [
