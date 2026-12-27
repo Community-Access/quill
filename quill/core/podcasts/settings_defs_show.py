@@ -271,9 +271,10 @@ SETTINGS: tuple[SettingDef, ...] = (
         "listening_note",
         "What I care about in this podcast:",
         'A sentence or two in your own words, such as "the interviews, not the '
-        'news round-up". Nothing uses it yet: it is kept so that AI help, when '
-        "you turn it on, can suggest episodes the way you would choose them. "
-        "It never leaves this computer on its own.",
+        'news round-up". AI > Is This Episode for Me? reads it to say whether '
+        "an episode suits you, and asks you to write it first. It is sent to "
+        "your AI with the episode's title and show notes only when you ask "
+        "that question; it never leaves this computer on its own.",
         kind=KIND_TEXT,
         category=CATEGORY_CURATION,
         levels=(LEVEL_SHOW,),

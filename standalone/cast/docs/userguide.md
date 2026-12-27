@@ -2312,7 +2312,7 @@ optional keys in Now Playing.
 
 QUILL Cast makes short sounds of its own when downloads start and finish, when new episodes arrive, and when an episode ends. You choose where they play, and you can turn them off.
 
-- **Alt+Shift+M** turns QUILL Cast's sounds off. Press it again and they come back, on the same sound card as before. You hear a short sound as they go off, and another where they now play when they come back on, and both are spoken too. **Playback > Sound > App Sounds** has a check mark that shows whether they are on. In the Places list, the Podcasts tree and the episode lists, Alt+Shift+M is Add to Collection instead, so use the menu there.
+- **Alt+Shift+M** turns QUILL Cast's sounds off. Press it again and they come back, on the same sound card as before. You hear a short sound as they go off, and another where they now play when they come back on, and both are spoken too. **Playback > Sound > App Sounds** has a check mark that shows whether they are on. It works wherever you are in QUILL Cast, the lists included.
 - **Preferences (Ctrl+,) > App Sounds Play On...** lets you pick where they play:
   - **Same as its audio**. This is where it starts. The sounds go wherever the episode plays, and follow it when you move it to another sound card. The choice names the device it means right now.
   - **System default**. The sounds go where Windows sends sound.
@@ -3265,9 +3265,9 @@ follow the podcast, and your saved position and files stay in place.
 #### Make a collection for a trip
 
 1. Choose a podcast or an episode. Personal Audio recordings work too.
-   Press **Alt+Shift+M**. Choose **New Collection**, type **For the car**
+   Press **Alt+Shift+U**. Choose **New Collection**, type **For the car**
    and press Enter. Escape at either prompt leaves the list unchanged.
-2. On another item, press **Alt+Shift+M** and choose **For the car**.
+2. On another item, press **Alt+Shift+U** and choose **For the car**.
 3. In Favorites, press Enter on the collection. Use the Arrange keys
    to put the items in order. Delete removes a member from this collection
    only. Backspace returns to Favorites.
@@ -7233,7 +7233,7 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | Pin to Top or Unpin | Alt+Shift+End |
 | Undo Arrange in the focused list | Ctrl+Z |
 | Add to or remove from Favorites | Alt+Shift+G |
-| Add to a collection | Alt+Shift+M |
+| Add to a collection | Alt+Shift+U |
 | Bring back an unfollowed podcast | Ctrl+Z |
 
 In Favorites, Enter opens a podcast's episodes and Backspace goes back. In

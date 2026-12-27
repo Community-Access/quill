@@ -89,7 +89,9 @@ class CastEpisodeMenuMixin:
         )
         row(
             "now_playing",
-            label("Now Playing (&J)...", "podcasts.now_playing"),
+            # P is free on the Episode menu, so the letter is in the title
+            # rather than appended as "(&J)", which read as a stray letter.
+            label("Now &Playing...", "podcasts.now_playing"),
             lambda: app.open_now_playing(),
         )
         menu.AppendSeparator()

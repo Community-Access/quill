@@ -80,7 +80,7 @@ Mode, and says how to turn it on.
 ### Favorites, collections and shortcuts in Places (2026-12-19)
 
 Press **Alt+Shift+G** on a podcast or episode to add or remove a favorite.
-Use **Alt+Shift+M** to put it in a named collection. Favorites and each
+Use **Alt+Shift+U** to put it in a named collection. Favorites and each
 collection keep their own order. **Alt+Shift+L** adds a folder, podcast,
 playlist, collection, Find results or episode filter to Places. **Alt+1** through
 **Alt+9** jump to the first nine places you have showing.

@@ -83,7 +83,9 @@ class CastMenuBarMixin(
         subs_menu.Append(manager_id, "Refresh All N&ow\tCtrl+F5")
         subs_menu.Append(add_id, "&Add Podcast...\tCtrl+N")
         browse_id = wx.NewIdRef()
-        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts... (&G)", "podcasts.browse"))
+        # No access letter: every letter of the title is taken here, and an
+        # appended "(&G)" read as a stray letter. Its route is its chord.
+        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts...", "podcasts.browse"))
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
         )
