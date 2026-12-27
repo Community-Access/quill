@@ -2,9 +2,13 @@
 
 ## 1.3.3
 
+- **Your scanner profiles and book presets come along.** Back Up Family Settings now also carries QUILL Scan's scanner profiles, book presets and the Scan key you chose, and every other app's settings and content too. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores.
+
+- **Scan's own settings follow the Data Folder.** While the family keeps its data in a folder you chose, such as one OneDrive keeps in step, QUILL Scan's own settings live in a QUILL Scan folder inside it and move with it. The scanner, camera and paired phone, and Scan's logs, stay on each computer.
+
 - **Moving to a new computer.** **File > Back up family settings...** (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: Scan's options, reading, description, folder, page-label and tray settings, and the other apps' settings too. On the new computer, **File > Restore family settings...** (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Scan, and the settings are put back when it next starts. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Your scanned documents, caches and logs stay behind, and so do saved keys, scanner choices and the phone pairing, which belong to one computer. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
 
-- **Data folder.** **Scan > Scanning options > Data folder...** opens the family's Data Folder window, to keep the folder QUILL Scan shares with the other QUILL apps (sounds and AI choices) somewhere else, such as a folder your cloud service keeps in step between computers. The move happens the next time QUILL Scan starts. Scan's own settings stay in their own folder.
+- **Data folder.** **Scan > Scanning options > Data folder...** opens the family's Data Folder window, to keep the folder QUILL Scan shares with the other QUILL apps (sounds and AI choices) somewhere else, such as a folder your cloud service keeps in step between computers. The move happens the next time QUILL Scan starts.
 
 ## 1.3.2
 

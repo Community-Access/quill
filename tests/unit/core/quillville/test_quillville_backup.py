@@ -11,6 +11,7 @@ import pytest
 from quill.core.quillville.backup import (
     MANIFEST_NAME,
     SECRETS_NOTE,
+    SUMMARY_NAME,
     BackupSource,
     backup_family_settings,
     default_sources,
@@ -72,11 +73,12 @@ def test_backup_carries_settings_and_no_secrets(tmp_path: Path, family: list[Bac
     result = backup_family_settings(target, stamped="2026-12-09T00:00:00Z", sources=family)
     assert result.ok
     assert result.apps == ("QUILL", "QUILL Lite", "Quill Radio")
-    assert SECRETS_NOTE in result.message
+    assert "Passwords, keys and sign-ins are not included" in result.message
     with zipfile.ZipFile(target) as archive:
         names = set(archive.namelist())
         assert names == {
             MANIFEST_NAME,
+            SUMMARY_NAME,
             "apps/quill/settings.json",
             "apps/quill/keymap.json",
             "apps/quilllite/settings.json",

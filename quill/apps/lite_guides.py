@@ -21,11 +21,11 @@ class DocumentGuidesMixin:
 
     def cmd_user_guide(self) -> None:
         """Help > Open User Guide (Ctrl+Shift+F1): the guide's contents, in the browser."""
-        from quill.core.lite.paths import data_dir
+        from quill.core.lite.paths import local_dir
         from quill.ui.guide_opener import open_guide
 
         found = open_guide(
-            "quilllite", "user", render_dir=data_dir() / "user-guide", report=self._announce
+            "quilllite", "user", render_dir=local_dir() / "user-guide", report=self._announce
         )
         if not found:
             self._announce("The user guide is not in this copy of QUILL Lite.")

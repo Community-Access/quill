@@ -24,6 +24,7 @@ later entry changed a key or a menu, the later entry is what 1.0.0 does.
   Tools menu makes, and QuillVille is not needed. Caches and logs stay behind,
   and so do passwords and sign-ins, which Windows keeps for one computer only.
   The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+- **The family backup carries everything you set up.** Back Up Family Settings carries QUILL Player's pinned items and plug-in presets as well as its sound, speed, places and plug-in chain, and every other app's settings and content too. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores. Plug-ins you installed yourself are not in it; install them again.
 - **The AI recaps are on the AI menu.** Summarize This Chapter (AI)
   (Ctrl+Alt+C) and AI Recap of Where I Am (Ctrl+Alt+R) are on the AI menu,
   after Find the Part Where, on the same keys. **Lyrics...** (Ctrl+Alt+L) is

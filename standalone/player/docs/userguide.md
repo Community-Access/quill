@@ -1768,7 +1768,7 @@ computer, to a new computer in one file.
 It is the same file QuillVille's **Tools > Back Up Family Settings...** makes,
 and the same file the other QUILL apps make, so a backup made in any of them
 restores in any of them, and you never need QuillVille for it. For QUILL Player it
-carries your sound and speed choices, your places in what you were listening to, your bookmarks and your plugin choices. The music and book folders the player watches belong to the old computer, so you choose them again. Caches, logs, recordings and downloads stay behind, and so
+carries your sound and speed choices, your places in what you were listening to, your bookmarks, what you pinned, and your plugin chain and presets. Plugins you installed yourself are not in it, so install them again. The music and book folders the player watches belong to the old computer, so you choose them again. Caches, logs, recordings and downloads stay behind, and so
 do passwords, keys and sign-ins: Windows protects them for the old computer
 only, so you sign in again on the new one.
 

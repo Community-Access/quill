@@ -7334,7 +7334,7 @@ Control coverage: 489 audited sites (489 helped).
 - `choose_btn`: Open the font chooser and pick a face and size for the editor.
 #### (module level) (`quill/apps/lite_preferences_data_folder.py`)
 
-- `button`: Choose where the QUILL family keeps the data it shares, such as a OneDrive or Dropbox folder, so two computers stay in step. QUILL Lite uses that folder for what it shares with QUILL: the dictionary, abbreviations and sound schemes. Its own settings stay on this computer; to carry them, use File, Back Up Family Settings.
+- `button`: Choose where the QUILL family keeps the data it shares, such as a OneDrive or Dropbox folder, so two computers stay in step. QUILL Lite's own settings move there too, into a QuillLite folder. Recovered documents, logs, updates and document backups stay on this computer.
 #### FileChangePrefs (`quill/apps/lite_preferences_files.py`)
 
 - `self.heading`: What QUILL Lite does when another program writes to or deletes a file you have open. QUILL has the same settings.

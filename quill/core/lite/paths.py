@@ -41,6 +41,7 @@ __all__ = [
     "inbox_dir",
     "confine_quill_data_if_portable",
     "is_portable",
+    "local_dir",
     "quill_shared_dir",
     "instance_marker_path",
     "recovery_dir",
@@ -112,10 +113,47 @@ def _base_dir() -> Path:
     return Path.home()
 
 
+def _local_root() -> Path:
+    override = _override()
+    return override if override is not None else _base_dir() / APP_ID
+
+
+def _root() -> Path:
+    """The settings folder: :func:`_local_root`, or inside a chosen Data Folder.
+
+    While the family keeps its data in a folder the person chose (to keep two
+    computers in step), QUILL Lite's settings live in its ``QuillLite``
+    subfolder and travel with it; an override and a portable copy never follow
+    (:mod:`quill.core.data_location_companions`).
+    """
+    override = _override()
+    if override is not None or is_portable():
+        return _local_root()
+    try:
+        from quill.core.data_location_companions import LITE
+
+        chosen = LITE.current()
+    except Exception:  # noqa: BLE001 - an unreadable choice is the usual place
+        chosen = None
+    return chosen if chosen is not None else _local_root()
+
+
 def data_dir() -> Path:
     """QUILL Lite's data folder, created if it does not exist yet."""
-    override = _override()
-    root = override if override is not None else _base_dir() / APP_ID
+    root = _root()
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def local_dir() -> Path:
+    """QUILL Lite's folder on *this computer*, created if it does not exist yet.
+
+    The same as :func:`data_dir` unless the family's Data Folder is a chosen
+    one; then this keeps what must never travel to another computer: recovery
+    copies of unsaved work, the running copy's marker, logs, downloaded updates
+    and document backups (``data_location_companions.LITE.local``).
+    """
+    root = _local_root()
     root.mkdir(parents=True, exist_ok=True)
     return root
 
@@ -128,9 +166,7 @@ def data_file(name: str) -> Path:
     exist yet leaves no folder behind. The atomic writer creates the folder
     the first time something is written.
     """
-    override = _override()
-    root = override if override is not None else _base_dir() / APP_ID
-    return root / name
+    return _root() / name
 
 
 def quill_shared_dir() -> Path:
@@ -171,14 +207,14 @@ def settings_path() -> Path:
 
 def recovery_dir() -> Path:
     """One folder of recovery slots: a content file and a meta file per window."""
-    path = data_dir() / "recovery"
+    path = local_dir() / "recovery"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
 
 def inbox_dir() -> Path:
     """Where a second launch drops the files it wants the first one to open."""
-    path = data_dir() / "inbox"
+    path = local_dir() / "inbox"
     path.mkdir(parents=True, exist_ok=True)
     return path
 
@@ -191,4 +227,4 @@ def instance_marker_path() -> Path:
     this file a second launch would open the file correctly into a window the
     user then has to go and find.
     """
-    return data_dir() / "running.pid"
+    return local_dir() / "running.pid"

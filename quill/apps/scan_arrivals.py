@@ -17,6 +17,7 @@ import wx
 
 from quill.apps.scan_ocr_compare import copy_text
 from quill.core.atomic_io import atomic_output
+from quill.io.scanning import scan_paths
 from quill.io.scanning.inbox import (
     KES_SUFFIX,
     PDF_SUFFIX,
@@ -309,7 +310,7 @@ class ScanArrivals:
     # -- phone folder -----------------------------------------------------------
 
     def phone_path(self):
-        return self.settings_path.with_name("phone.json")
+        return scan_paths.machine_file(self.settings_path, "phone.json")
 
     def phone_settings(self):
         try:

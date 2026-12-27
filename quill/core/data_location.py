@@ -18,11 +18,15 @@ import logging
 import os
 import shutil
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from quill.core import data_location_copy, storage_mode
 from quill.core.error_codes import CodedError
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, retry_on_transient_lock, write_json_atomic
+
+if TYPE_CHECKING:
+    from quill.core.data_location_companions import CompanionMove
 
 _PENDING_MARKER_NAME = "pending-data-location.json"
 _MIGRATION_NOTICE_NAME = "data-location-migration-notice.json"
@@ -214,15 +218,51 @@ def _change_location(current: Path, target: Path, mode: str) -> list[str]:
         "storage-mode.json",
         data_location_copy.MOVE_MANIFEST_NAME,
     }
+    moves = _companion_moves(target if mode == "custom" else None)
+    # A companion's subfolder of a chosen folder (QuillLite, QUILL Scan) moves
+    # on its own terms below: back to its usual place when the family's folder
+    # goes back to %APPDATA%, never into %APPDATA%\Quill.
+    controls |= {move.companion.subfolder.lower() for move in moves}
     names = sorted(p.name for p in current.iterdir() if p.name.lower() not in controls)
-    data_location_copy.copy_into(current, target, names)
+    copied: list[tuple[Path, list[str]]] = []
+    try:
+        for move in moves:
+            data_location_copy.copy_into(move.source, move.target, list(move.names))
+            copied.append((move.target, list(move.names)))
+        data_location_copy.copy_into(current, target, names)
+    except (OSError, RuntimeError, ValueError):
+        for where, entries in copied:
+            data_location_copy.discard_copy(where, entries)
+        raise
     try:
         storage_mode.save_storage_mode(mode, path=target if mode == "custom" else None)
     except (OSError, RuntimeError, ValueError):
         data_location_copy.discard_copy(target, names)
+        for where, entries in copied:
+            data_location_copy.discard_copy(where, entries)
         raise
     data_location_copy.finish_copy(target)
-    return data_location_copy.delete_originals(current, names)
+    leftovers = data_location_copy.delete_originals(current, names)
+    for move in moves:
+        data_location_copy.finish_copy(move.target)
+        leftovers += [
+            f"{move.companion.name} {name}"
+            for name in data_location_copy.delete_originals(move.source, list(move.names))
+        ]
+    return leftovers
+
+
+def _companion_moves(target_family: Path | None) -> list[CompanionMove]:
+    """QUILL Lite's and QUILL Scan's part of this move (``data_location_companions``)."""
+    from quill.core.data_location_companions import (
+        companion_moves,
+        dev_override_active,
+        family_custom_dir,
+    )
+
+    if dev_override_active():
+        return []
+    return companion_moves(family_custom_dir(), target_family)
 
 
 def apply_pending_at_launch() -> None:

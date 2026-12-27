@@ -37,10 +37,10 @@ from pathlib import Path
 
 from quill.core.file_lock import serialized_write
 from quill.core.quillville.backup import (
-    SECRETS_NOTE,
     BackupSource,
     RestoreResult,
     restore_family_settings,
+    sign_in_sentence,
 )
 from quill.core.quillville.restore_stage_archive import (
     RestoreReview,
@@ -360,4 +360,4 @@ def restored_message(result: RestoreResult, source_name: str) -> str:
     if result.failed or result.skipped:
         count = len(result.failed) + len(result.skipped)
         message += f" {count} {'file' if count == 1 else 'files'} could not be restored."
-    return f"{message} {SECRETS_NOTE}"
+    return f"{message} {sign_in_sentence(result.sign_in_again)}"
