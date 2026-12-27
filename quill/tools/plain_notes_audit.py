@@ -55,15 +55,7 @@ DESCRIPTIONS = _ROOT / "quill" / "core" / "quillville" / "app_descriptions.json"
 
 #: Feeds signed before 2026-12-26 whose notes still carry Markdown, awaiting
 #: the release-feeds workflow's refresh_all. May only shrink.
-PENDING_RESIGN: frozenset[str] = frozenset({
-    "perspectivemeetings",
-    "quill",
-    "quilllite",
-    "quillscan",
-    "quillville",
-    "radio",
-    "weather",
-})
+PENDING_RESIGN: frozenset[str] = frozenset()
 
 __all__ = [
     "PENDING_RESIGN",
