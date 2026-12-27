@@ -182,6 +182,7 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     )
     binding.composer = lambda: chat._message
     binding.pending = lambda: None
+    binding._attach_output_privacy()
     view = SimpleNamespace(window=chat, model=chat._conversation.model)
     continuous = native.NativeVoiceConversation(
         view, binding, send=lambda: native.submit_text_only(chat)
@@ -256,6 +257,7 @@ def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(
     )
     binding = SimpleNamespace(
         closed=False,
+        output_held=lambda: False,
         hooks=AgentVoiceHooks(
             settings,
             lambda: saved.append(settings.agent_voice_silence_tenths),
@@ -368,6 +370,7 @@ def test_actual_native_loop_exact_current_consent(monkeypatch, boundary, changed
     hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill", owner=owner)
     binding = SimpleNamespace(
         closed=False,
+        output_held=lambda: False,
         hooks=hooks,
         composer=lambda: source.composer,
         pending=lambda: None,
@@ -424,3 +427,27 @@ def test_actual_native_loop_exact_current_consent(monkeypatch, boundary, changed
     assert submitted == (["Original request"] if boundary == "playback" else [])
     continuous.stop()
     assert not continuous.active
+
+
+def test_protected_hosted_reply_skips_raw_callback_without_voice_binding():
+    from quill.core.ai.agent_presenting import Presenting
+
+    chat = Chat()
+    chat.active = True
+    chat._conversation = Conversation()
+    chat._session = None
+    chat._generation = 0
+    chat._busy = True
+    chat._told_set_aside = False
+    chat._message = Field()
+    chat._status = Field()
+    chat._send_button = SimpleNamespace(Enable=lambda: None)
+    chat._views = None
+    chat._presentation_policy = Presenting(True)
+    said, replies = [], []
+    chat._announce = said.append
+    chat.on_reply = replies.append
+    chat._reply("question", "private answer", None, 0)
+    assert not chat._busy
+    assert chat._conversation.model.records[-1].full_text == "private answer"
+    assert not replies and not said

@@ -218,7 +218,7 @@ def show_legacy_answer_review(
     finally:
         views.detach()
         dialog.Destroy()
-        if launcher and parent and launcher.IsShownOnScreen():
+        if launcher and parent and launcher.IsShownOnScreen() and launcher.IsEnabled():
             launcher.SetFocus()
             if selection is not None and isinstance(launcher, wx.TextCtrl):
                 launcher.SetSelection(*selection)

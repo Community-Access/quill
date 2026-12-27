@@ -7018,7 +7018,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 458 audited sites (458 helped).
+Control coverage: 467 audited sites (467 helped).
 
 ### Every window, and what it is for
 
@@ -7225,6 +7225,8 @@ Control coverage: 458 audited sites (458 helped).
 **Saved Conversation Placement.** Choose how to organize the selected closed saved conversation. Pin, settle, or return it to active; snooze is available when AI task notifications are on. No new work starts, and the saved messages remain unchanged.
 
 **Second Opinion.** Ask a different AI you have set up to review the last answer. Choose the AI, read exactly what will be sent, then choose Send for Review; nothing is sent before that. The review is labelled with which AI wrote it, is shown only here, and is not added to the conversation or sent to the first AI.
+
+**Send Last Answer to Another Agent.** Review the selected fork's last answer with two configured text-only AIs. At most two more requests can use your plan or billing, each only when you review and choose Send Reviewed Text. Nothing else is sent or applied.
 
 **Send ordinary text on release.** Enable automatic ordinary text requests only after a deliberate hold and release of the local dictation key in this conversation. Commands and approvals stay in review.
 
@@ -7768,7 +7770,7 @@ Control coverage: 458 audited sites (458 helped).
 - `self.messages`: Read-only Answer List. Arrow through messages; Tab reviews original text. Enter opens formatted review. C copies, B lists code, Q finds a waiting question, D reviews changes. Close returns to the unchanged conversation.
 #### AgentTerminalPanel (`quill/ui/agent_terminal_panel.py`)
 
-- `self.output`: Read-only event lines. Arrow to read; Alt F2 opens full record. Escape returns to the same prompt. Shift Up from prompt returns here. Prompt Up and Down recall instruction history; Control R searches; Tab completes available local slash commands. This is not a shell.
+- `self.output`: Read-only event lines. Arrow to read; Alt F2 opens full record. Escape returns to the same prompt. Shift Up from prompt returns here. Prompt Up and Down recall instruction history; Control R searches; Tab completes available local slash commands. This is not a shell. Where available, /btw followed by a question opens Ask Aside for review. The side question is not sent until Ask, and your main draft stays here.
 - `query`: Type part of a previous instruction. Escape keeps the current draft.
 - `choose`: Enter recalls the chosen instruction. Nothing is sent.
 #### AgentWorkbenchPanel (`quill/ui/agent_workbench_panel.py`)
@@ -7794,13 +7796,21 @@ Control coverage: 458 audited sites (458 helped).
 - `self.files`: Review decisions, not proof of a write. Enter moves to hunks; Alt F2 reviews the current decision.
 - `self.hunks`: Enter or Alt F2 opens read-only review. No changes are applied here.
 - `self.style`: Choose words, symbols, or before and after. Original review decisions are unchanged.
+- `button`: Opens the existing Review Changes dialog for the selected file's waiting request. Review all changes in that request there, and choose Apply, Reject All, or Answer later. Recorded or settled changes cannot be applied here.
 #### AgentBraillePanel (`quill/ui/agent_braille_panel.py`)
 
 - `self.status`: W means working, question mark means waiting; a number counts steps or requests. OK means done, IDLE idle, STOP stopped, LIMIT at a limit. Alt F2 reads full status.
 - `self.rows`: Compact whole-word rows. Enter or Alt F2 reads the full original message. Tab goes to the instruction prompt.
 #### AgentGuidedPanel (`quill/ui/agent_guided_panel.py`)
 
-- `self.answer`: Read the answer in plain words. Alt F2 reads the original answer. Escape or Tab returns to the instruction prompt. A new answer does not move your reading position.
+- `self.answer`: Read the answer in plain words. Alt F2 reads the original answer. Tab moves to What happened; Escape returns to the instruction prompt. A new answer does not move your reading position.
+- `self.outcome_button`: Opens a read-only review of the recorded turn for the shown answer. Reads what was asked, what the task recorded, and review decisions. This does not ask the AI a new question, change files or undo anything. Tab moves to Ask something else.
+- `self.ask_button`: Returns to this conversation's instruction or message box when it is idle. Keeps any unsent draft and its selection, and does not send anything.
+#### (module level) (`quill/ui/agent_live_task_search.py`)
+
+- `dialog`: Search recorded messages in this app's currently open agent tasks.
+- `choice`: Choose a current recorded message. Going to a result sends nothing.
+- `entry`: Search open tasks in this app; no saved history is read.
 #### AgentLearningDialog (`quill/ui/agent_learning_dialog.py`)
 
 - `self`: Review a preset and check only the settings to apply. No sample plays automatically.
@@ -7863,6 +7873,16 @@ Control coverage: 458 audited sites (458 helped).
 #### NativeReleaseSend (`quill/ui/agent_release_send_host.py`)
 
 - `dialog`: Enable automatic ordinary text-only requests for this window only.
+#### TextRelayDialog (`quill/ui/agent_text_relay_dialog.py`)
+
+- `self.outgoing`: Only this displayed text goes to the named AI when you press Send Reviewed Text. Nothing goes automatically. Edit or shorten it before sending.
+- `self.send_button`: Sends only the reviewed text to the named AI. Never retries elsewhere.
+- `self.stop_button`: Cancels this relay's pending request and prevents any further send.
+- `close`: Closes this private exchange and stops any pending request.
+#### ForkDraftFrame (`quill/ui/agent_fork_draft_frame.py`)
+
+- `button`: Read the redacted original selected answer and first actual fork reply if the exact reviewed context and owner are still current. This is not a same-task benchmark. Nothing is sent or applied.
+- `relay`: Opens a separate reviewed text relay with at most two more AI requests. Each must be reviewed and explicitly sent. Nothing is sent by opening.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.

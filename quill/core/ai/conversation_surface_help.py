@@ -43,6 +43,11 @@ CONVERSATION_PURPOSES: dict[str, str] = {
         "Enable automatic ordinary text requests only after a deliberate hold and release "
         "of the local dictation key in this conversation. Commands and approvals stay in review."
     ),
+    "Send Last Answer to Another Agent": (
+        "Review the selected fork's last answer with two configured text-only AIs. "
+        "At most two more requests can use your plan or billing, each only when "
+        "you review and choose Send Reviewed Text. Nothing else is sent or applied."
+    ),
     "Second Opinion": (
         "Ask a different AI you have set up to review the last answer. Choose the AI, "
         "read exactly what will be sent, then choose Send for Review; nothing is sent "

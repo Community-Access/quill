@@ -45,6 +45,18 @@ _TABLE: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
         (),
         "AI, Return to Agent",
     ),
+    (
+        "tools.ai_find_open_tasks",
+        "Find Messages in Open Agent Tasks",
+        (),
+        "AI, Find Messages in Open Agent Tasks",
+    ),
+    (
+        "tools.ai_originating_agent_status",
+        "Originating Agent Status",
+        (),
+        "AI, Originating Agent Status",
+    ),
 )
 
 INSIGHT_ROWS: tuple[CommandSpec, ...] = tuple(

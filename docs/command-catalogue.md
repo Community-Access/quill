@@ -178,11 +178,13 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Export as KNOBE: File, Export, KNOBE File.
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
+- Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent Tasks.
 - Import with Scribe: File, Import.
 - Language Servers: Navigate, Code, Language Servers.
 - Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
+- Originating Agent Status: AI, Originating Agent Status.
 - Preferences Hub: Tools, Preferences Hub.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Replace All: Edit, Replace.
@@ -352,10 +354,12 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Exit: File, Exit.
 - Export with Scribe: File, Export.
 - Find in Saved Conversations: AI, Find in Saved Conversations.
+- Find Messages in Open Agent Tasks: AI, Find Messages in Open Agent Tasks.
 - Language Servers: Navigate, Code, Language Servers.
 - Mastodon Accounts: Tools, Share, Mastodon Accounts.
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
+- Originating Agent Status: AI, Originating Agent Status.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.

@@ -51,8 +51,8 @@ from quill.ui.agent_voice_host import (
     AgentVoiceHooks,
     _conversation_store,
     _talk_to_it,
-    deliver_native_reply,
     notify_composer_changed,
+    speak_hosted_reply,
     voice_hooks_for,
 )
 from quill.ui.ai_conversation_tools import (
@@ -376,16 +376,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             spoken += " " + self._set_aside_sentence()
         # The transcript does not have focus, so the reader will not read the
         # reply on its own: this is the one thing here the app must say.
-        if self.on_reply is not None:
-            self.on_reply(spoken)
-        if not deliver_native_reply(
-            getattr(self, "_views", None),
-            text,
-            spoken,
-            engine=str(getattr(self._service, "connection_in_use", "") or ""),
-            fallback_announce=self._announce,
-        ):
-            self._announce(spoken)
+        speak_hosted_reply(self, text, spoken)
 
     def _append_classic(self, line: str) -> None:
         if self._gone():

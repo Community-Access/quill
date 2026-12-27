@@ -12,7 +12,7 @@ import wx
 from quill.core.ai.agent_look_preferences import CLASSIC, TERMINAL, WORKBENCH, LookPreference
 from quill.core.ai.agent_terminal_commands import SlashCommand, parse_slash
 from quill.core.ai.conversation_model import Change, ConversationModel, RecordKind
-from quill.ui.agent_terminal_dispatch import dispatch_command
+from quill.ui.agent_terminal_dispatch import available_commands, dispatch_command
 from quill.ui.agent_terminal_panel import AgentTerminalPanel, terminal_line
 from quill.ui.agent_workbench_panel import change_rows
 from quill.ui.native_agent_views import NativeAgentViews
@@ -171,4 +171,138 @@ def test_terminal_and_workbench_switch_preserves_real_composer_and_terminal_sele
     finally:
         views.close()
         frame.Destroy()
+        wx.Yield()
+
+
+def test_terminal_plan_only_stages_exact_unsent_draft_and_syncs_mode():
+    from quill.ui.agent_window_plan import AgentPlanFirstMixin
+
+    class Check:
+        checked = False
+
+        def IsEnabled(self):
+            return True
+
+        def SetValue(self, enabled):
+            self.checked = enabled
+
+        Check = SetValue
+
+        def GetValue(self):
+            return self.checked
+
+    class Task(AgentPlanFirstMixin):
+        _running = False
+        _plan_pending_item = None
+        _plan_checkbox = Check()
+        _plan_first_menu = Check()
+        _hooks = SimpleNamespace(announce=None)
+
+        def send(self):
+            pytest.fail("The slash command must never start an instruction.")
+
+    notices = []
+    task = Task()
+    task._hooks.announce = notices.append
+    prompt = Prompt("/plan review  headings")
+    prompt.SetValue = prompt.ChangeValue
+    prompt.SetInsertionPointEnd = lambda: prompt.SetSelection(len(prompt.value), len(prompt.value))
+    host = SimpleNamespace(window=task, _announce=notices.append)
+    assert SlashCommand.PLAN in available_commands(task)
+    assert SlashCommand.MODEL not in available_commands(task)
+    assert SlashCommand.UNDO not in available_commands(task)
+    assert SlashCommand.PLAN not in available_commands(SimpleNamespace())
+    intent = parse_slash(prompt.value)
+
+    # A stale intent must not replace text typed after it was parsed.
+    prompt.value = "Other unsent draft"
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "Other unsent draft"
+    assert not task._plan_checked() and not task._plan_first_menu.checked
+
+    prompt.value = "/plan review  headings"
+    task._running = True
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "/plan review  headings"
+    assert not task._plan_checked() and not task._plan_first_menu.checked
+
+    task._running = False
+    task._plan_pending_item = SimpleNamespace(waiting=True)
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "/plan review  headings"
+    assert not task._plan_checked() and not task._plan_first_menu.checked
+
+    task._plan_pending_item = None
+    from quill.core.ai.agent_presenting import Presenting
+
+    task._presentation_policy = Presenting(True)
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "/plan review  headings" and not task._plan_checked()
+    task._presentation_policy = Presenting(False)
+    task._held = "Earlier held task"
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "/plan review  headings" and not task._plan_checked()
+    task._held = ""
+    task.pending = SimpleNamespace(waiting=lambda: [object()])
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "/plan review  headings" and not task._plan_checked()
+    task.pending = SimpleNamespace(waiting=lambda: [])
+    dispatch_command(host, prompt, intent)
+    assert prompt.value == "review  headings"
+    assert task._plan_checked() and task._plan_first_menu.checked
+    assert notices[-1] == "Plan First is on. Press Send to request a read-only plan."
+
+    task._set_plan_first(False)
+    prompt.value = "/plan"
+    dispatch_command(host, prompt, parse_slash(prompt.value))
+    assert task._plan_checked() and task._plan_first_menu.checked
+    assert prompt.value == ""
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx test needs display"
+)
+def test_terminal_plan_uses_real_native_toggle_and_menu(wx_session_app):
+    from quill.ui.agent_window_plan import AgentPlanFirstMixin
+
+    class Task(AgentPlanFirstMixin, wx.Frame):
+        def __init__(self):
+            super().__init__(None, title="Plan First terminal")
+            self._running = False
+            self.notices = []
+            self._hooks = SimpleNamespace(plan_first_available=True, announce=self.notices.append)
+            self.SetMenuBar(wx.MenuBar())
+            panel = wx.Panel(self)
+            sizer = wx.BoxSizer(wx.VERTICAL)
+            self._build_plan_first(panel, sizer)
+            self.instruction = wx.TextCtrl(panel, value="/plan review headings")
+            sizer.Add(self.instruction)
+            panel.SetSizer(sizer)
+
+        def send(self):
+            pytest.fail("The slash command must never launch a task.")
+
+    task = Task()
+    try:
+        host = SimpleNamespace(window=task, _announce=task.notices.append)
+        dispatch_command(host, task.instruction, parse_slash(task.instruction.GetValue()))
+        assert task._plan_checkbox.GetValue()
+        assert task._plan_first_menu.IsChecked()
+        assert task.instruction.GetValue() == "review headings"
+        assert task._plan_review_button.IsEnabled() is False
+
+        # Native checkbox and menu events both use the same synchronization.
+        task._plan_checkbox.SetValue(False)
+        event = wx.CommandEvent(wx.wxEVT_CHECKBOX, task._plan_checkbox.GetId())
+        event.SetInt(0)
+        task._plan_checkbox.GetEventHandler().ProcessEvent(event)
+        assert not task._plan_first_menu.IsChecked()
+        task._plan_first_menu.Check(True)
+        event = wx.CommandEvent(wx.wxEVT_MENU, task._plan_first_menu.GetId())
+        event.SetInt(1)
+        task.GetEventHandler().ProcessEvent(event)
+        assert task._plan_checkbox.GetValue()
+        assert task._plan_first_menu.IsChecked()
+    finally:
+        task.Destroy()
         wx.Yield()

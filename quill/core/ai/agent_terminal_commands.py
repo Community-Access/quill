@@ -37,7 +37,6 @@ _NO_ARGS = frozenset({
     SlashCommand.MODEL,
     SlashCommand.COPY,
     SlashCommand.EXPORT,
-    SlashCommand.ASIDE,
     SlashCommand.HELP,
 })
 

@@ -67,3 +67,20 @@ def test_return_to_agent_menu_requires_and_consumes_exact_idle_receipt(lite_wind
         assert prompt.GetValue() == "Unsent task draft"
     finally:
         origin.close()
+
+
+def test_origin_status_and_open_task_search_respect_actual_owner_privacy(lite_window):
+    from quill.core.ai.agent_presenting import Presenting
+
+    win = lite_window("Original document", cursor=3)
+    win.control.SetSelection(1, 4)
+    win.app.active_frame = win
+    win.cmd_ai_originating_agent_status()
+    assert "No current originating agent" in win.announcements[-1]
+    win._presentation_policy = Presenting(True)
+    win.cmd_ai_find_open_tasks()
+    assert "Open task search is unavailable while presenting" in win.announcements[-1]
+    win.cmd_ai_originating_agent_status()
+    assert "Exit Presenting" in win.announcements[-1]
+    assert win.control.GetValue() == "Original document"
+    assert win.control.GetSelection() == (1, 4)

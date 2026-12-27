@@ -15,6 +15,7 @@ import time
 
 from quill.ui.assistant_conversation_tools import AssistantConversationToolsMixin
 from quill.ui.assistant_error_words import classify_assistant_error
+from quill.ui.assistant_pending_proposal import WAITING_APPROVAL, AssistantPendingProposalMixin
 from quill.ui.assistant_reply_delivery import AssistantReplyDeliveryMixin
 from quill.ui.assistant_voice_question import AssistantVoiceQuestionMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
@@ -40,7 +41,10 @@ _PROVIDER_IDS: list[str] = list(_PROVIDER_LABELS)
 
 
 class AskQuillChatDialog(
-    AssistantReplyDeliveryMixin, AssistantVoiceQuestionMixin, AssistantConversationToolsMixin
+    AssistantPendingProposalMixin,
+    AssistantReplyDeliveryMixin,
+    AssistantVoiceQuestionMixin,
+    AssistantConversationToolsMixin,
 ):
     def __init__(
         self,
@@ -183,6 +187,8 @@ class AskQuillChatDialog(
 
         # Approval bar — nothing touches the document until the user approves.
         self._pending = None
+        self._pending_proposal = None
+        self._legacy_review_active = False
         self._hold_updates_back()  # no update restart under a reply or an answer due
         self.approval_label = wx.StaticText(self.dialog, label="")
         self.approve_button = wx.Button(self.dialog, label="Approve")
@@ -534,16 +540,24 @@ class AskQuillChatDialog(
     def _set_busy(self, busy: bool) -> None:
         from quill.core.ai.conversation_model import SessionState
 
+        pending = getattr(self, "_pending", None) is not None
         if hasattr(self, "_model"):
-            self._model.set_state(SessionState.WORKING if busy else SessionState.IDLE)
+            self._model.set_state(
+                SessionState.NEEDS_YOU
+                if pending
+                else SessionState.WORKING
+                if busy
+                else SessionState.IDLE
+            )
         self._update_thinking(busy)
+        can_send = not busy and not pending
         if self._webview is not None:
-            self._webview.set_input_enabled(not busy)
+            self._webview.set_input_enabled(can_send)
             return
-        self.send_button.Enable(not busy)
-        self.input.Enable(not busy)
+        self.send_button.Enable(can_send)
+        self.input.Enable(can_send)
         for button in self._suggestion_buttons:
-            button.Enable(not busy)
+            button.Enable(can_send)
 
     def _update_thinking(self, busy: bool) -> None:
         """Drive the 'thinking' / 'still thinking' cue while waiting for a reply."""
@@ -578,6 +592,11 @@ class AskQuillChatDialog(
             self._announce("Quill is still thinking")
 
     def _focus_composer(self) -> None:
+        if (
+            getattr(self, "_legacy_review_active", False)
+            or getattr(self, "_pending", None) is not None
+        ):
+            return
         if self._initial_prompt and self.input is not None:
             # Pre-fill once from a routed voice question, then clear so it does
             # not reappear on later focus passes. The user presses Enter to send.
@@ -592,6 +611,15 @@ class AskQuillChatDialog(
             self.dialog.SetFocus()
 
     def _submit(self, message: str) -> None:
+        if getattr(self, "_legacy_review_active", False):
+            self._announce("Close the read-only review before sending another question.")
+            return
+        if getattr(self, "_pending", None) is not None:
+            self._announce(WAITING_APPROVAL)
+            return
+        if getattr(self, "_turn_in_flight", False):
+            self._announce("Quill is still answering. Your question is not sent.")
+            return
         message = (message or "").strip()
         if not message:
             self._focus_composer()
@@ -704,14 +732,6 @@ class AskQuillChatDialog(
         else:
             self._announce(spoken)
 
-    def _show_approval(self, show: bool, label: str = "") -> None:
-        self.approval_label.SetLabel(label)
-        self.approve_button.Show(show)
-        self.discard_button.Show(show)
-        self.approve_button.Enable(show)
-        self.discard_button.Enable(show)
-        self.dialog.Layout()
-
     def _fallback_hint(self, exc: Exception) -> str:
         """A consent-safe, accessible fallback suggestion for a failed AI call, or "".
 
@@ -767,6 +787,8 @@ class AskQuillChatDialog(
     def _apply(self, action: str, text: str, tool: str, error: str) -> None:
         if getattr(self, "_closed", False) or window_is_going(getattr(self, "dialog", self)):
             return
+        if getattr(self, "_pending", None) is not None:
+            return  # A stale completion cannot replace the visible proposal.
         self._turn_in_flight = False
         # Phase 4: after a connectivity failure, announce the consent-safe fallback
         # option (posted so it follows the error announcement below). Cleared once used.
@@ -819,21 +841,19 @@ class AskQuillChatDialog(
                 return
         elif action == "run" and tool:
             title = self._tool_titles.get(tool, tool)
-            self._pending = ("run", "", tool)
             proposal = f"I'd like to run: {title}. Approve to run it."
-            self._append("Quill", proposal)
+            self._park_proposal("run", "", tool, proposal)
             self._announce_incoming(proposal, prefix="Quill proposal")
             self._show_approval(True, f"Run “{title}”?")
         elif action in ("insert", "replace") and text:
             self._last_response = text
-            self._pending = (action, text, "")
             verb = (
                 "insert this at the cursor"
                 if action == "insert"
                 else "replace the selection with this"
             )
             proposal = f"I'd like to {verb} (approve to apply):\n{text}"
-            self._append("Quill", proposal)
+            self._park_proposal(action, text, "", proposal)
             self._announce_incoming(text, prefix="Quill proposal")
             self._show_approval(True, "Apply this to the document?")
             self._record_session_exchange(text)
@@ -855,7 +875,8 @@ class AskQuillChatDialog(
             self._webview.set_status("Quill responded")
         if self._pending:
             self._announce("Quill is proposing a change. Approve or discard.")
-            self.approve_button.SetFocus()
+            if not getattr(self, "_legacy_review_active", False):
+                self.discard_button.SetFocus()
         else:
             self._announce("Response ready")
 
@@ -872,49 +893,6 @@ class AskQuillChatDialog(
             self._session = record_exchange(self._session, user_message, assistant_text)
         except Exception:  # noqa: BLE001
             pass
-
-    def _on_approve(self, _event: object) -> None:
-        if not self._pending:
-            return
-        action, text, tool = self._pending
-        self._pending = None
-        self._show_approval(False)
-        try:
-            if action == "run":
-                title = self._tool_titles.get(tool, tool)
-                self._run_command(tool)
-                self._append("Quill", f"Ran: {title}")
-            elif action == "insert":
-                self._insert_text(text)
-                self._append("Quill", "Inserted into the document.")
-            elif action == "replace":
-                if self._get_selection():
-                    selection = self._get_selection()
-                    if self._review_changes is not None and selection != text:
-                        self._review_changes(selection, text, self._apply_reviewed_replace)
-                        self._append("Quill", "Opened the change review.")
-                    else:
-                        self._replace_selection(text)
-                        self._append("Quill", "Replaced the selection.")
-                else:
-                    self._insert_text(text)
-                    self._append("Quill", "No selection — inserted at the cursor.")
-        except Exception as exc:  # noqa: BLE001
-            self._append("Quill", f"Couldn't apply that: {exc}")
-        self._announce("Applied")
-        self._focus_composer()
-
-    def _apply_reviewed_replace(self, reviewed_text: str) -> None:
-        self._replace_selection(reviewed_text)
-        self._append("Quill", "Applied the reviewed changes.")
-        self._announce("Applied reviewed changes")
-
-    def _on_discard(self, _event: object) -> None:
-        self._pending = None
-        self._show_approval(False)
-        self._append("Quill", "Discarded — nothing was changed.")
-        self._announce("Discarded")
-        self._focus_composer()
 
     def _on_copy(self, _event: object) -> None:
         wx = self._wx
@@ -1140,5 +1118,6 @@ class AskQuillChatDialog(
 
     def _stop_thinking(self) -> None:
         self._closed = True
+        self._withdraw_proposal()
         if getattr(self, "_thinking_timer", None) is not None:
             self._thinking_timer.Stop()

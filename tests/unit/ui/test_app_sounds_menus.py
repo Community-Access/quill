@@ -11,6 +11,9 @@ from __future__ import annotations
 import collections
 import importlib
 import re
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -40,24 +43,89 @@ def _walk(menu: object, path: str = ""):  # type: ignore[no-untyped-def]
             yield path, item
 
 
+def _seed_radio_menu_profile(data_dir: Path) -> None:
+    """Menus need the real catalog preference, not a live directory refresh."""
+    from quill.core.paths import app_data_dir
+    from quill.core.radio.history import load_history, save_history
+
+    assert app_data_dir().resolve() == data_dir.resolve()
+    history = load_history(data_dir)
+    history.catalog_refresh_on_startup = False
+    save_history(data_dir, history)
+    assert not load_history(data_dir).catalog_refresh_on_startup
+
+
+def test_radio_menu_profile_does_not_queue_startup_catalog(quill_data_dir: Path) -> None:
+    from quill.core.radio.history import load_history
+    from quill.ui.radio import catalog_ui
+
+    manager = Mock()
+    manager.submit.return_value = None  # record scheduling, never run network work
+    history = load_history(quill_data_dir)
+    assert history.catalog_refresh_on_startup
+    catalog_ui.refresh_on_startup(SimpleNamespace(_radio_history=history, _task_manager=manager))
+    assert manager.submit.call_args.args[0] == "radio-catalog-startup"
+
+    _seed_radio_menu_profile(quill_data_dir)
+    history = load_history(quill_data_dir)
+    assert history.catalog_enabled  # leave actual catalog menu availability alone
+    manager.reset_mock()
+    catalog_ui.refresh_on_startup(SimpleNamespace(_radio_history=history, _task_manager=manager))
+    manager.submit.assert_not_called()
+
+
 @pytest.fixture
-def menu_items(quill_data_dir, request):  # type: ignore[no-untyped-def]
+def menu_items(quill_data_dir, request, monkeypatch):  # type: ignore[no-untyped-def]
     module_name, class_name = request.param
     app = shared_wx_app()
+    radio_menu = class_name == "RadioAppFrame"
+    catalog_attempts: list[str] = []
+    if radio_menu:
+        _seed_radio_menu_profile(quill_data_dir)
+        from quill.stability.task_manager import TaskManager
+
+        submit = TaskManager.submit
+
+        def check_submit(manager, name, *args, **kwargs):
+            if name == "radio-catalog-startup":
+                catalog_attempts.append(name)
+                return None  # fail below, without contacting a directory
+            return submit(manager, name, *args, **kwargs)
+
+        monkeypatch.setattr(TaskManager, "submit", check_submit)
     frame_cls = getattr(importlib.import_module(module_name), class_name)
     shell = frame_cls()
-    bar = shell.frame.GetMenuBar()
-    items = []
-    for index in range(bar.GetMenuCount()):
-        title = bar.GetMenuLabel(index)
-        items.extend((title, path, item) for path, item in _walk(bar.GetMenu(index)))
-    yield class_name, items, shell
-    _stop_timers(request)
-    from quill.ui.dialog_contract import set_transition_announcement_policy
+    try:
+        if radio_menu:
+            assert not shell._radio_history.catalog_refresh_on_startup
+        bar = shell.frame.GetMenuBar()
+        items = []
+        for index in range(bar.GetMenuCount()):
+            title = bar.GetMenuLabel(index)
+            items.extend((title, path, item) for path, item in _walk(bar.GetMenu(index)))
+        yield class_name, items, shell
+    finally:
+        try:
+            if radio_menu:
+                from quill.ui.radio.startup_bootstrap import pause_radio_automatic
 
-    set_transition_announcement_policy(None)
-    shell.frame.Destroy()
-    del app
+                # Invalidate deferred startup before closing the actual frame.
+                # Unlike Destroy alone, close stops the catalog and task owner.
+                watcher = shell._radio_wake_watcher
+                pause_radio_automatic(shell)
+                shell._radio_shutdown()
+                if watcher is not None:
+                    assert watcher._stop.is_set()
+                    watcher._thread.join(2)
+                    assert not watcher._thread.is_alive()
+                assert not catalog_attempts, "menu-only Radio queued a live catalog refresh"
+        finally:
+            _stop_timers(request)
+            from quill.ui.dialog_contract import set_transition_announcement_policy
+
+            set_transition_announcement_policy(None)
+            shell.frame.Destroy()
+            del app
 
 
 def _stop_timers(request) -> None:  # type: ignore[no-untyped-def]

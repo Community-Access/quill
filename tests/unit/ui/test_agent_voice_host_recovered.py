@@ -49,10 +49,13 @@ def test_opt_in_active_window_delivery_and_pending_cancel(monkeypatch):
     sent = []
     cancelled = []
     binding.panel = SimpleNamespace(
+        settings=settings,
         capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(stop=lambda: None),
         deliver_reply=lambda text, **kwargs: sent.append((text, kwargs)),
         cancel_listening=lambda **kwargs: cancelled.append(kwargs),
     )
+    binding._attach_output_privacy()
     args = dict(engine="codex", fallback_announce=lambda _: None)
     assert not binding.deliver_reply("answer", "fallback", **args)
     settings.agent_voice_output_enabled = True
@@ -118,7 +121,12 @@ def test_narrator_never_advances_continuous_turn_and_only_handles_actual_deliver
     binding.hooks = native.AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill")
     binding.window = SimpleNamespace(IsActive=lambda: True)
     words, roles, turn_replies = [], [], []
-    binding.panel = SimpleNamespace(capture=SimpleNamespace(active=False))
+    binding.panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(stop=lambda: None),
+    )
+    binding._attach_output_privacy()
     monkeypatch.setattr(native, "microphone_holder", lambda: None)
     args = dict(engine="codex", fallback_announce=words.append, role=LOCAL_NARRATOR_ROLE)
 
@@ -146,3 +154,70 @@ def test_narrator_never_advances_continuous_turn_and_only_handles_actual_deliver
     args.pop("role")
     assert binding.deliver_reply("Agent answer", "Answer", **args)
     assert turn_replies == ["Agent answer"]
+
+
+def test_native_reply_and_task_outcome_use_real_owner_epoch_and_no_raw_fallback(monkeypatch):
+    from quill.core.ai.agent_presenting import Presenting
+    from quill.core.announce.message import Channel
+    from quill.core.announce.sinks import BaseSink
+    from quill.ui.agent_voice_privacy import VOICE_HELD
+
+    class Sink(BaseSink):
+        channel = Channel.SPEECH
+
+        def __init__(self):
+            super().__init__()
+            self.words = []
+
+        def deliver(self, announcement):
+            self.words.append(announcement.text)
+
+    sink = Sink()
+    service = AnnouncementService([sink])
+    settings = Settings(agent_voice_output_enabled=True)
+    owner = SimpleNamespace(settings=settings)
+    binding = native.AgentVoiceBinding.__new__(native.AgentVoiceBinding)
+    binding.closed = False
+    binding.hooks = native.AgentVoiceHooks(settings, lambda: None, service, "quill", owner=owner)
+    words, fallback, stops = [], [], []
+    window = SimpleNamespace(
+        IsActive=lambda: True,
+        _turn_reply="private answer",
+        _hooks=SimpleNamespace(connection="codex"),
+        _tell=fallback.append,
+    )
+    binding.window = window
+    binding.panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(stop=lambda: stops.append("stop")),
+        deliver_reply=lambda text, **_: words.append(text) or True,
+    )
+    binding._attach_output_privacy()
+    views = SimpleNamespace(
+        window=window, _voice=binding, deliver_local_reply=binding.deliver_reply
+    )
+    window._views = views
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    args = dict(engine="codex", fallback_announce=fallback.append, window=window)
+    assert native.deliver_native_reply(views, "ordinary answer", "ordinary", **args)
+    assert words == ["ordinary answer"]
+    service.set_presentation_protection(Presenting(True))
+    assert stops
+    service.set_presentation_protection(None)
+    assert native.deliver_native_reply(views, "private answer", "private summary", **args)
+    native.speak_task_outcome(window, SimpleNamespace(error=False), "private summary", False)
+    assert words == ["ordinary answer"] and fallback == []
+    assert sink.words == [VOICE_HELD]
+    from quill.ui.agent_voice_conversation_host import NativeVoiceConversation
+
+    continuous = NativeVoiceConversation(views, binding, send=lambda: False)
+    continuous.begin_confirmed(1.2)
+    assert not continuous.active
+    binding._output_privacy.close()
+
+    window._views = None
+    window._presentation_policy = Presenting(True)
+    assert native.deliver_native_reply(None, "private answer", "private summary", **args)
+    native.speak_task_outcome(window, SimpleNamespace(error=False), "private summary", False)
+    assert fallback == []

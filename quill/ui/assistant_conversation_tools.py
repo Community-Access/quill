@@ -91,7 +91,13 @@ class AssistantConversationToolsMixin:
     def _on_answer_list_review(self) -> None:
         from quill.ui.agent_legacy_review import show_legacy_answer_review
 
-        show_legacy_answer_review(self.dialog, self._model, self._announce)
+        if getattr(self, "_legacy_review_active", False):
+            return
+        self._legacy_review_active = True
+        try:
+            show_legacy_answer_review(self.dialog, self._model, self._announce)
+        finally:
+            self._legacy_review_active = False
 
     def _on_export_conversation(self) -> None:
         export_conversation_to_file(self.dialog, self._transcript, self._announce)

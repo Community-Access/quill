@@ -14,6 +14,8 @@ from typing import Any
 
 import wx
 
+from quill.core.ai.activity_stream import PendingQueue
+from quill.core.ai.conversation_model import ConversationModel
 from quill.ui.agent_views_host import ViewPosition
 
 _TOKEN = "_agent_origin_return"
@@ -75,6 +77,29 @@ class ReturnToken:
         )
 
 
+@dataclass(frozen=True)
+class OriginStatusBinding:
+    views: weakref.ReferenceType[Any]
+    model: weakref.ReferenceType[ConversationModel]
+    session_id: str
+
+    def current(self, window: Any) -> ConversationModel | None:
+        views, model = self.views(), self.model()
+        if (
+            views is None
+            or model is None
+            or not window
+            or getattr(views, "_closed", False)
+            or getattr(views, "window", None) is not window
+            or getattr(window, "_views", None) is not views
+            or getattr(views, "model", None) is not model
+            or getattr(window, "_model", None) is not model
+            or model.session.id != self.session_id
+        ):
+            return None
+        return model
+
+
 class EditorOrigin:
     """The exact existing Full tab or Lite MDI child at task invocation."""
 
@@ -87,6 +112,20 @@ class EditorOrigin:
         self.path = getattr(owner, "path", None)
         self.closed = False
         self._destroy_handler = None
+        self._status_binding: OriginStatusBinding | None = None
+
+    def bind_status(self, views: Any) -> None:
+        """Capture a single original native model, not a later replacement."""
+        model = views.model
+        if self._status_binding is None and isinstance(model, ConversationModel):
+            self._status_binding = OriginStatusBinding(
+                weakref.ref(views), weakref.ref(model), model.session.id
+            )
+
+    def status_model(self, window: Any, owner: Any) -> ConversationModel | None:
+        if self.owner() is not owner or not self.current() or self._status_binding is None:
+            return None
+        return self._status_binding.current(window)
 
     def bind_source(self) -> None:
         control = self.control()
@@ -192,6 +231,7 @@ class EditorOrigin:
             except RuntimeError:
                 pass
         self.tab = self.document = self._destroy_handler = None
+        self._status_binding = None
 
     def go(self, views: Any) -> bool:
         if views.look.look != "workbench" or _blocked(views) or not self.valid():
@@ -269,9 +309,69 @@ def return_to_agent(owner: Any) -> bool:
     return True
 
 
+def _is_presenting(*sources: Any) -> bool:
+    return any(
+        getattr(getattr(source, "_presentation_policy", None), "enabled", False)
+        or getattr(getattr(source, "policy", None), "enabled", False)
+        for source in sources
+    )
+
+
+def originating_agent_status(owner: Any) -> bool:
+    """Read status for exactly the current document's live originating task.
+
+    This is not the app-wide running-first Turn Status route, not a mini bar,
+    and does not attach or move the task's composer into the editor.
+    """
+    if _modal_open():
+        owner._announce("Close the open dialog before checking the originating agent.")
+        return False
+    host_for = getattr(owner, "_ai_host", None)
+    host = host_for() if callable(host_for) else None
+    if _is_presenting(owner, owner._ai_parent(), host):
+        owner._announce("Exit Presenting before checking the originating agent.")
+        return False
+    current_windows = getattr(owner, "_ai_task_windows", None)
+    windows = current_windows() if callable(current_windows) else ()
+    candidates: list[tuple[Any, ConversationModel]] = []
+    for window in windows:
+        if not window or any(window is found for found, _model in candidates):
+            continue
+        origin = getattr(getattr(window, "_hooks", None), "editor_origin", None)
+        if not isinstance(origin, EditorOrigin):
+            continue
+        model = origin.status_model(window, owner)
+        if model is not None:
+            candidates.append((window, model))
+    if len(candidates) != 1:
+        owner._announce(
+            "More than one agent originated here. Check a specific task window."
+            if candidates
+            else "No current originating agent is available for this document."
+        )
+        return False
+    window, model = candidates[0]
+    if _is_presenting(owner, owner._ai_parent(), host, window, model):
+        owner._announce("Exit Presenting before checking the originating agent.")
+        return False
+    queue = getattr(window, "pending", None)
+    if not isinstance(queue, PendingQueue):
+        owner._announce("The originating agent's waiting requests are unavailable.")
+        return False
+    count = len(queue.waiting())
+    noun = "request" if count == 1 else "requests"
+    # Only the typed model state and actual owned broker count. No title,
+    # instruction, step summary, question content, or external call.
+    owner._announce(f"Originating agent: {model.session.state.value}. {count} waiting {noun}.")
+    return True
+
+
 class AgentOriginNavigationMixin:
     def cmd_ai_return_to_agent(self) -> None:
         return_to_agent(self)
+
+    def cmd_ai_originating_agent_status(self) -> None:
+        originating_agent_status(self)
 
 
 def install_origin_navigation(views: Any, origin: EditorOrigin | None) -> None:
@@ -289,6 +389,7 @@ def install_origin_navigation(views: Any, origin: EditorOrigin | None) -> None:
         return
     menu = bar.GetMenu(index)
     origin.bind_source()
+    origin.bind_status(views)
     item = menu.Append(wx.ID_ANY, "Go to Originating Editor")
     window.Bind(wx.EVT_MENU, lambda _event: origin.go(views), item)
 

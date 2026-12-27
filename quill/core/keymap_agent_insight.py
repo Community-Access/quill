@@ -43,4 +43,7 @@ def default_bindings() -> dict[str, str]:
         # The one-use Workbench return receipt is an occasional menu action,
         # with no default editor chord in either editor (rules 2, 8 and 9).
         "tools.ai_return_to_agent": "",
+        # These scoped read/navigation actions are explicit menu choices only.
+        "tools.ai_find_open_tasks": "",
+        "tools.ai_originating_agent_status": "",
     }

@@ -48,6 +48,12 @@ class TaskInsight:
 
     def __init__(self, owner: Any) -> None:
         self._owner = owner
+        host = getattr(owner, "_ai_host", None)
+        self._app_scope = host() if callable(host) else None
+
+    def belongs_to_app(self, scope: Any) -> bool:
+        """Identity, never a name or an equality comparison of two profiles."""
+        return scope is not None and self._app_scope is scope
 
     def show_loaded(self, window: Any) -> None:
         """Open What Shapes the AI on what *window*'s latest turn was sent."""
@@ -112,15 +118,26 @@ class AgentInsightCommandsMixin:
             return
         from quill.core.ai.activity_stream import NOTHING_WAITING, oldest_waiting_queue
 
-        windows = self._ai_task_windows()
+        windows = self._ai_waiting_task_windows()
         queue = oldest_waiting_queue([window.pending for window in windows])
         for window in windows:
             if queue is not None and window.pending is queue and queue.waiting():
                 import wx
 
+                from quill.ui.agent_presenting_output import REVIEW_HELD, presenting
+
+                if presenting(window):
+                    self._announce(REVIEW_HELD)  # type: ignore[attr-defined]
+                    return
                 self._open_agent_activity(window, "waiting", came_from=wx.Window.FindFocus())
                 return
         self._announce(NOTHING_WAITING)  # type: ignore[attr-defined]
+
+    def cmd_ai_find_open_tasks(self) -> None:
+        """Find recorded messages across this app's currently open agent tasks."""
+        from quill.ui.agent_live_task_search import find_open_agent_tasks
+
+        find_open_agent_tasks(self)
 
     def cmd_ai_turn_status(self) -> None:
         """Say where the current AI task stands. Said only because it was asked for."""
@@ -147,6 +164,38 @@ class AgentInsightCommandsMixin:
         for name, other in (getattr(self, "_ai_windows", None) or {}).items():
             if str(name).split(":", 1)[0] == _TASK_PREFIX and other and other not in found:
                 found.append(other)
+        return found
+
+    def _ai_waiting_task_windows(self) -> list[Any]:
+        """All live task windows in this exact app, not just this document."""
+        from quill.ui.agent_views_host import agent_window_is_live, live_agent_windows
+
+        host = getattr(self, "_ai_host", None)
+        scope = host() if callable(host) else None
+
+        def insight_for(window: Any) -> Any:
+            return getattr(getattr(window, "_hooks", None), "insight", None)
+
+        scoped = []
+        for window in live_agent_windows():
+            insight = insight_for(window)
+            if isinstance(insight, TaskInsight) and insight.belongs_to_app(scope):
+                scoped.append(window)
+
+        found = []
+        for window in self._ai_task_windows():
+            if not agent_window_is_live(window):
+                continue
+            # Existing unscoped local routes remain local. A scoped native
+            # window must still be registered to this exact app, even if the
+            # editor's old dictionary has not received its close event yet.
+            if isinstance(insight_for(window), TaskInsight) and scope is not None:
+                if not any(window is other for other in scoped):
+                    continue
+            found.append(window)
+        for window in scoped:
+            if not any(window is other for other in found):
+                found.append(window)
         return found
 
     def _ai_current_task_window(self) -> Any:

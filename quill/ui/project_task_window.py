@@ -104,6 +104,7 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         self._project_hooks = hooks
         self._views.workbench.set_problem_navigation(self.jump_to_problem)
         self.ui = ProjectWindowUi(self)
+        self._views._panels["changes"].install_pending_review(self.ui.review_selected)
         self._marks: dict[str, int] = {}
         self._present_next: list[_Waiting] = []
         self._told_waiting = False
@@ -379,6 +380,7 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
             from quill.core.ai.conversation_changes import add_review
 
             waiting.model_change_ids = list(add_review(self._model, waiting.changes))
+            self.ui.bind_review(waiting, self._model)
         owned = bool(getattr(self, "_runtime_key", ""))
         if self.IsActive() and self._can_present_now():
             self._ask_now(waiting)

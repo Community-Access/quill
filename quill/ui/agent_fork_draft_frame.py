@@ -29,6 +29,9 @@ class ForkDraftFrame(AiChatFrame):
     ) -> None:
         conversation = new_fork_conversation(choice)
         self._fork_source = source
+        self._relay_route = service
+        self._relay_choice = choice
+        self._relay_consent = consent
         self._comparison_model = conversation.model
         self._lineage = (
             ForkLineage.bind_fresh(source.reviewed, conversation.model) if source else None
@@ -57,7 +60,20 @@ class ForkDraftFrame(AiChatFrame):
             "a same-task benchmark. Nothing is sent or applied."
         )
         button.Bind(wx.EVT_BUTTON, lambda _event: self._compare_related())
-        return [button]
+        relay = wx.Button(panel, label="Send Last Answer to Another Agent...")
+        relay.SetHelpText(
+            "Opens a separate reviewed text relay with at most two more AI requests. "
+            "Each must be reviewed and explicitly sent. Nothing is sent by opening."
+        )
+        relay.Bind(wx.EVT_BUTTON, lambda _event: self._open_relay())
+        return [button, relay]
+
+    def _open_relay(self) -> None:
+        from quill.ui.agent_text_relay_dialog import open_text_relay
+
+        open_text_relay(
+            self, self._relay_route, self._relay_choice, self._relay_consent, self._announce
+        )
 
     def _compare_related(self) -> None:
         from quill.core.ai.chat_navigation import ChatMessage

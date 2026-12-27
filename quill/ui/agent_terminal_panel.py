@@ -82,7 +82,9 @@ class AgentTerminalPanel(wx.Panel):
             "Read-only event lines. Arrow to read; Alt F2 opens full record. "
             "Escape returns to the same prompt. Shift Up from prompt returns here. "
             "Prompt Up and Down recall instruction history; Control R searches; "
-            "Tab completes available local slash commands. This is not a shell."
+            "Tab completes available local slash commands. This is not a shell. "
+            "Where available, /btw followed by a question opens Ask Aside for review. "
+            "The side question is not sent until Ask, and your main draft stays here."
         )
         sizer.Add(self.output, 1, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(sizer)

@@ -22,8 +22,10 @@ from quill.core.settings import Settings, save_settings
 from quill.core.sound_events import SoundEvent
 from quill.core.transcription_settings import EditorDictationSettings
 from quill.core.windows_dictation.hold import HoldAction
+from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_voice_controls import AgentVoiceControls
 from quill.ui.agent_voice_layout import reveal_voice_panel
+from quill.ui.agent_voice_privacy import VoicePresentationLease
 from quill.ui.dpi import dip
 
 
@@ -146,6 +148,42 @@ class AgentVoiceBinding:
         self.timer = wx.Timer(window)
         window.Bind(wx.EVT_TIMER, self._poll, self.timer)
         window.Bind(wx.EVT_ACTIVATE, self._activate)
+        self._attach_output_privacy()
+
+    def _attach_output_privacy(self) -> None:
+        hooks = self.hooks
+        settings, owner, window = hooks.settings, hooks.owner, self.window
+        service = hooks.announcements
+
+        def current() -> bool:
+            return (
+                not self.closed
+                and self.window is window
+                and self.hooks is hooks
+                and hooks.announcements is service
+                and self.panel.settings is settings
+                and (owner is None or getattr(owner, "settings", None) is settings)
+            )
+
+        self._output_privacy = VoicePresentationLease(
+            service,
+            window=window,
+            owner=owner,
+            current=current,
+            stop=self._stop_output_for_presentation,
+        )
+        self.panel.readback.output_allowed = lambda: not self.output_held()
+
+    def _stop_output_for_presentation(self) -> None:
+        conversation = getattr(self, "continuous", None)
+        if conversation is not None:
+            conversation.stop()
+        if self.panel.capture.active:
+            self.panel.cancel_listening(notify=False)
+        self.panel.readback.stop()
+
+    def output_held(self) -> bool:
+        return self._output_privacy.hold_reply()
 
     def toggle_panel(self) -> None:
         if self.closed:
@@ -267,11 +305,14 @@ class AgentVoiceBinding:
         fallback_announce: Callable[[str], None],
         role: str = AGENT_ANSWER_ROLE,
     ) -> bool:
+        if self.output_held():
+            return True
         if role not in (AGENT_ANSWER_ROLE, LOCAL_NARRATOR_ROLE):
             return False
         conversation = getattr(self, "continuous", None)
         if conversation is not None and conversation.active:
-            return conversation.reply(text) if role == AGENT_ANSWER_ROLE else False
+            handled = conversation.reply(text) if role == AGENT_ANSWER_ROLE else False
+            return self.output_held() or handled
         if (
             self.closed
             or not self.hooks.settings.agent_voice_output_enabled
@@ -287,7 +328,7 @@ class AgentVoiceBinding:
         except Exception:  # noqa: BLE001
             return False
         if role == LOCAL_NARRATOR_ROLE:
-            return deliver_narration(
+            handled = deliver_narration(
                 lambda fallback: self.panel.deliver_reply(
                     text,
                     agent_engine=engine,
@@ -297,17 +338,20 @@ class AgentVoiceBinding:
                 ),
                 fallback_announce,
             )
+            return self.output_held() or handled
         self.panel.deliver_reply(
             text,
             agent_engine=engine,
             fallback_text=fallback_text,
             fallback_announce=fallback_announce,
         )
+        self.output_held()
         return True
 
     def close(self) -> None:
         if not self.closed:
             self.closed = True
+            self._output_privacy.close()
             if self.continuous is not None:
                 self.continuous.stop()
             self.timer.Stop()
@@ -431,13 +475,26 @@ def deliver_native_reply(
     *,
     engine: str,
     fallback_announce: Callable[[str], None],
+    window: Any = None,
 ) -> bool:
+    if native_voice_output_held(views, window):
+        return True
     deliver = getattr(views, "deliver_local_reply", None)
     # Only the native adapter's explicit True means it handled the reply.
     # Unknown adapter objects must not silence the ordinary announcement.
-    return callable(deliver) and (
+    handled = callable(deliver) and (
         deliver(text, fallback_text, engine=engine, fallback_announce=fallback_announce) is True
     )
+    return native_voice_output_held(views, window) or handled
+
+
+def native_voice_output_held(views: Any, window: Any = None) -> bool:
+    binding = getattr(views, "_voice", None)
+    if isinstance(binding, AgentVoiceBinding) and binding.output_held():
+        return True
+    # An explicitly protected window without a native binding must not fall
+    # through to a raw external announcement callback.
+    return presenting(window if window is not None else getattr(views, "window", None))
 
 
 def _conversation_store(host: Any) -> Path | None:
@@ -466,16 +523,38 @@ def _talk_to_it(frame: Any, host: Any) -> None:
 
 def speak_task_outcome(window: Any, outcome: Any, said: str, paused: bool) -> None:
     """Mirror the normal outcome path; errors, limits and silence stay unchanged."""
+    views = getattr(window, "_views", None)
+    if said and native_voice_output_held(views, window):
+        return
     if (
         outcome.error
         or paused
         or not said
         or not deliver_native_reply(
-            getattr(window, "_views", None),
+            views,
             window._turn_reply,
             said,
             engine=window._hooks.connection,
             fallback_announce=window._tell,
+            window=window,
         )
     ):
         window._tell(said)
+
+
+def speak_hosted_reply(window: Any, text: str, spoken: str) -> None:
+    """Guard both the hosted callback and the ordinary fallback before output."""
+    views = getattr(window, "_views", None)
+    if native_voice_output_held(views, window):
+        return
+    if window.on_reply is not None:
+        window.on_reply(spoken)
+    if not deliver_native_reply(
+        views,
+        text,
+        spoken,
+        engine=str(getattr(window._service, "connection_in_use", "") or ""),
+        fallback_announce=window._announce,
+        window=window,
+    ):
+        window._announce(spoken)

@@ -358,6 +358,7 @@
   "quill/ui/agent_practice_dialog.py::AgentPracticeDialog.__init__::wx.TextCtrl#4": "named",
   "quill/ui/agent_practice_reader.py::ClassicSampleReader.__init__::wx.TextCtrl": "named",
   "quill/ui/agent_terminal_panel.py::AgentTerminalPanel.__init__::wx.TextCtrl": "named",
+  "quill/ui/agent_text_relay_dialog.py::TextRelayDialog.__init__::wx.TextCtrl": "named",
   "quill/ui/agent_validator_dialog.py::AgentValidatorDialog._build_ui::wx.ListBox": "named",
   "quill/ui/agent_validator_dialog.py::AgentValidatorDialog._build_ui::wx.TextCtrl": "named",
   "quill/ui/agent_voice_alias_dialog.py::AgentVoiceAliasDialog.__init__::wx.Choice": "named",

@@ -383,7 +383,19 @@ def _fork_draft_review() -> Any:
     return ForkDraftReviewDialog(None, draft, choices, preview)
 
 
+def _text_relay() -> Any:
+    from quill.ui.agent_text_relay_dialog import TextRelayDialog
+    from tests.unit.core.ai.test_agent_text_relay import relay
+
+    exchange, _service, _model, _allowed = relay()
+    return TextRelayDialog(None, exchange, lambda: True, exchange._engines)
+
+
 SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
+    "send-last-answer-to-another-agent": (
+        "quill/ui/agent_text_relay_dialog.py::TextRelayDialog::subclass:wx.Dialog",
+        _text_relay,
+    ),
     "allow-this-step": (
         "quill/ui/agent_approval.py::ApprovalDialog::subclass:wx.Dialog",
         _approval,

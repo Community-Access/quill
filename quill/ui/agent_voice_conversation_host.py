@@ -54,7 +54,7 @@ class NativeVoiceConversation:
         return not self.active or self._consent_current()
 
     def _idle(self) -> bool:
-        if not self._scope_current():
+        if self.binding.output_held() or not self._scope_current():
             return False
         if self.binding.closed or not self.view.window.IsActive() or not self._settings_current():
             return False
@@ -248,6 +248,7 @@ class NativeVoiceConversation:
                     and window.IsActive()
                     and self.view.model is model
                     and self.binding.composer() is composer
+                    and not self.binding.output_held()
                 )
             except (AttributeError, RuntimeError):
                 return False

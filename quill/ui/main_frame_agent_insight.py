@@ -26,6 +26,12 @@ INSIGHT_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.ai_turn_status", "Turn Status", "cmd_ai_turn_status"),
     # Menu-only, like QUILL Lite: an explicit one-use return to the originating task.
     ("tools.ai_return_to_agent", "Return to Agent", "cmd_ai_return_to_agent"),
+    ("tools.ai_find_open_tasks", "Find Messages in Open Agent Tasks...", "cmd_ai_find_open_tasks"),
+    (
+        "tools.ai_originating_agent_status",
+        "Originating Agent Status",
+        "cmd_ai_originating_agent_status",
+    ),
 )
 
 

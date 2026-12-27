@@ -10,7 +10,13 @@ from types import MethodType, SimpleNamespace
 import pytest
 import wx
 
-from quill.core.ai.conversation_model import ConversationModel, RecordKind, RecordState
+from quill.core.ai.activity_stream import PendingQueue
+from quill.core.ai.conversation_model import (
+    ConversationModel,
+    RecordKind,
+    RecordState,
+    SessionState,
+)
 from quill.ui import agent_origin_navigation as navigation
 from quill.ui.agent_views_host import ViewPosition
 
@@ -166,6 +172,92 @@ def test_origin_return_does_not_replace_draft_or_restore_stale_view(monkeypatch)
     assert getattr(owner, navigation._TOKEN) is None
 
 
+def _status_task(owner, tab_index=0):
+    views = Views()
+    tab = owner._document_tabs[tab_index]
+    origin = navigation.EditorOrigin(owner, tab.editor, owner.frame, tab)
+    views.window._hooks = SimpleNamespace(editor_origin=origin)
+    views.window._views = views
+    views.window._model = views.model
+    views.window.pending = PendingQueue()
+    origin.bind_status(views)
+    return origin, views
+
+
+def test_originating_status_reads_only_exact_current_live_task(monkeypatch):
+    owner = Owner()
+    monkeypatch.setattr(navigation, "_modal_open", lambda: False)
+    origin, views = _status_task(owner)
+    other_origin, other = _status_task(owner, 1)
+    other.model.set_state(SessionState.WORKING)
+    # The registry's first task is not the originating task on this document.
+    owner._ai_task_windows = lambda: [other.window, views.window]
+    views.model.start_turn("Private instruction")
+    views.model.open_request(RecordKind.APPROVAL, "Private pending text")
+    views.window.pending.add("Private broker question")
+    before = views.model.records
+    assert navigation.originating_agent_status(owner)
+    assert owner.notes[-1] == "Originating agent: Needs you. 1 waiting request."
+    assert views.model.records == before and not owner.editor.focused
+    assert views.prompt.GetValue() == "Unsent draft" and not views.prompt.focused
+    owner._select_tab(1)
+    assert navigation.originating_agent_status(owner)
+    assert owner.notes[-1] == "Originating agent: Working. 0 waiting requests."
+    origin.close()
+    other_origin.close()
+
+
+def test_originating_status_refuses_ambiguous_stale_modal_and_presenting(monkeypatch):
+    owner = Owner()
+    monkeypatch.setattr(navigation, "_modal_open", lambda: False)
+    origin, views = _status_task(owner)
+    other_origin, other = _status_task(owner)
+    owner._ai_task_windows = lambda: [views.window, other.window]
+    assert not navigation.originating_agent_status(owner)
+    assert "More than one" in owner.notes[-1]
+    other_origin.close()
+    views.window._presentation_policy = SimpleNamespace(enabled=True)
+    assert not navigation.originating_agent_status(owner)
+    assert "Exit Presenting" in owner.notes[-1]
+    views.window._presentation_policy.enabled = False
+    monkeypatch.setattr(navigation, "_modal_open", lambda: True)
+    assert not navigation.originating_agent_status(owner)
+    assert "Close the open dialog" in owner.notes[-1]
+    monkeypatch.setattr(navigation, "_modal_open", lambda: False)
+    views.model = ConversationModel(views.model.session)
+    views.window._model = views.model
+    assert not navigation.originating_agent_status(owner)
+    assert "No current originating agent" in owner.notes[-1]
+    origin.close()
+
+
+def test_originating_status_rejects_foreign_owner_or_closed_document(monkeypatch):
+    owner, foreign = Owner(), Owner()
+    monkeypatch.setattr(navigation, "_modal_open", lambda: False)
+    origin, views = _status_task(foreign)
+    owner._ai_task_windows = lambda: [views.window]
+    assert not navigation.originating_agent_status(owner)
+    foreign._ai_task_windows = lambda: [views.window]
+    foreign._document_tabs[0].document = object()
+    assert not navigation.originating_agent_status(foreign)
+    origin.close()
+
+
+def test_originating_agent_status_menu_rows_share_handler_without_new_chord():
+    from quill.core.lite.commands_ai import AI_MENU_ROWS
+    from quill.core.lite.commands_insight import INSIGHT_EQUIVALENTS
+    from quill.ui.main_frame_agent_insight import INSIGHT_ROWS
+
+    name = "cmd_ai_originating_agent_status"
+    command = "tools.ai_originating_agent_status"
+    rows = [row for row in AI_MENU_ROWS if row[3] == name]
+    assert len(rows) == 1 and rows[0][2] == ""
+    assert INSIGHT_EQUIVALENTS[name] == command
+    assert (command, "Originating Agent Status", name) in INSIGHT_ROWS
+    top = [label for menu, label, _, _, _ in AI_MENU_ROWS if menu == rows[0][0]]
+    assert sum("&o" in label.casefold() for label in top) == 1
+
+
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx needs display"
 )
@@ -250,6 +342,13 @@ def test_native_task_origin_action_and_exact_return(product, wx_session_app, tmp
         task = editor._ai_windows["task"]
         assert task._runner is None
         wx.Yield()
+        # The actual Full/Lite editor command uses its registered originating task
+        # without changing native focus, starting a runner, or touching the draft.
+        before_focus = wx.Window.FindFocus()
+        editor.cmd_ai_originating_agent_status()
+        assert notices[-1] == "Originating agent: Idle. 0 waiting requests."
+        assert wx.Window.FindFocus() is before_focus
+        assert task._runner is None and original.GetValue() == "Original"
         task._views.use(LookPreference("workbench"), remember=False)
         task.instruction.SetValue("Do not send me")
         task.instruction.SetFocus()

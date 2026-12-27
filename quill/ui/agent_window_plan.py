@@ -26,6 +26,7 @@ class AgentPlanFirstMixin:
 
     def _build_plan_first(self, panel: wx.Window, sizer: wx.Sizer) -> None:
         self._plan_checkbox = None
+        self._plan_first_menu = None
         self._plan_review_button = None
         self._plan_review_menu = None
         self._plan_pending_item = None
@@ -55,17 +56,48 @@ class AgentPlanFirstMixin:
         bar = self.GetMenuBar()  # type: ignore[attr-defined]
         if bar is not None:
             menu = wx.Menu()
-            enabled = menu.AppendCheckItem(wx.ID_ANY, "Plan First")
+            self._plan_first_menu = menu.AppendCheckItem(wx.ID_ANY, "Plan First")
             self._plan_review_menu = menu.Append(wx.ID_ANY, "Review Plan...")
             self._plan_review_menu.Enable(False)
             self.Bind(
-                wx.EVT_MENU, lambda event: self._plan_checkbox.SetValue(event.IsChecked()), enabled
+                wx.EVT_MENU,
+                lambda event: self._set_plan_first(event.IsChecked()),
+                self._plan_first_menu,
             )  # type: ignore[attr-defined]
             self.Bind(wx.EVT_MENU, lambda _event: self.review_plan(), self._plan_review_menu)  # type: ignore[attr-defined]
             self._plan_checkbox.Bind(
-                wx.EVT_CHECKBOX, lambda event: enabled.Check(event.IsChecked())
+                wx.EVT_CHECKBOX, lambda event: self._set_plan_first(event.IsChecked())
             )
             bar.Append(menu, "Task")
+
+    def _set_plan_first(self, enabled: bool) -> None:
+        if self._plan_checkbox is not None:
+            self._plan_checkbox.SetValue(enabled)
+        if self._plan_first_menu is not None:
+            self._plan_first_menu.Check(enabled)
+
+    def stage_terminal_plan_first(self) -> bool:
+        """Only select the existing review-first mode; never launch a task."""
+        control = getattr(self, "_plan_checkbox", None)
+        if control is None or not control.IsEnabled():
+            self._hooks.announce("Plan First is not available here. Your instruction is kept.")
+            return False
+        from quill.ui.agent_presenting_output import presenting
+
+        pending = getattr(getattr(self, "pending", None), "waiting", None)
+        if (
+            self._running
+            or getattr(self, "_held", None)
+            or self._plan_review_waiting()
+            or (callable(pending) and pending())
+            or presenting(self)
+        ):
+            self._hooks.announce(
+                "Finish or dismiss the current work first. Your instruction is kept."
+            )
+            return False
+        self._set_plan_first(True)
+        return True
 
     def _plan_checked(self) -> bool:
         control = getattr(self, "_plan_checkbox", None)
