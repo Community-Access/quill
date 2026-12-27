@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T00:45:33Z",
+  "generated_at": "2026-12-27T01:04:04Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -100,10 +100,8 @@
       "name": "QUILL Lite",
       "asset_prefix": "QuillLite",
       "tag_key": "lite",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.lite",
       "summary": "A plain editor, like Notepad or WordPad, with QUILL's accessibility and nothing else.",
       "description": "QUILL Lite is QUILL with everything removed except the editor: numbered documents in one window, in plain text, Markdown, HTML or rich text. It is for people who want a simple, quick editor that speaks clearly and stays out of the way. It installs beside QUILL and never touches QUILL's settings.",
