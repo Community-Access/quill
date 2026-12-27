@@ -13,23 +13,28 @@ low-risk approval capability.
   calculates an effective `PermissionResult` from the current agent risk,
   permission category, and command ID where applicable. The following
   `ApprovalGate._ask` / `Approver.ask` boundary in
-  `quill/core/ai/approvals.py` carries only the static tool and summary, not
-  that effective verdict, exact request arguments, complete outward-risk
-  classification, or engine call identity. Static `FamilyTool.risk` has a LOW
-  default; it is not sufficient to certify a particular call.
-- A native `ApprovalRequest` holds the tool, summary and one-shot Future.
+  `quill/core/ai/approvals.py` now preserves the existing frozen effective
+  verdict for actual non-gateway registry calls on the native bridge. It does
+  not attach raw arguments or external engine call IDs. Gateway, direct and
+  vendor questions lack this verdict at the same boundary and stay unknown.
+  Static `FamilyTool.risk` has a LOW default; neither it nor the broker
+  category certifies local/no-outward effects.
+- A native `ApprovalRequest` holds the tool, summary and one-shot Future with
+  a frozen process-local evidence snapshot and unique opaque identity.
   `AgentWindowActivityMixin._pending_requests` retains the display
   `PendingItem` by request identity. The pending queue and
   `ConversationModel.open_request` store the sentence and stable display
-  record identity, not a trusted Frozen broker decision. Project requests
+  record identity, not the trusted broker snapshot. Project requests
   may instead be command, file-review or question callbacks.
 - `VoiceCapture` binds the capture to the current composer and pending
-  model record. It has no trusted binding to the exact live approval
-  Future, resolved per-call risk, and one-shot engine pass. A read-only
+  model record. Although the actual native approval Future now has a unique
+  opaque evidence identity, voice still has no trusted binding to it, a
+  per-call local/no-outward classification, or the one-shot engine pass. A read-only
   record label or recognized utterance cannot supply that missing evidence.
 - The pure `PendingVoiceApproval` policy is not wired to actual requests.
-  Inferring "low risk" from display text, static defaults, or an
-  agent/provider assertion would bypass the permission boundary.
+  Evidence boundary values distinguish unknown from manual review only; no
+  positive voice eligibility exists. Inferring "low risk" from display text,
+  static defaults, or an agent/provider assertion would bypass the permission boundary.
 
 Before any voice approval is activated, the existing broker must explicitly
 bind the effective local/no-outward/no-destructive decision, exact request
