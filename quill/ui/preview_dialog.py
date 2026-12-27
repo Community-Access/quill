@@ -19,6 +19,10 @@ library is deliberately dependency-light and renders whatever HTML it's given.
 from __future__ import annotations
 
 import json
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from quill.ui.conversation_read_privacy import ReadReviewScope
 
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
@@ -357,6 +361,16 @@ __all__ = [
 ]
 
 
+def clear_formatted_fallback(control: object) -> bool:
+    """Clear only the sanctioned native HTML fallback, never a WebView cache."""
+    import wx.html
+
+    if not isinstance(control, wx.html.HtmlWindow):
+        return False
+    control.SetPage("<html><body>Message hidden</body></html>")
+    return True
+
+
 class MarkdownPreviewDialog:
     """A modal preview of rendered Markdown/HTML, with a single Close button.
 
@@ -386,3 +400,9 @@ class MarkdownPreviewDialog:
 
     def show(self) -> None:
         self._dialog.show_modal()
+
+    def show_for_review(self, scope: ReadReviewScope) -> bool | None:
+        """Use the actual formatted dialog under an owner-bound read scope."""
+        from quill.ui.agent_formatted_review import show_bound_formatted
+
+        return show_bound_formatted(self._dialog, scope)
