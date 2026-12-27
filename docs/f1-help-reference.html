@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 398 audited sites (398 helped).</p>
+<p>Control coverage: 413 audited sites (413 helped).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -324,6 +324,14 @@ with a button to fetch anything missing.</p>
 plays when what you are watching or listening to carries more than one –
 the described-audio track, a different language, a commentary. For
 described video, this is where the description lives.</p>
+<p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
+books, as a tree: open a library, then a book. Its first row resumes
+where you left off, on any device; the rows after it start at a chapter.
+Your place is sent back to the server as you listen.</p>
+<p><strong>Audiobookshelf Servers.</strong> The Audiobookshelf servers
+this computer is connected to, shared by Quill Radio and Quill Player.
+Add another, sign in to one again, or remove one; nothing on the server
+itself changes.</p>
 <p><strong>Browse Sources.</strong> Choose which sources appear in the
 Browse Stations tree. A source that is off is not merely hidden – it is
 never contacted at all.</p>
@@ -363,6 +371,12 @@ window says so and shows the copy that came with the app, so it always
 opens. Anything you have already added says so, and an entry the
 curators retire simply stops being offered – nothing you added is ever
 removed for you.</p>
+<p><strong>Connect an Audiobookshelf Server.</strong> Connect your own
+Audiobookshelf server, so its audiobooks and podcasts appear in Quill
+Radio and Quill Player with your place kept in step with its phone apps.
+Type the server’s address, choose how to sign in, and press Connect; the
+Result box says what happened. Plain http is allowed only on your own
+network, after a warning.</p>
 <p><strong>Connect to Receiver.</strong> A question before Radio first
 connects to a remote receiver. It says who can see your internet address
 and what is sent. Connect starts listening; Don’t Connect, the default,
@@ -723,9 +737,20 @@ lineup, each as a sentence: what it brings in, how long its items stay,
 and what it finds now. Anything any rule finds is in the lineup. Below
 them, where new items go, a play-through budget, and whether live items
 are skipped when the lineup plays through.</p>
+<p><strong>Windows titled “Sign In to …”.</strong> Sign in to an
+Audiobookshelf server again, for when its sign-in has expired, its
+password changed, or its certificate was replaced. The address is filled
+in; type the password or paste a new API token, and press Connect. The
+Result box says what happened.</p>
 <p><strong>Windows titled “Song History…”.</strong> What each station
 has played while you listened: every title the stream reported, newest
 first, with the time it was heard.</p>
+<p><strong>Windows titled “Trust …”.</strong> Decide whether to trust a
+server certificate Windows does not recognize, which is normal for a
+server you set up yourself. The details box shows who it was issued to
+and its SHA-256 fingerprint; Trust pins exactly that certificate, and
+Quill refuses to connect if it ever changes. Don’t Trust sends
+nothing.</p>
 <p><strong>Windows titled “What the Station Played…”.</strong> What the
 station says it played, from the playlist it publishes itself, newest
 first, with the time each song started when the station gives one. It is
@@ -1959,6 +1984,60 @@ newest first. The box below shows the whole of the selected row.</li>
 <li><code>self._details</code>: Every detail of the row selected above.
 Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
+</ul>
+<h4 id="browsewindow-quilluiaudiobookshelf_browsepy">BrowseWindow
+(<code>quill/ui/audiobookshelf_browse.py</code>)</h4>
+<ul>
+<li><code>self.tree</code>: Your Audiobookshelf libraries. Right opens a
+folder. Inside a book, the first row resumes where you left off and the
+others start at a chapter; Enter plays it and closes this window. Enter
+on a row ending in three dots does what it says.</li>
+<li><code>play</code>: Plays the highlighted row, the same as
+Enter.</li>
+<li><code>close</code>: Closes this window without playing
+anything.</li>
+</ul>
+<h4 id="module-level-quilluiaudiobookshelf_connectpy">(module level)
+(<code>quill/ui/audiobookshelf_connect.py</code>)</h4>
+<ul>
+<li><code>details</code>: What the server presented, one fact per line.
+The fingerprint identifies this exact certificate; compare its last four
+pairs with the one your server shows (in its own settings, or the
+reverse proxy’s). Copy it with Ctrl+C.</li>
+<li><code>trust</code>: Trusts this certificate for this server only.
+Quill then connects to it, and refuses to connect if the certificate
+ever changes.</li>
+<li><code>refuse</code>: Leaves the certificate untrusted. Nothing is
+sent to the server.</li>
+</ul>
+<h4 id="connectdialog-quilluiaudiobookshelf_connectpy">ConnectDialog
+(<code>quill/ui/audiobookshelf_connect.py</code>)</h4>
+<ul>
+<li><code>self._method</code>: How to sign in. A username and password
+are exchanged for a token once and never stored. An API token is one you
+make in Audiobookshelf (called API Keys in newer versions, under
+Settings); it is stored in Windows’ credential store.</li>
+<li><code>self._result</code>: What the last connection attempt found,
+in full, so you can read it again.</li>
+<li><code>self._connect</code>: Checks the address and signs in. Nothing
+is saved until the server answers.</li>
+<li><code>cancel</code>: Closes without connecting. A check that is
+running is abandoned.</li>
+</ul>
+<h4 id="serversdialog-quilluiaudiobookshelf_serverspy">ServersDialog
+(<code>quill/ui/audiobookshelf_servers.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: The Audiobookshelf servers this computer is
+connected to, in Quill Radio and Quill Player alike. Press Delete to
+remove the selected one.</li>
+<li><code>self._add</code>: Connects another Audiobookshelf server.</li>
+<li><code>self._sign_in</code>: Signs in to the selected server again,
+for when its sign-in has expired or you changed your password or
+token.</li>
+<li><code>self._remove</code>: Forgets the selected server and its
+sign-in on this computer, in every app that shares it. Nothing on the
+server changes.</li>
+<li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
 <p>Control coverage: 444 audited sites (444 helped).</p>
@@ -3825,6 +3904,14 @@ character is and a few more.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Audiobookshelf Library.</strong> Your Audiobookshelf server’s
+books, as a tree: open a library, then a book. Its first row resumes
+where you left off, on any device; the rows after it start at a chapter.
+Your place is sent back to the server as you listen.</p>
+<p><strong>Audiobookshelf Servers.</strong> The Audiobookshelf servers
+this computer is connected to, shared by Quill Radio and Quill Player.
+Add another, sign in to one again, or remove one; nothing on the server
+itself changes.</p>
 <p><strong>Book Library.</strong> Search LibriVox, the free
 public-domain audiobook catalog, and choose a book. Type a title, press
 Search, pick a result, and Play streams the book’s sections here in
@@ -3853,6 +3940,12 @@ do while something is playing: exit, saving your place, or keep playing
 with QUILL Player tucked into the system tray. Cancel leaves everything
 as it was. Don’t ask me again remembers your answer, and Preferences
 &gt; General can set it back to asking.</p>
+<p><strong>Connect an Audiobookshelf Server.</strong> Connect your own
+Audiobookshelf server, so its audiobooks and podcasts appear in Quill
+Radio and Quill Player with your place kept in step with its phone apps.
+Type the server’s address, choose how to sign in, and press Connect; the
+Result box says what happened. Plain http is allowed only on your own
+network, after a warning.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -4015,6 +4108,17 @@ press Say Current Line. Escape closes it.</p>
 <p><strong>Windows titled “Password for …”.</strong> The password for
 this PDF, used for this one upload and never saved. Show password shows
 what you typed, for braille or typing echo.</p>
+<p><strong>Windows titled “Sign In to …”.</strong> Sign in to an
+Audiobookshelf server again, for when its sign-in has expired, its
+password changed, or its certificate was replaced. The address is filled
+in; type the password or paste a new API token, and press Connect. The
+Result box says what happened.</p>
+<p><strong>Windows titled “Trust …”.</strong> Decide whether to trust a
+server certificate Windows does not recognize, which is normal for a
+server you set up yourself. The details box shows who it was issued to
+and its SHA-256 fingerprint; Trust pins exactly that certificate, and
+Quill refuses to connect if it ever changes. Don’t Trust sends
+nothing.</p>
 <h3 id="every-authored-control-help-sentence-2">Every authored control
 help sentence</h3>
 <h4 id="module-level-quilluimediaarrange_positionpy">(module level)

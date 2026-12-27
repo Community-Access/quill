@@ -8,7 +8,7 @@ The Deck is home: the player opens on it, and Escape returns to it from anywhere
 
 ## Time, chapters and the end
 
-Alt+Shift+1, 2 and 3 say the time so far, the time left and the length, and Alt+Shift+5 the play order. Shift+R replays the end of the chapter, to check it is complete, and Alt+Shift+J jumps by an amount you type, such as +5:00. Alt+Shift+Z sets the sleep timer: it fades out and pauses at a time, or at the end of the chapter or track. Ctrl+H opens Play History. The JAWS keys for Winamp work too.
+Alt+Shift+1, 2 and 3 say the time so far, the time left and the length, and Alt+Shift+5 the play order. Shift+R replays the chapter's end, and Alt+Shift+J jumps by an amount you type, such as +5:00. Alt+Shift+Z sets the sleep timer: it fades out and pauses at a time, or at the end of the chapter or track. Ctrl+H opens Play History. The JAWS keys for Winamp work too.
 
 ## A window that starts small
 
@@ -16,7 +16,7 @@ The window opens with only the Deck, the playback controls and the title. **View
 
 ## Books, bookmarks and your place
 
-Open a file (Ctrl+O), a folder as one book (Shift+L), an address (Ctrl+L) or a DAISY book (Ctrl+Alt+D), or find a free LibriVox book in the **Book Library** (Alt+L). The player picks up where you left off. Ctrl+Alt+Left and Ctrl+Alt+Right change chapter, Ctrl+B adds a bookmark, F2 and Shift+F2 move between them, and Alt+Left goes back after a jump.
+Open a file (Ctrl+O), a folder as one book (Shift+L), an address (Ctrl+L) or a DAISY book (Ctrl+Alt+D), or find a free LibriVox book in the **Book Library** (Alt+L). The player picks up where you left off. Ctrl+Alt+Left and Ctrl+Alt+Right change chapter, Ctrl+B adds a bookmark, F2 and Shift+F2 move between them, and Alt+Left goes back after a jump. **Audiobookshelf Library** (Alt+Shift+K) plays your own server's books.
 
 ## The media keys, and the tray
 
@@ -28,7 +28,7 @@ In Preferences, **Speech and Feedback** sets **Verbosity** to Minimal, Normal or
 
 ## Sound
 
-Ctrl+Up and Ctrl+Down change the volume, Alt+Shift+7, 8 and 9 set it to 33, 66 and 100 percent, and Ctrl+Shift+Up and Ctrl+Shift+Down change the speed, up to 5 times or more with Fastest Speed. **Sound > Balance** sets the balance and Mono. **Equalizer and Effects** (Alt+G) has a 10-band equalizer that speaks in words, a volume boost, loudness normalizing and skip silence. The **Effects** page adds a compressor, voice clarity and more, and Shift+N is Night mode.
+Ctrl+Up and Ctrl+Down change the volume, Alt+Shift+7, 8 and 9 set it to 33, 66 and 100 percent, and Ctrl+Shift+Up and Ctrl+Shift+Down change the speed, up to 5 times or more with Fastest Speed. **Sound > Balance** sets the balance and Mono. **Equalizer and Effects** (Alt+G) has a 10-band equalizer, a volume boost, loudness normalizing and skip silence. The **Effects** page adds a compressor, voice clarity and more, and Shift+N is Night mode.
 
 ## AI, only if you want it
 
@@ -36,6 +36,6 @@ The AI menu (Alt+I) does nothing until you use it. **Find the Part Where** finds
 
 ## Updates
 
-**Help > Check for Updates...** (Ctrl+Alt+U) reads QUILL Player's own releases, and **Help > Release Channel...** chooses Stable, Beta or Dev.
+**Help > Check for Updates...** (Ctrl+Alt+U) checks for a new version, and **Help > Release Channel...** chooses Stable, Beta or Dev.
 
 Help > What's New (Ctrl+Shift+F1) lists every change, and the [QUILL Player user guide](https://www.quillforall.org/docs/player-userguide.html) teaches every feature.

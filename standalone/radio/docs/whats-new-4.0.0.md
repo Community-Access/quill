@@ -18,7 +18,7 @@ Live radio now rewinds by up to five hours. **Rewind** (Ctrl+Shift+Left) goes fu
 
 Browse Stations (Ctrl+B) has grown. **By Place** walks the world like a map: a country, then a city, then its stations, and because you choose the city, Quill Radio never looks up where you are. The Networks branch plays twenty broadcasters' own channels straight from the source. The station catalog is new for 4.0, and **Update Station Catalog** (Ctrl+Alt+Shift+G) refreshes it while you listen. **Radio Receivers** (Ctrl+Alt+Shift+F7) tunes public online receivers around the world.
 
-Project Gutenberg's free audiobooks are always current now. The first time Quill Radio opens, it asks whether to download the list, and **Refresh Audiobook List** (Ctrl+Alt+F11) gets the newest one. **Add an Audiobook Collection** (Ctrl+Alt+F9) adds a whole shelf of LibriVox books at once, such as Children's Classics.
+Project Gutenberg's free audiobooks are always current now. The first time Quill Radio opens, it asks whether to download the list, and **Refresh Audiobook List** (Ctrl+Alt+F11) gets the newest one. **Add an Audiobook Collection** (Ctrl+Alt+F9) adds a whole shelf of LibriVox books at once, such as Children's Classics. Run **Audiobookshelf**? Connect it with Alt+Shift+K and browse its books.
 
 Your own music has a home too. **Local Media** (Ctrl+O) plays it without copying or moving a file, and **Lineups** (Ctrl+U) mix stations, episodes, videos and files in one list shared with QUILL Cast. **Search YouTube** (Ctrl+Shift+6) finds videos, playlists and channels, and you can read comments (Ctrl+Shift+7) or join a live chat (Ctrl+Alt+Shift+7).
 

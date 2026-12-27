@@ -290,6 +290,23 @@ one source fails part-way, its stations stay as they were while the
 others update, and an interrupted update never loses the catalogue. When
 Quill Radio starts, it refreshes only a catalogue that is out of
 date.</p></li>
+<li><p><strong>Audiobookshelf: your own audiobook server.</strong>
+Connect your own Audiobookshelf server and its audiobooks and podcasts
+appear in Browse Stations under Audiobookshelf: Continue Listening,
+Titles, Authors, Recently Added and Search This Library, with each
+book’s chapters. Play resumes where you left off on any device, and your
+place goes back to the server every 30 seconds, on pause and on stop, so
+the phone app keeps up; a finished book is marked finished. When the
+server cannot be reached, playback carries on and your place is sent
+later, never over a newer one. Sign in with a username and password or
+an API token, kept in Windows’ Credential Manager. HTTPS by default,
+including an address under a path such as /audiobookshelf; plain http
+only on your own network or Tailscale, after a warning, and refused for
+a public address; a certificate Windows does not recognize can be
+trusted by its fingerprint, and a changed one is refused. Station &gt;
+Audiobookshelf Servers… (Alt+Shift+K). One connection serves Quill Radio
+and QUILL Player. Safe Mode turns it off. See Chapter 18 of the user
+guide.</p></li>
 <li><p><strong>About recommends QuillVille.</strong> When QuillVille is
 not on this computer, Help &gt; About says that QuillVille installs and
 updates the whole QUILL family in one place, and a Get QuillVille button

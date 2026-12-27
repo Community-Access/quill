@@ -11,6 +11,8 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 The first public release of QUILL Player. Everything since the Quill Media Player testing builds is here,
 newest first.
 
+- **Audiobookshelf: your own audiobook server.** File > Audiobookshelf Library... (Alt+Shift+K) opens the books on your own Audiobookshelf server. A book resumes where you left off on any device, plays with its chapters, speed, sleep timer and bookmarks (which stay on this computer), and your place goes back to the server as you listen, so the phone app keeps up; a finished book is marked finished there. One connection is shared with Quill Radio. Podcast libraries are left to Quill Radio.
+
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Player never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
 
 ### Verbosity, a braille status line, its own voice and the tray (2026-12-26)

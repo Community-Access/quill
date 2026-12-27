@@ -781,6 +781,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Internet Radio: What the Station Played... | `radio.station_playlist` |
 | Alt+Shift+I | Station details | `radio.station_details` |
+| Alt+Shift+K | Audiobookshelf servers | `radio.audiobookshelf_servers` |
 | Alt+Shift+L | Favorites display name | `radio.favorites_display_name` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |

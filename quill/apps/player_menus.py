@@ -50,6 +50,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.Append(location_id, "Open &Location...\tCtrl+L")
         file_menu.Append(daisy_id, "Open &DAISY Book...\tCtrl+Alt+D")
         file_menu.Append(library_id, "Boo&k Library...\tAlt+L")
+        self._keep_menu_ids(self._add_audiobookshelf_item(file_menu))  # player_audiobookshelf
         file_menu.Append(open_list_id, "Open Pla&ylist...\tCtrl+Alt+O")
         file_menu.Append(save_list_id, "&Save Playlist...\tCtrl+S")
         file_menu.Append(info_id, "File &Info...\tAlt+3")

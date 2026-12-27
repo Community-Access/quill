@@ -192,6 +192,9 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.refresh_audiobooks": "Ctrl+Alt+F11",
     "radio.catalog_status": "Ctrl+Alt+Shift+S",
     "radio.browse_sources": "Ctrl+Alt+Shift+O",
+    # Station > Audiobookshelf Servers... (2026-12-26). The family's chords that
+    # read as the name were all taken in Radio; K was free here.
+    "radio.audiobookshelf_servers": "Alt+Shift+K",
     "radio.download_preferences": "Ctrl+Alt+Shift+D",
     # The transport verbs the palette lists as "Radio: ...": the keys the
     # transport table gives every window, which the main window's Playback

@@ -169,6 +169,21 @@ def resume_label(position: float, chapters: tuple[Chapter, ...]) -> str:
     return label
 
 
+def starting(title: str, position_ms: int, *, resumed: bool, verbosity: str = "spoken") -> str:
+    """The one sentence as a book starts: where it resumes, or that it plays.
+
+    *verbosity* is Quill Radio's resume announcement setting: ``brief`` drops
+    the time, ``silent`` says only that it plays.
+    """
+    if not resumed or position_ms < 1000 or verbosity == "silent":
+        return f"Playing {title}."
+    if verbosity == "brief":
+        return f"Resuming {title}."
+    from quill.core.radio.resume import spoken_resume
+
+    return f"Resuming {title} at {spoken_resume(position_ms)}."
+
+
 def pending_note(count: int) -> str:
     """The root row's note while places wait to be sent."""
     if count <= 0:

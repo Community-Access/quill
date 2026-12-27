@@ -554,6 +554,40 @@ itself off.</li>
 <p>Shuffle and Repeat are kept for next time; Stop After Current is
 not.</p>
 <hr />
+<h2 id="3b-your-audiobookshelf-server">3b. Your Audiobookshelf
+server</h2>
+<p>Audiobookshelf is a free server you run yourself for your own
+audiobooks, with an app for your phone. QUILL Player plays its books and
+keeps your place in step with the phone: stop in the car, open the book
+here, and it starts where you stopped.</p>
+<ul>
+<li><strong>File &gt; Audiobookshelf Library…</strong> (Alt+Shift+K)
+opens your libraries as a tree. With no server connected yet, its first
+row is <strong>Connect an Audiobookshelf Server…</strong>: type the
+address, sign in with a username and password or an API token, and press
+Connect.</li>
+<li>Open a library, then a book (Right Arrow). The book’s first row
+resumes where you left off, on any device; the rows after it start at a
+chapter. Enter plays it and closes the window.</li>
+<li>A book in one file plays with its chapters in the
+<strong>Chapters</strong> tab, so Previous and Next Chapter, speed, the
+sleep timer and <strong>bookmarks</strong> work as for a book on this
+computer. A book in several files becomes a Playlist of its parts.
+Bookmarks stay on this computer.</li>
+<li>Your place goes back to the server every 15 seconds while you listen
+and when you play something else, and the book is marked finished at its
+end. If the server cannot be reached, playback carries on and your place
+is sent later.</li>
+<li>Podcast libraries are left out here: QUILL Player is the family’s
+book player. Quill Radio plays Audiobookshelf podcasts.</li>
+<li>QUILL Player and Quill Radio share one connection: a server
+connected in either is there in both, and removing it in either removes
+it from both.</li>
+</ul>
+<p>Setting up a server, reaching it from away from home, what each
+message means, and the certificate step are all in one place: <a
+href="https://www.quillforall.org/docs/radio-userguide.html#chapter-18-audiobookshelf-your-own-audiobook-server">Audiobookshelf,
+your own audiobook server, in the Quill Radio user guide</a>.</p>
 <h2 id="4-playback-and-the-keyboard">4. Playback and the keyboard</h2>
 <p>The Winamp letters work from anywhere in the window: the Deck, the
 Playlist, the buttons, the pages, and the read-only lines, where nothing
@@ -2534,11 +2568,15 @@ switches let you silence “Night mode on or off”, “Effects off or on” and
 work in Quill Radio’s recordings player and in QUILL Cast’s Now Playing,
 where they turn on those apps’ own Night mode and set their Sound
 Enhancements aside.</p>
-<p>The rich audio effects (EQ, boost, skip-silence, gapless and every
-sound effect) run on the bundled <strong>libmpv</strong> engine. On the
-rare system where libmpv can’t load, the player tells you, naming each
-effect that is not heard, and Shift+N and Alt+Shift+0 say that they need
-the libmpv playback engine — core playback still works.</p>
+<p>The rich audio effects (EQ, boost, skip-silence and every sound
+effect) run on the bundled <strong>libmpv</strong> engine. Joining one
+track to the next with no gap at all happens while
+<strong>Plugins</strong> are on (section 8a), because the plugin helper
+opens the next file ahead; otherwise there can be a moment’s pause
+between tracks. On the rare system where libmpv can’t load, the player
+tells you, naming each effect that is not heard, and Shift+N and
+Alt+Shift+0 say that they need the libmpv playback engine — core
+playback still works.</p>
 <hr />
 <h2 id="8a-plugins">8a. Plugins</h2>
 <p>QUILL Player can play your audio through <strong>VST3
@@ -3798,7 +3836,7 @@ engines)</strong></td>
 <tr>
 <td><strong>Summarize Chapter + AI Recap, Ask, Find the Part Where
 (AI)</strong></td>
-<td>Zero-gap gapless playback</td>
+<td>Zero-gap gapless playback without Plugins on</td>
 </tr>
 <tr>
 <td><strong>Copy/Export bookmarks + Sync bundle</strong></td>
@@ -3807,6 +3845,10 @@ engines)</strong></td>
 <tr>
 <td>Book Library (LibriVox) + multi-track</td>
 <td>BARD sources (NLS contract)</td>
+</tr>
+<tr>
+<td><strong>Audiobookshelf server, place kept in step</strong></td>
+<td></td>
 </tr>
 <tr>
 <td>10-band EQ, boost, normalize, skip-silence</td>

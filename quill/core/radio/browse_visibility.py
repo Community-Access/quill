@@ -224,6 +224,12 @@ BROWSE_SOURCES: tuple[BrowseSourceInfo, ...] = (
         group="Spoken word",
     ),
     BrowseSourceInfo(
+        "abs",
+        "Audiobookshelf",
+        "Your own audiobook and podcast server, with your place kept in step.",
+        group="Spoken word",
+    ),
+    BrowseSourceInfo(
         "audiopub",
         "AudioPub",
         "Community audio people made and shared; a Discover shelf of fifty.",

@@ -50,6 +50,17 @@ def build_settings_items(app: Any, station_menu: Any, wx: Any) -> tuple[Any, ...
     from quill.ui.radio import gutenberg_shelf_ui
 
     gutenberg_shelf_ui.append_menu_item(app, station_menu, wx)
+
+    # Your own audiobook server (quill/ui/radio/abs_radio.py), shared with Quill
+    # Player: the same list, the same sign-in. Pinned here, like Clear Recent.
+    from quill.ui.radio import abs_radio
+
+    abs_id = wx.NewIdRef()
+    station_menu.Append(
+        abs_id, app._menu_label("Audiobookshelf Ser&vers...", abs_radio.MENU_COMMAND)
+    )
+    app.frame.Bind(wx.EVT_MENU, lambda _e: abs_radio.open_servers(app), id=abs_id)
+    app._keep_menu_ids(abs_id)
     return (sources_id, browse_sources_id, update_catalog_id)
 
 
