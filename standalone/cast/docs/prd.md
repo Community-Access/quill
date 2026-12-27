@@ -91,7 +91,10 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 - P-1. Setup-Shared uses Inno Setup to install the Cast launcher and shared
   QuillVille runtime for the current Windows account.
 - P-2. Full includes the offline books. Compact omits them. Custom offers a
-  Documentation component. Desktop icon and launch checkboxes start clear.
+  Documentation component. Create a desktop icon starts clear on a first
+  install and keeps the last choice on an upgrade. Launch QUILL Cast now, on
+  the last page, starts checked and is never shown or run in a silent
+  install (installer/desktop-and-launch.isi, shared by every family installer).
 - P-3. Preserve the listener's subscriptions, downloads, notes and shared
   runtime dependencies when uninstalling Cast.
 - P-4. The portable ZIP contains the standalone program and its `data`

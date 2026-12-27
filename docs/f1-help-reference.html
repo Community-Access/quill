@@ -15663,14 +15663,14 @@ so it does not show this box.</li>
 id="speechmodelsdialog-quilluidictation_models_dialogpy">SpeechModelsDialog
 (<code>quill/ui/dictation_models_dialog.py</code>)</h4>
 <ul>
-<li><code>self.models</code>: The optional speech models, the ones VS
-Code offers first and then the rest of the Whisper family. Each row says
-its tier (Lightweight, Balanced or High accuracy), what the model is
-good for, its size and whether it is on this computer. Details below say
-more. Speaker finding (Nemotron) is used only by Find speakers in
-Transcribe a Recording, never for dictation. A computer that ran a test
-build may also list Earlier speaker finding models: Find speakers no
-longer uses them, and Remove frees their space.</li>
+<li><code>self.models</code>: The optional speech models, the main ones
+first and then the rest of the Whisper family. Each row says its tier
+(Lightweight, Balanced or High accuracy), what the model is good for,
+its size and whether it is on this computer. Details below say more.
+Speaker finding (Nemotron) is used only by Find speakers in Transcribe a
+Recording, never for dictation. If the list shows Earlier speaker
+finding models, they are an older pair that Find speakers no longer
+uses: choose them and Remove to free their space.</li>
 <li><code>self.details</code>: About the chosen model: what it is better
 at, its languages, download and disk size, what computer suits it and
 whether this one should keep up, its published accuracy, its licence and

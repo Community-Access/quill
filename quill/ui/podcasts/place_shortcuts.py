@@ -8,13 +8,21 @@ from quill.core.podcasts import places, saved_places
 from quill.ui.podcasts.folder_prompt import name_prompt
 
 # These keys are local to the Cast frame. Ctrl+digit stays with Quick Actions.
+# They are row gestures (arrange.handle_key), answered before any menu
+# accelerator while Places, the tree or an episode list has focus -- so a menu
+# row on the same chord never fires there. Add to Collection was Alt+Shift+M
+# until 2026-12-26, which is App Sounds in every family app (rule 2: the
+# command every app has keeps the chord); in a list the collection prompt took
+# it. The letters of Collection are all taken in Cast (Alt+Shift+I is Invert
+# Selection on these same lists), and J, Z and the digits are the Winamp
+# readouts, so U, a free one.
 COMMANDS = (
     ("place", "Pin to P&laces", "Alt+Shift+L"),
     ("favorite", "Add to or Remove from Fa&vorites", "Alt+Shift+G"),
-    ("collection", "Add to Collectio&n...", "Alt+Shift+M"),
+    ("collection", "Add to Collectio&n...", "Alt+Shift+U"),
     ("number", "Go to Place by Numb&er...", "Alt+1 to Alt+9"),
 )
-GESTURES = {ord("L"): "place", ord("G"): "favorite", ord("M"): "collection"}
+GESTURES = {ord("L"): "place", ord("G"): "favorite", ord("U"): "collection"}
 
 
 def _choose(parent: Any, title: str, question: str, rows: list[str]) -> int | None:
