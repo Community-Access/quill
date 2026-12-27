@@ -10,6 +10,7 @@ def test_fork_action_rows_preserve_controls_and_split_long_inherited_row(monkeyp
     first = [object() for _ in range(5)]
     extra = [object() for _ in range(3)]
     rows = []
+    allocations = {}
 
     class Row:
         def __init__(self, _orientation):
@@ -18,8 +19,9 @@ def test_fork_action_rows_preserve_controls_and_split_long_inherited_row(monkeyp
         def AddStretchSpacer(self, _proportion):
             pass
 
-        def Add(self, button, *_args):
+        def Add(self, button, proportion, flags, *_args):
             self.buttons.append(button)
+            allocations[button] = (proportion, flags)
 
     class Sizer:
         def Add(self, row, *_args):
@@ -32,5 +34,13 @@ def test_fork_action_rows_preserve_controls_and_split_long_inherited_row(monkeyp
     )
     window = SimpleNamespace(_lineage=object(), _more_buttons=lambda _panel: extra)
     agent_fork_draft_frame.ForkDraftFrame._button_rows(window, object(), Sizer(), first)
-    assert rows == [tuple(first[:3]), tuple(first[3:]), tuple(extra[:2]), (extra[-1], close)]
+    assert rows == [
+        tuple(first[:3]),
+        tuple(first[3:]),
+        (extra[0],),
+        (extra[1],),
+        (extra[-1], close),
+    ]
+    assert allocations[extra[0]] == (1, agent_fork_draft_frame.wx.EXPAND)
+    assert allocations[extra[1]] == (1, agent_fork_draft_frame.wx.EXPAND)
     assert [button for row in rows for button in row] == [*first, *extra, close]

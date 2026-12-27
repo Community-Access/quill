@@ -58,15 +58,21 @@ class ForkDraftFrame(AiChatFrame):
         more = self._more_buttons(panel)
         # At 150/200 percent, the five inherited actions no longer fit on one
         # row. Split them in their existing tab order; their labels and native
-        # controls stay intact. Close remains the final action on its own row
-        # with the independent comparison.
-        for buttons in (first[:3], first[3:], more[:-1]):
+        # controls stay intact. The two long comparison/relay labels also need
+        # separate, expandable rows at 200 percent. Close stays last beside
+        # the independent comparison.
+        for buttons in (first[:3], first[3:], more[:1], more[1:-1]):
             if not buttons:
                 continue
             row = wx.BoxSizer(wx.HORIZONTAL)
-            row.AddStretchSpacer(1)
-            for button in buttons:
-                row.Add(button, 0, wx.RIGHT, _PAD)
+            if len(buttons) == 1:
+                # Give the long native button the whole available width rather
+                # than a fixed minimum beside another long action.
+                row.Add(buttons[0], 1, wx.EXPAND)
+            else:
+                row.AddStretchSpacer(1)
+                for button in buttons:
+                    row.Add(button, 0, wx.RIGHT, _PAD)
             sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         _close_row(self, sizer, more[-1])
 
