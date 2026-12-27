@@ -11,6 +11,7 @@ from quill.core.ai.fork_comparison import ForkLineage
 from quill.core.ai.fork_text_draft import ForkConnection, ForkTextService, new_fork_conversation
 from quill.ui.hosted_ai_chat import AiChatFrame
 from quill.ui.live_fork_comparison import LiveForkSource, review_related_fork
+from quill.ui.project_task_layout import ProjectTaskPanel
 
 
 class ForkDraftFrame(AiChatFrame):
@@ -49,6 +50,56 @@ class ForkDraftFrame(AiChatFrame):
         self.message_box.ChangeValue(draft)
         self.message_box.SetInsertionPointEnd()
 
+    def _chat_panel(self) -> wx.Panel:
+        # The longer action set and all original reader/composer controls share
+        # the project's real native focus-scrolling viewport.
+        return ProjectTaskPanel(self)
+
+    def _fit_chat_panel(self, panel: wx.Panel) -> None:
+        from quill.ui.dpi import fit_to_work_area
+        from quill.ui.read_only_text import size_window_for_reading
+
+        if not isinstance(panel, ProjectTaskPanel):
+            raise TypeError("Fork conversation requires its native scrollable panel.")
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(outer)
+        panel.InvalidateBestSize()
+        self.InvalidateBestSize()
+        # Unlike the project task's separate transcript sizing, retain the
+        # hosted reader's original ten-line minimum and its native selection.
+        size_window_for_reading(self)
+        fit_to_work_area(self)
+        self.Layout()
+        panel.enable_scrolling()
+
+    def _button_rows(self, panel: wx.Window, sizer: wx.Sizer, first: list[wx.Button]) -> None:
+        if self._lineage is None:
+            super()._button_rows(panel, sizer, first)
+            return
+        from quill.ui.hosted_ai_dialogs import _PAD, _close_row
+
+        more = self._more_buttons(panel)
+        # At 150/200 percent, the five inherited actions no longer fit on one
+        # row. Split them in their existing tab order; their labels and native
+        # controls stay intact. The two long comparison/relay labels also need
+        # separate, expandable rows at 200 percent. Close stays last beside
+        # the independent comparison.
+        for buttons in (first[:3], first[3:], more[:1], more[1:-1]):
+            if not buttons:
+                continue
+            row = wx.BoxSizer(wx.HORIZONTAL)
+            if len(buttons) == 1:
+                # Give the long native button the whole available width rather
+                # than a fixed minimum beside another long action.
+                row.Add(buttons[0], 1, wx.EXPAND)
+            else:
+                row.AddStretchSpacer(1)
+                for button in buttons:
+                    row.Add(button, 0, wx.RIGHT, _PAD)
+            sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+        _close_row(self, sizer, more[-1])
+
     def _more_buttons(self, panel: wx.Window) -> list[wx.Button]:
         # No links, aside, second opinion, document tools or old saved sessions.
         if self._lineage is None:
@@ -66,7 +117,26 @@ class ForkDraftFrame(AiChatFrame):
             "Each must be reviewed and explicitly sent. Nothing is sent by opening."
         )
         relay.Bind(wx.EVT_BUTTON, lambda _event: self._open_relay())
-        return [button, relay]
+        comparison = wx.Button(panel, label="Compare T&wo Independent Fork Replies...")
+        comparison.SetHelpText(
+            "Choose another completed fresh fork with the same reviewed source and exact "
+            "first message, using a different named text AI. Reads only. Nothing is sent."
+        )
+        comparison.Bind(wx.EVT_BUTTON, lambda _event: self._compare_independent())
+        return [button, relay, comparison]
+
+    def _compare_independent(self) -> None:
+        from quill.core.ai.chat_navigation import ChatMessage
+        from quill.ui.ai_conversation_tools import read_message_as_text
+        from quill.ui.independent_fork_review import compare_live_forks
+
+        compare_live_forks(
+            self,
+            announce=self._announce,
+            show=lambda text: read_message_as_text(
+                self, ChatMessage(1, 1, "Independent fork replies", text)
+            ),
+        )
 
     def _open_relay(self) -> None:
         from quill.ui.agent_text_relay_dialog import open_text_relay

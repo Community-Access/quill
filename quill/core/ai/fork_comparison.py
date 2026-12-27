@@ -211,3 +211,75 @@ def compare_related_fork(
         _excerpt(answers[0].full_text),
         _hash(request) == reviewed.instruction_digest,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class IndependentForkReply:
+    """A first reply's bounded local excerpt and exact provenance."""
+
+    reviewed: ReviewedForkSource
+    session_id: str
+    record_id: str
+    prompt_digest: str
+    answer_digest: str
+    engine: str
+    excerpt: AnswerExcerpt
+
+
+def independent_fork_reply(
+    source: ConversationModel, fork: ConversationModel, lineage: ForkLineage
+) -> IndependentForkReply:
+    """Require the same reviewed source plus precisely one text-only exchange."""
+    result = compare_related_fork(source, fork, lineage)
+    if len(fork.turns) != 1 or fork.changes:
+        raise ValueError("Use a fresh fork with exactly one completed text reply.")
+    turn = fork.turns[0]
+    if turn.attachments or turn.mentions or len(turn.records) != 2:
+        raise ValueError("The fork has more than one ordinary text exchange.")
+    instruction, answer = turn.records
+    if (
+        instruction.kind is not RecordKind.NOTE
+        or instruction.speaker != "You"
+        or instruction.full_text != turn.instruction
+        or instruction.state is not RecordState.DONE
+        or answer.kind is not RecordKind.ANSWER
+        or answer.state is not RecordState.DONE
+    ):
+        raise ValueError("The fork does not have the exact first text exchange.")
+    return IndependentForkReply(
+        lineage.source,
+        fork.session.id,
+        answer.id,
+        _hash(turn.instruction),
+        _hash(answer.full_text),
+        fork.session.engine,
+        result.fork,
+    )
+
+
+def independent_fork_text(first: IndependentForkReply, second: IndependentForkReply) -> str:
+    """Read-only description: not a test or equality of hidden provider context."""
+    if (
+        first.session_id == second.session_id
+        or first.reviewed != second.reviewed
+        or first.prompt_digest != second.prompt_digest
+    ):
+        raise ValueError("Choose separate forks with the exact same first message.")
+
+    def section(number: int, reply: IndependentForkReply) -> str:
+        item = reply.excerpt
+        notes = (" Recognized sensitive text masked." if item.masked else "") + (
+            " Excerpt shortened." if item.truncated else ""
+        )
+        label = scrub(redact_presenting_text(reply.engine))
+        return f"Reply {number}, {label}: {item.words} words.{notes}\n{item.text}"
+
+    return (
+        "Two independent named text replies to the same reviewed source context and "
+        "first message. The provider system instructions can differ; this is not a "
+        "test result, worktree comparison or benchmark. No winner is chosen and "
+        "nothing is sent or applied. Review privately: personal prose may remain.\n\n"
+        + section(1, first)
+        + "\n\n"
+        + section(2, second)
+    )

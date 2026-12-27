@@ -158,6 +158,9 @@ def test_send_boundary_reviews_exact_payload_and_preserves_cancelled_draft():
         _hooks=SimpleNamespace(announce=notices.append),
         _start=lambda text, **kw: (starts.append((text, kw)), setattr(fake, "_running", True)),
     )
+    from tests.unit.ui.agent_native_draft_fixtures import bind_draft
+
+    bind_draft(fake)
     AgentWindow.send(fake)
     assert reviewed == [raw]
     assert value == [raw] and not starts and not messages and not submitted
@@ -199,6 +202,9 @@ def test_send_rechecks_after_context_review_and_does_not_clear_queued_draft():
         return reviewed
 
     fake._context_owner.review = review
+    from tests.unit.ui.agent_native_draft_fixtures import bind_draft
+
+    bind_draft(fake)
     AgentWindow.send(fake)
     assert text == ["Keep this draft"]
     assert not hasattr(fake, "_last_instruction")

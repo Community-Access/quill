@@ -82,7 +82,7 @@ class AgentQueueMixin:
 
     # -- queueing ---------------------------------------------------------------- #
 
-    def _send_while_running(self, text: str) -> None:
+    def _send_while_running(self, text: str, *, receipt: Any = None) -> None:
         """Send, pressed while a turn runs: the message waits its turn.
 
         Queued in the window, never handed to the engine mid-turn: it asks for
@@ -92,7 +92,16 @@ class AgentQueueMixin:
         if self._turn_is_stopping():
             self._hooks.announce(words.NOT_SENT)
             return
-        self.instruction.Clear()
+        from quill.ui.agent_native_draft import draft_lease, refuse_draft
+
+        lease = draft_lease(self)
+        if lease is None:
+            refuse_draft(self)
+            return
+        receipt = receipt if receipt is not None else lease.capture()
+        if receipt is None or receipt.text.strip() != text or not lease.consume(receipt):
+            refuse_draft(self)
+            return
         self._queue_message(text)
 
     def _queue_message(self, text: str) -> None:
@@ -267,7 +276,14 @@ class AgentQueueMixin:
 
         if not AgentRuntimeMixin._document_target_ready(self):
             return
-        text = self.instruction.GetValue().strip()
+        from quill.ui.agent_native_draft import draft_lease, refuse_draft
+
+        lease = draft_lease(self)
+        receipt = lease.capture() if lease is not None else None
+        if receipt is None:
+            refuse_draft(self)
+            return
+        text = receipt.text.strip()
         if not text:
             self._hooks.announce(messages.NOTHING_TO_SEND)
             return
@@ -277,7 +293,9 @@ class AgentQueueMixin:
         if self._turn_is_stopping():
             self._hooks.announce(words.NOT_SENT)  # kept in the field (#2622)
             return
-        self.instruction.Clear()
+        if not lease.consume(receipt):
+            refuse_draft(self)
+            return
         if self._steer_text(text):
             return
         # This engine cannot take it now: queued, never lost, and said once.
@@ -319,11 +337,11 @@ class AgentQueueMixin:
             self._write(messages.STEER_TAKEN_SAID)  # type: ignore[attr-defined]
             self._tell(messages.STEER_TAKEN_SAID)  # type: ignore[attr-defined]
             return
-        in_field = not self.instruction.GetValue().strip()
-        if in_field:
-            self.instruction.SetValue(text)
-            self.instruction.SetInsertionPointEnd()
-        else:  # the person is typing something else: never overwrite it
+        from quill.ui.agent_native_draft import draft_lease
+
+        lease = draft_lease(self)
+        in_field = lease is not None and lease.restore_if_empty(text)
+        if not in_field:  # the person is typing something else: never overwrite it
             self._queue.add(text, first=True)
             self._refresh_queue()
         said = messages.returned(in_field)

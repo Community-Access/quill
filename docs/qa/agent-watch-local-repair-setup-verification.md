@@ -31,3 +31,42 @@ synthetic local Git repository; tests check explicit consent, current selection,
 two-stage verification, stale head, consent loss, close and unchanged worktree,
 branch and file status. Native Windows dialog, keyboard, F1 reference,
 generated inventory and actual screen-reader verification remain release gates.
+
+## Current manual alternative and its boundary
+
+Review Local Repair Setup identifies a proposed new folder and branch; it
+does not retain a permit to create or later adopt that worktree. Inspect
+Watched Failure Log is a separate, explicitly approved local view of one
+verified failed Actions job. Its redacted excerpt is untrusted diagnostic
+data, not instructions to execute. Neither dialog copies text into an AI
+composer or starts a project task.
+
+If you decide to investigate the failure yourself, prepare and independently
+verify a separate local checkout of the full watched commit; the ordinary
+Local Worktree tool does not establish that exact identity. Open the intended
+folder yourself with Open Project Folder and, if appropriate, start an ordinary
+project task in Guided with Plan First. Write your own request and review the
+plan and individual actions. This is a manual workflow, not a verified
+watched-PR repair. Nothing automatically carries over the watched failure,
+previous approvals or the reviewed setup.
+
+A future repair-specific adoption route must verify that the already created,
+separate linked worktree is registered to the exact original Git common
+directory, full watched commit and root tree, expected branch and reviewed
+directory identity. It must verify both the index and tracked file bytes
+against the local tree and refuse untracked files, ambiguous paths, links
+and reparse points, submodules, filters, missing objects or uncertain
+filesystem identity. A normal status or checkout command is not this proof:
+configuration, filters and filesystem monitoring may execute code. Review
+only the exact bounded redacted failure excerpt as quoted data, separately
+from a person's instruction.
+
+The existing editor project task belongs to the currently open editor
+project. It is not an independent repair workspace and may already have a
+runner or persistent rules. A future explicit handoff needs a verified
+one-use owner/project/selection and worktree receipt, no existing task
+retarget, no inherited grants or automatic Send, and fixed supervision
+independent of the selected look. Reverify at actual launch and later review
+boundaries; an ordinary approved shell command is not a sandbox. Do not
+advertise executable repair, background repair, push, merge or additional
+network actions without that actual authority and testing.

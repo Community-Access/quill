@@ -219,6 +219,14 @@ def test_a_task_that_ends_badly_is_run_once_and_said_once(
 #: may reach the Auto retry, a provider fallback or a model substitution.
 _TASK_PATH = (
     "quill.ui.agent_window",
+    "quill.ui.agent_task_send",
+    "quill.ui.agent_native_draft",
+    "quill.ui.agent_window_queue",
+    "quill.ui.agent_window_plan",
+    "quill.ui.agent_window_replies",
+    "quill.ui.agent_runtime_owner",
+    "quill.ui.agent_runtime_window",
+    "quill.ui.project_restore_window",
     "quill.ui.agent_window_notices",
     "quill.ui.project_task_window",
     "quill.ui.project_task_commands",
@@ -264,24 +272,221 @@ def test_no_module_on_the_task_path_can_reach_a_retry_or_a_fallback(name: str) -
     assert not (used | imported) & _BANNED, (name, (used | imported) & _BANNED)
 
 
-def test_resume_is_the_only_way_a_held_task_is_sent_again() -> None:
-    """The window starts a session from Send and from Resume, and from nowhere else."""
-    from quill.ui import agent_window, project_task_window
+def _calls_in(module: Any, method: str) -> set[str]:
+    """Name each function allowed to invoke one actual task-entry operation."""
+    tree = ast.parse(inspect.getsource(module))
+    return {
+        function.name
+        for function in ast.walk(tree)
+        if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for node in ast.walk(function)
+        if isinstance(node, ast.Call)
+        and (
+            (isinstance(node.func, ast.Attribute) and node.func.attr == method)
+            or (isinstance(node.func, ast.Name) and node.func.id == method)
+        )
+    }
 
-    for module, allowed in (
-        (agent_window, {"send", "resume"}),
+
+def test_resume_is_the_only_way_a_held_task_is_sent_again() -> None:
+    """Trace the actual explicit Send delegate, reviewed plan and distinct queue edges."""
+    from quill.ui import (
+        agent_native_draft,
+        agent_runtime_owner,
+        agent_runtime_window,
+        agent_task_host,
+        agent_task_send,
+        agent_window,
+        agent_window_notices,
+        agent_window_plan,
+        agent_window_queue,
+        agent_window_replies,
+        app_agent_task,
+        hosted_ai_task_commands,
+        project_restore_window,
+        project_task_commands,
+        project_task_window,
+    )
+
+    paths = (
+        (agent_window, {"resume"}),
+        (agent_task_send, {"send_task_instruction"}),
+        (agent_window_plan, {"review_plan"}),
+        (agent_window_queue, {"_start_queued"}),
+        (project_restore_window, {"_start_direct_restore"}),
         (project_task_window, set()),
-    ):
+        (agent_native_draft, set()),
+        (agent_runtime_owner, set()),
+        (agent_runtime_window, set()),
+        (agent_window_notices, set()),
+        (agent_window_replies, set()),
+        (project_task_commands, set()),
+        (hosted_ai_task_commands, set()),
+        (agent_task_host, set()),
+        (app_agent_task, set()),
+    )
+    for module, allowed in paths:
+        assert _calls_in(module, "_start") == allowed, module.__name__
+        assert _calls_in(module, "send_task_instruction") == (
+            {"send"} if module is agent_window else set()
+        ), module.__name__
+        assert _calls_in(module, "_start_queued") == (
+            {"send_queued_now", "_after_turn"} if module is agent_window_queue else set()
+        ), module.__name__
+        # The direct project receipt wrapper is acquired via getattr by the
+        # explicit Send only, never by a worker callback, queue or resume.
+        assert not _calls_in(module, "_start_direct_restore"), module.__name__
         tree = ast.parse(inspect.getsource(module))
-        callers = {
+        lookups = {
             function.name
             for function in ast.walk(tree)
             if isinstance(function, ast.FunctionDef)
             for node in ast.walk(function)
             if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "_start"
-            and isinstance(node.func.value, ast.Name)
-            and node.func.value.id == "self"
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "getattr"
+            and len(node.args) >= 2
+            and isinstance(node.args[1], ast.Constant)
+            and node.args[1].value == "_start_direct_restore"
         }
-        assert callers == allowed, (module.__name__, callers)
+        assert lookups == ({"send_task_instruction"} if module is agent_task_send else set()), (
+            module.__name__
+        )
+        assert _calls_in(module, "start_direct") == (
+            {"send_task_instruction"} if module is agent_task_send else set()
+        ), module.__name__
+
+    # This must be the actual user's Send on this same native host, not a
+    # completion callback, stale snapshot or alternate draft writer.
+    send = ast.parse(inspect.getsource(agent_window)).body
+    window_class = next(
+        node for node in send if isinstance(node, ast.ClassDef) and node.name == "AgentWindow"
+    )
+    send_method = next(
+        node
+        for node in window_class.body
+        if isinstance(node, ast.FunctionDef) and node.name == "send"
+    )
+    entries = [node for node in ast.walk(send_method) if isinstance(node, ast.Call)]
+    assert len(entries) == 1
+    assert ast.unparse(entries[0]) == "send_task_instruction(self)"
+
+
+def test_real_send_receipt_and_callbacks_do_not_replay_a_held_task(monkeypatch) -> None:
+    """Actual public Send, queue, returned Steer, pause and Resume, with no provider."""
+    from types import SimpleNamespace
+
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.document_task import DocumentTaskOutcome
+    from quill.core.ai.task_messages import QueuedMessages
+    from quill.ui import agent_window
+    from quill.ui.agent_runtime_owner import AgentRuntimeOwner
+    from quill.ui.agent_window_queue import AgentQueueMixin
+    from tests.unit.ui.agent_native_draft_fixtures import DraftControl, bind_draft
+
+    starts, submitted, notices = [], [], []
+    model = ConversationModel()
+    owner = AgentRuntimeOwner(lambda callback: callback())
+    no_op = lambda *args, **kw: None  # noqa: E731 - inert UI-only callbacks
+    window = SimpleNamespace(
+        instruction=DraftControl("Original reviewed instruction"),
+        _model=model,
+        _plan_review_waiting=lambda: False,
+        _views=None,
+        _running=False,
+        _runner=object(),
+        _hooks=SimpleNamespace(announce=notices.append),
+        _queue=QueuedMessages(),
+        _turn_is_stopping=lambda: False,
+        _write=no_op,
+        _tell=notices.append,
+        _refresh_queue=no_op,
+        _forget_questions=no_op,
+        _stream_outcome=no_op,
+        _stream_failed=no_op,
+        _plan_launch_failed=no_op,
+        _flush_reply=no_op,
+        _write_usage=no_op,
+        _set_status=no_op,
+        _log_result=no_op,
+        _review_pending_plan=lambda _outcome: False,
+        _notify=no_op,
+        _with_reply=lambda summary, _outcome: summary,
+        _outcome_words=lambda summary, _outcome: summary,
+        resume_button=SimpleNamespace(Enable=no_op, Disable=no_op),
+        stop_button=SimpleNamespace(Enable=no_op, Disable=no_op),
+        _last_plan_mode=False,
+        _plan_protected=False,
+    )
+    window._runtime_owner = owner
+    window._runtime_key = owner.register(model, close_idle=no_op, request_stop=no_op)
+    lease = bind_draft(window)
+    owner.retain_draft(window._runtime_key, model, lease)
+    window._release_hold = lambda: agent_window.AgentWindow._release_hold(window)
+    window._queue_message = lambda text: AgentQueueMixin._queue_message(window, text)
+    window._send_while_running = lambda text, **kw: AgentQueueMixin._send_while_running(
+        window, text, **kw
+    )
+    window._after_turn = lambda outcome: AgentQueueMixin._after_turn(window, outcome)
+    window._start_queued = lambda text: AgentQueueMixin._start_queued(window, text)
+    window._write_message = lambda speaker, text, **kwargs: model.start_turn(
+        text, attachments=kwargs.get("attachments", ())
+    )
+
+    def start(text, **kw):
+        starts.append((text, kw))
+        window._running = True
+
+    window._start = start
+    prepared = SimpleNamespace(labels=("Reviewed file",))
+
+    def review(_text):
+        # A nested event during the actual attached-context modal cannot
+        # start a second instruction with the same native one-shot receipt.
+        agent_window.AgentWindow.send(window)
+        return prepared
+
+    window._context_owner = SimpleNamespace(
+        draft=SimpleNamespace(items=(object(),)), review=review, submitted=submitted.append
+    )
+    monkeypatch.setattr(agent_window, "speak_task_outcome", no_op)  # no audio output
+    try:
+        agent_window.AgentWindow.send(window)
+        original = "Original reviewed instruction"
+        assert starts == [(original, {"reviewed_context": prepared})]
+        assert submitted == [prepared] and lease.capture().text == ""
+        window._context_owner.draft.items = ()
+        window.instruction.ChangeValue("Distinct queued follow-up")
+        agent_window.AgentWindow.send(window)  # existing running-task Send queues only
+        window.instruction.ChangeValue("New unsent draft")
+        AgentQueueMixin._steer_settled(window, "returned", "Returned steer")
+        queued = ["Returned steer", "Distinct queued follow-up"]
+        assert [item.text for item in window._queue.items()] == queued
+        assert len(starts) == 1 and window.instruction.GetValue() == "New unsent draft"
+
+        # The actual native completion and the queue boundary retain the
+        # paused original with no new job, including a late returned steer.
+        agent_window.AgentWindow._finished(window, DocumentTaskOutcome("paused", "At limit."))
+        assert window._held == original and not window._running
+        assert len(starts) == 1
+        assert [item.text for item in window._queue.items()] == queued
+        AgentQueueMixin._after_turn(window, None)  # error/abandoned completion
+        assert len(starts) == 1 and window._held == original
+        assert window.instruction.GetValue() == "New unsent draft"
+
+        agent_window.AgentWindow.resume(window)
+        assert starts == [(original, {"reviewed_context": prepared}), (original, {})]
+        assert submitted == [prepared]  # one-Send context was not silently replayed
+        assert window._held == "" and window.instruction.GetValue() == "New unsent draft"
+        agent_window.AgentWindow.resume(window)  # already running, no second resume
+        assert len(starts) == 2
+        assert [item.text for item in window._queue.items()] == queued
+        # A real worker-exception callback also settles without a retry:
+        # neither the formerly held instruction nor distinct queued messages.
+        agent_window.AgentWindow._failed(window, RuntimeError("Worker failed."))
+        assert not window._running and window._held == ""
+        assert len(starts) == 2 and submitted == [prepared]
+        assert window.instruction.GetValue() == "New unsent draft"
+        assert [item.text for item in window._queue.items()] == queued
+    finally:
+        owner.close()

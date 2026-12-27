@@ -391,7 +391,35 @@ def _text_relay() -> Any:
     return TextRelayDialog(None, exchange, lambda: True, exchange._engines)
 
 
+def _independent_fork_frame() -> Any:
+    from quill.core.ai.agent_fork import prepare_fork
+    from quill.core.ai.conversation_model import ConversationModel, RecordKind
+    from quill.core.ai.fork_comparison import capture_reviewed_source
+    from quill.core.ai.fork_text_draft import fork_draft_text, ready_fork_connections
+    from quill.ui.agent_fork_draft_frame import ForkDraftFrame
+    from tests.unit.ui.test_independent_fork_review import FakeService
+
+    model = ConversationModel()
+    model.start_turn("Review my example")
+    answer = model.append(RecordKind.ANSWER, "Completed synthetic answer")
+    model.finish("completed")
+    preview = prepare_fork(model, 1)
+    draft = fork_draft_text(preview)
+    reviewed = capture_reviewed_source(model, answer.id, preview, draft)
+    service = FakeService()
+    return ForkDraftFrame(
+        None,
+        service,
+        ready_fork_connections(service)[0],
+        draft,
+        consent=lambda: True,
+        announce=lambda _text: None,
+        source=SimpleNamespace(reviewed=reviewed),
+    )
+
+
 SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
+    "independent-fork-replies": ("", _independent_fork_frame),
     "send-last-answer-to-another-agent": (
         "quill/ui/agent_text_relay_dialog.py::TextRelayDialog::subclass:wx.Dialog",
         _text_relay,
@@ -608,6 +636,118 @@ def test_fork_review_scrolls_actual_readers_and_keeps_cancel_default(wx_session_
             assert dialog.chosen() is None
         finally:
             dialog.Destroy()
+
+
+@DISPLAY_REQUIRED
+@pytest.mark.parametrize("scale", layout.SCALES, ids=lambda s: f"{round(s * 100)}pct")
+def test_fork_frame_scrolls_all_native_actions_and_preserves_reading(wx_session_app, scale):
+    """A scroll flag alone is not enough: check virtual geometry and actual Tab focus."""
+    from quill.ui.dpi import fit_to_work_area, work_area
+    from quill.ui.project_task_layout import ProjectTaskPanel
+
+    with layout.at_scale(scale):
+        window = _independent_fork_frame()
+        try:
+            panel = window.message_box.GetParent()
+            assert isinstance(panel, ProjectTaskPanel)
+            transcript = window._transcript
+            original_minimum = transcript.GetMinSize()
+            layout.measure(window, "independent-fork-replies", scale)
+            fit_to_work_area(window)
+            window.Show()
+            window.Raise()
+            window.Layout()
+            panel.Layout()
+            wx.Yield()
+            virtual, client = panel.GetVirtualSize(), panel.GetClientSize()
+            assert all(rate > 0 for rate in panel.GetScrollPixelsPerUnit())
+            assert virtual.width >= client.width and virtual.height >= client.height
+            assert transcript.GetMinSize() == original_minimum
+            assert transcript.GetSize().height >= original_minimum.height - 2
+            leaves = []
+            for child in layout._descendants(panel):
+                if not layout._visible(child, panel) or isinstance(child, layout._CONTAINERS):
+                    continue
+                size = child.GetSize()
+                need_w, need_h = layout._needed(child)
+                assert not child.UseForegroundColour() and not child.UseBackgroundColour()
+                if need_w or need_h:
+                    assert size.width > 0 and size.height > 0, layout._name(child)
+                if not size.width or not size.height:
+                    continue
+                assert size.width + 2 >= need_w and size.height + 2 >= need_h, layout._name(child)
+                position = panel.CalcUnscrolledPosition(
+                    panel.ScreenToClient(child.GetScreenPosition())
+                )
+                rect = [position.x, position.y, size.width, size.height]
+                assert rect[0] >= -2 and rect[1] >= -2, layout._name(child)
+                assert rect[0] + rect[2] <= virtual.width + 2, layout._name(child)
+                assert rect[1] + rect[3] <= virtual.height + 2, layout._name(child)
+                assert not any(layout._intersects(rect, prior) for prior in leaves), layout._name(
+                    child
+                )
+                leaves.append(rect)
+            assert leaves
+
+            names = (
+                "Send",
+                "New Conversation",
+                "Copy Last Reply",
+                "Messages...",
+                "Export Conversation...",
+                "Compare Source and Fork...",
+                "Send Last Answer to Another Agent...",
+                "Compare Two Independent Fork Replies...",
+                "Close",
+            )
+            buttons = [
+                child
+                for child in panel.GetChildren()
+                if isinstance(child, wx.Button) and child.GetLabelText() in names
+            ]
+            assert [button.GetLabelText() for button in buttons] == list(names)
+
+            def focused_in_view(target):
+                assert wx.Window.FindFocus() is target
+                origin = panel.ScreenToClient(target.GetScreenPosition())
+                size, viewport = target.GetSize(), panel.GetClientSize()
+                assert -2 <= origin.x < viewport.width
+                assert -2 <= origin.y < viewport.height
+                if size.width <= viewport.width:
+                    assert origin.x + size.width <= viewport.width + 2
+                if size.height <= viewport.height:
+                    assert origin.y + size.height <= viewport.height + 2
+
+            transcript.ChangeValue("Conversation to read.")
+            transcript.SetSelection(2, 7)
+            window.message_box.ChangeValue("Unsent draft")
+            window.message_box.SetSelection(1, 4)
+            for target in (transcript, window.message_box, buttons[0]):
+                target.SetFocus()
+                wx.Yield()
+                focused_in_view(target)
+            # Use actual native Tab/Shift+Tab traversal, not individual focus calls.
+            nav = wx.NavigationKeyEvent
+            for current, following in zip(buttons[:-1], buttons[1:], strict=True):
+                assert current.Navigate(nav.IsForward | nav.FromTab)
+                wx.Yield()
+                focused_in_view(following)
+            assert buttons[-1].Navigate(nav.IsBackward | nav.FromTab)
+            wx.Yield()
+            focused_in_view(buttons[-2])
+            for target in (window.message_box, transcript):
+                target.SetFocus()
+                wx.Yield()
+                focused_in_view(target)
+            assert window.message_box.GetValue() == "Unsent draft"
+            assert window.message_box.GetSelection() == (1, 4)
+            assert transcript.GetValue() == "Conversation to read."
+            assert transcript.GetSelection() == (2, 7)
+            area = work_area(window)
+            assert window.GetSize().width <= area[2] and window.GetSize().height <= area[3]
+        finally:
+            window.Destroy()
+            wx.Yield()
 
 
 @DISPLAY_REQUIRED

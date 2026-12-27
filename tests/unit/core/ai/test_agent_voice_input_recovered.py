@@ -65,7 +65,7 @@ def test_alias_does_not_create_an_approval_or_send():
             Decision.ASK,
             RiskLevel.LOW,
             False,
-            VoiceApproval.ALLOW_ONCE,
+            VoiceApproval.REVIEW,
         ),
         (
             PermissionCategory.READ_WORKSPACE,
@@ -97,6 +97,26 @@ def test_voice_approval_never_overrides_broker(category, decision, risk, outward
     assert voice_approval(intent, pending) is VoiceApproval.NO_ACTION
     assert voice_approval(intent, pending, captured_request_id="other") is VoiceApproval.NO_ACTION
     assert voice_approval(intent, pending, captured_request_id="request") is expected
+
+
+@pytest.mark.parametrize("phrase", ["yes, allow that once", "yes, do it"])
+@pytest.mark.parametrize("outward", [None, False, True])
+def test_low_risk_claim_and_readback_never_supply_authority(phrase, outward):
+    fields = {} if outward is None else {"outward_or_destructive": outward}
+    pending = PendingVoiceApproval(
+        "display", PermissionCategory.READ_DOCUMENT, Decision.ASK, RiskLevel.LOW, **fields
+    )
+    intent = parse_voice_command(phrase, voice_mode=True)
+    assert (
+        voice_approval(
+            intent, pending, captured_request_id="display", readback_request_id="display"
+        )
+        is VoiceApproval.REVIEW
+    )
+    assert (
+        voice_approval(intent, pending, captured_request_id="stale", readback_request_id="display")
+        is VoiceApproval.NO_ACTION
+    )
 
 
 def test_capture_requires_stop_and_review_for_changed_draft_and_commands():

@@ -14143,7 +14143,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 467 audited sites (467 helped).</p>
+<p>Control coverage: 469 audited sites (469 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14233,6 +14233,11 @@ actually have.</p>
 project runs without asking, kept in QUILL and never in the project. Run
 commands without asking is here too, off until you check it and
 confirm.</p>
+<p><strong>Compare Two Independent Fork Replies.</strong> Choose a
+second completed fresh fork from the same reviewed source, using a
+different configured text-only AI and the exact same first message. Read
+the two bounded excerpts privately. Nothing is sent, chosen or
+applied.</p>
 <p><strong>Copy Tray.</strong> Twelve numbered clipboard slots that
 outlive a restart. Copy into a slot, and paste from it an hour later –
 the system clipboard holds one thing, and this is what to do when that
@@ -16222,7 +16227,12 @@ position.</li>
 <li><code>self.outcome_button</code>: Opens a read-only review of the
 recorded turn for the shown answer. Reads what was asked, what the task
 recorded, and review decisions. This does not ask the AI a new question,
-change files or undo anything. Tab moves to Ask something else.</li>
+change files or undo anything. Tab moves to Review restore readiness
+when available, then Ask something else.</li>
+<li><code>self.restore_button</code>: Alt Y checks the shown project’s
+recorded changes and earlier file copies. This is a read-only review,
+not Undo. It is available only for a settled answer with complete
+recorded evidence. Nothing is changed or sent.</li>
 <li><code>self.ask_button</code>: Returns to this conversation’s
 instruction or message box when it is idle. Keeps any unsent draft and
 its selection, and does not send anything.</li>
@@ -16397,6 +16407,9 @@ applied.</li>
 <li><code>relay</code>: Opens a separate reviewed text relay with at
 most two more AI requests. Each must be reviewed and explicitly sent.
 Nothing is sent by opening.</li>
+<li><code>comparison</code>: Choose another completed fresh fork with
+the same reviewed source and exact first message, using a different
+named text AI. Reads only. Nothing is sent.</li>
 </ul>
 <h4 id="module-level-quilluiai_prompt_boxpy">(module level)
 (<code>quill/ui/ai_prompt_box.py</code>)</h4>

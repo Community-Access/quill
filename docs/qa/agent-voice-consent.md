@@ -3,8 +3,9 @@
 Voice approval remains deliberately unavailable on the native task path.
 The explicit local command grammar recognizes waiting-request review, but
 never submits a spoken approval, generic yes, send, steer, undo, or grant.
-The person can read the exact pending request and use the existing native
-approval controls. This is not an implementation of Q16's conditional
+The person can read the exact pending request, use Answer Waiting Request
+(or Answer Question in the task window), and select Allow Once or Don't
+Allow in the existing native approval dialog. Speech never settles that dialog. This is not an implementation of Q16's conditional
 low-risk approval capability.
 
 ## Why the current broker cannot safely enable it
@@ -31,10 +32,13 @@ low-risk approval capability.
   opaque evidence identity, voice still has no trusted binding to it, a
   per-call local/no-outward classification, or the one-shot engine pass. A read-only
   record label or recognized utterance cannot supply that missing evidence.
-- The pure `PendingVoiceApproval` policy is not wired to actual requests.
-  Evidence boundary values distinguish unknown from manual review only; no
-  positive voice eligibility exists. Inferring "low risk" from display text,
-  static defaults, or an agent/provider assertion would bypass the permission boundary.
+- The pure `PendingVoiceApproval` helper is not wired to actual requests and
+  cannot produce an Allow Once candidate from display identity, risk/category
+  flags, or a claimed readback. Evidence boundary values distinguish unknown
+  from manual review only; no broker-minted local/no-outward capability exists.
+  A read-category tool can send its result to a provider; a rule's Ask remains
+  a real question. Inferring "low risk" from display text, static defaults,
+  tool names, or an agent/provider assertion would bypass the permission boundary.
 
 Before any voice approval is activated, the existing broker must explicitly
 bind the effective local/no-outward/no-destructive decision, exact request

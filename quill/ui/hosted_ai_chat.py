@@ -107,7 +107,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         self._session: Any = None
         self._list_position: int | None = None
 
-        panel = wx.Panel(self)
+        panel = self._chat_panel()
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
 
@@ -208,7 +208,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         self.recent = RecentMessageReader(self._pairs, self._announce)
         self._watch_close()  # after the Close row: this handler runs first and skips
         bind_recent_message_keys(self, self.recent)
-        size_window_for_reading(self)
+        self._fit_chat_panel(panel)
         focus_on(self, self._message)
         hold_chat_while_open(self, busy=lambda: self._busy, draft=self._message)  # #2560
         if first_message.strip():
@@ -216,6 +216,12 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             # Sent once the window is on screen, so the reader has arrived in
             # it before the reply is read out.
             wx.CallAfter(self._send)
+
+    def _chat_panel(self) -> wx.Panel:
+        return wx.Panel(self)
+
+    def _fit_chat_panel(self, panel: wx.Panel) -> None:
+        size_window_for_reading(self)
 
     def _add_before_message(self, panel: wx.Panel, sizer: wx.BoxSizer) -> None:
         """Controls above the message box; an app's Ask adds its quick list."""

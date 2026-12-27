@@ -267,6 +267,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/agent_brief_host.py",
             "quill/ui/agent_text_relay_dialog.py",
             "quill/ui/agent_fork_draft_frame.py",
+            "quill/ui/independent_fork_review.py",
             "quill/ui/ai_prompt_box.py",
             "quill/ui/agent_window_replies.py",
             "quill/ui/paste_file.py",

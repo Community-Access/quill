@@ -137,6 +137,7 @@ def make_prompt_box(
     announce: Callable[[str], None],
     steer: Callable[[], None] | None = None,
     lines: int = 3,
+    task_draft: bool = False,
 ) -> wx.TextCtrl:
     """A multi-line prompt box named *name*, whose send key follows the setting.
 
@@ -144,7 +145,12 @@ def make_prompt_box(
     keys are added to it, and change with the setting. *send* runs on a send
     key, *steer* on Control+Shift+Enter where the window can steer.
     """
-    box = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
+    if task_draft:
+        from quill.ui.agent_native_draft import TaskDraftControl
+
+        box = TaskDraftControl(parent, style=wx.TE_MULTILINE)
+    else:
+        box = wx.TextCtrl(parent, style=wx.TE_MULTILINE)
     set_accessible_name(box, name)
     set_spoken_name(box, name)  # no label stands before it: the reader needs this
     box.SetHelpText(prompt_send.field_help(send_mode(), purpose))

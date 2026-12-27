@@ -95,12 +95,15 @@ def test_actual_guided_handler_rejects_stale_and_presenting_and_keeps_selection(
         _reviewing=False,
         answer=answer,
         outcome_button=button,
+        restore_button=SimpleNamespace(HasFocus=lambda: False, Enable=lambda _: None),
+        _restore_review=None,
         ask_button=SimpleNamespace(HasFocus=lambda: False),
         _announce=said.append,
         IsShownOnScreen=lambda: True,
         _display=lambda _: pytest.fail("A new answer must not replace the selected answer."),
         caption=SimpleNamespace(GetLabel=lambda: "", SetLabel=captions.append),
     )
+    panel._refresh_restore_button = lambda: AgentGuidedPanel._refresh_restore_button(panel)
     monkeypatch.setattr(wx, "GetTopLevelParent", lambda _: owner)
 
     def read(_parent, message):
@@ -326,5 +329,262 @@ def test_native_ask_something_else_keeps_actual_composer_draft(wx_session_app):
         assert composer.GetValue() == "Unsent draft"
         assert composer.GetSelection() == selection and model.turns == before
     finally:
+        frame.Destroy()
+        wx.Yield()
+
+
+def test_actual_guided_restore_review_uses_real_project_evidence_and_rechecks_selection(
+    tmp_path, monkeypatch, wx_call_after
+):
+    from quill.core.ai.agent_presenting import Presenting
+    from quill.core.ai.conversation_compact_views import guided_answer
+    from quill.core.ai.project import Project
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.ui import ai_conversation_tools
+    from quill.ui.agent_guided_panel import AgentGuidedPanel
+    from quill.ui.agent_runtime_owner import AgentRuntimeOwner
+    from quill.ui.agent_views_host import register_live_agent_view, unregister_live_agent_view
+    from quill.ui.project_restore_window import ProjectRestoreWindowMixin
+    from tests.unit.core.ai.test_project_task_runner import _runner, _Ui
+
+    root = tmp_path / "project"
+    root.mkdir()
+    path = root / "cli.py"
+    path.write_text("def main(): pass", encoding="utf-8")
+    project = Project(root)
+    model = ConversationModel()
+    instruction = model.start_turn("Rename main")
+    anchor = TurnAnchor(model.session.id, instruction.id)
+    runner, _harness = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        _Ui(),
+        tmp_path,
+    )
+    runner.finish(runner.start("Rename main", restore_anchor=anchor).run())
+    answer = model.append(RecordKind.ANSWER, "Edited the function.")
+    model.finish("done")
+    assert runner.restore_evidence[0].complete
+
+    class Owner(ProjectRestoreWindowMixin):
+        _running = False
+        _held = ""
+        _runtime_key = model.session.id
+
+        def IsActive(self):
+            return True
+
+        def IsBeingDeleted(self):
+            return False
+
+        def _plan_review_waiting(self):
+            return False
+
+    pending, posted, shown, said = [], [], [], []
+
+    def submit(_name, work, *, on_success, on_failure):
+        pending.append((work, on_success, on_failure))
+
+    owner = Owner()
+    owner._model = model
+    owner._runner = runner
+    runtime = AgentRuntimeOwner(lambda _fn: None)
+    owner._runtime_owner = runtime
+    owner._runtime_key = runtime.register(model, close_idle=lambda: None, request_stop=lambda: None)
+    owner._project_hooks = SimpleNamespace(current_project=lambda: project)
+    owner._hooks = SimpleNamespace(announce=said.append, submit=submit)
+    panel = SimpleNamespace(
+        _model=model,
+        _shown=guided_answer(model),
+        _shown_session=model.session.id,
+        _reviewing=False,
+        _restore_review=owner._review_restore_readiness,
+        _restore_available=owner._guided_restore_available,
+        _announce=said.append,
+        IsShownOnScreen=lambda: True,
+    )
+    panel._restore_selection_current = lambda *args: AgentGuidedPanel._restore_selection_current(
+        panel, *args
+    )
+
+    class View:
+        _closed = False
+
+    view = View()
+    view.window, view.model, view.active_panel = owner, model, panel
+    owner._views = view
+    monkeypatch.setattr(wx, "GetTopLevelParent", lambda _: owner)
+    monkeypatch.setattr(wx, "GetTopLevelWindows", lambda: [])
+    wx_call_after(lambda callback, *args: posted.append((callback, args)))
+    monkeypatch.setattr(
+        ai_conversation_tools, "read_message_as_text", lambda _owner, message: shown.append(message)
+    )
+
+    def finish_scan():
+        work, success, _failure = pending.pop()
+        result = work()
+        success("readonly", result)
+        callback, args = posted.pop()
+        callback(*args)
+        return result
+
+    register_live_agent_view(view)
+    try:
+        before = path.read_bytes(), model.records
+        assert owner._guided_restore_available(model, model.session.id, answer.id)
+        assert not owner._guided_restore_available(model, "foreign", answer.id)
+        assert not owner._guided_restore_available(model, model.session.id, instruction.id)
+        AgentGuidedPanel.review_restore(panel)
+        assert len(pending) == 1 and not shown
+        result = finish_scan()
+        assert result.ok and not result.can_execute
+        assert "Restore is not available" in shown[0].text
+        assert (path.read_bytes(), model.records) == before
+
+        AgentGuidedPanel.review_restore(panel)
+        view.active_panel = object()
+        assert finish_scan().ok and len(shown) == 1
+        view.active_panel = panel
+        AgentGuidedPanel.review_restore(panel)
+        owner._presentation_policy = Presenting(enabled=True)
+        assert finish_scan().ok and len(shown) == 1
+        owner._presentation_policy = Presenting()
+        AgentGuidedPanel.review_restore(panel)
+        old_key = owner._runtime_key
+        owner._runtime_key = "other"
+        assert finish_scan().ok and len(shown) == 1
+        owner._runtime_key = old_key
+        owner.pending = SimpleNamespace(waiting=lambda: [object()])
+        AgentGuidedPanel.review_restore(panel)
+        assert not pending and "not available" in said[-1]
+        owner.pending = SimpleNamespace(waiting=lambda: [])
+        AgentGuidedPanel.review_restore(panel)
+        other = type("Modal", (), {"IsModal": lambda self: True})()
+        monkeypatch.setattr(wx, "Dialog", type(other))
+        monkeypatch.setattr(wx, "GetTopLevelWindows", lambda: [other])
+        assert finish_scan().ok and len(shown) == 1
+        AgentGuidedPanel.review_restore(panel)
+        assert not pending and "not available" in said[-1]
+        assert (path.read_bytes(), model.records) == before
+    finally:
+        unregister_live_agent_view(view)
+        runtime.close()
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native wx test needs display",
+)
+def test_native_guided_restore_is_stable_disabled_and_real_tab_route(
+    wx_session_app, tmp_path, request
+):
+    from quill.core.ai.project import Project
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.ui.agent_guided_panel import AgentGuidedPanel
+    from quill.ui.agent_runtime_owner import AgentRuntimeOwner
+    from quill.ui.agent_views_host import register_live_agent_view, unregister_live_agent_view
+    from quill.ui.project_restore_window import ProjectRestoreWindowMixin
+    from tests.unit.core.ai.test_project_task_runner import _runner, _Ui
+
+    root = tmp_path / "project"
+    root.mkdir()
+    path = root / "cli.py"
+    path.write_text("def main(): pass", encoding="utf-8")
+    project = Project(root)
+    model = ConversationModel()
+    instruction = model.start_turn("Rename main")
+    anchor = TurnAnchor(model.session.id, instruction.id)
+    runner, _harness = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        _Ui(),
+        tmp_path,
+    )
+    runner.finish(runner.start("Rename main", restore_anchor=anchor).run())
+    answer = model.append(RecordKind.ANSWER, "Edited the function.")
+    model.finish("done")
+
+    # Full and Lite install this quiet provider during application startup.
+    # This native fixture starts a bare frame, so reproduce that actual setup.
+    from quill.ui.app_context_help import ensure_help_provider
+
+    previous_provider = wx.HelpProvider.Get()
+    request.addfinalizer(lambda: wx.HelpProvider.Set(previous_provider))
+    ensure_help_provider(wx)
+
+    frame = wx.Frame(None, title="Guided project")
+    parent = wx.Panel(frame)
+    layout = wx.BoxSizer(wx.VERTICAL)
+    parent.SetSizer(layout)
+    composer = wx.TextCtrl(parent, value="Unsent instruction")
+    said, scans = [], []
+
+    def submit(_name, work, *, on_success, on_failure):
+        scans.append((work, on_success, on_failure))
+
+    panel = AgentGuidedPanel(parent, model, composer=lambda: composer, announce=said.append)
+    layout.Add(panel, 1, wx.EXPAND)
+    layout.Add(composer, 0, wx.EXPAND)
+    frame.SetSize((800, 600))
+    frame._model = model
+    frame._runner = runner
+    frame._running = False
+    frame._held = ""
+    runtime = AgentRuntimeOwner(lambda _fn: None)
+    frame._runtime_owner = runtime
+    frame._runtime_key = runtime.register(model, close_idle=lambda: None, request_stop=lambda: None)
+    frame._plan_review_waiting = lambda: False
+    frame._project_hooks = SimpleNamespace(current_project=lambda: project)
+    frame._hooks = SimpleNamespace(announce=said.append, submit=submit)
+
+    class View:
+        _closed = False
+
+    view = View()
+    view.window, view.model, view.active_panel = frame, model, panel
+    frame._views = view
+    register_live_agent_view(view)
+    try:
+        frame.Show()
+        frame.Raise()
+        panel.focus_messages()
+        wx.Yield()
+        assert not panel.restore_button.IsEnabled()
+        assert panel.restore_button.GetLabel() == "Review restore readiness (read-onl&y)"
+        assert "not Undo" in panel.restore_button.GetHelpText()
+        panel.install_restore_review(
+            lambda identity, selected: ProjectRestoreWindowMixin._review_restore_readiness(
+                frame, identity, selected
+            ),
+            lambda current, session, identity: ProjectRestoreWindowMixin._guided_restore_available(
+                frame, current, session, identity
+            ),
+        )
+        wx.Yield()
+        assert panel.restore_button.IsEnabled()
+        panel.outcome_button.SetFocus()
+        wx.Yield()
+        flags = wx.NavigationKeyEvent.IsForward | wx.NavigationKeyEvent.FromTab
+        panel.outcome_button.Navigate(flags)
+        wx.Yield()
+        assert wx.Window.FindFocus() is panel.restore_button
+        pos = panel.capture()
+        assert pos.record_id == answer.id and pos.pane == "guided_restore"
+        panel.restore_button.Navigate(flags)
+        wx.Yield()
+        assert wx.Window.FindFocus() is panel.ask_button
+        panel.restore(pos)
+        wx.Yield()
+        assert wx.Window.FindFocus() is panel.restore_button
+
+        before = path.read_bytes(), model.records, composer.GetValue()
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, panel.restore_button.GetId())
+        event.SetEventObject(panel.restore_button)
+        panel.restore_button.GetEventHandler().ProcessEvent(event)
+        assert len(scans) == 1
+        assert (path.read_bytes(), model.records, composer.GetValue()) == before
+    finally:
+        unregister_live_agent_view(view)
+        runtime.close()
         frame.Destroy()
         wx.Yield()
