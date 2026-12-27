@@ -24,15 +24,11 @@ Open a file (Ctrl+O), a folder as one book (Shift+L), an address (Ctrl+L) or a D
 
 ## The media keys, and the tray
 
-The keyboard's Play/Pause, Stop, Next and Previous keys control QUILL Player from any program, and Ctrl+W tucks it into the tray while it plays. The tray menu says what is playing and has Play or Pause, Stop, Next Track, Previous Track, Faster, Slower and Mute. To leave the media keys to another program, turn them off in **File > Preferences...** (Ctrl+,).
-
-## Speech and braille your way
-
-**File > Preferences...**, **Speech and Feedback**: **Verbosity** chooses Minimal, Normal or Verbose. A braille status line shows the play state, position, speed and chapter on your display after each key, and Ctrl+F6 shows it any time. With no screen reader running, QUILL Player speaks in the Windows voice, and you choose the voice, the rate, or Always or Never.
+The keyboard's Play/Pause, Stop, Next and Previous keys control QUILL Player from any program, and Ctrl+W tucks it into the tray while it plays. To leave the media keys to another program, turn them off in **File > Preferences...** (Ctrl+,).
 
 ## Sound
 
-Ctrl+Up and Ctrl+Down change the volume, Alt+Shift+7, 8 and 9 set it to 33, 66 and 100 percent, and Ctrl+Shift+Up and Ctrl+Shift+Down change the speed, up to 5 times by default and faster if you raise Fastest Speed. **Sound > Balance** moves the sound between your ears and turns on Mono (both channels in each ear). **Equalizer and Effects** (Alt+G) has a 10-band equalizer that speaks in words, a volume boost, loudness normalizing and skip silence. The **Effects** page adds a compressor, voice clarity and more, and Shift+N is Night mode.
+Ctrl+Up and Ctrl+Down change the volume, Alt+Shift+7, 8 and 9 set it to 33, 66 and 100 percent, and Ctrl+Shift+Up and Ctrl+Shift+Down change the speed. **Sound > Balance** moves the sound between your ears and turns on Mono (both channels in each ear). **Equalizer and Effects** (Alt+G) has a 10-band equalizer that speaks in words, a volume boost, loudness normalizing and skip silence. The **Effects** page adds a compressor, voice clarity and more, and Shift+N is Night mode.
 
 ## AI, only if you want it
 

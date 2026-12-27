@@ -127,9 +127,12 @@ class ScanHelpCommands:
     answers an update helper."""
 
     def launch(self, hidden: bool = False) -> None:
-        """Show the window (or the tray icon), then confirm an update's start."""
+        """Show the window (or tray), then confirm startup and defer the services."""
+        from quill.apps.scan_startup import defer_scan_startup
+
         self.tray.launch(hidden=hidden)  # type: ignore[attr-defined]
         wx.CallAfter(confirm_update_start, installed(), self._announce)
+        defer_scan_startup(self, wx)
 
     def check_for_updates(self) -> None:
         """Help > Check for Updates... (Ctrl+Alt+U, the family's key)."""

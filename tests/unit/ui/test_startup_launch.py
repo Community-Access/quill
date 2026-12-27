@@ -140,6 +140,7 @@ def test_startup_tasks_wait_for_the_window_event_turn() -> None:
         ("quill/apps/lite_startup.py", "run_product_startup_tasks"),
         ("quill/apps/beacon/startup.py", "defer_product_startup_tasks"),
         ("quill/apps/social/ui/app.py", "defer_product_startup_tasks"),
+        ("quill/apps/scan_startup.py", "defer_product_startup_tasks"),
     ],
 )
 def test_direct_window_products_use_the_failure_isolated_startup_guard(
@@ -186,6 +187,7 @@ def test_all_buildable_products_have_a_startup_deferral_path() -> None:
         "beacon",
         "quillgithub",
         "quillpress",
+        "quillscan",
         "quillville",
         "player",
     }
