@@ -1455,9 +1455,9 @@ The buttons below the lists:
 
 ## Returning to the agent from its originating editor
 
-In a document or project task, choose the **Workbench** look in the task's **View > Agent Look** menu. When the task is idle and does not need approval, **View > Go to Originating Editor** returns to the exact document from which you opened the task.
+In a document or project task, open the task window's own **View** menu (not the editor's menu bar), choose **Agent Look...**, and select **Workbench**. When the task is idle and does not need approval, choose **Go to Originating Editor** in that same task window's View menu to return to the exact document from which you opened the task.
 
-Choose **Tools > AI > Return to Agent** (open the menu and choose the command) in that originating editor to return to the same task and reading position. This is a menu command, not a global shortcut. The return works once for that trip; it does not switch to an unrelated task or send the unsent instruction. If the originating document or task has closed, changed identity, or now has pending work, QUILL refuses the stale return. No document or prompt text is replaced.
+Choose **Return to Agent** from the originating editor's top-level **AI** menu to return to the same task and reading position. This is a menu command, not a global shortcut. The return works once for that trip; it does not switch to an unrelated task or send the unsent instruction. If the originating document or task has closed, changed identity, or now has pending work, QUILL refuses the stale return. No document or prompt text is replaced.
 
 ## How much an AI task says aloud
 

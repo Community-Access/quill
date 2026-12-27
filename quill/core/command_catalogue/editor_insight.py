@@ -39,6 +39,12 @@ _TABLE: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
         ("turn status", "is the ai still working", "task status"),
         "AI, Turn Status",
     ),
+    (
+        "tools.ai_return_to_agent",
+        "Return to Agent",
+        (),
+        "AI, Return to Agent",
+    ),
 )
 
 INSIGHT_ROWS: tuple[CommandSpec, ...] = tuple(
