@@ -40,11 +40,11 @@ from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from quill.core.ai.change_set import write_bytes_atomic
-from quill.core.ai.checkpoint_capture import read_exact_bytes
-from quill.core.ai.project import Project
 from quill.core.error_codes import CodedError
 from quill.core.storage import read_json, write_json_atomic
 
+from quill.core.ai.checkpoint_capture import read_exact_bytes
+from quill.core.ai.project import Project
 from quill.core.ai.restore_identity import TurnAnchor
 
 if TYPE_CHECKING:
@@ -148,6 +148,36 @@ class UndoReport:
     #: Files undo left exactly as they are, because nothing proves the turn
     #: made them and there is no copy to put back.
     kept: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class CheckpointReadView:
+    """No live store, hash cache, mutable open checkpoint, or write operation."""
+
+    project_root: Path
+    index: Path
+    objects: Path
+
+    def review_records(self) -> tuple[TurnRecord, ...]:
+        from quill.core.ai.checkpoint_preview import _read_turns
+
+        try:
+            self.index.lstat()
+        except FileNotFoundError:
+            return ()
+        return tuple(_read_turns(self.index, allow_empty=True))
+
+    def preview_files_before(self, checkpoint_number: int) -> RestorePreview:
+        from quill.core.ai.checkpoint_preview import preview_files_before
+
+        return preview_files_before(
+            Project(self.project_root),
+            self.index,
+            self.objects,
+            checkpoint_number,
+            open_turn=False,
+            max_paths=64,
+        )
 
 
 class CheckpointStore:
@@ -338,17 +368,14 @@ class CheckpointStore:
         self._anchor = None
         return turn if turn is not None and turn.changed() else None
 
-    def review_records(self) -> tuple[TurnRecord, ...]:
-        """Strict retained record metadata, without any writes or recovery."""
-        from quill.core.ai.checkpoint_preview import _read_turns
-
+    def read_view(self) -> CheckpointReadView:
+        """Capture immutable file locations only after the actual owner settles."""
         if self._open is not None or self._anchor is not None:
             raise CheckpointError("The current turn has not settled.")
-        try:
-            self._index.lstat()
-        except FileNotFoundError:
-            return ()
-        return tuple(_read_turns(self._index, allow_empty=True))
+        return CheckpointReadView(self._project.root, self._index, self._objects)
+
+    def review_records(self) -> tuple[TurnRecord, ...]:
+        return self.read_view().review_records()
 
     def preview_files_before(self, checkpoint_number: int) -> RestorePreview:
         """File-only readiness; says nothing about conversation or authorization."""

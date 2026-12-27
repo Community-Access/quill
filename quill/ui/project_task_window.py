@@ -44,7 +44,6 @@ import wx
 from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
 from quill.core.problems.model import Problem
 from quill.ui.agent_approval import LATER
-from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
 from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
@@ -57,6 +56,7 @@ from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.project import Project
 from quill.core.ai.restore_identity import DirectRestoreLaunch
+from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.project_restore_window import ProjectRestoreWindowMixin
 
@@ -279,7 +279,7 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
             self._model.finish("error", error=True)
             self._hooks.announce(said)
             return
-        self._direct_restore_anchor = anchor
+        self._remember_direct_restore(anchor)
         self._write(words.turn_started(len(self._runner.turns), coach and not read_only))
         self._stream_begin(instruction)
         if self._bypass_on() and not self._plan_protected:

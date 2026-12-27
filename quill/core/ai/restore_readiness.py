@@ -10,14 +10,24 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+
+from quill.core.error_codes import CodedError
 
 from quill.core.ai.checkpoint_preview import RestorePreview
-from quill.core.ai.checkpoints import CheckpointStore
-from quill.core.ai.conversation_model import ConversationModel, RecordState, SessionState
+from quill.core.ai.checkpoints import CheckpointReadView, CheckpointStore
+from quill.core.ai.conversation_model import (
+    Change,
+    ConversationModel,
+    Record,
+    RecordState,
+    Session,
+    SessionState,
+    Turn,
+)
 from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence, turn_anchor
-from quill.core.error_codes import CodedError
 
 _UUID = re.compile(r"[0-9a-f]{32}\Z")
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
@@ -38,7 +48,45 @@ class RestoreReadiness:
         return False
 
 
-def _fingerprint(model: ConversationModel) -> str:
+@dataclass(frozen=True, slots=True)
+class RestoreModelSnapshot:
+    """Owner-captured immutable values for a read-only worker, never live UI state."""
+
+    session: Session
+    turns: tuple[Turn, ...]
+    records: tuple[Record, ...]
+    changes: Mapping[str, Change | None]
+
+    @classmethod
+    def capture(cls, model: ConversationModel) -> RestoreModelSnapshot:
+        turns = model.turns
+        if len(turns) > 100 or sum(len(turn.records) for turn in turns) > 10_000:
+            raise ValueError("The conversation is too large for a bounded restore review.")
+        records = model.records
+        if (
+            sum(
+                len(row.full_text)
+                + len(row.summary)
+                + len(row.speech_text)
+                + len(row.braille_text)
+                + len(row.classic_text or "")
+                for row in records
+            )
+            > 2_000_000
+        ):
+            raise ValueError("The conversation text is too large for a bounded restore review.")
+        return cls(
+            model.session,
+            turns,
+            records,
+            MappingProxyType({record.id: model.change_for(record.id) for record in records}),
+        )
+
+    def change_for(self, record_id: str) -> Change | None:
+        return self.changes.get(record_id)
+
+
+def _fingerprint(model: ConversationModel | RestoreModelSnapshot) -> str:
     facts = (
         model.session,
         model.turns,
@@ -48,8 +96,8 @@ def _fingerprint(model: ConversationModel) -> str:
 
 
 def preview_project_restore(
-    model: ConversationModel,
-    store: CheckpointStore,
+    model: ConversationModel | RestoreModelSnapshot,
+    store: CheckpointStore | CheckpointReadView,
     evidence: Iterable[TurnRestoreEvidence],
     target: TurnAnchor,
     *,
@@ -153,6 +201,11 @@ def preview_project_restore(
     preview = store.preview_files_before(chosen[0].number)
     if not preview.ok or preview.turn_numbers != tuple(record.number for record in chosen):
         return blocked(preview.sentence)
+    try:
+        if store.review_records() != records:
+            return blocked("The checkpoint index changed during the read-only review.")
+    except (CodedError, OSError, ValueError, TypeError, RuntimeError):
+        return blocked("The checkpoint index could not be rechecked.")
     return RestoreReadiness(
         True,
         "Read-only file preview verified. No restore action is available yet.",
@@ -166,8 +219,8 @@ def preview_project_restore(
 
 def revalidate_preview(
     reviewed: RestoreReadiness,
-    model: ConversationModel,
-    store: CheckpointStore,
+    model: ConversationModel | RestoreModelSnapshot,
+    store: CheckpointStore | CheckpointReadView,
     evidence: Iterable[TurnRestoreEvidence],
     *,
     task_idle: bool = False,

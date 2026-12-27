@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 from quill.core.ai.conversation_model import (
     ConversationModel,
     Record,
     RecordKind,
     RecordState,
+    Session,
     SessionState,
     Turn,
 )
@@ -20,7 +22,12 @@ class TurnAnchor:
     instruction_record_id: str
 
 
-def turn_anchor(model: ConversationModel, turn: Turn) -> TurnAnchor | None:
+class SessionIdentity(Protocol):
+    @property
+    def session(self) -> Session: ...
+
+
+def turn_anchor(model: SessionIdentity, turn: Turn) -> TurnAnchor | None:
     """First actual user instruction record, never display turn number alone."""
     if turn.number <= 0 or not turn.records:
         return None

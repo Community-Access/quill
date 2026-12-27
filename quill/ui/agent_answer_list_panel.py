@@ -12,7 +12,6 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 import wx
-
 from quill.core.ai.agent_fork import prepare_fork
 from quill.core.ai.agent_row_projection import RowChanges
 from quill.core.ai.agent_session_projection import SessionListProjection
@@ -24,9 +23,7 @@ from quill.core.ai.answer_list import (
     review_message,
 )
 from quill.core.ai.chat_navigation import ChatMessage
-from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
 from quill.ui.accessible_names import set_accessible_name
-from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
@@ -34,6 +31,9 @@ from quill.ui.list_stay_still import capture_report, restore_report
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
+
+from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
+from quill.ui.agent_presenting_output import presenting, reader_for_output
 
 _PAD = 8
 _STATES = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
@@ -145,6 +145,7 @@ class AgentAnswerListPanel(wx.Panel):
         self._open_session = open_session
         self._tab_to_review = tab_to_review
         self._review_only_exit = review_only_exit
+        self._restore_review: Callable[[str, Callable[[], bool]], None] | None = None
         self._projection = AnswerListProjection(model)
         self._session_projection = SessionListProjection()
         self._review_id = ""
@@ -215,7 +216,40 @@ class AgentAnswerListPanel(wx.Panel):
             + " C copies, B lists code blocks, Q jumps to a waiting question, "
             "D reviews file changes, R quotes in the composer, and F reviews fork context. "
             "Alt F2 opens accessible view."
+            + (" Context menu: Review Restore Readiness." if self._restore_review else "")
         )
+
+    def set_restore_review(self, callback: Callable[[str, Callable[[], bool]], None]) -> None:
+        if self._review_only_exit is not None:
+            return
+        if self._restore_review is None:
+            self.messages.Bind(wx.EVT_CONTEXT_MENU, self._restore_review_menu)
+        self._restore_review = callback
+        self._set_message_help()
+
+    def _restore_review_menu(self, event: Any) -> None:
+        identity = self._messages.selected()
+        callback = self._restore_review
+        if not identity or callback is None:
+            event.Skip()
+            return
+        menu = wx.Menu()
+        item = menu.Append(wx.ID_ANY, "Review Restore Readiness")
+        menu.Bind(
+            wx.EVT_MENU,
+            lambda _event: wx.CallAfter(
+                callback,
+                identity,
+                lambda: bool(
+                    self and self.IsShownOnScreen() and self._messages.selected() == identity
+                ),
+            ),
+            id=item.GetId(),
+        )
+        try:
+            self.messages.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def reset(self, model: ConversationModel) -> None:
         """A deliberate New/Open Conversation action, never a new reply."""
