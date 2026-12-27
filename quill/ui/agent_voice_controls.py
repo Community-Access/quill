@@ -249,7 +249,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             return
         if finish_pending_review(self, result):
             return
-        update = self._prior_review.finish(self._target.target(), result)
+        update = self._prior_review.finish(
+            self._target.target(), result, context_current=command_context_current(self)
+        )
         if update is not None:
             self._apply_review_update(update)
             return
@@ -294,7 +296,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         if self.release_send:
             self.release_send.clear()
         self._release_capture = False
-        update = self._prior_review.cancel(self._target.target())
+        update = self._prior_review.cancel(
+            self._target.target(), context_current=command_context_current(self)
+        )
         if update is None:
             return False
         self._apply_review_update(update, notify=notify)
@@ -340,7 +344,6 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
                 "Use local command mode with an empty review to read the waiting question."
             )
             return False
-        self._command_context = self.command_context()
         self.readback.stop()
         if not self.readback.ready_to_listen():
             self._status("Playback is still stopping. Start listening again when it is quiet.")
@@ -352,6 +355,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             and self.release_send
             and self.release_send.arm()
         )
+        previous_context_current = command_context_current(self)
+        self._command_context = self.command_context()
         self._prior_review.begin(
             expected,
             self._expected,
@@ -361,6 +366,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             and self.command_mode.GetValue()
             and on_silence is None
             and not self._release_capture,
+            context_current=previous_context_current,
         )
         self._result = None
         self._expected = expected
@@ -445,7 +451,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         ):
             return
         apply = self._target.insert_selection if at_selection else self._target.append
-        if apply(expected, result.text):
+        if command_context_current(self) and apply(expected, result.text):
             self._result = None
             self._expected = None
             self._status(
@@ -455,9 +461,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             )
         else:
             self._expected = None
-            self._status(
-                "The composer, draft, selection or question changed. Copy reviewed text if needed."
-            )
+            self._status("Conversation or draft changed. Copy reviewed text if needed.")
         self._update_buttons()
 
     def _scope(self) -> VoiceScope:

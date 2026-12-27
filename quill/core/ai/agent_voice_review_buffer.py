@@ -22,6 +22,7 @@ class PriorVoiceReview:
     def __init__(self) -> None:
         self.target: ComposerTarget | None = None
         self.text = ""
+        self._context_current = False
 
     def begin(
         self,
@@ -30,9 +31,11 @@ class PriorVoiceReview:
         result: CaptureResult | None,
         *,
         enabled: bool,
+        context_current: bool = True,
     ) -> None:
         self.target = None
         self.text = ""
+        self._context_current = context_current
         if (
             enabled
             and previous is not None
@@ -44,21 +47,29 @@ class PriorVoiceReview:
             self.target = previous
             self.text = result.text
 
-    def _take(self) -> tuple[ComposerTarget | None, str]:
-        target, text = self.target, self.text
+    def _take(self) -> tuple[ComposerTarget | None, str, bool]:
+        target, text, context_current = self.target, self.text, self._context_current
         self.target = None
         self.text = ""
-        return target, text
+        self._context_current = False
+        return target, text, context_current
 
-    def cancel(self, current: ComposerTarget) -> VoiceReviewUpdate | None:
-        target, text = self._take()
+    def cancel(
+        self, current: ComposerTarget, *, context_current: bool = True
+    ) -> VoiceReviewUpdate | None:
+        target, text, prior_context_current = self._take()
         if target is None:
             return None
-        if not target.same_as(current) or current.pending_approval is not None:
+        if (
+            not prior_context_current
+            or not context_current
+            or not target.same_as(current)
+            or current.pending_approval is not None
+        ):
             return VoiceReviewUpdate(
                 CaptureResult(CaptureRoute.REVIEW, text),
                 None,
-                "Draft or waiting request changed. Copy the previous review if needed.",
+                "Conversation or draft changed. Copy the previous review if needed.",
             )
         return VoiceReviewUpdate(
             CaptureResult(CaptureRoute.DRAFT, text),
@@ -66,17 +77,24 @@ class PriorVoiceReview:
             "Previous review retained. Nothing sent.",
         )
 
-    def finish(self, current: ComposerTarget, result: CaptureResult) -> VoiceReviewUpdate | None:
-        target, text = self._take()
+    def finish(
+        self, current: ComposerTarget, result: CaptureResult, *, context_current: bool = True
+    ) -> VoiceReviewUpdate | None:
+        target, text, prior_context_current = self._take()
         if target is None:
             return None
-        if not target.same_as(current) or current.pending_approval is not None:
+        if (
+            not prior_context_current
+            or not context_current
+            or not target.same_as(current)
+            or current.pending_approval is not None
+        ):
             return VoiceReviewUpdate(
                 CaptureResult(
                     CaptureRoute.REVIEW, text + "\n\nLatest recognized text:\n" + result.text
                 ),
                 None,
-                "Draft or waiting request changed. Both recognized passages are available to copy.",
+                "Conversation or draft changed. Both passages are available to copy.",
             )
         if result.route is CaptureRoute.DRAFT:
             return VoiceReviewUpdate(

@@ -362,11 +362,28 @@ class AgentVoiceViewsMixin:
         actions = install_brief_actions(self, hooks)
         from quill.ui.agent_voice_command_host import command_aliases, dispatch_local_command
 
-        binding.panel.command_context = lambda: (
-            id(self.model),
-            self.model.turns[-1].number if self.model.turns else 0,
-            id(getattr(self.window, "_runner", None)),
-        )
+        def command_context() -> tuple[object, ...]:
+            # Keep the objects alive with their identity keys so a recycled
+            # id cannot make an old review appear to belong to a new turn.
+            owner = hooks.owner
+            settings = getattr(owner, "settings", hooks.settings)
+            model = self.model
+            runner = getattr(self.window, "_runner", None)
+            return (
+                id(self._voice),
+                self._voice,
+                id(owner),
+                owner,
+                id(settings),
+                settings,
+                id(model),
+                model,
+                model.turns[-1].number if model.turns else 0,
+                id(runner),
+                runner,
+            )
+
+        binding.panel.command_context = command_context
         binding.panel.alias_commands = lambda: command_aliases(
             self, stop_task=stop_task is not None, continuous=continuous_send is not None
         )
