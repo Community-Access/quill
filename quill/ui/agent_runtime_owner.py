@@ -17,6 +17,7 @@ from typing import Any
 from quill.core.ai.agent_host import AgentHost
 from quill.core.ai.agent_prepared_work import PreparedCallbacks
 from quill.core.ai.conversation_model import ConversationModel
+from quill.core.ai.idle_task_revisit import IdleTaskRevisit
 from quill.core.ai.parked_presentations import ParkedPresentations
 
 
@@ -27,6 +28,7 @@ class AgentRuntimeOwner:
         self._posted = False
         self._closed = False
         self.host = AgentHost(notify_ready=self._wake)
+        self.idle_revisit = IdleTaskRevisit(self.host)
         self._parked: dict[str, ParkedPresentations] = {}
 
     def _wake(self) -> None:
@@ -88,6 +90,7 @@ class AgentRuntimeOwner:
         self._parked[session_id] = parked
 
     def release(self, session_id: str) -> None:
+        self.idle_revisit.release(session_id)
         parked = self._parked.pop(session_id, None)
         if parked is not None:
             parked.clear()
@@ -99,6 +102,7 @@ class AgentRuntimeOwner:
             if self._closed:
                 return
             self._closed = True
+        self.idle_revisit.clear()
         self.host.shutdown_application()
         for parked in self._parked.values():
             parked.clear()

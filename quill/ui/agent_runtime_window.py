@@ -23,6 +23,9 @@ class AgentRuntimeMixin:
             parked = getattr(self, "_parked", None)
             if isinstance(parked, ParkedPresentations):
                 self._runtime_owner.retain_presentations(self._runtime_key, parked)
+            from quill.ui.native_idle_task_revisit import install_idle_task_revisit
+
+            install_idle_task_revisit(self, self._runtime_owner)
 
     def _end_idle_runtime(self) -> None:
         runner = getattr(self, "_runner", None)
@@ -32,7 +35,6 @@ class AgentRuntimeMixin:
     def _prepare_runtime_host(self) -> Any:
         """Create the existing host bridge and bind its review to the owner, not another window."""
         import wx
-
         from quill.core.ai.approvals import UiThreadBridge
 
         self._host_bridge = UiThreadBridge(wx.CallAfter)

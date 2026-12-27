@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from quill.core.ai.conversation_model import Change, ConversationModel, Session, Turn
 from quill.core.ai.project import scrub
 
 from quill.core.ai.agent_host import AgentHost
+from quill.core.ai.conversation_model import Change, ConversationModel, Session, Turn
 
 Revision = tuple[Session, tuple[Turn, ...], tuple[Change, ...]]
 
@@ -22,6 +22,7 @@ class _Lease:
     model: ConversationModel
     available: Callable[[], bool]
     focus_existing: Callable[[], bool]
+    view_revision: Callable[[], object]
     identity: object = field(default_factory=object)
 
 
@@ -36,6 +37,8 @@ class IdleTaskChoice:
     target_identity: object = field(repr=False)
     source_revision: Revision = field(repr=False)
     target_revision: Revision = field(repr=False)
+    source_view: object = field(repr=False)
+    target_view: object = field(repr=False)
 
 
 class IdleTaskRevisit:
@@ -55,11 +58,12 @@ class IdleTaskRevisit:
         *,
         available: Callable[[], bool],
         focus_existing: Callable[[], bool],
+        view_revision: Callable[[], object] = lambda: None,
     ) -> None:
         key = model.session.id
         if key in self._views or not self._host.can_revisit_idle(key, model):
             raise ValueError("Only an idle task registered by this owner can retain a native view.")
-        self._views[key] = _Lease(model, available, focus_existing)
+        self._views[key] = _Lease(model, available, focus_existing, view_revision)
 
     def release(self, session_id: str) -> None:
         self._views.pop(session_id, None)
@@ -106,6 +110,8 @@ class IdleTaskRevisit:
                     lease.identity,
                     before,
                     _revision(lease.model),
+                    own.view_revision(),
+                    lease.view_revision(),
                 )
             )
         return tuple(result)
@@ -127,6 +133,8 @@ class IdleTaskRevisit:
             or own is target
             or _revision(own.model) != choice.source_revision
             or _revision(target.model) != choice.target_revision
+            or own.view_revision() != choice.source_view
+            or target.view_revision() != choice.target_view
             or not self._idle(choice.source, own)
             or not self._idle(choice.target, target)
         ):

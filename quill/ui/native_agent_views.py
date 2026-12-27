@@ -15,7 +15,6 @@ from typing import Any
 from weakref import WeakValueDictionary
 
 import wx
-
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
     CLASSIC,
@@ -29,7 +28,6 @@ from quill.core.ai.agent_look_preferences import (
 from quill.core.ai.agent_saved_session_index import SavedChat, saved_chats
 from quill.core.ai.agent_terminal_commands import SlashCommand, parse_slash
 from quill.core.ai.answer_list import chat_message_for
-from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
 from quill.ui.agent_guided_host import can_switch_guided
@@ -42,6 +40,8 @@ from quill.ui.agent_voice_host import AgentVoiceBinding, AgentVoiceViewsMixin
 from quill.ui.agent_workbench_panel import AgentWorkbenchPanel
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.menu_lifetime import replace_menu_bar
+
+from quill.core.ai.conversation_model import ConversationModel, Record, Session
 
 # All simple Ctrl+Shift and Alt+Shift letters are already taken in one editor.
 # Ctrl+Shift+L belongs to the editors' list formatting, never to an agent prompt.
@@ -502,6 +502,11 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
             )
             + chooser
             + " Alt F2 opens the selected message as text."
+            + (
+                " View: Return to Open Idle Task."
+                if getattr(self.window, "_idle_revisit_installed", False)
+                else ""
+            )
         )
 
     def _on_key(self, event: Any) -> None:
