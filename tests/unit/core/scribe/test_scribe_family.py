@@ -336,7 +336,6 @@ def test_the_result_sentence_carries_the_note_before_the_folder() -> None:
 @pytest.mark.parametrize(
     "module",
     [
-        "quill.core.media.surface_help",
         "quill.core.converter_surface_help",
         "quill.core.audio_studio.surface_help",
         "quill.core.podcasts.surface_help",
@@ -352,6 +351,22 @@ def test_every_app_catalogue_explains_the_scribe_windows(module: str) -> None:
     for title in (*SCRIBE_PURPOSES, "Password for Notes.pdf"):
         assert catalogue.is_known_title(title), (module, title)
     assert "Scribe" in catalogue.purpose_for_title("Conversions on This Computer")
+
+
+def test_player_catalogue_does_not_advertise_removed_scribe_windows() -> None:
+    from quill.core.media import surface_help as player_catalogue
+    from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
+
+    # Player deliberately no longer hosts Scribe; DAISY handoff is separate.
+    assert not (player_catalogue.PURPOSES.keys() & SCRIBE_PURPOSES.keys())
+    assert not (
+        {p for p, _ in player_catalogue.PREFIX_PURPOSES} & {p for p, _ in SCRIBE_PREFIX_PURPOSES}
+    )
+    for title, purpose in SCRIBE_PURPOSES.items():
+        assert player_catalogue.purpose_for_title(title) != purpose, title
+    assert not player_catalogue.is_known_title("Password for Notes.pdf")
+    # The shared Audiobookshelf Sign In to <server> prefix still belongs here.
+    assert "Audiobookshelf" in player_catalogue.purpose_for_title("Sign In to My Server")
 
 
 # -------------------------------------------------------------- Beacon places
