@@ -10,8 +10,7 @@ it is there in the others.
 
 ## Version 2.0.0
 
-This version is in preparation. What's new is in
-[the release notes](docs/release-notes-2.0.md) and
+What's new is in [the release notes](docs/release-notes-2.0.md) and
 [the announcement](docs/announcement-2.0.md).
 
 ## What you can do with it
@@ -39,7 +38,7 @@ This version is in preparation. What's new is in
 
 ## Install
 
-When the release is available, run `QUILL-Cast-Setup-Shared-<version>.exe`.
+Run `QUILL-Cast-Setup-Shared-<version>.exe`.
 The installer is for the current Windows account and does not offer an
 all-users installation; a normal install does not require administrator
 approval.
