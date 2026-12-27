@@ -7,6 +7,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.agent_text_relay import MAX_REQUESTS, RelayDraft, RelaySource, TextRelay
 from quill.core.ai.conversation_model import RecordKind, RecordState
 from quill.core.ai.fork_text_draft import ForkConnection, NamedTextRoute, ready_fork_connections
@@ -233,6 +234,9 @@ def open_text_relay(
     announce: Callable[[str], None],
 ) -> None:
     """The existing actual fork frame, last settled answer and weak owner lease."""
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        announce("External agent exchange is not available in this release.")
+        return
     source = window._fork_source
     lineage = window._lineage
     model = window._conversation.model

@@ -52,6 +52,11 @@ def test_fork_preview_key_uses_selected_completed_turn_and_excludes_later_turn(m
     model.append(RecordKind.ANSWER, "Later answer", speaker="AI")
     model.finish("completed")
     reader = Reader(model, record.id)
+
+    def forbidden(*_args):
+        raise AssertionError("The public F key must not open an external fork.")
+
+    reader._fork_draft = forbidden  # stale experimental callback cannot regain authority
     visible, skipped = [], []
     monkeypatch.setattr(
         panel, "read_message_as_text", lambda _parent, message: visible.append(message) or True

@@ -1288,7 +1288,7 @@ you change here is saved when you press OK in Dictation Settings.
 |---|---|---|
 | Hold the dictation key to talk; a quick press still turns it on and off | Also lets you hold Ctrl+F11 while you talk and let go to stop | Off |
 | While you speak, the words heard so far | Show them in the status bar and on braille, also say new words quietly, or do not show them | Show them |
-| Send a dictated message to the AI | When I pause, or When I press Enter | When I pause |
+| Send a dictated message to the AI | Legacy preference; native AI Conversation in this release requires an explicit reviewed Send regardless | Manual Send in native AI Conversation |
 | Pause before the message is written | Short, Normal or Long, when talking to the AI | Long |
 | Remove filler words when talking to the AI | Leave um and uh out of what you say to the AI | On |
 | Automatic punctuation when talking to the AI | Let the engine punctuate what you say to the AI | On |
@@ -1999,36 +1999,31 @@ there.
 
 #### Talking to the AI
 
-You can have a spoken conversation with AI help. Open the **AI Conversation**
-window (see the AI chapter). The cursor is
-already in **Your message**.
+The native **AI Conversation** has a reviewed dictation path, separate from
+ordinary editor speech commands. Open Ask AI a Question (Ctrl+6) and leave
+the cursor in **Your message**.
 
-1. Press `Ctrl+F11` and ask your question.
-2. Pause. Your message is sent, and you hear "Working."
-3. The reply is read aloud. While it is being read, the microphone does not
-   listen, so the reply is never taken as your next message.
-4. When the reply has been read, just carry on talking. If you want to speak
-   before it has finished, press `Escape`: you hear "Listening." and you can
-   talk straight away.
-5. Press `Ctrl+F11` again when you are done.
+1. Press **Ctrl+F11** to dictate into that field where supported. This is
+   ordinary dictation into the message, not a request to the AI.
+2. Stop dictation and read or edit the message. Pausing does not send it.
+3. Use the window's ordinary Send control (Alt+S) when you want the AI to
+   receive the reviewed text. You may instead leave the draft unsent.
+4. Read the reply normally. To dictate another message, explicitly start
+   listening again. Reply speech never automatically rearms the microphone.
 
-While you are in that box, dictation uses its **Talking to AI** settings, and
-it goes back to your usual ones by itself when you leave:
+In supported native agent windows, a separate opt-in Agent voice controls
+panel also provides local reviewed recognition and optional local reply
+voice (see Chapter 10). Ctrl+F9 starts that local input from the composer
+when the key is available. Both routes keep an AI request and approval
+separate from recognition. Automatic sending on a pause or key release
+and continuous native AI voice conversation are held from this release.
+This does not remove ordinary editor dictation, offline voice commands,
+or the editor's existing speech settings.
 
-- **A longer pause** (about a second and a half), so a breath does not send
-  half a question.
-- **Filler words removed**, because the AI does not need them.
-- **Automatic punctuation on.**
-- "Just write what I say" does not apply here, because the pause is what
-  sends your message.
-
-All four are in **More Dictation Settings**, under **Talking to the AI**. If
-you would rather check each message before it goes, set **Send a dictated
-message to the AI** to **When I press Enter**. Then pause as often as you
-like, and press Enter when the message is right.
-
-Each message costs the same as a typed one: one request on QUILL's free AI,
-or nothing extra beyond your own key or plan.
+A message you explicitly send uses the selected AI's ordinary allowance
+or billing. No microphone audio is sent to the AI through the local agent
+voice controls; separately configured cloud dictation services still have
+their own explicit agreements.
 
 #### Where the words go
 

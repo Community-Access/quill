@@ -1,16 +1,20 @@
 """Fake local device, actual capture policy and actual native text send route."""
 
+import os
+import sys
 from types import MethodType, SimpleNamespace
 
 import pytest
 import wx
 
+from quill.core.ai import agent_voice_turns
 from quill.core.ai.agent_local_capture import AgentLocalCapture
 from quill.core.ai.agent_release_send import ReleaseSend
 from quill.core.ai.agent_voice_review_buffer import PriorVoiceReview
 from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation
 from quill.core.ai.voice_capture import CaptureRoute
+from quill.core.lite.settings import Settings as LiteSettings
 from quill.core.settings import Settings
 from quill.core.windows_dictation.hold import HoldAction, HoldToTalk
 from quill.core.windows_dictation.parser import RecognizedPhrase
@@ -90,7 +94,10 @@ class Recorder:
         pass
 
 
-def rig(monkeypatch):
+def rig(monkeypatch, *, future=True):
+    # Exercise the retained future path only when explicitly enabled in tests.
+    if future:
+        monkeypatch.setattr(agent_voice_turns, "AUTOMATIC_VOICE_RELEASED", True)
     draft, lock = Draft(), Lock()
     focus = [draft]
     monkeypatch.setattr(wx.Window, "FindFocus", lambda: focus[0])
@@ -357,3 +364,124 @@ def test_new_conversation_requires_new_consent_even_in_same_window(monkeypatch):
     assert not r.policy.enabled
     hold(r).on_finished()
     assert not r.calls
+
+
+def test_stable_hold_release_reviews_even_with_stale_automatic_consent(monkeypatch):
+    r = rig(monkeypatch, future=False)
+    assert not agent_voice_turns.automatic_voice_released()
+    r.policy.enable(r.view.model)
+    hold(r).on_finished()
+    assert r.results[-1].route is CaptureRoute.DRAFT
+    assert r.panel._result.text == "What is snow?"
+    assert not r.calls and not r.lock.held
+    assert not r.host.submit("Automatic request")
+    assert not submit_text_only(r.window)
+    r.window._send(continuous=True)
+    assert not r.calls and not r.draft.value
+    assert not r.panel.start_listening(silence_seconds=1.2, on_silence=lambda: None)
+
+
+def test_stable_direct_install_and_start_refuse_without_menu_or_capture():
+    from quill.ui.agent_release_send_host import install_release_send
+    from quill.ui.agent_voice_conversation_host import (
+        NativeVoiceConversation,
+        install_voice_conversation,
+    )
+
+    panel = SimpleNamespace(release_send=None, capture=SimpleNamespace())
+    binding = SimpleNamespace(panel=panel, continuous=None)
+    # No menu, native composer, provider or microphone is accessible: held
+    # direct routes must return before inspecting or activating any of them.
+    view = SimpleNamespace()
+
+    def send():
+        pytest.fail("automatic send")
+
+    install_voice_conversation(view, binding, send)
+    install_release_send(view, binding, send)
+    assert binding.continuous is None and panel.release_send is None
+    assert not hasattr(binding, "release_send_host")
+    direct = NativeReleaseSend(view, binding, send)
+    direct.choose(None)
+    assert not direct.policy.enabled and not direct.submit("Automatic request")
+    assert direct.current() is None
+    conversation = NativeVoiceConversation(view, binding, send=send)
+    conversation.start()
+    conversation.begin_confirmed(1.2)
+    conversation.pause_resume()
+    assert not conversation.active and not conversation.key()
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="real native wx menu requires a display",
+)
+def test_stable_native_menu_has_no_automatic_voice_items(wx_session_app):
+    from quill.ui.agent_release_send_host import install_release_send
+    from quill.ui.agent_voice_conversation_host import (
+        NativeVoiceConversation,
+        install_voice_conversation,
+    )
+
+    window = wx.Frame(None)
+    bar = wx.MenuBar()
+    menu = wx.Menu()
+    menu.Append(wx.ID_ANY, "Agent voice controls...")
+    bar.Append(menu, "View")
+    window.SetMenuBar(bar)
+    view = SimpleNamespace(window=window, _view_menu=menu)
+    panel = SimpleNamespace(release_send=None, capture=SimpleNamespace())
+    binding = SimpleNamespace(panel=panel, continuous=None)
+    try:
+        install_voice_conversation(view, binding, lambda: pytest.fail("automatic send"))
+        install_release_send(view, binding, lambda: pytest.fail("automatic send"))
+        assert binding.continuous is None and panel.release_send is None
+        assert not hasattr(binding, "release_send_host")
+        assert [item.GetItemLabelText() for item in menu.GetMenuItems()] == [
+            "Agent voice controls..."
+        ]
+        direct = NativeReleaseSend(view, binding, lambda: pytest.fail("automatic send"))
+        assert direct.item is None and panel.release_send is None
+        direct.choose(None)
+        assert not direct.policy.enabled and not direct.submit("Automatic request")
+        conversation = NativeVoiceConversation(
+            view, binding, send=lambda: pytest.fail("automatic send")
+        )
+        conversation.start()
+        conversation.begin_confirmed(1.2)
+        conversation.pause_resume()
+        assert not conversation.active and not conversation.key()
+    finally:
+        window.Destroy()
+
+
+@pytest.mark.parametrize("app", ["quill", "lite"])
+def test_legacy_hosted_dictation_stays_manual_even_with_saved_ai_pause(monkeypatch, app):
+    from quill.ui import agent_voice_host, windows_dictation_tools
+
+    r = rig(monkeypatch, future=False)
+    if app == "lite":
+        r.panel.settings = LiteSettings()
+    r.panel.settings.windows_dictation_ai_send = "pause"
+    bound = []
+    frame = SimpleNamespace(message_box=r.draft, on_reply=None)
+    frame.send_dictated = MethodType(AiChatFrame.send_dictated, r.window)
+    host = SimpleNamespace(
+        settings=r.panel.settings,
+        app=app,
+        cmd_dictation_into=lambda *_: None,
+        _dictation_mute_for_reply=lambda *_: pytest.fail("automatic re-listen"),
+    )
+    monkeypatch.setattr(
+        windows_dictation_tools, "bind_field_dictation", lambda *args: bound.append(args)
+    )
+    agent_voice_host._talk_to_it(frame, host)
+    assert bound == [(frame, [r.draft], host)]
+    assert not hasattr(r.draft, "_quill_dictation_profile")
+    assert not hasattr(r.draft, "_quill_dictation_after_phrase")
+    assert frame.on_reply is None
+    r.draft.value = "Reviewed text"
+    frame.send_dictated()
+    assert not r.calls and r.draft.value == "Reviewed text"
+    r.window._send(local_commands=False)
+    assert len(r.calls) == 1 and r.calls[0][0][0] == "Reviewed text"

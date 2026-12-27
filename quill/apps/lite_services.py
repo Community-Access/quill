@@ -61,6 +61,9 @@ class LiteServicesMixin:
     def save_features(self) -> None:
         features_mod.save_features(self.data_dir, self.features)
         self._load_optional_stores()
+        from quill.ui.agent_task_authorization import recheck_task_authorizations
+
+        recheck_task_authorizations(getattr(self, "ai_service", None))
 
     def _load_optional_stores(self) -> None:
         """Build (or drop) the stores whose areas are switched on.

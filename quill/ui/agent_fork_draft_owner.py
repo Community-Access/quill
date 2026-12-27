@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.agent_fork import ForkContext, fork_is_current
 from quill.core.ai.fork_comparison import ReviewedForkSource, capture_reviewed_source
 from quill.core.ai.fork_text_draft import (
@@ -29,6 +30,8 @@ def begin_fork_draft(
     open_draft: Callable[[ForkConnection, str, ReviewedForkSource | None], None],
 ) -> bool:
     """True means the review was handled; False retains the old read-only preview."""
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        return False  # the local read-only context view remains available
     announce = window._hooks.announce
     model = window._model
     source_snapshot = (model.session, model.turns, model.changes)
@@ -89,6 +92,8 @@ def begin_fork_draft(
 
 def bind_fork_draft(window: Any, editor: Any, *, project: Any = None) -> None:
     """Install only on actual editor-owned document or project task windows."""
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        return
     app = editor._ai_host()
     parent = editor._ai_parent()
     service = getattr(app, "ai_service", None)

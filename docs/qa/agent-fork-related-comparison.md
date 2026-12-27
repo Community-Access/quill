@@ -1,5 +1,10 @@
 # Compare Source and Fork
 
+> **Development acceptance only.** Related fork comparison is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 The separate forked text conversation offers **Compare Source and Fork** only
 when Create Draft was explicitly approved from an actual selected completed
 answer in an existing task of the same registered editor owner. The lineage

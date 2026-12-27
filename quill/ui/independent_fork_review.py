@@ -8,6 +8,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.fork_comparison import (
     IndependentForkReply,
     independent_fork_reply,
@@ -122,6 +123,9 @@ def compare_live_forks(
     show: Callable[[str], None],
 ) -> None:
     """Offer only eligible native peers and revalidate exact selection after the modal."""
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.TEXT_EXCHANGE):
+        announce("Independent fork comparison is not available in this release.")
+        return
     from quill.ui.agent_text_relay_dialog import _owner_service
     from quill.ui.external_change_timer import modal_window_open
 

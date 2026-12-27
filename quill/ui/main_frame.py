@@ -9865,6 +9865,7 @@ class MainFrame(
 
         enabled = bool(event.IsChecked())
         save_ai_enabled(enabled)
+        self._recheck_task_authorizations()
         self._apply_ai_menu_enabled()
         self._refresh_ai_status()
         self._set_status("AI enabled" if enabled else "AI disabled")
@@ -13780,7 +13781,14 @@ class MainFrame(
         except Exception:  # noqa: BLE001
             return None
 
+    def _recheck_task_authorizations(self) -> None:
+        from quill.ui.agent_task_authorization import recheck_task_authorizations
+
+        host = getattr(self, "_quill_ai_host", None)
+        recheck_task_authorizations(getattr(host, "ai_service", None))
+
     def _sync_ai_enabled_menu(self, enabled: bool) -> None:
+        self._recheck_task_authorizations()
         menu_bar = self.frame.GetMenuBar()
         if menu_bar is not None and hasattr(self, "_id_ai_enabled"):
             item = menu_bar.FindItemById(self._id_ai_enabled)

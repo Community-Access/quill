@@ -133,6 +133,9 @@ class QuillAiHost:
 
         if name == _HOSTED_AI_FEATURE:
             save_ai_enabled(bool(enabled))
+            from quill.ui.agent_task_authorization import recheck_task_authorizations
+
+            recheck_task_authorizations(self.ai_service)
 
     def save_features(self) -> None:
         """Nothing to do: :meth:`set_enabled` already wrote the switch.

@@ -352,7 +352,13 @@ class ProjectTaskMixin(AgentTaskMixin):
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
 
+        authorization = getattr(self, "_selected_task_authorization", None)
+        if authorization is not None:
+            authorization.extra_current = lambda: (
+                self._developer_on() and self._ai_project() is project
+            )
         hooks = ProjectTaskHooks(
+            authorization=authorization,
             runtime_owner=runtime_for(self._ai_parent()),  # type: ignore[attr-defined]
             announce=self._announce,  # type: ignore[attr-defined]
             connection=connection,

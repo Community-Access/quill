@@ -14,6 +14,15 @@ DEFAULT_SILENCE_TENTHS = 12
 MIN_SILENCE_TENTHS = 2
 MAX_SILENCE_TENTHS = 100
 
+# Release scope: keep automatic microphone-to-send flows implemented but
+# unavailable until Windows microphone, playback and assistive-technology
+# acceptance. This is deliberately not a saved user preference.
+AUTOMATIC_VOICE_RELEASED = False
+
+
+def automatic_voice_released() -> bool:
+    return AUTOMATIC_VOICE_RELEASED
+
 
 def valid_silence_tenths(value: object) -> bool:
     return (

@@ -193,6 +193,8 @@ class AgentApprovalsMixin:
 
     def _present(self, request: ApprovalRequest) -> None:
         """On the UI thread: ask, and answer the waiting worker unless it is kept for later."""
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
         registered = bool(getattr(self, "_runtime_key", ""))
         future = self.__dict__.get("_pending_request_futures", {}).get(id(request))
         if registered and (
@@ -204,6 +206,9 @@ class AgentApprovalsMixin:
             return
         if request.answered:
             return  # Stop answered it first: it never opens (#2622)
+        if not AgentRuntimeMixin._task_authorized(self, announce=False):
+            request.answer(ApprovalChoice.DENY)
+            return
         item = self.__dict__.get("_pending_requests", {}).get(id(request))
         done = future.done if registered else lambda: request.answered
         if self and not self._can_present_now(item):
@@ -254,6 +259,8 @@ class AgentApprovalsMixin:
                     choice = LATER
                 lease.close()
             if not stale:
+                if not AgentRuntimeMixin._task_authorized(self, announce=False):
+                    choice = ApprovalChoice.DENY
                 if choice == LATER and self and self._running:
                     self._park(lambda: self._present(request), item=item, done=done)
                 else:

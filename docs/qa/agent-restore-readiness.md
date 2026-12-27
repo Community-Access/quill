@@ -1,5 +1,10 @@
 # Restore to Before Turn: verified readiness and the remaining transaction
 
+> **Development acceptance only.** Restore Readiness and atomic restore exploration is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 This is the read-only preparation for issue #2614, not an available Restore command.
 
 ## Verified foundations

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.github.item_actions import GITHUB_ACTIONS
 from quill.core.github.items_provider import GitHubItem
 from quill.core.github.navigation_state import account_key_for_token
@@ -297,17 +299,34 @@ def test_inspection_refuses_wrong_job_link_and_head_drift(monkeypatch):
     assert not log_calls and not window.shown
 
 
-def test_local_repair_review_actual_selected_command(monkeypatch, tmp_path):
+@pytest.mark.parametrize("late_import", [False, True])
+def test_local_repair_review_actual_selected_command(
+    monkeypatch, tmp_path, late_import, preview_agent_features
+):
     import shutil
     import subprocess
     from pathlib import Path
 
     from quill.ui import github_workbench_repair_setup as setup
 
+    if late_import:
+        # Another Workbench test can temporarily patch the core dependency
+        # before the repair module is imported. Do not retain that fake.
+        from importlib.util import module_from_spec, spec_from_file_location
+
+        from quill.core.github import merge_readiness as mr
+        from quill.ui import pr_repair_review
+
+        spec = spec_from_file_location("_pr_repair_review_late_import", pr_repair_review.__file__)
+        assert spec is not None and spec.loader is not None
+        isolated = module_from_spec(spec)
+        with monkeypatch.context() as temporary:
+            temporary.setattr(mr, "load_readiness", lambda _api, repo, number: None)
+            spec.loader.exec_module(isolated)
+        monkeypatch.setattr(setup, "LocalRepairReview", isolated.LocalRepairReview)
+
     git = shutil.which("git")
     if not git:
-        import pytest
-
         pytest.skip("Git unavailable")
     root = tmp_path / "original"
     root.mkdir()
@@ -343,7 +362,7 @@ def test_local_repair_review_actual_selected_command(monkeypatch, tmp_path):
         setup, "show_local_repair_review", lambda _parent, intent: shown.append(intent) or True
     )
     command = PREFIX + "review_local_repair_setup"
-    assert command in {row.command_id for row in GITHUB_ACTIONS.rows_for("pull_request")}
+    assert command not in {row.command_id for row in GITHUB_ACTIONS.rows_for("pull_request")}
     assert not window.supports(command)
     window.run_action(PREFIX + "watch_pull_request", REF, PULL)
     window.finish()

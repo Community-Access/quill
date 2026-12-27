@@ -13,6 +13,8 @@ from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.fork_text_draft import fork_draft_text, new_fork_conversation
 from quill.ui.agent_fork_draft_owner import begin_fork_draft, bind_fork_draft
 
+pytestmark = pytest.mark.usefixtures("preview_agent_features")
+
 
 class FakeService:
     def __init__(self):

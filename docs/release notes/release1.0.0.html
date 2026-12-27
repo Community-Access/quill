@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>QUILL 1.0</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -470,9 +464,11 @@ you move the cursor or switch tabs while a phrase is being
 recognised.</li>
 <li><strong>“Correct that”</strong> reads Windows speech recognition’s
 other guesses, and “choose two” swaps one in.</li>
-<li><strong>Talk to the AI.</strong> <strong>Ctrl+F11</strong> in the AI
-Conversation window dictates your message; it is sent when you pause,
-the reply is read aloud, and the microphone waits while it is read.</li>
+<li><strong>Dictate a message for the AI.</strong>
+<strong>Ctrl+F11</strong> in the native AI Conversation message field
+dictates into the draft where supported. Stop, review or edit it, then
+choose Send yourself. Neither a pause nor a reply automatically sends a
+message or restarts the microphone.</li>
 <li><strong>OpenAI dictation, with your own key</strong>, off until you
 choose it and agree to a plain question about what is sent. You pick the
 model from OpenAI’s own current list. The local engines stay the
@@ -1390,6 +1386,44 @@ model running on your own computer with nothing leaving it. QUILL comes
 with no keys and takes no cut.</p>
 <p>Everything is on the <strong>AI</strong> menu at the top level, and
 all of it is turned off in Safe Mode.</p>
+<h3 id="read-and-navigate-an-agent-conversation-your-way">Read and
+navigate an agent conversation your way</h3>
+<p>You can choose how to read an AI conversation instead of making the
+AI choose for you. Ctrl+6 opens <strong>Ask AI a Question</strong>;
+Ctrl+3 opens <strong>Do a Document Task</strong>, or the current project
+task in the Developer profile. In the agent window itself, Ctrl+Shift+L
+opens <strong>Agent Look</strong> when the key is available. Otherwise
+press F10 and use that window’s View menu. Keep Classic or choose Answer
+List, Terminal, Workbench, Outline, Document, Changes, Braille-first or
+Guided where supported. Your conversation and unsent instruction stay
+the same as you change looks.</p>
+<p>Arrow through messages, read the selected message with Alt+F2, and
+press Alt+F1 for help with the current reading area. F1 describes the
+focused control. In a supported task, <strong>Plan First</strong> lets
+you read and edit a plan before explicitly approving work. A waiting
+permission always requires the task’s actual keyboard-accessible
+decision; selecting a look or speaking an approval never authorizes
+work. Use Sessions to return to an open task. Optional local reviewed
+dictation and optional reply narration start off; choose them in the
+agent window’s <strong>Agent voice controls…</strong>. Use Ctrl+F9 from
+the composer where available, review the words, then send with the
+ordinary keyboard control. Brief Me and a reviewed local recap are
+available in supported windows.</p>
+<p>The supported release does not enable automatic voice sending,
+continuous hands-free Ask, global Presenting, a docked instruction
+composer or true detachment, external fork/relay/comparison, atomic
+restore, winner apply or automatic PR repair. It keeps the familiar
+keyboard reviews and explicit decisions. Actual device and screen-reader
+testing remains separate from the software checks.</p>
+<p>For exact keyboard navigation see Chapter 10 of the User Guide,
+including local reader keys, the plan review decisions, the distinction
+between Full QUILL’s leader chords and QUILL Lite’s menu access, and how
+to return to an originating document or task. In a live task, Minimize
+Task (Keep Running) keeps the same native window and task available; it
+does not detach a task or create another composer. In a supported
+project task, Ctrl+3 returns to the existing task for the current
+project. An existing document task remains tied to its original
+document.</p>
 <h3 id="choose-your-ai">Choose Your AI</h3>
 <p>QUILL has its own free AI, with no account and no key, and it is
 where AI help starts. If you already pay for something, QUILL can use

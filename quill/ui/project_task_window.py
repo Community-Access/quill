@@ -230,6 +230,9 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         direct_restore: DirectRestoreLaunch | None = None,
     ) -> None:
         """Start a turn; the runner, and so the task's history, lives with the window."""
+        if not AgentWindow._task_authorized(self):
+            self._restore_unsent_authorization()
+            return
         self._approval.reset()
         self.ui.reset()
         from quill.ui.agent_guided_host import configure_supervision
@@ -279,6 +282,7 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             if anchor is not None:
                 self._runner.abandon_restore_launch(anchor)
+            self._authorization_pending = None
             self._plan_launch_failed()
             said = str(error) or task_words.NO_ENGINE
             from quill.core.ai.conversation_model import RecordKind
@@ -337,7 +341,7 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         super()._halt()  # their rows stay, and stop waiting (#2576)
 
     def explain_last_turn(self) -> None:
-        if self._running:
+        if not AgentWindow._task_authorized(self) or self._running:
             return
         if self._runner is None or not self._runner.turns:
             self._hooks.announce(words.NOTHING_TO_EXPLAIN)
@@ -438,6 +442,9 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
             # Stop (or closing the window) already answered this question with
             # "no" while its CallAfter was still queued: it must not open now.
             return
+        if not AgentWindow._task_authorized(self, announce=False):
+            waiting.answer(waiting.default)
+            return
         if presenting(self):
             self._park(lambda: self._ask_now(waiting), item=waiting.item, done=waiting.future.done)
             return
@@ -445,6 +452,8 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         try:
             value = waiting.ask()
         finally:
+            if not AgentWindow._task_authorized(self, announce=False):
+                value = waiting.default
             if isinstance(value, str) and value == LATER and self and self._running:
                 # Answered "later" (#2541): nothing allowed, nothing refused.
                 # Its row in the queue stays waiting (#2576).

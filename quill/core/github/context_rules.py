@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+from quill.core.ai import agent_release_scope
 from quill.core.github.context_types import Context
 from quill.core.github.permissions import check
 
@@ -172,12 +173,14 @@ RULES.update({
         "unwatch_pull_request",
         "review_watched_failures",
         "inspect_watched_failure_log",
-        "review_local_repair_setup",
         "watch_readiness",
         "why",
         "why_cant_merge",
     ]
 })
+
+if agent_release_scope.released(agent_release_scope.PreviewFeature.PR_REPAIR):
+    RULES["review_local_repair_setup"] = (always,)
 
 RULES.update({
     verb: (always,)

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from quill.core.ai import agent_voice_turns
 from quill.core.ai.agent_local_capture import AgentLocalCapture
 from quill.core.ai.agent_local_readback import AgentLocalReadback
 from quill.core.ai.agent_voice_turns import VoiceTurnState
@@ -20,6 +21,12 @@ from quill.ui import agent_voice_conversation_host as native
 from quill.ui.agent_voice_host import AgentVoiceBinding, AgentVoiceHooks
 from quill.ui.hosted_ai_chat import AiChatFrame
 from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
+
+
+@pytest.fixture(autouse=True)
+def future_automatic_voice(monkeypatch):
+    # Preserve the future implementation's synthetic acceptance coverage.
+    monkeypatch.setattr(agent_voice_turns, "AUTOMATIC_VOICE_RELEASED", True)
 
 
 class Field:

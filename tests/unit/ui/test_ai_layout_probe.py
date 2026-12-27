@@ -407,15 +407,24 @@ def _independent_fork_frame() -> Any:
     draft = fork_draft_text(preview)
     reviewed = capture_reviewed_source(model, answer.id, preview, draft)
     service = FakeService()
-    return ForkDraftFrame(
-        None,
-        service,
-        ready_fork_connections(service)[0],
-        draft,
-        consent=lambda: True,
-        announce=lambda _text: None,
-        source=SimpleNamespace(reviewed=reviewed),
-    )
+    from unittest.mock import patch
+
+    from quill.core.ai import agent_release_scope
+
+    with patch.object(
+        agent_release_scope,
+        "_RELEASED",
+        frozenset({agent_release_scope.PreviewFeature.TEXT_EXCHANGE}),
+    ):
+        return ForkDraftFrame(
+            None,
+            service,
+            ready_fork_connections(service)[0],
+            draft,
+            consent=lambda: True,
+            announce=lambda _text: None,
+            source=SimpleNamespace(reviewed=reviewed),
+        )
 
 
 SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {

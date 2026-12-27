@@ -19,6 +19,8 @@ from quill.ui import agent_fork_draft_frame, independent_fork_review
 from quill.ui.agent_views_host import register_live_agent_view, unregister_live_agent_view
 from tests.unit.ui.test_live_fork_comparison import Window, fixture
 
+pytestmark = pytest.mark.usefixtures("preview_agent_features")
+
 
 class FakeService:
     def __init__(self):

@@ -54,6 +54,7 @@ class AgentTaskMixin:
         from quill.core.ai.connection_caps import AGENT_TOOLS
         from quill.ui.ai_prompt_box import remember_host
 
+        self._selected_task_authorization = None
         remember_host(self)  # every task window's send key is this editor's (#2549)
         if not self._ai_switched_on():
             return None
@@ -68,12 +69,29 @@ class AgentTaskMixin:
         connection = str(service.request_connection((AGENT_TOOLS,), self._announce) or "")
         if not connection:
             return None
+        from quill.ui.agent_task_authorization import TaskAuthorization
+
+        try:
+            authorization = TaskAuthorization(self, service, connection)
+        except Exception:  # noqa: BLE001 - unreadable route facts cannot authorize a task
+            authorization = None
+        if authorization is None or not authorization.current():
+            from quill.ui.agent_task_authorization import REFUSED
+
+            self._announce(REFUSED)
+            return None
         harness = service.agent_harness(connection)
         if harness is None:
             from quill.core.ai.agent_task_words import no_engine
 
             self._announce(no_engine(str(getattr(self._ai_host(), "ai_choose_key", "") or "")))
             return None
+        if not authorization.current():
+            from quill.ui.agent_task_authorization import REFUSED
+
+            self._announce(REFUSED)
+            return None
+        self._selected_task_authorization = authorization
         return connection, harness
 
     def _return_minimized_named_task(self, name: str) -> bool:
@@ -114,6 +132,7 @@ class AgentTaskMixin:
             announce=self._announce,
             runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
+            authorization=getattr(self, "_selected_task_authorization", None),
             make_runner=lambda approver, host: self._ai_task_runner(
                 harness, approver, host, connection=connection
             ),
@@ -170,6 +189,7 @@ class AgentTaskMixin:
             announce=self._announce,
             runtime_owner=runtime_for(self._ai_parent()),
             connection=connection,
+            authorization=getattr(self, "_selected_task_authorization", None),
             make_runner=lambda approver, ctx: AppTaskRunner(
                 harness=harness,
                 approver=approver,

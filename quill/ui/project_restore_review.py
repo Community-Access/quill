@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.checkpoints import CheckpointReadView
 from quill.core.ai.conversation_model import RecordState
 from quill.core.ai.project import scrub
@@ -84,6 +85,9 @@ def begin_restore_review(
 ) -> None:
     """Capture on the owner thread, verify on a read-only worker, recheck on return."""
     announce = window._hooks.announce
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE):
+        announce("Restore is not available in this release. Nothing was changed.")
+        return
     if getattr(window, "_restore_review_pending", None) is not None:
         announce("A restore readiness review is already checking files.")
         return

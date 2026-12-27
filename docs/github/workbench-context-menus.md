@@ -254,7 +254,6 @@ Use Shift+F10 on a row to open its menu. Enter runs the first command. A disable
 - **More > Stop Watching This Pull Request**. Stop this window's pull request watch.
 - **More > Review Watched Failures...**. Verify the same commit and failed checks, then read their names.
 - **More > Inspect Watched Failure Log...**. Choose one verified failed Actions job and confirm a bounded local log review.
-- **More > Review Local Repair Setup...**. Verify a selected local checkout and proposed separate folder; review only.
 - **More > Watch Readiness**. Say when it can merge, or stops.
 - **More > Merge Selected...**. Merge the selected pull requests one at a time, each checked on its own, after a preview of which will merge and which will not.
 - **More > Auto-Merge...**. Have it merge itself when it can, or turn that off.

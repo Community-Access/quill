@@ -335,6 +335,7 @@ def test_native_ask_something_else_keeps_actual_composer_draft(wx_session_app):
         wx.Yield()
 
 
+@pytest.mark.usefixtures("preview_agent_features")
 def test_actual_guided_restore_review_uses_real_project_evidence_and_rechecks_selection(
     tmp_path, monkeypatch, wx_call_after
 ):
@@ -477,6 +478,7 @@ def test_actual_guided_restore_review_uses_real_project_evidence_and_rechecks_se
     sys.platform != "win32" and not os.environ.get("DISPLAY"),
     reason="native wx test needs display",
 )
+@pytest.mark.usefixtures("preview_agent_features")
 def test_native_guided_restore_is_stable_disabled_and_real_tab_route(
     wx_session_app, tmp_path, request
 ):

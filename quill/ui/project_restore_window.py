@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.conversation_model import ConversationModel, Record, RecordKind, RecordState
 from quill.core.ai.restore_identity import DirectRestoreLaunch, TurnAnchor, turn_anchor
 
@@ -25,7 +26,9 @@ class ProjectRestoreWindowMixin:
 
     def _remember_direct_restore(self, anchor: TurnAnchor | None) -> None:
         self._direct_restore_anchor = anchor
-        if anchor is not None:
+        if anchor is not None and agent_release_scope.released(
+            agent_release_scope.PreviewFeature.RESTORE
+        ):
             self._views.answer.set_restore_review(self._review_restore_readiness)
             guided = getattr(self._views, "_panels", {}).get("guided")
             if guided is not None:
@@ -39,6 +42,8 @@ class ProjectRestoreWindowMixin:
         """The displayed answer must belong to an actual settled direct-turn receipt."""
         from quill.core.ai.project_task import ProjectTaskRunner
 
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE):
+            return False
         if self._model is not model or model.session.id != session_id:
             return False
         runner = self._runner

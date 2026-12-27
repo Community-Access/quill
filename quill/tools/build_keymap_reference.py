@@ -326,6 +326,70 @@ def generate() -> str:
                 "personal command menu. F1 explains the focused control.",
                 "",
             ])
+    # Native agent windows have their own scoped key handling, separate
+    # from the editors' persisted global keymap. Read the literal chooser
+    # and local help keys from the actual implementation without importing wx.
+    source = _REPO_ROOT / "quill/ui/native_agent_views.py"
+    native_keys: dict[str, str] = {}
+    for node in ast.parse(source.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+            for target in node.targets:
+                if (
+                    isinstance(target, ast.Name)
+                    and target.id in ("LOOK_KEY", "ACCESSIBLE_KEY", "HELP_KEY")
+                    and isinstance(node.value.value, str)
+                ):
+                    native_keys[target.id] = node.value.value
+    lines.extend([
+        "## Native agent windows (QUILL and QUILL Lite)",
+        "",
+        "These are scoped to an actual native task or AI Conversation window, "
+        "not new editor bindings. A customized binding can take precedence; "
+        "F10 reaches the agent window's own menu. F1 gives the focused control's "
+        "help. Use the labeled native controls if a key is unavailable.",
+        "",
+        "| Key | Where / action |",
+        "| --- | --- |",
+        f"| {native_keys['LOOK_KEY']} | Agent Look chooser; Escape cancels. |",
+        f"| {native_keys['ACCESSIBLE_KEY']} | Accessible View for the current reading area. |",
+        f"| {native_keys['HELP_KEY']} | Contextual Accessibility Help. |",
+        "| Arrows, Tab, Enter | Answer List: rows and review/composer; the chosen "
+        "Tab preference controls Enter. |",
+        "| C, B, Q, D, R, F | Answer List Messages: copy, code, waiting question, "
+        "changes, unsent quote, local read-only fork context. |",
+        "| Shift+Tab, Tab | Answer List review: selected row, composer. |",
+        "| F6 / Shift+F6 | Workbench panes when available. |",
+        "| Shift+Up, Escape | Terminal: output from prompt, return to prompt. |",
+        "| Ctrl+R, Up/Down | Terminal history search; recall on a single-line "
+        "prompt with no selection. |",
+        "| Tab, /help | Terminal unique local completion, actual available local "
+        "commands; otherwise normal Tab. |",
+        "| Up/Down, Left/Right, Q, Enter | Outline: browse, collapse/expand, next "
+        "waiting question, read selected item. |",
+        "| H / Shift+H, Enter | Document: next/previous heading, formatted read-only review. |",
+        "| Arrows, Enter | Changes and Braille-first: select row and inspect, not apply. |",
+        "| Tab, Shift+Tab | Guided: move between available answer controls, where supported. |",
+        "| Alt+S, Alt+T, Alt+M, Alt+N | Task window: Send, Stop, Resume, Answer "
+        "Question, when enabled. |",
+        "| Tab, Space or F10 Task menu | Plan First checkbox when offered. |",
+        "| Alt+P, Alt+N | Review Plan: editable plan and optional planning note. |",
+        "| Alt+S, Alt+D, Alt+K, Alt+L/Escape | Review Plan: Approve and Start, "
+        "Approve Don't Start, Keep Planning, Answer Later. |",
+        "| Alt+O, Alt+D, Alt+L/Escape | Native approval: Allow once, Don't allow, Answer later. |",
+        "| Alt+T | Native approval: Allow for this task only when offered; not Guided. |",
+        "| Alt+U | Project task: existing eligible Undo Last Turn, not atomic restoration. |",
+        "| Ctrl+F9 | Optional local reviewed agent dictation from the composer, if "
+        "the key is free; manual Send. |",
+        "",
+        "Full QUILL's editor leader, Ctrl+Shift+Grave then E, Shift+W, Shift+U or J, "
+        "opens Agent Activity, Answer Waiting Request, Turn Status or Find in Saved "
+        "Conversations. In Lite use Tools, then AI (Alt+T, A), then V, W, N or F; "
+        "G returns to the same agent, M finds open-task messages, and O reads "
+        "Originating Agent Status. The last three are menu-only in Full QUILL. "
+        "In the agent window, Minimize Task (Keep Running) keeps that same native "
+        "task; it does not detach it or create another composer.",
+        "",
+    ])
     from quill.core.transcription.reader_keys import READER_KEYS
 
     lines.extend([

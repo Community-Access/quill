@@ -18,6 +18,9 @@ class AgentRuntimeMixin:
         self._runtime_key = ""
         from quill.ui.agent_native_draft import draft_lease
 
+        authorization = getattr(self._hooks, "authorization", None)
+        if authorization is not None:
+            authorization.bind(self._on_task_authorization_revoked)
         lease = draft_lease(self)
         if self._runtime_owner is not None and self._hooks.submit is None:
             self._runtime_key = self._runtime_owner.register(
@@ -49,6 +52,54 @@ class AgentRuntimeMixin:
             self._hooks.announce(TARGET_CHANGED)
         return False
 
+    def _task_authorized(self, *, announce: bool = True) -> bool:
+        authorization = getattr(getattr(self, "_hooks", None), "authorization", None)
+        if authorization is None or authorization.current():
+            return True
+        if announce:
+            from quill.ui.agent_task_authorization import REFUSED
+
+            self._hooks.announce(REFUSED)
+        return False
+
+    def _authorization_remember(self, text: str, *, receipt: Any = None) -> None:
+        if getattr(self._hooks, "authorization", None) is not None:
+            self._authorization_pending = (text, receipt)
+
+    def _restore_unsent_authorization(self) -> None:
+        pending = getattr(self, "_authorization_pending", None)
+        self._authorization_pending = None
+        if pending is None:
+            return
+        text, receipt = pending
+        from quill.ui.agent_native_draft import draft_lease
+
+        lease = draft_lease(self)
+        if (
+            receipt is not None
+            and lease is not None
+            and lease.restore_if_empty(text, prior=receipt)
+        ):
+            return
+        self._queue.add(text, first=True)  # type: ignore[attr-defined]
+        self._hold_queue()  # type: ignore[attr-defined]
+        self._refresh_queue()  # type: ignore[attr-defined]
+
+    def _on_task_authorization_revoked(self) -> None:
+        if not self or self.IsBeingDeleted():  # type: ignore[attr-defined]
+            return
+        self._restore_unsent_authorization()
+        self._hold_queue()  # type: ignore[attr-defined]
+        if getattr(self, "_running", False):
+            self._stop_runtime()
+
+    def _task_worker_authorized(self) -> bool:
+        if not self._task_authorized(announce=False):
+            self._restore_unsent_authorization()
+            return False
+        self._authorization_pending = None
+        return True
+
     def _prepare_runtime_host(self) -> Any:
         """Create the existing host bridge and bind its review to the owner, not another window."""
         import wx
@@ -73,6 +124,24 @@ class AgentRuntimeMixin:
     ) -> None:
         """No additional send/turn: existing runner is already broker-prepared."""
         import wx
+
+        authorization = getattr(self._hooks, "authorization", None)
+        if authorization is not None:
+            registry = getattr(getattr(self, "_runner", None), "registry", None)
+            authorization.bind_guard(getattr(registry, "guard", None))
+            actual_work = work
+            bridge = self._host_bridge  # type: ignore[attr-defined]
+
+            def work() -> Any:
+                from quill.ui.agent_task_authorization import REFUSED
+
+                if authorization.revoked or not bridge.call(
+                    self._task_worker_authorized, default=False
+                ):
+                    raise RuntimeError(REFUSED)
+                if authorization.revoked:
+                    raise RuntimeError(REFUSED)
+                return actual_work()
 
         owner: AgentRuntimeOwner | None = getattr(self, "_runtime_owner", None)
         if owner is not None and self._runtime_key:
@@ -106,6 +175,9 @@ class AgentRuntimeMixin:
     def _release_runtime(self) -> None:
         from quill.ui.agent_native_draft import draft_lease
 
+        authorization = getattr(self._hooks, "authorization", None)
+        if authorization is not None:
+            authorization.detach()
         lease = draft_lease(self)
         if lease is not None:
             lease.close()

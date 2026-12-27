@@ -8,6 +8,7 @@ from typing import Any
 import wx
 
 from quill.core.ai.agent_release_send import ReleaseSend, ReleaseTarget
+from quill.core.ai.agent_voice_turns import automatic_voice_released
 from quill.core.ai.conversation_model import SessionState
 from quill.core.dictation_owner import microphone_holder
 from quill.ui.dialog_contract import show_modal_dialog
@@ -19,18 +20,24 @@ class NativeReleaseSend:
         self.binding = binding
         self.panel = binding.panel
         self.policy = ReleaseSend(current=self.current, submit_text=self.submit)
-        self.panel.release_send = self.policy
         self.send = send
+        self.item = None
+        if not automatic_voice_released():
+            return
+        self.panel.release_send = self.policy
         self.item = view._view_menu.AppendCheckItem(wx.ID_ANY, "Send ordinary text on key release")
         view.window.Bind(wx.EVT_MENU, self.choose, self.item)
 
     def reset_if_changed(self) -> None:
         if self.policy.enabled and not self.policy.enabled_for(self.view.model):
             self.policy.disable()
-            self.item.Check(False)
+            if self.item is not None:
+                self.item.Check(False)
 
     def current(self) -> ReleaseTarget | None:
         """Both arming and completing require exactly the native idle text chat."""
+        if not automatic_voice_released():
+            return None
         self.reset_if_changed()
         window = self.view.window
         composer = self.binding.composer()
@@ -70,9 +77,12 @@ class NativeReleaseSend:
     def submit(self, text: str) -> bool:
         # Existing native composer and explicit ordinary text send route.
         # If submission is rejected, leave the text in the draft.
-        return self.panel.append_continuous(text) and self.send()
+        return automatic_voice_released() and self.panel.append_continuous(text) and self.send()
 
     def choose(self, _event: wx.CommandEvent) -> None:
+        if self.item is None or not automatic_voice_released():
+            self.policy.disable()
+            return
         self.reset_if_changed()
         if self.policy.enabled:
             self.policy.disable()
@@ -109,7 +119,12 @@ class NativeReleaseSend:
             accepted = show_modal_dialog(dialog, "Send ordinary text on release") == wx.ID_YES
         finally:
             dialog.Destroy()
-        accepted = accepted and not self.binding.closed and self.view.model is consented_model
+        accepted = (
+            accepted
+            and automatic_voice_released()
+            and not self.binding.closed
+            and self.view.model is consented_model
+        )
         self.item.Check(accepted)
         if accepted:
             self.policy.enable(consented_model)
@@ -117,4 +132,5 @@ class NativeReleaseSend:
 
 
 def install_release_send(view: Any, binding: Any, send: Callable[[], bool]) -> None:
-    binding.release_send_host = NativeReleaseSend(view, binding, send)
+    if automatic_voice_released():
+        binding.release_send_host = NativeReleaseSend(view, binding, send)

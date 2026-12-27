@@ -9,6 +9,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.git_binaries import resolve_git
 from quill.core.github.navigation_state import account_key_for_token
 from quill.stability.safe_mode import should_enable_safe_mode
@@ -24,6 +25,8 @@ UNAVAILABLE = (
 
 
 def repair_setup_available(owner: Any, row: object) -> bool:
+    if not agent_release_scope.released(agent_release_scope.PreviewFeature.PR_REPAIR):
+        return False
     frame = owner.frame
     return bool(
         frame is not None

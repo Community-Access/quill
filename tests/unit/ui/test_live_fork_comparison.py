@@ -161,6 +161,7 @@ def test_actual_owner_registration_required_not_merely_matching_model_id():
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx test needs display"
 )
+@pytest.mark.usefixtures("preview_agent_features")
 def test_native_compare_button_after_actual_explicit_fake_reply(wx_session_app, monkeypatch):
     """Full native frame route; skipped by the display guard in conftest on headless CI."""
     from threading import Event

@@ -232,6 +232,18 @@ not provide or pay for a Copilot plan. For longer jobs, the AI Hub can keep your
 sessions on your computer, so you can pick one up again later, delete it, or share a
 skill. Nothing is kept or shared until you turn it on.
 
+## A conversation you can read your way
+
+Choose your own Agent Look inside a native AI conversation or task. Classic,
+Answer List, Terminal, Workbench, Outline, Document, Changes, Braille-first
+and Guided where supported give you different ways to follow the same
+conversation. Ctrl+Shift+L opens the chooser when available; Alt+F2 reads the
+current selection and Alt+F1 explains its reading area. Your unsent draft
+stays with you. Review a plan before work starts, answer a waiting question
+with the ordinary keyboard controls, and optionally review local dictated
+text before sending it yourself. Nothing about changing the look is
+permission to make a change.
+
 ## For people who write code
 
 Choose the Developer profile (Help, Feature Profiles, Switch Profile) and QUILL can

@@ -89,6 +89,10 @@ class AgentQueueMixin:
         the next message when its turn ends. Once Stop was pressed the message
         stays in the field instead (#2622). Nothing typed is lost either way.
         """
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        if not AgentRuntimeMixin._task_authorized(self):
+            return
         if self._turn_is_stopping():
             self._hooks.announce(words.NOT_SENT)
             return
@@ -220,6 +224,8 @@ class AgentQueueMixin:
         """Send Now: steer it into the running turn, or start a turn with it."""
         from quill.ui.agent_runtime_window import AgentRuntimeMixin
 
+        if not AgentRuntimeMixin._task_authorized(self):
+            return
         if not AgentRuntimeMixin._document_target_ready(self):
             return
         ident = self._selected_ident()
@@ -251,6 +257,9 @@ class AgentQueueMixin:
         self._hooks.announce(messages.goes_next())
 
     def _start_queued(self, text: str) -> None:
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        AgentRuntimeMixin._authorization_remember(self, text)
         self._write(messages.SENT_QUEUED)  # type: ignore[attr-defined]
         self._write_message("You", text)  # type: ignore[attr-defined]
         self._last_instruction = text
@@ -274,6 +283,8 @@ class AgentQueueMixin:
         """Steer: add what is typed to the running turn, without stopping it."""
         from quill.ui.agent_runtime_window import AgentRuntimeMixin
 
+        if not AgentRuntimeMixin._task_authorized(self):
+            return
         if not AgentRuntimeMixin._document_target_ready(self):
             return
         from quill.ui.agent_native_draft import draft_lease, refuse_draft
@@ -357,12 +368,23 @@ class AgentQueueMixin:
         feed = self._queue_feeds_engine() and not getattr(self, "_plan_protected", False)
         messages.attach(session, self._queue, self._steer_outcome, feed=feed)
         target = getattr(self._hooks, "document_target", None)
-        if target is not None and feed and hasattr(session, "follow_up_source"):
+        authorization = getattr(self._hooks, "authorization", None)
+        if (
+            (target is not None or authorization is not None)
+            and feed
+            and hasattr(session, "follow_up_source")
+        ):
             # Verify and remove the queue item together on the UI thread.
             bridge = self._host_bridge
             queue = self._queue
             session.follow_up_source = lambda: bridge.call(
-                lambda: queue.take_next() if target.current() else None, default=None
+                lambda: (
+                    queue.take_next()
+                    if (target is None or target.current())
+                    and (authorization is None or authorization.current())
+                    else None
+                ),
+                default=None,
             )
 
     def _queue_feeds_engine(self) -> bool:
@@ -396,6 +418,7 @@ class AgentQueueMixin:
         if (
             outcome is not None
             and getattr(outcome, "status", "") == "completed"
+            and AgentRuntimeMixin._task_authorized(self)
             and AgentRuntimeMixin._document_target_ready(self)
         ):
             # Queued as the turn was ending, after the engine last asked: it goes now.

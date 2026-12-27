@@ -1,5 +1,10 @@
 # Review Restore Readiness
 
+> **Development acceptance only.** Restore Readiness review is held from the supported
+> QUILL/QUILL Lite release cut. The following scenarios are retained for
+> engineering and future verification, not as instructions for an available
+> stable feature. No provider calls or repository actions are implied.
+
 This is a local, read-only Phase 7 readiness review, not Restore to Before Turn.
 It is intentionally available only after an actual ordinary direct project
 Send was bound to the exact first user record of its conversation turn. The

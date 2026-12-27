@@ -7,6 +7,7 @@ from typing import Any
 
 import wx
 
+from quill.core.ai import agent_release_scope
 from quill.core.ai.answer_list import chat_message_for
 from quill.core.ai.chat_navigation import ChatMessage
 from quill.core.ai.conversation_compact_views import GuidedAnswer, guided_answer
@@ -58,7 +59,7 @@ class AgentGuidedPanel(wx.Panel):
             "Opens a read-only review of the recorded turn for the shown answer. "
             "Reads what was asked, what the task recorded, and review decisions. "
             "This does not ask the AI a new question, change files or undo anything. "
-            "Tab moves to Review restore readiness when available, then Ask something else."
+            "Tab moves to Ask something else."
         )
         self.outcome_button.Bind(wx.EVT_BUTTON, lambda _event: self.what_happened())
         self.outcome_button.Bind(wx.EVT_KILL_FOCUS, self._blur)
@@ -73,6 +74,9 @@ class AgentGuidedPanel(wx.Panel):
         self.restore_button.Bind(wx.EVT_KILL_FOCUS, self._blur)
         self.restore_button.Disable()
         sizer.Add(self.restore_button, 0, wx.ALL, dip(self, 8))
+        self.restore_button.Show(
+            agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE)
+        )
         self.ask_button = wx.Button(self, label="Ask something else")
         self.ask_button.SetHelpText(
             "Returns to this conversation's instruction or message box when it is "
@@ -247,6 +251,8 @@ class AgentGuidedPanel(wx.Panel):
         available: Callable[[ConversationModel, str, str], bool],
     ) -> None:
         """Only the actual project host installs the existing read-only route."""
+        if not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE):
+            return
         self._restore_review = review
         self._restore_available = available
         self._refresh_restore_button()
@@ -301,7 +307,8 @@ class AgentGuidedPanel(wx.Panel):
         # Stable, disabled for ordinary conversations and unavailable evidence.
         shown = self._shown
         available = (
-            self._restore_review is not None
+            agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE)
+            and self._restore_review is not None
             and shown is not None
             and self._restore_selection_current(self._model, self._shown_session, shown.record_id)
         )
@@ -312,7 +319,8 @@ class AgentGuidedPanel(wx.Panel):
         model, session, shown = self._model, self._shown_session, self._shown
         review = self._restore_review
         if (
-            review is None
+            not agent_release_scope.released(agent_release_scope.PreviewFeature.RESTORE)
+            or review is None
             or shown is None
             or not self._restore_selection_current(model, session, shown.record_id)
         ):

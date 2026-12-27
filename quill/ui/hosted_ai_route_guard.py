@@ -105,6 +105,9 @@ class RouteGuardMixin:
     def route_chosen(self) -> None:
         """The listener just chose the route (signed in or out, saved or removed
         a key): whatever it now is, it is theirs, not a fallback."""
+        from quill.ui.agent_task_authorization import revoke_task_authorizations
+
+        revoke_task_authorizations(self)
         self._route_in_use = (self.route, self.route_names()[0])
 
     def route_allowed(self, on_error: Callable[[str], None]) -> bool:

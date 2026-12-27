@@ -2507,6 +2507,117 @@ queue it or submit it. Even an instruction changed and then changed back
 is not the original review. Review the current draft and choose Send
 again. This does not create a second composer or a docked editor
 prompt.</p>
+<h3 id="a-keyboard-map-for-the-agent-window">A keyboard map for the
+agent window</h3>
+<p>These are local reading keys, not new editor shortcuts. Use F10 for
+the agent window’s own menu when a customized binding takes a key.</p>
+<table>
+<thead>
+<tr>
+<th>Where you are</th>
+<th>Key</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native agent window</td>
+<td>Ctrl+Shift+L, or F10 then the window’s View menu and Agent Look</td>
+<td>Choose a look; Escape leaves it unchanged.</td>
+</tr>
+<tr>
+<td>Native reader</td>
+<td>Alt+F1; Alt+F2; F1</td>
+<td>Reading help; Accessible View of the current reading area; help for
+the focused control.</td>
+</tr>
+<tr>
+<td>Answer List, Messages</td>
+<td>Up/Down; Tab; Enter; Shift+Tab</td>
+<td>Move by row; review or composer; formatted review or full review,
+according to the chooser; Sessions.</td>
+</tr>
+<tr>
+<td>Answer List, Messages</td>
+<td>C, B, Q, D, R, F</td>
+<td>Copy selected message, read code blocks, find a waiting question,
+read recorded changes, quote into the unsent composer, read local fork
+context.</td>
+</tr>
+<tr>
+<td>Answer List, Review</td>
+<td>Shift+Tab; Tab</td>
+<td>Return to the same message row; move to the composer.</td>
+</tr>
+<tr>
+<td>Workbench</td>
+<td>F6 / Shift+F6</td>
+<td>Move through panes when available; Enter reviews or opens the
+selected eligible item.</td>
+</tr>
+<tr>
+<td>Terminal, instruction</td>
+<td>Shift+Up; Ctrl+R; Up/Down</td>
+<td>Read output; search instruction history; recall previous/next on a
+single-line instruction without a selection.</td>
+</tr>
+<tr>
+<td>Terminal, instruction</td>
+<td>Tab; /help</td>
+<td>Complete one matching local slash command; list actual supported
+commands. Otherwise Tab remains navigation.</td>
+</tr>
+<tr>
+<td>Terminal, output</td>
+<td>Escape</td>
+<td>Return to the same instruction.</td>
+</tr>
+<tr>
+<td>Outline</td>
+<td>Up/Down, Left/Right; Q; Enter; Tab</td>
+<td>Browse and collapse/expand; next waiting question; read selected
+record; instruction.</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>H / Shift+H; Alt+F2; Enter; Escape or Tab</td>
+<td>Next/previous heading; plain Accessible View; formatted review;
+instruction.</td>
+</tr>
+<tr>
+<td>Changes</td>
+<td>Arrows; Enter; Alt+F2</td>
+<td>Select file/hunk, move to hunks or read; Accessible View of the
+selected decision. No direct apply.</td>
+</tr>
+<tr>
+<td>Braille-first</td>
+<td>Arrows; Enter or Alt+F2; Tab</td>
+<td>Read compact rows or full selected record; move to instruction.</td>
+</tr>
+<tr>
+<td>Guided, when offered</td>
+<td>Tab, Shift+Tab; Alt+F2; Escape</td>
+<td>Move among the answer and available read-only controls; original
+answer; return to instruction.</td>
+</tr>
+</tbody>
+</table>
+<p>In either editor, Ctrl+4 chooses an AI, Ctrl+8 identifies it, Ctrl+6
+opens Ask AI a Question and Ctrl+3 opens a document task (or the current
+project task in the Developer profile). Full QUILL’s leader is
+Ctrl+Shift+Grave, released before the second key: E for Agent Activity,
+Shift+W for Answer Waiting Request, Shift+U for Turn Status and J for
+Find in Saved Conversations. The same editor commands in QUILL Lite are
+in Tools, then AI: Alt+T, A, then V, W, N or F respectively. In Lite,
+Alt+T, A, G is Return to Agent; M is Find Messages in Open Agent Tasks;
+O is Originating Agent Status. In Full QUILL, the last three are in the
+top-level AI menu, with no new default chord.</p>
+<p>In the native task window use Alt+S for Send, Alt+T for Stop, Alt+M
+for Resume and Alt+N for Answer Question when those controls are
+available. In a project task, the existing Undo Last Turn is Alt+U when
+eligible. F1 explains the focused control. These actions are not
+available just because a reading look displays a record.</p>
 <h3 id="review-a-plan-before-work-starts">Review a plan before work
 starts</h3>
 <p>In a document task, select <strong>Plan First</strong> before sending
@@ -2525,6 +2636,15 @@ does not start work.</li>
 note without making changes.</li>
 <li><strong>Answer Later</strong> leaves the plan waiting.</li>
 </ul>
+<p>Tab to Plan First and press Space, or use the agent window’s own Task
+menu via F10. In Review Plan, Alt+P moves to the editable plan, Alt+N to
+the optional note, Alt+S chooses Approve and Start, Alt+D Approve, Don’t
+Start, Alt+K Keep Planning, and Alt+L or Escape Answer Later. Enter in
+the editable plan only edits the text. In the native approval dialog,
+Alt+O is Allow once, Alt+D Don’t allow, Alt+L or Escape Answer later,
+and Alt+T is Allow for this task only if offered. Guided never grants
+the whole task. Use Tab and Enter or Space to choose the actual labeled
+button at any time; no reader or spoken command answers for you.</p>
 <p>A completed plan is not permission to accept changes or run a
 command. A stopped or failed planning stage is not an approved plan. In
 a project, choose attachments with the project context controls and
@@ -2556,17 +2676,9 @@ draft, model, queue and waiting approval. The application’s return
 command restores that same window and its prior reading control if still
 available; it never creates a replacement task. The operating system’s
 taskbar is also available for an ordinary window return.</p>
-<p>In a settled project task’s Answer List, select a message for an
-eligible turn, open its context menu and choose <strong>Review Restore
-Readiness</strong> when offered. This is a read-only check of the
-selected conversation suffix and retained file checkpoints. It verifies
-the accepted transactions behind recorded changes and refuses missing or
-conflicting evidence, unrelated edits, changed checkpoint history and
-external effects such as commands that cannot be undone. The preview
-cannot perform a restore or roll back the conversation and files
-together. It does not promise an atomic undo, recovery across restart,
-or the reversal of external activity. Continue to use the existing task
-stop, review and undo controls with their stated limits.</p>
+<p>Atomic conversation/file restoration and Restore Readiness are not
+offered in this release. Use the existing supervised change review and
+eligible Undo Last Turn with their stated limits.</p>
 <h3 id="private-output-and-conversation-export">Private output and
 conversation export</h3>
 <p>A supported conversation export, including the older Ask Quill Chat’s
@@ -2632,16 +2744,12 @@ live decision.</p>
 <p>In Guided, choose <strong>What happened?</strong> to read the
 recorded turn behind the answer shown, including actual recorded review
 decisions. It does not ask the AI again or claim evidence that was not
-recorded. In a current idle project task with settled direct-turn
-checkpoint evidence, <strong>Review restore readiness
-(read-only)</strong> (Alt+Y) opens the same exact read-only check for
-the shown answer. The control is unavailable without that evidence,
-including ordinary document tasks and chats. It cannot undo changes.
-<strong>Ask something else</strong> returns to this conversation’s
-composer when idle, preserving unsent text and selection. These controls
-do not send, approve or undo anything. Existing task approvals and undo
-retain their separate controls and limits. F1 gives the focused
-control’s help; Alt+F1 gives the current look’s reading help.</p>
+recorded. <strong>Ask something else</strong> returns to this
+conversation’s composer when idle, preserving unsent text and selection.
+These controls do not send, approve or undo anything. Use the actual
+task approvals and existing eligible Undo Last Turn separately. F1 gives
+the focused control’s help; Alt+F1 gives the current look’s reading
+help.</p>
 <h3 id="read-why-a-recorded-step-was-refused">Read why a recorded step
 was refused</h3>
 <p>Select a recorded plan, step, tool call, command, file change or
@@ -2655,43 +2763,15 @@ permission-decision reason was recorded. The AI’s stated explanation is
 not proof of why it chose the step. Read the original selected record in
 the ordinary Accessible View where available. This opens a read-only
 explanation, not a new AI request, retry, approval or action.</p>
-<h3 id="compare-independent-fork-replies">Compare independent fork
-replies</h3>
-<p>After completing a reviewed text-only fork, choose <strong>Compare
-Two Independent Fork Replies…</strong> (Alt+W) in that fork when
-offered. Another eligible completed fresh fork must belong to the same
-editor and have the same exact reviewed source and context, the same
-first instruction that you explicitly sent, and a different ready named
-text AI connection (configured own-key or Copilot). Neither fork may
-have later messages or an unsent draft; only the first settled replies
-are compared. You can read the redacted comparison locally. It sends no
-further AI requests or history, runs no tools, applies no changes and
-chooses no winner. It is not a benchmark or a claim that either answer
-is correct.</p>
-<h3 id="review-a-text-exchange-between-two-ais">Review a text exchange
-between two AIs</h3>
-<p>In a reviewed, settled forked AI Conversation, with no unsent draft
-and exactly two ready text-only AI connections, choose <strong>Send Last
-Answer to Another Agent…</strong> if offered. The relay is a separate
-dialog. The outgoing text, named AI, actual destination and remaining
-request count are visible. Recognized sensitive details are masked, but
-personal prose may remain; review privately and edit or shorten the text
-before sharing it.</p>
-<p>There are at most two additional requests in this exchange: one to
-the other AI and one back to the fork’s original AI. Each can consume
-your subscription or billing. For each request, review or edit the exact
-outgoing text and choose <strong>Send Reviewed Text</strong> yourself.
-Nothing is forwarded just because an answer arrives. No other history,
-files, tools, context or automatic follow-up are sent. Stop Relay or
-Close ends the exchange, and a changed owner, source, permission or
-protected state makes the relay unavailable. This is a bounded text
-exchange, not a multi-agent task host.</p>
-<p>Read <strong>Relay status</strong> at any time. In QUILL, where the
-original editor’s announcement service can be verified, semantic status
-changes can also be announced through its existing safe announcement
-path. QUILL Lite leaves the same status readable without adding a
-separate speech path. No new global Presenting switch or permission to
-expose protected content is provided by these readers.</p>
+<h3 id="read-a-local-fork-context">Read a local fork context</h3>
+<p>In Answer List, select a message from a completed turn and press F.
+The local <strong>Fork context preview</strong> lets you read the
+bounded context through that turn. It is read-only: no conversation is
+sent to another AI, no new task or new external fork starts, and no
+permission, attachment or tool is carried over. Recognized sensitive
+details may be masked; private prose can remain, so read it privately. A
+comparison between engines, a relay between AIs and applying a selected
+winner are not offered in this release.</p>
 <p>A waiting approval still uses the task’s actual native review
 controls. A stale or replaced question cannot use an old dialog to
 authorize a different request. If the same question is held because the
@@ -2711,10 +2791,14 @@ from the composer when available. The microphone is used only while
 explicitly listening. <strong>Stop and review</strong> stops
 recognition; <strong>Cancel voice input</strong> discards it.</li>
 <li>Review what was heard. <strong>Append reviewed text to
-draft</strong> is available for text kept separately from the composer.
-Editing a draft while recognition runs does not authorize replacing or
-sending it. Local recognition uses installed engines; if none is
-installed the control explains the limit.</li>
+draft</strong> or <strong>Insert reviewed text at original
+selection</strong> is available when appropriate. Editing a draft while
+recognition runs does not authorize replacing or sending it. Local
+recognition uses installed engines (Nemotron for English or Whisper for
+supported multilingual input); if none is installed the control explains
+the limit. A recognized instruction is not an instruction sent to the
+AI. Review it, then use the ordinary keyboard Send control
+yourself.</li>
 <li><strong>Recognize local voice commands</strong> is optional, with
 <strong>My voice commands…</strong> for aliases. Commands such as
 reading the last answer, switching looks and Brief me operate locally
@@ -2725,9 +2809,12 @@ appropriate decision there. Spoken undo, steering and task commands are
 not executed automatically.</li>
 <li>Choose <strong>Enable local voice output</strong> and <strong>Find
 installed voices</strong> to use a supported local voice. Separate reply
-speech is optional. Use <strong>Stop readback</strong> to interrupt it.
-Brief me, review a conversation recap or save a local WAV recap from
-View where offered.</li>
+speech is optional, and the normal screen-reader output still works. Use
+<strong>Stop readback</strong> to interrupt it. From the agent window’s
+View menu, <strong>Brief me: open agent conversations</strong>
+summarizes actual open conversations belonging to this editor, not
+closed or saved conversation history. <strong>Review this conversation
+recap…</strong> reads the current conversation’s recorded recap.</li>
 </ul>
 <p>When <strong>Save this recap as local WAV…</strong> is offered,
 review the text and choose a new WAV filename. The installed local voice
@@ -2737,16 +2824,14 @@ privacy state cancels a stale review rather than publishing that old
 recap. Select the command again for a fresh review. An existing file is
 never overwritten; recognized secret redaction is not a guarantee that
 personal prose is private.</p>
-<p>Text-only AI Conversation windows also offer explicitly enabled
-<strong>Send ordinary text on release</strong> and a voice conversation
-mode. These are off until you enable them, use local microphone
-recognition, and require the window to remain eligible. They can send
-recognized text (and any configured document context) to the selected
-AI, not microphone audio. They are not an automatic permission to send
-task instructions, approve tools, or use the microphone in the
-background. Pause or end voice conversation from View; leaving the
-window stops listening. A waiting approval must be answered
-separately.</p>
+<p><strong>Automatic sending on key release and continuous hands-free AI
+conversation are not enabled in this release.</strong> The separate
+text-only Ask voice experience requires its own consent and additional
+Windows microphone, playback, keyboard and assistive-technology
+verification. It is not authorization for task instructions or tool
+approvals. Ordinary reviewed local dictation and optional narration are
+the supported native agent voice path. No always-on agent microphone is
+offered.</p>
 <h3 id="learn-a-look-without-touching-real-work">Learn a look without
 touching real work</h3>
 <p>New profiles have a learning chooser; existing profiles keep their
@@ -2760,10 +2845,15 @@ List ideas credit Kelly Ford and The Chat Place; Terminal and Workbench
 borrow the keyboard-oriented habits of Copilot CLI and VS Code.</p>
 <p>The shared native readers are not a promise that every optional
 action is available in every window. Menu entries and local help
-indicate what the current connection and window support. In particular,
-multi-agent dialogue, remote control and full conversation/file
-restoration across restart are not offered by these readers. There is no
-always-on voice listener.</p>
+indicate what the current connection and window support. This release
+does not enable a global Presenting mode, automatic voice sending or
+spoken approval, a detached task or docked instruction composer,
+conversation/file restoration across restart, a two-AI task or
+winner-apply workflow, or automated PR repair. The existing explicit
+keyboard change reviews and eligible Undo Last Turn are distinct from an
+atomic restore. QUILL’s separate GitHub Workbench offers read-only PR
+Watch status and failure/log review where available; this is not a
+repair or permission to change a repository.</p>
 <h2 id="what-you-learned-and-where-to-go-next">What you learned, and
 where to go next</h2>
 <p>You now know how to open the AI pad, pick one of its seventeen
