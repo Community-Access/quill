@@ -11,6 +11,7 @@ from quill.core.announce.service import AnnouncementService
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_views_host import LIVE_AGENT_VIEWS, agent_window_is_live
 from quill.ui.conversation_read_privacy import ReadReviewScope
+from quill.ui.surface_lifetime import window_is_going
 
 
 class RecapPublication:
@@ -61,6 +62,7 @@ class RecapPublication:
                 and self.voice.hooks is self.hooks
                 and self.view.window is self.window
                 and agent_window_is_live(self.window, self.view)
+                and not window_is_going(self.window)
                 and not self.view._closed
                 and self.view.model is self.model
                 and self.view._dispatch is self.dispatch

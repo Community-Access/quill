@@ -184,7 +184,15 @@ def test_actual_native_owner_poll_and_child_destroy(wx_session_app):
         text.ChangeValue("")
         retired.append(True)
 
+    # Unit tests do not enter MainLoop. As in the actual voice-preview and
+    # Cast lifecycle tests, wx.Timer/CallLater need an active GUI event loop
+    # for Yield to dispatch their native callbacks (especially on wxMSW).
+    previous_loop = wx.EventLoop.GetActive()
+    loop = wx.GUIEventLoop()
+    wx.EventLoop.SetActive(loop)
     try:
+        window.Show()
+        dialog.Show()
         scope.bind_native(dialog, retire)
         child.Destroy()
         wx_session_app.Yield()
@@ -197,11 +205,14 @@ def test_actual_native_owner_poll_and_child_destroy(wx_session_app):
         assert retired == [True] and text.GetValue() == ""
         assert not scope.valid and not service._presentation_transitions._listeners
     finally:
-        scope.close()
-        unregister_live_agent_view(view)
-        dialog.Destroy()
-        window.Destroy()
-        wx_session_app.Yield()
+        try:
+            scope.close()
+            unregister_live_agent_view(view)
+            dialog.Destroy()
+            window.Destroy()
+            wx_session_app.Yield(True)
+        finally:
+            wx.EventLoop.SetActive(previous_loop)
 
 
 @pytest.mark.skipif(

@@ -277,14 +277,20 @@ class AgentBriefActions:
 def install_brief_actions(view: Any, hooks: Any) -> AgentBriefActions:
     import wx
 
+    from quill.ui.surface_lifetime import destroy_event_matches
+
     actions = AgentBriefActions(view, hooks)
+    window = view.window
+    window_id = window.GetId()
 
     def destroyed(event: wx.WindowDestroyEvent) -> None:
-        if event.GetEventObject() is view.window:
-            actions.close()
         event.Skip()
+        # wx can return a different wrapper for its own native destroy event.
+        # The captured owner's ID also excludes propagated child destruction.
+        if destroy_event_matches(event, window, window_id):
+            actions.close()
 
-    view.window.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+    window.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
     # Scoped menu entries remain keyboard reachable by F10. No new global
     # shortcut competes with the editor's reserved agent keys.
     for label, run in (

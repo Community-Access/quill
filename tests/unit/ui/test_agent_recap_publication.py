@@ -229,10 +229,65 @@ def test_destination_collision_after_render_keeps_original_file(recap):
     assert all("private-selected-name" not in word for word in recap.view.words)
 
 
+def test_real_destroy_binding_matches_captured_native_id_not_wrapper_or_child(recap):
+    window = recap.view.window
+    window.GetId = lambda: 71
+    handlers = {}
+    window.Bind = lambda event, handler, *_args: handlers.setdefault(event, handler)
+    recap.view._view_menu = SimpleNamespace(Append=lambda *_args: object())
+    actions = agent_brief_host.install_brief_actions(recap.view, recap.view.hooks)
+    try:
+        actions.save()
+        recap.workers.pop()()
+        assert not recap.target.exists() and list(recap.target.parent.iterdir())
+
+        def native_event(identity):
+            return SimpleNamespace(GetId=lambda: identity, GetEventObject=object, Skip=lambda: None)
+
+        # A child's propagated notification must not cancel the owner's review.
+        handler = handlers[wx.EVT_WINDOW_DESTROY]
+        handler(native_event(72))
+        assert actions._saving and list(recap.target.parent.iterdir())
+        # Real wx can issue a different Python wrapper with the same native ID.
+        handler(native_event(71))
+        assert not actions._saving
+        assert not list(recap.target.parent.iterdir())
+        recap.completions.pop()()
+        assert not recap.target.exists()
+    finally:
+        actions.close()
+
+
+def test_scheduled_native_destruction_refuses_gui_publication_before_destroy_event(
+    recap, monkeypatch
+):
+    recap.actions.save()
+    recap.workers.pop()()
+    assert not recap.target.exists() and list(recap.target.parent.iterdir())
+    # Exercise the real surface_lifetime.window_is_going pending-delete check.
+    monkeypatch.setattr(
+        wx,
+        "GetApp",
+        lambda: SimpleNamespace(
+            IsScheduledForDestruction=lambda window: window is recap.view.window
+        ),
+    )
+    recap.completions.pop()()
+    assert not recap.target.exists() and not list(recap.target.parent.iterdir())
+    assert not recap.actions._saving
+
+
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx test needs display"
 )
-def test_actual_menu_action_native_owner_destroy_cancels_stage(wx_session_app, recap):
+@pytest.mark.parametrize("deliver_while_scheduled", [False, True])
+def test_actual_menu_action_native_owner_destroy_cancels_stage(
+    wx_session_app, recap, deliver_while_scheduled
+):
+    app = wx.GetApp()
+    loop = wx.GUIEventLoop()
+    previous = wx.EventLoop.GetActive()
+    wx.EventLoop.SetActive(loop)
     frame = wx.Frame(None)
     menu = wx.Menu()
     menu_bar = wx.MenuBar()
@@ -248,12 +303,32 @@ def test_actual_menu_action_native_owner_destroy_cancels_stage(wx_session_app, r
         frame.ProcessWindowEvent(wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId()))
         recap.workers.pop()()
         assert not recap.target.exists() and list(recap.target.parent.iterdir())
-    finally:
+        child = wx.Panel(frame)
+        child.Destroy()
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        assert actions._saving and list(recap.target.parent.iterdir())
+
         frame.Destroy()
-        wx.Yield()
-    assert not list(recap.target.parent.iterdir())
-    recap.completions.pop()()
-    assert not recap.target.exists() and not actions._saving
+        # The completion may reach the UI before deferred owner destruction.
+        if deliver_while_scheduled:
+            recap.completions.pop()()
+            assert not recap.target.exists() and not list(recap.target.parent.iterdir())
+        # Destroy() schedules actual deletion. Pump the native event loop's
+        # idle handler, not a sleep or widened cleanup timeout.
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        assert not actions._saving
+        assert not list(recap.target.parent.iterdir())
+        if not deliver_while_scheduled:
+            recap.completions.pop()()
+        assert not recap.target.exists() and not actions._saving
+    finally:
+        if frame:
+            frame.Destroy()
+            app.ProcessPendingEvents()
+            loop.ProcessIdle()
+        wx.EventLoop.SetActive(previous)
 
 
 def test_only_exact_redacted_review_reaches_the_local_renderer(recap, monkeypatch):
