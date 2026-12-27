@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.agent_look_preferences import LookPreference
 from quill.core.ai.conversation_model import ConversationModel, RecordKind, RecordState, Session
 from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
@@ -122,3 +124,35 @@ def test_pending_voice_review_requires_exact_target_and_captured_turn():
     panel.command_context = lambda: 1
     assert finish_pending_review(panel, result)
     assert len(calls) == 1 and panel._expected is None
+
+
+@pytest.mark.parametrize("phrase", ["yes", "yes, allow that once", "yes, do it", "no"])
+@pytest.mark.parametrize("same_target", [True, False])
+def test_actual_pending_voice_review_never_answers_native_request(phrase, same_target):
+    from quill.core.ai.voice_capture import CaptureRoute, ComposerTarget, VoiceCapture
+    from quill.ui.agent_voice_command_host import finish_pending_review
+
+    model = ConversationModel()
+    pending = model.open_request(RecordKind.APPROVAL, "Actual waiting record")
+    identity = object()
+    target = ComposerTarget(identity, 1, pending)
+    capture = VoiceCapture()
+    generation = capture.start(target, voice_mode=True, send_on_release=True)
+    assert generation is not None and capture.finish(generation, released=True)
+    actual = target if same_target else ComposerTarget(identity, 2, pending)
+    result = capture.final(generation, phrase, target=actual)
+    assert result is not None and result.route is CaptureRoute.REVIEW
+    commands, notes = [], []
+    panel = SimpleNamespace(
+        _expected=target,
+        _result=None,
+        _target=SimpleNamespace(target=lambda: actual),
+        _command_context=1,
+        command_context=lambda: 1,
+        command=lambda intent: commands.append(intent) or True,
+        _status=notes.append,
+    )
+    assert finish_pending_review(panel, result)
+    assert panel._result.route is CaptureRoute.REVIEW and not commands
+    assert model.record(pending.id).state is RecordState.PENDING
+    assert notes == ["Waiting request unchanged. Use the keyboard to answer it."]

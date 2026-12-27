@@ -7018,7 +7018,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 467 audited sites (467 helped).
+Control coverage: 469 audited sites (469 helped).
 
 ### Every window, and what it is for
 
@@ -7065,6 +7065,8 @@ Control coverage: 467 audited sites (467 helped).
 **Command Palette.** Every command QUILL Lite has, searchable, with its key beside it. A menu answers 'what is under Format?'; this answers 'how do I sort lines?', which is the question you actually have.
 
 **Commands Allowed in This Project.** The commands this project runs without asking, kept in QUILL and never in the project. Run commands without asking is here too, off until you check it and confirm.
+
+**Compare Two Independent Fork Replies.** Choose a second completed fresh fork from the same reviewed source, using a different configured text-only AI and the exact same first message. Read the two bounded excerpts privately. Nothing is sent, chosen or applied.
 
 **Copy Tray.** Twelve numbered clipboard slots that outlive a restart. Copy into a slot, and paste from it an hour later -- the system clipboard holds one thing, and this is what to do when that is one fewer than you need.
 
@@ -7804,7 +7806,8 @@ Control coverage: 467 audited sites (467 helped).
 #### AgentGuidedPanel (`quill/ui/agent_guided_panel.py`)
 
 - `self.answer`: Read the answer in plain words. Alt F2 reads the original answer. Tab moves to What happened; Escape returns to the instruction prompt. A new answer does not move your reading position.
-- `self.outcome_button`: Opens a read-only review of the recorded turn for the shown answer. Reads what was asked, what the task recorded, and review decisions. This does not ask the AI a new question, change files or undo anything. Tab moves to Ask something else.
+- `self.outcome_button`: Opens a read-only review of the recorded turn for the shown answer. Reads what was asked, what the task recorded, and review decisions. This does not ask the AI a new question, change files or undo anything. Tab moves to Review restore readiness when available, then Ask something else.
+- `self.restore_button`: Alt Y checks the shown project's recorded changes and earlier file copies. This is a read-only review, not Undo. It is available only for a settled answer with complete recorded evidence. Nothing is changed or sent.
 - `self.ask_button`: Returns to this conversation's instruction or message box when it is idle. Keeps any unsent draft and its selection, and does not send anything.
 #### (module level) (`quill/ui/agent_live_task_search.py`)
 
@@ -7883,6 +7886,7 @@ Control coverage: 467 audited sites (467 helped).
 
 - `button`: Read the redacted original selected answer and first actual fork reply if the exact reviewed context and owner are still current. This is not a same-task benchmark. Nothing is sent or applied.
 - `relay`: Opens a separate reviewed text relay with at most two more AI requests. Each must be reviewed and explicitly sent. Nothing is sent by opening.
+- `comparison`: Choose another completed fresh fork with the same reviewed source and exact first message, using a different named text AI. Reads only. Nothing is sent.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.

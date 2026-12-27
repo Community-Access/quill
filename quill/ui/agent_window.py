@@ -54,7 +54,7 @@ from quill.ui.agent_approval import AgentApprovalsMixin, ApprovalDialog, ask_app
 from quill.ui.agent_origin_navigation import install_origin_navigation
 from quill.ui.agent_presenting_output import protected_text
 from quill.ui.agent_runtime_window import AgentRuntimeMixin
-from quill.ui.agent_voice_host import AgentVoiceHooks, notify_composer_changed, speak_task_outcome
+from quill.ui.agent_voice_host import AgentVoiceHooks, speak_task_outcome
 from quill.ui.agent_window_activity import STEP_EVENTS
 from quill.ui.agent_window_grants import AgentGrantsMixin
 from quill.ui.agent_window_insight import AgentWindowInsightMixin
@@ -207,7 +207,11 @@ class AgentWindow(
             send=lambda: self.send(),
             announce=hooks.announce,
             steer=lambda: self.steer(),
+            task_draft=True,
         )
+        from quill.ui.agent_native_draft import NativeDraftLease
+
+        self._draft_lease = NativeDraftLease(self)
         if hooks.instruction_help:
             set_purpose(self.instruction, hooks.instruction_help)  # an app task's own
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
@@ -285,50 +289,10 @@ class AgentWindow(
     # -- what the person does ------------------------------------------------ #
 
     def send(self) -> None:
-        """Start a task with the instruction, or send it to the one running."""
-        if self._plan_review_waiting():
-            self._hooks.announce("Review or dismiss the proposed plan first. Your draft is kept.")
-            return
-        raw = self.instruction.GetValue()
-        views = getattr(self, "_views", None)
-        notify_composer_changed(views)
-        if views is not None and views.handle_terminal_command(raw):
-            return
-        if not AgentRuntimeMixin._document_target_ready(self):
-            return
-        text = raw.strip()
-        if not text:
-            return
-        owner = getattr(self, "_context_owner", None)
-        prepared = None
-        if owner is not None and owner.draft.items:
-            # Explicitly attached context cannot silently enter the queued or
-            # steering paths. Review the exact payload for this one Send.
-            prepared = owner.review(raw)
-            if prepared is None or self._running or self._plan_review_waiting():
-                return
-        if self._running and self._runner is not None:
-            self._send_while_running(text)  # queued, or kept (#2549, #2622)
-            return
-        self.instruction.Clear()
-        if prepared is None:
-            record = self._write_message("You", text)
-        else:
-            record = self._write_message("You", text, attachments=prepared.labels)
-        self._release_hold()  # a new instruction replaces a held one
-        self._last_instruction = text
-        if prepared is None:
-            start_direct = getattr(self, "_start_direct_restore", None)
-            if callable(start_direct) and record is not None:
-                start_direct(text, record)
-            else:
-                self._start(text)
-        else:
-            self._start(text, reviewed_context=prepared)
-        if prepared is not None and self._running:
-            owner.submitted(prepared)
-        elif prepared is not None and not self.instruction.GetValue():
-            self.instruction.ChangeValue(raw)
+        """Send only through the existing native task's exact draft receipt."""
+        from quill.ui.agent_task_send import send_task_instruction
+
+        send_task_instruction(self)
 
     def resume(self) -> None:
         """Carry on a task held at a limit -- only ever because the person asked."""

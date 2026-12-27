@@ -2500,6 +2500,13 @@ and review them in the existing change dialog instead, or use the
 editor’s ordinary menus and commands yourself. A changed document or
 selection during a review does not silently approve an action on the
 changed target.</p>
+<p>An agent task has one native instruction field. If the instruction,
+its selection or caret, or its owner changes while an attached-context
+Send is being reviewed, the old confirmation cannot clear that draft,
+queue it or submit it. Even an instruction changed and then changed back
+is not the original review. Review the current draft and choose Send
+again. This does not create a second composer or a docked editor
+prompt.</p>
 <h3 id="review-a-plan-before-work-starts">Review a plan before work
 starts</h3>
 <p>In a document task, select <strong>Plan First</strong> before sending
@@ -2625,12 +2632,29 @@ live decision.</p>
 <p>In Guided, choose <strong>What happened?</strong> to read the
 recorded turn behind the answer shown, including actual recorded review
 decisions. It does not ask the AI again or claim evidence that was not
-recorded. <strong>Ask something else</strong> returns to this
-conversation’s composer when idle, preserving unsent text and selection.
-Neither button sends, approves or undoes anything. Existing task
-approvals and undo retain their separate controls and limits. F1 gives
-the focused control’s help; Alt+F1 gives the current look’s reading
-help.</p>
+recorded. In a current idle project task with settled direct-turn
+checkpoint evidence, <strong>Review restore readiness
+(read-only)</strong> (Alt+Y) opens the same exact read-only check for
+the shown answer. The control is unavailable without that evidence,
+including ordinary document tasks and chats. It cannot undo changes.
+<strong>Ask something else</strong> returns to this conversation’s
+composer when idle, preserving unsent text and selection. These controls
+do not send, approve or undo anything. Existing task approvals and undo
+retain their separate controls and limits. F1 gives the focused
+control’s help; Alt+F1 gives the current look’s reading help.</p>
+<h3 id="compare-independent-fork-replies">Compare independent fork
+replies</h3>
+<p>After completing a reviewed text-only fork, choose <strong>Compare
+Two Independent Fork Replies…</strong> (Alt+I) in that fork when
+offered. Another eligible completed fresh fork must belong to the same
+editor and have the same exact reviewed source and context, the same
+first instruction that you explicitly sent, and a different ready named
+text AI connection (configured own-key or Copilot). Neither fork may
+have later messages or an unsent draft; only the first settled replies
+are compared. You can read the redacted comparison locally. It sends no
+further AI requests or history, runs no tools, applies no changes and
+chooses no winner. It is not a benchmark or a claim that either answer
+is correct.</p>
 <h3 id="review-a-text-exchange-between-two-ais">Review a text exchange
 between two AIs</h3>
 <p>In a reviewed, settled forked AI Conversation, with no unsent draft
@@ -2676,9 +2700,11 @@ installed the control explains the limit.</li>
 <li><strong>Recognize local voice commands</strong> is optional, with
 <strong>My voice commands…</strong> for aliases. Commands such as
 reading the last answer, switching looks and Brief me operate locally
-where supported. Spoken approval, undo, steering, and task commands are
-not executed automatically. Use the ordinary review and permission
-controls.</li>
+where supported. Voice never authorizes an action, even if you say an
+approval or read out its displayed ID. For a pending approval, use the
+actual keyboard-accessible review and permission controls; choose the
+appropriate decision there. Spoken undo, steering and task commands are
+not executed automatically.</li>
 <li>Choose <strong>Enable local voice output</strong> and <strong>Find
 installed voices</strong> to use a supported local voice. Separate reply
 speech is optional. Use <strong>Stop readback</strong> to interrupt it.

@@ -30,6 +30,7 @@ class AgentRuntimeOwner:
         self.host = AgentHost(notify_ready=self._wake)
         self.idle_revisit = IdleTaskRevisit(self.host)
         self._parked: dict[str, ParkedPresentations] = {}
+        self._drafts: dict[str, Any] = {}
 
     def _wake(self) -> None:
         """Worker-safe signal only; the app thread owns all model delivery."""
@@ -89,7 +90,26 @@ class AgentRuntimeOwner:
         """Retain the native controller's sole existing presentation queue."""
         self._parked[session_id] = parked
 
+    def retain_draft(self, session_id: str, model: ConversationModel, lease: Any) -> None:
+        """The app owner retains exactly one native composer lease for this model."""
+        if self._closed or not self.host.owns_registered_model(session_id, model):
+            raise ValueError("This task draft is not registered to this owner.")
+        if session_id in self._drafts and self._drafts[session_id] is not lease:
+            raise ValueError("This task already has its native draft.")
+        lease.bind_owner(self, session_id)
+        self._drafts[session_id] = lease
+
+    def owns_draft(self, session_id: str, model: ConversationModel, lease: Any) -> bool:
+        return bool(
+            not self._closed
+            and self._drafts.get(session_id) is lease
+            and self.host.owns_registered_model(session_id, model)
+        )
+
     def release(self, session_id: str) -> None:
+        draft = self._drafts.pop(session_id, None)
+        if draft is not None:
+            draft.close()
         self.idle_revisit.release(session_id)
         parked = self._parked.pop(session_id, None)
         if parked is not None:
@@ -103,6 +123,9 @@ class AgentRuntimeOwner:
                 return
             self._closed = True
         self.idle_revisit.clear()
+        for draft in self._drafts.values():
+            draft.close()
+        self._drafts.clear()
         self.host.shutdown_application()
         for parked in self._parked.values():
             parked.clear()

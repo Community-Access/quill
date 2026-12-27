@@ -160,6 +160,8 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
         assert isinstance(task, AgentWindow)
         assert task.GetParent() is parent
         assert task._runtime_owner is parent._quill_agent_runtime_owner
+        assert task._draft_lease.current()
+        assert task._runtime_owner.owns_draft(task._runtime_key, task._model, task._draft_lease)
         assert task._runtime_key
         assert task._hooks.editor_origin is not None
         assert task._hooks.editor_origin.valid()

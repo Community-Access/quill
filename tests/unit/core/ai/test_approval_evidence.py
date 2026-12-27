@@ -248,3 +248,102 @@ def test_stop_before_queued_ui_callback_does_not_create_evidence_or_approval():
         bridge.cancel()
         thread.join(timeout=5)
     assert not thread.is_alive()
+
+
+@pytest.mark.parametrize(
+    ("category", "ask_rule", "boundary", "decision"),
+    [
+        (PermissionCategory.READ_DOCUMENT, False, ApprovalBoundary.UNKNOWN, Decision.ASK),
+        (PermissionCategory.READ_DOCUMENT, True, ApprovalBoundary.MANUAL_REVIEW, Decision.ASK),
+        (PermissionCategory.WEB, False, ApprovalBoundary.MANUAL_REVIEW, Decision.ASK),
+        (PermissionCategory.GITHUB, False, ApprovalBoundary.MANUAL_REVIEW, Decision.ASK),
+        (
+            PermissionCategory.MODIFY_DOCUMENT,
+            False,
+            ApprovalBoundary.MANUAL_REVIEW,
+            Decision.PREVIEW_REQUIRED,
+        ),
+    ],
+)
+def test_live_registry_request_never_gains_voice_eligibility(
+    tmp_path, category, ask_rule, boundary, decision
+):
+    from quill.core.ai.conversation_model import ConversationModel, RecordKind
+    from quill.core.ai.voice_capture import CaptureRoute, ComposerTarget, VoiceCapture
+    from quill.core.ai.voice_commands import (
+        PendingVoiceApproval,
+        VoiceApproval,
+        parse_voice_command,
+        voice_approval,
+    )
+
+    called, requests = [], []
+    broker = _ObservedBroker()
+    tool = _tool(category, handler=lambda _args: called.append(True) or "fixture")
+    registry = _registry(tmp_path, broker, tool)
+
+    def present(request):
+        requests.append(request)
+        evidence = request.evidence
+        assert evidence.boundary is boundary
+        assert not request.answered
+        verdict = evidence.broker_result
+        assert verdict is broker.results[-1] and verdict.decision is decision
+        # Even an artificially optimistic caller cannot turn these display
+        # fields into a broker-minted local effect or a Future response.
+        claimed = PendingVoiceApproval("current", verdict.category, verdict.decision, RiskLevel.LOW)
+        model = ConversationModel()
+        row = model.open_request(RecordKind.APPROVAL, request.summary)
+        target = ComposerTarget(object(), 1, row)
+        for phrase in ("yes, allow that once", "yes, do it", "yes", "no"):
+            intent = parse_voice_command(phrase, voice_mode=True)
+            assert (
+                voice_approval(
+                    intent, claimed, captured_request_id="current", readback_request_id="current"
+                )
+                is not VoiceApproval.ALLOW_ONCE
+            )
+            capture = VoiceCapture()
+            generation = capture.start(target, voice_mode=True, send_on_release=True)
+            assert generation is not None and capture.finish(generation, released=True)
+            result = capture.final(generation, phrase, target=target)
+            assert result is not None and result.route is CaptureRoute.REVIEW
+            assert not request.answered
+        # The real existing native answer remains the only settlement.
+        request.answer(ApprovalChoice.DENY)
+
+    registry.gate.begin_task(UiApprovalBridge(lambda callback: callback(), present))
+    if ask_rule:
+        registry.gate.rules = lambda: parse_strict("tool fixture.tool ask")
+    assert not registry.call(tool.name).ok
+    assert len(requests) == 1 and requests[0].answered and not called
+
+
+def test_incomplete_direct_bridge_evidence_cannot_become_voice_approval():
+    from quill.core.ai.voice_commands import (
+        PendingVoiceApproval,
+        VoiceApproval,
+        parse_voice_command,
+        voice_approval,
+    )
+
+    tool = _tool(PermissionCategory.READ_DOCUMENT)
+
+    def present(request):
+        assert request.evidence.broker_result is None
+        assert request.evidence.boundary is ApprovalBoundary.UNKNOWN
+        claimed = PendingVoiceApproval(
+            "display", PermissionCategory.READ_DOCUMENT, Decision.ALLOW, RiskLevel.LOW
+        )
+        intent = parse_voice_command("yes, do it", voice_mode=True)
+        assert (
+            voice_approval(
+                intent, claimed, captured_request_id="display", readback_request_id="display"
+            )
+            is VoiceApproval.REVIEW
+        )
+        assert not request.answered
+        request.answer(ApprovalChoice.DENY)
+
+    bridge = UiApprovalBridge(lambda callback: callback(), present)
+    assert bridge.ask(tool, "Direct gateway question") is ApprovalChoice.DENY

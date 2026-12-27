@@ -49,6 +49,22 @@ class ForkDraftFrame(AiChatFrame):
         self.message_box.ChangeValue(draft)
         self.message_box.SetInsertionPointEnd()
 
+    def _button_rows(self, panel: wx.Window, sizer: wx.Sizer, first: list[wx.Button]) -> None:
+        if self._lineage is None:
+            super()._button_rows(panel, sizer, first)
+            return
+        from quill.ui.hosted_ai_dialogs import _PAD, _close_row
+
+        more = self._more_buttons(panel)
+        # Keep the new comparison and Close on a separate, short last row.
+        for buttons in (first, more[:-1]):
+            row = wx.BoxSizer(wx.HORIZONTAL)
+            row.AddStretchSpacer(1)
+            for button in buttons:
+                row.Add(button, 0, wx.RIGHT, _PAD)
+            sizer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
+        _close_row(self, sizer, more[-1])
+
     def _more_buttons(self, panel: wx.Window) -> list[wx.Button]:
         # No links, aside, second opinion, document tools or old saved sessions.
         if self._lineage is None:
@@ -66,7 +82,26 @@ class ForkDraftFrame(AiChatFrame):
             "Each must be reviewed and explicitly sent. Nothing is sent by opening."
         )
         relay.Bind(wx.EVT_BUTTON, lambda _event: self._open_relay())
-        return [button, relay]
+        comparison = wx.Button(panel, label="Compare Two &Independent Fork Replies...")
+        comparison.SetHelpText(
+            "Choose another completed fresh fork with the same reviewed source and exact "
+            "first message, using a different named text AI. Reads only. Nothing is sent."
+        )
+        comparison.Bind(wx.EVT_BUTTON, lambda _event: self._compare_independent())
+        return [button, relay, comparison]
+
+    def _compare_independent(self) -> None:
+        from quill.core.ai.chat_navigation import ChatMessage
+        from quill.ui.ai_conversation_tools import read_message_as_text
+        from quill.ui.independent_fork_review import compare_live_forks
+
+        compare_live_forks(
+            self,
+            announce=self._announce,
+            show=lambda text: read_message_as_text(
+                self, ChatMessage(1, 1, "Independent fork replies", text)
+            ),
+        )
 
     def _open_relay(self) -> None:
         from quill.ui.agent_text_relay_dialog import open_text_relay

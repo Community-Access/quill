@@ -391,7 +391,35 @@ def _text_relay() -> Any:
     return TextRelayDialog(None, exchange, lambda: True, exchange._engines)
 
 
+def _independent_fork_frame() -> Any:
+    from quill.core.ai.agent_fork import prepare_fork
+    from quill.core.ai.conversation_model import ConversationModel, RecordKind
+    from quill.core.ai.fork_comparison import capture_reviewed_source
+    from quill.core.ai.fork_text_draft import fork_draft_text, ready_fork_connections
+    from quill.ui.agent_fork_draft_frame import ForkDraftFrame
+    from tests.unit.ui.test_independent_fork_review import FakeService
+
+    model = ConversationModel()
+    model.start_turn("Review my example")
+    answer = model.append(RecordKind.ANSWER, "Completed synthetic answer")
+    model.finish("completed")
+    preview = prepare_fork(model, 1)
+    draft = fork_draft_text(preview)
+    reviewed = capture_reviewed_source(model, answer.id, preview, draft)
+    service = FakeService()
+    return ForkDraftFrame(
+        None,
+        service,
+        ready_fork_connections(service)[0],
+        draft,
+        consent=lambda: True,
+        announce=lambda _text: None,
+        source=SimpleNamespace(reviewed=reviewed),
+    )
+
+
 SURFACES: dict[str, tuple[str, Callable[[], Any]]] = {
+    "independent-fork-replies": ("", _independent_fork_frame),
     "send-last-answer-to-another-agent": (
         "quill/ui/agent_text_relay_dialog.py::TextRelayDialog::subclass:wx.Dialog",
         _text_relay,

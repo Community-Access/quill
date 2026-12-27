@@ -275,6 +275,9 @@ def test_actual_project_send_plan_review_and_execution_use_attachment_once(
         owner, harness, approval, ui, project
     )
 
+    from tests.unit.ui.agent_native_draft_fixtures import bind_draft
+
+    bind_draft(host)
     AgentWindow.send(host)
     assert host._last_instruction == "Inspect project" and len(confirmed) == 1
     assert requests[0][1].prompt == "Inspect project"

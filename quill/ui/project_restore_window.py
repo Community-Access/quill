@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from quill.core.ai.conversation_model import Record
-from quill.core.ai.restore_identity import DirectRestoreLaunch, TurnAnchor
+from quill.core.ai.conversation_model import ConversationModel, Record, RecordKind, RecordState
+from quill.core.ai.restore_identity import DirectRestoreLaunch, TurnAnchor, turn_anchor
 
 
 class ProjectRestoreWindowMixin:
@@ -27,6 +27,43 @@ class ProjectRestoreWindowMixin:
         self._direct_restore_anchor = anchor
         if anchor is not None:
             self._views.answer.set_restore_review(self._review_restore_readiness)
+            guided = getattr(self._views, "_panels", {}).get("guided")
+            if guided is not None:
+                guided.install_restore_review(
+                    self._review_restore_readiness, self._guided_restore_available
+                )
+
+    def _guided_restore_available(
+        self, model: ConversationModel, session_id: str, identity: str
+    ) -> bool:
+        """The displayed answer must belong to an actual settled direct-turn receipt."""
+        from quill.core.ai.project_task import ProjectTaskRunner
+
+        if self._model is not model or model.session.id != session_id:
+            return False
+        runner = self._runner
+        current = self._project_hooks.current_project
+        if not isinstance(runner, ProjectTaskRunner) or not callable(current):
+            return False
+        try:
+            if current() is not runner.project:
+                return False
+            record = model.record(identity)
+            if record.kind is not RecordKind.ANSWER or record.state is not RecordState.DONE:
+                return False
+            turn = next(row for row in model.turns if row.number == record.turn)
+            anchor = turn_anchor(model, turn)
+            if anchor is None or not any(row is record for row in turn.records):
+                return False
+            matches = tuple(item for item in runner.restore_evidence if item.anchor == anchor)
+            return (
+                len(matches) == 1
+                and matches[0].closed
+                and matches[0].complete
+                and matches[0].provenance is not None
+            )
+        except (KeyError, StopIteration, RuntimeError, ValueError):
+            return False
 
     def _review_restore_readiness(self, identity: str, selected: Callable[[], bool]) -> None:
         import wx

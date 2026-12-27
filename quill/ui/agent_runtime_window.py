@@ -16,16 +16,23 @@ class AgentRuntimeMixin:
     def _register_runtime(self) -> None:
         self._runtime_owner: AgentRuntimeOwner | None = getattr(self._hooks, "runtime_owner", None)
         self._runtime_key = ""
+        from quill.ui.agent_native_draft import draft_lease
+
+        lease = draft_lease(self)
         if self._runtime_owner is not None and self._hooks.submit is None:
             self._runtime_key = self._runtime_owner.register(
                 self._model, close_idle=self._end_idle_runtime, request_stop=self._halt
             )
+            if lease is not None:
+                self._runtime_owner.retain_draft(self._runtime_key, self._model, lease)
             parked = getattr(self, "_parked", None)
             if isinstance(parked, ParkedPresentations):
                 self._runtime_owner.retain_presentations(self._runtime_key, parked)
             from quill.ui.native_idle_task_revisit import install_idle_task_revisit
 
             install_idle_task_revisit(self, self._runtime_owner)
+        elif lease is not None:
+            lease.bind_local_scheduler(self._runtime_owner, getattr(self._hooks, "submit", None))
 
     def _end_idle_runtime(self) -> None:
         runner = getattr(self, "_runner", None)
@@ -97,6 +104,11 @@ class AgentRuntimeMixin:
         self._halt()
 
     def _release_runtime(self) -> None:
+        from quill.ui.agent_native_draft import draft_lease
+
+        lease = draft_lease(self)
+        if lease is not None:
+            lease.close()
         owner: AgentRuntimeOwner | None = getattr(self, "_runtime_owner", None)
         if owner is not None and self._runtime_key:
             owner.release(self._runtime_key)

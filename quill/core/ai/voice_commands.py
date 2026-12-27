@@ -89,11 +89,6 @@ _ALIASABLE = frozenset({
     VoiceCommand.END,
     VoiceCommand.STOP,
 })
-_READ_ONLY = frozenset({
-    PermissionCategory.READ_SELECTION,
-    PermissionCategory.READ_DOCUMENT,
-    PermissionCategory.READ_WORKSPACE,
-})
 
 
 def _normalized(text: str) -> str:
@@ -156,7 +151,7 @@ class VoiceApproval(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class PendingVoiceApproval:
-    """The live broker request identity, not text guessed from an AI message."""
+    """Legacy display fields; these do not certify a live broker Future or effect."""
 
     request_id: str
     category: PermissionCategory
@@ -173,11 +168,13 @@ def voice_approval(
     captured_request_id: str = "",
     readback_request_id: str = "",
 ) -> VoiceApproval:
-    """Return a candidate for the existing broker UI; never grant a task lease.
+    """Classify recognition only; no positive approval is currently possible.
 
-    Denied rules cannot become an approval. A high-risk or outward request
-    always requires the actual native review/confirmation; recognizing a
-    second phrase still does not bypass the broker.
+    A caller-provided category, risk level, outward flag or readback ID is
+    not authoritative per-call provenance. The broker's existing evidence
+    cannot certify a local-only, non-destructive action. Even an exact
+    matching display identity must therefore go to the native review path.
+    This helper never settles a Future or grants a permission.
     """
     if pending is None or not pending.request_id or captured_request_id != pending.request_id:
         return VoiceApproval.NO_ACTION
@@ -187,15 +184,4 @@ def voice_approval(
         return VoiceApproval.NO_ACTION
     if pending.decision is Decision.DENY:
         return VoiceApproval.DENY
-    if (
-        pending.decision is not Decision.PREVIEW_REQUIRED
-        and pending.risk is RiskLevel.LOW
-        and pending.category in _READ_ONLY
-        and not pending.outward_or_destructive
-        and not pending.review_required
-        and (
-            intent.command is VoiceCommand.APPROVE_ONCE or readback_request_id == pending.request_id
-        )
-    ):
-        return VoiceApproval.ALLOW_ONCE
     return VoiceApproval.REVIEW

@@ -226,6 +226,9 @@ def test_stale_target_leaves_explicit_draft_and_queued_worker_message_intact():
     AgentQueueMixin._attach_queue(actor, session)
     owner.select(1)
     actor.instruction = SimpleNamespace(GetValue=lambda: "unsent draft")
+    from tests.unit.ui.agent_native_draft_fixtures import bind_draft
+
+    bind_draft(actor)
     AgentWindow.send(actor)  # stale returns before reading or clearing composer
     assert actor.instruction.GetValue() == "unsent draft" and notices
     assert session.follow_up_source() is None
