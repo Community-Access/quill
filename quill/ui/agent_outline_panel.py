@@ -14,7 +14,7 @@ from quill.core.ai.conversation_outline import OutlineProjection, initially_expa
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 
 
 class AgentOutlinePanel(wx.Panel):
@@ -34,6 +34,7 @@ class AgentOutlinePanel(wx.Panel):
         self._nodes: dict[str, wx.TreeItemId] = {}
         self._reviewing = False
         self._mounted = False
+        label = wx.StaticText(self, label="Conversation outline")
         self.tree = wx.TreeCtrl(self, style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS | wx.TR_SINGLE)
         self.reading_control = self.tree
         set_accessible_name(self.tree, "Conversation outline")
@@ -45,6 +46,7 @@ class AgentOutlinePanel(wx.Panel):
         self.tree.SetMinSize(dip_size(self.tree, 360, 260))
         self._root = self.tree.AddRoot("Conversation")
         sizer = wx.BoxSizer(wx.VERTICAL)
+        sizer.Add(label, 0, wx.LEFT | wx.TOP, dip(self, 4))
         sizer.Add(self.tree, 1, wx.EXPAND)
         self.SetSizer(sizer)
         self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._activate)

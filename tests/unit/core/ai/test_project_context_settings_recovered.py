@@ -104,6 +104,65 @@ def test_settings_refuse_data_inside_project_and_bad_schema(tmp_path):
     assert path.read_text() == '{"version":99,"test":"pytest"}'
 
 
+def test_private_run_settings_preserve_unknown_fields_and_corrupt_bytes(tmp_path):
+    import json
+
+    from quill.core.storage import StoreUnreadableError
+
+    root = tmp_path / "project"
+    root.mkdir()
+    store = ProjectRunSettingsStore(tmp_path / "private", Project(root))
+    path = store._path()
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        '{"version":1,"test":"pytest","build":"","future_field":{"keep":[1,2]}}',
+        encoding="utf-8",
+    )
+    before = store.load()
+    store.save(ProjectRunSettings("pytest", "cargo build"), expected=before)
+    assert json.loads(path.read_text(encoding="utf-8")) == {
+        "version": 1,
+        "test": "pytest",
+        "build": "cargo build",
+        "future_field": {"keep": [1, 2]},
+    }
+    corrupted = b'{"version":1,"test":'
+    path.write_bytes(corrupted)
+    with pytest.raises(StoreUnreadableError):
+        store.save(ProjectRunSettings("pytest", ""))
+    assert path.read_bytes() == corrupted
+    assert not list(root.iterdir())
+
+
+def test_private_run_settings_serialize_competing_expected_saves(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    root = tmp_path / "project"
+    root.mkdir()
+    project = Project(root)
+    data = tmp_path / "private"
+    expected = ProjectRunSettingsStore(data, project).load()
+    barrier = Barrier(2)
+
+    def save(command):
+        store = ProjectRunSettingsStore(data, project)
+        barrier.wait(timeout=5)
+        try:
+            store.save(ProjectRunSettings(command, ""), expected=expected)
+        except ProjectError as error:
+            assert "changed" in str(error)
+            return False
+        return True
+
+    commands = ("pytest", "python -m pytest")
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = tuple(executor.map(save, commands))
+    assert results.count(True) == 1
+    assert ProjectRunSettingsStore(data, project).load().test == commands[results.index(True)]
+    assert not list(root.iterdir())
+
+
 def test_manifest_suggestions_are_not_executed_and_no_script_body_is_copied(tmp_path):
     root = tmp_path / "project"
     root.mkdir()
