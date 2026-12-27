@@ -72,6 +72,7 @@ class AnnouncementService:
         self._sinks: list[Sink] = list(sinks or [])
         self._policy = policy or AnnouncementPolicy()
         self._presentation: PresentationProtection | None = None
+        self._presentation_epoch = 0
         #: One recorded error per channel: the first failure, kept until it
         #: succeeds again, so diagnostics show what broke without a flood.
         self._errors: dict[Channel, str] = {}
@@ -99,6 +100,8 @@ class AnnouncementService:
         No setting or automatic toggle: an app may set this only as one part of
         a complete Presenting entry/exit transaction.
         """
+        if protection is not self._presentation:
+            self._presentation_epoch += 1
         self._presentation = protection
 
     @property
@@ -125,6 +128,7 @@ class AnnouncementService:
         separately -- a broken display must not cost someone their speech.
         """
         protection = self._presentation
+        epoch = self._presentation_epoch
         if protection is not None:
             try:
                 announcement = protection.announcement(announcement)
@@ -134,29 +138,52 @@ class AnnouncementService:
                 announcement = Announcement(
                     text="An important announcement was hidden because protection failed.",
                     severity=announcement.severity,
+                    channels=announcement.channels,
                 )
         decision = self._policy.decide(announcement, record=False)
+        interrupted = False
+
+        def current() -> bool:
+            nonlocal announcement, decision, interrupted
+            if epoch == self._presentation_epoch:
+                return True
+            if not announcement.severity.is_problem:
+                return False
+            # Keep an essential generic error, never the earlier payload or cue.
+            if not interrupted:
+                announcement = Announcement(
+                    text="An important announcement was interrupted by a protection change.",
+                    severity=announcement.severity,
+                    channels=announcement.channels,
+                )
+                decision = self._policy.decide(announcement, record=False)
+                interrupted = True
+            return True
+
         delivered: set[Channel] = set()
         skipped: set[Channel] = set()
         failed: dict[Channel, str] = {}
         for sink in self._sinks:
             channel = sink.channel
-            if not self._allows(decision, announcement, channel):
+            if not current() or not self._allows(decision, announcement, channel):
                 skipped.add(channel)
                 continue
             # A channel that cannot reach the user right now (no display
             # connected, no reader running) is skipped, not failed -- the
             # difference matters in the self-test report.
-            can_deliver = getattr(sink, "can_deliver", None)
-            if callable(can_deliver) and not can_deliver():
-                skipped.add(channel)
-                continue
             try:
+                can_deliver = getattr(sink, "can_deliver", None)
+                if callable(can_deliver) and not can_deliver():
+                    skipped.add(channel)
+                    continue
+                if not current() or not self._allows(decision, announcement, channel):
+                    skipped.add(channel)
+                    continue
                 sink.deliver(self._shaped(announcement, decision, channel))
             except Exception as exc:  # noqa: BLE001 - one channel must never take the others
                 message = (
                     f"{channel.value} announcement failed (details hidden while presenting)"
-                    if protection is not None
+                    if protection is not None or epoch != self._presentation_epoch
                     else f"{channel.value} announcement failed: {exc}"
                 )
                 failed[channel] = message
@@ -166,7 +193,8 @@ class AnnouncementService:
             self._errors.pop(channel, None)
         # Only what reached the user counts as said (#2742): a sink that was
         # unavailable or raised must not suppress the same message on recovery.
-        self._policy.record_delivered(announcement, delivered)
+        if epoch == self._presentation_epoch:
+            self._policy.record_delivered(announcement, delivered)
         return DeliveryReport(
             delivered=frozenset(delivered),
             skipped=frozenset(skipped),
@@ -210,6 +238,7 @@ class AnnouncementService:
         """
         statuses: list[SinkStatus] = []
         seen: set[Channel] = set()
+        epoch = self._presentation_epoch
         for sink in self._sinks:
             try:
                 status = sink.probe()
@@ -228,7 +257,7 @@ class AnnouncementService:
                     detail=status.detail,
                     last_error=recorded,
                 )
-            if self._presentation is not None:
+            if self._presentation is not None or epoch != self._presentation_epoch:
                 # A cached backend exception may contain fragments or a raw
                 # token from before Presenting. Keep the real channel state;
                 # never expose backend diagnostics until the owner exits.

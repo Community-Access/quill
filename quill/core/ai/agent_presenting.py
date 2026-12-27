@@ -57,7 +57,9 @@ class Presenting:
         if not self.enabled:
             return message
         text = self.text(message.text)
-        braille = text if text != message.text else self.text(message.braille_text)
+        # Alternate/compacted braille may be a fragment no redactor can recognize.
+        # Use the same protected semantic sentence on every text channel.
+        braille = text
         channels = message.channels if message.channels is not None else ALL_CHANNELS
         if not message.severity.is_problem:
             channels = channels - {Channel.SOUND}
@@ -68,7 +70,7 @@ class Presenting:
             channels=channels,
             sound_event=self.text(message.sound_event) if Channel.SOUND in channels else "",
             region=self.text(message.region),
-            dedupe_key=text if text != message.text else self.text(message.dedupe_key),
+            dedupe_key=text,
             # No arbitrary objects/secret-bearing metadata reach history/sinks.
             # The raw model and broker still retain their actual records.
             context={},
