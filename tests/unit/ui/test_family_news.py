@@ -335,7 +335,8 @@ def test_the_message_window_shows_the_whole_body_in_a_read_only_box(
     )
     assert family_news.show_message_dialog(host, item) == "details"
     assert seen["value"] == (
-        "Update now\nPublished 20 December 2026.\n\nOne.\n\nTwo.\n\nThree.\n\nApplies until 2027-01-31."
+        "Update now\nPublished 20 December 2026.\n\nOne.\n\nTwo.\n\nThree."
+        "\n\nApplies until 2027-01-31."
     )
     assert seen["style"] == (True, False)
     assert len(focused) == 1  # the focus starts in the message, and nothing is said
