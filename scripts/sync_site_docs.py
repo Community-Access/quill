@@ -83,6 +83,9 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         "key-card": "key-card.html",
         "prd": "prd.html",
         "release-notes": "release-notes-2.0.html",
+        # The 2.0 announcement, which the /cast/ download page links to
+        # (2026-12-27), generated from the repo like Radio's and Weather's.
+        "announcement": "announcement-2.0.html",
         # The changelog moved into docs/ beside the other Cast documents and
         # joined the site with 2.0.0 (2026-10-03).
         "changelog": "CHANGELOG.html",

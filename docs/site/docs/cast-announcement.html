@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Cast 2.0.0: your podcasts, one window, every key</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-cast-200-your-podcasts-one-window-every-key">QUILL Cast
+2.0.0: your podcasts, one window, every key</h1>
+<p>You open Cast in the morning, and before you touch a key it tells you
+what came in overnight: “Since yesterday: 4 new episodes from 3
+podcasts. They are in the Inbox.” You press Enter and the first one
+plays. The guest talks slowly, so you nudge the speed up, and Cast keeps
+that speed for that podcast alone. Later you want one line from a long
+interview, so you turn the episode into words on your own computer and
+read it like a book. QUILL Cast 2.0.0 is a free podcast app for Windows,
+made for people who listen with JAWS, NVDA or Narrator.</p>
+<h2 id="one-window-and-it-talks-to-you">One window, and it talks to
+you</h2>
+<p>Cast is one window. Every list in it works from the keyboard. Every
+button says what it will act on, so you hear “Play Blind Abilities”,
+never a bare “Play”. When something happens, Cast tells you in a plain
+sentence. Your Inbox, the Play Queue, Downloads and Continue Listening
+are all places in that one window, and <strong>Go To</strong> (Ctrl+G)
+reaches any of them.</p>
+<h2 id="your-library-in-a-minute">Your library, in a minute</h2>
+<p>Press Ctrl+N for <strong>Add Podcast</strong>, type a name and press
+Enter on a result. Before you follow anything, Cast tells you what the
+podcast is about and what its last ten episodes were called, so you know
+you have the right one.</p>
+<p>Coming from another app? Bring your list across as an OPML file,
+folders and all. In the list of podcasts to import, press Space on any
+you want to leave behind. Or press Ctrl+Alt+B to follow the American
+Council of the Blind’s whole podcast directory in one step.</p>
+<p>Fancy a book? <strong>Add an Audiobook Collection</strong>
+(Ctrl+Alt+F9) brings in a shelf of free LibriVox audiobooks, such as
+Children’s Classics or Science Fiction. Each book arrives as a podcast,
+with one episode for each chapter.</p>
+<h2 id="find-something-new">Find something new</h2>
+<p><strong>Browse Podcasts</strong> (Ctrl+Alt+Shift+F9) lays out Apple’s
+charts, its categories and what is trending on Podcast Index as one tree
+you can arrow through. You can play an episode before you follow
+anything. When a friend sends you a link to one episode, <strong>Open
+Episode Link</strong> (Ctrl+Alt+Shift+F8) opens exactly that
+episode.</p>
+<h2 id="listening-that-feels-natural">Listening that feels natural</h2>
+<p>A few keys do almost everything. Ctrl+Right Arrow skips ahead and
+Ctrl+Left Arrow goes back. Ctrl+Shift+W tells you exactly where you are,
+chapter and all. When an episode has chapters, Ctrl+Alt+Right Arrow and
+Ctrl+Alt+Left Arrow move between them. In <strong>Now Playing</strong>
+(Ctrl+Alt+2), hold down Shift and Right Arrow to race ahead at four
+times speed through an ad break. Let go, and Cast drops back to your own
+pace.</p>
+<p>Speed goes up to five times normal. In Preferences you can raise the
+top speed as high as 100 times. <strong>Set Speed</strong>
+(Ctrl+Alt+Shift+Up Arrow) understands a plain number like 2.5, or words
+like “double” or “+20%”.</p>
+<h2 id="read-what-was-said">Read what was said</h2>
+<p>Select a downloaded episode and press Alt+Shift+T to make a
+transcript. Cast comes with speech models for English and Spanish, so
+this works with no internet connection, and the audio never leaves your
+computer. Press Alt+Shift+R to read it. In the reader, S moves to the
+next change of speaker, and Ctrl+Period takes you to the words being
+spoken now. If you want to know who said what, turn on <strong>Find
+speakers</strong>, an optional download.</p>
+<h2 id="cast-keeps-watch-so-you-do-not-have-to">Cast keeps watch, so you
+do not have to</h2>
+<p>New episodes wait in your Inbox, filed into the same folders as your
+podcasts if you like. From any list, an episode’s context menu can put
+it at the top of the Play Queue or take it out again. Notifications
+remember what arrived while you were busy.</p>
+<p>If a podcast quietly moves to a new address, Cast goes looking for
+it. It checks that the new address really plays, then offers it to you,
+with everything you have heard kept. And if you change your mind about
+almost anything, Ctrl+Z takes it back.</p>
+<h2 id="ai-only-when-you-ask">AI, only when you ask</h2>
+<p>AI can summarise show notes, answer a question about them, or suggest
+folders for a messy library. It answers on the AI you pick in
+<strong>Choose Your AI</strong> (Ctrl+Shift+F8): the free AI the QUILL
+project hosts, your ChatGPT plan, or your own key. Nothing is sent until
+you ask, and nothing in your library changes until you say so.</p>
+<h2 id="update-or-install-cast-200">Update or install Cast 2.0.0</h2>
+<p>If you have QUILL Cast already, choose <strong>Check for
+Updates</strong> on the Help menu (Ctrl+Alt+U), or install 2.0.0 over
+the version you have. Your podcasts, folders, places in episodes, notes,
+bookmarks and settings all carry over. QUILL Cast 2.0.0 runs on Windows
+10 or later, 64-bit, as an installer or a portable ZIP. It is free.</p>
+<p>New to Cast? A short welcome says hello the first time. F1 explains
+any window you are in, and <strong>Tutorials</strong> on the Help menu
+(Ctrl+Alt+F1) opens guided lessons that notice what you do and move on
+with you.</p>
+<p>The <a href="cast-release-notes.html">QUILL Cast 2.0 release notes</a>
+tour every part of this release, and the <a href="cast-userguide.html">QUILL
+Cast user guide</a> walks through each task. Every change is in the <a
+href="cast-changelog.html">QUILL Cast changelog</a>.</p>
+<p>Thank you to everyone who sent in a feed that would not load and told
+us where they got stuck. You made Cast better for every listener. Happy
+listening.</p>
+</main>
+</body>
+</html>
