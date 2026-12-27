@@ -39,7 +39,7 @@ class LegacyReviewViews:
         self.dialog = dialog
         self.model = model
         self.sizer = sizer
-        self.close = close
+        self._close_button = close
         self.announce = announce
         self.panels: dict[str, Any] = {}
         self._positions: dict[str, ViewPosition] = {}
@@ -61,7 +61,7 @@ class LegacyReviewViews:
                 self.model,
                 sessions=lambda: (self.model,),
                 open_session=lambda _identity: None,
-                review_only_exit=self.close.SetFocus,
+                review_only_exit=self._close_button.SetFocus,
                 **common,
             )
             controls = (panel.messages, panel.review)
@@ -99,7 +99,7 @@ class LegacyReviewViews:
         self.panels[look] = panel
         # New panels are created after Close. Keep the native Tab order
         # in the same order as the visual sizer when they are shown.
-        panel.MoveBeforeInTabOrder(self.close)
+        panel.MoveBeforeInTabOrder(self._close_button)
         self.sizer.Insert(1, panel, 1, wx.EXPAND | wx.ALL, dip(self.dialog, 8))
         self.sizer.Show(panel, False)
         return panel

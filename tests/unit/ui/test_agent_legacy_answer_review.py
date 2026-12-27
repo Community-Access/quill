@@ -251,7 +251,9 @@ def test_legacy_look_selection_replays_only_one_owned_model_and_restores_exact_p
         assert len(model._subscribers) == 1
         assert visibility[-1] == (answer, True)
     finally:
-        views.detach()
+        views.close()
+    assert not model._subscribers
+    views.use("Answer List")  # retired review cannot reattach after closing
     assert not model._subscribers
 
 

@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -138,6 +139,69 @@ def test_transition_during_immediate_write_does_not_rearm_stale_window(monkeypat
     writer.close()
 
 
+def test_owner_lifetime_uses_stable_event_id_and_retires_invalid_bind(monkeypatch):
+    class Frame:
+        def __init__(self, *, going=False, bind_fails=False):
+            self.going = going
+            self.bind_fails = bind_fails
+            self.callback = None
+
+        def IsBeingDeleted(self):
+            return self.going
+
+        def GetId(self):
+            return 42
+
+        def Bind(self, _event, callback):
+            if self.bind_fails:
+                raise RuntimeError("native peer destroyed")
+            self.callback = callback
+
+    fake_wx = SimpleNamespace(
+        Window=Frame,
+        EVT_WINDOW_DESTROY=object(),
+        GetApp=lambda: None,
+    )
+    monkeypatch.setitem(sys.modules, "wx", fake_wx)
+
+    def install(frame):
+        service = AnnouncementService()
+        engine = Engine()
+        _install_speech_and_braille(
+            service, engine, SimpleNamespace(), SimpleNamespace(frame=frame)
+        )
+        return service, engine
+
+    frame = Frame()
+    service, engine = install(frame)
+    assert len(service._presentation_transitions._listeners) == 1
+
+    def event(window_id):
+        return SimpleNamespace(GetId=lambda: window_id, GetEventObject=object, Skip=lambda: None)
+
+    frame.callback(event(43))
+    assert len(service._presentation_transitions._listeners) == 1
+    frame.callback(event(42))  # different wrapper, exact stable owner ID
+    assert not service._presentation_transitions._listeners
+    service.announce(Announcement(text="stale", channels=frozenset({Channel.BRAILLE})))
+    assert not engine.words
+
+    for frame in (Frame(going=True), Frame(bind_fails=True)):
+        service, engine = install(frame)
+        assert not service._presentation_transitions._listeners
+        service.announce(Announcement(text="stale", channels=frozenset({Channel.BRAILLE})))
+        assert not engine.words
+
+
+def _pump_native(application, until, seconds=5.0):
+    # A top-level Destroy queues native teardown; pump until the actual
+    # event has retired the subscription, with the same bound as lifetime tests.
+    deadline = time.monotonic() + seconds
+    while not until() and time.monotonic() < deadline:
+        application.Yield(True)
+        time.sleep(0.01)
+
+
 @pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"),
     reason="native owner destruction requires wx display",
@@ -150,8 +214,48 @@ def test_native_owner_destruction_unsubscribes_actual_writer(wx_session_app):
     _install_speech_and_braille(service, Engine(), SimpleNamespace(), SimpleNamespace(frame=frame))
     assert len(service._presentation_transitions._listeners) == 1
     frame.Destroy()
-    wx_session_app.Yield()
+    _pump_native(wx_session_app, lambda: not service._presentation_transitions._listeners)
     assert not service._presentation_transitions._listeners
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native owner destruction requires wx display",
+)
+def test_child_destroy_does_not_retire_braille_owner(wx_session_app):
+    import wx
+
+    frame = wx.Frame(None)
+    child = wx.Panel(frame)
+    service = AnnouncementService()
+    _install_speech_and_braille(service, Engine(), SimpleNamespace(), SimpleNamespace(frame=frame))
+    child.Destroy()
+    wx_session_app.Yield()
+    assert len(service._presentation_transitions._listeners) == 1
+    frame.Destroy()
+    _pump_native(wx_session_app, lambda: not service._presentation_transitions._listeners)
+    assert not service._presentation_transitions._listeners
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native owner destruction requires wx display",
+)
+@pytest.mark.parametrize("destroy_processed", [False, True])
+def test_install_on_destroyed_native_owner_retires_writer(wx_session_app, destroy_processed):
+    import wx
+
+    frame = wx.Frame(None)
+    frame.Destroy()
+    if destroy_processed:
+        _pump_native(wx_session_app, lambda: not frame)
+        assert not frame
+    service = AnnouncementService()
+    engine = Engine()
+    _install_speech_and_braille(service, engine, SimpleNamespace(), SimpleNamespace(frame=frame))
+    assert not service._presentation_transitions._listeners
+    service.announce(Announcement(text="stale", channels=frozenset({Channel.BRAILLE})))
+    assert not engine.words
 
 
 def test_transition_during_old_timer_cancellation_refuses_raw_new_write(monkeypatch):

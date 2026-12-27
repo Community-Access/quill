@@ -353,8 +353,6 @@ def _install_speech_and_braille(
 
 def _bind_braille_owner_close(host: Any, coalescer: CoalescingBrailleWriter) -> None:
     frame = getattr(host, "frame", host)
-    if not callable(getattr(frame, "Bind", None)):
-        return
     try:
         import wx
     except ImportError:
@@ -362,12 +360,29 @@ def _bind_braille_owner_close(host: Any, coalescer: CoalescingBrailleWriter) -> 
     if not isinstance(frame, wx.Window):
         return
 
-    def destroyed(event: wx.WindowDestroyEvent) -> None:
-        if event.GetEventObject() is frame:
-            coalescer.close()
-        event.Skip()
+    from quill.ui.surface_lifetime import destroy_event_matches, window_is_going
 
-    frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+    if window_is_going(frame):
+        coalescer.close()
+        return
+    try:
+        # wxMSW may supply a different Python wrapper at destruction. Match
+        # the owner's stable native ID, not a child's propagated destroy.
+        window_id = frame.GetId()
+
+        def destroyed(event: wx.WindowDestroyEvent) -> None:
+            if destroy_event_matches(event, frame, window_id):
+                coalescer.close()
+            event.Skip()
+
+        frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+    except RuntimeError:
+        # A real native owner can die while the service is being constructed.
+        # Retire its writer immediately rather than leaving a live subscription.
+        coalescer.close()
+        return
+    if window_is_going(frame):
+        coalescer.close()
 
 
 def _install_sound(service: AnnouncementService, host: Any) -> None:
