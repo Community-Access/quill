@@ -261,12 +261,13 @@
     {
       "app": "quillscan",
       "versions": [
-        "1.3.0+1"
+        "1.3.0+1",
+        "1.3.1+1"
       ],
       "reader": "v2-feed",
       "asset_prefix": "QuillScan",
       "channel": "stable",
-      "reports_up_to": "1.3.0+1",
+      "reports_up_to": "1.3.1+1",
       "reports_note": "quill-app-version.ini [app] version/version_build beside QuillScan.exe, else the code's own VERSION+BUILD",
       "installer": {
         "name": "QuillScan-Setup-{version}-x64os.exe",
@@ -283,7 +284,7 @@
         "/LOG="
       ],
       "runtime": "own PyInstaller onedir, no shared runtime",
-      "reader_note": "its first release on the signed v2 feed (2026-12-26): Help > Check for updates reads quillscan.json through feed_fetch.releases_for_check, falling back to the GitHub listing only when no feed is published"
+      "reader_note": "its first release on the signed v2 feed (2026-12-26): Help > Check for updates reads quillscan.json through feed_fetch.releases_for_check, falling back to the GitHub listing only when no feed is published. At quill-quillscan-v1.3.1-build.1 (8691eb25, promoted Stable 2026-12-27), the shared feed reader, verification key, versioning, installed version lookup and offer logic are unchanged; its installer and portable name templates and version/version_build markers remain unchanged, and the signed build reports 1.3.1+1"
     },
     {
       "app": "quill",

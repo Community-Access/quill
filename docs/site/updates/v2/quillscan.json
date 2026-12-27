@@ -2,19 +2,74 @@
   "format": "quillville-release-feed/2",
   "app": "quillscan",
   "app_name": "QUILL Scan",
-  "sequence": 4,
-  "generated_at": "2026-12-27T00:31:45Z",
-  "expires_at": "2027-03-27T00:31:45Z",
+  "sequence": 6,
+  "generated_at": "2026-12-27T18:14:36Z",
+  "expires_at": "2027-03-27T18:14:36Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "1.3.0+1"
+      "current": "1.3.1+1"
     },
     "beta": {
-      "current": "1.3.0+1"
+      "current": "1.3.1+1"
     }
   },
   "releases": [
+    {
+      "version": "1.3.1+1",
+      "tag": "quill-quillscan-v1.3.1-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-27T18:11:42Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-27T18:14:36Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval: yes, publish 1.3.1; Beta bypassed, sign-off docs/qa/signoffs/quillscan-1.3.1.md"
+        }
+      ],
+      "published_at": "2026-12-27T18:11:42Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-quillscan-v1.3.1-build.1",
+      "notes_summary": "What's new since 1.3.0\n\n- F5 with no scanner says how to open files. With no scanner chosen, F5 said only \"That is not available right now.\" It now does what F5 is meant to: it gets a page from whichever Get pages from choice you made, so with Pictures or PDFs on this computer chosen it opens the file chooser, and with the flatbed it looks for a scanner. When none is found, and wherever Scan says no scanner was found, it adds: \"PDFs, pictures and documents open without a scanner: choose Batch, Add files (Ctrl+Shift+O).\"",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "QuillScan-Portable-1.3.1-amd64.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.1-build.1/QuillScan-Portable-1.3.1-amd64.zip",
+          "size": 329179536,
+          "sha256": "d75d4d07d65cfa9e7f1be88c82f4ea5551cbfc7d3cf25c922f967beadfe1b927"
+        },
+        {
+          "kind": "installer",
+          "name": "QuillScan-Setup-1.3.1-x64os.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.1-build.1/QuillScan-Setup-1.3.1-x64os.exe",
+          "size": 233427616,
+          "sha256": "180739e08f516095a72a0ea72dec97a2e5d0e3a7b62e583e22051bc0c8ccbccb"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {},
+      "reads_formats": {},
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "1.3.0+1",
+        "1.2.0-build.1"
+      ],
+      "min_safe_downgrade": "1.2.0-build.1",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "1.3.0+1",
       "tag": "quill-quillscan-v1.3.0-build.1",

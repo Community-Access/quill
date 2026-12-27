@@ -339,10 +339,12 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill/apps/player.py",
         "_BUILD",
         "standalone/player/docs/CHANGELOG.md",
-        # Its own installer since 2026-12-15 (owner decision); still held, so
-        # no update channel or feed until it is released.
+        # Its own installer since 2026-12-15 (owner decision). Un-held
+        # 2026-12-27 for its 1.0.0 release (owner: "when Player is ready
+        # release it as well"), so it has channels, an updater profile and a
+        # signed v2 feed, and the feed tools can publish and promote it.
         "standalone/player/scripts/build_release.ps1",
-        wave="held",
+        wave="companion",
         wrapper="standalone/player",
         # No snapshot files, on purpose. A channel snapshot keeps what a
         # rollback needs to put back. Player's own file, media-player-app.json,
