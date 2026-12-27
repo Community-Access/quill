@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T00:04:57Z",
+  "generated_at": "2026-12-27T00:07:12Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -566,10 +566,8 @@
       "name": "QUILL Scan",
       "asset_prefix": "QuillScan",
       "tag_key": "quillscan",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.scan",
       "summary": "Scan paper and turn it into a page image and text you can read and edit.",
       "description": "QUILL Scan turns paper on a scanner into a page image and editable text. Scanning and recognition run on your computer, and every online command asks first. Use it to read your mail, keep a copy of a document, or describe a picture on the page.",
@@ -954,6 +952,5 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ],
-  "signature_ed25519": "CGvzIsWqUfU9Xzxgfy3eOooA+l5aN0+h0FUQ+v2mNxP0Cs9yLKk44WVTTlo2L/gBTseia6+P/y3kTSHTs7ZzCw=="
+  ]
 }
