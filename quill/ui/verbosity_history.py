@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 import wx
 
+from quill.core.announce.presentation_transition import ReplayLease
 from quill.core.verbosity.history import AnnouncementHistory
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
 from quill.ui.dpi import dip_size
@@ -32,7 +33,9 @@ class VerbosityHistoryDialog:
         self._history = history
         self._announce = announce_cb or (lambda _m: None)
         self._copy = copy_cb or (lambda _t: None)
+        epoch = history.presentation_epoch
         self._entries = list(history.all())
+        self._visible: list = []
 
         self.dialog = wx.Dialog(
             parent, title="Announcement history", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -88,7 +91,21 @@ class VerbosityHistoryDialog:
         self._clear_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_clear())
         close_btn.Bind(wx.EVT_BUTTON, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
         self.dialog.Bind(wx.EVT_CLOSE, lambda _e: self.dialog.EndModal(wx.ID_CLOSE))
+        self._lease = ReplayLease(history, epoch, self._invalidate)
         self._repopulate()
+
+    def _invalidate(self) -> None:
+        self._entries.clear()
+        self._visible.clear()
+        self._filter.ChangeValue("")
+        self._list.Clear()
+        self._detail.ChangeValue("")
+        for button in (self._replay_btn, self._copy_btn, self._explain_btn, self._clear_btn):
+            button.Disable()
+        if self.dialog.IsModal():
+            self.dialog.EndModal(wx.ID_CANCEL)
+        else:
+            self.dialog.Hide()
 
     def _filtered(self) -> list:
         needle = self._filter.GetValue().strip().lower()
@@ -99,6 +116,8 @@ class VerbosityHistoryDialog:
         ]
 
     def _repopulate(self) -> None:
+        if not self._lease.valid:
+            return
         self._list.Clear()
         self._visible = self._filtered()
         for entry in self._visible:
@@ -111,6 +130,8 @@ class VerbosityHistoryDialog:
             self._detail.SetValue("")
 
     def _selected_entry(self):
+        if not self._lease.valid:
+            return None
         index = self._list.GetSelection()
         if index < 0 or index >= len(self._visible):
             return None
@@ -138,6 +159,8 @@ class VerbosityHistoryDialog:
             self._announce(entry.trace.to_text())
 
     def _on_clear(self) -> None:
+        if not self._lease.valid:
+            return
         if not self._entries:
             self._announce("History is already empty.")
             return
@@ -151,7 +174,7 @@ class VerbosityHistoryDialog:
             wx.YES_NO | wx.ICON_QUESTION | wx.NO_DEFAULT,
             self.dialog,
         )
-        if confirm not in (wx.YES, wx.ID_YES):
+        if confirm not in (wx.YES, wx.ID_YES) or not self._lease.valid:
             return
         self._history.clear()
         self._entries = []
@@ -159,9 +182,11 @@ class VerbosityHistoryDialog:
         self._announce("History cleared.")
 
     def show(self) -> int:
-        result = self.dialog.ShowModal()
-        self.dialog.Destroy()
-        return result
+        try:
+            return self.dialog.ShowModal() if self._lease.valid else wx.ID_CANCEL
+        finally:
+            self._lease.close()
+            self.dialog.Destroy()
 
     def close(self) -> None:
         self.dialog.EndModal(wx.ID_CLOSE)
