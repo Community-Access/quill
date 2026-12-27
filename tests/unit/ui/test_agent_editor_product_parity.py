@@ -72,6 +72,8 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
     product, wx_session_app, tmp_path, monkeypatch
 ):
     import wx
+
+    from quill.apps.lite_shell import QuillLiteShell
     from quill.apps.lite_window import DocumentFrame
     from quill.core.ai.agent_look_preferences import LookPreference
     from quill.core.ai.conversation_model import RecordKind
@@ -93,15 +95,30 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
         editor.editor = wx.TextCtrl(outer, value="Original document")
         editor._announce_service = lambda: AnnouncementService([])
     else:
-        outer = wx.MDIParentFrame(None)
-        editor = DocumentFrame.__new__(DocumentFrame)
-        wx.MDIChildFrame.__init__(editor, outer, title="QUILL Lite test document")
-        editor.control = wx.TextCtrl(editor, value="Original document")
-        editor.app = SimpleNamespace(
+        app = SimpleNamespace(
             settings=LiteSettings(agent_first_run_seen=True),
             voice=SimpleNamespace(braille=lambda _text: None),
             save_settings=lambda: True,
+            frames=[],
+            active_frame=None,
         )
+        # Use the actual Lite shell: it installs its placeholder menu before
+        # disabling wx's automatic Window menu. The real document constructor
+        # then creates the MDI child without a system menu (wxMSW).
+        outer = QuillLiteShell(app, (900, 700))
+        app.shell = outer
+        editor = DocumentFrame.__new__(DocumentFrame)
+        wx.MDIChildFrame.__init__(
+            editor,
+            app.shell,
+            wx.ID_ANY,
+            title="QUILL Lite test document",
+            style=wx.DEFAULT_FRAME_STYLE & ~wx.SYSTEM_MENU,
+        )
+        editor.control = wx.TextCtrl(editor, value="Original document")
+        editor.app = app
+        app.frames.append(editor)
+        app.active_frame = editor
     notices = []
     editor._announce = notices.append
     # Crossing the provider permission/account boundary is out of scope. The

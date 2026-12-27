@@ -29,15 +29,13 @@ class ProjectController(Controller):
         return self.active
 
 
-def test_real_project_bridge_waits_for_explicit_identity_on_activation(monkeypatch):
+def test_real_project_bridge_waits_for_explicit_identity_on_activation(monkeypatch, wx_call_after):
     from quill.ui import project_command_dialog
 
     actor = ProjectController()
     posts = SimpleQueue()
     shown, answers = [], []
-    monkeypatch.setattr(
-        project_task_window.wx, "CallAfter", lambda fn, *args: posts.put(lambda: fn(*args))
-    )
+    wx_call_after(lambda fn, *args, **kwargs: posts.put(lambda: fn(*args, **kwargs)))
     monkeypatch.setattr(project_task_window, "_app_in_front", lambda: False)
     monkeypatch.setattr(
         project_command_dialog, "ask_command", lambda _w, _a, q: (shown.append(q), "once")[1]
@@ -128,7 +126,7 @@ def test_explicit_permission_scope_does_not_open_nested_unrelated_request(monkey
     assert shown == ["First", "Second"] and second.answered
 
 
-def test_active_project_prompt_stop_during_modal_keeps_denial(monkeypatch):
+def test_active_project_prompt_stop_during_modal_keeps_denial(monkeypatch, wx_call_after):
     from quill.ui import project_command_dialog
 
     actor = ProjectController()
@@ -136,9 +134,7 @@ def test_active_project_prompt_stop_during_modal_keeps_denial(monkeypatch):
     posts = SimpleQueue()
     outcomes = []
     ui = ProjectWindowUi(actor)
-    monkeypatch.setattr(
-        project_task_window.wx, "CallAfter", lambda fn, *args: posts.put(lambda: fn(*args))
-    )
+    wx_call_after(lambda fn, *args, **kwargs: posts.put(lambda: fn(*args, **kwargs)))
 
     def ask(_window, _assessment, _question):
         # Nested wx event loop delivers explicit Stop while dialog is open.

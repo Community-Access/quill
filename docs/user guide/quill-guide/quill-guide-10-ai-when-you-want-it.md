@@ -3334,8 +3334,10 @@ Document Task** (Ctrl+3) for a multi-step task. With a project open in the
 Developer profile, Ctrl+3 opens the project task instead. Task actions require
 an AI connection that can run tools. The AI agreement still applies.
 
-Inside these windows, choose **View > Agent Look...** (Ctrl+Shift+L when that
-shortcut is available). The list is a chooser, not a cycle. Arrow to a look
+Inside the agent or AI Conversation window, press F10 to reach that window’s
+own menu bar, then choose **Agent Look...** from its **View** menu. This is
+not the editor’s View menu. Ctrl+Shift+L opens the chooser when that shortcut
+is available. The list is a chooser, not a cycle. Arrow to a look
 and press Enter; Escape leaves the current look unchanged. The conversation
 and the unsent draft are the same whichever you choose.
 
@@ -3406,7 +3408,8 @@ stated limits.
 
 ### Optional local voice controls
 
-Choose **View > Agent voice controls...** in a supported native window.
+In a supported native agent window, choose **Agent voice controls...** from
+that window’s **View** menu.
 Voice input and its separate local reply voice start off. Screen-reader
 speech continues to work normally; you need not turn on either voice feature.
 
@@ -3441,7 +3444,8 @@ approval must be answered separately.
 ### Learn a look without touching real work
 
 New profiles have a learning chooser; existing profiles keep their familiar
-look. Use **View > Agent learning presets...** to change preferences later.
+look. Use **Agent learning presets...** on the agent window’s **View** menu
+to change preferences later.
 A preset previews its choices; select the settings you want to apply.
 **Practice an Agent Look** in View opens a guided sample document, where you
 can try reading, review, accepting and rejecting sample changes, and undo
