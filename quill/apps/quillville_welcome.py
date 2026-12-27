@@ -246,7 +246,8 @@ class WelcomeDialog(wx.Dialog):
         self.finish.Show(last)
         (self.finish if last else self.next).SetDefault()
         self.Layout()
-        self._first[self.index].SetFocus()
+        if self.IsShown():  # before Show, _on_show focuses (a SetFocus now fails)
+            self._first[self.index].SetFocus()
 
     def focus_page(self) -> None:
         """Focus the shown page's first control (the read-only box on page one)."""

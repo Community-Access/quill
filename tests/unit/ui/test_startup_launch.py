@@ -332,3 +332,48 @@ def test_settings_apply_writes_the_choice_and_the_run_key(monkeypatch) -> None:
     )
     startup_launch.apply_editor_startup(settings)
     assert calls == [("choice", "quill", True), ("run", True, True)]
+
+
+class _ModalFrame:
+    """A frame a launch-time modal can disable, and that can be activated."""
+
+    def __init__(self, enabled: bool) -> None:
+        self.enabled = enabled
+        self.handlers: list[object] = []
+
+    def IsEnabled(self) -> bool:  # noqa: N802 - wx's name
+        return self.enabled
+
+    def Bind(self, _event: object, handler: object) -> None:  # noqa: N802
+        self.handlers.append(handler)
+
+    def Unbind(self, _event: object, handler: object) -> None:  # noqa: N802
+        self.handlers.remove(handler)
+
+
+def test_initial_focus_waits_for_a_launch_modal_to_close(monkeypatch) -> None:
+    """Focus on a frame a modal has disabled fails ("'SetFocus' failed with
+    error 0x00000057"); it lands once the frame is active again instead."""
+    import wx
+
+    queued: list[tuple[object, tuple[object, ...]]] = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: queued.append((fn, args)))
+    focused: list[bool] = []
+    frame = _ModalFrame(enabled=False)
+
+    startup_launch.focus_when_usable(frame, lambda: focused.append(True))
+    assert focused == [] and len(frame.handlers) == 1
+
+    event = SimpleNamespace(Skip=lambda: None, GetActive=lambda: True)
+    frame.handlers[0](event)
+    assert frame.handlers == []
+    frame.enabled = True
+    fn, args = queued.pop()
+    fn(*args)
+    assert focused == [True]
+
+
+def test_initial_focus_on_a_usable_frame_is_immediate() -> None:
+    focused: list[bool] = []
+    startup_launch.focus_when_usable(_ModalFrame(enabled=True), lambda: focused.append(True))
+    assert focused == [True]

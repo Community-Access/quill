@@ -420,6 +420,12 @@ class RadioAppFrame(
         the menu bar is reachable straight away (#1193): a pre-show SetFocus does
         not stick, which left the window opening with no control focused -- the
         first Alt then opened the window's system menu instead of the app menu."""
+        enabled = getattr(self.frame, "IsEnabled", None)
+        if callable(enabled) and not enabled():  # a launch modal is up: focus once it closes
+            from quill.ui.startup_launch import focus_when_usable
+
+            focus_when_usable(self.frame, self._focus_initial_control)
+            return
         host = getattr(self, "_main_view_host", None)
         if host is not None:
             host.focus_current()
