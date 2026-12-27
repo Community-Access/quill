@@ -23,30 +23,33 @@ class Presenting:
         return redact_presenting_text(text) if self.enabled else text
 
     def record(self, record: Record) -> Record:
-        """Keep stable identity, derive alternate text from safe full text if masked."""
+        """Keep stable identity and derive every protected alternate from canonical text."""
         if not self.enabled:
             return record
         full = self.text(record.full_text)
-        changed = full != record.full_text
-        # A previously compacted/spoken derivative may contain a fragment of a
-        # secret no longer recognizable by redaction; derive from masked full
-        # text whenever that source changed.
+        # Every alternate is a derivative, not a separate trusted source. Even
+        # when the canonical text needs no redaction, a previously cached or
+        # imported alternate may contain an isolated secret fragment.
+        semantic = full
+        if not full.strip() and any(
+            (record.summary, record.speech_text, record.braille_text, record.classic_text)
+        ):
+            semantic = f"{record.kind.value} details hidden while presenting."
         speaker = self.text(record.speaker)
-        classic = record.classic_text
-        if classic is not None:
-            classic = (
-                f"{speaker}: {full}"
-                if changed and speaker
-                else (full if changed else self.text(classic))
-            )
-        braille = speakable_line(full) if changed else self.text(record.braille_text)
+        classic = None
+        if record.classic_text is not None:
+            classic = f"{speaker}: {semantic}" if speaker else semantic
+        summary = " ".join(semantic.split())
+        if len(summary) > 240:
+            summary = summary[:237] + "..."
+        braille = speakable_line(semantic)
         if len(braille) > 120:
             braille = braille[:117] + "..."
         return replace(
             record,
             full_text=full,
-            summary=" ".join(full.split()) if changed else self.text(record.summary),
-            speech_text=spoken_delivery(full) if changed else self.text(record.speech_text),
+            summary=summary,
+            speech_text=spoken_delivery(semantic),
             braille_text=braille,
             speaker=speaker,
             classic_text=classic,
