@@ -24,6 +24,7 @@ from quill.apps.scan_describe import ScanDescribe
 from quill.apps.scan_diagnose import ScanBlankDiagnosis, flatbed_source
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_failed_jobs import ScanFailedJobs
+from quill.apps.scan_family import ScanFamilyMixin
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_flatbeds import FlatbedSearch, choices, scanners_found_message
@@ -115,6 +116,7 @@ class ScanWindow(
     RepeatMessage,
     ScanAiMixin,
     ScanSettings,
+    ScanFamilyMixin,
     ScanHelpCommands,
     ScanMenus,
     wx.Frame,
@@ -642,6 +644,11 @@ def main():
     # to its own data folder before anything else can ask where to write.
     # (Trust comes first by rule, test_tls_one_check; it writes nothing.)
     scan_paths.enter_portable_mode()
+    # Then a queued Data Folder move or family settings restore, before any data
+    # read: every family app's main() runs it (quill.core.data_location).
+    from quill.core.data_location import apply_pending_at_launch
+
+    apply_pending_at_launch()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 
     enable_dpi_awareness()

@@ -126,6 +126,8 @@ class MenuBuilderMixin:
         self._id_undo_and_say = wx.NewIdRef()
         self._id_restore_backup = wx.NewIdRef()
         self._id_restore_previous_version = wx.NewIdRef()
+        self._id_backup_family_settings = wx.NewIdRef()
+        self._id_restore_family_settings = wx.NewIdRef()
         self._id_save_session = wx.NewIdRef()
         self._id_open_session = wx.NewIdRef()
         self._id_clear_recent_sessions = wx.NewIdRef()
@@ -407,6 +409,16 @@ class MenuBuilderMixin:
         file_menu.Append(
             self._id_restore_previous_version,
             self._menu_label(_("Restore Previous Version..."), "file.restore_previous_version"),
+        )
+        # The family's settings in one file, the same as QuillVille's Tools menu and
+        # QUILL Lite's File menu, for moving to a new computer.
+        file_menu.Append(
+            self._id_backup_family_settings,
+            self._menu_label(_("Back Up Family Settings..."), "file.backup_family_settings"),
+        )
+        file_menu.Append(
+            self._id_restore_family_settings,
+            self._menu_label(_("Restore Family Settings..."), "file.restore_family_settings"),
         )
         file_menu.AppendSeparator()
         # --- Current-file operations (Power Tools recirculation, menus.md Phase 4) ---

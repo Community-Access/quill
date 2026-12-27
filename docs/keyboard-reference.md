@@ -27,6 +27,8 @@ Editor commands with default bindings: 576.
 | Alt+Shift+0 | Recent Documents | `file.recent_documents` |
 | Alt+Shift+F12 | Reopen Last Session | `file.reopen_last_session` |
 | Alt+Shift+T | New Rich Text Document | `file.new_rich_document` |
+| Ctrl+Alt+' | Restore Family Settings | `file.restore_family_settings` |
+| Ctrl+Alt+; | Back Up Family Settings | `file.backup_family_settings` |
 | Ctrl+Alt+E | File Format | `file.file_format` |
 | Ctrl+Alt+N | New Plain Text Document | `file.new_plain_text_document` |
 | Ctrl+Alt+P | Page Setup... | `file.page_setup` |

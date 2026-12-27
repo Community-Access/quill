@@ -160,6 +160,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
+- Back Up Family Settings: File, Back Up Family Settings.
 - Check for Updates: Help, Check for Updates.
 - Check What QUILL Says: Command Palette.
 - Compare Braille Surfaces: Help, Troubleshooting.
@@ -192,6 +193,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
+- Restore Family Settings: File, Restore Family Settings.
 - Return to Agent: AI, Return to Agent.
 - Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.
 - Save to Remote: File, Save to Remote.
@@ -343,6 +345,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
+- Back Up Family Settings: File, Back Up Family Settings.
 - Check for Updates: Help, Check for Updates.
 - Conversions on This Computer: Tools, Scribe for Documents.
 - Conversions on This Computer (Window): Window.
@@ -364,6 +367,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Originating Agent Status: AI, Originating Agent Status.
 - Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
+- Restore Family Settings: File, Restore Family Settings.
 - Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.

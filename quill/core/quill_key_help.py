@@ -245,6 +245,9 @@ _CHORD_CATEGORY_TITLES: dict[str, str] = {
 #: back to the bare command id (with the prefix stripped) for any unknown
 #: command so user-defined chords still surface in some recognizable form.
 _CHORD_COMMAND_TITLES: dict[str, str] = {
+    # Moving to a new computer: the File menu's words, as QuillVille's Tools menu says them.
+    "file.backup_family_settings": "Back Up Family Settings",
+    "file.restore_family_settings": "Restore Family Settings",
     # Choose Your AI (codex.md 10A.9): plain chords, titled here so the Key
     # Describer says the name a person reads in the AI menu.
     "tools.hosted_ai_which": "Which AI Am I Using",

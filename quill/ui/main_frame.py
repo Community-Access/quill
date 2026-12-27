@@ -344,6 +344,7 @@ from quill.ui.main_frame_emoji_picker import EmojiPickerMixin
 from quill.ui.main_frame_equations import EquationsMixin
 from quill.ui.main_frame_external_change import ExternalChangeMixin
 from quill.ui.main_frame_external_tools import ExternalToolsDialogMixin
+from quill.ui.main_frame_family_backup import FamilyBackupMixin
 from quill.ui.main_frame_format_codes import FormatCodesMixin
 from quill.ui.main_frame_forms import FormsMenuMixin
 from quill.ui.main_frame_gh_bridge import GhBridgeMixin
@@ -621,6 +622,7 @@ class MainFrame(
     EditorParityAdapterMixin,  # Paste Copied Files and saved replace jobs, shared with QUILL Lite
     RecentDocumentsMixin,
     SessionRestoreMixin,
+    FamilyBackupMixin,  # File > Back Up / Restore Family Settings, shared with QUILL Lite
     MagicalTierMixin,
     LiteBridgeMixin,
     WordPressMenuMixin,

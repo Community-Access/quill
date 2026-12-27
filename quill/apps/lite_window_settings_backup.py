@@ -61,7 +61,7 @@ def _app_name(app: str) -> str:
 
 
 class DocumentSettingsBackupMixin:
-    """``Tools > Back Up Settings`` and ``Tools > Restore Settings``."""
+    """``Tools > Back Up Settings`` / ``Restore Settings``, and the family pair in File."""
 
     def cmd_backup_settings(self) -> None:
         """Write every portable setting to a file you can take with you."""
@@ -152,6 +152,32 @@ class DocumentSettingsBackupMixin:
         self.app.rebuild_all_menus()
         self._announce(f"Settings restored from {source.name}. {report.summary()}")
         self.control.SetFocus()
+
+    # -- the family's settings (File menu) ------------------------------ #
+    #
+    # Not the .qsf above: one zip with every QUILL app's settings, the file
+    # QuillVille's Tools menu and QUILL's File menu make, for moving to a new
+    # computer. The work is quill.ui.family_backup_commands, shared with QUILL.
+
+    def cmd_backup_family_settings(self) -> object:
+        """File > Back Up Family Settings: every QUILL app's settings in one zip."""
+        from quill.ui.family_backup_commands import back_up_family_settings
+
+        result = back_up_family_settings(
+            self, announce=self._announce, show_modal=self._show_lite_modal
+        )
+        self.control.SetFocus()
+        return result
+
+    def cmd_restore_family_settings(self) -> object:
+        """File > Restore Family Settings: asks, then ready for the next launch."""
+        from quill.ui.family_backup_commands import restore_family_settings
+
+        pending = restore_family_settings(
+            self, app_key="quilllite", app_name="QUILL Lite", show_modal=self._show_lite_modal
+        )
+        self.control.SetFocus()
+        return pending
 
     # ------------------------------------------------------------------ #
 

@@ -48,6 +48,22 @@ NEVER_ROWS: tuple[CommandSpec, ...] = (
         where="File, Restore a Backup",
     ),
     CommandSpec(
+        "file.backup_family_settings",
+        "Back Up Family Settings",
+        aliases=("new computer", "move settings", "family backup"),
+        risk=_N,
+        group="File",
+        where="File, Back Up Family Settings",
+    ),
+    CommandSpec(
+        "file.restore_family_settings",
+        "Restore Family Settings",
+        aliases=("new computer", "bring settings", "family restore"),
+        risk=_N,
+        group="File",
+        where="File, Restore Family Settings",
+    ),
+    CommandSpec(
         "file.open_url",
         "Open a Web Address",
         aliases=("web address", "link", "internet"),

@@ -34,7 +34,7 @@ from quill.ui.whats_new import append_whats_new_item
 #: -- and because the frame importing them from here avoids the circular
 #: import the other direction would need.
 APP_TITLE = "QUILL Cast"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 APP_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 APP_REPO = "Community-Access/quill"
 # Every feed, episode and directory request names QUILL Cast and its release
@@ -214,6 +214,20 @@ class CastMenuBarMixin(
         separate_group(subs_menu, data_start)
         self._append_spotify_submenu(subs_menu)  # moved from Help (R-MENUS)
         subs_menu.AppendSeparator()
+        # Every QUILL app's settings in one file, for moving to a new computer: the
+        # same rows and file as QuillVille's Tools menu and the other apps' File
+        # menus (Podcasts is Cast's File menu). Not advanced rows: somebody
+        # moving computers in Simple mode needs them most.
+        from quill.ui.family_backup_commands import append_family_backup_rows
+
+        append_family_backup_rows(
+            self,
+            subs_menu,
+            app_key="cast",
+            app_name="QUILL Cast",
+            backup_label="Back Up Famil&y Settings...",
+            restore_label="Restore Family Settin&gs...",
+        )
         prefs_id = wx.NewIdRef()
         subs_menu.Append(prefs_id, "Prefere&nces...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_preferences(), id=prefs_id)

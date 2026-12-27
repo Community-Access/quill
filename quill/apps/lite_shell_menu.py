@@ -47,6 +47,8 @@ NO_DOCUMENT_COMMANDS: tuple[str, ...] = (
     "cmd_open",
     "cmd_recent_documents",
     "cmd_reopen_last_session",
+    "cmd_backup_family_settings",
+    "cmd_restore_family_settings",
     "cmd_exit",
     # Tools
     "cmd_preferences",
