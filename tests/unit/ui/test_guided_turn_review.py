@@ -475,7 +475,9 @@ def test_actual_guided_restore_review_uses_real_project_evidence_and_rechecks_se
     sys.platform != "win32" and not os.environ.get("DISPLAY"),
     reason="native wx test needs display",
 )
-def test_native_guided_restore_is_stable_disabled_and_real_tab_route(wx_session_app, tmp_path):
+def test_native_guided_restore_is_stable_disabled_and_real_tab_route(
+    wx_session_app, tmp_path, request
+):
     from quill.core.ai.project import Project
     from quill.core.ai.restore_identity import TurnAnchor
     from quill.ui.agent_guided_panel import AgentGuidedPanel
@@ -501,6 +503,14 @@ def test_native_guided_restore_is_stable_disabled_and_real_tab_route(wx_session_
     runner.finish(runner.start("Rename main", restore_anchor=anchor).run())
     answer = model.append(RecordKind.ANSWER, "Edited the function.")
     model.finish("done")
+
+    # Full and Lite install this quiet provider during application startup.
+    # This native fixture starts a bare frame, so reproduce that actual setup.
+    from quill.ui.app_context_help import ensure_help_provider
+
+    previous_provider = wx.HelpProvider.Get()
+    request.addfinalizer(lambda: wx.HelpProvider.Set(previous_provider))
+    ensure_help_provider(wx)
 
     frame = wx.Frame(None, title="Guided project")
     parent = wx.Panel(frame)

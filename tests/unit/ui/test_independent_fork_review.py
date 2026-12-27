@@ -194,6 +194,7 @@ def test_native_two_explicit_sends_then_actual_compare_button(wx_session_app, mo
             if isinstance(child, wx.Button)
             and child.GetLabelText() == "Compare Two Independent Fork Replies..."
         )
+        assert button.GetLabel() == "Compare T&wo Independent Fork Replies..."
         button.ProcessWindowEvent(wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId()))
         assert len(service.calls) == 2
         assert all(call[0][1:] == (None, []) for call in service.calls)

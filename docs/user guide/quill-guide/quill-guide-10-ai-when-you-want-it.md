@@ -3539,7 +3539,7 @@ look's reading help.
 ### Compare independent fork replies
 
 After completing a reviewed text-only fork, choose
-**Compare Two Independent Fork Replies...** (Alt+I) in that fork when offered.
+**Compare Two Independent Fork Replies...** (Alt+W) in that fork when offered.
 Another eligible completed fresh fork must belong to the same editor and
 have the same exact reviewed source and context, the same first instruction
 that you explicitly sent, and a different ready named text AI connection

@@ -56,8 +56,13 @@ class ForkDraftFrame(AiChatFrame):
         from quill.ui.hosted_ai_dialogs import _PAD, _close_row
 
         more = self._more_buttons(panel)
-        # Keep the new comparison and Close on a separate, short last row.
-        for buttons in (first, more[:-1]):
+        # At 150/200 percent, the five inherited actions no longer fit on one
+        # row. Split them in their existing tab order; their labels and native
+        # controls stay intact. Close remains the final action on its own row
+        # with the independent comparison.
+        for buttons in (first[:3], first[3:], more[:-1]):
+            if not buttons:
+                continue
             row = wx.BoxSizer(wx.HORIZONTAL)
             row.AddStretchSpacer(1)
             for button in buttons:
@@ -82,7 +87,7 @@ class ForkDraftFrame(AiChatFrame):
             "Each must be reviewed and explicitly sent. Nothing is sent by opening."
         )
         relay.Bind(wx.EVT_BUTTON, lambda _event: self._open_relay())
-        comparison = wx.Button(panel, label="Compare Two &Independent Fork Replies...")
+        comparison = wx.Button(panel, label="Compare T&wo Independent Fork Replies...")
         comparison.SetHelpText(
             "Choose another completed fresh fork with the same reviewed source and exact "
             "first message, using a different named text AI. Reads only. Nothing is sent."
