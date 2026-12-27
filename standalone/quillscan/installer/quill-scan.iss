@@ -1,5 +1,5 @@
 #ifndef ScanVersion
-#define ScanVersion "1.3.1"
+#define ScanVersion "1.3.2"
 #endif
 #ifndef ScanBuild
 #define ScanBuild "1"

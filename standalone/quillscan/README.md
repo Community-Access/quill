@@ -5,7 +5,7 @@ behavioral comparison and design inspiration. QUILL Scan's parity work,
 including its Kurzweil 1000 reader over the standard `olefile` parser, is
 independently implemented.
 
-QUILL Scan 1.3.1 turns paper, pictures, PDFs and other local documents into
+QUILL Scan 1.3.2 turns paper, pictures, PDFs and other local documents into
 page images and editable text for Windows x64. Scanning and recognition run on
 your computer, and every online command asks first. Perspective Connect jobs, a beta
 feature behind **Scan > Scanning options > Show beta features**, receive pages
