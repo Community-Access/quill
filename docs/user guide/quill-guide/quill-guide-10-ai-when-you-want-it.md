@@ -2577,6 +2577,12 @@ reader's heading keys. New replies are announced as they arrive, and the
 message box sits inside the page. Press `Escape` to close the chat. It has
 been checked with NVDA, JAWS and VoiceOver.
 
+The older Ask Quill Chat also offers **Answer List Review...**. This opens
+a native read-only review of the same conversation. Close it to return to the
+original chat and draft. It does not switch the embedded composer to another
+look. For the shared native look chooser, voice and learning controls, use
+Ask AI a Question (Ctrl+6) instead.
+
 A bar at the top always shows the **active provider and model**, so you know
 what is answering. Select **Change provider or model** to open the picker
 right there. Choose a provider and model, enter a key if one is needed, and
@@ -3319,6 +3325,135 @@ If you would rather your text never left your machine:
 - Use **LibreTranslate**, installed locally, for translation.
 - Use **Piper** or **Kokoro** for Read Aloud. These are local voices.
 - Avoid the Transcribe and Diarize actions, which need cloud services.
+
+## Choose how you work with an agent
+
+The same native agent readers and composer are used by QUILL and QUILL Lite.
+Start with **Ask AI a Question** (Ctrl+6) for a conversation, or **Do a
+Document Task** (Ctrl+3) for a multi-step task. With a project open in the
+Developer profile, Ctrl+3 opens the project task instead. Task actions require
+an AI connection that can run tools. The AI agreement still applies.
+
+Inside these windows, choose **View > Agent Look...** (Ctrl+Shift+L when that
+shortcut is available). The list is a chooser, not a cycle. Arrow to a look
+and press Enter; Escape leaves the current look unchanged. The conversation
+and the unsent draft are the same whichever you choose.
+
+| Look | What you can read |
+|---|---|
+| Classic | The familiar conversation transcript. |
+| Answer List | One message per row and a read-only review field. |
+| Terminal | Read-only event lines, prompt history and local slash commands. |
+| Workbench | Sessions, messages, changes and recorded problems. |
+| Outline | A tree of grouped conversation records. |
+| Document | A heading-oriented reading surface for the conversation. |
+| Changes | Recorded files and hunks; this is a read-only review, not an approval. |
+| Braille-first | Compact text for reading with a braille display. |
+| Guided | Plain answers and supervised approvals, where supported. |
+
+In Answer List the usual Tab order goes to Review; Enter opens the formatted
+view. The chooser also offers Tab to the composer, Enter to review. In
+Workbench, F6 and Shift+F6 move among panes when those keys are available.
+In Terminal, /help lists the local commands available in this window;
+it does not run a shell. Ctrl+R searches prompt history where available.
+The menu and controls remain available when a shortcut conflicts with your
+own binding.
+
+Inside an agent window only, Alt+F2 opens Accessible View with the focused
+message as text, and Alt+F1 gives Accessibility Help for the place you are
+reading. These are not global editor shortcuts: Alt+F2 elsewhere still
+opens Use My Own AI Key. Use F1 for the controls' help, and the ordinary
+Stop and approval controls rather than treating a reader as a command.
+Switching look does not start a task. Guided cannot be entered or left
+during an active turn; it does not silently change an ongoing turn's permissions.
+
+### Review a plan before work starts
+
+In a document or project task, select **Plan First** before sending an
+instruction. The planning stage reads only and produces a plan; it does not
+run commands, edit your document or files, or give the agent permission to
+do those things. Open **Review Plan...** when the plan is ready.
+
+- **Approve and Start** starts the reviewed plan with its normal approval
+  checks. You can edit the plan text before starting.
+- **Approve, Don't Start** keeps the plan approved but does not start work.
+- **Keep Planning** lets you send an optional planning note without making
+  changes.
+- **Answer Later** leaves the plan waiting.
+
+A completed plan is not permission to accept changes or run a command.
+A stopped or failed planning stage is not an approved plan. In a project,
+choose attachments with the project context controls and review the exact
+text before sending it. Pinning retains the selection, not permission to
+send its content again; another send needs a fresh context review.
+
+### Sessions, saved conversations and supervised work
+
+Answer List and Workbench include a Sessions reader. You can return to an
+open conversation, and, where saved chats are offered, open a saved chat.
+Opening a saved chat will not replace an unsent draft or an active reply.
+**Find in Saved Conversations** takes you to the matching message in the
+active reading look. **Answer Waiting Request** in the AI menu takes you to
+a waiting question or approval; answer it deliberately, or leave it waiting.
+The needs-you ordering is a reading convenience, not permission to act.
+
+Task windows can keep a prepared task registered while another window is in
+front. They do not automatically continue after they are explicitly closed.
+An available restore preview is not a full undo: closing, restoring arbitrary
+commands, and resuming across an application restart cannot be assumed.
+Continue to use the existing task stop, review and undo controls with their
+stated limits.
+
+### Optional local voice controls
+
+Choose **View > Agent voice controls...** in a supported native window.
+Voice input and its separate local reply voice start off. Screen-reader
+speech continues to work normally; you need not turn on either voice feature.
+
+- Check **Enable local voice input**, then choose **Start listening** or use
+  the local Ctrl+F9 dictation key from the composer when available. The
+  microphone is used only while explicitly listening. **Stop and review**
+  stops recognition; **Cancel voice input** discards it.
+- Review what was heard. **Append reviewed text to draft** is available for
+  text kept separately from the composer. Editing a draft while recognition
+  runs does not authorize replacing or sending it. Local recognition uses
+  installed engines; if none is installed the control explains the limit.
+- **Recognize local voice commands** is optional, with **My voice commands...**
+  for aliases. Commands such as reading the last answer, switching looks
+  and Brief me operate locally where supported. Spoken approval, undo,
+  steering, and task commands are not executed automatically. Use the
+  ordinary review and permission controls.
+- Choose **Enable local voice output** and **Find installed voices** to use
+  a supported local voice. Separate reply speech is optional. Use **Stop
+  readback** to interrupt it. Brief me, review a conversation recap or save
+  a local WAV recap from View where offered.
+
+Text-only AI Conversation windows also offer explicitly enabled
+**Send ordinary text on release** and a voice conversation mode. These are
+off until you enable them, use local microphone recognition, and require
+the window to remain eligible. They can send recognized text (and any
+configured document context) to the selected AI, not microphone audio.
+They are not an automatic permission to send task instructions, approve
+tools, or use the microphone in the background. Pause or end voice
+conversation from View; leaving the window stops listening. A waiting
+approval must be answered separately.
+
+### Learn a look without touching real work
+
+New profiles have a learning chooser; existing profiles keep their familiar
+look. Use **View > Agent learning presets...** to change preferences later.
+A preset previews its choices; select the settings you want to apply.
+**Practice an Agent Look** in View opens a guided sample document, where you
+can try reading, review, accepting and rejecting sample changes, and undo
+without modifying a real document. The Answer List ideas credit Kelly Ford
+and The Chat Place; Terminal and Workbench borrow the keyboard-oriented
+habits of Copilot CLI and VS Code.
+
+The shared native readers are not a promise that every optional action is
+available in every window. Menu entries and local help indicate what the
+current connection and window support. In particular, multi-agent dialogue,
+remote control and full conversation/file restoration across restart are
+not offered by these readers. There is no always-on voice listener.
 
 ## What you learned, and where to go next
 
