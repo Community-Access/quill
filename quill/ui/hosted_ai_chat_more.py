@@ -46,6 +46,8 @@ from typing import Any
 
 import wx
 
+from quill.ui.agent_publication_scope import PUBLICATION_HELD, ConversationPublicationLease
+from quill.ui.conversation_read_privacy import owner_protected
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row
 
 __all__ = ["ChatMoreMixin", "ChatTools", "NOTHING_TO_READ"]
@@ -251,20 +253,38 @@ class ChatMoreMixin:
         return "AI conversation"
 
     def _read_in_editor(self) -> None:
+        if owner_protected(self):
+            self._announce("Exit Presenting before opening a conversation in the editor.")
+            return
         from quill.core.ai.reading_copy import conversation_markdown, newest_reply_offset
 
         tools = self._tools
         if tools is None or tools.read_document is None:
             return
-        pairs = self._pairs()  # type: ignore[attr-defined]
-        if not pairs:
-            self._announce(NOTHING_TO_READ)
+        read = tools.read_document
+        lease = ConversationPublicationLease.capture(
+            self,
+            lambda: self._conversation.model,  # type: ignore[attr-defined]
+        )
+        if lease is None:
+            self._announce(PUBLICATION_HELD)
             return
-        title = self._reading_title()
-        markdown = conversation_markdown(pairs, title)
-        if not tools.read_document(self, title, markdown, newest_reply_offset(markdown)):
-            # Focus did not move, so nothing else says the press did nothing.
-            self._announce("The conversation could not be opened for reading.")
+        try:
+            pairs = self._pairs()  # type: ignore[attr-defined]
+            if not pairs:
+                self._announce(NOTHING_TO_READ)
+                return
+            title = self._reading_title()
+            markdown = conversation_markdown(pairs, title)
+            caret = newest_reply_offset(markdown)
+            if not lease.valid or self._tools is not tools or tools.read_document is not read:
+                self._announce(PUBLICATION_HELD)
+                return
+            if not read(self, title, markdown, caret):
+                # Focus did not move, so nothing else says the press did nothing.
+                self._announce("The conversation could not be opened for reading.")
+        finally:
+            lease.close()
 
     # -- Links and Files (#2533) --------------------------------------------- #
 

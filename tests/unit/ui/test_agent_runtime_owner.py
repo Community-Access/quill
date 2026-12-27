@@ -197,6 +197,9 @@ def test_actual_parent_registration_is_shared_and_ignores_child_destroy():
         def __init__(self):
             self.handlers = []
 
+        def GetId(self):
+            return 49
+
         def Bind(self, _event, handler):
             self.handlers.append(handler)
 
@@ -205,10 +208,69 @@ def test_actual_parent_registration_is_shared_and_ignores_child_destroy():
     assert runtime_for(parent) is owner and len(parent.handlers) == 1
     skipped = []
     parent.handlers[0](
-        SimpleNamespace(GetEventObject=lambda: object(), Skip=lambda: skipped.append(1))
+        SimpleNamespace(GetId=lambda: 50, GetEventObject=object, Skip=lambda: skipped.append(1))
     )
     assert not owner._closed
     parent.handlers[0](
-        SimpleNamespace(GetEventObject=lambda: parent, Skip=lambda: skipped.append(1))
+        SimpleNamespace(GetId=lambda: 49, GetEventObject=object, Skip=lambda: skipped.append(1))
     )
     assert owner._closed and skipped == [1, 1]
+
+
+def test_pending_owner_delete_drops_actual_prepared_completion(monkeypatch):
+    import wx
+
+    parent = object()
+    posts = SimpleQueue()
+    owner = AgentRuntimeOwner(posts.put, parent=parent)
+    controller = Controller(owner)
+    controller._model.start_turn("Original")
+    controller._model.set_state(SessionState.WORKING)
+    delivered = []
+    try:
+        controller._submit_prepared_runtime(
+            "scheduled-delete",
+            lambda: "late",
+            on_success=delivered.append,
+            on_failure=delivered.append,
+            fallback_submit=lambda *_: None,
+        )
+        pump = posts.get(timeout=5)
+        monkeypatch.setattr(
+            wx,
+            "GetApp",
+            lambda: SimpleNamespace(IsScheduledForDestruction=lambda window: window is parent),
+        )
+        pump()
+        # The worker has already finished; teardown must discard its undelivered result.
+        assert owner._closed and not owner.stop(controller._runtime_key)
+        assert delivered == []
+    finally:
+        owner.close()
+
+
+def test_native_task_retirement_uses_exact_id_and_excludes_propagated_child():
+    from quill.ui.agent_window import AgentWindow
+
+    owner = AgentRuntimeOwner(lambda _fn: None)
+    controller = Controller(owner)
+    model = controller._model
+    key = controller._runtime_key
+    closed = []
+    controller._runtime_destroy_id = 71
+    controller._running = True
+    controller._views = SimpleNamespace(close=lambda: closed.append(True))
+    controller._forget_notice = lambda _event: None
+
+    def event(identity):
+        return SimpleNamespace(GetId=lambda: identity, GetEventObject=object, Skip=lambda: None)
+
+    try:
+        AgentWindow._on_destroyed(controller, event(72))
+        assert controller._running and not controller.halt_calls and not closed
+        assert owner.host.owns_registered_model(key, model)
+        AgentWindow._on_destroyed(controller, event(71))
+        assert not controller._running and controller.halt_calls == 1 and closed == [True]
+        assert not owner.host.owns_registered_model(key, model)
+    finally:
+        owner.close()

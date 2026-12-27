@@ -85,8 +85,14 @@ class AgentTaskMixin:
         )
 
     def _open_document_task(self, starter: str = "") -> None:
-        if self._return_minimized_named_task(_TASK_WINDOW):
-            return  # the exact open task, not a new provider/harness request
+        from quill.ui.native_task_minimize import return_document_task
+
+        existing = (getattr(self, "_ai_windows", None) or {}).get(_TASK_WINDOW)
+        if existing is not None:
+            # The named task remains pinned to its original document, not this
+            # editor's subsequently selected tab. Never select another engine.
+            return_document_task(existing, self, self._announce)
+            return
         from quill.ui.document_task_target import TARGET_CHANGED, DocumentTaskTarget
 
         target = DocumentTaskTarget.capture(self)

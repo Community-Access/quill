@@ -47,6 +47,7 @@ import wx
 from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
 from quill.ui.agent_presenting_output import conversation_output_pairs
+from quill.ui.agent_publication_scope import copy_hosted_last, insert_hosted_last
 from quill.ui.agent_voice_host import (
     AgentVoiceHooks,
     _conversation_store,
@@ -67,7 +68,7 @@ from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _read_only, focus_on, show_problem
 from quill.ui.native_agent_views import hosted_chat_views
-from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+from quill.ui.outcome_announce import write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 from quill.ui.update_apply import hold_chat_while_open
 
@@ -490,23 +491,10 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         self._announce("New conversation.")
 
     def _copy_last(self) -> None:
-        answer = self._conversation.last_answer()
-        if not answer:
-            self._announce("There is no reply yet.")
-            return
-        if write_clipboard_text(wx, answer):
-            self._announce("Copied.")
-        else:
-            self._announce(CLIPBOARD_FAILED)
+        copy_hosted_last(self, write_clipboard_text)
 
     def _insert_last(self) -> None:
-        answer = self._conversation.last_answer()
-        if not answer:
-            self._announce("There is no reply yet.")
-            return
-        if self._on_insert is not None:
-            self._on_insert(answer)
-            self._announce("Inserted. Press Control Z to undo.")
+        insert_hosted_last(self)
 
 
 # --------------------------------------------------------------------------- #

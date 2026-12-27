@@ -12,6 +12,8 @@ from typing import Any
 
 import wx
 
+from quill.ui.surface_lifetime import window_is_going
+
 DRAFT_CHANGED = "The instruction or its owner changed. Your draft was kept; review and send again."
 
 
@@ -129,9 +131,8 @@ class NativeDraftLease:
         try:
             window, control = self._window, self._control
             if not (
-                window
-                and control
-                and not control.IsBeingDeleted()
+                not window_is_going(window)
+                and not window_is_going(control)
                 and window.instruction is control
                 and window._model is self._model
                 and window._draft_lease is self

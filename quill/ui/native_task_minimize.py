@@ -8,6 +8,7 @@ from weakref import ref
 
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_views_host import LIVE_AGENT_VIEWS, agent_window_is_live
+from quill.ui.surface_lifetime import window_is_going
 
 LABEL = "Minimize Task (Keep Running)"
 HELP = (
@@ -62,6 +63,8 @@ class NativeTaskMinimize:
                 and window._views is view
                 and LIVE_AGENT_VIEWS.get(self._key) is view
                 and agent_window_is_live(window, view)
+                and not window_is_going(window)
+                and not window_is_going(parent)
                 and owner.host.owns_registered_model(self._key, self._model)
                 and window.IsShown()
                 and window.IsEnabled()
@@ -123,20 +126,34 @@ class NativeTaskMinimize:
 
     def restore(self, parent: Any) -> bool:
         """Only a user-selected existing window, never a delayed focus callback."""
+        return self._return_existing(parent, minimized_only=True)
+
+    def _return_existing(
+        self,
+        parent: Any,
+        *,
+        minimized_only: bool,
+        origin_current: Callable[[], bool] = lambda: True,
+    ) -> bool:
         window = self._current(parent)
-        if window is None:
+        if window is None or not origin_current():
             return False
         control = self._focus()
+
+        def current() -> bool:
+            return self._current(parent) is window and origin_current()
+
         try:
-            if not window.IsIconized():
+            if minimized_only and not window.IsIconized():
                 return False
             # Capture the last native child before activation events can change it.
-            window.Iconize(False)
-            if self._current(parent) is not window or window.IsIconized():
+            if window.IsIconized():
+                window.Iconize(False)
+            if not current() or window.IsIconized():
                 return False
             window.Raise()
             if (
-                self._current(parent) is window
+                current()
                 and control
                 and self._belongs(control, window)
                 and control.IsShownOnScreen()
@@ -144,9 +161,53 @@ class NativeTaskMinimize:
             ):
                 control.SetFocus()
             # If the saved child vanished, no replacement focus is guessed.
-            return self._current(parent) is window and not window.IsIconized()
+            return current() and not window.IsIconized()
         except (AttributeError, RuntimeError, ValueError):
             return False
+
+
+def return_document_task(window: Any, editor: Any, announce: Callable[[str], None]) -> bool:
+    """Return the existing native task only for the editor's exact current document."""
+    from quill.ui.agent_native_draft import draft_lease
+    from quill.ui.document_task_target import DocumentTaskTarget
+
+    lease = getattr(window, "_native_task_minimize", None)
+    target = getattr(getattr(window, "_hooks", None), "document_target", None)
+    draft = draft_lease(window)
+
+    def current() -> bool:
+        try:
+            host_getter = getattr(editor, "_ai_host", None)
+            host = host_getter() if callable(host_getter) else None
+            return bool(
+                isinstance(target, DocumentTaskTarget)
+                and getattr(window._hooks, "document_target", None) is target
+                and target.origin.owner() is editor
+                and target.current()
+                and not window_is_going(target.lifetime())
+                and draft is not None
+                and draft.current()
+                and not presenting(editor)
+                and not presenting(host)
+            )
+        except (AttributeError, RuntimeError, TypeError):
+            return False
+
+    if isinstance(lease, NativeTaskMinimize) and current():
+        if lease._return_existing(
+            editor._ai_parent(), minimized_only=False, origin_current=current
+        ):
+            return True
+        announce(
+            "The current document task is unavailable while a dialog is active or it is closing."
+        )
+    else:
+        announce(
+            "This open task is not available for the current document. "
+            "Return to its originating document or choose it explicitly in Sessions. "
+            "Close the old task before opening a new document task."
+        )
+    return False
 
 
 def return_minimized_task(window: Any, parent: Any, announce: Callable[[str], None]) -> bool:

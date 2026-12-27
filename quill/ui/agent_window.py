@@ -67,6 +67,7 @@ from quill.ui.ai_prompt_box import add_send_key_toggle, make_prompt_box, set_pur
 from quill.ui.dpi import dip_size
 from quill.ui.hosted_ai_dialogs import _PAD, _close_row, _read_only, focus_on
 from quill.ui.native_agent_views import NativeAgentViews
+from quill.ui.surface_lifetime import destroy_event_matches
 
 __all__ = ["AgentTaskHooks", "AgentWindow", "ApprovalDialog", "ask_approval"]
 
@@ -272,6 +273,7 @@ class AgentWindow(
         # An update must not restart under this window's unfinished work (#2560).
         hold_while_open(self, self._unfinished)
         self._register_runtime()
+        self._runtime_destroy_id = self.GetId()
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
         size = dip_size(self, 780, 520)
         # Never narrower than the button row: eight buttons were cut off (#2590).
@@ -364,10 +366,11 @@ class AgentWindow(
 
     def _on_destroyed(self, event: Any) -> None:
         """The app closing destroys this window with no close event: stop then too (#2562)."""
-        if event.GetEventObject() is self and self._running:
+        own_event = destroy_event_matches(event, self, self._runtime_destroy_id)
+        if own_event and self._running:
             self._running = False
             self._halt()
-        if event.GetEventObject() is self:
+        if own_event:
             AgentRuntimeMixin._release_runtime(self)
             self._views.close()
         self._forget_notice(event)

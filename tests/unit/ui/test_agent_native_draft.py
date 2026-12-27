@@ -225,3 +225,34 @@ def test_injected_scheduler_preserves_local_ingress_without_registering():
     finally:
         AgentRuntimeMixin._release_runtime(window)
         owner.close()
+
+
+@pytest.mark.parametrize("closing", ["window", "control", "parent"])
+def test_scheduled_destroy_keeps_queued_send_and_reviewed_receipt(closing, monkeypatch):
+    import wx
+
+    window, calls, _ = actor()
+    parent = object()
+    owner = AgentRuntimeOwner(lambda _fn: None, parent=parent)
+    window._runtime_owner = owner
+    window._runtime_key = owner.register(
+        window._model, close_idle=lambda: None, request_stop=lambda: None
+    )
+    lease = window._draft_lease
+    try:
+        owner.retain_draft(window._runtime_key, window._model, lease)
+        receipt = lease.capture()
+        assert receipt is not None
+        deleting = {"window": window, "control": window.instruction, "parent": parent}[closing]
+        monkeypatch.setattr(
+            wx,
+            "GetApp",
+            lambda: SimpleNamespace(
+                IsScheduledForDestruction=lambda candidate: candidate is deleting
+            ),
+        )
+        assert not lease.current() and not lease.consume(receipt)
+        send_task_instruction(window)
+        assert window.instruction.GetValue() == receipt.text and not calls
+    finally:
+        owner.close()

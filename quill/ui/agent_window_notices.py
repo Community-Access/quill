@@ -134,7 +134,9 @@ class AgentNoticesMixin:
             self._close_notice()  # back in the window: the toast has done its job
 
     def _forget_notice(self, event: Any) -> None:
-        if event.GetEventObject() is not self:
+        from quill.ui.surface_lifetime import destroy_event_matches
+
+        if not destroy_event_matches(event, self, getattr(self, "_runtime_destroy_id", None)):
             return
         import wx
 

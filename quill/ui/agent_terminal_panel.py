@@ -12,8 +12,16 @@ from quill.core.ai.agent_terminal_commands import PromptHistory, SlashCommand, c
 from quill.core.ai.answer_list import chat_message_for
 from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Record, RecordKind
 from quill.ui.agent_look_position import restore_text_range, text_chars
+from quill.ui.agent_publication_scope import PUBLICATION_HELD
+from quill.ui.agent_terminal_history import (
+    HISTORY_HELD,
+    HistoryReviewLease,
+    recall_history,
+    retire_history_dialog,
+)
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text
+from quill.ui.conversation_read_privacy import ReadReviewScope, owner_protected
 from quill.ui.read_only_text import reading_field
 
 _TAGS = {
@@ -199,18 +207,7 @@ class AgentTerminalPanel(wx.Panel):
         if key in (wx.WXK_UP, wx.WXK_DOWN):
             if "\n" in value or composer.GetSelection()[0] != composer.GetSelection()[1]:
                 return False
-            was_navigating = self._history.navigating
-            if key == wx.WXK_UP and not was_navigating:
-                self._draft_selection = composer.GetSelection()
-            new = self._history.previous(value) if key == wx.WXK_UP else self._history.next(value)
-            if not was_navigating and not self._history.navigating:
-                return False
-            composer.ChangeValue(new)
-            if was_navigating and not self._history.navigating:
-                composer.SetSelection(*self._draft_selection)
-            else:
-                composer.SetInsertionPointEnd()
-            return True
+            return recall_history(self, composer, previous=key == wx.WXK_UP)
         if key == wx.WXK_TAB:
             choices = complete_slash(value, self._available())
             if len(choices) == 1 and choices[0] != value.casefold():
@@ -228,41 +225,87 @@ class AgentTerminalPanel(wx.Panel):
     def _search(self, composer: wx.TextCtrl) -> None:
         from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
-        query = wx.TextEntryDialog(self, "Literal text to find in history", "Search instructions")
-        query.SetHelpText("Type part of a previous instruction. Escape keeps the current draft.")
-        apply_modal_ids(
-            query,
-            affirmative_id=wx.ID_OK,
-            affirmative_label="OK",
-            cancel_id=wx.ID_CANCEL,
-            cancel_label="Cancel",
-        )
-        try:
-            if show_modal_dialog(query, "Search instructions") != wx.ID_OK:
-                return
-            rows = self._history.search(query.GetValue())
-        finally:
-            query.Destroy()
-        if not rows:
-            self._announce("No matching previous instructions.")
+        if owner_protected(self):
+            self._announce(HISTORY_HELD)
             return
-        choose = wx.SingleChoiceDialog(
-            self, "Select an instruction", "Instruction history", list(rows)
-        )
-        choose.SetHelpText("Enter recalls the chosen instruction. Nothing is sent.")
-        apply_modal_ids(
-            choose,
-            affirmative_id=wx.ID_OK,
-            affirmative_label="OK",
-            cancel_id=wx.ID_CANCEL,
-            cancel_label="Cancel",
-        )
+        lease = HistoryReviewLease.capture(self, composer)
+        if lease is None:
+            self._announce(PUBLICATION_HELD)
+            return
         try:
-            if show_modal_dialog(choose, "Instruction history") == wx.ID_OK:
+            query = wx.TextEntryDialog(
+                self, "Literal text to find in history", "Search instructions"
+            )
+            scope = ReadReviewScope(self)
+            try:
+                query.SetHelpText(
+                    "Type part of a previous instruction. Escape keeps the current draft."
+                )
+                apply_modal_ids(
+                    query,
+                    affirmative_id=wx.ID_OK,
+                    affirmative_label="OK",
+                    cancel_id=wx.ID_CANCEL,
+                    cancel_label="Cancel",
+                )
+                scope.bind_native(query, lambda: retire_history_dialog(query))
+                if not lease.valid or not scope.check():
+                    return
+                if show_modal_dialog(query, "Search instructions") != wx.ID_OK:
+                    return
+                if not lease.valid or not scope.check():
+                    return
+                literal = query.GetValue()
+            finally:
+                scope.close()
+                if query:
+                    query.Destroy()
+            if not lease.valid:
+                self._announce(PUBLICATION_HELD)
+                return
+            rows = lease.history.search(literal)
+            if not lease.valid:
+                self._announce(PUBLICATION_HELD)
+                return
+            if not rows:
+                self._announce("No matching previous instructions.")
+                return
+            choose = wx.SingleChoiceDialog(
+                self, "Select an instruction", "Instruction history", list(rows)
+            )
+            scope = ReadReviewScope(self)
+            try:
+                choose.SetHelpText("Enter recalls the chosen instruction. Nothing is sent.")
+                apply_modal_ids(
+                    choose,
+                    affirmative_id=wx.ID_OK,
+                    affirmative_label="OK",
+                    cancel_id=wx.ID_CANCEL,
+                    cancel_label="Cancel",
+                )
+                scope.bind_native(choose, lambda: retire_history_dialog(choose))
+                if not lease.valid or not scope.check():
+                    return
+                if show_modal_dialog(choose, "Instruction history") != wx.ID_OK:
+                    return
+                if not lease.valid or not scope.check():
+                    return
                 index = choose.GetSelection()
-                if 0 <= index < len(rows):
+                if (
+                    0 <= index < len(rows)
+                    and lease.history.search(literal) == rows
+                    and lease.valid
+                    and scope.check()
+                ):
                     composer.ChangeValue(rows[index])
-                    composer.SetInsertionPointEnd()
-                    self._history.reset_navigation()
+                    if lease.source_current and composer.GetValue() == rows[index]:
+                        composer.SetInsertionPointEnd()
+                        self._history.reset_navigation()
+                elif not lease.valid or not scope.check():
+                    self._announce(PUBLICATION_HELD)
+            finally:
+                scope.close()
+                if choose:
+                    choose.Destroy()
         finally:
-            choose.Destroy()
+            lease.close()

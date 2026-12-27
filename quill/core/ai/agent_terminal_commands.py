@@ -105,6 +105,10 @@ class PromptHistory:
         self._index = None
         self._draft = ""
 
+    def navigation_snapshot(self) -> tuple[tuple[str, ...], int | None, str]:
+        """Exact ephemeral navigation state for one native recall review."""
+        return tuple(self._items), self._index, self._draft
+
     @property
     def navigating(self) -> bool:
         return self._index is not None
