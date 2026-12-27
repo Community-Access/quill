@@ -10,7 +10,7 @@ import threading
 
 import pytest
 
-from quill.core.weather import geocoding, nws
+from quill.core.weather import geocoding, nws, open_meteo
 from quill.core.weather.geocoding import GeocodeResult, WeatherGeocodeError
 from quill.core.weather.models import WeatherLocation
 from quill.core.weather.nws import WeatherError
@@ -285,6 +285,9 @@ def test_fetch_report_degrades_when_observation_fails(monkeypatch) -> None:
 
     monkeypatch.setattr(nws, "http_json", fake)
     loc = WeatherLocation(display_name="Home", latitude=32.2, longitude=-110.9)
+    # Keep the independent extended forecast enabled, with no real network.
+    monkeypatch.setattr(open_meteo, "get_json", lambda _url: {"elevation": 700})
+    monkeypatch.setattr(open_meteo, "air_quality", lambda *_args: None)
     report = nws.fetch_report(loc)
     assert report.office == "TWC"
     assert [p.name for p in report.periods] == ["Now"]
@@ -315,7 +318,7 @@ def test_fetch_report_runs_independent_requests_in_parallel(monkeypatch) -> None
             key = "alerts"
             reply = {"features": []}
         elif url.endswith("/observations/latest"):
-            return {"properties": {}}
+            return {"properties": {"temperature": {"value": 20, "unitCode": "wmoUnit:degC"}}}
         else:
             raise AssertionError(url)
         with lock:

@@ -86,3 +86,56 @@ def test_late_next_hour_reply_does_not_replace_forecast_pane(wx_call_after):
     index[0] = 0
     callback("weather-next-hour", "An old next-hour response")
     host._home_set_text.assert_not_called()
+
+
+def test_rain_details_window_change_retains_existing_daily_snow_snapshot(
+    monkeypatch, wx_call_after
+):
+    from quill.core.weather import cocorahs, rain_recent
+    from quill.ui.weather import rain_details_dialog
+
+    wx_call_after()
+    place = WeatherLocation(display_name="Asheville", latitude=35.59, longitude=-82.55)
+    gauges = f"{cocorahs.GAUGE_HEADING}\nNew snowfall depth: 2 inches."
+    seen = []
+
+    class Dialog:
+        def __init__(self, _parent, *, title, details, announce, on_end_selected):
+            self.choose = on_end_selected
+            seen.append(details)
+
+        def show(self):
+            assert self.choose(7) == ""
+
+        def set_details(self, text):
+            seen.append(text)
+
+        def destroy(self):
+            pass
+
+    class Manager:
+        def submit(self, _name, work, *, on_success, on_failure):
+            on_success("id", work(cancellation_token=None))
+
+    def no_gauge(*_a, **_k):
+        raise AssertionError("changing NOAA end must not fetch new gauge data")
+
+    monkeypatch.setattr(cocorahs, "nearby_gauge_report", no_gauge)
+    monkeypatch.setattr(rain_recent, "recent_rain_details", lambda *_a, **_k: "New NOAA window.")
+    monkeypatch.setattr(rain_details_dialog, "RainDetailsDialog", Dialog)
+    host = SimpleNamespace(
+        frame=None,
+        _home_location=lambda: place,
+        _home_result=SimpleNamespace(time_zone="America/New_York"),
+        _home_rain_details_text="Original NOAA window.\n\n" + gauges,
+        _home_settings=WeatherSettings,
+        _safe_mode=False,
+        _announce=lambda _text: None,
+        _task_manager=Manager(),
+    )
+    home_views.open_rain_details(host)
+    assert seen[0].endswith(gauges)
+    assert seen[1].startswith("New NOAA window.")
+    assert "independent of the selected NOAA window" in seen[1]
+    assert seen[1].endswith(gauges)
+    assert "Original NOAA window" not in seen[1]

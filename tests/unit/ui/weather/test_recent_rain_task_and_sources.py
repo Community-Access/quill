@@ -216,3 +216,43 @@ def test_area_lines_record_their_sources_but_not_failures(monkeypatch) -> None:
     area_sources.attach(report, WeatherSettings(), area_sources.Context())
     assert report.extra_sources == [OPEN_METEO, NHC]
     assert len(report.extras) == 4
+
+
+def test_real_recent_rain_entry_fetches_one_daily_export_and_reports_snow(monkeypatch):
+    from datetime import UTC, datetime
+
+    from quill.core.weather import cocorahs, rain_recent
+
+    end = datetime(2026, 12, 25, 12, tzinfo=UTC)
+    evidence = rain_recent.RainEvidence(
+        {}, rain_recent.MultiSensorEstimate("pass2", end, 6.35), "", ""
+    )
+    calls = []
+    monkeypatch.setattr(rain_recent, "gather_evidence", lambda *_a, **_k: evidence)
+    body = (
+        "StationNumber,StationName,ObservationDate,ObservationTime,Latitude,Longitude,"
+        "TotalPrecipAmt,NewSnowDepth,NewSnowSWE\n"
+        "NC-BC-51,Test gauge,2026-12-25,07:00 AM,35.59,-82.55,0.25,2.0,0.20\n"
+    )
+
+    def export(*args):
+        calls.append(args)
+        return body
+
+    monkeypatch.setattr(cocorahs, "_daily_csv", export)
+    host = SimpleNamespace(
+        _safe_mode=False,
+        _home_settings=WeatherSettings,
+        _home_result=SimpleNamespace(time_zone="America/New_York"),
+    )
+    result = _run(home_hazards._fetch(host, "recent_rain", _PLACE), monkeypatch)
+    assert isinstance(result, tuple)
+    summary, details = result
+    assert len(calls) == 1
+    assert "0.25 inches of liquid-equivalent precipitation" in summary
+    assert "Precipitation type is not available" in summary
+    for text in result:
+        assert "New snowfall depth: 2 inches." in text
+        assert "New snow water equivalent: 0.20 inches." in text
+        assert "Observed December 25, 2026 at 7:00 AM station local time." in text
+    assert "Raw value: 6.350000 millimeters" in details
