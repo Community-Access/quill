@@ -952,5 +952,6 @@
       "more_url": "https://community-access.github.io/quill/weather/",
       "more_label": "the Quill Weather page"
     }
-  ]
+  ],
+  "signature_ed25519": "ZUz4hH1pe4ZfqIfrLpgkMFj5kPZPbLh1pR7TlX0QAp9ng35iNTuvSM+jGirpU2NQThXlg9DOk7q3mFXFO0qFCg=="
 }
