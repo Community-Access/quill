@@ -213,8 +213,34 @@ def present_at_launch(
     if raise_window:
         host.frame.Raise()
     if focus is not None:
-        wx.CallAfter(focus)
+        wx.CallAfter(focus_when_usable, host.frame, focus)
     return True
+
+
+def focus_when_usable(frame: Any, focus: Callable[[], None]) -> None:
+    """Run *focus* now, or once *frame* is active again if a modal disables it.
+
+    A launch-time modal (a welcome, a first-run question) runs its own loop, so
+    the deferred initial focus fired while the window under it was disabled:
+    SetFocus failed, wx printed "'SetFocus' failed with error 0x00000057" to the
+    console, and focus never landed on the window the listener returns to.
+    """
+    import wx
+
+    try:
+        if frame.IsEnabled():
+            focus()
+            return
+    except RuntimeError:  # the window is already gone
+        return
+
+    def on_activate(event: Any) -> None:
+        event.Skip()
+        if event.GetActive():
+            frame.Unbind(wx.EVT_ACTIVATE, handler=on_activate)
+            wx.CallAfter(focus_when_usable, frame, focus)
+
+    frame.Bind(wx.EVT_ACTIVATE, on_activate)
 
 
 def append_windows_startup_items(

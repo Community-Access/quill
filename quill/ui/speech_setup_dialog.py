@@ -214,7 +214,7 @@ class SpeechSetupDialog:
 
         wc_row = wx.BoxSizer(wx.HORIZONTAL)
         wc_lbl = wx.StaticText(
-            parent,
+            dep_box.GetStaticBox(),
             label=(
                 "Whisper engine binary: Installed"
                 if self._whispercpp_ok
@@ -226,12 +226,12 @@ class SpeechSetupDialog:
 
         ffmpeg_row = wx.BoxSizer(wx.HORIZONTAL)
         ffmpeg_lbl = wx.StaticText(
-            parent,
+            dep_box.GetStaticBox(),
             label="FFmpeg: Installed" if self._ffmpeg_ok else "FFmpeg: Not installed",
         )
         ffmpeg_row.Add(ffmpeg_lbl, 1, wx.ALIGN_CENTER_VERTICAL)
         if not self._ffmpeg_ok:
-            self._btn_ffmpeg = wx.Button(parent, label="Download &FFmpeg...")
+            self._btn_ffmpeg = wx.Button(dep_box.GetStaticBox(), label="Download &FFmpeg...")
             self._btn_ffmpeg.Bind(wx.EVT_BUTTON, lambda _e: self._choose("ffmpeg"))
             ffmpeg_row.Add(self._btn_ffmpeg, 0, wx.LEFT, 8)
         dep_box.Add(ffmpeg_row, 0, wx.EXPAND | wx.ALL, 6)

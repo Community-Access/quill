@@ -68,6 +68,9 @@ class PlaybackUrlMixin:
             if not self._playback_url_override
             else replace(station, stream_url=self._playback_url_override)
         )
+        from quill.ui.radio import abs_radio  # the token goes on here, and only here
+
+        station = abs_radio.engine_url(station)
         exact = self._exact_live_spec()
         if exact is not None:
             if self._is_mpv_active():

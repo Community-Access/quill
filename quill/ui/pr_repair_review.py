@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import wx
+
 from quill.core.github.merge_readiness import Readiness, load_readiness
 from quill.core.github.pr_repair_intent import (
     LocalRepairIntent,

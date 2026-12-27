@@ -40,12 +40,11 @@ from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from quill.core.ai.change_set import write_bytes_atomic
-from quill.core.error_codes import CodedError
-from quill.core.storage import read_json, write_json_atomic
-
 from quill.core.ai.checkpoint_capture import read_exact_bytes
 from quill.core.ai.project import Project
 from quill.core.ai.restore_identity import TurnAnchor
+from quill.core.error_codes import CodedError
+from quill.core.storage import read_json, write_json_atomic
 
 if TYPE_CHECKING:
     from quill.core.ai.checkpoint_preview import RestorePreview

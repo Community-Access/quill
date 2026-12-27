@@ -84,7 +84,9 @@ class AgentPracticeDialog(wx.Dialog):
         self.review_text = reading_field(
             review_page, name="Selected proposed heading change", min_lines=4
         )
-        self.review_text.SetHelpText("Read the selected sample heading change before deciding.")
+        self.review_text.SetHelpText(
+            "Read the original and proposed sample heading before deciding."
+        )
         review_sizer.Add(
             wx.StaticText(review_page, label="Proposed sample changes"), 0, wx.LEFT | wx.TOP, pad
         )
@@ -216,7 +218,7 @@ class AgentPracticeDialog(wx.Dialog):
         index = self.hunks.GetSelection()
         text = ""
         if review is not None and 0 <= index < len(review.hunks):
-            text = review.hunks[index].describe()
+            text = "\n".join(review.hunks[index].detail_lines())
         self.review_text.ChangeValue(text)
         for label in ("&Accept selected", "Re&ject selected"):
             self.buttons[label].Enable(
@@ -235,7 +237,9 @@ class AgentPracticeDialog(wx.Dialog):
             + self.guide.read
             + "\n"
             + self.guide.live
-            + "\nIn practice, use the Review changes button; no real commands run."
+            + "\nRun sample request produces a fixed offline suggestion, not an agent request. "
+            "Use Review changes to read the original and proposed headings. "
+            "Accept or reject each sample change; no real commands or files are involved."
         )
         self.document.ChangeValue(self.session.document)
         review = self.session.review_snapshot

@@ -6,8 +6,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from quill.core.error_codes import CodedError
-
 from quill.core.ai.checkpoints import CheckpointReadView
 from quill.core.ai.conversation_model import RecordState
 from quill.core.ai.project import scrub
@@ -17,6 +15,7 @@ from quill.core.ai.restore_readiness import (
     RestoreReadiness,
     preview_project_restore,
 )
+from quill.core.error_codes import CodedError
 from quill.ui.agent_presenting_output import presenting
 
 

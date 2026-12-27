@@ -1,0 +1,4 @@
+{
+  "_comment": "GATE-BOXPARENT (quill/tools/static_box_parent_audit.py): controls in a wx.StaticBoxSizer created as children of the window rather than of the box. This list may only shrink; Quill Cast may have none.",
+  "grandfathered": []
+}

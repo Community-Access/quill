@@ -114,6 +114,7 @@ class QuillConverterFrame(
         self._last_report = ""
         self._last_output: Path | None = None
         self._formats = available_output_formats(_find_ffmpeg())
+        converter_menu.bind_auphonic_lifetime(self, wx)
         self._build_menu_bar()
         self._build_main_panel()
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
@@ -128,12 +129,9 @@ class QuillConverterFrame(
     # -- menu bar --------------------------------------------------------------
 
     def _build_menu_bar(self) -> None:
-        menu_bar = converter_menu.build_menu_bar(
+        converter_menu.install_menu_bar(
             self, wx, title=_TITLE, version=installed_version(_VERSION, build=_BUILD), repo=_REPO
         )
-        self._windows.install(self.frame, menu_bar)
-        self.frame.SetMenuBar(menu_bar)
-        self._windows.register(self.frame, _TITLE)
 
     def _build_tray_menu(self, menu: wx.Menu) -> None:
         """Nothing of its own: the shared tray menu already has Show and Exit (#1465)."""

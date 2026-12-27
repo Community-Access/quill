@@ -48,8 +48,9 @@ from quill.ui.dialog_contract import (
 from quill.ui.dpi import dip_size
 from quill.ui.keybinding_parse import KeybindingParseMixin
 from quill.ui.menu_lifetime import MenuLifetimeMixin
-from quill.ui.presentation_status import invalidate_shell_status, owner_status_text
+from quill.ui.presentation_status import owner_status_text, shell_announcement_service
 from quill.ui.show_hide_key_picker import ShowHideKeyMixin
+from quill.ui.tray_hotkey import register_system_hotkey
 
 
 class AppShellFrame(
@@ -234,16 +235,7 @@ class AppShellFrame(
 
     def _announce_service(self):
         """The announcement service for this app, built on first use."""
-        service = getattr(self, "_announcement_service", None)
-        if service is None:
-            from quill.ui.announce_wiring import build_announcement_service
-
-            service = build_announcement_service(self)
-            self._announcement_service = service
-            subscribe = getattr(service, "subscribe_presentation_change", None)
-            if callable(subscribe):
-                subscribe(lambda: invalidate_shell_status(self))
-        return service
+        return shell_announcement_service(self)
 
     def _set_status(self, message: str) -> None:
         # A held update's one line stays after whatever the app writes, until
@@ -585,7 +577,7 @@ class AppShellFrame(
                 continue
             hotkey_id = base + offset
             try:
-                if not self.frame.RegisterHotKey(hotkey_id, 0, keycode):
+                if not register_system_hotkey(self.frame, hotkey_id, 0, keycode):
                     continue
             except Exception:  # noqa: BLE001 - a denied key must never block startup
                 continue
@@ -611,7 +603,7 @@ class AppShellFrame(
         flags, key_code = parsed
         self._release_tray_hotkey()  # re-registering replaces, never stacks
         try:
-            if not self.frame.RegisterHotKey(self._TRAY_TOGGLE_HOTKEY_ID, flags, key_code):
+            if not register_system_hotkey(self.frame, self._TRAY_TOGGLE_HOTKEY_ID, flags, key_code):
                 return False
         except Exception:  # noqa: BLE001 - a denied chord must never block startup
             return False

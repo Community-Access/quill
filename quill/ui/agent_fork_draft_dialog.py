@@ -6,13 +6,15 @@ from collections.abc import Sequence
 from typing import Any
 
 import wx
-from quill.ui.accessible_names import set_accessible_name
-from quill.ui.dialog_contract import apply_modal_ids, ok_cancel_platform_order, show_modal_dialog
-from quill.ui.dpi import dip_size
-from quill.ui.hosted_ai_dialogs import _PAD, _read_only
 
 from quill.core.ai.agent_fork import ForkContext
 from quill.core.ai.fork_text_draft import ForkConnection
+from quill.ui.accessible_names import set_accessible_name
+from quill.ui.dialog_contract import apply_modal_ids, ok_cancel_platform_order, show_modal_dialog
+from quill.ui.dpi import dip_size, fit_to_work_area
+from quill.ui.hosted_ai_dialogs import _PAD, _read_only
+from quill.ui.project_task_layout import ProjectTaskPanel
+from quill.ui.read_only_text import size_window_for_reading
 
 TITLE = "Review Fork Draft"
 
@@ -29,9 +31,13 @@ class ForkDraftReviewDialog(wx.Dialog):
         self._choices = tuple(choices)
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(sizer)
-        _read_only(
-            self,
-            sizer,
+        self.body = ProjectTaskPanel(self)
+        body_sizer = wx.BoxSizer(wx.VERTICAL)
+        self.body.SetSizer(body_sizer)
+        sizer.Add(self.body, 1, wx.EXPAND)
+        self.scope = _read_only(
+            self.body,
+            body_sizer,
             "About this fork",
             f"Conversation context through turn {preview.turn}. "
             f"{preview.omitted_turns} earlier turns omitted. "
@@ -42,9 +48,9 @@ class ForkDraftReviewDialog(wx.Dialog):
             "The local scope and what is not carried over into the new draft.",
             grow=False,
         )
-        sizer.Add(wx.StaticText(self, label="Choose text AI"), 0, wx.LEFT | wx.TOP, _PAD)
+        body_sizer.Add(wx.StaticText(self.body, label="Choose text AI"), 0, wx.LEFT | wx.TOP, _PAD)
         self.choice = wx.ListBox(
-            self,
+            self.body,
             choices=[f"{item.name}, {item.model}" if item.model else item.name for item in choices],
             style=wx.LB_SINGLE,
         )
@@ -55,18 +61,18 @@ class ForkDraftReviewDialog(wx.Dialog):
         )
         self.choice.SetMinSize(dip_size(self.choice, 440, 90))
         self.choice.SetSelection(wx.NOT_FOUND)
-        sizer.Add(self.choice, 0, wx.EXPAND | wx.ALL, _PAD)
+        body_sizer.Add(self.choice, 0, wx.EXPAND | wx.ALL, _PAD)
         self.destination = _read_only(
-            self,
-            sizer,
+            self.body,
+            body_sizer,
             "Destination",
             "Choose an AI first.",
             "Only this destination will receive a message if you later press Send in the draft.",
             grow=False,
         )
-        _read_only(
-            self,
-            sizer,
+        self.preview = _read_only(
+            self.body,
+            body_sizer,
             "Editable draft preview",
             draft,
             "The exact text that will be placed into the new editable draft, not sent.",
@@ -97,7 +103,11 @@ class ForkDraftReviewDialog(wx.Dialog):
             wx.EVT_BUTTON, lambda _event: self.EndModal(wx.ID_OK) if self.chosen() else None
         )
         apply_modal_ids(self, affirmative_id=wx.ID_NONE, escape_id=wx.ID_CANCEL)
-        self.SetInitialSize(dip_size(self, 700, 650))
+        self.body.enable_scrolling()
+        size_window_for_reading(self, largest=(700, 650))
+        fit_to_work_area(self)
+        self.Layout()
+        self.body.Layout()
         self.choice.SetFocus()
 
     def chosen(self) -> ForkConnection | None:

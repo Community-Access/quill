@@ -68,3 +68,81 @@ def test_opt_in_active_window_delivery_and_pending_cancel(monkeypatch):
     binding.panel.capture.active = True
     binding.pending_changed()
     assert cancelled == [{"notify": False}]
+
+
+def test_existing_dictation_cues_only_when_installed_and_not_suppressed(monkeypatch):
+    from quill.core.sound_events import SoundEvent
+
+    settings = Settings()
+    events = []
+    editor = SimpleNamespace(
+        _ai_host=lambda: SimpleNamespace(settings=settings),
+        _announce_service=lambda: AnnouncementService([]),
+        _dictation_cue=events.append,
+        _dictation_has_cue=lambda event: event == SoundEvent.WINDOWS_DICTATION_ON,
+    )
+    hooks = native.voice_hooks_for(editor)
+    assert hooks is not None
+    hooks.listening_cue(True)
+    hooks.listening_cue(False)
+    settings.agent_signal_mode = "speech"
+    hooks.listening_cue(True)
+    assert events == [SoundEvent.WINDOWS_DICTATION_ON]
+
+
+def test_learning_sound_fallback_uses_real_loaded_task_event():
+    from quill.core.ai import agent_cues
+
+    settings = Settings()
+    loaded = []
+    editor = SimpleNamespace(
+        _ai_host=lambda: SimpleNamespace(settings=settings),
+        _announce_service=lambda: AnnouncementService([]),
+        _dictation_has_cue=lambda event: event in loaded,
+    )
+    hooks = native.voice_hooks_for(editor)
+    assert hooks is not None and not hooks.current_sound_available()
+    loaded.append(agent_cues.clip_for(agent_cues.TASK_DONE))
+    assert hooks.current_sound_available()
+    loaded.clear()
+    assert not hooks.current_sound_available()
+
+
+def test_narrator_never_advances_continuous_turn_and_only_handles_actual_delivery(monkeypatch):
+    from quill.core.ai.agent_voice_scope import LOCAL_NARRATOR_ROLE
+
+    settings = Settings()
+    settings.agent_voice_output_enabled = True
+    binding = native.AgentVoiceBinding.__new__(native.AgentVoiceBinding)
+    binding.closed = False
+    binding.hooks = native.AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill")
+    binding.window = SimpleNamespace(IsActive=lambda: True)
+    words, roles, turn_replies = [], [], []
+    binding.panel = SimpleNamespace(capture=SimpleNamespace(active=False))
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    args = dict(engine="codex", fallback_announce=words.append, role=LOCAL_NARRATOR_ROLE)
+
+    def refuse(text, **kwargs):
+        roles.append(kwargs["role"])
+        return False
+
+    binding.panel.deliver_reply = refuse
+    assert not binding.deliver_reply("Brief", "Brief", **args)
+    assert roles == [LOCAL_NARRATOR_ROLE] and not words
+
+    def fall_back(text, **kwargs):
+        kwargs["fallback_announce"]("Brief")
+        kwargs["fallback_announce"]("Duplicate")
+        return False
+
+    binding.panel.deliver_reply = fall_back
+    assert binding.deliver_reply("Brief", "Brief", **args)
+    assert words == ["Brief"]
+    binding.continuous = SimpleNamespace(
+        active=True, reply=lambda text: turn_replies.append(text) or True
+    )
+    assert not binding.deliver_reply("Brief", "Brief", **args)
+    assert not turn_replies
+    args.pop("role")
+    assert binding.deliver_reply("Agent answer", "Answer", **args)
+    assert turn_replies == ["Agent answer"]

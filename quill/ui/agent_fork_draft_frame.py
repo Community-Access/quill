@@ -6,10 +6,10 @@ from collections.abc import Callable
 from typing import Any
 
 import wx
-from quill.ui.hosted_ai_chat import AiChatFrame
 
 from quill.core.ai.fork_comparison import ForkLineage
 from quill.core.ai.fork_text_draft import ForkConnection, ForkTextService, new_fork_conversation
+from quill.ui.hosted_ai_chat import AiChatFrame
 from quill.ui.live_fork_comparison import LiveForkSource, review_related_fork
 
 

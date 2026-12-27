@@ -34,7 +34,6 @@ from uuid import uuid4
 
 from quill.core.ai import task_notify
 from quill.ui.agent_presenting_output import presenting
-
 from quill.ui.ai_task_notice_privacy import protected_notice, show_task_toast
 
 __all__ = [
@@ -124,6 +123,7 @@ def _configure_saved_reminders(ai_host: Any) -> None:
 def choose_level(owner: Any) -> None:
     """The chooser behind every app's Preferences button: three levels, one choice."""
     import wx
+
     from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 
     host = owner._ai_host()
@@ -195,6 +195,7 @@ def add_level_choice(panel: Any, sizer: Any, service: Any, announce: Any, pad: i
     said the new choice, so nothing more is announced unless saving failed.
     """
     import wx
+
     from quill.ui.accessible_names import set_accessible_name
 
     ai_host = getattr(service, "_app", None)

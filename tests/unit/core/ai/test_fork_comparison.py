@@ -3,9 +3,9 @@
 from dataclasses import asdict
 
 import pytest
-from quill.core.ai.conversation_model import ConversationModel, RecordKind, RecordState, Session
 
 from quill.core.ai.agent_fork import prepare_fork
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, RecordState, Session
 from quill.core.ai.fork_comparison import ForkLineage, capture_reviewed_source, compare_related_fork
 from quill.core.ai.fork_text_draft import ForkConnection, fork_draft_text, new_fork_conversation
 from quill.stability import redaction

@@ -200,6 +200,8 @@ Type: filesandordirs; Name: "{app}\docs\wordpress-and-forms"
 ; this script builds the same choices, with the same defaults, out of native
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
+; The desktop icon and launch boxes come from installer\desktop-and-launch.isi,
+; included below, and are the same in every family installer.
 ; Every shortcut launches through {app}\QuillLite.exe -- the native launcher,
 ; which resolves the shared runtime itself and runs `-m quill.apps.lite` in it.
 ;
@@ -300,30 +302,23 @@ Type: filesandordirs; Name: "{app}"
 ; moment to discover that. The folder is named in Help > About, and deleting it
 ; is one keystroke for anyone who wants to.
 
+; The desktop icon and "Launch ... now" boxes every family installer offers.
+#define FamilyLaunchExe "QuillLite.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
+
 [Code]
 var
   { Native checkboxes; see the note at the top of [Icons]. }
-  DesktopIconCheck: TNewCheckBox;
   ScribeSendToCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
 
 procedure InitializeWizard;
 var
   TasksPage: TWizardPage;
   ScribeSendToNote: TNewStaticText;
 begin
-  { The page the [Tasks] section used to produce, in the same place in the
-    wizard (after the Start Menu folder page), rebuilt from announcing
-    controls. Unchecked by default, as the tasks were. }
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  DesktopIconCheck := TNewCheckBox.Create(TasksPage);
-  DesktopIconCheck.Parent := TasksPage.Surface;
-  DesktopIconCheck.Left := 0;
-  DesktopIconCheck.Top := ScaleY(8);
-  DesktopIconCheck.Width := TasksPage.SurfaceWidth;
-  DesktopIconCheck.Caption := 'Create a &desktop icon';
-  DesktopIconCheck.Checked := False;
+  { The Additional Tasks page and its desktop icon box come from
+    installer\desktop-and-launch.isi; this script's own boxes go under it. }
+  TasksPage := FamilyTasksPage();
   ScribeSendToCheck := TNewCheckBox.Create(TasksPage);
   ScribeSendToCheck.Parent := TasksPage.Surface;
   ScribeSendToCheck.Left := 0;
@@ -351,50 +346,6 @@ end;
 function WantsScribeSendTo(): Boolean;
 begin
   Result := (ScribeSendToCheck <> nil) and ScribeSendToCheck.Checked;
-end;
-
-function WantsDesktopIcon(): Boolean;
-begin
-  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  { Built when the Finished page is reached, because its label is only laid
-    out by then. Unchecked by default, matching the run entry this replaces.
-    Never offered in a silent install (the entry was skipifsilent), nor when
-    the page is asking to restart (Setup hides its run list then too). }
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
-  begin
-    LaunchCheck := TNewCheckBox.Create(WizardForm);
-    LaunchCheck.Parent := WizardForm.FinishedPage;
-    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
-    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16);
-    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
-    LaunchCheck.Caption := '&Launch {#AppName}';
-    LaunchCheck.Checked := False;
-  end;
-end;
-
-{ The Finish button arrives in NextButtonClick as wpFinished. ewNoWait, like
-  the nowait run entry it replaces, and as the original (non-elevated) user,
-  which is what Setup does for a postinstall entry. }
-procedure LaunchIfChosen(CurPageID: Integer);
-var
-  LaunchResult: Integer;
-begin
-  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
-     and not WizardSilent then
-    ExecAsOriginalUser(ExpandConstant('{app}\QuillLite.exe'), '', ExpandConstant('{app}'),
-      SW_SHOWNORMAL, ewNoWait, LaunchResult);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  LaunchIfChosen(CurPageID);
 end;
 
 { Open QUILL Lite Instead of Notepad (Tools menu) points every Notepad launch at

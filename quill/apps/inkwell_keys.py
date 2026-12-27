@@ -104,10 +104,10 @@ class InkwellKeysMixin:
                 self.frame.UnregisterHotKey(hotkey_id)
                 self._inkwell_keys[hotkey_id] = ""
                 return True
-            from quill.ui.tray_hotkey import parse_hotkey
+            from quill.ui.tray_hotkey import parse_hotkey, register_system_hotkey
 
             parsed = parse_hotkey(wx, chord)
-            return parsed is not None and bool(self.frame.RegisterHotKey(hotkey_id, *parsed))
+            return parsed is not None and register_system_hotkey(self.frame, hotkey_id, *parsed)
         except Exception:  # noqa: BLE001 - a denied key must never block startup
             return False
 

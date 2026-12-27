@@ -183,8 +183,10 @@ def open_quillin_wizard(
     license_ctrl.SetName("License")
 
     id_box.Add(grid, 0, wx.ALL | wx.EXPAND, 8)
-    id_box.Add(wx.StaticText(scrolled, label="&Description"), 0, wx.LEFT | wx.RIGHT, 8)
-    desc_ctrl = wx.TextCtrl(scrolled, style=wx.TE_MULTILINE, size=dip_size(scrolled, -1, 56))
+    id_box.Add(wx.StaticText(id_box.GetStaticBox(), label="&Description"), 0, wx.LEFT | wx.RIGHT, 8)
+    desc_ctrl = wx.TextCtrl(
+        id_box.GetStaticBox(), style=wx.TE_MULTILINE, size=dip_size(scrolled, -1, 56)
+    )
     desc_ctrl.SetName("Description")
     id_box.Add(desc_ctrl, 0, wx.ALL | wx.EXPAND, 8)
     body.Add(id_box, 0, wx.ALL | wx.EXPAND, 8)
@@ -193,15 +195,19 @@ def open_quillin_wizard(
 
     cmd_box = wx.StaticBoxSizer(wx.StaticBox(scrolled, label="Commands"), wx.VERTICAL)
 
-    cmd_box.Add(wx.StaticText(scrolled, label="C&ommands list:"), 0, wx.LEFT | wx.TOP, 8)
-    chooser = wx.ListBox(scrolled, choices=["(untitled 1)"], size=dip_size(scrolled, -1, 76))
+    cmd_box.Add(
+        wx.StaticText(cmd_box.GetStaticBox(), label="C&ommands list:"), 0, wx.LEFT | wx.TOP, 8
+    )
+    chooser = wx.ListBox(
+        cmd_box.GetStaticBox(), choices=["(untitled 1)"], size=dip_size(scrolled, -1, 76)
+    )
     chooser.SetName("Commands list")
     chooser.SetSelection(0)
     cmd_box.Add(chooser, 0, wx.ALL | wx.EXPAND, 8)
 
     cmd_btn_row = wx.BoxSizer(wx.HORIZONTAL)
-    add_btn = wx.Button(scrolled, label="&Add command")
-    remove_btn = wx.Button(scrolled, label="&Remove command")
+    add_btn = wx.Button(cmd_box.GetStaticBox(), label="&Add command")
+    remove_btn = wx.Button(cmd_box.GetStaticBox(), label="&Remove command")
     cmd_btn_row.Add(add_btn, 0, wx.RIGHT, 6)
     cmd_btn_row.Add(remove_btn, 0)
     cmd_box.Add(cmd_btn_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -226,7 +232,7 @@ def open_quillin_wizard(
     detail_box.Add(detail_grid, 0, wx.ALL | wx.EXPAND, 8)
     detail_box.Add(
         wx.StaticText(
-            scrolled,
+            detail_box.GetStaticBox(),
             label=(
                 "Snippet &body * "
                 "(tokens: ${selection} ${clipboard} ${date} ${time} "
@@ -237,33 +243,35 @@ def open_quillin_wizard(
         wx.LEFT | wx.RIGHT,
         8,
     )
-    snippet_ctrl = wx.TextCtrl(scrolled, style=wx.TE_MULTILINE, size=dip_size(scrolled, -1, 70))
+    snippet_ctrl = wx.TextCtrl(
+        detail_box.GetStaticBox(), style=wx.TE_MULTILINE, size=dip_size(scrolled, -1, 70)
+    )
     snippet_ctrl.SetName("Snippet body")
     detail_box.Add(snippet_ctrl, 0, wx.ALL | wx.EXPAND, 8)
 
     detail_box.Add(
-        wx.StaticText(scrolled, label="Add to &menus (check to include):"),
+        wx.StaticText(detail_box.GetStaticBox(), label="Add to &menus (check to include):"),
         0,
         wx.LEFT | wx.RIGHT,
         8,
     )
     menu_chooser = wx.CheckListBox(
-        scrolled, choices=_ALL_MENU_PARENTS, size=dip_size(scrolled, -1, 110)
+        detail_box.GetStaticBox(), choices=_ALL_MENU_PARENTS, size=dip_size(scrolled, -1, 110)
     )  # A11Y-SR-1-OK: Quillin menu parent picker; convert to CheckBox list in follow-up
     menu_chooser.SetName("Parent menus")
     detail_box.Add(menu_chooser, 0, wx.ALL | wx.EXPAND, 8)
 
-    ctx_cb = wx.CheckBox(scrolled, label="Add to &context menu (right-click)")
+    ctx_cb = wx.CheckBox(detail_box.GetStaticBox(), label="Add to &context menu (right-click)")
     detail_box.Add(ctx_cb, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
     describe_group(detail_box, ctx_cb)
 
     detail_box.Add(
-        wx.StaticText(scrolled, label="&Hotkey (optional, e.g. Ctrl+Shift+D):"),
+        wx.StaticText(detail_box.GetStaticBox(), label="&Hotkey (optional, e.g. Ctrl+Shift+D):"),
         0,
         wx.LEFT | wx.RIGHT,
         8,
     )
-    hotkey_ctrl = wx.TextCtrl(scrolled)
+    hotkey_ctrl = wx.TextCtrl(detail_box.GetStaticBox())
     hotkey_ctrl.SetName("Hotkey binding")
     detail_box.Add(hotkey_ctrl, 0, wx.ALL | wx.EXPAND, 8)
 

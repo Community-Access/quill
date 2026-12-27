@@ -65,7 +65,8 @@ class AssistantConversationToolsMixin:
         footer.Add(listed, 0, wx.RIGHT, 8)
         answer_list = wx.Button(self.dialog, label="Answer List Review...")
         answer_list.SetHelpText(
-            "Open a native, read-only Answer List of this conversation. "
+            "Open a native, read-only Answer List of this conversation. Choose Outline, "
+            "Document or Braille-first with Review Look inside the review. "
             "Your existing composer, draft and conversation stay where they are."
         )
         answer_list.Bind(wx.EVT_BUTTON, lambda _event: self._on_answer_list_review())

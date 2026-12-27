@@ -111,15 +111,15 @@ class ScanSystem:
             self.scan_key = ""
         if not chord:
             return True
-        from quill.ui.tray_hotkey import parse_hotkey
+        from quill.ui.tray_hotkey import parse_hotkey, register_system_hotkey
 
         parsed = parse_hotkey(wx, chord)
-        if parsed is not None and self.RegisterHotKey(SCAN_KEY_ID, *parsed):
+        if parsed is not None and register_system_hotkey(self, SCAN_KEY_ID, *parsed):
             self.scan_key = chord
             return True
         if old:
             parsed_old = parse_hotkey(wx, old)
-            if parsed_old is not None and self.RegisterHotKey(SCAN_KEY_ID, *parsed_old):
+            if parsed_old is not None and register_system_hotkey(self, SCAN_KEY_ID, *parsed_old):
                 self.scan_key = old
         return False
 

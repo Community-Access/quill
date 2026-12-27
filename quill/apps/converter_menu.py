@@ -237,6 +237,60 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     return bar
 
 
+def install_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -> None:
+    """Install one bar inside the app shell's wrapped menu generation."""
+    previous_bar = host.frame.GetMenuBar()
+    previous_rows = getattr(host, "_auphonic_rows", [])
+    previous_shown = getattr(host, "_auphonic_shown", True)
+    try:
+        menu_bar = build_menu_bar(host, wx, title=title, version=version, repo=repo)
+        host._windows.install(host.frame, menu_bar)
+        host.frame.SetMenuBar(menu_bar)
+    finally:
+        # The shared generation owns the replaced bar, but not the rows
+        # Remove detached from it. The old IDs are still reserved here.
+        if host.frame.GetMenuBar() is not previous_bar:
+            retire_auphonic_rows(previous_rows, shown=previous_shown)
+        else:
+            # Construction/attachment failed; keep the old generation
+            # intact for shared rollback, and dispose of the failed one.
+            attempted = getattr(host, "_auphonic_rows", [])
+            if attempted is not previous_rows:
+                retire_auphonic_rows(attempted, shown=getattr(host, "_auphonic_shown", True))
+    host._windows.register(host.frame, title)
+
+
+def retire_auphonic_rows(rows: list[tuple[Any, Any, int]], *, shown: bool) -> None:
+    """Retire a generation's rows, deleting only MenuItems removed from its bar.
+
+    Menu.Remove transfers ownership to the caller without deleting the C++
+    item. The shared menu-generation wrapper destroys the old bar and its
+    attached rows; hidden rows are our responsibility. Dispose of them now
+    rather than waiting for Python reference cycles or a later collection.
+    """
+    retiring = tuple(rows)
+    rows.clear()
+    if not shown:
+        for _menu, item, _position in retiring:
+            item.Destroy()
+
+
+def bind_auphonic_lifetime(host: Any, wx: Any) -> None:
+    """The live bar's detached rows also belong to the life of its own frame."""
+    own = host.frame.GetId()
+
+    def destroyed(event: Any) -> None:
+        event.Skip()
+        if event.GetId() == own:
+            retire_auphonic_rows(
+                getattr(host, "_auphonic_rows", []),
+                shown=getattr(host, "_auphonic_shown", True),
+            )
+            host._auphonic_bar = None
+
+    host.frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+
+
 def show_auphonic_rows(host: Any) -> None:
     """Take Auphonic's rows out of the Convert menu, or put them back where they were.
 

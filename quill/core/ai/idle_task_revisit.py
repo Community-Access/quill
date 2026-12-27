@@ -5,10 +5,9 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from quill.core.ai.project import scrub
-
 from quill.core.ai.agent_host import AgentHost
 from quill.core.ai.conversation_model import Change, ConversationModel, Session, Turn
+from quill.core.ai.project import scrub
 
 Revision = tuple[Session, tuple[Turn, ...], tuple[Change, ...]]
 

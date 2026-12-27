@@ -143,7 +143,11 @@ def test_the_player_saves_its_place_and_stops_its_clocks_on_close() -> None:
 
     app = SimpleNamespace(
         _save_resume=lambda: calls.append("save"),
-        _release_app_hotkeys=lambda: None,
+        _release_app_hotkeys=lambda: calls.append("release hotkeys"),
+        _tray_icon=SimpleNamespace(
+            RemoveIcon=lambda: calls.append("remove tray"),
+            Destroy=lambda: calls.append("destroy tray"),
+        ),
         _resume_timer=_Timer("resume"),
         _sleep_timer=_Timer("sleep"),
         _status_timer=_Timer("status"),
@@ -151,7 +155,24 @@ def test_the_player_saves_its_place_and_stops_its_clocks_on_close() -> None:
     )
     skipped: list[bool] = []
     app.handle_app_close = AppShellFrame.handle_app_close.__get__(app)
-    on_player_close(app, SimpleNamespace(CanVeto=lambda: False, Skip=lambda: skipped.append(True)))
+    app._remove_tray_icon = AppShellFrame._remove_tray_icon.__get__(app)
+
+    def skip() -> None:
+        skipped.append(True)
+        calls.append("skip")
+
+    on_player_close(app, SimpleNamespace(CanVeto=lambda: False, Skip=skip))
     assert calls[0] == "save"
     assert {"stop resume", "stop sleep", "stop status"} <= set(calls)
     assert skipped == [True]
+    assert calls == [
+        "save",
+        "stop resume",
+        "stop sleep",
+        "stop status",
+        "remove tray",
+        "destroy tray",
+        "release hotkeys",
+        "skip",
+    ]
+    assert app._tray_icon is None

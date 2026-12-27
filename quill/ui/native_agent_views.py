@@ -12,9 +12,9 @@ from collections.abc import Callable
 from pathlib import Path
 from threading import Thread
 from typing import Any
-from weakref import WeakValueDictionary
 
 import wx
+
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
     CLASSIC,
@@ -28,6 +28,7 @@ from quill.core.ai.agent_look_preferences import (
 from quill.core.ai.agent_saved_session_index import SavedChat, saved_chats
 from quill.core.ai.agent_terminal_commands import SlashCommand, parse_slash
 from quill.core.ai.answer_list import chat_message_for
+from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
 from quill.ui.agent_guided_host import can_switch_guided
@@ -35,13 +36,19 @@ from quill.ui.agent_look_chooser import choose_agent_look as _chooser
 from quill.ui.agent_look_panels import phase3_panels
 from quill.ui.agent_look_position import classic_capture, classic_restore
 from quill.ui.agent_terminal_panel import AgentTerminalPanel
-from quill.ui.agent_views_host import AgentViewsHost, ViewPosition
+from quill.ui.agent_views_host import (
+    LIVE_AGENT_VIEWS as _LIVE,
+)
+from quill.ui.agent_views_host import (
+    AgentViewsHost,
+    ViewPosition,
+    register_live_agent_view,
+    unregister_live_agent_view,
+)
 from quill.ui.agent_voice_host import AgentVoiceBinding, AgentVoiceViewsMixin
 from quill.ui.agent_workbench_panel import AgentWorkbenchPanel
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.menu_lifetime import replace_menu_bar
-
-from quill.core.ai.conversation_model import ConversationModel, Record, Session
 
 # All simple Ctrl+Shift and Alt+Shift letters are already taken in one editor.
 # Ctrl+Shift+L belongs to the editors' list formatting, never to an agent prompt.
@@ -56,7 +63,6 @@ _LOCAL_INSIGHT_IDS = (
     "tools.ai_answer_waiting",
     "app.repeat_last_result",
 )
-_LIVE: WeakValueDictionary[str, NativeAgentViews] = WeakValueDictionary()
 
 
 def _refresh_live() -> None:
@@ -261,7 +267,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
         return None
 
     def _register(self) -> None:
-        _LIVE[self.model.session.id] = self
+        register_live_agent_view(self)
         self._registry_detach = self.model.subscribe(self._model_changed)
         _refresh_live()
 
@@ -272,8 +278,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
 
     def _unregister(self) -> None:
         self._registry_detach()
-        if _LIVE.get(self.model.session.id) is self:
-            del _LIVE[self.model.session.id]
+        unregister_live_agent_view(self)
         _refresh_live()
 
     def _menu(self) -> None:
@@ -501,7 +506,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
                 or "Read the conversation, review messages, and keep typing in the composer."
             )
             + chooser
-            + " Alt F2 opens the selected message as text."
+            + " Alt F2 opens Accessible View for the current reading area."
             + (
                 " View: Return to Open Idle Task."
                 if getattr(self.window, "_idle_revisit_installed", False)

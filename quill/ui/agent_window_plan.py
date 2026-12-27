@@ -1,8 +1,8 @@
-"""Shared native Plan First workflow for document and project task windows.
+"""Shared native Plan First workflow for document, project and audited app task windows.
 
 Planning/approval are distinct turns. Unsent drafts and queued messages stay
-put, and the existing worker/harness/permission paths are reused. App tasks
-don't expose this setting until their own read-only runner is implemented.
+put, and the existing worker/harness/permission paths are reused.
+Only apps with an audited read-only tool allowlist expose this setting.
 """
 
 from __future__ import annotations

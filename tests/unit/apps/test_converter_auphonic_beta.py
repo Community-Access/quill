@@ -208,6 +208,98 @@ def test_switching_rebuilds_the_window_keys_so_a_hidden_key_stops_answering(fram
     assert frame.frame.GetMenuBar() is bar and bar.GetFrame() is frame.frame
 
 
+def _record_destroyed_menu_items(monkeypatch) -> list[int]:
+    """Record real native Destroy calls, without touching the deleted C++ peer."""
+    destroyed: list[int] = []
+    real = wx.MenuItem.Destroy
+
+    def destroy(item: Any) -> None:
+        identity = id(item)
+        real(item)
+        destroyed.append(identity)
+
+    monkeypatch.setattr(wx.MenuItem, "Destroy", destroy)
+    return destroyed
+
+
+def _assert_ids_returned(ids: set[int]) -> None:
+    """Reserve real free wx IDs until the retired rows' IDs are available again.
+
+    Holding every acquired reference prevents the allocator from simply
+    giving back the same one. Bound the probe by the actual auto-ID range;
+    always release every temporary reservation, including on assertion failure.
+    """
+    assert ids
+    available = set()
+    taken = []
+    ref = None
+    quiet = wx.LogNull()
+    try:
+        for _ in range(wx.ID_AUTO_HIGHEST - wx.ID_AUTO_LOWEST + 1):
+            ref = wx.NewIdRef()
+            key = int(ref)
+            if not wx.ID_AUTO_LOWEST <= key <= wx.ID_AUTO_HIGHEST:
+                break
+            taken.append(ref)
+            if key in ids:
+                available.add(key)
+                if available == ids:
+                    break
+        assert available == ids, f"Detached menu IDs still reserved: {sorted(ids - available)}"
+    finally:
+        taken.clear()
+        ref = None
+        del quiet
+
+
+def test_rebuilding_destroys_retired_hidden_rows_and_preserves_new_toggle(
+    frame, monkeypatch
+) -> None:
+    from quill.apps.converter_preferences import set_auphonic_beta
+
+    # Keep Python wrappers alive, record their real native retirement and
+    # verify the allocator has their IDs back, rather than relying on SIP's
+    # proxy-deleted flag for an inherited wx.Object.Destroy.
+    old_rows = frame._auphonic_rows
+    retired = [item for _menu, item, _position in old_rows]
+    retired_ids = {int(item.GetId()) for item in retired if not item.IsSeparator()}
+    assert len(retired_ids) == len(AUPHONIC_ROWS)
+    destroyed = _record_destroyed_menu_items(monkeypatch)
+    frame._build_menu_bar()
+    assert old_rows == []
+    assert all(destroyed.count(id(item)) == 1 for item in retired)
+    _assert_ids_returned(retired_ids)
+
+    new_rows = [item for _menu, item, _position in frame._auphonic_rows]
+    assert len(new_rows) == len(retired)
+    assert all(id(item) not in destroyed for item in new_rows)
+    set_auphonic_beta(frame, True)
+    assert len(_auphonic_rows(frame)) == len(AUPHONIC_ROWS)
+    set_auphonic_beta(frame, False)
+    assert _auphonic_rows(frame) == []
+    assert all(id(item) not in destroyed for item in new_rows)
+
+
+def test_frame_teardown_destroys_detached_rows(quill_data_dir, monkeypatch, request) -> None:
+    from tests.unit.docs._app_menu_bar import real_app_shell
+
+    destroyed = _record_destroyed_menu_items(monkeypatch)
+    with real_app_shell(
+        monkeypatch, request, "quill.apps.converter", "QuillConverterFrame"
+    ) as host:
+        old_rows = host._auphonic_rows
+        retained = [item for _menu, item, _position in old_rows]
+        retired_ids = {int(item.GetId()) for item in retained if not item.IsSeparator()}
+        assert len(retired_ids) == len(AUPHONIC_ROWS)
+        assert not host._auphonic_shown
+    for _ in range(3):
+        wx.GetApp().ProcessPendingEvents()
+        wx.Yield()
+    assert old_rows == []
+    assert all(destroyed.count(id(item)) == 1 for item in retained)
+    _assert_ids_returned(retired_ids)
+
+
 def test_preferences_has_the_checkbox_off_with_its_help(frame, monkeypatch) -> None:
     from quill.apps import converter_preferences
     from quill.ui import app_preferences_dialog

@@ -6,12 +6,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## 1.0.0 - 2026-12-23
+## 1.0.0
 
-The first public release of QUILL Player. Everything since the Quill Media Player testing builds is here,
-newest first.
+The first release of QUILL Player. Everything in it is here, newest first; the
+work first prepared under the name Quill Media Player, which was never
+published, is at the end ("First prepared as Quill Media Player"). Where a
+later entry changed a key or a menu, the later entry is what 1.0.0 does.
+
+- **The installer asks two things, in plain check boxes.** **Create a desktop
+  icon**, on the page after the Start menu folder, is off on a first install;
+  on an update it starts as you left it, and turning it off removes the icon.
+  **Launch QUILL Player now**, on the last page, is on to start with. A screen
+  reader says whether each one is checked. An automatic update asks neither:
+  it never adds or removes the icon, and starts the player again itself. The
+  same two boxes, in the same words, are in every installer in the family.
+
+- **Audiobookshelf: your own audiobook server.** File > Audiobookshelf Library... (Alt+Shift+K) opens the books on your own Audiobookshelf server. A book resumes where you left off on any device, plays with its chapters, speed, sleep timer and bookmarks (which stay on this computer), and your place goes back to the server as you listen, so the phone app keeps up; a finished book is marked finished there. One connection is shared with Quill Radio. Podcast libraries are left to Quill Radio.
 
 - **About recommends QuillVille.** When QuillVille is not on this computer, Help > About says that QuillVille installs and updates the whole QUILL family in one place, and a Get QuillVille button opens its download page in your browser. QuillVille is free and never required, and QUILL Player never asks for it anywhere else; once it is installed, the line and the button are gone. The same in every app in the family.
+
+### Verbosity, a braille status line, its own voice and the tray (2026-12-26)
+
+- **Verbosity: Minimal, Normal or Verbose** (Preferences > Speech and
+  Feedback). Normal says exactly what it said before. Minimal says only what
+  changed: "Bravo" rather than "Bravo, track 2 of 3", and a position without
+  the length. Verbose adds what only the player knows: the time left on a
+  pause, the format on a new track, the chapter after a seek, and how long the
+  rest takes at a new speed. Errors, and readouts you ask for, are the same at
+  every level. The same three words as QUILL's own verbosity and Quill
+  Beacon's.
+- **A braille status line.** After each playback key your braille display
+  shows the play state, position and length, speed, and track or chapter,
+  starting with whatever the key changed, while speech says only the short
+  answer. A new chapter or track starting by itself brings the line up only
+  while QUILL Player is the active window, never just after a key press, and
+  never more than once every couple of seconds. **View > Braille Status Line**
+  (Ctrl+F6) shows it whenever you like. Choose what it shows in Preferences.
+  NVDA and JAWS show it; Narrator, which cannot braille without speaking,
+  shows the spoken words instead.
+- **Speech without a screen reader.** **Speak with the Windows voice**: Only
+  when no screen reader is running (the default, and never over a screen
+  reader, including ones Windows reports that QUILL does not know by name),
+  Always (instead of the screen reader's voice; any key stops it), or Never.
+  Choose the Windows voice and its rate, and Play a Sample to hear them.
+- **Playback on the tray menu.** The tray menu opens with what is playing,
+  state first ("Paused: Bravo, track 2 of 9"), then Show QUILL Player, Play or
+  Pause, Stop, Next Track, Previous Track, Faster, Slower, Mute or Unmute,
+  and Exit. Each row shows its key and runs a moment after the menu closes, so
+  its answer is heard. The tray icon's tooltip says what is playing too.
+- **Speed past 5 after raising Fastest Speed, for voice commands too.** The
+  speed keys, Set Speed and the Speed choice already went from a quarter speed
+  to 5 times, and to your Fastest Speed (up to 100 times) once raised. Voice
+  commands stopped at the old top until the player was restarted; "speed 8"
+  and "faster" now go as far as Fastest Speed straight away. The fix is in the
+  shared player, so QUILL's Media Player and QUILL Audio Studio have it too.
 
 ### Plugins (2026-12-24)
 
@@ -37,7 +85,8 @@ newest first.
   against its checksum) the first time plugins are turned on.
 - **Speed, gapless playback and crossfade keep your plugins.** Any speed plays
   through the plugins, with the pitch and your place kept and the track not
-  started again. Tracks follow each other with no pause. Crossfade blends the
+  started again. With plugins on, tracks follow each other with no pause at
+  all: the plugin helper joins one to the next itself. Crossfade blends the
   end of one track with the start of the next, and the plugins hear the blend.
   Only streams and online items still play without plugins, said once.
 
@@ -60,7 +109,8 @@ newest first.
   the same three answers as Quill Radio and QUILL Cast. File > Exit always quits.
 - **Preferences is in categories.** It had grown to some forty settings in
   one window. Now a **Preferences categories** list has **General**, **Playback**, **Volume**, **Sound and Effects**, **Speech
-  and Feedback** and **Keyboard**, and the chosen one's settings appear beside
+  and Feedback** and **Keyboard** (and **Plugins**, which came with the VST3
+  plugins above), and the chosen one's settings appear beside
   it. **Ctrl+Tab** and **Ctrl+Shift+Tab** (or **Ctrl+Page Down** and
   **Ctrl+Page Up**) move between categories from anywhere in the window, and
   Preferences opens on the category you used last. Every setting is the one it
@@ -93,7 +143,7 @@ newest first.
   with, in a new Volume box.
 - **Menus give their window IDs back.** Rebuilt menus, popup menus and the
   windows the Player opens as you work now release their window IDs when they
-  close. Earlier builds could run out of window IDs during a long session and show "Out of window IDs".
+  close. Before, a long session could run out of window IDs and show "Out of window IDs".
 
 ### Sound effects (2026-12-24)
 
@@ -274,7 +324,7 @@ newest first.
 - **The user guide lists every classic key**, with what the Player does and
   why where it differs, and a test keeps the Player to that table.
 
-### Keyboard polish before release (2026-12-23)
+### Keyboard polish (2026-12-23)
 
 - **Every announcement spoke again.** Rewind, Forward, the arrows and most
   other keys stopped with an error instead of saying where you were: an
@@ -295,8 +345,9 @@ newest first.
 - **Playing no longer gets in the way of the keyboard.** The play button is
   relabelled only when it changes, the position slider does not move under
   you while you are on it, and the Playlist is not rewritten twice a second.
-- **The window opens small.** Only the Deck, the playback controls and Now
-  Playing are shown. **View > Playlist** (Alt+E) and the new **View > Tabs
+- **The window opens small.** Only the Deck and the playback controls are
+  shown (the Now Playing line has since gone; see "The Deck is only
+  controls" above). **View > Playlist** (Alt+E) and the new **View > Tabs
   (Chapters, Bookmarks and Audio)** (Ctrl+Alt+T) bring the rest, and the player
   remembers what you left showing. Alt+G and Ctrl+Alt+M show the tabs when
   they need them.
@@ -342,14 +393,17 @@ The Playlist offers Move to Position: top, bottom or a number. Cancel leaves it 
 
 ### QUILL Player 1.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
-Version 1.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
-books, bookmarks, places and settings carry over; only the name changed.
+Quill Media Player is now **QUILL Player**. Your books, bookmarks, places and
+settings carry over; only the name changed. Some of what this section
+describes changed again on 2026-12-23, in the sections above; each place says
+so.
 
 - **The Deck.** Focus starts on one control that is the player: its name is
   what is playing, its value is where you are and whether it is playing. It
   never chatters while it plays. On the Deck, **Up** and **Down** are the
   volume, **Space** plays or pauses, **Enter** says where you are, **Home**
-  and **End** go to the start and the last ten seconds, **Page Up** and **Page
+  and **End** go to the start and the end (End went to the last ten seconds
+  until 2026-12-23), **Page Up** and **Page
   Down** change track, the top-row digits jump to 0 to 90 percent, and
   **Ctrl+Alt+Left** and **Ctrl+Alt+Right** change chapter.
 - **The Playlist**, after the Deck in the Tab order: one row per track, with
@@ -370,14 +424,15 @@ books, bookmarks, places and settings carry over; only the name changed.
   book (Ctrl+Shift+O still does), **Alt+3** is **File Info**, **Alt+G** goes to
   the equalizer and effects, **Shift+T** says the total length, and the numpad
   works on the Deck and in the Playlist.
-- **X starts a playing song again, as in Winamp, and leaves a book alone**
-  ("Already playing"). Anything with chapters, an M4B, a DAISY book, a folder
-  opened as a book, or anything longer than ten minutes is a book. Change the
-  ten minutes in Preferences: **Treat items longer than this as books**.
-- **New menus.** File, **Play**, **Sound**, **Playlist**, Navigation, View, AI,
-  Help and Window, every row showing its key. Playback became Play; Go to
-  Position and Back to Where I Was moved to Navigation; **Navigation > Go to
-  the Deck** keeps Ctrl+Alt+P; **Sound > Mute or Unmute** is Ctrl+M; **Help >
+- **X starts a playing song again, as in Winamp.** At first it left a book
+  alone; since 2026-12-23 X restarts whatever is playing, a book included, and
+  the "Treat items longer than this as books" setting is gone (see "The Deck
+  is home" above).
+- **New menus, every row showing its key.** Playback became Play, and a Sound
+  and a Playlist menu arrived. The bar was put in its 1.0.0 order on
+  2026-12-23 (see "The menus are in the order you need them" above): Go to
+  Position and Back to Where I Was are on the Play menu, **View > Go to the
+  Deck** keeps Ctrl+Alt+P, **Sound > Mute or Unmute** is Ctrl+M, and **Help >
   Winamp Keys...** (Ctrl+F1) lists every key.
 - **The speed keys**, as in QUILL Cast and Quill Radio: **Ctrl+Shift+Up** and
   **Ctrl+Shift+Down** (period and comma too, and Shift+Up, Shift+Down and
@@ -394,8 +449,8 @@ books, bookmarks, places and settings carry over; only the name changed.
 
 - **The Speed choice now offers twenty speeds**, a quarter step apart from
   0.25 to 5 times, with the pitch kept. It went from 0.5 to 3 before.
-- **Faster than 5 times, if you want it**: Preferences > **Fastest Speed...**
-  sets any top speed up to 100 times, and the Speed choice goes on in whole
+- **Faster than 5 times, if you want it**: **Fastest Speed**, in Preferences
+  (the Playback category), sets any top speed up to 100 times, and the Speed choice goes on in whole
   numbers up to it. **Speed Steps...** beside it chooses how far the speed
   keys move in the Quill apps that have them. Both are shared by every Quill
   app.
@@ -410,10 +465,12 @@ books, bookmarks, places and settings carry over; only the name changed.
   (`Quill-Player-Setup-Shared-1.0.0.exe`) and a portable zip
   (`Quill-Player-Portable-1.0.0.zip`), like the other QuillVille apps. The
   program is `QuillPlayer.exe` and the Start menu entry is QUILL Player. Both
-  carry libmpv, so audio effects, gapless playback and every format the engine
-  plays work without downloading anything. The installer offers a desktop
-  icon and to start the player when it finishes, as checkboxes a screen
-  reader announces.
+  carry libmpv, so audio effects and every format the engine plays work
+  without downloading anything. On libmpv each track starts afresh, so a short
+  pause can be heard between tracks; with plugins on (**Sound > Plugins > Use
+  Plugins**) tracks join with no gap. The installer offers a desktop icon and
+  to start the player when it finishes, as check boxes a screen reader
+  announces (see the first entry of 1.0.0 for how they behave now).
 
 ### The Command Palette key (2026-12-14)
 
@@ -435,9 +492,10 @@ books, bookmarks, places and settings carry over; only the name changed.
   not play" rather than "Playing".
 - **LibriVox results** with no recording yet now end "no audio to play", so
   you know before you press Play (FUX-13).
+
 ### Back to where you were, and the right place to resume (2026-11-24)
 
-- **File > Back to Where I Was** (Alt+Left) returns to where you were before
+- **Play > Back to Where I Was** (Alt+Left) returns to where you were before
   Go to Position or a chapter chosen in the Chapters tree, even one in another
   file of the book, and says the time. Press it again to return. Before, a
   jump was one-way.
@@ -463,7 +521,7 @@ books, bookmarks, places and settings carry over; only the name changed.
 
 ### Move by bookmark, and hear where you landed once (2026-11-23)
 
-- **Navigation > Next Bookmark** (F2) and **Previous Bookmark** (Shift+F2) move
+- **Bookmarks > Next Bookmark** (F2) and **Previous Bookmark** (Shift+F2) move
   from bookmark to bookmark without opening the list, the keys QUILL uses. Each
   says the note, "bookmark 2 of 5" and the time. Choosing a bookmark in the list
   now says its note too, not only the time.
@@ -472,6 +530,7 @@ books, bookmarks, places and settings carry over; only the name changed.
   the chapter now.
 - **The arrow keys say the new position once.** They said the time twice, once
   as a timestamp and once as elapsed or remaining.
+
 ### Exports say where (2026-11-23)
 
 - Export Bookmarks and Export Sync Bundle say the file and its folder once
@@ -484,7 +543,7 @@ books, bookmarks, places and settings carry over; only the name changed.
 - **File > Listen to a Document with Scribe for Documents...** (Alt+Shift+F6)
   sends a document you choose to Scribe for Documents, with MP3 audio and
   DAISY (text and audio) checked, and opens the DAISY book with its headings
-  as chapters when it is ready: "The DAISY book is open in Media Player, 24
+  as chapters when it is ready: "The DAISY book is open in QUILL Player, 24
   headings, at the start. Press Alt+A to play." It opens by itself only when
   the Player is the window you are in, with no dialog open and nothing
   playing; otherwise the sentence says to open it from Conversions on This Computer.
@@ -531,12 +590,13 @@ books, bookmarks, places and settings carry over; only the name changed.
 
 - **Choose Your AI.** The player now has an AI menu (Alt+I) and uses the AI you
   pick for it: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your
-  own key. It signs in on its own, as QUILL Media Player. Which AI Am I Using is
+  own key. It signs in on its own. Which AI Am I Using is
   Ctrl+F8 and Choose Your AI is Ctrl+Shift+F8, because Ctrl+1 to Ctrl+9 belong
   to the Window menu here. A new AI line in the main window says which AI is in
   use; Enter on it opens Choose Your AI.
 - **Summarize This Chapter (AI) and AI Recap of Where I Am work on any AI.**
-  Same place in the Playback menu, same keys (Ctrl+Alt+C and Ctrl+Alt+R), but
+  Same keys (Ctrl+Alt+C and Ctrl+Alt+R), now on **Play > Voice Commands and
+  More**, but
   they no longer need a key set up in QUILL's AI Hub. The answer is read aloud
   and shown in a window you can copy from, instead of a message box. The text
   still comes from the book or a transcript made on your computer, audio never
@@ -548,16 +608,19 @@ books, bookmarks, places and settings carry over; only the name changed.
   AI works it out from the chapter list, your bookmarks and their notes, then
   asks "Go to 1:02:30 in <book>." before it jumps there the way Go to Position
   does. There is no transcript to search, so it finds places by chapters,
-  bookmarks and times. Needs GitHub Copilot or Codex; with another AI the item
-  says "(needs Copilot or Codex)" and sends nothing.
+  bookmarks and times. It needs an AI that runs tasks; with another AI the
+  item says "(needs an AI that runs tasks)" and sends nothing.
 - **Where am I? lost its Alt letter.** Alt+I now opens the AI menu. Tab to the
   button, or press Shift+F6 to hear the status bar.
 
-## Quill Media Player testing builds (never published)
+### First prepared as Quill Media Player
 
-Testing build: **1.0.0 (build 2)**. Quill Media Player has not been published yet: the other QuillVille apps do not list it in their QuillVille menus, and QUILL's **Tools > Media > Media Player** row appears once it is released. Everything below is in the build.
+This work was prepared under the name Quill Media Player, before the player
+became QUILL Player, and was never published under that name. It is part of
+1.0.0, grouped by subject. Where something here changed later, the entries
+above say how it works now, and this section says so beside it.
 
-### Since build 2 (2026-10-30 and 2026-10-31)
+### Late October (2026-10-30 and 2026-10-31)
 
 - **Host-runtime licensing.** The QuillVille Runtime includes PyMuPDF 1.28.2
   under AGPL-3.0 through the shared GLOW dependency; the player does not itself
@@ -571,50 +634,49 @@ Testing build: **1.0.0 (build 2)**. Quill Media Player has not been published ye
   each monitor's scaling itself instead of letting Windows stretch it, so
   text stays sharp at 125, 150 and 200 percent and on monitors with
   different scaling, and windows and list columns keep their proportions.
-  Setting the environment variable `QUILL_DPI_UNAWARE` to `1` turns this off,
-  for diagnosing a display problem (#1702). User guide: "Text looks blurry, or a window is the wrong size".
+  User guide: "Text looks blurry, or a window is the wrong size".
 
 ### Opening and listening to books
 
 - **Open what you have.** **Open File** (Ctrl+O) plays an audio file or audiobook (MP3, M4B, M4A, AAC, OGG/Opus, FLAC, WAV and more); **Open Folder as Book** plays a folder of audio as one book; **File > Open DAISY Book...** reads a DAISY book's heading structure from its `.ncx`, single-file and multi-file alike.
-- **The Book Library.** **File > Book Library...** (Ctrl+L) searches the free LibriVox catalog; pick a book and press Play, and its sections appear in the Chapters tree.
+- **The Book Library.** **File > Book Library...** (Alt+L; it was Ctrl+L, which is Open Location now) searches the free LibriVox catalog; pick a book and press Play, and its sections appear in the Chapters tree.
 - **Chapters as a tree.** A multi-level table of contents keeps its parts with their chapters nested beneath; a flat book shows one level. Z and B (or the Previous chapter and Next chapter buttons) move by chapter and announce it, Enter in the tree jumps, and a book split across several files loads the right file. When one track finishes, the player rolls into the next.
 - **Go to Position** (Ctrl+G): Hours, Minutes and Seconds fields, or a timecode typed as `1:23:45`, `83:45`, `5025` or `1h23m45s`. A time past the end says so and moves you to the end.
 - **Picking up where you left off.** A book you have heard before resumes where you stopped, announced as a welcome back. Your place is saved every fifteen seconds and again when you close the player, and it is tied to the audio itself, so a moved or renamed copy of the same recording resumes while a different recording of the same title keeps its own place. A position in the first few seconds is not kept.
-- **Sleep timer.** **Playback > Sleep Timer** stops after 15, 30 or 60 minutes, or at the end of the chapter, then pauses, saves your place and says goodnight.
-- **Lyrics** (2026-10-15). **Playback > Lyrics...** (Ctrl+Alt+L) shows the words of the playing song from LRCLIB, found from the file's tags or an "Artist - Title" file name. With timed words, **Current line** shows the line being sung and **Follow playback** keeps the cursor on it; nothing is read out as lines change, and **Say Current Line** speaks the line once. Lyrics are looked up only when you ask, never in Safe Mode, and kept in memory only.
+- **Sleep timer.** **Play > Sleep Timer** stops after 15, 30 or 60 minutes, or at the end of the chapter, then pauses, saves your place and says goodnight. (It now also has 45 and 90 minutes, Custom Minutes and End of This Track, and fades out first; see "Time, chapters and the end" above.)
+- **Lyrics** (2026-10-15). **Play > Voice Commands and More > Lyrics...** (Ctrl+Alt+L) shows the words of the playing song from LRCLIB, found from the file's tags or an "Artist - Title" file name. With timed words, **Current line** shows the line being sung and **Follow playback** keeps the cursor on it; nothing is read out as lines change, and **Say Current Line** speaks the line once. Lyrics are looked up only when you ask, never in Safe Mode, and kept in memory only.
 
 ### Bookmarks and notes
 
-- **Bookmarks** with Ctrl+B, or with a note on Ctrl+Shift+B; **Navigation > Edit Bookmark Note...** (Ctrl+Alt+N); **Navigation > Go to Bookmarks List** (Ctrl+Alt+M) and back to the player controls with Ctrl+Alt+P. Ctrl+Shift+C copies a paste-ready `[1:23:45] note — Title` line for a QUILL document.
+- **Bookmarks** with Ctrl+B, or with a note on Ctrl+Shift+B; **Bookmarks > Edit Bookmark Note...** (Ctrl+Alt+N); **Bookmarks > Go to Bookmarks List** (Ctrl+Alt+M) and back to the Deck with Ctrl+Alt+P. Ctrl+Shift+C copies a paste-ready `[1:23:45] note — Title` line for a QUILL document.
 - **Export and sync.** **File > Bookmarks & Sync** exports a book's bookmarks to Markdown (Ctrl+Alt+E) and exports (Ctrl+Alt+S) or imports (Ctrl+Alt+I) a sync bundle that moves bookmarks between machines, merged on import and never overwriting.
-- **Hearing your notes as you reach them.** A bookmark with a note is read aloud when playback reaches it, on by default under **Playback > Read My Notes Aloud as I Reach Them**. Only bookmarks with a note speak, a label is read first (or "Note:" without one), and seeking, skipping back or pausing never triggers or repeats one.
+- **Hearing your notes as you reach them.** A bookmark with a note is read aloud when playback reaches it, on by default under **Bookmarks > Read My Notes Aloud as I Reach Them**. Only bookmarks with a note speak, a label is read first (or "Note:" without one), and seeking, skipping back or pausing never triggers or repeats one.
 
 ### Sound, volume and the sliders
 
-- **Volume, speed and the Audio page.** Ctrl+Up and Ctrl+Down change the volume from anywhere in the window, the Mute button mutes and unmuting restores your level, and volume is remembered per book. Speed runs from 0.5x to 3x, pitch preserved. The Audio page has volume boost and loudness normalization, a 10-band equalizer whose bands speak their gain in decibels (presets Flat, Voice, Bass, Treble, Night and Podcast), and skip silence. These run on the bundled libmpv engine; where it cannot load they are disabled and the player says why.
-- **Up is more on every slider, and Slider Keys to choose** (2026-09-28, 2026-10-26). Up and Page Up raise the position and volume sliders and Down and Page Down lower them, and Home and End go with them: Home is full volume, 100 percent, and End is 0. **File > Preferences...** (Ctrl+,) has a **Slider Keys...** button that chooses between **Up is more** (the default) and **As Windows sliders** (Down, Page Down and End raise a slider; Up, Page Up and Home lower it). It is one choice for every Quill app at once. Right is always more and Left less, each key press tells the screen reader the new value, and Ctrl+Up and Ctrl+Down are not changed.
-- **Where the player's own sounds play.** **App Sounds Play On...** in Preferences sends the earcons to the book's own device (the default), the system default, any sound card or headset by name, or nowhere. **Alt+Shift+M** (**Playback > App Sounds**) turns them off and back on. If the chosen device is unplugged the sounds play on the system default and the player says so once. **Playback > Audio Output Device...** (Ctrl+Shift+K) chooses where the book plays.
+- **Volume, speed and the Audio page.** Ctrl+Up and Ctrl+Down change the volume from anywhere in the window, the Mute button mutes and unmuting restores your level, and volume is remembered per book. Speed ran from 0.5x to 3x, pitch preserved (it is 0.25 to 5 times now, and up to your Fastest Speed; see above). The Audio page has volume boost and loudness normalization, a 10-band equalizer whose bands speak their gain in decibels (it started with six presets and has 39 now), and skip silence. These run on the bundled libmpv engine; where it cannot load they are disabled and the player says why.
+- **Up is more on every slider, and Slider Keys to choose** (2026-09-28, 2026-10-26). Up and Page Up raise the position and volume sliders and Down and Page Down lower them. (Home and End went with them at first; since 2026-12-23 Home is the start and End the end on the Position slider, and 0 and 100 percent on the Volume slider, in either layout.) **File > Preferences...** (Ctrl+,) has **Slider Keys**, in the Keyboard category, that chooses between **Up is more** (the default) and **As Windows sliders** (Down, Page Down and End raise a slider; Up, Page Up and Home lower it). It is one choice for every Quill app at once. Right is always more and Left less, each key press tells the screen reader the new value, and Ctrl+Up and Ctrl+Down are not changed.
+- **Where the player's own sounds play.** **App Sounds Play On...** in Preferences sends the earcons to the book's own device (the default), the system default, any sound card or headset by name, or nowhere. **Alt+Shift+M** (**Sound > App Sounds**) turns them off and back on. If the chosen device is unplugged the sounds play on the system default and the player says so once. **Sound > Audio Output Device...** (Ctrl+Shift+K) chooses where the book plays.
 
 ### The window and the keyboard
 
-- **Winamp's classic keys.** X plays, C pauses, V stops (Shift+V too), B and Z step track or chapter, Left and Right seek five seconds (thirty with Shift) and T says the time elapsed or remaining, on the same letters as Quill Radio's Recordings player and QUILL Cast.
-- **Alt letters that do not fight the menus** (2026-10-17). Alt+P pressed Play instead of opening the Playback menu, and Alt+V, Alt+W, Alt+F and Alt+N did the same to View, Window, File and Navigation. The menus keep their letters and the buttons moved: Play or Pause is Alt+A, Stop Alt+T, Previous chapter Alt+C, Next chapter Alt+X, Rewind Alt+R, Forward Alt+O, Where am I? Alt+I, Mute Alt+U, Speed Alt+D, Add Bookmark Alt+M, Remove Bookmark Alt+K, Equalizer preset Alt+E, Volume boost Alt+B, Normalize loudness Alt+L and Skip silence Alt+S.
+- **Winamp's classic keys.** X plays, C pauses, V stops (Shift+V fades out and then stops), B and Z step track or chapter, Left and Right seek five seconds (thirty with Shift) and T says the time elapsed or remaining, on the same letters as Quill Radio's Recordings player and QUILL Cast.
+- **Alt letters that do not fight the menus** (2026-10-17). Alt+P pressed Play instead of opening the Playback menu, and Alt+V, Alt+W, Alt+F and Alt+N did the same to View, Window, File and Navigation. The menus keep their letters and the buttons moved: Play or Pause is Alt+A, Stop Alt+T, Previous chapter Alt+C, Next chapter Alt+X, Rewind Alt+R, Forward Alt+O, Where am I? Alt+I, Mute Alt+U, Speed Alt+D, Add Bookmark Alt+M, Remove Bookmark Alt+K, Equalizer preset Alt+E, Volume boost Alt+B, Normalize loudness Alt+L and Skip silence Alt+S. Some of these moved again for the Winamp keys and the new menus (see above): Equalizer preset is Alt+Q, Normalize loudness Alt+Z, and Where am I?, Volume boost and Skip silence have no Alt letter.
 - **Arrows that belong to the focused control** (2026-10-17). In the Chapters tree Left closes a part and Right opens it, the sliders keep their arrows (so Left on the volume slider is quieter rather than a seek), and Left and Right change page on the Chapters, Bookmarks and Audio tabs.
-- **The status bar.** State, Position, Chapter, Sleep and Backend fields: F6 (**Navigation > Review Status Field**) moves across them and Shift+F6 (**Navigation > Read Status Bar**) speaks them all.
-- **Tray and show-and-hide key.** The player lives in the notification area; **File > Minimize to Tray** (Ctrl+W) keeps it playing and Exit (Ctrl+Q) quits. **File > Show and Hide Key...** (Ctrl+Alt+Shift+H) chooses a key that shows and hides the player from any program; there is none until you choose one. Ctrl+Alt+Shift+P, which earlier builds used, belongs to other QuillVille apps and is off, and the player says so once after the update.
+- **The status bar.** State, Position, Chapter, Sleep and Backend fields (with a Title field first since 2026-12-23): F6 (**View > Review Status Field**) moves across them and Shift+F6 (**View > Read Status Bar**) speaks them all.
+- **Tray and show-and-hide key.** The player lives in the notification area; **File > Minimize to Tray** (Ctrl+W) keeps it playing and Exit (Ctrl+Q) quits. **File > Show and Hide Key...** (Ctrl+Alt+Shift+H) chooses a key that shows and hides the player from any program; there is none until you choose one. Ctrl+Alt+Shift+P, the key it once had, belongs to other QuillVille apps; in QUILL Player it is Sound Presets now.
 - **Mini Player and views.** **View > Mini Player** (Ctrl+Shift+M), **Compact Mode** (Ctrl+Alt+K), **Magical Mode** (Ctrl+Shift+G, a spoken welcome-back recap) and **Always on Top** (Ctrl+Shift+T).
-- **Preferences** (Ctrl+,) gathers the Audio Output Device..., App Sounds Play On... and Slider Keys... buttons, a "This session only" box, and a **Find a setting** box that also reaches the Audio page.
+- **Preferences** (Ctrl+,) gathers the sound card, App Sounds Play On..., Slider Keys, a "This session only" box, and a **Find a setting** box that also reaches the Audio page. (Since 2026-12-24 they are in categories; see "Preferences is in categories" above.)
 
 ### AI and voice
 
-- **Summarize This Chapter (AI)** and **AI Recap of Where I Am** in the Playback menu, using the AI set up in QUILL's AI Hub; for pure audio they transcribe the passage first. Off in Safe Mode, and never run on protected BARD content.
-- **Voice commands.** **Listen for a Command** (Ctrl+Shift+L) transcribes a spoken command offline with a small speech model while the book is ducked, never paused; **Type a Voice Command** (Ctrl+Shift+V) takes it typed. Commands such as "next chapter", "go to 1:20:00", "bookmark this" or "sleep in twenty" all also have a key or menu row.
+- **Summarize This Chapter (AI)** and **AI Recap of Where I Am**, now on **Play > Voice Commands and More** and on the AI you choose (see "Choose Your AI" above); for pure audio they transcribe the passage first. Off in Safe Mode, and never run on protected BARD content.
+- **Voice commands**, on **Play > Voice Commands and More**. **Listen for a Command** (Ctrl+Shift+L) transcribes a spoken command offline with a small speech model while the book is ducked, never paused; **Type a Voice Command** (Ctrl+Shift+V) takes it typed. Commands such as "next chapter", "go to 1:20:00", "bookmark this" or "sleep in twenty" all also have a key or menu row.
 
 ### Help
 
-- **Help > What's New** (Ctrl+Shift+F1) opens this changelog in your browser, on the same key as every other Quill app. Until this file was written, the player had no changelog and the command said it was not found in the build.
-- **Help > Find a Setting or Command** (Ctrl+Alt+Shift+S) searches every menu; **Help > Get Help from Support...** (Ctrl+Alt+F2) writes a message to Community Access in your own mail program; **Help > Check for Updates...** (Ctrl+Alt+U) and **About** (Ctrl+Alt+A).
+- **Help > What's New** (Ctrl+Shift+F1) opens this changelog in your browser, on the same key as every other Quill app. Until this file was written, the player had no changelog and the command said it was not found.
+- **Help > Find a Setting or Command...** (Ctrl+Shift+P, the Command Palette key; it was Ctrl+Alt+Shift+S until 2026-12-14) searches every menu; **Help > Get Help from Support...** (Ctrl+Alt+F2) writes a message to Community Access in your own mail program; **Help > Check for Updates...** (Ctrl+Alt+U) and **About** (Ctrl+Alt+A).
 
 ### Privacy and safety
 

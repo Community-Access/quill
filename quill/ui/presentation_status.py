@@ -26,3 +26,16 @@ def invalidate_shell_status(owner: Any) -> None:
     bar = owner.frame.GetStatusBar()
     if bar is not None:
         bar.SetStatusText("")
+
+
+def shell_announcement_service(owner: Any) -> Any:
+    service = getattr(owner, "_announcement_service", None)
+    if service is None:
+        from quill.ui.announce_wiring import build_announcement_service
+
+        service = build_announcement_service(owner)
+        owner._announcement_service = service
+        subscribe = getattr(service, "subscribe_presentation_change", None)
+        if callable(subscribe):
+            subscribe(lambda: invalidate_shell_status(owner))
+    return service

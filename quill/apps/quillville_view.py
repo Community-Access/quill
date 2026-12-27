@@ -52,6 +52,7 @@ from quill.apps.quillville_model import (
     update_notes_text,
 )
 from quill.ui.dpi import dip
+from quill.ui.list_stay_still import capture_report, restore_report, select_follows_focus
 
 __all__ = [
     "NOTIFICATIONS_PAGE",
@@ -87,6 +88,11 @@ PRIMARY_LABELS: dict[str, str] = {
 }
 
 _READ_STYLE = wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
+
+
+def _release_identity(row: ReleaseRow) -> tuple[str, str]:
+    """A What's New row's identity: its app and version, never its position."""
+    return (row.app_name, row.release.version)
 
 
 def _is_inside(window: Any, top: Any) -> bool:
@@ -173,6 +179,7 @@ class QuillVilleViewMixin:
         )):
             self._list.InsertColumn(index, title, width=dip(page, width))
         self._list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_app_selected)
+        select_follows_focus(wx, self._list)  # a focused row unselected reads "not selected"
         self._list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self.cmd_open_app())  # type: ignore[attr-defined]
         self._list.Bind(wx.EVT_CONTEXT_MENU, self._on_list_context_menu)
         root.Add(list_label, 0, wx.LEFT | wx.RIGHT, _PAD)
@@ -242,6 +249,7 @@ class QuillVilleViewMixin:
         for index, (title, width) in enumerate((("App", 200), ("Version", 110), ("Date", 120))):
             self._releases_list.InsertColumn(index, title, width=dip(page, width))
         self._releases_list.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_release_selected)
+        select_follows_focus(wx, self._releases_list)
         notes_label = wx.StaticText(page, label="Release &notes:")
         self._release_notes = wx.TextCtrl(page, style=_READ_STYLE)
         self._release_notes.SetName("Release notes")
@@ -355,7 +363,8 @@ class QuillVilleViewMixin:
         finally:
             lst.Thaw()
         target = next((i for i, row in enumerate(shown) if row.key == keep), 0 if shown else -1)
-        if target >= 0 and not lst.GetItemState(target, wx.LIST_STATE_SELECTED):
+        both = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+        if target >= 0 and (lst.GetItemState(target, both) & both) != both:  # or "not selected"
             self._select_index(target)
         elif target >= 0:
             lst.EnsureVisible(target)
@@ -467,6 +476,10 @@ class QuillVilleViewMixin:
         if plain and key in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE) and focused is self._list:
             wx.CallAfter(self.cmd_uninstall_app)  # type: ignore[attr-defined]
             return
+        news_list = getattr(self, "_news_list", None)
+        if plain and key in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE) and focused is news_list:
+            self.cmd_clear_news()  # type: ignore[attr-defined]  # the list's key, not a menu's
+            return
         if plain and key == wx.WXK_ESCAPE and focused is self._search and self._search.GetValue():
             self._search.SetValue("")
             return
@@ -546,17 +559,32 @@ class QuillVilleViewMixin:
     # -- What's New and Notifications ---------------------------------------------------- #
 
     def _populate_releases(self) -> None:
+        """Fill What's New, keeping the reader on the same release across a refresh.
+
+        It used to be refilled with the first row selected but not focused: Up
+        then moved nothing and the reader heard "not selected" (Jeff,
+        2026-12-26). Now the release is found again by identity, focused and
+        selected together (``list_stay_still``).
+        """
         rows = recent_releases(self._rows) if self._releases_checked else []
-        self._release_rows = rows
+        old = getattr(self, "_release_rows", [])
         lst = self._releases_list
-        lst.DeleteAllItems()
-        for index, item in enumerate(rows):
-            lst.InsertItem(index, item.app_name)
-            lst.SetItem(index, 1, item.release.version)
-            lst.SetItem(index, 2, item.date)
+        anchor = capture_report(lst)
+        keep = _release_identity(old[anchor.index]) if 0 <= anchor.index < len(old) else None
+        self._release_rows = rows
+        if [_release_identity(row) for row in old] != [_release_identity(row) for row in rows]:
+            lst.Freeze()
+            lst.DeleteAllItems()
+            for index, item in enumerate(rows):
+                lst.InsertItem(index, item.app_name)
+                lst.SetItem(index, 1, item.release.version)
+                lst.SetItem(index, 2, item.date)
+            lst.Thaw()
         if rows:
-            lst.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
-            self._set_box(self._release_notes, rows[0].notes)
+            ids = [_release_identity(row) for row in rows]
+            target = ids.index(keep) if keep in ids else min(max(anchor.index, 0), len(rows) - 1)
+            restore_report(wx, lst, anchor, target)
+            self._set_box(self._release_notes, rows[target].notes)
         else:
             self._set_box(
                 self._release_notes,

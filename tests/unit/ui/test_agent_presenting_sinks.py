@@ -5,10 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
+from quill.core.ai.agent_presenting import Presenting
 from quill.core.ai.task_notify import EVENT_FAILED, EVENT_FINISHED, EVENT_NEEDS_YOU
 from quill.core.announce.message import ALL_CHANNELS, Announcement, Channel, Severity
-
-from quill.core.ai.agent_presenting import Presenting
 from quill.core.announce.service import AnnouncementService
 from quill.ui import agent_window_notices, ai_task_notify
 

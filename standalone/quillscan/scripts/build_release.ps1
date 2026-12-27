@@ -1,9 +1,12 @@
 # Build on a native Windows host using a wheel produced by quillscan-pagescan.yml.
 param([string]$Python = "python", [string]$Iscc = "iscc",
       [string]$Wheel = $env:QUILL_SCAN_WHEEL, [switch]$SkipPublishedCheck, [switch]$Sign,
-      [ValidateSet("stable", "dev")][string]$Channel = "stable")
+      [ValidateSet("stable", "dev")][string]$Channel = "stable", [string]$DevVersion = "")
 
 $ErrorActionPreference = "Stop"
+# The nightly Dev build (dev-builds.yml) leaves QUILL Scan out: it needs the native
+# PageScan wheel (release_feed_dev.DEV_BUILD_EXCLUDED). Use -Channel dev for an unsigned test build.
+if ($DevVersion) { throw "QUILL Scan has no nightly Dev build; use -Channel dev for an unsigned test build." }
 if (-not $Wheel) { throw "Pass -Wheel pointing to the verified native PageScan wheel." }
 $Wheel = (Resolve-Path $Wheel).Path
 $root = (Resolve-Path "$PSScriptRoot\..\..\..").Path
@@ -22,8 +25,11 @@ try {
     $version = (& $Python -c "from quill.apps.scan_version import VERSION; print(VERSION)").Trim()
     if ($LASTEXITCODE) { throw "Could not read scanner version." }
     if ($Sign) { $env:QUILL_SIGN = "1" }
-    $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $root -Python $Python -App "quillscan" -Version $version -Dev:($Channel -eq "dev") -OfflineOk:$SkipPublishedCheck
-    $null = Resolve-QuillSigning -QuillRepo $root -Python $Python -Version $version -Dev:($Channel -eq "dev")
+    # -DevVersion is refused above, so a Dev build here is only ever -Channel dev;
+    # carrying it in $DevVersion gives both helpers the family's one Dev switch.
+    if ($Channel -eq "dev") { $DevVersion = $version }
+    $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $root -Python $Python -App "quillscan" -Version $version -Dev:([bool]$DevVersion) -OfflineOk:$SkipPublishedCheck
+    $null = Resolve-QuillSigning -QuillRepo $root -Python $Python -Version $version -Dev:([bool]$DevVersion)
     $arch = (& $Python -c "import platform; print(platform.machine().lower())").Trim()
     if ($arch -ne "amd64") { throw "Initial QUILL Scan builds require Windows x64." }
     & $Python "$PSScriptRoot\verify_pagescan.py" $arch $Wheel

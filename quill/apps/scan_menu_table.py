@@ -501,16 +501,21 @@ class ScanMenus:
         self.toggles = {}
         self.beta_rows = []  # (menu, item, position), every one attached until show_beta_rows
         self.beta_shown = True
+        channel_ref = None
         for title, entries in self.menu_table():
             menu = wx.Menu()
             self.fill_menu(menu, entries)
             if title == "&Help":
                 self._append_app_ai_menu(bar, "A&I")  # the family's AI menu, before Help
                 self.palette_id = menu_palette.append_palette_row(self, menu)
+                channel_ref = self.append_release_channel(menu)
             bar.Append(menu, title)
         from quill.ui.menu_lifetime import replace_menu_bar
 
         replace_menu_bar(self, bar)  # and destroy the old bar
+        # Reserved for as long as its row is on the bar; replace_menu_bar
+        # unbound the old row's id above, so dropping the old ref is safe.
+        self.release_channel_ref = channel_ref
         self.watch_edit_menu()
         self.show_toggles()
         self.show_beta_rows()

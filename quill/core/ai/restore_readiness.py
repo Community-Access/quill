@@ -14,8 +14,6 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from quill.core.error_codes import CodedError
-
 from quill.core.ai.checkpoint_preview import RestorePreview
 from quill.core.ai.checkpoints import CheckpointReadView, CheckpointStore
 from quill.core.ai.conversation_model import (
@@ -28,6 +26,7 @@ from quill.core.ai.conversation_model import (
     Turn,
 )
 from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence, turn_anchor
+from quill.core.error_codes import CodedError
 
 _UUID = re.compile(r"[0-9a-f]{32}\Z")
 _HASH = re.compile(r"[0-9a-f]{64}\Z")

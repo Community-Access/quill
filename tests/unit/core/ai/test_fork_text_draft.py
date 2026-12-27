@@ -2,10 +2,9 @@
 
 from threading import Event
 
-from quill.core.ai.conversation_model import ConversationModel, RecordKind
-
 from quill.core.ai.agent_fork import prepare_fork
 from quill.core.ai.connection_choice import ConnectionFacts
+from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.fork_text_draft import (
     ForkTextService,
     fork_draft_text,

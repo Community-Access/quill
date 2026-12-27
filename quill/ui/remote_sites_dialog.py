@@ -182,9 +182,11 @@ class RemoteSitesDialog(wx.Dialog):
         self._id_new_site = wx.NewIdRef()
         self._id_edit_site = wx.NewIdRef()
         self._id_delete_site = wx.NewIdRef()
-        new_btn = wx.Button(panel, id=self._id_new_site, label="&New site...")
-        edit_btn = wx.Button(panel, id=self._id_edit_site, label="&Edit site...")
-        delete_btn = wx.Button(panel, id=self._id_delete_site, label="&Delete site")
+        new_btn = wx.Button(left_box.GetStaticBox(), id=self._id_new_site, label="&New site...")
+        edit_btn = wx.Button(left_box.GetStaticBox(), id=self._id_edit_site, label="&Edit site...")
+        delete_btn = wx.Button(
+            left_box.GetStaticBox(), id=self._id_delete_site, label="&Delete site"
+        )
         new_btn.SetName("Add a new remote site")
         edit_btn.SetName("Edit the selected remote site")
         delete_btn.SetName("Delete the selected remote site")
@@ -195,18 +197,20 @@ class RemoteSitesDialog(wx.Dialog):
 
         # Directory browser (right)
         right_box = wx.StaticBoxSizer(wx.VERTICAL, panel, "Browse")
-        path_label = wx.StaticText(panel, label="Current path:")
+        path_label = wx.StaticText(right_box.GetStaticBox(), label="Current path:")
         right_box.Add(path_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
-        self._path_text = wx.TextCtrl(panel, value="", style=wx.TE_READONLY)
+        self._path_text = wx.TextCtrl(right_box.GetStaticBox(), value="", style=wx.TE_READONLY)
         self._path_text.SetName("Current remote path")
         right_box.Add(self._path_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
         self._dir_list = _RemoteDirList(panel)
         self._dir_list.SetName("Remote directory entries")
         right_box.Add(self._dir_list, 1, wx.EXPAND | wx.ALL, 4)
         # Entry field for the path to use on accept.
-        target_label = wx.StaticText(panel, label="Remote file:")
+        target_label = wx.StaticText(right_box.GetStaticBox(), label="Remote file:")
         right_box.Add(target_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 4)
-        self._target_text = wx.TextCtrl(panel, value="", style=wx.TE_PROCESS_ENTER)
+        self._target_text = wx.TextCtrl(
+            right_box.GetStaticBox(), value="", style=wx.TE_PROCESS_ENTER
+        )
         self._target_text.SetName("Remote file path")
         right_box.Add(self._target_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
 

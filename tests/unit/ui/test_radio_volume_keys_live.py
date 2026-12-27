@@ -43,20 +43,31 @@ def _press(slider: object, key: str) -> None:
 def radio_frame(quill_data_dir, monkeypatch):
     shared_wx_app()
     from quill.apps.radio import RadioAppFrame
-    from quill.ui.radio import first_run_dialog
+    from quill.core.paths import machine_local_dir
+    from quill.core.radio import gutenberg_shelf
+    from quill.ui.radio import first_run_dialog, gutenberg_shelf_ui
 
     # A fresh profile is greeted by a modal welcome; this test is about the keys.
     monkeypatch.setattr(first_run_dialog, "maybe_run_first_run", lambda _host: False)
+    # The launch also offers to download the Gutenberg shelf. Seed the actual
+    # Not now decision in this test's private machine-local profile, before
+    # the frame queues its launch tasks; Yield must not enter that modal.
+    assert machine_local_dir().resolve() == quill_data_dir.resolve()
+    gutenberg_shelf.remember_declined()
+    assert gutenberg_shelf.prompt_declined()
 
     from quill.ui.dialog_contract import set_transition_announcement_policy
 
     frame = RadioAppFrame()
-    frame.frame.Show()
-    yield frame
-    # Close the way the app closes (test_menu_accelerators.py): only its
-    # shutdown stops its timers, and it installs a process-wide dialog policy.
-    frame._radio_shutdown()
-    set_transition_announcement_policy(None)
+    try:
+        assert not gutenberg_shelf_ui.should_ask(frame)
+        frame.frame.Show()
+        yield frame
+    finally:
+        # Close the way the app closes (test_menu_accelerators.py): only its
+        # shutdown stops its timers, and it installs a process-wide dialog policy.
+        frame._radio_shutdown()
+        set_transition_announcement_policy(None)
 
 
 def test_up_is_louder_on_the_real_slider(radio_frame) -> None:

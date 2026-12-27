@@ -117,6 +117,7 @@ class NativeIdleTaskView:
 def install_idle_task_revisit(window: Any, owner: Any) -> None:
     """Actual task owner installs a separate explicit View command."""
     import wx
+
     from quill.ui.dialog_contract import show_modal_dialog
     from quill.ui.external_change_timer import modal_window_open
 

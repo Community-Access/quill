@@ -41,24 +41,24 @@ from pathlib import Path
 from typing import Any
 
 import wx
-from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
-from quill.core.problems.model import Problem
-from quill.ui.agent_approval import LATER
-from quill.ui.agent_window_activity import answer_words
-from quill.ui.ai_prompt_box import set_purpose
-from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
-from quill.ui.project_task_output import ProjectTaskOutputMixin
-from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_cues
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
 from quill.core.ai.project import Project
+from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
 from quill.core.ai.restore_identity import DirectRestoreLaunch
+from quill.core.problems.model import Problem
+from quill.ui.agent_approval import LATER
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
+from quill.ui.agent_window_activity import answer_words
+from quill.ui.ai_prompt_box import set_purpose
 from quill.ui.project_restore_window import ProjectRestoreWindowMixin
+from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
+from quill.ui.project_task_output import ProjectTaskOutputMixin
+from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
 
@@ -111,7 +111,9 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         set_purpose(
             self.instruction,
             "Type what you want done in this project: a change, a question about the "
-            "code, or what to test. While a task runs, sending queues what you type for "
+            "code, or what to test. The first non-Coach task plans read-only for your "
+            "review. Plan First repeats that review on a later turn. While a task runs, "
+            "sending queues what you type for "
             "when the turn ends, and Steer adds it to the running turn",
         )
         self._add_project_controls()
@@ -268,6 +270,11 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
                 else:
                     context_args["restore_anchor"] = anchor
                 session = self._runner.start(instruction, coach=coach, **context_args)
+            # The real runner may have routed the first ordinary task into its
+            # read-only stage even when Plan First is unchecked. Park the queue
+            # and expose review before launching any worker.
+            if not read_only and getattr(self._runner, "planning_active", False):
+                read_only = self._plan_launch(planning=True, approved=None)
         except Exception as error:  # noqa: BLE001 - a task that cannot start says why
             if anchor is not None:
                 self._runner.abandon_restore_launch(anchor)
@@ -547,26 +554,6 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
         self._project_hooks.files_changed(paths)
 
     # -- keys ------------------------------------------------------------------------- #
-
-    def _mark(self, name: str) -> None:
-        """Remember where the next block starts, for Plan and Changes."""
-        end = self.transcript.GetLastPosition()
-        self._marks[name] = end + (2 if end else 0)
-
-    def _go_to(self, name: str, missing: str) -> None:
-        where = self._marks.get(name)
-        if where is None:
-            self._hooks.announce(missing)
-            return
-        self._views.show_classic_for_navigation()
-        self.transcript.SetFocus()
-        self.transcript.SetInsertionPoint(min(where, self.transcript.GetLastPosition()))
-
-    def go_to_plan(self) -> None:
-        self._go_to("plan", words.NO_PLAN_YET)
-
-    def go_to_changes(self) -> None:
-        self._go_to("changes", words.NO_CHANGES_YET)
 
     def _queue_feeds_engine(self) -> bool:
         """A queued message is a turn of its own here: its heading, its own undo."""

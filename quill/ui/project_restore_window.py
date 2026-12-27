@@ -30,11 +30,11 @@ class ProjectRestoreWindowMixin:
 
     def _review_restore_readiness(self, identity: str, selected: Callable[[], bool]) -> None:
         import wx
+
         from quill.core.ai.chat_navigation import ChatMessage
         from quill.ui.ai_conversation_tools import read_message_as_text
-        from quill.ui.update_download import thread_submit
-
         from quill.ui.project_restore_review import begin_restore_review
+        from quill.ui.update_download import thread_submit
 
         begin_restore_review(
             self,

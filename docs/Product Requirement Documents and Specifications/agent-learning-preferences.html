@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>Agent learning preferences</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -305,6 +299,13 @@ phrases are not editable.</td>
 <td>Optional correction of the previous unchanged manual voice review
 only.</td>
 </tr>
+<tr>
+<td><code>agent_voice_silence_tenths</code></td>
+<td>Silence interval for an explicitly started local text conversation,
+in tenths of a second: 2 to 100 (0.2 to 10 seconds), default 12 (1.2
+seconds). This saved preference never starts the microphone or enables
+voice conversation.</td>
+</tr>
 </tbody>
 </table>
 <p>Presets preview a proposed setting change and apply only checked
@@ -358,9 +359,12 @@ Play action.</p>
 <p><strong>Save this recap as local WAV</strong> reviews the text and
 asks for a new destination filename. It uses the selected local voice
 and its local synthesis settings; the WAV is staged, validated and
-published without overwriting a file. There is no cloud voice or
-automatic model download. If a local voice is no longer available, the
-user can review the text or choose another installed voice.</p>
+published without overwriting a file. The recap includes the original
+request and the recorded latest-turn undecided file changes or
+still-waiting requests; it does not infer what else remains. There is no
+cloud voice or automatic model download. If a local voice is no longer
+available, the user can review the text or choose another installed
+voice.</p>
 <h2 id="my-voice-commands-and-review-corrections">My Voice Commands and
 review corrections</h2>
 <p>Open <strong>View &gt; Agent voice controls &gt; My Voice
@@ -382,6 +386,21 @@ existing composer changes only when the person explicitly selects
 <strong>Append reviewed text to draft</strong>. A changed composer,
 waiting permission, or uncertain/action-capable command is not silently
 applied. Review or copy the recognized words instead.</p>
+<p>In explicit local command mode, say <strong>Stop</strong> to stop
+this same running task where the task window exposes its existing Stop
+action. It cannot stop a different task or a newer turn. Say
+<strong>Next question</strong> to read the exact currently waiting
+request as read-only text. An already waiting request can be read by
+starting local command capture, but nothing else can be dictated or
+approved through that capture. A changed or answered request is never
+reopened from stale recognition. The original keyboard approval and
+review paths remain the only authority. My Voice Commands offers only
+command actions supported by that window; a saved alias from another
+window can be removed without changing its meaning there.</p>
+<p>The existing installed dictation start/stop cues play once when the
+local microphone successfully starts or closes, where enabled. No
+additional sound and no independent microphone is used; normal status
+announcements remain available.</p>
 <p>This does not enable spoken approval or automatic tool execution in
 task windows. Optional send-on-release is available only for ordinary
 text chat. In the optional text-only voice conversation, a correction or
@@ -467,8 +486,19 @@ host.</td>
 </tbody>
 </table>
 <p>The alternate VS Code signal pack is not enabled merely by selecting
-a Workbench preset. The existing supported signal mode remains unchanged
-where that optional pack is unavailable.</p>
+a Workbench preset. When the existing loaded scheme has the
+task-complete cue but the dedicated pack is unavailable, the chooser
+offers <strong>VS Code style (current sounds)</strong>. The card makes
+the fallback explicit, applies only checked agent preferences, and does
+not change the global sound scheme. Without a verified current scheme or
+supported dedicated pack, that card is unavailable. Capabilities are
+checked again when applying the choice.</p>
+<p>The View menu also offers <strong>Why did it do that? (recorded
+step)</strong>. Select a recorded plan, step, command, change or error.
+It opens the exact selected record and a plain status, quoting a
+separately recorded Reason line only when present. It never asks an AI
+to invent a reason; when no separate reason is stored, it says so. The
+original record and reading position remain intact.</p>
 <h2 id="send-ordinary-text-on-key-release">Send ordinary text on key
 release</h2>
 <p>This option is off in every new conversation or window. In the native

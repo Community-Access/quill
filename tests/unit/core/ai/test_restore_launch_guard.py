@@ -2,12 +2,11 @@
 
 from dataclasses import dataclass
 
+from quill.core.ai.checkpoints import CheckpointStore
 from quill.core.ai.conversation_model import ConversationModel, RecordKind, SessionState
 from quill.core.ai.project import Project
-from quill.core.ai.project_transcript import TurnLog
-
-from quill.core.ai.checkpoints import CheckpointStore
 from quill.core.ai.project_restore_evidence import RestoreEvidenceMixin
+from quill.core.ai.project_transcript import TurnLog
 from quill.core.ai.restore_identity import DirectRestoreLaunch
 
 

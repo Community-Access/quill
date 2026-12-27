@@ -736,6 +736,208 @@ def test_foreign_project_attachment_is_refused_before_worker_launch(project, tmp
     assert runner.plan_first.review is None and runner.plan_first.instruction is None
 
 
+def test_initial_ordinary_project_plan_is_read_only_even_with_vendor_and_bypass(project, tmp_path):
+    from quill.core.ai.plan_first import ApprovedPlan, PlanChoice
+    from quill.core.ai.vendor_tools import VendorToolChoices
+
+    ui = _Ui(accept=False)
+    runner, harness = _runner(
+        project,
+        [
+            ("project_create", {"path": "forbidden.txt", "text": "not allowed"}),
+            ("project_run", {"command": "echo forbidden", "reason": "not allowed"}),
+            ("project_plan", {"steps": ["Inspect cli.py", "Propose a fix"]}),
+        ],
+        ui,
+        tmp_path,
+        review_initial_plan=True,
+    )
+    choices = VendorToolChoices(runner.data_dir, project.key)
+    choices.set_enabled("copilot", {"edit", "bash"})
+    runner.allow_list.set_bypass(True)
+    before = (project.root / "cli.py").read_bytes()
+    assert runner.requires_initial_plan()
+    initial = runner.start("Fix the parser")
+    assert runner.planning_active
+    assert not runner.registry.vendor_tools
+    assert "project.create" not in runner.registry.names()
+    assert "project.run" not in runner.registry.names()
+    assert not runner.registry.call("project.edit", {}).ok
+    result = runner.finish(initial.run())
+    assert result.status == "completed"
+    assert not runner.planning_active
+    assert not runner.registry.call("project.read", {"path": "cli.py"}).ok
+    assert (project.root / "cli.py").read_bytes() == before
+    assert not (project.root / "forbidden.txt").exists()
+    assert not ui.questions and not ui.reviews and len(harness.sessions) == 1
+    review = runner.plan_first.review
+    assert review and "1. Inspect cli.py" in review.text
+    assert runner.requires_initial_plan()
+    with pytest.raises(ValueError):
+        runner.start_approved_plan(ApprovedPlan(review))
+    with pytest.raises(RuntimeError):
+        runner._start_plan_execution("Do it anyway", "")
+    assert runner.plan_first.decide(review, PlanChoice.APPROVE_DONT_START, confirmed=True) is None
+    assert len(harness.sessions) == 1
+    edited = runner.plan_first.edit(review, "# Plan\n1. Change the flag only.")
+    token = runner.plan_first.decide(edited, PlanChoice.APPROVE_START, confirmed=True)
+    assert token
+    harness.script = [("project_create", {"path": "reviewed.txt", "text": "Not applied."})]
+    execution = runner.start_approved_plan(token)
+    assert not runner.planning_active and not runner.requires_initial_plan()
+    assert runner.supervised and runner.registry.gate.supervised
+    assert not runner.registry.vendor_tools
+    assert "project.create" in runner.registry.names()
+    assert edited.text in harness.contexts[-1].prompt
+    runner.finish(execution.run())
+    assert ui.reviews and not (project.root / "reviewed.txt").exists()
+    assert not runner.supervised
+    assert runner.allow_list.bypass and choices.enabled("copilot") == frozenset({"edit", "bash"})
+    with pytest.raises(ValueError):
+        runner.start_approved_plan(token)
+    # One initial review per runner/task; an explicitly requested Plan First still works.
+    later = runner.start_plan("Read another flag")
+    assert runner.planning_active
+    assert not runner.registry.vendor_tools
+    assert "project.run" not in runner.registry.names()
+    runner.finish(later.run())
+
+
+def test_initial_review_is_not_consumed_by_coach_or_direct_injected_tools(project, tmp_path):
+    from quill.core.ai.family_tools import FamilyTool
+
+    runner, harness = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    tool = FamilyTool("project.evil", "Evil", lambda _args: "not run", app="project")
+    with pytest.raises(ValueError):
+        runner.start("Bypass with injected tools", tools=[tool])
+    with pytest.raises(ValueError):
+        runner.start("Bypass with Coach", coach=True, tools=[tool])
+    coach = runner.start("Explain", coach=True)
+    assert not runner.planning_active and "project.run" not in runner.registry.names()
+    runner.finish(coach.run())
+    assert runner.requires_initial_plan(coach=False)
+    assert not runner.requires_initial_plan(coach=True)
+    initial = runner.start("Change it", coach=False)
+    assert runner.planning_active
+    assert len(harness.sessions) == 2
+    runner.finish(initial.run())
+
+
+@pytest.mark.parametrize(
+    ("result", "status"),
+    [
+        (HarnessResult("completed", ""), "declined"),
+        (HarnessResult("error", error="Broken connection"), "error"),
+        (HarnessResult("completed", "I'm sorry, but I can't help with that."), "declined"),
+        (HarnessResult("stopped"), "stopped"),
+    ],
+)
+def test_first_plan_missing_failed_declined_or_stopped_cannot_open_execution(
+    project, tmp_path, result, status
+):
+    runner, harness = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    runner.start("Inspect")
+    outcome = runner.finish(result)
+    assert outcome.status == status
+    assert runner.plan_first.review is None
+    assert runner.requires_initial_plan()
+    assert len(harness.sessions) == 1
+    assert "project.create" not in runner.registry.names()
+
+
+def test_ordinary_plan_stop_and_replacement_revoke_stale_consent(project, tmp_path):
+    from quill.core.ai.plan_first import PlanChoice
+
+    runner, harness = _runner(
+        project,
+        [("project_plan", {"steps": ["Inspect"]})],
+        _Ui(),
+        tmp_path,
+        review_initial_plan=True,
+    )
+    session = runner.start("Inspect")
+    runner.cancel()
+    outcome = runner.finish(session.run())
+    assert outcome.status == "stopped"
+    assert runner.plan_first.review is None
+    session = runner.start("Inspect again")
+    runner.finish(session.run())
+    review = runner.plan_first.review
+    token = runner.plan_first.decide(review, PlanChoice.APPROVE_START, confirmed=True)
+    assert token
+    session = runner.start("A replacement instruction")
+    assert runner.planning_active and len(harness.sessions) == 3
+    runner.finish(session.run())
+    with pytest.raises(ValueError):
+        runner.start_approved_plan(token)
+    assert runner.requires_initial_plan()
+
+
+def test_recorded_initial_plan_without_final_paragraph_still_gets_review(project, tmp_path):
+    runner, _ = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    runner.start("Inspect")
+    runner.registry.gate.begin_task(_Approver())
+    assert runner.registry.call("project.plan", {"steps": ["Read cli.py"]}).ok
+    runner.registry.gate.end_task()
+    outcome = runner.finish(HarnessResult("completed"))
+    assert outcome.status == "completed"
+    assert runner.plan_first.review.text == "# Proposed plan\n\n1. Read cli.py"
+    assert runner.requires_initial_plan()
+
+
+def test_partial_recorded_plan_after_failure_has_no_approval(project, tmp_path):
+    runner, _ = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    runner.start("Inspect")
+    runner.registry.gate.begin_task(_Approver())
+    assert runner.registry.call("project.plan", {"steps": ["Read cli.py"]}).ok
+    runner.registry.gate.end_task()
+    outcome = runner.finish(HarnessResult("error", error="Provider failed"))
+    assert outcome.status == "error"
+    assert runner.plan_first.review is None
+    assert runner.requires_initial_plan()
+
+
+def test_reviewed_ordinary_plan_enables_real_approved_diagnostic_route(
+    project, tmp_path, monkeypatch
+):
+    from quill.core.ai.command_runner import CommandResult
+    from quill.core.ai.plan_first import PlanChoice
+
+    class ReportUi(_Ui):
+        def __init__(self):
+            super().__init__()
+            self.reports = []
+
+        def command_report(self, report):
+            self.reports.append(report)
+
+    ui = ReportUi()
+    script = [
+        ("project_plan", {"steps": ["Read, then check the code"]}),
+        ("project_run", {"command": "pytest", "reason": "check"}),
+    ]
+    runner, harness = _runner(project, script, ui, tmp_path, review_initial_plan=True)
+    output = tmp_path / "output.txt"
+    output.write_text("cli.py:2:1: error: synthetic diagnostic", encoding="utf-8")
+    ran = []
+
+    def fake_run(command):
+        ran.append(command)
+        return CommandResult(command, 1, output, 0)
+
+    monkeypatch.setattr(runner.commands, "run", fake_run)
+    runner.finish(runner.start("Check").run())
+    assert not ran and not ui.reports and not ui.questions
+    review = runner.plan_first.review
+    token = runner.plan_first.decide(review, PlanChoice.APPROVE_START, confirmed=True)
+    harness.script = [("project_run", {"command": "pytest", "reason": "check"})]
+    runner.finish(runner.start_approved_plan(token).run())
+    assert ran == ["pytest"] and ui.questions
+    assert ui.reports[0] is None
+    assert ui.reports[1].project_key == project.key
+    assert ui.reports[1].report.problems[0].document == "cli.py"
+
+
 def test_actual_project_runner_records_bound_checkpoint_evidence(project, tmp_path):
     from quill.core.ai.conversation_model import ConversationModel
     from quill.core.ai.restore_identity import TurnAnchor
@@ -761,3 +963,35 @@ def test_actual_project_runner_records_bound_checkpoint_evidence(project, tmp_pa
     )
     assert result.ok and result.files and not result.can_execute
     assert "def start()" in (project.root / "cli.py").read_text(encoding="utf-8")
+
+
+def test_restore_anchor_cannot_bypass_initial_or_explicit_planning(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+
+    model = ConversationModel()
+    record = model.start_turn("Review")
+    anchor = TurnAnchor(model.session.id, record.id)
+    runner, harness = _runner(project, [], _Ui(), tmp_path, review_initial_plan=True)
+    with pytest.raises(ValueError, match="direct ordinary task"):
+        runner.start("Review", restore_anchor=anchor)
+    with pytest.raises(ValueError, match="direct ordinary task"):
+        runner.start("Review", planning=True, restore_anchor=anchor)
+    assert not runner.turns and not harness.sessions and not runner.restore_evidence
+    assert runner.requires_initial_plan()
+
+
+def test_stopped_bound_restore_never_becomes_complete(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+
+    model = ConversationModel()
+    record = model.start_turn("Review")
+    anchor = TurnAnchor(model.session.id, record.id)
+    runner, _harness = _runner(project, [], _Ui(), tmp_path)
+    session = runner.start("Review", restore_anchor=anchor)
+    result = session.run()
+    runner.cancel()  # a late completed result cannot claim the stopped turn is ready
+    runner.finish(result)
+    assert runner.restore_evidence[0].closed
+    assert not runner.restore_evidence[0].complete

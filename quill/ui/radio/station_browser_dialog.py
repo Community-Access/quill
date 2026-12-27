@@ -294,6 +294,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         root = wx.BoxSizer(wx.VERTICAL)
 
         search_box = wx.StaticBoxSizer(wx.HORIZONTAL, self._surface, "Search Stations")
+        sbox = search_box.GetStaticBox()  # the search controls' parent
         search_grid = wx.FlexGridSizer(cols=2, gap=(6, 4))
         search_grid.AddGrowableCol(1, 1)
 
@@ -304,10 +305,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         # uses, the Tag field beside it is already one, and it costs the dialog
         # no new Tab stop -- a listener who never wants the history simply types,
         # exactly as before.
-        search_grid.Add(
-            wx.StaticText(self._surface, label="Station na&me:"), 0, wx.ALIGN_CENTER_VERTICAL
-        )
-        self._name_ctrl = wx.ComboBox(self._surface, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
+        search_grid.Add(wx.StaticText(sbox, label="Station na&me:"), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._name_ctrl = wx.ComboBox(sbox, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
         self._name_ctrl.SetHelpText(
             "Type all or part of a station's name and press Enter to search. Down Arrow lists "
             "searches you have run before."
@@ -322,11 +321,11 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         # free text. Tag stays an editable combo so a rare custom tag still
         # works; Country is a plain choice with an "Any" default.
         search_grid.Add(
-            wx.StaticText(self._surface, label="&Tag/genre (optional):"),
+            wx.StaticText(sbox, label="&Tag/genre (optional):"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._tag_ctrl = wx.ComboBox(self._surface, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
+        self._tag_ctrl = wx.ComboBox(sbox, style=wx.CB_DROPDOWN | wx.TE_PROCESS_ENTER)
         self._tag_ctrl.SetHelpText(
             "A genre or tag such as jazz or news, to narrow the search. Pick one from the list or "
             "type your own, then press Enter."
@@ -337,9 +336,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         search_grid.Add(self._tag_ctrl, 1, wx.EXPAND)
 
         search_grid.Add(
-            wx.StaticText(self._surface, label="C&ountry (optional):"), 0, wx.ALIGN_CENTER_VERTICAL
+            wx.StaticText(sbox, label="C&ountry (optional):"), 0, wx.ALIGN_CENTER_VERTICAL
         )
-        self._country_ctrl = wx.Choice(self._surface, choices=[_ANY_COUNTRY])
+        self._country_ctrl = wx.Choice(sbox, choices=[_ANY_COUNTRY])
         self._country_ctrl.SetHelpText(
             "Limits the search to stations from one country. Leave it on Any country to search "
             "everywhere."
@@ -351,7 +350,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin, StationBrowser
         search_grid.Add(self._country_ctrl, 1, wx.EXPAND)
         search_box.Add(search_grid, 1, wx.EXPAND | wx.ALL, 6)
         search_col = wx.BoxSizer(wx.VERTICAL)
-        self._search_btn = wx.Button(self._surface, label="Go")
+        self._search_btn = wx.Button(sbox, label="Go")
         self._search_btn.SetName("Search for stations matching these fields")
         self._search_btn.SetHelpText(
             "Searches for stations that match the name, tag and country you filled in; any field "

@@ -130,6 +130,7 @@ class ProjectTaskMixin(AgentTaskMixin):
         dropped when another project was opened, or this one closed, first.
         """
         import wx
+
         from quill.core.ai.project_store import git_status_text
 
         host = self._ai_host()  # type: ignore[attr-defined]
@@ -225,6 +226,7 @@ class ProjectTaskMixin(AgentTaskMixin):
         a document beside the person's own, so they can compare and decide.
         """
         import wx
+
         from quill.core.ai.change_set import write_text_atomic
         from quill.core.ai.checkpoints import CheckpointStore
         from quill.core.ai.project_store import project_data_dir
@@ -342,6 +344,7 @@ class ProjectTaskMixin(AgentTaskMixin):
         connection, harness = engine
         if not self._ask_about_instruction_files(project):
             return
+        from quill.ui.agent_origin_navigation import EditorOrigin
         from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.project_task_window import ProjectTaskHooks, ProjectTaskWindow
@@ -363,6 +366,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             guided_available=True,
             current_project=self._ai_project,
             context_data=self._project_data_dir(),
+            editor_origin=EditorOrigin.capture(self),
             explain_first=explain,
             edit_allowed=lambda _runner: self.cmd_project_allowed_commands(),
             edit_engine_tools=lambda _runner: self.cmd_project_engine_tools(),
@@ -398,6 +402,7 @@ class ProjectTaskMixin(AgentTaskMixin):
             project=project,
             ui=ui,
             data_dir=self._project_data_dir(),
+            review_initial_plan=True,
             git_reader=(lambda: git_status_text(project.root)) if project.is_git else None,
             **self._ai_task_budgets(),
         )

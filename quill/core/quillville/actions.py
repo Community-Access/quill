@@ -27,6 +27,7 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import contextlib
 import re
 import sys
 import tempfile
@@ -75,8 +76,11 @@ __all__ = [
     "update_app",
 ]
 
-#: ``progress(bytes_done, total)``; total is 0 when the server did not say.
+#: ``progress(bytes_done, total)``; total is 0 when the server did not say. Raising
+#: ``DownloadCancelled`` from it cancels the download and deletes the partial file.
 Progress = Callable[[int, int], None]
+#: ``phase(step)``: "verify", then "run" or "unpack" (``download_progress.PHASE_WORDS``).
+Phase = Callable[[str], None]
 
 _UNINSTALLER_RE = re.compile(r"^unins\d*\.exe$", re.IGNORECASE)
 _BARE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._()+-]*$")
@@ -90,8 +94,7 @@ class ActionResult:
     action: str
     app_key: str
     message: str
-    #: True when nothing was done because the caller must ask first
-    #: ("Quill Radio is open. Close it and update?").
+    #: True when nothing was done because the caller must ask first ("... open. Update?").
     needs_confirmation: bool = False
     #: For a portable install or update, the folder now ready to open.
     installed_dir: str = ""
@@ -182,12 +185,8 @@ def default_action_environment() -> ActionEnvironment:
 
 
 def release_edition_portable(local: LocalInstall, local_env: LocalEnvironment) -> bool:
-    """Which download an app takes (section 6), in this order.
-
-    The edition already on this computer; else this app's own choice (Install
-    with Installer or as Portable); else the welcome's answer to "installed or
-    portable?"; else QuillVille's own edition.
-    """
+    """Which download an app takes (section 6): the edition already here, else the app's
+    own choice, else the welcome's "installed or portable?", else QuillVille's own edition."""
     if local.kind == "portable":
         return True
     if local.kind in ("installed", "registered"):
@@ -233,9 +232,13 @@ def install_app(
     env: ActionEnvironment | None = None,
     progress: Progress | None = None,
     action: str = "install",
+    phase: Phase | None = None,
 ) -> ActionResult:
     """Download *release*, check its digest and signer, then run or unpack it. Never raises."""
+    from quill.core.quillville.download_progress import CANCELLED_SENTENCE, DownloadCancelled
+
     env = env or default_action_environment()
+    step = _phase_step(phase)
     verb = {"install": "installed", "update": "updated", "repair": "repaired"}.get(action, action)
     try:
         if release.app_key != app.key:
@@ -259,7 +262,12 @@ def install_app(
             return _fail(action, app, f"QuillVille cannot tell where to put {app.name}.")
         env.download_dir.mkdir(parents=True, exist_ok=True)
         local_file = env.download_dir / name
-        env.download(release.url, local_file, progress, release.digest)
+        try:
+            env.download(release.url, local_file, progress, release.digest)
+        except DownloadCancelled:
+            _quietly(env.unlink, local_file)
+            return ActionResult(False, action, app.key, CANCELLED_SENTENCE, detail="cancelled")
+        step("verify")
         own = not app.release_repo  # an app from its own repository may leave DLLs as made
         problem = download_problem(env, app.key, local_file, release, own_build=own)
         if problem:
@@ -267,6 +275,7 @@ def install_app(
             return _fail(action, app, not_verified_sentence(app.name, verb, problem), problem)
         if portable:
             assert target_parent is not None
+            step("unpack")
             env.make_dir(target_parent)
             env.extract(local_file, target_parent)
             _quietly(env.unlink, local_file)
@@ -280,6 +289,7 @@ def install_app(
                 f"{app.name} {release.version} is {verb}.",
                 installed_dir=str(folder),
             )
+        step("run")
         code = env.run_installer(local_file)
         if code is None:
             return ActionResult(
@@ -305,10 +315,17 @@ def install_app(
 
 
 def _quietly(remove: Callable[[Path], None], path: Path) -> None:
-    try:
+    with contextlib.suppress(OSError):
         remove(path)
-    except OSError:
-        pass
+
+
+def _phase_step(phase: Phase | None) -> Phase:
+    def step(name: str) -> None:
+        with contextlib.suppress(Exception):  # a closed window never stops an install
+            if phase is not None:
+                phase(name)
+
+    return step
 
 
 def update_app(
@@ -320,14 +337,12 @@ def update_app(
     env: ActionEnvironment | None = None,
     progress: Progress | None = None,
     confirmed_close: bool = False,
+    phase: Phase | None = None,
 ) -> ActionResult:
-    """Install a newer *release*. A running app is asked about first.
+    """Install a newer *release*; while *app* is open, ask first (``needs_confirmation``).
 
-    While *app* is open, nothing is downloaded: the result asks
-    "Quill Radio is open. Close it and update?" (``needs_confirmation``).
-    Pass ``confirmed_close=True`` once the person agrees; the installer then
-    closes the app itself (Inno's Restart Manager). A portable copy's files
-    cannot be replaced while it runs, so that one must be closed first.
+    With ``confirmed_close=True`` the installer closes the app (Inno's Restart Manager);
+    a running portable copy cannot be replaced, so it must be closed first.
     """
     if local.running is True and not confirmed_close:
         return ActionResult(
@@ -340,7 +355,7 @@ def update_app(
     if local.running is True and release.kind == "portable":
         return _fail("update", app, f"Close {app.name}, then update it.")
     return install_app(
-        app, release, local_env=local_env, env=env, progress=progress, action="update"
+        app, release, local_env=local_env, env=env, progress=progress, action="update", phase=phase
     )
 
 
@@ -352,6 +367,7 @@ def repair_app(
     local_env: LocalEnvironment,
     env: ActionEnvironment | None = None,
     progress: Progress | None = None,
+    phase: Phase | None = None,
 ) -> ActionResult:
     """Reinstall the version that is installed (section 6, Repair)."""
     if local.kind not in ("installed", "registered", "portable"):
@@ -367,7 +383,7 @@ def repair_app(
             "found, so it cannot be repaired. Update it instead.",
         )
     return install_app(
-        app, release, local_env=local_env, env=env, progress=progress, action="repair"
+        app, release, local_env=local_env, env=env, progress=progress, action="repair", phase=phase
     )
 
 
@@ -414,9 +430,7 @@ def uninstall_app(
 ) -> ActionResult:
     """Run the registered uninstaller, or delete a portable folder. Never raises.
 
-    The caller has already confirmed. For a portable copy the caller must
-    also pass the folder it named in its second confirmation as
-    *confirm_portable_folder*; anything else deletes nothing.
+    The caller has confirmed; a portable copy also needs *confirm_portable_folder*.
     """
     env = env or default_action_environment()
     try:
@@ -492,11 +506,7 @@ def launch_app(
     env: ActionEnvironment | None = None,
     extra_args: Sequence[str] = (),
 ) -> ActionResult:
-    """Start the app's launcher; a running app comes to the front by itself.
-
-    The launcher must be the one :mod:`.local` found inside the app's folder.
-    From a source checkout, an app with no launcher opens with ``python -m``.
-    """
+    """Start the launcher :mod:`.local` found in the app's folder (``python -m`` from source)."""
     env = env or default_action_environment()
     try:
         launcher = local.launcher
@@ -536,10 +546,6 @@ class UpdateAllResult:
     skipped_running: tuple[str, ...] = ()
 
 
-def _apps_phrase(count: int) -> str:
-    return "1 app" if count == 1 else f"{count} apps"
-
-
 def update_all(
     items: Sequence[UpdateItem],
     *,
@@ -548,11 +554,9 @@ def update_all(
     skip_running: bool = True,
     on_progress: Callable[[UpdateItem, int, int], None] | None = None,
 ) -> UpdateAllResult:
-    """Update every item, one after another, and say so once (section 6).
+    """Update every item in turn and say so once: "Updated 3 apps. ..." (section 6).
 
-    An app that is open is skipped (and named) unless *skip_running* is False,
-    in which case its installer closes it. The summary reads
-    "Updated 3 apps. QUILL Cast could not be updated: ...".
+    An open app is skipped and named, unless *skip_running* is False (its installer closes it).
     """
     results: list[ActionResult] = []
     skipped: list[str] = []
@@ -586,9 +590,9 @@ def _summary(results: Sequence[ActionResult], skipped: Sequence[str]) -> str:
     if not results and not skipped:
         return "Every app is up to date."
     if done:
-        parts.append(f"Updated {_apps_phrase(len(done))}.")
+        parts.append("Updated 1 app." if len(done) == 1 else f"Updated {len(done)} apps.")
     for result in failed:
-        parts.append(_failure_sentence(result))
+        parts.append(result.message.rstrip(".") + ".")
     if skipped:
         names = ", ".join(skipped)
         verb = "is" if len(skipped) == 1 else "are"
@@ -596,8 +600,3 @@ def _summary(results: Sequence[ActionResult], skipped: Sequence[str]) -> str:
     if not done and failed:
         parts.insert(0, "Nothing was updated.")
     return " ".join(parts)
-
-
-def _failure_sentence(result: ActionResult) -> str:
-    message = result.message.rstrip(".")
-    return f"{message}."

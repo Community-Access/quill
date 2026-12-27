@@ -31,9 +31,12 @@ class Presenting:
         # when the canonical text needs no redaction, a previously cached or
         # imported alternate may contain an isolated secret fragment.
         semantic = full
-        if not full.strip() and any(
-            (record.summary, record.speech_text, record.braille_text, record.classic_text)
-        ):
+        if not full.strip() and any((
+            record.summary,
+            record.speech_text,
+            record.braille_text,
+            record.classic_text,
+        )):
             semantic = f"{record.kind.value} details hidden while presenting."
         speaker = self.text(record.speaker)
         classic = None

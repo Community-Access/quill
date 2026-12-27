@@ -2,9 +2,8 @@
 
 from threading import Event
 
-from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session
-
 from quill.core.ai.agent_host import AgentHost, WorkerOutcome
+from quill.core.ai.conversation_model import ConversationModel, RecordKind, Session
 from quill.core.ai.idle_task_revisit import IdleTaskRevisit
 
 

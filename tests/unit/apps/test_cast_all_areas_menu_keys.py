@@ -182,3 +182,69 @@ def test_no_access_letter_is_shared_within_one_menu_with_every_area_on(
                 letters[key].append(item.GetItemLabel().split(chr(9))[0].replace("&", ""))
         shared += [f"{path}: {key!r} on {rows}" for key, rows in letters.items() if len(rows) > 1]
     assert shared == [], "one letter, two rows: " + "; ".join(shared)
+
+
+#: A row gesture written in its label, "Add to Collectio&n... (Alt+Shift+U)":
+#: the View > Arrange rows that ui/podcasts/arrange.handle_key answers itself.
+_ROW_GESTURE = re.compile(r"\((Alt\+Shift\+[A-Z0-9])\)\s*$")
+
+
+def test_app_sounds_and_add_to_collection_each_keep_a_key_of_their_own(
+    cast_all_areas_bar,
+) -> None:
+    """Alt+Shift+M is App Sounds, the family's key in every app (rule 2).
+
+    Until 2026-12-26 it was also Add to Collection, and in Places, the tree and
+    the episode lists the Arrange row gesture answered first, so App Sounds
+    never fired there. Add to Collection is Alt+Shift+U now.
+    """
+    from quill.ui.podcasts import place_shortcuts
+
+    labels = {where: label for where, label in _all_rows(cast_all_areas_bar)}
+    assert labels["Playback > Sound > App Sounds"].endswith("\tAlt+Shift+M")
+    collection = [w for w in labels if w.startswith("View > Arrange > Add to Collection...")]
+    assert collection == ["View > Arrange > Add to Collection... (Alt+Shift+U)"], collection
+    assert place_shortcuts.GESTURES[ord("U")] == "collection"
+    assert ord("M") not in place_shortcuts.GESTURES
+
+
+def test_no_row_gesture_takes_a_chord_a_menu_row_shows(cast_all_areas_bar) -> None:
+    """A row gesture is answered before the menu bar in a list, so a menu row on
+    the same chord silently never fires there -- the shape of the App Sounds
+    clash, which the chord check above could not see because the gesture is
+    written in parentheses rather than after a tab."""
+    from quill.core.keymap_query import canonical_binding
+
+    rows = _all_rows(cast_all_areas_bar)
+    chords = {
+        canonical_binding(key.strip()) or key.strip(): where
+        for where, label in rows
+        for _text, tab, key in [label.partition(chr(9))]
+        if tab and key.strip()
+    }
+    taken = []
+    for where, label in rows:
+        match = _ROW_GESTURE.search(label.split(chr(9))[0])
+        if match:
+            chord = canonical_binding(match.group(1)) or match.group(1)
+            if chord in chords:
+                taken.append(f"{where} ({match.group(1)}) takes {chords[chord]}")
+    assert taken == [], "; ".join(taken)
+
+
+def test_no_menu_label_carries_an_appended_access_letter(cast_all_areas_bar) -> None:
+    """ "Browse Podcasts... (&G)" showed and read as "Browse Podcasts (G)": a
+    letter the title does not contain, beside the chord that is the row's real
+    route. Where no letter of the title is free the row has no access letter
+    (GATE-14); where one is, it is marked in the title."""
+    appended = re.compile(r"\(&[^&\s]\)")
+    stray = [
+        where
+        for where, label in _all_rows(cast_all_areas_bar)
+        if appended.search(label.split(chr(9))[0])
+    ]
+    assert stray == [], "appended access letters: " + "; ".join(stray)
+    labels = {where: label for where, label in _all_rows(cast_all_areas_bar)}
+    assert labels["Episode > Now Playing..."].startswith("Now &Playing...\t")
+    assert labels["Podcasts > Browse Podcasts..."].startswith("Browse Podcasts...\t")
+    assert labels["Podcasts > Open Episode Link..."].startswith("Open Episode Link...\t")

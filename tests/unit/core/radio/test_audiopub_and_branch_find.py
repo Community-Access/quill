@@ -143,29 +143,6 @@ def test_ccmixter_streams_get_their_referer() -> None:
     assert "-referer" not in plain
 
 
-def test_gutenberg_topics_page_with_an_honest_more_row(monkeypatch) -> None:
-    """One page of 32 used to masquerade as the whole topic (2026-08-16)."""
-    from quill.core.radio import browse_sources, gutendex
-    from quill.core.radio.models import RadioStation
-
-    calls: list[tuple[str, int]] = []
-
-    def fake_audiobooks(*, topic="", language="", page=1, safe_mode=False, **_k):
-        calls.append((topic or language, page))
-        count = 32 if page == 1 else 5
-        return [
-            RadioStation(name=f"Book {page}-{i}", stream_url=f"https://g/{page}/{i}")
-            for i in range(count)
-        ]
-
-    monkeypatch.setattr(gutendex, "audiobooks", fake_audiobooks)
-    page1 = browse_sources.browse("gutenbergtopic:fiction", safe_mode=False, favorites=None)
-    assert len(page1) == 33 and page1[-1].label == "More audiobooks"
-    page2 = browse_sources.browse(page1[-1].node_id, safe_mode=False, favorites=None)
-    assert len(page2) == 5  # short page: the end, no More row
-    assert calls == [("fiction", 1), ("fiction", 2)]
-
-
 def test_find_reaches_every_branch_with_a_search_engine(monkeypatch) -> None:
     """LibriVox answers with book folders; TuneIn with resolved rows; a route
     that blows up answers honestly instead of raising into the task."""

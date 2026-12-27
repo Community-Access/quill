@@ -140,6 +140,7 @@ def test_startup_tasks_wait_for_the_window_event_turn() -> None:
         ("quill/apps/lite_startup.py", "run_product_startup_tasks"),
         ("quill/apps/beacon/startup.py", "defer_product_startup_tasks"),
         ("quill/apps/social/ui/app.py", "defer_product_startup_tasks"),
+        ("quill/apps/scan_startup.py", "defer_product_startup_tasks"),
     ],
 )
 def test_direct_window_products_use_the_failure_isolated_startup_guard(
@@ -186,6 +187,7 @@ def test_all_buildable_products_have_a_startup_deferral_path() -> None:
         "beacon",
         "quillgithub",
         "quillpress",
+        "quillscan",
         "quillville",
         "player",
     }
@@ -330,3 +332,47 @@ def test_settings_apply_writes_the_choice_and_the_run_key(monkeypatch) -> None:
     )
     startup_launch.apply_editor_startup(settings)
     assert calls == [("choice", "quill", True), ("run", True, True)]
+
+
+class _ModalFrame:
+    """A frame a launch-time modal can disable, and that can be activated."""
+
+    def __init__(self, enabled: bool) -> None:
+        self.enabled = enabled
+        self.handlers: list[object] = []
+
+    def IsEnabled(self) -> bool:  # noqa: N802 - wx's name
+        return self.enabled
+
+    def Bind(self, _event: object, handler: object) -> None:  # noqa: N802
+        self.handlers.append(handler)
+
+    def Unbind(self, _event: object, handler: object) -> None:  # noqa: N802
+        self.handlers.remove(handler)
+
+
+def test_initial_focus_waits_for_a_launch_modal_to_close(monkeypatch) -> None:
+    """Focus on a frame a modal has disabled fails ("'SetFocus' failed with
+    error 0x00000057"); it lands once the frame is active again instead."""
+    from tests.wx_session import patch_call_after
+
+    queued = patch_call_after(monkeypatch, lambda *_a, **_k: None).calls
+    focused: list[bool] = []
+    frame = _ModalFrame(enabled=False)
+
+    startup_launch.focus_when_usable(frame, lambda: focused.append(True))
+    assert focused == [] and len(frame.handlers) == 1
+
+    event = SimpleNamespace(Skip=lambda: None, GetActive=lambda: True)
+    frame.handlers[0](event)
+    assert frame.handlers == []
+    frame.enabled = True
+    fn, args, _kwargs = queued.pop()
+    fn(*args)
+    assert focused == [True]
+
+
+def test_initial_focus_on_a_usable_frame_is_immediate() -> None:
+    focused: list[bool] = []
+    startup_launch.focus_when_usable(_ModalFrame(enabled=True), lambda: focused.append(True))
+    assert focused == [True]

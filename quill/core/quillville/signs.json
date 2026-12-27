@@ -104,10 +104,8 @@
       "waived": []
     },
     "quilllite": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "1.1.2",
       "version": "1.1.2",
       "waived": [
@@ -129,13 +127,9 @@
       "waived": []
     },
     "quillscan": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner",
-        "a download on a signed update feed",
-        "a screen-reader sign-off for 1.3.0"
-      ],
-      "published": "",
+      "lit": true,
+      "missing_signs": [],
+      "published": "1.3.0+1",
       "version": "1.3.0",
       "waived": []
     },
@@ -149,10 +143,8 @@
       "waived": []
     },
     "radio": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "3.0.4",
       "version": "3.0.4",
       "waived": [
@@ -200,8 +192,8 @@
     "weather": {
       "lit": true,
       "missing_signs": [],
-      "published": "3.2.1+2",
-      "version": "3.2.1",
+      "published": "3.2.2+1",
+      "version": "3.2.2",
       "waived": []
     }
   }

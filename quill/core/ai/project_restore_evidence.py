@@ -35,6 +35,30 @@ class RestoreEvidenceMixin:
             return None
         return launch.anchor_for(instruction)
 
+    def _check_restore_launch(
+        self,
+        anchor: TurnAnchor | None,
+        *,
+        planning: bool,
+        coach: bool | None,
+        reviewed_context: object,
+        tools: object,
+    ) -> None:
+        if anchor is None:
+            return
+        requires_plan = getattr(self, "requires_initial_plan", None)
+        coaching = getattr(self, "coach", False) if coach is None else coach
+        if (
+            planning
+            or coaching
+            or reviewed_context is not None
+            or tools is not None
+            or not callable(requires_plan)
+            or requires_plan(coach=coach) is not False
+            or getattr(self, "_supervised_before_plan", None) is not None
+        ):
+            raise ValueError("Restore evidence requires a direct ordinary task.")
+
     def _bind_restore_anchor(self, anchor: TurnAnchor | None) -> None:
         if self._restore_anchor is not None:
             raise RuntimeError("The preceding restore-bound turn has not settled.")

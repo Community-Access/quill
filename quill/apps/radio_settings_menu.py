@@ -45,6 +45,22 @@ def build_settings_items(app: Any, station_menu: Any, wx: Any) -> tuple[Any, ...
     update_catalog_id = wx.NewIdRef()
     station_menu.Append(update_catalog_id, "Update Station Catalo&g\tCtrl+Alt+Shift+G")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.radio_update_catalog(), id=update_catalog_id)
+    # Project Gutenberg's audiobook list, downloaded on request since 4.0.0
+    # rather than shipped in the seed (ui/radio/gutenberg_shelf_ui.py pins it).
+    from quill.ui.radio import gutenberg_shelf_ui
+
+    gutenberg_shelf_ui.append_menu_item(app, station_menu, wx)
+
+    # Your own audiobook server (quill/ui/radio/abs_radio.py), shared with Quill
+    # Player: the same list, the same sign-in. Pinned here, like Clear Recent.
+    from quill.ui.radio import abs_radio
+
+    abs_id = wx.NewIdRef()
+    station_menu.Append(
+        abs_id, app._menu_label("Audiobookshelf Ser&vers...", abs_radio.MENU_COMMAND)
+    )
+    app.frame.Bind(wx.EVT_MENU, lambda _e: abs_radio.open_servers(app), id=abs_id)
+    app._keep_menu_ids(abs_id)
     return (sources_id, browse_sources_id, update_catalog_id)
 
 

@@ -7,9 +7,8 @@ from types import SimpleNamespace
 from quill.core.github.item_actions import GITHUB_ACTIONS
 from quill.core.github.items_provider import GitHubItem
 from quill.core.github.navigation_state import account_key_for_token
-from quill.ui.github_workbench_actions import GitHubWorkbenchActionsMixin
-
 from quill.ui import github_workbench_pr_watch as ui
+from quill.ui.github_workbench_actions import GitHubWorkbenchActionsMixin
 
 PREFIX = "github.workbench."
 PULL = GitHubItem(42, "Test", "open", "https://github.com/owner/repo/pull/42", True)
@@ -167,9 +166,8 @@ def test_consent_account_and_head_change(monkeypatch):
 
 
 def test_explicit_selected_log_read_and_no_automatic_agent(monkeypatch):
-    from quill.core.github.rest_transport import RestResponse
-
     from quill.core.github import workflow_job_logs
+    from quill.core.github.rest_transport import RestResponse
 
     monkeypatch.setattr(ui, "should_enable_safe_mode", lambda *_: False)
     window = Window()
@@ -244,9 +242,8 @@ def test_explicit_selected_log_read_and_no_automatic_agent(monkeypatch):
 
 
 def test_inspection_refuses_wrong_job_link_and_head_drift(monkeypatch):
-    from quill.core.github.rest_transport import RestResponse
-
     from quill.core.github import workflow_job_logs
+    from quill.core.github.rest_transport import RestResponse
 
     monkeypatch.setattr(ui, "should_enable_safe_mode", lambda *_: False)
     window = Window()

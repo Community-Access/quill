@@ -181,9 +181,9 @@ def test_actual_owner_binding_requires_exact_project_or_document_origin():
 )
 def test_native_fork_creation_has_no_send_until_explicit_send(wx_session_app):
     import wx
-    from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
 
     from quill.core.ai.fork_text_draft import ready_fork_connections
+    from quill.ui.agent_fork_draft_dialog import ForkDraftReviewDialog
     from quill.ui.agent_fork_draft_frame import ForkDraftFrame
 
     _window, preview, _record, _announcements = owner()

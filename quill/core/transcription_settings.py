@@ -10,6 +10,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from quill.core.ai.agent_voice_turns import (
+    DEFAULT_SILENCE_TENTHS,
+    MAX_SILENCE_TENTHS,
+    MIN_SILENCE_TENTHS,
+)
 from quill.core.windows_dictation.settings_fields import DictationSettings, load_fields
 
 if TYPE_CHECKING:
@@ -39,6 +44,8 @@ class EditorDictationSettings(DictationSettings):
     agent_local_voice_choices: str = "{}"
     agent_voice_aliases: str = "{}"
     agent_voice_review_corrections: bool = False
+    #: Pause for a deliberately confirmed text-only voice conversation, in tenths.
+    agent_voice_silence_tenths: int = DEFAULT_SILENCE_TENTHS
 
 
 def editor_fields(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -126,6 +133,16 @@ def notification_specs(spec: type[SettingSpec]) -> tuple[SettingSpec, ...]:
             "ai",
             "bool",
             "Use an installed local agent voice for completed replies.",
+        ),
+        spec(
+            "agent_voice_silence_tenths",
+            "Agent conversation pause (tenths of a second)",
+            "ai",
+            "int",
+            "12 means 1.2 seconds. Applies only to an explicitly started text-only voice "
+            "conversation; changing it does not start listening.",
+            minimum=MIN_SILENCE_TENTHS,
+            maximum=MAX_SILENCE_TENTHS,
         ),
         spec(
             "agent_first_run_seen",

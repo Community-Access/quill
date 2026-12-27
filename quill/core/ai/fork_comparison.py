@@ -5,16 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 
+from quill.core.ai.agent_fork import ForkContext, fork_is_current, prepare_fork, stable_turn
 from quill.core.ai.conversation_model import (
     ConversationModel,
     RecordKind,
     RecordState,
     SessionState,
 )
-from quill.core.ai.project import scrub
-
-from quill.core.ai.agent_fork import ForkContext, fork_is_current, prepare_fork, stable_turn
 from quill.core.ai.fork_text_draft import fork_draft_text
+from quill.core.ai.project import scrub
 from quill.stability.redaction import redact_presenting_text, redact_text_for_bundle_with_stats
 
 _MAX_ANSWER = 48_000

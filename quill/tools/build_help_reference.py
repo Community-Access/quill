@@ -57,6 +57,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/tutorials_window.py",
             "quill/ui/tutorials_contents.py",
             "quill/ui/updates/*.py",
+            "quill/ui/audiobookshelf_*.py",  # shared with Player, gated in Radio's audit
         ),
         "radio_help_inventory.json",
     ),

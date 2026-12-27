@@ -42,11 +42,11 @@ from collections.abc import Callable
 from typing import Any
 
 import wx
-from quill.ui.agent_presenting_output import presenting, reader_for_output
-from quill.ui.hosted_ai_aside import AsideDialog
 
 from quill.core.ai import agent_task_words as words
 from quill.core.ai.conversation_model import Record
+from quill.ui.agent_presenting_output import presenting, reader_for_output
+from quill.ui.hosted_ai_aside import AsideDialog
 
 __all__ = ["NO_TASK_YET", "AgentRepliesMixin", "TaskAsideDialog"]
 
@@ -102,9 +102,8 @@ class AgentRepliesMixin:
 
     def _with_reply(self, said: str, outcome: Any) -> str:
         """The closing words, then the AI's reply as :func:`spoken_delivery` says it."""
-        from quill.core.ai.spoken_answer import spoken_delivery
-
         from quill.core.ai import agent_narration as narration
+        from quill.core.ai.spoken_answer import spoken_delivery
 
         reply = self._turn_reply
         failed = bool(getattr(outcome, "error", "")) or getattr(outcome, "status", "") == "paused"

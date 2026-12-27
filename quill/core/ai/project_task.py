@@ -37,6 +37,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from threading import RLock
 from typing import Any, Protocol
 
 from quill.core.ai import project_task_words as words
@@ -64,14 +65,13 @@ from quill.core.ai.plan_first import (
     PlanFirst,
     PlanningBroker,
 )
-from quill.core.ai.plan_runner import ProjectContextPlanMixin, settle_project_plan
+from quill.core.ai.plan_runner import ProjectPlanRunnerMixin, finish_project_planning
 from quill.core.ai.project import Project
 from quill.core.ai.project_context_draft import PreparedProjectContext
 from quill.core.ai.project_restore_evidence import RestoreEvidenceMixin
 from quill.core.ai.project_store import (
     find_instruction_files,
     instruction_choice,
-    instructions_text,
     project_data_dir,
     set_instruction_choice,
 )
@@ -117,7 +117,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
+class ProjectTaskRunner(ProjectPlanRunnerMixin, RestoreEvidenceMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -138,6 +138,9 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
     step_budget: int = 0
     request_budget: int = 0
     supervised: bool = False
+    review_initial_plan: bool = False
+    _initial_plan_started: bool = field(default=False, init=False, repr=False)
+    _plan_lock: RLock = field(default_factory=RLock, init=False, repr=False)
     plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
     _used_context_ids: set[str] = field(default_factory=set, init=False, repr=False)
     _planning: bool = field(default=False, init=False, repr=False)
@@ -207,9 +210,18 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
         restore_anchor: TurnAnchor | None = None,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
+        self._check_restore_launch(
+            restore_anchor,
+            planning=planning,
+            coach=coach,
+            reviewed_context=reviewed_context,
+            tools=tools,
+        )
+        if (planning or self.review_initial_plan) and tools is not None:
+            raise ValueError("Plan review cannot accept injected tools.")
+        if not planning and self.requires_initial_plan(coach=coach):
+            return self.start_plan(instruction, context_text, reviewed_context=reviewed_context)
         self._take_reviewed_context(reviewed_context, self.project.key)
-        if planning and tools is not None:
-            raise ValueError("Plan First cannot accept injected tools.")
         if planning and self.changes.pending:
             raise RuntimeError("Resolve pending changes before planning.")
         if not planning:
@@ -265,14 +277,10 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
                 if part
             ),
         )
-        # The attachment text belongs only to this request, not the instruction
-        # that Plan First, Resume and subsequent history will use.
-        context_text = context_text or self._context()
-        if reviewed_context is not None:
-            context_text += (
-                "\n\n--- Reviewed attached project context ---\n" + reviewed_context.preview.text
-            )
-        ctx = AIContext(prompt=instruction, context_text=context_text)
+        ctx = AIContext(
+            prompt=instruction,
+            context_text=self._request_context(context_text or self._context(), reviewed_context),
+        )
         session = self.harness.start_tool_session(
             spec,
             ctx,
@@ -287,7 +295,11 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
         return session
 
     def _start_plan_execution(self, prompt: str, context_text: str) -> ToolSession:
-        return self.start(prompt, context_text, coach=False)
+        if self._supervised_before_plan is None:
+            raise RuntimeError("An explicitly approved plan is required.")
+        session = self.start(prompt, context_text, coach=False)
+        self._initial_plan_started = True  # only after the token was consumed and launch succeeded
+        return session
 
     def explain_last_turn(self) -> ToolSession | None:
         """Explain This Turn: a coach-mode turn about the one before (code.md 5.9)."""
@@ -300,23 +312,17 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
         turn = self.current_turn
         if turn is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        if self._planning:
+            with self._plan_lock:
+                self._planning = False
+                return finish_project_planning(
+                    self.plan_first, turn, result, self._registry, pending=self.changes.pending
+                )
         if self._registry is not None:
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
-        if self._planning:
-            self._planning = False
-            completed = settle_project_plan(
-                self.plan_first, turn, result, self._registry, pending=self.changes.pending
-            )
-            self._finish_restore_evidence(
-                turn,
-                self.checkpoints.close_turn() if self._restore_anchor is not None else None,
-                completed=completed,
-            )
-            return DocumentTaskOutcome(result.status, turn.result, turn.answer)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         checkpoint = self.checkpoints.close_turn()
-        self._finish_restore_evidence(turn, checkpoint, completed=result.status == "completed")
         settled = settle(
             result.status,
             result.error,
@@ -325,6 +331,7 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
             acted=bool(turn.written or turn.created or turn.deleted or turn.commands),
             reset_at=result.reset_at,
         )
+        self._finish_restore_evidence(turn, checkpoint, completed=settled.status == "completed")
         remember_settled("Project task", settled)  # raw words for a bug report (#2612)
         summary = words.turn_summary(
             turn.number,
@@ -366,9 +373,12 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
-        self.plan_first.cancel()
-        if self._registry is not None:
-            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
+        with self._plan_lock:
+            self.plan_first.cancel()
+            if self._restore_anchor is not None:
+                self._restore_incomplete = True
+            if self._registry is not None:
+                self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
         if self._session is not None:
             self._session.cancel()
@@ -392,6 +402,8 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
             return "Give the plan as a list of steps."
         turn.plan = steps
         self.ui.plan_ready(steps)
+        if self._planning:
+            return "Plan recorded. Finish read-only planning; wait for the person's review."
         return "The plan is recorded and shown to the person. Carry on."
 
     def ask_person(self, question: str) -> str:
@@ -561,28 +573,6 @@ class ProjectTaskRunner(ProjectContextPlanMixin, RestoreEvidenceMixin):
             for sentence in sizes:
                 edit_applied(sentence)  # in the outline; spoken in Steps (#2607)
         return outcome
-
-    def _context(self) -> str:
-        parts = [f"Project: {self.project.name}, at {self.project.root}."]
-        if self.git_reader is not None:
-            try:
-                branch = self.git_reader().splitlines()[0]
-                parts.append(branch)
-            except Exception:  # noqa: BLE001 - git is a help, never a blocker
-                pass
-        sent: list[Any] = []
-        if instruction_choice(self.data_dir, self.project) == "yes":
-            notes = instructions_text(self.project, find_instruction_files(self.project), sent)
-            if notes:
-                parts.append(notes)
-        earlier = [line for turn in self.turns[:-1] for line in turn.context_lines()]
-        if earlier:
-            text = "\n".join(earlier)
-            parts.append("Earlier in this task:\n" + text[-8000:])
-        # What this turn was actually given, for What Shapes the AI (#2538).
-        self.loaded_notes = sent
-        self.loaded_earlier_turns = len(self.turns) - 1 if earlier else 0
-        return "\n\n".join(parts)
 
     def save_history(self) -> None:
         """Write the headed transcript to the project's task history in app data."""

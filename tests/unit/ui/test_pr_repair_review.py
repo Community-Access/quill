@@ -8,9 +8,9 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
-from tests.unit.core.github import test_pr_repair_intent as repo_support
 
 from quill.ui import pr_repair_review as review
+from tests.unit.core.github import test_pr_repair_intent as repo_support
 
 repo = repo_support.repo
 ReadOnlyRunner = repo_support.ReadOnlyRunner

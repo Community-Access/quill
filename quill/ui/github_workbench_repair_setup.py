@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import wx
+
 from quill.core.git_binaries import resolve_git
 from quill.core.github.navigation_state import account_key_for_token
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.stability.safe_subprocess import run_subprocess_safely
 from quill.ui.agent_presenting_output import presenting
 from quill.ui.dialog_contract import show_modal_dialog
-
 from quill.ui.pr_repair_review import TITLE, LocalRepairReview, show_local_repair_review
 
 UNAVAILABLE = (

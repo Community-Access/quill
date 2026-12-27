@@ -35,6 +35,7 @@ class AgentRuntimeMixin:
     def _prepare_runtime_host(self) -> Any:
         """Create the existing host bridge and bind its review to the owner, not another window."""
         import wx
+
         from quill.core.ai.approvals import UiThreadBridge
 
         self._host_bridge = UiThreadBridge(wx.CallAfter)

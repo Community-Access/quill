@@ -324,7 +324,7 @@ class FamilyToolRegistry:
         if tool.asks_itself:
             return True, verdict.reason  # its handler asks, in its own words
         if verdict.decision is Decision.ASK and not self.gate.authorize_ahead(
-            tool, tool.summary_for(args), call_id
+            tool, tool.summary_for(args), call_id, broker_result=verdict
         ):
             self._log("tool_call_denied", tool, f"Declined {tool.name}.")
             return False, "The person did not allow this."
@@ -370,7 +370,7 @@ class FamilyToolRegistry:
             return ToolCallResult(text=f"Not permitted: {verdict.reason}", ok=False)
         if (verdict.decision is not Decision.ALLOW or ruled is Effect.ASK) and not tool.asks_itself:
             self._emit(AgentEvent(AgentEventKind.PERMISSION_REQUIRED, tool.summary_for(args)))
-            if not self.gate.check(tool, tool.summary_for(args)):
+            if not self.gate.check(tool, tool.summary_for(args), broker_result=verdict):
                 self._log("tool_call_denied", tool, f"Declined {tool.name}.")
                 self._emit(AgentEvent(AgentEventKind.TOOL_CALL_DENIED, f"Declined: {tool.name}."))
                 return ToolCallResult(text="The person did not allow this.", ok=False)

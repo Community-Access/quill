@@ -114,25 +114,29 @@ class InsertImageDialog:
         if html_mode:
             size_box = wx.StaticBoxSizer(wx.HORIZONTAL, self.dialog, "Size and layout (HTML)")
             size_box.Add(
-                wx.StaticText(self.dialog, label="&Width:"),
+                wx.StaticText(size_box.GetStaticBox(), label="&Width:"),
                 0,
                 wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
                 4,
             )
-            self._width_ctrl = wx.TextCtrl(self.dialog, size=dip_size(self.dialog, 64, -1))
+            self._width_ctrl = wx.TextCtrl(
+                size_box.GetStaticBox(), size=dip_size(self.dialog, 64, -1)
+            )
             self._width_ctrl.SetName("Image width in pixels, optional")
             size_box.Add(self._width_ctrl, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 4)
             size_box.Add(
-                wx.StaticText(self.dialog, label="Hei&ght:"),
+                wx.StaticText(size_box.GetStaticBox(), label="Hei&ght:"),
                 0,
                 wx.ALIGN_CENTER_VERTICAL | wx.LEFT,
                 8,
             )
-            self._height_ctrl = wx.TextCtrl(self.dialog, size=dip_size(self.dialog, 64, -1))
+            self._height_ctrl = wx.TextCtrl(
+                size_box.GetStaticBox(), size=dip_size(self.dialog, 64, -1)
+            )
             self._height_ctrl.SetName("Image height in pixels, optional")
             size_box.Add(self._height_ctrl, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT, 4)
             self._responsive_check = wx.CheckBox(
-                self.dialog, label="&Responsive (cap to page width)"
+                size_box.GetStaticBox(), label="&Responsive (cap to page width)"
             )
             self._responsive_check.SetValue(True)
             self._responsive_check.SetName("Scale down to fit the page, never overflow")

@@ -6,9 +6,10 @@ same ones QUILL Lite's command table names, so the two editors cannot see a
 task two ways (rule 10). What lives here is only where QUILL's AI menu puts
 the rows: after Which AI Am I Using and Choose Your AI, in the family's one
 AI menu shape (``quill/core/ai/ai_menu_layout.py``), in Basic and Advanced
-alike. Each shows its key through ``_menu_label``; none takes an access
-letter, because the AI menu has spent its letters once the advanced rows are
-showing and a duplicate is worse than none (GATE-14).
+alike. Assigned keys show through ``_menu_label``; Return to Agent starts
+menu-only until its key is verified. None takes an access letter, because the AI
+menu has spent its letters once the advanced rows are showing and a duplicate
+is worse than none (GATE-14).
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ INSIGHT_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.ai_answer_waiting", "Answer Waiting Request", "cmd_ai_answer_waiting"),
     ("tools.ai_agent_activity", "Agent Activity...", "cmd_ai_agent_activity"),
     ("tools.ai_turn_status", "Turn Status", "cmd_ai_turn_status"),
+    # Menu-only until a free family leader chord is verified by all key gates.
+    ("tools.ai_return_to_agent", "Return to Agent", "cmd_ai_return_to_agent"),
 )
 
 

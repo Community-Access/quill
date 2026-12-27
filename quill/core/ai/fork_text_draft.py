@@ -7,12 +7,11 @@ from dataclasses import dataclass, replace
 from threading import Event
 from typing import Any
 
-from quill.core.ai.project import scrub
-
 from quill.core.ai.agent_fork import ForkContext
 from quill.core.ai.connection_caps import COPILOT, OWN_KEY
 from quill.core.ai.connection_choice import ready
 from quill.core.ai.hosted_chat import Conversation
+from quill.core.ai.project import scrub
 
 UNAVAILABLE = (
     "No ready text-only own-key or GitHub Copilot connection. ChatGPT plan and QUILL's "
