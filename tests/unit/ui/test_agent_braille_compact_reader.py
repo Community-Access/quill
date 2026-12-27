@@ -261,6 +261,11 @@ def test_exact_part_or_same_record_fallback_and_full_record(panel, monkeypatch):
     reason="native wx test needs display",
 )
 def test_native_status_f1_and_selected_part_keep_draft(wx_session_app, monkeypatch):
+    from quill.ui.app_context_help import ensure_help_provider
+
+    # The Full and Lite app startup installs this before creating controls.
+    # A standalone test must not depend on an earlier test installing it.
+    ensure_help_provider(wx)
     frame = wx.Frame(None)
     box = wx.BoxSizer(wx.VERTICAL)
     model = ConversationModel()
