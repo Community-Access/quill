@@ -1,10 +1,10 @@
 # QuillVille Changelog
 
 All notable changes to QuillVille are recorded here, newest first. The release
-notes (`release-notes-1.0.md`) tell the same story as a narrative; this file is
-the itemized list.
+notes (`release-notes-1.1.md` and `release-notes-1.0.md`) tell the same story as
+a narrative; this file is the itemized list.
 
-## 1.1.0 - unreleased
+## 1.1.0
 
 ### Build 1 (2026-12-26)
 
@@ -36,7 +36,7 @@ the itemized list.
   is spoken only while you are in QuillVille's main window, at each quarter or
   every thirty seconds on a slow line.
 
-## 1.0.0 - unreleased
+## 1.0.0 - 2026-12-24
 
 Builds 1, 2 and 3. QuillVille 1.0.0 is the first release, so everything here is
 new in it.

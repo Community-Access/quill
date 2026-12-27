@@ -94,7 +94,10 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # /quillville/ page and the links QuillVille's own Help menu opens.
         "userguide": "userguide.html",
         "key-card": "key-card.html",
-        "release-notes": "release-notes-1.0.html",
+        # The 1.1 notes since QuillVille 1.1.0 (2026-12-27); the 1.0 notes stay
+        # rendered and reachable beside them, as Weather's 3.0 notes do.
+        "release-notes": "release-notes-1.1.html",
+        "release-notes-1.0": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
     },
     "weather": {

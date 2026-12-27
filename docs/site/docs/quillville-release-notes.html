@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QuillVille 1.0 Release Notes</title>
+  <title>QuillVille 1.1 Release Notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,149 +242,87 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quillville-10-release-notes">QuillVille 1.0 Release Notes</h1>
-<p><em>Version 1.0.0 was released on 24 December 2026; build 2 followed
-the same day, and build 3 on 25 December. Help &gt; About QuillVille
-shows the exact build you have.</em></p>
-<h2 id="build-3-perspective-meetings-installs-as-a-portable-copy">Build
-3: Perspective Meetings installs as a portable copy</h2>
-<p>If you chose portable copies, build 2 could not install Perspective
-Meetings: it said the download could not be verified. Perspective
-Meetings is made outside the QUILL family’s own build, and its portable
-copy carries libraries as their makers shipped them, some signed by
-Microsoft or the Python Software Foundation and some not signed at all.
-Build 2 expected every one of them to carry the family’s signature.
-Build 3 accepts, for an app released from its own repository, a library
-that is unsigned or properly signed by its maker. A damaged signature is
-still refused, and the app’s own program must still carry the family’s
-signature. Apps the family builds are checked as strictly as before.</p>
-<p>When a portable copy cannot be installed, or an app publishes none,
-and the app has an installer, QuillVille now asks whether to install it
-with its installer instead. Nothing else happens unless you say yes.</p>
-<p>Get Help from Support now puts the address, the subject and your
-whole message on the clipboard every time, before it asks Windows to
-open your mail program, and tells you so. If no mail program opens,
-paste them into any email or webmail. <strong>Copy Message and
-Address</strong> (Alt+C) copies them and opens nothing.</p>
-<p>A computer that had never fetched one of the certificates behind the
-family’s signature could also refuse a correctly signed download.
-QuillVille now lets Windows fetch the missing certificate and checks
-again, still refusing any signature Windows does not trust or that was
-revoked. If it still cannot check, it tells you to connect to the
-internet, let Windows Update finish, and try again.</p>
-<p>Help &gt; Check for Updates offers build 3 to builds 1 and 2.</p>
-<h2 id="build-2-installing-an-app-finishes">Build 2: installing an app
-finishes</h2>
-<p>Build 1 could not install Quill Weather 3.2.0. Weather’s installer
-brings a newer copy of the QuillVille Runtime, the shared program
-QuillVille itself runs on, so it has to close QuillVille to replace it –
-and build 1 had started the installer in a way that closed it as well,
-leaving Weather uninstalled. In build 2 the installer runs on its own.
-It finishes, QuillVille opens again when it is done, and QuillVille
-tells you what was installed. An installer that does not replace the
-runtime leaves QuillVille open, as before. Installers now run one at a
-time, so the apps you check in the welcome are installed one after
-another, and an app QuillVille opens stays open when QuillVille
-closes.</p>
-<p>Build 2 also fixes Install after a restart. Opened again within
-twelve hours of its last check, build 1 said “Could not check for a
-version to install” for every app you did not have, and Install stayed
-dimmed until you pressed F5. QuillVille now reads the published versions
-at every start while Check for Updates Automatically is on; with it off,
-Install reads them first.</p>
-<p>Help &gt; Check for Updates offers build 2 to build 1. If Weather did
-not install, install it again from QuillVille after updating.</p>
-<p>A friend tells you about the QUILL app that records podcasts. You go
-looking for it, find a release page, wonder which file is the right one,
-and somewhere along the way forget whether you already have Quill Radio,
-or which version of it. Every QUILL app used to start like that: as
-something you had to find on your own.</p>
-<p>QuillVille is where that ends. It is one window that knows the whole
-QUILL family. It tells you which apps you have, which you do not, and
-which have something new, and it gets any of them for you with one
-key.</p>
-<h2 id="start-here">Start here</h2>
-<p>Open QuillVille and you land on a list of every app in the family,
-with the search box above it. Type what you want to do, select the app
-it finds, and press its main button: Open, Install or Update. That is
-the whole idea, and the rest of these notes are the details that make it
-trustworthy.</p>
-<h2 id="find-the-app-for-the-job">Find the app for the job</h2>
-<p>You do not need to know that recording a podcast is Quill Studio or
-that reading a scanned letter is QUILL Scan. Type a few words such as
-“record a podcast” into the box called What do you want to do?, and the
-best match is selected, with a line explaining why it was chosen. Typing
-part of an app’s name works too. It all happens on your computer, with
-no internet and no AI, and <strong>Ctrl+F</strong> brings you back to
-the box from anywhere.</p>
-<h2 id="one-list-you-can-believe">One list you can believe</h2>
-<p>Every app in the family has a row that says Not installed, Installed,
-Update available or Running, along with the version you have and the
-newest one published. None of it is a guess. It is read from this
-computer and from the published releases, and when QuillVille cannot
-tell, it says so instead of pretending. The View menu narrows the list
-to the apps you have, the ones with updates, or the ones you have not
-tried yet.</p>
-<p>When the family gains an app, your QuillVille shows it the next time
-it checks, marked New, without you installing a new QuillVille.</p>
-<p>Two more pages sit beside the list. The What’s New page shows the new
-releases of the apps QuillVille offers, newest first, with the notes for
-each. The Notifications page carries the QUILL family’s messages, its
-tab saying how many are new, with the full story one key away in your
-browser. A status bar along the bottom, reached with F6, says the
-selected app’s state, any download in progress, the updates ready and
-the new messages.</p>
-<h2 id="install-open-and-update-in-one-place">Install, open and update
-in one place</h2>
-<p>Select an app and its main button does what that app needs most. Open
-starts it, or brings it to the front if it is already running. Install
-fetches it and sets it up. Update brings it up to date, and asks first
-if the app is open.</p>
-<p>When several apps have news at once, <strong>Update All</strong>
-(<strong>Ctrl+Shift+U</strong>) brings every one up to date and finishes
-with a single sentence, such as “Updated 3 apps.”
-<strong>Repair</strong> reinstalls the version you already have, for the
-day an app will not start. <strong>Uninstall</strong> names the app and
-asks before it removes anything. Your settings, documents and recordings
-are never touched by any of these, and every question QuillVille asks
-answers No if you just press Enter.</p>
-<p>If you would rather not think about updates at all, the Options menu
-can check for them in the background and, if you turn it on, install
-them for apps that are not running.</p>
-<h2 id="safe-to-trust">Safe to trust</h2>
-<p>A program that installs other programs has to earn your trust, so
-QuillVille keeps a short list of promises. It ignores any list of apps
-that the family did not sign. It downloads only the family’s own release
-files, checks each one before running it, and opens only programs it
-found inside the folder the app’s own installer chose. Without a
-connection it still lists every app and opens the ones you have, and it
-tells you plainly that it could not check for updates.</p>
-<h2 id="the-whole-familys-settings-in-one-file">The whole family’s
-settings, in one file</h2>
-<p>Moving to a new computer used to mean setting up each app again. Now
-<strong>Back Up Family Settings</strong> (<strong>Ctrl+Shift+B</strong>)
-saves the settings of every app in one zip file, and <strong>Restore
-Family Settings</strong> (<strong>Ctrl+Shift+R</strong>) puts them back.
-It tells you which apps it will change and writes nothing until you say
-yes. Passwords and keys that Windows protects stay behind, because they
-cannot be read on another computer, and the backup tells you so.</p>
-<p>When something seems wrong, <strong>Check the Family</strong>
-(<strong>Ctrl+Shift+H</strong>) writes a short report of what is
-installed and where, ready to copy and send to support.</p>
-<h2 id="getting-quillville">Getting QuillVille</h2>
-<p>QuillVille comes two ways:</p>
+<h1 id="quillville-11-release-notes">QuillVille 1.1 Release Notes</h1>
+<p><em>Version 1.1.0. Help &gt; About QuillVille shows the exact build
+you have.</em></p>
+<p>You arrow up the list of apps and your screen reader says “not
+selected” instead of the app’s name. QuillVille 1.1 fixes that in every
+list it has. It also tells you when the QUILL family adds an app, lets
+you clear the notifications you have read, and shows each download in a
+window of its own. Your apps, settings and choices carry over when you
+update.</p>
+<h2 id="the-arrows-always-land-on-an-app">The arrows always land on an
+app</h2>
+<p>In the app list, on the What’s New page and on the Notifications
+page, the row you move to is now selected as well as focused, so your
+screen reader reads it. Before, the What’s New and Notifications lists
+were filled in again at every check with no row focused, so your first
+arrow press only found the list, and Up Arrow then seemed to do nothing.
+When QuillVille checks for updates while you are reading, you now stay
+on the row you were on. Quill Beacon’s Down Arrow from its search box
+had the same fault and is fixed too.</p>
+<h2 id="new-apps-are-announced-when-you-refresh">New apps are announced
+when you refresh</h2>
+<p>When the family adds an app, <strong>View &gt; Refresh</strong>
+(<strong>F5</strong>) says so before anything else, with what the app
+does, for example “New in QuillVille: QUILL Scan. Scan paper and turn it
+into a page image and text you can read and edit.” Two or more new apps
+are named together. Each one is announced once, because QuillVille
+remembers the apps it has already offered you. A check in the background
+stays quiet, and the new app’s row says New until you select it.</p>
+<h2 id="notifications-read-the-title-first">Notifications read the title
+first</h2>
+<p>Each row on the Notifications page is now the message’s title, then
+the date it was published, said as “26 December 2026”. Help &gt; Family
+News in the other QUILL apps reads them the same way.</p>
+<h2 id="clear-the-notifications-you-have-read">Clear the notifications
+you have read</h2>
+<p>Once you have read a message, you can take it off the list. The
+commands are on the View menu and on the list’s context menu:</p>
 <ul>
-<li><code>Quill-QuillVille-Setup-1.0.0.exe</code> installs QuillVille
+<li><strong>Clear This Notification</strong> (<strong>Ctrl+D</strong>,
+or Delete in the list) clears the selected message and tells you how
+many are left.</li>
+<li><strong>Clear All Read Notifications</strong>
+(<strong>Ctrl+Shift+D</strong>) clears every message you have read, and
+asks first when more than five would go.</li>
+<li><strong>Show Cleared Notifications</strong>
+(<strong>Ctrl+Shift+V</strong>) lists the cleared messages again, and
+<strong>Restore This Notification</strong>
+(<strong>Ctrl+Shift+Z</strong>) puts one back.</li>
+</ul>
+<p>A message you clear in QuillVille is cleared in Family News in every
+QUILL app too, and a cleared message is never counted as new.</p>
+<h2 id="notes-read-as-plain-text">Notes read as plain text</h2>
+<p>Release notes and update notes no longer read out symbols such as
+number signs and asterisks, in the What’s New box or in the update
+notes.</p>
+<h2 id="a-window-for-each-download">A window for each download</h2>
+<p><strong>Install</strong>, <strong>Update</strong> and
+<strong>Repair</strong> now open a window named for the download, such
+as “Downloading QUILL Scan 1.3.0”, with a line that says in words what
+is happening: “Downloading the installer: 48 MB of 230 MB, about 1
+minute left”, then “Checking the download” and “Starting the installer”.
+A progress bar sits beside it. <strong>Cancel</strong>, or Escape, stops
+the download and deletes what had arrived. Several downloads share the
+one window, a line each. While you are in QuillVille’s main window, the
+progress is also spoken at each quarter, or every thirty seconds on a
+slow connection.</p>
+<h2 id="getting-quillville-11">Getting QuillVille 1.1</h2>
+<p>Help &gt; Check for Updates offers 1.1.0 to QuillVille 1.0.0.
+QuillVille also comes two ways:</p>
+<ul>
+<li><code>Quill-QuillVille-Setup-1.1.0.exe</code> installs QuillVille
 for you alone, with no administrator rights needed, and adds the shared
 QuillVille Runtime if it is not already on your computer.</li>
-<li><code>Quill-QuillVille-Portable-1.0.0.zip</code> runs from any
-folder or USB stick. A portable QuillVille installs the portable copy of
-each app in a folder beside its own, so the whole family can travel
-together.</li>
+<li><code>Quill-QuillVille-Portable-1.1.0.zip</code> runs from any
+folder or USB stick.</li>
 </ul>
-<p>Press F1 anywhere in QuillVille to hear what the window is for and
-what the focused control does. QuillVille is free, as every QUILL app
-is.</p>
+<p>To learn the app, open Help &gt; QuillVille User Guide
+(<strong>Ctrl+F1</strong>), or press F1 anywhere in QuillVille to hear
+what the window is for and what the focused control does. If you get
+stuck, Help &gt; Get Help from Support (<strong>Ctrl+Alt+F2</strong>)
+reaches a person. QuillVille is free, as every QUILL app is.</p>
 </main>
 </body>
 </html>
