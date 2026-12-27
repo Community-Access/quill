@@ -1,10 +1,23 @@
 # QUILL Scan 1.3.0 Release Notes
 
-QUILL Scan 1.3.0 was released on 26 December 2026. These notes cover
-everything that is new since 1.2.0, grouped by what you are doing. The
-[QUILL Scan changelog](CHANGELOG.html) has the same changes in one list, with
-every earlier version. Help > About shows the exact version and build you
-have.
+QUILL Scan 1.3.0 was released on 26 December 2026, and 1.3.1 follows it.
+These notes cover everything that is new since 1.2.0, grouped by what you are
+doing. The [QUILL Scan changelog](CHANGELOG.html) has the same changes in one
+list, with every earlier version. Help > About shows the exact version and
+build you have.
+
+## 1.3.1
+
+QUILL Scan 1.3.1 fixes F5 for anyone without a scanner. In 1.3.0, F5 said
+only "That is not available right now" whenever no scanner was chosen, even
+with **Get pages from** set to **Pictures or PDFs on this computer**, so a PDF
+could not be opened with F5. F5 now gets a page from whichever Get pages from
+choice you made: the file chooser, the camera or the phone over Wi-Fi, and
+with the flatbed chosen it looks for a scanner. When none is found, and
+wherever Scan says no scanner was found, it adds: "PDFs, pictures and
+documents open without a scanner: choose Batch, Add files (Ctrl+Shift+O)."
+Help > Check for Updates offers 1.3.1 to 1.3.0, and your scanner, reading
+model and settings carry over.
 
 ## Start here
 

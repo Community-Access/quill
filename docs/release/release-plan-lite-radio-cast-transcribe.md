@@ -366,6 +366,20 @@ python scripts/promote_release.py --app quillscan --version 1.3.0+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quillscan-1.3.0.md
 ```
 
+QUILL Scan 1.3.0 build 1 is Stable. 1.3.1 build 1 is the F5 fix for people
+without a scanner (F5 follows Get pages from), for people on 1.3.0, so its notes
+cover 1.3.1 only. Tag it `quill-quillscan-v1.3.1-build.1`. Its sign-off sheet is
+`docs/qa/signoffs/quillscan-1.3.1.md`.
+
+```powershell
+python scripts/publish_release.py --app quillscan --version 1.3.1 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.1.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.1 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.1.md
+python scripts/promote_release.py --app quillscan --version 1.3.1+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.1.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is
