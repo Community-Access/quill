@@ -52,7 +52,7 @@ from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip_size, fit_to_work_area
 from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -200,21 +200,23 @@ class ProjectTaskWindow(AgentWindow):
         panel = self.instruction.GetParent()
         # The inherited frame is sized before project, Plan First and context
         # rows exist. Keep the reading field large even when buttons wrap.
-        self.transcript.SetMinSize(dip_size(self.transcript, -1, 100))
+        reading_minimum = dip_size(self.transcript, -1, 100)
+        self.transcript.SetMinSize(reading_minimum)
+        panel.GetSizer().SetItemMinSize(self.transcript, reading_minimum)
+        # Give the top level a real child-sizer contract so a DPI/font change
+        # recalculates the *whole* panel's minimum, including wrapping rows.
+        # A bare frame with one panel otherwise keeps a stale height.
+        outer = wx.BoxSizer(wx.VERTICAL)
+        outer.Add(panel, 1, wx.EXPAND)
+        self.SetSizer(outer)
         panel.InvalidateBestSize()
         self.InvalidateBestSize()
-        needed = self.ClientToWindowSize(panel.GetBestSize())
+        needed = self.GetBestSize()
         size = self.GetSize()
         self.SetInitialSize(wx.Size(max(size.width, needed.width), max(size.height, needed.height)))
+        fit_to_work_area(self)
         self.Layout()
         panel.Layout()
-        if self.transcript.IsShown():
-            shortfall = self.transcript.GetMinSize().height - self.transcript.GetSize().height
-            if shortfall > 0:
-                size = self.GetSize()
-                self.SetInitialSize(wx.Size(size.width, size.height + shortfall))
-                self.Layout()
-                panel.Layout()
 
     # -- the task ------------------------------------------------------------------ #
 
