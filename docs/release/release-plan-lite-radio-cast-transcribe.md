@@ -298,6 +298,13 @@ python scripts/publish_release.py --app weather --version 3.2.2 --build 1 --chan
     --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.2.md
 python scripts/promote_release.py --app weather --version 3.2.2+1 --to stable `
     --notes-file docs/release/whats-new/whats-new-weather-3.2.2.md
+
+python scripts/publish_release.py --app weather --version 3.2.3 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.3.md --dry-run
+python scripts/publish_release.py --app weather --version 3.2.3 --build 1 --channel beta `
+    --dist standalone/weather/dist --notes-file docs/release/whats-new/whats-new-weather-3.2.3.md
+python scripts/promote_release.py --app weather --version 3.2.3+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-weather-3.2.3.md
 ```
 
 ## QuillVille 1.0.0

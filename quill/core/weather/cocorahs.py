@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from quill.core.weather._http import HTTP_ERRORS, http_get, request_timeout
+from quill.core.weather.attribution import COCORAHS, source_label
 from quill.core.weather.geo import bearing_degrees, direction_word, distance_km, km_to_miles
 from quill.core.weather.models import WeatherLocation
 from quill.core.weather.rain_recent import rain_phrase
@@ -170,4 +171,7 @@ def nearby_gauge_report(
         _HEADING,
         "Daily precipitation measured at each station. Observation times can differ from NOAA's.",
         *lines,
+        # Same shape as the NOAA estimate's source line above it, so the two
+        # providers in Recent Rain are each named once, the same way.
+        f"{source_label([COCORAHS])} (volunteer observers).",
     ])

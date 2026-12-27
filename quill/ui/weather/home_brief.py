@@ -43,7 +43,12 @@ def compose(label: str, report: Any, settings: Any, *, now: int, stale: bool = F
     )
     precipitation = (
         next_hour.describe_precipitation(
-            window, label, now, inches=settings.temperature_unit != "C", fetched=int(checked)
+            window,
+            label,
+            now,
+            inches=settings.temperature_unit != "C",
+            fetched=int(checked),
+            time_zone=str(getattr(report, "time_zone", "") or ""),
         )
         if window is not None
         else "A current next-hour precipitation forecast is unavailable."

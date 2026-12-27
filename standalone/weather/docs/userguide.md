@@ -231,8 +231,14 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
 ### What the local reports tell you
 
 - **Next hour** is for the walk you're about to take. It estimates when
-  precipitation may start, how heavy it may get, and how much may fall.
-  For example, “Rain possible in 25 to 40 minutes” is a forecast, not a
+  precipitation may start, how heavy it may get, and how much may fall. The
+  model forecasts in 15-minute periods that end on the quarter hour, and Next
+  hour names them by clock time in the place's own time zone. Checked at 10:07,
+  for example, it says "This forecast covers 10:15 AM to 11:15 AM, in four
+  15-minute periods. The 15 minutes under way now, until 10:15 AM, are not
+  counted in the total." It then tells you when precipitation is first
+  forecast, such as "between 10:30 AM and 10:45 AM (23 to 38 minutes from
+  now)", and when the last wet period ends. That is a forecast, not a
   countdown or a radar observation. An unavailable forecast does not mean dry
   weather.
 - **Recent Rain** looks backward. NOAA estimates what fell near the saved
@@ -249,7 +255,9 @@ If you hear **Listen on GWES**, press it to open the listed GWES community strea
   ends at 7 a.m. to match a morning gauge reading. For a place in the United
   States, Recent Rain also lists up to three nearby CoCoRaHS volunteer rain
   gauges within about 25 miles, with what each measured and when. Those are
-  people's own daily readings, labelled separately from NOAA's estimate.
+  people's own daily readings, labelled separately from NOAA's estimate, and
+  the list ends with its own source line: "Source: CoCoRaHS, the Community
+  Collaborative Rain, Hail and Snow Network (volunteer observers)."
   **Copy Rain Details** puts the same text on the clipboard.
 - **Flood Risk** puts any applicable official flood alert first; **Weather >
   Active Alerts** opens the full alert and its instructions. A regional outlook

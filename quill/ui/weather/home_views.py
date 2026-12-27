@@ -304,7 +304,12 @@ def render_next_hour(
             host._home_next_hour_generation += 1
             host._home_next_hour_pending = None
             text = next_hour.describe_precipitation(
-                window, place.label, now, inches=inches, fetched=int(report.next_hour_checked)
+                window,
+                place.label,
+                now,
+                inches=inches,
+                fetched=int(report.next_hour_checked),
+                time_zone=report.time_zone,
             )
             host._home_set_text(text, place_id=place.id, is_report=True, reset_caret=reset_caret)
             return
@@ -333,8 +338,12 @@ def render_next_hour(
         host._home_next_hour_pending = None
         host._home_set_text(text, place_id=place.id, is_report=True)
 
+    # The place's own zone when the regular report already knows it; otherwise
+    # next_hour_report takes the zone Open-Meteo gives for the point.
+    zone = report.time_zone if report is not None and report.location.id == place.id else ""
+
     def work(**_kwargs: Any) -> str:
-        return next_hour.next_hour_report(place, safe_mode=False, inches=inches)
+        return next_hour.next_hour_report(place, safe_mode=False, inches=inches, time_zone=zone)
 
     def failed(_op: str, _error: BaseException) -> None:
         wx.CallAfter(landed, "The short-range precipitation forecast is unavailable.")
