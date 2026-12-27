@@ -262,14 +262,29 @@ def test_native_choice_dialog_retires_actual_history_rows(wx_session_app, monkey
             dialog.SetValue("private")
             return wx.ID_OK
 
+        choices = dialog.FindWindowById(wx.ID_LISTBOX, dialog)
+        assert isinstance(choices, wx.ListBox)
+        assert choices.GetCount() == 1
+        assert choices.GetString(0) == "private instruction"
+
         def enter_exit():
             transition(service)
-            # The bound native scope cleared its result and ended this exact
-            # existing modal. No actual history row can be recalled.
-            retired.append(not dialog.IsModal())
+            # wxMSW keeps its modal-loop object until ShowModal unwinds,
+            # even after EndModal synchronously hides the dialog. Verify
+            # immediate invisibility, erased native rows and cancellation.
+            retired.append(
+                not dialog.IsShown()
+                and choices.GetCount() == 0
+                and dialog.GetReturnCode() == wx.ID_CANCEL
+            )
 
         wx.CallAfter(enter_exit)
-        return dialog.ShowModal()
+        result = dialog.ShowModal()
+        # Verify actual modal-loop termination separately, not inside its
+        # still-running callback. No selected instruction may be recalled.
+        assert result == wx.ID_CANCEL
+        assert not dialog.IsModal()
+        return result
 
     monkeypatch.setattr(dialog_contract, "show_modal_dialog", show)
     try:
@@ -277,6 +292,7 @@ def test_native_choice_dialog_retires_actual_history_rows(wx_session_app, monkey
         assert retired == [True]
         assert composer.GetValue() == "unsent draft"
         assert composer.GetSelection() == (1, 4)
+        assert not service._presentation_transitions._listeners
     finally:
         unregister_live_agent_view(view)
         parent.Destroy()
