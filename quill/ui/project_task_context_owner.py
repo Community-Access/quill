@@ -26,6 +26,7 @@ from quill.ui.agent_context_controls import (
 )
 from quill.ui.context_preview_dialog import confirm_context_share
 from quill.ui.dialog_contract import show_modal_dialog
+from quill.ui.dpi import dip
 from quill.ui.project_run_settings_dialog import edit_project_run_settings
 
 
@@ -47,13 +48,13 @@ class ProjectTaskContextOwner:
         parent = window.instruction.GetParent()
         self.controls = AgentContextControls(parent, self.draft, request_file=self.request_file)
         sizer = parent.GetSizer()
-        sizer.Insert(sizer.GetItemCount() - 1, self.controls, 0, wx.EXPAND | wx.ALL, 4)
-        button = wx.Button(parent, label="Project test and build commands...")
+        sizer.Insert(sizer.GetItemCount() - 1, self.controls, 0, wx.EXPAND | wx.ALL, dip(parent, 4))
+        button = wx.Button(self.controls, label="Project test and build commands...")
         button.SetHelpText(
             "Review or save this project's test and build command preferences. Nothing runs."
         )
         button.Bind(wx.EVT_BUTTON, lambda _event: self.run_settings())
-        sizer.Insert(sizer.GetItemCount() - 1, button, 0, wx.ALL, 4)
+        self.controls.actions.Add(button, 0, wx.LEFT, dip(self.controls, 4))
         parent.Layout()
 
     def _valid(self) -> bool:

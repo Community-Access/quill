@@ -7715,6 +7715,7 @@ Control coverage: 456 audited sites (456 helped).
 - `self.pages`: Use Control Tab to change pages. Review the sample and the result.
 - `self.guidance`: Read the next sample step and the selected look’s reading keys.
 - `self.document`: Read the current in-memory sample; accepted and undone edits appear here.
+- `result`: Tab to each reader control; its focused area scrolls into view.
 - `self.review_text`: Read the selected sample heading change before deciding.
 - `self.hunks`: Select a change to read before accepting or rejecting it.
 - `close`: Discard all sample changes and close.
@@ -7733,6 +7734,8 @@ Control coverage: 456 audited sites (456 helped).
 - `self.cancel`: Discard captured speech and close the microphone.
 - `self.review`: Provisional text is never inserted. Copy or explicitly append final review.
 - `self.insert`: Append only if the original composer and draft are unchanged.
+#### AgentVoiceScrollPanel (`quill/ui/agent_voice_layout.py`)
+
 - `self.refresh`: List installed system voices only, without downloading anything.
 - `self.voice_scope`: Choose default, current AI connection, or the agent answer role. A role override takes precedence over a connection, then default.
 - `self.voice`: Choose an installed voice or remove this scope's override.

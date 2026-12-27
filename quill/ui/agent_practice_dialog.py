@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection
 
 import wx
+from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.core.ai.agent_looks import LookId
 from quill.core.ai.agent_practice import PRACTICE_INSTRUCTION
@@ -13,7 +14,7 @@ from quill.core.ai.agent_practice_session import AgentPracticeSession, PracticeS
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_practice_reader import create_practice_reader
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
-from quill.ui.dpi import dip
+from quill.ui.dpi import dip, dip_size
 from quill.ui.read_only_text import add_reading_field, reading_field, size_window_for_reading
 
 
@@ -57,13 +58,25 @@ class AgentPracticeDialog(wx.Dialog):
             add_reading_field(sample_sizer, control, border=pad)
         sample.SetSizer(sample_sizer)
         self.pages.AddPage(sample, "Sample")
-        result = wx.Panel(self.pages)
+        # Workbench has several independent readers and lists. Let the native
+        # page scroll to them instead of compressing the transcript at large DPI.
+        result = ScrolledPanel(self.pages, style=wx.TAB_TRAVERSAL)
+        set_accessible_name(result, "Practice conversation reader")
+        result.SetHelpText("Tab to each reader control; its focused area scrolls into view.")
+        result.SetMinSize(dip_size(result, 360, 260))
         result_sizer = wx.BoxSizer(wx.VERTICAL)
         self.reader = create_practice_reader(
             result, self.session.model, look, composer=lambda: self.instruction, announce=announce
         )
         result_sizer.Add(self.reader, 1, wx.EXPAND)
         result.SetSizer(result_sizer)
+        result.SetupScrolling(
+            scroll_x=True,
+            rate_x=dip(result, 12),
+            rate_y=dip(result, 12),
+            scrollToTop=False,
+            scrollIntoView=True,
+        )
         self.pages.AddPage(result, guide.label + " conversation")
         self._unsubscribe = self.session.model.subscribe(self.reader.on_model_event)
         review_page = wx.Panel(self.pages)
@@ -72,6 +85,9 @@ class AgentPracticeDialog(wx.Dialog):
             review_page, name="Selected proposed heading change", min_lines=4
         )
         self.review_text.SetHelpText("Read the selected sample heading change before deciding.")
+        review_sizer.Add(
+            wx.StaticText(review_page, label="Proposed sample changes"), 0, wx.LEFT | wx.TOP, pad
+        )
         self.hunks = wx.ListBox(review_page, style=wx.LB_SINGLE)
         set_accessible_name(self.hunks, "Proposed sample changes")
         self.hunks.SetHelpText("Select a change to read before accepting or rejecting it.")

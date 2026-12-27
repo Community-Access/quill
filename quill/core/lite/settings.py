@@ -513,7 +513,7 @@ class Settings(EditorDictationSettings):
 #: Settings that describe *this machine*, left out of a portable backup (#1501) as
 #: in QUILL: recent files, a restored session, an update timestamp, the window and
 #: the startup folder are a record of one computer, not a configuration to carry.
-LOCAL_SETTINGS: frozenset[str] = frozenset({
+LOCAL_SETTINGS: frozenset[str] = AGENT_MACHINE_SETTINGS.union({
     "startup_folder",
     "recent_files",
     "pinned_recent_files",
@@ -523,7 +523,7 @@ LOCAL_SETTINGS: frozenset[str] = frozenset({
     "window_width",
     "window_height",
     "window_maximized",
-}) | AGENT_MACHINE_SETTINGS
+})
 
 
 def export_portable(settings: Settings) -> tuple[dict[str, object], PortabilityReport]:

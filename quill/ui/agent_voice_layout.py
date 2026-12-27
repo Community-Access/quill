@@ -5,6 +5,7 @@ from __future__ import annotations
 import wx
 from wx.lib.scrolledpanel import ScrolledPanel
 
+from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dpi import dip, dip_size
 
 
@@ -12,6 +13,38 @@ class AgentVoiceScrollPanel(ScrolledPanel):
     """Bounded native panel: every focused control scrolls into the viewport."""
 
     status: wx.StaticText
+
+    def create_voice_selector(self, root: wx.Sizer, pad: int) -> None:
+        voice_row = wx.BoxSizer(wx.VERTICAL)
+        self.refresh = wx.Button(self, label="Find installed voices")
+        self.refresh.SetHelpText("List installed system voices only, without downloading anything.")
+        voice_row.Add(self.refresh, 0, wx.ALL | wx.EXPAND, pad)
+        voice_row.Add(
+            wx.StaticText(self, label="Agent voice preference scope"), 0, wx.LEFT | wx.TOP, pad
+        )
+        self.voice_scope = wx.Choice(self, choices=["Default for agents"])
+        self.voice_scope.SetSelection(0)
+        set_accessible_name(self.voice_scope, "Agent voice preference scope")
+        self.voice_scope.SetHelpText(
+            "Choose default, current AI connection, or the agent answer role. "
+            "A role override takes precedence over a connection, then default."
+        )
+        voice_row.Add(self.voice_scope, 0, wx.ALL | wx.EXPAND, pad)
+        voice_row.Add(
+            wx.StaticText(self, label="Installed local agent voice for selected scope"),
+            0,
+            wx.LEFT | wx.TOP,
+            pad,
+        )
+        self.voice = wx.Choice(self, choices=["Automatic installed local voice"])
+        self.voice.SetSelection(0)
+        set_accessible_name(self.voice, "Installed local agent voice for selected scope")
+        self.voice.SetHelpText("Choose an installed voice or remove this scope's override.")
+        self.stop_reply = wx.Button(self, label="Stop readback")
+        self.stop_reply.SetHelpText("Stop this agent's local playback.")
+        for item in (self.voice, self.stop_reply):
+            voice_row.Add(item, 0, wx.ALL | wx.EXPAND, pad)
+        root.Add(voice_row, 0, wx.EXPAND)
 
     def finish_layout(self, sizer: wx.Sizer) -> None:
         self.SetSizer(sizer)

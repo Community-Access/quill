@@ -150,9 +150,8 @@ def test_natural_spoken_correction_requires_command_mode_and_unambiguous_delimit
     __import__("sys").platform != "win32" and not __import__("os").environ.get("DISPLAY"),
     reason="Native wx display required",
 )
-def test_native_alias_dialog_accessible_controls_and_real_add():
+def test_native_alias_dialog_accessible_controls_and_real_add(wx_session_app):
     wx = alias_ui.wx
-    app = wx.GetApp() or wx.App(False)
     parent = wx.Frame(None)
     dialog = alias_ui.AgentVoiceAliasDialog(parent, {}, False, announce=lambda _: None)
     try:
@@ -165,4 +164,4 @@ def test_native_alias_dialog_accessible_controls_and_real_add():
     finally:
         dialog.Destroy()
         parent.Destroy()
-        app.Yield()
+        wx_session_app.Yield()

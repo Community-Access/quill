@@ -15993,6 +15993,8 @@ sample and the result.</li>
 selected look’s reading keys.</li>
 <li><code>self.document</code>: Read the current in-memory sample;
 accepted and undone edits appear here.</li>
+<li><code>result</code>: Tab to each reader control; its focused area
+scrolls into view.</li>
 <li><code>self.review_text</code>: Read the selected sample heading
 change before deciding.</li>
 <li><code>self.hunks</code>: Select a change to read before accepting or
@@ -16033,6 +16035,11 @@ microphone.</li>
 or explicitly append final review.</li>
 <li><code>self.insert</code>: Append only if the original composer and
 draft are unchanged.</li>
+</ul>
+<h4
+id="agentvoicescrollpanel-quilluiagent_voice_layoutpy">AgentVoiceScrollPanel
+(<code>quill/ui/agent_voice_layout.py</code>)</h4>
+<ul>
 <li><code>self.refresh</code>: List installed system voices only,
 without downloading anything.</li>
 <li><code>self.voice_scope</code>: Choose default, current AI
