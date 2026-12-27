@@ -2,19 +2,67 @@
   "format": "quillville-release-feed/2",
   "app": "quillscan",
   "app_name": "QUILL Scan",
-  "sequence": 4,
-  "generated_at": "2026-12-27T00:31:45Z",
-  "expires_at": "2027-03-27T00:31:45Z",
+  "sequence": 5,
+  "generated_at": "2026-12-27T18:11:42Z",
+  "expires_at": "2027-03-27T18:11:42Z",
   "security_floor": "",
   "channels": {
     "stable": {
       "current": "1.3.0+1"
     },
     "beta": {
-      "current": "1.3.0+1"
+      "current": "1.3.1+1"
     }
   },
   "releases": [
+    {
+      "version": "1.3.1+1",
+      "tag": "quill-quillscan-v1.3.1-build.1",
+      "channels": [
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-27T18:11:42Z",
+          "by": "publish_release.py"
+        }
+      ],
+      "published_at": "2026-12-27T18:11:42Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-quillscan-v1.3.1-build.1",
+      "notes_summary": "What's new in QUILL Scan 1.3.1\n\nYou have no scanner, and you want to read a PDF. In QUILL Scan 1.3.1 you choose Pictures or PDFs on this computer in Get pages from, press F5, and the file chooser opens. Your scanner, reading model and settings carry over when you update.\n\nF5 follows Get pages from\n\nIn 1.3.0, F5 said only \"That is not available right now\" whenever no scanner was chosen, even when you had chosen to get pages from files on this computer. That is fixed. F5 now gets a page from whichever Get pages from choice you made: the file chooser for pictures or PDFs, the camera, or the phone over Wi-Fi. With the flatbed chosen, it looks for a scanner.\n\nFiles open without a scanner\n\nWhen F5 finds no scanner, and wherever Scan says no scanner was found, it now adds: \"PDFs, pictures and documents open without a scanner: choose Batch, Add files (Ctrl+Shift+O).\"\n\nThe QUILL Scan changelog (https://www.quillforall.org/docs/quillscan-changelog.html) lists every version. To learn the app, open Help > Open user guide (Ctrl+F1) or read the QUILL Scan user guide (https://www.quillforall.org/docs/quillscan-userguide.html). If you get stuck, Help > Report an issue (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "QuillScan-Portable-1.3.1-amd64.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.1-build.1/QuillScan-Portable-1.3.1-amd64.zip",
+          "size": 329179536,
+          "sha256": "d75d4d07d65cfa9e7f1be88c82f4ea5551cbfc7d3cf25c922f967beadfe1b927"
+        },
+        {
+          "kind": "installer",
+          "name": "QuillScan-Setup-1.3.1-x64os.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.3.1-build.1/QuillScan-Setup-1.3.1-x64os.exe",
+          "size": 233427616,
+          "sha256": "180739e08f516095a72a0ea72dec97a2e5d0e3a7b62e583e22051bc0c8ccbccb"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {},
+      "reads_formats": {},
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "1.3.0+1",
+        "1.2.0-build.1"
+      ],
+      "min_safe_downgrade": "1.2.0-build.1",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "1.3.0+1",
       "tag": "quill-quillscan-v1.3.0-build.1",
