@@ -6,6 +6,7 @@ native window/audio endpoints. No provider, microphone or display is needed.
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -204,5 +205,77 @@ def test_brief_uses_local_narrator_and_does_not_acknowledge_failed_delivery() ->
         assert roles == [LOCAL_NARRATOR_ROLE, LOCAL_NARRATOR_ROLE]
         actions.brief()
         assert "No new recorded activity" in view.words[-1]
+    finally:
+        unregister_live_agent_view(view)
+
+
+def test_brief_never_scans_or_loads_unowned_persisted_history(tmp_path, monkeypatch) -> None:
+    from quill.core.ai import agent_saved_session_index, sessions
+    from quill.core.ai.agent_voice_scope import LOCAL_NARRATOR_ROLE
+    from quill.core.ai.project_transcript import TurnLog, render_markdown
+
+    # Populate the actual pre-existing application chat store, not a mock
+    # history index. A completed exchange is not a settled task identity.
+    chat_dir = tmp_path / sessions.SESSIONS_FOLDER
+    saved = sessions.record_exchange(
+        None, "PRIVATE_SAVED_CHAT_TITLE", "PRIVATE_SAVED_CHAT_ANSWER", directory=chat_dir
+    )
+    assert saved is not None
+    assert (chat_dir / f"{saved.session_id}.json").exists()
+
+    # The project transcript is one human-readable document per project.
+    # A new task can reuse turn number 1 and overwrite this path.
+    project_dir = tmp_path / "project-data" / "fixture"
+    project_dir.mkdir(parents=True)
+    history = project_dir / "task-history.md"
+    history.write_text(
+        render_markdown("Fixture", [TurnLog(1, "PRIVATE_OLD_TASK", result="Done.")]),
+        encoding="utf-8",
+    )
+    history.write_text(
+        render_markdown("Fixture", [TurnLog(1, "PRIVATE_NEW_TASK", result="Done.")]),
+        encoding="utf-8",
+    )
+    assert "PRIVATE_NEW_TASK" in history.read_text(encoding="utf-8")
+
+    def forbidden(*_args, **_kwargs):
+        pytest.fail("Brief Me must not enumerate or deserialize the saved chat store")
+
+    monkeypatch.setattr(sessions, "list_sessions", forbidden)
+    monkeypatch.setattr(sessions, "load_session", forbidden)
+    monkeypatch.setattr(agent_saved_session_index, "saved_chats", forbidden)
+
+    # Guard both listing and raw reads beneath this synthetic app directory.
+    # The existing explicit Saved Conversations UI has a separate contract.
+    for name in ("open", "read_text", "read_bytes", "glob", "rglob", "iterdir"):
+        original = getattr(Path, name)
+
+        def guard(path, *args, _method=original, **kwargs):
+            if path.absolute().is_relative_to(tmp_path):
+                pytest.fail("Brief Me must not scan or read persisted app history")
+            return _method(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, name, guard)
+
+    owner = SimpleNamespace(settings=object(), data_dir=tmp_path)
+    view = _View(owner, _model("Live task", "Only current live results."))
+    roles = []
+
+    def local_delivery(_text, _fallback_text, **kwargs):
+        roles.append(kwargs["role"])
+        return False  # ordinary screen-reader fallback, no local audio
+
+    view._voice.deliver_reply = local_delivery
+    register_live_agent_view(view)
+    try:
+        actions = AgentBriefActions(view, view.hooks)
+        actions.brief()
+        assert roles == [LOCAL_NARRATOR_ROLE]
+        assert "Only current live results." in view.words[-1]
+        assert "Closed or archived conversations are not included." in view.words[-1]
+        assert "PRIVATE_" not in view.words[-1]
+        actions.brief()
+        assert "No new recorded activity" in view.words[-1]
+        assert "Only current live results." not in view.words[-1]
     finally:
         unregister_live_agent_view(view)
