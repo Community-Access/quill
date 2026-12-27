@@ -163,6 +163,79 @@ def test_private_run_settings_serialize_competing_expected_saves(tmp_path):
     assert not list(root.iterdir())
 
 
+@pytest.mark.parametrize("escaped_into_project", [False, True])
+def test_private_run_settings_rechecks_a_transient_resolve(
+    tmp_path, monkeypatch, escaped_into_project
+):
+    from pathlib import Path
+
+    data = tmp_path / "private"
+    root = (data if escaped_into_project else tmp_path) / "project"
+    root.mkdir(parents=True)
+    store = ProjectRunSettingsStore(data, Project(root))
+    path = store._path()
+    escaped = root / path.name if escaped_into_project else tmp_path / "foreign" / path.name
+    original = Path.resolve
+    calls = []
+
+    def resolve(candidate, *args, **kwargs):
+        if candidate == path:
+            calls.append(candidate)
+            if len(calls) == 1:
+                return escaped
+        return original(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    store.save(ProjectRunSettings("pytest", ""), expected=ProjectRunSettings())
+    assert len(calls) >= 2
+    assert store.load().test == "pytest"
+    assert not escaped.exists()
+    assert not list(root.iterdir())
+
+
+@pytest.mark.parametrize("escaped_into_project", [False, True])
+def test_private_run_settings_refuses_a_stable_escape(tmp_path, monkeypatch, escaped_into_project):
+    from pathlib import Path
+
+    data = tmp_path / "private"
+    root = (data if escaped_into_project else tmp_path) / "project"
+    root.mkdir(parents=True)
+    store = ProjectRunSettingsStore(data, Project(root))
+    path = store._path()
+    escaped = root / path.name if escaped_into_project else tmp_path / "foreign" / path.name
+    original = Path.resolve
+    calls = []
+
+    def resolve(candidate, *args, **kwargs):
+        if candidate == path:
+            calls.append(candidate)
+            return escaped
+        return original(candidate, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", resolve)
+    with pytest.raises(ProjectError, match="private data, outside the project"):
+        store.save(ProjectRunSettings("pytest", ""))
+    assert calls == [path, path]
+    assert data.exists() == escaped_into_project
+    assert not escaped.exists()
+    assert not list(root.iterdir())
+
+
+def test_private_run_settings_refuses_symlink_parent_into_project(tmp_path):
+    root = tmp_path / "project"
+    root.mkdir()
+    store = ProjectRunSettingsStore(tmp_path / "private", Project(root))
+    path = store._path()
+    path.parent.parent.mkdir(parents=True)
+    try:
+        path.parent.symlink_to(root, target_is_directory=True)
+    except OSError:
+        pytest.skip("symlinks need developer mode on this machine")
+    with pytest.raises(ProjectError, match="private data, outside the project"):
+        store.save(ProjectRunSettings("pytest", ""))
+    assert not list(root.iterdir())
+
+
 def test_manifest_suggestions_are_not_executed_and_no_script_body_is_copied(tmp_path):
     root = tmp_path / "project"
     root.mkdir()

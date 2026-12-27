@@ -54,10 +54,15 @@ class ProjectRunSettingsStore:
         self._project = project
 
     def _path(self) -> Path:
-        path = (project_data_dir(self._data, self._project) / _STORE).resolve()
-        if not path.is_relative_to(self._data) or path.is_relative_to(self._project.root):
-            raise ProjectError("Run preferences must stay in private data, outside the project.")
-        return path
+        candidate = project_data_dir(self._data, self._project) / _STORE
+        # On Windows a non-strict resolve can race another writer creating
+        # previously absent parents. Resolve the same candidate afresh once;
+        # never use an unchecked path, even for the retry.
+        for _ in range(2):
+            path = candidate.resolve()
+            if path.is_relative_to(self._data) and not path.is_relative_to(self._project.root):
+                return path
+        raise ProjectError("Run preferences must stay in private data, outside the project.")
 
     def _read(self) -> dict[str, object]:
         path = self._path()
