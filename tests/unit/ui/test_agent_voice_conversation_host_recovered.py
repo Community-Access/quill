@@ -4,11 +4,14 @@ from queue import Empty, Queue
 from threading import Event, Thread
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.agent_local_capture import AgentLocalCapture
 from quill.core.ai.agent_local_readback import AgentLocalReadback
 from quill.core.ai.agent_voice_turns import VoiceTurnState
 from quill.core.ai.hosted_chat import Conversation
-from quill.core.ai.voice_capture import ComposerTarget
+from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
+from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
 from quill.core.read_aloud import ReadAloudController, VoiceOption
 from quill.core.settings import Settings
@@ -105,7 +108,8 @@ class Chat(ChatRepliesMixin):
 def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     settings = Settings(agent_voice_input_enabled=True, agent_voice_output_enabled=True)
     lock = Lock()
-    notes, devices, players, provider = [], [], [], []
+    notes, devices, players, provider, saves = [], [], [], [], []
+    owner = SimpleNamespace(settings=settings)
     callbacks = Queue()
     chat = Chat()
     chat.active = True
@@ -169,7 +173,13 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     binding.closed = False
     binding.window = chat
     binding.panel = panel
-    binding.hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill")
+    binding.hooks = AgentVoiceHooks(
+        settings,
+        lambda: saves.append(settings.agent_voice_silence_tenths),
+        AnnouncementService([]),
+        "quill",
+        owner=owner,
+    )
     binding.composer = lambda: chat._message
     binding.pending = lambda: None
     view = SimpleNamespace(window=chat, model=chat._conversation.model)
@@ -183,10 +193,15 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     )
     view.model.subscribe(lambda _: binding.pending_changed())
     monkeypatch.setattr(native, "microphone_holder", lambda: "quill" if lock.held else None)
+    monkeypatch.setattr(native, "installed_local_engines", lambda _: ("whisper",))
+    monkeypatch.setattr(
+        native, "installed_agent_voices", lambda _: {"sapi5": [VoiceOption("local", "Local")]}
+    )
 
     assert not devices and not provider
-    continuous.begin_confirmed(1.2)
-    assert lock.held and len(devices) == 1
+    continuous._begin_selected(binding.hooks, view.model, chat._message, 27)
+    assert saves == [27] and settings.agent_voice_silence_tenths == 27
+    assert lock.held and len(devices) == 1 and capture.silence_seconds == 2.7
     devices[-1].listener.on_phrase(RecognizedPhrase((), "What is"))
     assert lock.held and not provider  # forced/unknown endpoint is not auto-submitted
     devices[-1].listener.on_phrase(RecognizedPhrase((), "snow?", endpoint_silence=True))
@@ -210,7 +225,200 @@ def test_actual_chat_request_reply_and_local_playback_drain(monkeypatch):
     players[-1].drain.set()
     fn, args = callbacks.get(timeout=2)
     fn(*args)
-    assert len(devices) == 2 and lock.held
+    assert len(devices) == 2 and lock.held and capture.silence_seconds == 2.7
+    assert continuous.key()  # explicit Ctrl+F9 finish works with no elapsed silence
+    assert not lock.held and len(provider) == 1
     continuous.stop()
     assert not lock.held and not continuous.active
     assert view.model.turns[-1].instruction == "What is snow?"
+
+
+def test_native_pause_dialog_remembers_only_accepted_current_owner_choice(monkeypatch):
+    import wx
+
+    settings = Settings(
+        agent_voice_input_enabled=True,
+        agent_voice_output_enabled=True,
+        agent_voice_silence_tenths=37,
+    )
+    owner = SimpleNamespace(settings=settings)
+    model = Conversation().model
+    notes, saved, starts, queued, number_dialogs = [], [], [], [], []
+    composer = Field()
+    window = SimpleNamespace(IsActive=lambda: True, _busy=False)
+    panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(ready_to_listen=lambda: True),
+        _status=notes.append,
+    )
+    binding = SimpleNamespace(
+        closed=False,
+        hooks=AgentVoiceHooks(
+            settings,
+            lambda: saved.append(settings.agent_voice_silence_tenths),
+            AnnouncementService([]),
+            "quill",
+            owner=owner,
+        ),
+        composer=lambda: composer,
+        pending=lambda: None,
+        panel=panel,
+    )
+    view = SimpleNamespace(window=window, model=model)
+    continuous = native.NativeVoiceConversation(view, binding, send=lambda: False)
+    continuous.begin_confirmed = starts.append  # isolate accepted UI route from recorder
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    monkeypatch.setattr(native, "installed_local_engines", lambda _: ("whisper",))
+    monkeypatch.setattr(
+        native, "installed_agent_voices", lambda _: {"sapi5": [VoiceOption("local", "Local")]}
+    )
+    chosen = [54]
+    responses = []
+
+    class Dialog:
+        def SetHelpText(self, _text):
+            pass
+
+        def Destroy(self):
+            pass
+
+        def GetValue(self):
+            return chosen[0]
+
+    def number_dialog(*args):
+        number_dialogs.append(args[-3:])
+        return Dialog()
+
+    monkeypatch.setattr(native.wx, "MessageDialog", lambda *_: Dialog())
+    monkeypatch.setattr(native.wx, "NumberEntryDialog", number_dialog)
+    monkeypatch.setattr(native, "show_modal_dialog", lambda *_: responses.pop(0))
+    monkeypatch.setattr(native.wx, "CallAfter", lambda fn, *args: queued.append((fn, args)))
+
+    responses[:] = [wx.ID_NO]
+    continuous.start()
+    assert not number_dialogs and not queued and not saved
+    responses[:] = [wx.ID_YES, wx.ID_CANCEL]
+    continuous.start()
+    assert number_dialogs[-1] == (37, 2, 100) and not queued and not saved
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    owner.settings = Settings()  # owner changed while callback was queued
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 37 and not saved and not starts
+    owner.settings = settings
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    view.model = Conversation().model
+    fn, args = queued.pop()
+    fn(*args)
+    assert not saved and not starts
+    view.model = model
+
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 54 and saved == [54] and starts == [5.4]
+
+    def fail_save():
+        raise OSError("Synthetic save failure")
+
+    binding.hooks = AgentVoiceHooks(
+        settings, fail_save, AnnouncementService([]), "quill", owner=owner
+    )
+    chosen[0] = 68
+    responses[:] = [wx.ID_YES, wx.ID_OK]
+    continuous.start()
+    assert number_dialogs[-1] == (54, 2, 100)
+    fn, args = queued.pop()
+    fn(*args)
+    assert settings.agent_voice_silence_tenths == 54 and starts == [5.4]
+
+
+@pytest.mark.parametrize("boundary", ["review", "playback", "paused"])
+@pytest.mark.parametrize("changed", ["owner", "settings", "hooks", "model", "composer"])
+def test_actual_native_loop_exact_current_consent(monkeypatch, boundary, changed):
+    settings = Settings(agent_voice_input_enabled=True, agent_voice_output_enabled=True)
+    owner = SimpleNamespace(settings=settings)
+    chat = Conversation()
+    window = SimpleNamespace(IsActive=lambda: True, _busy=False)
+    source = SimpleNamespace(composer=Field())
+    captures, stopped, submitted, played, notes = [], [], [], [], []
+    panel = SimpleNamespace(
+        settings=settings,
+        capture=SimpleNamespace(active=False),
+        readback=SimpleNamespace(
+            ready_to_listen=lambda: True,
+            stop=lambda: stopped.append(True),
+            deliver=lambda _text, _settings, **kwargs: played.append(kwargs["on_complete"]) or True,
+        ),
+        IsShown=lambda: True,
+        _status=notes.append,
+        start_listening=lambda **kwargs: captures.append(kwargs) or True,
+        finish_listening=lambda: True,
+        cancel_listening=lambda **_: None,
+        append_continuous=lambda text: submitted.append(text) or True,
+    )
+    hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "quill", owner=owner)
+    binding = SimpleNamespace(
+        closed=False,
+        hooks=hooks,
+        composer=lambda: source.composer,
+        pending=lambda: None,
+        panel=panel,
+    )
+    view = SimpleNamespace(window=window, model=chat.model)
+    continuous = native.NativeVoiceConversation(view, binding, send=lambda: True)
+    monkeypatch.setattr(native, "microphone_holder", lambda: None)
+    continuous.begin_confirmed(1.2)
+    assert continuous.active and len(captures) == 1
+    assert continuous.loop is not None
+    loop = continuous.loop
+    assert loop.finish_now()
+    request = CaptureResult(
+        CaptureRoute.DRAFT,
+        "Original request",
+        VoiceIntent(VoiceCommand.DICTATE, "Original request"),
+    )
+    if boundary == "playback":
+        assert continuous._captured(request, True)
+        chat.add("user", "Original request")
+        chat.add("assistant", "Original answer")
+        from quill.core.ai.conversation_model import SessionState
+
+        chat.model.set_state(SessionState.DONE)
+        assert continuous.reply("Original answer") and len(played) == 1
+    elif boundary == "paused":
+        continuous.pause_resume()
+    if changed == "owner":
+        binding.hooks = AgentVoiceHooks(
+            settings,
+            lambda: None,
+            AnnouncementService([]),
+            "quill",
+            owner=SimpleNamespace(settings=settings),
+        )
+    elif changed == "settings":
+        owner.settings = Settings()
+    elif changed == "hooks":
+        binding.hooks = AgentVoiceHooks(
+            settings, lambda: None, AnnouncementService([]), "quill", owner=owner
+        )
+    elif changed == "model":
+        view.model = Conversation().model
+    else:
+        source.composer = Field()
+    if boundary == "review":
+        assert not continuous._captured(request, True)
+    elif boundary == "playback":
+        played[0](True)
+    continuous.pause_resume()  # explicit key/menu resume is still refused for stale scope
+    assert loop.turns.state is VoiceTurnState.PAUSED
+    assert len(captures) == 1
+    assert submitted == (["Original request"] if boundary == "playback" else [])
+    continuous.stop()
+    assert not continuous.active

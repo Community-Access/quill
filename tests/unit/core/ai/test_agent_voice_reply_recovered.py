@@ -124,3 +124,29 @@ def test_brief_and_recap_report_real_requests_and_redact_content():
     assert "Waiting for you: Use hidden?" in brief
     assert "secret" not in brief
     assert "What you asked: Repair hidden" in recap_model(done, redact=redact)
+
+
+def test_recap_only_reports_actual_latest_turn_pending_and_undecided_changes():
+    from quill.core.ai.agent_voice_brief import recap_model
+    from quill.core.ai.conversation_model import (
+        Change,
+        ConversationModel,
+        RecordKind,
+        RecordState,
+        Session,
+    )
+
+    model = ConversationModel(Session(title="Sample"))
+    model.start_turn("First")
+    model.append(RecordKind.FILE_CHANGE, "Old file", change=Change("old", "edit", ()))
+    model.start_turn("Second")
+    model.append(RecordKind.FILE_CHANGE, "New file", change=Change("new", "edit", ()))
+    model.append(
+        RecordKind.FILE_CHANGE, "Decided", change=Change("done", "edit", (), accepted=False)
+    )
+    request = model.append(RecordKind.APPROVAL, "Ask first", state=RecordState.PENDING)
+    text = recap_model(model, redact=lambda value: value)
+    assert "1 recorded file change decisions remain undecided." in text
+    assert "1 recorded requests still need a decision." in text
+    model.update(request.id, state=RecordState.DONE)
+    assert "requests still need a decision" not in recap_model(model, redact=lambda value: value)

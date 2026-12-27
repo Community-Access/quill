@@ -130,6 +130,8 @@ def rig(monkeypatch):
         _status=notes.append,
         _update_buttons=lambda: None,
         command=lambda _: pytest.fail("local command dispatch"),
+        command_context=lambda: (id(conversation.model), len(conversation.model.turns)),
+        _command_context=None,
         _hold=HoldToTalk(hold_enabled=True),
     )
     view = SimpleNamespace(window=window, model=conversation.model)

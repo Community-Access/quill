@@ -137,6 +137,8 @@ def test_open_agent_voice_panel_has_focus_scroll_and_no_parent_mnemonic_conflict
                 panel.start,
                 panel.voice_scope,
                 panel.review,
+                panel.insert,
+                panel.insert_selection,
                 panel.voice,
                 panel.stop_reply,
             ):
@@ -198,3 +200,44 @@ def test_practice_workbench_reader_scrolls_to_real_message_review_at_each_scale(
         finally:
             dialog.close_sample()
             dialog.Destroy()
+
+
+@DISPLAY_REQUIRED
+def test_review_insert_button_uses_actual_native_composer_range(wx_session_app):
+    from quill.core.ai.voice_capture import CaptureResult, CaptureRoute
+
+    window = builds.voice_task()
+    try:
+        panel = window._views._voice.panel
+        composer = panel._target.composer()
+        composer.SetValue("🎄 first\nKeep target suffix\nlast")
+        composer.SetSelection(composer.XYToPosition(5, 1), composer.XYToPosition(11, 1))
+        assert composer.GetStringSelection() == "target"
+        panel._expected = panel._target.target()
+        panel._result = CaptureResult(CaptureRoute.DRAFT, "reviewed")
+        panel.review.ChangeValue("reviewed")
+        panel._update_buttons()
+        assert panel.insert_selection.IsEnabled()
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, panel.insert_selection.GetId())
+        event.SetEventObject(panel.insert_selection)
+        panel.insert_selection.ProcessWindowEvent(event)
+        assert composer.GetValue().replace("\r\n", "\n") == "🎄 first\nKeep reviewed suffix\nlast"
+        assert panel._result is None
+        assert not panel.insert_selection.IsEnabled()
+        assert not window._running
+
+        # Selection changes after capture are a refusal, not a move to end.
+        composer.SetSelection(0, 0)
+        panel._expected = panel._target.target()
+        panel._result = CaptureResult(CaptureRoute.DRAFT, "stale review")
+        panel.review.ChangeValue("stale review")
+        panel._update_buttons()
+        composer.SetSelection(1, 1)
+        before = composer.GetValue()
+        panel.insert_selection.ProcessWindowEvent(event)
+        assert composer.GetValue() == before
+        assert panel._result.text == "stale review"
+        assert not panel.insert_selection.IsEnabled()
+        assert not window._running
+    finally:
+        window.Destroy()

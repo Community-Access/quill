@@ -89,3 +89,24 @@ def test_local_preview_is_explicit_and_ignores_late_callback():
     preview.stop()
     player.callback("idle")
     assert statuses == ["playing"]
+
+
+@pytest.mark.parametrize("kind", [Settings, LiteSettings])
+def test_workbench_fallback_never_claims_unavailable_pack_or_changes_global_sound(kind):
+    live = kind()
+    supported = frozenset({"classic", "workbench"})
+    absent = LearningCapabilities(supported)
+    assert chooser_for(live, "classic", absent).review("workbench").proposal is None
+    fallback = LearningCapabilities(supported, current_signals=True)
+    review = chooser_for(live, "classic", fallback).review("workbench")
+    assert review.card.enabled and "current sounds" in review.card.preset.label
+    assert review.proposal is not None and review.proposal.after.signal_pack == "current"
+    before = getattr(live, "sound_pack_path", None)
+    with pytest.raises(ValueError):
+        accept_review(live, "classic", review, {"look"}, capabilities=absent, first_run=False)
+    result = accept_review(
+        live, "classic", review, {"look"}, capabilities=fallback, first_run=False
+    )
+    assert result.look == "workbench" and live.agent_signal_pack == "current"
+    assert getattr(live, "sound_pack_path", None) == before
+    assert not live.agent_voice_input_enabled and not live.agent_voice_output_enabled

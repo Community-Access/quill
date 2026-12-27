@@ -22,6 +22,8 @@ SAFE_ALIAS_COMMANDS = {
     VoiceCommand.CHANGES: "Review changes",
     VoiceCommand.STATUS: "Conversation status",
     VoiceCommand.BRIEF_ME: "Brief me",
+    VoiceCommand.NEXT_QUESTION: "Read the current waiting question",
+    VoiceCommand.STOP: "Stop this running task",
     VoiceCommand.READ_BACK: "Read previous review",
     VoiceCommand.HOLD: "Pause text-only voice conversation",
     VoiceCommand.END: "End text-only voice conversation",

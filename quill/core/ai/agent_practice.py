@@ -53,13 +53,11 @@ def tutorial_for(look: LookId) -> PracticeTutorial:
     return PracticeTutorial(
         look,
         "Practice fixing headings",
-        "Use only the practice document. No real document should change.",
+        "Use the fixed offline practice document. No provider or real document is involved.",
         PRACTICE_DOCUMENT,
         (
-            PracticeStep("submit", f"Try asking: {PRACTICE_INSTRUCTION}"),
-            PracticeStep(
-                "result", "Wait for the result in this look. Read or review it when ready."
-            ),
+            PracticeStep("submit", f"Run sample request: {PRACTICE_INSTRUCTION}"),
+            PracticeStep("result", "Read the fixed offline result in this look."),
             PracticeStep("review", _REVIEW_TIPS[look]),
             PracticeStep("accept_first", "Accept the Community news heading suggestion."),
             PracticeStep("reject_second", "Reject the Coming events heading suggestion."),

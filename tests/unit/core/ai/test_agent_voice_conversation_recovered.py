@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.ai.agent_voice_conversation import LocalVoiceConversation
 from quill.core.ai.agent_voice_turns import VoiceTurnState
 from quill.core.ai.conversation_model import RecordKind, RecordState, SessionState
@@ -8,11 +10,12 @@ from quill.core.ai.voice_capture import CaptureResult, CaptureRoute
 from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 
 
-def rig():
+def rig(silence_seconds=1.2):
     chat = Conversation()
     state = SimpleNamespace(
         chat=chat,
         idle=True,
+        scope=object(),
         listen=[],
         finish=[],
         cancel=[],
@@ -35,6 +38,7 @@ def rig():
         state.played.append((text, finished))
         return True
 
+    scope = state.scope
     state.loop = LocalVoiceConversation(
         model=lambda: state.chat.model,
         idle=lambda: state.idle,
@@ -45,6 +49,8 @@ def rig():
         play=play,
         stop_playback=lambda: state.stopped.append(True),
         report=state.notes.append,
+        silence_seconds=silence_seconds,
+        context_current=lambda: state.scope is scope,
     )
     return state
 
@@ -97,7 +103,9 @@ def test_unrelated_or_replaced_turn_and_pending_never_rearm():
     s.chat = Conversation()
     s.loop.model_changed()
     assert s.loop.turns.state is VoiceTurnState.PAUSED
-    assert s.loop.resume()
+    assert not s.loop.resume()
+    s.loop.end()
+    assert s.loop.start()  # explicit fresh conversation, not stale resume
     s.chat.model.append(RecordKind.APPROVAL, "pending", state=RecordState.PENDING)
     s.loop.model_changed()
     assert s.loop.turns.state is VoiceTurnState.PAUSED
@@ -133,3 +141,98 @@ def test_playback_failure_and_nonempty_draft_stop_loop():
     assert s.loop.turns.state is VoiceTurnState.PAUSED and len(s.listen) == 1
     s.idle = False
     assert not s.loop.resume()
+
+
+def test_nondefault_pause_hold_and_go_on_never_rearm_inactive_microphone():
+    state = rig(2.7)
+    assert not state.listen
+    assert state.loop.start() and state.listen[-1][0] == 2.7
+    stale_endpoint = state.listen[-1][1]
+    # A key/manual stop works independently of the selected silence.
+    assert state.loop.finish_now()
+    assert state.loop.captured(
+        CaptureResult(CaptureRoute.COMMAND, "Hold on", VoiceIntent(VoiceCommand.HOLD)),
+        unchanged=True,
+    )
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    stale_endpoint()
+    assert len(state.listen) == 1 and not state.sent
+    # A late transcript "Go on" cannot restart a paused listener.
+    resume = CaptureResult(CaptureRoute.COMMAND, "Go on", VoiceIntent(VoiceCommand.RESUME))
+    assert not state.loop.captured(resume, unchanged=True)
+    assert len(state.listen) == 1
+    assert state.loop.resume()  # explicit key/menu action
+    assert state.listen[-1][0] == 2.7
+    state.listen[-1][1]()
+    assert not state.loop.captured(resume, unchanged=True)
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    assert len(state.listen) == 2 and not state.sent
+
+
+@pytest.mark.parametrize("phase", ["listening", "review", "waiting", "speaking", "paused"])
+@pytest.mark.parametrize("changed", ["scope", "model"])
+def test_replaced_consent_never_submits_or_rearms(phase, changed):
+    state = rig()
+    assert state.loop.start()
+    if phase == "review":
+        assert state.loop.finish_now()
+    elif phase in ("waiting", "speaking"):
+        assert dictate(state, "Original question")
+        if phase == "speaking":
+            complete(state, "Original question", "Original answer")
+            assert state.loop.reply("Original answer")
+    elif phase == "paused":
+        state.loop.pause()
+    before_scope, before_chat = state.scope, state.chat
+    if changed == "scope":
+        state.scope = object()
+    else:
+        state.chat = Conversation()
+    if phase == "listening":
+        state.listen[-1][1]()
+        assert not state.finish
+    elif phase == "review":
+        result = CaptureResult(
+            CaptureRoute.DRAFT,
+            "Recognized text",
+            VoiceIntent(VoiceCommand.DICTATE, "Recognized text"),
+        )
+        assert not state.loop.captured(result, unchanged=True)
+    elif phase == "waiting":
+        assert not state.loop.reply("Another answer")
+    elif phase == "speaking":
+        state.played[-1][1](True)
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    assert not state.loop.resume()
+    state.scope, state.chat = before_scope, before_chat
+    assert not state.loop.resume()  # observed invalidation is irreversible for this lease
+    assert len(state.listen) == 1
+    assert state.sent == (["Original question"] if phase in ("waiting", "speaking") else [])
+    state.loop.end()
+    assert not state.loop.active
+
+
+def test_late_playback_cannot_rearm_after_another_turn_in_same_model():
+    state = rig()
+    assert state.loop.start() and dictate(state, "First question")
+    complete(state, "First question", "First answer")
+    assert state.loop.reply("First answer")
+    complete(state, "New question", "New answer")
+    state.played[-1][1](True)
+    assert state.loop.turns.state is VoiceTurnState.PAUSED
+    assert len(state.listen) == 1
+
+
+def test_explicit_stop_during_playback_ignores_late_completion_until_resume():
+    state = rig()
+    assert state.loop.start() and dictate(state, "First")
+    complete(state, "First", "Answer")
+    assert state.loop.reply("Answer")
+    callback = state.played[-1][1]
+    assert len(state.listen) == 1
+    state.loop.pause()
+    assert state.stopped
+    callback(True)
+    assert len(state.listen) == 1
+    assert state.loop.resume()
+    assert len(state.listen) == 2

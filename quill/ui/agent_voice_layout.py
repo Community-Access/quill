@@ -26,7 +26,8 @@ class AgentVoiceScrollPanel(ScrolledPanel):
         self.voice_scope.SetSelection(0)
         set_accessible_name(self.voice_scope, "Agent voice preference scope")
         self.voice_scope.SetHelpText(
-            "Choose default, current AI connection, or the agent answer role. "
+            "Choose default, current AI connection, agent answer, "
+            "or local brief and recap narrator. "
             "A role override takes precedence over a connection, then default."
         )
         voice_row.Add(self.voice_scope, 0, wx.ALL | wx.EXPAND, pad)

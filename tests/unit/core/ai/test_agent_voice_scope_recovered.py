@@ -6,7 +6,12 @@ from quill.core import settings as full
 from quill.core.ai.agent_local_readback import choices_from
 from quill.core.ai.agent_preferences import read_local_voices
 from quill.core.ai.agent_voice_reply import LocalVoice, choose_local_voice
-from quill.core.ai.agent_voice_scope import VoiceScope, set_voice_choice, voice_choice
+from quill.core.ai.agent_voice_scope import (
+    LOCAL_NARRATOR_ROLE,
+    VoiceScope,
+    set_voice_choice,
+    voice_choice,
+)
 from quill.core.lite import settings as lite
 from quill.core.read_aloud import VoiceOption
 from quill.ui import agent_voice_controls as native
@@ -21,9 +26,12 @@ def test_scoped_choices_persist_on_actual_both_product_settings(store, tmp_path,
     else:
         load, save = lambda: store.load(path), lambda settings: store.save(settings, path)
     live = store.Settings()
+    assert live.agent_voice_silence_tenths == 12
+    live.agent_voice_silence_tenths = 37
     default = VoiceScope()
     engine = VoiceScope("by_engine", "codex")
     role = VoiceScope("by_role", "agent")
+    narrator = VoiceScope("by_role", LOCAL_NARRATOR_ROLE)
     live.agent_local_voice_choices = set_voice_choice(
         live.agent_local_voice_choices, default, {"engine": "sapi5", "voice_id": "system"}
     )
@@ -33,15 +41,32 @@ def test_scoped_choices_persist_on_actual_both_product_settings(store, tmp_path,
     live.agent_local_voice_choices = set_voice_choice(
         live.agent_local_voice_choices, role, {"engine": "kokoro", "voice_id": "heart"}
     )
+    live.agent_local_voice_choices = set_voice_choice(
+        live.agent_local_voice_choices, narrator, {"engine": "piper", "voice_id": "reader"}
+    )
     save(live)
     loaded = load()
+    assert loaded.agent_voice_silence_tenths == 37
     assert not loaded.agent_voice_input_enabled and not loaded.agent_voice_output_enabled
     assert voice_choice(loaded.agent_local_voice_choices, engine)["voice_id"] == "personal"
     local = {
         "sapi5": [VoiceOption("system", "System")],
         "phonon": [VoiceOption("personal", "Personally chosen")],
         "kokoro": [VoiceOption("heart", "Heart")],
+        "piper": [VoiceOption("reader", "Local narrator")],
     }
+    assert choose_local_voice(
+        choices_from(loaded), local, agent_engine="codex", role="agent"
+    ) == LocalVoice("kokoro", "heart")
+    assert choose_local_voice(
+        choices_from(loaded), local, agent_engine="codex", role=LOCAL_NARRATOR_ROLE
+    ) == LocalVoice("piper", "reader")
+    loaded.agent_local_voice_choices = set_voice_choice(
+        loaded.agent_local_voice_choices, narrator, None
+    )
+    assert choose_local_voice(
+        choices_from(loaded), local, agent_engine="codex", role=LOCAL_NARRATOR_ROLE
+    ) == LocalVoice("phonon", "personal")
     assert choose_local_voice(
         choices_from(loaded), local, agent_engine="codex", role="agent"
     ) == LocalVoice("kokoro", "heart")
@@ -85,3 +110,22 @@ def test_native_scope_selection_rejects_stale_connection_and_removed_voice(monke
     )
     native.AgentVoiceControls._select_voice(panel, None)
     assert voice_choice(saved[-1][1], VoiceScope("by_engine", "codex"))["voice_id"] == "local"
+
+
+def test_actual_scope_chooser_offers_distinct_local_narrator():
+    labels, selections, renders = [], [], []
+    narrator = VoiceScope("by_role", LOCAL_NARRATOR_ROLE)
+    panel = SimpleNamespace(
+        _scope=lambda: narrator,
+        current_engine=lambda: "codex",
+        voice_scope=SimpleNamespace(
+            SetItems=lambda items: labels.extend(items),
+            SetSelection=selections.append,
+        ),
+        _render_voice_choices=lambda: renders.append(True),
+    )
+    native.AgentVoiceControls._update_voice_scopes(panel)
+    assert "Brief and recap narrator" in labels
+    assert panel._scopes[selections[-1]] == narrator
+    assert VoiceScope("by_role", "agent") in panel._scopes
+    assert renders == [True]
