@@ -2739,9 +2739,17 @@ Control coverage: 148 audited sites (148 helped).
 
 **Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items and Command Palette rows at the next launch; nothing you have saved is deleted.
 
+**Go back to Stable?.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
+**Going straight back isn't safe yet.** How to come back to Stable from a newer version. When Stable can read everything you have saved, you can go back now. When it can't, you can wait for Stable to catch up, or go back to the copy saved when you joined. Close changes nothing.
+
 **Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
 
 **Listen on GWES.** Choose a listed community weather radio stream and press Enter to open it in your browser. Escape closes without opening a stream.
+
+**Move Quill Weather to Beta?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
+
+**Move Quill Weather to Dev?.** Says plainly what could go wrong on Beta or Dev, how your settings are protected, and how to come back. Nothing changes unless you check the box and choose Move.
 
 **NOAA Weather Radio.** Read the county’s listed NOAA transmitters and frequencies. If a listed station has a matching stream listed, Listen on GWES opens it in your browser. Keep official weather warnings separate.
 
@@ -2750,6 +2758,8 @@ Control coverage: 148 audited sites (148 helped).
 **Quill Weather Tutorials.** Guided lessons, one step at a time, that can run the step for you and notice when you have done it. The contents list is grouped by track and remembers where you stopped; typing 'here' in the filter box narrows it to the tutorials about the window you came from. Follow me watches what the app is doing -- never which key you pressed -- and moves you on by itself.
 
 **Recent Rain Details.** Review the source and exact evidence behind Recent Rain. The window-end choice selects a 24-hour observation window, including 7 a.m. local time for a common morning gauge reading. The read-only details name the place and coordinate basis, sample point, NOAA source and product, raster or item ID, accumulation window, local and UTC valid times, and raw and displayed units. For a place in the United States they also list up to three nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy Rain Details puts the same evidence on the clipboard.
+
+**Release Channel: Quill Weather.** Choose which versions this app offers you: Stable, the one we recommend; Beta, new features a few weeks early; or Dev, work in progress for testers. Arrowing through the choices only explains them -- nothing changes until you choose Switch.
 
 **Report Fields.** Choose extra details from Open-Meteo to add to the end of the current conditions in Weather Now, and the order they are read in. Add puts a field on the list, Move Up and Move Down reorder it, Remove takes one out, and OK saves.
 
@@ -2762,6 +2772,8 @@ Control coverage: 148 audited sites (148 helped).
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
 **Tropical Systems.** Read official tropical alerts for this place first, followed by nearby storm-center information when available. A storm center is not an arrival forecast. Escape closes this report.
+
+**Update History: Quill Weather.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
 **Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
 
