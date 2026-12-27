@@ -9292,11 +9292,11 @@ for the whole of Quill Radio.
 
 ### What Audiobookshelf is
 
-Audiobookshelf is a free, open-source server you run yourself, at home or on a
-rented computer, for your own audiobooks and podcasts. You put your book files
-in a folder, Audiobookshelf organises them into a library, and every device you
-listen on reads from it: this computer, through Quill Radio and QUILL Player,
-and your phone, through the Audiobookshelf app.
+Audiobookshelf is a free, open-source server for your own audiobooks and
+podcasts. You run it yourself, at home or on a rented computer. You put your
+book files in a folder, and Audiobookshelf turns them into a library. Every
+device you listen on reads from it: this computer, through Quill Radio and
+QUILL Player, and your phone, through the Audiobookshelf app.
 
 The part most people want is **your place, kept in step**. Stop a book on the
 phone in the car, open it in Quill Radio at home, and it starts where you
@@ -9315,17 +9315,16 @@ all you need from them is the address, and a username and password or an API
 token.
 
 Audiobookshelf's own documentation is the authority on installing it, and it
-changes as Audiobookshelf does. What follows is a map of the choices and the
-steps, written for doing them with a screen reader, with the official page for
-each.
+changes as Audiobookshelf does. What follows is a map of the choices, written
+for doing them with a screen reader. Each one names the official page.
 
 #### On a Windows computer
 
 Audiobookshelf's documentation points Windows users to a Windows installer
-published in a separate, community-maintained project (the Audiobookshelf
-Windows release page, linked under **Resources** at the end of this chapter).
-It needs Windows 10, 64-bit, or later. Download the newest release's installer,
-run it, and follow the setup wizard; the wizard is a standard Windows installer.
+from a separate community project. Its release page is linked under
+**Resources** at the end of this chapter. It needs Windows 10, 64-bit, or
+later. Download the newest installer, run it, and follow its setup wizard,
+which is a standard Windows installer.
 
 The documentation warns that a backup from one way of installing cannot be
 loaded into another without losing listening progress, and suggests Docker if
@@ -9345,8 +9344,8 @@ into it:
 - your **audiobooks** folder.
 - your **podcasts** folder.
 
-On Windows, type the command as one line; the documentation shows it split over several
-lines only to make it readable.
+On Windows, type the command as one line. The documentation splits it over
+several lines only to make it easier to read.
 
 #### With Docker Compose
 
@@ -9373,7 +9372,7 @@ Open the server's address in your web browser: on the computer running it,
 `http://localhost:13378`; from another computer at home, the server
 computer's name or network address and `:13378`. The first visit asks you to
 create the **root** user, the server's first administrator. Choose a username
-and a password you will remember; this account can change everything.
+and a password you will remember. This account can change everything.
 
 #### Adding a library, and how to arrange the files
 
@@ -9432,11 +9431,11 @@ home, the server needs an address the internet can reach, and it needs
 **HTTPS**, the encrypted kind.
 
 **Why plain http is refused over the internet.** Signing in sends your
-password, and every request after it carries your token. Over plain http those
-travel unencrypted, readable by anyone on the networks in between, and a token
-lets whoever holds it listen as you and change your library. So Quill Radio
-allows plain http only to an address on your own network (and asks you once
-first), and refuses it for a public address, saying: "Audiobookshelf can be
+password, and every request after it carries your token. Over plain http,
+anyone on the networks in between can read them. A token lets whoever holds it
+listen as you and change your library. So Quill Radio allows plain http only
+to an address on your own network, and asks you once first. For a public
+address it refuses, and says: "Audiobookshelf can be
 reached over HTTPS with a reverse proxy or Tailscale; see your server's
 documentation." The three usual ways to get there:
 
@@ -9478,7 +9477,7 @@ managed by Cloudflare.
 
 Open **Browse Stations** (Ctrl+B) and arrow to **Audiobookshelf**. With no
 server connected yet, its only row is **Connect an Audiobookshelf Server...**;
-press Enter. You can also use **Station, Audiobookshelf Servers...**
+press Enter. You can also use **Station > Audiobookshelf Servers...**
 (Alt+Shift+K), then **Add Server**.
 
 The Connect window, in Tab order:
@@ -9512,15 +9511,14 @@ authority) is not one Windows knows, so Quill Radio stops and asks whether to
 trust it. The **Trust Home's Certificate?** window opens on a details box
 listing who the certificate was issued to, who issued it, when it expires, and
 its SHA-256 **fingerprint**, the code that identifies exactly this
-certificate, with its last four pairs on a line of their own. Compare those
+certificate. Its last four pairs are on a line of their own. Compare them
 with the fingerprint your server or proxy shows. **Trust** pins this one
 certificate to this one server: Quill Radio connects to it, and only to it.
 **Don't Trust** is the default, and sends nothing.
 
-If you run your own certificate authority, installing its root certificate in
-Windows is better than trusting each certificate: certificates that renew
-often (some proxies renew theirs every few hours) would otherwise each have to
-be trusted again.
+If you run your own certificate authority, install its root certificate in
+Windows instead. Some proxies renew their certificates every few hours, and
+each new one would otherwise have to be trusted again.
 
 **When it does not work**, focus goes to the field to fix, and you hear what
 happened. The Result box has the same words to re-read:
@@ -9576,8 +9574,8 @@ finished on Home." Quill Radio's own resume points and history never hold the
 token.
 
 If the server does not answer (you are on a train, or the server is off),
-playback carries on regardless. Your place is saved on this computer and sent
-when the server answers again; you hear once, "Home is not answering. Your
+playback carries on. Your place is saved on this computer and sent when the
+server answers again. You hear once, "Home is not answering. Your
 place is saved here and will be sent later." A place waiting to be sent never
 overwrites a newer one from another device: if you listened further on the
 phone in the meantime, the phone's place wins. **Send Waiting Progress Now** at
@@ -9621,10 +9619,9 @@ server itself changes.
   for audio than for a page of the library, and a slow report of your place
   never holds up playback.
 
-This feature was built and tested against a simulated server made from
-Audiobookshelf's published documentation. If something behaves differently on
-your server, please tell us through **Help, Get Help from Support...** (Ctrl+Alt+F2), and say which
-version of Audiobookshelf you run.
+Audiobookshelf servers differ from one setup to the next. If something does
+not work with yours, please tell us with **Help > Get Help from Support...**
+(Ctrl+Alt+F2), and say which version of Audiobookshelf you run.
 
 ### Resources
 
@@ -9640,7 +9637,7 @@ version of Audiobookshelf you run.
 - [Audiobookshelf's source code on GitHub](https://github.com/audiobookshelf/audiobookshelf)
 - [Audiobookshelf's Discord community](https://discord.gg/HQgCbd6E75)
 - [The Audiobookshelf app for Android, on Google Play](https://play.google.com/store/apps/details?id=com.audiobookshelf.app)
-- [The Audiobookshelf app for iPhone, through Apple's TestFlight beta](https://testflight.apple.com/join/wiic7QIW) (the beta has a 10,000-tester limit and has been full)
+- [The Audiobookshelf app for iPhone, through Apple's TestFlight](https://testflight.apple.com/join/wiic7QIW) (it takes a limited number of people, and it has been full)
 - [The Audiobookshelf phone app's source code](https://github.com/advplyr/audiobookshelf-app)
 - [Tailscale's quick start](https://tailscale.com/kb/1017/install)
 - [Caddy's reverse proxy quick start](https://caddyserver.com/docs/quick-starts/reverse-proxy)

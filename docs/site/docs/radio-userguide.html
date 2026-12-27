@@ -11174,10 +11174,10 @@ Radio.</p>
 <h2 id="chapter-18-audiobookshelf-your-own-audiobook-server">Chapter 18:
 Audiobookshelf, your own audiobook server</h2>
 <h3 id="what-audiobookshelf-is">What Audiobookshelf is</h3>
-<p>Audiobookshelf is a free, open-source server you run yourself, at
-home or on a rented computer, for your own audiobooks and podcasts. You
-put your book files in a folder, Audiobookshelf organises them into a
-library, and every device you listen on reads from it: this computer,
+<p>Audiobookshelf is a free, open-source server for your own audiobooks
+and podcasts. You run it yourself, at home or on a rented computer. You
+put your book files in a folder, and Audiobookshelf turns them into a
+library. Every device you listen on reads from it: this computer,
 through Quill Radio and QUILL Player, and your phone, through the
 Audiobookshelf app.</p>
 <p>The part most people want is <strong>your place, kept in
@@ -11195,16 +11195,14 @@ connect to it. If someone already runs one for you, skip to
 address, and a username and password or an API token.</p>
 <p>Audiobookshelf’s own documentation is the authority on installing it,
 and it changes as Audiobookshelf does. What follows is a map of the
-choices and the steps, written for doing them with a screen reader, with
-the official page for each.</p>
+choices, written for doing them with a screen reader. Each one names the
+official page.</p>
 <h4 id="on-a-windows-computer">On a Windows computer</h4>
 <p>Audiobookshelf’s documentation points Windows users to a Windows
-installer published in a separate, community-maintained project (the
-Audiobookshelf Windows release page, linked under
-<strong>Resources</strong> at the end of this chapter). It needs Windows
-10, 64-bit, or later. Download the newest release’s installer, run it,
-and follow the setup wizard; the wizard is a standard Windows
-installer.</p>
+installer from a separate community project. Its release page is linked
+under <strong>Resources</strong> at the end of this chapter. It needs
+Windows 10, 64-bit, or later. Download the newest installer, run it, and
+follow its setup wizard, which is a standard Windows installer.</p>
 <p>The documentation warns that a backup from one way of installing
 cannot be loaded into another without losing listening progress, and
 suggests Docker if you expect to move the server to another drive or
@@ -11224,8 +11222,8 @@ backups.</li>
 <li>your <strong>audiobooks</strong> folder.</li>
 <li>your <strong>podcasts</strong> folder.</li>
 </ul>
-<p>On Windows, type the command as one line; the documentation shows it
-split over several lines only to make it readable.</p>
+<p>On Windows, type the command as one line. The documentation splits it
+over several lines only to make it easier to read.</p>
 <h4 id="with-docker-compose">With Docker Compose</h4>
 <p>Docker Compose keeps the same settings in a file,
 <code>docker-compose.yml</code>, so starting, stopping and upgrading are
@@ -11251,7 +11249,7 @@ running it, <code>http://localhost:13378</code>; from another computer
 at home, the server computer’s name or network address and
 <code>:13378</code>. The first visit asks you to create the
 <strong>root</strong> user, the server’s first administrator. Choose a
-username and a password you will remember; this account can change
+username and a password you will remember. This account can change
 everything.</p>
 <h4 id="adding-a-library-and-how-to-arrange-the-files">Adding a library,
 and how to arrange the files</h4>
@@ -11312,13 +11310,13 @@ away from home, the server needs an address the internet can reach, and
 it needs <strong>HTTPS</strong>, the encrypted kind.</p>
 <p><strong>Why plain http is refused over the internet.</strong> Signing
 in sends your password, and every request after it carries your token.
-Over plain http those travel unencrypted, readable by anyone on the
-networks in between, and a token lets whoever holds it listen as you and
-change your library. So Quill Radio allows plain http only to an address
-on your own network (and asks you once first), and refuses it for a
-public address, saying: “Audiobookshelf can be reached over HTTPS with a
-reverse proxy or Tailscale; see your server’s documentation.” The three
-usual ways to get there:</p>
+Over plain http, anyone on the networks in between can read them. A
+token lets whoever holds it listen as you and change your library. So
+Quill Radio allows plain http only to an address on your own network,
+and asks you once first. For a public address it refuses, and says:
+“Audiobookshelf can be reached over HTTPS with a reverse proxy or
+Tailscale; see your server’s documentation.” The three usual ways to get
+there:</p>
 <h4 id="tailscale-the-easiest-with-no-open-ports">Tailscale: the
 easiest, with no open ports</h4>
 <p>Tailscale joins your devices into a private network of their own,
@@ -11356,7 +11354,7 @@ needs a domain managed by Cloudflare.</p>
 <p>Open <strong>Browse Stations</strong> (Ctrl+B) and arrow to
 <strong>Audiobookshelf</strong>. With no server connected yet, its only
 row is <strong>Connect an Audiobookshelf Server…</strong>; press Enter.
-You can also use <strong>Station, Audiobookshelf Servers…</strong>
+You can also use <strong>Station &gt; Audiobookshelf Servers…</strong>
 (Alt+Shift+K), then <strong>Add Server</strong>.</p>
 <p>The Connect window, in Tab order:</p>
 <ul>
@@ -11392,15 +11390,15 @@ Radio stops and asks whether to trust it. The <strong>Trust Home’s
 Certificate?</strong> window opens on a details box listing who the
 certificate was issued to, who issued it, when it expires, and its
 SHA-256 <strong>fingerprint</strong>, the code that identifies exactly
-this certificate, with its last four pairs on a line of their own.
-Compare those with the fingerprint your server or proxy shows.
+this certificate. Its last four pairs are on a line of their own.
+Compare them with the fingerprint your server or proxy shows.
 <strong>Trust</strong> pins this one certificate to this one server:
 Quill Radio connects to it, and only to it. <strong>Don’t Trust</strong>
 is the default, and sends nothing.</p>
-<p>If you run your own certificate authority, installing its root
-certificate in Windows is better than trusting each certificate:
-certificates that renew often (some proxies renew theirs every few
-hours) would otherwise each have to be trusted again.</p>
+<p>If you run your own certificate authority, install its root
+certificate in Windows instead. Some proxies renew their certificates
+every few hours, and each new one would otherwise have to be trusted
+again.</p>
 <p><strong>When it does not work</strong>, focus goes to the field to
 fix, and you hear what happened. The Result box has the same words to
 re-read:</p>
@@ -11459,12 +11457,12 @@ place. At the end of a book it is marked finished on the server, and you
 hear “Finished Middlemarch. Marked finished on Home.” Quill Radio’s own
 resume points and history never hold the token.</p>
 <p>If the server does not answer (you are on a train, or the server is
-off), playback carries on regardless. Your place is saved on this
-computer and sent when the server answers again; you hear once, “Home is
-not answering. Your place is saved here and will be sent later.” A place
-waiting to be sent never overwrites a newer one from another device: if
-you listened further on the phone in the meantime, the phone’s place
-wins. <strong>Send Waiting Progress Now</strong> at the top of the
+off), playback carries on. Your place is saved on this computer and sent
+when the server answers again. You hear once, “Home is not answering.
+Your place is saved here and will be sent later.” A place waiting to be
+sent never overwrites a newer one from another device: if you listened
+further on the phone in the meantime, the phone’s place wins.
+<strong>Send Waiting Progress Now</strong> at the top of the
 Audiobookshelf branch sends them at once.</p>
 <p><strong>Podcasts.</strong> An Audiobookshelf podcast library lists
 its shows; open a show for its episodes, newest first, and press Enter
@@ -11508,11 +11506,10 @@ the book’s own files, so a slow upload at the server’s end is the limit.
 Quill Radio waits longer for audio than for a page of the library, and a
 slow report of your place never holds up playback.</li>
 </ul>
-<p>This feature was built and tested against a simulated server made
-from Audiobookshelf’s published documentation. If something behaves
-differently on your server, please tell us through <strong>Help, Get
-Help from Support…</strong> (Ctrl+Alt+F2), and say which version of
-Audiobookshelf you run.</p>
+<p>Audiobookshelf servers differ from one setup to the next. If
+something does not work with yours, please tell us with <strong>Help
+&gt; Get Help from Support…</strong> (Ctrl+Alt+F2), and say which
+version of Audiobookshelf you run.</p>
 <h3 id="resources">Resources</h3>
 <ul>
 <li><a href="https://www.audiobookshelf.org/">Audiobookshelf’s
@@ -11552,8 +11549,8 @@ community</a></li>
 href="https://play.google.com/store/apps/details?id=com.audiobookshelf.app">The
 Audiobookshelf app for Android, on Google Play</a></li>
 <li><a href="https://testflight.apple.com/join/wiic7QIW">The
-Audiobookshelf app for iPhone, through Apple’s TestFlight beta</a> (the
-beta has a 10,000-tester limit and has been full)</li>
+Audiobookshelf app for iPhone, through Apple’s TestFlight</a> (it takes
+a limited number of people, and it has been full)</li>
 <li><a href="https://github.com/advplyr/audiobookshelf-app">The
 Audiobookshelf phone app’s source code</a></li>
 <li><a href="https://tailscale.com/kb/1017/install">Tailscale’s quick
