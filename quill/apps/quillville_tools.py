@@ -241,7 +241,9 @@ class QuillVilleToolsMixin:
         running = [
             row.app.name
             for row in self._rows  # type: ignore[attr-defined]
-            if row.key in keys and row.local.running is True
+            # "family" is the settings every app shares (sounds, quiet hours,
+            # speech): any open app writes those back when it closes.
+            if (row.key in keys or "family" in keys) and row.local.running is True
         ]
         if running:
             self._show_message_box(  # type: ignore[attr-defined]
@@ -251,10 +253,12 @@ class QuillVilleToolsMixin:
                 wx.OK | wx.ICON_INFORMATION,
             )
             return
+        from quill.core.quillville.backup import sign_in_sentence
+
         question = (
             f"This backup has the settings of {', '.join(names)}. Restoring replaces their "
-            "current settings with the backup's. Passwords and keys are not in it and are "
-            "left as they are. Restore now?"
+            f"current settings with the backup's. {sign_in_sentence(contents.sign_in_again)} "
+            "Restore now?"
         )
         if not self._ask(question, _RESTORE_TITLE):  # type: ignore[attr-defined]
             return

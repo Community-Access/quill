@@ -100,7 +100,9 @@ def back_up_family_settings(
 
     Returns the :class:`~quill.core.quillville.backup.BackupResult`, or None when
     the person cancelled. The files are small settings files, so this runs where
-    it is asked, behind a busy cursor, rather than as a background task.
+    it is asked, behind a busy cursor, rather than as a background task. When
+    something large was left out, or there are accounts to sign in to again on
+    the new computer, the summary is a message box rather than an announcement.
     """
     modal = _modal(show_modal)
     target = _choose(parent, BACKUP_TITLE, save=True, show_modal=modal)
@@ -114,7 +116,13 @@ def back_up_family_settings(
         result = backup_family_settings(
             target, stamped=datetime.now().isoformat(timespec="seconds"), sources=sources
         )
-    announce(result.message)
+    if result.ok and (result.left_out or result.sign_in_again):
+        # Folders to copy by hand and accounts to sign in to are a list to read
+        # and come back to, not one breath of speech: a message box, which the
+        # screen reader reads by itself (GATE-13), and nothing announced over it.
+        _message(parent, result.message, BACKUP_TITLE, show_modal=modal)
+    else:
+        announce(result.message)
     return result
 
 
@@ -133,7 +141,7 @@ def restore_family_settings(
     made ready, or None when nothing was (cancelled, not a backup, another app
     open, or No). Nothing in any data folder is written here.
     """
-    from quill.core.quillville.backup import SECRETS_NOTE
+    from quill.core.quillville.backup import sign_in_sentence
     from quill.core.quillville.restore_at_launch import (
         join_names,
         open_family_apps,
@@ -174,7 +182,7 @@ def restore_family_settings(
         "Nothing is written yet. If you choose Yes, close "
         f"{app_name}, and any other QUILL app that is open; the settings are put back "
         "the next time a QUILL app starts while no other QUILL app is open.\n\n"
-        f"{SECRETS_NOTE}\n\nRestore these settings?"
+        f"{sign_in_sentence(approved.contents.sign_in_again)}\n\nRestore these settings?"
     )
     if _message(parent, question, RESTORE_TITLE, show_modal=modal, question=True) != wx.ID_YES:
         return None

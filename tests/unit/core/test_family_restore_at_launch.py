@@ -141,7 +141,11 @@ def test_the_player_and_scan_are_in_the_family_backup() -> None:
     keys = {source.app_key: source for source in backup.default_sources()}
     assert "player_sound.json" in keys["player"].files
     assert "options.json" in keys["quillscan"].files
-    for private in ("media_paths.json", "keys.json", "phone.json", "scanner.json"):
+    # keys.json is the Scan key the person chose (scan_system.saved_scan_key), not
+    # a pairing: it travels since the inventory (2026-12-27). The phone pairing,
+    # this computer's scanner and its media folders still stay behind.
+    assert "keys.json" in keys["quillscan"].files
+    for private in ("media_paths.json", "phone.json", "scanner.json"):
         assert all(private not in source.files for source in keys.values())
 
 

@@ -230,7 +230,7 @@ def check_for_updates(
 
 def _update_in_background(window: Any, release: Any, state: Any, current: str) -> bool:
     """Beta and Dev: fetch the update quietly first, then offer it (owner decision 11)."""
-    from quill.core.lite.paths import data_dir
+    from quill.core.lite.paths import local_dir
     from quill.ui.update_download import thread_submit
     from quill.ui.updates.background import offer_downloaded, silent_found
 
@@ -240,7 +240,7 @@ def _update_in_background(window: Any, release: Any, state: Any, current: str) -
         app_key="quilllite",
         release=release,
         state=state,
-        target_dir=data_dir() / "updates",
+        target_dir=local_dir() / "updates",
         submit=thread_submit,
         # "Downloaded" is written, not spoken, on the launch check (FUX-15).
         announce=getattr(window, "_set_status_message", lambda _msg: None),
@@ -339,7 +339,7 @@ def _offer_when_quiet(window: Any, version: str, offer: Any) -> None:
 
 
 def _download(window: Any, release: Any, announce: Any) -> None:
-    from quill.core.lite.paths import data_dir
+    from quill.core.lite.paths import local_dir
     from quill.ui.update_download import download_and_offer_install, thread_submit
 
     download_and_offer_install(
@@ -348,7 +348,7 @@ def _download(window: Any, release: Any, announce: Any) -> None:
         # QUILL Lite's own folder (%LOCALAPPDATA%\QuillLite), never QUILL's:
         # a user who removes QUILL Lite must not leave a download behind in
         # another product's data directory.
-        target_dir=data_dir() / "updates",
+        target_dir=local_dir() / "updates",
         portable=_running_portable_build(),
         announce=announce,
         show_message_box=lambda message, caption, style: show_message_box(

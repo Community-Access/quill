@@ -128,8 +128,7 @@ class ScanWindow(
         self.storage = TemporaryDirectory(prefix="quill-scan-")
         self.pages = []
         self.current = None
-        # %APPDATA%\QUILL Scan installed; the portable copy's own data folder
-        # otherwise, so a portable copy never writes to this computer's AppData.
+        # scan_paths.config_dir() follows a chosen Data Folder; the scanner stays local.
         self.settings_path = scan_paths.config_dir() / "scanner.json"
         self.ocr_path = self.settings_path.with_name("ocr.json")
         self.ocr = Preferences.load(self.ocr_path)
@@ -137,7 +136,7 @@ class ScanWindow(
         self.options = ScanOptions.load(self.options_path)
         self.first_model_note = self.choose_first_model()
         self.ocr_cancel = None
-        self.preferred = read_default(self.settings_path)
+        self.preferred = read_default(scan_paths.scanner_file(self))
         self.feedback = AnnouncementEngine("prism")
         init_app_sound(app_id="quillscan", app_name="QUILL Scan")
         self.devices = []
@@ -215,7 +214,7 @@ class ScanWindow(
             return
         name, device, source = self.devices[index]
         try:
-            save_default(self.settings_path, device, source)
+            save_default(scan_paths.scanner_file(self), device, source)
         except OSError:
             self.say("Could not save the default scanner. Check settings folder permissions.")
             return
@@ -388,7 +387,7 @@ class ScanWindow(
                 _name, device, source = wia[0]
                 name = self.devices[0][0]  # as the list shows it
                 try:
-                    save_default(self.settings_path, device, source)
+                    save_default(scan_paths.scanner_file(self), device, source)
                 except OSError:
                     _log.exception("Could not save the lone scanner as the default.")
                 else:

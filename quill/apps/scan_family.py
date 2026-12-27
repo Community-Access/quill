@@ -7,8 +7,10 @@
 * **Scan > Scanning options > Data folder...**: the family's shared Data Folder
   window (:mod:`quill.ui.data_folder_dialog`), applied at the next launch by
   ``apply_pending_at_launch`` in :func:`quill.apps.scan.main`. It moves the
-  folder Scan shares with the family (sounds, AI choices); Scan's own settings
-  stay in ``%APPDATA%\\QUILL Scan``, and the window's help says so.
+  folder Scan shares with the family (sounds, AI choices), and Scan's own
+  settings with it, into its ``QUILL Scan`` subfolder; this computer's scanner,
+  camera, phone and logs stay in ``scan_paths.local_config_dir()``
+  (:mod:`quill.core.data_location_companions`).
 """
 
 from __future__ import annotations

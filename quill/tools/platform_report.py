@@ -413,6 +413,12 @@ GATES: tuple[Gate, ...] = (
         ),
     ),
     Gate(
+        "backup-inventory",
+        "GATE-BACKUP: every name an app keeps in a data folder is backed up or left out "
+        "with a written reason (quill/core/quillville/backup_inventory*.py)",
+        (sys.executable, "-m", "quill.tools.backup_inventory_audit"),
+    ),
+    Gate(
         "data-formats",
         "GATE-DATAFMT: a saved shape changes only with a bumped version or a review",
         (sys.executable, "-m", "quill.tools.data_format_audit"),

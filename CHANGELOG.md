@@ -2,6 +2,11 @@
 
 ## 1.0.0
 
+### Moving to a new computer brings everything along (2026-12-27)
+
+- **Back Up Family Settings carries everything you set up, in every app.** File > Back Up Family Settings... (Ctrl+Alt+;) now carries QUILL's macros, snippets, abbreviations and personal dictionary, headers and footers, menu changes, profiles and personas, bookmarks, recent files and favorite folders, sticky notes and saved clips, each Quillin's settings, your AI choices, prompts and agents, sound schemes, voices and pronunciations, and your blogs, Mastodon, WordPress, Micro.blog, WriteFreely and GitHub accounts without their passwords; QUILL Lite's and QUILL Scan's own folders; and every other app's settings. When the backup is saved, the app names each account you will sign in to again on the new computer, and anything large it left out, with its folder and size, so you can copy it by hand; the zip file keeps the same list in What is in this backup.txt. After the restore, the message names each account to sign in to again, by service and name, such as Mastodon or WordPress. Passwords and keys still never travel. A backup made before this change still restores.
+- **QUILL Lite and QUILL Scan follow the Data Folder.** When the family keeps its data in a folder you chose, such as one OneDrive keeps in step, QUILL Lite's and QUILL Scan's own settings now live in it too, and move with it; what belongs to one computer stays on it.
+
 ### Publish to Ghost (2026-12-27)
 
 - **Your document, on your Ghost site.** Tools > Share > Publish to Ghost...

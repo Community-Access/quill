@@ -23,7 +23,7 @@ import wx
 
 from quill.core.app_version import describe_version
 from quill.core.lite import APP_BUILD, APP_NAME, APP_VERSION
-from quill.core.lite.paths import data_dir
+from quill.core.lite.paths import data_dir, local_dir
 from quill.core.lite.settings import load as load_settings
 from quill.ui.richedit_editing import RICH
 
@@ -94,7 +94,7 @@ def run_check() -> int:
     del app
     report = "\n".join(lines)
     try:
-        (data_dir() / "check.log").write_text(report + "\n", encoding="utf-8")
+        (local_dir() / "check.log").write_text(report + "\n", encoding="utf-8")
     except OSError:
         pass
     print(report)

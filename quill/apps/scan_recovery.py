@@ -20,7 +20,7 @@ from tempfile import TemporaryDirectory
 import wx
 
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning import checkpoint
+from quill.io.scanning import checkpoint, scan_paths
 from quill.ui.dialog_contract import show_message_box
 
 INTERVAL_MS = 20_000
@@ -65,7 +65,7 @@ class SessionRecovery:
 
     def start_recovery(self, root=None):
         """Take ownership of a checkpoint, apply retention and look for an interrupted one."""
-        self.recovery_path = self.settings_path.with_name("recovery.json")
+        self.recovery_path = scan_paths.machine_file(self.settings_path, "recovery.json")
         try:
             values = json.loads(self.recovery_path.read_text(encoding="utf-8"))
             self.recovery_keep = not (isinstance(values, dict) and values.get("keep") is False)

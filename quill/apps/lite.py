@@ -63,7 +63,7 @@ from quill.core.lite import inbox as inbox_mod
 from quill.core.lite import keymap as keymap_mod
 from quill.core.lite import recovery as recovery_mod
 from quill.core.lite.open_prepare import prepare_in_background
-from quill.core.lite.paths import data_dir
+from quill.core.lite.paths import data_dir, local_dir
 from quill.core.windows_editor import translate_notepad_argv
 from quill.ui.dialog_contract import show_message_box
 from quill.ui.richedit_editing import PLAIN, RICH
@@ -545,7 +545,7 @@ def _record_faults_in_data_folder() -> None:
     try:
         from quill.stability.diagnostics import setup_fault_handler
 
-        setup_fault_handler(data_dir() / "diagnostics")
+        setup_fault_handler(local_dir() / "diagnostics")
     except Exception:  # noqa: BLE001 - diagnostics must never block startup
         logging.getLogger(__name__).debug("fault log unavailable", exc_info=True)
 
@@ -578,7 +578,7 @@ def main() -> int:
     # QUILL Lite reaches QUILL's folder deliberately in three places (share
     # QUILL's dictionary, share QUILL's abbreviations, list QUILL's sound
     # schemes) and those must keep meaning QUILL's.
-    use_running_app_data_dir(data_dir)
+    use_running_app_data_dir(local_dir)
     # A portable copy is restricted to its own data (2026-11-28): shared code that
     # asks for QUILL's folder (sound settings, App Sounds, family preferences)
     # gets a folder inside the bundle, even when storage-mode.json says appdata.
@@ -612,7 +612,7 @@ def main() -> int:
 
     from quill.stability.logging_config import configure_logging
 
-    log_listener = configure_logging(data_dir() / "logs")
+    log_listener = configure_logging(local_dir() / "logs")
     _record_faults_in_data_folder()
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
 

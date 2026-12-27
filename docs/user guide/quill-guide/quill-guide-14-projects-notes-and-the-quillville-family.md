@@ -480,12 +480,22 @@ computer, to a new computer in one file.
 
 It is the same file QuillVille makes with Back Up Family Settings on its Tools
 menu, and the same file the other QUILL apps make, so a backup made in any of them
-restores in any of them. For QUILL it carries your preferences and the keys you
-changed. Your abbreviations, personal dictionary and other word lists are not in
-it; copy them from QUILL's data folder if you want them. Caches, logs, recordings, downloaded episodes and media libraries stay
-behind, and so do passwords, keys and sign-ins, including your AI accounts:
-Windows protects them for the old computer only, so you sign in again on the new
-one.
+restores in any of them. For QUILL it carries everything you set up: your
+preferences and the keys you changed, your macros, snippets, abbreviations and
+personal dictionary, headers and footers, menu changes, profiles and personas,
+bookmarks, recent files and favorite folders, sticky notes and saved clips,
+each Quillin's settings, your AI choices and prompts, sound schemes, and your
+blogs, Mastodon, WordPress and GitHub accounts without their passwords. Caches,
+logs, recordings, downloaded episodes and books, and the Quillins you installed
+yourself stay behind, and so do passwords, keys and sign-ins, including your AI
+accounts: Windows protects them for the old computer only, so you sign in again
+on the new one.
+
+When the backup is saved, QUILL names any accounts you will sign in to again
+on the new computer, and anything large it left out, with its folder, so you
+can copy it yourself. The zip file keeps the same list, in **What is in this
+backup.txt**. After the restore, the message names each account to sign in to
+again, such as Mastodon or WordPress, by name.
 
 To keep two computers in step all the time instead, use the Data location
 setting, described under QUILL Sync below: Preferences (`Ctrl+Comma`), the
