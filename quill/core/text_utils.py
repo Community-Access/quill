@@ -347,7 +347,7 @@ def markdown_markers(text: str) -> list[str]:
     found: list[str] = []
     checks = (
         ("a carriage return (\\r)", "\r" in text),
-        ("U+FFFD, a character decoded with the wrong encoding", "�" in text),
+        ("U+FFFD, a character decoded with the wrong encoding", "\ufffd" in text),
         ("a # heading", bool(_MARK_ATX.search(text))),
         ("a heading underline (=== or ---)", bool(_MARK_SETEXT.search(text))),
         ("** bold markers", bool(_MARK_STRONG.search(text))),

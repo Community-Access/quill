@@ -20,6 +20,17 @@ class CastLibraryActionsMixin:
     """Context-menu entries, rename/sort/download handlers for the main
     page's library tree."""
 
+    def open_audiobook_collections(self) -> None:
+        """Podcasts > Add an Audiobook Collection... (Ctrl+Alt+F9): LibriVox
+        books as podcasts, a collection at a time, into the library this
+        window holds. Quill Radio runs the same command on the shared file."""
+        from quill.ui.podcasts.audiobook_collections_command import (
+            OpenLibraryStore,
+            open_audiobook_collections,
+        )
+
+        open_audiobook_collections(self, OpenLibraryStore(self))
+
     def _on_library_rename_key(self) -> None:
         """F2: rename what is yours to rename -- a folder.
 

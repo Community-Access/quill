@@ -810,6 +810,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F6 | Save previous song | `radio.save_previous_song` |
 | Ctrl+Alt+F7 | Save next song | `radio.save_next_song` |
 | Ctrl+Alt+F8 | Save current song | `radio.save_current_song` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
@@ -943,6 +944,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F10 | Carry My Place Between Machines... | `media.sync_places` |
 | Ctrl+Alt+F12 | Restore | `app.restore` |
 | Ctrl+Alt+F5 | Ask About an Image... | `tools.hosted_ai_image` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+G | Free AI Assistant | `tools.hosted_ai_assistant` |
 | Ctrl+Alt+J | Podcasts: Go to Position... | `podcasts.go_to_position` |
 | Ctrl+Alt+Shift+B | Backup | `app.backup` |

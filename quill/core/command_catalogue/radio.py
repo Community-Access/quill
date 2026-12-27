@@ -555,6 +555,16 @@ RADIO_ROWS: tuple[CommandSpec, ...] = (
         where="the AI menu",
         apps=_R,
     ),
+    CommandSpec(
+        # Adds dozens of subscriptions after a question only a person answers,
+        # so it is named and pointed to, never run for somebody.
+        "podcasts.add_audiobook_collection",
+        "Add an Audiobook Collection",
+        risk=_N,
+        group="Stations",
+        where="the Community menu",
+        apps=_R,
+    ),
     *RECEIVER_ROWS,
     *FAVORITES_VIEW_ROWS,
 )

@@ -738,7 +738,7 @@ Control coverage: 398 audited sites (398 helped).
 
 ## QUILL Cast
 
-Control coverage: 441 audited sites (441 helped).
+Control coverage: 444 audited sites (444 helped).
 
 ### Every window, and what it is for
 
@@ -749,6 +749,8 @@ Control coverage: 441 audited sites (441 helped).
 **Add My Command.** Choose a command from the Command Palette to add to My Commands.
 
 **Add Podcast.** Follow a new show. Search the directories by name, or paste a feed address you already have. What you add lands in your library, and its episodes appear the first time the feed is read.
+
+**Add an Audiobook Collection.** Choose a set of free LibriVox audiobooks to add. LibriVox volunteers read books in the public domain. Each book becomes a podcast with one episode per chapter, in the Audiobooks folder. Books already in your list are skipped, and you are asked before anything is added. Escape closes it.
 
 **Add to Collection.** Put a podcast or episode in an existing collection or create one in Favorites. The original stays in your library.
 
@@ -1060,6 +1062,10 @@ Control coverage: 441 audited sites (441 helped).
 - `skip_all`: Marks every suggestion Skip, so you can accept just a few.
 - `apply_btn`: Does every suggestion marked Accept, and nothing else.
 - `cancel`: Closes this window. Nothing changes.
+#### (module level) (`quill/ui/podcasts/audiobook_collections_command.py`)
+
+- `add_button`: Adds the selected collection. You are asked first.
+- `cancel_button`: Closes this window without adding anything.
 #### ChapterListWindow (`quill/ui/podcasts/chapter_list_window.py`)
 
 - `self.list`: This episode's chapters, title first and then the time. Enter plays from the start of the selected chapter. Type a title to jump to it. Shift and Ctrl select several. The Applications key opens the menu of things to do with the chapter. The list follows playback without moving your place.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T00:16:53Z",
+  "generated_at": "2026-12-27T01:04:04Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -100,10 +100,8 @@
       "name": "QUILL Lite",
       "asset_prefix": "QuillLite",
       "tag_key": "lite",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.lite",
       "summary": "A plain editor, like Notepad or WordPad, with QUILL's accessibility and nothing else.",
       "description": "QUILL Lite is QUILL with everything removed except the editor: numbered documents in one window, in plain text, Markdown, HTML or rich text. It is for people who want a simple, quick editor that speaks clearly and stays out of the way. It installs beside QUILL and never touches QUILL's settings.",
@@ -142,10 +140,8 @@
       "name": "Quill Radio",
       "asset_prefix": "Quill-Radio",
       "tag_key": "radio",
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "module": "quill.apps.radio",
       "summary": "Listen to radio stations, podcasts and NOAA Weather Radio, and record what you hear.",
       "description": "Quill Radio opens on your favorite stations: arrow to one and press Enter. Browse thousands of stations by country, language and genre, NOAA Weather Radio, radio reading services, podcasts and audiobooks, with no account. You can rewind live radio, record what is playing, record several stations at once, and schedule recordings for later. It lives in the system tray and answers the keyboard's media keys.",

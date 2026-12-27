@@ -1024,6 +1024,8 @@
   "quill/ui/podcasts/ai_answer_dialog.py::show_answer::wx.Dialog": "hardened_custom",
   "quill/ui/podcasts/ai_review_dialog.py::review::wx.Dialog": "hardened_custom",
   "quill/ui/podcasts/arrange_layout_dialog.py::_file::wx.FileDialog": "native",
+  "quill/ui/podcasts/audiobook_collections_command.py::choose_collection::wx.Dialog": "hardened_custom",
+  "quill/ui/podcasts/audiobook_collections_command.py::confirm_adding::wx.MessageDialog": "native",
   "quill/ui/podcasts/backup_ui.py::back_up_cast_data::wx.FileDialog": "native",
   "quill/ui/podcasts/backup_ui.py::restore_cast_data::wx.FileDialog": "native",
   "quill/ui/podcasts/cast_ai_ask.py::CastAskMixin._cast_choose_picture::wx.SingleChoiceDialog": "native",

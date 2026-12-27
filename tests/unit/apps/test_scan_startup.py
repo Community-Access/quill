@@ -12,10 +12,9 @@ from quill.apps.scan_background import ScanBackground
 
 @pytest.mark.parametrize("hidden", [False, True])
 def test_actual_launch_defers_each_optional_service_and_keeps_start_confirmation_first(
-    monkeypatch, tmp_path, hidden
+    monkeypatch, tmp_path, hidden, wx_call_after
 ):
     events = []
-    queued = []
     delivery = object()
     host = SimpleNamespace(
         closed=False,
@@ -31,9 +30,7 @@ def test_actual_launch_defers_each_optional_service_and_keeps_start_confirmation
             delivery_callback,
         )),
     )
-    monkeypatch.setattr(
-        scan_help_commands.wx, "CallAfter", lambda task, *a: queued.append((task, a))
-    )
+    queued = wx_call_after(lambda *_a, **_kw: None)
     monkeypatch.setattr(scan_help_commands, "installed", lambda: "1.3.0+1")
     monkeypatch.setattr(
         scan_help_commands,
@@ -44,8 +41,8 @@ def test_actual_launch_defers_each_optional_service_and_keeps_start_confirmation
     scan_help_commands.ScanHelpCommands.launch(host, hidden=hidden)
     assert events == [("launch", hidden)]
     assert len(queued) == 2
-    for task, args in queued:
-        task(*args)
+    for task, args, kwargs in queued.calls:
+        task(*args, **kwargs)
     assert events == [
         ("launch", hidden),
         ("confirmed", "1.3.0+1"),

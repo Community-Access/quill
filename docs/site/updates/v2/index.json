@@ -5,85 +5,85 @@
       "app": "beacon",
       "app_name": "Quill Beacon",
       "path": "beacon.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "cast",
       "app_name": "QUILL Cast",
       "path": "cast.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "converter",
       "app_name": "Quill Converter",
       "path": "converter.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "inkwell",
       "app_name": "Quill Inkwell",
       "path": "inkwell.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "perspectivemeetings",
       "app_name": "Perspective Meetings",
       "path": "perspectivemeetings.json",
-      "sequence": 6
+      "sequence": 7
     },
     {
       "app": "quill",
       "app_name": "QUILL",
       "path": "quill.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "quilllite",
       "app_name": "QUILL Lite",
       "path": "quilllite.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "quillscan",
       "app_name": "QUILL Scan",
       "path": "quillscan.json",
-      "sequence": 3
+      "sequence": 4
     },
     {
       "app": "quillville",
       "app_name": "QuillVille",
       "path": "quillville.json",
-      "sequence": 6
+      "sequence": 7
     },
     {
       "app": "radio",
       "app_name": "Quill Radio",
       "path": "radio.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "social",
       "app_name": "QUILL Social",
       "path": "social.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "studio",
       "app_name": "QUILL Studio",
       "path": "studio.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "transcribe",
       "app_name": "QUILL Transcribe",
       "path": "transcribe.json",
-      "sequence": 1
+      "sequence": 2
     },
     {
       "app": "weather",
       "app_name": "Quill Weather",
       "path": "weather.json",
-      "sequence": 24
+      "sequence": 25
     }
   ]
 }

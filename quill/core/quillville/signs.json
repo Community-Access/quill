@@ -104,10 +104,8 @@
       "waived": []
     },
     "quilllite": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "1.1.2",
       "version": "1.1.2",
       "waived": [
@@ -145,10 +143,8 @@
       "waived": []
     },
     "radio": {
-      "lit": false,
-      "missing_signs": [
-        "held by its owner"
-      ],
+      "lit": true,
+      "missing_signs": [],
       "published": "3.0.4",
       "version": "3.0.4",
       "waived": [
