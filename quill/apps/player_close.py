@@ -166,12 +166,18 @@ def _confirm(app: Any) -> str | None:
 
 
 def _shutdown(app: Any) -> None:
-    """What a real exit does: save the place, stop the clocks."""
+    """What a real exit does: save the place, stop the clocks, take down the icon.
+
+    The tray icon has to go here: a live ``TaskBarIcon`` keeps wx's main loop
+    running, so File > Exit closed the window and left the Player running,
+    invisible except for its icon (2026-12-26).
+    """
     try:
         app._save_resume()
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
         pass
     stop_player_clocks(app)
+    app._remove_tray_icon()
 
 
 def on_player_close(app: Any, event: Any) -> None:

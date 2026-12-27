@@ -257,6 +257,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         self.control.SetFocus()
 
     def refresh_waiting(self) -> None:
+        if not self.waiting:  # destroyed: QuillPress was quit from Connect at launch
+            return
         rows = waiting_rows(self._wordpress_commands)
         if list(self.waiting.GetStrings()) == rows:
             return
