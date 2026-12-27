@@ -781,6 +781,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Internet Radio: What the Station Played... | `radio.station_playlist` |
 | Alt+Shift+I | Station details | `radio.station_details` |
+| Alt+Shift+K | Audiobookshelf servers | `radio.audiobookshelf_servers` |
 | Alt+Shift+L | Favorites display name | `radio.favorites_display_name` |
 | Alt+Shift+Left | Previous song | `radio.previous_song` |
 | Alt+Shift+N | Whats new | `radio.whats_new` |
@@ -805,10 +806,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+B | Internet Radio: Lyrics... | `radio.lyrics` |
 | Ctrl+Alt+F1 | Internet Radio: Tutorials... | `radio.tutorials` |
+| Ctrl+Alt+F11 | Refresh audiobooks | `radio.refresh_audiobooks` |
 | Ctrl+Alt+F5 | Save all songs | `radio.save_all_songs` |
 | Ctrl+Alt+F6 | Save previous song | `radio.save_previous_song` |
 | Ctrl+Alt+F7 | Save next song | `radio.save_next_song` |
 | Ctrl+Alt+F8 | Save current song | `radio.save_current_song` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+H | What Is On Now | `radio.on_now` |
 | Ctrl+Alt+I | ACB Media Podcasts... | `radio.acb_podcasts` |
 | Ctrl+Alt+N | Internet Radio: Add YouTube Link... | `radio.add_youtube_link` |
@@ -942,6 +945,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+F10 | Carry My Place Between Machines... | `media.sync_places` |
 | Ctrl+Alt+F12 | Restore | `app.restore` |
 | Ctrl+Alt+F5 | Ask About an Image... | `tools.hosted_ai_image` |
+| Ctrl+Alt+F9 | Add audiobook collection | `podcasts.add_audiobook_collection` |
 | Ctrl+Alt+G | Free AI Assistant | `tools.hosted_ai_assistant` |
 | Ctrl+Alt+J | Podcasts: Go to Position... | `podcasts.go_to_position` |
 | Ctrl+Alt+Shift+B | Backup | `app.backup` |
@@ -950,7 +954,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F4 | Connect or Sign Out... | `tools.hosted_ai_sign_in` |
-| Ctrl+Alt+Shift+F8 | Open Episode Link... (J) | `podcasts.open_episode_link` |
+| Ctrl+Alt+Shift+F8 | Open Episode Link... | `podcasts.open_episode_link` |
 | Ctrl+Alt+Shift+F9 | Browse | `podcasts.browse` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+K | Shortcut sheet | `app.shortcut_sheet` |

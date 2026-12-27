@@ -147,6 +147,8 @@ Source: "..\..\..\build\dictation-python\*"; DestDir: "{app}\dictation-models\py
 ; this script builds the same choices, with the same defaults, out of native
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
+; The desktop icon and launch boxes come from installer\desktop-and-launch.isi,
+; included below, and are the same in every family installer.
 Name: "{group}\{#AppName}"; Filename: "{app}\QuillTranscribe.exe"; IconFilename: "{app}\quill-transcribe.ico"; AppUserModelID: "CommunityAccess.QuillTranscribe"; Components: main
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\userguide.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
@@ -162,71 +164,8 @@ Type: filesandordirs; Name: "{app}"
 ; the dictation word list, downloaded speech models and saved keys belong to the
 ; person and to the other apps too, so uninstall never touches them.
 
-[Code]
-var
-  { Native checkboxes; see the note at the top of [Icons]. }
-  DesktopIconCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
-
-procedure InitializeWizard;
-var
-  TasksPage: TWizardPage;
-begin
-  { The page the [Tasks] section used to produce, in the same place in the
-    wizard (after the Start Menu folder page), rebuilt from announcing
-    controls. Unchecked by default. }
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  DesktopIconCheck := TNewCheckBox.Create(TasksPage);
-  DesktopIconCheck.Parent := TasksPage.Surface;
-  DesktopIconCheck.Left := 0;
-  DesktopIconCheck.Top := ScaleY(8);
-  DesktopIconCheck.Width := TasksPage.SurfaceWidth;
-  DesktopIconCheck.Caption := 'Create a &desktop icon';
-  DesktopIconCheck.Checked := False;
-end;
-
-function WantsDesktopIcon(): Boolean;
-begin
-  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  { Built when the Finished page is reached, because its label is only laid
-    out by then. Unchecked by default. Never offered in a silent install, nor
-    when the page is asking to restart. }
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
-  begin
-    LaunchCheck := TNewCheckBox.Create(WizardForm);
-    LaunchCheck.Parent := WizardForm.FinishedPage;
-    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
-    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16);
-    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
-    LaunchCheck.Caption := '&Launch {#AppName}';
-    LaunchCheck.Checked := False;
-  end;
-end;
-
-{ The Finish button arrives in NextButtonClick as wpFinished. ewNoWait, and as
-  the original (non-elevated) user, which is what Setup does for a postinstall
-  entry. }
-procedure LaunchIfChosen(CurPageID: Integer);
-var
-  LaunchResult: Integer;
-begin
-  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
-     and not WizardSilent then
-    ExecAsOriginalUser(ExpandConstant('{app}\QuillTranscribe.exe'), '', ExpandConstant('{app}'),
-      SW_SHOWNORMAL, ewNoWait, LaunchResult);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  LaunchIfChosen(CurPageID);
-end;
+; The desktop icon and "Launch ... now" boxes every family installer offers.
+#define FamilyLaunchExe "QuillTranscribe.exe"
+#include "..\..\..\installer\desktop-and-launch.isi"
 
 #include "..\..\..\installer\license-radio-group.isi"

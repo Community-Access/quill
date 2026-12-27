@@ -1,9 +1,10 @@
 # Quill Radio Planning
 
-Updated 2026-12-20, for 4.0 planning.
+Updated 2026-12-26. The current version is Quill Radio 4.0.0.
 
-This is the list of Quill Radio work that has not been built yet. Features that
-already shipped are in the release notes and the user guide, not here.
+This is the list of Quill Radio work for after 4.0. Nothing below is in 4.0
+unless it says so. Features that shipped are in the release notes and the user
+guide, not here.
 
 Every item below has to meet the same rule as the rest of the app: no paid tier,
 no commercial agreement, no partner approval and no per-application developer
@@ -12,26 +13,30 @@ the PRD, section 7. Being allowed to read a directory's listings is also not the
 same as being allowed to play or record its audio, so each source needs its own
 check.
 
-## 4.0 listening and interoperability work
+## After 4.0: listening and interoperability work
 
-These are planned outcomes, not claims that a feature has shipped. The issues
-are the working acceptance criteria; hardware, operator and screen-reader
-checks remain open until actually performed. Credit for the review and ideas:
+Parts of this work are in 4.0, all on the Station menu: Radio Receivers...
+(Ctrl+Alt+Shift+F7), Pinned Listening... (Ctrl+Alt+Shift+F8), Mark Live
+Moment (Ctrl+Alt+Shift+F9) and Export for Victor Reader Stream...
+(Ctrl+Alt+Shift+F10). Where an item below says something is complete, it is in
+4.0; everything else in it is not in 4.0. The issues are the working
+acceptance criteria, and an item is finished only once it has been checked
+with real hardware, receiver operators and screen readers. Credit for the review and ideas:
 Liam Erven's YARSP and Andre Louis's StreamSift.
 
 1. **Victor Internet Radio playlists (#4930):** review selected Favorites and
    exclusions, write a named XSPF to a chosen folder or SD card, and import
-   back into a named folder. Import now identifies ooTunes-only entries in
-   Activity so a listener can search for replacements. A selectable XSPF
-   export is in development; integrated replacement search and Stream 2,
-   Stream 3 and Trek compatibility tests remain open. File import and
+   back into a named folder. In 4.0, the export is Station > Export for Victor
+   Reader Stream..., and import identifies ooTunes-only entries in Activity so
+   a listener can search for replacements. Not in 4.0: integrated replacement
+   search, and confirming the export on a Stream 2, Stream 3 and Trek. File import and
    successful stream playback must be recorded separately; this is the Internet
    Radio bookshelf.
 2. **Receiver discovery (#4922):** search and filter attributed listings,
    retain operator notes, make access states explicit, preserve selection on
    refresh, and offer a browser handoff without occupying a receiver. FM-DX
    and AetherSDR KiwiSDR directories, manual public entries and cache-age
-   reporting are implemented; provider reuse and refresh behavior remain
+   reporting are in 4.0; provider reuse and refresh behavior remain
    maintained separately.
 3. **FM-DX support (#4923):** work with consenting listen-only and shared-tuning
    operators. Check access before connecting or retuning, warn before a shared

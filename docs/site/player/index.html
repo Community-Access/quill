@@ -78,8 +78,8 @@
         <p class="intro">A few evenings with QUILL Player, one key at a time.</p>
         <div class="cards">
           <div class="card">
-            <h3>An audiobook at 1.5 times, with your place kept</h3>
-            <p>Press <kbd>Ctrl+Shift+Up</kbd> twice and you hear "Speed 1.5". The narrator still sounds like the narrator: speed never moves the pitch, from a quarter speed up to five times. Close the player mid-sentence, and next time it opens right there and welcomes you back. Your place is saved every fifteen seconds and again when you close, and it belongs to the recording itself, so moving or renaming the book does not lose it.</p>
+            <h3>An audiobook at double speed, or five times, with your place kept</h3>
+            <p>Each press of <kbd>Ctrl+Shift+Up</kbd> adds a quarter: twice and you hear "Speed 1.5", four times for double speed, all the way to five times. Want it faster still? Raise Fastest speed in Preferences and keep going, up to 100 times. The narrator still sounds like the narrator: speed never moves the pitch, from a quarter speed to the top. Close the player mid-sentence, and next time it opens right there and welcomes you back. Your place is saved every fifteen seconds and again when you close, and it belongs to the recording itself, so moving or renaming the book does not lose it.</p>
           </div>
           <div class="card">
             <h3>A whole album, gapless</h3>
@@ -163,22 +163,17 @@
     <section class="band">
       <div class="wrap">
         <h2>For screen-reader users</h2>
-        <p class="intro">What it is like by ear, and what is not there yet.</p>
+        <p class="intro">What it is like by ear, and in braille.</p>
         <ul>
           <li><strong>It opens on the Deck.</strong> The Deck is the one control at the heart of the window. Your screen reader calls it a slider and names it for what is playing. It holds no text, so the arrow keys never read a line at you: Up and Down say only the new volume, and Enter says where you are. Escape brings you back to it from anywhere in the window.</li>
           <li><strong>It speaks once, not constantly.</strong> Hold the Right Arrow key and the player moves as you hold, then says where you landed when you let go. It says what your screen reader cannot know, such as where a jump landed, and leaves the rest to your screen reader.</li>
           <li><strong>You choose what the keys say.</strong> Preferences (<kbd>Ctrl+,</kbd>) has a check box for each kind of answer: the track name, Playing and Paused, where a seek lands, the volume, the speed. Messages that something went wrong are always spoken.</li>
-          <li><strong>Braille follows speech.</strong> Everything the player announces also goes to your braille display, through your screen reader.</li>
+          <li><strong>You choose how much it says.</strong> Verbosity is Minimal, Normal or Verbose. Normal says what changed and where you are, such as "Bravo, track 2 of 3". Minimal says only what changed: "Bravo". Verbose adds what only the player knows, such as the time left when you pause. Messages that something went wrong, and anything you ask for, are the same at every level.</li>
+          <li><strong>Braille follows speech, and has a status line of its own.</strong> Everything the player announces also goes to your braille display, through your screen reader. After each playback key, your display shows the play state, the position and length, the speed, and the track or chapter, starting with what the key changed, while speech says only the short answer. <kbd>Ctrl+F6</kbd> shows the line whenever you want it, and you choose what it shows. It works with NVDA and JAWS; with Narrator, your display shows the spoken words.</li>
+          <li><strong>It speaks without a screen reader too.</strong> By default it speaks in the Windows voice, offline, only when no screen reader is running, so it never talks over yours. You choose the voice and its rate, or choose Always (instead of your screen reader's voice) or Never.</li>
           <li><strong>Help is one key away.</strong> <kbd>F1</kbd> on any control says what it does. Every menu row shows its key, and <kbd>Ctrl+Shift+P</kbd> finds any setting or command by name.</li>
           <li><strong>The JAWS keys for Winamp work.</strong> <kbd>Alt+Shift+T</kbd>, <kbd>Alt+Shift+R</kbd> and <kbd>Alt+Shift+S</kbd> say the time elapsed, the time left and the play order, as the JAWS scripts did.</li>
-          <li><strong>The tray is a convenience, never the only way.</strong> Everything is in the window and its menus.</li>
-        </ul>
-        <h3>Not there yet</h3>
-        <ul>
-          <li>A verbosity choice (Minimal, Normal, Verbose).</li>
-          <li>A braille status line of its own.</li>
-          <li>Speech without a screen reader running.</li>
-          <li>Playback commands on the tray icon's menu. Use the window or the media keys.</li>
+          <li><strong>The tray is a convenience, never the only way.</strong> The tray menu opens with what is playing, state first, such as "Paused: Bravo, track 2 of 9", then has Play or Pause, Stop, Next Track, Previous Track, Faster, Slower, and Mute or Unmute, each showing its key in the window. Everything is in the window and its menus too.</li>
         </ul>
         <p><span class="soon">QUILL Player 1.0 is being tested by ear with screen readers before it is released. </span>If something does not speak or braille the way you expect, <a href="mailto:support@community-access.org">email QUILL support</a>, and a person will read it.</p>
       </div>

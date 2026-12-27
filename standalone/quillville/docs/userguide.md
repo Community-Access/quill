@@ -33,6 +33,11 @@ exact build you have.
 
 ## The welcome
 
+If you install QuillVille with its installer, Setup offers **Create a desktop
+icon**; it starts unchecked, and an update keeps whatever you chose last time.
+The last page has **Launch QuillVille now**, already checked, so QuillVille
+opens when you choose **Finish**.
+
 The first time QuillVille opens, a short welcome comes up before the list.
 It has four pages, and the window's title names the page you are on, for
 example "Installed or Portable? (2 of 4)". Each page starts on its first

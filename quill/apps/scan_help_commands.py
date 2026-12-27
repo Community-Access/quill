@@ -4,14 +4,15 @@ Scan 1.0 and 1.1 shipped without any of the three, so the only way to learn of
 a new version was the web site, and the only way to reach support was an
 address in the About box. Nothing here is Scan's own implementation:
 
-* **Check for Updates** reads QUILL Scan's own releases (``quill-quillscan-v``
-  tags, ``QuillScan-`` assets) through the same fetcher every app uses, and
-  offers what is newer with the shared offer dialog
+* **Check for Updates** reads QUILL Scan's signed v2 list
+  (``docs/site/updates/v2/quillscan.json``) the way every family app does, and
+  QUILL Scan's GitHub releases (``quill-quillscan-v`` tags, ``QuillScan-``
+  assets) only while no list is published. It offers what is newer on the
+  chosen release channel with the shared offer dialog
   (:mod:`quill.ui.update_notice`), download and Install-and-restart
-  (:mod:`quill.ui.update_download`). Scan publishes no signed list yet (it is a
-  ``held`` product in :mod:`quill.core.release_catalog`), so the GitHub path is
-  the one it has; a download is still checked against GitHub's published
-  SHA-256 before it is ever run.
+  (:mod:`quill.ui.update_download`). Help > Release Channel... is the family's
+  shared window (:mod:`quill.apps.release_channel_menu`), which reaches the
+  same download through :meth:`ScanHelpCommands._download_app_update`.
 * **Report an Issue** is the family's support form
   (:mod:`quill.ui.support_dialog`): the same fields everywhere, written into
   the reader's own mail program, and never a public GitHub issue.
@@ -50,10 +51,10 @@ def _portable() -> bool:
     return detect() == PORTABLE
 
 
-def releases(portable: bool) -> list[Any]:
-    """QUILL Scan's releases, newest first, each pointing at the one download
-    this copy can use: the portable zip or the installer (two assets, one
-    question: ``match_edition=False``)."""
+def _github_releases(portable: bool) -> list[Any]:
+    """QUILL Scan's GitHub releases, newest first, each pointing at the one
+    download this copy can use: the portable zip or the installer (two assets,
+    one question: ``match_edition=False``)."""
     from quill.core.updates import fetch_app_releases
 
     return fetch_app_releases(
@@ -62,6 +63,28 @@ def releases(portable: bool) -> list[Any]:
         prefer_portable=portable,
         match_edition=False,
     )
+
+
+def releases(portable: bool) -> list[Any]:
+    """The builds Check for updates chooses from: the signed v2 list, the way
+    every family app reads it (``feed_fetch.releases_for_check``), and the
+    GitHub listing only while no list is published. A list that exists but
+    cannot be trusted raises rather than falling back to unsigned data.
+
+    For a portable copy the list's installer-only builds are added after its
+    portable ones, so ``_offer_update`` can still say a newer version has only
+    an installer, as it does from the GitHub listing.
+    """
+    from quill.core.updater.feed_fetch import releases_for_check
+
+    setup_only: list[Any] = []
+    found = releases_for_check(
+        APP_KEY,
+        lambda: _github_releases(portable),
+        portable=portable,
+        setup_only=setup_only if portable else None,
+    )
+    return [*found, *setup_only]
 
 
 def confirm_update_start(version: str, announce: Any) -> None:
@@ -104,9 +127,12 @@ class ScanHelpCommands:
     answers an update helper."""
 
     def launch(self, hidden: bool = False) -> None:
-        """Show the window (or the tray icon), then confirm an update's start."""
+        """Show the window (or tray), then confirm startup and defer the services."""
+        from quill.apps.scan_startup import defer_scan_startup
+
         self.tray.launch(hidden=hidden)  # type: ignore[attr-defined]
         wx.CallAfter(confirm_update_start, installed(), self._announce)
+        defer_scan_startup(self, wx)
 
     def check_for_updates(self) -> None:
         """Help > Check for Updates... (Ctrl+Alt+U, the family's key)."""
@@ -178,6 +204,29 @@ class ScanHelpCommands:
         )
         if choice == "update":
             self._download_update(newest, portable)
+
+    def append_release_channel(self, help_menu: Any) -> Any:
+        """Help > Release Channel... (Stable, Beta or Dev), the family's shared row.
+
+        Added after every other Help row so the shared helper picks a letter
+        none of them uses, then moved to sit after Check for updates, as in
+        Quill Weather.
+        """
+        from quill.apps import release_channel_menu
+
+        updates_id = self.commands["updates"].GetId()
+        ref = release_channel_menu.append(self, help_menu, "quillscan", updates_id)
+        item = help_menu.FindItemById(int(ref))
+        if item is not None:
+            help_menu.Remove(item)
+            ids = [row.GetId() for row in help_menu.GetMenuItems()]
+            help_menu.Insert(ids.index(updates_id) + 1, item)
+        return ref
+
+    def _download_app_update(self, release: Any) -> None:
+        """A build the Release Channel window installs: the same download as
+        Check for updates, for this copy's edition."""
+        self._download_update(release, _portable())
 
     def _download_update(self, release: Any, portable: bool) -> None:
         from quill.core.paths import running_app_data_dir

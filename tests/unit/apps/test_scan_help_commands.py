@@ -100,12 +100,17 @@ def test_check_runs_off_the_ui_thread_and_reports_failure(monkeypatch, wx_call_a
 
 
 def test_releases_ask_for_scan_assets_only(monkeypatch):
+    """With no signed list published, the GitHub listing, Scan's assets only."""
     seen = {}
 
     def fetch(prefix, url, **kwargs):
         seen.update(prefix=prefix, url=url, **kwargs)
         return []
 
+    monkeypatch.setattr(
+        "quill.core.updater.feed_fetch.fetch_feed",
+        lambda *_a, **_k: SimpleNamespace(status="missing", usable=False, feed=None, reason=""),
+    )
     monkeypatch.setattr("quill.core.updates.fetch_app_releases", fetch)
     help_commands.releases(True)
     assert seen == {
@@ -114,6 +119,46 @@ def test_releases_ask_for_scan_assets_only(monkeypatch):
         "prefer_portable": True,
         "match_edition": False,
     }
+
+
+def test_releases_read_scans_signed_list_like_every_family_app(monkeypatch):
+    """Scan is on the signed v2 feed from 1.3.0: the check reads its list
+    (``releases_for_check``), and a portable copy also hears of installer-only
+    builds, after its own, so it can say a newer version has only an installer."""
+    seen = {}
+    portable_offer, setup_offer = _release("1.4.0-build.1"), _release("1.5.0-build.1")
+
+    def check(app_key, legacy, *, portable, setup_only=None):
+        seen.update(app_key=app_key, portable=portable, collects=setup_only is not None)
+        if setup_only is not None:
+            setup_only.append(setup_offer)
+        return [portable_offer]
+
+    monkeypatch.setattr("quill.core.updater.feed_fetch.releases_for_check", check)
+    assert help_commands.releases(True) == [portable_offer, setup_offer]
+    assert seen == {"app_key": "quillscan", "portable": True, "collects": True}
+    assert help_commands.releases(False) == [portable_offer]
+    assert seen == {"app_key": "quillscan", "portable": False, "collects": False}
+
+
+def test_scan_has_an_updater_profile_for_its_release_channel():
+    from quill.core.updater.profiles import PROFILES
+
+    profile = PROFILES[help_commands.APP_KEY]
+    assert profile.display_name == "QUILL Scan"
+    assert not profile.uses_shared_runtime  # Scan bundles its own Python
+
+
+def test_the_release_channel_window_installs_through_scans_own_download(monkeypatch):
+    window = Bare()
+    taken = []
+    monkeypatch.setattr(help_commands, "_portable", lambda: True)
+    monkeypatch.setattr(
+        window, "_download_update", lambda release, portable: taken.append((release, portable))
+    )
+    release = _release("1.4.0-build.1")
+    window._download_app_update(release)
+    assert taken == [(release, True)]
 
 
 def test_report_an_issue_opens_the_family_support_form(monkeypatch):

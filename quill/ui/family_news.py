@@ -92,8 +92,10 @@ def message_text(item: Any) -> str:
 
     title = str(getattr(item, "title", "") or "").strip()
     date = str(getattr(item, "date", "") or "").strip()
-    body = str(getattr(item, "body", "") or "").strip()
-    summary = str(getattr(item, "summary", "") or "").strip()
+    from quill.core.text_utils import plain_notes
+
+    body = plain_notes(str(getattr(item, "body", "") or ""))
+    summary = plain_notes(str(getattr(item, "summary", "") or ""))
     paragraphs = body_paragraphs(body) if body else ((summary,) if summary else ())
     lines = [title]
     if date:

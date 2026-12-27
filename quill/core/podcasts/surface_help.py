@@ -37,6 +37,7 @@ from quill.core.control_help import (
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.podcasts.arrange_help import PURPOSES as ARRANGE_PURPOSES
+from quill.core.podcasts.audiobook_collections import SURFACE_PURPOSES as AUDIOBOOK_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 # Re-exported so Cast's help code and tests need one import, matching Radio.
@@ -570,9 +571,8 @@ GENERIC_PURPOSE = (
     "and F1 on any control explains that control."
 )
 
-
-# The Scribe for Documents windows, the same in every app (PRD 12).
-PURPOSES.update(SCRIBE_PURPOSES)
+# The Scribe for Documents windows, the same in every app (PRD 12), and Audiobooks.
+PURPOSES.update(SCRIBE_PURPOSES | AUDIOBOOK_PURPOSES)
 PURPOSES.update(TRANSCRIPTION_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 

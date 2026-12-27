@@ -113,6 +113,11 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
             ("podcasts.episode_bookmarks", "Bookmarks in This Episode", "open_episode_bookmarks"),
             ("podcasts.skip_silence", "Skip Silence", "podcast_toggle_skip_silence"),
             ("podcasts.watched_folders", "Watched Folders", "open_watched_folders"),
+            (
+                "podcasts.add_audiobook_collection",
+                "Add an Audiobook Collection...",
+                "open_audiobook_collections",
+            ),
             # Advanced rows Simple mode leaves off the menus. menu_mode.py and the
             # user guide promise the Command Palette reaches every one of them, and
             # these seven had a handler and a menu row but no command, so in Simple

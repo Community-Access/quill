@@ -83,7 +83,9 @@ class CastMenuBarMixin(
         subs_menu.Append(manager_id, "Refresh All N&ow\tCtrl+F5")
         subs_menu.Append(add_id, "&Add Podcast...\tCtrl+N")
         browse_id = wx.NewIdRef()
-        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts... (&G)", "podcasts.browse"))
+        # No access letter: every letter of the title is taken here, and an
+        # appended "(&G)" read as a stray letter. Its route is its chord.
+        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts...", "podcasts.browse"))
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
         )
@@ -106,6 +108,16 @@ class CastMenuBarMixin(
         local_id, acb_id = wx.NewIdRef(), wx.NewIdRef()
         self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tAlt+Shift+P")
         self._area_row(subs_menu, "acb_media", acb_id, "Follo&w ACB Media Podcasts\tCtrl+Alt+B")
+        # LibriVox books, a podcast each, a collection at a time: Quill Radio
+        # has the same command on the same key (ui/podcasts/audiobook_collections_command).
+        from quill.ui.podcasts import audiobook_collections_command as audiobooks
+
+        audiobooks_id = wx.NewIdRef()
+        subs_menu.Append(
+            audiobooks_id, self._menu_label(audiobooks.MENU_LABEL, audiobooks.COMMAND_ID)
+        )
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_audiobook_collections(), id=audiobooks_id)
+        self._keep_menu_ids(audiobooks_id)
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
         # The second directory's key. Somewhere you go, not something you meet:

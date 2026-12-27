@@ -29,6 +29,7 @@ import wx
 from quill.apps import player_close, player_first_task
 from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
 from quill.apps.player_ai import PlayerAiMixin
+from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_crossfade import PlayerCrossfadeMixin
 from quill.apps.player_deck import PlayerDeckMixin
@@ -39,13 +40,16 @@ from quill.apps.player_layout import TABS_SHOWN_KEY, PlayerLayoutMixin, pane_sho
 from quill.apps.player_listening import PlayerListeningMixin
 from quill.apps.player_media_keys import PlayerMediaKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
+from quill.apps.player_mini import PlayerMiniPlayerMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_sleep import PlayerSleepMixin
 from quill.apps.player_sound import PlayerSoundMixin
+from quill.apps.player_speech import PlayerSpeechMixin, apply_self_voice
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_status import PlayerStatusMixin
 from quill.apps.player_transport import NowPlayingTitle, PlayerTransportMixin
+from quill.apps.player_tray import PlayerTrayMixin
 from quill.apps.player_winamp_switches import PlayerWinampSwitchesMixin
 from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
@@ -87,13 +91,17 @@ class QuillMediaPlayerFrame(
     PlayerListeningMixin,  # the readouts, review, jumps, stop marker (part 2)
     PlayerSleepMixin,
     PlayerHistoryMixin,
+    PlayerSpeechMixin,  # verbosity, the braille line, the Windows voice: shapes _say
+    PlayerTrayMixin,  # what is playing and the transport, on the tray menu
     PlayerTransportMixin,  # the Deck as home: Escape, the keys window-wide, what is said
     PlayerCrossfadeMixin,  # before the Winamp keys: it wraps the end of a track
     PlayerStatusMixin,  # the status bar's fields, which F6 reads
     MediaPlayerMenuMixin,
     PlayerAddressMixin,
     PlayerBookmarksMixin,
+    PlayerAudiobookshelfMixin,  # before PlayerJumpsMixin: its _save_resume sends to the server
     PlayerJumpsMixin,
+    PlayerMiniPlayerMixin,  # View > Mini-player (player_mini, GATE-11)
     PlayerMediaKeysMixin,
     WinampClassicMixin,
     PlayerLayoutMixin,
@@ -151,6 +159,7 @@ class QuillMediaPlayerFrame(
         self._build_menu_bar()
         self._build_main_panel()
         self._apply_saved_layout()  # minimal until you show more (player_layout)
+        apply_self_voice()  # Preferences > Speech and Feedback (player_speech)
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_media_keys()  # Play/Pause, Stop, Next, Previous (player_media_keys)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
@@ -171,16 +180,6 @@ class QuillMediaPlayerFrame(
         wx.CallAfter(self._restore_plugins_at_start)
 
     # -- menu bar --------------------------------------------------------------
-
-    def _build_tray_menu(self, menu: wx.Menu) -> None:
-        """Nothing of its own, and that is the whole entry (#1465).
-
-        The shared tray menu already opens with "Show <title>" and closes with
-        "Exit <title>". This used to add a second row that did the same thing as
-        the first -- and did not even do it, because it was bound on the frame,
-        which is not where a tray menu's commands are routed.
-        """
-        return
 
     def _choose_output_device(self) -> None:
         """Playback > Audio Output Device...: which sound card to play through."""
@@ -366,6 +365,7 @@ class QuillMediaPlayerFrame(
             self._refresh_deck()  # silent: the reader is never told the clock moved
             self._sync_chapter_buttons()
             self._sleep_tick()  # the end of the chapter, crossed (player_sleep)
+            self._speech_status_tick()  # the braille line and the tray tooltip
         except Exception:  # noqa: BLE001 - a status update must never break playback
             pass
 
@@ -551,6 +551,7 @@ class QuillMediaPlayerFrame(
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
         self._save_resume()  # the file being left keeps its own place (FUX-01)
+        payload, kept = self._abs_payload(payload)  # Audiobookshelf: the token, only here
         ok, said = play_payload(self._player, payload, title, autoplay=autoplay)
         self._set_status(said)
         if not ok:
@@ -559,7 +560,7 @@ class QuillMediaPlayerFrame(
         path = payload_path(payload)
         if path and "://" not in path:  # a LibriVox address is not a file
             self._book_path = Path(path)
-        self._remember_played(title, path)  # Play History, Ctrl+H (player_history)
+        self._remember_played(title, kept or path)  # Play History, Ctrl+H (player_history)
         # B, Z, Enter in the Playlist and the next track: the title follows.
         self._now_playing.SetValue(title)
         self._sync_chapter_buttons()
@@ -663,20 +664,6 @@ class QuillMediaPlayerFrame(
             if payload[0] in ("load", "track")
         ]
         self._replace_playlist(tracks, whole_book=bool(tracks), current=-1)
-
-    def _on_open_mini_player(self, _event: Any) -> None:
-        from quill.ui.media.mini_player import MiniPlayerFrame
-
-        if self._mini_player:
-            self._mini_player.Raise()
-            return
-        self._mini_player = MiniPlayerFrame(self.frame, self._player, announce=self._announce)
-        self._mini_player.Bind(wx.EVT_CLOSE, self._on_mini_close)
-        self._mini_player.Show()
-
-    def _on_mini_close(self, event: Any) -> None:
-        self._mini_player = None
-        event.Skip()
 
     def _prompt_text(self, title: str, prompt: str, default: str) -> str | None:
         with wx.TextEntryDialog(self.frame, prompt, title, default) as dialog:

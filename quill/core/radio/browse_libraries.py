@@ -357,12 +357,32 @@ def _browse_audiopub_discover(args: list[str], *, safe_mode: bool) -> list[Brows
 
 
 # --- Project Gutenberg audio --------------------------------------------------
+# Served from the shelf Refresh Audiobook List downloads (core/radio/
+# gutenberg_shelf.py), not from Gutendex page by page: on 2026-12-26 Gutendex's
+# audio query answered 503 after 105 seconds, and a branch that depends on it
+# reads as empty whenever it is down. A book's recordings are looked up when it
+# is opened -- one small record per book, cached for a month.
+
+#: The action row the branch offers while the shelf is not downloaded yet; it
+#: runs the same download as Refresh Audiobook List (ui/radio/gutenberg_shelf_ui).
+GUTENBERG_DOWNLOAD_ACTION = "gutenbergdownload"
+GUTENBERG_DOWNLOAD_LABEL = "Download the Audiobook List"
+GUTENBERG_NOT_DOWNLOADED = (
+    "not downloaded yet; Refresh Audiobook List on the Station menu does the same"
+)
 
 
 def _browse_gutenberg(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
-    from quill.core.radio import gutendex
+    from quill.core.radio import gutenberg_shelf, gutendex
 
-    nodes = [folder("gutenbergtopic", "All Audiobooks")]
+    shelf = gutenberg_shelf.load()
+    if shelf is None:
+        return [
+            action(
+                GUTENBERG_DOWNLOAD_ACTION, GUTENBERG_DOWNLOAD_LABEL, note=GUTENBERG_NOT_DOWNLOADED
+            )
+        ]
+    nodes = [folder("gutenbergtopic", "All Audiobooks", child_count=len(shelf.books))]
     nodes += [
         folder(make_id("gutenbergtopic", slug), label) for slug, label in gutendex.BROWSE_TOPICS
     ]
@@ -373,32 +393,37 @@ def _browse_gutenberg(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
     return nodes
 
 
-def _gutenberg_page(
-    kind: str, filter_value: str, page: int, *, safe_mode: bool
-) -> list[BrowseNode]:
-    """One gutendex page as rows, chained with a More node while pages remain.
+def _gutenberg_books(*, topic: str = "", language: str = "") -> list[BrowseNode]:
+    """The downloaded shelf's books under a topic or language, as openable folders."""
+    from quill.core.radio import gutenberg_shelf
 
-    Gutendex serves 32 records per page and the old handlers fetched exactly
-    one, so every topic silently showed its first 32 books and no more
-    (reported 2026-08-16). The More row states what it is; a truncated list
-    that says nothing reads as the whole answer.
-    """
-    from quill.core.radio import gutendex
-
-    topic = filter_value if kind == "gutenbergtopic" else ""
-    language = filter_value if kind == "gutenberglang" else ""
-    rows = gutendex.audiobooks(topic=topic, language=language, page=page, safe_mode=safe_mode)
-    nodes: list[BrowseNode] = [leaf(station) for station in rows]
-    if len(rows) >= 32:  # a full page: gutendex has more behind it
-        nodes.append(folder(make_id(kind, filter_value, str(page + 1)), "More audiobooks"))
-    return nodes
+    shelf = gutenberg_shelf.load()
+    if shelf is None:
+        return [
+            action(
+                GUTENBERG_DOWNLOAD_ACTION, GUTENBERG_DOWNLOAD_LABEL, note=GUTENBERG_NOT_DOWNLOADED
+            )
+        ]
+    return [
+        folder(make_id("gutenbergbook", book.book_id), book.title, note=book.authors)
+        for book in gutenberg_shelf.matching(shelf, topic=topic, language=language)
+    ]
 
 
 def _browse_gutenberg_topic(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
-    page = int(args[1]) if len(args) > 1 and args[1].isdigit() else 1
-    return _gutenberg_page("gutenbergtopic", args[0] if args else "", page, safe_mode=safe_mode)
+    return _gutenberg_books(topic=args[0] if args else "")
 
 
 def _browse_gutenberg_lang(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
-    page = int(args[1]) if len(args) > 1 and args[1].isdigit() else 1
-    return _gutenberg_page("gutenberglang", args[0] if args else "", page, safe_mode=safe_mode)
+    return _gutenberg_books(language=args[0] if args else "")
+
+
+def _browse_gutenberg_book(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:
+    """One book's recordings, playable. Raises in Safe Mode or an outage with
+    nothing cached, so the tree says it could not be reached, not "empty"."""
+    from quill.core.radio import gutenberg_shelf
+
+    book = gutenberg_shelf.find(args[0]) if args else None
+    if book is None:
+        return []
+    return [leaf(station) for station in gutenberg_shelf.recordings(book, safe_mode=safe_mode)]

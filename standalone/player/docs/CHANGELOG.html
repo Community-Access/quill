@@ -257,13 +257,63 @@ docs.</p>
 <p>The first public release of QUILL Player. Everything since the Quill
 Media Player testing builds is here, newest first.</p>
 <ul>
-<li><strong>About recommends QuillVille.</strong> When QuillVille is not
-on this computer, Help &gt; About says that QuillVille installs and
+<li><p><strong>Audiobookshelf: your own audiobook server.</strong> File
+&gt; Audiobookshelf Library… (Alt+Shift+K) opens the books on your own
+Audiobookshelf server. A book resumes where you left off on any device,
+plays with its chapters, speed, sleep timer and bookmarks (which stay on
+this computer), and your place goes back to the server as you listen, so
+the phone app keeps up; a finished book is marked finished there. One
+connection is shared with Quill Radio. Podcast libraries are left to
+Quill Radio.</p></li>
+<li><p><strong>About recommends QuillVille.</strong> When QuillVille is
+not on this computer, Help &gt; About says that QuillVille installs and
 updates the whole QUILL family in one place, and a Get QuillVille button
 opens its download page in your browser. QuillVille is free and never
 required, and QUILL Player never asks for it anywhere else; once it is
 installed, the line and the button are gone. The same in every app in
-the family.</li>
+the family.</p></li>
+</ul>
+<h3
+id="verbosity-a-braille-status-line-its-own-voice-and-the-tray-2026-12-26">Verbosity,
+a braille status line, its own voice and the tray (2026-12-26)</h3>
+<ul>
+<li><strong>Verbosity: Minimal, Normal or Verbose</strong> (Preferences
+&gt; Speech and Feedback). Normal says exactly what it said before.
+Minimal says only what changed: “Bravo” rather than “Bravo, track 2 of
+3”, and a position without the length. Verbose adds what only the player
+knows: the time left on a pause, the format on a new track, the chapter
+after a seek, and how long the rest takes at a new speed. Errors, and
+readouts you ask for, are the same at every level. The same three words
+as QUILL’s own verbosity and Quill Beacon’s.</li>
+<li><strong>A braille status line.</strong> After each playback key your
+braille display shows the play state, position and length, speed, and
+track or chapter, starting with whatever the key changed, while speech
+says only the short answer. A new chapter or track starting by itself
+brings the line up only while QUILL Player is the active window, never
+just after a key press, and never more than once every couple of
+seconds. <strong>View &gt; Braille Status Line</strong> (Ctrl+F6) shows
+it whenever you like. Choose what it shows in Preferences. NVDA and JAWS
+show it; Narrator, which cannot braille without speaking, shows the
+spoken words instead.</li>
+<li><strong>Speech without a screen reader.</strong> <strong>Speak with
+the Windows voice</strong>: Only when no screen reader is running (the
+default, and never over a screen reader, including ones Windows reports
+that QUILL does not know by name), Always (instead of the screen
+reader’s voice; any key stops it), or Never. Choose the Windows voice
+and its rate, and Play a Sample to hear them.</li>
+<li><strong>Playback on the tray menu.</strong> The tray menu opens with
+what is playing, state first (“Paused: Bravo, track 2 of 9”), then Show
+QUILL Player, Play or Pause, Stop, Next Track, Previous Track, Faster,
+Slower, Mute or Unmute, and Exit. Each row shows its key and runs a
+moment after the menu closes, so its answer is heard. The tray icon’s
+tooltip says what is playing too.</li>
+<li><strong>Speed past 5 after raising Fastest Speed, for voice commands
+too.</strong> The speed keys, Set Speed and the Speed choice already
+went from a quarter speed to 5 times, and to your Fastest Speed (up to
+100 times) once raised. Voice commands stopped at the old top until the
+player was restarted; “speed 8” and “faster” now go as far as Fastest
+Speed straight away. The fix is in the shared player, so QUILL’s Media
+Player and QUILL Audio Studio have it too.</li>
 </ul>
 <h3 id="plugins-2026-12-24">Plugins (2026-12-24)</h3>
 <ul>
