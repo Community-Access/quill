@@ -6542,7 +6542,7 @@ the test finishes.</li>
 field stops; nothing is kept.</li>
 </ul>
 <h2 id="quillville">QuillVille</h2>
-<p>Control coverage: 32 audited sites (32 helped).</p>
+<p>Control coverage: 35 audited sites (35 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
 for</h3>
 <p><strong>Back Up Family Settings.</strong> Choose where to save one
@@ -6616,6 +6616,20 @@ Welcome Again brings it back.</p>
 <p><strong>Your First Apps (4 of 4).</strong> Check any app you would
 like now; Finish installs the checked ones with the choices you made.
 Finish with nothing checked just opens the list.</p>
+<p><strong>Windows titled “Downloading…”.</strong> What each download
+QuillVille is doing, in words: one line per app, saying how much has
+arrived and about how long is left, then checking the download and
+starting the installer, and at the end the result, with a bar beside it.
+QuillVille’s main window stays usable; Alt+Tab goes between them.
+Cancel, or Escape, stops every download still going and deletes what had
+arrived.</p>
+<p><strong>Windows titled “Finished downloading…”.</strong> What each
+download QuillVille is doing, in words: one line per app, saying how
+much has arrived and about how long is left, then checking the download
+and starting the installer, and at the end the result, with a bar beside
+it. QuillVille’s main window stays usable; Alt+Tab goes between them.
+Cancel, or Escape, stops every download still going and deletes what had
+arrived.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -6644,11 +6658,15 @@ id="quillvillemessagesmixin-quillappsquillville_messagespy">QuillVilleMessagesMi
 (<code>quill/apps/quillville_messages.py</code>)</h4>
 <ul>
 <li><code>self._news_list</code>: The QUILL family’s messages for the
-apps on this computer, newest first, in two columns, Date and Title:
+apps on this computer, newest first, in two columns, Title and Date:
 news, tips, and notices or urgent messages; selecting one shows it in
 full in Summary, below. A tip, a notice or an urgent message says so
 first. Reading one takes it off the count on this page’s tab, and a tip
-is never counted. Enter opens its page on the QUILL website.</li>
+is never counted. Enter opens its page on the QUILL website. Delete
+clears the selected message from the list, in every QUILL app; Clear All
+Read Notifications, on the View menu, clears every one you have read,
+and Show Cleared Notifications brings them back to restore. The
+Applications key lists all of these.</li>
 <li><code>self._news_summary</code>: The selected message in full: its
 title, its date and all of its text, to read with the arrow keys.</li>
 <li><code>self._news_button</code>: Opens the selected message’s own
@@ -6657,6 +6675,13 @@ Every message has one.</li>
 <li><code>self._news_more</code>: Opens the page the selected message
 points to for more, such as an app’s page or a download. Only a message
 with such a page has this button.</li>
+</ul>
+<h4 id="downloadwindow-quillappsquillville_progresspy">DownloadWindow
+(<code>quill/apps/quillville_progress.py</code>)</h4>
+<ul>
+<li><code>self._panel</code>: Each download QuillVille is doing, one
+line and one bar each. QuillVille’s own window stays usable while it
+works.</li>
 </ul>
 <h4
 id="emergencyremovaldialog-quillappsquillville_removalpy">EmergencyRemovalDialog
