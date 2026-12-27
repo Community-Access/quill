@@ -107,13 +107,13 @@ class AIDocumentQADialog:
         src_box = wx.StaticBox(self.dialog, label="Document source")
         src_sizer = wx.StaticBoxSizer(src_box, wx.HORIZONTAL)
         self._doc_path_ctrl = wx.TextCtrl(
-            self.dialog,
+            src_box,
             value=self._document_title,
         )
         self._doc_path_ctrl.SetName("Document path or title")
         set_spoken_name(self._doc_path_ctrl, "Document path or title")
-        browse_btn = wx.Button(self.dialog, label="&Browse File...")
-        use_editor_btn = wx.Button(self.dialog, label="Use &Current Document")
+        browse_btn = wx.Button(src_box, label="&Browse File...")
+        use_editor_btn = wx.Button(src_box, label="Use &Current Document")
         src_sizer.Add(self._doc_path_ctrl, 1, wx.EXPAND | wx.RIGHT, 6)
         src_sizer.Add(browse_btn, 0, wx.RIGHT, 4)
         src_sizer.Add(use_editor_btn, 0)
@@ -149,12 +149,12 @@ class AIDocumentQADialog:
         detail_box = wx.StaticBox(self.dialog, label="Answer")
         detail_sizer = wx.StaticBoxSizer(detail_box, wx.VERTICAL)
         self._answer_ctrl = wx.TextCtrl(
-            self.dialog,
+            detail_box,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.BORDER_NONE,
         )
         self._answer_ctrl.SetName("Answer text")
         set_spoken_name(self._answer_ctrl, "Answer")
-        self._excerpt_label = wx.StaticText(self.dialog, label="")
+        self._excerpt_label = wx.StaticText(detail_box, label="")
         self._excerpt_label.Wrap(760)
         detail_sizer.Add(self._answer_ctrl, 1, wx.EXPAND | wx.ALL, 4)
         detail_sizer.Add(self._excerpt_label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)

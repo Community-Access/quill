@@ -90,12 +90,12 @@ class AITranslationDialog:
         provider_sizer = wx.StaticBoxSizer(provider_box, wx.VERTICAL)
 
         self._provider_ai_rb = wx.RadioButton(
-            self.dialog,
+            provider_box,
             label="&AI Assistant (uses the AI chosen in Choose Your AI)",
             style=wx.RB_GROUP,
         )
         self._provider_lt_rb = wx.RadioButton(
-            self.dialog,
+            provider_box,
             label="&LibreTranslate (local or self-hosted, no cloud required)",
         )
         self._provider_ai_rb.SetValue(True)
@@ -104,14 +104,14 @@ class AITranslationDialog:
         describe_group(provider_sizer, self._provider_ai_rb, self._provider_lt_rb)
 
         lt_url_row = wx.BoxSizer(wx.HORIZONTAL)
-        lt_url_label = wx.StaticText(self.dialog, label="LibreTranslate URL:")
+        lt_url_label = wx.StaticText(provider_box, label="LibreTranslate URL:")
         self._lt_url_ctrl = wx.TextCtrl(
-            self.dialog,
+            provider_box,
             value=self._default_libretranslate_url,
         )
         self._lt_url_ctrl.SetName("LibreTranslate URL")
         self._lt_url_ctrl.Enable(False)
-        lt_help_btn = wx.Button(self.dialog, label="?", style=wx.BU_EXACTFIT)
+        lt_help_btn = wx.Button(provider_box, label="?", style=wx.BU_EXACTFIT)
         lt_help_btn.SetToolTip(wx.ToolTip(_LIBRETRANSLATE_HELP))
         lt_help_btn.SetName("LibreTranslate help")
         lt_url_row.Add(lt_url_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
@@ -120,7 +120,7 @@ class AITranslationDialog:
         provider_sizer.Add(lt_url_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
 
         lt_note = wx.StaticText(
-            self.dialog,
+            provider_box,
             label=(
                 "LibreTranslate can run fully offline on your machine. "
                 "Install: pip install libretranslate && libretranslate"

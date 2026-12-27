@@ -136,8 +136,8 @@ class HeaderFooterDialog:
         box = wx.StaticBoxSizer(wx.HORIZONTAL, self.dialog, label)
         for zone, caption in zip(("left", "center", "right"), captions, strict=True):
             column = wx.BoxSizer(wx.VERTICAL)
-            column.Add(wx.StaticText(self.dialog, label=f"{caption}:"), 0)
-            ctrl = wx.TextCtrl(self.dialog)
+            column.Add(wx.StaticText(box.GetStaticBox(), label=f"{caption}:"), 0)
+            ctrl = wx.TextCtrl(box.GetStaticBox())
             ctrl.SetName(f"{label} {zone}")
             set_spoken_name(ctrl, f"{label} {zone}")
             setattr(self, f"_{prefix}_{zone}", ctrl)

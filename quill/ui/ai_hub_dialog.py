@@ -269,16 +269,14 @@ class AIHubDialog:
         intro.Wrap(640)
         sizer.Add(intro, 0, wx.ALL, 8)
 
-        box = wx.StaticBoxSizer(
-            wx.StaticBox(panel, label=str(_("Datalab Chandra OCR Service (cloud, paid)"))),
-            wx.VERTICAL,
-        )
-        self._services_status = wx.StaticText(panel, label="")
+        dbox = wx.StaticBox(panel, label=str(_("Datalab Chandra OCR Service (cloud, paid)")))
+        box = wx.StaticBoxSizer(dbox, wx.VERTICAL)  # its controls are children of dbox
+        self._services_status = wx.StaticText(dbox, label="")
         self._services_status.SetName("Datalab service status")
         box.Add(self._services_status, 0, wx.ALL, 6)
 
         self._datalab_enabled_cb = wx.CheckBox(
-            panel, label=str(_("&Enable the Datalab Chandra OCR Service"))
+            dbox, label=str(_("&Enable the Datalab Chandra OCR Service"))
         )
         self._datalab_enabled_cb.SetValue(bool(getattr(stored, "datalab_enabled", False)))
         box.Add(self._datalab_enabled_cb, 0, wx.ALL, 6)
@@ -286,26 +284,26 @@ class AIHubDialog:
         grid = wx.FlexGridSizer(0, 2, 6, 8)
         grid.AddGrowableCol(1, 1)
 
-        grid.Add(wx.StaticText(panel, label=str(_("API key:"))), 0, wx.ALIGN_CENTER_VERTICAL)
-        self._datalab_key_ctrl = wx.TextCtrl(panel, style=wx.TE_PASSWORD)
+        grid.Add(wx.StaticText(dbox, label=str(_("API key:"))), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._datalab_key_ctrl = wx.TextCtrl(dbox, style=wx.TE_PASSWORD)
         self._datalab_key_ctrl.SetName(
             "Datalab API key. Stored securely in the credential vault, never in settings files."
         )
         self._datalab_key_ctrl.SetValue(load_datalab_api_key())
         grid.Add(self._datalab_key_ctrl, 0, wx.EXPAND)
 
-        grid.Add(wx.StaticText(panel, label=str(_("Endpoint:"))), 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(wx.StaticText(dbox, label=str(_("Endpoint:"))), 0, wx.ALIGN_CENTER_VERTICAL)
         self._datalab_endpoint_ctrl = wx.TextCtrl(
-            panel, value=str(getattr(stored, "datalab_endpoint", "https://www.datalab.to"))
+            dbox, value=str(getattr(stored, "datalab_endpoint", "https://www.datalab.to"))
         )
         self._datalab_endpoint_ctrl.SetName(
             "Datalab endpoint. HTTPS only; change it only for an enterprise or on-premises server."
         )
         grid.Add(self._datalab_endpoint_ctrl, 0, wx.EXPAND)
 
-        grid.Add(wx.StaticText(panel, label=str(_("Default mode:"))), 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(wx.StaticText(dbox, label=str(_("Default mode:"))), 0, wx.ALIGN_CENTER_VERTICAL)
         self._datalab_mode_ctrl = wx.Choice(
-            panel, choices=["Fast", "Balanced (recommended)", "Accurate"]
+            dbox, choices=["Fast", "Balanced (recommended)", "Accurate"]
         )
         mode_values = {"fast": 0, "balanced": 1, "accurate": 2}
         self._datalab_mode_ctrl.SetSelection(
@@ -314,9 +312,9 @@ class AIHubDialog:
         set_accessible_name(self._datalab_mode_ctrl, str(_("Default mode")))
         grid.Add(self._datalab_mode_ctrl, 0, wx.EXPAND)
 
-        grid.Add(wx.StaticText(panel, label=str(_("Default output:"))), 0, wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(wx.StaticText(dbox, label=str(_("Default output:"))), 0, wx.ALIGN_CENTER_VERTICAL)
         self._datalab_output_ctrl = wx.Choice(
-            panel, choices=["Markdown (recommended)", "HTML", "JSON"]
+            dbox, choices=["Markdown (recommended)", "HTML", "JSON"]
         )
         output_values = {"markdown": 0, "html": 1, "json": 2}
         self._datalab_output_ctrl.SetSelection(
@@ -327,14 +325,14 @@ class AIHubDialog:
         box.Add(grid, 0, wx.EXPAND | wx.ALL, 6)
 
         self._datalab_paginate_cb = wx.CheckBox(
-            panel, label=str(_("Add &page delimiters (recommended for navigation)"))
+            dbox, label=str(_("Add &page delimiters (recommended for navigation)"))
         )
         self._datalab_paginate_cb.SetValue(bool(getattr(stored, "datalab_paginate", True)))
         box.Add(self._datalab_paginate_cb, 0, wx.ALL, 6)
         describe_group(box, self._datalab_enabled_cb, self._datalab_paginate_cb)
 
         consent_note = wx.StaticText(
-            panel,
+            dbox,
             label=str(
                 _(
                     "Confirm before upload: always on. QUILL never sends a document "
@@ -346,9 +344,9 @@ class AIHubDialog:
         box.Add(consent_note, 0, wx.ALL, 6)
 
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        save_btn = wx.Button(panel, label=str(_("&Save Service Settings")))
-        test_btn = wx.Button(panel, label=str(_("&Test Connection")))
-        summary_btn = wx.Button(panel, label=str(_("&Copy Service Summary")))
+        save_btn = wx.Button(dbox, label=str(_("&Save Service Settings")))
+        test_btn = wx.Button(dbox, label=str(_("&Test Connection")))
+        summary_btn = wx.Button(dbox, label=str(_("&Copy Service Summary")))
         for button in (save_btn, test_btn, summary_btn):
             actions.Add(button, 0, wx.RIGHT, 6)
         box.Add(actions, 0, wx.ALL, 6)
@@ -364,7 +362,7 @@ class AIHubDialog:
             (_("API &Documentation"), "docs"),
             (_("Supported &File Types"), "file_types"),
         ):
-            button = wx.Button(panel, label=str(label))
+            button = wx.Button(dbox, label=str(label))
             button.SetName(f"{label} (opens in your browser)")
             url = DATALAB_LINKS[url_key]
             button.Bind(wx.EVT_BUTTON, lambda _e, target=url: self._open_service_link(target))
@@ -373,14 +371,12 @@ class AIHubDialog:
         sizer.Add(box, 0, wx.EXPAND | wx.ALL, 8)
 
         # --- Auphonic (audio post-production for the Audio Studio) ---
-        auphonic_box = wx.StaticBoxSizer(
-            wx.StaticBox(
-                panel, label=str(_("Auphonic audio post-production (cloud, your own account)"))
-            ),
-            wx.VERTICAL,
+        abox = wx.StaticBox(
+            panel, label=str(_("Auphonic audio post-production (cloud, your own account)"))
         )
+        auphonic_box = wx.StaticBoxSizer(abox, wx.VERTICAL)
         auphonic_note = wx.StaticText(
-            panel,
+            abox,
             label=str(
                 _(
                     "Auphonic masters finished audiobooks and podcast episodes "
@@ -398,9 +394,9 @@ class AIHubDialog:
         auphonic_grid = wx.FlexGridSizer(0, 2, 6, 8)
         auphonic_grid.AddGrowableCol(1, 1)
         auphonic_grid.Add(
-            wx.StaticText(panel, label=str(_("API token:"))), 0, wx.ALIGN_CENTER_VERTICAL
+            wx.StaticText(abox, label=str(_("API token:"))), 0, wx.ALIGN_CENTER_VERTICAL
         )
-        self._auphonic_token_ctrl = wx.TextCtrl(panel, style=wx.TE_PASSWORD)
+        self._auphonic_token_ctrl = wx.TextCtrl(abox, style=wx.TE_PASSWORD)
         self._auphonic_token_ctrl.SetName(
             "Auphonic API token. Stored securely in the credential vault, never in settings files."
         )
@@ -410,9 +406,9 @@ class AIHubDialog:
         auphonic_box.Add(auphonic_grid, 0, wx.EXPAND | wx.ALL, 6)
 
         auphonic_actions = wx.BoxSizer(wx.HORIZONTAL)
-        auphonic_save_btn = wx.Button(panel, label=str(_("Save Auphonic To&ken")))
+        auphonic_save_btn = wx.Button(abox, label=str(_("Save Auphonic To&ken")))
         auphonic_save_btn.Bind(wx.EVT_BUTTON, self._on_save_auphonic_token)
-        auphonic_check_btn = wx.Button(panel, label=str(_("Check Acco&unt and Credits")))
+        auphonic_check_btn = wx.Button(abox, label=str(_("Check Acco&unt and Credits")))
         auphonic_check_btn.Bind(wx.EVT_BUTTON, self._on_check_auphonic_account)
         auphonic_actions.Add(auphonic_save_btn, 0, wx.RIGHT, 6)
         auphonic_actions.Add(auphonic_check_btn, 0, wx.RIGHT, 6)
@@ -420,7 +416,7 @@ class AIHubDialog:
             (_("Visit Auphonic We&bsite"), "https://auphonic.com"),  # W is Datalab's
             (_("Auphonic API D&ocumentation"), "https://auphonic.com/api-docs/"),
         ):
-            button = wx.Button(panel, label=str(label))
+            button = wx.Button(abox, label=str(label))
             button.SetName(f"{label} (opens in your browser)")
             button.Bind(wx.EVT_BUTTON, lambda _e, target=url: self._open_service_link(target))
             auphonic_actions.Add(button, 0, wx.RIGHT, 6)

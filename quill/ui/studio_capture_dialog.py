@@ -136,9 +136,9 @@ class CaptureSetupDialog(CaptureOptionsMixin, wx.Dialog):
         left, top, right, bottom = desktop.bounds
         values = (left, top, max(1, right - left), max(1, bottom - top))
         for label, value in zip(("&Left", "T&op", "&Width", "&Height"), values, strict=True):
-            grid.Add(wx.StaticText(self.numeric_panel, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            grid.Add(wx.StaticText(group.GetStaticBox(), label=label), 0, wx.ALIGN_CENTER_VERTICAL)
             field = wx.SpinCtrl(
-                self.numeric_panel,
+                group.GetStaticBox(),
                 min=-100000 if len(self.coordinates) < 2 else 1,
                 max=100000,
                 initial=value,

@@ -375,11 +375,11 @@ class BranchProtectionDialog:
         rules_grid.AddGrowableCol(1, 1)
 
         rules_grid.Add(
-            wx.StaticText(panel, label="Required approving reviews (0 = not required)"),
+            wx.StaticText(rules_box, label="Required approving reviews (0 = not required)"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._review_spin = wx.SpinCtrl(panel, min=0, max=6, initial=0)
+        self._review_spin = wx.SpinCtrl(rules_box, min=0, max=6, initial=0)
         self._review_spin.SetHelpText(
             "How many approving reviews a pull request needs before it can merge."
         )
@@ -387,17 +387,19 @@ class BranchProtectionDialog:
         rules_grid.Add(self._review_spin, 0)
 
         rules_grid.Add(
-            wx.StaticText(panel, label="Required status checks (comma-separated, optional)"),
+            wx.StaticText(rules_box, label="Required status checks (comma-separated, optional)"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._checks_ctrl = wx.TextCtrl(panel)
+        self._checks_ctrl = wx.TextCtrl(rules_box)
         self._checks_ctrl.SetHelpText("Checks that must pass before merging, separated by commas.")
         self._checks_ctrl.SetName("Required status checks, comma separated")
         rules_grid.Add(self._checks_ctrl, 1, wx.EXPAND)
         rules_sizer.Add(rules_grid, flag=wx.EXPAND | wx.ALL, border=8)
 
-        self._enforce_admins_check = wx.CheckBox(panel, label="Apply rules to administrators too")
+        self._enforce_admins_check = wx.CheckBox(
+            rules_box, label="Apply rules to administrators too"
+        )
         self._enforce_admins_check.SetName("Apply rules to administrators too")
         self._enforce_admins_check.SetHelpText(
             "Holds repository administrators to these rules as well. Clear it to let "

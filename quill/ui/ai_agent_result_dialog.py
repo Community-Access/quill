@@ -81,7 +81,7 @@ class AIAgentResultDialog:
             log_box = wx.StaticBox(self.dialog, label="Steps")
             log_sizer = wx.StaticBoxSizer(log_box, wx.VERTICAL)
             self._step_list = wx.ListCtrl(
-                self.dialog,
+                log_box,
                 style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.BORDER_SIMPLE,
             )
             self._step_list.SetName("Agent steps")
@@ -101,7 +101,7 @@ class AIAgentResultDialog:
         out_box = wx.StaticBox(self.dialog, label="Final output")
         out_sizer = wx.StaticBoxSizer(out_box, wx.VERTICAL)
         self._output_ctrl = wx.TextCtrl(
-            self.dialog,
+            out_box,
             value=result.final_output,
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )

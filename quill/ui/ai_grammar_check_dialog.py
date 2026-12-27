@@ -94,10 +94,10 @@ class AIGrammarCheckDialog:
         # Detail panel
         detail_box = wx.StaticBox(self.dialog, label="Issue detail")
         detail_sizer = wx.StaticBoxSizer(detail_box, wx.VERTICAL)
-        self._explain_label = wx.StaticText(self.dialog, label="Select an issue above.")
+        self._explain_label = wx.StaticText(detail_box, label="Select an issue above.")
         self._explain_label.Wrap(760)
-        self._before_label = wx.StaticText(self.dialog, label="")
-        self._after_label = wx.StaticText(self.dialog, label="")
+        self._before_label = wx.StaticText(detail_box, label="")
+        self._after_label = wx.StaticText(detail_box, label="")
         detail_sizer.Add(self._explain_label, 0, wx.ALL, 4)
         detail_sizer.Add(self._before_label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
         detail_sizer.Add(self._after_label, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 4)
