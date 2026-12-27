@@ -72,11 +72,10 @@ def test_editor_command_opens_real_agent_window_on_its_native_parent(
     product, wx_session_app, tmp_path, monkeypatch
 ):
     import wx
-    from quill.core.announce.service import AnnouncementService
-
     from quill.apps.lite_window import DocumentFrame
     from quill.core.ai.agent_look_preferences import LookPreference
     from quill.core.ai.conversation_model import RecordKind
+    from quill.core.announce.service import AnnouncementService
     from quill.core.lite.settings import Settings as LiteSettings
     from quill.core.settings import Settings
     from quill.ui import native_agent_views
