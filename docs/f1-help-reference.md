@@ -2662,7 +2662,7 @@ Control coverage: 49 audited sites (49 helped).
 
 ## QuillVille
 
-Control coverage: 32 audited sites (32 helped).
+Control coverage: 35 audited sites (35 helped).
 
 ### Every window, and what it is for
 
@@ -2702,6 +2702,10 @@ Control coverage: 32 audited sites (32 helped).
 
 **Your First Apps (4 of 4).** Check any app you would like now; Finish installs the checked ones with the choices you made. Finish with nothing checked just opens the list.
 
+**Windows titled "Downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
+
+**Windows titled "Finished downloading...".** What each download QuillVille is doing, in words: one line per app, saying how much has arrived and about how long is left, then checking the download and starting the installer, and at the end the result, with a bar beside it. QuillVille's main window stays usable; Alt+Tab goes between them. Cancel, or Escape, stops every download still going and deletes what had arrived.
+
 **Windows titled "Help:...".** This is the help window itself: the control you were on first, then what the window you were in is for. Escape returns you to it.
 
 **Windows titled "QuillVille, ...".** QuillVille knows every QUILL app: whether it is on this computer, whether it is running, and whether a newer version is out. On the Apps page, type what you want to do to find an app, then open, install or update it with the button or the Apps menu. The What's New page lists the new releases of the apps QuillVille offers, and the Notifications page the family's messages. F6 reaches the status bar.
@@ -2716,10 +2720,13 @@ Control coverage: 32 audited sites (32 helped).
 
 #### QuillVilleMessagesMixin (`quill/apps/quillville_messages.py`)
 
-- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first, in two columns, Date and Title: news, tips, and notices or urgent messages; selecting one shows it in full in Summary, below. A tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website.
+- `self._news_list`: The QUILL family's messages for the apps on this computer, newest first, in two columns, Title and Date: news, tips, and notices or urgent messages; selecting one shows it in full in Summary, below. A tip, a notice or an urgent message says so first. Reading one takes it off the count on this page's tab, and a tip is never counted. Enter opens its page on the QUILL website. Delete clears the selected message from the list, in every QUILL app; Clear All Read Notifications, on the View menu, clears every one you have read, and Show Cleared Notifications brings them back to restore. The Applications key lists all of these.
 - `self._news_summary`: The selected message in full: its title, its date and all of its text, to read with the arrow keys.
 - `self._news_button`: Opens the selected message's own page on the QUILL website, with the same full text, in your browser. Every message has one.
 - `self._news_more`: Opens the page the selected message points to for more, such as an app's page or a download. Only a message with such a page has this button.
+#### DownloadWindow (`quill/apps/quillville_progress.py`)
+
+- `self._panel`: Each download QuillVille is doing, one line and one bar each. QuillVille's own window stays usable while it works.
 #### EmergencyRemovalDialog (`quill/apps/quillville_removal.py`)
 
 - `self.box`: What the Emergency Removal Tool does and when to use it, to read with the arrow keys. Nothing is changed until you choose Run the Tool.

@@ -303,6 +303,17 @@ RADIO_KEYMAPS: dict[str, str] = {
     # unused in Quill Radio, and it is one key rather than four: the whole
     # complaint was that re-reading the schedule took too much finding.
     "radio.refresh_calendar": "F5",
+    # Browse > Arrange Stations... (the Browse Stations window's own menu,
+    # 2026-12-26). It was Ctrl+Shift+O from 2026-12-23, which is Mute in
+    # every window of this app (the transport table and radio_main_keys), so
+    # in Browse the menu advertised a key that only ever muted. Cast's
+    # Rearrange key, Ctrl+Shift+R, is Recordings here, and every
+    # Ctrl+Alt+Shift letter is spent or a family show/hide key. Arranging a
+    # folder is occasional, so rule 9: an F-key past F9. Ctrl+Shift+F12 is
+    # free on this bar and in every Radio window; it is the editors' Print,
+    # which has no meaning here (rule 7). Not a Ctrl+Alt digit: on many
+    # layouts Ctrl+Alt is AltGr, and Browse has a Find box to type in.
+    "radio.arrange_stations": "Ctrl+Shift+F12",
     # The guided tutorials, in the F1 family: F1 answers about the control
     # you are on, Ctrl+F1 opens the book, and this opens the lessons. It
     # took Ctrl+Alt+F1 from Product Requirements (now Alt+Shift+F1) on the

@@ -45,7 +45,9 @@ __all__ = [
     "open_family_news",
     "open_message_target",
     "row_label",
+    "row_title",
     "show_message_dialog",
+    "spoken_date",
 ]
 
 TITLE = "Family News"
@@ -67,18 +69,36 @@ _DIALOG_TITLES = {"notice": "QuillVille notice", "urgent": "QuillVille urgent me
 _EMPTY = "There is no family news for this app right now."
 
 
-def row_label(item: Any) -> str:
-    """One message as the single line the list reads: kind, title, date.
+def row_title(item: Any) -> str:
+    """A message's name as a list reads it: its kind, then its title.
 
     The kind first, because it is the reason to care; news says no kind at
     all, because it is the ordinary case and a word on every row is noise.
     """
     from quill.core.quillville.messages import KIND_LABELS
 
-    parts = [KIND_LABELS.get(str(getattr(item, "kind", "news")), "")]
-    parts.append(str(getattr(item, "title", "") or "").strip())
-    parts.append(str(getattr(item, "date", "") or "").strip())
-    return " -- ".join(part for part in parts if part)
+    kind = KIND_LABELS.get(str(getattr(item, "kind", "news")), "")
+    title = str(getattr(item, "title", "") or "").strip()
+    return f"{kind}: {title}" if kind else title
+
+
+def spoken_date(item: Any) -> str:
+    """A message's date as it is said: ``26 December 2026``, never ``2026-12-26``."""
+    from quill.core.quillville.news_pages import long_date
+
+    return long_date(str(getattr(item, "date", "") or "").strip())
+
+
+def row_label(item: Any) -> str:
+    """One message as the single line the list reads: kind, title, then the date.
+
+    The name comes first and the date after it (Jeff, 2026-12-26): a list of
+    dates is heard as numbers before anyone knows what each row is. QuillVille's
+    Notifications page has the same two parts as its Title and Date columns.
+    """
+    date = spoken_date(item)
+    title = row_title(item)
+    return f"{title}, {date}" if date and title else title or date
 
 
 def message_text(item: Any) -> str:
@@ -91,7 +111,7 @@ def message_text(item: Any) -> str:
     from quill.core.quillville.news_schema import INTERRUPTING_KINDS, body_paragraphs
 
     title = str(getattr(item, "title", "") or "").strip()
-    date = str(getattr(item, "date", "") or "").strip()
+    date = spoken_date(item)
     from quill.core.text_utils import plain_notes
 
     body = plain_notes(str(getattr(item, "body", "") or ""))
@@ -254,10 +274,24 @@ def open_family_news(
     )
 
     if items is None:
-        from quill.core.quillville.messages import audience_for_app, for_audience, load_messages
+        from quill.core.quillville.messages import (
+            audience_for_app,
+            for_audience,
+            load_messages,
+            load_state,
+        )
 
-        # Only what is tagged for Family News (an untagged, older item is).
-        items = for_audience(load_messages(), audience_for_app(app_key), surface="family_news")
+        # Only what is tagged for Family News (an untagged, older item is), and
+        # not what the person cleared on QuillVille's Notifications page: one
+        # person's news, cleared once for every app.
+        cleared = set(load_state().cleared)
+        items = [
+            item
+            for item in for_audience(
+                load_messages(), audience_for_app(app_key), surface="family_news"
+            )
+            if item.id not in cleared
+        ]
     news = sorted(items, key=lambda item: str(item.date), reverse=True)
     say = _say(host)
 

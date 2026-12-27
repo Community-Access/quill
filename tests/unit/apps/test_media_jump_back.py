@@ -219,6 +219,10 @@ class _Player(PlayerAudiobookshelfMixin, PlayerJumpsMixin):
     def _crossfade_after_load(self) -> None:
         pass
 
+    # No Audiobookshelf book is playing: _play_payload's one Audiobookshelf step
+    # hands every payload back unchanged.
+    _abs_play = None
+    _abs_payload = QuillMediaPlayerFrame._abs_payload
     _play_payload = QuillMediaPlayerFrame._play_payload
     _play_track_node = QuillMediaPlayerFrame._play_track_node
 

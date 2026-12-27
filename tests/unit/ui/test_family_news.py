@@ -65,14 +65,14 @@ def _press(dialog: Any, label: str) -> None:
 
 
 def test_a_row_leads_with_its_kind_and_news_says_none() -> None:
-    assert family_news.row_label(_item("a", kind="urgent")) == "Urgent -- A -- 2026-12-20"
+    assert family_news.row_label(_item("a", kind="urgent")) == "Urgent: A, 20 December 2026"
     assert family_news.row_label(_item("b", kind="notice", title="Update")).startswith("Notice")
-    assert family_news.row_label(_item("c")) == "C -- 2026-12-20"
+    assert family_news.row_label(_item("c")) == "C, 20 December 2026"
 
 
 def test_a_row_says_tip_first() -> None:
     row = family_news.row_label(_item("t", kind="tip", title="Arrow"))
-    assert row == "Tip -- Arrow -- 2026-12-20"
+    assert row == "Tip: Arrow, 20 December 2026"
 
 
 def test_the_text_says_until_when_a_notice_applies() -> None:
@@ -88,11 +88,11 @@ def test_the_text_says_until_when_a_notice_applies() -> None:
 def test_the_text_is_the_title_the_date_and_then_the_whole_body() -> None:
     item = _item("b", title="Big news", summary="Short.", body="First part.\n\nSecond part.")
     assert family_news.message_text(item) == (
-        "Big news\nPublished 2026-12-20.\n\nFirst part.\n\nSecond part."
+        "Big news\nPublished 20 December 2026.\n\nFirst part.\n\nSecond part."
     )
     # Without a body the summary is the whole message, in the same order.
     assert family_news.message_text(_item("s", title="Small")) == (
-        "Small\nPublished 2026-12-20.\n\nWords."
+        "Small\nPublished 20 December 2026.\n\nWords."
     )
 
 
@@ -155,7 +155,7 @@ def test_family_news_lists_newest_first_and_reading_a_message_marks_it_seen(
     ]
     family_news.open_family_news(_Host(), app_key="weather", items=items)
     assert seen["title"] == "Family News"
-    assert seen["rows"] == ["Old -- 2026-12-01", "Notice -- Act -- 2026-11-30"]
+    assert seen["rows"] == ["Old, 1 December 2026", "Notice: Act, 30 November 2026"]
     assert seen["start"].startswith("Old")
     assert seen["after"].startswith("Act")
     # Read here is read everywhere: QuillVille will not show the notice again,
@@ -335,7 +335,7 @@ def test_the_message_window_shows_the_whole_body_in_a_read_only_box(
     )
     assert family_news.show_message_dialog(host, item) == "details"
     assert seen["value"] == (
-        "Update now\nPublished 2026-12-20.\n\nOne.\n\nTwo.\n\nThree.\n\nApplies until 2027-01-31."
+        "Update now\nPublished 20 December 2026.\n\nOne.\n\nTwo.\n\nThree.\n\nApplies until 2027-01-31."
     )
     assert seen["style"] == (True, False)
     assert len(focused) == 1  # the focus starts in the message, and nothing is said

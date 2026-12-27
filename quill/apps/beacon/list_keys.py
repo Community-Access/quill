@@ -114,11 +114,15 @@ def open_destination(frame: Any) -> None:
 
 
 def focus_first_result(frame: Any) -> None:
-    """Move to the bookmark list with its first row selected (when it has one)."""
-    frame.results.SetFocus()
+    """Move to the bookmark list with its first row selected and focused (when it has one).
+
+    The row's state is set before the focus moves, so the reader lands on the
+    row at once instead of on a list with no focused row, then the row.
+    """
     if frame.results.GetItemCount():
-        frame.results.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
-        frame.results.Focus(0)
+        both = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
+        frame.results.SetItemState(0, both, both)
+    frame.results.SetFocus()
 
 
 def on_destination_key(frame: Any, event: Any) -> None:

@@ -179,7 +179,8 @@ Installed (**Ctrl+Shift+4**).
 
 The new releases of the apps QuillVille offers, newest first: which app,
 which version, and when. The notes of the selected release are below the
-list. An app's releases are listed from the version QuillVille first offered
+list. When the list is checked again, you stay on the release you were
+reading. An app's releases are listed from the version QuillVille first offered
 it at, so older releases never appear here. To see what an update to an app
 you have would change, use Update Notes for This App, below.
 
@@ -196,8 +197,34 @@ or a download, also has a **More Information** button. Help > Notifications
 (**Ctrl+Alt+Shift+F3**) and Help > Family News (**Ctrl+Alt+PageDown**) both
 open this page.
 
+Each row is the message's title, then the date it was published, said as
+"26 December 2026". When the list is checked again, you stay on the message
+you were reading.
+
 A tip is never counted as new and never shown to you unasked: it is there for
 when you look.
+
+### Clearing notifications
+
+Once you have read a message, you can clear it from the list. These commands
+are on the View menu and on the list's context menu (the Applications key or
+Shift+F10):
+
+- **Clear This Notification** (**Ctrl+D**, or Delete in the list) takes the
+  selected message off the list. You land on the next message, or on the one
+  before it if you cleared the last, and QuillVille tells you how many are
+  left, for example "Cleared. 3 left." When none are left, the focus moves to
+  the box below the list, which says so.
+- **Clear All Read Notifications** (**Ctrl+Shift+D**) clears every message you
+  have read. When more than five would go, QuillVille asks first, and the
+  question answers No if you just press Enter.
+- **Show Cleared Notifications** (**Ctrl+Shift+V**) lists the cleared messages
+  again, each starting with "Cleared". Press it again to hide them. QuillVille
+  hides them again each time it starts.
+- **Restore This Notification** (**Ctrl+Shift+Z**) puts a cleared message back.
+
+A message you clear here is cleared in Help > Family News in every QUILL app
+too, and a cleared message is never counted as new.
 
 ### When a notice opens by itself
 
@@ -272,8 +299,9 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   in the welcome: the installer, or the portable copy unpacked in the folder
   for portable apps. Until you choose, an installed QuillVille gets the
   installer and a portable QuillVille gets the portable copy, beside its own
-  folder, so the whole family can live together on one stick. Progress is shown in the status bar's Download cell, the row says
-  Working, and you hear one sentence when it is done. If QuillVille has not
+  folder, so the whole family can live together on one stick. A download
+  window opens, described below, the row says Working, and you hear one
+  sentence when it is done. If QuillVille has not
   read the published versions yet (it could not reach them, or Check for
   Updates Automatically is off), Install reads them first, then installs.
   Some installers bring a newer copy of the QuillVille Runtime, the shared
@@ -285,7 +313,8 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   installed -- it could not be verified, or the app does not publish one --
   but the app has an installer, QuillVille asks whether to install it with
   its installer instead. Yes installs it that way; No changes nothing.
-- **Update** (**Ctrl+U**) does the same for a newer version. First it shows
+- **Update** (**Ctrl+U**) does the same for a newer version, in the same
+  download window. First it shows
   what the update changes -- the same notes as the Apps page, in a box you
   read with the arrow keys -- with **Update** and **Cancel**: Enter or Alt+U
   updates, Escape changes nothing. If the app is open, QuillVille then asks,
@@ -294,8 +323,9 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
 - **Update All** (**Ctrl+Shift+U**) updates every app that has an update, one
   after another, and ends with one summary, such as "Updated 3 apps." An app
   that is open is left for later, and the summary says so.
-- **Repair** (**Ctrl+R**) reinstalls the version you already have. Use it when
-  an app will not start or something in it seems damaged.
+- **Repair** (**Ctrl+R**) reinstalls the version you already have, in the
+  same download window. Use it when an app will not start or something in it
+  seems damaged.
 - **Uninstall** (**Ctrl+Shift+Delete**, or Delete in the list) asks first,
   naming the app, then runs the app's own uninstaller. For a portable app it
   deletes the app's folder, after a second question that names the folder.
@@ -319,6 +349,33 @@ Alt+A, then I installs the selected app, and Alt+A, then O opens it.
   in, in File Explorer.
 - **Copy Its Download Link** (**Ctrl+Shift+L**) copies the address of the
   download QuillVille would use for the app, to share or to download yourself.
+
+### The download window
+
+When Install, Update or Repair starts a download, a window opens with a title
+such as "Downloading QUILL Scan 1.3.0". The focus starts in a box that says
+what is happening, for example "Downloading the installer: 48 MB of 230 MB,
+about 1 minute left", then "Checking the download", then "Starting the
+installer" or "Installing", and at the end the result. Read it again with the
+arrow keys at any time. A progress bar beside it shows the same.
+
+The window has its own place in Alt+Tab, so you can go back to QuillVille's
+main window while the download goes on. While you are in the main window,
+QuillVille tells you each quarter of the way, or every thirty seconds on a
+slow connection. While you are in the download window, or in another program,
+it stays quiet until the result.
+
+When you install several apps at once, each one has its own line in the same
+window, named for its app. **Cancel** (or Escape) stops every download still
+going in the window, deletes what had arrived, and tells you, for example
+"QUILL Scan 1.3.0: download cancelled. Nothing was installed." An installer
+that has already started keeps going. When everything has finished, the title
+says so and the button says **Close**.
+
+Update All and Install Updates Automatically work in the background and do
+not open this window; their progress is in the status bar's Download cell.
+
+### The context menu
 
 The context menu of a row (the Applications key or Shift+F10) has every one of
 these commands, each with its key in the label, and each is available only
@@ -371,7 +428,12 @@ menu, starts it in the notification area each time you sign in. A portable
 QuillVille does not offer it, because it must not leave anything behind on a
 computer it visits.
 
-To check now, use View > Refresh (**F5**). QuillVille updates itself the same
+To check now, use View > Refresh (**F5**). When the family has added an app
+since you last looked, Refresh says so first, with what the app does, for
+example "New in QuillVille: QUILL Scan. Scan paper and turn it into a page image
+and text you can read and edit. The app list is up to date.", with a short
+sound. A check
+in the background never says this; the app's row says New until you select it. QuillVille updates itself the same
 way every QUILL app does: Help > Check for Updates (**Ctrl+Alt+U**), from its
 own signed list of versions on the family's website. Help > Release Channel
 chooses Stable or Beta for QuillVille itself.
@@ -418,6 +480,10 @@ The Tools menu has tools for the whole family.
 | **Alt+1** | Apps Page |
 | **Alt+2** | What's New Page |
 | **Alt+3** | Notifications Page |
+| **Ctrl+D** | Clear This Notification |
+| **Ctrl+Shift+D** | Clear All Read Notifications |
+| **Ctrl+Shift+V** | Show Cleared Notifications |
+| **Ctrl+Shift+Z** | Restore This Notification |
 | **Alt+Shift+B** | Status Bar |
 | **Shift+F6** | Read Status Bar |
 | **Ctrl+Shift+B** | Back Up Family Settings... |

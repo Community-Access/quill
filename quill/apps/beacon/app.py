@@ -788,9 +788,7 @@ class BeaconFrame(
             self.search_box.Clear()  # its EVT_TEXT refreshes, and says the count once
             return
         if event.GetKeyCode() == wx.WXK_DOWN:
-            self.results.SetFocus()
-            if self.results.GetItemCount():
-                self.results.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
+            list_keys.focus_first_result(self)  # selected and focused: never "not selected"
             return
         event.Skip()
 

@@ -715,6 +715,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+I | About QuillVille | `quillville.about` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+U | Check for Updates... | `quillville.check_updates` |
+| Ctrl+D | Clear This Notification | `quillville.news_clear` |
 | Ctrl+F | Find the Right App | `quillville.find_app` |
 | Ctrl+F1 | QuillVille User Guide | `quillville.user_guide` |
 | Ctrl+I | Install | `quillville.app_install` |
@@ -728,6 +729,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+A | Check for Updates Automatically | `quillville.check_automatically` |
 | Ctrl+Shift+B | Back Up Family Settings... | `quillville.backup` |
 | Ctrl+Shift+C | Release Channel for This App... | `quillville.app_channel` |
+| Ctrl+Shift+D | Clear All Read Notifications | `quillville.news_clear_read` |
 | Ctrl+Shift+Delete | Uninstall... | `quillville.app_uninstall` |
 | Ctrl+Shift+E | Install with Installer | `quillville.app_install_installed` |
 | Ctrl+Shift+F | Open Its Folder | `quillville.app_folder` |
@@ -743,9 +745,11 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+R | Restore Family Settings... | `quillville.restore` |
 | Ctrl+Shift+T | Install as Portable | `quillville.app_install_portable` |
 | Ctrl+Shift+U | Update All | `quillville.update_all` |
+| Ctrl+Shift+V | Show Cleared Notifications | `quillville.news_show_cleared` |
 | Ctrl+Shift+W | Start QuillVille with Windows | `quillville.start_with_windows` |
 | Ctrl+Shift+X | Emergency Removal... | `quillville.emergency_removal` |
 | Ctrl+Shift+Y | Put New Apps on Beta | `quillville.default_beta` |
+| Ctrl+Shift+Z | Restore This Notification | `quillville.news_restore` |
 | Ctrl+U | Update | `quillville.app_update` |
 | Ctrl+W | Minimize to Tray | `quillville.to_tray` |
 | F5 | Refresh | `quillville.refresh` |
@@ -889,6 +893,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+C | Transport.chapter list | `radio.transport.chapter_list` |
 | Ctrl+Shift+Down | Transport.speed down | `radio.transport.speed_down` |
 | Ctrl+Shift+F | Add Playing Station to Favorites | `radio.toggle_playing_favorite` |
+| Ctrl+Shift+F12 | Arrange Stations... | `radio.arrange_stations` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+F9 | Stop Watching for Changes | `radio.ai_watch_stop` |
 | Ctrl+Shift+G | Transport.go to player | `radio.transport.go_to_player` |
