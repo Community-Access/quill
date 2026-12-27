@@ -2,6 +2,8 @@
 
 ## 2.0.0
 
+- **Publish to WriteFreely.** Tools > Share > Publish to WriteFreely... (Alt+T, V, W) sends the document to Write.as or any WriteFreely instance: sign in once with the instance address, your username and your password, check the title, and choose one of your blogs or Drafts. A window then says where the post went, with Copy Link and Open in Browser. Your password is never saved; only the sign-in WriteFreely gives back is kept, in the Windows Credential Manager, and Sign Out of WriteFreely (Alt+T, V, O) forgets it. The submenu that was Tools > Share via Mastodon is now Tools > Share, QUILL's name for it, and still opens with Alt+T, V. The same as QUILL.
+
 - **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a Project Task now work on My ChatGPT plan. QUILL Lite sends your task and its own tools to OpenAI and nothing else, every step that changes something still asks first, and each step counts toward your plan's usage. When your plan's usage limit is reached, the task pauses with the limit sound; QUILL Lite cannot tell when the limit resets, and nothing is sent again until you ask. Choose Your AI says "Agent tasks: yes." for the plan. The same as QUILL.
 
 - **Codex runs tasks.** Codex, for tasks, is in Choose Your AI, and a document or project task can run on it; if you chose Codex, it stays your choice. QUILL Lite now ships OpenAI's code-mode helper beside the Codex program, without which every tool call in a Codex task failed. Codex is being verified on real plans. With both your ChatGPT plan and Codex available, Auto runs a task on your ChatGPT plan. The same as QUILL.

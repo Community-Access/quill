@@ -4,7 +4,7 @@ This chapter is about the work that is bigger than one document. It starts
 small, with sticky notes you can jot from anywhere in Windows, and grows from
 there: notebooks of related files, a binder for a whole book, a vault of
 linked notes, keeping your work in step between computers, posting to
-Mastodon and working with git. It ends with the other apps in the QuillVille
+Mastodon and WriteFreely, and working with git. It ends with the other apps in the QuillVille
 family. Dip in when you need a piece of it; none of it changes how ordinary
 editing works.
 
@@ -487,7 +487,7 @@ same time. Treat it like any shared file, one writer at a time.
 ## Publishing
 
 You can share what you write without leaving QUILL. This topic covers
-posting to Mastodon.
+posting to Mastodon and publishing to a WriteFreely blog.
 
 ### Posting to Mastodon
 
@@ -581,6 +581,57 @@ Three more changes make the profile easier on the ear:
 
 If the account is private, or your server does not share its posts, the
 profile still opens; the Recent posts list is simply not there.
+
+### Publishing to WriteFreely
+
+WriteFreely is blogging software you can run yourself; Write.as is the best
+known place that runs it. QUILL can send the document you are writing to your
+WriteFreely blog, or save it to your Drafts there, in a few keystrokes.
+
+1. Choose **Tools > Share > Publish to WriteFreely...** (`Alt+T`, `R`, `W`).
+2. The first time, QUILL asks you to sign in. Type your **instance address**
+   (`write.as` for Write.as itself, or your own instance's address, such as
+   `blog.example.org`), your **username** and your **password**, then press
+   **Sign In**. If the instance turns the sign-in down, the window stays open,
+   QUILL says why, and the cursor goes back to the box to fix.
+3. QUILL says "Getting your blogs" and opens **Publish to WriteFreely**. The
+   **Title** box holds the document's title, ready to change: a first line
+   such as `# My Post` becomes the title (and is not repeated in the post),
+   and otherwise it is the file's name. Leave it empty and WriteFreely uses
+   the post's first heading, if it has one.
+4. In **Where it goes**, choose one of your blogs, or **Drafts (only you can
+   see it)**. A blog publishes the post for readers straight away. Drafts
+   keeps it unpublished, where only you can see it, until you publish it on
+   WriteFreely. The button says **Publish** or **Save Draft** to match.
+5. Press Enter. QUILL says where the post is going, then opens a window that
+   says where it went and gives its address. **Copy Link** puts the address
+   on the clipboard, **Open in Browser** shows the post, and Escape closes the
+   window.
+
+The first time, Drafts is chosen, so nothing goes public by accident. After
+that, QUILL starts on whichever blog your last post went to.
+
+The post goes as Markdown, which is what WriteFreely uses. A Markdown or
+plain text document goes as it is; an HTML document and a rich text
+document are turned into Markdown first, so headings, bold, italic, lists and
+links come through.
+
+**Your password is never saved.** It is sent once, to sign in. What QUILL
+keeps is the sign-in that WriteFreely gives back, in the Windows Credential
+Manager, so you do not have to sign in every time. QUILL Lite uses the same
+sign-in, so signing in from either editor signs in both.
+
+**Signing out.** Choose **Tools > Share > Sign Out of WriteFreely**
+(`Alt+T`, `R`, `O`), or press **Sign Out** in the Publish to WriteFreely
+window. QUILL ends the sign-in on your instance and forgets it on this
+computer. It keeps your instance address and username, so next time you only
+type the password. If your instance cannot be reached, QUILL still forgets the
+sign-in here and says so.
+
+If your sign-in has ended on the instance (it was signed out somewhere else,
+or it expired), QUILL says so and asks you to sign in again; nothing is lost.
+QUILL talks to your instance only when you sign in, publish or sign out, and
+never in Safe Mode.
 
 ## Local Git
 

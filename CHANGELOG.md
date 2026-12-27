@@ -2,6 +2,23 @@
 
 ## 1.0.0
 
+### Publish to WriteFreely (2026-12-27)
+
+- **Your document, on your WriteFreely blog.** Tools > Share > Publish to
+  WriteFreely... (Alt+T, R, W) sends the document to Write.as or any
+  WriteFreely instance. Sign in once with the instance address, your
+  username and your password; then check the title (the document's first
+  heading, or its file name) and choose one of your blogs, or Drafts, where
+  only you can see it until you publish it there. The post goes as Markdown;
+  rich text and HTML are turned into Markdown first. A window then says
+  where the post went, with Copy Link and Open in Browser.
+- **Your password is never saved.** QUILL keeps only the sign-in WriteFreely
+  gives back, in the Windows Credential Manager. Tools > Share > Sign Out of
+  WriteFreely (Alt+T, R, O) ends it on the instance and on this computer. An
+  ended sign-in asks for the password again instead of failing.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
 ### Agent tasks on your ChatGPT plan (2026-12-25)
 
 - **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a
