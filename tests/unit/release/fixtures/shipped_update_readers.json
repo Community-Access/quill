@@ -364,6 +364,62 @@
       ],
       "runtime": "own PyInstaller build in its own repository, no shared runtime",
       "notes": "QUILL lists its repository's releases in updates/v2/perspectivemeetings.json (publish_release.py --existing); its tag is that repository's plain v<number>, with no build. The channel is fixed at stable in the build, so a release reaches these copies only once it is promoted to Stable."
+    },
+    {
+      "app": "radio",
+      "versions": [
+        "4.0.0+3"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "Quill-Radio",
+      "channel": "stable",
+      "reports_up_to": "4.0.0+3",
+      "reports_note": "quill-app-version.ini [app] version/version_build beside the launcher (installed_app_version), else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "Quill-Radio-Setup-Shared-{version}.exe",
+        "source": "standalone/radio/installer/quill-radio.iss"
+      },
+      "portable": {
+        "name": "Quill-Radio-Portable-{version}.zip",
+        "source": "standalone/radio/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\u0003.14 slot chosen by /CHANNEL=)",
+      "reader_note": "its first release on the signed v2 feed (2026-12-27, Stable the same day); 3.0.x copies find it through their GitHub first-page reader (the row above), which is why the release page budget keeps 3.0.4 within the first 20"
+    },
+    {
+      "app": "cast",
+      "versions": [
+        "2.0.0+1"
+      ],
+      "reader": "v2-feed",
+      "asset_prefix": "QUILL-Cast",
+      "channel": "stable",
+      "reports_up_to": "2.0.0+1",
+      "reports_note": "quill-app-version.ini [app] version/version_build beside the launcher (installed_app_version), else the newest 3.14 runtime's constant",
+      "installer": {
+        "name": "QUILL-Cast-Setup-Shared-{version}.exe",
+        "source": "standalone/cast/installer/quill-cast-shared.iss"
+      },
+      "portable": {
+        "name": "QUILL-Cast-Portable-{version}.zip",
+        "source": "standalone/cast/scripts/build_release.ps1"
+      },
+      "installer_args": [
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CHANNEL=",
+        "/LOG="
+      ],
+      "runtime": "bundled in the installer (Runtime\u0003.14 slot chosen by /CHANNEL=)",
+      "reader_note": "its first release (2026-12-27, Stable the same day), and the first on the signed v2 feed; Cast 1.0.0 read a repository that no longer exists, so 1.0 users install 2.0 by hand and no 1.0 row is kept"
     }
   ]
 }
