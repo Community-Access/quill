@@ -206,7 +206,7 @@
         "/LOG="
       ],
       "runtime": "bundled in the installer (Runtime\\3.14 slot chosen by /CHANNEL=)",
-      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own. At quill-quillville-v1.1.0-build.1 (d998f5ed, promoted Stable 2026-12-27), the feed reader, verification key, versioning and update check are unchanged; the now-platform profile replaces own_feed without changing the reader. The installer and portable version/version_build markers and asset name templates are unchanged; the shipped app reports 1.1.0+1",
+      "reader_note": "its first release (contract rule 7). Help > Check for Updates runs the shared updater (quill/core/updater, quill/ui/updates) on its own profile (own_feed=True at its tag); that code, versioning.py, release_tags.py and feed-pub.key are byte-identical between quill-weather-v3.2.0-build.1 and quill-quillville-v1.0.0-build.1, so it runs the frozen v2-feed reader and needs no copy of its own",
       "rebuild_note": "1.0.0+2 (2026-12-24, published to Stable the same day) is a same-number rebuild that fixes installing an app from QuillVille; 1.0.0+3 (2026-12-25, published to Stable the same day) installs the portable copy of an app released from its own repository. test_feed_readers_take_a_rebuild_of_the_number_they_are_on holds that a copy reporting 1.0.0+1 is offered it under the same file names"
     },
     {
@@ -284,7 +284,7 @@
         "/LOG="
       ],
       "runtime": "own PyInstaller onedir, no shared runtime",
-      "reader_note": "its first release on the signed v2 feed (2026-12-26): Help > Check for updates reads quillscan.json through feed_fetch.releases_for_check, falling back to the GitHub listing only when no feed is published. At quill-quillscan-v1.3.1-build.1 (8691eb25, promoted Stable 2026-12-27), the shared feed reader, verification key, versioning, installed version lookup and offer logic are unchanged; its installer and portable name templates and version/version_build markers remain unchanged, and the signed build reports 1.3.1+1"
+      "reader_note": "its first release on the signed v2 feed (2026-12-26): Help > Check for updates reads quillscan.json through feed_fetch.releases_for_check, falling back to the GitHub listing only when no feed is published"
     },
     {
       "app": "quill",

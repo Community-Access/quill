@@ -58,7 +58,7 @@ def test_next_hour_uses_fresh_regular_forecast_without_submitting_another_job(mo
     home_views.render_next_hour(host, place, WeatherSettings(temperature_unit="C"))
     host._task_manager.submit.assert_not_called()
     rendered = host._home_set_text.call_args.args[0]
-    assert "between 15 and 30" in rendered
+    assert "(15 to 30 minutes from now)" in rendered
     assert "3.0 millimeters" in rendered
     assert "not live radar" in rendered
 
