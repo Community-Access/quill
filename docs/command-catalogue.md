@@ -187,6 +187,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
 - Preferences Hub: Tools, Preferences Hub.
+- Publish to Ghost: Tools, Share, Publish to Ghost.
 - Publish to Micro.blog or Micropub: Tools, Share, Publish to Micro.blog or Micropub.
 - Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
@@ -204,6 +205,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Send to Tray: View, Send to Tray.
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
+- Sign Out of Ghost: Tools, Share, Sign Out of Ghost.
 - Sign Out of Micro.blog or Micropub: Tools, Share, Sign Out of Micro.blog or Micropub.
 - Sign Out of Scribe: Tools, Scribe for Documents.
 - Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.
@@ -367,6 +369,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
+- Publish to Ghost: Tools, Share, Publish to Ghost.
 - Publish to Micro.blog or Micropub: Tools, Share, Publish to Micro.blog or Micropub.
 - Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
@@ -377,6 +380,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Scribe Status: Tools, Scribe for Documents.
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
+- Sign Out of Ghost: Tools, Share, Sign Out of Ghost.
 - Sign Out of Micro.blog or Micropub: Tools, Share, Sign Out of Micro.blog or Micropub.
 - Sign Out of Scribe: Tools, Scribe for Documents.
 - Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.

@@ -67,7 +67,8 @@ class MicropubSignInDialog(BlogSignInWindow):
             intro=(
                 "Paste an app token from your site, then press Sign In. On Micro.blog, "
                 "tokens are under Account, then App tokens. Or press Sign In with Browser "
-                "to approve QUILL on your site's own page. QUILL keeps only the token."
+                "to approve QUILL on your site's own page. QUILL saves the token, never "
+                "a password."
             ),
         )
         #: True while the browser way is pending; its answer may come while the

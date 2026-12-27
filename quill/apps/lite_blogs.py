@@ -1,7 +1,8 @@
 """QUILL Lite's adapter for the blog providers: QUILL's commands over one of its windows.
 
 Every command is a provider's commands mixin -- :mod:`quill.ui.writefreely_commands`,
-:mod:`quill.ui.micropub_commands` -- the classes QUILL's main frame mixes in
+:mod:`quill.ui.micropub_commands`, :mod:`quill.ui.ghost_commands` -- the classes
+QUILL's main frame mixes in
 (``quill/ui/main_frame_blogs.py``). This adapter only names what a QUILL Lite
 window calls the things those classes ask their host for, and it has no
 commands of its own (``tests/unit/ui/test_blog_shared_commands.py``). Each
@@ -12,13 +13,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.ghost_commands import GhostCommandsMixin
 from quill.ui.micropub_commands import MicropubCommandsMixin
 from quill.ui.writefreely_commands import WriteFreelyCommandsMixin
 
 __all__ = ["LiteBlogs"]
 
 
-class LiteBlogs(WriteFreelyCommandsMixin, MicropubCommandsMixin):
+class LiteBlogs(WriteFreelyCommandsMixin, MicropubCommandsMixin, GhostCommandsMixin):
     """The shared blog commands, hosted by one QUILL Lite window."""
 
     def __init__(self, window: Any) -> None:

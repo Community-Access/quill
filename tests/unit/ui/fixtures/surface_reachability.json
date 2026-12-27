@@ -158,6 +158,7 @@
   "quill.ui.font_format_dialog": "reachable",
   "quill.ui.forms_dialogs": "reachable",
   "quill.ui.forms_fill_window": "reachable",
+  "quill.ui.ghost_commands": "reachable",
   "quill.ui.git_worktree_dialogs": "reachable",
   "quill.ui.github_api_console": "reachable",
   "quill.ui.github_artifacts_dialog": "reachable",

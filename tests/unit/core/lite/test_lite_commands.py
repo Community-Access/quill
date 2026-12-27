@@ -233,6 +233,12 @@ KEYLESS_WITH_REASON: dict[str, str] = {
         "(rule 9). Tools > Share (Alt+T, V), then M or U."
         for handler in ("cmd_publish_to_micropub", "cmd_micropub_sign_out")
     },
+    **{
+        handler: "As in QUILL (rule 2), where the Ghost commands are keyless too: "
+        "publishing a post is occasional and opens a window that asks where it goes "
+        "(rule 9). Tools > Share (Alt+T, V), then G or H."
+        for handler in ("cmd_publish_to_ghost", "cmd_ghost_sign_out")
+    },
     "cmd_open_from_url": "Reached another way, as in QUILL, where Open from URL has "
     "no key either: a link usually arrives on the clipboard, and Open from Clipboard "
     "(Ctrl+Alt+Shift+Enter) opens it. This row is for typing an address -- Alt+F, F.",

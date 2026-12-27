@@ -1007,6 +1007,61 @@ this when you sign out.</p>
 <p>If the site stops accepting the token, QUILL says your sign-in has
 ended and asks you to sign in again; nothing is lost. QUILL talks to
 your site only when you sign in or publish, and never in Safe Mode.</p>
+<h3 id="publishing-to-ghost">Publishing to Ghost</h3>
+<p>Ghost is a publishing platform for blogs and newsletters, on
+Ghost(Pro) or a server of your own. QUILL can send the document you are
+writing to your Ghost site, published or as a draft.</p>
+<p><strong>Before you start, make a key.</strong> In Ghost Admin, go to
+<strong>Settings</strong>, then <strong>Integrations</strong>, then
+<strong>Add custom integration</strong>. Give it a name such as QUILL,
+and Ghost shows an <strong>Admin API key</strong>: two codes with a
+colon between them. Copy it. (The Content API key beside it can only
+read, so it will not work.)</p>
+<ol type="1">
+<li>Choose <strong>Tools &gt; Share &gt; Publish to Ghost…</strong>
+(<code>Alt+T</code>, <code>R</code>, <code>G</code>).</li>
+<li>The first time, QUILL asks you to sign in. Type your site’s address
+in the <strong>Site address</strong> box, such as
+<code>example.com</code>, paste the key into the <strong>Admin API
+key</strong> box, and press <strong>Sign In</strong>. If the address or
+the key is wrong, the window stays open, QUILL says what is wrong, and
+the cursor goes to the box to fix.</li>
+<li><strong>Publish to Ghost</strong> opens. The <strong>Title</strong>
+box holds the document’s title, ready to change: a first line such as
+<code># My Post</code> becomes the title (and is not repeated in the
+post), and otherwise it is the file’s name.</li>
+<li>In <strong>Where it goes</strong>, choose your site to publish now,
+or its drafts to keep the post where only you can see it. The button
+says <strong>Publish</strong> or <strong>Save Draft</strong> to
+match.</li>
+<li>Press Enter. QUILL says where the post is going, then opens a window
+that says where it went and gives its address. For a published post that
+is the post itself; for a draft it is the draft’s place in Ghost’s
+editor, where you can finish and publish it. <strong>Copy Link</strong>
+puts the address on the clipboard, <strong>Open in Browser</strong>
+opens it, and Escape closes the window.</li>
+</ol>
+<p>The first time, the drafts row is chosen, so nothing goes public by
+accident. After that, QUILL starts where your last post went.</p>
+<p><strong>How the post is written.</strong> QUILL sends Ghost HTML, so
+headings, bold, italic, lists and links come through. A Markdown, rich
+text or HTML document is converted first.</p>
+<p><strong>No password is ever saved.</strong> QUILL keeps only the key,
+in the Windows Credential Manager, so you do not have to sign in every
+time. The key itself never leaves your computer: each request carries a
+short-lived pass made from it, which runs out in five minutes. QUILL
+Lite uses the same sign-in, so signing in from either editor signs in
+both.</p>
+<p><strong>Signing out.</strong> Choose <strong>Tools &gt; Share &gt;
+Sign Out of Ghost</strong> (<code>Alt+T</code>, <code>R</code>,
+<code>H</code>), or press <strong>Sign Out</strong> in the Publish
+window. QUILL forgets the key on this computer and keeps your site’s
+address for next time. The key still works until you delete the
+integration in Ghost Admin, under <strong>Settings</strong>, then
+<strong>Integrations</strong>; QUILL says this when you sign out.</p>
+<p>If Ghost stops accepting the key, QUILL says so and asks you to sign
+in again; nothing is lost. QUILL talks to your site only when you sign
+in or publish, and never in Safe Mode.</p>
 <h2 id="local-git">Local Git</h2>
 <p><strong>Tools &gt; Local Git</strong> brings the two hardest parts of
 everyday git into QUILL as guided steps you can follow by ear: resolving

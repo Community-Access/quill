@@ -7,6 +7,7 @@ from quill.core.error_codes import CodedError
 WORDPRESS_PROVIDER_ID = "wordpress"
 WRITEFREELY_PROVIDER_ID = "writefreely"
 MICROPUB_PROVIDER_ID = "micropub"
+GHOST_PROVIDER_ID = "ghost"
 
 PUBLISHING_OPERATION_VERIFY = "verify"
 PUBLISHING_OPERATION_BROWSE = "browse"
@@ -37,6 +38,7 @@ AUTH_METHOD_PASSWORD = "password"
 AUTH_METHOD_BROWSER_SESSION = "browser_session"
 AUTH_METHOD_EMAIL_LINK = "email_link"
 AUTH_METHOD_ACCESS_TOKEN = "access_token"
+AUTH_METHOD_API_KEY = "api_key"
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +96,12 @@ AUTH_METHOD_DEFINITIONS: dict[str, PublishingAuthMethodDefinition] = {
         id=AUTH_METHOD_ACCESS_TOKEN,
         name="App token",
         description="Use a token the site gives you for one app, instead of a password.",
+        requires_secret=True,
+    ),
+    AUTH_METHOD_API_KEY: PublishingAuthMethodDefinition(
+        id=AUTH_METHOD_API_KEY,
+        name="Admin API key",
+        description="Use a key the site gives one integration, instead of a password.",
         requires_secret=True,
     ),
 }
@@ -156,6 +164,34 @@ PROVIDER_DEFINITIONS: dict[str, PublishingProviderDefinition] = {
         default_content_format="html",
         supported_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
         implemented_auth_methods=(AUTH_METHOD_ACCESS_TOKEN, AUTH_METHOD_BROWSER_SESSION),
+        supported_content_kinds=("post",),
+        implemented_content_kinds=("post",),
+        supported_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        implemented_operations=(
+            PUBLISHING_OPERATION_VERIFY,
+            PUBLISHING_OPERATION_CREATE,
+            PUBLISHING_OPERATION_PUBLISH,
+        ),
+        content_kind_labels={"post": "Post"},
+        content_kind_plural_labels={"post": "Posts"},
+    ),
+    # Ghost (quill/core/ghost): a site's Admin API key, which signs a short-lived
+    # token for each request; the key is the secret.
+    GHOST_PROVIDER_ID: PublishingProviderDefinition(
+        id=GHOST_PROVIDER_ID,
+        name="Ghost",
+        help_text=(
+            "Works with any Ghost site, on Ghost(Pro) or your own server. Posts are "
+            "published or kept as drafts, using an Admin API key from a custom "
+            "integration."
+        ),
+        default_content_format="html",
+        supported_auth_methods=(AUTH_METHOD_API_KEY,),
+        implemented_auth_methods=(AUTH_METHOD_API_KEY,),
         supported_content_kinds=("post",),
         implemented_content_kinds=("post",),
         supported_operations=(

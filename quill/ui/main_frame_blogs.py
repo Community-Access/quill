@@ -2,7 +2,8 @@
 
 An adapter, the shape of ``main_frame_mastodon_social.py``: every command is in
 a provider's commands mixin -- :mod:`quill.ui.writefreely_commands`,
-:mod:`quill.ui.micropub_commands` -- which QUILL Lite reaches too
+:mod:`quill.ui.micropub_commands`, :mod:`quill.ui.ghost_commands` -- which QUILL
+Lite reaches too
 (``quill/apps/lite_blogs.py``). What is QUILL's own here is the host's half --
 the document as Markdown, and the menu rows -- and
 ``tests/unit/ui/test_blog_shared_commands.py`` asserts this module defines
@@ -14,6 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.ui.ghost_commands import GHOST_ROWS, GhostCommandsMixin
 from quill.ui.micropub_commands import MICROPUB_ROWS, MicropubCommandsMixin
 from quill.ui.writefreely_commands import WRITEFREELY_ROWS, WriteFreelyCommandsMixin
 
@@ -24,10 +26,11 @@ __all__ = ["BLOG_SHARE_GROUPS", "BlogShareMenuMixin"]
 BLOG_SHARE_GROUPS: tuple[tuple[tuple[str, str, str], ...], ...] = (
     WRITEFREELY_ROWS,
     MICROPUB_ROWS,
+    GHOST_ROWS,
 )
 
 
-class BlogShareMenuMixin(WriteFreelyCommandsMixin, MicropubCommandsMixin):
+class BlogShareMenuMixin(WriteFreelyCommandsMixin, MicropubCommandsMixin, GhostCommandsMixin):
     """The shared blog commands, hosted by QUILL's main frame."""
 
     def _blog_post_source(self) -> tuple[str, str] | None:

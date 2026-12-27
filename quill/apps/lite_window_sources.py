@@ -191,6 +191,18 @@ class DocumentSourcesMixin:
 
         LiteBlogs(self).micropub_sign_out()
 
+    def cmd_publish_to_ghost(self) -> None:
+        """Tools > Share > Publish to Ghost: published, or as a draft."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).publish_to_ghost()
+
+    def cmd_ghost_sign_out(self) -> None:
+        """Tools > Share > Sign Out of Ghost: forget the key here."""
+        from quill.apps.lite_blogs import LiteBlogs
+
+        LiteBlogs(self).ghost_sign_out()
+
     def cmd_open_from_clipboard(self) -> None:
         """Open what the clipboard holds: files, a path, or a link."""
         from quill.core.open_sources import FILES, NOTHING_TO_OPEN, URL, clipboard_sentence
