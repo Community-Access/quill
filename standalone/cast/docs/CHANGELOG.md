@@ -620,8 +620,9 @@ everything that failed in Cast while a web browser could play it was fixed.
   **User Guide** is Alt+H, then D.
 - **Offline books**: choose Full setup, or keep Documentation selected in
   Custom, to keep the user guide, release notes and this page on your
-  computer. Compact leaves them out. Desktop and start-up options in the
-  installer start unchecked.
+  computer. Compact leaves them out. In Setup, Create a desktop icon starts
+  unchecked and an update keeps your last choice; Launch QUILL Cast now, on
+  the last page, starts checked.
 
 ### An episode says when its download failed or its file has gone (2026-11-28)
 

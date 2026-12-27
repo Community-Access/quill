@@ -69,10 +69,10 @@ def test_number_follows_pin_group_and_a_missing_number_speaks_only_once(host):
 
 def test_cancel_at_both_prompts_is_silent_and_does_not_save(host, monkeypatch):
     monkeypatch.setattr(place_shortcuts, "_choose", lambda *_a: None)
-    assert host.key("M", alt=True, shift=True)
+    assert host.key("U", alt=True, shift=True)
     monkeypatch.setattr(place_shortcuts, "_choose", lambda *_a: 0)
     monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *a, **kw: None)
-    assert host.key("M", alt=True, shift=True)
+    assert host.key("U", alt=True, shift=True)
     host._library_find_active = lambda: True
     host._library_find_query = lambda: "News"
     assert host.key("L", alt=True, shift=True)
@@ -106,7 +106,7 @@ def test_mixed_report_orders_episode_and_collection_and_deletes_only_reference(h
     assert host.key("G", alt=True, shift=True)
     monkeypatch.setattr(place_shortcuts, "_choose", lambda *_a: 0)
     monkeypatch.setattr(place_shortcuts, "name_prompt", lambda *a, **kw: "Sleep")
-    assert host.key("M", alt=True, shift=True)
+    assert host.key("U", alt=True, shift=True)
     host.selection = ("show", "a")
     assert host.key("G", alt=True, shift=True)
     assert len(host.said) == 3

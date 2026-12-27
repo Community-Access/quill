@@ -15,7 +15,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | Key | Action |
 | --- | --- |
 | **Ctrl+N** | Add Podcast |
-| **Ctrl+Alt+Shift+F9** | Browse Podcasts... (G) |
+| **Ctrl+Alt+Shift+F9** | Browse Podcasts |
 | **Ctrl+F** | Find |
 | **F5** | Refresh Feed |
 | **Ctrl+F5** | Refresh All Now |
