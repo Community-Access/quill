@@ -20,6 +20,7 @@ class _Chat:
     """Stands in for the AI Conversation window where ``open_for`` builds it."""
 
     last: Any = None
+    answer_list = False
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         type(self).last = self
@@ -27,6 +28,10 @@ class _Chat:
         self.steps: list[str] = []
         self.placed: tuple[Any, int] | None = None
         self._transcript = object()
+        self._answer_list = object()
+
+    def _reading_control(self) -> Any:
+        return self._answer_list if self.answer_list else self._transcript
 
     def Show(self) -> None:  # noqa: N802 - wx spelling
         self.steps.append("shown")
@@ -81,18 +86,26 @@ def _finds(monkeypatch, result: Any) -> list[tuple[Any, ...]]:
     return asked
 
 
+@pytest.mark.parametrize("answer_list", [False, True])
 def test_the_menu_command_opens_the_conversation_on_the_message_that_matched(
-    lite_window, chat, monkeypatch, wx_call_after
+    lite_window, chat, monkeypatch, wx_call_after, answer_list
 ) -> None:
+    import wx
+
     from quill.ui.hosted_ai_dialogs import take_focus
     from quill.ui.hosted_ai_find_chats import cache_for
 
     win = lite_window("My chapter.")
+    chat.answer_list = answer_list
     monkeypatch.setattr(win, "_ai_service", lambda: _Service())
     session = SimpleNamespace(title="Plot notes")
     asked = _finds(monkeypatch, (session, 3))
     later: list[tuple[Any, tuple[Any, ...]]] = []
     wx_call_after(lambda fn, *args, **_kw: later.append((fn, args)))
+    # This fake window deliberately tests the queued native event-loop path.
+    # On a headless run it has no actual App; simulate only App presence.
+    if wx.GetApp() is None:
+        monkeypatch.setattr(wx, "GetApp", lambda: object())
 
     (lambda w: w.cmd_ai_find_conversations())(win)
 
@@ -111,7 +124,7 @@ def test_the_menu_command_opens_the_conversation_on_the_message_that_matched(
     # Shown, then put on the match, with focus asked for on the transcript.
     assert frame.steps == ["shown", "placed"]
     assert frame.placed == (session, 3)
-    assert frame._focus_target is frame._transcript
+    assert frame._focus_target is (frame._answer_list if answer_list else frame._transcript)
     # Focus first, and only then the one thing the reader cannot know.
     assert [fn for fn, _a in later][0] is take_focus
     assert win.announcements == []

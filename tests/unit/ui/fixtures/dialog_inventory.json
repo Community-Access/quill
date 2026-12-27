@@ -1002,6 +1002,7 @@
   "quill/ui/media/winamp_mixin.py::MediaWinampKeysMixin._winamp_jump_to_file::wx.TextEntryDialog": "native",
   "quill/ui/menu_palette.py::open_menu_palette::wx.Dialog": "hardened_custom",
   "quill/ui/mic_sound_dialog.py::MicSoundDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/ui/native_agent_views.py::_chooser::wx.SingleChoiceDialog": "native",
   "quill/ui/next_step_box.py::NextStepBox.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/notes_reader.py::NotesReader.find::wx.TextEntryDialog": "native",
   "quill/ui/notification_center.py::open_notification_center::wx.Dialog": "hardened_custom",

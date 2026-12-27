@@ -477,6 +477,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
 - Add an Audiobook Collection: the Community menu.
+- Audiobookshelf Servers: the Station menu.
 - ChatGPT Account: the AI menu, Accounts and Usage.
 - Connect YouTube Account: the Station menu.
 - Disconnect YouTube Account: the Station menu.

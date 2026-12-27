@@ -46,7 +46,6 @@ import wx
 
 from quill.core.ai.conversation_model import SessionState
 from quill.core.ai.hosted_chat import Conversation, reads_as_declined
-from quill.ui.agent_views_host import AgentViewsHost
 from quill.ui.ai_conversation_tools import (
     RecentMessageReader,
     bind_recent_message_keys,
@@ -58,6 +57,7 @@ from quill.ui.hosted_ai_chat_more import ChatMoreMixin
 from quill.ui.hosted_ai_chat_replies import ChatRepliesMixin
 from quill.ui.hosted_ai_choose_commands import choose_first
 from quill.ui.hosted_ai_dialogs import _PAD, _read_only, focus_on, show_problem
+from quill.ui.native_agent_views import hosted_chat_views
 from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import size_window_for_reading
 from quill.ui.update_apply import hold_chat_while_open
@@ -123,10 +123,10 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             lines=10,
         )
 
-        self._views = AgentViewsHost(
-            self._conversation.model, lambda row: self._append_classic(row.classic_text or "")
-        )
         self._add_before_message(panel, sizer)  # an app's quick list (hosted_ai_app_ask)
+        self._views = hosted_chat_views(
+            self, panel, sizer, ask=context is not None or type(self).__name__ == "AppAskFrame"
+        )
         label = wx.StaticText(panel, label="Your &message")
         self._message = make_prompt_box(  # Enter, Shift+Enter, code blocks (#2549)
             panel,
@@ -436,11 +436,8 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
             if turn.role in ("user", "assistant") and turn.text.strip():
                 refused = turn.role == "assistant" and reads_as_declined(turn.text)
                 conversation.add(turn.role, turn.text, declined=refused)
-        self._views.close()
         self._conversation = conversation
-        self._views = AgentViewsHost(
-            conversation.model, lambda row: self._append_classic(row.classic_text or "")
-        )
+        self._views.reset_model(conversation.model)
         self._session = session
         self._list_position = None
         self._told_set_aside = False
@@ -457,11 +454,8 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     def _start_over(self) -> None:
         self._leave_pending_behind()
-        self._views.close()
         self._conversation = Conversation()
-        self._views = AgentViewsHost(
-            self._conversation.model, lambda row: self._append_classic(row.classic_text or "")
-        )
+        self._views.reset_model(self._conversation.model)
         self._session = None
         self._list_position = None
         self._told_set_aside = False

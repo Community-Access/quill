@@ -176,7 +176,11 @@ class ChatMoreMixin:
         # Said before focus moves, so it does not cut off the reader reading the
         # line the caret is on, which is the message that matched.
         self._announce(self._place_at(session, index))
-        self._transcript.SetFocus()  # type: ignore[attr-defined]
+        self._reading_control().SetFocus()
+
+    def _reading_control(self) -> Any:
+        views = getattr(self, "_views", None)
+        return views.reading_control if views is not None else self._transcript
 
     def _place_at(self, session: Any, index: int) -> str:
         """Load *session* with the caret on message *index*, saying nothing;
@@ -191,12 +195,14 @@ class ChatMoreMixin:
             self._announce = announce
         turns = self._conversation.turns  # type: ignore[attr-defined]
         transcript = self._transcript  # type: ignore[attr-defined]
-        # Messages are a blank line apart; a message may itself run over lines.
-        line = sum(turn.text.count("\n") + 2 for turn in turns[:index])
-        position = transcript.XYToPosition(0, line)
-        if position >= 0:
-            transcript.SetInsertionPoint(position)
-            transcript.ShowPosition(position)
+        views = getattr(self, "_views", None)
+        if views is None or not views.place_hosted_message(index):
+            # Messages are a blank line apart; a message may itself run over lines.
+            line = sum(turn.text.count("\n") + 2 for turn in turns[:index])
+            position = transcript.XYToPosition(0, line)
+            if position >= 0:
+                transcript.SetInsertionPoint(position)
+                transcript.ShowPosition(position)
         self._list_position = index  # type: ignore[attr-defined]
         return f"Opened {session.title}, on message {index + 1} of {len(turns)}."
 
