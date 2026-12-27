@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Player 1.0: press play, and it remembers where you
+were</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1
+id="quill-player-10-press-play-and-it-remembers-where-you-were">QUILL
+Player 1.0: press play, and it remembers where you were</h1>
+<p>You stopped the audiobook last night halfway through a sentence. This
+evening you open QUILL Player, and before you touch a key it says the
+book’s title and where you are. You press X, and the narrator picks up
+that same sentence. A minute later you hold the Right Arrow key to skip
+a long description, let go, and hear where you landed, once. When the
+detective finally names the culprit, you press Ctrl+B, and the moment is
+marked.</p>
+<p>QUILL Player is a free player for music, audiobooks and DAISY books
+on Windows. It was made for JAWS, NVDA and Narrator, and for braille
+displays, from the very first key. And if your fingers learned Winamp,
+they already know it.</p>
+<h2 id="the-deck-one-control-at-the-heart-of-the-window">The Deck: one
+control at the heart of the window</h2>
+<p>The player opens on the Deck. Your screen reader calls it a slider
+and names it for what is playing. Up Arrow and Down Arrow change the
+volume and say only the new level. Enter says where you are: the title,
+the chapter and the time. Escape brings you back to the Deck from
+anywhere in the window.</p>
+<p>The window starts small: the Deck, the playback buttons and the
+title. <strong>View &gt; Playlist</strong> (Alt+E) shows what will play
+next, and <strong>View &gt; Tabs (Chapters, Bookmarks and
+Audio)</strong> (Ctrl+Alt+T) shows the chapters, your bookmarks and the
+equalizer. Every menu row says its key.</p>
+<h2 id="the-winamp-keys">The Winamp keys</h2>
+<p>X plays, C pauses, V stops, and Z and B go to the previous and next
+track. J jumps to a file by name. R is Repeat and S is Shuffle. Left
+Arrow and Right Arrow go back and forward, and Ctrl+Left Arrow and
+Ctrl+Right Arrow jump five minutes. The same letters work in Quill
+Radio’s Recordings player and in QUILL Cast, so nothing has to be
+learned twice. <strong>Help &gt; Winamp Keys</strong> (Ctrl+F1) lists
+every one of them, and the JAWS keys for Winamp work too.</p>
+<h2 id="made-for-books">Made for books</h2>
+<ul>
+<li><strong>Your place is kept.</strong> It is saved as you listen and
+when you close, and it belongs to the recording itself, so moving or
+renaming the book does not lose it.</li>
+<li><strong>Straight to a time.</strong> <strong>Go to Position</strong>
+(Ctrl+G) takes a time such as 1:23:45, or +5:00 for five minutes on.
+Wrong place? <strong>Back to Where I Was</strong> (Alt+Left Arrow) takes
+you back, and pressing it again returns you to the jump.</li>
+<li><strong>Chapters.</strong> Ctrl+Alt+Left Arrow and Ctrl+Alt+Right
+Arrow move by chapter, in a book of many files or in one file with
+chapters inside it.</li>
+<li><strong>Bookmarks with notes.</strong> Ctrl+Shift+B adds a bookmark
+with a note, such as “the storm starts”. When playback reaches that
+moment again, the note is read to you. F2 and Shift+F2 move from
+bookmark to bookmark.</li>
+<li><strong>Faster, and still the same voice.</strong> Ctrl+Shift+Up
+Arrow adds a quarter to the speed, up to five times, and the narrator’s
+pitch never moves. Fastest Speed in Preferences lets you go
+further.</li>
+<li><strong>Sleep.</strong> Alt+Shift+Z sets the sleep timer for a
+number of minutes, or for the end of the chapter. The sound fades, the
+player pauses, and your place is saved.</li>
+</ul>
+<h2 id="where-the-books-come-from">Where the books come from</h2>
+<p>Open a file (Ctrl+O), a folder as one book (Shift+L), a web address
+(Ctrl+L) or a DAISY book (Ctrl+Alt+D), which opens with its headings as
+chapters. The <strong>Book Library</strong> (Alt+L) searches the free
+LibriVox catalogue, and its sections become chapters. If you keep your
+own audiobooks on an Audiobookshelf server, <strong>Audiobookshelf
+Library</strong> (Alt+Shift+K) plays them and keeps your place in step
+with the phone app: stop in the car, and carry on at home from the same
+sentence.</p>
+<h2 id="speech-and-braille-your-way">Speech and braille, your way</h2>
+<p>Preferences (Ctrl+Comma) lets you choose what each kind of key says,
+and how much: Verbosity is Minimal, Normal or Verbose. After each
+playback key, your braille display shows a status line with the play
+state, the position, the speed and the chapter, starting with whatever
+the key changed. Ctrl+F6 shows that line whenever you want it. With no
+screen reader running, QUILL Player speaks in a Windows voice of your
+choosing, and it never talks over your screen reader.</p>
+<h2 id="sound-shaped-for-your-ears">Sound shaped for your ears</h2>
+<p>The 10-band equalizer says every change in words. Hearing presets
+lift the high sounds where S, F and T live, Mono puts both channels in
+each ear, Voice clarity brings a quiet narrator forward, and Shift+N is
+Night mode. A crossfade can blend one song into the next. And if you use
+VST3 plugins, such as a reverb or a headphone crossfeed, QUILL Player
+turns each plugin’s settings into an ordinary window your screen reader
+can read. With plugins on, an album plays from track to track with no
+gap.</p>
+<h2 id="control-it-from-any-program-media-keys-and-the-tray">Control it
+from any program: media keys and the tray</h2>
+<p>The media keys on your keyboard play, pause, stop and change track
+while you work in another program, and each one says what it did. Ctrl+W
+tucks the player into the notification area, and the book carries on.
+The tray menu says what is playing and has the playback, speed and mute
+commands, but it is never the only way: everything is in the window
+too.</p>
+<h2 id="private-and-ai-only-if-you-ask">Private, and AI only if you
+ask</h2>
+<p>QUILL Player sends nothing about you anywhere. It goes online only
+for what you ask of it, such as the Book Library, song lyrics or a check
+for updates. The AI menu (Alt+I) does nothing until you use it, and your
+audio never leaves your computer.</p>
+<h2 id="getting-quill-player">Getting QUILL Player</h2>
+<p>QUILL Player runs on Windows 10 or later, 64-bit, and it is free. The
+installer adds it to your Start menu and can put an icon on your
+desktop. The portable ZIP runs from any folder or a USB stick. Both
+carry the playback engine, so nothing else downloads later. You can also
+install it from QuillVille, the app home for the QUILL family. If you
+use QUILL, the Media Player on its Tools menu, under Media, is this same
+player, and a book you start in one carries on in the other.</p>
+<h2 id="where-to-learn-more">Where to learn more</h2>
+<ul>
+<li><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) lists every
+change.</li>
+<li><strong>Help &gt; Key Card</strong> (Alt+Shift+Slash) has the keys
+you will use most, on one page.</li>
+<li>The <a href="release-notes-1.0.html">QUILL Player release notes</a>
+tell the whole story, one task at a time, and the <a
+href="userguide.html">QUILL Player user guide</a> walks through every
+feature.</li>
+<li><strong>Help &gt; Get Help from Support</strong> (Ctrl+Alt+F2)
+writes to <a
+href="mailto:support@community-access.org"><span>support@community-access.org</span></a>
+for you. A person reads every message.</li>
+</ul>
+</main>
+</body>
+</html>

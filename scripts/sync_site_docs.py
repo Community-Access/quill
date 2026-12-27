@@ -150,6 +150,12 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The one-page key card Help > Key Card opens (#2217).
         "key-card": "key-card.html",
         "prd": "prd.html",
+        # The 1.0 notes, announcement and changelog, as Cast's and Radio's. The
+        # announcement page is reachable only from cards hidden until 1.0 is
+        # published (the Player page's release switch, and docs.html).
+        "release-notes": "release-notes-1.0.html",
+        "announcement": "announcement-1.0.html",
+        "changelog": "CHANGELOG.html",
     },
     "transcribe": {
         "userguide": "userguide.html",
