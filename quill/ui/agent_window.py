@@ -160,7 +160,7 @@ class AgentWindow(
         #: Whether this turn has already raised its one "needs you" notice (#2559).
         self._needs_you_told = False
 
-        panel = wx.Panel(self)
+        panel = self._task_panel()
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
@@ -275,6 +275,9 @@ class AgentWindow(
             self.instruction.SetValue(hooks.starter)
             self.instruction.SelectAll()
         focus_on(self, self.instruction)
+
+    def _task_panel(self) -> wx.Panel:
+        return wx.Panel(self)
 
     # -- what the person does ------------------------------------------------ #
 
