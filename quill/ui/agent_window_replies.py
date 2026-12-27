@@ -46,6 +46,8 @@ import wx
 from quill.core.ai import agent_task_words as words
 from quill.core.ai.conversation_model import Record
 from quill.ui.agent_presenting_output import presenting, reader_for_output
+from quill.ui.agent_publication_scope import PUBLICATION_HELD, ConversationPublicationLease
+from quill.ui.conversation_read_privacy import owner_protected
 from quill.ui.hosted_ai_aside import AsideDialog
 
 __all__ = ["NO_TASK_YET", "AgentRepliesMixin", "TaskAsideDialog"]
@@ -164,22 +166,38 @@ class AgentRepliesMixin:
         )
 
     def read_in_editor(self) -> None:
-        if presenting(self):
+        if owner_protected(self):
             self._hooks.announce("Exit Presenting before opening a conversation in the editor.")
             return
         from quill.core.ai.reading_copy import conversation_markdown, newest_reply_offset
 
         tools = getattr(self._hooks, "chat_tools", None)
-        if tools is None or getattr(tools, "read_document", None) is None:
+        read = getattr(tools, "read_document", None)
+        if not callable(read):
             return
-        pairs = self._pairs()
-        if not pairs:
-            self._hooks.announce("There is nothing in this task to read yet.")
+        lease = ConversationPublicationLease.capture(self, lambda: self._model)
+        if lease is None:
+            self._hooks.announce(PUBLICATION_HELD)
             return
-        title = f"{self.GetTitle()}: {' '.join(pairs[0][1].split())[:50].rstrip()}"  # type: ignore[attr-defined]
-        markdown = conversation_markdown(pairs, title)
-        if not tools.read_document(self, title, markdown, newest_reply_offset(markdown)):
-            self._hooks.announce("The task could not be opened for reading.")
+        try:
+            pairs = self._pairs()
+            if not pairs:
+                self._hooks.announce("There is nothing in this task to read yet.")
+                return
+            title = f"{self.GetTitle()}: {' '.join(pairs[0][1].split())[:50].rstrip()}"  # type: ignore[attr-defined]
+            markdown = conversation_markdown(pairs, title)
+            caret = newest_reply_offset(markdown)
+            if (
+                not lease.valid
+                or self._hooks.chat_tools is not tools
+                or tools.read_document is not read
+            ):
+                self._hooks.announce(PUBLICATION_HELD)
+                return
+            if not read(self, title, markdown, caret):
+                self._hooks.announce("The task could not be opened for reading.")
+        finally:
+            lease.close()
 
     def stage_terminal_aside(self, question: str, review_current: Callable[[], bool]) -> None:
         """The terminal spelling opens the same dialog without sending."""

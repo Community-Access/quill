@@ -28,10 +28,11 @@ from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Sess
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.agent_answer_list_position import AnswerListPositionMixin
 from quill.ui.agent_presenting_output import presenting, reader_for_output
+from quill.ui.agent_publication_scope import copy_selected_message, quote_selected_message
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
 from quill.ui.list_stay_still import capture_report, restore_report
-from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
+from quill.ui.outcome_announce import write_clipboard_text
 from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 
@@ -470,14 +471,7 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
                 self.sessions.SetFocus()
 
     def copy_message(self) -> None:
-        if presenting(self):
-            self._announce("Exit Presenting before copying this message.")
-            return
-        message = self._message()
-        if message is not None:
-            self._announce(
-                "Copied." if write_clipboard_text(wx, message.text) else CLIPBOARD_FAILED
-            )
+        copy_selected_message(self, write_clipboard_text)
 
     def code_blocks(self) -> None:
         identity = self._messages.selected()
@@ -579,17 +573,4 @@ class AgentAnswerListPanel(AnswerListPositionMixin, wx.Panel):
             self.focus_messages()
 
     def quote_message(self) -> None:
-        if presenting(self):
-            self._announce("Exit Presenting before quoting in the composer.")
-            return
-        if self._review_only_exit is not None:
-            self._announce("Close this read-only review to write a reply in the conversation.")
-            return
-        identity = self._messages.selected()
-        composer = self._composer()
-        if identity and composer is not None:
-            # Never replace an existing draft or submit the quote.
-            prefix = "\n\n" if composer.GetValue().strip() else ""
-            composer.SetInsertionPointEnd()
-            composer.WriteText(prefix + reply_quote(self._model, identity))
-            composer.SetFocus()
+        quote_selected_message(self, reply_quote)

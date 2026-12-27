@@ -257,30 +257,114 @@ def test_return_does_not_guess_a_hidden_last_control(task):
     assert window.reading.focus == 0 and window.instruction.focus == 0 and window.raised == 1
 
 
+def _bind_document_return(editor, owner, window):
+    from quill.ui.agent_native_draft import NativeDraftLease
+    from tests.unit.ui.test_document_task_target import scope
+
+    editor._ai_windows = {"task": window, "task:app": window}
+    notices = []
+    editor._announce = notices.append
+    editor._ai_task_engine = lambda: pytest.fail(
+        "Return to an existing task must not request an engine or harness."
+    )
+    window._hooks.document_target = scope(editor)
+    window._draft_lease = NativeDraftLease(window)
+    owner.retain_draft(window._runtime_key, window._model, window._draft_lease)
+    return notices
+
+
 def test_named_document_and_app_reopen_before_any_engine_selection(task):
-    from quill.ui.hosted_ai_task_commands import AgentTaskMixin
+    from tests.unit.ui.test_document_task_target import FullOwner
 
-    _owner, parent, window, lease = task
-
-    class Editor(AgentTaskMixin):
-        _ai_windows = {"task": window, "task:app": window}
-
-        def _ai_parent(self):
-            return parent
-
-        def _announce(self, _text):
-            pass
-
-        def _ai_task_engine(self):
-            pytest.fail("Return to a minimized task must not request an engine or harness.")
-
-    editor = Editor()
+    owner, parent, window, lease = task
+    editor = FullOwner()
+    editor.frame = parent
+    notices = _bind_document_return(editor, owner, window)
     assert lease.minimize()
     editor.cmd_ai_task()
     assert not window.IsIconized()
     assert lease.minimize()
     editor._open_app_task(SimpleNamespace(agent_id="app"), None, instruction_help="")
-    assert not window.IsIconized()
+    assert not window.IsIconized() and not notices
+
+
+@pytest.mark.parametrize("minimized", [False, True])
+def test_document_task_key_refuses_other_full_tab_but_returns_exact_original(task, minimized):
+    from tests.unit.ui.test_document_task_target import FullOwner
+
+    owner, parent, window, lease = task
+    editor = FullOwner()
+    editor.frame = parent
+    notices = _bind_document_return(editor, owner, window)
+    lease.remember(window.reading)
+    if minimized:
+        assert lease.minimize()
+    editor.select(1)
+    editor.cmd_ai_task()
+    assert window.IsIconized() is minimized and not window.raised and not window.reading.focus
+    assert "originating document" in notices[-1]
+    editor.select(0)
+    editor.cmd_ai_task()
+    assert not window.IsIconized() and window.raised == 1 and window.reading.focus == 1
+    assert window.instruction.text == "unsent draft"
+    assert window.instruction.selection == (1, 5) and not window.stops
+
+
+def test_document_return_rechecks_origin_after_deiconize_and_keeps_pending(task):
+    from tests.unit.ui.test_document_task_target import FullOwner
+
+    owner, parent, window, lease = task
+    editor = FullOwner()
+    editor.frame = parent
+    notices = _bind_document_return(editor, owner, window)
+    pending = Future()
+    window.pending = PendingQueue()
+    item = window.pending.add("Keep waiting")
+    parked = ParkedPresentations()
+    asks = []
+    parked.park(ParkedPresentation(item, lambda: asks.append(item), pending.done))
+    owner.retain_presentations(window._runtime_key, parked)
+    assert lease.minimize()
+    window.after_iconize = lambda value: editor.select(1) if not value else None
+    editor.cmd_ai_task()
+    assert not window.raised and not window.instruction.focus and not pending.done()
+    assert not asks and window.pending.waiting() == [item]
+    assert notices and not window.stops and window.instruction.text == "unsent draft"
+
+
+def test_lite_document_return_checks_frame_generation_and_explicit_modal_policy():
+    from quill.ui.document_task_target import replace_lite_document
+    from tests.unit.ui.test_document_task_target import LiteOwner
+
+    owner = AgentRuntimeOwner(lambda _fn: None)
+    editor = LiteOwner()
+    editor._quill_agent_runtime_owner = owner
+    window = Window(owner, editor)
+    notices = _bind_document_return(editor, owner, window)
+    try:
+        window.modal = True
+        editor.cmd_ai_task()
+        assert not window.raised and notices
+        window.modal = False
+        window._presentation_policy = Presenting(enabled=True)
+        editor.cmd_ai_task()
+        assert not window.raised
+        window._presentation_policy = Presenting()
+        other = LiteOwner()
+        editor.app.frames.append(other)
+        editor.app.active_frame = other
+        editor.cmd_ai_task()
+        assert not window.raised
+        editor.app.active_frame = editor
+        editor.cmd_ai_task()
+        assert window.raised == 1
+        replace_lite_document(editor)
+        editor.cmd_ai_task()
+        assert window.raised == 1 and "originating document" in notices[-1]
+        assert not window.stops
+    finally:
+        unregister_live_agent_view(window._views)
+        owner.close()
 
 
 @pytest.mark.skipif(
@@ -292,8 +376,11 @@ def test_actual_agent_window_menu_iconize_and_return_existing_control(wx_session
     from quill.ui.agent_runtime_owner import runtime_for
     from quill.ui.agent_window import AgentTaskHooks, AgentWindow
     from quill.ui.native_task_minimize import LABEL
+    from tests.unit.ui.test_document_task_target import FullOwner, scope
 
     parent = wx.Frame(None)
+    editor = FullOwner()
+    editor.frame = parent
     parent.Show()
     owner = runtime_for(parent)
     assert owner is not None
@@ -309,8 +396,12 @@ def test_actual_agent_window_menu_iconize_and_return_existing_control(wx_session
             make_runner=forbidden,
             make_host=forbidden,
             runtime_owner=owner,
+            document_target=scope(editor),
         ),
     )
+    editor._ai_windows = {"task": window}
+    editor._announce = lambda _text: None
+    editor._ai_task_engine = forbidden
     try:
         window.Show()
         window.Raise()
@@ -326,7 +417,11 @@ def test_actual_agent_window_menu_iconize_and_return_existing_control(wx_session
         window.ProcessEvent(event)
         wx.Yield()
         assert window.IsIconized()
-        assert return_minimized_task(window, parent, lambda _text: None)
+        editor.select(1)
+        editor.cmd_ai_task()
+        assert window.IsIconized()
+        editor.select(0)
+        editor.cmd_ai_task()
         wx.Yield()
         assert not window.IsIconized() and window.instruction.GetValue() == "unsent draft"
         assert window.instruction.GetSelection() == (1, 5)
@@ -385,3 +480,84 @@ def test_actual_sessions_and_project_named_return_never_launch_an_engine(task):
         assert not window.IsIconized() and window.raised == 2
     finally:
         unregister_live_agent_view(source._views)
+
+
+@pytest.mark.parametrize("closing", ["window", "parent"])
+def test_scheduled_destroy_refuses_minimized_return_without_focus(task, closing, monkeypatch):
+    import wx
+
+    _owner, parent, window, lease = task
+    assert lease.minimize()
+    deleting = window if closing == "window" else parent
+    monkeypatch.setattr(
+        wx,
+        "GetApp",
+        lambda: SimpleNamespace(IsScheduledForDestruction=lambda candidate: candidate is deleting),
+    )
+    notices = []
+    assert return_minimized_task(window, parent, notices.append)
+    assert window.IsIconized() and not window.raised and not window.instruction.focus
+    assert notices
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="native wx display"
+)
+def test_actual_deferred_destroy_refuses_old_draft_and_retires_only_owned_frame(wx_session_app):
+    import wx
+
+    from quill.ui.agent_runtime_owner import runtime_for
+    from quill.ui.agent_window import AgentTaskHooks, AgentWindow
+
+    app = wx.GetApp()
+    loop = wx.GUIEventLoop()
+    previous = wx.EventLoop.GetActive()
+    wx.EventLoop.SetActive(loop)
+    parent = wx.Frame(None)
+    owner = runtime_for(parent)
+
+    def forbidden(*_args):
+        pytest.fail("Scheduled destruction cannot start a task.")
+
+    window = AgentWindow(
+        parent,
+        AgentTaskHooks(
+            announce=lambda _text: None,
+            connection="copilot",
+            make_runner=forbidden,
+            make_host=forbidden,
+            runtime_owner=owner,
+        ),
+    )
+    key, model = window._runtime_key, window._model
+    draft, minimize = window._draft_lease, window._native_task_minimize
+    try:
+        parent.Show()
+        window.Show()
+        window.instruction.ChangeValue("unsent draft")
+        receipt = draft.capture()
+        assert receipt is not None
+        child = wx.Panel(window)
+        child.Destroy()
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        assert owner.host.owns_registered_model(key, model) and draft.current()
+        window.Destroy()
+        assert not draft.current() and not draft.consume(receipt)
+        assert not minimize.restore(parent)
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        assert not owner.host.owns_registered_model(key, model) and not draft.current()
+        assert not owner._closed
+        parent.Destroy()
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        assert owner._closed
+    finally:
+        if window:
+            window.Destroy()
+        if parent:
+            parent.Destroy()
+        app.ProcessPendingEvents()
+        loop.ProcessIdle()
+        wx.EventLoop.SetActive(previous)

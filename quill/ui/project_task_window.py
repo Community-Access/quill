@@ -425,7 +425,9 @@ class ProjectTaskWindow(ProjectRestoreWindowMixin, ProjectTaskOutputMixin, Agent
 
     def _forget_app_activate(self, event: Any) -> None:
         event.Skip()
-        if event.GetEventObject() is not self:
+        from quill.ui.surface_lifetime import destroy_event_matches
+
+        if not destroy_event_matches(event, self, self._runtime_destroy_id):
             return
         app = wx.GetApp()
         if app is not None:

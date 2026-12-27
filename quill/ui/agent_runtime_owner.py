@@ -19,11 +19,13 @@ from quill.core.ai.agent_prepared_work import PreparedCallbacks
 from quill.core.ai.conversation_model import ConversationModel
 from quill.core.ai.idle_task_revisit import IdleTaskRevisit
 from quill.core.ai.parked_presentations import ParkedPresentations
+from quill.ui.surface_lifetime import destroy_event_matches, window_is_going
 
 
 class AgentRuntimeOwner:
-    def __init__(self, post: Callable[[Callable[[], None]], None]) -> None:
+    def __init__(self, post: Callable[[Callable[[], None]], None], *, parent: Any = None) -> None:
         self._post = post
+        self._parent = parent
         self._lock = threading.Lock()
         self._posted = False
         self._closed = False
@@ -49,6 +51,9 @@ class AgentRuntimeOwner:
             self._posted = False
             if self._closed:
                 return
+        if self._parent is not None and window_is_going(self._parent):
+            self.close()
+            return
         try:
             # One prepared completion at a time: its callback may queue the next
             # real runner, whose wx.CallAfter events must get their own UI turn.
@@ -102,6 +107,7 @@ class AgentRuntimeOwner:
     def owns_draft(self, session_id: str, model: ConversationModel, lease: Any) -> bool:
         return bool(
             not self._closed
+            and (self._parent is None or not window_is_going(self._parent))
             and self._drafts.get(session_id) is lease
             and self.host.owns_registered_model(session_id, model)
         )
@@ -130,6 +136,7 @@ class AgentRuntimeOwner:
         for parked in self._parked.values():
             parked.clear()
         self._parked.clear()
+        self._parent = None
 
 
 def runtime_for(parent: Any) -> AgentRuntimeOwner | None:
@@ -140,11 +147,13 @@ def runtime_for(parent: Any) -> AgentRuntimeOwner | None:
 
     owner = getattr(parent, "_quill_agent_runtime_owner", None)
     if owner is None:
-        owner = AgentRuntimeOwner(wx.CallAfter)
+        owner = AgentRuntimeOwner(wx.CallAfter, parent=parent)
+        get_id = getattr(parent, "GetId", None)
+        parent_id = get_id() if callable(get_id) else None
         parent._quill_agent_runtime_owner = owner
 
         def destroyed(event: Any) -> None:
-            if event.GetEventObject() is parent:
+            if destroy_event_matches(event, parent, parent_id):
                 owner.close()
             event.Skip()
 
