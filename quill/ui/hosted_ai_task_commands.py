@@ -51,8 +51,9 @@ class AgentTaskMixin:
         and the switch is offered, when the connection cannot run tasks
         (codex.md 10A.8).
         """
-        from quill.core.ai.connection_caps import AGENT_TOOLS
         from quill.ui.ai_prompt_box import remember_host
+
+        from quill.core.ai.connection_caps import AGENT_TOOLS
 
         remember_host(self)  # every task window's send key is this editor's (#2549)
         if not self._ai_switched_on():
@@ -102,7 +103,15 @@ class AgentTaskMixin:
             chat_tools=self._ai_chat_tools() if hasattr(self, "_ai_chat_tools") else None,
             voice=voice_hooks_for(self),
         )
-        self._open_ai_window(_TASK_WINDOW, lambda: AgentWindow(self._ai_parent(), hooks))
+
+        def build() -> AgentWindow:
+            from quill.ui.agent_fork_draft_owner import bind_fork_draft
+
+            window = AgentWindow(self._ai_parent(), hooks)
+            bind_fork_draft(window, self)
+            return window
+
+        self._open_ai_window(_TASK_WINDOW, build)
 
     def _open_app_task(
         self,

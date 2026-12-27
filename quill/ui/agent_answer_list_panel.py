@@ -12,7 +12,6 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 import wx
-from quill.core.ai.agent_fork import prepare_fork
 from quill.core.ai.agent_row_projection import RowChanges
 from quill.core.ai.agent_session_projection import SessionListProjection
 from quill.core.ai.answer_list import (
@@ -23,7 +22,9 @@ from quill.core.ai.answer_list import (
     review_message,
 )
 from quill.core.ai.chat_navigation import ChatMessage
+from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_presenting_output import presenting, reader_for_output
 from quill.ui.agent_views_host import ViewPosition
 from quill.ui.ai_conversation_tools import read_message_as_text, view_message
 from quill.ui.dpi import dip, dip_size
@@ -32,8 +33,7 @@ from quill.ui.outcome_announce import CLIPBOARD_FAILED, write_clipboard_text
 from quill.ui.read_only_text import reading_field
 from quill.ui.spoken_name import set_spoken_name
 
-from quill.core.ai.conversation_model import ConversationModel, ModelEvent, Session
-from quill.ui.agent_presenting_output import presenting, reader_for_output
+from quill.core.ai.agent_fork import ForkContext, prepare_fork
 
 _PAD = 8
 _STATES = wx.LIST_STATE_SELECTED | wx.LIST_STATE_FOCUSED
@@ -145,6 +145,7 @@ class AgentAnswerListPanel(wx.Panel):
         self._open_session = open_session
         self._tab_to_review = tab_to_review
         self._review_only_exit = review_only_exit
+        self._fork_draft: Callable[[ForkContext, str, Callable[[], bool]], bool] | None = None
         self._restore_review: Callable[[str, Callable[[], bool]], None] | None = None
         self._projection = AnswerListProjection(model)
         self._session_projection = SessionListProjection()
@@ -214,7 +215,8 @@ class AgentAnswerListPanel(wx.Panel):
             "Messages oldest first, each with position, speaker, and text. "
             + route
             + " C copies, B lists code blocks, Q jumps to a waiting question, "
-            "D reviews file changes, R quotes in the composer, and F reviews fork context. "
+            "D reviews file changes, R quotes in the composer, F reviews fork context "
+            "or prepares a separate draft where available. "
             "Alt F2 opens accessible view."
             + (" Context menu: Review Restore Readiness." if self._restore_review else "")
         )
@@ -475,6 +477,11 @@ class AgentAnswerListPanel(wx.Panel):
         elif self._messages.select(identity):
             self._show_review()
 
+    def set_fork_draft(
+        self, callback: Callable[[ForkContext, str, Callable[[], bool]], bool]
+    ) -> None:
+        self._fork_draft = callback
+
     def review_fork_context(self) -> None:
         """Read the bounded context for an actual selected completed turn, without launching."""
         if presenting(self):
@@ -489,6 +496,12 @@ class AgentAnswerListPanel(wx.Panel):
             preview = prepare_fork(self._model, turn)
         except (KeyError, ValueError, UnicodeError) as error:
             self._announce(str(error))
+            return
+        if self._fork_draft is not None and self._fork_draft(
+            preview,
+            identity,
+            lambda: bool(self and self.IsShownOnScreen() and self._messages.selected() == identity),
+        ):
             return
         description = (
             f"Fork context preview, through turn {preview.turn}. "

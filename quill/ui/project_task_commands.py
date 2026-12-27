@@ -130,7 +130,6 @@ class ProjectTaskMixin(AgentTaskMixin):
         dropped when another project was opened, or this one closed, first.
         """
         import wx
-
         from quill.core.ai.project_store import git_status_text
 
         host = self._ai_host()  # type: ignore[attr-defined]
@@ -226,7 +225,6 @@ class ProjectTaskMixin(AgentTaskMixin):
         a document beside the person's own, so they can compare and decide.
         """
         import wx
-
         from quill.core.ai.change_set import write_text_atomic
         from quill.core.ai.checkpoints import CheckpointStore
         from quill.core.ai.project_store import project_data_dir
@@ -376,6 +374,9 @@ class ProjectTaskMixin(AgentTaskMixin):
         window = ProjectTaskWindow(self._ai_parent(), hooks)  # type: ignore[attr-defined]
         host = self._ai_host()  # type: ignore[attr-defined]
         host.ai_project_window = window
+        from quill.ui.agent_fork_draft_owner import bind_fork_draft
+
+        bind_fork_draft(window, self, project=project)
 
         def _forget(event: Any) -> None:
             if getattr(host, "ai_project_window", None) is window:
