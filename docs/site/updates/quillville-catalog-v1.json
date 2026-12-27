@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T20:22:25Z",
+  "generated_at": "2026-12-27T20:26:03Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -233,9 +233,10 @@
           "version": "3.2.3",
           "published_at": "2026-12-27T20:22:20Z",
           "channels": [
-            "beta"
+            "beta",
+            "stable"
           ],
-          "notes": "What's new in Quill Weather 3.2.3\n\nYou are about to walk to the bus and want to know whether it will rain first. In Quill Weather 3.2.3 you choose Next hour in the Show weather list and hear clock times: \"This forecast covers 10:15 AM to 11:15 AM, in four 15-minute periods.\" Your places, alert choices and settings carry over when you update.\n\nNext hour in clock times\n\nThe short-range forecast comes in 15-minute periods that end on the quarter hour, so at 10:07 the period from 10:00 to 10:15 is already under way. Next hour used to call that \"the first partial forecast period\", and to say \"the final period\" for the last one, which a tester could not decode. It now says the times, in the place's own time zone:\n\n- \"The 15 minutes under way now, until 10:15 AM, are not counted in the total.\"\n- \"Precipitation is first forecast between 10:30 AM and 10:45 AM (23 to 38 minutes from now).\"\n- \"The last wet period ends at 11:00 AM, in about 53 minutes.\"\n- \"Precipitation is still forecast in the last period, 11:00 AM to 11:15 AM, so it may go on after 11:15 AM.\"\n\nWhen the model shows precipitation in the 15 minutes under way now, you hear, for example, \"Precipitation is forecast for the 15 minutes under way now, until 10:15 AM, but the model can't say how much will fall between now and 10:15 AM.\" The amounts, the peak rate and the total are worked out exactly as before.\n\nVolunteer gauges name their source\n\nFor a place in the United States, the nearby volunteer rain gauges in Recent Rain now end with \"Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer observers).\", the same way NOAA's estimate above them names its source.\n\nFor every change, open Help > Release Notes (Ctrl+Alt+R). To learn the app, open Help > User Guide (Ctrl+Alt+G) or read the Quill Weather user guide (https://www.quillforall.org/docs/weather-userguide.html). If you get stuck, Help > Get Help from Support (Ctrl+Alt+F2) reaches a person, or write to support@community-access.org."
+          "notes": "What's new since 3.2.2\n\n- Next hour speaks in clock times. The forecast comes in 15-minute periods that end on the quarter hour, and Next hour used to describe them as \"the first partial forecast period\" and \"the final period\", which was hard to follow. It now names the times, in the place's own time zone: \"This forecast covers 10:15 AM to 11:15 AM, in four 15-minute periods. The 15 minutes under way now, until 10:15 AM, are not counted in the total.\" When precipitation is first forecast, and when the last wet period ends, you hear the clock time and the minutes from now, for example \"between 10:30 AM and 10:45 AM (23 to 38 minutes from now)\". The amounts and the total are worked out as before.\n\n- Volunteer gauges name their source. The nearby rain gauge list in Recent Rain now ends with \"Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer observers).\", the same way the NOAA estimate above it names its source."
         },
         {
           "version": "3.2.2",
@@ -990,5 +991,5 @@
       "more_label": "the Quill Weather page"
     }
   ],
-  "signature_ed25519": "2HehRnK0tlYOQslU5MU6UK6oNeE1PdJkWPQVmgMKMBJqEz37IyNtKeabuXRddF/FW0137AcDuBtY+G4yZZWHCQ=="
+  "signature_ed25519": "aME1H+4082LUYQ6oXNjt05F0DYj5Y9MM+OgzgN43h6O8ZNFwGr0QrVMBweerpqha4n5/qsz+gvxC3I64YY2FBQ=="
 }

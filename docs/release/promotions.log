@@ -22,3 +22,4 @@ Promotions log: every listing change made by scripts/promote_release.py, newest 
 2026-12-27 16:03 UTC  cast 2.0.0+1 promoted to stable (shortened soak: Owner approval 2026-12-27 ('release quill cast and quill radio'); Beta bypassed, sign-off docs/qa/signoffs/cast-2.0.0.md)
 2026-12-27 17:22 UTC  quillville 1.1.0+1 promoted to stable (shortened soak: Owner approval: quillville 1.1.0 should also get released; Beta bypassed, sign-off docs/qa/signoffs/quillville-1.1.0.md)
 2026-12-27 18:14 UTC  quillscan 1.3.1+1 promoted to stable (shortened soak: Owner approval: yes, publish 1.3.1; Beta bypassed, sign-off docs/qa/signoffs/quillscan-1.3.1.md)
+2026-12-27 20:26 UTC  weather 3.2.3+1 promoted to stable (shortened soak: Owner approval for Weather 3.2.3; Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.3.md)
