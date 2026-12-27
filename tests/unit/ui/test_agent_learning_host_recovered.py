@@ -52,12 +52,11 @@ def test_preset_commits_actual_settings_only_when_idle(tmp_path, monkeypatch):
     sys.platform != "win32" and not os.environ.get("DISPLAY"),
     reason="Native practice requires a wx display",
 )
-def test_native_practice_runs_and_undoes_sample_only():
+def test_native_practice_runs_and_undoes_sample_only(wx_session_app):
     import wx
 
     from quill.ui.agent_practice_dialog import AgentPracticeDialog
 
-    app = wx.App.Get() or wx.App(False)
     parent = wx.Frame(None)
     dialog = AgentPracticeDialog(
         parent, look="guided", supported={"classic", "guided"}, announce=lambda _: None
@@ -75,4 +74,4 @@ def test_native_practice_runs_and_undoes_sample_only():
         dialog.close_sample()
         dialog.Destroy()
         parent.Destroy()
-        app.Yield()
+        wx_session_app.Yield()

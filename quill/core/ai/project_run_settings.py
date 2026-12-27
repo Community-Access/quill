@@ -9,6 +9,7 @@ from typing import Literal
 from quill.core.ai.command_runner import CommandAssessment, assess_command
 from quill.core.ai.project import Project, ProjectError, scrub
 from quill.core.ai.project_store import project_data_dir
+from quill.core.file_lock import serialized_write
 from quill.core.storage import read_json_strict, write_json_atomic
 
 _STORE = "project-run-commands.json"
@@ -86,14 +87,21 @@ class ProjectRunSettingsStore:
             _checked(self._project, settings.test),
             _checked(self._project, settings.build),
         )
-        raw = self._read()
-        saved = ProjectRunSettings(
-            _checked(self._project, raw.get("test", "")),
-            _checked(self._project, raw.get("build", "")),
-        )
-        if expected is not None and saved != expected:
-            raise ProjectError("The project run preferences changed; reopen the settings.")
-        write_json_atomic(self._path(), {**raw, "test": test, "build": build}, base=self._data)
+        path = self._path()
+        # Keep the strict read, optimistic comparison and atomic replacement
+        # under the same cross-process lock. Another QUILL window must not
+        # silently overwrite the settings it just saw changed.
+        with serialized_write(path):
+            if self._path() != path:
+                raise ProjectError("The private preferences location changed; reopen the settings.")
+            raw = self._read()
+            saved = ProjectRunSettings(
+                _checked(self._project, raw.get("test", "")),
+                _checked(self._project, raw.get("build", "")),
+            )
+            if expected is not None and saved != expected:
+                raise ProjectError("The project run preferences changed; reopen the settings.")
+            write_json_atomic(path, {**raw, "test": test, "build": build}, base=self._data)
 
     def request(self, project: Project, kind: Literal["test", "build"]) -> ProjectRunRequest:
         if project.key != self._project.key:

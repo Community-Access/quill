@@ -85,15 +85,19 @@ class AgentContextControls(wx.Panel):
         self._draft = draft
         self._ids: list[str] = []
         sizer = wx.BoxSizer(wx.VERTICAL)
-        sizer.Add(wx.StaticText(self, label="Attached context"), 0, wx.LEFT | wx.TOP, dip(self, 8))
+        sizer.Add(wx.StaticText(self, label="Attached context"), 0, wx.LEFT | wx.TOP, dip(self, 4))
         self.items = wx.ListBox(self)
         set_accessible_name(self.items, "Attached context")
         self.items.SetHelpText(
             "Explicitly chosen attachments. Pinned items remain for later turns, but "
             "every send still requires context review. Arrow to a row then Pin or Remove."
         )
-        sizer.Add(self.items, 1, wx.EXPAND | wx.ALL, dip(self, 8))
+        # Attachment lists are usually short. Give them two readable rows and
+        # their native scrolling rather than taking the conversation's height.
+        self.items.SetMinSize(wx.Size(-1, 2 * self.items.GetCharHeight() + dip(self, 8)))
+        sizer.Add(self.items, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, dip(self, 4))
         buttons = wx.WrapSizer(wx.HORIZONTAL)
+        self.actions = buttons
         for name, help_text, action in (
             ("Add file", "Choose one project file. Nothing is sent.", request_file),
             ("Add recent document", "Choose a verified recent project document.", request_recent),
@@ -115,7 +119,7 @@ class AgentContextControls(wx.Panel):
         )
         self.remove_button.Bind(wx.EVT_BUTTON, self._remove)
         buttons.Add(self.remove_button, 0)
-        sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, dip(self, 8))
+        sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, dip(self, 4))
         self.SetSizer(sizer)
         self.items.Bind(wx.EVT_LISTBOX, lambda _event: self._enable())
         self.refresh()

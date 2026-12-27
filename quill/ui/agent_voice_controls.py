@@ -172,25 +172,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.insert = wx.Button(self, label="Append reviewed text to draft")
         self.insert.SetHelpText("Append only if the original composer and draft are unchanged.")
         root.Add(self.insert, 0, wx.ALL, pad)
-        voice_row = wx.BoxSizer(wx.VERTICAL)
-        self.refresh = wx.Button(self, label="Find installed voices")
-        self.refresh.SetHelpText("List installed system voices only, without downloading anything.")
-        self.voice_scope = wx.Choice(self, choices=["Default for agents"])
-        self.voice_scope.SetSelection(0)
-        set_accessible_name(self.voice_scope, "Agent voice preference scope")
-        self.voice_scope.SetHelpText(
-            "Choose default, current AI connection, or the agent answer role. "
-            "A role override takes precedence over a connection, then default."
-        )
-        self.voice = wx.Choice(self, choices=["Automatic installed local voice"])
-        self.voice.SetSelection(0)
-        set_accessible_name(self.voice, "Installed local agent voice for selected scope")
-        self.voice.SetHelpText("Choose an installed voice or remove this scope's override.")
-        self.stop_reply = wx.Button(self, label="Stop readback")
-        self.stop_reply.SetHelpText("Stop this agent's local playback.")
-        for item in (self.refresh, self.voice_scope, self.voice, self.stop_reply):
-            voice_row.Add(item, 0, wx.ALL | wx.EXPAND, pad)
-        root.Add(voice_row, 0, wx.EXPAND)
+        self.create_voice_selector(root, pad)
         self.finish_layout(root)
         self.capture = AgentLocalCapture(
             microphone_lock=MicrophoneLock(app),

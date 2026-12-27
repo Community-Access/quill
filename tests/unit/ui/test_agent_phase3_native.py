@@ -55,6 +55,15 @@ def test_native_phase3_panels_keep_selected_record_and_draft(wx_session_app, tmp
         )
     ]
     outline, document, changes, braille, guided = readers
+    # wxMSW screen readers derive the tree's native accessible name from the
+    # actual preceding caption, not just the wx window name.
+    children = list(outline.GetChildren())
+    index = children.index(outline.tree)
+    assert index > 0 and isinstance(children[index - 1], wx.StaticText)
+    assert children[index - 1].GetLabel() == "Conversation outline"
+    items = list(outline.GetSizer().GetChildren())
+    assert items[0].GetWindow() is children[index - 1]
+    assert items[1].GetWindow() is outline.tree
     del braille  # exercised through shared replay below
     for reader in readers:
         layout.Add(reader, 1, wx.EXPAND)

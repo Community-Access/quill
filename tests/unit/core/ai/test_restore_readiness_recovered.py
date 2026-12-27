@@ -188,3 +188,46 @@ def test_redirected_descriptor_is_refused_before_read(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="changed before opening"):
         checkpoint_capture.read_exact_bytes(first, 10)
     assert not read
+
+
+def test_capture_windows_distinct_stat_ctime_keeps_exact_bytes(tmp_path, monkeypatch):
+    """Path and open-handle ctime can differ; each observation must stay stable."""
+    from types import SimpleNamespace
+
+    from quill.core.ai import checkpoint_capture
+
+    first = (tmp_path / "first").resolve()
+    first.write_bytes(b"real")
+    actual_fstat = os.fstat
+
+    def handle_observation(fd):
+        info = actual_fstat(fd)
+        return SimpleNamespace(
+            st_mode=info.st_mode,
+            st_dev=info.st_dev,
+            st_ino=info.st_ino,
+            st_size=info.st_size,
+            st_mtime_ns=info.st_mtime_ns,
+            st_ctime_ns=info.st_ctime_ns + 123,
+            st_birthtime_ns=getattr(info, "st_birthtime_ns", None),
+        )
+
+    monkeypatch.setattr(checkpoint_capture, "_WINDOWS", True)
+    monkeypatch.setattr(checkpoint_capture.os, "fstat", handle_observation)
+    assert checkpoint_capture.read_exact_bytes(first, 10) == b"real"
+
+    # Changing the actual open-handle metadata during the read is still refusal.
+    import pytest
+
+    reads = 0
+
+    def changed_handle(fd):
+        nonlocal reads
+        reads += 1
+        info = handle_observation(fd)
+        info.st_ctime_ns += reads
+        return info
+
+    monkeypatch.setattr(checkpoint_capture.os, "fstat", changed_handle)
+    with pytest.raises(ValueError, match="changed during capture"):
+        checkpoint_capture.read_exact_bytes(first, 10)
