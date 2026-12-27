@@ -398,16 +398,12 @@ class MenuBuilderMixin:
             ),
         )
         self._id_reopen_last_session = wx.NewIdRef()
-        # No access key: this menu claims 21 of 26 letters and every one in the
-        # phrase is taken (S is Snapshots), so GATE-14's out-of-letters rule
-        # applies -- silence beats a duplicate. Alt+Shift+F12 is in the label.
+        # Dynamic menu routes assign a mnemonic; Alt+Shift+F12 is its shortcut.
         file_menu.Append(
             self._id_reopen_last_session,
             self._menu_label(_("Reopen Last Session..."), "file.reopen_last_session"),
         )
-        # Four related recovery commands share a submenu. File's 36 distinct
-        # access letters/digits are already exhausted in some arrangements;
-        # two more keyless leaves would displace Scribe and Print Studio.
+        # Recovery submenu frees scarce File mnemonics for Scribe and printing.
         recovery_menu = wx.Menu()
         recovery_menu.Append(self._id_restore_backup, _("Restore &Backup..."))
         recovery_menu.Append(
