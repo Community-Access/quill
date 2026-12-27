@@ -55,6 +55,31 @@ RADIO_LISTENING_EGRESS: dict[str, str] = {
         "live check. HTTPS-only over a verified TLS context, 15 s timeout, "
         "1 MB cap. Refused in Safe Mode via locus_sonus.refuse_in_safe_mode."
     ),
+    "core/audiobookshelf/client.py::_open": (
+        "Single egress site for Audiobookshelf, shared by Quill Radio and Quill "
+        "Player (core/audiobookshelf/). The destination is a USER-CONFIGURED HOST: "
+        "the listener's own Audiobookshelf server, typed into Connect a Server; "
+        "nothing is contacted until they press Connect. Sends GET /ping, POST "
+        "/login (the username and password they typed, once, exchanged for a "
+        "token) or POST /api/authorize (a pasted API token), and then, as they "
+        "browse and listen, GET /api/libraries, /api/libraries/<id>/items and "
+        "/search, /api/items/<id>, /api/me, /api/me/items-in-progress, POST "
+        "/api/items/<id>/play, POST /api/session/<id>/sync and /close, PATCH and "
+        "GET /api/me/progress/<id> (the listening position), and POST "
+        "/auth/refresh on servers that issue expiring tokens. The token travels "
+        "as an unredirected Authorization header and is registered with the "
+        "redaction module. HTTPS by default over the verified (Windows store) "
+        "context, or a context that trusts only a certificate the listener "
+        "explicitly pinned (trust on first use; net.fetch_server_certificate "
+        "reads the certificate for them with a bare handshake, sending nothing); "
+        "plain http is refused for public addresses and allowed for loopback, "
+        "private, link-local, Tailscale/CGNAT and unique-local addresses only "
+        "after a one-time warning. Redirects only to the same host and only "
+        "http->https. Bounded timeouts (20 s, 30 s for the connection check) "
+        "and capped answers; every call runs on the task manager, never the UI "
+        "thread; refused in Safe Mode. Progress that cannot be sent waits in an "
+        "on-disk queue and is retried."
+    ),
 }
 
 

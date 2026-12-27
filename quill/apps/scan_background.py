@@ -42,9 +42,13 @@ class ScanBackground:
     def start_background(self):
         self.idle_timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, lambda _e: self.read_when_idle(), self.idle_timer)
-        self.idle_timer.Start(IDLE_EVERY)
         self.pause_call = None
         self.page_list.Bind(wx.EVT_LISTBOX, self.paused_on_page)
+        self.recognition_jobs = None
+        self.background_job = None
+
+    def start_background_queue(self):
+        """Open the optional durable queue after the first window is ready."""
         try:
             self.recognition_jobs = RecognitionJobQueue(
                 scan_paths.recovery_root().parent / "recognition-jobs.sqlite3"
@@ -56,7 +60,9 @@ class ScanBackground:
                 "Background recognition recovery is unavailable. Reading can still be "
                 "started manually from the Batch menu."
             )
-        self.background_job = None
+        finally:
+            if not getattr(self, "closed", False):
+                self.idle_timer.Start(IDLE_EVERY)
 
     def read_when_idle(self):
         if not self.options.background_read or self.busy or getattr(self, "closed", False):

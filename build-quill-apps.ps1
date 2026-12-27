@@ -29,8 +29,9 @@
     Which apps to build. Any of:
       quill (QUILL for All), lite (or quilllite), inkwell, weather, beacon, social,
       converter, player, studio, cast, radio, transcribe, quillpress, quillgithub,
-      quillville
-    or "all" for every one of them. Separate several with commas.
+      quillville, quillscan
+    or "all" for every one of them except quillscan, which needs QUILL_SCAN_WHEEL
+    (the native PageScan wheel) and is built only when named. Separate several with commas.
 
 .PARAMETER SkipRuntime
     Do not rebuild the shared runtime (use the one already in standalone/runtime/dist).
@@ -113,6 +114,9 @@ $catalog = [ordered]@{
     radio      = @{ Name = "Quill Radio";       Id = "radio" }
     transcribe = @{ Name = "QUILL Transcribe";  Id = "transcribe" }
     quillville = @{ Name = "QuillVille";        Id = "quillville" }
+    # QUILL Scan bundles its own Python and the native PageScan wheel, so it is
+    # built only when named, with QUILL_SCAN_WHEEL set, never by "all".
+    quillscan  = @{ Name = "QUILL Scan";        Id = "quillscan"; NotInAll = $true }
 }
 $aliases = @{ lite = "quilllite"; "quill-lite" = "quilllite"; podcasts = "cast"; all = "*" }
 
@@ -121,7 +125,7 @@ foreach ($raw in ($Apps -join ",").Split(",")) {
     $name = $raw.Trim().ToLowerInvariant()
     if (-not $name) { continue }
     if ($aliases.ContainsKey($name)) { $name = $aliases[$name] }
-    if ($name -eq "*") { $catalog.Keys | ForEach-Object { if (-not $wanted.Contains($_)) { $wanted.Add($_) } }; continue }
+    if ($name -eq "*") { $catalog.Keys | Where-Object { -not $catalog[$_].NotInAll } | ForEach-Object { if (-not $wanted.Contains($_)) { $wanted.Add($_) } }; continue }
     if (-not $catalog.Contains($name)) {
         throw "Unknown app '$raw'. Choose from: all, $((@($catalog.Keys) + 'lite') -join ', ')."
     }

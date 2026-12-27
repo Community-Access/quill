@@ -855,7 +855,10 @@ Weather:
 - **Shared installer** (`Quill-Weather-Setup-Shared-<version>.exe`) runs per
   user, without an administrator prompt. It includes the shared runtime and
   installs it if it is not already present, plus the app, with a Start Menu
-  entry and an uninstaller.
+  entry and an uninstaller. Setup offers **Create a desktop icon**; it starts
+  unchecked, and an update keeps whatever you chose last time. The last page
+  has **Launch Quill Weather now**, already checked, so Quill Weather opens
+  when you choose **Finish**.
 
 Both downloads include the runtime they need and work without a first-launch
 runtime download. The portable launcher also stays offline if its bundled

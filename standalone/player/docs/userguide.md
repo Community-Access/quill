@@ -5,31 +5,27 @@ built for people who read with a screen reader and a braille display. If you
 grew up on Winamp, it answers to the keys already in your fingers. Everything
 works from the keyboard, everything important is spoken, and nothing hides
 behind a mouse-only control. This guide explains every feature and every
-shortcut, names every safeguard, and says honestly what is here today and what
-is still to come.
+shortcut, and names every safeguard.
 
 Until version 1.0 it was called Quill Media Player. Your books, bookmarks,
-places and settings carried over as they were; only the name changed.
+places and settings carry over as they were; only the name changed.
 
-You can use the player two ways — both run the same code and share the same
-library, bookmarks, resume positions, and settings:
+QUILL Player is an app of its own, with a window and an icon in the
+notification area. You open it from the Start Menu, or from QUILL with
+**Tools > Media > Media Player...**, which opens the same QUILL Player (and
+offers to install it if it is not on this computer). Either way it is the
+same library, bookmarks, places and settings.
 
-- **Inside QUILL** — from the Tools menu / command palette.
-- **As its own app** — **QUILL Player**, a tray-resident window you can open
-  on its own from the Start Menu.
-
-A book you start in one continues in the other, at the same place.
-
-> **What's available now.** Nearly everything in this guide is built: the **Deck**
-> and the **Playlist**, the Winamp keys, playback and **chapter navigation as a tree**,
-> resume, bookmarks, **Go to Position (H:M:S)**, **Open Location** for a web address,
-> the **10-band equalizer and DSP**, **DAISY navigation** (single- and multi-file), the
-> **Book Library** (LibriVox), the **sleep timer**, the **mini-player**, the
-> **multi-field status bar** (F6 review), the Magical **welcome-back** recap, the **AI
-> chapter summary/recap**, and **voice commands** — both hands-free (offline, with QUILL's speech
-> engines) and say-or-type. Still to come: **Up Next** (a queue that plays before the
-> Playlist carries on), an **always-on hotword** and **BARD sources** (pending the NLS
-> contract). Where a feature is still future, this guide says so.
+In brief, QUILL Player has: the **Deck** and the **Playlist**, the Winamp
+keys, playback and **chapter navigation as a tree**, resume, bookmarks, **Go
+to Position (H:M:S)**, **Open Location** for a web address, your own
+**Audiobookshelf** server, the **10-band equalizer and sound effects**,
+**VST3 plugins**, **DAISY navigation** (single- and multi-file), the **Book
+Library** (LibriVox), the **sleep timer**, the **mini-player**, the
+**multi-field status bar** (F6 review) and a **braille status line**, a
+**Verbosity** choice, its own **speech without a screen reader**, the Magical
+**welcome-back** recap, the **AI chapter summary and recap**, and **voice
+commands**, both hands-free (offline) and typed.
 
 ---
 
@@ -38,7 +34,21 @@ A book you start in one continues in the other, at the same place.
 ### Install and launch
 
 Install QUILL Player from QuillVille, the family's app store, or from its own
-installer. Then open **QUILL Player** from the Start Menu.
+installer. Setup asks two things, each with a check box your screen reader
+reads as checked or not checked:
+
+- **Create a desktop icon**, on the page of additional tasks. It is not
+  checked on a first install, so you get a desktop icon only if you ask for
+  one. When you install a newer version over the old one, it is checked if
+  you already have the icon; clear it then and the icon is removed.
+  Uninstalling removes the icon too.
+- **Launch QUILL Player now**, on the last page. It is checked, so QUILL
+  Player opens when you choose **Finish**; clear it if you would rather start
+  it later. When QUILL Player updates itself, Setup runs without these pages
+  and the Player starts again by itself.
+
+After that, open **QUILL Player** from the Start Menu, or from the desktop
+icon if you chose one.
 
 ### First run
 
@@ -109,15 +119,18 @@ to need them, and the things you do most come first in each.
 
 - **File** (Alt+F) — opening things: Open File (Ctrl+O), Open Folder as Book
   (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book
-  Library (Alt+L), Open Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File
-  Info (Alt+3). Then Scribe for Documents, Bookmarks & Sync (export and
-  import), Preferences (Ctrl+,), the Show and Hide Key, Minimize to Tray
-  (Ctrl+W) and Exit (Ctrl+Q).
+  Library (Alt+L), Audiobookshelf Library (Alt+Shift+K), Open Playlist
+  (Ctrl+Alt+O), Save Playlist (Ctrl+S) and File Info (Alt+3). Then Listen to
+  a Document with Scribe for Documents (Alt+Shift+F6) and the Scribe for
+  Documents submenu, Bookmarks & Sync (export and import), Preferences
+  (Ctrl+,), Minimize to Tray (Ctrl+W), the Show and Hide Key
+  (Ctrl+Alt+Shift+H) and Exit (Ctrl+Q).
 - **View** (Alt+V) — what the window shows: the Playlist (Alt+E), the Tabs
   (Ctrl+Alt+T), Elapsed or Remaining Time (T) and the Mini Player
   (Ctrl+Shift+M); Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G) and
   Always on Top (Ctrl+Shift+T); and where focus goes: Go to the Deck
-  (Ctrl+Alt+P), Review Status Field (F6) and Read Status Bar (Shift+F6).
+  (Ctrl+Alt+P), Review Status Field (F6), Read Status Bar (Shift+F6) and
+  Braille Status Line (Ctrl+F6).
 - **Play** (Alt+P) — the menu you will use most: Play (X), Pause (C), Stop
   (V), Stop After Current (Ctrl+V); Previous Track (Z), Next Track (B),
   Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right); Go to
@@ -148,12 +161,21 @@ to need them, and the things you do most come first in each.
   and Mono on Ctrl+Alt+Shift+M), Sound Effects (Night Mode On or Off on
   Shift+N, Effects Off, to Compare on Alt+Shift+0, Remember Sound for This
   Item on Ctrl+Alt+Shift+E, Sound Presets on Ctrl+Alt+Shift+P and Restore
-  Sound Defaults on Ctrl+Alt+Shift+0) and Say Equalizer and Effects
-  (Ctrl+Shift+E).
-- **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
-  Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
-  and copy, and **Release Channel...**, where you choose which updates you
-  get: Stable, Beta or Dev.
+  Sound Defaults on Ctrl+Alt+Shift+0), Say Equalizer and Effects
+  (Ctrl+Shift+E), and the **Plugins** submenu: Use Plugins
+  (Ctrl+Alt+Shift+U), Plugin Chain (Ctrl+Alt+G) and Get Plugins
+  (Ctrl+Alt+Shift+G).
+- **AI** (Alt+I) — Ask (Ctrl+Shift+8), Find the Part Where (Ctrl+F3), Which
+  AI Am I Using (Ctrl+F8) and Choose Your AI (Ctrl+Shift+F8), then an
+  **Accounts and Usage** submenu (Section 13b).
+- **Help** (Alt+H) — Find a Setting or Command (Ctrl+Shift+P), Check for
+  Updates (Ctrl+Alt+U), **Winamp Keys...** (Ctrl+F1), the whole key map in a
+  window you can read line by line and copy, Key Card (Alt+Shift+/), Family
+  News (Ctrl+Alt+PageDown), Get Help from Support (Ctrl+Alt+F2), What's New
+  (Ctrl+Shift+F1), Activity (Shift+F9), Repeat Last Result (F9), **Release
+  Channel...**, where you choose which updates you get: Stable, Beta or Dev,
+  and About QUILL Player (Ctrl+Alt+A).
+- **Window** (Alt+W) — the Player's open windows, so you can move to one.
 
 If you used QUILL Player before this version, the menus moved but no key did:
 the Navigation menu's rows are now in Play (chapters, Go to Position, Back to
@@ -185,9 +207,11 @@ Sleep Timer.
 - **Open Playlist** — **File > Open Playlist...** (Ctrl+Alt+O) reads an M3U,
   M3U8, PLS or XSPF playlist. Files on this computer and https addresses come
   in; anything else is left out, and the player tells you how many.
-- **From inside QUILL** — open the player from **Tools > Media > Media Player**; it
-  launches this same app and shares your library, bookmarks, and positions.
-- **BARD** — arriving once the NLS BARD contract lands.
+- **Audiobookshelf** — **File > Audiobookshelf Library...** (Alt+Shift+K)
+  plays the books on your own Audiobookshelf server (Section 3b).
+- **From inside QUILL** — open the player from **Tools > Media > Media
+  Player...**; it opens this same app, with your library, bookmarks and
+  places.
 
 When you open a book you've heard before, it **resumes exactly where you left
 off** — you don't have to find your place again. Your place is saved every
@@ -264,6 +288,74 @@ Clear pins and restore hidden items before moving rows within the actual playbac
 Shuffle and Repeat are kept for next time; Stop After Current is not.
 
 ---
+
+## 3b. Your Audiobookshelf server
+
+Audiobookshelf is a free server you run yourself for your own audiobooks, with
+an app for your phone. QUILL Player plays its books and keeps your place in
+step with the phone app. Stop in the car, open the book here, and it starts
+where you stopped.
+
+### Connect a server
+
+1. Press Alt+Shift+K, or choose **File > Audiobookshelf Library...**. The
+   Audiobookshelf Library window opens, with focus in the **Library** tree.
+2. With no server connected yet, the first row is **Connect an Audiobookshelf
+   Server...**. Press Enter on it.
+3. Type the server's address. In **Sign in with**, choose a username and
+   password or an API token, and fill those in. Then press the **Connect**
+   button. The server's libraries appear in the tree.
+
+You connect once. QUILL Player and Quill Radio share one connection, so a
+server connected in either app is there in both.
+
+### Find a book
+
+The tree works like any other: Up Arrow and Down Arrow move, and Right Arrow
+opens a folder (the first time, you hear it load). Inside a library you find:
+
+- **Continue Listening**: the books you have started, on any device.
+- **Titles**, **Authors** and **Recently Added**: the whole library, fifty
+  books a page.
+- **Search This Library...**: press Enter, then type a title, an author or a
+  narrator.
+
+Podcast libraries are left out here: QUILL Player is the family's book player,
+and Quill Radio plays Audiobookshelf podcasts.
+
+### Play, resume and keep your place
+
+Open a book with Right Arrow. Its first row resumes where you left off, on
+whichever device you last listened. Each row after it starts at a chapter.
+Press Enter, or the **Play** button (Alt+P), to play the book. The window
+closes when it starts. Escape, or the Close button, closes the window without
+playing anything.
+
+- A book in one file plays with its chapters in the **Chapters** tab, so
+  Previous and Next Chapter (Ctrl+Alt+Left Arrow and Ctrl+Alt+Right Arrow),
+  speed, the sleep timer and bookmarks work as for a book on this
+  computer. A book in several files becomes a Playlist of its parts.
+- Bookmarks stay on this computer.
+- Your place goes back to the server every 15 seconds while you listen, and
+  when you play something else, so the phone app keeps up. At the end of the
+  book it is marked finished there too.
+- If the server cannot be reached, playback carries on and your place is sent
+  later.
+
+### Manage servers
+
+The **Audiobookshelf Servers...** row in the tree opens the list of
+servers, with **Add Server...** (Alt+A), **Sign In Again...** (Alt+I) and
+**Remove** (Alt+R; Delete on the list does the same). When a server stops
+accepting your sign-in, its row in the tree says so. Sign In Again fixes it.
+Remove asks before it removes anything, and warns you that the server is
+removed from Quill Radio too. Nothing on the server itself changes.
+
+### Setting up the server itself
+
+Installing Audiobookshelf, reaching it from away from home, what each message
+means and the certificate step are covered once, for both apps, in
+[Audiobookshelf, your own audiobook server, in the Quill Radio user guide](https://www.quillforall.org/docs/radio-userguide.html#chapter-18-audiobookshelf-your-own-audiobook-server).
 
 ## 4. Playback and the keyboard
 
@@ -372,6 +464,14 @@ as it is in Winamp:
 The speed keys are the same as in QUILL Cast and Quill Radio, and they move by
 your **Speed Steps** (a quarter, unless you chose otherwise in Preferences).
 Each one says the new speed, for example "Speed 1.25".
+
+**How fast it goes.** QUILL Player plays from a quarter speed up to 5 times
+by default, and faster if you raise **Fastest Speed** (up to 100 times): open
+**File > Preferences...** (Ctrl+,), choose **Playback** and press **Fastest
+Speed...**. The speed keys, Set Speed, the Speed choice and voice commands all
+go as far as your Fastest Speed. The pitch stays the same at every speed. If
+the mpv playback engine is not installed, the Windows playback engine stops at
+4 times, and the player tells you so when you ask for more.
 
 | Key | Action |
 | --- | --- |
@@ -696,8 +796,10 @@ Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting 2.0 lists, an
 (common in DAISY) keeps its hierarchy — parts with their chapters nested beneath —
 while a flat book shows a single level.
 
-- Move by chapter with **Z** and **B** (previous and next), or the Previous
-  chapter and Next chapter buttons; entering a new chapter is announced with its
+- Move by chapter with **Ctrl+Alt+Left** and **Ctrl+Alt+Right** (**Play >
+  Previous Chapter** and **Play > Next Chapter**), or the Previous chapter and
+  Next chapter buttons; in a book that is one file with chapter marks, **Z**
+  and **B** step by chapter too. Entering a new chapter is announced with its
   place in the book ("The Return, chapter 12 of 30, 14 minutes 5 seconds long."). Previous restarts
   the chapter you are in, and says so, unless you are in its first three
   seconds; then it goes to the one before, or says "This is the first
@@ -713,8 +815,8 @@ while a flat book shows a single level.
   multi-file book) finishes, the player automatically rolls into the next.
 
 **DAISY talking books** add navigation by heading — open one via **File > Open DAISY
-Book…** (single- and multi-file books). Full DAISY 3 read-along (text + audio sync)
-is a future item.
+Book…** (single- and multi-file books). The Player plays a DAISY book's audio;
+it does not show the book's text alongside it.
 
 ---
 
@@ -757,8 +859,7 @@ rather than the session.
 Your place is tied to the **audio itself**, not to where the file happens to
 sit. Move the book to another drive, rename it, or reorganise your whole
 library, and your position follows it. That also means the same recording on
-two different computers is recognised as the same book — the groundwork for
-carrying your place between machines. Two *different* recordings of the same
+two different computers is recognised as the same book. Two *different* recordings of the same
 title stay separate, which is what you want: your place in one narrator's
 reading says nothing about another's.
 
@@ -770,7 +871,7 @@ closing credits.
 
 A book made of several files, such as a folder of tracks or a DAISY book,
 keeps a place in each file, so going back to a part you were in picks up where
-you were in that part. A DAISY book now picks up where you left off too. One
+you were in that part. A DAISY book picks up where you left off too; one
 made of several files opens in its first file, at your place in that file.
 
 ## 7. Bookmarks
@@ -797,9 +898,9 @@ Bookmarks mark a moment you want to return to, with an optional label and note.
   your cursor where it was.
 - **Send a bookmark into your document** — **Ctrl+Shift+C** copies a paste-ready line
   (`[1:23:45] your note — Title`) to the clipboard; paste it into your QUILL document
-  or a Sticky Note. (A direct insert into a running QUILL is a future refinement.)
-- **Export bookmarks** — **File > Bookmarks & Sync > Export Bookmarks…** writes the
-  book's bookmarks to a Markdown file.
+  or a Sticky Note.
+- **Export bookmarks** — **File > Bookmarks & Sync > Export Bookmarks…**
+  (Ctrl+Alt+E) writes the book's bookmarks to a Markdown file.
 - **Import bookmarks** — **File > Bookmarks & Sync > Import Bookmarks from a
   File...** (Ctrl+Alt+Shift+I) adds the bookmarks in such a file to what is open,
   so someone can share their marks with you. It also reads lines copied with
@@ -808,9 +909,11 @@ Bookmarks mark a moment you want to return to, with an optional label and note.
 - **Remove all bookmarks** — **Bookmarks > Remove All Bookmarks for This
   Item...** (Alt+Shift+Delete) asks first, with No as the default, and then
   says how many it removed. Other items' bookmarks are untouched.
-- **Sync across devices** — **Export / Import Sync Bundle** moves your bookmarks between
-  machines as a portable file (merged on import, never overwriting). Automatic
-  server-side sync (QuilleSync) is a future item.
+- **Sync across devices** — **File > Bookmarks & Sync > Export Sync
+  Bundle...** (Ctrl+Alt+S) and **File > Bookmarks & Sync > Import Sync
+  Bundle...** (Ctrl+Alt+I) move your bookmarks between computers as a file
+  you carry yourself (merged on import, never overwriting). A book played from
+  your Audiobookshelf server keeps its place in step on its own (Section 3b).
 
 Both exports say the file and the folder it went to, once the file is written:
 "Exported 4 bookmarks to marks.md in Documents." If you missed it, **Help >
@@ -1024,8 +1127,18 @@ The same **Shift+N** and **Alt+Shift+0** work in Quill Radio's recordings
 player and in QUILL Cast's Now Playing, where they turn on those apps' own
 Night mode and set their Sound Enhancements aside.
 
-The rich audio effects (EQ, boost, skip-silence, gapless and every sound
-effect) run on the bundled **libmpv** engine. On the rare system where libmpv
+The rich audio effects (EQ, boost, skip-silence and every sound effect) run on
+the bundled **libmpv** engine.
+
+**Between tracks.** Joining one track to the next with no gap at all happens
+only while plugins are on (**Sound > Plugins > Use Plugins**,
+Ctrl+Alt+Shift+U; Section 8a), because the plugin helper opens the next file
+ahead of time. Without plugins, each track starts fresh when the one before
+it ends, so you can hear a short pause between them. Crossfade works either
+way: with **Crossfade between tracks** on, the two tracks blend (Section 14,
+"Crossfading").
+
+On the rare system where libmpv
 can't load, the player tells you, naming each effect that is not heard, and
 Shift+N and Alt+Shift+0 say that they need the libmpv playback engine — core
 playback still works.
@@ -1062,8 +1175,8 @@ to keep it small: the first time you turn plugins on there, Player offers the
 **plugin support download**, naming its size and the site it comes from (QUILL's
 own releases on github.com). It is checked against the expected file and kept
 in your own folder. Until it is installed, Player says that plugins need the
-plugin support download. If that download is not available yet for your copy,
-Player says so.
+plugin support download. If that download is not available for your copy,
+Player says so, and plays on without plugins.
 
 ### Before you use a plugin
 
@@ -1236,11 +1349,81 @@ since, you are told where it was. The history is kept for next time.
   display follows the same choices. Messages that something went wrong are
   always spoken.
 
-Not built yet in the standalone player, though they are planned: a
-verbosity choice (Minimal, Normal, Verbose), separate switches and a choice
-of personality for each earcon, a dedicated braille status line, and
-self-voicing without a screen reader. Nothing in its menus or Preferences
-sets these today.
+### How much it says: Verbosity
+
+In Preferences, in **Speech and Feedback**, **Verbosity** has three choices.
+It changes only what QUILL Player itself says after a key. It never repeats
+what your screen reader already says.
+
+- **Normal**, the choice it starts with, says what changed and where you are:
+  "Bravo, track 2 of 3", or "12 minutes of 1 hour" after a seek.
+- **Minimal** says only what changed: "Bravo", or "12 minutes".
+- **Verbose** adds more that only the player knows: "Paused, 48 minutes
+  left", "Bravo, track 2 of 3, MP3", the chapter after a seek, and, after a
+  speed change, how long the rest of the item takes at that speed.
+
+Messages that something went wrong, and anything you ask for (F6, Shift+F6,
+Enter on the Deck, Alt+Shift+1, 2 and 3), are the same at every level. To stop
+a kind of answer altogether, clear its box under **What the keys say**.
+
+### The braille status line
+
+If you read braille, QUILL Player can show its status on your display after
+each playback key: the play state, the position and length, the speed, and
+the track or chapter. For example, after you pause:
+`Paused 0:12:00/1:02:00 1.5x Ch 3/14 The Return`. Whatever the key changed
+comes first, so on a short display you see it without panning. Speech still
+says only the short answer, "Paused", so you never hear the line read aloud.
+
+- It is on to start with. In Preferences, in **Speech and Feedback**, the box
+  **Braille status line** has **Show playback status on the braille display
+  after each key**, and a check box for each part: **Play state**, **Position
+  and length**, **Speed**, and **Track or chapter**. What a key changed is
+  always shown, even when its box is clear. Volume, bookmarks and messages
+  that something went wrong show their own words, as before.
+- When a new chapter or track starts, or playback stops or pauses by itself
+  (at the end of a book, say), the line comes up on its own,
+  but only while QUILL Player is the active window, never while you have just
+  pressed a key, and never more than once every couple of seconds. The clock
+  moving on never brings it up.
+- **View > Braille Status Line** (Ctrl+F6) shows the line whenever you want
+  it, with every part you chose. It is not spoken; Shift+F6 reads the status
+  bar aloud instead. With Narrator, or with no screen reader, Ctrl+F6 says
+  "The braille status line needs NVDA or JAWS. Shift+F6 reads the status
+  bar." When nothing is playing it says "Nothing is playing."
+- The line is a message from your screen reader, not a part of the display
+  QUILL Player owns. It stays until your screen reader's message time runs
+  out, and then your display goes back to where you were. If NVDA's braille
+  setting **Show messages** is set to Disabled, or JAWS's message time is 0,
+  the line never appears.
+- NVDA and JAWS show it. Narrator cannot write braille without speaking it
+  too, so with Narrator your display shows the spoken words instead.
+
+### Speech without a screen reader
+
+QUILL Player can speak its own messages with the Windows voice, offline, so
+it is usable without a screen reader running. In Preferences, in **Speech and
+Feedback**, the box **Speech without a screen reader** has:
+
+- **Speak with the Windows voice**:
+  - **Only when no screen reader is running**, the choice it starts with.
+    With NVDA, JAWS, Narrator or another screen reader running, your screen
+    reader speaks the messages and the Windows voice stays silent. It never
+    talks over your screen reader.
+  - **Always, instead of the screen reader's voice**: the messages are spoken
+    in the Windows voice even with a screen reader running, and your screen
+    reader does not say them as well. The two voices can speak at the same
+    time, and these messages are not in your screen reader's speech history.
+    Any key you press in QUILL Player stops the Windows voice. Your braille
+    display still shows the messages, except with Narrator.
+  - **Never**: the Windows voice never speaks. With no screen reader running,
+    the messages are only in the status bar. Under Never, **Windows voice**,
+    **Speaking rate** and **Play a Sample** are unavailable.
+- **Windows voice**: the voice to use, from the Windows voices installed for
+  speech programs. Narrator's natural voices are not in this list.
+- **Speaking rate**: from minus 6 to 10, where 0 is the voice's normal rate.
+- **Play a Sample** says a sentence in the voice and rate you chose, so you
+  can hear them before you press OK.
 
 ---
 
@@ -1274,6 +1457,8 @@ are: the Deck itself holds no text.
   with the title; each is announced with its label ("Chapter: 12 of 14, The
   Return").
 - **Shift+F6** (**View > Read Status Bar**) speaks all fields at once.
+- **Ctrl+F6** (**View > Braille Status Line**) shows a short form of the
+  status on your braille display (see Section 10).
 
 ---
 
@@ -1281,7 +1466,9 @@ are: the Deck itself holds no text.
 
 On Windows, the player lives in the **notification-area tray**:
 
-- Its tooltip shows what's playing.
+- Its tooltip says what is playing, state first: "QUILL Player. Paused:
+  Bravo, track 2 of 9". Your screen reader reads it as you arrow through the
+  notification area.
 - Double-click the tray icon to bring the window back. You can also choose a
   key that shows and hides the player from any program: **File > Show and Hide
   Key...** (Ctrl+Alt+Shift+H). There is no key until you choose one. Type the
@@ -1290,9 +1477,27 @@ On Windows, the player lives in the **notification-area tray**:
   If you used an earlier version, Ctrl+Alt+Shift+P did this; other QuillVille
   apps use that key, so it is off now, and the player tells you once after you
   update.
-- Right-click it, or press the Applications key on it, for its menu: **Show
-  QUILL Player** and **Exit QUILL Player**. Playback commands are
-  not on the tray menu yet; use the window.
+- Right-click it, or press the Applications key on it, for its menu. The
+  first line says what is playing, such as "Paused: Bravo, track 2 of 9", or
+  "Nothing is loaded"; it is a readout, so your screen reader says it is
+  unavailable. Then come **Show QUILL Player**, the playback commands, and
+  **Exit QUILL Player**:
+
+  | Tray menu row | Its key in the window |
+  | --- | --- |
+  | Play or Pause | C |
+  | Stop | V |
+  | Next Track | B |
+  | Previous Track | Z |
+  | Faster | Ctrl+Shift+Up |
+  | Slower | Ctrl+Shift+Down |
+  | Mute or Unmute | Ctrl+M |
+
+  Each row does what its key does and says what it did, a moment after the
+  menu closes, so your screen reader has finished saying where focus went.
+  The keys shown work in the QUILL Player window, not in the tray menu or in
+  other programs; from other programs, use the media keys below. If a QUILL
+  Player window such as Preferences is open, a row brings it forward instead.
 - **File > Minimize to Tray** (Ctrl+W) tucks the window into the tray and
   playback carries on. What closing the window (Alt+F4) does is up to you:
   **When closing the window**, in Preferences > General, is Exit to start
@@ -1301,8 +1506,7 @@ On Windows, the player lives in the **notification-area tray**:
 
 Because the tray icon and its menu are historically hard for screen readers, the
 tray is a convenience, never the only way: everything is in the window and its
-menus. On macOS there is no notification-area tray (the app uses the Dock
-instead).
+menus.
 
 **Media keys.** The keyboard's media keys control QUILL Player from any
 program, and from the tray:
@@ -1332,16 +1536,13 @@ the **General** category.
 - **Mini-player** — **View > Mini Player** opens a compact, always-on-top window
   (Play/Pause, Previous/Next chapter) so playback stays reachable while you work
   elsewhere. **View > Compact Mode** shrinks the main window to just the transport.
-  *(Available now.)*
 - **Summarize This Chapter (AI)** and **AI Recap of Where I Am** are in
   **Play > Voice Commands and More**. They use whichever AI you chose; see
   Section 13b.
-- **Magical Mode** — **View > Magical Mode** turns on opt-in flourishes. Today it
-  gives a warm spoken **welcome-back recap** when you reopen a book ("Welcome back.
-  The Return, resuming at 6 hours 42 minutes"). Richer touches — spoken chapter intros
-  with chimes, an ambient soundscape, listening streaks — are future items, and
-  everything turns off in Safe Mode. *(Welcome-back is built; the rest arrive.)*
-- **Voice control** — two ways to command the player by voice, both built:
+- **Magical Mode** — **View > Magical Mode** gives a warm spoken
+  **welcome-back recap** when you reopen a book ("Welcome back. The Return,
+  resuming at 6 hours 42 minutes"). It lasts until the player closes.
+- **Voice control** — two ways to command the player by voice:
   - **Hands-free: Listen for a Command (Ctrl+Shift+L).** Press once and the player starts
     listening (you'll hear a "Listening" cue and the book quietens); say your command; press
     Ctrl+Shift+L again to stop. The player transcribes what you said **on your own computer**
@@ -1349,7 +1550,7 @@ the **General** category.
     The book is *ducked, never paused*, so you don't lose your place, and it restores the
     moment the command finishes. If nothing is recognized the player tells you what it heard so
     you can try again. A safety timer closes the microphone automatically if you forget to stop.
-    It uses the speech engine you chose in QUILL (Tools ▸ Speech ▸ Speech and Dictation...) and
+    It uses the speech engine you chose in QUILL (Tools > Speech > Speech and Dictation...) and
     that engine's smallest fast model, because a command is only a few words. If that engine has no
     model, it tries Whisper.cpp, then the QUILL speech models (where it prefers the built-in
     Moonshine tiny), then Faster Whisper. If none has a model, you hear "Voice listening needs a
@@ -1362,8 +1563,8 @@ the **General** category.
     *"go to 1:20:00"*, *"bookmark this"*, *"how much is left"*, *"sleep in twenty"*,
     *"summarize"*, *"recap"*. Unrecognized input is announced, never guessed, and every voice
     command also has a key or a menu row (the sleep timer, for one, is **Play > Sleep
-    Timer**), so voice is purely additive. *(An always-on hotword — no key
-    press to start listening — is a future addition.)*
+    Timer**), so voice is purely additive. Listening starts only when you press
+    Ctrl+Shift+L: the player never listens on its own.
 
 ---
 
@@ -1413,7 +1614,8 @@ signed in), so signing in here doesn't sign in any other QuillVille app. To hear
 (**AI > Which AI Am I Using**). The AI line in the main window says the same
 thing; press Enter on it to open Choose Your AI.
 
-The rest of the AI menu: **Use My ChatGPT Subscription...** (**Alt+F5**),
+The rest of the AI menu is its **Accounts and Usage** submenu: **Use My
+ChatGPT Subscription...** (**Alt+F5**),
 **Use My Own AI Key...** (**Alt+F2**), **AI Usage...** (**Ctrl+Alt+Shift+F2**)
 and **Privacy Agreement...** (**Ctrl+Alt+Shift+K**).
 
@@ -1436,8 +1638,7 @@ your computer; that needs QUILL's offline speech engine installed. Only that
 text goes to the AI. You can also say "summarize" or "recap" to the voice
 command bar.
 
-Neither one works in Safe Mode, and neither ever runs on protected BARD
-content.
+Neither one works in Safe Mode.
 
 ### Ask
 
@@ -1686,7 +1887,7 @@ The categories, and what is in each:
   seconds to start with, from 1 second to a minute), **Ctrl+Left and
   Ctrl+Right jump** (5 minutes, from 1 to 30) and **Shift+R reviews the last**
   (10 seconds, from 5 to 60). A box labelled **Speed** with the **Speed
-  Steps...** and **Fastest Speed...** buttons (see Section 8). A box labelled
+  Steps...** and **Fastest Speed...** buttons (see "Speed" in Section 4). A box labelled
   **Crossfade** with **Crossfade between tracks** (off to start with),
   **Crossfade length** (4 seconds) and **Crossfade when I skip with B or Z
   too** (off); see "Crossfading" below. A box labelled **Stopping** with
@@ -1705,13 +1906,19 @@ The categories, and what is in each:
   the same for the Effects page; and **Restore Sound Defaults** sets the
   equalizer flat and every effect off at once, as Ctrl+Alt+Shift+0 does.
 - **Speech and Feedback.** A box labelled **What the keys say**, one check box
-  for each kind of key; see Section 10.
+  for each kind of key; **Verbosity** (Normal to start with); a box labelled
+  **Braille status line**; and a box labelled **Speech without a screen
+  reader**, with **Speak with the Windows voice**, **Windows voice**,
+  **Speaking rate** and **Play a Sample**. See Section 10.
 - **Keyboard.** **Use the keyboard's media keys** (on to start with; see
   Section 12), **Slider Keys...** (see "Arrows in the Chapters tree, sliders
   and page tabs"), and a box labelled **Winamp Keys** with **Use Winamp's keys
   wherever they differ** and a choice for each key the Player answers
   differently from Winamp; see Section 4, under "Every classic key, one by
   one".
+- **Plugins.** Everything on **Sound > Plugins**, kept when you press OK: Use
+  plugins, the plugin chain and its buttons, a plugin's Settings, Get Plugins,
+  Add a Plugin I Downloaded and Add a Plugin Folder (see Section 8a).
 
 Preferences' **Find a setting** box, at the top of the window, searches every
 category and the settings that stay in the main window. Choose a setting in
@@ -1749,8 +1956,6 @@ unless you also check **Crossfade when I skip with B or Z too**; then it fades
 in, and the one you leave stops at once, because you asked to move now. Your
 volume setting never moves: only the sound fades.
 
-Per-book overrides and importing or exporting settings are not built yet.
-
 ---
 
 ## 15. Privacy and safety
@@ -1765,10 +1970,8 @@ Per-book overrides and importing or exporting settings are not built yet.
   summary or recap a short transcript made on your computer. Audio never goes.
 - **Safe Mode** disables all network sources and every AI command — local
   playback still works.
-- Protected BARD content is handled only through the sanctioned mechanism; a
-  decrypted copy is never written to disk.
-- Your BARD sign-in and any keys live only in your operating system's secure vault,
-  never in a settings file or the app itself.
+- Your AI keys and sign-ins live only in Windows' own secure store, never in a
+  settings file.
 
 ---
 
@@ -1793,12 +1996,19 @@ Per-book overrides and importing or exporting settings are not built yet.
 ## 17. Troubleshooting
 
 - **"Could not open …"** — the file may be a format the current engine can't play;
-  try another file, or ensure the bundled engines are present next to the app.
+  try another file. If no file plays at all, install QUILL Player again.
 - **EQ / boost / skip-silence are greyed out** — libmpv isn't loaded on this
   system; core playback still works.
-- **No tray icon** — you're on macOS (which has no notification-area tray), or
-  Windows has hidden it in the overflow area (press Windows+B, then the arrow
-  keys); otherwise use the window itself.
+- **The braille status line never appears** — check that NVDA's braille
+  setting **Show messages** is not Disabled, or that JAWS's braille message
+  time is not 0, and that **Show playback status on the braille display after
+  each key** is checked (Section 10). With Narrator there is no status line.
+- **I hear two voices** — **Speak with the Windows voice** is set to Always;
+  choose **Only when no screen reader is running** (Section 10). If it
+  happens with **Only when no screen reader is running**, your screen reader
+  is one QUILL Player cannot detect; choose **Never**.
+- **No tray icon** — Windows may have hidden it in the overflow area (press
+  Windows+B, then the arrow keys); otherwise use the window itself.
 - **It didn't resume where I expected** — your place is tied to the audio itself,
   so a moved or renamed copy of the same recording resumes; a *different*
   recording of the same title (another narrator, another edition) is a separate
@@ -1806,31 +2016,33 @@ Per-book overrides and importing or exporting settings are not built yet.
   (see "Picking up where you left off").
 - **Text looks blurry, or a window is the wrong size.** QUILL Player scales itself for each monitor. Text stays sharp at 125, 150 or 200
   percent, and when you move a window to a monitor with different scaling;
-  windows and list columns keep their proportions. If a window looks wrong at
-  your scaling, you can turn this off to see whether it is the cause. Search
-  Windows for "Edit environment variables for your account", add a variable
-  named `QUILL_DPI_UNAWARE` with the value `1`, and start QUILL Player again.
-  Windows then stretches it the old way, so text is blurrier. Delete the
-  variable to put scaling back, and tell support what you saw.
+  windows and list columns keep their proportions. If a window still looks
+  wrong at your scaling, tell support (Help > Get Help from Support...) which
+  window, and your scaling.
 
 ---
 
 ## 18. Feature availability at a glance
 
-| Available now | Still to come |
+| What QUILL Player does | Where this guide covers it |
 | --- | --- |
-| The Deck, the Playlist and the Winamp keys | Up Next (a queue before the Playlist) |
-| Open file / folder / location / DAISY, resume | Always-on hotword (say a wake word to start) |
-| **Hands-free voice (offline, QUILL's speech engines)** | Spoken chapter intros / soundscape |
-| Chapter **tree** (multi-level, DAISY) | Automatic (server) cross-device sync |
-| **Summarize Chapter + AI Recap, Ask, Find the Part Where (AI)** | Zero-gap gapless playback |
-| **Copy/Export bookmarks + Sync bundle** | Embedded in-QUILL player window |
-| Book Library (LibriVox) + multi-track | BARD sources (NLS contract) |
-| 10-band EQ, boost, normalize, skip-silence | Full DAISY 3 read-along |
-| Go to Position (H:M:S), bookmarks | |
-| Sleep timer, mini-player, status bar (F6) | |
-| Magical welcome-back, compact / on-top | |
-| Media keys, the tray, in-QUILL launch, updates | |
+| The Deck, the Playlist and the Winamp keys | Sections 2, 3a and 4 |
+| Open a file, a folder, a web address or a DAISY book, and resume | Sections 3, 5 and 6a |
+| Audiobookshelf, with your place kept in step | Section 3b |
+| The Chapters tree (several levels, DAISY) | Section 5 |
+| Go to Position (H:M:S), Jump By and bookmarks | Sections 4, 6 and 7 |
+| Copy and export bookmarks, and the sync bundle | Section 7 |
+| The 10-band equalizer, Volume boost, normalize, Skip silence and sound effects | Section 8 |
+| VST3 plugins, and gapless playback with them on | Section 8a |
+| Sleep timer and Play History | Sections 9 and 9a |
+| Verbosity, the braille status line and speech without a screen reader | Section 10 |
+| The status bar (F6) | Section 11 |
+| Media keys and the tray | Section 12 |
+| Mini-player, compact mode, Magical welcome-back and voice commands | Section 13 |
+| Lyrics | Section 13a |
+| Summarize This Chapter, AI Recap, Ask and Find the Part Where (AI) | Section 13b |
+| Listening to a document with Scribe for Documents | Section 13c |
+| Book Library (LibriVox) | Section 3 |
 
 ## Finding a setting or a command
 

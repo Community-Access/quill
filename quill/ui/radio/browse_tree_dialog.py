@@ -60,6 +60,9 @@ from quill.ui.surface_lifetime import surface_tasks
 #: Item data for the "Loading..." child that makes a node look expandable.
 _PLACEHOLDER = {"kind": "placeholder"}
 
+#: Browse > Arrange Stations...: its label and the keymap id its key comes from.
+ARRANGE_ROW = ("&Arrange Stations...", "radio.arrange_stations")
+
 
 class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
     """Browse every station source in one lazily-loaded tree."""
@@ -336,9 +339,12 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
         close_id = wx.NewIdRef()
         surface_menu.Append(close_id, "&Close\tCtrl+W")
         arrange_id = wx.NewIdRef()
-        # Ctrl+Shift+O, for order: Cast's Rearrange is Ctrl+Shift+R, which
-        # Radio already spends, and Ctrl+Alt+Shift+R is a family show/hide key.
-        surface_menu.Append(arrange_id, "&Arrange Stations...	Ctrl+Shift+O")
+        # Through the keymap (radio.arrange_stations, Ctrl+Shift+F12; the why
+        # is in app_keymaps_radio.py). Never Ctrl+Shift+O: that is Mute here.
+        from quill.ui.radio import surface_app_menu
+
+        host = getattr(self, "_download_host", None)
+        surface_menu.Append(arrange_id, surface_app_menu.radio_label(host, *ARRANGE_ROW))
         self._win.Bind(wx.EVT_MENU, lambda _e: self._arrange_station_bucket(), id=arrange_id)
         self._menu_id_refs.append(arrange_id)
         self._win.Bind(wx.EVT_MENU, lambda _e: self._win.Close(), id=close_id)
@@ -347,12 +353,10 @@ class BrowseTreeDialog(BrowseLoadedFavoritesMixin):
         # the main window (reported 2026-08-26). Browse Stations itself is
         # skipped -- it is this window -- and so is Search Stations, whose
         # Ctrl+F belongs to the Find box a Shift+Tab away.
-        from quill.ui.radio import surface_app_menu
-
         self._menu_id_refs.extend(
             surface_app_menu.install(
                 win=self._win,
-                host=getattr(self, "_download_host", None),
+                host=host,
                 menu_bar=menu_bar,
                 wx=wx,
                 skip=("open_browse_stations", "open_internet_radio"),

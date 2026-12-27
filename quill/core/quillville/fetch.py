@@ -51,6 +51,7 @@ from quill.core.quillville.signature import (
     save_cached_catalogue,
     verify_catalogue_text,
 )
+from quill.core.text_utils import plain_notes
 
 __all__ = [
     "CATALOG_URL_ENV",
@@ -294,7 +295,7 @@ def _external_releases(app: AppEntry, payload: list[object], *, portable: bool) 
                     version=version,
                     tag=tag,
                     published_at=str(release.get("published_at") or "").strip(),
-                    notes=str(release.get("body") or "").strip(),
+                    notes=plain_notes(str(release.get("body") or "")),
                     prerelease=bool(release.get("prerelease")),
                     kind="portable" if portable else "installer",
                     asset_name=wanted,
@@ -371,7 +372,7 @@ def app_releases(
                     version=_app_version_from_tag(tag),
                     tag=tag,
                     published_at=str(release.get("published_at") or "").strip(),
-                    notes=str(release.get("body") or "").strip(),
+                    notes=plain_notes(str(release.get("body") or "")),
                     prerelease=bool(release.get("prerelease")),
                     kind="portable" if portable else "installer",
                     asset_name=name,

@@ -90,6 +90,8 @@ def _finds(monkeypatch, result: Any) -> list[tuple[Any, ...]]:
 def test_the_menu_command_opens_the_conversation_on_the_message_that_matched(
     lite_window, chat, monkeypatch, wx_call_after, answer_list
 ) -> None:
+    import wx
+
     from quill.ui.hosted_ai_dialogs import take_focus
     from quill.ui.hosted_ai_find_chats import cache_for
 
@@ -100,6 +102,10 @@ def test_the_menu_command_opens_the_conversation_on_the_message_that_matched(
     asked = _finds(monkeypatch, (session, 3))
     later: list[tuple[Any, tuple[Any, ...]]] = []
     wx_call_after(lambda fn, *args, **_kw: later.append((fn, args)))
+    # This fake window deliberately tests the queued native event-loop path.
+    # On a headless run it has no actual App; simulate only App presence.
+    if wx.GetApp() is None:
+        monkeypatch.setattr(wx, "GetApp", lambda: object())
 
     (lambda w: w.cmd_ai_find_conversations())(win)
 

@@ -45,6 +45,7 @@ from quill.core.updater.feed_publish import (
 )
 from quill.core.updater.notes_rollup import Rollup
 from quill.core.versioning import ReleaseVersion
+from quill.tools.plain_notes_audit import require_plain_feed  # GATE-PLAINNOTES
 from quill.tools.release_feed_external import (  # noqa: F401 - re-exported
     checksum_digests,
     external_asset_names,
@@ -325,6 +326,7 @@ def read_seed(path: Path | None = None) -> bytes:
 
 def write_feed(feed: ReleaseFeed, *, seed: bytes | None, root: Path = REPO_ROOT) -> Path:
     """Write ``<app>.json`` (LF bytes) and its ``.sig`` -- or remove a stale ``.sig``."""
+    feed = require_plain_feed(feed)  # its notes as plain text, or nothing is written
     folder = feed_dir(root)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{feed.app}.json"

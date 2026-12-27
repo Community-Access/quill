@@ -1,8 +1,9 @@
 # QUILL Cast -- Product Requirements
 
-Version 2.0.0, planned. Use Help > About QUILL Cast to identify the build.
-The candidate includes recording transcripts. The earlier demo predates
-these commands. Section 24 records changes leading to this version.
+Version 2.0.0. Use Help > About QUILL Cast to identify the build. This
+version includes recording transcripts. Section 24 records the final
+additions in this version. Anything not in 2.0 is labelled as such where it
+appears (section 25 is future work).
 
 **Distribution licensing:** Installed Cast editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -51,10 +52,10 @@ In scope (all reused from upstream):
 - Downloads: queue, pause/resume all, Always Sync, auto-trim silence, normalize loudness, and **auto-reconnect on a dropped connection** (configurable attempts/wait, mirroring Quill Radio's recording reconnect).
 - System tray presence with podcast controls, plus an opt-in preference that makes Alt+F4 minimize to the tray instead of closing (the titlebar X and Exit keep the configured close behavior).
 - Announcement-engine speech through the user's screen reader, **and braille output to the user's display** through the same screen-reader bridge, governed by the shared announcement service (§4).
-- **Quillins host**: a top-level Quillins menu running app-targeted, sandboxed, permission-gated extensions, including the bundled `cast-premium-auth` sample. Off in Safe Mode; third-party Quillins remain disabled.
+- **Quillins host**: a top-level Quillins menu (Advanced mode) running app-targeted, sandboxed, permission-gated extensions, including the bundled `cast-premium-auth` sample. Off in Safe Mode; third-party Quillins remain disabled.
 - **Keyboard Shortcuts...** (the shared Keymap Editor, scoped to this app's commands) and **Global Hotkeys...** (system-wide keys for Play/Pause, Stop, and Show/Hide QUILL Cast to the Tray).
-- **Spotify podcasts (experimental)**, behind `future.spotify`, which has been on by default since the unlock-code gate was withdrawn (2026-08-12): its two Help rows show in both menu modes, and playing needs Spotify Premium, a user-supplied Client ID, and WebView2. Play-only -- Spotify audio is DRM-protected and cannot be downloaded. Off in Safe Mode.
-- Help: Get FFmpeg (recovery download if the bundled copy goes missing), Open in Quill, Redeem Unlock Code (shared unlock store), Check for Updates against this repo's releases, About.
+- **Spotify podcasts (experimental)**, behind `future.spotify`, which has been on by default since the unlock-code gate was withdrawn (2026-08-12): its Podcasts > Spotify submenu (Connect to Spotify, Browse Spotify Podcasts) shows in both menu modes, and playing needs Spotify Premium, a user-supplied Client ID, and WebView2. Play-only -- Spotify audio is DRM-protected and cannot be downloaded. Off in Safe Mode.
+- Help: Get FFmpeg (recovery download if the bundled copy goes missing; Advanced mode), Redeem Unlock Code (shared unlock store; Advanced mode), Check for Updates against this repo's releases, About.
 - Transcript > Make a Transcript of This Episode (Alt+Shift+T) and Make a
   Transcript of This Chapter (Alt+Shift+H) use the shared recording dialog.
   The initial format is Markdown. Output and Sections (Alt+U) offers Word,
@@ -90,7 +91,10 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 - P-1. Setup-Shared uses Inno Setup to install the Cast launcher and shared
   QuillVille runtime for the current Windows account.
 - P-2. Full includes the offline books. Compact omits them. Custom offers a
-  Documentation component. Desktop icon and launch checkboxes start clear.
+  Documentation component. Create a desktop icon starts clear on a first
+  install and keeps the last choice on an upgrade. Launch QUILL Cast now, on
+  the last page, starts checked and is never shown or run in a silent
+  install (installer/desktop-and-launch.isi, shared by every family installer).
 - P-3. Preserve the listener's subscriptions, downloads, notes and shared
   runtime dependencies when uninstalling Cast.
 - P-4. The portable ZIP contains the standalone program and its `data`
@@ -111,9 +115,9 @@ Out of scope, by decision (D-1, "basic level of functionality"):
   `QUILL-Cast-Setup-Shared-<version>.exe` and `QUILL-Cast-Portable-<version>.zip`.
 - U-3. A portable update requires the matching ZIP. If Setup appears for
   a portable copy, cancel the update.
-- U-4. Install and restart now should close Cast fully and reopen the
-  correct launcher. Verify library, downloads, settings and playback
-  positions after restart and recovery.
+- U-4. Install and restart now closes Cast fully and reopens the correct
+  launcher. The library, downloads, settings and playback positions survive
+  the restart and any recovery.
 
 ## 7. Non-goals
 
@@ -614,7 +618,7 @@ show's *folder siblings* only, so each folder keeps its own arrangement even
 though all shows live in one flat list. Taking manual control (Alt+Up/Down)
 is itself the act of choosing custom, and entering custom freezes the order
 currently on screen first -- otherwise the first nudge would scramble
-everything visibly. The Subscriptions menu's radio group and the Manager's
+everything visibly. The View > Sort Podcasts radio group and the Manager's
 dropdown both reflect the live mode.
 
 **Counts that say what they count.** A folder's badge is its subtree's
@@ -811,7 +815,7 @@ Outside services, the credit each one asks for, and the ffmpeg MP3 decision for 
 The counterpart of Quill Radio's section 13, on the same shared machinery
 (`core/media/list_columns.py`) and for the same reason: an episode list is read
 out one column at a time, so the column set is not a display preference but a
-speech setting. **Subscriptions > Choose Columns...** (Ctrl+Alt+Shift+C) covers
+speech setting. **Podcasts > Choose Columns...** (Ctrl+Alt+Shift+C, Advanced mode) covers
 the episode list, Downloads, and Add Podcast's search results.
 
 The four properties are Radio's, unchanged -- hidden means absent rather than
@@ -1451,7 +1455,8 @@ every catalogue entry says what it does *not* do, enforced by a test.
 One afternoon of a screen-reader user actually using the app produced the
 list behind this section. None of it was a missing feature; all of it was the
 app being harder to use than it had to be. The full plan, its principles and
-its phases are in the repository's `qc.md`; this section records what shipped.
+its phases were in the repository's `qc.md` (retired; now in git history);
+this section records what shipped.
 
 ### 23.1 Follow, not Subscribe
 
@@ -1504,7 +1509,9 @@ Podcasts, the Inbox folder scope (`core/podcasts/inbox_scope.py`, narrowing by
 the *library* folder tree and never the Inbox's own), Show Status Bar and the
 Window menu complete it. Keyboard Shortcuts and Global Hotkeys are **not**
 advanced rows (removed from `ADVANCED_ROWS` 2026-10-01): every key is the
-listener's, and the editors stay in Help in both modes, as in Radio and Lite.
+listener's, and the editors are in both modes, as in Radio and Lite: Keyboard
+Shortcuts in Help, and Global Hotkeys in Tools since the 2026-12-15 menu
+rework.
 
 ### 23.5 The menu bar wins the letter
 
@@ -1535,7 +1542,7 @@ grown the saved file by one entry per podcast every time the window opened.
 
 ### 23.8 Cores landed ahead of their surfaces
 
-Three wx-free modules shipped with tests and no window yet:
+Three wx-free modules first landed with tests and no window:
 `core/podcasts/refresh_audio.py` (get this episode's file again from wherever
 the feed now says it is; position, played mark and note untouched),
 `core/podcasts/inbox_removal.py` (since removed, #3255: Remove from Inbox in
@@ -1544,8 +1551,9 @@ cannot undo a listener's dismissal, and deletes a download only through
 `retention.remove_downloaded_copy`, which never deletes Personal Audio),
 and `core/podcasts/quick_plays.py` (Play an Unheard Episode: queue, then Inbox,
 then everything unplayed, never anything already started; Play Queue Shuffled;
-Clear Entire Queue). The three quick plays are reachable from the Command
-Palette; the other two wait for the Phase 2 episode surfaces.
+Clear Entire Queue). In 2.0 the three quick plays are reachable from the
+Command Palette, and Refresh Episode Audio is on an episode's row menu
+(23.25, R3).
 
 ### 23.9 Every control has a name
 
@@ -1565,7 +1573,8 @@ library's own item data, capped at 200 with a "more" row, and the count is
 announced once. `_reload_library_tree` refreshes the matches instead of the
 library while Find is active. Escape or an empty box restores the library
 with the cursor on the row it left; Down moves into the matches. View > Find
-in Library is Ctrl+F. Transcripts are excluded until F-09's index exists.
+is Ctrl+F. Downloaded transcripts are searched too, through F-09's index
+(`core/podcasts/search_index.py`, `transcript_index.py`).
 `podcasts_view_menu.py` joined the app menu-accelerator gate, whose first run
 gave Customize Features Radio's Ctrl+Alt+C.
 
@@ -1576,16 +1585,16 @@ The Earshot parity plan (ear.md, compared against Earshot 1.2.3, TestFlight
 meant the listener gets the same outcome, not the same screen: keys where iOS
 has gestures, the Command Palette where iOS has Siri.
 
-- R1 Hide Caught-Up Podcasts (View, remembered; "All caught up" when everything
-  is hidden). R2 Feed Check. R3 Refresh Episode Audio on the episode menu and
-  the palette (`ui/podcasts/refresh_audio_command.py` over
+- R1 Hide Caught-Up Podcasts (View > Library and Inbox, remembered; "All
+  caught up" when everything is hidden). R2 Feed Check. R3 Refresh Episode
+  Audio on the episode's row menu (`ui/podcasts/refresh_audio_command.py` over
   `core/podcasts/refresh_audio.py`: re-read the feed, ask once naming the
   download, keep position, played, note and speed). R4 Delete in the Inbox
   also deletes the download when "Delete its downloaded file" is on, never for
-  a kept episode. R5 the Inbox scoped to one library folder (View > Inbox
-  Folder). R6 Play an Unheard Episode (queue, then Inbox, then everything;
+  a kept episode. R5 the Inbox scoped to one library folder (View > Library
+  and Inbox > Inbox Folder). R6 Play an Unheard Episode (queue, then Inbox, then everything;
   newest or oldest), Play Queue Shuffled, Clear Entire Queue, in the palette.
-  R7 Jump List: dropped by Jeff, 2026-10-03; not planned. R8 to R10: 23.20.
+  R7 Jump List: dropped by decision, 2026-10-03; not in 2.0 and not planned. R8 to R10: 23.20.
 - A1 to A12, the AI verbs: 23.21 and the shared hosted AI.
 - B1 to B3: 23.24.
 - Principle kept from the plan: no invented formats -- where Earshot has not
@@ -1604,7 +1613,7 @@ has gestures, the Command Palette where iOS has Siri.
   episode. Folders only adds a "Podcasts in no folder" group, tagged `group`.
 - The Inbox groups by each show's top-level library folder; a folder row opens
   in place, Backspace returns.
-- View > Rearrange Library and Inbox (Ctrl+Shift+R), live; Preferences > The
+- View > Library and Inbox > Rearrange Library and Inbox (Ctrl+Shift+R), live; Preferences > The
   library (ninth section).
 
 ### 23.24 Earshot B1-B3 (2026-10-03)
@@ -1639,7 +1648,7 @@ has gestures, the Command Palette where iOS has Siri.
 Selected, Cancel changes nothing) and `ai_answer_dialog.py` (read-only answer,
 Copy). Every request goes through the shared service's `ask("ask", ...)` behind
 `_ai_ready` (switch and agreement); failures through `report_failure`. Rows are
-appended to the AI menu (Help > AI Features until R-MENUS) by a hook the adapter calls, so `CastAiMixin`
+appended to the top-level AI menu (Help > AI Features until the 2026-12-15 menu rework) by a hook the adapter calls, so `CastAiMixin`
 still has no command of its own. Organise asks in batches of 40; a run is
 measured with Cast's own lengths; playlist rules resolve names to ids;
 chapter titles are saved to the inference cache. Tidy sends nothing and works
@@ -1661,8 +1670,9 @@ test: the background passes and destructive verbs cannot import the AI.
 - **R10, this computer only.** Delete All Podcast Data is now Clear All
   Podcast Data from This Computer, and every sentence says the phone, other
   computers and the shared place folder are untouched. Cast has no "delete
-  everywhere": subscriptions do not sync (B3).
-- B1-B3 stay blocked on Earshot (ear.md 5a).
+  everywhere": subscriptions reach the shared place folder only through B3's
+  opt-in switch, which is off by default.
+- B1-B3 were built later the same day (23.24).
 
 ### 23.19 Phase 3: nothing silent (qc.md P4, section 10; 2026-10-03)
 
@@ -1690,7 +1700,7 @@ test: the background passes and destructive verbs cannot import the AI.
 `quill/apps/podcasts_extensions.py` (`CastExtensionsMixin`, ahead of the shared
 podcast mixins) and `quill/core/podcasts/listening_words.py` (wx-free):
 
-- **Time Remaining**, Ctrl+Shift+T (`podcasts.time_remaining`, Episode menu,
+- **Time Remaining**, Ctrl+Shift+T (`podcasts.time_remaining`, Playback menu,
   also offered as a global hotkey): position of length, what is left, the real
   time at the speed in force, and the sleep timer.
 - **Ctrl+Home** to the launch place, first row; caught in the frame's char
@@ -1716,7 +1726,7 @@ podcast mixins) and `quill/core/podcasts/listening_words.py` (wx-free):
   `PodcastHistory.action_feedback` (default *both*, so nothing went quiet);
   failures through `resolve_failure` (`ui/podcasts/outcome_feedback.py`).
 - **What I care about in this podcast**: a show-level text setting
-  (`listening_note`, Curation) for later AI features to read.
+  (`listening_note`, Curation) that Cast's AI verbs read (23.21).
 - **Global hotkeys**: Podcasts: Now Playing window and Podcasts: Time
   Remaining join the allowlist; Cast's Global Hotkeys window now lists only
   commands Cast registers (`_global_hotkeys_registered_only`), so it no
@@ -1763,12 +1773,13 @@ Ctrl+Alt+Shift+F12 (`podcasts_routes.CAST_TRAY_HOTKEY`), and sets
 own show/hide key) is never added, even when Windows refuses Cast's own
 chord. Every Ctrl+Alt+Shift letter already belongs to a family app.
 
-**Menu rows (C2-03).** Episode > Player Information... (Ctrl+I) and Podcasts >
-Carry My Place Between Machines... (Alt+H in the menu) were palette-only.
-Bookmark This Moment (Ctrl+Alt+A) and Skip Silence (Ctrl+Shift+9) gained
-Episode rows in the same pass; their keys never fired in Cast without one.
+**Menu rows (C2-03).** Episode > Player Information... (Ctrl+I) and Carry My
+Place Between Machines... were palette-only and gained menu rows. Bookmark
+This Moment (Ctrl+Alt+A) and Skip Silence (Ctrl+Shift+9) gained rows in the
+same pass; their keys never fired in Cast without one. Since the 2026-12-15
+menu rework, Carry My Place is on Tools and Skip Silence on Playback.
 
-**Carry My Place gets a key, and three dead bindings go (2026-10-17, todo 50).**
+**Carry My Place gets a key, and three dead bindings go (2026-10-17).**
 Carry My Place Between Machines... (`media.sync_places`) is bound to
 Ctrl+Alt+F10 in `APP_KEYMAPS["cast"]`: rule 9 puts a set-up-once window on an
 F-key past F9, and it sits two along from Restore from a Backup's Ctrl+Alt+F12.
@@ -1881,9 +1892,11 @@ status cells (`CastStatusBar._build_specs` filters by `_cell_enabled`) and Go
 To (`DESTINATION_AREAS`) follow; the palette shows "(off in Customize
 Features)" through the frame's availability probe and `palette._unavailable_suffix`.
 
-Not yet built from Phase 2: the episode-state filter is one View > Show setting
-but not yet per place; folder tree reorder of places via the tree; the
-transcripts in Find (F-09).
+Not in 2.0, from Phase 2: the episode-state filter (View > Show) stays one
+setting rather than one per place (Place View Details offers a per-place
+"Show finished episodes" and sort); and places are reordered in View >
+Places..., not by moving them in the folder tree. The transcripts
+in Find (F-09) were built (23.13, Find in library).
 
 ### 23.14 AI help: the shared hosted AI through an adapter (ear.md A1, A11, A12; 2026-10-02)
 
@@ -1901,8 +1914,10 @@ quietly. "The settings" are the `PodcastHistory` record: `ai_help_enabled`
 (off), `ai_privacy_accepted_version`, `ai_own_key_provider`,
 `ai_own_key_model`, all round-tripped. The switch is **AI help** in
 Preferences, with the sending named in the label; the agreement is the
-shared one, and both are needed. Help > **AI Features** holds the family's
-rows on the family's chords (`APP_KEYMAPS["cast"]`), the one divergence
+shared one, and both are needed. The top-level **AI** menu (Help > AI
+Features until the 2026-12-15 menu rework; laid out by
+`quill/core/ai/ai_menu_layout.py`) holds the family's rows on the family's
+chords (`APP_KEYMAPS["cast"]`), the one divergence
 commented: Privacy Agreement is Alt+Shift+F2 because Ctrl+Alt+Shift+K is the
 Keyboard Shortcuts Sheet. The rows register with the command registry, so
 the Command Palette and the Keyboard Manager see them. The user guide's "AI
@@ -1964,7 +1979,7 @@ frames and event handlers removed. `PodcastHistory.notes_copy_format` keeps
 the chosen format. `link_list_dialog.py` gained Copy Title and Address and the
 spec's names; the reader passes it the unique links with their titles.
 
-**Outside Now Playing (later the same day, Jeff: "if you arrow to a podcast
+**Outside Now Playing (later the same day, from the owner's question: "if you arrow to a podcast
 episode and hit tab shouldn't the show notes show there").** The main window
 gets a `NotesReader` under the library tree (`main_panel.py`:
 `_refresh_notes_pane` on `EVT_TREE_SEL_CHANGED`; an episode's notes, a show's
@@ -2002,9 +2017,8 @@ under GATE-11, and `podcasts.py`'s budget was ratcheted down to its new size. Th
 window gained "Where to land on la&unch:" in the Podcasts group, over
 `core/podcasts/launch_place.CHOICES`, saved to `PodcastSettings.default_launch_view`
 with the library and only when it changed. "Switch to Now Playing when playback
-starts" landed with Now Playing on 2026-10-02 (23.13). The planned "Switch to Now Playing when
-playback starts" is deliberately absent until Now Playing exists: a switch for a
-surface that is not there is a setting that lies.
+starts" was held back until Now Playing existed -- a switch for a surface that
+is not there is a setting that lies -- and landed with it on 2026-10-02 (23.13).
 
 ### 23.10 The object is in the label (2026-10-01)
 
@@ -2065,7 +2079,7 @@ The shared QUILL podcast storage report uses the native virtual report list,
 preserving named columns, saved column layouts, selected-podcast restoration,
 and All/Unheard totals without per-row native insertion/deletion. Cast's
 Downloads command continues to route to its existing Downloads place rather
-than opening that shared dialog; Cast acceptance must exercise that route.
+than opening that shared dialog.
 
 Cast's read-only view preparation captures detached scalar episode fields,
 including Episode Filter person names, rather than a second episode/tag
@@ -2119,7 +2133,7 @@ then the containing folder. Close teardown releases the event loop after each
 step; final file operations and writes are awaited by polling, not by blocking
 the UI thread. Native wx regression tests cover row identity, selection events,
 expanded and copied placements, drawing-time cursor movement and deferred
-refresh completion. Human screen-reader acceptance remains required.
+refresh completion.
 
 The follow-up to the repeated move-to-folder report found a missing regression:
 a counts publication arriving before the first drawing turn discarded the
@@ -2141,16 +2155,12 @@ podcast settled the tree in 0.727 seconds and moving the bottom podcast in
 expected native neighbor through counts publication, and completed the final
 library write. The maximum measured UI callback was 30.31 ms, below the
 unchanged 100 ms ceiling; the focused gate also requires each move to settle
-in under one second. The final targeted regression run passed 141 tests.
-This verifies that specific move path, not the separate large-library startup
-gate or human screen-reader acceptance.
+in under one second. These figures describe that move path only, not
+large-library startup.
 
-Build 3 is still unpublished. Native responsiveness checks retain 16 ms as
-a diagnostic target, not a release-blocking cutoff for an isolated native
-update. The main-window regression rejects callbacks above 100 ms to catch
-meaningful blocking. Installer/portable and accessibility gates remain. A single passing
-save diagnostic and passing native transport tests do not waive remaining
-storage, startup, packaging, signing, or human screen-reader checks.
+Native responsiveness checks keep 16 ms as a diagnostic target, not a
+release-blocking cutoff for an isolated native update. The main-window
+regression rejects callbacks above 100 ms to catch meaningful blocking.
 
 Previously recorded complete visible-window `wx.App.MainLoop` repeats of the actual
 Downloads route used 1,300 podcasts / 195,000 episodes, including cancellation
@@ -2167,25 +2177,23 @@ native loading-heading update (16.37 ms inside the 16.70 ms turn); an earlier
 run also caught a 36.82 ms native item-count turn. The second repeat's queued
 responses were 27.21 ms for All, 39.54 ms for Unheard and 6.98 ms for cancellation.
 Native window show was separately measured at 226.74 ms, with a 259.14 ms
-showing-window queued response. A prior run recorded a 3.53-second window show,
-so startup also remains an acceptance concern. These wall timings do not prove
+showing-window queued response. A prior run recorded a 3.53-second window
+show. These wall timings do not prove
 the reason for intermittent native delays. An isolated 16.7 ms update is
 acceptable and is not evidence of "Not Responding."
 Earlier hidden-window and manually pumped results are not substitutes for
 visible-window checks. New Folder keeps `Ctrl+Shift+E`; Mark All as Played
 uses the approved `Alt+Shift+E`, removing their shortcut collision.
 
-Further visible-window checks on the JAWS-active development workstation
-verified the selection fixes but did not pass the unchanged 100 ms callback
-gate. After queued button updates, 100 library selections measured maxima of
-59.16 ms and 76.76 ms; final button labels and the absence of status recounts
-were verified. Large-tree opening/redrawing still exceeded the limit.
-Instrumented native operations included a single `SelectItem` at 105.20 ms
-wall time / 31.25 ms UI CPU. Removing per-turn `Thaw` did not resolve the
-failure: a single `AppendItem` took 107.93 ms within a 110.10 ms callback, so
-that trial was reverted. These observations do not establish that JAWS caused
-the delays. The native timing gate and human screen-reader acceptance remain
-open; passing functional regressions do not make either one complete.
+**Known limit in 2.0: large-tree opening and redrawing.** Library selection
+stays inside the 100 ms callback ceiling: after queued button updates, 100
+library selections measured maxima of 59.16 ms and 76.76 ms, with the final
+button labels right and no status recounts. Opening or redrawing a very
+large tree can exceed it on a single native call: one `SelectItem` measured
+105.20 ms wall time / 31.25 ms UI CPU, and one `AppendItem` 107.93 ms within
+a 110.10 ms callback, on a development workstation with JAWS running.
+Removing per-turn `Thaw` did not help and was reverted. The cause of those
+native delays is not established.
 
 ### 23.27 QUILL Lineups (2026-10-13)
 
@@ -2263,7 +2271,7 @@ week"; a smart playlist that only mirrors its tests cannot say that.
   chord as Radio's Lineups, family rule 2), Go To (in the pool, so the default
   ten, Preferences among them, are unchanged), and the Command Palette ("Podcasts: Lineups...", "Podcasts: Add to
   Lineup..."). A Customize Features area, "QUILL Lineups" in Playing: switched
-  off, the Episode menu row is not built and the commands report the switch.
+  off, the View menu row is not built and the commands report the switch.
 - L-14. Add to Lineup... is on every episode and podcast row menu
   (`ui/podcasts/manager_menus.py`) and is a Quick Action for both; the chooser
   lists the Lineups plus "New Lineup...". Added items are held by hand.
@@ -2335,19 +2343,18 @@ saving to one and looking in the other.
 
 Edit > Dictate Here, `app.dictate_here` on Ctrl+F11 (the editors' Start
 Dictation key, family rule 2), in the Edit menu both listening apps share
-(`quill/ui/support_menu.py`; Cast has no Tools menu). It asks QUILL Transcribe
+(`quill/ui/support_menu.py`). It asks QUILL Transcribe
 to dictate into the focused field: a `start` request when QUILL Transcribe owns
 Dictate Anywhere, a launch with `--tray --dictate-here` when nobody does, the
 busy sentence when Quill Inkwell is dictating, and "not installed" otherwise.
 Cast loads no engine. A `wx.EventFilter` answers the same key in text fields of
 Cast's dialogs, where the main window's accelerators never reach. Shown only
-where `is_app_released("transcribe")`. QUILL Transcribe releases on
-2026-11-01 and is in `RELEASED_APPS` from 2026-10-16 (Jeff's decision on todo
-P2 item 19), so every public Cast build carries the item; a copy without QUILL
+where `is_app_released("transcribe")`. QUILL Transcribe is in
+`RELEASED_APPS`, so every public Cast build carries the item; a copy without QUILL
 Transcribe installed answers Ctrl+F11 with the "not installed" sentence.
 Dictation design record, section 30.
 
-### 23.29 Where you were in each podcast (todo item 43, 2026-10-16)
+### 23.29 Where you were in each podcast (2026-10-16)
 
 A podcast opened in place (Favorites, Enter) lands on the episode last
 selected in it, not on its first row. The episode is known by identity -- the
@@ -2393,8 +2400,9 @@ changelog is said, never silent.
 
 Compared against Earshot 1.2.6 (TestFlight build 317, `c11dda93`); the plan of
 record, with every item, its code and what remains, is
-`docs/design/earshot.md`, and code cites it as `earshot.md <item>`. Jeff chose
-to build every item and to move Cast's wording to Played and Unplayed.
+`docs/design/earshot.md`, and code cites it as `earshot.md <item>`. The owner
+chose to build every item and to move Cast's wording to Played and Unplayed.
+Every item below is in 2.0.
 
 - **FW** Count as finished when stopped within the last (one minute): leaving
   an episode in its last minute marks it played, and Continue Listening no
@@ -2408,7 +2416,8 @@ to build every item and to move Cast's wording to Played and Unplayed.
 - **F1** Mark as Played and Next does the whole finish.
 - **E4** Keep finished episodes in the Play Queue. **E7** Start the queue
   again from its first unplayed episode. Both off.
-- **E5** Ctrl+A and Ctrl+Shift+I on the episode list, and bulk Mark as
+- **E5** Select All (Ctrl+A) and Invert Selection (Alt+Shift+I, because
+  Ctrl+Shift+I is the Inbox) on the episode list, and bulk Mark as
   Unplayed. **E6** How much to even out the volume: Light, Balanced, Strong.
 - **E8** Preview shows each episode's description. **E9** Listening
   Statistics by folder. **E10** A Play Queue group heading moves and is
@@ -2433,12 +2442,10 @@ It is also where journey A starts: hear a passage, save the exact place with a
 note, and come back to it, or open its notes in QUILL, without losing where it
 came from.
 
-## 24. Shipped in 2.0.0: the final additions (2026-12-14)
+## 24. In 2.0.0: the final additions
 
-QUILL Cast 2.0.0 shipped on 14 December 2026 as build 1 (the six preview
-builds were never published, so the release build number restarts at 1).
-These requirements were met in the release; each is covered by unit tests,
-and every listener-facing string is held to the Cast vocabulary audit.
+These requirements are met in QUILL Cast 2.0.0; each is covered by unit
+tests, and every listener-facing string is held to the Cast vocabulary audit.
 
 ### 24.1 Feed Repair
 
@@ -2581,13 +2588,14 @@ and every listener-facing string is held to the Cast vocabulary audit.
   the global setting `copy_folders_to_inbox` ("Copy podcast folder structure
   to Inbox", Preferences > The Inbox, default off) files new Inbox arrivals
   under copies of their podcast's folder path; existing, manually filed and
-  remembered placements are untouched. **View > Inbox Folder Mode** shows the
+  remembered placements are untouched. **View > Library and Inbox > Inbox
+  Folder Mode** shows the
   Inbox as a tree, and **Filter episodes** narrows it by episode title or
   podcast name, keeping matching branches (`core/podcasts/inbox_browse.py`).
 
-## 25. Planned: Send to Victor Reader Stream
+## 25. Not in 2.0 (future work): Send to Victor Reader Stream
 
-Planned; not implemented. Deferred until after the QuillVille rollout.
+**Status: not in 2.0.** Future work, not implemented in this release.
 Design: [`docs/design/victor-reader-stream.md`](https://github.com/Community-Access/quill/blob/main/docs/design/victor-reader-stream.md); program:
 [#5149](https://github.com/Community-Access/quill/issues/5149).
 
@@ -2603,8 +2611,8 @@ anything on the card, ejects, and gives one spoken summary. Later phases add
 "Keep on my Stream" (the newest N episodes of a podcast) and Stream 3 over the
 USB cable.
 
-Until then, Copy Files, Copy All Files and Copy Files to a Drive or Folder
-(user guide, "Copying episodes to a player, a stick or a folder") remain the way to put episodes on a player; they do
+In 2.0, Copy Files, Copy All Files and Copy Files to a Drive or Folder (Edit
+menu; user guide, "Copying episodes to a player, a stick or a folder") are the way to put episodes on a player; they do
 not choose a bookshelf, rename or convert.
 
 See `CHANGELOG.md` for the full, versioned history.

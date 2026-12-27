@@ -189,7 +189,11 @@ _EXTRA: list[PlayerCategory] = []
 
 
 def add_category(category: PlayerCategory) -> None:
-    """Add a page to the Player's Preferences, or replace the one of that name."""
+    """Add a page to the Player's Preferences, or replace the one of that name.
+
+    A category named like one of the Player's own pages (Speech and Feedback)
+    is not a second page: its *build* runs on that page, after the page's rows.
+    """
     _EXTRA[:] = [extra for extra in _EXTRA if extra.name != category.name]
     _EXTRA.append(category)
 
@@ -230,6 +234,11 @@ def dialog_categories(host: Any, on_ok: list[Callable[[], None]]) -> list[Any]:
     pages = [PreferenceCategory(name, text, groups=groups) for name, text, groups in CATEGORIES]
     for extra in _EXTRA:
         names = [page.name for page in pages]
+        if extra.name in names:  # joins that page: its rows go after the page's own
+            page = pages[names.index(extra.name)]
+            page.build = _builder(host, extra, on_ok)
+            page.help_text = extra.help_text or page.help_text
+            continue
         at = names.index(extra.before) if extra.before in names else len(pages)
         pages.insert(
             at, PreferenceCategory(extra.name, extra.help_text, _builder(host, extra, on_ok))

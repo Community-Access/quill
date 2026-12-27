@@ -152,6 +152,7 @@ def test_radio_shutdown_runs_every_step_and_persists_through_a_failure(
         _radio_controller=SimpleNamespace(shutdown=note("player")),
         _radio_recorder=SimpleNamespace(shutdown=note("recorder")),
         _radio_scheduler=SimpleNamespace(shutdown=note("scheduler")),
+        _radio_wake_watcher=SimpleNamespace(shutdown=note("wake timer")),
         _task_manager=SimpleNamespace(shutdown=note("tasks")),
         _catalog_refresh_generation=3,
         _unregister_media_keys=note("media_keys"),
@@ -164,6 +165,8 @@ def test_radio_shutdown_runs_every_step_and_persists_through_a_failure(
     # open after the window is gone): its generation moved on.
     assert app._catalog_refresh_generation == 4
     assert "marker" in calls and "player" in calls
+    assert calls.count("wake timer") == 1
+    assert calls.index("wake timer") < calls.index("tasks")
     assert shutdown_report.take_pending(tmp_path, "radio").startswith("Last time Quill Radio")
 
 

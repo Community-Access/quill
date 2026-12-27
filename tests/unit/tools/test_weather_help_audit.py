@@ -71,3 +71,19 @@ def test_the_generic_purpose_is_the_floor_not_a_ceiling() -> None:
     assert surface_help.purpose_for_title("Help: Weather Settings").startswith(
         "This is the help window itself"
     )
+
+
+def test_the_release_channel_windows_answer_f1_from_weathers_own_catalogue() -> None:
+    """Help > Release Channel opens the shared windows titled for this app.
+
+    Radio, Cast, Transcribe, QuillVille and Scan fold the same titles into their
+    own catalogues; without this, Weather's resolver had only its generic
+    paragraph for them.
+    """
+    from quill.core.updater.wording import window_titles
+
+    titles = window_titles("Quill Weather")
+    assert titles
+    for title, purpose in titles.items():
+        assert surface_help.is_known_title(title), title
+        assert surface_help.purpose_for_title(title) == purpose, title

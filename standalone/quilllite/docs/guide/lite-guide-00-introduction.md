@@ -22,6 +22,10 @@ profile. One separate setting, **Open QUILL Lite instead of Notepad**, changes
 Notepad for everyone who uses the computer and therefore does require
 administrator approval; that setting is described later in this guide.
 
+Setup offers **Create a desktop icon**; it starts unchecked, and an update
+keeps whatever you chose last time. The last page has **Launch QUILL Lite
+now**, already checked, so QUILL Lite opens when you choose **Finish**.
+
 ## What you will be able to do
 
 By the time you have read this guide you will be able to open any text file

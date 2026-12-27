@@ -61,6 +61,11 @@ def saved_position_ms(station: object | None) -> int:
     """
     if not is_recording(station):
         return 0
+    from quill.ui.radio import abs_radio
+
+    server_place = abs_radio.start_ms(station)
+    if server_place is not None:  # Audiobookshelf: the server's place, not this computer's
+        return server_place
     try:
         point = _store().position_for(getattr(station, "stream_url", ""))
     except Exception:  # noqa: BLE001 - a lost position is not a lost stream
@@ -95,6 +100,10 @@ def remember(host: Any) -> None:
     station -- because once the engine has moved on there is no position left to
     read.
     """
+    from quill.ui.radio import abs_radio
+
+    if abs_radio.remember(host):  # Audiobookshelf: the place goes to the server
+        return
     state = getattr(host, "_state", None)
     station = getattr(state, "station", None)
     if not is_recording(station):

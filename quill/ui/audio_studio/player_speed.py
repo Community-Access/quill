@@ -35,6 +35,24 @@ class PlayerSpeedMixin:
     def _listed_rates(self) -> tuple[float, ...]:
         return tuple(getattr(self, "_rates", PLAYBACK_RATES))
 
+    def _reach_fastest(self) -> tuple[float, ...]:
+        """The choice's speeds, extended to a Fastest speed raised since it was built.
+
+        The list is read once, when the panel is made; a listener who raised
+        Fastest Speed afterwards found voice commands stopping at the old top
+        (2026-12-26: "speed 8" snapped to 5, "faster" said it was at the fastest).
+        """
+        from quill.ui.speed_prefs import fastest
+
+        rates = self._listed_rates()
+        missing = [r for r in list_speeds(fastest()) if r > rates[-1] + 1e-9] if rates else []
+        if missing:
+            for rate in missing:
+                self._rate.Append(f"{rate:g}x")
+            rates = rates + tuple(missing)
+            self._rates = rates
+        return rates
+
     def _on_rate(self) -> None:
         idx = self._rate.GetSelection()
         rates = self._listed_rates()
@@ -52,7 +70,7 @@ class PlayerSpeedMixin:
         scale up to the Fastest speed, so the speed set is always one the choice
         can show.
         """
-        rates = self._listed_rates()
+        rates = self._reach_fastest()
         index = min(range(len(rates)), key=lambda i: abs(rates[i] - float(rate)))
         self._rate.SetSelection(index)
         if self._engine is not None:
@@ -88,7 +106,7 @@ class PlayerSpeedMixin:
 
     def step_speed(self, direction: int) -> float | None:
         """One row faster (*direction* > 0) or slower on the speed choice; None at an end."""
-        rates = self._listed_rates()
+        rates = self._reach_fastest()
         index = self._rate.GetSelection() + (1 if direction > 0 else -1)
         if not 0 <= index < len(rates):
             return None

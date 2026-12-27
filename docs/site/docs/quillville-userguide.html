@@ -276,6 +276,11 @@ cannot know – an install finished, two updates are ready – and nothing
 your screen reader already says.</li>
 </ul>
 <h2 id="the-welcome">The welcome</h2>
+<p>If you install QuillVille with its installer, Setup offers
+<strong>Create a desktop icon</strong>; it starts unchecked, and an
+update keeps whatever you chose last time. The last page has
+<strong>Launch QuillVille now</strong>, already checked, so QuillVille
+opens when you choose <strong>Finish</strong>.</p>
 <p>The first time QuillVille opens, a short welcome comes up before the
 list. It has four pages, and the window’s title names the page you are
 on, for example “Installed or Portable? (2 of 4)”. Each page starts on
@@ -421,10 +426,11 @@ app’s user guide in your browser.</li>
 <h3 id="the-whats-new-page">The What’s New page</h3>
 <p>The new releases of the apps QuillVille offers, newest first: which
 app, which version, and when. The notes of the selected release are
-below the list. An app’s releases are listed from the version QuillVille
-first offered it at, so older releases never appear here. To see what an
-update to an app you have would change, use Update Notes for This App,
-below.</p>
+below the list. When the list is checked again, you stay on the release
+you were reading. An app’s releases are listed from the version
+QuillVille first offered it at, so older releases never appear here. To
+see what an update to an app you have would change, use Update Notes for
+This App, below.</p>
 <h3 id="the-notifications-page">The Notifications page</h3>
 <p>The QUILL family’s messages for the apps on this computer: news, such
 as a new app; tips, on getting more out of the apps; and notices or
@@ -437,8 +443,35 @@ somewhere else as well, such as an app’s page or a download, also has a
 <strong>More Information</strong> button. Help &gt; Notifications
 (<strong>Ctrl+Alt+Shift+F3</strong>) and Help &gt; Family News
 (<strong>Ctrl+Alt+PageDown</strong>) both open this page.</p>
+<p>Each row is the message’s title, then the date it was published, said
+as “26 December 2026”. When the list is checked again, you stay on the
+message you were reading.</p>
 <p>A tip is never counted as new and never shown to you unasked: it is
 there for when you look.</p>
+<h3 id="clearing-notifications">Clearing notifications</h3>
+<p>Once you have read a message, you can clear it from the list. These
+commands are on the View menu and on the list’s context menu (the
+Applications key or Shift+F10):</p>
+<ul>
+<li><strong>Clear This Notification</strong> (<strong>Ctrl+D</strong>,
+or Delete in the list) takes the selected message off the list. You land
+on the next message, or on the one before it if you cleared the last,
+and QuillVille tells you how many are left, for example “Cleared. 3
+left.” When none are left, the focus moves to the box below the list,
+which says so.</li>
+<li><strong>Clear All Read Notifications</strong>
+(<strong>Ctrl+Shift+D</strong>) clears every message you have read. When
+more than five would go, QuillVille asks first, and the question answers
+No if you just press Enter.</li>
+<li><strong>Show Cleared Notifications</strong>
+(<strong>Ctrl+Shift+V</strong>) lists the cleared messages again, each
+starting with “Cleared”. Press it again to hide them. QuillVille hides
+them again each time it starts.</li>
+<li><strong>Restore This Notification</strong>
+(<strong>Ctrl+Shift+Z</strong>) puts a cleared message back.</li>
+</ul>
+<p>A message you clear here is cleared in Help &gt; Family News in every
+QUILL app too, and a cleared message is never counted as new.</p>
 <h3 id="when-a-notice-opens-by-itself">When a notice opens by
 itself</h3>
 <p>A notice, or an urgent message, is shown to you once, in a window of
@@ -543,34 +576,35 @@ and installs it the way you chose in the welcome: the installer, or the
 portable copy unpacked in the folder for portable apps. Until you
 choose, an installed QuillVille gets the installer and a portable
 QuillVille gets the portable copy, beside its own folder, so the whole
-family can live together on one stick. Progress is shown in the status
-bar’s Download cell, the row says Working, and you hear one sentence
-when it is done. If QuillVille has not read the published versions yet
-(it could not reach them, or Check for Updates Automatically is off),
-Install reads them first, then installs. Some installers bring a newer
-copy of the QuillVille Runtime, the shared program QuillVille itself
-runs on; that installer has to close QuillVille to finish. The install
-still completes, QuillVille opens again when it is done, and it tells
-you what was installed. Any other app you checked in the welcome is
-installed after it. If you chose portable copies and an app’s portable
-copy cannot be installed – it could not be verified, or the app does not
-publish one – but the app has an installer, QuillVille asks whether to
-install it with its installer instead. Yes installs it that way; No
-changes nothing.</li>
+family can live together on one stick. A download window opens,
+described below, the row says Working, and you hear one sentence when it
+is done. If QuillVille has not read the published versions yet (it could
+not reach them, or Check for Updates Automatically is off), Install
+reads them first, then installs. Some installers bring a newer copy of
+the QuillVille Runtime, the shared program QuillVille itself runs on;
+that installer has to close QuillVille to finish. The install still
+completes, QuillVille opens again when it is done, and it tells you what
+was installed. Any other app you checked in the welcome is installed
+after it. If you chose portable copies and an app’s portable copy cannot
+be installed – it could not be verified, or the app does not publish one
+– but the app has an installer, QuillVille asks whether to install it
+with its installer instead. Yes installs it that way; No changes
+nothing.</li>
 <li><strong>Update</strong> (<strong>Ctrl+U</strong>) does the same for
-a newer version. First it shows what the update changes – the same notes
-as the Apps page, in a box you read with the arrow keys – with
-<strong>Update</strong> and <strong>Cancel</strong>: Enter or Alt+U
-updates, Escape changes nothing. If the app is open, QuillVille then
-asks, for example “Quill Radio is open. Close it and update?”; No leaves
-it as it is. Update All does not stop to show notes.</li>
+a newer version, in the same download window. First it shows what the
+update changes – the same notes as the Apps page, in a box you read with
+the arrow keys – with <strong>Update</strong> and
+<strong>Cancel</strong>: Enter or Alt+U updates, Escape changes nothing.
+If the app is open, QuillVille then asks, for example “Quill Radio is
+open. Close it and update?”; No leaves it as it is. Update All does not
+stop to show notes.</li>
 <li><strong>Update All</strong> (<strong>Ctrl+Shift+U</strong>) updates
 every app that has an update, one after another, and ends with one
 summary, such as “Updated 3 apps.” An app that is open is left for
 later, and the summary says so.</li>
 <li><strong>Repair</strong> (<strong>Ctrl+R</strong>) reinstalls the
-version you already have. Use it when an app will not start or something
-in it seems damaged.</li>
+version you already have, in the same download window. Use it when an
+app will not start or something in it seems damaged.</li>
 <li><strong>Uninstall</strong> (<strong>Ctrl+Shift+Delete</strong>, or
 Delete in the list) asks first, naming the app, then runs the app’s own
 uninstaller. For a portable app it deletes the app’s folder, after a
@@ -602,6 +636,30 @@ opens the folder an installed app is in, in File Explorer.</li>
 (<strong>Ctrl+Shift+L</strong>) copies the address of the download
 QuillVille would use for the app, to share or to download yourself.</li>
 </ul>
+<h3 id="the-download-window">The download window</h3>
+<p>When Install, Update or Repair starts a download, a window opens with
+a title such as “Downloading QUILL Scan 1.3.0”. The focus starts in a
+box that says what is happening, for example “Downloading the installer:
+48 MB of 230 MB, about 1 minute left”, then “Checking the download”,
+then “Starting the installer” or “Installing”, and at the end the
+result. Read it again with the arrow keys at any time. A progress bar
+beside it shows the same.</p>
+<p>The window has its own place in Alt+Tab, so you can go back to
+QuillVille’s main window while the download goes on. While you are in
+the main window, QuillVille tells you each quarter of the way, or every
+thirty seconds on a slow connection. While you are in the download
+window, or in another program, it stays quiet until the result.</p>
+<p>When you install several apps at once, each one has its own line in
+the same window, named for its app. <strong>Cancel</strong> (or Escape)
+stops every download still going in the window, deletes what had
+arrived, and tells you, for example “QUILL Scan 1.3.0: download
+cancelled. Nothing was installed.” An installer that has already started
+keeps going. When everything has finished, the title says so and the
+button says <strong>Close</strong>.</p>
+<p>Update All and Install Updates Automatically work in the background
+and do not open this window; their progress is in the status bar’s
+Download cell.</p>
+<h3 id="the-context-menu">The context menu</h3>
 <p>The context menu of a row (the Applications key or Shift+F10) has
 every one of these commands, each with its key in the label, and each is
 available only when the app can take it.</p>
@@ -654,7 +712,12 @@ chose a channel for it. Apps already installed keep their channel.</li>
 the notification area each time you sign in. A portable QuillVille does
 not offer it, because it must not leave anything behind on a computer it
 visits.</p>
-<p>To check now, use View &gt; Refresh (<strong>F5</strong>). QuillVille
+<p>To check now, use View &gt; Refresh (<strong>F5</strong>). When the
+family has added an app since you last looked, Refresh says so first,
+with what the app does, for example “New in QuillVille: QUILL Scan. Scan
+paper and turn it into a page image and text you can read and edit. The
+app list is up to date.”, with a short sound. A check in the background
+never says this; the app’s row says New until you select it. QuillVille
 updates itself the same way every QUILL app does: Help &gt; Check for
 Updates (<strong>Ctrl+Alt+U</strong>), from its own signed list of
 versions on the family’s website. Help &gt; Release Channel chooses
@@ -764,6 +827,22 @@ behind. See Troubleshooting, below.</li>
 <tr>
 <td><strong>Alt+3</strong></td>
 <td>Notifications Page</td>
+</tr>
+<tr>
+<td><strong>Ctrl+D</strong></td>
+<td>Clear This Notification</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+D</strong></td>
+<td>Clear All Read Notifications</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+V</strong></td>
+<td>Show Cleared Notifications</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Shift+Z</strong></td>
+<td>Restore This Notification</td>
 </tr>
 <tr>
 <td><strong>Alt+Shift+B</strong></td>

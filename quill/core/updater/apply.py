@@ -176,6 +176,18 @@ def rollback_setup_for(updates: Path, version: str) -> Path | None:
     return setup if setup.is_file() else None
 
 
+def books_are_for(updates: Path, app_key: str) -> bool:
+    r"""Whether the kept installer in *updates* is *app_key*'s (its asset names'
+    start), or there is none. An installed QUILL Scan updates in QUILL's own
+    ``%APPDATA%\Quill\updates``, and must never take QUILL's version for its
+    own or QUILL's installer as its undo. True for an app with no asset prefix."""
+    from quill.core.companion_install import ASSET_PREFIX
+
+    prefix = ASSET_PREFIX.get(app_key, "")
+    setup = rollback_setup_for(updates, installed_version(updates))
+    return not prefix or setup is None or setup.name.lower().startswith(f"{prefix}-".lower())
+
+
 def record_pending(
     updates: Path,
     *,

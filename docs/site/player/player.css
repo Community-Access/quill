@@ -94,7 +94,12 @@
 /* The release switch. The download block carries the `hidden` attribute
    until QUILL Player is published; every "coming soon" sentence on the page
    has the class `soon`. Removing `hidden` from #get-released shows the
-   downloads and hides every `soon` sentence at once. */
+   downloads and hides every `soon` sentence at once, and shows everything
+   with the class `released` (the announcement card), which stays hidden
+   until then. */
 main:has(#get-released:not([hidden])) .soon { display: none; }
+main:not(:has(#get-released:not([hidden]))) .released { display: none; }
+/* A browser without :has() never shows the announcement early. */
+@supports not selector(:has(*)) { .released { display: none; } }
 
 .player-keys tbody td { white-space: normal; }

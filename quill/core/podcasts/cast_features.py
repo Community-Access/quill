@@ -492,6 +492,7 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.scan_watched": "watched_folders",
     "podcasts.watched_folders": "watched_folders",
     "podcasts.acb_media": "acb_media",
+    "podcasts.add_audiobook_collection": "",
     "podcasts.import_opml": "backups",
     "podcasts.export_opml": "backups",
     "spotify.connect": "spotify",

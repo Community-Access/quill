@@ -143,14 +143,16 @@ def test_long_reason_without_a_full_stop_is_cut_on_a_word() -> None:
 
 def test_auto_advance_onto_a_missing_file_does_not_say_next(tmp_path: Path) -> None:
     from quill.apps.player import QuillMediaPlayerFrame as MediaPlayerFrame
+    from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
     from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 
     said: list[str] = []
     status: list[str] = []
 
     # What plays next is the shared order rules' answer (QUILL Player 1.0), so
-    # the host carries the mixin that asks them.
-    class _Host(MediaWinampKeysMixin):
+    # the host carries the mixin that asks them, with the real Player's
+    # Audiobookshelf payload handling (local tracks need no connection).
+    class _Host(PlayerAudiobookshelfMixin, MediaWinampKeysMixin):
         pass
 
     host = _Host()

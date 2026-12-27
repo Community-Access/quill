@@ -37,6 +37,7 @@ __all__ = [
     "follow_report",
     "refill_listbox",
     "say_when_settled",
+    "select_follows_focus",
     "selected_rows",
     "capture_listbox",
     "restore_report",
@@ -141,6 +142,33 @@ def restore_report(
     per_page = int(control.GetCountPerPage())
     if anchor.visible and not _visible(int(control.GetTopItem()), per_page, index):
         control.EnsureVisible(index)
+
+
+def select_follows_focus(wx: Any, control: Any) -> None:
+    """In a one-row ``wx.ListCtrl``, the focused row is always the selected row.
+
+    A screen reader names the focused row and then its state, so a focused row
+    that is not selected is heard as "not selected" -- which is what a list
+    refilled with ``SetItemState(0, SELECTED)`` and no ``FOCUSED`` did in
+    QuillVille (2026-12-26): no row had the focus, the first arrow press put
+    it on a row the selection was not on, and Up from the top moved nothing.
+    This binds ``EVT_LIST_ITEM_FOCUSED`` so that, whatever put the focus on a
+    row, the selection follows it before the reader asks. Silent (GATE-13).
+    """
+
+    def _follow(event: Any) -> None:
+        event.Skip()
+        try:
+            index = int(event.GetIndex())
+            if index < 0 or index >= int(control.GetItemCount()):
+                return
+            state = int(control.GetItemState(index, wx.LIST_STATE_SELECTED))
+            if not state & wx.LIST_STATE_SELECTED:
+                control.Select(index)
+        except RuntimeError:  # the list is mid-teardown
+            return
+
+    control.Bind(wx.EVT_LIST_ITEM_FOCUSED, _follow)
 
 
 def selected_rows(control: Any) -> list[int]:
