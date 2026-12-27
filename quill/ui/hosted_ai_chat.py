@@ -270,10 +270,16 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
 
     # -- sending ------------------------------------------------------------ #
 
-    def _send(self) -> None:
-        if self._busy or not self:
+    def _send(self, *, local_commands: bool = True) -> None:
+        if not self:
             return
-        message = self._message.GetValue().strip()
+        raw = self._message.GetValue()
+        views = getattr(self, "_views", None)
+        if local_commands and views is not None and views.handle_terminal_command(raw):
+            return
+        if self._busy:
+            return
+        message = raw.strip()
         if not message:
             self._status.SetValue("Type a message first.")
             self._announce("Type a message first.")
@@ -396,7 +402,7 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
     def send_dictated(self) -> None:
         """Dictation wrote a phrase and paused: send it (Talking to AI)."""
         if self._message.GetValue().strip():
-            self._send()
+            self._send(local_commands=False)
 
     def _set_aside_sentence(self) -> str:
         if self._direct():

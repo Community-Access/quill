@@ -75,3 +75,18 @@ def test_the_reference_scans_what_each_audit_scans() -> None:
             f"its audit scans {tuple(audit._SCAN_GLOBS)}. Keep them in step, or a "
             "gated sentence is never published (or a published one never gated)."
         )
+
+
+def test_native_agent_factory_help_uses_actual_inline_report_text() -> None:
+    source = build_help_reference._REPO_ROOT / "quill/ui/agent_workbench_panel.py"
+    entries = build_help_reference._authored_help(source)
+    assert (
+        "AgentWorkbenchPanel",
+        "self.changes",
+        "Recorded file and hunk review decisions. Enter reads; no writes.",
+    ) in entries
+    assert (
+        "AgentWorkbenchPanel",
+        "self.problems",
+        "Actual check results only. Enter jumps when authorized and known.",
+    ) in entries

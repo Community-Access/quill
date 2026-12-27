@@ -99,6 +99,11 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/autocorrect_entries_dialog.py",
     # Do a Document Task and its approval question, both editors (codex.md 6.2).
     "quill/ui/agent_window.py",
+    "quill/ui/agent_answer_list_panel.py",
+    "quill/ui/agent_terminal_panel.py",
+    "quill/ui/agent_workbench_panel.py",
+    "quill/ui/agent_context_controls.py",
+    "quill/ui/agent_look_chooser.py",
     # The prompt box every AI window shares, and the task window's reply row (#2549, #2530).
     "quill/ui/ai_prompt_box.py",
     "quill/ui/agent_window_replies.py",

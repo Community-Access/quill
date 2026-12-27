@@ -160,7 +160,7 @@ class AgentWindow(
         #: Whether this turn has already raised its one "needs you" notice (#2559).
         self._needs_you_told = False
 
-        panel = wx.Panel(self)
+        panel = self._task_panel()
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
@@ -276,6 +276,9 @@ class AgentWindow(
             self.instruction.SelectAll()
         focus_on(self, self.instruction)
 
+    def _task_panel(self) -> wx.Panel:
+        return wx.Panel(self)
+
     # -- what the person does ------------------------------------------------ #
 
     def send(self) -> None:
@@ -283,17 +286,40 @@ class AgentWindow(
         if self._plan_review_waiting():
             self._hooks.announce("Review or dismiss the proposed plan first. Your draft is kept.")
             return
-        text = self.instruction.GetValue().strip()
+        raw = self.instruction.GetValue()
+        views = getattr(self, "_views", None)
+        if views is not None and views.handle_terminal_command(raw):
+            return
+        text = raw.strip()
         if not text:
             return
+        owner = getattr(self, "_context_owner", None)
+        prepared = None
+        if owner is not None and owner.draft.items:
+            # Explicitly attached context cannot silently enter the queued or
+            # steering paths. Review the exact payload for this one Send.
+            prepared = owner.review(raw)
+            if prepared is None or self._running or self._plan_review_waiting():
+                return
         if self._running and self._runner is not None:
             self._send_while_running(text)  # queued, or kept (#2549, #2622)
             return
         self.instruction.Clear()
-        self._write_message("You", text)
+        if prepared is None:
+            self._write_message("You", text)
+        else:
+            self._write_message("You", text, attachments=prepared.labels)
         self._release_hold()  # a new instruction replaces a held one
         self._last_instruction = text
-        self._start(text)
+        if prepared is None:
+            self._start(text)
+        else:
+            self._start(text, reviewed_context=prepared)
+        if prepared is not None:
+            if self._running:
+                owner.submitted(prepared)
+            elif not self.instruction.GetValue():
+                self.instruction.ChangeValue(raw)
 
     def resume(self) -> None:
         """Carry on a task held at a limit -- only ever because the person asked."""
@@ -379,12 +405,15 @@ class AgentWindow(
         *,
         planning: bool | None = None,
         approved: ApprovedPlan | None = None,
+        reviewed_context: Any = None,
     ) -> None:
         from quill.core.ai.approvals import UiThreadBridge
 
         self._approval.reset()
         read_only = self._plan_launch(planning=planning, approved=approved)
         try:
+            if reviewed_context is not None:
+                raise ValueError("Project attachments require a project task.")
             if approved is not None:
                 runner = self._runner
                 self._host_bridge.reset()

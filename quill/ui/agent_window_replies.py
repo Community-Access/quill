@@ -66,7 +66,14 @@ class AgentRepliesMixin:
 
     # -- the messages ------------------------------------------------------------ #
 
-    def _write_message(self, speaker: str, text: str, shown: str | None = None) -> None:
+    def _write_message(
+        self,
+        speaker: str,
+        text: str,
+        shown: str | None = None,
+        *,
+        attachments: tuple[str, ...] = (),
+    ) -> None:
         """Write one message to the conversation and keep it for Messages and Read."""
         if not text.strip():
             return
@@ -75,7 +82,9 @@ class AgentRepliesMixin:
         line = words.transcript_line(speaker, shown if shown is not None else text).strip()
         if speaker == "You":
             self._turn_reply = ""  # the next reply is the answer to this
-            self._model.start_turn(text.strip(), classic_text=line)
+            if attachments:
+                line += "\nReviewed attachment labels: " + "; ".join(attachments)
+            self._model.start_turn(text.strip(), attachments=attachments, classic_text=line)
         else:
             self._turn_reply = text.strip()
             self._model.append(RecordKind.ANSWER, text.strip(), speaker=speaker, classic_text=line)

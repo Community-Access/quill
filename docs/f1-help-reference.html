@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="generator" content="pandoc 3.10" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>The Quill family F1 help reference</title>
   <style>
@@ -11,10 +11,7 @@
     */
     html {
       color: #1a1a1a;
-      color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
-      background-color: light-dark(#fdfdfd, #1a1a1a);
-      color-scheme: light dark;
     }
     body {
       margin: 0 auto;
@@ -39,16 +36,12 @@
     }
     @media print {
       html {
-        color-scheme: light only;
+        background-color: white;
       }
-      html, body, pre, code {
+      body {
         background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
         color: black;
-      }
-      pre, code {
-        padding: 0;
+        font-size: 12pt;
       }
       p, h2, h3 {
         orphans: 3;
@@ -61,8 +54,11 @@
     p {
       margin: 1em 0;
     }
-    a, a:visited {
-      color: inherit;
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
     }
     img {
       max-width: 100%;
@@ -91,11 +87,8 @@
     blockquote {
       margin: 1em 0 1em 1.7em;
       padding-left: 1em;
-      border-left: 2px solid;
-      border-color: #e6e6e6;
-      border-color: light-dark(#e6e6e6, #4c4c4c);
+      border-left: 2px solid #e6e6e6;
       color: #606060;
-      color: light-dark(#606060, #b6b6b6);
     }
     code {
       white-space: pre-wrap;
@@ -119,7 +112,7 @@
     }
     hr {
       border: none;
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       height: 1px;
       margin: 1em 0;
     }
@@ -136,11 +129,11 @@
     }
     tbody {
       margin-top: 0.5em;
-      border-top: 1px solid currentColor;
-      border-bottom: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
     }
     th {
-      border-top: 1px solid currentColor;
+      border-top: 1px solid #1a1a1a;
       padding: 0.25em 0.5em 0.25em 0.5em;
     }
     td {
@@ -179,6 +172,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
   </style>
   <style>
     /* Accessible skip link: off-screen until it receives keyboard focus. */
@@ -14139,7 +14133,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 402 audited sites (402 helped).</p>
+<p>Control coverage: 414 audited sites (414 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14466,6 +14460,9 @@ Stop, retry or reorder a job, open its result or folder, or hide this
 window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
 <p><strong>Progress Settings.</strong> Choose this app’s settings or set
 up your own cloud transcription account.</p>
+<p><strong>Project test and build commands.</strong> Review or save test
+and build command preferences for this project. Detected commands are
+suggestions. Saving here never runs a command.</p>
 <p><strong>Prompt Library.</strong> Prompts you keep for the AI: QUILL’s
 own and the ones you write. Choose one and Run with AI to send it with
 your selection filled in where it says {selection}. New, Edit, Disable
@@ -15378,6 +15375,25 @@ task waits, and Answer Question in the task window opens the review
 again. Escape does the same.</li>
 </ul>
 <h4
+id="projectrunsettingsdialog-quilluiproject_run_settings_dialogpy">ProjectRunSettingsDialog
+(<code>quill/ui/project_run_settings_dialog.py</code>)</h4>
+<ul>
+<li><code>save</code>: Save these preferences in QUILL app data, without
+running commands.</li>
+<li><code>cancel</code>: Close without saving changes.</li>
+<li><code>control</code>: One command line. Saves a preference only;
+later Run needs approval.</li>
+<li><code>suggest</code>: Choose a manifest suggestion to review in the
+field. Nothing runs.</li>
+</ul>
+<h4
+id="projecttaskcontextowner-quilluiproject_task_context_ownerpy">ProjectTaskContextOwner
+(<code>quill/ui/project_task_context_owner.py</code>)</h4>
+<ul>
+<li><code>button</code>: Review or save this project’s test and build
+command preferences. Nothing runs.</li>
+</ul>
+<h4
 id="projecttaskwindow-quilluiproject_task_windowpy">ProjectTaskWindow
 (<code>quill/ui/project_task_window.py</code>)</h4>
 <ul>
@@ -16050,6 +16066,61 @@ for later. While it waits, nothing is allowed or refused, and the task
 does not go on.</li>
 <li><code>close</code>: Closes this window, stopping a task that is
 still running.</li>
+</ul>
+<h4
+id="agentanswerlistpanel-quilluiagent_answer_list_panelpy">AgentAnswerListPanel
+(<code>quill/ui/agent_answer_list_panel.py</code>)</h4>
+<ul>
+<li><code>self.sessions</code>: Open tasks and conversations in this
+app, and saved chats where available. Needs you comes first. Arrow to
+browse; Enter brings the chosen session forward. The rows stay still
+while you read them.</li>
+<li><code>self.messages</code>: Browse conversation messages.</li>
+<li><code>self.messages</code>: Read-only Answer List. Arrow through
+messages; Tab reviews original text. Enter opens formatted review. C
+copies, B lists code, Q finds a waiting question, D reviews changes.
+Close returns to the unchanged conversation.</li>
+</ul>
+<h4
+id="agentterminalpanel-quilluiagent_terminal_panelpy">AgentTerminalPanel
+(<code>quill/ui/agent_terminal_panel.py</code>)</h4>
+<ul>
+<li><code>self.output</code>: Read-only event lines. Arrow to read; Alt
+F2 opens full record. Escape returns to the same prompt. Shift Up from
+prompt returns here. Prompt Up and Down recall instruction history;
+Control R searches; Tab completes available local slash commands. This
+is not a shell.</li>
+<li><code>query</code>: Type part of a previous instruction. Escape
+keeps the current draft.</li>
+<li><code>choose</code>: Enter recalls the chosen instruction. Nothing
+is sent.</li>
+</ul>
+<h4
+id="agentworkbenchpanel-quilluiagent_workbench_panelpy">AgentWorkbenchPanel
+(<code>quill/ui/agent_workbench_panel.py</code>)</h4>
+<ul>
+<li><code>self.changes</code>: Recorded file and hunk review decisions.
+Enter reads; no writes.</li>
+<li><code>self.problems</code>: Actual check results only. Enter jumps
+when authorized and known.</li>
+</ul>
+<h4
+id="agentcontextcontrols-quilluiagent_context_controlspy">AgentContextControls
+(<code>quill/ui/agent_context_controls.py</code>)</h4>
+<ul>
+<li><code>self.items</code>: Explicitly chosen attachments. Pinned items
+remain for later turns, but every send still requires context review.
+Arrow to a row then Pin or Remove.</li>
+<li><code>self.pin_button</code>: Keep or unpin this item; this is never
+permission to send.</li>
+<li><code>self.remove_button</code>: Remove the attachment from this
+draft, not the original file.</li>
+</ul>
+<h4 id="module-level-quilluiagent_look_chooserpy">(module level)
+(<code>quill/ui/agent_look_chooser.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Arrow to one look, then press Enter to use it.
+Escape keeps the current look.</li>
 </ul>
 <h4 id="module-level-quilluiai_prompt_boxpy">(module level)
 (<code>quill/ui/ai_prompt_box.py</code>)</h4>

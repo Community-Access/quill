@@ -45,11 +45,14 @@ from quill.core.ai import activity_stream as streams
 from quill.core.ai import agent_cues
 from quill.core.ai import agent_task_words as task_words
 from quill.core.ai import project_task_words as words
+from quill.core.ai.project import Project
+from quill.core.ai.project_diagnostics import ProblemRun, problem_destination
+from quill.core.problems.model import Problem
 from quill.ui.agent_approval import LATER
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
-from quill.ui.dpi import dip_size
+from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
 from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
 __all__ = ["ProjectTaskHooks", "ProjectTaskWindow", "ProjectWindowUi"]
@@ -63,12 +66,17 @@ class ProjectTaskHooks(AgentTaskHooks):
 
     #: ``(path) -> None``: open a file (the output, the transcript) as a document.
     open_file: Callable[[Path], None] = field(default=lambda _p: None)
+    #: Explicit jump to a verified source file, using the real editor.
+    open_problem: Callable[[Path, int, int], bool] | None = None
     #: ``(paths) -> None``: reload files the task changed, keeping the cursor.
     files_changed: Callable[[list[Path]], None] = field(default=lambda _p: None)
     #: ``(name) -> None``: play a sound-scheme cue, when the editor has one.
     cue: Callable[[str], None] = field(default=lambda _n: None)
     #: The project's name, for the status line.
     project: str = ""
+    context_project: Project | None = None
+    current_project: Callable[[], Project | None] | None = None
+    context_data: Path | None = None
     #: Coach mode at the start, and whether the turn should explain the last one.
     coach: bool = False
     explain_first: bool = False
@@ -89,6 +97,7 @@ class ProjectTaskWindow(AgentWindow):
         hooks.plan_first_available = True
         super().__init__(parent, hooks)
         self._project_hooks = hooks
+        self._views.workbench.set_problem_navigation(self.jump_to_problem)
         self.ui = ProjectWindowUi(self)
         self._marks: dict[str, int] = {}
         self._present_next: list[_Waiting] = []
@@ -103,6 +112,18 @@ class ProjectTaskWindow(AgentWindow):
             "when the turn ends, and Steer adds it to the running turn",
         )
         self._add_project_controls()
+        self._context_owner = None
+        if (
+            hooks.context_project is not None
+            and hooks.current_project is not None
+            and hooks.context_data is not None
+        ):
+            from quill.ui.project_task_context_owner import ProjectTaskContextOwner
+
+            self._context_owner = ProjectTaskContextOwner(
+                self, hooks.context_project, hooks.current_project, hooks.context_data
+            )
+        self._fit_project_controls()
         self._set_status("")
         self.Bind(wx.EVT_ACTIVATE, self._on_activate)
         app = wx.GetApp()
@@ -175,29 +196,22 @@ class ProjectTaskWindow(AgentWindow):
         sizer.Insert(
             sizer.GetItemCount() - 1, row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, _PAD
         )
-        # The inherited frame is sized before the project and Plan First rows
-        # exist. Recalculate with all controls present, and keep the reading
-        # field large enough even when the project buttons wrap to a new row.
-        self.transcript.SetMinSize(dip_size(self.transcript, -1, 100))
-        panel.InvalidateBestSize()
-        self.InvalidateBestSize()
-        needed = self.ClientToWindowSize(panel.GetBestSize())
-        size = self.GetSize()
-        self.SetInitialSize(wx.Size(max(size.width, needed.width), max(size.height, needed.height)))
-        self.Layout()
-        panel.Layout()
-        if self.transcript.IsShown():
-            shortfall = self.transcript.GetMinSize().height - self.transcript.GetSize().height
-            if shortfall > 0:
-                size = self.GetSize()
-                self.SetInitialSize(wx.Size(size.width, size.height + shortfall))
-                self.Layout()
-                panel.Layout()
+
+    def _task_panel(self) -> ProjectTaskPanel:
+        return ProjectTaskPanel(self)
+
+    def _fit_project_controls(self) -> None:
+        fit_project_task(self, self.instruction.GetParent(), self.transcript)
 
     # -- the task ------------------------------------------------------------------ #
 
     def _start(
-        self, instruction: str, *, planning: bool | None = None, approved: Any = None
+        self,
+        instruction: str,
+        *,
+        planning: bool | None = None,
+        approved: Any = None,
+        reviewed_context: Any = None,
     ) -> None:
         """Start a turn; the runner, and so the task's history, lives with the window."""
         self._approval.reset()
@@ -212,12 +226,17 @@ class ProjectTaskWindow(AgentWindow):
                 runner = self._hooks.make_runner(self._approval, self.ui)
                 runner.emit = self._emit
                 self._runner = runner
+            context_args = (
+                {"reviewed_context": reviewed_context} if reviewed_context is not None else {}
+            )
             if approved is not None:
+                if context_args:
+                    raise ValueError("Review attached context in a new Send, not plan approval.")
                 session = self._runner.start_approved_plan(approved)
             elif read_only:
-                session = self._runner.start_plan(instruction)
+                session = self._runner.start_plan(instruction, **context_args)
             else:
-                session = self._runner.start(instruction, coach=coach)
+                session = self._runner.start(instruction, coach=coach, **context_args)
             # The real runner may have routed the first ordinary task into its
             # read-only stage even when Plan First is unchecked. Park the queue
             # and expose review before launching any worker.
@@ -456,6 +475,18 @@ class ProjectTaskWindow(AgentWindow):
         self._write(sentence, kind=RecordKind.COMMAND if ok else RecordKind.ERROR)
         self._stream_add(streams.ACTION if ok else streams.PROBLEM, sentence)
         self._say_result(sentence, ok)  # a failure in every mode; and its cue
+
+    def show_problem_run(self, run: ProblemRun | None) -> None:
+        if self:
+            self._views.workbench.set_problem_run(run)
+
+    def jump_to_problem(self, run: ProblemRun, problem: Problem) -> bool:
+        project = getattr(self._runner, "project", None)
+        open_problem = self._project_hooks.open_problem
+        if project is None or open_problem is None:
+            return False
+        path = problem_destination(project, run, problem)
+        return path is not None and open_problem(path, problem.line, problem.column)
 
     def files_were_changed(self, paths: list[Path]) -> None:
         self._project_hooks.files_changed(paths)

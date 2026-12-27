@@ -7008,7 +7008,7 @@ Control coverage: 449 audited sites (449 helped).
 
 ## QUILL Lite
 
-Control coverage: 402 audited sites (402 helped).
+Control coverage: 414 audited sites (414 helped).
 
 ### Every window, and what it is for
 
@@ -7167,6 +7167,8 @@ Control coverage: 402 audited sites (402 helped).
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 **Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
+
+**Project test and build commands.** Review or save test and build command preferences for this project. Detected commands are suggestions. Saving here never runs a command.
 
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
@@ -7518,6 +7520,15 @@ Control coverage: 402 audited sites (402 helped).
 - `self.apply_button`: Writes every accepted change at once, after QUILL has kept a copy for Undo Last Turn. Rejected changes are never written.
 - `self.reject_button`: Writes nothing from this turn.
 - `self.later_button`: Closes this review without deciding. Nothing is written and nothing is rejected; your marks are kept, the task waits, and Answer Question in the task window opens the review again. Escape does the same.
+#### ProjectRunSettingsDialog (`quill/ui/project_run_settings_dialog.py`)
+
+- `save`: Save these preferences in QUILL app data, without running commands.
+- `cancel`: Close without saving changes.
+- `control`: One command line. Saves a preference only; later Run needs approval.
+- `suggest`: Choose a manifest suggestion to review in the field. Nothing runs.
+#### ProjectTaskContextOwner (`quill/ui/project_task_context_owner.py`)
+
+- `button`: Review or save this project's test and build command preferences. Nothing runs.
 #### ProjectTaskWindow (`quill/ui/project_task_window.py`)
 
 - `self.coach`: When checked, the agent does not change files or run commands. It reads the project, explains, and points you to the file and line, and you make the change yourself. Good for learning.
@@ -7725,6 +7736,28 @@ Control coverage: 402 audited sites (402 helped).
 - `self.resume_button`: Carries on a task that paused at your AI's usage limit, from where it stopped. Nothing is sent again until you press it.
 - `self.answer_button`: Asks again the question you left for later. While it waits, nothing is allowed or refused, and the task does not go on.
 - `close`: Closes this window, stopping a task that is still running.
+#### AgentAnswerListPanel (`quill/ui/agent_answer_list_panel.py`)
+
+- `self.sessions`: Open tasks and conversations in this app, and saved chats where available. Needs you comes first. Arrow to browse; Enter brings the chosen session forward. The rows stay still while you read them.
+- `self.messages`: Browse conversation messages.
+- `self.messages`: Read-only Answer List. Arrow through messages; Tab reviews original text. Enter opens formatted review. C copies, B lists code, Q finds a waiting question, D reviews changes. Close returns to the unchanged conversation.
+#### AgentTerminalPanel (`quill/ui/agent_terminal_panel.py`)
+
+- `self.output`: Read-only event lines. Arrow to read; Alt F2 opens full record. Escape returns to the same prompt. Shift Up from prompt returns here. Prompt Up and Down recall instruction history; Control R searches; Tab completes available local slash commands. This is not a shell.
+- `query`: Type part of a previous instruction. Escape keeps the current draft.
+- `choose`: Enter recalls the chosen instruction. Nothing is sent.
+#### AgentWorkbenchPanel (`quill/ui/agent_workbench_panel.py`)
+
+- `self.changes`: Recorded file and hunk review decisions. Enter reads; no writes.
+- `self.problems`: Actual check results only. Enter jumps when authorized and known.
+#### AgentContextControls (`quill/ui/agent_context_controls.py`)
+
+- `self.items`: Explicitly chosen attachments. Pinned items remain for later turns, but every send still requires context review. Arrow to a row then Pin or Remove.
+- `self.pin_button`: Keep or unpin this item; this is never permission to send.
+- `self.remove_button`: Remove the attachment from this draft, not the original file.
+#### (module level) (`quill/ui/agent_look_chooser.py`)
+
+- `dialog`: Arrow to one look, then press Enter to use it. Escape keeps the current look.
 #### (module level) (`quill/ui/ai_prompt_box.py`)
 
 - `toggle`: When checked, Enter makes a new line in the box above and Control Enter sends. When not checked, the default, Enter sends and Shift Enter makes a new line. The same choice as Key that sends an AI prompt in the settings, and it changes every AI window at once.

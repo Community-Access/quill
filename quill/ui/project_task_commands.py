@@ -352,9 +352,15 @@ class ProjectTaskMixin(AgentTaskMixin):
             make_runner=lambda approver, ui: self._project_runner(harness, approver, ui, project),
             make_host=lambda _bridge, _note: None,
             open_file=self._ai_open_file,
+            open_problem=lambda path, line, column: self._ai_open_problem(
+                project, path, line, column
+            ),
             files_changed=self._ai_reload_changed,
             cue=self._ai_cue,
             project=project.name,
+            context_project=project,
+            current_project=self._ai_project,
+            context_data=self._project_data_dir(),
             explain_first=explain,
             edit_allowed=lambda _runner: self.cmd_project_allowed_commands(),
             edit_engine_tools=lambda _runner: self.cmd_project_engine_tools(),
@@ -477,6 +483,15 @@ class ProjectTaskMixin(AgentTaskMixin):
         open_path = getattr(self._ai_host(), "open_path", None)  # type: ignore[attr-defined]
         if callable(open_path):
             open_path(Path(path))
+
+    def _ai_open_problem(self, project: Any, path: Path, line: int, column: int) -> bool:
+        """Open only the current project's exact file and use its Problems jump."""
+        from quill.ui.project_problem_jump import open_verified_problem
+
+        current = self._ai_project()
+        if current is None or current.key != project.key:
+            return False
+        return open_verified_problem(current, path, line, column, self, self._ai_open_file)
 
     def _ai_reload_changed(self, paths: list[Path]) -> None:
         """Files a turn changed: reload the open ones in place, cursor kept, and say so."""

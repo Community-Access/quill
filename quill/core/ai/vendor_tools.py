@@ -29,8 +29,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from quill.core.storage import read_json, write_json_atomic
+
+if TYPE_CHECKING:
+    from quill.core.ai.family_tools import FamilyToolRegistry
+    from quill.core.ai.project_task import ProjectTaskRunner
+    from quill.core.ai.project_transcript import TurnLog
 
 __all__ = [
     "VENDOR_TOOLS",
@@ -175,3 +181,25 @@ class VendorToolChoices:
         known = {t.id for t in VENDOR_TOOLS.get(engine, ())}
         engines[engine] = sorted(i for i in ids if i in known)
         write_json_atomic(self._path, {"version": 1, "engines": engines})
+
+
+def grant_project_vendor_tools(
+    runner: ProjectTaskRunner,
+    registry: FamilyToolRegistry,
+    turn: TurnLog,
+    coach: bool,
+) -> None:
+    """Decision 4: the engine's own tools this project allows, never in coach mode."""
+    engine = engine_for_harness(runner.harness.id)
+    if runner.supervised or coach or not engine:
+        return
+    enabled = VendorToolChoices(runner.data_dir, runner.project.key).enabled(engine)
+    if not enabled:
+        return
+    registry.vendor_tools = enabled
+    registry.vendor_kinds = permission_kinds(engine, enabled)
+    registry.vendor_cwd = str(runner.project.root)
+    turn.engine_tools = vendor_tools_sentence(engine, enabled)
+    runner.ui.note(turn.engine_tools)
+    # Their writes skip review, so the checkpoint is taken before the turn.
+    runner.checkpoints.ensure_turn()

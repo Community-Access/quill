@@ -19,19 +19,24 @@ import wx
 from quill.core.ai.agent_look_preferences import (
     ANSWER_LIST,
     CLASSIC,
+    TERMINAL,
+    WORKBENCH,
     LookPreference,
     load_preference,
     save_preference,
 )
 from quill.core.ai.agent_saved_session_index import SavedChat, saved_chats
+from quill.core.ai.agent_terminal_commands import SlashCommand, parse_slash
 from quill.core.ai.answer_list import chat_message_for
 from quill.core.ai.conversation_model import ConversationModel, Record, Session
 from quill.core.paths import running_app_data_dir
 from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
+from quill.ui.agent_look_chooser import choose_agent_look as _chooser
 from quill.ui.agent_look_position import classic_capture, classic_restore
+from quill.ui.agent_terminal_panel import AgentTerminalPanel
 from quill.ui.agent_views_host import AgentViewsHost, ViewPosition
+from quill.ui.agent_workbench_panel import AgentWorkbenchPanel
 from quill.ui.ai_conversation_tools import read_message_as_text
-from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.menu_lifetime import replace_menu_bar
 
 # All simple Ctrl+Shift and Alt+Shift letters are already taken in one editor.
@@ -55,10 +60,11 @@ def _refresh_live() -> None:
         if (
             not view._closed
             and view.window
-            and view.look.look == ANSWER_LIST
-            and view.answer.IsShownOnScreen()
+            and view.look.look in (ANSWER_LIST, WORKBENCH)
+            and view.active_panel is not None
+            and view.active_panel.IsShownOnScreen()
         ):
-            view.answer.refresh_sessions()
+            view.active_panel.refresh_sessions()
 
 
 def _models() -> list[ConversationModel]:
@@ -69,49 +75,10 @@ def _open_session(identity: str) -> None:
     view = _LIVE.get(identity)
     if view is not None and view.window:
         view.window.Raise()
-        if view.look.look == ANSWER_LIST:
-            view.answer.focus_messages()
+        if view.active_panel is not None:
+            view.active_panel.focus_messages()
         else:
             view.classic.SetFocus()
-
-
-def _chooser(
-    window: wx.Window, current: LookPreference, *, look_key: bool
-) -> LookPreference | None:
-    options = (
-        LookPreference(CLASSIC, current.tab_to_review),
-        LookPreference(ANSWER_LIST, True),
-        LookPreference(ANSWER_LIST, False),
-    )
-    dialog = wx.SingleChoiceDialog(
-        window,
-        "Choose how to read and work in this conversation. Your conversation and draft stay."
-        + (" Ctrl Shift L opens this chooser." if look_key else ""),
-        "Agent Look",
-        [
-            "Classic",
-            "Answer List: Tab to review; Enter opens formatted view",
-            "Answer List: Enter to review; Tab to composer",
-        ],
-    )
-    dialog.SetHelpText(
-        "Arrow to one look, then press Enter to use it. Escape keeps the current look."
-    )
-    dialog.SetSelection(0 if current.look == CLASSIC else (1 if current.tab_to_review else 2))
-    apply_modal_ids(
-        dialog,
-        affirmative_id=wx.ID_OK,
-        affirmative_label="Choose look",
-        cancel_id=wx.ID_CANCEL,
-        cancel_label="Cancel",
-    )
-    try:
-        if show_modal_dialog(dialog, "Agent Look") != wx.ID_OK:
-            return None
-        selected = dialog.GetSelection()
-        return options[selected] if 0 <= selected < len(options) else None
-    finally:
-        dialog.Destroy()
 
 
 class NativeAgentViews(AgentViewsHost):
@@ -146,11 +113,15 @@ class NativeAgentViews(AgentViewsHost):
         self._kind = window_kind
         self._root = data_dir if data_dir is not None else running_app_data_dir()
         self._look_key = self._available_key(chord_for)
+        self._history_key = self._available_key(chord_for, "Ctrl+R")
         self._saved_directory = saved_directory
         self._saved_identity = saved_identity
         self._open_saved_callback = open_saved
         self._saved: tuple[SavedChat, ...] = ()
         self._saved_loading = False
+        self._pane_key = self._available_key(chord_for, "F6") and self._available_key(
+            chord_for, "Shift+F6"
+        )
         self.look = LookPreference()
         self._focus_before_switch: Any = None
         self._classic_minimum: Any = None
@@ -165,8 +136,33 @@ class NativeAgentViews(AgentViewsHost):
             saved_sessions=self._saved_sessions,
             request_saved=self._request_saved,
         )
-        sizer.Add(self.answer, 1, wx.EXPAND | wx.ALL, 8)
-        sizer.Show(self.answer, False)
+        self.terminal = AgentTerminalPanel(
+            parent,
+            model,
+            composer=composer,
+            announce=announce,
+            available=self.available_slash_commands,
+        )
+        self.workbench = AgentWorkbenchPanel(
+            parent,
+            model,
+            composer=composer,
+            announce=announce,
+            sessions=_models,
+            open_session=self._open_any_session,
+            saved_sessions=self._saved_sessions,
+            request_saved=self._request_saved,
+            current_project=self._project_key,
+        )
+        self._panels = {
+            ANSWER_LIST: self.answer,
+            TERMINAL: self.terminal,
+            WORKBENCH: self.workbench,
+        }
+        self._positions: dict[str, ViewPosition] = {}
+        for view_panel in self._panels.values():
+            sizer.Add(view_panel, 1, wx.EXPAND | wx.ALL, 8)
+            sizer.Show(view_panel, False)
         self._menu()
         window.Bind(wx.EVT_CHAR_HOOK, self._on_key)
         window.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroyed)
@@ -214,8 +210,8 @@ class NativeAgentViews(AgentViewsHost):
             return
         if items is not None:
             self._saved = items
-            if self.look.look == ANSWER_LIST:
-                self.answer.refresh_sessions()
+            if self.look.look in (ANSWER_LIST, WORKBENCH):
+                self.active_panel.refresh_sessions()
         else:
             self._announce("Saved conversations could not be loaded.")
 
@@ -230,7 +226,7 @@ class NativeAgentViews(AgentViewsHost):
             self._announce("That session is no longer available.")
 
     @staticmethod
-    def _available_key(chord_for: Callable[[str], str] | None) -> bool:
+    def _available_key(chord_for: Callable[[str], str] | None, key: str = LOOK_KEY) -> bool:
         # A person may have customized a task-window insight key. It keeps
         # precedence: View > Agent Look is still always reachable by keyboard.
         if chord_for is None:
@@ -238,7 +234,7 @@ class NativeAgentViews(AgentViewsHost):
         from quill.core.lite.keymap import chord_identity
 
         return all(
-            chord_identity(chord_for(command)) != chord_identity(LOOK_KEY)
+            chord_identity(chord_for(command)) != chord_identity(key)
             for command in _LOCAL_INSIGHT_IDS
         )
 
@@ -293,56 +289,82 @@ class NativeAgentViews(AgentViewsHost):
         focus = self._focus_before_switch or wx.Window.FindFocus()
         return classic_capture(self.model, self.classic, reading=focus is self.classic)
 
-    def _answer_position(self) -> ViewPosition:
-        return self.answer.capture(self._focus_before_switch)
+    @property
+    def active_panel(self) -> Any:
+        return self._panels.get(self.look.look)
+
+    def _project_key(self) -> str:
+        project = getattr(getattr(self.window, "_runner", None), "project", None)
+        return str(getattr(project, "key", ""))
+
+    def _capture_active(self, active: Any) -> ViewPosition:
+        return (
+            active.capture(self._focus_before_switch)
+            if active is not None
+            else self._classic_position()
+        )
 
     def use(self, choice: LookPreference, *, remember: bool = True, origin: Any = None) -> None:
-        """One explicit look change; never recreates the prompt or task model."""
-
-        if choice.look not in (CLASSIC, ANSWER_LIST):
+        """One explicit look change; never recreates prompt, task or records."""
+        if choice.look not in (CLASSIC, *self._panels):
             return
         previous = origin or wx.Window.FindFocus()
+        initial = ViewPosition()
         if choice.look != self.look.look:
+            old = self.active_panel
             self._focus_before_switch = previous
-            answer = choice.look == ANSWER_LIST
-            initial = self._classic_position()
-            self._sizer.Show(self.answer, answer)
-            self._sizer.Show(self.classic, not answer)
-            if self._classic_label is not None:
-                self._sizer.Show(self._classic_label, not answer)
-            self._parent.Layout()
+            initial = self._capture_active(old)
+            old_look = self.look.look
+            if initial.pane:
+                self._positions[old_look] = initial
             self.look = choice
-            if answer:
-                self.answer._set_message_help(tab_to_review=choice.tab_to_review)
-                self.answer.refresh_sessions()
-                self.switch_view(
-                    self.answer.on_model_event,
-                    capture=self._answer_position,
-                    restore=self.answer.restore,
-                    initial=initial,
+            active = self.active_panel
+            for view in self._panels.values():
+                self._sizer.Show(view, view is active)
+            self._sizer.Show(self.classic, active is None)
+            if self._classic_label is not None:
+                self._sizer.Show(self._classic_label, active is None)
+            self._parent.Layout()
+            if choice.look in (ANSWER_LIST, WORKBENCH):
+                active._set_message_help(tab_to_review=choice.tab_to_review)
+                active.refresh_sessions()
+
+            def restore(_position: ViewPosition) -> None:
+                if not initial.pane:
+                    return
+                # Native offsets are view-local. On a new look use record
+                # identity only, not a transformed terminal/document offset.
+                remembered = self._positions.get(choice.look)
+                target = (
+                    remembered
+                    if remembered is not None and remembered.record_id == initial.record_id
+                    else ViewPosition(initial.record_id, "messages")
                 )
-            else:
-                self.switch_view(
-                    lambda _event: None,
-                    capture=self._classic_position,
-                    restore=lambda position: classic_restore(self.model, self.classic, position),
-                )
+                if active is None:
+                    classic_restore(self.model, self.classic, target)
+                else:
+                    active.restore(target)
+
+            self.switch_view(
+                active.on_model_event if active is not None else lambda _event: None,
+                capture=lambda: self._capture_active(active),
+                restore=restore,
+                initial=initial,
+            )
             self._focus_before_switch = None
         self.look = choice
-        self.answer._set_message_help(tab_to_review=choice.tab_to_review)
-        if choice.look == ANSWER_LIST:
+        if choice.look in (ANSWER_LIST, WORKBENCH):
+            self.active_panel._set_message_help(tab_to_review=choice.tab_to_review)
+        if choice.look != CLASSIC:
             wx.CallAfter(self._fit_answer_panel)
         elif self._classic_minimum is not None:
             self.window.SetMinSize(self._classic_minimum)
             self._classic_minimum = None
-        # A chooser invoked from the composer/status must return there, still
-        # with the unsent draft and exact selection in the *same* text control.
         if (
             previous
             and self.window.IsDescendant(previous)
             and previous.IsShownOnScreen()
-            and previous
-            not in (self.classic, self.answer.messages, self.answer.review, self.answer.sessions)
+            and not initial.pane
         ):
             previous.SetFocus()
         if remember:
@@ -356,7 +378,7 @@ class NativeAgentViews(AgentViewsHost):
     def _fit_answer_panel(self) -> None:
         """Grow only as needed to make the new reading fields reachable."""
 
-        if self._closed or not self.window or self.look.look != ANSWER_LIST:
+        if self._closed or not self.window or self.look.look == CLASSIC:
             return
         self._parent.InvalidateBestSize()
         self.window.InvalidateBestSize()
@@ -383,37 +405,49 @@ class NativeAgentViews(AgentViewsHost):
         self._unregister()
         super().close()
         super().__init__(model, self._show_classic_callback)
-        self.answer.reset(model)
+        for view in self._panels.values():
+            view.reset(model)
+        self._positions.clear()
         self._register()
-        if self.look.look == ANSWER_LIST:
+        active = self.active_panel
+        if active is not None:
             self.switch_view(
-                self.answer.on_model_event,
-                capture=self._answer_position,
-                restore=self.answer.restore,
+                active.on_model_event,
+                capture=lambda: self._capture_active(active),
+                restore=active.restore,
             )
 
     @property
     def reading_control(self) -> wx.Window:
-        return self.answer.messages if self.look.look == ANSWER_LIST else self.classic
+        active = self.active_panel
+        if active is None:
+            return self.classic
+        if active is self.terminal:
+            return self.terminal.output
+        return getattr(active, "reading_control", None) or active.messages
 
     def place_hosted_message(self, index: int) -> bool:
         """Explicit search result anchoring, without touching the draft or focus."""
 
-        if self.look.look != ANSWER_LIST:
+        if self.look.look == CLASSIC:
             return False
         messages = [record for record in self.model.records if record.speaker]
-        return 0 <= index < len(messages) and self.answer.select_message(messages[index].id)
+        if not 0 <= index < len(messages):
+            return False
+        if self.look.look not in (ANSWER_LIST, WORKBENCH):
+            self.use(LookPreference(ANSWER_LIST, self.look.tab_to_review), remember=False)
+        return self.active_panel.select_message(messages[index].id)
 
     def show_classic_for_navigation(self) -> None:
         """Existing explicit plan/change navigation needs its complete transcript."""
 
-        if self.look.look == ANSWER_LIST:
+        if self.look.look != CLASSIC:
             self.use(LookPreference(CLASSIC, self.look.tab_to_review), remember=False)
             self._announce("Classic view, to show the requested activity.")
 
     def accessible_view(self) -> None:
-        if self.look.look == ANSWER_LIST:
-            self.answer.accessible_view()
+        if self.active_panel is not None:
+            self.active_panel.accessible_view()
             return
         position = classic_capture(self.model, self.classic, reading=True)
         if not position.record_id:
@@ -440,6 +474,14 @@ class NativeAgentViews(AgentViewsHost):
     def _on_key(self, event: Any) -> None:
         key = event.GetKeyCode()
         if (
+            self.look.look == TERMINAL
+            and (key != ord("R") or not event.ControlDown() or self._history_key)
+            and self.terminal.handle_prompt_key(event)
+        ):
+            return
+        if self._pane_key and self.look.look == WORKBENCH and self.workbench.handle_pane_key(event):
+            return
+        if (
             self._look_key
             and event.ControlDown()
             and event.ShiftDown()
@@ -455,7 +497,7 @@ class NativeAgentViews(AgentViewsHost):
             else:
                 event.Skip()
         elif (
-            self.look.look == ANSWER_LIST
+            self.look.look in (ANSWER_LIST, WORKBENCH)
             and not self.look.tab_to_review
             and key == wx.WXK_TAB
             and event.ShiftDown()
@@ -463,9 +505,27 @@ class NativeAgentViews(AgentViewsHost):
             and not event.AltDown()
             and wx.Window.FindFocus() is self._composer()
         ):
-            self.answer.focus_messages()
+            self.active_panel.focus_messages()
         else:
             event.Skip()
+
+    def available_slash_commands(self) -> set[SlashCommand]:
+        from quill.ui.agent_terminal_dispatch import available_commands
+
+        return available_commands(self.window)
+
+    def handle_terminal_command(self, text: str) -> bool:
+        if self.look.look != TERMINAL:
+            return False
+        intent = parse_slash(text)
+        if intent is None:
+            return False
+        from quill.ui.agent_terminal_dispatch import dispatch_command
+
+        composer = self._composer()
+        if composer is not None:
+            dispatch_command(self, composer, intent)
+        return True
 
     def _on_destroyed(self, event: Any) -> None:
         if event.GetEventObject() is self.window:

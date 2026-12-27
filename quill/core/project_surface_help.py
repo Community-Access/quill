@@ -19,6 +19,10 @@ PROJECT_PURPOSES: dict[str, str] = {
         "changes; nothing is written until you accept it in Review Changes, and no "
         "command runs until you allow it. Plan, Changes and Output are one key each."
     ),
+    "Project test and build commands": (
+        "Review or save test and build command preferences for this project. "
+        "Detected commands are suggestions. Saving here never runs a command."
+    ),
     "Review Changes": (
         "Every file this turn would change, then each change in it, with line numbers. "
         "Accept or reject each one; Apply Accepted Changes writes them all at once, "

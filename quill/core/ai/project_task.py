@@ -67,6 +67,7 @@ from quill.core.ai.plan_first import (
 )
 from quill.core.ai.plan_runner import ProjectPlanRunnerMixin, finish_project_planning
 from quill.core.ai.project import Project
+from quill.core.ai.project_context_draft import PreparedProjectContext
 from quill.core.ai.project_store import (
     find_instruction_files,
     instruction_choice,
@@ -80,6 +81,7 @@ from quill.core.ai.task_failures import settle
 from quill.core.ai.task_usage import BudgetWatch, TaskUsage, steps_question
 from quill.core.ai.test_summary import summarize_output, trim_for_model
 from quill.core.ai.tool_gateway import AgentIdentity, Emit
+from quill.core.ai.vendor_tools import grant_project_vendor_tools
 
 __all__ = ["MAX_STEPS", "ProjectTaskRunner", "ProjectTaskUi", "default_project_agent"]
 
@@ -139,6 +141,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
     _initial_plan_started: bool = field(default=False, init=False, repr=False)
     _plan_lock: RLock = field(default_factory=RLock, init=False, repr=False)
     plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
+    _used_context_ids: set[str] = field(default_factory=set, init=False, repr=False)
     _planning: bool = field(default=False, init=False, repr=False)
     _supervised_before_plan: bool | None = field(default=None, init=False, repr=False)
     task_usage: TaskUsage = field(default_factory=TaskUsage, init=False, repr=False)
@@ -202,12 +205,14 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         coach: bool | None = None,
         tools: list[FamilyTool] | None = None,
         planning: bool = False,
+        reviewed_context: PreparedProjectContext | None = None,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
         if (planning or self.review_initial_plan) and tools is not None:
             raise ValueError("Plan review cannot accept injected tools.")
         if not planning and self.requires_initial_plan(coach=coach):
-            return self.start_plan(instruction, context_text)
+            return self.start_plan(instruction, context_text, reviewed_context=reviewed_context)
+        self._take_reviewed_context(reviewed_context, self.project.key)
         if planning and self.changes.pending:
             raise RuntimeError("Resolve pending changes before planning.")
         if not planning:
@@ -219,7 +224,12 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
         carried = None if planning else self.allow_list.take_migration_summary()
         if carried:  # the old allow list became rules: said once, never again (#2616)
             self.ui.note(carried)
-        turn = TurnLog(number=len(self.turns) + 1, instruction=instruction, coach=coaching)
+        turn = TurnLog(
+            number=len(self.turns) + 1,
+            instruction=instruction,
+            coach=coaching,
+            attachment_labels=reviewed_context.labels if reviewed_context else (),
+        )
         self.turns.append(turn)
         self._steps = 0
         self._step_refused = False
@@ -243,7 +253,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
                 tool for tool in chosen if tool.name in PROJECT_PLAN_TOOLS and not tool.mutating
             ]
         registry.register_app(PROJECT_APP, [self._counted(t) for t in chosen])
-        self._grant_vendor_tools(registry, turn, coaching or planning)
+        grant_project_vendor_tools(self, registry, turn, coaching or planning)
         extra = PLAN_INSTRUCTIONS if planning else (words.COACH_INSTRUCTIONS if coaching else "")
         spec = replace(
             self.agent,
@@ -257,7 +267,10 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
                 if part
             ),
         )
-        ctx = AIContext(prompt=instruction, context_text=context_text or self._context())
+        ctx = AIContext(
+            prompt=instruction,
+            context_text=self._request_context(context_text or self._context(), reviewed_context),
+        )
         session = self.harness.start_tool_session(
             spec,
             ctx,
@@ -440,6 +453,9 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
                 # The narrowest rule, the exact command, and QUILL says which.
                 self.ui.note(words.always_rule_note(self.allow_list.add(assessment.command)))
         self.checkpoints.ensure_turn()
+        report_to = getattr(self.ui, "command_report", None)
+        if callable(report_to):
+            report_to(None)
         result = self.commands.run(assessment.command)
         self.checkpoints.record_after()
         self._last_output = result.output_path
@@ -454,35 +470,18 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin):
             self.current_turn.commands.append(f"{assessment.command}: {sentence}")
         ok = result.exit_code == 0 and not result.stopped and not result.could_not_start
         self.ui.command_done(sentence, result.output_path, ok)
+        if callable(report_to):
+            from uuid import uuid4
+
+            from quill.core.ai.project_diagnostics import problem_run
+
+            report_to(problem_run(self.project, uuid4().hex, result, output))
         text = trim_for_model(output, sentence)
         if result.exit_code not in (0, None):
             text += "\nBefore you try a fix, say in one plain sentence what this error means."
         return f"{reviewed}\n{text}".strip()
 
     # -- inside ---------------------------------------------------------------- #
-
-    def _grant_vendor_tools(self, registry: FamilyToolRegistry, turn: TurnLog, coach: bool) -> None:
-        """Decision 4: the engine's own tools this project allows, never in coach mode."""
-        from quill.core.ai.vendor_tools import (
-            VendorToolChoices,
-            engine_for_harness,
-            permission_kinds,
-            vendor_tools_sentence,
-        )
-
-        engine = engine_for_harness(self.harness.id)
-        if self.supervised or coach or not engine:
-            return
-        enabled = VendorToolChoices(self.data_dir, self.project.key).enabled(engine)
-        if not enabled:
-            return
-        registry.vendor_tools = enabled
-        registry.vendor_kinds = permission_kinds(engine, enabled)
-        registry.vendor_cwd = str(self.project.root)
-        turn.engine_tools = vendor_tools_sentence(engine, enabled)
-        self.ui.note(turn.engine_tools)
-        # Their writes skip review, so the checkpoint is taken before the turn.
-        self.checkpoints.ensure_turn()
 
     def _counted(self, tool: FamilyTool) -> FamilyTool:
         inner = tool.handler

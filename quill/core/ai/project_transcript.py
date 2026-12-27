@@ -36,10 +36,16 @@ class TurnLog:
     answer: str = ""
     #: The engine's own tools on for this turn (decision 4), in words, or "".
     engine_tools: str = ""
+    #: Only the reviewed attachment labels, never the request-local preview.
+    attachment_labels: tuple[str, ...] = ()
 
     def context_lines(self) -> list[str]:
         """This turn, briefly, for the next turn's engine."""
         lines = [f"Turn {self.number}: the person asked: {self.instruction}"]
+        if self.attachment_labels:
+            lines.append(
+                "Previous reviewed attachment labels: " + "; ".join(self.attachment_labels)
+            )
         if self.plan:
             lines.append("Plan: " + " ".join(f"{i}. {s}" for i, s in enumerate(self.plan, 1)))
         lines.extend(f"Change: {c}" for c in self.changes)
@@ -65,6 +71,12 @@ def render_markdown(project_name: str, turns: list[TurnLog]) -> str:
     out = [_title(turns), "", f"Project: {project_name}", ""]
     for turn in turns:
         out += [turn_heading(turn.number, turn.coach), "", turn.instruction.strip(), ""]
+        if turn.attachment_labels:
+            out += (
+                ["### Reviewed attachment labels", ""]
+                + [f"- {label}" for label in turn.attachment_labels]
+                + [""]
+            )
         if turn.plan or turn.engine_tools:
             out += ["### Plan", ""]
             out += [f"{i}. {step}" for i, step in enumerate(turn.plan, 1)]

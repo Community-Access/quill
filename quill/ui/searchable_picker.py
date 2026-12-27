@@ -54,6 +54,15 @@ def match_status(matches: list[str], shown: int, examples: tuple[str, ...] = ())
     return f"{len(matches)} match(es). Top match: {matches[0]}"
 
 
+def picker_search_help(literal_help: str | None = None) -> str:
+    return literal_help or (
+        "Type any part of a name, spaces included, to narrow the list. Words can "
+        "be combined: & needs both, | takes either, ! leaves a word out, * and ? "
+        "stand for letters, and quotes match exact text. Down Arrow moves to the "
+        "list; Enter chooses the top match; Escape cancels."
+    )
+
+
 def choose_searchable_option(
     wx: Any,
     parent: Any,
@@ -66,6 +75,7 @@ def choose_searchable_option(
     initial_choices: list[str],
     search_callback: Callable[[str], list[str]],
     empty_search_examples: tuple[str, ...] = (),
+    search_help: str | None = None,
 ) -> str | None:
     """Show the picker; the chosen row's text, or ``None`` on Cancel.
 
@@ -83,12 +93,7 @@ def choose_searchable_option(
         search.ShowSearchButton(True)
         search.SetDescriptiveText(prompt)
         set_accessible_name(search, prompt)
-        search.SetHelpText(
-            "Type any part of a name, spaces included, to narrow the list. Words can "
-            "be combined: & needs both, | takes either, ! leaves a word out, * and ? "
-            "stand for letters, and quotes match exact text. Down Arrow moves to the "
-            "list; Enter chooses the top match; Escape cancels."
-        )
+        search.SetHelpText(picker_search_help(search_help))
         root.Add(search, 0, wx.EXPAND | wx.ALL, 8)
 
         status = wx.StaticText(dialog, label="")

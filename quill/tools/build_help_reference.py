@@ -245,6 +245,11 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/prompt_edit_dialog.py",
             "quill/ui/autocorrect_entries_dialog.py",
             "quill/ui/agent_window.py",
+            "quill/ui/agent_answer_list_panel.py",
+            "quill/ui/agent_terminal_panel.py",
+            "quill/ui/agent_workbench_panel.py",
+            "quill/ui/agent_context_controls.py",
+            "quill/ui/agent_look_chooser.py",
             "quill/ui/ai_prompt_box.py",
             "quill/ui/agent_window_replies.py",
             "quill/ui/paste_file.py",
@@ -295,16 +300,34 @@ def _authored_help(path: Path) -> list[tuple[str, str, str]]:
             parents[child] = node
     out: list[tuple[str, str, str]] = []
     for node in ast.walk(tree):
-        if not (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
+        if not isinstance(node, ast.Call):
+            continue
+        if (
+            isinstance(node.func, ast.Attribute)
             and node.func.attr == "SetHelpText"
             and node.args
             and isinstance(node.args[0], ast.Constant)
             and isinstance(node.args[0].value, str)
         ):
+            receiver = ast.unparse(node.func.value)
+            help_text = node.args[0].value
+        elif (
+            path.name.startswith("agent_")
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "_report"
+            and len(node.args) >= 3
+            and isinstance(node.args[2], ast.Constant)
+            and isinstance(node.args[2].value, str)
+            and isinstance(assignment := parents.get(node), ast.Assign)
+            and len(assignment.targets) == 1
+        ):
+            # Native agent report controls share one labelled factory. Its
+            # third argument is the actual SetHelpText value; preserve it in
+            # the reference without copying the literal into a second call.
+            receiver = ast.unparse(assignment.targets[0])
+            help_text = node.args[2].value
+        else:
             continue
-        receiver = ast.unparse(node.func.value)
         scope: ast.AST | None = node
         window = ""
         while scope is not None:
@@ -312,7 +335,7 @@ def _authored_help(path: Path) -> list[tuple[str, str, str]]:
                 window = scope.name
                 break
             scope = parents.get(scope)
-        out.append((window or "(module level)", receiver, node.args[0].value))
+        out.append((window or "(module level)", receiver, help_text))
     return out
 
 
