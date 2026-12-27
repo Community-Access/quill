@@ -71,23 +71,25 @@ def _us_report(**extra: object) -> WeatherReport:
 
 def test_the_observation_names_its_station_time_and_service() -> None:
     text = report_text.compose("Asheville", _us_report(), WeatherSettings(), CHECKED).text
-    assert "Observed at Asheville Regional Airport, 2:54 PM (National Weather Service)." in text
+    assert (
+        "Observed at Asheville Regional Airport (KAVL), 2:54 PM (National Weather Service)." in text
+    )
     assert "Forecast from the National Weather Service, office GSP." in text
     assert "Daily outlook, 1 days (Open-Meteo):" in text
 
 
-def test_a_station_without_a_name_is_the_nearest_station() -> None:
+def test_a_station_without_a_name_uses_the_verified_identifier() -> None:
     report = _us_report()
     assert report.current is not None
     report.current.station_name = ""
     text = report_text.compose("Asheville", report, WeatherSettings(), CHECKED).text
-    assert "Observed at the nearest station (KAVL), 2:54 PM" in text
+    assert "Observed at station KAVL, 2:54 PM" in text
 
 
 def test_an_older_reading_says_its_date() -> None:
     later = CHECKED + timedelta(days=1)
     text = report_text.compose("Asheville", _us_report(), WeatherSettings(), later).text
-    assert "Observed at Asheville Regional Airport, December 6 at 2:54 PM" in text
+    assert "Observed at Asheville Regional Airport (KAVL), December 6 at 2:54 PM" in text
 
 
 def test_figures_the_station_does_not_report_are_credited_to_open_meteo() -> None:

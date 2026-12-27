@@ -1,11 +1,9 @@
 """Recent precipitation estimates from NOAA MRMS radar and multi-sensor QPE.
 
-Three outcomes, and the summary never confuses them (Weather 3.2.2): the data
-was fetched and rain fell (the amount is said); it was fetched and none fell
-("No rain in the 24 hours ending ..."); or it could not be had ("unavailable",
-with the reason when it is known). MRMS writes an explicit zero where its radars
-saw no rain, so zero is a real answer, while a negative pixel (-3) or a null is
-"no coverage here" and stays unavailable.
+The three outcomes remain distinct: a measured estimate (liquid equivalent,
+not a rain-only or snowfall-depth product), a valid zero, and unavailable.
+A negative pixel (-3) or null means no coverage, never zero precipitation.
+The accumulated QPE fields do not supply precipitation type.
 
 Units: both the radar-only ImageServer mosaics and the Pass 2 COG hold
 millimeters. The ImageServer's description says inches, but its pixels are the
@@ -297,8 +295,8 @@ def _sample_feature(
 
 
 NO_COVERAGE_STATUS = "NOAA MRMS 24-hour Pass 2 reported missing or no-coverage data."
-_UNREACHABLE = "NOAA's rain estimates could not be reached just now"
-_NO_COVERAGE = "NOAA has no rain estimate for this exact location"
+_UNREACHABLE = "NOAA's precipitation estimates could not be reached just now"
+_NO_COVERAGE = "NOAA has no precipitation estimate for this exact location"
 
 
 def plain_reason(pass2_status: str, radar_status: str) -> str:
@@ -308,7 +306,7 @@ def plain_reason(pass2_status: str, radar_status: str) -> str:
         return f"{_UNREACHABLE}. Try again with Refresh (F5)."
     if any("coverage" in s or "no radar value" in s for s in statuses):
         return f"{_NO_COVERAGE}."
-    return "NOAA's rain estimates for this location could not be read."
+    return "NOAA's precipitation estimates for this location could not be read."
 
 
 def _local_zone_name(end: datetime, time_zone: str) -> str:
@@ -347,7 +345,9 @@ def local_end_phrase(end: datetime, time_zone: str) -> str:
     hour = local.hour % 12 or 12
     zone_name = _local_zone_name(end, time_zone)
     spoken_zone = f" {zone_name}" if zone_name else f" {local.tzname() or time_zone}"
-    return f"{hour}:{local.minute:02d} {suffix}{spoken_zone}"
+    return (
+        f"{hour}:{local.minute:02d} {suffix}{spoken_zone} on {local:%B} {local.day}, {local.year}"
+    )
 
 
 def format_rain_amount(amount: float, *, inches: bool) -> str:
@@ -363,22 +363,25 @@ def format_rain_amount(amount: float, *, inches: bool) -> str:
     return f"{amount:.1f} millimeters"
 
 
-def rain_phrase(amount: float, *, inches: bool) -> str:
-    """Like :func:`format_rain_amount`, but a measured zero is "no rain"."""
-    return "no rain" if amount == 0 else format_rain_amount(amount, inches=inches)
+def precipitation_phrase(amount: float, *, inches: bool) -> str:
+    """An estimated amount is liquid equivalent, never a precipitation-type claim."""
+    if amount == 0:
+        return "no measurable precipitation estimated"
+    return f"{format_rain_amount(amount, inches=inches)} of liquid-equivalent precipitation"
 
 
 def _window_sentence(amount_mm: float, end: str, *, inches: bool) -> str:
-    """The headline: fetched with rain, or fetched with none."""
+    """The headline: a positive estimate, trace, or covered zero."""
     amount = amount_mm / 25.4 if inches else amount_mm
     if amount == 0:
-        return f"No rain in the 24 hours ending {end}."
+        return f"No measurable precipitation estimated in the 24 hours ending {end}."
     formatted = format_rain_amount(amount, inches=inches)
     if formatted.startswith("a trace"):
         return (
-            f"Only a trace of rain, {formatted[len('a trace, ') :]}, in the 24 hours ending {end}."
+            f"Only a trace of liquid-equivalent precipitation estimated, "
+            f"{formatted[len('a trace, ') :]}, in the 24 hours ending {end}."
         )
-    return f"About {formatted} of rain in the 24 hours ending {end}."
+    return f"About {formatted} of liquid-equivalent precipitation in the 24 hours ending {end}."
 
 
 @dataclass(frozen=True, slots=True)
@@ -417,7 +420,7 @@ def describe_rain(
         amount = pass2.inches if inches else pass2.raw_mm
         lines.append(
             f"Nearby 24-hour NOAA MRMS gauge-informed Pass 2 estimate: "
-            f"{rain_phrase(amount, inches=inches)}, ending "
+            f"{precipitation_phrase(amount, inches=inches)}, ending "
             f"{local_end_phrase(pass2.ending, time_zone)}, not the requested ending."
         )
     elif radar_24 is not None and radar_24_mm is not None and requested_end is None:
@@ -448,7 +451,7 @@ def describe_rain(
         amount = value / 25.4 if inches else value
         lines.append(
             f"Radar estimate, {window} ending {local_end_phrase(raster.ending, time_zone)}: "
-            f"{rain_phrase(amount, inches=inches)}."
+            f"{precipitation_phrase(amount, inches=inches)}."
         )
     if pass2 is not None and radar_24 is not None and radar_24_mm is not None:
         if pass2.ending != radar_24[0].ending:
@@ -465,6 +468,9 @@ def describe_rain(
     if radar_shown:
         used.append("NOAA radar estimates")
     if used:
+        lines.append(
+            "Precipitation type is not available from these estimates; snowfall depth is unknown."
+        )
         lines.append(f"{source_label(used)}. Estimates, not forecasts.")
     return "\n".join(lines)
 

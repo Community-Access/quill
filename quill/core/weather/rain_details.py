@@ -1,4 +1,4 @@
-"""Detailed NOAA rain-estimate evidence for Recent Rain."""
+"""Detailed NOAA liquid-equivalent precipitation estimate evidence for Recent Rain."""
 
 from __future__ import annotations
 
@@ -44,6 +44,8 @@ def recent_rain_details(
         f"Resolved place: {location.label}",
         f"Coordinate basis: {_zip_coordinate_basis(location)}",
         f"Sampled coordinates: {location.latitude:.6f}, {location.longitude:.6f}",
+        "NOAA QPE is liquid-equivalent precipitation. These rasters do not supply precipitation "
+        "type or snowfall depth; a covered zero is not missing data.",
     ]
     if pass2 is not None:
         raw = pass2.raw_mm
@@ -52,7 +54,7 @@ def recent_rain_details(
         displayed_text = format_rain_amount(displayed, inches=inches)
         lines.extend([
             "Source: NOAA MRMS Multi-Sensor QPE 24-Hour Pass 2",
-            "Product: Gauge-informed 24-hour accumulation",
+            "Product: Gauge-informed 24-hour liquid-equivalent precipitation accumulation",
             f"Raster ID: {pass2.item_id}",
             "Accumulation window: 24 hours",
             f"Local valid time: {local_end_phrase(pass2.ending, time_zone)}",
@@ -70,7 +72,7 @@ def recent_rain_details(
     else:
         lines.extend([
             "Source: NOAA MRMS Multi-Sensor QPE 24-Hour Pass 2",
-            "Product: Gauge-informed 24-hour accumulation",
+            "Product: Gauge-informed 24-hour liquid-equivalent precipitation accumulation",
             "Raster ID: unavailable",
             "Accumulation window: requested 24-hour window",
             "Local valid time: unavailable",

@@ -18,6 +18,7 @@ Safe-Mode-gated.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,6 +33,12 @@ from quill.core.weather.models import (
     WeatherAlert,
     WeatherLocation,
     WeatherReport,
+)
+from quill.core.weather.nws_observations import (
+    finite_number,
+    select_observation,
+    stations_from_json,
+    terrain_elevation,
 )
 
 _API = "https://api.weather.gov"
@@ -86,7 +93,7 @@ def _value_and_unit(field: object) -> tuple[float | None, str]:
         return None, ""
     value = field.get("value")
     unit = str(field.get("unitCode", ""))
-    return (value if isinstance(value, (int, float)) else None), unit
+    return finite_number(value), unit
 
 
 def degrees_to_compass(degrees: float | None) -> str:
@@ -281,7 +288,7 @@ def observation_from_json(data: object) -> CurrentConditions:
         wind_direction=degrees_to_compass(wind_deg) if wind_deg is not None else "",
         pressure_inhg=round(pressure_pa / 3386.389, 2) if pressure_pa else None,
         visibility_mi=round(vis_m / 1609.344, 1) if vis_m else None,
-        station_id=str(props.get("station", "")).rsplit("/", 1)[-1],
+        station_id=_text(props.get("station")).rsplit("/", 1)[-1],
         observed_at=_text(props.get("timestamp")),
     )
 
@@ -317,21 +324,6 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
         )
     alerts.sort(key=lambda a: a.tier_rank)
     return alerts
-
-
-def _first_station_id(data: object) -> str:
-    return _first_station(data)[0]
-
-
-def _first_station(data: object) -> tuple[str, str]:
-    """The nearest station's identifier and its name ("KAVL", "Asheville
-    Regional Airport"); the name is "" when the list gives none."""
-    features = data.get("features") if isinstance(data, dict) else None
-    for feature in features or []:
-        props = feature.get("properties") if isinstance(feature, dict) else None
-        if isinstance(props, dict) and props.get("stationIdentifier"):
-            return str(props["stationIdentifier"]), str(props.get("name") or "").strip()
-    return "", ""
 
 
 # -- fetchers -----------------------------------------------------------------
@@ -491,7 +483,6 @@ def fetch_report(
     # wording and partial-failure notes stay deterministic.
     jobs: dict[str, Any] = {
         "forecast": lambda: periods_from_json(http_json(point.forecast_url)),
-        "current": lambda: _fetch_latest_observation(point.observation_stations_url),
         "alerts": lambda: active_alerts(
             location.latitude, location.longitude, zone=location.zone_id
         ),
@@ -509,8 +500,25 @@ def fetch_report(
         jobs["air_quality"] = lambda: open_meteo.air_quality(location.latitude, location.longitude)
 
     futures: dict[str, Future[Any]]
-    with ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="weather-report") as pool:
+    with ThreadPoolExecutor(max_workers=len(jobs) + 1, thread_name_prefix="weather-report") as pool:
         futures = {name: pool.submit(work) for name, work in jobs.items()}
+
+        def estimated_elevation() -> float | None:
+            # This DEM estimate is already in the existing extended forecast.
+            # No new request, especially when extended forecasts are disabled.
+            if "daily" not in futures:
+                return None
+            try:
+                return terrain_elevation(getattr(futures["daily"].result(), "elevation_m", None))
+            except open_meteo.OpenMeteoError:
+                return None
+
+        futures["current"] = pool.submit(
+            _fetch_latest_observation,
+            point.observation_stations_url,
+            location,
+            estimated_elevation,
+        )
 
         try:
             report.periods = futures["forecast"].result()
@@ -526,7 +534,11 @@ def fetch_report(
         try:
             report.current = futures["current"].result()
         except HTTP_ERRORS:
-            report.notes.append("Current conditions are temporarily unavailable.")
+            report.current = None
+        if report.current is None:
+            report.notes.append(
+                "Current conditions are temporarily unavailable: no usable station observation."
+            )
 
         try:
             report.alerts = futures["alerts"].result()
@@ -550,13 +562,18 @@ def fetch_report(
     return report
 
 
-def _fetch_latest_observation(stations_url: str) -> CurrentConditions | None:
+def _fetch_latest_observation(
+    stations_url: str,
+    location: WeatherLocation,
+    estimated_elevation: Callable[[], float | None],
+) -> CurrentConditions | None:
     if not stations_url:
         return None
-    station, name = _first_station(http_json(stations_url))
-    if not station:
+    stations = stations_from_json(http_json(stations_url), location)
+    if not stations:
         return None
-    data = http_json(f"{_API}/stations/{station}/observations/latest")
-    current = observation_from_json(data)
-    current.station_name = name  # named in the report's source line (Weather 3.0.1)
-    return current
+
+    def get_observation(station: str) -> CurrentConditions:
+        return observation_from_json(http_json(f"{_API}/stations/{station}/observations/latest"))
+
+    return select_observation(stations, estimated_elevation(), get_observation)

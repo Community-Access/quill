@@ -73,7 +73,7 @@ class TestRecentRain(unittest.TestCase):
             self.assertIsNone(rain.parse_pixel(response(value), raster))
         report = rain.describe_rain("Tucson", {1: (raster, 0)}, inches=True)
         self.assertIn("Radar estimate, hour ending", report)
-        self.assertIn(": no rain.", report)
+        self.assertIn(": no measurable precipitation estimated.", report)
         self.assertIn("Radar estimate, 24 hours: unavailable", report)
         mm_report = rain.describe_rain("Tucson", {1: (raster, 0.3)}, inches=False)
         self.assertIn("0.3 millimeters", mm_report)
@@ -136,8 +136,8 @@ class TestRecentRain(unittest.TestCase):
         self.assertIn("not the requested ending", report)
         winter = rain.local_end_phrase(end, "America/New_York")
         summer = rain.local_end_phrase(datetime(2026, 7, 25, 15, tzinfo=UTC), "America/New_York")
-        self.assertEqual(winter, "10:00 AM Eastern time")
-        self.assertEqual(summer, "11:00 AM Eastern time")
+        self.assertEqual(winter, "10:00 AM Eastern time on December 25, 2026")
+        self.assertEqual(summer, "11:00 AM Eastern time on July 25, 2026")
 
     def test_safe_mode_does_not_fetch(self) -> None:
         with patch.object(rain, "http_json", side_effect=AssertionError):

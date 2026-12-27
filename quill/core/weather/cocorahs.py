@@ -14,10 +14,10 @@ from quill.core.weather._http import HTTP_ERRORS, http_get, request_timeout
 from quill.core.weather.attribution import COCORAHS, source_label
 from quill.core.weather.geo import bearing_degrees, direction_word, distance_km, km_to_miles
 from quill.core.weather.models import WeatherLocation
-from quill.core.weather.rain_recent import rain_phrase
+from quill.core.weather.rain_recent import format_rain_amount
 
 _EXPORT = "https://data.cocorahs.org/cocorahs/export/exportreports.aspx"
-_HEADING = "Nearby volunteer rain gauges (CoCoRaHS)"
+GAUGE_HEADING = "Nearby volunteer precipitation gauges (CoCoRaHS)"
 _STATE_CODES = {
     "alabama": "AL",
     "alaska": "AK",
@@ -88,6 +88,42 @@ def _daily_csv(state: str, start: str, end: str, cache_window: int) -> str:
         return http_get(f"{_EXPORT}?{query}", accept="text/csv").text().lstrip("\ufeff")
 
 
+def _measurement(value: str | None) -> float | str | None:
+    """A CSV value is inches, the explicit trace marker, or missing/invalid."""
+    raw = (value or "").strip().upper()
+    if raw == "T":
+        return "T"
+    try:
+        amount = float(raw)
+    except ValueError:
+        return None
+    return amount if isfinite(amount) and 0 <= amount <= 1000 else None
+
+
+def _liquid_amount(value: float | str | None, *, inches: bool) -> str:
+    if value is None:
+        return "not reported"
+    if value == "T":
+        return "trace"
+    assert isinstance(value, float)
+    return format_rain_amount(value if inches else value * 25.4, inches=inches)
+
+
+def _snowfall_depth(value: float | str | None, *, inches: bool) -> str:
+    if value is None:
+        return "not reported"
+    if value == "T":
+        return "trace"
+    assert isinstance(value, float)
+    if value == 0:
+        return "zero (observer reported no new snowfall)"
+    unit = "inches" if inches else "centimeters"
+    depth = value if inches else value * 2.54
+    if depth < 0.1:
+        return f"less than 0.1 {unit}"
+    return f"{depth:.1f}".rstrip("0").rstrip(".") + f" {unit}"
+
+
 def _nearby_lines(body: str, place: WeatherLocation, *, state: str, inches: bool) -> list[str]:
     reports: dict[str, tuple[datetime, float, str]] = {}
     reader = csv.DictReader(body.splitlines(), skipinitialspace=True)
@@ -113,15 +149,21 @@ def _nearby_lines(body: str, place: WeatherLocation, *, state: str, inches: bool
             lat, lon = float(row["Latitude"]), float(row["Longitude"])
             if not (-90 <= lat <= 90 and -180 <= lon <= 180):
                 continue
-            value = row["TotalPrecipAmt"].strip().upper()
-            if value == "T":
-                amount = "Trace precipitation"
-            else:
-                precip = float(value)
-                if not isfinite(precip) or precip < 0:
-                    continue
-                spoken = rain_phrase(precip if inches else precip * 25.4, inches=inches)
-                amount = f"{spoken[0].upper()}{spoken[1:]}"
+            total = _measurement(row.get("TotalPrecipAmt"))
+            snow = _measurement(row.get("NewSnowDepth"))
+            snow_water = _measurement(row.get("NewSnowSWE"))
+            # New snowfall can be reported while the gauge total is missing.
+            # Keep that evidence; snowpack depth is not new snowfall.
+            if total is None and snow is None and snow_water is None:
+                continue
+            amount = (
+                f"Total liquid-equivalent precipitation: {_liquid_amount(total, inches=inches)}."
+            )
+            snowfall = f"New snowfall depth: {_snowfall_depth(snow, inches=inches)}."
+            if snow_water is not None:
+                snowfall += (
+                    f" New snow water equivalent: {_liquid_amount(snow_water, inches=inches)}."
+                )
         except (AttributeError, TypeError, ValueError):
             continue
         km = distance_km(place.latitude, place.longitude, lat, lon)
@@ -134,7 +176,7 @@ def _nearby_lines(body: str, place: WeatherLocation, *, state: str, inches: bool
             observed,
             km,
             f"{row['StationName'] or station} ({station}), {where}. "
-            f"{amount}, observed {observed:%B} {observed.day} at "
+            f"{amount} {snowfall} Observed {observed:%B} {observed.day}, {observed.year} at "
             f"{observed.hour % 12 or 12}:{observed:%M %p} station local time.",
         )
     if not reports:
@@ -164,12 +206,14 @@ def nearby_gauge_report(
         body = _daily_csv(state, start, end, int(monotonic() // 900))
         lines = _nearby_lines(body, place, state=state, inches=inches)
     except HTTP_ERRORS:
-        return f"{_HEADING}\nCoCoRaHS observations are temporarily unavailable."
+        return f"{GAUGE_HEADING}\nCoCoRaHS observations are temporarily unavailable."
     if not lines:
-        return f"{_HEADING}\nNo nearby daily CoCoRaHS reports were found in {state}."
+        return f"{GAUGE_HEADING}\nNo nearby daily CoCoRaHS reports were found in {state}."
     return "\n".join([
-        _HEADING,
-        "Daily precipitation measured at each station. Observation times can differ from NOAA's.",
+        GAUGE_HEADING,
+        "Daily gauge totals may include rain and melted snow. New snowfall depth is a separate "
+        "reported measurement; missing snow data does not mean zero. Observation times can "
+        "differ from NOAA's.",
         *lines,
         # Same shape as the NOAA estimate's source line above it, so the two
         # providers in Recent Rain are each named once, the same way.

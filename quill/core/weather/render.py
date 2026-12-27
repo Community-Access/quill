@@ -10,9 +10,10 @@ never drift apart.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from quill.core.weather.models import CurrentConditions, DailyOutlook, WeatherReport
+from quill.core.weather.nws_observations import FRESH_SECONDS, observation_age
 from quill.core.weather.settings import WeatherSettings
 
 #: Compass abbreviation -> spoken words.
@@ -373,15 +374,76 @@ def current_conditions_line(current: CurrentConditions, settings: WeatherSetting
     return ", ".join(parts) if parts else "No current observation is available."
 
 
+def observation_source_line(
+    current: CurrentConditions,
+    settings: WeatherSettings,
+    *,
+    now: datetime | None = None,
+    observed_when: str = "",
+) -> str:
+    """Name the measurement site, not the requested location; qualify terrain
+    estimates and old or unverified observation times. No invented distance."""
+    if not current.station_id:
+        tail = f", {observed_when}" if observed_when else ""
+        return f"Estimated for this location by the Open-Meteo forecast model{tail}."
+    where = (
+        f"{current.station_name} ({current.station_id})"
+        if current.station_name
+        else f"station {current.station_id}"
+    )
+    tail = f", {observed_when}" if observed_when else ""
+    bits = [f"Observed at {where}{tail} (National Weather Service)."]
+    metric = settings.temperature_unit == "C"
+    if current.station_distance_km is not None:
+        distance = current.station_distance_km if metric else current.station_distance_km / 1.609344
+        unit = "kilometers" if metric else "miles"
+        if distance < 0.1:
+            bits.append(f"Less than 0.1 {unit} from the selected location.")
+        else:
+            bits.append(f"About {distance:.1f} {unit} from the selected location.")
+    if current.station_elevation_m is not None:
+        factor = 1.0 if metric else 3.280839895
+        unit = "meters" if metric else "feet"
+        bits.append(f"Station elevation {round(current.station_elevation_m * factor):,} {unit}.")
+        if current.location_elevation_m is not None:
+            difference = (current.station_elevation_m - current.location_elevation_m) * factor
+            height = round(abs(difference))
+            if height < 10:
+                bits.append(
+                    "Near the selected location's estimated terrain elevation (Open-Meteo)."
+                )
+            else:
+                direction = "higher" if difference > 0 else "lower"
+                bits.append(
+                    f"About {height:,} {unit} {direction} than the selected location's estimated "
+                    "terrain elevation (Open-Meteo)."
+                )
+    moment = now if now is not None and now.tzinfo is not None else datetime.now(UTC)
+    age = observation_age(current.observed_at, moment)
+    if age is None:
+        bits.append("The observation time could not be verified.")
+    else:
+        if not observed_when:
+            minutes = round(age / 60)
+            unit = "minute" if minutes == 1 else "minutes"
+            bits.append(f"The observation is {minutes} {unit} old.")
+        if age >= FRESH_SECONDS:
+            bits.append("This is an older observation, not a fresh reading.")
+    return " ".join(bits)
+
+
 def reading_age_phrase(report: WeatherReport, now: datetime | None = None) -> str:
     """How old the reading is, in words ('' when the report carries no time).
 
     Uses the station's own observation time when there is one, else when the
     report was fetched. Under 90 seconds is "just now", as the local-time line
     says."""
-    from datetime import UTC
-
-    stamp = (report.current.observed_at if report.current else "") or report.retrieved_at
+    current = report.current
+    stamp = (
+        current.observed_at
+        if current and current.station_id
+        else ((current.observed_at if current else "") or report.retrieved_at)
+    )
     if not stamp:
         return ""
     try:
@@ -391,7 +453,13 @@ def reading_age_phrase(report: WeatherReport, now: datetime | None = None) -> st
     if taken.tzinfo is None:
         taken = taken.replace(tzinfo=UTC)
     moment = now or datetime.now(UTC)
-    seconds = max(0.0, (moment - taken).total_seconds())
+    if current and current.station_id:
+        age = observation_age(stamp, moment)
+        if age is None:
+            return ""
+        seconds = age
+    else:
+        seconds = max(0.0, (moment - taken).total_seconds())
     if seconds < 90:
         return "This reading is from just now."
     minutes = round(seconds / 60)
@@ -427,6 +495,10 @@ def quick_weather_line(
         )
     if settings.quick_include_humidity and current and current.humidity_percent is not None:
         bits.append(f"The humidity is {int(current.humidity_percent)} percent.")
+    if current is not None:
+        bits.append(observation_source_line(current, settings, now=now))
+    else:
+        bits.append("Current conditions are unavailable.")
     if settings.quick_include_alert_count:
         shown = filtered_alerts(report, settings)
         count = len(shown)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 from typing import Any
 
 from quill.core.weather import next_hour, render
@@ -37,6 +38,10 @@ def compose(label: str, report: Any, settings: Any, *, now: int, stale: bool = F
         if report.current is not None
         else "Current conditions are unavailable."
     )
+    if report.current is not None:
+        current += " " + render.observation_source_line(
+            report.current, settings, now=datetime.fromtimestamp(now, UTC)
+        )
     checked = report.next_hour_checked
     window = (
         next_hour.forecast_window(report.next_hour_grid, now) if 0 <= now - checked <= 300 else None
