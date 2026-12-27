@@ -30,8 +30,7 @@
     "cast": {
       "lit": false,
       "missing_signs": [
-        "held by its owner",
-        "a Stable release (only 2.0.0+1 on Beta)"
+        "held by its owner"
       ],
       "published": "2.0.0+1",
       "version": "2.0.0",
