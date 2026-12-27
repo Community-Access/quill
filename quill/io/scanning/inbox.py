@@ -83,6 +83,16 @@ class PdfPasswordNeeded(CodedError, ValueError):
         super().__init__(f"{self.path.name} needs a password before its pages can be imported.")
 
 
+def _folder_part(source: Path) -> str:
+    """The start of *source*'s name, safe as the end of a Windows folder name.
+
+    Windows drops a trailing space or dot from a folder it creates, so a name
+    cut to "The Weekly Avocet - " made a folder whose path Scan could then not
+    find, and the PDF "could not be opened" (2026-12-27).
+    """
+    return source.stem[:20].rstrip(" .") or "file"
+
+
 def expand(
     sources: list[Path],
     work_dir: Path,
@@ -106,12 +116,12 @@ def expand(
             break
         suffix = source.suffix.lower()
         if suffix == KES_SUFFIX:
-            folder = work_dir / f"kes-{len(pages)}-{source.stem[:20]}"
+            folder = work_dir / f"kes-{len(pages)}-{_folder_part(source)}"
             folder.mkdir(parents=True, exist_ok=True)
             pages += _kes_pages(source, folder, cancel_requested)
             continue
         if suffix in TEXT_SUFFIXES:
-            folder = work_dir / f"text-{len(pages)}-{source.stem[:20]}"
+            folder = work_dir / f"text-{len(pages)}-{_folder_part(source)}"
             folder.mkdir(parents=True, exist_ok=True)
             pages += _text_pages(source, folder, cancel_requested)
             continue
@@ -126,7 +136,7 @@ def expand(
         if suffix != PDF_SUFFIX:
             pages.append(Incoming(source, source.name))
             continue
-        folder = work_dir / f"pdf-{len(pages)}-{source.stem[:20]}"
+        folder = work_dir / f"pdf-{len(pages)}-{_folder_part(source)}"
         folder.mkdir(parents=True, exist_ok=True)
         drawn: list[Path] = []
         try:
