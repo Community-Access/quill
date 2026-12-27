@@ -2648,6 +2648,39 @@ Media's directory at once. They are set to stream, so nothing starts a pile
 of downloads. Run it again later to pick up any new ones. It never adds the
 same podcast twice, so it is safe to press whenever you like.
 
+### Adding an audiobook collection
+
+An audiobook collection is a set of free audiobooks, such as Children's
+Classics, Mystery and Detective, or Science Fiction. Each book becomes a
+podcast, with one episode for each chapter.
+
+The books come from LibriVox. LibriVox volunteers read books that are in the
+public domain, so anyone can hear them for free. Each collection holds the
+books LibriVox listeners download most.
+
+1. Choose Podcasts > **Add an Audiobook Collection...** (Ctrl+Alt+F9). The Add
+   an Audiobook Collection window opens.
+2. Arrow through the **Collections** list. Each row says the collection's
+   name, how many books it has, and what it is.
+3. Press **Enter** on the one you want.
+4. Cast tells you how many books it is about to add, and how many you already
+   have. Press **Enter** to add them, or **Escape** to add nothing.
+5. Cast says what it did, for example "Added 48 audiobooks from Children's
+   Classics. 2 were already in your list."
+
+The books go in the Audiobooks folder, in a folder named after the
+collection. They play without downloading, so nothing starts a pile of
+downloads. Books you already have are skipped, so it is safe to add a
+collection again later. If Cast cannot reach the collections, it uses the copy
+it saved the last time it could, and says so.
+
+#### One book from LibriVox or Loyal Books
+
+Every book on LibriVox and on Loyal Books has its own podcast feed. On the
+book's page, copy its RSS or podcast feed address. Then add it like any other
+podcast: press **Ctrl+N** and paste the address (see "Adding a podcast by its
+address").
+
 ### Adding a podcast by its address
 
 Sometimes a website, a newsletter or a friend gives you the feed address
@@ -7400,6 +7433,7 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Clips | Alt+Shift+C |
 | Watched Folders | Ctrl+Alt+W |
 | Follow ACB Media Podcasts | Ctrl+Alt+B |
+| Add an Audiobook Collection | Ctrl+Alt+F9 |
 | Feed Check | Ctrl+Shift+C |
 | Rearrange Library and Inbox | Ctrl+Shift+R |
 | Settings for This Podcast | Ctrl+Alt+, |

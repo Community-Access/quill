@@ -19,6 +19,7 @@ from quill.core.updater.feed_publish import (
     promotion_checks,
 )
 from quill.tools import release_feed as rf
+from quill.tools import release_feed_dev as rfd
 from scripts import promote_release_batch as batch
 
 SOURCE_SHA = "a" * 40
@@ -110,9 +111,20 @@ def _candidate(app: str, version: str, *, when: datetime = PUBLISHED):
 
 
 def test_catalogue_coverage_comes_from_channels_not_a_handwritten_matrix() -> None:
-    expected = tuple(product.key for product in PRODUCTS if product.channels_enabled)
-    assert batch.catalogue_apps() == expected == tuple(rf.APPS)
+    expected = tuple(
+        product.key
+        for product in PRODUCTS
+        if product.channels_enabled and product.key not in rfd.DEV_BUILD_EXCLUDED
+    )
+    assert batch.catalogue_apps() == expected == tuple(rfd.dev_build_apps())
     assert "quillville" in expected
+
+
+def test_a_batch_leaves_out_the_apps_with_no_nightly_dev_build() -> None:
+    # QUILL Scan is on the signed feed but has no nightly Dev build (it needs
+    # the native PageScan wheel), so a Dev-to-Beta batch must not wait for one.
+    assert "quillscan" in rf.APPS
+    assert "quillscan" not in batch.catalogue_apps()
 
 
 def test_one_exact_release_is_resolved_for_every_catalogue_app() -> None:

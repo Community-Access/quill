@@ -78,9 +78,7 @@ def _station(name):
 @pytest.fixture
 def build(monkeypatch, tmp_path):
     out = tmp_path / "seed"
-    monkeypatch.setattr(
-        sys, "argv", [str(_SCRIPT), "--out", str(out), "--skip-libraries", "--skip-identities"]
-    )
+    monkeypatch.setattr(sys, "argv", [str(_SCRIPT), "--out", str(out), "--skip-identities"])
     monkeypatch.setattr(sources, "PAGE_SIZE", 2)
     monkeypatch.setattr(sources, "PAGE_GAP_SECONDS", 0)
 
@@ -202,3 +200,23 @@ def test_other_radio_requests_cannot_consume_the_seed_pages(build, monkeypatch):
 
     monkeypatch.setattr(builder, "main", interleaved)
     assert run([_station("Previous")], []) == 0
+
+
+def test_the_seed_ships_no_gutenberg_shelf(build, tmp_path, monkeypatch):
+    """The audiobook list is downloaded on request since 4.0.0, never shipped:
+    a shipped shelf was only as fresh as the release, and on 2026-12-26 two
+    builds staged an empty one while Gutendex answered 503."""
+    from quill.core.radio import gutendex
+
+    def refuse(*_args, **_kwargs):
+        raise AssertionError("the seed builder must not ask Gutendex")
+
+    monkeypatch.setattr(gutendex, "audiobooks", refuse)
+    out, run = build
+    assert run([_station("North")], []) == 0
+    store = CatalogStore(tmp_path / "listener")
+    try:
+        assert seed.import_seed(store, directory=out)
+        assert store.audiobooks("gutenberg") == []
+    finally:
+        store.close()

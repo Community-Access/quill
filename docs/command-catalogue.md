@@ -476,6 +476,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 These are never done from a sentence, because they send, delete, sign in, change settings or leave the app. Each is still on its menu and its key.
 
+- Add an Audiobook Collection: the Community menu.
 - ChatGPT Account: the AI menu, Accounts and Usage.
 - Connect YouTube Account: the Station menu.
 - Disconnect YouTube Account: the Station menu.
@@ -497,6 +498,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Previous Receiver Preset: the Station menu, Receiver Dial.
 - Process with Auphonic in Quill Converter: the Recordings window.
 - Radio Receivers: the Station menu.
+- Refresh the Audiobook List: the Stations menu.
 - Reset the Favorites View: the View menu.
 - Save the Favorites View: the View menu.
 - Say or Type a Command: the Help menu, Alt+F11.

@@ -105,6 +105,7 @@ def _sleep_minutes(host: Any) -> int:
 
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
+    from quill.apps import player_speech_prefs  # noqa: F401 - joins Speech and Feedback
     from quill.apps.player_deck_prefs import apply_deck_rows, deck_rows
     from quill.apps.player_default_volume import apply_preference_rows, preference_rows
     from quill.core.media.fade import FADE_SECONDS_CHOICES, fade_seconds_label

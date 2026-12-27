@@ -196,7 +196,10 @@ SYNC_MAP: dict[str, dict[str, str]] = {
         # The one-page key card Help > Key Card opens (#2217).
         "key-card": "key-card.html",
         "prd": "prd.html",
-        "release-notes": "release-notes-1.0.html",
+        # The 1.3.0 notes (2026-12-26), which the site's Release notes link and
+        # the 1.3.0 announcement open; the 1.0 tour stays on the site beside them.
+        "release-notes": "release-notes-1.3.html",
+        "release-notes-1.0": "release-notes-1.0.html",
         "changelog": "CHANGELOG.html",
         "announcement": "announcement.html",
         "keyboard-reference": "keyboard-reference.html",

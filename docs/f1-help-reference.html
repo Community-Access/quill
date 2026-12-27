@@ -266,7 +266,7 @@ separately in <a href="CONTROL_REFERENCE.md">CONTROL_REFERENCE.md</a>,
 generated from <code>topics.json</code> by
 <code>quill/tools/build_docs.py</code>.</p>
 <h2 id="quill-radio">Quill Radio</h2>
-<p>Control coverage: 396 audited sites (396 helped).</p>
+<p>Control coverage: 398 audited sites (398 helped).</p>
 <h3 id="every-window-and-what-it-is-for">Every window, and what it is
 for</h3>
 <p><strong>ACB Media Podcasts.</strong> Everything ACB Media publishes,
@@ -371,6 +371,11 @@ receiver.</p>
 <p><strong>Delete Lineup.</strong> Deleting a lineup removes its rules
 and its order, never the stations, episodes or files in it. Undo brings
 it back.</p>
+<p><strong>Download Audiobook List.</strong> Asked once, while Project
+Gutenberg’s audiobook list is not on this computer yet. Download fetches
+it in the background, and you can keep listening; Not now leaves it and
+does not ask again. Refresh Audiobook List on the Station menu fetches
+it at any time.</p>
 <p><strong>Download Preferences.</strong> Where downloads land, how they
 are filed, and whether the queue keeps going when the window closes.
 These settings govern every download, from any source.</p>
@@ -1039,6 +1044,21 @@ at the end. Ten places at most – the number row is the ceiling.</li>
 immediately.</li>
 <li><code>cancel_btn</code>: Closes without changing your Go To
 menu.</li>
+</ul>
+<h4 id="module-level-quilluiradiogutenberg_shelf_uipy">(module level)
+(<code>quill/ui/radio/gutenberg_shelf_ui.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Quill Radio can list Project Gutenberg’s
+audiobooks, human-read recordings of public-domain books, in Browse
+Stations. Download fetches the list now, in the background; Not now
+leaves it, and Refresh Audiobook List on the Station menu fetches it
+whenever you like.</li>
+<li><code>download</code>: Fetches the list of audiobooks from Project
+Gutenberg now, in the background. You hear how many books arrived when
+it finishes.</li>
+<li><code>not_now</code>: Leaves the list for now and does not ask
+again. Refresh Audiobook List on the Station menu downloads it whenever
+you like.</li>
 </ul>
 <h4 id="module-level-quilluiradioimport_stations_dialogpy">(module
 level) (<code>quill/ui/radio/import_stations_dialog.py</code>)</h4>
@@ -1941,7 +1961,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 441 audited sites (441 helped).</p>
+<p>Control coverage: 444 audited sites (444 helped).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1957,6 +1977,11 @@ Palette to add to My Commands.</p>
 directories by name, or paste a feed address you already have. What you
 add lands in your library, and its episodes appear the first time the
 feed is read.</p>
+<p><strong>Add an Audiobook Collection.</strong> Choose a set of free
+LibriVox audiobooks to add. LibriVox volunteers read books in the public
+domain. Each book becomes a podcast with one episode per chapter, in the
+Audiobooks folder. Books already in your list are skipped, and you are
+asked before anything is added. Escape closes it.</p>
 <p><strong>Add to Collection.</strong> Put a podcast or episode in an
 existing collection or create one in Favorites. The original stays in
 your library.</p>
@@ -2578,6 +2603,16 @@ accept just a few.</li>
 <li><code>apply_btn</code>: Does every suggestion marked Accept, and
 nothing else.</li>
 <li><code>cancel</code>: Closes this window. Nothing changes.</li>
+</ul>
+<h4
+id="module-level-quilluipodcastsaudiobook_collections_commandpy">(module
+level)
+(<code>quill/ui/podcasts/audiobook_collections_command.py</code>)</h4>
+<ul>
+<li><code>add_button</code>: Adds the selected collection. You are asked
+first.</li>
+<li><code>cancel_button</code>: Closes this window without adding
+anything.</li>
 </ul>
 <h4
 id="chapterlistwindow-quilluipodcastschapter_list_windowpy">ChapterListWindow
@@ -3770,7 +3805,7 @@ move it. Arrange offers pins, hidden items, display names and named
 views without changing playback.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 97 audited sites (97 helped).</p>
+<p>Control coverage: 101 audited sites (101 helped).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4234,6 +4269,22 @@ again.</li>
 with Note (Bookmarks menu, Ctrl+Shift+B) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="module-level-quillappsplayer_speech_prefspy">(module level)
+(<code>quill/apps/player_speech_prefs.py</code>)</h4>
+<ul>
+<li><code>show_line</code>: Show playback status on the braille display
+after each key: after a playback key, your braille display shows the
+play state, position, speed and chapter or track, starting with whatever
+changed, while speech says only what changed. It stays until your screen
+reader’s message time runs out, then the display returns to where you
+were. It updates by itself, when a chapter or track changes, only while
+the Player is the active window. NVDA and JAWS show it; Narrator cannot
+braille without speaking, so under Narrator the display shows the spoken
+words. Ctrl+F6 shows the line at any time. Saved for next time.</li>
+<li><code>sample</code>: Play a Sample: says a sentence in the voice and
+at the rate chosen above, so you can hear them before you press OK. It
+plays even with a screen reader running.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
 <p>Control coverage: 417 audited sites (417 helped).</p>
@@ -6663,6 +6714,15 @@ Escape closes this report.</p>
 of Quill Weather on or off – alert monitoring, NOAA Weather Radio.
 Turning one off removes its menu items and Command Palette rows at the
 next launch; nothing you have saved is deleted.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
 <p><strong>Hazardous Weather Outlook.</strong> The forecasters’ own
 outlook of hazardous weather expected over the coming days, from the
 National Weather Service office for your primary place. Read it with the
@@ -6670,6 +6730,12 @@ arrow keys; Copy puts it on the clipboard.</p>
 <p><strong>Listen on GWES.</strong> Choose a listed community weather
 radio stream and press Enter to open it in your browser. Escape closes
 without opening a stream.</p>
+<p><strong>Move Quill Weather to Beta?.</strong> Says plainly what could
+go wrong on Beta or Dev, how your settings are protected, and how to
+come back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move Quill Weather to Dev?.</strong> Says plainly what could
+go wrong on Beta or Dev, how your settings are protected, and how to
+come back. Nothing changes unless you check the box and choose Move.</p>
 <p><strong>NOAA Weather Radio.</strong> Read the county’s listed NOAA
 transmitters and frequencies. If a listed station has a matching stream
 listed, Listen on GWES opens it in your browser. Keep official weather
@@ -6701,6 +6767,11 @@ accumulation window, local and UTC valid times, and raw and displayed
 units. For a place in the United States they also list up to three
 nearby CoCoRaHS volunteer rain gauges and what each one measured. Copy
 Rain Details puts the same evidence on the clipboard.</p>
+<p><strong>Release Channel: Quill Weather.</strong> Choose which
+versions this app offers you: Stable, the one we recommend; Beta, new
+features a few weeks early; or Dev, work in progress for testers.
+Arrowing through the choices only explains them – nothing changes until
+you choose Switch.</p>
 <p><strong>Report Fields.</strong> Choose extra details from Open-Meteo
 to add to the end of the current conditions in Weather Now, and the
 order they are read in. Add puts a field on the list, Move Up and Move
@@ -6725,6 +6796,10 @@ closes itself once you are signed in.</p>
 this place first, followed by nearby storm-center information when
 available. A storm center is not an arrival forecast. Escape closes this
 report.</p>
+<p><strong>Update History: Quill Weather.</strong> A plain record of
+what the updater did for this app: checks, downloads, channel changes
+and the copies of your settings it saved. Read-only; nothing here
+changes anything.</p>
 <p><strong>Weather Around Me.</strong> Rain and snow within about 50
 miles (80 kilometres) of your primary place, one line for each
 direction, and whether it is moving toward you. It comes from the
@@ -7324,6 +7399,15 @@ alone, then choose its file name.</p>
 <p><strong>Failed recognition jobs.</strong> Pages that background
 reading could not read after three tries. Retry queues a page again;
 Remove forgets the job and keeps the page.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
 <p><strong>Library and processing settings.</strong> Where saved
 sessions are kept, how much disk space Scan leaves free, how many
 threads reading uses, and how Braille files are laid out. None of these
@@ -7334,6 +7418,12 @@ not blur, glare or text, and nothing is sent anywhere.</p>
 <p><strong>Misspellings.</strong> Every word on this page the dictionary
 does not know, in reading order. Choose one to go to it in the page
 text.</p>
+<p><strong>Move QUILL Scan to Beta?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move QUILL Scan to Dev?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
 <p><strong>Page labels.</strong> Choose what each row of the page list
 says after its page number, and in what order. Add an item, move it up
 or down, or remove it.</p>
@@ -7367,6 +7457,11 @@ phone to Scan over your Wi-Fi. Open the address shown, or scan its QR
 code, in the phone’s browser, then take or choose pictures and send
 them. They arrive as pages here; the code changes each time this window
 opens.</p>
+<p><strong>Release Channel: QUILL Scan.</strong> Choose which versions
+this app offers you: Stable, the one we recommend; Beta, new features a
+few weeks early; or Dev, work in progress for testers. Arrowing through
+the choices only explains them – nothing changes until you choose
+Switch.</p>
 <p><strong>Review AI quality check.</strong> Check the masked card
 picture before it goes to an AI for a quality check. Only the picture
 shown is sent, and only after you approve it; Cancel sends nothing.</p>
@@ -7408,6 +7503,10 @@ as it is.</p>
 <p><strong>Suggest Table Structure with AI.</strong> The AI’s suggestion
 for how the table on this page is laid out. Read it, then correct the
 table yourself in Review table.</p>
+<p><strong>Update History: QUILL Scan.</strong> A plain record of what
+the updater did for this app: checks, downloads, channel changes and the
+copies of your settings it saved. Read-only; nothing here changes
+anything.</p>
 <p><strong>Verify Mail Fields with AI.</strong> The AI’s check of the
 fields Scan found on this letter or bill. Use it to decide what to
 correct in Review mail fields.</p>

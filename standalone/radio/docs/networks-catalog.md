@@ -5,10 +5,10 @@ and **how each can be added** using open sources only (Radio Browser — already
 integrated, so no new network-egress site — plus each broadcaster's own public
 streams). No competitor data or curated lists are copied.
 
-**Current-source correction:** The SomaFM source described in the historical
-plan below is retired in the shared Radio code. It is not a current built-in
-network; indirect paths, old user data and published packages remain under
-review.
+**SomaFM is retired:** The SomaFM source described in the historical plan
+below is retired in Quill Radio 4.0, because SomaFM's terms no longer allow new
+apps to play its streams. It is not a built-in network; a SomaFM favorite a
+listener saved stays in the list but does not play.
 
 ## The one distinction that matters
 

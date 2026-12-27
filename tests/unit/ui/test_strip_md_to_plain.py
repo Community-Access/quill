@@ -32,23 +32,18 @@ INFO_PAGES = (Path(__file__).resolve().parents[3] / "quill" / "ui" / "info_pages
 # ---------------------------------------------------------------------------
 
 
-def test_strips_simple_heading_and_preserves_underline() -> None:
+def test_heading_becomes_its_own_line_without_an_underline() -> None:
+    # Until 2026-12-26 a heading was underlined with "=" or "-", which a screen
+    # reader reads as "equals equals equals"; now it is its own line, set apart
+    # by a blank line on each side.
     text = "# Update check failed\n\nCould not check for updates."
     out = strip_md_to_plain(text)
-    assert "Update check failed" in out
-    # H1 underline is '=' characters, length = min(len, 60)
-    assert "=" in out.splitlines()[1]
-    assert "Could not check for updates." in out
+    assert out == "Update check failed\n\nCould not check for updates."
 
 
-def test_h2_uses_dash_underline() -> None:
-    text = "## Release notes\n\nNotes body."
-    out = strip_md_to_plain(text)
-    lines = out.splitlines()
-    assert lines[0] == "Release notes"
-    assert set(lines[1]) == {"-"}
-    # and the length matches min(len("Release notes"), 60) = 13
-    assert len(lines[1]) == len("Release notes")
+def test_h2_is_set_apart_by_blank_lines() -> None:
+    text = "Before.\n## Release notes\nNotes body."
+    assert strip_md_to_plain(text) == "Before.\n\nRelease notes\n\nNotes body."
 
 
 def test_strips_double_asterisk_bold() -> None:

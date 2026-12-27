@@ -146,6 +146,8 @@
   "quill/ui/radio/go_to_settings_dialog.py::edit::wx.Button#6": "helped",
   "quill/ui/radio/go_to_settings_dialog.py::edit::wx.ListBox": "helped",
   "quill/ui/radio/go_to_settings_dialog.py::edit::wx.ListBox#2": "helped",
+  "quill/ui/radio/gutenberg_shelf_ui.py::ask::wx.Button": "helped",
+  "quill/ui/radio/gutenberg_shelf_ui.py::ask::wx.Button#2": "helped",
   "quill/ui/radio/import_stations_dialog.py::prompt_import_target::wx.ComboBox": "helped",
   "quill/ui/radio/link_finder_dialog.py::LinkFinderDialog.__init__::wx.Button": "helped",
   "quill/ui/radio/link_finder_dialog.py::LinkFinderDialog.__init__::wx.Button#2": "helped",

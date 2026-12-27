@@ -379,7 +379,8 @@ def test_the_sapi_queue_keeps_only_a_few_stale_messages_and_force_speech_replace
         prism_bridge._enqueue_tts(f"status {index}")
     assert list(prism_bridge._tts_queue.queue) == ["status 7", "status 8", "status 9"]
     prism_bridge._enqueue_tts("Quill key", interrupt=True)
-    assert list(prism_bridge._tts_queue.queue) == [("Quill key", True)]
+    # (text, interrupt, always)
+    assert list(prism_bridge._tts_queue.queue) == [("Quill key", True, False)]
 
 
 def test_a_force_speech_message_is_spoken_with_the_purge_flag(monkeypatch) -> None:

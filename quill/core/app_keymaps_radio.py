@@ -187,6 +187,9 @@ RADIO_KEYMAPS: dict[str, str] = {
     "media.sound_enhancements": "",
     "media.sleep_timer": "Ctrl+Shift+Z",
     "radio.update_catalog": "Ctrl+Alt+Shift+G",
+    # Beside Update Radio Reading Services (Ctrl+Alt+F10): both fetch a
+    # directory on request. A rare command gets a key, not a short one (rule 9).
+    "radio.refresh_audiobooks": "Ctrl+Alt+F11",
     "radio.catalog_status": "Ctrl+Alt+Shift+S",
     "radio.browse_sources": "Ctrl+Alt+Shift+O",
     "radio.download_preferences": "Ctrl+Alt+Shift+D",
@@ -280,6 +283,13 @@ RADIO_KEYMAPS: dict[str, str] = {
     # rethink rather than a chord hunt.
     "radio.community_picks": "Ctrl+Alt+0",
     "radio.suggest_pick": "Ctrl+Alt+9",
+    # Community > Add an Audiobook Collection... (2026-12-26): LibriVox
+    # books, a podcast each. Something done a few times ever, so rule 9: an
+    # F-key, not a short letter. Ctrl+Alt+F9 is free on this bar, on Cast's,
+    # and system-wide nowhere; Cast's row is the same command on the same
+    # chord (rule 2). The editors' Add Word to Dictionary never shares a
+    # window with this one (rule 7).
+    "podcasts.add_audiobook_collection": "Ctrl+Alt+F9",
     # ...and a fourth: go and re-read ACB's feed, now.
     #
     # F5, and F5 is not a compromise. Every Ctrl+Alt+Shift letter on this

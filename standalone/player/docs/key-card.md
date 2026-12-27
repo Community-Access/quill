@@ -75,7 +75,7 @@ Press F1 on any control to hear what it does, and Alt to reach the menus.
 | --- | --- |
 | **Alt+E** | Playlist |
 | **Ctrl+Alt+T** | Tabs (Chapters, Bookmarks and Audio) |
-| **Ctrl+Alt+P** | Go to the Deck |
+| **Ctrl+F6** | Braille Status Line |
 
 ## Help and settings
 

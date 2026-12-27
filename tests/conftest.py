@@ -1255,6 +1255,28 @@ def radio_credential_store(monkeypatch: pytest.MonkeyPatch) -> dict[str, tuple[s
 
 
 @pytest.fixture(autouse=True)
+def audiobookshelf_secret_store(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Audiobookshelf sign-ins, in a dict instead of Windows' credential store.
+
+    Every test starts with none, and nothing reaches the developer's real store.
+    """
+    from quill.core.audiobookshelf import servers
+
+    store: dict[str, str] = {}
+
+    def _save(target: str, secret: str) -> bool:
+        if secret.strip():
+            store[target] = secret.strip()
+        else:
+            store.pop(target, None)
+        return True
+
+    monkeypatch.setattr(servers, "_load_secret", lambda target: store.get(target, ""))
+    monkeypatch.setattr(servers, "_save_secret", _save)
+    return store
+
+
+@pytest.fixture(autouse=True)
 def _no_live_release_feed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every update check sees "no v2 list published yet" unless a test says otherwise.
 

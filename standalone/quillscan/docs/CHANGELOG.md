@@ -132,12 +132,13 @@
   names what is sent and requires a separate Send choice. Sensitive card sides
   stay local; AI never silently changes OCR, tables, mail fields or sessions.
 
-- **Book, margin and duplex support.** Page > Arrange > Split book spread
-  splits a spread at the middle, in the page order you choose. A Book scanner
-  profile can also split at a detected gutter and keep only the left or right
-  side. Undo retains the original. Page > Arrange > Estimate margins
-  proposes a reversible content crop. A named manual-duplex feeder profile
-  validates equal front/back counts before interleaving passes.
+- **Book, margin and duplex support.** Image > Split book spread
+  (Ctrl+Shift+K) splits a spread at the middle, in the page order you choose.
+  A Book scanner profile can also split at a detected gutter and keep only the
+  left or right side. Undo retains the original. Image > Crop (Ctrl+Shift+X)
+  can crop from estimated margins, which you can undo. A named manual-duplex
+  feeder profile checks that the front and back passes have the same number of
+  pages before it puts them in order.
 
 - **Safer automatic second readings.** Scan no longer assumes that Windows
   OCR, multilingual RapidOCR or a non-English Tesseract configuration is
@@ -187,7 +188,7 @@
   work, keep originals and follow the guide when recovering from a failure.
 
 
-- **Optional working-image correction.** **Page > Arrange > Correct page image** offers grayscale, inversion, contrast, median noise removal, slight deskew, content crop and global, local or manual black-and-white thresholding. Press Escape to request a cooperative stop while processing; an individual image operation may need to finish first. A stopped correction preserves the prior image, text and undo history. The original is retained; earlier text is kept and marked for review, and old OCR positions are cleared rather than incorrectly mapped. Undo can restore the preceding working image and recognition, including one snapshot after reopening a session. Automatic corrections are estimates, and corrected sessions need the updated session reader. See the user guide for limits and operation.
+- **Optional working-image correction.** **Image > Clean up image** (Ctrl+Shift+I) offers grayscale, inversion, contrast, median noise removal, slight deskew, content crop and global, local or manual black-and-white thresholding. Press Escape to request a cooperative stop while processing; an individual image operation may need to finish first. A stopped correction preserves the prior image, text and undo history. The original is retained; earlier text is kept and marked for review, and old OCR positions are cleared rather than incorrectly mapped. Undo can restore the preceding working image and recognition, including one snapshot after reopening a session. Automatic corrections are estimates, and corrected sessions need the updated session reader. See the user guide for limits and operation.
 - **Correction presets.** Optional light cleanup, uneven-lighting and
   straightening presets reset the correction controls to a starting point;
   they do not apply changes until confirmed and can be adjusted individually.
@@ -252,6 +253,12 @@
   QUILL Scan 1.3.0 says it has started as soon as it opens, so the wait ends
   at once and nothing of QUILL's is touched. Its own later updates keep
   Scan's records apart from QUILL's.
+- **Help > Release Channel, and QUILL Scan in QuillVille.** QUILL Scan is now on the
+  QUILL family's signed update list. Help > Check for updates (Ctrl+Alt+U)
+  reads that list, and checks each download against it before it is installed.
+  Help > Release Channel... (Alt+H, then R), the same window as in every QUILL
+  app, says which releases you are offered and lets you change that.
+  QuillVille now lists QUILL Scan, installs it and keeps it up to date.
 - **Tested with simulated devices.** Scanner profiles, manual duplex, timed
   flatbed sequences and connected phone photos were tested with simulated
   scanners and devices, not yet with physical scanners or phones. Please tell us

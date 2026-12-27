@@ -13,7 +13,7 @@ from quill.core.speakable import speakable_controls
 from quill.platform.macos.sr_detect import (
     cached_screen_reader_active as _macos_screen_reader_active,
 )
-from quill.platform.windows import speech_route
+from quill.platform.windows import self_voice, speech_route
 from quill.platform.windows.braille_output import (
     braille_via_accessible_output2,
     braille_via_prism,
@@ -144,8 +144,7 @@ def flush_tts_for_tests(timeout: float = 2.0) -> None:
 
 # SAPI SpVoice.Speak flag: treat the text as plain, not XML markup (#doc-content).
 _SVSF_IS_NOT_XML = 16
-# SpVoice.Speak flag: cut off whatever this voice is still saying first.
-_SVSF_PURGE_BEFORE_SPEAK = 2
+_SVSF_PURGE_BEFORE_SPEAK = 2  # cut off whatever this voice is still saying first
 # Routine messages older than this many are dropped when a newer one arrives:
 # speech that lags far behind the keystrokes that caused it is worse than none.
 _TTS_STALE_ROUTINE_CAP = 3
@@ -173,17 +172,17 @@ def _drain_tts(keep: int) -> None:
         _tts_queue.task_done()
 
 
-def _enqueue_tts(message: str, interrupt: bool = False) -> None:
+def _enqueue_tts(message: str, interrupt: bool = False, always: bool = False) -> None:
     """Queue *message* for the worker, dropping the oldest item when full.
 
     An *interrupt* message (``force_speech``) replaces everything still waiting
     and purges the voice before it speaks; a routine one leaves only a few stale
     neighbours, so a burst of status messages never plays out minutes late.
     """
-    item: str | tuple[str, bool] = message
+    item: Any = (message, interrupt, always) if interrupt or always else message
     if interrupt:
         _drain_tts(0)
-        item = (message, True)
+        self_voice.cut_off()  # the sentence still playing stops too
     else:
         _drain_tts(_TTS_STALE_ROUTINE_CAP - 1)
     message = item  # type: ignore[assignment]
@@ -232,7 +231,10 @@ def _tts_worker_loop() -> None:
         if msg is None:
             _tts_queue.task_done()
             break
-        if _screen_reader_active():
+        interrupt = always = False
+        if isinstance(msg, tuple):
+            msg, interrupt, always = msg
+        if not self_voice.may_speak(_screen_reader_active(), always=always):
             # A reader started while this message waited: never speak over it,
             # and drop what is still queued (it is stale by now).
             _tts_queue.task_done()
@@ -240,10 +242,8 @@ def _tts_worker_loop() -> None:
         if _tts_voice is None:
             _tts_voice = _build_tts_voice()
         voice = _tts_voice
-        interrupt = False
-        if isinstance(msg, tuple):
-            msg, interrupt = msg
         if voice is not None:
+            self_voice.apply_to(voice)  # the chosen voice and rate, once per change
             try:
                 # Synchronous Speak on this dedicated worker thread; the queue
                 # already keeps announcements off the UI thread.
@@ -253,10 +253,10 @@ def _tts_worker_loop() -> None:
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
                 # Starting the voice may take long enough for a reader to
                 # arrive. Check again before sending even an urgent message.
-                if not _screen_reader_active():
+                if self_voice.may_speak(_screen_reader_active(), always=always):
                     flags = _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0)
-                    voice.Speak(msg, flags)
-                    # Speak is synchronous. Count a reader that started
+                    self_voice.speak(voice, msg, flags)  # until done, or cut off
+                    # Count a reader that started
                     # during delivery, never an utterance we suppressed.
                     speech_route.note_self_voice(_screen_reader_active())
             except Exception:  # noqa: BLE001
@@ -359,6 +359,12 @@ class AnnouncementEngine:
 
     def announce(self, message: str, *, force_speech: bool = False) -> str | None:
         message = speakable_controls(message)  # never "form feed" mid-sentence (2026-10-17)
+        if self_voice.current().mode == self_voice.ALWAYS and not _tts_engine_failed:
+            # Always: the Windows voice instead of the reader; braille via the service.
+            _ensure_tts_worker()
+            _enqueue_tts(message, interrupt=force_speech, always=True)
+            speech_route.record("sapi_self_voice", "the app chose Always")
+            return None
         if self._runtime_backend is None and self._ao2_speaker is not None:
             # accessible_output2 fallback: route to the live screen reader. Like
             # the Prism path, force_speech interrupts so internal-state narration
@@ -440,7 +446,7 @@ class AnnouncementEngine:
             if (
                 self._state.requested_backend in {"auto", "prism"}
                 and not _tts_engine_failed
-                and not _screen_reader_active()
+                and self_voice.may_speak(_screen_reader_active())
             ):
                 # Queue speech to the worker thread without resolving the voice
                 # here: building the SAPI SpVoice costs hundreds of ms the first

@@ -59,6 +59,7 @@ def _resolvers() -> dict[str, Any]:
     from quill.core.radio import surface_help as radio
     from quill.core.transcribe import surface_help as transcribe
     from quill.core.weather import surface_help as weather
+    from quill.io.scanning import surface_help as scan
     from quill.ui.context_help import quill_window_purpose
 
     def combined(own):
@@ -77,6 +78,7 @@ def _resolvers() -> dict[str, Any]:
         "beacon": combined(beacon.purpose_for_title),
         "social": combined(lambda _title: ""),
         "quillville": combined(quillville.purpose_for_title),
+        "quillscan": scan.purpose_for_title,
     }
 
 

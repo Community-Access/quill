@@ -47,6 +47,21 @@ class LibriVoxBook:
     authors: str = ""
     total_time: str = ""
     sections: tuple[LibriVoxSection, ...] = field(default_factory=tuple)
+    # Catalogue facts the audiobook-collection builder reads
+    # (scripts/build_audiobook_collections.py). All defaulted, so every
+    # existing caller and test is unchanged.
+    #: "English", as the catalogue spells it.
+    language: str = ""
+    #: The book's own podcast feed: one episode per chapter.
+    rss_url: str = ""
+    #: The book's page on librivox.org.
+    page_url: str = ""
+    #: The Internet Archive item that holds the audio ("secret_garden_librivox").
+    archive_id: str = ""
+    #: The catalogue's summary, which may carry a little HTML.
+    description: str = ""
+    #: Length in seconds; 0 when the catalogue gives none.
+    total_seconds: int = 0
 
     @property
     def has_audio(self) -> bool:
@@ -119,7 +134,35 @@ def _parse_book(entry: dict[str, object]) -> LibriVoxBook:
         authors=_format_authors(entry.get("authors", [])),
         total_time=str(entry.get("totaltime", "") or ""),
         sections=tuple(sections),
+        language=str(entry.get("language", "") or "").strip(),
+        rss_url=str(entry.get("url_rss", "") or "").strip(),
+        page_url=str(entry.get("url_librivox", "") or "").strip(),
+        archive_id=_archive_id(entry),
+        description=str(entry.get("description", "") or "").strip(),
+        total_seconds=_whole_number(entry.get("totaltimesecs")),
     )
+
+
+def _archive_id(entry: dict[str, object]) -> str:
+    """The Internet Archive item name, from whichever link the record carries.
+
+    Extended records have ``url_iarchive`` (``.../details/<item>``); every
+    record has ``url_zip_file`` (``.../compress/<item>/...``).
+    """
+    for key, marker in (("url_iarchive", "/details/"), ("url_zip_file", "/compress/")):
+        url = str(entry.get(key, "") or "")
+        if marker in url:
+            item = url.split(marker, 1)[1].split("/", 1)[0].strip()
+            if item:
+                return item
+    return ""
+
+
+def _whole_number(raw: object) -> int:
+    try:
+        return max(0, int(str(raw or 0)))
+    except ValueError:
+        return 0
 
 
 def _format_authors(raw: object) -> str:
@@ -137,7 +180,14 @@ def _format_authors(raw: object) -> str:
     return ", ".join(names)
 
 
-__all__ = ["Fetch", "LibriVoxBook", "LibriVoxError", "LibriVoxSection", "search"]
+__all__ = [
+    "Fetch",
+    "LibriVoxBook",
+    "LibriVoxError",
+    "LibriVoxSection",
+    "catalog_page",
+    "search",
+]
 
 
 # --------------------------------------------------------------------------- #
@@ -226,10 +276,12 @@ class LibriVoxAuthor:
         return self.last_name or self.first_name or "Unknown"
 
 
-def _books_url(**params: object) -> str:
-    """A books-feed URL. ``extended=1`` is always on: without it a book arrives
-    with no sections, and a book with no sections has nothing to play."""
-    parts = ["format=json", "extended=1"]
+def _books_url(*, extended: bool = True, **params: object) -> str:
+    """A books-feed URL. ``extended=1`` is on unless asked otherwise: without it
+    a book arrives with no sections, and a book with no sections has nothing to
+    play. Only :func:`catalog_page` turns it off, because it lists books rather
+    than playing them."""
+    parts = ["format=json", "extended=1"] if extended else ["format=json"]
     parts += [
         f"{key}={quote(str(value))}" for key, value in params.items() if value not in ("", None)
     ]
@@ -261,6 +313,24 @@ def fetch_book_page(
         return _fetch_books(_books_url(limit=max(1, int(limit)), offset=max(0, int(offset))), fetch)
     except LibriVoxError:
         return []  # past the end (their 404), or a page that failed: stop
+
+
+def catalog_page(
+    offset: int, *, limit: int = 500, genre: str = "", fetch: Fetch | None = None
+) -> list[LibriVoxBook]:
+    """One page of the catalogue *without* sections, optionally one genre's.
+
+    For listing, not playing: a page without sections is about a sixth of the
+    size. 500 is the most the API serves without sections (1,000 answers
+    HTTP 400, measured 2026-12-26). The genre filter matches one genre name
+    exactly; a child genre is not included in its parent. Unlike
+    :func:`fetch_book_page` a failure raises :class:`LibriVoxError`, so a
+    caller building something from many pages can tell an end from an error.
+    """
+    params: dict[str, object] = {"limit": max(1, int(limit)), "offset": max(0, int(offset))}
+    if genre.strip():
+        params["genre"] = genre.strip()
+    return _fetch_books(_books_url(extended=False, **params), fetch)
 
 
 def recent_books(*, limit: int = 60, fetch: Fetch | None = None) -> list[LibriVoxBook]:
