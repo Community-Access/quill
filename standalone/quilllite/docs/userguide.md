@@ -206,6 +206,7 @@ Where your files are kept, staying up to date and release channels. It also
 explains how QUILL Lite sits beside QUILL, and what it is not.
 
 - [Where your files are kept](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#where-your-files-are-kept)
+- [Moving to a new computer](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#moving-to-a-new-computer)
 - [Keeping QUILL Lite up to date](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#keeping-quill-lite-up-to-date)
 - [Release channels](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#release-channels)
 - [Mastodon](guide/lite-guide-12-your-files-updates-and-quill-for-all.html#mastodon)

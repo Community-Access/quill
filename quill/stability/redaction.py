@@ -39,6 +39,10 @@ _SECRET_NAME_RE = re.compile(
     r"[^\s\"'\\]+"
     r")"
     r"|"
+    # A quoted "pass" key, as in the Write.as API's sign-in body
+    # ({"alias": ..., "pass": ...}). Quoted only: a bare "pass: 3" is a log word.
+    r"(?:[\"']pass[\"']\s*:\s*[\"'][^\"']*)"
+    r"|"
     # -H "Authorization: …" or --header "…"
     r"(?:-{1,2}[A-Za-z_-]+\s+\"?[^\"]*(?:token|key|secret|password|auth|"
     r"bearer|cookie|signature)[^\"]*\"?)"

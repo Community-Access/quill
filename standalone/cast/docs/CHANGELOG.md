@@ -4,6 +4,10 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
+## 2.0.1
+
+- **Moving to a new computer.** Podcasts > Back Up Family Settings... (Ctrl+Shift+F10) saves the settings of every QUILL app on this computer in one zip file: the podcasts you follow, their folders and history, your quick actions, and the other apps' settings too. On the new computer, Podcasts > Restore Family Settings... (Ctrl+Shift+F11) says which apps' settings the backup changes, asks you to close any other QUILL app that is open, and writes nothing until you choose Yes; then close QUILL Cast, and the settings are put back when it next starts. Both rows are shown in Simple mode too. It is the same file QuillVille's Tools menu makes, and QuillVille is not needed. Downloaded episodes, caches and logs stay behind, and so do passwords and sign-ins, which Windows keeps for one computer only. The guide: https://community-access.github.io/quill/moving-to-a-new-computer.html
+
 ## 2.0.0
 
 - **Add an Audiobook Collection.** Podcasts > Add an Audiobook Collection... (Ctrl+Alt+F9) adds a set of free audiobooks from LibriVox, such as Children's Classics, Mystery and Detective, or Science Fiction. Each book becomes a podcast, with one episode for each chapter, in a folder named after the collection under Audiobooks. Cast says how many books it is about to add before it adds them, skips any you already follow, and then says what it did, such as "Added 48 audiobooks from Children's Classics. 2 were already in your list." The books stream, so nothing starts a pile of downloads. The same command is in Quill Radio.

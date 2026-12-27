@@ -995,6 +995,26 @@ it changes nothing. A move to Beta or Dev explains the risk and saves a copy
 of Weather's settings before anything changes. Each QuillVille app keeps its own
 channel, so Weather can be on Stable while another app is on Beta.
 
+## Moving to a new computer
+
+Quill Weather has no backup command of its own, because
+the family backup already carries its settings, such as your places and alert choices. Make the backup from any QUILL
+app: **Tools > Back Up Family Settings...** in QuillVille (Ctrl+Shift+B), or
+**Back Up Family Settings...** in the File menu of QUILL,
+QUILL Lite, QUILL Player or QUILL Scan, the Station menu of Quill Radio or the
+Podcasts menu of QUILL Cast. They all make the same file: one ordinary zip with
+the settings of every QUILL app on the computer.
+
+On the new computer, install Quill Weather and restore the file with **Tools > Restore
+Family Settings...** in QuillVille (Ctrl+Shift+R), or **Restore Family
+Settings...** in any of those apps. Close Quill Weather first. The restore says which
+apps it will change and writes nothing until you choose Yes.
+
+Caches, logs, recordings and downloads stay behind. So do passwords, keys and
+sign-ins: Windows protects them for the old computer only, so you sign in again
+on the new one. The whole story, with where each app keeps its data, is on the
+website: [Moving to a new computer](https://community-access.github.io/quill/moving-to-a-new-computer.html).
+
 ## Asking the AI about the weather
 
 Quill Weather can ask an AI (artificial intelligence) about your forecast, if you want it to. Nothing

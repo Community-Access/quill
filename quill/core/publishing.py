@@ -60,6 +60,9 @@ class PublishingConnectionProfile:
     auth_method: str = AUTH_METHOD_APP_PASSWORD
     account_identifier: str = ""
     content_format: str = "html"
+    #: Where on the site a new post goes, for a provider with more than one
+    #: place (a WriteFreely blog's alias; blank means Drafts). WordPress has none.
+    destination: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> PublishingConnectionProfile:
@@ -73,7 +76,7 @@ class PublishingConnectionProfile:
             .strip()
             .lower()
         )
-        if content_format not in {"html"}:
+        if content_format not in {"html", "markdown"}:
             content_format = default_content_format_for_provider(provider_id)
         profile = cls(
             id=str(data.get("id", "")).strip(),
@@ -83,6 +86,7 @@ class PublishingConnectionProfile:
             auth_method=auth_method,
             account_identifier=str(data.get("account_identifier", "")).strip(),
             content_format=content_format,
+            destination=str(data.get("destination", "")).strip(),
         )
         if not profile.id:
             profile.id = generate_publishing_connection_id()
@@ -555,7 +559,10 @@ def create_publishing_remote_item(
     if content_kind not in provider_content_kinds(normalized.provider_id):
         return False, "That publishing content type is not supported for this provider.", None
     clean_title = title.strip() or "(untitled)"
-    body_html = _publishing_update_body_html(document_text, authoring_surface)
+    if normalized.content_format == "markdown":  # WriteFreely; Micropub to Micro.blog
+        body_html = _publishing_body_markdown(document_text, authoring_surface)
+    else:
+        body_html = _publishing_update_body_html(document_text, authoring_surface)
     return client.create_remote_item(
         normalized,
         secret,
@@ -660,6 +667,13 @@ def _publishing_update_body_html(document_text: str, authoring_surface: str) -> 
     if normalized_surface == "html":
         return document_text
     return render_preview_body(document_text, "markdown")
+
+
+def _publishing_body_markdown(document_text: str, authoring_surface: str) -> str:
+    """The body for a Markdown provider (WriteFreely): HTML is converted, the rest is kept."""
+    if authoring_surface.strip().lower() != "html":
+        return document_text  # Markdown already, and plain text is valid Markdown
+    return html_to_markdown(document_text).strip() or document_text
 
 
 def _normalized_profile(profile: PublishingConnectionProfile) -> PublishingConnectionProfile:

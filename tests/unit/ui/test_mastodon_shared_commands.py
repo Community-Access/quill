@@ -10,7 +10,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from quill.core.lite.commands import COMMANDS
+from quill.core.lite.commands import COMMANDS, SHARE
 from quill.core.lite.parity import COMMAND_EQUIVALENTS
 from quill.ui.mastodon_commands import MastodonCommandsMixin
 
@@ -57,5 +57,5 @@ def test_quill_lite_has_quills_four_commands_and_no_others() -> None:
     assert set(rows) == set(LITE_HANDLERS)
     for handler, command_id in LITE_HANDLERS.items():
         assert COMMAND_EQUIVALENTS[handler] == command_id
-        assert rows[handler][0] == "&Tools|Share &via Mastodon"
+        assert rows[handler][0] == f"&Tools|{SHARE}"
         assert rows[handler][2] == ""  # keyless, with the reason in test_lite_commands

@@ -160,6 +160,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
+- Back Up Family Settings: File, Back Up Family Settings.
 - Check for Updates: Help, Check for Updates.
 - Check What QUILL Says: Command Palette.
 - Compare Braille Surfaces: Help, Troubleshooting.
@@ -186,11 +187,14 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
 - Preferences Hub: Tools, Preferences Hub.
+- Publish to Micro.blog or Micropub: Tools, Share, Publish to Micro.blog or Micropub.
+- Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
 - Replace All: Edit, Replace.
 - Replace with Finished Document: Tools, Scribe for Documents.
 - Report the Editor Surface: Help, Troubleshooting.
 - Restore a Backup: File, Restore a Backup.
+- Restore Family Settings: File, Restore Family Settings.
 - Return to Agent: AI, Return to Agent.
 - Save as KNOBE Adaptation: File, Export, KNOBE Adaptation.
 - Save to Remote: File, Save to Remote.
@@ -200,7 +204,9 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Send to Tray: View, Send to Tray.
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
+- Sign Out of Micro.blog or Micropub: Tools, Share, Sign Out of Micro.blog or Micropub.
 - Sign Out of Scribe: Tools, Scribe for Documents.
+- Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.
 - Speech and Braille Self-Test: Help, Troubleshooting.
 - Translate with Scribe: Tools, Braille.
 - Turn Status: AI, Turn Status.
@@ -341,6 +347,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Agent Activity: AI, Agent Activity.
 - AI Hub: AI, AI Hub.
 - Answer Waiting Request: AI, Answer Waiting Request.
+- Back Up Family Settings: File, Back Up Family Settings.
 - Check for Updates: Help, Check for Updates.
 - Conversions on This Computer: Tools, Scribe for Documents.
 - Conversions on This Computer (Window): Window.
@@ -360,14 +367,19 @@ These are never done from a sentence, because they send, delete, sign in, change
 - Open a Web Address: File, Open a Web Address.
 - Open My Scribe Account: Tools, Scribe for Documents.
 - Originating Agent Status: AI, Originating Agent Status.
+- Publish to Micro.blog or Micropub: Tools, Share, Publish to Micro.blog or Micropub.
+- Publish to WriteFreely: Tools, Share, Publish to WriteFreely.
 - Repeat Last Scribe Message: Tools, Scribe for Documents.
+- Restore Family Settings: File, Restore Family Settings.
 - Return to Agent: AI, Return to Agent.
 - Say or Type a Command: F11.
 - Scribe Options: Tools, Scribe for Documents.
 - Scribe Status: Tools, Scribe for Documents.
 - Settings: Tools, Settings.
 - Sign In to Scribe: Tools, Scribe for Documents.
+- Sign Out of Micro.blog or Micropub: Tools, Share, Sign Out of Micro.blog or Micropub.
 - Sign Out of Scribe: Tools, Scribe for Documents.
+- Sign Out of WriteFreely: Tools, Share, Sign Out of WriteFreely.
 - Turn Status: AI, Turn Status.
 - View Mastodon Profile: Tools, Share, View Mastodon Profile.
 - What Shapes the AI: AI, What Shapes the AI.

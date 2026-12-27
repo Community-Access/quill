@@ -2,6 +2,39 @@
 
 ## 1.0.0
 
+### Publish to Micro.blog or Micropub (2026-12-27)
+
+- **Your document, on Micro.blog or your IndieWeb site.** Tools > Share >
+  Publish to Micro.blog or Micropub... (Alt+T, R, M) sends the document to
+  Micro.blog or any site with a Micropub endpoint. Sign in once: paste an app
+  token (on Micro.blog, Account, then App tokens), or press Sign In with
+  Browser and approve QUILL on your site's own page. Then check the title and
+  choose where it goes: each of your blogs, to publish now or as a draft. A
+  window says where the post went, with Copy Link and Open in Browser, and
+  says plainly if the site published a draft anyway.
+- **No password is ever saved.** QUILL keeps only the token, in the Windows
+  Credential Manager. Tools > Share > Sign Out of Micro.blog or Micropub
+  (Alt+T, R, U) forgets it, and says where to delete the token on the site.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
+### Publish to WriteFreely (2026-12-27)
+
+- **Your document, on your WriteFreely blog.** Tools > Share > Publish to
+  WriteFreely... (Alt+T, R, W) sends the document to Write.as or any
+  WriteFreely instance. Sign in once with the instance address, your
+  username and your password; then check the title (the document's first
+  heading, or its file name) and choose one of your blogs, or Drafts, where
+  only you can see it until you publish it there. The post goes as Markdown;
+  rich text and HTML are turned into Markdown first. A window then says
+  where the post went, with Copy Link and Open in Browser.
+- **Your password is never saved.** QUILL keeps only the sign-in WriteFreely
+  gives back, in the Windows Credential Manager. Tools > Share > Sign Out of
+  WriteFreely (Alt+T, R, O) ends it on the instance and on this computer. An
+  ended sign-in asks for the password again instead of failing.
+- **The same in QUILL Lite**, on Tools > Share, with the same windows and the
+  same sign-in.
+
 ### Agent tasks on your ChatGPT plan (2026-12-25)
 
 - **My ChatGPT plan runs tasks.** Do a Document Task (Ctrl+3) and Do a

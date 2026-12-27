@@ -284,6 +284,41 @@ portable copy back into an ordinary one</h4>
 <p>The <code>data</code> folder is what makes a copy portable. Delete
 the <code>data</code> folder from the bundle, and QUILL Lite goes back
 to keeping its files in your Windows user folder on this computer.</p>
+<h2 id="moving-to-a-new-computer">Moving to a new computer</h2>
+<p>QUILL Lite can take your settings, and those of every other QUILL app
+on this computer, to a new computer in one file.</p>
+<ol type="1">
+<li>On the old computer, choose <strong>File &gt; Back Up Family
+Settings…</strong> (<strong>Ctrl+Alt+;</strong>) and save the zip file.
+Copy it to the new computer by memory stick, email or a cloud
+folder.</li>
+<li>On the new computer, install QUILL Lite and choose <strong>File &gt;
+Restore Family Settings…</strong> (<strong>Ctrl+Alt+’</strong>). Pick
+the file. QUILL Lite says which apps’ settings it will change. If
+another QUILL app is open, it asks you to close that app first and
+stops. Then it asks Yes or No, and writes nothing until you choose
+Yes.</li>
+<li>Close QUILL Lite. Because it was open, the restore is made ready
+rather than written straight away: your settings are put back the next
+time a QUILL app starts while no other QUILL app is open, and a message
+says which apps were restored.</li>
+</ol>
+<p>It is the same file QuillVille and the other QUILL apps make, so a
+backup made in any of them restores in any of them. For QUILL Lite it
+carries your preferences and the keys you changed. Caches, logs and
+recovered documents stay behind, and so do passwords, keys and sign-ins:
+Windows protects them for the old computer only, so you sign in again on
+the new one. If you only want QUILL Lite’s own preferences, <em>Taking
+your settings with you</em>, in Chapter 11, covers Back Up Settings.</p>
+<p><strong>Data Folder…</strong>, in Preferences, points the family’s
+shared data folder at a folder that OneDrive or Dropbox keeps in sync,
+so two computers share it. For QUILL Lite that carries only what it
+shares with QUILL: the personal dictionary, abbreviations and sound
+schemes. Its own settings stay in its own folder, so use Back Up Family
+Settings to take those along. The whole story, with where each app keeps
+its data, is on the website: <a
+href="https://community-access.github.io/quill/moving-to-a-new-computer.html">Moving
+to a new computer</a>.</p>
 <h2 id="keeping-quill-lite-up-to-date">Keeping QUILL Lite up to
 date</h2>
 <p>To find out whether there is a newer QUILL Lite, open <strong>Help
@@ -537,15 +572,15 @@ what the updater has done for QUILL Lite. And switching sends nothing
 about you: the only thing QUILL Lite ever sends when it checks for
 updates is a request for the list of versions.</p>
 <h2 id="mastodon">Mastodon</h2>
-<p>QUILL Lite has QUILL’s Mastodon commands, on <strong>Tools &gt; Share
-via Mastodon</strong> (Alt+T, V). They are the same windows QUILL shows,
-and an account you add in either editor is there in the other.</p>
+<p>QUILL Lite has QUILL’s Mastodon commands, on <strong>Tools &gt;
+Share</strong> (Alt+T, V). They are the same windows QUILL shows, and an
+account you add in either editor is there in the other.</p>
 <h3 id="post-to-mastodon">Post to Mastodon…</h3>
 <ol type="1">
-<li>Choose <strong>Tools &gt; Share via Mastodon &gt; Post to
-Mastodon…</strong>. QUILL Lite takes your selection, or the whole
-document if nothing is selected, and opens a compose window. Nothing is
-sent until you press <strong>Post</strong>.</li>
+<li>Choose <strong>Tools &gt; Share &gt; Post to Mastodon…</strong>.
+QUILL Lite takes your selection, or the whole document if nothing is
+selected, and opens a compose window. Nothing is sent until you press
+<strong>Post</strong>.</li>
 <li>Edit the text if you like, pick the account to post from, and choose
 the visibility: Public, Unlisted, Followers only, or Direct. A character
 count keeps track as you type, using your own server’s limit.</li>
@@ -555,8 +590,8 @@ leaves the window open.</li>
 </ol>
 <h3 id="mastodon-accounts">Mastodon Accounts…</h3>
 <p>The first time you post, QUILL Lite offers to add an account. You can
-also open <strong>Tools &gt; Share via Mastodon &gt; Mastodon
-Accounts…</strong> at any time.</p>
+also open <strong>Tools &gt; Share &gt; Mastodon Accounts…</strong> at
+any time.</p>
 <ol type="1">
 <li>Choose <strong>Add Account…</strong>, then enter your server (for
 example <code>mastodon.social</code>) and a nickname for the
@@ -570,19 +605,146 @@ deletes its saved sign-in from this computer. Your sign-in is kept in
 the Windows Credential Manager, never in a plain file. QUILL Lite talks
 to your Mastodon server only when you use one of these commands.</p>
 <h3 id="view-mastodon-profile">View Mastodon Profile…</h3>
-<p>Choose <strong>Tools &gt; Share via Mastodon &gt; View Mastodon
-Profile…</strong> and type a handle such as <code>@name@server</code>.
-You get the account’s name, whether each of you follows the other, a
-Follow or Unfollow button, the bio and the recent posts, all as plain
-text that reads well.</p>
+<p>Choose <strong>Tools &gt; Share &gt; View Mastodon Profile…</strong>
+and type a handle such as <code>@name@server</code>. You get the
+account’s name, whether each of you follows the other, a Follow or
+Unfollow button, the bio and the recent posts, all as plain text that
+reads well.</p>
 <h3 id="add-a-user-to-a-mastodon-list">Add a User to a Mastodon
 List…</h3>
-<p>Choose <strong>Tools &gt; Share via Mastodon &gt; Add a User to a
-Mastodon List…</strong>, type the handle, and choose one of your lists.
-QUILL Lite says “Added”, the person and the list. Mastodon only lets you
-add someone you already follow.</p>
+<p>Choose <strong>Tools &gt; Share &gt; Add a User to a Mastodon
+List…</strong>, type the handle, and choose one of your lists. QUILL
+Lite says “Added”, the person and the list. Mastodon only lets you add
+someone you already follow.</p>
 <p>One thing stays in QUILL: checking the spelling of a post before it
 is sent.</p>
+<h2 id="writefreely">WriteFreely</h2>
+<p>WriteFreely is blogging software you can run yourself; Write.as is
+the best known place that runs it. QUILL Lite can send the document you
+are writing to your WriteFreely blog, or save it to your Drafts there,
+in a few keystrokes.</p>
+<ol type="1">
+<li>Choose <strong>Tools &gt; Share &gt; Publish to
+WriteFreely…</strong> (<code>Alt+T</code>, <code>V</code>,
+<code>W</code>).</li>
+<li>The first time, QUILL Lite asks you to sign in. Type your
+<strong>instance address</strong> (<code>write.as</code> for Write.as
+itself, or your own instance’s address, such as
+<code>blog.example.org</code>), your <strong>username</strong> and your
+<strong>password</strong>, then press <strong>Sign In</strong>. If the
+instance turns the sign-in down, the window stays open, QUILL Lite says
+why, and the cursor goes back to the box to fix.</li>
+<li>QUILL Lite says “Getting your blogs” and opens <strong>Publish to
+WriteFreely</strong>. The <strong>Title</strong> box holds the
+document’s title, ready to change: a first line such as
+<code># My Post</code> becomes the title (and is not repeated in the
+post), and otherwise it is the file’s name. Leave it empty and
+WriteFreely uses the post’s first heading, if it has one.</li>
+<li>In <strong>Where it goes</strong>, choose one of your blogs, or
+<strong>Drafts (only you can see it)</strong>. A blog publishes the post
+for readers straight away. Drafts keeps it unpublished, where only you
+can see it, until you publish it on WriteFreely. The button says
+<strong>Publish</strong> or <strong>Save Draft</strong> to match.</li>
+<li>Press Enter. QUILL Lite says where the post is going, then opens a
+window that says where it went and gives its address. <strong>Copy
+Link</strong> puts the address on the clipboard, <strong>Open in
+Browser</strong> shows the post, and Escape closes the window.</li>
+</ol>
+<p>The first time, Drafts is chosen, so nothing goes public by accident.
+After that, QUILL Lite starts on whichever blog your last post went
+to.</p>
+<p>The post goes as Markdown, which is what WriteFreely uses. A Markdown
+or plain text document goes as it is; an HTML document and a rich text
+document are turned into Markdown first, so headings, bold, italic,
+lists and links come through.</p>
+<p><strong>Your password is never saved.</strong> It is sent once, to
+sign in. What QUILL Lite keeps is the sign-in that WriteFreely gives
+back, in the Windows Credential Manager, so you do not have to sign in
+every time. QUILL uses the same sign-in, so signing in from either
+editor signs in both.</p>
+<p><strong>Signing out.</strong> Choose <strong>Tools &gt; Share &gt;
+Sign Out of WriteFreely</strong> (<code>Alt+T</code>, <code>V</code>,
+<code>O</code>), or press <strong>Sign Out</strong> in the Publish to
+WriteFreely window. QUILL Lite ends the sign-in on your instance and
+forgets it on this computer. It keeps your instance address and
+username, so next time you only type the password. If your instance
+cannot be reached, QUILL Lite still forgets the sign-in here and says
+so.</p>
+<p>If your sign-in has ended on the instance (it was signed out
+somewhere else, or it expired), QUILL Lite says so and asks you to sign
+in again; nothing is lost. QUILL Lite talks to your instance only when
+you sign in, publish or sign out, and never in Safe Mode.</p>
+<h2 id="microblog-and-micropub">Micro.blog and Micropub</h2>
+<p>Micro.blog is a home for short and long blog posts, and Micropub is
+the open standard it uses to take posts from apps. Many other IndieWeb
+sites speak Micropub too. QUILL Lite can send the document you are
+writing to your site, or save it there as a draft, in a few
+keystrokes.</p>
+<ol type="1">
+<li>Choose <strong>Tools &gt; Share &gt; Publish to Micro.blog or
+Micropub…</strong> (<code>Alt+T</code>, <code>V</code>,
+<code>M</code>).</li>
+<li>The first time, QUILL Lite asks you to sign in. The <strong>Site
+address</strong> box already says <code>micro.blog</code>; for another
+site, type its address, such as <code>example.com</code>. Then sign in
+one of two ways:
+<ul>
+<li><strong>Paste an app token</strong> into the <strong>App
+token</strong> box and press <strong>Sign In</strong>. On Micro.blog,
+make a token on the website under <strong>Account</strong>, then
+<strong>App tokens</strong>. Other sites put theirs in their settings,
+often under app tokens or Micropub.</li>
+<li>Or press <strong>Sign In with Browser</strong>. Your site’s own
+sign-in page opens in your web browser, where you approve QUILL Lite.
+Come back to QUILL Lite afterwards: it tells you whether the sign-in
+worked. Press Escape to stop waiting. If the site turns the sign-in
+down, the window stays open, QUILL Lite says why, and the cursor goes
+back to the box to fix.</li>
+</ul></li>
+<li>QUILL Lite says “Getting your blogs” and opens <strong>Publish to
+Micro.blog or Micropub</strong>. The <strong>Title</strong> box holds
+the document’s title, ready to change: a first line such as
+<code># My Post</code> becomes the title (and is not repeated in the
+post), and otherwise it is the file’s name. Clear it for a short post
+with no title, which is how most Micro.blog posts look.</li>
+<li>In <strong>Where it goes</strong>, each of your blogs is listed
+twice: once to publish now, and once as its drafts, where only you can
+see the post until you publish it on the site. A site without several
+blogs is listed the same way, under its own name. The button says
+<strong>Publish</strong> or <strong>Save Draft</strong> to match.</li>
+<li>Press Enter. QUILL Lite says where the post is going, then opens a
+window that says where it went and gives its address. <strong>Copy
+Link</strong> puts the address on the clipboard, <strong>Open in
+Browser</strong> shows the post, and Escape closes the window.</li>
+</ol>
+<p>The first time, a drafts row is chosen, so nothing goes public by
+accident. After that, QUILL Lite starts where your last post went.</p>
+<p><strong>Drafts.</strong> QUILL Lite asks the site to keep a draft as
+a draft, then checks. If the site published it anyway, the window says
+so plainly, because readers can then see it. If the site does not say,
+the window asks you to check the post before you share its link.</p>
+<p><strong>How the post is written.</strong> Micro.blog takes Markdown,
+so a post to Micro.blog goes as Markdown. Every other site gets HTML,
+the form every Micropub site understands. Either way, headings, bold,
+italic, lists and links come through, and a rich text or HTML document
+is converted first.</p>
+<p><strong>No password is ever saved.</strong> QUILL Lite keeps only the
+token, in the Windows Credential Manager, so you do not have to sign in
+every time. With Sign In with Browser you type your password into your
+site’s own page, never into QUILL Lite. QUILL uses the same sign-in, so
+signing in from either editor signs in both.</p>
+<p><strong>Signing out.</strong> Choose <strong>Tools &gt; Share &gt;
+Sign Out of Micro.blog or Micropub</strong> (<code>Alt+T</code>,
+<code>V</code>, <code>U</code>), or press <strong>Sign Out</strong> in
+the Publish window. QUILL Lite forgets the token on this computer and
+keeps your site’s address for next time. The token itself still works
+until you delete it on the site; on Micro.blog that is under
+<strong>Account</strong>, then <strong>App tokens</strong>. QUILL Lite
+says this when you sign out.</p>
+<p>If the site stops accepting the token, QUILL Lite says your sign-in
+has ended and asks you to sign in again; nothing is lost. QUILL Lite
+talks to your site only when you sign in or publish, and never in Safe
+Mode.</p>
 <h2 id="what-quill-lite-is-not">What QUILL Lite is not</h2>
 <p>QUILL Lite is a companion to <strong>QUILL for All</strong>. It is
 not meant to replace it.</p>

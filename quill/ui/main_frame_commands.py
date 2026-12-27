@@ -29,6 +29,18 @@ class CommandRegistryMixin:
             self._binding_for("file.reopen_last_session"),
         )
         self.commands.register(
+            "file.backup_family_settings",
+            "Back Up Family Settings",
+            self.backup_family_settings,
+            self._binding_for("file.backup_family_settings"),
+        )
+        self.commands.register(
+            "file.restore_family_settings",
+            "Restore Family Settings",
+            self.restore_family_settings,
+            self._binding_for("file.restore_family_settings"),
+        )
+        self.commands.register(
             "file.forget_external_change_answers",
             "Forget Remembered File-Change Answers",
             self.forget_external_change_answers,

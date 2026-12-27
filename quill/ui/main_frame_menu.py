@@ -126,6 +126,8 @@ class MenuBuilderMixin:
         self._id_undo_and_say = wx.NewIdRef()
         self._id_restore_backup = wx.NewIdRef()
         self._id_restore_previous_version = wx.NewIdRef()
+        self._id_backup_family_settings = wx.NewIdRef()
+        self._id_restore_family_settings = wx.NewIdRef()
         self._id_save_session = wx.NewIdRef()
         self._id_open_session = wx.NewIdRef()
         self._id_clear_recent_sessions = wx.NewIdRef()
@@ -407,6 +409,16 @@ class MenuBuilderMixin:
         file_menu.Append(
             self._id_restore_previous_version,
             self._menu_label(_("Restore Previous Version..."), "file.restore_previous_version"),
+        )
+        # The family's settings in one file, the same as QuillVille's Tools menu and
+        # QUILL Lite's File menu, for moving to a new computer.
+        file_menu.Append(
+            self._id_backup_family_settings,
+            self._menu_label(_("Back Up Family Settings..."), "file.backup_family_settings"),
+        )
+        file_menu.Append(
+            self._id_restore_family_settings,
+            self._menu_label(_("Restore Family Settings..."), "file.restore_family_settings"),
         )
         file_menu.AppendSeparator()
         # --- Current-file operations (Power Tools recirculation, menus.md Phase 4) ---
@@ -2799,7 +2811,7 @@ class MenuBuilderMixin:
         if self._feature_enabled("core.bw_whisperer"):
             tools_menu.AppendSubMenu(whisperer_menu, _("B&ITS Whisperer"))
 
-        # Share (Mastodon) ---------------------------------------------------
+        # Share (Mastodon, then the blogs) -----------------------------------------------------
         share_menu = wx.Menu()
         share_menu.Append(
             self._id_post_mastodon,
@@ -2828,6 +2840,7 @@ class MenuBuilderMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.mastodon_add_user_to_list(), id=self._id_mastodon_add_list
         )
+        self._append_blog_share_rows(share_menu)  # main_frame_blogs
         tools_menu.AppendSubMenu(share_menu, _("Sha&re"))
 
         self._id_global_hotkeys = wx.NewIdRef()

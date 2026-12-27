@@ -177,6 +177,20 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         station_menu.Append(restore_id, "&Restore from Backup...\tCtrl+Alt+Shift+W")
         self.frame.Bind(wx.EVT_MENU, lambda _e: back_up_radio_data(self), id=backup_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: restore_radio_data(self), id=restore_id)
+        # Every QUILL app's settings in one file, for moving to a new computer: the
+        # same rows and file as QuillVille's Tools menu and the other apps' File
+        # menus (Station is Radio's File menu). Ctrl+Shift+F10 and F11, as in Cast,
+        # Player and Scan: the editors' Ctrl+Alt+; and ' are the YouTube account keys here.
+        from quill.ui.family_backup_commands import append_family_backup_rows
+
+        append_family_backup_rows(
+            self,
+            station_menu,
+            app_key="radio",
+            app_name=_TITLE,
+            backup_label="Back Up Famil&y Settings...",
+            restore_label="Restore Family Settin&gs...",
+        )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._radio_open_add_custom(None), id=add_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._radio_open_link_finder(), id=find_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_manage_radio_favorites(), id=manage_id)

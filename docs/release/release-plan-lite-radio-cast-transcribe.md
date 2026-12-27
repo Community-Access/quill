@@ -387,6 +387,21 @@ python scripts/promote_release.py --app quillscan --version 1.3.1+1 --to stable 
     --notes-file docs/release/whats-new/whats-new-quillscan-1.3.1.md
 ```
 
+QUILL Scan 1.3.1 build 1 is Stable. 1.3.2 build 1 is the fix for a PDF whose
+working folder name ended in a space (the folder name now drops trailing
+spaces and dots), for people on 1.3.1, so its notes cover 1.3.2 only. Tag it
+`quill-quillscan-v1.3.2-build.1`. Its sign-off sheet is
+`docs/qa/signoffs/quillscan-1.3.2.md`.
+
+```powershell
+python scripts/publish_release.py --app quillscan --version 1.3.2 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.2.md --dry-run
+python scripts/publish_release.py --app quillscan --version 1.3.2 --build 1 --channel beta `
+    --dist standalone/quillscan/dist --notes-file docs/release/whats-new/whats-new-quillscan-1.3.2.md
+python scripts/promote_release.py --app quillscan --version 1.3.2+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillscan-1.3.2.md
+```
+
 ## QUILL 1.0.0
 
 QUILL's own release is built by `windows-release.yml` from a tag, so it is

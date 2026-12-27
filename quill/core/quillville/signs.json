@@ -125,8 +125,8 @@
     "quillscan": {
       "lit": true,
       "missing_signs": [],
-      "published": "1.3.1+1",
-      "version": "1.3.1",
+      "published": "1.3.2+1",
+      "version": "1.3.2",
       "waived": []
     },
     "quillville": {
@@ -185,8 +185,8 @@
     "weather": {
       "lit": true,
       "missing_signs": [],
-      "published": "3.2.2+1",
-      "version": "3.2.2",
+      "published": "3.2.3+1",
+      "version": "3.2.3",
       "waived": []
     }
   }

@@ -2,19 +2,87 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 25,
-  "generated_at": "2026-12-27T00:31:45Z",
-  "expires_at": "2027-03-27T00:31:45Z",
+  "sequence": 27,
+  "generated_at": "2026-12-27T20:25:50Z",
+  "expires_at": "2027-03-27T20:25:50Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.2.2+1"
+      "current": "3.2.3+1"
     },
     "beta": {
-      "current": "3.2.2+1"
+      "current": "3.2.3+1"
     }
   },
   "releases": [
+    {
+      "version": "3.2.3+1",
+      "tag": "quill-weather-v3.2.3-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-27T20:22:20Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-27T20:25:50Z",
+          "by": "promote_release.py",
+          "reason": "Owner approval for Weather 3.2.3; Beta bypassed, sign-off docs/qa/signoffs/weather-3.2.3.md"
+        }
+      ],
+      "published_at": "2026-12-27T20:22:20Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.2.3-build.1",
+      "notes_summary": "What's new since 3.2.2\n\n- Next hour speaks in clock times. The forecast comes in 15-minute periods that end on the quarter hour, and Next hour used to describe them as \"the first partial forecast period\" and \"the final period\", which was hard to follow. It now names the times, in the place's own time zone: \"This forecast covers 10:15 AM to 11:15 AM, in four 15-minute periods. The 15 minutes under way now, until 10:15 AM, are not counted in the total.\" When precipitation is first forecast, and when the last wet period ends, you hear the clock time and the minutes from now, for example \"between 10:30 AM and 10:45 AM (23 to 38 minutes from now)\". The amounts and the total are worked out as before.\n\n- Volunteer gauges name their source. The nearby rain gauge list in Recent Rain now ends with \"Source: CoCoRaHS, the Community Collaborative Rain, Hail and Snow Network (volunteer observers).\", the same way the NOAA estimate above it names its source.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.2.3.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.3-build.1/Quill-Weather-Portable-3.2.3.zip",
+          "size": 122628023,
+          "sha256": "b27cc4dd2fca1a0f50f6a4fccb938bc1f99ee58ed6a25653d677af579a417eb1"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.2.3.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.2.3-build.1/Quill-Weather-Setup-Shared-3.2.3.exe",
+          "size": 333899808,
+          "sha256": "19116b83dc897e7321529b2de5a9d8d8eac18555306ed69493f3cc7eb42ac9e5"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.2.2+1",
+        "3.2.1+2",
+        "3.2.0+2",
+        "3.2.0+1",
+        "3.1.1+1",
+        "3.1.0+1",
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.2.2+1",
       "tag": "quill-weather-v3.2.2-build.1",

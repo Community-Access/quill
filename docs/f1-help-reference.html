@@ -14079,7 +14079,7 @@ across its cells.</li>
 Shift+F10 opens its menu.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 469 audited sites (469 helped).</p>
+<p>Control coverage: 487 audited sites (487 helped).</p>
 <h3 id="every-window-and-what-it-is-for-16">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
@@ -14357,6 +14357,9 @@ first, with the line each one is on. Choose one and press Enter to go
 there. A mark is not a bookmark: a bookmark is somewhere you meant to
 keep, a mark is where you were standing before you went to look
 something up.</p>
+<p><strong>Micropub Post.</strong> Where the post went and its address,
+and whether a draft stayed a draft. Copy Link puts the address on the
+clipboard; Open in Browser shows the post.</p>
 <p><strong>More Dictation Settings.</strong> The finer dictation
 choices: holding the key to talk, the quiet preview of what is being
 heard, profiles for writing and for talking to the AI, and My Dictation
@@ -14433,6 +14436,14 @@ pack file.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Publish to Micro.blog or Micropub.</strong> Send this
+document as a post: check its title, then choose a blog to publish it on
+now, or its drafts to keep it where only you can see it. Nothing is sent
+until you press Publish or Save Draft.</p>
+<p><strong>Publish to WriteFreely.</strong> Send this document as a
+post: check its title, then choose one of your blogs to publish it for
+readers now, or Drafts to keep it where only you can see it. Nothing is
+sent until you press Publish or Save Draft.</p>
 <p><strong>QUILL AI Sign-In.</strong> Connect this computer to QUILL’s
 free AI. There is no account, no password and no email address. The
 window opens on an eight-character code: choose Open the Connect Page to
@@ -14537,6 +14548,13 @@ agree separately for every recording.</p>
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
 Control Z takes back.</p>
+<p><strong>Sign In to Micro.blog or Micropub.</strong> Sign in to
+Micro.blog or your own IndieWeb site, once: paste an app token, or
+approve QUILL in your browser. QUILL keeps only the token, never a
+password, and Sign Out forgets it.</p>
+<p><strong>Sign In to WriteFreely.</strong> Sign in to Write.as or your
+own WriteFreely instance, once. QUILL keeps only the sign-in the
+instance gives back, never your password, and Sign Out forgets it.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
@@ -14617,6 +14635,9 @@ before QUILL Lite starts using it. Use the Shared List goes ahead;
 Cancel keeps QUILL Lite’s own list.</p>
 <p><strong>Voice conversation silence.</strong> Choose how long ordinary
 speech must be quiet before a text-only request can send.</p>
+<p><strong>WriteFreely Post.</strong> Where the post went and its
+address. Copy Link puts the address on the clipboard; Open in Browser
+shows the post.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the control you were on first, then what the window you were in
 is for. Escape returns you to it.</p>
@@ -14829,6 +14850,15 @@ Change Font opens the chooser; this box reads back whatever you
 pick.</li>
 <li><code>choose_btn</code>: Open the font chooser and pick a face and
 size for the editor.</li>
+</ul>
+<h4 id="module-level-quillappslite_preferences_data_folderpy">(module
+level) (<code>quill/apps/lite_preferences_data_folder.py</code>)</h4>
+<ul>
+<li><code>button</code>: Choose where the QUILL family keeps the data it
+shares, such as a OneDrive or Dropbox folder, so two computers stay in
+step. QUILL Lite uses that folder for what it shares with QUILL: the
+dictionary, abbreviations and sound schemes. Its own settings stay on
+this computer; to carry them, use File, Back Up Family Settings.</li>
 </ul>
 <h4
 id="filechangeprefs-quillappslite_preferences_filespy">FileChangePrefs
@@ -16417,6 +16447,69 @@ before. Enter edits the step you are on.</li>
 and replace steps run in order. Enter edits the one you are on.</li>
 <li><code>close</code>: Close this window. Every change is already
 kept.</li>
+</ul>
+<h4
+id="writefreelysignindialog-quilluiwritefreely_dialogspy">WriteFreelySignInDialog
+(<code>quill/ui/writefreely_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.instance</code>: The address of your WriteFreely
+instance: write.as for Write.as itself, or your own instance’s address.
+https is added for you.</li>
+<li><code>self.username</code>: Your WriteFreely username, the name you
+sign in with.</li>
+<li><code>self.password</code>: Your WriteFreely password. It is sent
+once, to sign in, and never saved.</li>
+</ul>
+<h4
+id="micropubsignindialog-quilluimicropub_dialogspy">MicropubSignInDialog
+(<code>quill/ui/micropub_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.site</code>: Your site’s address: micro.blog for
+Micro.blog, or your own site’s address. QUILL finds where the site takes
+posts. https is added for you.</li>
+<li><code>self.token</code>: A token your site made for QUILL. On
+Micro.blog it is under Account, then App tokens; on another site, look
+for app tokens or Micropub in its settings. Leave it empty and press
+Sign In with Browser instead.</li>
+<li><code>self.browser_button</code>: Opens your site’s sign-in page in
+your web browser, where you approve QUILL. Then come back here: once the
+site answers, QUILL says so. Escape stops waiting and closes this
+window.</li>
+</ul>
+<h4 id="blogsigninwindow-quilluiblog_publish_dialogspy">BlogSignInWindow
+(<code>quill/ui/blog_publish_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.ok_button</code>: Signs in with what is typed above. The
+window stays open and says what went wrong if the site refuses.</li>
+<li><code>cancel</code>: Closes this window without signing in.</li>
+</ul>
+<h4
+id="blogpublishwindow-quilluiblog_publish_dialogspy">BlogPublishWindow
+(<code>quill/ui/blog_publish_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.title</code>: The post’s title, taken from the document’s
+first heading or its file name. Change it here, or leave it empty for a
+post with no title.</li>
+<li><code>self.where</code>: Where the post goes. A row that publishes
+puts it in front of readers now; a Drafts row keeps it unpublished,
+where only you can see it, until you publish it on the site.</li>
+<li><code>self.ok_button</code>: Sends the post to the place chosen in
+the list. The button says Save Draft when a Drafts row is chosen.</li>
+<li><code>cancel</code>: Closes this window without sending
+anything.</li>
+</ul>
+<h4 id="blogresultwindow-quilluiblog_publish_dialogspy">BlogResultWindow
+(<code>quill/ui/blog_publish_dialogs.py</code>)</h4>
+<ul>
+<li><code>self.report</code>: Where the post went, and its address. Read
+it line by line with the arrow keys; the buttons below copy or open the
+address, and Escape closes.</li>
+<li><code>self.copy_button</code>: Copies the post’s address to the
+clipboard.</li>
+<li><code>self.open_button</code>: Opens the post’s address in your web
+browser.</li>
+<li><code>close</code>: Closes this window. The post stays where it
+went.</li>
 </ul>
 </main>
 </body>

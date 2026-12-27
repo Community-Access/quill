@@ -1,10 +1,22 @@
 # QUILL Scan 1.3.0 Release Notes
 
-QUILL Scan 1.3.0 was released on 26 December 2026, and 1.3.1 follows it.
-These notes cover everything that is new since 1.2.0, grouped by what you are
-doing. The [QUILL Scan changelog](CHANGELOG.html) has the same changes in one
-list, with every earlier version. Help > About shows the exact version and
-build you have.
+QUILL Scan 1.3.0 was released on 26 December 2026, and 1.3.1 and 1.3.2
+follow it. These notes cover everything that is new since 1.2.0, grouped by
+what you are doing. The [QUILL Scan changelog](CHANGELOG.html) has the same
+changes in one list, with every earlier version. Help > About shows the exact
+version and build you have.
+
+## 1.3.2
+
+QUILL Scan 1.3.2 fixes a PDF that would not open. Scan keeps each PDF's pages
+in a working folder named after the first 20 characters of its file name.
+When those ended in a space, as they did for a user's PDF named "The Weekly
+Avocet - #733.pdf", Windows made the folder without the space, the first page
+could not be written into it, and the PDF could not be opened. The folder name
+no longer ends in a space or a dot, so the PDF opens. Kurzweil 1000 files and
+text files had the same problem and open too. Help > Check for Updates offers
+1.3.2 to 1.3.0 and 1.3.1, and your scanner, reading model and settings carry
+over.
 
 ## 1.3.1
 

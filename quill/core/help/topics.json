@@ -988,6 +988,22 @@
     ]
   },
   {
+    "id": "file.backup_family_settings",
+    "title": "Back Up Family Settings...",
+    "body": "Saves the settings of every QUILL app on this computer in one ordinary zip file, for moving to a new computer or keeping a copy: QUILL's, QUILL Lite's, Quill Radio's favorites and recording schedule, QUILL Cast's podcasts and the rest. It is the same file QuillVille's Back Up Family Settings makes, so any of them can restore it. Caches, logs, recordings and downloads are not in it, and neither are passwords, keys or sign-ins: Windows protects those for this computer only, so you sign in again on the new one.",
+    "keystrokes": [
+      "Ctrl+Alt+;"
+    ]
+  },
+  {
+    "id": "file.restore_family_settings",
+    "title": "Restore Family Settings...",
+    "body": "Puts back the settings in a family settings backup. It says which apps' settings the backup will change and asks before it does anything; if another QUILL app is open it asks you to close it first. Because QUILL itself is open, choosing Yes makes the restore ready rather than writing it: close QUILL, and the settings are put back the next time a QUILL app starts while no other QUILL app is open.",
+    "keystrokes": [
+      "Ctrl+Alt+'"
+    ]
+  },
+  {
     "id": "file.forget_external_change_answers",
     "title": "Forget Remembered File-Change Answers",
     "body": "Clears every \"don't ask me again\" answer you have given to the question QUILL asks when a file changes on disk while you have it open. After this, QUILL asks again. This is the only way to undo that checkbox; if you have not answered it for any file format, it tells you there is nothing to forget.",

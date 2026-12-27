@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 574.
+Editor commands with default bindings: 580.
 
 ## The QUILL editor
 
@@ -27,6 +27,8 @@ Editor commands with default bindings: 574.
 | Alt+Shift+0 | Recent Documents | `file.recent_documents` |
 | Alt+Shift+F12 | Reopen Last Session | `file.reopen_last_session` |
 | Alt+Shift+T | New Rich Text Document | `file.new_rich_document` |
+| Ctrl+Alt+' | Restore Family Settings | `file.restore_family_settings` |
+| Ctrl+Alt+; | Back Up Family Settings | `file.backup_family_settings` |
 | Ctrl+Alt+E | File Format | `file.file_format` |
 | Ctrl+Alt+N | New Plain Text Document | `file.new_plain_text_document` |
 | Ctrl+Alt+P | Page Setup... | `file.page_setup` |
@@ -325,6 +327,9 @@ Editor commands with default bindings: 574.
 | (unbound by default) | Language Servers... | `tools.language_servers` |
 | (unbound by default) | Mastodon Accounts... | `tools.manage_mastodon_accounts` |
 | (unbound by default) | Add a User to a Mastodon List... | `tools.mastodon_add_user_to_list` |
+| (unbound by default) | Sign Out of Micro.blog or Micropub | `tools.micropub_sign_out` |
+| (unbound by default) | Publish to Micro.blog or Micropub... | `tools.publish_to_micropub` |
+| (unbound by default) | Publish to WriteFreely... | `tools.publish_to_writefreely` |
 | (unbound by default) | Read Transcript... | `tools.read_transcript` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |
 | (unbound by default) | View Mastodon Profile... | `tools.view_mastodon_profile` |
@@ -333,6 +338,7 @@ Editor commands with default bindings: 574.
 | (unbound by default) | Speak Voice Status | `tools.voice_status` |
 | (unbound by default) | Listen for Hey QUILL (Wake Word) | `tools.voice_wakeword` |
 | (unbound by default) | Windows dictation command | `tools.windows_dictation_command` |
+| (unbound by default) | Sign Out of WriteFreely | `tools.writefreely_sign_out` |
 | Alt+F10 | Look Up Word... | `tools.look_up` |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |

@@ -38,6 +38,7 @@ from quill.core.lite.commands_words import DICTIONARY_ROWS, DICTIONARY_STATUS_RO
 __all__ = [
     "COMMANDS",
     "SEPARATOR",
+    "SHARE",
     "SUBMENU_SEP",
     "Command",
     "CommandRow",
@@ -71,6 +72,9 @@ Command = CommandRow  # the historical spelling, kept so callers may use either
 SUBMENU_SEP = "|"
 
 SEPARATOR: CommandRow = ("", "", "", "", "sep")
+
+#: Tools > Share: Mastodon, then WriteFreely, as in QUILL's submenu of that name.
+SHARE = "Share (&V)"
 
 COMMANDS: list[CommandRow] = [
     # The bar is Notepad's and WordPad's, in that order and with those names:
@@ -141,6 +145,11 @@ COMMANDS: list[CommandRow] = [
     # A KNOBE file's record (#4155), QUILL's window and words. No key, as in
     # QUILL: it answers for one kind of file, and rule 9 asks for a way in.
     ("&File", "Docu&ment Provenance...", "", "cmd_document_provenance", ""),
+    # Moving to a new computer: the family's settings in one file, the same as
+    # QUILL's File menu on the same chords (rule 2) and QuillVille's Tools menu.
+    # No access key: every letter in either phrase is taken in File.
+    ("&File", "Back Up Family Settings...", "Ctrl+Alt+;", "cmd_backup_family_settings", ""),
+    ("&File", "Restore Family Settings...", "Ctrl+Alt+'", "cmd_restore_family_settings", ""),
     *EXPORT_ROWS,  # Export as HTML, shared with QUILL (commands_review.py)
     ("&File", "", "", "", "sep"),
     # Ctrl+Alt+P, not the Ctrl+Alt+U it used to hold: that key is Check
@@ -873,24 +882,33 @@ COMMANDS: list[CommandRow] = [
     # owner decision 2026-12-25). Keyless here: QUILL's one chord for it is on its
     # leader, which rule 6 keeps away from anything QUILL Lite reaches plainly,
     # and rule 9 asks an occasional command for a way in -- Alt+T, V. Share is
-    # the name of QUILL's submenu for the same four rows.
-    ("&Tools", "Share &via Mastodon", "", "", "sub"),
-    ("&Tools|Share &via Mastodon", "&Post to Mastodon...", "", "cmd_post_to_mastodon", ""),
-    ("&Tools|Share &via Mastodon", "Mastodon &Accounts...", "", "cmd_mastodon_accounts", ""),
+    # the name of QUILL's submenu for the same rows; every letter of it is taken
+    # here, so V goes in parentheses, the Windows convention for that case. It
+    # was "Share via Mastodon" until WriteFreely joined it (2026-12-27): QUILL's
+    # two WriteFreely commands and windows (quill/ui/writefreely_commands.py).
+    ("&Tools", SHARE, "", "", "sub"),
+    (f"&Tools|{SHARE}", "&Post to Mastodon...", "", "cmd_post_to_mastodon", ""),
+    (f"&Tools|{SHARE}", "Mastodon &Accounts...", "", "cmd_mastodon_accounts", ""),
+    (f"&Tools|{SHARE}", "&View Mastodon Profile...", "", "cmd_view_mastodon_profile", ""),
     (
-        "&Tools|Share &via Mastodon",
-        "&View Mastodon Profile...",
-        "",
-        "cmd_view_mastodon_profile",
-        "",
-    ),
-    (
-        "&Tools|Share &via Mastodon",
+        f"&Tools|{SHARE}",
         "Add a User to a Mastodon &List...",
         "",
         "cmd_mastodon_add_user_to_list",
         "",
     ),
+    (f"&Tools|{SHARE}", "", "", "", "sep"),
+    (
+        f"&Tools|{SHARE}",
+        "Publish to &WriteFreely...",
+        "",
+        "cmd_publish_to_writefreely",
+        "",
+    ),
+    (f"&Tools|{SHARE}", "Sign &Out of WriteFreely", "", "cmd_writefreely_sign_out", ""),
+    (f"&Tools|{SHARE}", "", "", "", "sep"),  # Micropub: quill/ui/micropub_commands.py
+    (f"&Tools|{SHARE}", "Publish to &Micro.blog or Micropub...", "", "cmd_publish_to_micropub", ""),
+    (f"&Tools|{SHARE}", "Sign O&ut of Micro.blog or Micropub", "", "cmd_micropub_sign_out", ""),
     ("&Tools", "&Dictation", "", "", "sub"),
     *NOTE_SUBMENU_ROWS,  # Tools > Inline Notes (commands_review.py)
     ("&Tools", "", "", "", "sep"),
