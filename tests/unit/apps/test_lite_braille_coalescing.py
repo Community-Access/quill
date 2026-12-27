@@ -200,3 +200,15 @@ def test_reprobe_forgets_the_cached_detection() -> None:
     voice.reprobe()
 
     assert voice._probed_at == 0.0
+
+
+def test_explicit_owner_queue_invalidation_drops_stale_braille_callback() -> None:
+    engine = _Engine()
+    voice, timers = _voice(engine)
+    voice.braille("first")
+    voice.braille("private pending")
+    stale = timers[-1]
+    voice.invalidate_braille_queue()
+    voice.braille("fresh")
+    stale.fire()
+    assert engine.brailled == ["first", "fresh"]

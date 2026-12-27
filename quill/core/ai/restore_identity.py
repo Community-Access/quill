@@ -14,6 +14,7 @@ from quill.core.ai.conversation_model import (
     SessionState,
     Turn,
 )
+from quill.core.ai.restore_provenance import FileReceipt
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +48,7 @@ class TurnRestoreEvidence:
     complete: bool
     external_effects: bool = False
     frontier_id: str | None = None
+    provenance: tuple[FileReceipt, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)

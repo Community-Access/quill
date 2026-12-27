@@ -182,6 +182,8 @@ sent until you ask.
 - [Extras on a subscription or your own key](guide/lite-guide-10-ai-help.html#extras-on-a-subscription-or-your-own-key)
 - [Coding: project tasks, in the Developer profile](guide/lite-guide-10-ai-help.html#coding-project-tasks-in-the-developer-profile)
 - [Choose how you work with an agent](guide/lite-guide-10-ai-help.html#choose-how-you-work-with-an-agent)
+  - [Sessions, saved conversations and supervised work](guide/lite-guide-10-ai-help.html#sessions-saved-conversations-and-supervised-work)
+  - [Private output and conversation export](guide/lite-guide-10-ai-help.html#private-output-and-conversation-export)
   - [Quick local instructions in Terminal](guide/lite-guide-10-ai-help.html#quick-local-instructions-in-terminal)
   - [Find and review work without changing it](guide/lite-guide-10-ai-help.html#find-and-review-work-without-changing-it)
   - [Review a text exchange between two AIs](guide/lite-guide-10-ai-help.html#review-a-text-exchange-between-two-ais)

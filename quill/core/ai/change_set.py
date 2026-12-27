@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+from quill.core.ai.restore_provenance import FileReceipt, digest
 from quill.core.error_codes import CodedError
 
 __all__ = [
@@ -183,6 +184,7 @@ class ApplyReport:
     deleted: tuple[str, ...] = ()
     renamed: tuple[tuple[str, str], ...] = ()
     error: str = ""
+    provenance: tuple[FileReceipt, ...] | None = None
 
     @property
     def ok(self) -> bool:
@@ -303,7 +305,9 @@ class ChangeSet:
 
     # -- writing --------------------------------------------------------------- #
 
-    def apply(self, resolve: Callable[[str], Path]) -> ApplyReport:
+    def apply(
+        self, resolve: Callable[[str], Path], *, capture_provenance: bool = False
+    ) -> ApplyReport:
         """Write every accepted change together, or none; then forget the set.
 
         *resolve* turns a project path into an absolute one and refuses one
@@ -320,6 +324,7 @@ class ChangeSet:
         # Every name this turn makes, so two changes can never land on one
         # file -- whatever spelling each was proposed under (#4689 row 13).
         claimed: dict[str, str] = {}
+        receipt_names: dict[Path, str] = {}
 
         def claim(place: Path, name: str) -> None:
             key = os.path.normcase(str(place))
@@ -335,6 +340,8 @@ class ChangeSet:
                 if change.accepted_count == 0:
                     continue
                 target = resolve(change.path)
+                if capture_provenance:
+                    receipt_names[target] = change.path
                 if change.kind is ChangeKind.EDIT:
                     # The diff the person accepted was made against
                     # ``change.original``. If the file is no longer that text,
@@ -379,11 +386,31 @@ class ChangeSet:
                     renamed.append((change.path, change.new_path))
         except (ChangeSetError, CodedError, OSError) as error:
             return ApplyReport(error=str(error))
-        failure = _commit(staged, deletes, renames)
+        # Renames have no staged-byte receipt in this existing transaction.
+        # Their ordinary behavior is unchanged; restore readiness refuses them.
+        observed: list[tuple[Path, str | None, str | None]] | None = (
+            [] if capture_provenance and not renames else None
+        )
+        failure = (
+            _commit(staged, deletes, renames)
+            if observed is None
+            else _commit(staged, deletes, renames, observed=observed)
+        )
         if failure:
             return ApplyReport(error=failure)
+        provenance = None
+        if (
+            observed is not None
+            and len(observed) == len(receipt_names) == len(staged) + len(deletes)
+            and all(path in receipt_names for path, _old, _new in observed)
+        ):
+            provenance = tuple(
+                FileReceipt(receipt_names[path], old, new) for path, old, new in observed
+            )
         self.clear()
-        return ApplyReport(tuple(written), tuple(created), tuple(deleted), tuple(renamed))
+        return ApplyReport(
+            tuple(written), tuple(created), tuple(deleted), tuple(renamed), provenance=provenance
+        )
 
     # -- telling the model ------------------------------------------------------ #
 
@@ -441,7 +468,11 @@ def _outcome_for(change: FileChange) -> str:
 
 
 def _commit(
-    staged: list[tuple[Path, str]], deletes: list[Path], renames: list[tuple[Path, Path]]
+    staged: list[tuple[Path, str]],
+    deletes: list[Path],
+    renames: list[tuple[Path, Path]],
+    *,
+    observed: list[tuple[Path, str | None, str | None]] | None = None,
 ) -> str:
     """Write everything or nothing. Returns "" or the reason it was all put back."""
     temps: list[tuple[Path, Path]] = []
@@ -491,4 +522,13 @@ def _commit(
                 pass
         reason = (error.strerror if isinstance(error, OSError) else None) or error
         return f"Nothing was written, because {reason}."
+    if observed is not None:
+        # Only report exact existing backup bytes and the exact staged UTF-8
+        # bytes after the complete transaction succeeded. No post-write read
+        # is attributed to the agent, and evidence failure cannot undo a commit.
+        try:
+            desired = {path: digest(text.encode("utf-8")) for path, text in staged}
+            observed.extend((path, digest(old), desired.get(path)) for path, old in backups)
+        except Exception:  # noqa: BLE001 - evidence unavailable, existing commit still succeeded
+            observed.clear()
     return ""

@@ -135,7 +135,16 @@ def build_document_tools(
         emit,
         web=web,
     )
-    registry.register_app(EDITOR_APP, editor_tools(gateway, names=names))
+    tools = editor_tools(gateway, names=names)
+    command_ids = getattr(host, "document_command_ids", None)
+    if command_ids is not None:
+        for tool in tools:
+            if tool.name == "doc.run_command":
+                enum = tool.parameters["properties"]["command_id"]["enum"]
+                tool.parameters["properties"]["command_id"]["enum"] = [
+                    ident for ident in enum if ident in command_ids
+                ]
+    registry.register_app(EDITOR_APP, tools)
     return registry, gateway
 
 

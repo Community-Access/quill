@@ -187,12 +187,19 @@ def test_read_as_text_shows_the_message_exactly(wx_app) -> None:
 # -- Export Conversation... ------------------------------------------------
 
 
+def _export_lease():
+    from quill.core.announce.service import AnnouncementService
+    from quill.ui.agent_export_privacy import ConversationExportLease
+
+    return ConversationExportLease(AnnouncementService([]), None, object(), lambda: True)
+
+
 def test_export_writes_the_chosen_file_and_says_so(wx_app, tmp_path: Path) -> None:
     from quill.ui.ai_conversation_tools import export_conversation_to_file
 
     said: list[str] = []
     written = export_conversation_to_file(
-        None, PAIRS, said.append, choose=lambda _p, _n: tmp_path / "chat.txt"
+        None, PAIRS, said.append, lease=_export_lease(), choose=lambda _p, _n: tmp_path / "chat.txt"
     )
     assert written == tmp_path / "chat.txt"
     assert "You: Hello" in written.read_text(encoding="utf-8")
@@ -203,7 +210,12 @@ def test_cancelling_export_writes_and_says_nothing(wx_app, tmp_path: Path) -> No
     from quill.ui.ai_conversation_tools import export_conversation_to_file
 
     said: list[str] = []
-    assert export_conversation_to_file(None, PAIRS, said.append, choose=lambda _p, _n: None) is None
+    assert (
+        export_conversation_to_file(
+            None, PAIRS, said.append, lease=_export_lease(), choose=lambda _p, _n: None
+        )
+        is None
+    )
     assert said == [] and list(tmp_path.iterdir()) == []
 
 
@@ -213,7 +225,12 @@ def test_an_export_that_fails_is_said_in_words(wx_app, tmp_path: Path) -> None:
     said: list[str] = []
     blocked = tmp_path / "chat.txt"
     blocked.mkdir()  # a folder where the file should go: the write cannot land
-    assert export_conversation_to_file(None, PAIRS, said.append, choose=lambda *_: blocked) is None
+    assert (
+        export_conversation_to_file(
+            None, PAIRS, said.append, lease=_export_lease(), choose=lambda *_: blocked
+        )
+        is None
+    )
     assert said[-1].startswith("Could not export the conversation.")
 
 
@@ -304,22 +321,67 @@ def test_a_reply_shows_the_end_when_nobody_is_reading(wx_app) -> None:
 
 
 def test_export_from_the_window_never_touches_the_document(wx_app, monkeypatch, tmp_path) -> None:
-    from quill.ui import hosted_ai_chat
+    from quill.core.announce.service import AnnouncementService
+    from quill.core.lite.settings import Settings
+    from quill.ui import ai_conversation_tools
+    from quill.ui.agent_voice_host import AgentVoiceHooks
 
     inserted: list[str] = []
     said: list[str] = []
-    frame = _chat(said, on_insert=inserted.append)
-    exported: list[Any] = []
-    monkeypatch.setattr(
-        hosted_ai_chat,
-        "export_conversation_to_file",
-        lambda parent, pairs, announce: exported.append(list(pairs)),
-    )
+    settings = Settings()
+    owner = SimpleNamespace(settings=settings)
+    hooks = AgentVoiceHooks(settings, lambda: None, AnnouncementService([]), "lite", owner=owner)
+    frame = _chat(said, on_insert=inserted.append, voice=hooks)
+    target = tmp_path / "chat.txt"
+    monkeypatch.setattr(ai_conversation_tools, "_choose_export_path", lambda *_: target)
     try:
         _say(frame, "First")
         frame._export()
-        assert exported == [[("You", "First"), ("AI", "## Answer\n\nReply to First")]]
+        assert "Reply to First" in target.read_text(encoding="utf-8")
         assert inserted == []
+    finally:
+        frame.Destroy()
+
+
+def test_standalone_app_ask_export_retains_ordinary_route(wx_app, monkeypatch, tmp_path) -> None:
+    from quill.core.ai.agent_presenting import Presenting
+    from quill.ui import ai_conversation_tools
+    from quill.ui.hosted_ai_app_ask import AppAskFrame
+
+    said: list[str] = []
+    frame = AppAskFrame(
+        None,
+        _Service(),
+        announce=said.append,
+        facts=lambda: None,
+        subject="Example app",
+        about_facts="Local example",
+    )
+    target = tmp_path / "app.txt"
+    try:
+        frame._conversation.add("user", "Local question")
+        frame._conversation.add("assistant", "Local response")
+        monkeypatch.setattr(ai_conversation_tools, "_choose_export_path", lambda *_: target)
+        frame._export()
+        assert "Local response" in target.read_text(encoding="utf-8")
+        monkeypatch.setattr(ai_conversation_tools, "_choose_export_path", lambda *_: None)
+        said.clear()
+        frame._export()
+        assert not said
+
+        def protected(*_):
+            frame._presentation_policy = Presenting(enabled=True)
+            return target
+
+        target.write_text("existing", encoding="utf-8")
+        monkeypatch.setattr(ai_conversation_tools, "_choose_export_path", protected)
+        frame._export()
+        assert target.read_text(encoding="utf-8") == "existing"
+        monkeypatch.setattr(
+            ai_conversation_tools, "_choose_export_path", lambda *_: pytest.fail("protected")
+        )
+        frame._export()
+        assert "Exit Presenting" in said[-1]
     finally:
         frame.Destroy()
 

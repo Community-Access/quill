@@ -61,27 +61,76 @@ class ViewPosition:
     selection: tuple[int, int] = (0, 0)
 
 
+class ReaderDispatch:
+    """Revocable model subscriptions; old dispatch snapshots cannot revive them.
+
+    ConversationModel notifies a tuple of subscribers. Unsubscribing alone
+    does not revoke a callback already copied into that tuple. Each wrapper
+    checks its own lifetime, even when a host has since been reinitialized.
+    """
+
+    def __init__(self, model: ConversationModel) -> None:
+        self._model = model
+        self._active = True
+        self._detachers: set[Callable[[], None]] = set()
+
+    @property
+    def active(self) -> bool:
+        return self._active
+
+    def subscribe(
+        self, show: Callable[[ModelEvent], None]
+    ) -> tuple[Callable[[ModelEvent], None], Callable[[], None]]:
+        subscribed = self.active
+
+        def guarded(event: ModelEvent) -> None:
+            if subscribed and self.active:
+                show(event)
+
+        unsubscribe = self._model.subscribe(guarded) if subscribed else lambda: None
+
+        def detach() -> None:
+            nonlocal subscribed
+            if subscribed:
+                subscribed = False
+                self._detachers.discard(detach)
+                unsubscribe()
+
+        if subscribed:
+            self._detachers.add(detach)
+        return guarded, detach
+
+    def close(self) -> None:
+        self._active = False
+        for detach in tuple(self._detachers):
+            detach()
+
+
 class AgentViewsHost:
     def __init__(self, model: ConversationModel, show_classic: Callable[[Record], None]) -> None:
         self.model = model
         self._show_classic = show_classic
-        self._detach = model.subscribe(self._classic_event)
+        self._dispatch = ReaderDispatch(model)
+        _, self._detach = self._dispatch.subscribe(self._classic_event)
         self._active: Callable[[], None] | None = None
         self._capture: Callable[[], ViewPosition] | None = None
 
     def _classic_event(self, event: ModelEvent) -> None:
+        dispatch, model, show = self._dispatch, self.model, self._show_classic
         if event.kind == EventKind.APPENDED:
             for record_id in event.record_ids:
-                record = self.model.record(record_id)
+                if not dispatch.active:
+                    return
+                record = model.record(record_id)
                 if record.classic_text is not None:
-                    self._show_classic(record)
+                    show(record)
 
     def attach(self, show: Callable[[ModelEvent], None]) -> Callable[[], None]:
-        """Attach another formatter to the same records; return its detach."""
-        detach = self.model.subscribe(show)
+        """Attach another formatter; retirement revokes initial and later replay."""
+        guarded, detach = self._dispatch.subscribe(show)
         try:
-            show(ModelEvent(EventKind.APPENDED, tuple(r.id for r in self.model.records)))
-            show(ModelEvent(EventKind.STATE_CHANGED))
+            guarded(ModelEvent(EventKind.APPENDED, tuple(r.id for r in self.model.records)))
+            guarded(ModelEvent(EventKind.STATE_CHANGED))
         except BaseException:
             detach()
             raise
@@ -101,19 +150,26 @@ class AgentViewsHost:
         composer, runner, queued messages and permissions are owned by the
         window, not by a look. Only record-relative wayfinding crosses here.
         """
+        dispatch = self._dispatch
+        if not dispatch.active:
+            return
         position = self._capture() if self._capture is not None else initial
+        if not dispatch.active:
+            return
         detach = self.attach(show)
         try:
-            restore(position)
+            if dispatch.active:
+                restore(position)
         except BaseException:
             detach()
             raise
+        if not dispatch.active:
+            detach()
+            return
         if self._active is not None:
             self._active()
         self._active, self._capture = detach, capture
 
     def close(self) -> None:
-        self._detach()
-        if self._active is not None:
-            self._active()
+        self._dispatch.close()
         self._active = self._capture = None

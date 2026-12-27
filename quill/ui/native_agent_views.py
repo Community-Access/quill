@@ -49,6 +49,7 @@ from quill.ui.agent_voice_host import AgentVoiceBinding, AgentVoiceViewsMixin
 from quill.ui.agent_workbench_panel import AgentWorkbenchPanel
 from quill.ui.ai_conversation_tools import read_message_as_text
 from quill.ui.menu_lifetime import replace_menu_bar
+from quill.ui.native_task_minimize import minimize_help, return_minimized_session
 
 # All simple Ctrl+Shift and Alt+Shift letters are already taken in one editor.
 # Ctrl+Shift+L belongs to the editors' list formatting, never to an agent prompt.
@@ -81,9 +82,11 @@ def _models() -> list[ConversationModel]:
     return [view.model for view in list(_LIVE.values()) if not view._closed and view.window]
 
 
-def _open_session(identity: str) -> None:
+def _open_session(identity: str, source: NativeAgentViews | None = None) -> None:
     view = _LIVE.get(identity)
     if view is not None and view.window:
+        if source is not None and return_minimized_session(view, source):
+            return
         view.window.Raise()
         if view.active_panel is not None:
             view.active_panel.focus_messages()
@@ -237,7 +240,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
 
     def _open_any_session(self, identity: str) -> None:
         if identity in _LIVE:
-            _open_session(identity)
+            _open_session(identity, self)
         elif self._open_saved_callback is not None and any(
             row.id == identity for row in self._saved_sessions()
         ):
@@ -512,6 +515,7 @@ class NativeAgentViews(AgentVoiceViewsMixin, AgentViewsHost):
                 if getattr(self.window, "_idle_revisit_installed", False)
                 else ""
             )
+            + minimize_help(self.window)
         )
 
     def _on_key(self, event: Any) -> None:

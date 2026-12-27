@@ -322,6 +322,7 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin, RestoreEvidenceMixin):
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
         if self.changes.pending and result.status != "error":
             self._review_pending()
+        capture = self.checkpoints.open_turn
         checkpoint = self.checkpoints.close_turn()
         settled = settle(
             result.status,
@@ -331,7 +332,10 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin, RestoreEvidenceMixin):
             acted=bool(turn.written or turn.created or turn.deleted or turn.commands),
             reset_at=result.reset_at,
         )
-        self._finish_restore_evidence(turn, checkpoint, completed=settled.status == "completed")
+        with self._plan_lock:
+            self._finish_restore_evidence(
+                turn, checkpoint, completed=settled.status == "completed", capture=capture
+            )
         remember_settled("Project task", settled)  # raw words for a bug report (#2612)
         summary = words.turn_summary(
             turn.number,
@@ -554,7 +558,13 @@ class ProjectTaskRunner(ProjectPlanRunnerMixin, RestoreEvidenceMixin):
             for f in self.changes.files
             if f.accepted_count
         ]
-        report = self.changes.apply(self.project.resolve)
+        ticket = self._begin_restore_apply()
+        report = (
+            self.changes.apply(self.project.resolve, capture_provenance=True)
+            if ticket is not None
+            else self.changes.apply(self.project.resolve)
+        )
+        self._record_restore_apply(ticket, report)
         if not report.ok:
             self._restore_incomplete = True
             self.ui.note(report.error)

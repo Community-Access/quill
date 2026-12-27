@@ -105,6 +105,7 @@ def show_agent_plan_review(
     announce: Callable[[str], None],
     *,
     announce_ready: bool = True,
+    still_current: Callable[[], bool] = lambda: True,
 ) -> PlanReviewResult | None:
     """Return an explicit local review decision; never execute it."""
     if plan.review is not snapshot:
@@ -118,7 +119,7 @@ def show_agent_plan_review(
         text, note = dialog.plan.GetValue(), dialog.note.GetValue()
     finally:
         dialog.Destroy()
-    if plan.review is not snapshot:
+    if plan.review is not snapshot or not still_current():
         return None
     if text != snapshot.text and text.strip():
         snapshot = plan.edit(snapshot, text)

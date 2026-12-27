@@ -20,7 +20,7 @@ from quill.ui.assistant_reply_delivery import AssistantReplyDeliveryMixin
 from quill.ui.assistant_voice_question import AssistantVoiceQuestionMixin
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
-from quill.ui.surface_lifetime import window_is_going
+from quill.ui.surface_lifetime import destroy_event_matches, window_is_going
 
 SUGGESTED_PROMPTS: tuple[str, ...] = (
     "Summarize this document",
@@ -68,6 +68,7 @@ class AskQuillChatDialog(
         open_speech_player=None,
         rebuild_conversation=None,
         initial_prompt="",
+        presentation_owner=None,
     ) -> None:
         import wx
 
@@ -75,6 +76,7 @@ class AskQuillChatDialog(
 
         self._wx = wx
         self._assistant = assistant
+        self._presentation_owner = presentation_owner
         # Voice conversation mode (Companion). ``voice`` is a VoiceServices for mic
         # capture (Ctrl+F9) and spoken answers; ``signal_sound(name)`` plays an
         # earcon ("thinking"/"response"/"error"); ``open_speech_player(text)`` opens
@@ -159,6 +161,8 @@ class AskQuillChatDialog(
 
         self._model = ConversationModel(Session(title="Ask QUILL"))
         self._views = AgentViewsHost(self._model, self._append_classic)
+        self._reader_window_id = self.dialog.GetId()
+        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._on_reader_destroyed)
         # Hey QUILL Phase 4: a voice question routed here pre-fills the composer
         # so the user can confirm and send; voice never fires an AI request on
         # its own (a person stays in the loop for every network call).
@@ -288,6 +292,8 @@ class AskQuillChatDialog(
         ).start()
 
     def _on_availability_checked(self, available: bool, reason: str | None) -> None:
+        if getattr(self, "_closed", False) or window_is_going(self.dialog):
+            return
         if not available:
             self._show_setup(reason or "No AI provider is configured.")
         else:
@@ -1116,8 +1122,17 @@ class AskQuillChatDialog(
                 pass
         self.dialog.Destroy()
 
+    def _on_reader_destroyed(self, event: object) -> None:
+        if destroy_event_matches(event, self.dialog, self._reader_window_id):
+            self._closed = True
+            self._views.close()
+        event.Skip()
+
     def _stop_thinking(self) -> None:
         self._closed = True
+        views = getattr(self, "_views", None)
+        if views is not None:
+            views.close()
         self._withdraw_proposal()
         if getattr(self, "_thinking_timer", None) is not None:
             self._thinking_timer.Stop()

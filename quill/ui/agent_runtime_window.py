@@ -32,6 +32,16 @@ class AgentRuntimeMixin:
         if runner is not None:
             runner.end()
 
+    def _document_target_ready(self, *, announce: bool = True) -> bool:
+        target = getattr(getattr(self, "_hooks", None), "document_target", None)
+        if target is None or target.current():
+            return True
+        if announce:
+            from quill.ui.document_task_target import TARGET_CHANGED
+
+            self._hooks.announce(TARGET_CHANGED)
+        return False
+
     def _prepare_runtime_host(self) -> Any:
         """Create the existing host bridge and bind its review to the owner, not another window."""
         import wx

@@ -209,6 +209,10 @@ class AgentQueueMixin:
 
     def send_queued_now(self) -> None:
         """Send Now: steer it into the running turn, or start a turn with it."""
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         ident = self._selected_ident()
         if ident is None:
             return
@@ -259,6 +263,10 @@ class AgentQueueMixin:
 
     def steer(self) -> None:
         """Steer: add what is typed to the running turn, without stopping it."""
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         text = self.instruction.GetValue().strip()
         if not text:
             self._hooks.announce(messages.NOTHING_TO_SEND)
@@ -328,12 +336,16 @@ class AgentQueueMixin:
         """A turn is starting: its session takes the queue and reports its steers."""
         self._turn_session = session
         self._queue.release()
-        messages.attach(
-            session,
-            self._queue,
-            self._steer_outcome,
-            feed=self._queue_feeds_engine() and not getattr(self, "_plan_protected", False),
-        )
+        feed = self._queue_feeds_engine() and not getattr(self, "_plan_protected", False)
+        messages.attach(session, self._queue, self._steer_outcome, feed=feed)
+        target = getattr(self._hooks, "document_target", None)
+        if target is not None and feed and hasattr(session, "follow_up_source"):
+            # Verify and remove the queue item together on the UI thread.
+            bridge = self._host_bridge
+            queue = self._queue
+            session.follow_up_source = lambda: bridge.call(
+                lambda: queue.take_next() if target.current() else None, default=None
+            )
 
     def _queue_feeds_engine(self) -> bool:
         """Whether the engine takes the next queued message inside its own run.
@@ -361,7 +373,13 @@ class AgentQueueMixin:
         waiting = len(self._queue)
         if not waiting:
             return
-        if outcome is not None and getattr(outcome, "status", "") == "completed":
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        if (
+            outcome is not None
+            and getattr(outcome, "status", "") == "completed"
+            and AgentRuntimeMixin._document_target_ready(self)
+        ):
             # Queued as the turn was ending, after the engine last asked: it goes now.
             item = self._queue.items()[0]
             self._queue.delete(item.ident)

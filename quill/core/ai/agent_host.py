@@ -185,6 +185,17 @@ class AgentHost:
         self._tasks[key] = _OwnedTask(model, close_idle, request_stop, discard_hold)
         return key
 
+    def owns_registered_model(self, session_id: str, model: ConversationModel) -> bool:
+        """Read-only identity check for returning to an existing native window."""
+        self._check()
+        task = self._tasks.get(session_id)
+        return bool(
+            task is not None
+            and not task.released
+            and task.model is model
+            and model.session.id == session_id
+        )
+
     def can_revisit_idle(self, session_id: str, model: ConversationModel) -> bool:
         """Exact registered, settled native task; this never launches or activates it."""
         self._check()

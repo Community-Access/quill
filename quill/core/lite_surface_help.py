@@ -83,8 +83,8 @@ PURPOSES: dict[str, str] = {
         "Whether your ChatGPT plan may search the web, and Forget on This Computer."
     ),
     "Do a Document Task": (
-        "Tell a task-capable AI what to do to this document. Each change asks "
-        "first and is shown before it is applied; the task ends with a summary."
+        "Review each change before applying; the task ends with a summary. In View, Minimize "
+        "Task (Keep Running) keeps it open. Return by its task command; Close stops it."
     ),
     "Allow This Step?": "Whether the document task may take its next step.",
     "Use My ChatGPT Subscription": (

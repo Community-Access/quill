@@ -26,6 +26,7 @@ from quill.core.ai.conversation_model import (
     Turn,
 )
 from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence, turn_anchor
+from quill.core.ai.restore_provenance import matches_snapshot
 from quill.core.error_codes import CodedError
 
 _UUID = re.compile(r"[0-9a-f]{32}\Z")
@@ -41,6 +42,7 @@ class RestoreReadiness:
     files: RestorePreview | None = None
     model_digest: str = ""
     checkpoint_digest: str = ""
+    evidence_digest: str = ""
 
     @property
     def can_execute(self) -> bool:
@@ -142,7 +144,13 @@ def preview_project_restore(
         if anchor is None:
             return blocked("A turn lacks an exact user-instruction identity.")
         item = by_anchor.get(anchor)
-        if item is None or not item.closed or not item.complete:
+        if item is None or not item.closed:
+            return blocked("A selected turn has no complete, closed checkpoint evidence.")
+        if item.provenance is None:
+            return blocked(
+                "Accepted transaction provenance is missing or conflicting. No restore is safe."
+            )
+        if not item.complete:
             return blocked("A selected turn has no complete, closed checkpoint evidence.")
         if item.external_effects:
             return blocked(
@@ -152,7 +160,7 @@ def preview_project_restore(
             if _UUID.fullmatch(item.checkpoint_id) is None or item.checkpoint_id in ids:
                 return blocked("A selected checkpoint identity is invalid or reused.")
             ids.append(item.checkpoint_id)
-        elif any(
+        elif any(r.before != r.after for r in item.provenance) or any(
             (change := model.change_for(record.id)) is not None
             and (change.accepted is True or any(change.accepted_hunks))
             for record in turn.records
@@ -167,6 +175,7 @@ def preview_project_restore(
     except (CodedError, OSError, ValueError, TypeError, RuntimeError):
         return blocked("The exact retained checkpoint index cannot be read safely.")
     checkpoint_digest = hashlib.sha256(repr(records).encode("utf-8")).hexdigest()
+    evidence_digest = hashlib.sha256(repr(supplied).encode("utf-8")).hexdigest()
     current_frontier = records[-1].checkpoint_id if records else None
     if current_frontier == "" or last.frontier_id != current_frontier:
         return blocked("The project checkpoint history changed after this conversation.")
@@ -178,6 +187,7 @@ def preview_project_restore(
             tuple(suffix),
             model_digest=_fingerprint(model),
             checkpoint_digest=checkpoint_digest,
+            evidence_digest=evidence_digest,
         )
     chosen = records[-len(ids) :]
     if tuple(record.checkpoint_id for record in chosen) != tuple(ids):
@@ -185,6 +195,8 @@ def preview_project_restore(
     expected = {item.checkpoint_id: item.anchor for item in supplied if item.checkpoint_id in ids}
     for record in chosen:
         anchor = expected[record.checkpoint_id]
+        if not matches_snapshot(by_anchor[anchor].provenance, record.before, record.after):
+            return blocked("A checkpoint includes changes not evidenced by accepted transactions.")
         if (
             record.session_id != anchor.session_id
             or record.instruction_record_id != anchor.instruction_record_id
@@ -213,6 +225,7 @@ def preview_project_restore(
         preview,
         _fingerprint(model),
         checkpoint_digest,
+        evidence_digest,
     )
 
 

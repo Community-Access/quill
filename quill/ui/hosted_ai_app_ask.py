@@ -140,6 +140,42 @@ class AppAskFrame(AiChatFrame):
         )
         self.SetTitle(TITLE)
 
+    def _export(self) -> None:
+        """Existing standalone app export; no global privacy epoch is installed."""
+        from quill.ui.agent_export_privacy import EXPORT_HELD, write_export_snapshot
+        from quill.ui.agent_presenting_output import presenting
+        from quill.ui.agent_views_host import agent_window_is_live
+        from quill.ui.ai_conversation_tools import _choose_export_path
+
+        if presenting(self):
+            self._announce("Exit Presenting before exporting a conversation.")
+            return
+        conversation, view = self._conversation, self._views
+        snapshot = tuple(self._pairs())
+        if not snapshot:
+            self._announce("There is nothing in this conversation to export yet.")
+            return
+
+        def current() -> bool:
+            return (
+                agent_window_is_live(self, view)
+                and self._views is view
+                and self._conversation is conversation
+                and not presenting(self)
+                and tuple(self._pairs()) == snapshot
+            )
+
+        name = "AI conversation"
+        target = _choose_export_path(self, name)
+        if target is None:
+            return
+        if not current():
+            self._announce(EXPORT_HELD)
+            return
+        # This route has no authoritative service epoch. It must join a future
+        # owner transaction before global Presenting may be enabled.
+        write_export_snapshot(snapshot, target, self._announce, name, current)
+
     # -- the quick list ------------------------------------------------------- #
 
     def _add_before_message(self, panel: wx.Panel, sizer: wx.BoxSizer) -> None:

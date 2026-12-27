@@ -167,6 +167,11 @@ class ScreenReaderVoice:
             self._braille_out = CoalescingBrailleWriter(self._write_braille)
         return self._braille_out
 
+    def invalidate_braille_queue(self) -> None:
+        """Owner transaction hook only; not evidence of physical braille drain."""
+        if self._braille_out is not None:
+            self._braille_out.invalidate()
+
     def _write_braille(self, text: str) -> str:
         """One real write to the display; never raises. A display unplugged
         mid-sentence must not take the next announcement with it."""

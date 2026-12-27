@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 from quill.core.announce.adapters import BrailleSink
 from quill.core.announce.message import Announcement, Severity
+from quill.core.announce.service import AnnouncementService
 from quill.platform.windows import sr_announce
 from quill.ui.announce_wiring import (
     CoalescingBrailleWriter,
@@ -154,10 +155,9 @@ def test_sticky_error_decision_follows_a_replaced_settings_object(monkeypatch) -
         set_braille_enabled=lambda _v: None,
     )
     host = SimpleNamespace(settings=SimpleNamespace(announcement_braille_sticky_errors=True))
-    sinks: list = []
-    service = SimpleNamespace(add_sink=sinks.append)
+    service = AnnouncementService()
     _install_speech_and_braille(service, engine, host.settings, host)
-    braille_sink = sinks[-1]
+    braille_sink = service._sinks[-1]
 
     host.settings = SimpleNamespace(announcement_braille_sticky_errors=False)
     braille_sink.deliver(Announcement(text="Could not save", severity=Severity.ERROR))

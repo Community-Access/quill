@@ -100,7 +100,10 @@ class AssistantConversationToolsMixin:
             self._legacy_review_active = False
 
     def _on_export_conversation(self) -> None:
-        export_conversation_to_file(self.dialog, self._transcript, self._announce)
+        from quill.ui.agent_export_privacy import legacy_export_lease
+
+        lease = legacy_export_lease(self)
+        export_conversation_to_file(self.dialog, self._transcript, self._announce, lease=lease)
 
     # -- the fallback list (no WebView) ---------------------------------------
 

@@ -301,9 +301,20 @@ class SafeEditorToolGateway:
     def run_quill_command(self, command_id: str) -> bool:
         """Run a registered command, hard-floored to ``SAFE_TOOL_IDS``."""
         result = self._resolve(PermissionCategory.RUN_COMMAND, command_id=command_id)
+        # Scoped native document hosts bind the exact command and revision before
+        # the approval dialog opens; do not silently use a different selection.
+        prepare = getattr(self._host, "prepare_command", None)
+        execute = getattr(self._host, "run_prepared_command", None)
+        if result.blocked:
+            self._clear_to_proceed(result, f"Run command {command_id}?")
+            return False
+        snapshot = prepare(command_id) if callable(prepare) and callable(execute) else None
         if not self._clear_to_proceed(result, f"Run command {command_id}?"):
             return False
-        self._host.run_command(command_id)
+        if callable(prepare) and callable(execute):
+            execute(command_id, snapshot)
+        else:
+            self._host.run_command(command_id)
         self._record(
             "tool_call_completed",
             f"Ran command {command_id}.",

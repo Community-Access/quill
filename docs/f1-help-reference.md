@@ -7080,9 +7080,9 @@ Control coverage: 467 audited sites (467 helped).
 
 **Discard These Words.** The AI has changed these words. Yes throws them away and writes nothing; No keeps the review open.
 
-**Do a Document Task.** Tell a task-capable AI what to do to this document. Each change asks first and is shown before it is applied; the task ends with a summary.
+**Do a Document Task.** Review each change before applying; the task ends with a summary. In View, Minimize Task (Keep Running) keeps it open. Return by its task command; Close stops it.
 
-**Do a Project Task.** Tell the AI what to do in your project folder. It plans, reads and proposes changes; nothing is written until you accept it in Review Changes, and no command runs until you allow it. Plan, Changes and Output are one key each.
+**Do a Project Task.** Tell the AI what to do in your project folder. It plans, reads and proposes changes; nothing is written until you accept it in Review Changes, and no command runs until you allow it. Plan, Changes and Output have their own keys; View, Minimize Task (Keep Running), keeps the window open and Close stops it.
 
 **Document language.** Which markup this document is written in. It decides what Bold writes, what the heading keys write, which of the two tag pickers the Insert menu offers, and whether the cursor can tell you what list you are in. QUILL Lite reads it from the file name; this is where you say otherwise. Nothing in your document changes -- only what the keys write from now on. The choice lasts as long as this window is open.
 

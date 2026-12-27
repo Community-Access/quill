@@ -107,6 +107,7 @@ class AgentTaskHooks:
     voice: AgentVoiceHooks | None = None
     runtime_owner: Any = None
     editor_origin: Any = None
+    document_target: Any = None
 
 
 class AgentWindow(
@@ -293,6 +294,8 @@ class AgentWindow(
         notify_composer_changed(views)
         if views is not None and views.handle_terminal_command(raw):
             return
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         text = raw.strip()
         if not text:
             return
@@ -329,6 +332,8 @@ class AgentWindow(
 
     def resume(self) -> None:
         """Carry on a task held at a limit -- only ever because the person asked."""
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         if self._running or not self._held:
             self._hooks.announce(words.NOTHING_TO_RESUME)
             return
@@ -416,6 +421,8 @@ class AgentWindow(
     ) -> None:
         from quill.ui.agent_guided_host import configure_supervision
 
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         self._approval.reset()
         read_only = self._plan_launch(planning=planning, approved=approved)
         try:

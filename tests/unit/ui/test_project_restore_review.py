@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 from quill.core.ai.agent_presenting import Presenting
+from quill.core.ai.change_set import ChangeSet
 from quill.core.ai.checkpoints import CheckpointStore
 from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.project import Project
@@ -39,12 +40,21 @@ def fixture(tmp_path):
     store = CheckpointStore(project, tmp_path / "data")
     store.bind_turn(anchor)
     store.ensure_turn()
-    path.write_text("after")
+    changes = ChangeSet()
+    changes.propose_edit("a.txt", "before", "after")
+    changes.accept_all()
+    report = changes.apply(project.resolve, capture_provenance=True)
+    assert report.ok and report.provenance
     checkpoint = store.close_turn()
     model.append(RecordKind.ANSWER, "Edited.")
     model.finish("done")
     evidence = TurnRestoreEvidence(
-        anchor, checkpoint.checkpoint_id, True, True, frontier_id=checkpoint.checkpoint_id
+        anchor,
+        checkpoint.checkpoint_id,
+        True,
+        True,
+        frontier_id=checkpoint.checkpoint_id,
+        provenance=report.provenance,
     )
     owner = Owner()
     owner._model = model

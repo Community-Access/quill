@@ -29,6 +29,7 @@ from pathlib import Path
 import wx
 
 from quill.apps.lite_window_failures import report_open_failure, report_save_failure
+from quill.apps.lite_window_file_commit import DocumentFileCommitMixin
 from quill.apps.lite_window_word import DocumentWordMixin, open_mode_for
 from quill.core.lite import APP_NAME
 from quill.core.lite import recovery as recovery_mod
@@ -55,7 +56,7 @@ __all__ = ["DocumentFileMixin"]
 _TMP_SUFFIX = ".quilllite-tmp"
 
 
-class DocumentFileMixin(DocumentWordMixin):
+class DocumentFileMixin(DocumentFileCommitMixin, DocumentWordMixin):
     """Load, save, and the autosave copy. Composed onto ``DocumentFrame``."""
 
     # ------------------------------------------------------------------ #
@@ -194,20 +195,6 @@ class DocumentFileMixin(DocumentWordMixin):
             self._announce(prepared.open_note)
         return True
 
-    def _commit_rich(self, prepared: PreparedDocument) -> None:
-        """Hand the already-scanned, sanitised RTF to the TOM."""
-        self._check_mode_available(RICH)
-        self._set_mode_internal(RICH)
-        self.editor.set_rtf(prepared.rtf)
-        self._apply_rich_theme_colour()
-        if prepared.blocked:
-            self._announce("Removed for safety: " + ", ".join(prepared.blocked))
-
-    def _commit_plain(self, prepared: PreparedDocument) -> None:
-        self.encoding, self.newline = prepared.encoding, prepared.newline
-        self._set_mode_internal(PLAIN)
-        self.control.ChangeValue(prepared.text)
-
     def _load_recovery(self, slot: recovery_mod.RecoverySlot) -> None:
         """Restore a slot into this window, leaving it modified and unsaved.
 
@@ -226,6 +213,9 @@ class DocumentFileMixin(DocumentWordMixin):
         -- so an empty window sat under the name of a real file, and closing it
         and answering "No" deleted the only copy of the work.
         """
+        from quill.ui.document_task_target import replace_lite_document
+
+        replace_lite_document(self)
         self._loading = True
         restored = False
         try:
