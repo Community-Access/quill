@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from quill.core.ai.conversation_model import ConversationModel, RecordKind, Turn
+from quill.core.ai.conversation_model import (
+    ConversationModel,
+    Record,
+    RecordKind,
+    RecordState,
+    SessionState,
+    Turn,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,3 +40,32 @@ class TurnRestoreEvidence:
     complete: bool
     external_effects: bool = False
     frontier_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DirectRestoreLaunch:
+    """The exact new user record, passed only by an idle direct Send route."""
+
+    model: ConversationModel
+    record: Record
+    session_id: str
+
+    def anchor_for(self, instruction: str) -> TurnAnchor | None:
+        model = self.model
+        if (
+            model.session.id != self.session_id
+            or model.session.state
+            in (SessionState.WORKING, SessionState.NEEDS_YOU, SessionState.AT_LIMIT)
+            or any(record.state is RecordState.PENDING for record in model.records)
+            or not model.turns
+        ):
+            return None
+        turn = model.turns[-1]
+        if (
+            turn.records != (self.record,)
+            or turn.instruction != instruction
+            or turn.attachments
+            or turn.mentions
+        ):
+            return None
+        return turn_anchor(model, turn)

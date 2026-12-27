@@ -6,10 +6,11 @@ and its current model. It cannot resurrect a provider session or grant.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+
+from quill.core.ai.project_transcript import TurnLog
 
 from quill.core.ai.checkpoints import CheckpointStore, TurnRecord
-from quill.core.ai.project_transcript import TurnLog
 from quill.core.ai.restore_identity import TurnAnchor, TurnRestoreEvidence
 
 
@@ -35,6 +36,28 @@ class RestoreEvidenceMixin:
             self.checkpoints.bind_turn(anchor)
         self._restore_anchor = anchor
         self._restore_incomplete = False
+
+    def invalidate_restore_evidence(self, anchor: TurnAnchor) -> None:
+        """A compound stage cannot be represented by its first instruction alone."""
+        if self._restore_anchor == anchor:
+            self._restore_incomplete = True
+        evidence = self._restore_evidence.get(anchor)
+        if evidence is not None:
+            self._restore_evidence[anchor] = replace(evidence, complete=False)
+
+    def abandon_restore_launch(self, anchor: TurnAnchor) -> bool:
+        """A failed initialization must not leave an unopened capture bound."""
+        if self._restore_anchor != anchor:
+            return False
+        self._restore_incomplete = True
+        if not self.checkpoints.abandon_unopened_binding(anchor):
+            # An open capture is preserved; never erase its evidence or call undo.
+            return False
+        self._restore_evidence[anchor] = TurnRestoreEvidence(
+            anchor, None, closed=False, complete=False
+        )
+        self._restore_anchor = None
+        return True
 
     def _finish_restore_evidence(
         self, turn: TurnLog, checkpoint: TurnRecord | None, *, completed: bool

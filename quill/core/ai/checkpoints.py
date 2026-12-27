@@ -42,9 +42,10 @@ from uuid import uuid4
 from quill.core.ai.change_set import write_bytes_atomic
 from quill.core.ai.checkpoint_capture import read_exact_bytes
 from quill.core.ai.project import Project
-from quill.core.ai.restore_identity import TurnAnchor
 from quill.core.error_codes import CodedError
 from quill.core.storage import read_json, write_json_atomic
+
+from quill.core.ai.restore_identity import TurnAnchor
 
 if TYPE_CHECKING:
     from quill.core.ai.checkpoint_preview import RestorePreview
@@ -276,6 +277,14 @@ class CheckpointStore:
             raise CheckpointError("This conversation turn already has a checkpoint.")
         self._anchor = anchor
         self.last_bound_capture_complete = False
+
+    def abandon_unopened_binding(self, anchor: TurnAnchor) -> bool:
+        """Release only a matching initialization that captured no files."""
+        if self._anchor != anchor or self._open is not None:
+            return False
+        self._anchor = None
+        self.last_bound_capture_complete = False
+        return True
 
     def ensure_turn(self) -> TurnRecord:
         """Start the current turn's record, once, just before its first change."""
