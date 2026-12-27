@@ -517,7 +517,7 @@ class UpdatesMixin(QuietMomentMixin):
 
             manifest = check.manifest
             wheel_list = "\n".join(f"- `{wheel.filename}`" for wheel in manifest.wheels)
-            notes = manifest.notes or "_(no release notes provided)_"
+            notes = _strip_md_to_plain(manifest.notes) or "No release notes were provided."
             proceed = self._show_message_box(
                 (
                     f"GLOW engine {manifest.version} is available "

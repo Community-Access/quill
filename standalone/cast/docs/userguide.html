@@ -367,9 +367,10 @@ Cast uses that word everywhere, so you always know what is new to
 you.</p>
 <h3 id="choosing-an-edition-and-opening-cast">Choosing an edition and
 opening Cast</h3>
-<p>These instructions describe <strong>QUILL Cast 2.0.0</strong>. Check
-<strong>Help &gt; About QUILL Cast</strong> for your exact build. Use
-the edition offered for your release.</p>
+<p>These instructions describe <strong>QUILL Cast 2.0.0</strong>.
+<strong>Help &gt; About QUILL Cast</strong> shows the version you have.
+Cast comes as a Setup program, which installs it, and as a Portable ZIP
+file you extract and run.</p>
 <ol type="1">
 <li>For <strong>Setup-Shared</strong>, run Setup from the Windows
 account that will use Cast. It installs Cast and the shared QuillVille
@@ -379,9 +380,11 @@ runtime for that account.</li>
 With <strong>Custom installation</strong>, keep
 <strong>Documentation</strong> selected if you want the guide and
 release notes.</li>
-<li><strong>Create a desktop icon</strong> is optional. On the final
-page, choose <strong>Launch QUILL Cast</strong> if offered, or open
-QUILL Cast from the Start menu. Both checkboxes start clear.</li>
+<li>Setup offers <strong>Create a desktop icon</strong>; it starts
+unchecked, and an update keeps whatever you chose last time.</li>
+<li>The last page has <strong>Launch QUILL Cast now</strong>, already
+checked, so QUILL Cast opens when you choose <strong>Finish</strong>.
+Uncheck it to open QUILL Cast from the Start menu later.</li>
 </ol>
 <p>For a <strong>Portable</strong> ZIP, extract the entire archive into
 a new writable folder. Open the extracted folder and run
@@ -514,10 +517,10 @@ editing keys; trees and lists keep their arrow navigation.</p>
 <ol type="1">
 <li>Press <strong>Ctrl+P</strong> to pause. Press it again and the
 episode carries on from the same spot.</li>
-<li>Press <strong>Shift+Right</strong> to skip forward 30 seconds. Press
-<strong>Shift+Left</strong> to skip back. Bare Left and Right stay with
-the focused control; in the Now Playing window, they seek while its
-slider has focus.</li>
+<li>Press <strong>Ctrl+Right</strong> to skip forward 30 seconds. Press
+<strong>Ctrl+Left</strong> to skip back 15 seconds. Plain Left and Right
+stay with the list you are in; in the Now Playing window, they move
+through the episode while its slider has focus.</li>
 <li>Press <strong>Ctrl+Up</strong> to make it louder and
 <strong>Ctrl+Down</strong> to make it quieter.</li>
 <li>Press <strong>Ctrl+.</strong> (Ctrl+Period) to stop.</li>
@@ -560,7 +563,8 @@ today: the <strong>Inbox</strong> is where new episodes wait until you
 decide about them, and <strong>Continue Listening</strong> holds
 anything you have started and not finished.</p>
 <p>The menus are across the top: Podcasts (Alt+P), Edit (Alt+I), View
-(Alt+V), Episode (Alt+E), Downloads (Alt+D), Window (Alt+W) and Help
+(Alt+V), Episode (Alt+E), Playback (Alt+B), Transcript (Alt+T),
+Downloads (Alt+D), Tools (Alt+O), AI (Alt+A), Window (Alt+W) and Help
 (Alt+H). Every menu item shows its key, so opening a menu is a gentle
 way to learn keys as you go.</p>
 <p>Chapter 2, Finding your way around, walks you through each place and
@@ -592,8 +596,8 @@ the rest of the window.</p>
 <td>Stop</td>
 </tr>
 <tr>
-<td>Shift+Right, Shift+Left</td>
-<td>Skip forward or back 30 seconds</td>
+<td>Ctrl+Right, Ctrl+Left</td>
+<td>Skip forward 30 seconds or back 15 seconds</td>
 </tr>
 <tr>
 <td>Ctrl+Up, Ctrl+Down</td>
@@ -902,26 +906,15 @@ its containing place.</li>
 <p>Walk into an empty place and Cast tells you, once, what fills it. In
 an empty Play Queue you hear “The queue is empty. Space on any episode
 adds it.”</p>
-<p>In the beta builds, a large place shows <strong>loading…</strong>
-while Cast prepares its counts and rows from a detached catalogue.
-Choosing another place discards the earlier result rather than moving
-you back when it finishes. Downloads remains a place in this main
-window, not a separate storage-report dialog. Opening, row publication
-and transport/status updates happen in small UI (user interface) steps.
-If you move focus while an opening is pending, its completion does not
-take focus back. Closing Cast during preparation also retires unfinished
-detached input in the background rather than waiting to free it.
-Responsiveness with a very large library is still being checked in the
-beta builds.</p>
-<p><strong>Ctrl+F5</strong> checks every podcast without repeatedly
-rebuilding the Podcasts tree as each feed answers. Expanded podcasts
-keep your selected episode while new rows and updated titles arrive.
-Moving a podcast to another folder leaves you on the next podcast where
-it came from, or on the previous podcast or containing folder if there
-is no next one. Rapid arrow presses keep the buttons pointed at your
-latest selection instead of updating every intermediate row. Closing
-Cast finishes pending file work and saves in the background while
-Windows continues processing events.</p>
+<p>A large place may say <strong>loading…</strong> for a moment while
+Cast gathers its rows. If you choose another place before it finishes,
+Cast stays where you went, and it never takes your focus back when the
+rows arrive.</p>
+<p><strong>Ctrl+F5</strong> checks every podcast. While the feeds
+answer, an open podcast keeps your selected episode as new rows arrive.
+When you move a podcast to another folder, Cast leaves you on the next
+podcast where it came from, or on the one before it if there is no next
+one.</p>
 <h4 id="making-the-places-list-your-own">Making the Places list your
 own</h4>
 <p>The list starts in the order most people find useful. You are not
@@ -1474,10 +1467,11 @@ the things that make listening richer: the Now Playing window, the show
 notes and their links, transcripts, bookmarks and your own notes. There
 is a lot here, so dip in for whatever you need today and leave the rest
 for another evening.</p>
-<p>Nearly everything here is on the <strong>Episode</strong> menu
-(Alt+E), and nearly every row on that menu has its own key. Give it a
-few days and you will stop opening the menu at all. Have something
-playing as you read, and try each key as you meet it.</p>
+<p>Nearly everything here is on the <strong>Playback</strong> menu
+(Alt+B) or the <strong>Episode</strong> menu (Alt+E), and nearly every
+row has its own key. Give it a few days and you will stop opening the
+menu at all. Have something playing as you read, and try each key as you
+meet it.</p>
 <h3 id="playing-and-pausing">Playing and pausing</h3>
 <p>Arrow to an episode in any list and press <strong>Enter</strong>. It
 plays, from where you left off if you have heard some of it before.</p>
@@ -1548,8 +1542,8 @@ percent.” The percentage is said only when Cast knows the episode’s
 length; it is rounded down, so it never says 100 percent before the end.
 Press it twice quickly to copy that sentence instead. It is the same key
 Quill Radio uses for Where Am I?, and it works in the Now Playing window
-too, where the Now Playing menu also has Time Remaining. New Episodes,
-which used to be on Ctrl+Shift+W, is now
+too, where the Now Playing menu also has Time Remaining. If you used
+Cast 1: New Episodes moved from Ctrl+Shift+W to
 <strong>Ctrl+Shift+F</strong>.</p>
 <p>If you would rather be walked through it, Help &gt; Tutorials has a
 lesson called <strong>Keys</strong>. It covers these skips, going to a
@@ -1582,7 +1576,10 @@ Preferences &gt; Playing if you want them for every podcast.</p>
 <p>Skipping in jumps is fine when you know how far to go. When you want
 to hear where the ad break ends, scanning is better.</p>
 <ol type="1">
-<li>While an episode plays, hold down <strong>Shift+Right</strong>.</li>
+<li>While an episode plays, open Now Playing
+(<strong>Ctrl+Alt+2</strong>) and hold down
+<strong>Shift+Right</strong>. Scanning works in the Now Playing window
+only.</li>
 <li>Cast says “Scanning forward, 4 times speed”, and the episode races
 along, still recognisable as speech.</li>
 <li>Let go when you hear the part you want. Cast drops back to exactly
@@ -1671,11 +1668,9 @@ looking at the best bits of the episode.</p>
 </tr>
 </tbody>
 </table>
-<p>Each key does one thing. Until 2.0, Ctrl+Alt+L was also Add Personal
-Audio, Ctrl+Alt+Shift+M was also Media Tools, and Ctrl+Alt+Shift+P was
-also Recent Problems, so one of each pair never worked. Add Personal
-Audio is now Alt+Shift+P, Media Tools (an Advanced row) is
-Ctrl+Alt+Shift+F1, and Recent Problems keeps Ctrl+Alt+Shift+P.</p>
+<p>If you used Cast 1, two of these keys changed: Add Personal Audio is
+now Alt+Shift+P, and Media Tools (an Advanced row) is
+Ctrl+Alt+Shift+F1.</p>
 <p>If you would rather be walked through it, Help &gt; Tutorials has a
 lesson called <strong>Chapters, and skipping what you did not come
 for</strong>.</p>
@@ -1706,9 +1701,6 @@ getting its words</h4>
 <p>The Chapter List can save the sound of a chapter and write down what
 is said in it. Both are cut from the downloaded file, so download the
 episode first.</p>
-<p><strong>Preview only.</strong> Earlier builds may replace an existing
-file in a batch. On those builds, save one item at a time and choose a
-new name for each one.</p>
 <p>Press the Applications key on a chapter and open
 <strong>Audio</strong>.</p>
 <ul>
@@ -1806,10 +1798,10 @@ audio</strong> filled with the clip’s words (cut to the server’s limit).
 Play the Clip plays exactly the audio that will be attached.
 <strong>Nothing is uploaded or posted until you press Post</strong>;
 Cast then says the post’s address.</p>
-<p>An account connected before QUILL could attach audio needs to sign in
-again once. Cast tells you so and offers two things: open the account
-list to remove it and add it back, or post the words and a link to the
-episode with no audio, which works without signing in again.</p>
+<p>A Mastodon account you connected some time ago may need to sign in
+again once before it can attach audio. Cast tells you so and offers two
+things: open the account list to remove the account and add it back, or
+post the words and a link to the episode with no audio.</p>
 <h4 id="when-an-episode-has-no-chapters">When an episode has no
 chapters</h4>
 <p>Most episodes come without any chapters. Cast can work some out for
@@ -1908,9 +1900,9 @@ Quill app: open Preferences (Ctrl+Comma) and press <strong>Speed
 Steps…</strong>. You can choose quarter steps (0.25, the starting
 choice), <strong>Fine speed steps (0.05)</strong>, a step of your own
 from 0.01 to 1, or a percentage of the current speed, so a press feels
-the same at 1 times and at 8 times. If you already used Cast before this
-change, Cast starts you on fine steps, exactly as the keys have always
-moved.</p>
+the same at 1 times and at 8 times. If you used an earlier version of
+Cast, it starts you on fine steps, the steps its keys have always moved
+by.</p>
 <p>To type a speed, press <strong>Ctrl+Alt+Shift+Up</strong> (Playback
 &gt; Speed &gt; Set Speed…). Type a number, such as 2.5, or a change to
 the speed you are at: <strong>x2</strong> or <strong>double</strong>,
@@ -1932,12 +1924,12 @@ and you never have to change it again.</p>
 <p>Press the same keys with nothing playing and you set the speed for
 every podcast that does not have its own. Cast tells you which one you
 changed.</p>
-<p>A speed set anywhere else, in Settings for This Podcast, Change Speed
-in the Podcast Manager or the shared default in Preferences, reaches the
-episode playing as soon as you save it. When it cannot, because a scan
-is holding the speed or an imported file has a speed of its own, Cast
-says so in the same sentence: “The episode playing stays at 1x.” It
-never says the speed is saved while the old one goes on playing.</p>
+<p>A speed set anywhere else, in Settings for This Podcast or the shared
+default in Preferences, reaches the episode playing as soon as you save
+it. When it cannot, because a scan is holding the speed or an imported
+file has a speed of its own, Cast says so in the same sentence: “The
+episode playing stays at 1x.” It never says the speed is saved while the
+old one goes on playing.</p>
 <blockquote>
 <p><strong>QUILLBee wants you to know:</strong> If an episode plays at a
 speed you didn’t expect, its podcast probably has a speed of its own.
@@ -1960,7 +1952,8 @@ pauses get shorter from that moment. Press it again to turn it off.</p>
 <li>While an episode plays, press <strong>Ctrl+E</strong> for Sound
 Enhancements.</li>
 <li>Check <strong>Smart Speed</strong>.</li>
-<li>Press OK. The episode carries on from the same spot.</li>
+<li>Press <strong>Apply</strong> (Alt+Y). The episode carries on from
+the same spot.</li>
 </ol>
 <p>Like speed, this belongs to the podcast that is playing, or to every
 podcast when nothing is playing. You can also turn on <strong>Shorten
@@ -2385,9 +2378,8 @@ an episode or chapter</h4>
 <p>Select a downloaded episode. Press <strong>Alt+Shift+T</strong> for
 <strong>Make a Transcript of This Episode…</strong>. You can also press
 <strong>Alt+T</strong>, then <strong>M</strong>, or use the episode’s
-<strong>Shift+F10</strong> menu. If Cast asks for a download, save the
-episode locally first. <strong>Alt+Shift+M</strong> turns <strong>App
-Sounds</strong> on or off.</p>
+<strong>Shift+F10</strong> menu. If Cast asks for a download, download
+the episode first.</p>
 <p>For a shorter job, press <strong>Alt+Shift+H</strong> for
 <strong>Make a Transcript of This Chapter…</strong> and choose a
 chapter. In <strong>Chapter List</strong> you can also open a chapter’s
@@ -2695,9 +2687,9 @@ heard at 24 seconds.” Press <strong>Enter</strong> to go to that
 person’s next turn after where you are reading. After their last turn it
 goes back to their first, and says so. If <strong>F</strong> is showing
 only someone else, the list shows everyone again so you can see the
-turn. <strong>W</strong> now also says how long the turn you are on
-runs, such as “2 minutes 10 seconds long”. A transcript without times
-lists turns only.</p>
+turn. <strong>W</strong> also says how long the turn you are on runs,
+such as “2 minutes 10 seconds long”. A transcript without times lists
+turns only.</p>
 <p><strong>Names and times</strong></p>
 <p>Press <strong>V</strong> to show or hide speakers. Press
 <strong>T</strong> to choose no timestamps, section headings only, each
@@ -2727,7 +2719,7 @@ file private, just as you would the original transcript.</p>
 <p>Transcripts are also how Cast works out chapters: when <strong>How
 long to spend looking</strong> is <strong>A while</strong> or longer in
 Preferences &gt; Chapters, Cast reads the published transcript to find
-where the sections start. Chapters found from a transcript now favour
+where the sections start. Chapters found from a transcript favour
 natural pauses. When the transcript shows a gap of two seconds or more,
 Cast is more likely to start a new section there. A podcast’s own
 chapters always come first. Cast only works out chapters for an episode
@@ -2842,15 +2834,10 @@ when it came from the Earshot app on your phone. Once you listen to it
 here, that goes away, because the place is yours again.</p>
 <p>If you also use Quill Radio, an unfinished audiobook chapter or
 recording from Radio shows up in the same list.</p>
-<p>Two more ways back:</p>
-<ul>
-<li>The <strong>Recently Played</strong> submenu on the Episode menu
-lists your last fifteen episodes. Choose one to play it.</li>
-<li><strong>Resume Last Episode on Launch</strong>
+<p>One more way back: <strong>Resume Last Episode on Launch</strong>
 (<strong>Ctrl+Alt+Shift+L</strong> on the Tools menu) starts your last
 episode as soon as Cast opens. I have it on. I open Cast with my coffee
-and the episode is already talking.</li>
-</ul>
+and the episode is already talking.</p>
 <h4 id="partly-played-episodes">Partly played episodes</h4>
 <p>An episode you have started and not finished is <strong>in
 progress</strong>, and Cast says so wherever it is listed. Its Status
@@ -3029,22 +3016,6 @@ numbers.</p>
 or the Podcasts tree, letters and arrows keep their usual navigation
 job. Turn off <strong>Winamp playback keys</strong> in Preferences &gt;
 Playing if you do not want the optional keys in Now Playing.</p>
-<h3 id="what-you-learned-and-where-to-go-next-2">What you learned, and
-where to go next</h3>
-<p>You can now listen exactly the way you like. You can skip and scan,
-hop between chapters and skip the ones you never want, give each podcast
-its own speed, shape the sound, and fall asleep with a sleep timer
-running. You can read the show notes, keep a moment with a bookmark or a
-note, and share it with a friend.</p>
-<p>Several lessons in Help &gt; Tutorials go over this chapter with you:
-<strong>Keys</strong>, <strong>Sleep and speed</strong>,
-<strong>Chapters, and skipping what you did not come for</strong>,
-<strong>Shape the sound</strong>, <strong>Now Playing</strong>,
-<strong>Keep a moment</strong>, and <strong>Show notes, and what else
-the podcast sent</strong>. Start with whichever one you want to feel at
-home with first.</p>
-<p>Next, Chapter 4, Finding podcasts you will love, helps you fill your
-library with more to listen to.</p>
 <h3 id="where-quill-casts-own-sounds-play">Where QUILL Cast’s own sounds
 play</h3>
 <p>QUILL Cast makes short sounds of its own when downloads start and
@@ -3055,8 +3026,8 @@ where they play, and you can turn them off.</p>
 again and they come back, on the same sound card as before. You hear a
 short sound as they go off, and another where they now play when they
 come back on, and both are spoken too. <strong>Playback &gt; Sound &gt;
-App Sounds</strong> has a check mark that shows whether they are
-on.</li>
+App Sounds</strong> has a check mark that shows whether they are on. It
+works wherever you are in QUILL Cast, the lists included.</li>
 <li><strong>Preferences (Ctrl+,) &gt; App Sounds Play On…</strong> lets
 you pick where they play:
 <ul>
@@ -3087,6 +3058,22 @@ used under the MIT licence. Choose one in the Sound Scheme window of
 QUILL or QUILL Lite, and QUILL Cast plays it too, from the next time it
 starts. Anything VS Code Signals has no sound for stays quiet, or is
 spoken instead.</p>
+<h3 id="what-you-learned-and-where-to-go-next-2">What you learned, and
+where to go next</h3>
+<p>You can now listen exactly the way you like. You can skip and scan,
+hop between chapters and skip the ones you never want, give each podcast
+its own speed, shape the sound, and fall asleep with a sleep timer
+running. You can read the show notes, keep a moment with a bookmark or a
+note, and share it with a friend.</p>
+<p>Several lessons in Help &gt; Tutorials go over this chapter with you:
+<strong>Keys</strong>, <strong>Sleep and speed</strong>,
+<strong>Chapters, and skipping what you did not come for</strong>,
+<strong>Shape the sound</strong>, <strong>Now Playing</strong>,
+<strong>Keep a moment</strong>, and <strong>Show notes, and what else
+the podcast sent</strong>. Start with whichever one you want to feel at
+home with first.</p>
+<p>Next, Chapter 4, Finding podcasts you will love, helps you fill your
+library with more to listen to.</p>
 <h2 id="chapter-4-finding-podcasts-you-will-love">Chapter 4: Finding
 podcasts you will love</h2>
 <p>This chapter is about filling your library. Someone mentions a
@@ -3105,11 +3092,7 @@ Its first two rows are the ones you will use most. <strong>Refresh All
 Now</strong> (Ctrl+F5) asks every podcast you follow whether it has
 anything new, and <strong>Add Podcast…</strong> (Ctrl+N) opens the
 window for finding new ones. The <strong>Add Podcast</strong> button in
-the main window (Alt+A) opens it too.</p>
-<p>During Refresh All Now, Cast waits until the requested feeds have
-finished before rebuilding the library tree and refreshing Podcast
-Manager, and it runs maintenance once at the end. This avoids repeating
-whole-library work for every feed in the run.</p>
+the main window opens it too.</p>
 <p>A few rows mentioned here show only in Advanced mode, and this
 chapter says which. The Command Palette (Ctrl+Shift+P) reaches them in
 either mode.</p>
@@ -3297,9 +3280,9 @@ dictation”.</li>
 <li>Press Enter to search, and arrow through the results as usual.</li>
 </ol>
 <p>Ctrl+F11 works in any text box in Cast: in the main window, and in
-the boxes inside dialogs such as Add Podcast and Search Everywhere. Put
-the cursor in the box first. Pressing the key does not move the focus,
-and QUILL Transcribe types wherever the focus is.</p>
+the boxes inside dialogs such as Add Podcast. Put the cursor in the box
+first. Pressing the key does not move the focus, and QUILL Transcribe
+types wherever the focus is.</p>
 <h4 id="what-happens-when-you-press-ctrlf11">What happens when you press
 Ctrl+F11</h4>
 <ul>
@@ -3364,16 +3347,15 @@ it sends anything, and No is the answer it starts on.</p>
 QUILL Transcribe’s start and stop key, or say “stop dictation”.</li>
 <li>Dictate Here is for typing into a box. Cast’s own commands are still
 keys and menus: you cannot say “play” to play an episode.</li>
-<li>QUILL Transcribe is new in November 2026. With it, every copy of
-Quill Cast and Quill Radio shows Dictate Here on its Edit menu, whether
-or not QUILL Transcribe is installed yet.</li>
+<li>Dictate Here is always on the Edit menu, whether or not QUILL
+Transcribe is installed yet.</li>
 </ul>
 <p>QUILL Transcribe is a separate, free app in the QuillVille family,
 beside QUILL, Quill Radio, Quill Weather, Quill Converter and Quill
 Inkwell. It types what you say into any program, not only into Cast.
-Install it once from its download page (from 1 November 2026), open it,
-and let it set itself up; from then on Ctrl+F11 in Cast starts it for
-you when it is not running.</p>
+Install it once from its download page, open it, and let it set itself
+up; from then on Ctrl+F11 in Cast starts it for you when it is not
+running.</p>
 <h3 id="following-acb-medias-podcasts">Following ACB Media’s
 podcasts</h3>
 <p>If you would like a full shelf to explore on your first day, Podcasts
@@ -3382,6 +3364,37 @@ every podcast in ACB Media’s directory at once. They are set to stream,
 so nothing starts a pile of downloads. Run it again later to pick up any
 new ones. It never adds the same podcast twice, so it is safe to press
 whenever you like.</p>
+<h3 id="adding-an-audiobook-collection">Adding an audiobook
+collection</h3>
+<p>An audiobook collection is a set of free audiobooks, such as
+Children’s Classics, Mystery and Detective, or Science Fiction. Each
+book becomes a podcast, with one episode for each chapter.</p>
+<p>The books come from LibriVox. LibriVox volunteers read books that are
+in the public domain, so anyone can hear them for free. Each collection
+holds the books LibriVox listeners download most.</p>
+<ol type="1">
+<li>Choose Podcasts &gt; <strong>Add an Audiobook Collection…</strong>
+(Ctrl+Alt+F9). The Add an Audiobook Collection window opens.</li>
+<li>Arrow through the <strong>Collections</strong> list. Each row says
+the collection’s name, how many books it has, and what it is.</li>
+<li>Press <strong>Enter</strong> on the one you want.</li>
+<li>Cast tells you how many books it is about to add, and how many you
+already have. Press <strong>Enter</strong> to add them, or
+<strong>Escape</strong> to add nothing.</li>
+<li>Cast says what it did, for example “Added 48 audiobooks from
+Children’s Classics. 2 were already in your list.”</li>
+</ol>
+<p>The books go in the Audiobooks folder, in a folder named after the
+collection. They play without downloading, so nothing starts a pile of
+downloads. Books you already have are skipped, so it is safe to add a
+collection again later. If Cast cannot reach the collections, it uses
+the copy it saved the last time it could, and says so.</p>
+<h4 id="one-book-from-librivox-or-loyal-books">One book from LibriVox or
+Loyal Books</h4>
+<p>Every book on LibriVox and on Loyal Books has its own podcast feed.
+On the book’s page, copy its RSS or podcast feed address. Then add it
+like any other podcast: press <strong>Ctrl+N</strong> and paste the
+address (see “Adding a podcast by its address”).</p>
 <h3 id="adding-a-podcast-by-its-address">Adding a podcast by its
 address</h3>
 <p>Sometimes a website, a newsletter or a friend gives you the feed
@@ -3762,18 +3775,17 @@ Folder…</strong>.</li>
 <strong>Folders</strong> tree. Select the destination and press Enter or
 choose <strong>Move Here</strong>.</li>
 </ol>
-<p><strong>Preview only.</strong> To narrow the list, type part of a
-name in <strong>Find folders</strong> and press Enter to review matches.
-Your podcast stays put while you check the tree. Use the arrow keys to
-choose the right folder, then press Enter in the tree to move the
-podcast. If there are no matches, edit the search or clear it. To move a
-podcast out of a folder, clear <strong>Find folders</strong>, choose
-<strong>Library (top level)</strong> in the tree and press Enter.</p>
+<p>To narrow the list, type part of a name in <strong>Find
+folders</strong> and press Enter to review matches. Your podcast stays
+put while you check the tree. Use the arrow keys to choose the right
+folder, then press Enter in the tree to move the podcast. If there are
+no matches, edit the search or clear it. To move a podcast out of a
+folder, clear <strong>Find folders</strong>, choose <strong>Library (top
+level)</strong> in the tree and press Enter.</p>
 <p>After moving, focus stays in the podcast tree on the next podcast in
-the source folder, or the previous one if you moved the last podcast. If
-no podcasts remain there, the containing folder is the fallback.
-Unchanged rows stay in place rather than the whole library being cleared
-and rebuilt.</p>
+the folder it came from, or the previous one if you moved the last
+podcast. If no podcasts remain there, focus goes to the folder
+itself.</p>
 <p>In the tree:</p>
 <ul>
 <li><strong>Enter</strong> on a podcast plays its next unplayed
@@ -3855,24 +3867,21 @@ wording</strong> chooses the default, a short timecode or time in
 words.</li>
 </ul>
 <p><strong>Place Columns…</strong> opens the column editor. Move a field
-up or down, hide what you do not want, and listen to the sample; this
-controls what the native list presents. By default the reader follows
-that column order.</p>
-<p><strong>Place Row Speech…</strong> is an optional independent spoken
-order. Choose this if you want the reader to hear different fields or a
-different order than those shown in the report columns. The sample row
-changes as you arrange the fields. The episode title stays available.
-Cast supplies the custom row name through the native Windows accessible
-list, not an extra spoken message. If the build cannot supply
-independent row names, Cast explains that and you can still use Place
-Columns. <strong>Speak in Column Order</strong> restores the normal
-native reading order without changing the visible columns. Escape in
-either editor changes nothing. F1 explains the focused control.</p>
-<p>The four view commands are keyboard-reachable through <strong>View
-&gt; Arrange</strong> or Shift+F10 &gt; Arrange on a row. They are
-menu-only rather than new global accelerators so editing a text field or
-using the existing Arrange shortcuts never triggers a view change by
-accident.</p>
+up or down, hide what you do not want, and listen to the sample. Your
+screen reader reads each row in that column order.</p>
+<p><strong>Place Row Speech…</strong> sets a spoken order of its own,
+for when you want to hear different fields, or the same fields in a
+different order, from the columns on screen. The sample row changes as
+you arrange the fields, and the episode title is always available. If
+your screen reader cannot be given a separate spoken order, Cast says
+so, and Place Columns still works. <strong>Speak in Column
+Order</strong> goes back to reading the columns as shown, without
+changing them. Escape in either editor changes nothing, and F1 explains
+the control you are on.</p>
+<p>These four commands have no keys of their own, so typing in a text
+box or using the Arrange keys never changes a view by accident. Reach
+them from <strong>View &gt; Arrange</strong>, or Shift+F10 &gt; Arrange
+on a row.</p>
 <h4 id="save-and-switch-named-layouts">Save and switch named
 layouts</h4>
 <p>Under <strong>View &gt; Arrange</strong>, choose <strong>Save
@@ -3883,14 +3892,14 @@ custom names, pins, list views, launch place and menu mode.
 <strong>Import Layout…</strong> adds a named layout from that file
 without activating it. Neither transfers media, credentials or
 subscriptions, and the imported layout does not run commands.</p>
-<p><strong>What Have I Changed?…</strong> lists individual ordered and
-pinned rows, hidden rows, renamed places, saved layouts, and active
-customizations. Select a single row to reset just that change, a list or
-place to reset all its settings, or choose Reset all active arrangement
-customizations. Removing a saved layout is separately listed and
-confirmed. Confirm to reset it; Escape or No leaves the settings
-unchanged. Saved named layouts and your library contents stay
-intact.</p>
+<p><strong>What Have I Changed?…</strong> lists everything you have
+arranged: moved and pinned rows, hidden rows, renamed places, saved
+layouts and other changes. Select one row to reset just that change, or
+a list or place to reset all of its settings, or choose <strong>Reset
+all active arrangement customizations</strong>. Removing a saved layout
+is a separate row, and Cast asks before it removes one. Cast asks before
+any reset; Escape or No leaves everything as it was. Resetting never
+touches your saved layouts or your library.</p>
 <h4 id="hide-rows-without-deleting-them">Hide rows without deleting
 them</h4>
 <p>On a New Episodes row, open Arrange and choose <strong>Hide from This
@@ -3902,27 +3911,24 @@ how many were hidden. <strong>Restore Hidden Row…</strong> removes that
 row’s hiding rule entirely. The subscription and files are not
 removed.</p>
 <p>To put a followed podcast away, choose <strong>Archive
-Podcast…</strong> and confirm. Cast hides the podcast from ordinary
-Places and lists without deleting its subscriptions, audio or listening
-position. Search can still find it. <strong>Restore Archived
-Podcast…</strong> brings it back. Archiving is distinct from a saved
-layout and a layout reset never unarchives a podcast. The Play Queue’s
-actual records are kept.</p>
+Podcast…</strong> and confirm. Cast hides the podcast from Places and
+lists, but you still follow it, and its audio and your place in it are
+kept. Find can still find it, and the Play Queue is not changed.
+<strong>Restore Archived Podcast…</strong> brings it back. Switching or
+resetting a layout never brings back an archived podcast.</p>
 <h4 id="my-commands-and-context-pins">My Commands and context pins</h4>
 <p>Choose <strong>View &gt; My Commands &gt; Edit My Commands…</strong>.
 Add a command from the Command Palette, move it earlier or later, or
-remove it from your own menu. The order is yours; the app’s original
-commands and keys are unchanged. Escape discards all edits. The saved
-menu only references command identifiers; it does not contain scripts or
-run a command simply because a layout was imported.</p>
+remove it from your own menu. The order is yours, and Cast’s own menus
+and keys do not change. Escape throws away your edits. Importing a
+layout never runs a command.</p>
 <p>On a row, press Shift+F10, open its Arrange submenu, choose
-<strong>Pin Context Command…</strong> and select an available registered
-command. It will appear first on that kind of row menu. Pin another to
-put it first as well, or <strong>Clear Context Command Pins</strong> to
-restore that context to its normal menu. Running a pinned command uses
-its ordinary availability and permission checks. A command removed from
-the app is not run. Name a layout to save its My Commands order and
-context pins together with its view.</p>
+<strong>Pin Context Command…</strong> and pick a command. It then comes
+first on the menu for that kind of row. Pin another to put it first as
+well, or choose <strong>Clear Context Command Pins</strong> to put that
+menu back the way it was. A pinned command is dimmed when it cannot run,
+just as it is elsewhere. Save a layout to keep your My Commands order
+and pins together with its view.</p>
 <h4 id="pin-to-top-and-undo-an-arrangement">Pin to Top and undo an
 arrangement</h4>
 <p>Choose a single place, folder, podcast in a folder, episode under a
@@ -4031,10 +4037,10 @@ and files stay in place.</p>
 <h4 id="make-a-collection-for-a-trip">Make a collection for a trip</h4>
 <ol type="1">
 <li>Choose a podcast or an episode. Personal Audio recordings work too.
-Press <strong>Alt+Shift+M</strong>. Choose <strong>New
+Press <strong>Alt+Shift+U</strong>. Choose <strong>New
 Collection</strong>, type <strong>For the car</strong> and press Enter.
 Escape at either prompt leaves the list unchanged.</li>
-<li>On another item, press <strong>Alt+Shift+M</strong> and choose
+<li>On another item, press <strong>Alt+Shift+U</strong> and choose
 <strong>For the car</strong>.</li>
 <li>In Favorites, press Enter on the collection. Use the Arrange keys to
 put the items in order. Delete removes a member from this collection
@@ -4110,8 +4116,9 @@ sentence. <strong>Copy Address</strong> copies the exact redirect
 address for the dashboard. <strong>Show Diagnostics</strong> checks your
 whole setup and lists every step of the last attempt, and <strong>Copy
 Diagnostics</strong> puts that report on the clipboard for an email to
-support@. The report never contains a password or token. The usual
-causes:</p>
+<a
+href="mailto:support@community-access.org">support@community-access.org</a>.
+The report never contains a password or token. The usual causes:</p>
 <ul>
 <li>a redirect address that is not exactly the one above;</li>
 <li>approving in the browser with a different Spotify account from the
@@ -4148,7 +4155,7 @@ little better.</p>
 it over coffee.</p>
 <p><strong>Checking.</strong> Cast learns about a new episode by reading
 the podcast’s feed, the list its publisher keeps. You can ask Cast to
-check at any time with F5. You can also give a podcast a
+check at any time with Ctrl+F5. You can also give a podcast a
 <strong>schedule</strong>, so it checks itself, every hour, at six in
 the morning, or around the time the podcast usually comes out.</p>
 <p><strong>New Episodes.</strong> Everything that arrives shows up in
@@ -4178,9 +4185,9 @@ offline or on a slow connection, and Cast can do it for you.</p>
 <p>Here is how most mornings go. Try it now with the podcasts you
 already follow.</p>
 <ol type="1">
-<li>Press <strong>F5</strong> (Podcasts &gt; Refresh All Now) to check
-every podcast you follow. Cast tells you how many it is checking, and
-the answers come in podcast by podcast over the next few seconds. If
+<li>Press <strong>Ctrl+F5</strong> (Podcasts &gt; Refresh All Now) to
+check every podcast you follow. Cast tells you how many it is checking,
+and the answers come in podcast by podcast over the next few seconds. If
 your podcasts have schedules, you can skip this step.</li>
 <li>Press <strong>Ctrl+Shift+F</strong> for New Episodes, or
 <strong>Ctrl+Shift+I</strong> for the Inbox.</li>
@@ -4260,10 +4267,10 @@ make a folder, select its parent, choose <strong>New Folder…</strong>,
 give it a name and confirm. Check that the new folder is selected, then
 choose <strong>Move Here</strong>.</li>
 </ol>
-<p><strong>Preview only.</strong> Enter in <strong>Find folders</strong>
-takes you to the matches for review. Press Enter in the tree to file the
-episodes. To return them to <strong>Inbox (top level)</strong>, clear
-the search first and choose that row.</p>
+<p>To narrow the tree, type in <strong>Find folders</strong>. Enter
+there takes you to the matches for review. Press Enter in the tree to
+file the episodes. To return them to <strong>Inbox (top level)</strong>,
+clear the search first and choose that row.</p>
 <p>With several episodes selected, Cast asks once for all of them. Once
 you file an episode from a podcast, Cast remembers the folder and files
 that podcast’s later episodes there too, and tells you it has done
@@ -4445,15 +4452,17 @@ header or an episode, then <strong>Move Marked Above</strong> or
 how many episodes moved.</p>
 <h4 id="filtering-the-queue-and-browsing-folders">Filtering the queue
 and browsing folders</h4>
-<p>Open the <strong>Queue View</strong> button in the main Play Queue,
-turn on <strong>Copy Podcast Folder Structure</strong>, then choose
-<strong>Folder Tree</strong> to open the native folder window. You can
-also press Ctrl+Shift+Q to reopen it while Folder Tree is selected. The
-folder window has a <strong>View</strong> button with <strong>Folder
-Tree</strong> and <strong>Flat List</strong>. Switching views doesn’t
-change that copy preference or what plays next. Expand and collapse
-folders with Right and Left. Unfiled episodes are at the root. Cast uses
-the flat list when the library has no folders.</p>
+<p>Above the Play Queue list sit a <strong>Filter episodes</strong> box
+and a <strong>Queue View</strong> button. Press Queue View, check
+<strong>Copy Podcast Folder Structure</strong>, then press Queue View
+again and choose <strong>Folder Tree</strong>. A window opens with the
+queue sorted into your podcast folders. While Folder Tree is chosen,
+Ctrl+Shift+Q opens that window again. Its <strong>View</strong> button
+switches between <strong>Folder Tree</strong> and <strong>Flat
+List</strong>; neither changes what plays next. Right Arrow opens a
+folder and Left Arrow closes it, and episodes from podcasts in no folder
+are at the top level. Folder Tree is dimmed when your library has no
+folders.</p>
 <p>Type part of an episode or podcast name in <strong>Filter
 episodes</strong>. Cast shows only matching episodes and the folders
 that contain them. Clear the filter to see the whole queue. Position
@@ -4494,10 +4503,10 @@ replaces that lineup.</p>
 <p>A lineup you save here is a <strong>QUILL Lineup</strong>, the same
 kind Chapter 9 is about, so you can open it with Ctrl+U, rename it,
 rearrange it, give it rules, and see it in Quill Radio too. Apply Lineup
-offers every Lineup that has episodes, including ones built by rules.
-Lineups saved before this version were playlists; Cast copies each one
-into Lineups once, and leaves the playlist where it was in
-Playlists.</p>
+offers every Lineup that has episodes, including ones built by rules. If
+you saved lineups in an earlier version of Cast, they were playlists;
+Cast copies each one into Lineups once, and leaves the playlist where it
+was in Playlists.</p>
 <h4 id="letting-old-episodes-expire">Letting old episodes expire</h4>
 <p>A daily news podcast goes stale fast. Yesterday’s headlines sitting
 in your queue take a turn they do not deserve. To have Cast take old
@@ -4530,19 +4539,19 @@ episodes</h3>
 <p>Until you tell it otherwise, Cast checks when you ask. There are
 three ways to ask:</p>
 <ul>
-<li><strong>F5</strong> (Podcasts &gt; Refresh All Now) checks
+<li><strong>Ctrl+F5</strong> (Podcasts &gt; Refresh All Now) checks
 everything you follow.</li>
-<li><strong>Refresh Feed</strong> on a podcast’s menu checks only that
-podcast. It is a Quick Action, so you can put it on a key.</li>
+<li><strong>F5</strong> (Podcasts &gt; Refresh Feed), or <strong>Refresh
+Feed</strong> on a podcast’s menu, checks only the selected podcast. It
+is a Quick Action too.</li>
 <li><strong>Refresh All Now</strong> on the Podcasts place’s
-Applications key menu does the same as F5.</li>
+Applications key menu does the same as Ctrl+F5.</li>
 </ul>
-<p>When you press F5, a separate, modeless progress window shows how
-many feeds have been checked. Feed requests run in the background, so
-you can switch back to the editor or keep using Cast. Closing the
-progress window hides it but does not stop the run. <strong>Stop
-remaining checks</strong> cancels feeds that have not started; a check
-already in progress finishes.</p>
+<p>When you press Ctrl+F5, a progress window shows how many feeds have
+been checked. The checks run in the background, so you can keep using
+Cast. Closing the progress window hides it but does not stop the run.
+<strong>Stop remaining checks</strong> cancels feeds that have not
+started; a check already in progress finishes.</p>
 <p>A check you asked for always answers, even when nothing is new.</p>
 <p>To have Cast check without being asked, open Preferences &gt;
 <strong>When Cast opens</strong>. <strong>Check when Cast opens</strong>
@@ -4578,7 +4587,7 @@ own.</p>
 <ol type="1">
 <li>Open Preferences (Ctrl+,) and choose <strong>Fetching</strong>. Make
 sure <strong>Look for new episodes on a schedule</strong> is checked.
-While it is off, Cast only checks when you press F5 or open Cast.</li>
+While it is off, Cast only checks when you ask or when Cast opens.</li>
 <li>Press <strong>Change Schedule…</strong>. The button says what the
 schedule is now.</li>
 <li>In <strong>Kind of schedule</strong> (Alt+K), choose one of five:
@@ -4602,14 +4611,14 @@ says about how often it changes.</li>
 </ul></li>
 <li>Press <strong>Save</strong>.</li>
 </ol>
-<p><strong>Preview only.</strong> Set times and days follow your Windows
-clock. A 06:00 check stays due at six in the morning when the clocks
-change. If the clock jumps from 02:00 to 03:00, a 02:30 check becomes
-due at 03:30 that day. When an hour repeats, the check is due the first
-time only. Cast also learns the local day and hour of publication, even
-if the feed lists times in another time zone. In <strong>Feed
-Check</strong>, “today” and “tomorrow” refer to your local dates. Quiet
-Hours can still delay a check.</p>
+<p>Set times and days follow your Windows clock. A 06:00 check stays due
+at six in the morning when the clocks change. If the clock jumps from
+02:00 to 03:00, a 02:30 check becomes due at 03:30 that day. When an
+hour repeats, the check is due the first time only. Cast also learns the
+local day and hour of publication, even if the feed lists times in
+another time zone. In <strong>Feed Check</strong>, “today” and
+“tomorrow” refer to your local dates. Quiet Hours can still delay a
+check.</p>
 <p>To give one podcast its own schedule, press Shift+F10 on it and
 choose <strong>Change Schedule…</strong>, or use <strong>Check for new
 episodes</strong> in its Settings for This Podcast. When you save, Cast
@@ -4626,9 +4635,9 @@ Fetching.</p>
 <p>A podcast between seasons, or one that has finished, does not need
 checking. Press Shift+F10 on it and choose <strong>Pause Updates for
 This Podcast</strong>. Cast stops checking and downloading it on its
-own, and everything you already have stays. F5 and Refresh Feed still
-check it when you ask. <strong>Resume Updates for This Podcast</strong>
-on the same menu wakes it up again.</p>
+own, and everything you already have stays. Refresh All Now and Refresh
+Feed still check it when you ask. <strong>Resume Updates for This
+Podcast</strong> on the same menu wakes it up again.</p>
 <h4 id="feed-check">Feed Check</h4>
 <p>Sometimes a podcast moves house or stops publishing, and its feed
 stops answering. When you wonder which of your sixty podcasts has gone
@@ -4855,37 +4864,21 @@ a feed that keeps failing, a podcast that has gone quiet, a download you
 started finished, the sleep timer’s last minute, or a personal audio
 import finished. Turning one off only stops the notice. The episodes
 still arrive, download and queue as usual.</p>
-<p>In <strong>Preferences &gt; Telling you</strong>, press
-<strong>Alt+H</strong> for <strong>Pop up a notification when a
-transcription finishes</strong>. This seventh switch starts on. The
-desktop notification switch applies too. If you turn off pop-ups, the
-entry remains in Notifications.</p>
-<p>Open <strong>Help &gt; Notifications…</strong> with
-<strong>Ctrl+Alt+Shift+F3</strong>. Cast also lists notices under
-<strong>View &gt; Notifications</strong>
-(<strong>Ctrl+Shift+N</strong>).</p>
-<p>Choose a completed transcript to open the read-only transcript
-reader. Use <strong>Find</strong>, <strong>Copy</strong>, <strong>Save
-As</strong> or <strong>Open in QUILL</strong>. Open in QUILL saves a
-copy under Documents. Transcripts from the shared profile are available
-here. Lite keeps its own profile.</p>
-<p>If a shared notice says the file is unreadable, keep the original. In
-the app that last saved it, save a separate copy as UTF-8 text, up to 32
-MB. You can open the copy with <strong>Read Transcript…</strong> in
-QUILL or QUILL Transcribe. For a missing or empty file, use a
-backup.</p>
-<p>Choose the notification or press Enter on its entry in
-<strong>Notifications</strong>. A failed transcription or a model
-download opens <strong>Progress</strong> on that attempt. Read
-<strong>Details</strong> and choose <strong>Retry</strong> if offered.
-If a dialog is in front, finish or close it first. Press
-<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
-time.</p>
-<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
-speech model downloads are still there after you restart. <strong>Clear
-List</strong> clears the session. To remove a saved download record,
-select it in <strong>Progress</strong> and choose
-<strong>Forget</strong>. This keeps the installed files.</p>
+<p><strong>Pop up a notification when a transcription finishes</strong>
+(Alt+H), in the same section, starts on. If you turn it off, the
+transcript is still listed in Notifications.</p>
+<p>Press Enter on a finished transcript in Notifications to open it in
+the transcript reader, where you can find, copy, save or open it in
+QUILL. If a notice says the transcript file cannot be read, keep the
+original file and use a backup if you have one. Enter on a failed
+transcription or model download opens <strong>Progress</strong> on that
+attempt: read <strong>Details</strong>, and choose
+<strong>Retry</strong> if it is offered.
+<strong>Ctrl+Shift+PageUp</strong> opens Progress at any time.</p>
+<p><strong>Activity</strong> (Shift+F9) also lists recent speech model
+downloads, even after you restart. To remove a download from the list,
+select it in Progress and choose <strong>Forget</strong>; the model
+stays installed.</p>
 <p>If a busy morning brings a flood of announcements, <strong>At most
 this many spoken announcements an hour</strong> sets a ceiling. Anything
 over it is folded into one summary instead of being said twenty times.
@@ -5053,13 +5046,6 @@ on. A Stream 3 on its USB-C cable shows in File Explorer as a device
 with an SD card folder rather than a drive; open that folder and paste
 with Copy Files.</p>
 <h4 id="keeping-disk-use-in-check">Keeping disk use in check</h4>
-<p><strong>Preview only.</strong> Cast keeps the audio for local shows,
-including Personal Audio, and episodes with no download address. This
-applies when you finish listening, when a queue entry expires and when
-Cast tidies by age, number of downloads or storage limit. A finished
-episode still shows as played. These files can leave you above your
-storage limit. Keep a separate copy of anything you cannot replace,
-especially before using an older build.</p>
 <p>Downloads add up. Preferences &gt; <strong>Data</strong> has two
 clean-up rules, both off until you set them:</p>
 <ul>
@@ -5072,10 +5058,13 @@ file</strong> when you finish an episode. With that on, an episode you
 take out of the Inbox with Delete is finished with too, so its download
 goes as well, and Cast says so. An episode you marked Keep This Episode
 is never deleted this way.</p>
+<p>None of these rules deletes your own audio, such as Personal Audio,
+or an episode Cast could not download again. Those files are kept even
+when that leaves you over your storage cap. Still, keep a separate copy
+of anything you cannot replace.</p>
 <p>Neither ever removes an episode that is in your queue or that you are
-partway through. To protect one podcast completely, check <strong>Never
-delete this podcast’s downloads</strong> in its Settings for This
-Podcast.</p>
+partway through. To protect one podcast completely, check <strong>Keep
+downloads</strong> under Storage in its Settings for This Podcast.</p>
 <p>A few more rows in Preferences &gt; Data, for when you want them:</p>
 <ul>
 <li><strong>Default retention</strong> chooses between keeping every
@@ -5453,16 +5442,9 @@ anything.</li>
 <p>You can move between sections before you save, and Cast keeps what
 you changed in each one. When you press Save, it tells you what changed.
 If you get lost in a long section, Alt+S takes you back to the Section
-list. Saving refreshes the current library place only when <strong>Hide
-caught-up podcasts</strong> changes which rows are visible; other
-preference changes and closing without changes do not trigger that
-reload. Cast applies your choices before writing the podcast library,
-application history, and any changed shared-family choices in the
-background. You hear one sentence when you press Save, such as
-“Preferences changed: 2 changes, in use now.” That is true the moment
-you hear it; it does not claim the files are written yet, and nothing
-more is said when they are. If a write fails, Cast tells you which save
-failed instead.</p>
+list. When you press Save you hear one sentence, such as “Preferences
+changed: 2 changes, in use now.” Your choices work straight away. If
+Cast cannot save them to disk, it tells you which part failed.</p>
 <p>Two sections have a shortcut by name. In the Command Palette
 (Ctrl+Shift+P), <strong>Fetching Preferences</strong> opens Preferences
 on Fetching, and <strong>Playing Preferences</strong> opens it on
@@ -5872,9 +5854,9 @@ sounds right, and Cast uses it whenever the name is spoken. Written, the
 name stays as it is.</p>
 <p><strong>What I care about in this podcast</strong> (Curation). A
 sentence or two in your own words, such as “the interviews, not the news
-round-up”. Nothing uses it yet. It is there so that AI help, when you
-turn it on, can suggest episodes the way you would choose them. It stays
-on this computer.</p>
+round-up”. <strong>AI &gt; Is This Episode for Me?</strong> needs it,
+and uses it to judge an episode the way you would. It is sent only with
+an AI request you make.</p>
 <p><strong>New episodes of this podcast are</strong> (Announcements).
 Urgent tells you about each new episode straight away, by name. Normal
 counts it in a summary. Quiet says nothing, though the episodes still
@@ -6122,16 +6104,11 @@ much is left without leaving what you are doing, and Show or Hide QUILL
 Cast. Cast already shows and hides on Ctrl+Alt+Shift+F12, so you only
 need a key for that one if you would like a different one as well.</li>
 </ol>
-<p>To change the show and hide key itself, choose <strong>File &gt; Show
-and Hide Key…</strong>. Type the combination, or press <strong>Record
-Key…</strong> (<strong>Alt+R</strong>) and then press the keys you want:
-Cast writes them out for you.</p>
 <p>The first time, Cast warns you that a system-wide key can take over
 the same key in other programs. If another program already owns a key,
 Cast leaves it alone.</p>
-<p>The Play/Pause hotkey does not bring Cast to the front. It also
-changes the pending play choice while an episode is loading. Stop
-followed by Play can load the episode again without restarting Cast.</p>
+<p>The Play/Pause hotkey does not bring Cast to the front. If an episode
+will not play, press Stop and then Play to load it again.</p>
 <p>The Keyboard reference at the end of this guide lists every key Cast
 comes with.</p>
 <p>The last steps of the <strong>Keys</strong> lesson, in Help &gt;
@@ -6300,7 +6277,7 @@ does not sign in QUILL or Quill Radio, and signing out of one leaves the
 others signed in. If another Quill app is already signed in, your
 browser remembers you and it takes one Allow. You stay signed in until
 you sign out or remove the app in ChatGPT’s settings; a brief problem on
-OpenAI’s side no longer signs you out.</p>
+OpenAI’s side does not sign you out.</p>
 <p>The last step of the <strong>Show notes, and what else the podcast
 sent</strong> lesson, in Help &gt; Tutorials, turns AI help on with
 you.</p>
@@ -6449,8 +6426,9 @@ while Cast tidies its downloads.</li>
 it suggests waits for you in a list, and nothing changes until
 Apply.</li>
 <li>It is sent titles, descriptions, show notes and transcripts. It is
-never sent a feed address, a file on your computer, where you are in an
-episode or your support ID.</li>
+never sent a feed address or your support ID, and it is sent a picture
+file from your computer only when you choose one in Ask About an
+Image.</li>
 <li>It is off in Safe Mode.</li>
 </ul>
 <h3 id="what-you-learned-and-where-to-go-next-5">What you learned, and
@@ -6571,26 +6549,24 @@ Then do it again whenever you have spent an evening sorting folders.</p>
 Backup, an Advanced row).</li>
 <li>Pick the backup file.</li>
 <li>Check the backup date and the number of podcasts. Restoring replaces
-podcasts, playlists, positions and notes on this computer. The current
-preview selects <strong>No</strong> first. Press Enter to cancel, or
-choose <strong>Yes</strong> to restore the selected backup.</li>
+podcasts, playlists, positions and notes on this computer. The answer
+starts on <strong>No</strong>, so Enter cancels. Choose
+<strong>Yes</strong> to restore the backup.</li>
 </ol>
 <p>The backup replaces the library on this computer. Anything playing
 stops first, and your podcasts are back straight away, with no restart.
 Cast says what came back. If the files were restored but the window
 could not show them, it says that too, and asks you to restart Cast to
 see your library.</p>
-<p><strong>If Restore fails</strong>, keep your original backup. Cast
-needs temporary space for the incoming files and the files they replace.
-Check available space before retrying a large backup. If Cast reports
-unreadable settings or damaged episode data, try a different complete
-copy.</p>
-<p>Cast prepares the files before replacing them. If a write fails, it
-tries to put the previous files back. If another program changed a file
-or Cast could not put a previous file back, the error can name a folder
-containing recovery copies. Keep that folder, check the library and save
-any newer changes before trying again. Leave Cast open until it reports
-the result. Recovery after a power failure is unverified.</p>
+<p><strong>If Restore fails</strong>, keep your backup file. A restore
+needs free disk space for the incoming files and for the files they
+replace, so check your space before you try a large backup again. If
+Cast says the backup holds unreadable settings or damaged episode data,
+try another backup.</p>
+<p>If a restore fails partway, Cast puts your previous files back. If it
+cannot, its message names a folder of recovery copies: keep that folder,
+and check your library before you try again. Leave Cast open until it
+tells you the result.</p>
 <h4 id="exporting-your-data-to-read">Exporting your data to read</h4>
 <p>Sometimes you want to look at your data, or use it in another
 program. In Advanced mode, <strong>Podcasts &gt; Export My Data</strong>
@@ -6660,11 +6636,8 @@ your place in each episode in step between them, through a folder you
 already sync with Dropbox, OneDrive, Google Drive, iCloud Drive or a
 network share. There is no account to make, and nothing goes anywhere
 except that folder.</p>
-<p>The window has its own key, <strong>Ctrl+Alt+F10</strong>, two along
-from Restore from a Backup’s Ctrl+Alt+F12, because like a restore it is
-something you set up once on each computer rather than every day. It
-works from anywhere in Cast’s main window. It opens the same window as
-the menu row, and it changes nothing until you press OK there.</p>
+<p>You set this up once on each computer. The window changes nothing
+until you press OK in it.</p>
 <ol type="1">
 <li>Press <strong>Ctrl+Alt+F10</strong>, or open the Tools menu (Alt+O)
 and choose <strong>Carry My Place Between Machines…</strong> (C).</li>
@@ -6732,7 +6705,8 @@ changes without you hearing about it.</li>
 first one and leaves the phone’s second folder alone.</li>
 </ul>
 <p>Once podcasts are shared, you decide how much another device may
-change here. These choices are in Sync Places, under the switch:</p>
+change here. These choices are in Carry My Place Between Machines, under
+the switch:</p>
 <ul>
 <li><strong>Podcasts followed on another device:</strong> <em>Follow
 them here too</em>, or <em>Tell me, and let me choose</em>. With the
@@ -7036,7 +7010,6 @@ Studio, QUILL Cast, Quill Beacon and QUILL Social. QUILL and QUILL Lite
 are different: there Alt+Shift with F6 to F11 are editing commands, and
 the Scribe commands have no key until you give them one in the Keymap
 Editor.</p>
-<p>When something goes wrong:</p>
 <p>When something goes wrong, you hear one sentence that names Scribe
 for Documents and the file, and usually Scribe’s own reason. QUILL Cast
 adds a code, such as QUILL-SCRIBE-PAGES, which you never hear. It is in
@@ -7311,19 +7284,20 @@ download that failed, <strong>Copy Details</strong> copies just that
 one: what Cast said, the podcast and episode, the name of the server,
 the time and Cast’s version, never a full address, a user name or a
 password. The same <strong>Copy Details</strong> is on a failed
-episode’s own context menu (Applications key) in the main window and the
-Podcast Manager. Cast says “Details copied”. Anything Cast tried to do
-on its own and could not, such as reading a podcast’s chapters,
-processing a download’s audio or looking at a watched folder, is written
-here too, even when it was not worth interrupting you for.</li>
+episode’s own context menu (Applications key) in the main window. Cast
+says “Details copied”. Anything Cast tried to do on its own and could
+not, such as reading a podcast’s chapters, processing a download’s audio
+or looking at a watched folder, is written here too, even when it was
+not worth interrupting you for.</li>
 </ul>
 <p>A few things take a while, and Cast keeps you posted without
-chattering. When you press F5 to check every podcast, it says how far it
-has got every quarter of the way, then one sentence at the end: “Checked
-40 feeds: 6 new episodes from 4 podcasts.” Download All Episodes does
-the same for a batch. Those closing sentences go into Activity, along
-with your exports and each podcast you follow, so F9 can say the last
-one again and Open Folder can find a file you just saved.</p>
+chattering. When you press Ctrl+F5 to check every podcast, it says how
+far it has got every quarter of the way, then one sentence at the end:
+“Checked 40 feeds: 6 new episodes from 4 podcasts.” Download All
+Episodes does the same for a batch. Those closing sentences go into
+Activity, along with your exports and each podcast you follow, so F9 can
+say the last one again and Open Folder can find a file you just
+saved.</p>
 <p>Cast never leaves you wondering whether a button worked. Every button
 and every key ends in a sentence: what happened, or why nothing could.
 When something is busy, Cast says so as it starts, such as “Searching…”
@@ -7386,10 +7360,8 @@ away and have Cast open again afterwards, or <strong>Install when I
 close</strong> (Alt+C) to keep listening and update the next time you
 close Cast.</li>
 </ol>
-<p>Help &gt; About shows your version with a build number, such as 2.0.0
-(build 1). The build number tells you which build of a version you have:
-when a fix comes out without a new version number, it is a newer build,
-and Check for Updates offers it.</p>
+<p><strong>Help &gt; About QUILL Cast</strong> shows the version you
+have.</p>
 <p>The daily check never interrupts an episode. When it finds a new
 version, the offer waits until nothing is playing, the first minute
 after Cast opens has passed, you have stopped typing and Cast is the
@@ -7414,14 +7386,12 @@ Beta and Dev</h3>
 <p>Cast comes in three flavours, and you choose which one your copy
 follows. They are called release channels.</p>
 <ul>
-<li><strong>Stable</strong> is the version we recommend. It has been
-checked with JAWS and NVDA, and it is what most people use. Every copy
-starts here.</li>
+<li><strong>Stable</strong> is the version we recommend, and what most
+people use. Every copy starts here.</li>
 <li><strong>Beta</strong> gets new features a few weeks early. It is
 mostly finished, but some things may not work right yet.</li>
-<li><strong>Dev</strong> is the work in progress, sometimes several
-builds a week. Things will break. Only choose it if a developer asked
-you to, or you enjoy testing.</li>
+<li><strong>Dev</strong> is the work in progress, and it changes often.
+Things will break. Choose it only if support asked you to.</li>
 </ul>
 <ol type="1">
 <li>Open the <strong>Help</strong> menu, then choose <strong>Release
@@ -7439,29 +7409,18 @@ the <strong>I understand</strong> box, and choose <strong>Move to
 Beta</strong> (or <strong>Move to Dev</strong>). <strong>Stay on
 Stable</strong>, or Escape, changes nothing.</li>
 </ol>
-<p>A final-numbered Beta candidate is Authenticode-signed. Dev builds
-and explicitly prerelease versions are not signed, so Windows
-SmartScreen can warn. Use that bypass only when Cast offered the file
-through its signed update list.</p>
 <p>Before it moves, Cast saves a copy of your subscriptions, playlists,
 listening places and settings. If it cannot, it stays where it is and
 tells you why. Downloaded episodes are not copied, and updates do not
 change them. Then it checks for updates on the new channel straight away
 and offers you the newest version there, if there is one. Nothing is
 installed unless you say so.</p>
-<p><strong>When Quill Radio or QUILL Lite is installed too.</strong>
-These apps run on one shared engine on your computer. When an app moves
-to Beta or Dev, it gets its own copy of that engine, so the apps you
-leave on Stable are never touched. You can still move several at once:
-check them under “Also move my other QuillVille apps on this computer”
-and choose <strong>Switch</strong>.</p>
-<p>Different products can use different channels together. Cast itself
-has one active channel at a time; moving Cast to Beta changes Cast’s
-launcher and runtime slot rather than creating a second official Cast
-Beta install.</p>
-<p><strong>A note about disk space.</strong> That second copy of the
-engine takes about 335 MB. It goes away by itself when your last app
-comes back to Stable. A portable copy carries its own engine, so it
+<p><strong>When other QuillVille apps are installed too.</strong> Each
+app has its own channel, and moving Cast leaves the others where they
+are. To move several at once, check them under “Also move my other
+QuillVille apps on this computer” and choose <strong>Switch</strong>. An
+installed app on Beta or Dev uses about 335 MB of extra disk space,
+which is freed when your last app comes back to Stable. A portable copy
 needs no extra space.</p>
 <p><strong>Updates on Beta and Dev.</strong> On Beta and Dev, Cast
 downloads a new version quietly when its daily check finds one, so it is
@@ -7471,17 +7430,17 @@ when to install. It waits instead of downloading on a metered
 connection, during Quiet Hours, and while Quill Radio is recording.
 Update History tells you why it waited. On Stable nothing changes: Cast
 tells you about a new version and downloads it only when you ask.</p>
-<p><strong>If an update doesn’t start.</strong> Cast checks for a
-successful launch and tries to restore the earlier version if the new
-one fails to open. If Cast reopens, read <strong>Update
-History</strong>, then check <strong>Help &gt; About QUILL Cast</strong>
-and your subscriptions, downloads and listening positions.</p>
-<p>If Cast fails to reopen or your podcasts are missing, stop before
-trying another update. Keep your backup and any portable folders ending
-in <code>.previous</code>, <code>.failed</code> or <code>.new</code>.
-One of them may contain your library. Contact support with your edition,
-the build you were updating from and what happened. Avoid sending
-private feeds or the contents of your library.</p>
+<p><strong>If an update doesn’t start.</strong> If the new version fails
+to open, Cast puts the earlier version back. When Cast opens again, read
+<strong>Update History</strong>, and check <strong>Help &gt; About QUILL
+Cast</strong>, your podcasts and your listening positions.</p>
+<p>If Cast does not open again, or your podcasts are missing, do not try
+another update. Keep your backup, and for a portable copy keep any
+folders ending in <code>.previous</code>, <code>.failed</code> or
+<code>.new</code>; one of them may hold your library. Then contact
+support and say which edition you use, the version you were updating
+from and what happened. You do not need to send your private feeds or
+your library.</p>
 <p><strong>Coming back to Stable.</strong> Open Release Channel again
 and choose <strong>Stable</strong>.</p>
 <ul>
@@ -7494,12 +7453,12 @@ Stable and offers to install it, and your subscriptions and settings
 come with you.</li>
 <li>If Stable can’t read something yet, Cast says so and gives you two
 safe choices. <strong>Wait for Stable</strong> keeps the version you
-have, stops test versions, and moves you to Stable by itself when Stable
-catches up. <strong>Use the copy from</strong> (the day you joined) puts
-back the copy of your subscriptions and settings saved when you joined,
-then installs Stable. Anything you added since then won’t be in it, but
-a copy of how things are right now is saved first, so nothing is thrown
-away.</li>
+have, stops Beta and Dev updates, and moves you to Stable by itself when
+Stable catches up. <strong>Use the copy from</strong> (the day you
+joined) puts back the copy of your subscriptions and settings saved when
+you joined, then installs Stable. Anything you added since then won’t be
+in it, but a copy of how things are right now is saved first, so nothing
+is thrown away.</li>
 <li>If there is no saved copy, waiting is the only choice, and the
 window says so.</li>
 </ul>
@@ -7609,12 +7568,9 @@ blurry, or a window is the wrong size</h4>
 <p>QUILL Cast scales itself for each monitor. Text stays sharp at 125,
 150 or 200 percent, and when you move a window to a monitor with
 different scaling; windows and list columns keep their proportions. If a
-window looks wrong at your scaling, you can turn this off to see whether
-it is the cause. Search Windows for “Edit environment variables for your
-account”, add a variable named <code>QUILL_DPI_UNAWARE</code> with the
-value <code>1</code>, and start QUILL Cast again. Windows then stretches
-it the old way, so text is blurrier. Delete the variable to put scaling
-back, and tell support what you saw.</p>
+window still looks wrong, tell support which window it was and the
+scaling you use (in Windows Settings, under System &gt; Display &gt;
+Scale).</p>
 <h3 id="what-you-learned-and-where-to-go-next-7">What you learned, and
 where to go next</h3>
 <p>You now know where to turn when you are stuck. F1 explains whatever
@@ -7756,7 +7712,11 @@ Removed Items, Recently Left, Import Rules, Export Rules and Close.</li>
 Keep This Item, Remove from Lineup, Remove Missing Items, Select All,
 Why Is This Here and Refresh Now.</li>
 <li><strong>Arrange</strong> (Alt+A): Move Up, Move Down, Move to Top,
-Move to Bottom and Move to Position.</li>
+Move to Bottom and Move to Position, then the view commands: Pin or
+Unpin in View, Hide or Restore Item, Show or Hide Hidden Items, Item
+Display Name, Save View, Switch View and Reset View. The view commands
+change only how this window shows the Lineup, never what plays or in
+what order.</li>
 <li><strong>Play</strong> (Alt+P): Play, Pause or Resume, Next Item,
 Previous Item, Play This Lineup, Play Next, Add to Up Next, Stop After
 This Item, Skip Live Items and Lineup Summary.</li>
@@ -8265,10 +8225,10 @@ front of the queue. Its other 3 items play in Quill Radio: Enter on one
 of them sends it there.”</p>
 <h3 id="save-lineup-and-apply-lineup-on-the-play-queue">Save Lineup and
 Apply Lineup on the Play Queue</h3>
-<p>The Play Queue place has had <strong>Save Lineup…</strong> and
-<strong>Apply Lineup…</strong> on its Applications key for a long time.
-They now make and use QUILL Lineups, so there is only one kind of lineup
-in Cast and Quill Radio.</p>
+<p>The Play Queue place has <strong>Save Lineup…</strong> and
+<strong>Apply Lineup…</strong> on its Applications key. They make and
+use QUILL Lineups, so there is only one kind of lineup in Cast and Quill
+Radio.</p>
 <h4 id="save-the-queues-order-step-by-step">Save the queue’s order, step
 by step</h4>
 <ol type="1">
@@ -8299,11 +8259,10 @@ you had already heard them or they are no longer in your library.</li>
 from the queue, so a Lineup built by rules can fill the front of your
 queue too.</p>
 <h4 id="lineups-you-saved-before">Lineups you saved before</h4>
-<p>Lineups saved by Save Lineup before QUILL Lineups were kept as
-playlists. The first time this version of Cast starts, it copies each
-one into Lineups, once, under the same name. The playlists stay in
-Playlists exactly as they were, so you can delete them there when you no
-longer want them.</p>
+<p>In earlier versions of Cast, Save Lineup kept lineups as playlists.
+The first time Cast 2.0 starts, it copies each one into Lineups, once,
+under the same name. The playlists stay in Playlists exactly as they
+were, so you can delete them there when you no longer want them.</p>
 <h3 id="start-here-open-cast-in-a-lineup">Start Here: open Cast in a
 Lineup</h3>
 <p>You can choose one Lineup to open every time Cast starts.</p>
@@ -8352,7 +8311,7 @@ and settings, not its items, to a small file you can send to a friend or
 take to another computer. <strong>Import Rules…</strong> (Ctrl+I) makes
 a new Lineup from such a file, whose rules then find the same kinds of
 thing in your own podcasts.</p>
-<h3 id="what-lineups-cannot-do-yet">What Lineups cannot do yet</h3>
+<h3 id="what-lineups-do-not-do">What Lineups do not do</h3>
 <ul>
 <li><strong>Rules never use the internet.</strong> They read what is
 already on your computer, so they are instant and work offline. An
@@ -8506,6 +8465,26 @@ list</td>
 <tr>
 <td>Ctrl+Z</td>
 <td>Undo</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Home</td>
+<td>Pin or Unpin in View</td>
+</tr>
+<tr>
+<td>Ctrl+H, Ctrl+Shift+H</td>
+<td>Hide or Restore Item, Show or Hide Hidden Items</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+F2</td>
+<td>Item Display Name</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+S, Ctrl+Alt+Shift+V</td>
+<td>Save View, Switch View</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+N</td>
+<td>Reset View</td>
 </tr>
 <tr>
 <td>Escape, Ctrl+W</td>
@@ -8760,12 +8739,20 @@ Enter.</p>
 </thead>
 <tbody>
 <tr>
-<td>Go into a place</td>
+<td>Show a place beside the list (focus stays)</td>
 <td>Enter or Right Arrow</td>
 </tr>
 <tr>
-<td>Come back out</td>
-<td>Backspace, or Left Arrow on the first row</td>
+<td>Move into the place, and back to Places</td>
+<td>Tab, Shift+Tab</td>
+</tr>
+<tr>
+<td>Back from an opened podcast or playlist</td>
+<td>Backspace</td>
+</tr>
+<tr>
+<td>Go to place 1 to 9</td>
+<td>Alt+1 to Alt+9</td>
 </tr>
 <tr>
 <td>Move a place up or down</td>
@@ -8794,6 +8781,11 @@ Enter.</p>
 <tr>
 <td>Rename a place</td>
 <td>F2</td>
+</tr>
+<tr>
+<td>Put a shortcut to a folder, podcast, playlist or collection in
+Places</td>
+<td>Alt+Shift+L</td>
 </tr>
 <tr>
 <td>What the whole place can do</td>
@@ -8849,6 +8841,14 @@ Enter.</p>
 <tr>
 <td>Undo Arrange in the focused list</td>
 <td>Ctrl+Z</td>
+</tr>
+<tr>
+<td>Add to or remove from Favorites</td>
+<td>Alt+Shift+G</td>
+</tr>
+<tr>
+<td>Add to a collection</td>
+<td>Alt+Shift+U</td>
 </tr>
 <tr>
 <td>Bring back an unfollowed podcast</td>
@@ -8996,6 +8996,10 @@ back. In Playlists, Enter opens a playlist.</p>
 <tr>
 <td>Normal speed</td>
 <td>Ctrl+Shift+0</td>
+</tr>
+<tr>
+<td>Set Speed (type a speed)</td>
+<td>Ctrl+Alt+Shift+Up</td>
 </tr>
 <tr>
 <td>Volume up, volume down</td>
@@ -9262,6 +9266,10 @@ Chapter 9.</p>
 </thead>
 <tbody>
 <tr>
+<td>Refresh Feed, for the selected podcast</td>
+<td>F5</td>
+</tr>
+<tr>
 <td>Refresh All Now</td>
 <td>Ctrl+F5</td>
 </tr>
@@ -9284,6 +9292,10 @@ Chapter 9.</p>
 <tr>
 <td>New Folder</td>
 <td>Ctrl+Shift+E</td>
+</tr>
+<tr>
+<td>Move to Folder, Copy to Folder</td>
+<td>Ctrl+Shift+V, Ctrl+Shift+Y</td>
 </tr>
 <tr>
 <td>Add Personal Audio</td>
@@ -9310,8 +9322,16 @@ Chapter 9.</p>
 <td>Ctrl+Alt+B</td>
 </tr>
 <tr>
+<td>Add an Audiobook Collection</td>
+<td>Ctrl+Alt+F9</td>
+</tr>
+<tr>
 <td>Feed Check</td>
 <td>Ctrl+Shift+C</td>
+</tr>
+<tr>
+<td>Review Feed Repairs</td>
+<td>Ctrl+Alt+Shift+O</td>
 </tr>
 <tr>
 <td>Rearrange Library and Inbox</td>
@@ -9416,6 +9436,10 @@ Chapter 9.</p>
 <td>Import My Setup</td>
 <td>Ctrl+Alt+Shift+N</td>
 </tr>
+<tr>
+<td>Carry My Place Between Machines</td>
+<td>Ctrl+Alt+F10</td>
+</tr>
 </tbody>
 </table>
 <h3 id="making-cast-yours">Making Cast yours</h3>
@@ -9481,6 +9505,10 @@ Chapter 9.</p>
 <tr>
 <td>Recent Problems</td>
 <td>Ctrl+Alt+Shift+P</td>
+</tr>
+<tr>
+<td>Progress window, Say Progress</td>
+<td>Ctrl+Shift+PageUp, Ctrl+Shift+PageDown</td>
 </tr>
 <tr>
 <td>Notifications window</td>

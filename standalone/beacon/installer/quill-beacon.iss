@@ -116,6 +116,8 @@ Source: "..\dist\QuillBeacon\docs\*"; DestDir: "{app}\docs"; Components: docs; F
 ; this script builds the same choices, with the same defaults, out of native
 ; Windows checkboxes (TNewCheckBox), which announce checked and not checked.
 ; tests/unit/scripts/test_installer_accessible_checkboxes.py keeps it so.
+; The desktop icon and launch boxes come from installer\desktop-and-launch.isi,
+; included below, and are the same in every family installer.
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\USER-GUIDE-QuillSync.html"; Components: docs
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
@@ -127,72 +129,8 @@ Type: filesandordirs; Name: "{app}\_internal"
 ; Deliberately NO data-wipe prompt on uninstall: QuillBeacon's library lives in
 ; %APPDATA%\QuillBeacon; removing the app must not destroy the user's captures.
 
-[Code]
-var
-  { Native checkboxes; see the note at the top of [Icons]. }
-  DesktopIconCheck: TNewCheckBox;
-  LaunchCheck: TNewCheckBox;
-
-procedure InitializeWizard;
-var
-  TasksPage: TWizardPage;
-begin
-  { The page the [Tasks] section used to produce, in the same place in the
-    wizard (after the Start Menu folder page), rebuilt from announcing
-    controls. Unchecked by default, as the tasks were. }
-  TasksPage := CreateCustomPage(wpSelectProgramGroup,
-    SetupMessage(msgWizardSelectTasks), SetupMessage(msgSelectTasksDesc));
-  DesktopIconCheck := TNewCheckBox.Create(TasksPage);
-  DesktopIconCheck.Parent := TasksPage.Surface;
-  DesktopIconCheck.Left := 0;
-  DesktopIconCheck.Top := ScaleY(8);
-  DesktopIconCheck.Width := TasksPage.SurfaceWidth;
-  DesktopIconCheck.Caption := 'Create a &desktop icon';
-  DesktopIconCheck.Checked := False;
-end;
-
-function WantsDesktopIcon(): Boolean;
-begin
-  Result := (DesktopIconCheck <> nil) and DesktopIconCheck.Checked;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  { Built when the Finished page is reached, because its label is only laid
-    out by then. Unchecked by default, matching the run entry this replaces.
-    Never offered in a silent install (the entry was skipifsilent), nor when
-    the page is asking to restart (Setup hides its run list then too). }
-  if (CurPageID = wpFinished) and (LaunchCheck = nil) and not WizardSilent
-     and not WizardForm.YesRadio.Visible then
-  begin
-    LaunchCheck := TNewCheckBox.Create(WizardForm);
-    LaunchCheck.Parent := WizardForm.FinishedPage;
-    LaunchCheck.Left := WizardForm.FinishedLabel.Left;
-    LaunchCheck.Top := WizardForm.FinishedLabel.Top +
-      WizardForm.FinishedLabel.Height + ScaleY(16);
-    LaunchCheck.Width := WizardForm.FinishedLabel.Width;
-    LaunchCheck.Caption := '&Launch {#AppName}';
-    LaunchCheck.Checked := False;
-  end;
-end;
-
-{ The Finish button arrives in NextButtonClick as wpFinished. ewNoWait, like
-  the nowait run entry it replaces, and as the original (non-elevated) user,
-  which is what Setup does for a postinstall entry. }
-procedure LaunchIfChosen(CurPageID: Integer);
-var
-  LaunchResult: Integer;
-begin
-  if (CurPageID = wpFinished) and (LaunchCheck <> nil) and LaunchCheck.Checked
-     and not WizardSilent then
-    ExecAsOriginalUser(ExpandConstant('{app}\{#AppExeName}'), '', ExpandConstant('{app}'),
-      SW_SHOWNORMAL, ewNoWait, LaunchResult);
-end;
-
-function NextButtonClick(CurPageID: Integer): Boolean;
-begin
-  Result := True;
-  LaunchIfChosen(CurPageID);
-end;
+; The desktop icon and "Launch ... now" boxes every family installer offers.
+#define FamilyLaunchExe AppExeName
+#include "..\..\..\installer\desktop-and-launch.isi"
 
 #include "..\..\..\installer\license-radio-group.isi"

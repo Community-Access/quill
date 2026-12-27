@@ -31,6 +31,8 @@ Earlier test builds also came as a small "Lite" installer and a "Companion" zip.
 
 Run the installer (`QUILL-Audio-Studio-Setup-Shared-<version>.exe`). It makes sure the shared QuillVille Runtime is present (installing it only if it is not) and then installs the Studio to its own folder with a Start Menu group (including a User Guide shortcut) and an uninstaller. Your data lives in the shared Quill store in your Windows profile (`%APPDATA%\Quill`), the same store QUILL, Quill Radio, and QUILL Cast use. Uninstalling never deletes that shared data, and never removes the shared runtime while another Quill app still needs it.
 
+Setup offers **Create a desktop icon**; it starts unchecked, and an update keeps whatever you chose last time. The last page has **Launch QUILL Studio now**, already checked, so the Studio opens when you choose **Finish**.
+
 Windows SmartScreen may warn on first run because this release is not code-signed; choose "More info" then "Run anyway".
 
 ### The portable zip

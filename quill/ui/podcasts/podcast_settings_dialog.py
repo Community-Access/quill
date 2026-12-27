@@ -361,8 +361,10 @@ class PodcastSettingsDialog:
         root.Add(self._chapters.sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
         session_box = wx.StaticBoxSizer(wx.VERTICAL, self.dialog, "When an episode finishes")
+        # A box's controls are the box's children (wxMSW warns otherwise).
+        session_parent = session_box.GetStaticBox()
         self._continue_queue_check = wx.CheckBox(
-            self.dialog, label="P&lay the next episode in the Play Queue"
+            session_parent, label="P&lay the next episode in the Play Queue"
         )
         self._continue_queue_check.SetName(settings_help.HELP["continue_queue"])
         self._continue_queue_check.SetHelpText(settings_help.HELP["continue_queue"])
@@ -370,14 +372,14 @@ class PodcastSettingsDialog:
         session_box.Add(self._continue_queue_check, 0, wx.ALL, 6)
 
         self._prebuffer_check = wx.CheckBox(
-            self.dialog, label="Start loading the ne&xt episode before this one ends"
+            session_parent, label="Start loading the ne&xt episode before this one ends"
         )
         self._prebuffer_check.SetName(settings_help.HELP["prebuffer"])
         self._prebuffer_check.SetHelpText(settings_help.HELP["prebuffer"])
         self._prebuffer_check.SetValue(settings.prebuffer_next)
         session_box.Add(self._prebuffer_check, 0, wx.ALL, 6)
         self._continue_group_check = wx.CheckBox(
-            self.dialog, label="When the queue is empty, keep going with the same podcast"
+            session_parent, label="When the queue is empty, keep going with the same podcast"
         )
         self._continue_group_check.SetName(settings_help.HELP["continue_group"])
         self._continue_group_check.SetHelpText(settings_help.HELP["continue_group"])
@@ -428,8 +430,9 @@ class PodcastSettingsDialog:
         reconnect_box = wx.StaticBoxSizer(
             wx.VERTICAL, self.dialog, "If a download's connection drops"
         )
+        reconnect_parent = reconnect_box.GetStaticBox()
         self._reconnect_check = wx.CheckBox(
-            self.dialog, label="&Reconnect and keep downloading automatically"
+            reconnect_parent, label="&Reconnect and keep downloading automatically"
         )
         self._reconnect_check.SetName(settings_help.HELP["reconnect"])
         self._reconnect_check.SetHelpText(settings_help.HELP["reconnect"])
@@ -438,19 +441,21 @@ class PodcastSettingsDialog:
         describe_group(reconnect_box, self._reconnect_check)
         reconnect_grid = wx.FlexGridSizer(cols=2, gap=(6, 8))
         reconnect_grid.Add(
-            wx.StaticText(self.dialog, label="Reconnect attempts:"), 0, wx.ALIGN_CENTER_VERTICAL
+            wx.StaticText(reconnect_parent, label="Reconnect attempts:"),
+            0,
+            wx.ALIGN_CENTER_VERTICAL,
         )
-        self._reconnect_attempts_ctrl = wx.SpinCtrl(self.dialog, min=1, max=99)
+        self._reconnect_attempts_ctrl = wx.SpinCtrl(reconnect_parent, min=1, max=99)
         self._reconnect_attempts_ctrl.SetValue(max(1, settings.reconnect_max_attempts))
         self._reconnect_attempts_ctrl.SetName(settings_help.HELP["reconnect_attempts"])
         self._reconnect_attempts_ctrl.SetHelpText(settings_help.HELP["reconnect_attempts"])
         reconnect_grid.Add(self._reconnect_attempts_ctrl, 0)
         reconnect_grid.Add(
-            wx.StaticText(self.dialog, label="Seconds between attempts:"),
+            wx.StaticText(reconnect_parent, label="Seconds between attempts:"),
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        self._reconnect_wait_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
+        self._reconnect_wait_ctrl = wx.SpinCtrl(reconnect_parent, min=1, max=600)
         self._reconnect_wait_ctrl.SetValue(max(1, settings.reconnect_wait_seconds))
         self._reconnect_wait_ctrl.SetName(settings_help.HELP["reconnect_wait"])
         self._reconnect_wait_ctrl.SetHelpText(settings_help.HELP["reconnect_wait"])

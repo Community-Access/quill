@@ -74,6 +74,8 @@ _SCAN_GLOBS: tuple[str, ...] = (
     # Release channels: one set of windows for QUILL, QUILL Lite, Radio and
     # Cast, gated here once for the same reason as the Tutorials window.
     "quill/ui/updates/*.py",
+    # Audiobookshelf: one set of windows for Radio and Player, gated here once.
+    "quill/ui/audiobookshelf_*.py",
 )
 
 #: Surface constructions whose titles the scan cannot resolve, with the
@@ -97,6 +99,14 @@ TITLE_EXEMPT: dict[str, str] = {
     ),
     "quill/ui/updates/return_to_stable_dialog.py::ReturnToStableDialog.__init__": (
         "RETURN_SAFE_TITLE or RETURN_UNSAFE_TITLE; in every catalogue via wording.window_titles"
+    ),
+    "quill/ui/audiobookshelf_connect.py::ConnectDialog.__init__": (
+        '_TITLE, or f"Sign In to {name} Again" for an existing server; both in '
+        'core/audiobookshelf/help_text (exact title and the "Sign In to " prefix)'
+    ),
+    "quill/ui/audiobookshelf_connect.py::trust_certificate": (
+        'f"Trust {name}\'s Certificate?"; matched by the "Trust " prefix from '
+        "core/audiobookshelf/help_text, merged into every app's catalogue"
     ),
     "quill/ui/radio/first_run_dialog.py::RadioFirstRunDialog.__init__": (
         "titles come from onboarding.SCREEN_TITLES; all three screens are in "

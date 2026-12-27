@@ -40,7 +40,15 @@ qo = _load_offer()
 @pytest.fixture
 def roster_file(tmp_path: Path) -> Path:
     path = tmp_path / "offered.json"
-    path.write_bytes(ROSTER_PATH.read_bytes())
+    # The exercise starts with a known absent Radio and a known present Weather,
+    # regardless of the owner's real (independently validated) current offers.
+    about = json.loads(ROSTER_PATH.read_text(encoding="utf-8"))["_about"]
+    path.write_text(
+        json.dumps({"_about": about, "offered": ["perspectivemeetings", "weather"]}, indent=2)
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     return path
 
 

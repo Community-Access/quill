@@ -97,7 +97,8 @@ def toasts(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
 
 def _rows(frame: Any) -> list[str]:
     lst = frame._news_list
-    return [lst.GetItemText(row, 1) for row in range(lst.GetItemCount())]
+    # Title first, the date after it (Jeff, 2026-12-26).
+    return [lst.GetItemText(row, 0) for row in range(lst.GetItemCount())]
 
 
 def test_only_messages_for_installed_apps_reach_the_notifications_page(

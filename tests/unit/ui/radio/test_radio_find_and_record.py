@@ -136,6 +136,7 @@ def test_on_copilot_find_and_record_opens_on_radios_tools_and_facts(
     assert hooks.connection == "copilot"
     assert hooks.title == "Find and Record"
     assert hooks.starter == ""
+    assert hooks.plan_first_available
     assert "record or schedule" in hooks.instruction_help
     runner = hooks.make_runner(object(), SimpleNamespace(on_ui=lambda fn, default=None: fn()))
     assert runner.spec is FIND_AND_RECORD
@@ -495,3 +496,40 @@ def test_an_unknown_station_is_explained_not_guessed() -> None:
 
     assert not result.ok
     assert "Use radio_find_stations or radio_list_favorites first" in result.text
+
+
+def test_actual_radio_plan_reads_local_library_not_network_or_player():
+    from quill.core.ai.app_task import AppTaskRunner
+    from quill.core.ai.harness import HarnessResult
+
+    host = _host()
+    context = _Ctx()
+    approver = _Approver(ApprovalChoice.ONCE)
+    network = []
+
+    def search(query, _safe):
+        network.append(query)
+        raise AssertionError("No network during plan")
+
+    harness = SimpleNamespace(id="test", start_tool_session=lambda *_a, **_k: object())
+    runner = AppTaskRunner(
+        harness,
+        approver,
+        FIND_AND_RECORD,
+        tools=lambda: radio_task_tools(host, context, search_live=search),
+    )
+    runner.start_plan("Record WBGO tonight")
+    registry = runner.registry
+    assert set(registry.names()) == FIND_AND_RECORD.plan_reads
+    registry.gate.begin_task(approver)
+    assert "WBGO" in registry.call("radio.list_favorites", {}).text
+    assert "So What" in registry.call("radio.recent_songs", {"station": "F1"}).text
+    assert "No recordings" in registry.call("radio.list_scheduled", {}).text
+    for name in ("find_stations", "play_station", "record_station", "schedule_recording"):
+        assert not registry.call("radio." + name, {"station": "F1", "query": "Jazz"}).ok
+    registry.gate.end_task()
+    runner.finish(HarnessResult("completed", "1. Schedule WBGO at 8 PM"))
+    assert runner.plan_first.review
+    assert not network and not approver.asked
+    assert not host._radio_controller.played and not host._radio_recorder.started
+    assert not host._radio_scheduler.entries and not host.refreshed

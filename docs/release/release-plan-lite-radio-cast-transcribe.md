@@ -316,21 +316,34 @@ python scripts/promote_release.py --app quillville --version 1.0.0+1 --to stable
     --notes-file docs/release/whats-new/whats-new-quillville-1.0.0.md
 ```
 
+QuillVille 1.1.0 build 1 (the "not selected" fix, new apps on F5, clearing
+notifications and the download window) is ready in the source and not built
+yet: the owner decides when to build and ship it. The same steps would be:
+
+```powershell
+python scripts/publish_release.py --app quillville --version 1.1.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.1.0.md --dry-run
+python scripts/publish_release.py --app quillville --version 1.1.0 --build 1 --channel beta `
+    --dist standalone/quillville/dist --notes-file docs/release/whats-new/whats-new-quillville-1.1.0.md
+python scripts/promote_release.py --app quillville --version 1.1.0+1 --to stable `
+    --notes-file docs/release/whats-new/whats-new-quillville-1.1.0.md
+```
+
 ## QUILL Player 1.0.0
 
 QUILL Player's first public release, straight to Stable after its Beta step
 (owner, 2026-12-23). It is `wave="held"` in `quill/core/release_catalog.py`
 until its owner opens the wave, and `publish_release.py` does not know the app
-until then. Its build is 1.0.0 build 1 (`_BUILD = 1` in `quill/apps/player.py`).
+until then. Its build is 1.0.0 build 2 (`_BUILD = 2` in `quill/apps/player.py`): build 1 went to the owner's test round on 2026-12-26.
 Promotion needs a sign-off sheet, `docs/qa/signoffs/player-1.0.0.md`, not
 written yet.
 
 ```powershell
-python scripts/publish_release.py --app player --version 1.0.0 --build 1 --channel beta `
+python scripts/publish_release.py --app player --version 1.0.0 --build 2 --channel beta `
     --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.0.md --dry-run
-python scripts/publish_release.py --app player --version 1.0.0 --build 1 --channel beta `
+python scripts/publish_release.py --app player --version 1.0.0 --build 2 --channel beta `
     --dist standalone/player/dist --notes-file docs/release/whats-new/whats-new-player-1.0.0.md
-python scripts/promote_release.py --app player --version 1.0.0+1 --to stable `
+python scripts/promote_release.py --app player --version 1.0.0+2 --to stable `
     --notes-file docs/release/whats-new/whats-new-player-1.0.0.md
 ```
 

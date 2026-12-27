@@ -27,7 +27,8 @@ its text first through the app's preview (``AppTaskHost.preview``).
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from threading import RLock
 from typing import Any, Protocol
 
 from quill.core.ai.activity_log import ActivityLog
@@ -44,6 +45,8 @@ from quill.core.ai.harness import (
     TurnUsage,
 )
 from quill.core.ai.permissions import PermissionBroker, RiskLevel
+from quill.core.ai.plan_first import PLAN_INSTRUCTIONS, PLAN_READS, PlanFirst, PlanningBroker
+from quill.core.ai.plan_runner import PlanRunnerMixin
 from quill.core.ai.tool_gateway import AgentIdentity, Emit
 
 __all__ = [
@@ -96,6 +99,8 @@ class AppTaskSpec:
     done_words: Mapping[str, str] = field(default_factory=dict)
     #: What the summary calls a change ("change", "recording").
     noun: str = "change"
+    #: Explicit audited local-only reads. Empty means no Plan First action.
+    plan_reads: frozenset[str] = frozenset()
 
     def agent(self) -> AgentSpec:
         return AgentSpec(
@@ -166,7 +171,7 @@ def summarize_app_outcome(
 
 
 @dataclass
-class AppTaskRunner:
+class AppTaskRunner(PlanRunnerMixin):
     """Runs one app's agent tasks through one tool harness."""
 
     harness: ToolHarness
@@ -181,6 +186,10 @@ class AppTaskRunner:
     #: Facts sent with the first instruction (what is on screen, as text).
     context: Callable[[], str] | None = None
     supervised: bool = False
+    plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
+    _planning: bool = field(default=False, init=False, repr=False)
+    _plan_lock: RLock = field(default_factory=RLock, init=False, repr=False)
+    _supervised_before_plan: bool | None = field(default=None, init=False, repr=False)
     _session: ToolSession | None = field(default=None, init=False, repr=False)
     _registry: FamilyToolRegistry | None = field(default=None, init=False, repr=False)
 
@@ -188,16 +197,61 @@ class AppTaskRunner:
     def registry(self) -> FamilyToolRegistry | None:
         return self._registry
 
-    def start(self, instruction: str, context_text: str = "") -> ToolSession:
+    def start(
+        self, instruction: str, context_text: str = "", *, planning: bool = False
+    ) -> ToolSession:
         """Build the task's tools and session. Does not launch anything."""
+        if self._planning:
+            raise RuntimeError("Finish the planning turn before starting execution.")
+        if planning and not self.spec.plan_reads:
+            raise ValueError("This app does not offer read-only planning.")
+        if not planning:
+            if self.plan_first.review is not None:
+                raise RuntimeError("Resolve or dismiss the plan before starting work.")
+            self.plan_first.cancel()
+        self._planning = planning
         agent = self.spec.agent()
+        if planning:
+            agent = replace(
+                agent,
+                system_prompt=(
+                    f"{agent.system_prompt}\n\n{PLAN_INSTRUCTIONS} "
+                    "Only the local reads supplied are available. Do not use network searches. "
+                    "Use names, not temporary tool result IDs, in the plan. "
+                    "If further discovery is needed, propose it as a step for later."
+                ),
+            )
+        elif self._supervised_before_plan is not None:
+            agent = replace(
+                agent,
+                system_prompt=(
+                    f"{agent.system_prompt}\n\nThis is a fresh supervised execution. "
+                    "Recheck current app data and find entities by their exact names and "
+                    "details; do not reuse temporary IDs from earlier planning turns."
+                ),
+            )
         identity = AgentIdentity(agent.id, agent.risk, harness=self.harness.id)
+        broker = PlanningBroker(self.broker) if planning else self.broker
         registry = FamilyToolRegistry(
-            self.broker, self.activity, identity, self.emit, app_scope=self.spec.app
+            broker, self.activity, identity, self.emit, app_scope=self.spec.app
         )
-        registry.gate.set_supervised(self.supervised)
-        registry.register_app(self.spec.app, self.tools())
-        if not context_text and self.context is not None:
+        registry.gate.set_supervised(self.supervised or planning)
+        tools = self.tools()
+        if planning:
+            tools = [
+                tool
+                for tool in tools
+                if tool.name in self.spec.plan_reads
+                and tool.app == self.spec.app
+                and tool.category in PLAN_READS
+                and tool.risk is RiskLevel.LOW
+                and not (tool.mutating or tool.via_gateway or tool.asks_itself)
+            ]
+            # App-provided context callbacks are not part of the audited read
+            # tool boundary. A planning turn cannot invoke them implicitly.
+            context_text = ""
+        registry.register_app(self.spec.app, tools)
+        if not planning and not context_text and self.context is not None:
             try:
                 context_text = self.context()
             except Exception:  # noqa: BLE001 - facts are a help, never a blocker
@@ -208,7 +262,7 @@ class AppTaskRunner:
             registry,
             self.approver,
             self.emit,
-            keep_open=self.keep_open,
+            keep_open=self.keep_open and not planning,
             on_usage=self.on_usage,
         )
         self._registry = registry
@@ -219,8 +273,22 @@ class AppTaskRunner:
         registry = self._registry
         if registry is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
-        registry.end_turn()  # nothing an engine delivers late is applied (#2622)
-        return summarize_app_outcome(result, registry, self.spec)
+        with self._plan_lock:
+            stopped = registry.guard.closed
+            registry.end_turn()  # nothing an engine delivers late is applied (#2622)
+            outcome = summarize_app_outcome(result, registry, self.spec)
+            if self._planning:
+                self._planning = False
+                self.plan_first.settle(
+                    completed=not stopped
+                    and outcome.status == "completed"
+                    and not any(call.mutating and call.ok for call in registry.calls),
+                    text=result.final_text,
+                )
+            if self._supervised_before_plan is not None:
+                self.supervised = self._supervised_before_plan
+                self._supervised_before_plan = None
+            return outcome
 
     def run(self, instruction: str, context_text: str = "") -> DocumentTaskOutcome:
         """Start and run one task, blocking. Call on a worker thread."""
@@ -241,7 +309,11 @@ class AppTaskRunner:
             self._session.end()
 
     def cancel(self) -> None:
-        if self._registry is not None:
-            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
+        # A completion racing Stop must either settle before this revocation or
+        # see a stopped registry; it can never re-create a cancelled review.
+        with self._plan_lock:
+            self.plan_first.cancel()
+            if self._registry is not None:
+                self._registry.stop()
         if self._session is not None:
             self._session.cancel()

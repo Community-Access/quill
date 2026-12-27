@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 from quill.core.quillville import signs as signs_module
-from quill.core.quillville.roster import OFFERED
+from quill.core.quillville.roster import OFFERED, ROSTER_PATH
 from quill.core.quillville.signs import (
     GRANDFATHERED,
     SIGNS_PATH,
@@ -87,14 +87,21 @@ def test_held_apps_are_dark_and_say_so() -> None:
 
 
 def test_quillville_offers_only_its_owners_roster() -> None:
-    """Owner decision, Jeff, 2026-12-24, at QuillVille 1.0.0: "quillville along
-    with Weather only right now ... The others will come". This narrowed the
-    2026-12-23 roster (Perspective Meetings, Weather and QUILL Player). The rest
-    are added one by one, after he has tested each, by adding a key to OFFERED;
-    every other app says it is held. Perspective Meetings was added the same
-    day, once its 2.1.0 sign-off was written ("get it added to quillvillle
-    for perspective meetings")."""
-    assert OFFERED == {"weather", "perspectivemeetings"}
+    """The owner's explicit offered.json is authoritative, not a generated sign.
+
+    Offer/withdraw changes that independent input; generated signs and runtime
+    selection may never grant access to an unlisted app. Keep the exact policy
+    check here without a second hard-coded roster that goes stale after offers.
+    """
+    from quill.core.release_catalog import EXTERNAL_PRODUCTS
+
+    raw = json.loads(ROSTER_PATH.read_text(encoding="utf-8"))
+    keys = raw["offered"]
+    known = {p.key for p in (*PRODUCTS, *EXTERNAL_PRODUCTS) if p.in_quillville}
+    assert isinstance(keys, list) and all(isinstance(key, str) for key in keys)
+    assert keys == sorted(keys) and len(keys) == len(set(keys))
+    assert set(keys) <= known - {"quillville"}
+    assert OFFERED == frozenset(keys)
     for item in read_all_signs():
         if item.key not in OFFERED:
             assert not item.lit, item.key
@@ -114,8 +121,16 @@ def test_the_roster_touches_nothing_outside_quillville() -> None:
     from quill.core.release_catalog import BY_KEY, feed_enabled
     from quill.tools.release_feed import APPS
 
-    for key in ("radio", "quilllite"):
-        assert key not in OFFERED
+    held = {
+        product.key
+        for product in PRODUCTS
+        if product.in_quillville
+        and product.channels_enabled
+        and product.key not in OFFERED
+        and product.key != "quillville"
+    }
+    assert held, "at least one independently self-updating app remains held in QuillVille"
+    for key in held:
         assert BY_KEY[key].channels_enabled and feed_enabled(key), key
         assert key in APPS, key
 

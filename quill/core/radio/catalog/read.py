@@ -32,8 +32,10 @@ LIBRARY_KINDS = frozenset({
     "librivoxgenres",
     "librivoxauthors",
     "librivoxbook",
-    "gutenbergtopic",
 })
+# Project Gutenberg is no longer a catalog shelf: since 4.0.0 it is downloaded
+# on request (core/radio/gutenberg_shelf.py), so a profile catalog imported from
+# an older seed must not keep answering with that seed's frozen copy.
 
 _SOURCE_LABELS = {"radio_browser": "Radio Browser", "xiph": "Xiph"}
 
@@ -211,8 +213,6 @@ def _serve_library(store: CatalogStore, kind: str, args: list[str]) -> list[Brow
         return None  # the genre index itself stays the curated bundled list
     if kind == "librivoxrecent":
         return None  # "recent" is a ranking; stays live-first
-    if kind == "gutenbergtopic":
-        return book_nodes("gutenberg", genre=args[0] if args else "")
     if kind == "catalogbook":
         return None
     return None

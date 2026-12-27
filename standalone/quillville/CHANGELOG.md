@@ -3,6 +3,21 @@
 All notable changes to QuillVille are recorded here. The fuller version lives
 in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
+## 1.1.0 - unreleased
+
+Build 1 (2026-12-26). The arrows always land on an app: in the app list, on
+the What's New page and on the Notifications page the row you move to is
+selected and focused, so the screen reader no longer says "not selected", and
+a check for updates keeps you on the row you were reading. View > Refresh (F5)
+names any app the family has added since you last looked, with what it does;
+a background check stays quiet. Each notification reads its title first, then
+its date ("26 December 2026"). Notifications you have read can be cleared
+(Delete or Ctrl+D, Clear All Read on Ctrl+Shift+D), shown again
+(Ctrl+Shift+V) and restored (Ctrl+Shift+Z); clearing reaches Family News in
+every app. Release and update notes read as plain text. Install, Update and
+Repair open a download window that says in words what is happening, with
+Cancel. Details are in `docs/CHANGELOG.md`.
+
 ## 1.0.0 - unreleased
 
 Build 3 (2026-12-25) installs Perspective Meetings, and any app released from

@@ -37,6 +37,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from threading import RLock
 from typing import Any, Protocol
 
 from quill.core.ai import project_task_words as words
@@ -64,7 +65,7 @@ from quill.core.ai.plan_first import (
     PlanFirst,
     PlanningBroker,
 )
-from quill.core.ai.plan_runner import ProjectContextPlanMixin, settle_project_plan
+from quill.core.ai.plan_runner import ProjectPlanRunnerMixin, finish_project_planning
 from quill.core.ai.project import Project
 from quill.core.ai.project_context_draft import PreparedProjectContext
 from quill.core.ai.project_store import (
@@ -115,7 +116,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner(ProjectContextPlanMixin):
+class ProjectTaskRunner(ProjectPlanRunnerMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -136,6 +137,9 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
     step_budget: int = 0
     request_budget: int = 0
     supervised: bool = False
+    review_initial_plan: bool = False
+    _initial_plan_started: bool = field(default=False, init=False, repr=False)
+    _plan_lock: RLock = field(default_factory=RLock, init=False, repr=False)
     plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
     _used_context_ids: set[str] = field(default_factory=set, init=False, repr=False)
     _planning: bool = field(default=False, init=False, repr=False)
@@ -204,9 +208,11 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         reviewed_context: PreparedProjectContext | None = None,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
+        if (planning or self.review_initial_plan) and tools is not None:
+            raise ValueError("Plan review cannot accept injected tools.")
+        if not planning and self.requires_initial_plan(coach=coach):
+            return self.start_plan(instruction, context_text, reviewed_context=reviewed_context)
         self._take_reviewed_context(reviewed_context, self.project.key)
-        if planning and tools is not None:
-            raise ValueError("Plan First cannot accept injected tools.")
         if planning and self.changes.pending:
             raise RuntimeError("Resolve pending changes before planning.")
         if not planning:
@@ -261,14 +267,10 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
                 if part
             ),
         )
-        # The attachment text belongs only to this request, not the instruction
-        # that Plan First, Resume and subsequent history will use.
-        context_text = context_text or self._context()
-        if reviewed_context is not None:
-            context_text += (
-                "\n\n--- Reviewed attached project context ---\n" + reviewed_context.preview.text
-            )
-        ctx = AIContext(prompt=instruction, context_text=context_text)
+        ctx = AIContext(
+            prompt=instruction,
+            context_text=self._request_context(context_text or self._context(), reviewed_context),
+        )
         session = self.harness.start_tool_session(
             spec,
             ctx,
@@ -283,7 +285,11 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         return session
 
     def _start_plan_execution(self, prompt: str, context_text: str) -> ToolSession:
-        return self.start(prompt, context_text, coach=False)
+        if self._supervised_before_plan is None:
+            raise RuntimeError("An explicitly approved plan is required.")
+        session = self.start(prompt, context_text, coach=False)
+        self._initial_plan_started = True  # only after the token was consumed and launch succeeded
+        return session
 
     def explain_last_turn(self) -> ToolSession | None:
         """Explain This Turn: a coach-mode turn about the one before (code.md 5.9)."""
@@ -296,14 +302,14 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
         turn = self.current_turn
         if turn is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        if self._planning:
+            with self._plan_lock:
+                self._planning = False
+                return finish_project_planning(
+                    self.plan_first, turn, result, self._registry, pending=self.changes.pending
+                )
         if self._registry is not None:
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
-        if self._planning:
-            self._planning = False
-            settle_project_plan(
-                self.plan_first, turn, result, self._registry, pending=self.changes.pending
-            )
-            return DocumentTaskOutcome(result.status, turn.result, turn.answer)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         self.checkpoints.close_turn()
@@ -358,9 +364,10 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
-        self.plan_first.cancel()
-        if self._registry is not None:
-            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
+        with self._plan_lock:
+            self.plan_first.cancel()
+            if self._registry is not None:
+                self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
         if self._session is not None:
             self._session.cancel()
@@ -384,6 +391,8 @@ class ProjectTaskRunner(ProjectContextPlanMixin):
             return "Give the plan as a list of steps."
         turn.plan = steps
         self.ui.plan_ready(steps)
+        if self._planning:
+            return "Plan recorded. Finish read-only planning; wait for the person's review."
         return "The plan is recorded and shown to the person. Carry on."
 
     def ask_person(self, question: str) -> str:

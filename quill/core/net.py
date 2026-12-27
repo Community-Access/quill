@@ -46,17 +46,27 @@ from typing import Any
 
 __all__ = [
     "CERTIFICATE_SENTENCE",
+    "certificate_fingerprint",
     "certificate_problem",
     "configure_ssl_trust",
     "context_for",
+    "fetch_server_certificate",
     "http_ssl_context",
     "is_certificate_failure",
+    "pinned_ssl_context",
     "ssl_trust_configured",
     "verified_ssl_context",
 ]
 
 _SSL_TRUST_CONFIGURED = False
 _SSL_TRUST_LOCK = threading.Lock()
+
+#: The standard library's own context class, captured before
+#: :func:`configure_ssl_trust` swaps ``ssl.SSLContext`` for truststore's. Only
+#: :func:`pinned_ssl_context` uses it: a certificate the listener pinned must be
+#: checked against that one certificate, not against the Windows store
+#: (truststore verifies with the operating system and ignores loaded anchors).
+_STDLIB_CONTEXT_CLASS: type[ssl.SSLContext] = ssl.SSLContext
 
 #: The one sentence for a certificate that does not verify, in every app.
 CERTIFICATE_SENTENCE = (
@@ -265,6 +275,48 @@ def context_for(url: str) -> ssl.SSLContext | None:
     HTTPS address always gets the verifying context, never none.
     """
     return verified_ssl_context() if url.strip().lower().startswith("https:") else None
+
+
+def pinned_ssl_context(certificate_pem: str) -> ssl.SSLContext:
+    """A context that trusts exactly one certificate: the one the listener pinned.
+
+    For a home server with a self-signed or private-CA certificate, reached
+    from outside (Quill Radio's Audiobookshelf servers). Verification stays
+    fully on -- ``CERT_REQUIRED`` and the host name checked against the
+    certificate -- but the only trust anchor is the pinned certificate, so a
+    different certificate, even one a public CA signed, is refused. This is
+    trust on first use, like the SSH host-key rule, never "ignore errors".
+    """
+    import _ssl
+
+    context = _STDLIB_CONTEXT_CLASS(ssl.PROTOCOL_TLS_CLIENT)
+    # Through the C base's own descriptor: once truststore is injected, the
+    # stdlib class's Python setter recurses (it names ``ssl.SSLContext``,
+    # which is then truststore's). PROTOCOL_TLS_CLIENT already requires a
+    # certificate and checks the host name; these say so explicitly.
+    _ssl._SSLContext.verify_mode.__set__(context, ssl.CERT_REQUIRED)  # type: ignore[attr-defined]
+    context.check_hostname = True
+    context.load_verify_locations(cadata=certificate_pem)
+    context.set_alpn_protocols(["http/1.1"])
+    return context
+
+
+def fetch_server_certificate(host: str, port: int, *, timeout: float = 15.0) -> str:
+    """The certificate *host* presents, as PEM, for the listener to inspect.
+
+    Nothing is sent but the handshake: no request, no credential. The caller
+    shows the fingerprint (:func:`certificate_fingerprint`) and pins it only
+    when the listener says to.
+    """
+    return ssl.get_server_certificate((host, int(port)), timeout=timeout)
+
+
+def certificate_fingerprint(certificate_pem: str) -> str:
+    """The SHA-256 fingerprint of a PEM certificate: ``AB:CD:...`` (pure)."""
+    import hashlib
+
+    digest = hashlib.sha256(ssl.PEM_cert_to_DER_cert(certificate_pem)).hexdigest().upper()
+    return ":".join(digest[i : i + 2] for i in range(0, len(digest), 2))
 
 
 def _links(error: BaseException) -> list[BaseException]:

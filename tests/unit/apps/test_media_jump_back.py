@@ -18,6 +18,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from quill.apps.player import QuillMediaPlayerFrame
+from quill.apps.player_audiobookshelf import PlayerAudiobookshelfMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.core.media.jump_back import NOTHING_TO_GO_BACK_TO, JumpBack
 from quill.core.media.positions import PositionStore
@@ -191,7 +192,9 @@ class _Tree:
         return "Part"
 
 
-class _Player(PlayerJumpsMixin):
+class _Player(PlayerAudiobookshelfMixin, PlayerJumpsMixin):
+    # Match the real frame MRO: local files use the actual no-server payload
+    # and resume handling before delegating to the local jump mixin.
     def __init__(self, book: Path | None) -> None:
         self._book_key = str(book) if book else None
         self._book_path = book
@@ -216,6 +219,10 @@ class _Player(PlayerJumpsMixin):
     def _crossfade_after_load(self) -> None:
         pass
 
+    # No Audiobookshelf book is playing: _play_payload's one Audiobookshelf step
+    # hands every payload back unchanged.
+    _abs_play = None
+    _abs_payload = QuillMediaPlayerFrame._abs_payload
     _play_payload = QuillMediaPlayerFrame._play_payload
     _play_track_node = QuillMediaPlayerFrame._play_track_node
 

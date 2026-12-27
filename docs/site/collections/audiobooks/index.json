@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "built": "2026-12-26",
+  "source": "LibriVox (librivox.org): public-domain books read by volunteers. Ranked by Internet Archive downloads.",
+  "collections": [
+    {
+      "id": "most-popular",
+      "title": "Most Popular",
+      "description": "The LibriVox books people download most, from Alice in Wonderland to Sherlock Holmes.",
+      "book_count": 100,
+      "file": "most-popular.opml",
+      "built": "2026-12-26"
+    },
+    {
+      "id": "childrens-classics",
+      "title": "Children's Classics",
+      "description": "Much-loved stories for young listeners and the grown-ups who read to them.",
+      "book_count": 50,
+      "file": "childrens-classics.opml",
+      "built": "2026-12-26"
+    },
+    {
+      "id": "mystery-and-detective",
+      "title": "Mystery and Detective",
+      "description": "Detectives, locked rooms and crimes to solve, led by Sherlock Holmes.",
+      "book_count": 50,
+      "file": "mystery-and-detective.opml",
+      "built": "2026-12-26"
+    },
+    {
+      "id": "science-fiction",
+      "title": "Science Fiction",
+      "description": "Early science fiction: time machines, other worlds and the future as people once saw it.",
+      "book_count": 50,
+      "file": "science-fiction.opml",
+      "built": "2026-12-26"
+    },
+    {
+      "id": "adventure",
+      "title": "Adventure",
+      "description": "Pirates, explorers, castaways and journeys to the ends of the earth.",
+      "book_count": 50,
+      "file": "adventure.opml",
+      "built": "2026-12-26"
+    },
+    {
+      "id": "poetry-and-short-stories",
+      "title": "Poetry and Short Stories",
+      "description": "Poems and short stories, good for a few minutes at a time.",
+      "book_count": 50,
+      "file": "poetry-and-short-stories.opml",
+      "built": "2026-12-26"
+    }
+  ]
+}

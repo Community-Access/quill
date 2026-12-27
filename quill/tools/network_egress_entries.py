@@ -24,6 +24,7 @@ from quill.tools.network_egress_entries_quillins import QUILLIN_EGRESS
 from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
 from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRESS
+from quill.tools.network_egress_entries_radio_gutenberg import RADIO_GUTENBERG_EGRESS
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
 from quill.tools.network_egress_entries_release_assets import RELEASE_ASSET_EGRESS
 from quill.tools.network_egress_entries_scan import SCAN_EGRESS
@@ -44,6 +45,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
     **RADIO_EGRESS,
     **RADIO_LISTENING_EGRESS,  # scrobbling and AudD, beside it
     **RADIO_FINDING_EGRESS,  # Find Streams from a Website, beside it
+    **RADIO_GUTENBERG_EGRESS,  # Project Gutenberg's audiobook list, beside it
     **SPEECH_EGRESS,
     **CAST_EXTRAS_EGRESS,
     **GITHUB_WORKBENCH_EGRESS,

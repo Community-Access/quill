@@ -199,11 +199,7 @@ class ScanWindow(
         self.Bind(wx.EVT_CLOSE, self.close)
         self.Bind(wx.EVT_WINDOW_DESTROY, self.window_destroyed)
         self.update()
-        self.refresh()
         self.start_recovery()
-        self.initialize_scan_watch(
-            scan_paths.recovery_root().parent / "watch", delivery_callback=self.deliver_watch_item
-        )
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
 

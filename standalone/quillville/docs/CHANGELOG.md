@@ -4,6 +4,38 @@ All notable changes to QuillVille are recorded here, newest first. The release
 notes (`release-notes-1.0.md`) tell the same story as a narrative; this file is
 the itemized list.
 
+## 1.1.0 - unreleased
+
+### Build 1 (2026-12-26)
+
+- **The arrows always land on an app.** Up Arrow to an earlier row made the
+  screen reader say "not selected". The What's New and Notifications lists
+  were rebuilt on every check with the first row selected but no row focused,
+  so the first arrow press only focused that row and Up then moved nothing.
+  Every QuillVille list now keeps the row you are on, by identity, focused
+  and selected together across a refresh. Quill Beacon's Down Arrow from its
+  search box had the same fault and is fixed too.
+- **New apps are named on F5.** View > Refresh says "New in QuillVille: QUILL
+  Scan." and what the app does, with a short sound, before the rest of the
+  refresh sentence; two or more are named together. QuillVille remembers the
+  apps it has offered you, so each is announced once. A background check says
+  nothing, and the new row's status says New until you select it.
+- **Each notification reads its title first, then its date**, said as "26
+  December 2026". Family News in the other apps reads the same.
+- **Clear notifications you have read.** Clear This Notification (Delete in
+  the list, or Ctrl+D), Clear All Read Notifications (Ctrl+Shift+D, which asks
+  first above five), Show Cleared Notifications (Ctrl+Shift+V) and Restore
+  This Notification (Ctrl+Shift+Z), on the View menu and the list's context
+  menu. Cleared messages are kept in the family's shared messages file, so
+  they are cleared in Family News in every app and never counted as new.
+- **Notes read as plain text** in the What's New box and the update notes.
+- **A download window.** Install, Update and Repair open a window titled for
+  the download ("Downloading QUILL Scan 1.3.0") with a line that says what is
+  happening, a progress bar, and Cancel, which stops the download and deletes
+  what had arrived. Several downloads share the window, one line each. Progress
+  is spoken only while you are in QuillVille's main window, at each quarter or
+  every thirty seconds on a slow line.
+
 ## 1.0.0 - unreleased
 
 Builds 1, 2 and 3. QuillVille 1.0.0 is the first release, so everything here is

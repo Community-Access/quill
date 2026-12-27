@@ -153,8 +153,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "keeps the result."
                 ),
                 note=(
-                    "Web addresses are not tested for playback; a receiver or website address "
-                    "might not be a stream. Device compatibility has not yet been verified."
+                    "The export writes each address as it is saved and does not play it "
+                    "first, so a receiver or website address that is not a stream is "
+                    "written as it is. Play a station in Quill Radio if you are not sure."
                 ),
             ),
         ),
@@ -356,8 +357,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("Shift+F10",),
                 hear="A support form with a subject and station details.",
                 note=(
-                    "In the 4.0 preview, withheld for privacy means Radio had a "
-                    "stream address. If you hear none resolved, Radio had no "
+                    "Withheld for privacy means Radio had a stream address and "
+                    "left it out. If you hear none resolved, Radio had no "
                     "address. Leave links out and describe what you heard."
                 ),
             ),

@@ -11,7 +11,15 @@
     },
     "quill/platform/windows/prism_bridge.py::AnnouncementEngine.announce::_enqueue_tts": {
       "kind": "speech_only",
-      "reason": "The system voice speaks only when no screen reader is running, and a braille display is driven by a screen reader: there is nothing to write to."
+      "reason": "The system voice speaks only when no screen reader is running, and a braille display is driven by a screen reader: there is nothing to write to. Under Always (quill/platform/windows/self_voice.py, chosen in QUILL Player) the voice speaks instead of the reader, and the announcement service's BrailleSink still writes the same message to the reader's display through AnnouncementEngine.braille."
+    },
+    "quill/platform/windows/self_voice.py::speak_sample::_enqueue_tts": {
+      "kind": "speech_only",
+      "reason": "Preferences' Play a Sample: a sentence played so the listener can hear a voice and a rate before choosing them. It is a sound sample, not a message; there is nothing to read."
+    },
+    "quill/platform/windows/self_voice.py::stop_speaking::_enqueue_tts": {
+      "kind": "speech_only",
+      "reason": "Not speech: an empty utterance with the purge flag, which stops the Windows voice when a key is pressed under Always. There is no text to braille."
     },
     "quill/platform/windows/prism_bridge.py::AnnouncementEngine.announce::narrator_announce.announce": {
       "kind": "speech_only",
