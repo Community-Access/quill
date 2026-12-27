@@ -193,3 +193,6 @@ def install_idle_task_revisit(window: Any, owner: Any) -> None:
 
     window.Bind(wx.EVT_MENU, choose, item)
     window._idle_revisit_installed = True
+    from quill.ui.native_task_minimize import install_task_minimize
+
+    install_task_minimize(window, owner)

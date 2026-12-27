@@ -51,8 +51,10 @@ class AgentTaskHost:
         note: Callable[[str], None],
         run_command: Callable[[str], None],
         title: Callable[[], str] = lambda: "",
+        target: Any = None,
     ) -> None:
         self._bridge = bridge
+        self.target = target
         self._control = control
         self._parent = parent
         self._note = note
@@ -86,9 +88,22 @@ class AgentTaskHost:
             try:
                 return fn(self._control())
             except RuntimeError:  # the document closed under the task
+                if self.target is not None:
+                    from quill.core.ai.tool_gateway import ToolError
+                    from quill.ui.document_task_target import TARGET_CHANGED
+
+                    raise ToolError(TARGET_CHANGED) from None
                 return default
 
-        return self._bridge.call(on_ui, default=default)
+        if self.target is None:
+            return self._bridge.call(on_ui, default=default)
+        unavailable = object()
+        value = self._bridge.call(on_ui, default=unavailable)
+        if value is unavailable:
+            from quill.core.ai.tool_gateway import ToolError
+
+            raise ToolError("The document task was stopped. Nothing was read.")
+        return value
 
     def get_document(self) -> str:
         return str(self._read(lambda c: c.GetValue(), ""))
@@ -131,6 +146,10 @@ class AgentTaskHost:
         if self._applied_in_preview:
             self._applied_in_preview = False  # the review already applied it
             return
+        if self.target is not None:
+            from quill.core.ai.tool_gateway import ToolError
+
+            raise ToolError("A reviewed document change is required. Nothing was applied.")
 
         def on_ui() -> None:
             fn(self._control())
@@ -154,6 +173,37 @@ class AgentTaskHost:
     def apply_document_text(self, text: str) -> None:
         self._change(lambda c: replace_as_one_undo(c, 0, c.GetLastPosition(), text))
 
+    @property
+    def document_command_ids(self) -> tuple[str, ...] | None:
+        if self.target is None:
+            return None
+        from quill.ui.document_task_target import DOCUMENT_COMMANDS
+
+        return tuple(sorted(DOCUMENT_COMMANDS))
+
+    def prepare_command(self, command_id: str) -> Any:
+        return (
+            self._bridge.call(lambda: self.target.prepare_command(command_id), default=None)
+            if self.target is not None
+            else None
+        )
+
+    def run_prepared_command(self, command_id: str, snapshot: Any) -> None:
+        if self.target is None:
+            self.run_command(command_id)
+            return
+        from quill.core.ai.tool_gateway import ToolError
+
+        if snapshot is None:
+            raise ToolError("The original document command is no longer available.")
+
+        def run() -> bool:
+            self.target.run_command(command_id, snapshot)
+            return True
+
+        if not self._bridge.call(run, default=False):
+            raise ToolError("The document task was stopped. No command was run.")
+
     def run_command(self, command_id: str) -> None:
         self._bridge.call(lambda: self._run_command(command_id), default=None)
 
@@ -173,6 +223,22 @@ class AgentTaskHost:
         ) -> bool:
             from quill.ui.ai_diff_review_dialog import DiffReviewDialog
 
+            if self.target is not None:
+                if not self.target.current():
+                    self._note("Original document is not current. No changes were applied.")
+                    return False
+                if target is None:
+                    # Even directly hosted reviews bind the current exact revision.
+                    target = DocumentReviewTarget.capture(self._control(), review.original)
+                    if target is None:
+                        self._note("The document or selection changed. No changes were applied.")
+                        return False
+                    stamp = self.target.snapshot()
+
+                    def scoped_allowed() -> bool:
+                        return not self._bridge.cancelled and self.target.unchanged(stamp)
+
+                    allowed = scoped_allowed
             if target is not None and (not allowed() or not target.current(self._control())):
                 self._note("The document or selection changed. No changes were applied.")
                 return False
@@ -180,6 +246,9 @@ class AgentTaskHost:
             applied: dict[str, bool] = {"yes": False}
 
             def accept(text: str) -> bool:
+                if self.target is not None and not self.target.current():
+                    self._note("Original document is not current. No changes were applied.")
+                    return False
                 control = self._control()
                 if target is not None:
                     if not allowed() or not target.current(control):
@@ -212,6 +281,11 @@ class AgentTaskHost:
         else:
 
             def prepare(future: Future[bool]) -> None:
+                if self.target is not None and not self.target.current():
+                    self._note("Original document is not current. No changes were applied.")
+                    if not future.done():
+                        future.set_result(False)
+                    return
                 control = self._control()
                 target = (
                     DocumentReviewTarget.capture(control, review.original)
@@ -223,10 +297,16 @@ class AgentTaskHost:
                     if not future.done():
                         future.set_result(False)
                     return
-                presenter(
-                    lambda: on_ui(target, lambda: not future.done() and not self._bridge.cancelled),
-                    future,
-                )
+                stamp = self.target.snapshot() if self.target is not None else None
+
+                def allowed() -> bool:
+                    return bool(
+                        not future.done()
+                        and not self._bridge.cancelled
+                        and (self.target is None or self.target.unchanged(stamp))
+                    )
+
+                presenter(lambda: on_ui(target, allowed), future)
 
             approved = bool(self._bridge.call_with_answer(prepare, default=False))
         self._applied_in_preview = approved

@@ -224,6 +224,8 @@ exactly what is sent where before you send anything.
 - [Reviewing what the AI suggests](quill-guide/quill-guide-10-ai-when-you-want-it.html#reviewing-what-the-ai-suggests)
 - [AI Privacy Reference](quill-guide/quill-guide-10-ai-when-you-want-it.html#ai-privacy-reference)
 - [Choose how you work with an agent](quill-guide/quill-guide-10-ai-when-you-want-it.html#choose-how-you-work-with-an-agent)
+  - [Sessions, saved conversations and supervised work](quill-guide/quill-guide-10-ai-when-you-want-it.html#sessions-saved-conversations-and-supervised-work)
+  - [Private output and conversation export](quill-guide/quill-guide-10-ai-when-you-want-it.html#private-output-and-conversation-export)
   - [Quick local instructions in Terminal](quill-guide/quill-guide-10-ai-when-you-want-it.html#quick-local-instructions-in-terminal)
   - [Find and review work without changing it](quill-guide/quill-guide-10-ai-when-you-want-it.html#find-and-review-work-without-changing-it)
   - [Review a text exchange between two AIs](quill-guide/quill-guide-10-ai-when-you-want-it.html#review-a-text-exchange-between-two-ais)

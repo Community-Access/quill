@@ -183,6 +183,10 @@ class AgentPlanFirstMixin:
         if presenting(self):
             self._hooks.announce(REVIEW_HELD)
             return
+        from quill.ui.agent_runtime_window import AgentRuntimeMixin
+
+        if not AgentRuntimeMixin._document_target_ready(self):
+            return
         if self._running or not self._plan_review_waiting():
             self._hooks.announce("No plan is waiting for review.")
             return
@@ -190,12 +194,26 @@ class AgentPlanFirstMixin:
         snapshot = controller.review
         if snapshot is None:
             return
+        target = getattr(self._hooks, "document_target", None)
+        revision = target.snapshot() if target is not None else None
+
+        def same_document() -> bool:
+            if not AgentRuntimeMixin._document_target_ready(self):
+                return False
+            if target is not None and not target.unchanged(revision):
+                self._hooks.announce(
+                    "The document or selection changed during plan review. Review again."
+                )
+                return False
+            return True
+
         result = show_agent_plan_review(
             self,
             controller,
             snapshot,
             self._hooks.announce,
             announce_ready=False,  # type: ignore[arg-type]
+            still_current=same_document,
         )
         if result is None or result.choice is PlanChoice.ANSWER_LATER:
             return

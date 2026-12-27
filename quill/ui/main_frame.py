@@ -10062,6 +10062,7 @@ class MainFrame(
             open_speech_player=open_player,
             rebuild_conversation=self._build_companion_conversation,
             initial_prompt=initial_prompt,
+            presentation_owner=self,
         )
         # Open modeless so the user can keep working with the chat alongside the document.
         # The frame keeps its normal menu bar (a wx.Dialog can't host one, and swapping the

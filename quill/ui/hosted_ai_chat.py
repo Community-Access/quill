@@ -401,7 +401,10 @@ class AiChatFrame(ChatMoreMixin, ChatRepliesMixin, wx.Frame):
         )
 
     def _export(self) -> None:
-        export_conversation_to_file(self, self._pairs(), self._announce)
+        from quill.ui.agent_export_privacy import hosted_export_lease
+
+        lease = hosted_export_lease(self)
+        export_conversation_to_file(self, self._pairs(), self._announce, lease=lease)
 
     @property
     def message_box(self) -> wx.TextCtrl:

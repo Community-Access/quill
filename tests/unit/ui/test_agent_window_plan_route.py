@@ -386,16 +386,29 @@ def test_actual_shared_app_opener_enables_plan_only_for_audited_apps(monkeypatch
 
     hooks = []
     monkeypatch.setattr(agent_window, "AgentWindow", lambda _p, config: hooks.append(config))
-    owner = SimpleNamespace(
-        _ai_task_engine=lambda: ("fake", object()),
-        _announce=lambda _text: None,
-        _ai_parent=lambda: None,
-        _ai_task_notifier=lambda: None,
-        _ai_task_insight_for_window=lambda: None,
-        _open_ai_window=lambda _name, create: create(),
-    )
+
+    class Owner(AgentTaskMixin):
+        def _ai_task_engine(self):
+            return "fake", object()
+
+        def _announce(self, _text):
+            pass
+
+        def _ai_parent(self):
+            return None
+
+        def _ai_task_notifier(self):
+            return None
+
+        def _ai_task_insight_for_window(self):
+            return None
+
+        def _open_ai_window(self, _name, create):
+            return create()
+
+    owner = Owner()
     for spec, supported in ((FIND_AND_RECORD, True), (FIND_AND_FOLLOW, True), (PREFLIGHT, False)):
-        AgentTaskMixin._open_app_task(owner, spec, lambda _ctx: [], instruction_help="Test")
+        owner._open_app_task(spec, lambda _ctx: [], instruction_help="Test")
         assert hooks[-1].plan_first_available is supported
         assert hooks[-1].make_runner(object(), object()).spec is spec
 

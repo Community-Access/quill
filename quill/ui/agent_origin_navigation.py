@@ -110,6 +110,7 @@ class EditorOrigin:
         self.tab = tab
         self.document = tab.document if tab is not None else None
         self.path = getattr(owner, "path", None)
+        self.generation = getattr(owner, "_agent_document_generation", None)
         self.closed = False
         self._destroy_handler = None
         self._status_binding: OriginStatusBinding | None = None
@@ -178,6 +179,7 @@ class EditorOrigin:
                 and any(child is owner for child in owner.app.frames)
                 and owner.control is control
                 and owner.path == self.path
+                and getattr(owner, "_agent_document_generation", None) is self.generation
                 and not owner._loading
             )
         except (AttributeError, RuntimeError):

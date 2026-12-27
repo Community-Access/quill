@@ -38,9 +38,12 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import wx
+
+if TYPE_CHECKING:
+    from quill.ui.agent_export_privacy import ConversationExportLease
 
 from quill.core.ai.chat_navigation import (
     RECENT_COUNT,
@@ -410,6 +413,7 @@ def export_conversation_to_file(
     *,
     default_name: str = "AI conversation",
     choose: Callable[[wx.Window | None, str], Path | None] | None = None,
+    lease: ConversationExportLease | None = None,
 ) -> Path | None:
     """Export Conversation: choose a file, write it, say what happened.
 
@@ -417,26 +421,18 @@ def export_conversation_to_file(
     file that will not write is said in words and leaves any earlier file at
     that name as it was, because the writers are atomic.
     """
-    from quill.core.ai.chat_export import export_conversation
+    from quill.ui.agent_export_privacy import export_reviewed_conversation
     from quill.ui.agent_presenting_output import presenting
 
     if presenting(parent):
+        if lease is not None:
+            lease.close()
         announce("Exit Presenting before exporting a conversation.")
         return None
-    if not pairs:
-        announce("There is nothing in this conversation to export yet.")
-        return None
-    target = (choose or _choose_export_path)(parent, default_name)
-    if target is None:
-        return None
-    try:
-        written = export_conversation(list(pairs), target, title=default_name)
-    except Exception as error:  # noqa: BLE001 - every failure is said, none crashes the window
-        from quill.core.error_codes import user_facing_message
-
-        announce(f"Could not export the conversation. {user_facing_message(error)}")
-        return None
-    count = len(pairs)
-    noun = "message" if count == 1 else "messages"
-    announce(f"Exported {count} {noun} to {written.name}.")
-    return written
+    return export_reviewed_conversation(
+        pairs,
+        lambda: (choose or _choose_export_path)(parent, default_name),
+        announce,
+        default_name=default_name,
+        lease=lease,
+    )

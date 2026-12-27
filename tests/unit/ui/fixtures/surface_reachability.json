@@ -373,6 +373,7 @@
   "quill.ui.model_transfer_progress": "reachable",
   "quill.ui.native_agent_views": "reachable",
   "quill.ui.native_idle_task_revisit": "reachable",
+  "quill.ui.native_task_minimize": "reachable",
   "quill.ui.next_step_box": "reachable",
   "quill.ui.notification_center": "reachable",
   "quill.ui.notification_open": "reachable",

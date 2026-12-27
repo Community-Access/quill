@@ -8,6 +8,7 @@ frame, editor and command registry are what the task is given.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -17,6 +18,11 @@ from quill.ui.main_frame_hosted_ai import HostedAiCommandsMixin
 
 class _Frame:
     pass
+
+
+class _Control:
+    def IsBeingDeleted(self) -> bool:
+        return False
 
 
 class _Commands:
@@ -43,7 +49,9 @@ class _Service:
 class _Quill(HostedAiCommandsMixin):
     def __init__(self) -> None:
         self.frame = _Frame()
-        self.editor = object()
+        self.editor = _Control()
+        self.document = object()
+        self._document_tabs = [SimpleNamespace(document=self.document, editor=self.editor)]
         self.commands = _Commands()
         self.said: list[str] = []
         self._safe_mode = False
@@ -61,7 +69,18 @@ class _Quill(HostedAiCommandsMixin):
 @pytest.fixture
 def opened(monkeypatch):
     import quill.ui.agent_window as module
+    from quill.ui.agent_origin_navigation import EditorOrigin
 
+    # The native capture seam is exercised with real Full/Lite controls in
+    # test_document_task_target.py. Here use the exact same lease over this
+    # headless fake editor and its stable tab/document, not a moving callback.
+    monkeypatch.setattr(
+        EditorOrigin,
+        "capture",
+        classmethod(
+            lambda cls, owner: cls(owner, owner.editor, owner.frame, owner._document_tabs[0])
+        ),
+    )
     made: dict[str, Any] = {}
 
     class _Window:

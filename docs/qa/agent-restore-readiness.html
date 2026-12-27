@@ -327,6 +327,25 @@ editor entry points require Windows verification. Until those
 prerequisites are implemented and proven,
 <code>RestoreReadiness.can_execute</code> remains false, and the
 original Undo operation remains separately available.</p>
+<h2 id="accepted-transaction-provenance">Accepted transaction
+provenance</h2>
+<p>A whole-project checkpoint difference is not proof that the agent
+authored it. In an ordinary bound direct turn, the existing accepted
+ChangeSet records optional SHA-256 receipts from the exact pre-write
+backup bytes and staged UTF-8 bytes only after the complete transaction
+succeeds. The live turn binds each successful receipt set to a one-use
+ticket and checks continuity between consecutive accepted transactions.
+At close, the complete changed-path set and every relevant before/after
+digest must agree with that chain. An unrelated human-created or deleted
+file, a later human edit to a touched file, interference between
+accepted writes, a missing or failed receipt, or a rename whose exact
+provenance is not yet captured refuses readiness. Old checkpoint-only
+evidence cannot establish authorship. The original Undo operation and
+accepted-change writing behavior are unchanged.</p>
+<p>Receipts are live in-memory evidence, not a durable journal, an
+exclusive editor/file mutation lease or execution authority. Even
+positive readiness still cannot execute; the durable transaction and
+native model reset listed above remain required.</p>
 </main>
 </body>
 </html>

@@ -76,12 +76,30 @@ class AgentTaskMixin:
             return None
         return connection, harness
 
+    def _return_minimized_named_task(self, name: str) -> bool:
+        from quill.ui.native_task_minimize import return_minimized_task
+
+        existing = (getattr(self, "_ai_windows", None) or {}).get(name)
+        return existing is not None and return_minimized_task(
+            existing, self._ai_parent(), self._announce
+        )
+
     def _open_document_task(self, starter: str = "") -> None:
+        if self._return_minimized_named_task(_TASK_WINDOW):
+            return  # the exact open task, not a new provider/harness request
+        from quill.ui.document_task_target import TARGET_CHANGED, DocumentTaskTarget
+
+        target = DocumentTaskTarget.capture(self)
+        if target is None or not target.current():
+            self._announce(TARGET_CHANGED)
+            return
         engine = self._ai_task_engine()
         if engine is None:
             return
+        if not target.current():
+            self._announce(TARGET_CHANGED)
+            return
         connection, harness = engine
-        from quill.ui.agent_origin_navigation import EditorOrigin
         from quill.ui.agent_runtime_owner import runtime_for
         from quill.ui.agent_voice_host import voice_hooks_for
         from quill.ui.agent_window import AgentTaskHooks, AgentWindow
@@ -93,11 +111,12 @@ class AgentTaskMixin:
             make_runner=lambda approver, host: self._ai_task_runner(
                 harness, approver, host, connection=connection
             ),
-            make_host=self._ai_task_host,
+            make_host=lambda bridge, note: self._ai_task_host(bridge, note, target=target),
             starter=starter,
             plan_first_available=True,
             guided_available=True,
-            editor_origin=EditorOrigin.capture(self),
+            editor_origin=target.origin if target.native else None,
+            document_target=target,
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
             # Read in QUILL (#2530): the same door the conversation window is lent.
@@ -129,6 +148,9 @@ class AgentTaskMixin:
         ``(AppTaskContext) -> list[FamilyTool]``, called afresh for each task;
         *context* is ``() -> str``, the facts sent with the first instruction.
         """
+        name = f"{_TASK_WINDOW}:{spec.agent_id}"
+        if self._return_minimized_named_task(name):
+            return
         engine = self._ai_task_engine()
         if engine is None:
             return
@@ -158,7 +180,6 @@ class AgentTaskMixin:
             notifier=self._ai_task_notifier(),
             insight=self._ai_task_insight_for_window(),
         )
-        name = f"{_TASK_WINDOW}:{spec.agent_id}"
         self._open_ai_window(name, lambda: AgentWindow(self._ai_parent(), hooks))
 
     def _ai_task_insight_for_window(self) -> Any:
@@ -188,7 +209,9 @@ class AgentTaskMixin:
             approver=approver,
             broker=PermissionBroker(),
             activity=ActivityLog(),
-            pictures=self._ai_doc_pictures(getattr(host, "bridge", None), connection),
+            pictures=self._ai_doc_pictures(
+                getattr(host, "bridge", None), connection, target=getattr(host, "target", None)
+            ),
         )
 
     def _ai_document_path(self) -> Any:
@@ -201,7 +224,7 @@ class AgentTaskMixin:
             path = getattr(self, "path", None)  # QUILL Lite
         return Path(str(path)) if path else None
 
-    def _ai_doc_pictures(self, bridge: Any, connection: str = "") -> Any:
+    def _ai_doc_pictures(self, bridge: Any, connection: str = "", *, target: Any = None) -> Any:
         """The picture loader for ``doc.image``, when the connection in use sees.
 
         Runs on the task's worker: the 10B.4 consent is asked on the UI thread
@@ -221,8 +244,17 @@ class AgentTaskMixin:
             from quill.core.ai.doc_images import resolve_image_source
             from quill.core.ai.family_tools import ToolImage
             from quill.core.ai.picture_prep import PicturePrepError, fit_image, longest_side_for
+            from quill.core.ai.tool_gateway import ToolError
+            from quill.ui.document_task_target import TARGET_CHANGED
             from quill.ui.hosted_ai_picture_consent import ask_picture_consent
 
+            def current() -> bool:
+                return target is None or (
+                    target.current() and self._ai_document_path() == document_path
+                )
+
+            if not bridge.call(current, default=False):
+                raise ToolError(TARGET_CHANGED)
             found = resolve_image_source(image.source, document_path)
             if found is None:
                 return (
@@ -230,30 +262,37 @@ class AgentTaskMixin:
                     "cannot be looked at. Propose alt text from the words around it, "
                     "and say that you could not see it."
                 )
-            if not bridge.call(lambda: ask_picture_consent(self, connection), default=False):
+            if not bridge.call(
+                lambda: current() and ask_picture_consent(self, connection) and current(),
+                default=False,
+            ):
                 return "The person has not agreed to send pictures on this connection."
             try:
                 data = found if isinstance(found, bytes) else found.read_bytes()
                 prepared = fit_image(data, longest_side_for(connection))
             except (OSError, PicturePrepError) as error:
                 return f"Image {image.number} could not be read: {error}"
+            if not bridge.call(current, default=False):
+                raise ToolError(TARGET_CHANGED)
             return ToolImage(
                 prepared.data, prepared.mime, description=f"Image {image.number}, {image.name}."
             )
 
         return load
 
-    def _ai_task_host(self, bridge: Any, note: Any) -> Any:
+    def _ai_task_host(self, bridge: Any, note: Any, *, target: Any) -> Any:
         """The document as the task's tools see it (:class:`AgentTaskHost`)."""
         from quill.ui.agent_task_host import AgentTaskHost
 
+        target.require()
         return AgentTaskHost(
             bridge,
-            control=self._ai_control,
+            control=target.require,
             parent=self._ai_parent,
             note=note,
-            run_command=self._ai_run_command,
-            title=self._ai_document_title,
+            run_command=target.run_command,
+            title=target.title,
+            target=target,
         )
 
     def _ai_run_command(self, command_id: str) -> None:

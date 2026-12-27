@@ -17,9 +17,10 @@ from quill.ui.agent_answer_list_panel import AgentAnswerListPanel
 from quill.ui.agent_braille_panel import AgentBraillePanel
 from quill.ui.agent_document_panel import AgentDocumentPanel
 from quill.ui.agent_outline_panel import AgentOutlinePanel
-from quill.ui.agent_views_host import ViewPosition
+from quill.ui.agent_views_host import ReaderDispatch, ViewPosition
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip, dip_size
+from quill.ui.surface_lifetime import destroy_event_matches
 
 _REVIEW_LOOKS = ("Answer List", "Outline", "Document", "Braille-first")
 
@@ -43,6 +44,7 @@ class LegacyReviewViews:
         self.panels: dict[str, Any] = {}
         self._positions: dict[str, ViewPosition] = {}
         self._last_focus: dict[str, wx.Window] = {}
+        self._dispatch = ReaderDispatch(model)
         self._detach: Callable[[], None] | None = None
         self.active_look = ""
         self.active: Any = None
@@ -103,7 +105,7 @@ class LegacyReviewViews:
         return panel
 
     def use(self, look: str) -> None:
-        if look not in _REVIEW_LOOKS:
+        if not self._dispatch.active or look not in _REVIEW_LOOKS:
             return
         if look == self.active_look:
             self.active.focus_messages()
@@ -123,11 +125,11 @@ class LegacyReviewViews:
         self.detach()
         self.active_look, self.active = look, panel
         self.sizer.Show(panel, True)
-        self._detach = self.model.subscribe(panel.on_model_event)
-        panel.on_model_event(
-            ModelEvent(EventKind.APPENDED, tuple(r.id for r in self.model.records))
-        )
-        panel.on_model_event(ModelEvent(EventKind.STATE_CHANGED))
+        guarded, self._detach = self._dispatch.subscribe(panel.on_model_event)
+        guarded(ModelEvent(EventKind.APPENDED, tuple(r.id for r in self.model.records)))
+        guarded(ModelEvent(EventKind.STATE_CHANGED))
+        if not self._dispatch.active:
+            return
         self.dialog.SetTitle(f"{look} Review")
         self.dialog.Layout()
         known = incoming.record_id in {record.id for record in self.model.records}
@@ -153,6 +155,10 @@ class LegacyReviewViews:
         if self._detach is not None:
             self._detach()
             self._detach = None
+
+    def close(self) -> None:
+        self._dispatch.close()
+        self._detach = None
 
 
 def show_legacy_answer_review(
@@ -211,12 +217,20 @@ def show_legacy_answer_review(
                 return
         event.Skip()
 
+    dialog_id = dialog.GetId()
+
+    def destroyed(event: Any) -> None:
+        if destroy_event_matches(event, dialog, dialog_id):
+            views.close()
+        event.Skip()
+
     dialog.Bind(wx.EVT_CHAR_HOOK, key_hook)
+    dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
     try:
         views.use(_REVIEW_LOOKS[0])
         show_modal_dialog(dialog, "Answer List Review")
     finally:
-        views.detach()
+        views.close()
         dialog.Destroy()
         if launcher and parent and launcher.IsShownOnScreen() and launcher.IsEnabled():
             launcher.SetFocus()

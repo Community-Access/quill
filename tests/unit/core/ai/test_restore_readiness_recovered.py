@@ -3,6 +3,7 @@
 import os
 from dataclasses import replace
 
+from quill.core.ai.change_set import ChangeSet
 from quill.core.ai.checkpoints import CheckpointStore
 from quill.core.ai.conversation_model import ConversationModel, RecordKind
 from quill.core.ai.project import Project
@@ -19,7 +20,11 @@ def _record(store, model, path, text):
     anchor = _new_turn(model, text)
     store.bind_turn(anchor)
     store.ensure_turn()
-    path.write_text(text)
+    changes = ChangeSet()
+    changes.propose_edit(path.name, path.read_text(), text)
+    changes.accept_all()
+    report = changes.apply(Project(path.parent).resolve, capture_provenance=True)
+    assert report.ok and report.provenance
     checkpoint = store.close_turn()
     assert checkpoint is not None and checkpoint.closed and checkpoint.after_complete
     evidence = TurnRestoreEvidence(
@@ -28,6 +33,7 @@ def _record(store, model, path, text):
         True,
         store.last_bound_capture_complete,
         frontier_id=checkpoint.checkpoint_id,
+        provenance=report.provenance,
     )
     return anchor, evidence
 
@@ -57,6 +63,13 @@ def test_real_multiturn_bound_checkpoint_preview_never_writes_or_executes(tmp_pa
     assert not store.preview_restore_before(1).ok
     assert _files(tmp_path) == before
     assert revalidate_preview(result, model, store, (one, two), task_idle=True, confirmed=True)
+    assert not preview_project_restore(
+        model, store, (replace(one, provenance=None), two), first, task_idle=True
+    ).ok
+    assert not preview_project_restore(
+        model, store, (replace(one, provenance=()), two), first, task_idle=True
+    ).ok
+    assert not revalidate_preview(result, model, store, (two, one), task_idle=True, confirmed=True)
     model.append(RecordKind.NOTE, "new note")
     assert not revalidate_preview(result, model, store, (one, two), task_idle=True, confirmed=True)
     assert _files(tmp_path) == before
@@ -99,7 +112,9 @@ def test_noop_bound_turn_can_preview_but_ambiguous_evidence_is_refused(tmp_path)
     anchor = _new_turn(model, "Read")
     store.bind_turn(anchor)
     assert store.close_turn() is None
-    evidence = TurnRestoreEvidence(anchor, None, True, store.last_bound_capture_complete)
+    evidence = TurnRestoreEvidence(
+        anchor, None, True, store.last_bound_capture_complete, provenance=()
+    )
     result = preview_project_restore(model, store, (evidence,), anchor, task_idle=True)
     assert result.ok and not result.can_execute and result.files is None
     assert not preview_project_restore(

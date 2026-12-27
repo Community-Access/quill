@@ -21,6 +21,7 @@ dedupe, sticky errors, and the compact style.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from quill.core.announce import (
@@ -71,6 +72,9 @@ class CoalescingBrailleWriter:
         self._schedule = schedule
         self._pending: str = ""
         self._timer: Any = None
+        self._generation = 0
+        self._closed = False
+        self._detach: Callable[[], None] | None = None
         #: True while a sticky ERROR owns the display: routine text arriving in
         #: its window is dropped rather than queued to overwrite it.
         self._held = False
@@ -82,16 +86,65 @@ class CoalescingBrailleWriter:
             return None
         return wx.CallLater(delay_ms, fn)
 
+    @staticmethod
+    def _stop_timer(timer: Any) -> None:
+        stop = getattr(timer, "Stop", None)
+        if callable(stop):
+            try:
+                stop()
+            except Exception:  # noqa: BLE001 - a queued callback is generation-guarded
+                pass
+
+    def _cancel_timer(self) -> None:
+        self._generation += 1
+        timer, self._timer = self._timer, None
+        self._stop_timer(timer)
+
+    def invalidate(self) -> None:
+        """Discard prior queued braille on either owner presentation transition."""
+        self._pending = ""
+        self._held = False
+        self._cancel_timer()
+
+    def bind_presentation(self, service: AnnouncementService) -> None:
+        if self._closed:
+            return
+        if self._detach is not None:
+            self._detach()
+        self.invalidate()
+        self._detach = service.subscribe_presentation_change(self.invalidate)
+
+    def close(self) -> None:
+        self._closed = True
+        self.invalidate()
+        if self._detach is not None:
+            self._detach()
+            self._detach = None
+
     def _arm(self) -> None:
+        generation = self._generation + 1
+        self._cancel_timer()
+        if self._closed or generation != self._generation:
+            return
         schedule = self._schedule or self._default_schedule
         try:
-            self._timer = schedule(self.WINDOW_MS, self._flush)
+            timer = schedule(self.WINDOW_MS, lambda: self._flush(generation))
         except Exception:  # noqa: BLE001 - no event loop: no window, write through
-            self._timer = None
+            return
+        if generation == self._generation:
+            self._timer = timer
+        else:
+            self._stop_timer(timer)
 
     def __call__(self, text: str) -> str:
+        if self._closed:
+            return ""
+        generation = self._generation
         timer = self._timer
-        if timer is not None and bool(getattr(timer, "IsRunning", lambda: False)()):
+        running = timer is not None and bool(getattr(timer, "IsRunning", lambda: False)())
+        if generation != self._generation:
+            return ""  # a reentrant transition invalidated this delivery
+        if running:
             if not self._held:
                 self._pending = text
             return ""
@@ -104,16 +157,26 @@ class CoalescingBrailleWriter:
         never be flushed over them. ``hold=True`` (a sticky ERROR) also drops
         routine text that arrives before the window closes.
         """
+        if self._closed:
+            return ""
+        generation = self._generation + 1
+        self._cancel_timer()
+        if self._closed or generation != self._generation:
+            return ""
         self._pending = ""
         self._held = hold
         result = str(self._write(text) or "")
-        self._arm()
+        if generation == self._generation:
+            self._arm()
         return result
 
     def hold(self, text: str) -> str:
         return self.write_now(text, hold=True)
 
-    def _flush(self) -> None:
+    def _flush(self, generation: int) -> None:
+        if self._closed or generation != self._generation:
+            return
+        self._timer = None
         text = self._pending
         self._pending = ""
         self._held = False
@@ -121,7 +184,8 @@ class CoalescingBrailleWriter:
             # Errors are logged by the bridge itself; a deferred write has no
             # caller left to hand them to.
             self._write(text)
-            self._arm()
+            if generation == self._generation:
+                self._arm()
 
 
 def policy_modes_from_settings(settings: Any) -> PolicyModes:
@@ -264,6 +328,8 @@ def _install_speech_and_braille(
     if callable(set_enabled):
         set_enabled(False)
     coalescer = CoalescingBrailleWriter(braille)
+    coalescer.bind_presentation(service)
+    _bind_braille_owner_close(host, coalescer)
 
     def _hold(text: str) -> str:
         # Decided per delivery, so toggling the setting applies without a restart.
@@ -283,6 +349,25 @@ def _install_speech_and_braille(
             immediate=coalescer.write_now,
         )
     )
+
+
+def _bind_braille_owner_close(host: Any, coalescer: CoalescingBrailleWriter) -> None:
+    frame = getattr(host, "frame", host)
+    if not callable(getattr(frame, "Bind", None)):
+        return
+    try:
+        import wx
+    except ImportError:
+        return
+    if not isinstance(frame, wx.Window):
+        return
+
+    def destroyed(event: wx.WindowDestroyEvent) -> None:
+        if event.GetEventObject() is frame:
+            coalescer.close()
+        event.Skip()
+
+    frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
 
 
 def _install_sound(service: AnnouncementService, host: Any) -> None:

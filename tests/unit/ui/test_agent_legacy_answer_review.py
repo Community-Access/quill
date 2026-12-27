@@ -270,3 +270,44 @@ def test_generic_agent_help_keeps_control_specific_accessible_view_wording(monke
     assert "selected session status" in messages[-1]
     assert "Alt F2 opens Accessible View for the current reading area." in messages[-1]
     assert "selected message as text" not in messages[-1]
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" and not os.environ.get("DISPLAY"),
+    reason="native wx needs display",
+)
+def test_actual_legacy_ask_destruction_retires_raw_reader(wx_session_app, monkeypatch):
+    from quill.ui.assistant_panel import AskQuillChatDialog
+
+    # Actual fallback dialog; no provider, profile, microphone or remote access.
+    monkeypatch.setitem(sys.modules, "quill.ui.accessible_webview", None)
+    monkeypatch.setattr(AskQuillChatDialog, "_prefill_setup_from_settings", lambda self: None)
+    monkeypatch.setattr(AskQuillChatDialog, "_refresh_active_status", lambda self: None)
+    monkeypatch.setattr(AskQuillChatDialog, "_hold_updates_back", lambda self: None)
+    parent = wx.Frame(None)
+    chat = AskQuillChatDialog(
+        parent,
+        SimpleNamespace(),
+        get_document=lambda: "",
+        get_selection=lambda: "",
+        insert_text=lambda _text: None,
+        replace_selection=lambda _text: None,
+        run_command=lambda _name: None,
+        tool_catalog=[],
+        conversation=object(),
+    )
+    model = chat._model
+    try:
+        chat._append("You", "Before destruction")
+        assert len(model._subscribers) == 1
+        chat.dialog.Destroy()
+        wx.Yield()
+        assert chat._closed
+        assert not model._subscribers
+        model.append(RecordKind.ANSWER, "Late completion", classic_text="Late completion")
+        # Availability worker may have posted before native destruction.
+        chat._on_availability_checked(True, None)
+        assert not model._subscribers
+    finally:
+        parent.Destroy()
+        wx.Yield()

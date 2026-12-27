@@ -181,6 +181,7 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
     from quill.core.settings import Settings
     from quill.ui import native_agent_views
     from quill.ui.agent_window import AgentWindow
+    from quill.ui.document_task_target import replace_lite_document
     from quill.ui.main_frame import MainFrame
 
     monkeypatch.setattr(native_agent_views, "running_app_data_dir", lambda: tmp_path)
@@ -207,6 +208,9 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
                 style=wx.DEFAULT_FRAME_STYLE & ~wx.SYSTEM_MENU,
             )
             editor.control = wx.TextCtrl(editor, value=title)
+            editor.path = None
+            editor._loading = False
+            replace_lite_document(editor)
             editor.app = app
             app.frames.append(editor)
             app.active_frame = editor
@@ -216,6 +220,8 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
         editor = object.__new__(MainFrame)
         editor.frame = outer
         editor.editor = wx.TextCtrl(outer, value="Original document")
+        editor.document = object()
+        editor._document_tabs = [SimpleNamespace(document=editor.document, editor=editor.editor)]
         editor.settings = Settings(agent_first_run_seen=True)
         editor._announce_service = lambda: AnnouncementService([])
         editors = [editor]
@@ -238,11 +244,15 @@ def test_actual_editors_open_tasks_and_route_oldest_same_app_request(
     tasks = []
     try:
         for editor in editors:
+            if product == "lite":
+                # The user invokes each command from its active MDI document.
+                app.active_frame = editor
             editor.cmd_ai_task()
             task = editor._ai_windows["task"]
             assert isinstance(task, AgentWindow)
             assert isinstance(task._hooks.insight, TaskInsight)
             assert task.GetParent() is editor._ai_parent()
+            assert task._hooks.document_target.current()
             tasks.append(task)
         if product == "quill":
             # Full has one editor controller; its shared app-task route uses

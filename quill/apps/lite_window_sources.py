@@ -243,6 +243,9 @@ class DocumentSourcesMixin:
         raw_text = decoded.text
         newline = "\r\n" if "\r\n" in raw_text else ("\r" if "\r" in raw_text else "\n")
         text = decoded.text.replace("\r\n", "\n").replace("\r", "\n")
+        from quill.ui.document_task_target import replace_lite_document
+
+        replace_lite_document(self)
         caret = self.control.GetInsertionPoint()
         self._loading = True
         try:

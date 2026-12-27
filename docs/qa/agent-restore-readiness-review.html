@@ -274,6 +274,14 @@ exclusive mutation lease; this review cannot supply either.</li>
 full generated reference/inventory verification remain required on the
 integrated branch. No provider, file restoration, or external action is
 part of this review’s tests.</p>
+<p>The review also requires exact accepted transaction receipts for the
+live direct turn. Test an unrelated file created or deleted during the
+turn, a person’s edit to the same file after the last accepted write,
+intervening human edits between accepted writes, and a failed or
+rejected change. Unknown or conflicting provenance never becomes a
+restore candidate, even if the checkpoint’s final hash matches disk. A
+rejected read-only/no-change turn may still supply no-file readiness. No
+existing Undo behavior changes.</p>
 </main>
 </body>
 </html>

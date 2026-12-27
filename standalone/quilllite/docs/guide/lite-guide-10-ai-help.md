@@ -1858,6 +1858,23 @@ Stop and approval controls rather than treating a reader as a command.
 Switching look does not start a task. Guided cannot be entered or left
 during an active turn; it does not silently change an ongoing turn's permissions.
 
+A document task stays tied to the exact editor and document from which it was
+opened. Switching to a different open document does not give the task access
+to that document. A stale task cannot read, submit a new instruction, steer or
+send a queued message against the new document; return to the original
+document to continue. The unsent draft and queued messages stay available.
+If the original document was closed or replaced, close the old task and open a
+new task for the replacement. Saving the same document under a new name is not
+a replacement.
+
+The document task can use its existing Select All and heading navigation
+commands with the normal approval rules. It cannot use generic commands to
+change text, undo, save, open another document, or change application-wide
+settings. Ask the task to propose text changes and review them in the
+existing change dialog instead, or use the editor's ordinary menus and
+commands yourself. A changed document or selection during a review does not
+silently approve an action on the changed target.
+
 ### Review a plan before work starts
 
 In a document task, select **Plan First** before sending an instruction.
@@ -1891,12 +1908,48 @@ Request** in the AI menu takes you to an available waiting question or approval
 from the editor; answer it deliberately, or leave it waiting.
 The needs-you ordering is a reading convenience, not permission to act.
 
-Task windows can keep a prepared task registered while another window is in
-front. They do not automatically continue after they are explicitly closed.
-An available restore preview is not a full undo: closing, restoring arbitrary
-commands, and resuming across an application restart cannot be assumed.
-Continue to use the existing task stop, review and undo controls with their
-stated limits.
+In a live task window, choose **Minimize Task (Keep Running)** from that
+window's View menu. The same native task, its request and its unsent draft
+remain open. Return with the named task command, a same-owner live Sessions
+row, or the Windows taskbar. The return does not start a new task or answer
+a waiting question. Dismiss a modal dialog or stop active voice capture
+before minimizing; an invalid origin or protected Presenting state refuses
+the action. Close and Stop still stop the task.
+
+Minimizing is the ordinary native window operation, not a detached task or a
+copy of its conversation. The existing task keeps the original draft, model,
+queue and waiting approval. The application's return command restores that
+same window and its prior reading control if still available; it never
+creates a replacement task. The operating system's taskbar is also available
+for an ordinary window return.
+
+In a settled project task's Answer List, select a message for an eligible
+turn, open its context menu and choose **Review Restore Readiness** when
+offered. This is a read-only check of the selected conversation suffix and
+retained file checkpoints. It verifies the accepted transactions behind
+recorded changes and refuses missing or conflicting evidence, unrelated
+edits, changed checkpoint history and external effects such as commands that
+cannot be undone. The preview cannot perform a restore or roll back the
+conversation and files together. It does not promise an atomic undo,
+recovery across restart, or the reversal of external activity. Continue to
+use the existing task stop, review and undo controls with their stated limits.
+
+### Private output and conversation export
+
+A supported conversation export, including the older Ask Quill Chat's
+**Export Conversation...**, is tied to the current conversation and owner.
+If the conversation or its supported privacy context changes while choosing
+a destination, export is refused; a stale Save As dialog cannot write the
+earlier transcript. Reopen the conversation and review it privately before
+exporting again. An exported file is still yours to protect.
+
+QUILL's own queued braille announcements are discarded when the bound
+owner's presentation protection changes, rather than replayed later.
+QUILL Lite has an explicit local queue-clearing hook for an owner transition;
+it does not assert that the whole application or a physical display has
+been cleared. These are local safeguards, not an all-app Presenting switch.
+Already delivered speech or braille cannot be recalled, and separate native
+screen-reader or device output is not guaranteed to have drained.
 
 ### Quick local instructions in Terminal
 

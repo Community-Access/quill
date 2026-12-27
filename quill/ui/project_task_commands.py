@@ -335,7 +335,10 @@ class ProjectTaskMixin(AgentTaskMixin):
         existing = self._ai_project_window()
         if existing is not None:
             from quill.ui.hosted_ai_dialogs import take_focus
+            from quill.ui.native_task_minimize import return_minimized_task
 
+            if return_minimized_task(existing, self._ai_parent(), self._announce):  # type: ignore[attr-defined]
+                return
             take_focus(existing)
             return
         engine = self._ai_task_engine()  # type: ignore[attr-defined]

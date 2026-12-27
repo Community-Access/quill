@@ -995,3 +995,97 @@ def test_stopped_bound_restore_never_becomes_complete(project, tmp_path):
     runner.finish(result)
     assert runner.restore_evidence[0].closed
     assert not runner.restore_evidence[0].complete
+
+
+@pytest.mark.parametrize("human_edit", ["created", "deleted", "same-path"])
+def test_restore_provenance_refuses_human_changes_during_bound_turn(project, tmp_path, human_edit):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.core.ai.restore_readiness import preview_project_restore
+
+    unrelated = project.root / "human.txt"
+    if human_edit == "deleted":
+        unrelated.write_text("person's file")
+
+    class HumanEditAfterAcceptedWrite(_Ui):
+        def files_changed(self, paths):
+            super().files_changed(paths)
+            if human_edit == "created":
+                unrelated.write_text("new person file")
+            elif human_edit == "deleted":
+                unrelated.unlink()
+            else:
+                (project.root / "cli.py").write_text("person's later text")
+
+    model = ConversationModel()
+    row = model.start_turn("Rename main")
+    anchor = TurnAnchor(model.session.id, row.id)
+    runner, _ = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        HumanEditAfterAcceptedWrite(),
+        tmp_path,
+    )
+    runner.finish(runner.start("Rename main", restore_anchor=anchor).run())
+    model.finish("done")
+    before = {p: p.read_bytes() for p in project.root.rglob("*") if p.is_file()}
+    evidence = runner.restore_evidence[0]
+    assert evidence.closed and not evidence.complete and evidence.provenance is None
+    result = preview_project_restore(
+        model, runner.checkpoints, runner.restore_evidence, anchor, task_idle=True
+    )
+    assert not result.ok and not result.can_execute and "provenance" in result.reason
+    assert before == {p: p.read_bytes() for p in project.root.rglob("*") if p.is_file()}
+
+
+def test_restore_receipt_ticket_cannot_replay_or_cross_live_turn(project, tmp_path):
+    from quill.core.ai.change_set import ApplyReport
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+
+    model = ConversationModel()
+    row = model.start_turn("Read")
+    anchor = TurnAnchor(model.session.id, row.id)
+    runner, _ = _runner(project, [], _Ui(), tmp_path)
+    first = runner.start("Read", restore_anchor=anchor)
+    ticket = runner._begin_restore_apply()
+    assert ticket is not None
+    assert runner._record_restore_apply(ticket, ApplyReport(provenance=()))
+    assert not runner._record_restore_apply(ticket, ApplyReport(provenance=()))
+    runner.finish(first.run())
+    assert not runner._record_restore_apply(ticket, ApplyReport(provenance=()))
+    row = model.start_turn("Read again")
+    next_anchor = TurnAnchor(model.session.id, row.id)
+    second = runner.start("Read again", restore_anchor=next_anchor)
+    live = runner._begin_restore_apply()
+    assert live is not None and live is not ticket
+    assert not runner._record_restore_apply(ticket, ApplyReport(provenance=()))
+    runner.finish(second.run())  # unsettled ticket cannot produce complete evidence
+    assert not runner.restore_evidence[-1].complete
+    assert not runner._record_restore_apply(live, ApplyReport(provenance=()))
+
+
+def test_rejected_bound_review_has_no_file_receipts(project, tmp_path):
+    from quill.core.ai.conversation_model import ConversationModel
+    from quill.core.ai.restore_identity import TurnAnchor
+    from quill.core.ai.restore_readiness import preview_project_restore
+
+    model = ConversationModel()
+    row = model.start_turn("Edit")
+    anchor = TurnAnchor(model.session.id, row.id)
+    runner, _ = _runner(
+        project,
+        [("project_edit", {"path": "cli.py", "edits": [{"old": "main", "new": "start"}]})],
+        _Ui(accept=False),
+        tmp_path,
+    )
+    before = (project.root / "cli.py").read_bytes()
+    runner.finish(runner.start("Edit", restore_anchor=anchor).run())
+    model.finish("done")
+    evidence = runner.restore_evidence[0]
+    assert evidence.complete and evidence.provenance == () and evidence.checkpoint_id is None
+    assert (project.root / "cli.py").read_bytes() == before
+    result = preview_project_restore(
+        model, runner.checkpoints, runner.restore_evidence, anchor, task_idle=True
+    )
+    assert result.ok and not result.can_execute and result.files is None
