@@ -132,6 +132,8 @@ class AgentLocalCapture:
         self.silence_seconds: float | None = None
         self._on_silence: Callable[[], None] | None = None
         self.on_incomplete: Callable[[], None] = lambda: None
+        self.on_listening: Callable[[bool], None] = lambda _: None
+        self._listening_cue = False
 
     def is_current(self, number: int) -> bool:
         return self._number == number
@@ -146,6 +148,14 @@ class AgentLocalCapture:
     def notice(self, message: str) -> None:
         self._status(message)
 
+    def _listening(self, active: bool) -> None:
+        if self._listening_cue != active:
+            self._listening_cue = active
+            try:
+                self.on_listening(active)
+            except Exception:  # noqa: BLE001 - optional feedback never owns capture
+                pass
+
     def start(
         self,
         *,
@@ -154,6 +164,7 @@ class AgentLocalCapture:
         language: str = "en",
         voice_mode: bool = False,
         send_on_release: bool = False,
+        pending_read_only: bool = False,
         aliases: Mapping[str, VoiceCommand] | None = None,
         silence_seconds: float | None = None,
         on_silence: Callable[[], None] | None = None,
@@ -163,7 +174,9 @@ class AgentLocalCapture:
         try:
             target = self._target()
             candidates = self._candidates(language)
-            if target.pending_approval is not None:
+            if target.pending_approval is not None and not (
+                pending_read_only and voice_mode and not send_on_release and on_silence is None
+            ):
                 self.notice("Answer the waiting question before starting voice input.")
                 return False
             if not candidates:
@@ -197,6 +210,9 @@ class AgentLocalCapture:
                 except Exception:  # noqa: BLE001
                     self._stop_recognizer()
                 else:
+                    if not self.is_current(number):
+                        return False
+                    self._listening(True)
                     self.notice(
                         "Listening locally. Ordinary requests send after silence in this session."
                         if self.silence_seconds is not None
@@ -264,6 +280,7 @@ class AgentLocalCapture:
             if self._owns_lock:
                 self._owns_lock = False
                 self._lock.release()
+            self._listening(False)
             self._preview("")
 
     def fail(self, message: str) -> None:

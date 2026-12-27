@@ -26,6 +26,7 @@ class LearningCapabilities:
     local_voice_input: bool = False
     local_voice_output: bool = False
     vscode_signals: bool = False
+    current_signals: bool = False
 
     def __post_init__(self) -> None:
         if "classic" not in self.supported:
@@ -77,6 +78,7 @@ class LearningChooser:
             local_voice_input=capabilities.local_voice_input,
             local_voice_output=capabilities.local_voice_output,
             vscode_signals=capabilities.vscode_signals,
+            current_signals=capabilities.current_signals,
         )
 
     def review(self, preset_id: PresetId) -> CardReview:
@@ -93,6 +95,7 @@ class LearningChooser:
             local_voice_input=cap.local_voice_input,
             local_voice_output=cap.local_voice_output,
             vscode_signals=cap.vscode_signals,
+            current_signals=cap.current_signals,
         )
         rows = tuple(
             f"{_LABELS[field]}: {_value(proposal.before, field)} to {_value(proposal.after, field)}"
@@ -132,6 +135,7 @@ def accept_review(
         local_voice_input=capabilities.local_voice_input,
         local_voice_output=capabilities.local_voice_output,
         vscode_signals=capabilities.vscode_signals,
+        current_signals=capabilities.current_signals,
     )
     if first_run:
         settings.agent_first_run_seen = True

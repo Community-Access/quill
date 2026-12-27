@@ -16,12 +16,17 @@ from quill.core.ai.agent_voice_aliases import read_voice_aliases
 from quill.core.ai.agent_voice_review_buffer import PriorVoiceReview, VoiceReviewUpdate
 from quill.core.ai.agent_voice_scope import VoiceScope, set_voice_choice, voice_choice
 from quill.core.ai.voice_capture import CaptureResult, CaptureRoute, ComposerTarget
-from quill.core.ai.voice_commands import VoiceIntent
+from quill.core.ai.voice_commands import VoiceCommand, VoiceIntent
 from quill.core.announce.service import AnnouncementService
 from quill.core.dictation_owner import MicrophoneLock
 from quill.core.transcription_settings import EditorDictationSettings
 from quill.core.windows_dictation.hold import HoldAction, HoldToTalk
 from quill.ui.accessible_names import set_accessible_name
+from quill.ui.agent_voice_command_host import (
+    command_context_current,
+    edit_host_voice_commands,
+    finish_pending_review,
+)
 from quill.ui.agent_voice_layout import AgentVoiceScrollPanel
 from quill.ui.dpi import dip
 from quill.ui.read_only_text import add_reading_field, reading_field
@@ -104,6 +109,9 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self._announce = announce
         self._target = NativeComposerVoiceTarget(composer, pending)
         self.command: Callable[[VoiceIntent], bool] = lambda _: False
+        self.alias_commands: Callable[[], tuple[VoiceCommand, ...]] = lambda: ()
+        self.command_context: Callable[[], object] = lambda: None
+        self._command_context: object = None
         self.continuous_result: Callable[[CaptureResult, bool], bool] = lambda *_: False
         self.on_voice_pref_disabled: Callable[[], None] = lambda: None
         self.on_manual_start: Callable[[], object] = self.start_listening
@@ -138,7 +146,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.command_mode = wx.CheckBox(self, label="Recognize local voice commands")
         self.command_mode.SetHelpText(
             "Explicit session-only mode: read the last answer, status, changes, Brief Me, "
-            "or switch looks. It never sends, steers, undoes or grants an approval."
+            "switch looks, read a waiting request, or stop a running task where supported. "
+            "It never sends, steers, undoes or grants an approval."
         )
         root.Add(self.command_mode, 0, wx.ALL, pad)
         self.my_commands = wx.Button(self, label="My voice commands...")
@@ -186,7 +195,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.readback = AgentLocalReadback(
             announcements=announcements, post=wx.CallAfter, status=self._status
         )
-        self.my_commands.Bind(wx.EVT_BUTTON, self._edit_voice_commands)
+        self.my_commands.Bind(wx.EVT_BUTTON, lambda _: edit_host_voice_commands(self))
         self.input_enabled.Bind(wx.EVT_CHECKBOX, self._input)
         self.output_enabled.Bind(wx.EVT_CHECKBOX, self._output)
         self.start.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_start())
@@ -199,12 +208,6 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self.stop_reply.Bind(wx.EVT_BUTTON, lambda _: self.on_manual_stop_reply())
         self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
         self._update_buttons()
-
-    def _edit_voice_commands(self, _event: wx.CommandEvent) -> None:
-        if not self.capture.active:
-            from quill.ui.agent_voice_alias_dialog import edit_voice_commands
-
-            edit_voice_commands(self, self.settings, save=self._save, announce=self._announce)
 
     def _set_pref(self, name: str, value: bool | str) -> bool:
         old = getattr(self.settings, name)
@@ -281,6 +284,8 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
                 self._result = CaptureResult(CaptureRoute.REVIEW, result.text)
             self._status("Voice review ready. Check the draft or status; no automatic retry.")
             return
+        if finish_pending_review(self, result):
+            return
         update = self._prior_review.finish(self._target.target(), result)
         if update is not None:
             self._apply_review_update(update)
@@ -291,6 +296,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             and self._expected is not None
             and self._expected.pending_approval is None
             and self._expected.same_as(self._target.target())
+            and command_context_current(self)
             and self.command(result.intent)
         ):
             self._result = None
@@ -304,7 +310,11 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
         self._result, self._expected = update.result, update.expected
         self.review.ChangeValue(update.result.text if update.result is not None else "")
         if notify:
-            if update.command is not None and self.command(update.command):
+            if (
+                update.command is not None
+                and command_context_current(self)
+                and self.command(update.command)
+            ):
                 self.label_status("Local voice command completed. Previous review kept.")
                 self._update_buttons()
             else:
@@ -355,21 +365,32 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             self._status("No native composer is available.")
             return False
         expected = self._target.target()
-        if expected.pending_approval is not None:
-            self._status("Answer the waiting question before starting voice input.")
+        waiting = expected.pending_approval is not None
+        if waiting and (
+            on_silence is not None or not self.command_mode.GetValue() or self._result is not None
+        ):
+            self._status(
+                "Use local command mode with an empty review to read the waiting question."
+            )
             return False
+        self._command_context = self.command_context()
         self.readback.stop()
         if not self.readback.ready_to_listen():
             self._status("Playback is still stopping. Start listening again when it is quiet.")
             return False
         self._release_capture = bool(
-            from_key and self._result is None and self.release_send and self.release_send.arm()
+            not waiting
+            and from_key
+            and self._result is None
+            and self.release_send
+            and self.release_send.arm()
         )
         self._prior_review.begin(
             expected,
             self._expected,
             self._result,
-            enabled=self.settings.agent_voice_review_corrections
+            enabled=not waiting
+            and self.settings.agent_voice_review_corrections
             and self.command_mode.GetValue()
             and on_silence is None
             and not self._release_capture,
@@ -384,6 +405,7 @@ class AgentVoiceControls(AgentVoiceScrollPanel):
             language=self.settings.windows_dictation_language or "en",
             voice_mode=self._continuous_capture or self.command_mode.GetValue(),
             send_on_release=self._release_capture,
+            pending_read_only=waiting,
             aliases=read_voice_aliases(self.settings.agent_voice_aliases),
             silence_seconds=silence_seconds,
             on_silence=on_silence,

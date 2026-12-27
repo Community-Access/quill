@@ -7726,7 +7726,7 @@ Control coverage: 456 audited sites (456 helped).
 
 - `self`: Enable local voice explicitly. Review final text before adding to the native draft. Text-only conversations have separate opt-in send modes. Voice never approves actions. Tab through these controls; the focused control scrolls into view.
 - `self.input_enabled`: Opt in to explicit local capture; never starts listening.
-- `self.command_mode`: Explicit session-only mode: read the last answer, status, changes, Brief Me, or switch looks. It never sends, steers, undoes or grants an approval.
+- `self.command_mode`: Explicit session-only mode: read the last answer, status, changes, Brief Me, switch looks, read a waiting request, or stop a running task where supported. It never sends, steers, undoes or grants an approval.
 - `self.my_commands`: Edit safe voice aliases and optional review corrections. No recording starts.
 - `self.output_enabled`: Use installed local voice for completed replies.
 - `self.start`: Explicitly start local capture, after voice playback stops.

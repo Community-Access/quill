@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 
 import wx
 
@@ -28,6 +28,7 @@ class AgentVoiceAliasDialog(wx.Dialog):
         corrections: bool,
         *,
         announce: Callable[[str], None],
+        supported: Collection[VoiceCommand] = tuple(SAFE_ALIAS_COMMANDS),
     ) -> None:
         super().__init__(
             parent, title="My Voice Commands", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -35,7 +36,7 @@ class AgentVoiceAliasDialog(wx.Dialog):
         self.aliases = dict(aliases)
         self._announce = announce
         self._keys: list[str] = []
-        self._commands = tuple(SAFE_ALIAS_COMMANDS)
+        self._commands = tuple(command for command in SAFE_ALIAS_COMMANDS if command in supported)
         self.SetHelpText(
             "Customize exact phrasing for safe local commands. No phrase grants or sends anything."
         )
@@ -54,8 +55,9 @@ class AgentVoiceAliasDialog(wx.Dialog):
         self.phrase.SetHelpText("Enter a new whole-utterance phrase, up to 120 characters.")
         root.Add(self.phrase, 0, wx.ALL | wx.EXPAND, pad)
         root.Add(wx.StaticText(self, label="Local command &action"), 0, wx.ALL, pad)
-        self.action = wx.Choice(self, choices=list(SAFE_ALIAS_COMMANDS.values()))
-        self.action.SetSelection(0)
+        self.action = wx.Choice(self, choices=[SAFE_ALIAS_COMMANDS[c] for c in self._commands])
+        if self._commands:
+            self.action.SetSelection(0)
         set_accessible_name(self.action, "Safe local command action")
         self.action.SetHelpText(
             "Select an implemented safe local command. "
@@ -123,7 +125,11 @@ class AgentVoiceAliasDialog(wx.Dialog):
 
     def _refresh(self) -> None:
         self._keys = sorted(self.aliases)
-        self.rows.Set([f"{key}: {SAFE_ALIAS_COMMANDS[self.aliases[key]]}" for key in self._keys])
+        self.rows.Set([
+            f"{key}: {SAFE_ALIAS_COMMANDS[self.aliases[key]]}"
+            + (" (not available in this window)" if self.aliases[key] not in self._commands else "")
+            for key in self._keys
+        ])
         self.remove.Enable(False)
 
     def _tell(self, text: str) -> None:
@@ -157,10 +163,11 @@ def edit_voice_commands(
     *,
     save: Callable[[], None],
     announce: Callable[[str], None],
+    supported: Collection[VoiceCommand] = tuple(SAFE_ALIAS_COMMANDS),
 ) -> bool:
     previous = (settings.agent_voice_aliases, settings.agent_voice_review_corrections)
     dialog = AgentVoiceAliasDialog(
-        parent, read_voice_aliases(previous[0]), previous[1], announce=announce
+        parent, read_voice_aliases(previous[0]), previous[1], announce=announce, supported=supported
     )
     try:
         if show_modal_dialog(dialog, "My Voice Commands") != wx.ID_OK:

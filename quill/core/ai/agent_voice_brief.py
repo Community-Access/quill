@@ -89,4 +89,22 @@ def recap_model(model: ConversationModel, *, redact: Redact) -> str:
     requested = (
         _short(latest_turn.instruction, redact) if latest_turn else "No instruction recorded."
     )
-    return f"What you asked: {requested} {_status(model, redact)}"
+    recap = f"What you asked: {requested} {_status(model, redact)}"
+    if latest_turn is None:
+        return recap + " No recorded instruction to assess."
+    changes = [model.change_for(row.id) for row in latest_turn.records]
+    undecided = sum(1 for change in changes if change is not None and change.accepted is None)
+    waiting = [
+        row
+        for row in latest_turn.records
+        if row.kind in (RecordKind.QUESTION, RecordKind.APPROVAL)
+        and row.state is RecordState.PENDING
+    ]
+    parts = []
+    if undecided:
+        parts.append(f"{undecided} recorded file change decisions remain undecided.")
+    if waiting:
+        parts.append(f"{len(waiting)} recorded requests still need a decision.")
+    if not parts:
+        parts.append("No undecided file change or waiting request recorded in the latest turn.")
+    return recap + " What remains in the records: " + " ".join(parts)

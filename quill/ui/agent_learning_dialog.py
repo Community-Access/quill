@@ -218,6 +218,7 @@ def choose_learning_preset(
     screen_reader_active: bool,
     announce: Callable[[str], None],
     preview: SamplePreview | None = None,
+    current_capabilities: Callable[[], LearningCapabilities] | None = None,
 ) -> LearningResult | None:
     if first_run and settings.agent_first_run_seen:
         return None
@@ -238,7 +239,7 @@ def choose_learning_preset(
                     settings,
                     current_look,
                     *selected,
-                    capabilities=capabilities,
+                    capabilities=current_capabilities() if current_capabilities else capabilities,
                     first_run=first_run,
                 )
             except ValueError as error:

@@ -149,3 +149,23 @@ def test_cancel_makes_old_callback_inert():
     assert new != gen
     assert capture.preview(gen, "old audio", target=target) is None
     assert capture.final(gen, "old result", target=target) is None
+
+
+def test_pending_capture_permits_only_exact_read_only_next_question():
+    pending = object()
+    identity = object()
+    target = ComposerTarget(identity, 1, pending)
+    for phrase, same, route in (
+        ("next question", True, CaptureRoute.COMMAND),
+        ("next question", False, CaptureRoute.REVIEW),
+        ("yes allow that once", True, CaptureRoute.REVIEW),
+        ("stop", True, CaptureRoute.REVIEW),
+        ("send", True, CaptureRoute.REVIEW),
+        ("ordinary speech", True, CaptureRoute.REVIEW),
+    ):
+        capture = VoiceCapture()
+        generation = capture.start(target, voice_mode=True)
+        assert generation is not None and capture.finish(generation)
+        actual = target if same else ComposerTarget(identity, 1, object())
+        result = capture.final(generation, phrase, target=actual)
+        assert result and result.route is route

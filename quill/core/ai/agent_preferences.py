@@ -156,6 +156,7 @@ def apply_to_editor(
     local_voice_input: bool = False,
     local_voice_output: bool = False,
     vscode_signals: bool = False,
+    current_signals: bool = False,
 ) -> LookId:
     if settings.agent_signal_mode != expected_signal_mode:
         raise ValueError("Settings changed; review the preset again.")
@@ -167,6 +168,7 @@ def apply_to_editor(
         local_voice_input=local_voice_input,
         local_voice_output=local_voice_output,
         vscode_signals=vscode_signals,
+        current_signals=current_signals,
     )
     if "narration" in selected:
         settings.agent_narration = applied.narration

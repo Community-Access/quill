@@ -130,7 +130,10 @@ class VoiceCapture:
         intent = parse_voice_command(text, voice_mode=self.voice_mode, aliases=self._aliases)
         if (
             not same
-            or self.target.pending_approval is not None
+            or (
+                self.target.pending_approval is not None
+                and intent.command is not VoiceCommand.NEXT_QUESTION
+            )
             or intent.command in APPROVAL_COMMANDS
             or intent.command in (VoiceCommand.SEND, VoiceCommand.STEER, VoiceCommand.UNDO_TURN)
         ):

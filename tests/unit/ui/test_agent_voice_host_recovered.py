@@ -68,3 +68,41 @@ def test_opt_in_active_window_delivery_and_pending_cancel(monkeypatch):
     binding.panel.capture.active = True
     binding.pending_changed()
     assert cancelled == [{"notify": False}]
+
+
+def test_existing_dictation_cues_only_when_installed_and_not_suppressed(monkeypatch):
+    from quill.core.sound_events import SoundEvent
+
+    settings = Settings()
+    events = []
+    editor = SimpleNamespace(
+        _ai_host=lambda: SimpleNamespace(settings=settings),
+        _announce_service=lambda: AnnouncementService([]),
+        _dictation_cue=events.append,
+        _dictation_has_cue=lambda event: event == SoundEvent.WINDOWS_DICTATION_ON,
+    )
+    hooks = native.voice_hooks_for(editor)
+    assert hooks is not None
+    hooks.listening_cue(True)
+    hooks.listening_cue(False)
+    settings.agent_signal_mode = "speech"
+    hooks.listening_cue(True)
+    assert events == [SoundEvent.WINDOWS_DICTATION_ON]
+
+
+def test_learning_sound_fallback_uses_real_loaded_task_event():
+    from quill.core.ai import agent_cues
+
+    settings = Settings()
+    loaded = []
+    editor = SimpleNamespace(
+        _ai_host=lambda: SimpleNamespace(settings=settings),
+        _announce_service=lambda: AnnouncementService([]),
+        _dictation_has_cue=lambda event: event in loaded,
+    )
+    hooks = native.voice_hooks_for(editor)
+    assert hooks is not None and not hooks.current_sound_available()
+    loaded.append(agent_cues.clip_for(agent_cues.TASK_DONE))
+    assert hooks.current_sound_available()
+    loaded.clear()
+    assert not hooks.current_sound_available()

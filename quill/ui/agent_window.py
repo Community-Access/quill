@@ -213,7 +213,7 @@ class AgentWindow(
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
         add_send_key_toggle(panel, sizer, border=_PAD)
-        self._views.attach_voice(hooks.voice)
+        self._views.attach_voice(hooks.voice, stop_task=self.stop)
         self._build_plan_first(panel, sizer)
         self._build_queue(panel, sizer)  # Queued messages and Steer (#2549)
 

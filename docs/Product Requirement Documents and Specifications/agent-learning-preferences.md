@@ -71,8 +71,9 @@ voice policy and plays only after an explicit Play action.
 
 **Save this recap as local WAV** reviews the text and asks for a new destination
 filename. It uses the selected local voice and its local synthesis settings;
-the WAV is staged, validated and published without overwriting a file. There
-is no cloud voice or automatic model download. If a local voice is no longer
+the WAV is staged, validated and published without overwriting a file. The recap includes the original request and the recorded latest-turn
+undecided file changes or still-waiting requests; it does not infer what
+else remains. There is no cloud voice or automatic model download. If a local voice is no longer
 available, the user can review the text or choose another installed voice.
 
 
@@ -96,6 +97,22 @@ or uncertain matches do not change it. "Read it back" reads that review and
 explicitly selects **Append reviewed text to draft**. A changed composer,
 waiting permission, or uncertain/action-capable command is not silently
 applied. Review or copy the recognized words instead.
+
+In explicit local command mode, say **Stop** to stop this same running task
+where the task window exposes its existing Stop action. It cannot stop a
+different task or a newer turn. Say **Next question** to read the exact
+currently waiting request as read-only text. An already waiting request can
+be read by starting local command capture, but nothing else can be dictated
+or approved through that capture. A changed or answered request is never
+reopened from stale recognition. The original keyboard approval and review
+paths remain the only authority. My Voice Commands offers only command
+actions supported by that window; a saved alias from another window can be
+removed without changing its meaning there.
+
+The existing installed dictation start/stop cues play once when the local
+microphone successfully starts or closes, where enabled. No additional
+sound and no independent microphone is used; normal status announcements
+remain available.
 
 This does not enable spoken approval or automatic tool execution in task
 windows. Optional send-on-release is available only for ordinary text chat. In the optional text-only voice conversation,
@@ -140,8 +157,19 @@ reader from the common sample review buttons.
 | Guided | Read the plain result; use explicit review buttons to decide one sample change at a time. Offered only on a genuinely supervised host. |
 
 The alternate VS Code signal pack is not enabled merely by selecting a
-Workbench preset. The existing supported signal mode remains unchanged where
-that optional pack is unavailable.
+Workbench preset. When the existing loaded scheme has the task-complete cue
+but the dedicated pack is unavailable, the chooser offers **VS Code style
+(current sounds)**. The card makes the fallback explicit, applies only
+checked agent preferences, and does not change the global sound scheme.
+Without a verified current scheme or supported dedicated pack, that card
+is unavailable. Capabilities are checked again when applying the choice.
+
+The View menu also offers **Why did it do that? (recorded step)**. Select a
+recorded plan, step, command, change or error. It opens the exact selected
+record and a plain status, quoting a separately recorded Reason line only
+when present. It never asks an AI to invent a reason; when no separate
+reason is stored, it says so. The original record and reading position
+remain intact.
 
 
 ## Send ordinary text on key release
