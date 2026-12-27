@@ -37,6 +37,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
+from threading import RLock
 from typing import Any, Protocol
 
 from quill.core.ai import project_task_words as words
@@ -64,7 +65,7 @@ from quill.core.ai.plan_first import (
     PlanFirst,
     PlanningBroker,
 )
-from quill.core.ai.plan_runner import PlanRunnerMixin, settle_project_plan
+from quill.core.ai.plan_runner import ProjectPlanRunnerMixin, finish_project_planning
 from quill.core.ai.project import Project
 from quill.core.ai.project_store import (
     find_instruction_files,
@@ -113,7 +114,7 @@ def default_project_agent() -> AgentSpec:
 
 
 @dataclass
-class ProjectTaskRunner(PlanRunnerMixin):
+class ProjectTaskRunner(ProjectPlanRunnerMixin):
     """One project task: its turns, its change set, its checkpoints and commands."""
 
     harness: ToolHarness
@@ -134,6 +135,9 @@ class ProjectTaskRunner(PlanRunnerMixin):
     step_budget: int = 0
     request_budget: int = 0
     supervised: bool = False
+    review_initial_plan: bool = False
+    _initial_plan_started: bool = field(default=False, init=False, repr=False)
+    _plan_lock: RLock = field(default_factory=RLock, init=False, repr=False)
     plan_first: PlanFirst = field(default_factory=PlanFirst, init=False, repr=False)
     _planning: bool = field(default=False, init=False, repr=False)
     _supervised_before_plan: bool | None = field(default=None, init=False, repr=False)
@@ -200,8 +204,10 @@ class ProjectTaskRunner(PlanRunnerMixin):
         planning: bool = False,
     ) -> ToolSession:
         """Build this turn's tools and session. Does not launch anything."""
-        if planning and tools is not None:
-            raise ValueError("Plan First cannot accept injected tools.")
+        if (planning or self.review_initial_plan) and tools is not None:
+            raise ValueError("Plan review cannot accept injected tools.")
+        if not planning and self.requires_initial_plan(coach=coach):
+            return self.start_plan(instruction, context_text)
         if planning and self.changes.pending:
             raise RuntimeError("Resolve pending changes before planning.")
         if not planning:
@@ -266,7 +272,11 @@ class ProjectTaskRunner(PlanRunnerMixin):
         return session
 
     def _start_plan_execution(self, prompt: str, context_text: str) -> ToolSession:
-        return self.start(prompt, context_text, coach=False)
+        if self._supervised_before_plan is None:
+            raise RuntimeError("An explicitly approved plan is required.")
+        session = self.start(prompt, context_text, coach=False)
+        self._initial_plan_started = True  # only after the token was consumed and launch succeeded
+        return session
 
     def explain_last_turn(self) -> ToolSession | None:
         """Explain This Turn: a coach-mode turn about the one before (code.md 5.9)."""
@@ -279,14 +289,14 @@ class ProjectTaskRunner(PlanRunnerMixin):
         turn = self.current_turn
         if turn is None:
             return DocumentTaskOutcome(status=result.status, summary="No task was started.")
+        if self._planning:
+            with self._plan_lock:
+                self._planning = False
+                return finish_project_planning(
+                    self.plan_first, turn, result, self._registry, pending=self.changes.pending
+                )
         if self._registry is not None:
             self._registry.end_turn()  # nothing an engine delivers late is applied (#2622)
-        if self._planning:
-            self._planning = False
-            settle_project_plan(
-                self.plan_first, turn, result, self._registry, pending=self.changes.pending
-            )
-            return DocumentTaskOutcome(result.status, turn.result, turn.answer)
         if self.changes.pending and result.status != "error":
             self._review_pending()
         self.checkpoints.close_turn()
@@ -341,9 +351,10 @@ class ProjectTaskRunner(PlanRunnerMixin):
 
     def cancel(self) -> None:
         """Stop: the session, and the running command with its whole tree."""
-        self.plan_first.cancel()
-        if self._registry is not None:
-            self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
+        with self._plan_lock:
+            self.plan_first.cancel()
+            if self._registry is not None:
+                self._registry.stop()  # first, so a call racing Stop is discarded (#2622)
         self.commands.stop()
         if self._session is not None:
             self._session.cancel()
@@ -367,6 +378,8 @@ class ProjectTaskRunner(PlanRunnerMixin):
             return "Give the plan as a list of steps."
         turn.plan = steps
         self.ui.plan_ready(steps)
+        if self._planning:
+            return "Plan recorded. Finish read-only planning; wait for the person's review."
         return "The plan is recorded and shown to the person. Carry on."
 
     def ask_person(self, question: str) -> str:

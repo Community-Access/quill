@@ -110,3 +110,10 @@ def test_engine_tools_opens_for_the_connection_in_use(coder, monkeypatch) -> Non
     monkeypatch.setattr(dialogs, "edit_engine_tools", lambda *a: seen.append(a))
     (lambda w: w.cmd_project_engine_tools())(coder)
     assert seen[0][1] == "copilot"
+
+
+def test_lite_actual_shared_runner_enables_same_initial_plan(coder, monkeypatch):
+    project = _open(coder, monkeypatch)
+    runner = coder._project_runner(object(), object(), object(), project)
+    assert runner.review_initial_plan and runner.requires_initial_plan(coach=False)
+    assert not runner.requires_initial_plan(coach=True)
