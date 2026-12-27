@@ -258,6 +258,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/agent_practice_dialog.py",
             "quill/ui/agent_practice_reader.py",
             "quill/ui/agent_voice_controls.py",
+            "quill/ui/agent_voice_layout.py",
             "quill/ui/agent_voice_alias_dialog.py",
             "quill/ui/agent_voice_conversation_host.py",
             "quill/ui/agent_release_send_host.py",

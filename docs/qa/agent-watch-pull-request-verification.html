@@ -266,16 +266,16 @@ explicit watch selection and after the Workbench’s GitHub network
 consent, signed-in and Safe Mode checks. Nothing automatically starts at
 launch or from persisted settings.</li>
 <li>Keep this live watch with the window, not the saved watch store. The
-Workbench owner schedules monotonic begin_poll ticks, no more frequently
-than 120 seconds per actual round; it cannot issue a second outstanding
-ticket. Schedule the existing GitHubApi worker exactly for this ticket.
-Its still_authorized callback must check that the watch and account are
-still current, the window is alive and signed in, network access is
-allowed and Safe Mode is off. Recheck just before every page; dispose of
-results after unwatch, account/consent loss, completion or window close.
-A read already in flight may finish, but must not be announced or
-followed by extra reads. Finish_poll on the Workbench UI thread rechecks
-the same conditions.</li>
+Workbench owner schedules monotonic begin_poll intervals, no more
+frequently than 120 seconds per actual round; it cannot issue a second
+outstanding ticket. Schedule the existing GitHubApi worker exactly for
+this ticket. Its still_authorized callback must check that the watch and
+account are still current, the window is alive and signed in, network
+access is allowed and Safe Mode is off. Recheck just before every page;
+dispose of results after unwatch, account/consent loss, completion or
+window close. A read already in flight may finish, but must not be
+announced or followed by extra reads. Finish_poll on the Workbench UI
+thread rechecks the same conditions.</li>
 <li>The worker uses the existing merge-readiness GraphQL shape and
 client, including actual PR head OID, check rollup state, and context
 IDs, names, results and page counts. At most five checked pages of 100
@@ -291,7 +291,7 @@ explicit new user choice.</li>
 WatchNotice: the core announcement projection has the same text in
 speech and braille and no routine sound. The Workbench’s established
 notification/announcement route should own actual delivery; don’t
-announce from the worker or from every timer tick. Include a clear
+announce from the worker or from every timer interval. Include a clear
 Unwatch action and accessible status.</li>
 <li>A failure offer contains the scoped account, actual PR and head plus
 opaque failed check context IDs. Enable Ask the Agent to Fix It only

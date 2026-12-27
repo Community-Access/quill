@@ -436,7 +436,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/lite_bridge.py::enable_lite_sharing": "marker",
     "core/assistant_prompts.py::save_custom_prompts": "content",
     "core/ai/custom_instructions.py::save_instructions": "content",
-    "core/ai/sessions.py::save_session": "content",
+    # This writer moved to saved_task_placement; see AI_ENTRIES.
     # Which device this computer is, which gateway it talks to, and when it
     # connected -- and nothing else. **The token is not here**: it lives in the
     # credential store (``gateway_session.save_token``), which is why this file

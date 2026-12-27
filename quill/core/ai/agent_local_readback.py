@@ -108,6 +108,7 @@ class AgentLocalReadback:
             )
 
         self._notice(reason)
+
         def fallback_read(message: str) -> None:
             if fallback_announce is not None:
                 fallback_announce(fallback_text or message)

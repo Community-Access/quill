@@ -16,6 +16,21 @@ def _identity(item: os.stat_result) -> tuple[int, int, int, int, int]:
     return item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns, item.st_ctime_ns
 
 
+_WINDOWS = os.name == "nt"
+
+
+def _same_open_file(observed: os.stat_result, opened: os.stat_result) -> bool:
+    # CPython on Windows may report creation time in path lstat and metadata
+    # change time in fstat (python/cpython#157671). Compare the common file
+    # identity across APIs, and check each API's full signature independently
+    # before and after reading. Never relax the device/inode/size/mtime check.
+    if not _WINDOWS:
+        return _identity(observed) == _identity(opened)
+    return _identity(observed)[:4] == _identity(opened)[:4] and getattr(
+        observed, "st_birthtime_ns", None
+    ) == getattr(opened, "st_birthtime_ns", None)
+
+
 def read_exact_bytes(path: Path, limit: int) -> bytes:
     if path.resolve() != path:
         raise ValueError("Unsafe file path.")
@@ -27,7 +42,12 @@ def read_exact_bytes(path: Path, limit: int) -> bytes:
     fd = os.open(path, flags)
     try:
         opened = os.fstat(fd)
-        if not stat.S_ISREG(opened.st_mode) or _identity(before) != _identity(opened):
+        if (
+            not stat.S_ISREG(opened.st_mode)
+            or not _same_open_file(before, opened)
+            or _identity(path.lstat()) != _identity(before)
+            or path.resolve() != path
+        ):
             raise ValueError("The file changed before opening.")
         chunks = bytearray()
         while len(chunks) <= limit:
@@ -38,7 +58,7 @@ def read_exact_bytes(path: Path, limit: int) -> bytes:
         if (
             len(chunks) != before.st_size
             or len(chunks) > limit
-            or _identity(os.fstat(fd)) != _identity(before)
+            or _identity(os.fstat(fd)) != _identity(opened)
             or _identity(path.lstat()) != _identity(before)
             or path.resolve() != path
         ):

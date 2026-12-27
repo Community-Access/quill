@@ -545,6 +545,103 @@ def test_every_control_is_whole_at_every_scale(
 
 
 @DISPLAY_REQUIRED
+@pytest.mark.parametrize("surface", ("do-a-project-task", "do-a-project-task-with-context"))
+@pytest.mark.parametrize("scale", layout.SCALES, ids=lambda s: f"{round(s * 100)}pct")
+def test_project_task_scrolls_whole_controls_into_view(
+    wx_session_app: Any, surface: str, scale: float
+) -> None:
+    """The viewport is real scrolling, not an excuse to clip the content."""
+    from quill.ui.dpi import fit_to_work_area, work_area
+    from quill.ui.project_task_layout import ProjectTaskPanel
+
+    with layout.at_scale(scale):
+        window = SURFACES[surface][1]()
+        try:
+            panel = window.instruction.GetParent()
+            assert isinstance(panel, ProjectTaskPanel)
+            # The existing probe enlarges actual native fonts at each scale.
+            layout.measure(window, surface, scale)
+            fit_to_work_area(window)
+            panel.Layout()
+            virtual = panel.GetVirtualSize()
+            client = panel.GetClientSize()
+            assert panel.GetScrollPixelsPerUnit()[0] > 0
+            assert panel.GetScrollPixelsPerUnit()[1] > 0
+            assert virtual.width >= client.width and virtual.height >= client.height
+            leaves = []
+            for child in layout._descendants(panel):
+                if not layout._visible(child, panel) or isinstance(child, layout._CONTAINERS):
+                    continue
+                size = child.GetSize()
+                need_w, need_h = layout._needed(child)
+                if need_w or need_h:
+                    assert size.width > 0 and size.height > 0, layout._name(child)
+                if not size.width or not size.height:
+                    continue
+                assert size.width + 2 >= need_w and size.height + 2 >= need_h, layout._name(child)
+                origin = panel.CalcUnscrolledPosition(
+                    panel.ScreenToClient(child.GetScreenPosition())
+                )
+                rect = [origin.x, origin.y, size.width, size.height]
+                assert rect[0] >= -2 and rect[1] >= -2, layout._name(child)
+                assert rect[0] + rect[2] <= virtual.width + 2, layout._name(child)
+                assert rect[1] + rect[3] <= virtual.height + 2, layout._name(child)
+                assert not any(layout._intersects(rect, prior) for prior in leaves), layout._name(
+                    child
+                )
+                leaves.append(rect)
+            assert leaves
+            # Explicitly focus the original instruction and the last command
+            # below the fold. Native child-focus scrolling keeps them reachable.
+            window.Show()
+            window.Raise()
+            fit_to_work_area(window)
+            panel.Layout()
+            window.transcript.ChangeValue("Conversation to read.")
+            window.transcript.SetSelection(2, 7)
+            window.instruction.ChangeValue("Unsent draft")
+            window.instruction.SetSelection(1, 4)
+            for target in (
+                window.transcript,
+                window.instruction,
+                window.send_button,
+                window.instruction,
+            ):
+                target.SetFocus()
+                wx.Yield()
+                assert wx.Window.FindFocus() is target
+                position = panel.ScreenToClient(target.GetScreenPosition())
+                size = target.GetSize()
+                viewport = panel.GetClientSize()
+                assert -2 <= position.x < viewport.width
+                assert -2 <= position.y < viewport.height
+                if size.width <= viewport.width:
+                    assert position.x + size.width <= viewport.width + 2
+                if size.height <= viewport.height:
+                    assert position.y + size.height <= viewport.height + 2
+            window.send_button.SetFocus()
+            wx.Yield()
+            keys = wx.UIActionSimulator()
+            assert keys.Char(wx.WXK_TAB)
+            wx.Yield()
+            next_focus = wx.Window.FindFocus()
+            assert next_focus is not None and next_focus is not window.send_button
+            assert panel.IsDescendant(next_focus)
+            assert keys.Char(wx.WXK_TAB, wx.MOD_SHIFT)
+            wx.Yield()
+            assert wx.Window.FindFocus() is window.send_button
+            assert window.instruction.GetValue() == "Unsent draft"
+            assert window.instruction.GetSelection() == (1, 4)
+            assert window.transcript.GetValue() == "Conversation to read."
+            assert window.transcript.GetSelection() == (2, 7)
+            area = work_area(window)
+            assert window.GetSize().width <= area[2] and window.GetSize().height <= area[3]
+        finally:
+            window.Destroy()
+            wx.Yield()
+
+
+@DISPLAY_REQUIRED
 @pytest.mark.parametrize("surface", sorted(SURFACES))
 def test_no_control_chooses_its_own_colours_so_high_contrast_can_repaint(
     wx_session_app: Any, surface: str

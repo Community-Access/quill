@@ -19,7 +19,7 @@ route. No watch starts automatically. The in-window cap is eight.
   after the Workbench's GitHub network consent, signed-in and Safe Mode checks.
   Nothing automatically starts at launch or from persisted settings.
 - Keep this live watch with the window, not the saved watch store. The
-  Workbench owner schedules monotonic begin_poll ticks, no more frequently
+  Workbench owner schedules monotonic begin_poll intervals, no more frequently
   than 120 seconds per actual round; it cannot issue a second outstanding
   ticket. Schedule the existing GitHubApi worker exactly for this ticket. Its
   still_authorized callback must check that the watch and account are still
@@ -42,7 +42,7 @@ route. No watch starts automatically. The in-window cap is eight.
   the core announcement projection has the same text in speech and braille
   and no routine sound. The Workbench's established notification/announcement
   route should own actual delivery; don't announce from the worker or from
-  every timer tick. Include a clear Unwatch action and accessible status.
+  every timer interval. Include a clear Unwatch action and accessible status.
 - A failure offer contains the scoped account, actual PR and head plus
   opaque failed check context IDs. Enable Ask the Agent to Fix It only after
   the person explicitly chooses the action, and after obtaining a fresh

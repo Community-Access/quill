@@ -166,3 +166,35 @@ def test_dynamic_preset_review_rows_are_reachable_at_each_scale(wx_session_app, 
         finally:
             dialog.finish()
             dialog.Destroy()
+
+
+@DISPLAY_REQUIRED
+@pytest.mark.parametrize("scale", layout.SCALES)
+def test_practice_workbench_reader_scrolls_to_real_message_review_at_each_scale(
+    wx_session_app, scale
+):
+    with layout.at_scale(scale):
+        dialog = builds.practice("workbench", 1)()
+        try:
+            report = layout.measure(dialog, "practice-workbench-scroll", scale)
+            assert layout.problems(report) == []
+            assert layout.contrast_problems(report) == []
+            page = dialog.pages.GetPage(1)
+            assert page.scrollIntoView
+            page.FitInside()
+            for control in (
+                dialog.reader.sessions,
+                dialog.reader.messages,
+                dialog.reader.review,
+                dialog.reader.changes,
+                dialog.reader.problems,
+            ):
+                assert control.GetSize().height >= control.GetCharHeight()
+                page.OnChildFocus(wx.ChildFocusEvent(control))
+                rectangle = page.GetChildRectRelativeToSelf(control)
+                client = page.GetClientSize()
+                assert rectangle.y < client.height and rectangle.bottom > 0
+                assert control.GetHelpText()
+        finally:
+            dialog.close_sample()
+            dialog.Destroy()

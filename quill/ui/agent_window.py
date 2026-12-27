@@ -80,9 +80,6 @@ _STEP_EVENTS = frozenset({
 })
 
 
-_DOCUMENT_HELP = ""  # the editors' sentence is the literal at the construction site
-
-
 @dataclass
 class AgentTaskHooks:
     """What the window needs from the editor, and nothing more."""
@@ -169,7 +166,7 @@ class AgentWindow(
         #: Whether this turn has already raised its one "needs you" notice (#2559).
         self._needs_you_told = False
 
-        panel = wx.Panel(self)
+        panel = self._task_panel()
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
@@ -217,7 +214,7 @@ class AgentWindow(
             announce=hooks.announce,
             steer=lambda: self.steer(),
         )
-        if hooks.instruction_help != _DOCUMENT_HELP:
+        if hooks.instruction_help:
             set_purpose(self.instruction, hooks.instruction_help)  # an app task's own
         sizer.Add(field_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         sizer.Add(self.instruction, 0, wx.EXPAND | wx.ALL, _PAD)
@@ -287,6 +284,9 @@ class AgentWindow(
             self.instruction.SetValue(hooks.starter)
             self.instruction.SelectAll()
         focus_on(self, self.instruction)
+
+    def _task_panel(self) -> wx.Panel:
+        return wx.Panel(self)
 
     # -- what the person does ------------------------------------------------ #
 

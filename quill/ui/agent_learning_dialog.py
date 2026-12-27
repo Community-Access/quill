@@ -56,6 +56,7 @@ class AgentLearningDialog(wx.Dialog):
         )
         root = wx.BoxSizer(wx.VERTICAL)
         pad = dip(self, 5)
+        root.Add(wx.StaticText(self, label="Learning presets"), 0, wx.LEFT | wx.TOP, pad)
         self.cards = wx.ListBox(
             self,
             choices=[

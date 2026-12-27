@@ -204,3 +204,12 @@ def test_due_scan_cannot_claim_after_opt_out_or_owner_close(tmp_path):
     fn, args = posted.pop()
     fn(*args)
     assert not notices and saved_chats(tmp_path)[0].placement.snoozed_until is not None
+
+
+def test_binding_without_actual_saved_store_keeps_legacy_opener_usable():
+    from quill.ui.saved_placement_owner import bind_saved_placement_owner
+
+    # A frame adapter with no store must not register timers or ask for an
+    # app owner; ordinary hosted startup and Find continue unchanged.
+    assert not bind_saved_placement_owner(SimpleNamespace(), SimpleNamespace())
+    assert not bind_saved_placement_owner(SimpleNamespace(), SimpleNamespace(_store=None))

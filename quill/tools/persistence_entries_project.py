@@ -26,6 +26,11 @@ PROJECT_ENTRIES: dict[str, str] = {
     # <data>/ai/projects/<key>/instructions.json: the one answer to "use this
     # project's agent notes?". Lost, QUILL asks again.
     "core/ai/project_store.py::set_instruction_choice": "marker",
+    # <data>/ai/projects/<key>/project-run-commands.json: private user
+    # test/build command preferences, never permission grants. Version 1;
+    # strict reads refuse damaged/unknown schemas, preserve same-version
+    # unknown fields, and serialize read/modify/atomic write outside the project.
+    "core/ai/project_run_settings.py::save": "versioned",
     # <data>/ai/projects/<key>/vendor_tools.json: which of an engine's own
     # tools the person checked, per engine. A version-1 envelope; a damaged or
     # unknown file reads as every tool off, the default.

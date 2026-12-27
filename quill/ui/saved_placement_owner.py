@@ -188,7 +188,7 @@ def _open_saved_ids(directory: Path) -> frozenset[str]:
 
 def bind_saved_placement_owner(host: Any, frame: Any) -> bool:
     """Actual hosted conversation opener; retain one owner per app parent/store."""
-    directory = frame._store
+    directory = getattr(frame, "_store", None)
     if directory is None:
         return False
     from quill.core.ai.task_notify import LEVEL_OFF

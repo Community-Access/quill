@@ -54,7 +54,7 @@ from quill.ui.agent_presenting_output import presenting
 from quill.ui.agent_window import AgentTaskHooks, AgentWindow
 from quill.ui.agent_window_activity import answer_words
 from quill.ui.ai_prompt_box import set_purpose
-from quill.ui.dpi import dip_size
+from quill.ui.project_task_layout import ProjectTaskPanel, fit_project_task
 from quill.ui.project_task_output import ProjectTaskOutputMixin
 from quill.ui.project_task_ui import ProjectWindowUi, _Waiting
 
@@ -207,26 +207,11 @@ class ProjectTaskWindow(ProjectTaskOutputMixin, AgentWindow):
             if button is not None:
                 button.Enable(not guided_selected(self))
 
+    def _task_panel(self) -> ProjectTaskPanel:
+        return ProjectTaskPanel(self)
+
     def _fit_project_controls(self) -> None:
-        """Fit after all project rows, including real attached-context controls."""
-        panel = self.instruction.GetParent()
-        # The inherited frame is sized before project, Plan First and context
-        # rows exist. Keep the reading field large even when buttons wrap.
-        self.transcript.SetMinSize(dip_size(self.transcript, -1, 100))
-        panel.InvalidateBestSize()
-        self.InvalidateBestSize()
-        needed = self.ClientToWindowSize(panel.GetBestSize())
-        size = self.GetSize()
-        self.SetInitialSize(wx.Size(max(size.width, needed.width), max(size.height, needed.height)))
-        self.Layout()
-        panel.Layout()
-        if self.transcript.IsShown():
-            shortfall = self.transcript.GetMinSize().height - self.transcript.GetSize().height
-            if shortfall > 0:
-                size = self.GetSize()
-                self.SetInitialSize(wx.Size(size.width, size.height + shortfall))
-                self.Layout()
-                panel.Layout()
+        fit_project_task(self, self.instruction.GetParent(), self.transcript)
 
     # -- the task ------------------------------------------------------------------ #
 
