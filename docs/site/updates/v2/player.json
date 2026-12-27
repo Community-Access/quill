@@ -1,0 +1,11 @@
+{
+  "format": "quillville-release-feed/2",
+  "app": "player",
+  "app_name": "QUILL Player",
+  "sequence": 1,
+  "generated_at": "2026-12-27T20:18:50Z",
+  "expires_at": "2027-03-27T20:18:50Z",
+  "security_floor": "",
+  "channels": {},
+  "releases": []
+}
