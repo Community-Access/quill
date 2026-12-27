@@ -16,7 +16,8 @@ from typing import Any
 
 import wx
 
-from quill.core.github.merge_readiness import Readiness, load_readiness
+from quill.core.github import merge_readiness
+from quill.core.github.merge_readiness import Readiness
 from quill.core.github.pr_repair_intent import (
     LocalRepairIntent,
     prepare_local_repair,
@@ -235,7 +236,7 @@ class LocalRepairReview:
     def _fresh(self) -> Readiness | None:
         if not self._allowed():
             return None
-        return load_readiness(
+        return merge_readiness.load_readiness(
             self.api,
             self.target.repository,
             self.target.number,
