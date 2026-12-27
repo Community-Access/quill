@@ -485,7 +485,7 @@ class NativeAgentViews(AgentViewsHost):
                 or "Read the conversation, review messages, and keep typing in the composer."
             )
             + chooser
-            + " Alt F2 opens the selected message as text."
+            + " Alt F2 opens Accessible View for the current reading area."
         )
 
     def _on_key(self, event: Any) -> None:
